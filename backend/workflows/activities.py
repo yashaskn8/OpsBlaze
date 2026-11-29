@@ -154,3 +154,45 @@ async def select_incident_route(tenant_id: str, incident_id: str) -> str:
     with _trace_activity("opsblaze.incident.route", incident_id, parent):
         decision = await select_route(get_session_maker(), tenant_id, UUID(incident_id))
         return decision.route if decision is not None else "HANDOFF"
+
+
+@activity.defn
+async def run_manual_investigation(tenant_id: str, incident_id: str, intent_id: int) -> str:
+    from sqlalchemy import select
+
+    from backend.investigator.baseline import write_step
+    from backend.models import OutboxEntry, RevokedIdentity
+    from backend.probes.gateway import ProbeDenied, invoke_probe
+
+    incident_uuid = UUID(incident_id)
+    sessions = get_session_maker()
+    async with sessions() as session:
+        row = (await session.execute(select(OutboxEntry.payload, Incident.status_version)
+            .join(Incident, Incident.id == OutboxEntry.incident_id)
+            .where(Incident.tenant_id == tenant_id, Incident.id == incident_uuid,
+                   OutboxEntry.id == intent_id, OutboxEntry.kind == "MANUAL_INVESTIGATE",
+                   OutboxEntry.dead_lettered_at.is_(None)))).one_or_none()
+        if row is None or not isinstance(row.payload, dict):
+            return "DENIED"
+        actor, version, step_no = (row.payload.get(key) for key in ("requested_by", "status_version", "step_no"))
+        if type(version) is not int or version != row.status_version or step_no is None:
+            return "SUPERSEDED"
+        if type(step_no) is not int or step_no < 1 or not isinstance(actor, str) or not 1 <= len(actor) <= 48:
+            return "DENIED"
+        if await session.get(RevokedIdentity, (tenant_id, actor)) is not None:
+            return "DENIED"
+
+    try:
+        probe = await invoke_probe(
+            sessions, tenant_id, incident_uuid, step_no, "simulator.health", expected_status_version=version,
+        )
+    except ProbeDenied:
+        return "DENIED"
+    evidence = [str(probe.evidence_id)] if probe.evidence_id else []
+    result, decision = {
+        "OK": ("OBSERVED", "MANUAL_OBSERVATION_RECORDED"),
+        "UNAVAILABLE": ("UNAVAILABLE", "MANUAL_OBSERVATION_UNAVAILABLE"),
+        "DENIED": ("DENIED", "MANUAL_OBSERVATION_DENIED"),
+    }[probe.outcome]
+    await write_step(sessions, incident_uuid, step_no, evidence, decision, {}, "simulator.health")
+    return result

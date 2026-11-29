@@ -568,7 +568,8 @@ async def trigger_manual_investigation(
         intent = OutboxEntry(
             incident_id=incident.id,
             kind="MANUAL_INVESTIGATE",
-            payload={"requested_by": operator[:48], "status_version": incident.status_version},
+            payload={"requested_by": operator[:48], "status_version": incident.status_version,
+                     "step_no": incident.probe_used + 1},
         )
         session.add(intent)
         session.add(UIEvent(

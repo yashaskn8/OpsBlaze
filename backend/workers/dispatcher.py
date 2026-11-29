@@ -14,7 +14,7 @@ from backend.settings import get_settings
 from backend.telemetry import initialize_tracing, trace_operation
 from backend.trace_refs import admission_parent
 from backend.temporal_connection import connect_temporal
-from backend.workflows.incident import IncidentWorkflow
+from backend.workflows.incident import IncidentWorkflow, ManualInvestigationWorkflow
 from backend.workers.heartbeat import heartbeat_loop
 from backend.workers.lineage_recovery import lineage_recovery_loop
 from backend.workers.outbox import (
@@ -32,11 +32,17 @@ def workflow_id(tenant_id: str, incident_id: UUID) -> str:
 async def deliver_intent(client: Client, intent: tuple[int, str, str, str, dict | None]) -> None:
     _, tenant_id, incident_id, kind, payload = intent[:5]
     wid = workflow_id(tenant_id, UUID(incident_id))
-    if kind == "START_WORKFLOW":
+    if kind in {"START_WORKFLOW", "MANUAL_INVESTIGATE"}:
+        run = IncidentWorkflow.run
+        args: list[str | int] = [tenant_id, incident_id]
+        if kind == "MANUAL_INVESTIGATE":
+            run = ManualInvestigationWorkflow.run
+            args.append(intent[0])
+            wid = f"{wid}/manual/{intent[0]}"
         try:
             await client.start_workflow(
-                IncidentWorkflow.run,
-                args=[tenant_id, incident_id],
+                run,
+                args=args,
                 id=wid,
                 task_queue=get_settings().temporal_task_queue,
                 id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,

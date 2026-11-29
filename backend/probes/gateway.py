@@ -342,6 +342,7 @@ async def invoke_probe(
     *,
     supersedes_evidence_id: UUID | None = None,
     now: datetime | None = None,
+    expected_status_version: int | None = None,
 ) -> ProbeResult:
     """No model-supplied target, URL, credentials, or executable arguments."""
     if step_no < 1:
@@ -357,6 +358,11 @@ async def invoke_probe(
                 )
                 if incident is None:
                     raise ProbeDenied("incident not found in tenant")
+                if expected_status_version is not None and (
+                    incident.status_version != expected_status_version
+                    or incident.status_projection not in {"DISPATCH_PENDING", "NEEDS_REVIEW"}
+                ):
+                    raise ProbeDenied("manual investigation no longer matches incident status")
                 recorded = await session.scalar(
                     select(ProbeCall).where(
                         ProbeCall.incident_id == incident_id, ProbeCall.step_no == step_no

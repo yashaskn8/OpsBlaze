@@ -15,8 +15,9 @@ from backend.workflows.activities import (
     apply_approved_simulator_plan,
     select_incident_route,
     project_incident_status,
+    run_manual_investigation,
 )
-from backend.workflows.incident import IncidentWorkflow
+from backend.workflows.incident import IncidentWorkflow, ManualInvestigationWorkflow
 from backend.workers.heartbeat import heartbeat_loop
 
 
@@ -48,8 +49,9 @@ async def main() -> None:
     worker = Worker(
         client,
         task_queue=settings.temporal_task_queue,
-        workflows=[IncidentWorkflow],
-        activities=[inspect_incident_read_only, project_incident_status, apply_approved_simulator_plan, select_incident_route],
+        workflows=[IncidentWorkflow, ManualInvestigationWorkflow],
+        activities=[inspect_incident_read_only, project_incident_status, apply_approved_simulator_plan,
+                    select_incident_route, run_manual_investigation],
         interceptors=[RedactActivityFailures()],
         max_concurrent_workflow_tasks=settings.worker_workflow_slots,
         max_concurrent_activities=settings.worker_activity_slots,

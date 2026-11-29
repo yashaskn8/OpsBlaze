@@ -93,3 +93,15 @@ class IncidentWorkflow:
             return final_state
         await project("NEEDS_REVIEW")
         return "NEEDS_REVIEW"
+
+
+@workflow.defn
+class ManualInvestigationWorkflow:
+    """One version-fenced observation with no proposal or effect authority."""
+
+    @workflow.run
+    async def run(self, tenant_id: str, incident_id: str, intent_id: int) -> str:
+        return await workflow.execute_activity(
+            "run_manual_investigation", args=[tenant_id, incident_id, intent_id],
+            start_to_close_timeout=ACTIVITY_TIMEOUT, retry_policy=RETRIES,
+        )
