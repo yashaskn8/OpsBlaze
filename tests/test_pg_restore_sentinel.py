@@ -6,7 +6,7 @@ from uuid import uuid4
 import pytest
 
 from backend.workers.dispatcher import workflow_id
-from scripts.pg_restore_smoke import validate_pending_restore
+from scripts.pg_restore_smoke import require_clean_restored_start, validate_pending_restore, verify
 
 
 def pending_fixture():
@@ -83,3 +83,32 @@ def test_restore_check_does_not_mutate_any_record():
     validate_pending_restore(row, expected)
     assert row == saved[0]
     assert expected == saved[1]
+
+
+@pytest.mark.parametrize("observed_id,reasons,truncated", [
+    (42, [], False),
+    (None, [], False),
+    (43, [], False),
+    (42, ["TEMPORAL_HISTORY_UNAVAILABLE_OR_UNKNOWN"], False),
+    (42, [], True),
+])
+def test_paired_restore_requires_clean_audit_of_the_restored_start(observed_id, reasons, truncated):
+    findings = [] if observed_id is None else [{"outbox_id": observed_id, "reasons": reasons}]
+    report = {
+        "scanned": len(findings), "findings": findings,
+        "scan_truncated": truncated, "receipt_scan_truncated": False,
+    }
+    if observed_id == 42 and not reasons and not truncated:
+        require_clean_restored_start(report, 42)
+    else:
+        with pytest.raises(AssertionError, match="recovery audit"):
+            require_clean_restored_start(report, 42)
+
+
+@pytest.mark.parametrize("snapshot,started", [(0, 42), (43, 42), (42, None)])
+async def test_restore_rejects_inconsistent_recovery_point_clock(tmp_path, snapshot, started):
+    with pytest.raises(ValueError, match="invalid monotonic snapshot boundary"):
+        await verify(
+            "unused", tmp_path / "manifest", tmp_path / "report",
+            snapshot_quiesced_ns=snapshot, recovery_started_ns=started,
+        )

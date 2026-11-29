@@ -5,10 +5,12 @@ from uuid import uuid4
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from backend.api import app
 from backend.database import get_session
+from backend.models import AdmissionUsage, Incident, OutboxEntry, PolicyAssignment, UIEvent
 from backend.settings import Settings, get_settings
 
 TOKEN = "test-local-token"
@@ -40,6 +42,30 @@ async def api_client(
 
 def headers(tenant: str, **extra: str) -> dict[str, str]:
     return {"X-Tenant-Id": tenant, "X-OpsBlaze-Token": TOKEN, **extra}
+
+
+async def test_outbox_insert_failure_rolls_back_admission_and_returns_retry_guidance(api_client, sessions_fixture):
+    async with sessions_fixture.begin() as session:
+        await session.execute(text("""
+            CREATE TRIGGER reject_start BEFORE INSERT ON outbox
+            BEGIN SELECT RAISE(ABORT, 'internal outbox fault'); END
+        """))
+    request_headers = headers("atomic", **{"Idempotency-Key": "retry-after-failure"})
+    failed = await api_client.post("/v1/incidents", headers=request_headers, json={"target_id": "checkout"})
+    assert failed.status_code == 503
+    assert failed.headers["Retry-After"] == "30"
+    assert "internal outbox fault" not in failed.text
+
+    async with sessions_fixture.begin() as session:
+        for table in (Incident, OutboxEntry, AdmissionUsage, PolicyAssignment, UIEvent):
+            assert await session.scalar(select(func.count()).select_from(table)) == 0
+        await session.execute(text("DROP TRIGGER reject_start"))
+
+    retried = await api_client.post("/v1/incidents", headers=request_headers, json={"target_id": "checkout"})
+    assert retried.status_code == 202
+    async with sessions_fixture() as session:
+        intent, = (await session.scalars(select(OutboxEntry))).all()
+        assert (intent.kind, str(intent.incident_id)) == ("START_WORKFLOW", retried.json()["id"])
 
 
 @pytest.mark.parametrize("streamed", [True, False])

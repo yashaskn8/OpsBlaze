@@ -135,7 +135,11 @@ role, original Temporal run IDs and pending outbox intents. Keep services
 stopped if either backup is absent or the stores disagree.
 
 The CI paired restore rehearsal exercises that boundary with disposable
-data. It verifies workflow history and an outbox retry after both restores.
+data. It verifies workflow history and an outbox retry after both restores,
+then requires the read-only audit to confirm the exact restored start.
+The report measures elapsed recovery time, the upper bound on snapshot age at
+simulated failure, and loss of seeded records. It covers a single quiesced
+synthetic host.
 Running the systemd unit on the supported Linux installation remains a
 separate host acceptance check.
 

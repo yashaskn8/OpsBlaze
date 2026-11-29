@@ -37,6 +37,7 @@ from backend.models import (
 )
 from backend.settings import get_settings
 from backend.workers.dispatcher import deliver_intent, dispatch_once, workflow_id
+from backend.workers.recovery_audit import audit_exit_code, audit_recovery_consistency
 
 
 def validate_pending_restore(
@@ -66,6 +67,11 @@ def validate_pending_restore(
         or found[8] != expected["workflow_id"]
     ):
         raise AssertionError("pending outbox replay state changed during restore")
+
+
+def require_clean_restored_start(report: dict, outbox_id: int) -> None:
+    if audit_exit_code(report) != 0 or [finding["outbox_id"] for finding in report["findings"]] != [outbox_id]:
+        raise AssertionError("read-only recovery audit did not confirm the restored start")
 
 
 def require_ephemeral_ci(phase: str) -> str:
@@ -125,7 +131,7 @@ async def seed(
             pending_outbox_id = await conn.scalar(
                 insert(OutboxEntry).values(
                     incident_id=pending_id, kind="START_WORKFLOW", attempt=2,
-                    available_at=available_at, payload=None,
+                    created_at=available_at, available_at=available_at, payload=None,
                 ).returning(OutboxEntry.id)
             )
             # An unresolved receipt must never be upgraded to a successful
@@ -208,10 +214,14 @@ async def seed(
 async def verify(
     database_url: str, manifest_path: Path, output: Path,
     temporal_store: Path | None = None, temporal_cli: str | None = None,
-    *, recovery_started_ns: int | None = None,
+    *, recovery_started_ns: int | None = None, snapshot_quiesced_ns: int | None = None,
 ) -> None:
     if recovery_started_ns is not None and not 0 < recovery_started_ns <= monotonic_ns():
         raise ValueError("invalid monotonic recovery start")
+    if snapshot_quiesced_ns is not None and (
+        recovery_started_ns is None or not 0 < snapshot_quiesced_ns <= recovery_started_ns
+    ):
+        raise ValueError("invalid monotonic snapshot boundary")
     record = json.loads(manifest_path.read_text(encoding="utf-8"))
     tenant = record["tenant"]
     incident_id = UUID(record["incident_id"])
@@ -461,6 +471,11 @@ async def verify(
                     assert outbox.attempt == 3 and outbox.delivered_at is not None, "restored outbox was not acknowledged"
                     assert outbox.dead_lettered_at is None
                 assert (await handle.describe()).run_id == before.run_id, "recovery created a duplicate Temporal run"
+                start_id = record["pending_outbox_id"]
+                audit = await audit_recovery_consistency(
+                    sessions, env.client, stale_seconds=1, after_id=start_id - 1, through_id=start_id,
+                )
+                require_clean_restored_start(audit, start_id)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps({
             "result": "PASS",
@@ -468,6 +483,10 @@ async def verify(
             "source_commit": os.environ.get("GITHUB_SHA", ""),
             "recovery_elapsed_ms": (
                 None if recovery_started_ns is None else (monotonic_ns() - recovery_started_ns) // 1_000_000
+            ),
+            "recovery_point_age_upper_bound_ms": (
+                (recovery_started_ns - snapshot_quiesced_ns + 999_999) // 1_000_000
+                if snapshot_quiesced_ns is not None and recovery_started_ns is not None else None
             ),
             "loss_of_verified_sentinels": 0,
             "measurement_scope": "single-host recovery from a quiesced synthetic snapshot",
@@ -486,6 +505,7 @@ async def verify(
             "pending_still_undelivered": not paired,
             "pending_undelivered_before_reconciliation": True,
             "temporal_history_restored": paired,
+            "restored_start_read_only_audit": "PASS" if paired else None,
             "restored_outbox_acknowledged_without_duplicate_workflow": paired,
             "pending_workflow_identity_stable": True,
             "pending_temporal_start_hidden_from_projector": True,
@@ -511,6 +531,7 @@ def main() -> None:
     parser.add_argument("--temporal-store", type=Path)
     parser.add_argument("--temporal-cli", help="existing official Temporal CLI executable for disposable testing")
     parser.add_argument("--recovery-started-ns", type=int, help="same-host monotonic time before restore")
+    parser.add_argument("--snapshot-quiesced-ns", type=int, help="same-host monotonic time before taking the quiesced backup")
     args = parser.parse_args()
     url = require_ephemeral_ci(args.phase)
     if args.phase == "seed":
@@ -519,7 +540,7 @@ def main() -> None:
         if args.output is None:
             parser.error("--output is required for verify")
         asyncio.run(verify(url, args.manifest, args.output, args.temporal_store, args.temporal_cli,
-                           recovery_started_ns=args.recovery_started_ns))
+                           recovery_started_ns=args.recovery_started_ns, snapshot_quiesced_ns=args.snapshot_quiesced_ns))
 
 
 if __name__ == "__main__":
