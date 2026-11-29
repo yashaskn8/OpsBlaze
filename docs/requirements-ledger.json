@@ -18,7 +18,7 @@
     "OB-B1-08a": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
         "scripts/pg_restore_smoke.py",
         "scripts/projector_grants.sql",
@@ -26,13 +26,13 @@
         "deploy/systemd/opsblaze-temporal-community.service",
         "migrations"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Native paired recovery completed in 1173 ms with both stores restored and zero loss of verified sentinels. Independent host recovery and time-based RPO remain open. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907948"
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "Linux paired PostgreSQL and Temporal recovery passed in 1.128 seconds with zero loss of verified sentinels from a quiesced snapshot. Multi-host recovery and measured time-based RPO are pending. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363258197"
     },
     "OB-X-02": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
         "scripts/pg_restore_smoke.py",
         "scripts/projector_grants.sql",
@@ -40,8 +40,8 @@
         "deploy/systemd/opsblaze-temporal-community.service",
         "migrations"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Native paired recovery completed in 1173 ms with both stores restored and zero loss of verified sentinels. Independent host recovery and time-based RPO remain open. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907948"
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "Linux paired PostgreSQL and Temporal recovery passed in 1.128 seconds with zero loss of verified sentinels from a quiesced snapshot. Multi-host recovery and measured time-based RPO are pending. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363258197"
     },
     "OB-X-04": {
       "profile": "community",
@@ -79,13 +79,13 @@
     },
     "SH-REL-05": {
       "profile": "community",
-      "verification": "LOCALLY_VERIFIED",
-      "commit": "01afb3656d7acec8ad096fd1bf9130e07e79538d",
+      "verification": "CI_VERIFIED",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
         ".github/workflows/ci.yml"
       ],
-      "environment": "GitHub-hosted provenance verified with GitHub CLI on Windows",
-      "evidence": "The archive from CI run 46049377476 verifies against the exact repository, workflow, main ref, source commit and artifact SHA-256."
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "The fresh runner verified GitHub provenance for main, the exact source and the archive before installation. Archive SHA-256 238d9620d0baec0c5106bd034db7a6927cdb9deaf5c4540a19b61045c17a0694. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141364028334"
     },
     "SH-REL-06": {
       "profile": "community",
@@ -159,22 +159,22 @@
     },
     "SH-DAT-01": {
       "profile": "community",
-      "verification": "LOCALLY_VERIFIED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "verification": "CI_VERIFIED",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
-        "docs/engineering/postgres-fields.csv",
         "docs/engineering/DATA_INVENTORY.md",
+        "docs/engineering/postgres-fields.csv",
         "backend/models.py",
         "migrations",
         "tests/test_data_inventory.py"
       ],
-      "environment": "Windows native development checkout",
-      "evidence": "All 446 entries matched both the ORM and migrated PostgreSQL 16.16 public schema, including the Alembic revision column. Rows specify classification and lifecycle."
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "The PostgreSQL CI XML lists the test comparing the imported data inventory against the migrated public schema. The 446 entries passed the ORM and live schema checks. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363258197"
     },
     "SH-DAT-03": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
         "scripts/pg_restore_smoke.py",
         "scripts/projector_grants.sql",
@@ -182,50 +182,48 @@
         "deploy/systemd/opsblaze-temporal-community.service",
         "migrations"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Native paired recovery completed in 1173 ms with both stores restored and zero loss of verified sentinels. Independent host recovery and time-based RPO remain open. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907948"
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "Linux paired PostgreSQL and Temporal recovery passed in 1.128 seconds with zero loss of verified sentinels from a quiesced snapshot. Multi-host recovery and measured time-based RPO are pending. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363258197"
     },
     "SH-OPS-04": {
       "profile": "community",
       "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
         "deploy/systemd",
         "scripts/check_native_services.py",
         "tests/test_native_services.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The enforced source audit passed and recorded exposure for all seven units. Six scored 3.9 and maintenance scored 5.0. Provisioned unit execution remains tracked separately. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907956"
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "All seven unit resource policies passed and the Linux job recorded exposure scores. Six units scored 3.9 and the maintenance unit scored 5.0. Supervised boot remains separate. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363258169"
     },
     "SH-UX-01": {
       "profile": "community",
-      "verification": "LOCALLY_VERIFIED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "verification": "CI_VERIFIED",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
         "frontend/src",
         "frontend/tests/packaged-accessibility.mjs",
         "frontend/tests/workbench_server.py",
         "frontend/package-lock.json",
-        "backend/community.py",
-        "backend/release_profile.py"
+        "backend/community.py"
       ],
-      "environment": "Isolated Chrome on Windows, built Community console and disposable SQLite",
-      "evidence": "Ten axe scans across five admitted-incident workspaces at 1280 and 320 CSS px reported zero serious or critical violations. Candidate Linux CI now executes the same test."
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "The Linux browser job ran ten axe checks over five packaged workspaces at 1280 and 320 CSS px with zero serious or critical violations. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363258162"
     },
     "SH-UX-04": {
       "profile": "community",
-      "verification": "LOCALLY_VERIFIED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "verification": "CI_VERIFIED",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
         "frontend/src",
         "frontend/tests/packaged-accessibility.mjs",
-        "frontend/tests/workbench_server.py",
         "frontend/package-lock.json",
         "backend/community.py",
         "backend/release_profile.py"
       ],
-      "environment": "Isolated Chrome on Windows, built Community console and disposable SQLite",
-      "evidence": "The scope notice stays visible across five workspaces at both widths. The same loopback server reports simulator_only in release-profile metadata."
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "The packaged browser test verified the simulator scope notice in all five workspaces at both widths against the same server's scope metadata. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363258162"
     },
     "SH-UX-05": {
       "profile": "community",
@@ -258,18 +256,17 @@
     },
     "SH-TST-04": {
       "profile": "community",
-      "verification": "LOCALLY_VERIFIED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "verification": "CI_VERIFIED",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
         "frontend/src",
         "frontend/tests/packaged-accessibility.mjs",
         "frontend/tests/workbench_server.py",
         "frontend/package-lock.json",
-        "backend/community.py",
-        "backend/release_profile.py"
+        "backend/community.py"
       ],
-      "environment": "Isolated Chrome on Windows, built Community console and disposable SQLite",
-      "evidence": "Browser tests use the built frontend and shared Community launcher routes. They verify an admitted incident through the real API and disposable database, with missing and incorrect credentials denied."
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "The Linux browser test of the production bundle admits a synthetic incident through the keyboard and verifies the stored result through the real API. The package verification job separately checks a simulator recovery. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363258162"
     },
     "SH-ARC-02": {
       "profile": "community",
@@ -819,22 +816,23 @@
     },
     "SH-REL-04": {
       "profile": "community",
-      "verification": "LOCALLY_VERIFIED",
-      "commit": "77f182b0ad2f4b91b315b00486d657a1214c81d6",
+      "verification": "CI_VERIFIED",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
         "scripts/release_sbom.py",
         "tests/test_release_sbom.py",
         "requirements-runtime.lock",
         "frontend/package-lock.json"
       ],
-      "environment": "GitHub-hosted release artifact tested on Windows",
-      "evidence": "The prior candidate supplies the CycloneDX inventory and includes its checksum beside the exact wheel and frontend archive. The inventory schema and dependency parity regressions passed. https://github.com/yashaskn8/OpsBlaze/actions/runs/46240109764"
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "The signed archive and its standalone CycloneDX inventory share the manifest-listed digest. Schema validation and lock parity tests passed. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363837437"
     },
     "SH-REL-07": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "77f182b0ad2f4b91b315b00486d657a1214c81d6",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
       "covered_paths": [
+        "scripts/verify_community_candidate.py",
         "backend",
         "migrations",
         "pyproject.toml",
@@ -842,8 +840,8 @@
         "frontend/src",
         "frontend/package-lock.json"
       ],
-      "environment": "Windows 11 clean extraction and new Python 3.12 venv, PostgreSQL 16.16 and local Temporal",
-      "evidence": "The prior GitHub archive (d2eedaeef88a6e3ed7ec53da7c573851f652bbf590c1375e650236761b13e0d6) completed migrations, readiness, anonymous refusal, separate reviewer and an authorized simulator recovery. Fresh Linux runner qualification belongs to the next candidate. https://github.com/yashaskn8/OpsBlaze/actions/runs/46240109764"
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "Fresh Ubuntu 24.04 runner installed the signed archive, migrated a native PostgreSQL 16.16 database, checked health and identity refusals, and completed a native Temporal simulator recovery in 7.068 seconds. Independently provisioned Windows-host qualification remains pending. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141364028334"
     },
     "SH-ARC-01": {
       "profile": "community",
@@ -870,6 +868,32 @@
       ],
       "environment": "Local review and passing focused tests on the candidate checkout",
       "evidence": "The tracked-secret check passed over all 341 tracked repository paths. The workflow runs the same check before package creation."
+    },
+    "SH-REL-03": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
+      "covered_paths": [
+        "requirements-build.lock",
+        "requirements-runtime.lock",
+        "pyproject.toml",
+        ".github/workflows/ci.yml"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "The release build enforced hashes for both lock files. The fresh runner installed archived runtime inputs with hashes and passed pip check. A local dry-run refused an intentionally incorrect wheel hash. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141364028334"
+    },
+    "SH-SEC-02": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/docs_ui.py",
+        "backend/community.py",
+        "tests/test_openapi_contract.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
+      "evidence": "Exact-commit HTTP tests verify browser policy, security headers, HTTPS and error responses. The clean install verifies restrictive frame ancestry on the packaged HTML. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363258261"
     }
   },
   "release_profiles": {

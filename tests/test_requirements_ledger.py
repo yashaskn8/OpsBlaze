@@ -222,3 +222,46 @@ def test_candidate_checklist_accounts_for_each_row_and_distinguishes_historical_
     assert commit in rendered and "HISTORICAL_ONLY" in rendered
     assert sum(report["omega"]["candidate_evidence_counts"].values()) == len(ids)
     assert report["omega"]["community"]["accepted"] == 0
+    assert all(f"**{gate}**" in rendered for gate in report["community"]["gates"])
+    assert all(f"**{gate}**" in rendered for gate in report["enterprise"]["gates"])
+    assert "Spoken screen-reader verification deferred to UI redesign." in rendered
+    assert "USER_AUTHORIZED_SCOPE_EXCLUSION" in rendered
+    rows = {r["id"]: r for r in report["omega"]["requirements"]}
+    blocks = re.findall(r"^- \[ \] \*\*([\w-]+)\*\* .*?\n((?:  - .*\n)*)", rendered, re.M)
+    assert len(blocks) == len(ids)
+    for row_id, body in blocks:
+        row = rows[row_id]
+        for label in ("Required positive evidence", "Required negative evidence", "Reviewer requirement",
+                      "Source", "Implementation references", "Runtime consumers", "Test references",
+                      "Historical evidence", "Remaining evidence"):
+            assert f"  - {label}:" in body, (row_id, label)
+        for reference in row["implementation_reference"] + row["test_reference"]:
+            assert reference in body, (row_id, reference)
+
+
+def test_executed_test_index_must_match_the_candidate_and_scope(tmp_path, monkeypatch, capsys):
+    import pytest
+    from scripts import release_requirements as candidate
+
+    commit = "b" * 40
+    report = {"source_commit": commit, "requirements": [], "omega": {
+        "requirements": [{"id": "B1"}, {"id": "SH-REL-01"}], "exclusions": {"SH-REL-01": "excluded"},
+    }}
+    monkeypatch.setattr(candidate, "release_requirements", lambda *args: report.copy())
+    index_file = tmp_path / "executed.json"
+    monkeypatch.setattr(sys, "argv", ["release_requirements.py", "--source-commit", commit,
+                                     "--executed-tests", str(index_file)])
+    for index in (
+        {"source_commit": "a" * 40, "rows": {"B1": {}}},
+        {"source_commit": commit, "rows": {"B1": {}, "SH-REL-01": {}}},
+    ):
+        index_file.write_text(json.dumps(index), encoding="utf-8")
+        with pytest.raises(SystemExit) as failure:
+            candidate.main()
+        assert failure.value.code == 2
+        assert "must match" in capsys.readouterr().err
+    index = {"source_commit": commit, "suites": [],
+             "rows": {"B1": {"executed_python_references": {}, "other_or_unconfirmed_references": []}}}
+    index_file.write_text(json.dumps(index), encoding="utf-8")
+    candidate.main()
+    assert json.loads(capsys.readouterr().out)["executed_test_index"] == index
