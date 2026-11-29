@@ -101,6 +101,7 @@ async def test_investigation_refresh_bounds_history_and_redacts_foreign_refs(ses
     ("FAILED", "UNCONFIRMED", "other", None),
     ("FAILED", "INVALID_RESPONSE", "own", "INVALID_RESPONSE"),
     ("FAILED", "BUDGET_EXCEEDED", "own", "BUDGET_EXCEEDED"),
+    ("FAILED", "PROVIDER_TIMEOUT", "own", "PROVIDER_TIMEOUT"),
     ("SKIPPED", "CONTEXT_UNAVAILABLE", "own", "CONTEXT_UNAVAILABLE"),
     ("SKIPPED", "BUDGET_DENIED", "own", "BUDGET_DENIED"),
 ])

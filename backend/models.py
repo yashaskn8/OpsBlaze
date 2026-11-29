@@ -870,6 +870,8 @@ class ModelAdvisory(Base):
     reason_code: Mapped[str | None] = mapped_column(String(32))
     tokens_reserved: Mapped[int] = mapped_column(Integer, nullable=False)
     tokens_used: Mapped[int] = mapped_column(Integer, nullable=False)
+    request_metadata: Mapped[dict | None] = mapped_column(JSON)
+    response_metadata: Mapped[dict | None] = mapped_column(JSON)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )

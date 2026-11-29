@@ -1,6 +1,7 @@
 """Provider wire contracts pinned by the router. Neither protocol executes a tool."""
 
 import json
+from hashlib import sha256
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -17,11 +18,12 @@ class ReadOnlyAdvice(BaseModel):
     reason_code: Literal["NEED_VERSION", "INSUFFICIENT_EVIDENCE"]
 
 
-async def request_advice(client, model: str, revision: str):
+def _request_options(revision: str) -> dict:
+    limits = {"max_output_tokens": MAX_OUTPUT_TOKENS, "store": False}
     if revision == STRUCTURED_V1:
-        return await client.responses.parse(
-            model=model,
-            input=[
+        return {
+            **limits,
+            "input": [
                 {"role": "system", "content": (
                     "Choose only a read-only simulator version observation "
                     "or abstain. Never propose code, credentials, URLs, "
@@ -33,15 +35,15 @@ async def request_advice(client, model: str, revision: str):
                     "If insufficient evidence, abstain."
                 )},
             ],
-            text_format=ReadOnlyAdvice, max_output_tokens=MAX_OUTPUT_TOKENS, store=False,
-        )
+            "text_format": ReadOnlyAdvice.model_json_schema(),
+        }
     if revision != TOOLS_V2:
         raise ValueError("unknown advisory protocol")
-    return await client.responses.create(
-        model=model,
-        instructions="Choose one read-only next step. Abstain if evidence is insufficient.",
-        input="Fresh simulator health observation: healthy=false.",
-        tools=[
+    return {
+        **limits,
+        "instructions": "Choose one read-only next step. Abstain if evidence is insufficient.",
+        "input": "Fresh simulator health observation: healthy=false.",
+        "tools": [
             {"type": "function", "name": name, "description": description, "strict": True,
              "parameters": {"type": "object", "properties": {}, "required": [],
                             "additionalProperties": False}}
@@ -50,9 +52,22 @@ async def request_advice(client, model: str, revision: str):
                 ("abstain", "Stop the investigation and ask for human review."),
             )
         ],
-        tool_choice="required", parallel_tool_calls=False,
-        max_output_tokens=MAX_OUTPUT_TOKENS, store=False,
-    )
+        "tool_choice": "required", "parallel_tool_calls": False,
+    }
+
+
+def advisory_request_digest(revision: str) -> str:
+    """Fingerprint the app-owned prompt, schema and decoding options."""
+    encoded = json.dumps(_request_options(revision), sort_keys=True, separators=(",", ":")).encode()
+    return sha256(encoded).hexdigest()
+
+
+async def request_advice(client, model: str, revision: str):
+    options = _request_options(revision)
+    if revision == STRUCTURED_V1:
+        options["text_format"] = ReadOnlyAdvice
+        return await client.responses.parse(model=model, **options)
+    return await client.responses.create(model=model, **options)
 
 
 def decode_advice(response, revision: str) -> ReadOnlyAdvice:

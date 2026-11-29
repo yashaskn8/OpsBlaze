@@ -470,7 +470,7 @@ jobs:
           cd package
           ../candidate-venv/bin/python scripts/verify_community_candidate.py \
             --source-commit "$GITHUB_SHA" --archive "../candidate/opsblaze-$GITHUB_SHA.tar.gz" \
-            --output ../candidate-install-evidence.json
+            --output ../candidate-install-evidence.json --measure-restart
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: candidate-install-evidence

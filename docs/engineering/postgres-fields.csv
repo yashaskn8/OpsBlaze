@@ -255,6 +255,8 @@ model_advisory,next_probe,derived,database
 model_advisory,reason_code,derived,database
 model_advisory,tokens_reserved,operational,database
 model_advisory,tokens_used,derived,database
+model_advisory,request_metadata,derived,database
+model_advisory,response_metadata,operational,database
 model_advisory,created_at,operational,database
 model_token_window,tenant_id,personal,budget_window
 model_token_window,window_start,operational,budget_window

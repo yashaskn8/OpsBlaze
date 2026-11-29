@@ -235,6 +235,7 @@ async def inspect(
     *,
     advisory_model: str | None = None,
     advisory_revision: str = STRUCTURED_V1,
+    advisory_client=None,
     reuse_legacy_advice: bool = False,
     max_elapsed_seconds: float = DEFAULT_MAX_INVESTIGATION_SECONDS,
     allow_memory: bool = True,
@@ -335,7 +336,7 @@ async def inspect(
     advice = None
     if advisory_model is not None or reuse_legacy_advice:
         advice = await advise_after_unhealthy(
-            sessions, tenant_id, incident_id, model_id=advisory_model, cache_only=reuse_legacy_advice,
+            sessions, tenant_id, incident_id, advisory_client, model_id=advisory_model, cache_only=reuse_legacy_advice,
             revision=advisory_revision,
         )
     model_id = advice.model_id if advice else "deterministic-baseline-v1"
