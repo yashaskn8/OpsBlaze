@@ -68,11 +68,11 @@ jobs:
       - name: Unit and API tests with coverage gate
         run: |
           mkdir -p ci-artifacts
-          python -m pytest -q -p scripts.required_tests --junitxml=ci-artifacts/backend-tests.xml --cov=backend --cov-branch --cov-report=term-missing --cov-report=xml:ci-artifacts/coverage.xml --cov-fail-under=75
+          python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$GITHUB_SHA" --junitxml=ci-artifacts/backend-tests.xml --cov=backend --cov-branch --cov-report=term-missing --cov-report=xml:ci-artifacts/coverage.xml --cov-fail-under=75
       - name: Synthetic local capacity report
         run: python -m backend.benchmarks.local_capacity --output ci-artifacts/local-capacity.json
       - name: Offline advisory SDK wire contract
-        run: python -m pytest -q -p scripts.required_tests --junitxml=ci-artifacts/advisory-sdk.xml tests/advisory_sdk_contract.py
+        run: python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$GITHUB_SHA" --junitxml=ci-artifacts/advisory-sdk.xml tests/advisory_sdk_contract.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -155,7 +155,7 @@ jobs:
         run: |
           test -s dist/index.html
           test -n "$(find dist/assets -type f -name '*.js' -print -quit)"
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a # v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
       - name: Install disposable workbench and browser
@@ -187,7 +187,7 @@ jobs:
       - name: Native integration and synthetic history replay
         env:
           OPSBLAZE_SYNTHETIC_REPLAY_ARCHIVE: ${{ runner.temp }}/opsblaze-synthetic-replay
-        run: python -m pytest -q -p scripts.required_tests -o addopts= -m "integration and not pg_e2e"
+        run: python -m pytest -q -p scripts.required_tests -o addopts= -o "junit_suite_name=$GITHUB_SHA" -m "integration and not pg_e2e" --junitxml=temporal-reports/native-temporal.xml
       - name: Check out pinned synthetic replay baseline
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -205,7 +205,13 @@ jobs:
       - name: Resume active baseline workflows on the candidate worker
         env:
           OPSBLAZE_RESTART_BASELINE: ${{ github.workspace }}/replay-baseline
-        run: python -m pytest -q -p scripts.required_tests -o addopts= -m integration tests/test_temporal_worker_restart.py
+        run: python -m pytest -q -p scripts.required_tests -o addopts= -o "junit_suite_name=$GITHUB_SHA" -m integration --junitxml=temporal-reports/candidate-resume.xml tests/test_temporal_worker_restart.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: temporal-test-evidence
+          path: temporal-reports/*.xml
+          if-no-files-found: error
+          retention-days: 30
       - name: Replay pinned-source histories against the candidate
         env:
           PRIOR_REPLAY_ARCHIVE: ${{ runner.temp }}/opsblaze-prior-replay
@@ -260,7 +266,13 @@ jobs:
       - name: Disposable adapter conformance
         run: python -m backend.adapters.conformance
       - name: Native PG and Temporal integration
-        run: python -m pytest -q -p scripts.required_tests -o addopts= -m pg_e2e
+        run: python -m pytest -q -p scripts.required_tests -o addopts= -o "junit_suite_name=$GITHUB_SHA" -m pg_e2e --junitxml=native-postgres.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: postgres-test-evidence
+          path: native-postgres.xml
+          if-no-files-found: error
+          retention-days: 30
       - name: Paired native PostgreSQL and Temporal restore rehearsal (simulator only)
         run: |
           set -euo pipefail
@@ -341,6 +353,7 @@ jobs:
       contents: read
       id-token: write
       attestations: write
+      actions: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -354,6 +367,11 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: "*-test-evidence"
+          merge-multiple: true
+          path: test-evidence
       - name: Build Python distribution and frontend
         run: |
           python -m pip install --require-hashes --only-binary=:all: -r requirements-build.lock
@@ -382,6 +400,8 @@ jobs:
           python -m backend.release_profile "$GITHUB_SHA" > release/staging/RELEASE_PROFILE.json
           python scripts/release_requirements.py --source-commit "$GITHUB_SHA" > release/staging/REQUIREMENT_ACCEPTANCE.json
           python scripts/release_requirements.py --source-commit "$GITHUB_SHA" --checklist > release/staging/OPSBLAZE_CHECKLIST.md
+          python scripts/index_ci_evidence.py --source-commit "$GITHUB_SHA" --reports test-evidence \
+            --output release/staging/OPSBLAZE_EXECUTED_TESTS.json
           printf '%s\n' "$GITHUB_SHA" > release/staging/SOURCE_COMMIT
           tar -C release/staging -czf "release/opsblaze-${GITHUB_SHA}.tar.gz" .
           (cd release && sha256sum "opsblaze-${GITHUB_SHA}.tar.gz" SBOM.cdx.json > SHA256SUMS)
@@ -399,5 +419,60 @@ jobs:
             release/SHA256SUMS
             release/RELEASE_DECISION.json
             release/SBOM.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
+  install-candidate:
+    name: Clean runner installation and simulator recovery
+    needs: release-candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      attestations: read
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: opsblaze-verified-release-candidate
+          path: candidate
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Verify candidate provenance and install the archived wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          (cd candidate && sha256sum --strict --check SHA256SUMS)
+          archive="$PWD/candidate/opsblaze-$GITHUB_SHA.tar.gz"
+          gh attestation verify "$archive" --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" \
+            --source-ref refs/heads/main --source-digest "$GITHUB_SHA" --deny-self-hosted-runners
+          mkdir package
+          tar -xf "$archive" -C package
+          python -m venv candidate-venv
+          candidate-venv/bin/python -m pip install --require-hashes --only-binary=:all: -r package/requirements-runtime.lock
+          candidate-venv/bin/python -m pip install --no-deps package/python/*.whl
+          candidate-venv/bin/python -m pip check
+      - name: Verify native PostgreSQL and Temporal through the packaged console
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          sudo service postgresql start
+          db="opsblaze_candidate_$GITHUB_RUN_ID"
+          password="$(python -c 'import secrets; print(secrets.token_hex(24))')"
+          echo "::add-mask::$password"
+          printf "CREATE USER opsblaze_candidate LOGIN PASSWORD '%s';\nCREATE DATABASE %s OWNER opsblaze_candidate;\n" \
+            "$password" "$db" | sudo -u postgres psql -v ON_ERROR_STOP=1
+          export OPSBLAZE_DATABASE_URL="postgresql+asyncpg://opsblaze_candidate:$password@127.0.0.1:5432/$db"
+          cd package
+          ../candidate-venv/bin/python scripts/verify_community_candidate.py \
+            --source-commit "$GITHUB_SHA" --archive "../candidate/opsblaze-$GITHUB_SHA.tar.gz" \
+            --output ../candidate-install-evidence.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: candidate-install-evidence
+          path: candidate-install-evidence.json
           if-no-files-found: error
           retention-days: 30
