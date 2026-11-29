@@ -42,6 +42,29 @@ def headers(tenant: str, **extra: str) -> dict[str, str]:
     return {"X-Tenant-Id": tenant, "X-OpsBlaze-Token": TOKEN, **extra}
 
 
+@pytest.mark.parametrize("streamed", [True, False])
+async def test_request_byte_limit_applies_before_incident_admission(api_client, streamed):
+    limit = 64 * 1024
+    message = b'{"target_id":"checkout"}'.ljust(limit)
+
+    async def chunks(data):
+        yield data[:32000]
+        yield data[32000:]
+
+    for suffix, status in [(b" ", 413), (b"", 202)]:
+        data = message + suffix
+        response = await api_client.post(
+            "/v1/incidents", headers=headers("bounded", **{"Idempotency-Key": "body-limit", "Content-Type": "application/json"}),
+            content=chunks(data) if streamed else data,
+        )
+        assert response.status_code == status
+        assert response.headers["x-content-type-options"] == "nosniff"
+        if status == 413:
+            assert response.json()["code"] == "REQUEST_TOO_LARGE"
+            listed = await api_client.get("/v1/incidents", headers=headers("bounded"))
+            assert listed.json() == []
+
+
 @pytest.mark.asyncio
 async def test_isolation_across_snapshot_lists_events_and_lineage(api_client):
     response = await api_client.post(

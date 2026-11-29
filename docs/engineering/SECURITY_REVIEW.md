@@ -20,3 +20,32 @@
 - `npm --prefix frontend audit --omit=dev`: **0 vulnerabilities**.
 - CodeQL Python & JS/TS security scans pass in GitHub Actions CI ([45848362323](https://github.com/yashaskn8/OpsBlaze/actions/runs/45848362323)).
 - **Residual Risks**: Development shared tokens remain non-production credentials; real external IdP (`G1`), external adapter privacy (`G2`), and penetration/backup purge audits (`G6`) remain `BLOCKED`.
+## Community data flows and authorities
+
+```mermaid
+flowchart LR
+  Operator[Operator and reviewer browsers] --> API[Loopback API and workbench]
+  API --> PG[(PostgreSQL)]
+  API --> IdP[Configured enterprise identity issuer]
+  Dispatcher[Outbox dispatcher] --> PG
+  Dispatcher --> Temporal[Temporal service and history store]
+  Temporal --> Worker[Investigation and workflow worker]
+  Worker --> PG
+  Worker --> Advisor[Optional development model provider]
+  Worker --> Simulator[Version-fenced simulator]
+  Simulator --> PG
+  Projector[Restricted experience projector] --> PG
+  Monitor[State-age monitor and retention timer] --> PG
+  Worker --> Collector[Optional trace collector]
+  API --> Collector
+  PG --> Restore[Controlled backup and restore]
+  Temporal --> Restore
+```
+
+| Crossing | Failure or exposure | Trusted control and checklist reference |
+|---|---|---|
+| Browser to API and issuer | Tenant confusion, stale grants or disclosure through browser content | Server-side role and tenant checks, protected review and CSP. SH-SEC-02, OB-P2-08c, G1. |
+| API and dispatcher to durable stores | Duplicate admission, lost start acknowledgement or inconsistent recovery | Atomic outbox, stable workflow identity, paired restore controls. OB-B1-01, OB-B1-08a, G3. |
+| Worker to model and simulator | Exposed evidence, malformed tool output or repeated effects | Fixed outbound data, one reserved request, capability gateway, separate review and fenced receipts. AI-ARC-01, AI-GRD-02, G2. |
+| Projector, retention and metrics consumers | Cross-tenant reads, old consent or sensitive telemetry | Restricted PostgreSQL role, current consent, evidence expiry and allowlisted fields. SH-DAT-01, SH-OPS-01, G6. |
+| Backup operators and external reviewers | Resurrected grants, incomplete restore, unsupported release claims | Post-restore revocation checks and independent release evidence. SH-DAT-02, SH-DAT-03, G3–G6. |

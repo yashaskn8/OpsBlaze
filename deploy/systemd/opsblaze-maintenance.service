@@ -13,6 +13,9 @@ Environment=PYTHONDONTWRITEBYTECODE=1
 ExecStart=/srv/opsblaze/.venv/bin/python -m backend.workers.maintenance
 TimeoutStartSec=15min
 NoNewPrivileges=true
+MemoryMax=1G
+TasksMax=256
+LimitNOFILE=8192
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true

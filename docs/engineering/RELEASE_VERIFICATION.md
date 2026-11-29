@@ -1,5 +1,25 @@
 # Release Verification & Decision Summary
 
+## Community candidate 0.1.0
+
+The source checkpoint `77f182b0ad2f4b91b315b00486d657a1214c81d6` passed all ten Linux CI jobs, including native PostgreSQL, Temporal replay, dependency checks and production artifact assembly. The simulator workbench supports incident admission, read-only investigation, human review, evidence inspection and replay. This checkpoint added pinned model tool calls, evidence validation before spend, accounting for rejected model responses and deadline enforcement on the final probe. [Exact source and CI evidence](https://github.com/yashaskn8/OpsBlaze/actions/runs/46240109764)
+
+External effects and live policy promotion are disabled. Provider-assisted recovery efficacy, multi-host recovery and independent qualification remain open. The Community manual accessibility item requires spoken approvals, rejections, expiry and conflicts. The checklist in subsequent candidate archives records the scope, evidence freshness and acceptance criterion for each of the 268 in-scope rows. [External gates](../production-acceptance-gates.md) · [Model authority and data disclosure](ADVISORY_REGISTER.md)
+
+### Blueprint traceability
+
+On November 29, 2026, the local source PDF matched the SHA-256 in the original audit. Its 112 pages include the 20 capability sections on pages 12–80. Direct comparison confirmed each section heading on the cited opening page. The repository links 176 audit anchors to 193 unique original Omega rows. The appendix material, cross-volume constraints and semantic completeness of the decomposition still require reviewer judgment.
+
+With `pypdf` installed in a verification environment, run `python scripts/check_blueprint_trace.py PATH_TO_ORIGINAL_PDF` to reproduce the digest, section and identity checks. The report prints page ranges and the individual child IDs. The PDF is supplied separately.
+
+Generate the candidate checklist with `python scripts/release_requirements.py --checklist --source-commit FULL_GIT_SHA`. The packaged copy is `OPSBLAZE_CHECKLIST.md`. Engineering evidence can advance verification. Formal acceptance and external G1–G6 predicates have their own fields.
+
+### Candidate support and retirement
+
+The support window for a Community candidate begins with its recorded release and ends when a newer Community candidate supersedes it. The current main branch and latest recorded candidate are eligible for security triage. A security fix normally ships on main and in the next candidate. Planned removals of a documented operator workflow or API receive release-note notice at least 30 days before removal. A security or data-integrity fix can require earlier withdrawal. The release notes name the replacement or recovery path and the maintenance end date when known. [Security policy](../../SECURITY.md)
+
+The Linux CI candidate runs on Ubuntu 24.04 with Python 3.12 and Node 22 and exercises native PostgreSQL and Temporal. The Windows lab uses Python 3.12, PostgreSQL 16.16 and Temporal CLI 1.10.1 with embedded server 1.32.2 for local verification. The locked artifact pins the Temporal Python SDK. Package installation ranges express dependency compatibility. Clean-host verification and version-specific release qualification are still pending. [Python runtime lock](../../requirements-runtime.lock)
+
 ## TITAN-20 v2.0 dual-profile architecture
 
 Design baseline `c88065af312e2d2ea52150e6b47e1e69c9baaed8` passed [all ten Linux CI jobs](https://github.com/yashaskn8/OpsBlaze/actions/runs/46041260659). The original 112-page blueprint and its SHA-256 remain the historical source. The release profile is a statement of supported scope. The existing authentication, tenant isolation, approval grant, adapter and policy-promotion checks remain their own authorities.

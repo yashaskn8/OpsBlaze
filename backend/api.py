@@ -16,6 +16,7 @@ from backend.auth import (
 from backend.database import get_session
 from backend.docs_ui import CONTENT_POLICY, browser_content_policy, register_docs
 from backend.release_profile import release_profile
+from backend.request_limits import RequestBodyLimit
 from backend.routers.operations import register_operations_routes
 from backend.schemas import IncidentCreate, IncidentView
 from backend.services import IdempotencyConflict, RateLimited, admit_incident, find_incident
@@ -33,6 +34,7 @@ app = FastAPI(
     docs_url=None, redoc_url=None,
 )
 register_docs(app)
+app.add_middleware(RequestBodyLimit)
 
 
 @app.middleware("http")

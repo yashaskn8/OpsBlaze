@@ -32,6 +32,9 @@ def alter(root: Path, filename: str, before: str, after: str) -> None:
 
 
 @pytest.mark.parametrize(("name", "old", "new", "signal"), [
+    ("opsblaze-api.service", "MemoryMax=1G", "MemoryMax=infinity", "MemoryMax"),
+    ("opsblaze-temporal-community.service", "TasksMax=256", "TasksMax=infinity", "TasksMax"),
+    ("opsblaze-maintenance.service", "LimitNOFILE=8192", "LimitNOFILE=infinity", "LimitNOFILE"),
     ("opsblaze-projector.service", "User=opsblaze-projector", "User=opsblaze", "User"),
     ("opsblaze-projector.service", "EnvironmentFile=/etc/opsblaze/projector.env",
      "EnvironmentFile=/etc/opsblaze/opsblaze.env", "EnvironmentFile"),

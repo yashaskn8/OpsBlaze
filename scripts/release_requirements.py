@@ -7,6 +7,7 @@ import json
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import sys
 import tarfile
 
 COMMUNITY_GATES = ("C1", "C2", "C3", "C4", "C5", "C6")
@@ -173,6 +174,12 @@ def release_requirements(docs: Path, source_commit: str | None = None) -> dict:
     audit = json.loads((docs / "requirements-audit.json").read_text(encoding="utf-8"))
     ledger = json.loads((docs / "requirements-ledger.json").read_text(encoding="utf-8"))
     profiles = ledger["release_profiles"]
+    predicates = profiles["enterprise"]["gate_predicates"]
+    if set(predicates) != ENTERPRISE_GATES or any(
+        not isinstance(items, list) or not items or not all(isinstance(item, str) and item.strip() for item in items)
+        for items in predicates.values()
+    ):
+        raise ValueError("every Enterprise gate requires explicit evidence predicates")
     community_config = profiles["community"]
     outside = community_config["outside_local_scope"]
     accepted = community_config["accepted_evidence"]
@@ -181,7 +188,19 @@ def release_requirements(docs: Path, source_commit: str | None = None) -> dict:
     anchor_ids = {row["id"] for capability in audit["capabilities"] for row in capability["requirements"]}
     omega = omega_requirements(docs / ledger["omega_atomic_ledger"], anchor_ids, set(capability_gates))
     apply_engineering_evidence(omega, ledger["omega_engineering_evidence"], docs.resolve().parent, source_commit)
-    atomic_status = {row["id"]: row["verification"]["community"] for row in omega["requirements"]}
+    in_scope = [row for row in omega["requirements"] if row["id"] not in omega["exclusions"]]
+    omega["candidate_evidence_counts"] = dict(Counter(
+        row.get("engineering_evidence", {}).get("freshness", "HISTORICAL_ONLY") for row in in_scope
+    ))
+    for profile in PROFILES:
+        omega[profile]["verification"] = dict(Counter(
+            row.get("current_verification", {}).get(profile, row["verification"][profile])
+            for row in in_scope
+        ))
+    atomic_status = {
+        row["id"]: row.get("current_verification", {}).get("community", row["verification"]["community"])
+        for row in in_scope
+    }
     rows = []
     for capability in audit["capabilities"]:
         for row in capability["requirements"]:
@@ -275,20 +294,64 @@ def release_requirements(docs: Path, source_commit: str | None = None) -> dict:
             "applicable": len(rows),
             "blocked": len(rows),
             "release_status": "ENTERPRISE_BLOCKED",
+            "gates": {gate: {"status": "BLOCKED_EXTERNAL_DEPENDENCY", "required_all": items}
+                      for gate, items in predicates.items()},
             "acceptance_source": profiles["enterprise"]["acceptance_source"],
         },
         "requirements": rows,
     }
 
 
+def render_checklist(report: dict) -> str:
+    omega = report["omega"]
+    lines = [
+        "# OpsBlaze candidate checklist", "",
+        (f"Candidate commit `{report['source_commit']}`. "
+        "Boxes track formal acceptance for the declared scope. Engineering checks are recorded separately."),
+        "", (f"Community release: {report['community']['release_status']}. "
+        f"Enterprise release: {report['enterprise']['release_status']}."), "",
+        "The user excluded SH-REL-01. It receives no verification or acceptance credit.",
+        ("HISTORICAL_ONLY identifies imported verification without a candidate evidence record. "
+        "STALE identifies evidence whose covered paths changed or whose history could not be verified."), "",
+    ]
+    for row in omega["requirements"]:
+        if row["id"] in omega["exclusions"]:
+            continue
+        record = row.get("engineering_evidence", {})
+        status = record.get("freshness", "HISTORICAL_ONLY")
+        lines.extend([
+            f"- [ ] **{row['id']}** {row['requirement']}",
+            f"  - Acceptance criterion: {row['acceptance_criterion']}",
+            f"  - Verify: {row['verification_method']}",
+            f"  - Community: {row['applicability']['community']}. Enterprise: {row['applicability']['enterprise']}.",
+            (f"  - Imported verification: Community {row['verification']['community']}, "
+            f"Enterprise {row['verification']['enterprise']}. Candidate evidence: {status}."),
+        ])
+        if record:
+            lines.append(f"  - {record['profile']} evidence at `{record['commit']}` "
+                         f"({record['verification']}): {record['evidence']}")
+        if row["profile_dependencies"]["enterprise"]:
+            lines.append("  - Enterprise dependencies: " + ", ".join(row["profile_dependencies"]["enterprise"]) + ".")
+        if row["id"] in omega["manual_acceptance"]:
+            lines.append("  - Manual acceptance pending.")
+    lines.extend(["", "## External production gates", ""])
+    for gate, rule in report["enterprise"]["gates"].items():
+        lines.append(f"- **{gate}** {rule['status']}")
+        lines.extend(f"  - {item}" for item in rule["required_all"])
+    return "\n".join(lines) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--docs", type=Path, default=Path("docs"))
     parser.add_argument("--summary", action="store_true")
+    parser.add_argument("--checklist", action="store_true", help="print the scoped Markdown candidate checklist")
     parser.add_argument("--source-commit")
     parser.add_argument("--decision", action="store_true", help="emit an artifact-bound release decision")
     parser.add_argument("--artifact", type=Path, help="completed artifact to hash for a release decision")
     args = parser.parse_args()
+    if args.checklist and (not args.source_commit or args.summary or args.decision or args.artifact):
+        parser.error("--checklist requires --source-commit and a standalone report")
     if args.source_commit is not None and FULL_SHA.fullmatch(args.source_commit) is None:
         parser.error("source commit must be a full lowercase Git SHA")
     if args.decision and (not args.source_commit or args.artifact is None):
@@ -296,6 +359,9 @@ def main() -> None:
     if args.artifact is not None and not args.decision:
         parser.error("--artifact requires --decision")
     report = release_requirements(args.docs, args.source_commit)
+    if args.checklist:
+        sys.stdout.buffer.write(render_checklist(report).encode("utf-8"))
+        return
     report["report_kind"] = "requirements_inventory"
     if args.decision:
         if not args.artifact.is_file():

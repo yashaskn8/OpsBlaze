@@ -11,6 +11,7 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from time import monotonic_ns
 from uuid import UUID, uuid4
 
 from alembic.config import Config
@@ -207,7 +208,10 @@ async def seed(
 async def verify(
     database_url: str, manifest_path: Path, output: Path,
     temporal_store: Path | None = None, temporal_cli: str | None = None,
+    *, recovery_started_ns: int | None = None,
 ) -> None:
+    if recovery_started_ns is not None and not 0 < recovery_started_ns <= monotonic_ns():
+        raise ValueError("invalid monotonic recovery start")
     record = json.loads(manifest_path.read_text(encoding="utf-8"))
     tenant = record["tenant"]
     incident_id = UUID(record["incident_id"])
@@ -462,6 +466,11 @@ async def verify(
             "result": "PASS",
             "scope": "synthetic-single-host-postgresql-and-temporal" if paired else "synthetic-single-host-postgresql-only",
             "source_commit": os.environ.get("GITHUB_SHA", ""),
+            "recovery_elapsed_ms": (
+                None if recovery_started_ns is None else (monotonic_ns() - recovery_started_ns) // 1_000_000
+            ),
+            "loss_of_verified_sentinels": 0,
+            "measurement_scope": "single-host recovery from a quiesced synthetic snapshot",
             "migration_revision": head,
             "revocation_rows": 2,
             "identity_revocation_preserved": True,
@@ -501,6 +510,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--temporal-store", type=Path)
     parser.add_argument("--temporal-cli", help="existing official Temporal CLI executable for disposable testing")
+    parser.add_argument("--recovery-started-ns", type=int, help="same-host monotonic time before restore")
     args = parser.parse_args()
     url = require_ephemeral_ci(args.phase)
     if args.phase == "seed":
@@ -508,7 +518,8 @@ def main() -> None:
     else:
         if args.output is None:
             parser.error("--output is required for verify")
-        asyncio.run(verify(url, args.manifest, args.output, args.temporal_store, args.temporal_cli))
+        asyncio.run(verify(url, args.manifest, args.output, args.temporal_store, args.temporal_cli,
+                           recovery_started_ns=args.recovery_started_ns))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+import { setTimeout as delay } from "node:timers/promises";
+import AxeBuilder from "@axe-core/playwright";
+import { chromium } from "playwright";
+
+const fixture = fileURLToPath(new URL("./workbench_server.py", import.meta.url));
+const operator = randomBytes(24).toString("hex");
+const reviewer = randomBytes(24).toString("hex");
+const server = spawn(process.env.OPSBLAZE_TEST_PYTHON || "python", [fixture], {
+  stdio: ["pipe", "pipe", "inherit"], windowsHide: true,
+  env: { ...process.env, OPSBLAZE_LOCAL_TOKEN: operator, OPSBLAZE_REVIEW_TOKEN: reviewer },
+});
+const exited = once(server, "exit");
+const lines = createInterface({ input: server.stdout });
+let browser;
+try {
+  const [line] = await once(lines, "line", { signal: AbortSignal.timeout(20000) });
+  assert.match(line, /^WORKBENCH_PORT=\d+$/);
+  const origin = "http://127.0.0.1:" + line.split("=")[1];
+  const deadline = Date.now() + 15000;
+  let profile;
+  while (!profile && Date.now() < deadline && server.exitCode === null) {
+    try {
+      const response = await fetch(origin + "/release-profile");
+      if (response.ok) profile = await response.json();
+    } catch (error) {
+      if (error.cause?.code !== "ECONNREFUSED") throw error;
+    }
+    if (!profile) await delay(100);
+  }
+  assert.equal(profile?.effect_scope, "simulator_only");
+  assert.equal((await fetch(origin + "/v1/incidents")).status, 422);
+  assert.equal((await fetch(origin + "/v1/incidents", {
+    headers: { "X-Tenant-Id": "demo", "X-OpsBlaze-Token": "invalid-fixture" },
+  })).status, 401);
+  browser = await chromium.launch({ channel: process.env.OPSBLAZE_BROWSER_CHANNEL || undefined });
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const workspaces = [
+    ["Incidents", "Incident operations"], ["Evidence and trace", "Evidence and trace"],
+    ["Queue health", "Queue health"], ["Experience review", "Experience review"], ["Replay lab", "Replay lab"],
+  ];
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(origin);
+    await page.getByLabel("Local API token").fill(operator);
+    const target = `synthetic-target-${width}`;
+    await page.getByLabel("Target ID").fill(target);
+    await page.getByRole("button", { name: "Admit incident" }).press("Enter");
+    await page.getByText("Incident ID", { exact: true }).waitFor();
+    const response = await context.request.get(origin + "/v1/incidents", {
+      headers: { "X-Tenant-Id": "demo", "X-OpsBlaze-Token": operator },
+    });
+    assert.equal(response.status(), 200);
+    assert.ok((await response.json()).some(row => row.target_id === target), "admission must reach the database");
+    for (const [link, title] of workspaces) {
+      const nav = page.getByRole("navigation", { name: "Workbench sections" }).getByRole("link", { name: link, exact: true });
+      await nav.focus();
+      await nav.press("Enter");
+      await page.getByRole("heading", { name: title, level: 1 }).waitFor();
+      assert.equal(await page.getByText("Simulator recovery only", { exact: true }).isVisible(), true, title);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), title);
+      const scan = await new AxeBuilder({ page }).withTags([
+        "wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa",
+      ]).analyze();
+      const failures = scan.violations.filter(v => ["critical", "serious"].includes(v.impact));
+      assert.deepEqual(failures.map(v => [v.id, v.nodes.map(n => n.target)]), [], title);
+      console.log(`${width}px ${title}: scope visible, reflow passed, zero serious/critical axe violations`);
+    }
+  }
+} finally {
+  await browser?.close();
+  lines.close();
+  server.stdin.end();
+  const [code] = await exited;
+  assert.equal(code, 0, "disposable workbench shutdown failed");
+}
