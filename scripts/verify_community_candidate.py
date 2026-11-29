@@ -26,6 +26,9 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 from temporalio.testing import WorkflowEnvironment
 
+WORKLOAD_CONCURRENCY = 20
+WORKLOAD_REFERENCE_WAVES = 50
+
 
 def loopback_port() -> int:
     with socket.socket() as sock:
@@ -159,6 +162,108 @@ async def measure_restart(client, headers, env, target, stack, dispatcher, proce
     }
 
 
+def application_rss_bytes(processes) -> int:
+    pids = [process.pid for process in processes]
+    if sys.platform == "win32":
+        # A Windows virtual environment can start each server through a launcher.
+        pid_list = ",".join(str(pid) for pid in pids)
+        script = (
+            f"$roots = @({pid_list}); "
+            "$children = Get-CimInstance Win32_Process | "
+            "Where-Object { $_.ParentProcessId -in $roots }; "
+            "($roots + @($children.ProcessId)) | Sort-Object -Unique | ForEach-Object { "
+            "(Get-Process -Id $_ -ErrorAction Stop).WorkingSet64 }"
+        )
+        observed = subprocess.check_output(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+            text=True, timeout=15,
+        )
+        return sum(int(line) for line in observed.splitlines())
+    page_size = os.sysconf("SC_PAGE_SIZE")
+    return sum(int(Path(f"/proc/{pid}/statm").read_text().split()[1]) * page_size for pid in pids)
+
+
+async def measure_native_workload(client, headers, url, target, processes, workflow_client, waves: int) -> dict:
+    """Measure a fixed closed-loop workload after one verified simulator recovery."""
+    engine = create_async_engine(url)
+
+    async def database_metrics() -> tuple[int, int]:
+        async with engine.connect() as connection:
+            size = await connection.scalar(text("SELECT pg_database_size(current_database())"))
+            effects = await connection.scalar(text("SELECT count(*) FROM effect_receipt"))
+            return size, effects
+
+    async def require_drain(*, completed: bool):
+        await wait_for(
+            lambda: client.get("/v1/operations/queues", headers=headers),
+            lambda r: r.status_code == 200 and r.json()["pending_outbox"] == 1
+            and (not completed or r.json()["active_incidents"] == 0),
+            "native workload drain", processes=processes,
+        )
+
+    async def admit_and_snapshot() -> tuple[str, float, float]:
+        started = perf_counter()
+        admitted = await client.post("/v1/incidents", json={"target_id": target},
+                                     headers={**headers, "Idempotency-Key": uuid4().hex})
+        admission_ms = (perf_counter() - started) * 1000
+        if admitted.status_code != 202:
+            raise RuntimeError(f"reference workload admission returned HTTP {admitted.status_code}")
+        incident_id = admitted.json()["id"]
+        path = f"/v1/incidents/{incident_id}"
+        started = perf_counter()
+        snapshot = await client.get(path, headers=headers)
+        snapshot_ms = (perf_counter() - started) * 1000
+        if snapshot.status_code != 200 or snapshot.json()["id"] != incident_id:
+            raise RuntimeError(f"reference workload snapshot failed with HTTP {snapshot.status_code}")
+        return incident_id, admission_ms, snapshot_ms
+
+    async def require_handoff(incident_id: str):
+        handle = workflow_client.get_workflow_handle(f"opsblaze/{headers['X-Tenant-Id']}/{incident_id}")
+        # Reach durable completion without adding a tight HTTP polling workload.
+        if await asyncio.wait_for(handle.result(), timeout=45) != "NEEDS_REVIEW":
+            raise RuntimeError("reference healthy-target investigation did not hand off")
+        completed = (await client.get(f"/v1/incidents/{incident_id}", headers=headers)).raise_for_status().json()
+        if completed["status_projection"] != "NEEDS_REVIEW":
+            raise RuntimeError("reference healthy-target handoff was not projected")
+
+    try:
+        await require_drain(completed=True)
+        before_size, before_effects = await database_metrics()
+        rss = [await asyncio.to_thread(application_rss_bytes, processes)]
+        started = perf_counter()
+        results = []
+        for wave in range(waves):
+            batch = await asyncio.gather(*(admit_and_snapshot() for _ in range(WORKLOAD_CONCURRENCY)))
+            await require_drain(completed=False)
+            await asyncio.gather(*(require_handoff(incident_id) for incident_id, _, _ in batch))
+            results.extend(batch)
+            if (wave + 1) % 10 == 0:
+                rss.append(await asyncio.to_thread(application_rss_bytes, processes))
+        await require_drain(completed=True)
+        elapsed_seconds = perf_counter() - started
+        rss.append(await asyncio.to_thread(application_rss_bytes, processes))
+        after_size, after_effects = await database_metrics()
+        if len({item[0] for item in results}) != len(results) or after_effects != before_effects:
+            raise RuntimeError("reference workload produced duplicates or unexpected effects")
+    finally:
+        await engine.dispose()
+
+    count = len(results)
+    admission = sorted(item[1] for item in results)
+    snapshots = sorted(item[2] for item in results)
+    return {
+        "scope": "SINGLE_HOST_HEALTHY_SIMULATOR", "waves": waves, "concurrent_investigations": WORKLOAD_CONCURRENCY,
+        "incidents": count, "elapsed_seconds": round(elapsed_seconds, 3),
+        "incidents_per_minute": round(count * 60 / elapsed_seconds, 3),
+        "admission_p95_ms": round(admission[ceil(0.95 * count) - 1], 3),
+        "snapshot_p95_ms": round(snapshots[ceil(0.95 * count) - 1], 3),
+        "processor": platform.processor() or platform.machine(), "logical_processors": os.cpu_count(),
+        "application_resident_bytes_start": rss[0], "application_resident_bytes_end": rss[-1],
+        "application_resident_bytes_peak_sample": max(rss), "database_bytes_growth": after_size - before_size,
+        "unexpected_effects": 0,
+    }
+
+
 async def verify(args):
     if not __debug__:
         raise RuntimeError("candidate verification requires Python assertions")
@@ -192,6 +297,8 @@ async def verify(args):
     )
     if args.measure_restart:
         env["OPSBLAZE_MAX_ACTIVE_INCIDENTS_PER_TENANT"] = "4"
+    if args.workload_waves:
+        env["OPSBLAZE_ADMISSION_LIMIT_PER_MINUTE"] = str(WORKLOAD_REFERENCE_WAVES * WORKLOAD_CONCURRENCY + 1)
     started = perf_counter()
     for command in (["alembic", "upgrade", "head"], ["alembic", "check"],
                     ["backend.workers.seed_simulator", "--tenant", tenant, "--target", target],
@@ -250,12 +357,16 @@ async def verify(args):
                 handle = temporal.client.get_workflow_handle(f"opsblaze/{tenant}/{incident_id}")
                 assert await asyncio.wait_for(handle.result(), timeout=15) == "VERIFIED"
                 capacity = await measure_restart(client, headers, env, target, stack, processes[1], processes) if args.measure_restart else None
+                workload = await measure_native_workload(
+                    client, headers, env["OPSBLAZE_DATABASE_URL"], target, processes, temporal.client, args.workload_waves,
+                ) if args.workload_waves else None
     print("Readiness, anonymous refusal, separate reviewer and simulator recovery passed", flush=True)
     args.output.write_text(json.dumps({
         "source_commit": source, "artifact_sha256": digest, "result": "PASS",
         "platform": platform.platform(), "python": platform.python_version(),
         "postgresql": postgres, "elapsed_seconds": round(perf_counter() - started, 3),
         "bounded_restart_profile": capacity,
+        "single_host_workload": workload,
         "checks": ["migrations", "schema_drift", "simulator_conformance", "liveness", "readiness", "built_ui",
                    "anonymous_refusal", "reviewer_separation", "durable_simulator_recovery", "verified_postcondition"],
     }, indent=2) + "\n", encoding="utf-8")
@@ -267,7 +378,10 @@ if __name__ == "__main__":
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--temporal-cli")
-    parser.add_argument("--measure-restart", action="store_true", help="measure simulator burst and dispatcher drain")
+    measurement = parser.add_mutually_exclusive_group()
+    measurement.add_argument("--measure-restart", action="store_true", help="measure simulator burst and dispatcher drain")
+    measurement.add_argument("--workload-waves", type=int, choices=range(1, WORKLOAD_REFERENCE_WAVES + 1),
+                             help="measure waves of 20 simulator investigations; use 50 for the 1,000-incident profile")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="opsblaze-candidate-temporal-") as directory:
         args.temporal_store = Path(directory) / "temporal.db"
