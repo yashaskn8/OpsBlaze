@@ -14,11 +14,12 @@ from backend.lineage_projection import replace_evidence_edges
 from backend.probes.gateway import ProbeDenied, invoke_probe
 from backend.plan_proposals import PlanConflict, propose_simulator_plan
 from backend.investigator.advisory import advise_after_unhealthy
+from backend.investigator.advisory_protocol import STRUCTURED_V1
 from backend.investigator.abstain import assess_decision
 
 RUNBOOK_REVISION = "simulator-runbook-v1"
 PROMPT_REVISION_NONE = "none"
-PROMPT_REVISION_ADVISORY = "advisory-readonly-v1"
+PROMPT_REVISION_ADVISORY = STRUCTURED_V1
 DEFAULT_MAX_INVESTIGATION_SECONDS = 30.0
 
 
@@ -233,6 +234,7 @@ async def inspect(
     incident_id: UUID,
     *,
     advisory_model: str | None = None,
+    advisory_revision: str = STRUCTURED_V1,
     reuse_legacy_advice: bool = False,
     max_elapsed_seconds: float = DEFAULT_MAX_INVESTIGATION_SECONDS,
     allow_memory: bool = True,
@@ -334,6 +336,7 @@ async def inspect(
     if advisory_model is not None or reuse_legacy_advice:
         advice = await advise_after_unhealthy(
             sessions, tenant_id, incident_id, model_id=advisory_model, cache_only=reuse_legacy_advice,
+            revision=advisory_revision,
         )
     model_id = advice.model_id if advice else "deterministic-baseline-v1"
     token_used = advice.tokens_used if advice else 0
@@ -345,6 +348,7 @@ async def inspect(
             sessions, incident_id, 1, ids, "MODEL_ADVISORY_ABSTAINED",
             {"simulated_target_unhealthy": 1}, "simulator.health",
             model_id=model_id, token_used=token_used,
+            prompt_version=advisory_revision,
             token_reserved=token_reserved,
             competing_hypotheses=step1_hypotheses,
             elapsed_ms=max(0, int((time.perf_counter() - started) * 1000)),
@@ -356,6 +360,7 @@ async def inspect(
         sessions, incident_id, 1, ids, "NEEDS_SECOND_PROBE",
         {"simulated_target_unhealthy": 1}, "simulator.health",
         model_id=model_id, token_used=token_used,
+        prompt_version=advisory_revision if advice else None,
         token_reserved=token_reserved,
         competing_hypotheses=step1_hypotheses,
         elapsed_ms=max(0, int((time.perf_counter() - started) * 1000)),
@@ -373,10 +378,19 @@ async def inspect(
     except ProbeDenied:
         await assess_decision(sessions, tenant_id, incident_id, 2, ids, handoff_reason="TOOL_BLOCKED")
         return "ABSTAINED"
-    step2_ms = max(0, int((time.perf_counter() - step2_started) * 1000))
+    observed_at = time.perf_counter()
+    step2_ms = max(0, int((observed_at - step2_started) * 1000))
     version_id = str(version.evidence_id) if version.evidence_id else None
     if version.evidence_id:
         ids.append(str(version.evidence_id))
+    if observed_at - started > max_elapsed_seconds:
+        await assess_decision(sessions, tenant_id, incident_id, 2, ids, handoff_reason="TOOL_UNAVAILABLE")
+        await write_step(
+            sessions, incident_id, 2, ids, "ABSTAINED_TIMEOUT", {}, "simulator.version",
+            elapsed_ms=step2_ms, lesson_ids=lesson_ids, memory_mode=memory_mode,
+            competing_hypotheses=step1_hypotheses,
+        )
+        return "ABSTAINED"
     assessment = await assess_decision(
         sessions, tenant_id, incident_id, 2, ids,
         handoff_reason=(

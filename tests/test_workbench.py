@@ -99,6 +99,9 @@ async def test_investigation_refresh_bounds_history_and_redacts_foreign_refs(ses
     ("RESERVED", None, "own", None),
     ("FAILED", "untrusted text", "own", "UNKNOWN"),
     ("FAILED", "UNCONFIRMED", "other", None),
+    ("FAILED", "INVALID_RESPONSE", "own", "INVALID_RESPONSE"),
+    ("FAILED", "BUDGET_EXCEEDED", "own", "BUDGET_EXCEEDED"),
+    ("SKIPPED", "CONTEXT_UNAVAILABLE", "own", "CONTEXT_UNAVAILABLE"),
     ("SKIPPED", "BUDGET_DENIED", "own", "BUDGET_DENIED"),
 ])
 async def test_investigation_only_projects_scoped_typed_fallback(

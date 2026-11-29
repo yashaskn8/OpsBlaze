@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.investigator.advisory import MAX_RESERVE_TOKENS
+from backend.investigator.advisory_protocol import TOOLS_V2
 from backend.lifecycle import UNRESOLVED_EFFECT_STATES
 from backend.memory.lessons import retrieve_active_lessons
 from backend.models import (
@@ -175,6 +176,7 @@ async def select_route(
                 "advisory_model": model,
                 "tenant_token_limit": settings.ai_token_limit_per_minute,
                 "router_version": ROUTER_VERSION,
+                **({"advisory_protocol": TOOLS_V2} if model_id else {}),
                 **(
                     {"strategy_mode": strategy_mode}
                     if strategy_mode != "DEFAULT"
@@ -184,6 +186,7 @@ async def select_route(
             encoded = json.dumps(context, sort_keys=True, separators=(",", ":")).encode()
             digest = hashlib.sha256(encoded).hexdigest()
             persisted_features = {
+                **({"advisory_protocol": TOOLS_V2} if model_id else {}),
                 "risk_band": risk_band,
                 "unresolved_effects_on_target": unresolved_on_target,
                 "disputed_outcomes_on_target": disputed_on_target,

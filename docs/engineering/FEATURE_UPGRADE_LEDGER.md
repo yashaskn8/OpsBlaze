@@ -2,6 +2,19 @@
 
 Summary of implemented architecture improvements, verified invariants, and rejected alternatives across all 20 TITAN-20 capabilities. Detailed pre-Omega increments are also archived in [docs/architecture-improvement-plan.md](../architecture-improvement-plan.md) and [docs/implementation-status.md](../implementation-status.md).
 
+## 2027 engineering priorities
+
+The following decisions use postings and engineering guidance reviewed on November 29, 2026. The postings describe particular roles. The priorities in the right column are project decisions.
+
+| Evidence | Application to OpsBlaze |
+|---|---|
+| OpenAI's 2027 emerging-talent role asks for end-to-end feature ownership, React, Python, relational databases and scaling. [Role](https://openai.com/careers/software-engineer-applied-emerging-talent-%282027%29-san-francisco/) | Follow a user action through the workbench, API, durable state and worker. For an investigation, verify the executed probe, resulting plan or abstention, persisted cost and displayed evidence. |
+| AWS's 2027 database internship includes distributed systems, monitoring and troubleshooting. [Role](https://amazon.jobs/en/jobs/10565667/software-development-engineer-intern-aws-database-2027-us) | Keep PostgreSQL as the authority for admission, reservations, receipts and approvals (B1–B4 and P2). Exercise interrupted work, delayed responses, concurrent decisions and replay against native services. |
+| Microsoft's doctoral research internship describes analyzing context use and tool traces and measuring task success, latency and tokens. [Microsoft Careers](https://careers.microsoft.com/v2/global/en/locations/vancouver.html) | A1–A4 and E7 need a reproducible record of the available actions, trusted context, chosen probe and budget. S1 and E1–E6 already separate learning, comparison and promotion. Run outcome evaluation separately from wire-contract tests. |
+| Anthropic describes selecting high-signal context and evaluating the agent together with its harness. [Context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) · [Agent evaluations](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) | Bind the prompt to a fresh, scoped observation. Reject ambiguous responses, settle observed usage and keep raw model content out of the evidence ledger. P1/P3 expose the durable result. E8 and G2 still govern external adapters. |
+
+The implementation sequence was to pin the provider contract in the existing routing decision, validate context before spending, and exercise downstream execution through the real activity. `tests/advisory_sdk_contract.py` exercises Responses API serialization and decoding with an in-process HTTP transport. `tests/test_advisory_routes.py` exercises cached decisions, both protocol revisions and a probe returning past its deadline. `tests/test_model_advisory.py` exercises accounting when the provider response arrives after another activity has committed fallback. These checks measure software behavior. G4 requires independent effectiveness evidence.
+
 | ID | Feature | Key Implemented Capability & Recent Upgrades | Rejected Alternative & Rationale |
 |---|---|---|---|
 | **B1** | Durable incident workflow | Transactional PG outbox (`START_WORKFLOW`), deterministic `IncidentWorkflow` + pinned replay archive, reconciler | Direct in-API workflow RPC — breaks atomic admission + outbox durability on crash |

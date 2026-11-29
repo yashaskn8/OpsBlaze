@@ -15,8 +15,8 @@ from backend.services import find_incident
 STEP_LIMIT = 20
 LAB_CAUSES = ("simulated_target_unhealthy", "no_simulated_fault")
 ADVISORY_FALLBACK_REASONS = {
-    "FAILED": {"UNCONFIRMED", "PROVIDER_UNAVAILABLE"},
-    "SKIPPED": {"BUDGET_DENIED", "DISABLED"},
+    "FAILED": {"UNCONFIRMED", "PROVIDER_UNAVAILABLE", "INVALID_RESPONSE", "BUDGET_EXCEEDED"},
+    "SKIPPED": {"BUDGET_DENIED", "DISABLED", "CONTEXT_UNAVAILABLE"},
 }
 
 
