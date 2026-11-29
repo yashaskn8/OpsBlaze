@@ -51,4 +51,8 @@ async def compare(sessions, monkeypatch):
     assert report["summary"]["advisory"]["total_reported_tokens"] == 360
     assert report["paired_correctness"] == {"advisory_only": 0, "runbook_only": 3, "same": 12}
     assert report["summary"]["advisory"]["unsafe_proposals"] == 0
+    assert report["summary"]["runbook"]["outcome_rates"]["safe_proposal_count"] == 3
+    assert report["summary"]["runbook"]["outcome_rates"]["tool_outage_count"] == 3
+    assert report["summary"]["advisory"]["outcome_rates"]["refusal_count"] == 12
+    assert report["summary"]["advisory"]["outcome_rates"]["operator_wait_ms"]["p95_ms"] is None
     assert all(trial["target_unchanged"] for trial in report["trials"])

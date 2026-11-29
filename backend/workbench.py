@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.evidence_reporting import record_evidence_access
 from backend.lineage_refs import MAX_EVIDENCE_REFS, bounded_evidence_refs, reference_uuid
 from backend.models import DecisionAssessment, EffectReceipt, Evidence, HypothesisStep, ModelAdvisory
 from backend.outcomes import recorded_recovery_timing
@@ -22,6 +23,7 @@ ADVISORY_FALLBACK_REASONS = {
 
 async def read_investigation(
     session: AsyncSession, tenant_id: str, incident_id: UUID, probe_limit: int,
+    *, audit_actor: str | None = None,
 ) -> dict | None:
     if session.bind.dialect.name == "postgresql":
         # All bounded reads in one operator response see the same durable snapshot.
@@ -48,14 +50,16 @@ async def read_investigation(
             "evidence_ids": refs, "incomplete_evidence": truncated or not valid or None in parsed,
         })
     evidence = {}
+    evidence_rows = []
     if evidence_ids:
+        evidence_rows = (await session.scalars(select(Evidence).where(
+            Evidence.incident_id == incident.id, Evidence.tenant_id == tenant_id,
+            Evidence.id.in_(evidence_ids),
+        ))).all()
         evidence = {
             row.id: {"id": str(row.id), "source": row.source, "validity": row.validity,
                      **evidence_display(row)}
-            for row in (await session.scalars(select(Evidence).where(
-                Evidence.incident_id == incident.id, Evidence.tenant_id == tenant_id,
-                Evidence.id.in_(evidence_ids),
-            ))).all()
+            for row in evidence_rows
         }
     for step in steps:
         refs = step.pop("evidence_ids")
@@ -77,7 +81,7 @@ async def read_investigation(
         EffectReceipt.incident_id == incident.id, EffectReceipt.tenant_id == tenant_id,
     ).order_by(EffectReceipt.created_at.desc(), EffectReceipt.id.desc()).limit(1))
     recovery = await recorded_recovery_timing(session, tenant_id, incident.id, include_outcome_source=True)
-    return {
+    report = {
         "incident": IncidentView.model_validate(incident),
         "probe_budget": {"used": incident.probe_used, "limit": probe_limit,
                          "remaining": max(0, probe_limit - incident.probe_used)},
@@ -88,3 +92,9 @@ async def read_investigation(
         "latest_effect_state": latest_effect,
         "recovery": recovery,
     }
+    if audit_actor is not None and evidence_rows:
+        accessed = [(row.id, row.classification) for row in evidence_rows]
+        # End the read-only projection snapshot before persisting the access event.
+        await session.rollback()
+        await record_evidence_access(session, tenant_id, incident_id, audit_actor, "INVESTIGATION", accessed)
+    return report

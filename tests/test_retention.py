@@ -69,7 +69,7 @@ async def test_evidence_lifecycle_expiry_access_audit_and_abstention(
 ):
     from httpx import ASGITransport, AsyncClient
     from backend.api import app
-    from backend.auth import local_tenant
+    from backend.auth import Principal, get_principal
     from backend.database import get_session
 
     async with sessions_fixture.begin() as session:
@@ -89,7 +89,8 @@ async def test_evidence_lifecycle_expiry_access_audit_and_abstention(
             yield session
 
     monkeypatch.setitem(app.dependency_overrides, get_session, override_session)
-    monkeypatch.setitem(app.dependency_overrides, local_tenant, lambda: "tenant-ev")
+    monkeypatch.setitem(app.dependency_overrides, get_principal,
+                        lambda: Principal("tenant-ev", "fixture-reader", frozenset({"viewer"})))
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         listed = await client.get(f"/v1/incidents/{incident.id}/evidence")
         assert listed.status_code == 200 and len(listed.json()) == 2
@@ -105,6 +106,9 @@ async def test_evidence_lifecycle_expiry_access_audit_and_abstention(
         body = lifecycle_before.json()
         assert (body["total"], body["fresh"], body["expired"]) == (2, 2, 0)
         assert body["access_audit_count"] == 3
+        assert body["citation_coverage"] == {
+            "complete": True, "assertions": 0, "cited_assertions": 0, "uncited_assertions": 0,
+        }
 
     cutoff = datetime.now(timezone.utc) + timedelta(days=31)
     scrubbed = await expire_evidence_payloads(sessions_fixture, now=cutoff)
@@ -132,13 +136,40 @@ async def test_evidence_lifecycle_expiry_access_audit_and_abstention(
     assert assessment.reason == "EXPIRED_EVIDENCE"
 
 
+async def test_lifecycle_reports_uncited_assertions_and_marks_incomplete_coverage(sessions_fixture, monkeypatch):
+    from backend import evidence_reporting
+    from backend.investigator.baseline import write_step
+
+    tenant = "metric-tenant"
+    async with sessions_fixture.begin() as session:
+        session.add(SimulatorTarget(tenant_id=tenant, target_id="checkout", version=1, healthy=False, last_fence=0))
+    async with sessions_fixture() as session:
+        incident = await admit_incident(session, tenant, "coverage", IncidentCreate(target_id="checkout"))
+    probe = await invoke_probe(sessions_fixture, tenant, incident.id, 1, "simulator.health")
+    assert probe.evidence_id
+    await write_step(sessions_fixture, incident.id, 1, [str(probe.evidence_id)], "CONTINUE", {}, "simulator.health")
+    await write_step(sessions_fixture, incident.id, 2, [], "ABSTAIN", {}, "simulator.version")
+
+    async with sessions_fixture() as session:
+        report = await evidence_reporting.read_evidence_lifecycle(session, tenant, incident.id)
+        assert report["stale"] == 0
+        assert report["citation_coverage"] == {
+            "complete": True, "assertions": 2, "cited_assertions": 1, "uncited_assertions": 1,
+        }
+        monkeypatch.setattr(evidence_reporting, "MAX_CITATION_RECORDS", 1)
+        truncated = await evidence_reporting.read_evidence_lifecycle(session, tenant, incident.id)
+        assert truncated["citation_coverage"] == {
+            "complete": False, "assertions": None, "cited_assertions": None, "uncited_assertions": None,
+        }
+
+
 @pytest.mark.parametrize("use_postgres", [False, pytest.param(True, marks=[pytest.mark.integration, pytest.mark.pg_e2e])])
 async def test_expired_evidence_is_unavailable_before_scrub(sessions_fixture, monkeypatch, use_postgres):
     from httpx import ASGITransport, AsyncClient
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
     from backend.api import app
-    from backend.auth import local_tenant
+    from backend.auth import Principal, get_principal
     from backend.database import get_session
     from backend.investigator.baseline import inspect
     from backend.models import Incident, IncidentPlan
@@ -171,7 +202,8 @@ async def test_expired_evidence_is_unavailable_before_scrub(sessions_fixture, mo
                 yield session
 
         monkeypatch.setitem(app.dependency_overrides, get_session, override_session)
-        monkeypatch.setitem(app.dependency_overrides, local_tenant, lambda: tenant)
+        monkeypatch.setitem(app.dependency_overrides, get_principal,
+                            lambda: Principal(tenant, "fixture-reader", frozenset({"viewer"})))
         path = f"/v1/incidents/{incident.id}"
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
             wrappers = ("evidence", "evidence/page", "investigation", f"lineage/record/evidence/{evidence_id}")
@@ -189,6 +221,12 @@ async def test_expired_evidence_is_unavailable_before_scrub(sessions_fixture, mo
         async with sessions() as session:
             unswept = await session.get(Evidence, evidence_id)
             assert unswept.validity == "VALID" and unswept.redacted_excerpt == '{"healthy":false}'
+            audit = (await session.scalars(select(EvidenceAccessAudit).where(
+                EvidenceAccessAudit.evidence_id == evidence_id, EvidenceAccessAudit.tenant_id == tenant,
+            ))).all()
+            assert {(item.actor, item.action) for item in audit} == {
+                ("fixture-reader", action) for action in ("LIST", "PAGE", "INVESTIGATION", "DETAIL")
+            }
     finally:
         if engine:
             await engine.dispose()

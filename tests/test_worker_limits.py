@@ -49,3 +49,4 @@ async def test_real_worker_startup_receives_configured_slot_limits(monkeypatch):
     assert seen["max_concurrent_workflow_tasks"] == 4
     assert seen["max_concurrent_activities"] == 3
     assert seen["task_queue"] == settings.temporal_task_queue
+    assert any(isinstance(interceptor, incident_worker.RedactActivityFailures) for interceptor in seen["interceptors"])
