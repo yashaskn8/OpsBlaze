@@ -1,5 +1,6 @@
 """A2/A3: narrow simulator probes with scoped capabilities, budgets, and provenance."""
 
+import asyncio
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -7,7 +8,7 @@ import json
 import re
 from uuid import UUID, uuid4
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.adapters.simulator import utc
@@ -59,10 +60,32 @@ PROBE_CATALOG: dict[str, dict] = {
 }
 
 _ACTIVE_TARGET_PROBES: dict[tuple[str, str], int] = {}
+_RATE_LOCK_NAMESPACE = 912631
+_TARGET_LOCK_NAMESPACE = 912640
 
 
 class ProbeDenied(Exception):
     pass
+
+
+async def _lock_native_probe_budget(
+    session: AsyncSession, tenant_id: str, target_id: str, catalog_id: str, concurrent_limit: int,
+) -> None:
+    """Serialize native rate decisions and bound simultaneous scoped observations."""
+    try:
+        async with asyncio.timeout(1):
+            scope = json.dumps([tenant_id, target_id], separators=(",", ":"))
+            for slot in range(concurrent_limit):
+                claim = await session.execute(text("SELECT pg_try_advisory_xact_lock(:slot, hashtext(:scope))"),
+                                              {"slot": _TARGET_LOCK_NAMESPACE + slot, "scope": scope})
+                if claim.scalar_one():
+                    break
+            else:
+                raise ProbeDenied("target probe concurrency limit reached")
+            await session.execute(text("SELECT pg_advisory_xact_lock(:namespace, hashtext(:scope))"),
+                                  {"namespace": _RATE_LOCK_NAMESPACE, "scope": f"{tenant_id}:{catalog_id}"})
+    except TimeoutError as exc:
+        raise ProbeDenied("probe budget lock timed out") from exc
 
 
 @dataclass(frozen=True)
@@ -437,12 +460,17 @@ async def invoke_probe(
 
                 if catalog_id in ALLOWED_PROBES:
                     meta = PROBE_CATALOG[catalog_id]
-                    target_key = (tenant_id, incident.target_id)
-                    active = _ACTIVE_TARGET_PROBES.get(target_key, 0)
-                    if active >= meta["max_concurrent_per_target"]:
-                        target_key = None
-                        raise ProbeDenied("target probe concurrency limit reached")
-                    _ACTIVE_TARGET_PROBES[target_key] = active + 1
+                    if session.get_bind().dialect.name == "postgresql":
+                        await _lock_native_probe_budget(
+                            session, tenant_id, incident.target_id, catalog_id, meta["max_concurrent_per_target"],
+                        )
+                    else:
+                        target_key = (tenant_id, incident.target_id)
+                        active = _ACTIVE_TARGET_PROBES.get(target_key, 0)
+                        if active >= meta["max_concurrent_per_target"]:
+                            target_key = None
+                            raise ProbeDenied("target probe concurrency limit reached")
+                        _ACTIVE_TARGET_PROBES[target_key] = active + 1
 
                 incident.probe_used += 1
                 if catalog_id not in ALLOWED_PROBES:
@@ -497,6 +525,7 @@ async def invoke_probe(
                     .where(
                         Incident.tenant_id == tenant_id,
                         ProbeCall.catalog_id == catalog_id,
+                        ProbeCall.outcome.in_(("OK", "UNAVAILABLE", "RESERVED")),
                         ProbeCall.created_at >= minute_ago,
                     )
                 )) or 0)
@@ -519,9 +548,11 @@ async def invoke_probe(
                     if prior is None:
                         raise ProbeDenied("superseded evidence record not found in incident scope")
 
-                target = await session.get(
-                    SimulatorTarget, (tenant_id, incident.target_id)
-                )
+                try:
+                    async with asyncio.timeout(min(meta["timeout_ms"], cap.timeout_ms) / 1000):
+                        target = await session.get(SimulatorTarget, (tenant_id, incident.target_id))
+                except TimeoutError as exc:
+                    raise ProbeDenied("simulator observation timed out") from exc
                 if target is None:
                     version = None
                     observation = {"status": "UNAVAILABLE"}
@@ -571,7 +602,7 @@ async def invoke_probe(
                 outcome = "OK" if validity == "VALID" else "UNAVAILABLE"
                 session.add(
                     ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no,
-                              catalog_id=catalog_id, outcome=outcome, evidence_id=evidence_id)
+                              catalog_id=catalog_id, outcome=outcome, evidence_id=evidence_id, created_at=observed)
                 )
                 return ProbeResult(outcome, evidence_id, excerpt)
     finally:

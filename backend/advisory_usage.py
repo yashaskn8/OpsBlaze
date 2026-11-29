@@ -4,6 +4,7 @@ import argparse
 import asyncio
 from datetime import UTC, datetime
 import json
+from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
@@ -13,6 +14,26 @@ from backend.database import get_session_maker
 from backend.models import ModelAdvisory
 
 MAX_OBSERVATIONS = 1000
+
+
+def _counter(response: object, key: str) -> int | None:
+    value = response.get(key) if isinstance(response, dict) else None
+    return value if type(value) is int and 0 <= value <= 2**31 - 1 else None
+
+
+async def read_incident_usage(session: AsyncSession, tenant_id: str, incident_id: UUID) -> dict | None:
+    record = (await session.execute(select(
+        ModelAdvisory.state, ModelAdvisory.tokens_reserved, ModelAdvisory.response_metadata,
+    ).where(ModelAdvisory.tenant_id == tenant_id, ModelAdvisory.incident_id == incident_id,
+            ModelAdvisory.tokens_reserved > 0))).one_or_none()
+    if record is None:
+        return None
+    return {
+        "state": record.state if record.state in {"RESERVED", "COMPLETE", "FAILED"} else "UNKNOWN",
+        "reserved_tokens": record.tokens_reserved,
+        "reported_tokens": _counter(record.response_metadata, "reported_total_tokens"),
+        "latency_ms": _counter(record.response_metadata, "latency_ms"),
+    }
 
 
 async def reconcile_window(session: AsyncSession, tenant_id: str, window: datetime) -> dict:
@@ -33,9 +54,7 @@ async def reconcile_window(session: AsyncSession, tenant_id: str, window: dateti
 
     observations = []
     for incident_id, reserved, response in rows:
-        reported = response.get("reported_total_tokens") if isinstance(response, dict) else None
-        if type(reported) is not int or not 0 <= reported <= 2**31 - 1:
-            reported = None
+        reported = _counter(response, "reported_total_tokens")
         observations.append({
             "incident_id": str(incident_id), "reserved_tokens": reserved,
             "reported_tokens": reported, "delta_tokens": None if reported is None else reported - reserved,

@@ -28,6 +28,8 @@ The incident worker replaces exception messages and details before reporting act
 
 Manual investigation requests use an incident version and one reserved step. The dispatcher starts a separate read-only Temporal workflow under the outbox intent identity. A superseded request cannot spend a probe, and a duplicate dispatch resolves to the original workflow. Results remain scoped to the incident's evidence and investigation history. Requests queued before step fencing was added require a fresh operator request.
 
+Native PostgreSQL serializes rate decisions by tenant and tool, and holds one of the target's observation slots until the probe transaction ends. The contention and timeout tests use disposable data. A denied request does not extend the rate window. The incident metrics endpoint reports the durable advisory reservation and provider-reported usage separately from hypothesis step counters.
+
 The fresh-runner install also tests an overload burst with the dispatcher stopped. At the configured four-incident cap, it requires four durable admissions and eight HTTP 429 responses from twelve requests. It measures admission p95 and the time to drain the burst after dispatch restarts. It verifies safe handoff on the healthy target and confirms admission recovers. The Windows run against signed archive `77f182b` measured 362 ms admission p95 and 5.53 s to drain the burst with zero unexpected effects. This profile covers a bounded loopback workload. Sustained capacity and service-level objectives need separate measurement.
 
 ### Candidate support and retirement
