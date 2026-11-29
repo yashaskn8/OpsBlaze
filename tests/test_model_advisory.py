@@ -7,7 +7,8 @@ from sqlalchemy import select
 from backend.investigator.advisory import (
     MAX_OUTPUT_TOKENS, ReadOnlyAdvice, advise_after_unhealthy,
 )
-from backend.models import ModelAdvisory, ModelTokenWindow
+from backend.models import Evidence, ModelAdvisory, ModelTokenWindow, SimulatorTarget
+from backend.probes.gateway import invoke_probe
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.settings import Settings
@@ -33,6 +34,47 @@ class FakeResponses:
         )
 
 
+async def observe_unhealthy(sessions, incident):
+    async with sessions.begin() as session:
+        session.add(SimulatorTarget(tenant_id=incident.tenant_id, target_id=incident.target_id,
+                                    healthy=False, version=1, last_fence=0))
+    result = await invoke_probe(sessions, incident.tenant_id, incident.id, 1, "simulator.health")
+    assert result.outcome == "OK"
+    return result.evidence_id
+
+
+@pytest.mark.parametrize("fault", ["missing", "stale", "expired", "wrong_tenant", "bad_digest", "recovered"])
+async def test_unusable_context_cannot_spend_or_call(sessions_fixture, monkeypatch, fault):
+    from datetime import datetime, timedelta, timezone
+
+    monkeypatch.setattr("backend.investigator.advisory.get_settings",
+                        lambda: Settings(ai_advisory_enabled=True))
+    async with sessions_fixture() as session:
+        incident = await admit_incident(session, "tenant", "context", IncidentCreate(target_id="checkout"))
+    if fault != "missing":
+        eid = await observe_unhealthy(sessions_fixture, incident)
+        async with sessions_fixture.begin() as session:
+            evidence = await session.get(Evidence, eid)
+            if fault == "stale":
+                evidence.observed_at = datetime.now(timezone.utc) - timedelta(minutes=6)
+            elif fault == "expired":
+                evidence.validity = "EXPIRED"
+            elif fault == "wrong_tenant":
+                evidence.tenant_id = "another"
+            elif fault == "bad_digest":
+                evidence.sha256 = "0" * 64
+            else:
+                target = await session.get(SimulatorTarget, ("tenant", "checkout"))
+                target.healthy = True
+    fake = SimpleNamespace(responses=FakeResponses())
+    assert await advise_after_unhealthy(sessions_fixture, "tenant", incident.id, fake, model_id="pinned") is None
+    assert fake.responses.calls == 0
+    async with sessions_fixture() as session:
+        row = await session.get(ModelAdvisory, incident.id)
+        assert (row.state, row.reason_code, row.tokens_reserved) == ("SKIPPED", "CONTEXT_UNAVAILABLE", 0)
+        assert await session.scalar(select(ModelTokenWindow)) is None
+
+
 @pytest.mark.asyncio
 async def test_optional_advisory_is_off_by_default(sessions_fixture):
     async with sessions_fixture() as session:
@@ -40,6 +82,65 @@ async def test_optional_advisory_is_off_by_default(sessions_fixture):
     assert await advise_after_unhealthy(sessions_fixture, "t", incident.id) is None
     async with sessions_fixture() as session:
         assert (await session.scalars(select(ModelAdvisory))).all() == []
+
+
+async def test_late_bill_settled_once_after_competing_activity_falls_back(sessions_fixture, monkeypatch):
+    monkeypatch.setattr("backend.investigator.advisory.get_settings",
+                        lambda: Settings(ai_advisory_enabled=True))
+    async with sessions_fixture() as session:
+        incident = await admit_incident(session, "tenant", "late", IncidentCreate(target_id="checkout"))
+    await observe_unhealthy(sessions_fixture, incident)
+
+    class LateResponse(FakeResponses):
+        async def parse(self, **kwargs):
+            assert await advise_after_unhealthy(
+                sessions_fixture, "tenant", incident.id, client, model_id="pinned",
+            ) is None
+            return await super().parse(**kwargs)
+
+    client = SimpleNamespace(responses=LateResponse(
+        ReadOnlyAdvice(next_probe="simulator.version", reason_code="NEED_VERSION"),
+    ))
+    for _ in range(2):
+        assert await advise_after_unhealthy(
+            sessions_fixture, "tenant", incident.id, client, model_id="pinned",
+        ) is None
+    assert client.responses.calls == 1
+    async with sessions_fixture() as session:
+        row = await session.get(ModelAdvisory, incident.id)
+        assert (row.state, row.reason_code, row.next_probe, row.tokens_used) == ("FAILED", "UNCONFIRMED", None, 37)
+        window = await session.get(ModelTokenWindow, ("tenant", row.budget_window_start))
+        assert (window.reserved_tokens, window.used_tokens) == (512, 37)
+
+
+async def test_above_reservation_usage_is_recorded_and_blocks_further_spend(sessions_fixture, monkeypatch):
+    from backend.budgets import current_window
+
+    settings = Settings(ai_advisory_enabled=True, ai_token_limit_per_minute=1024)
+    window = current_window()
+    monkeypatch.setattr("backend.investigator.advisory.current_window", lambda: window)
+    monkeypatch.setattr("backend.investigator.advisory.get_settings", lambda: settings)
+    monkeypatch.setattr("backend.budgets.get_settings", lambda: settings)
+
+    class OverBudget(FakeResponses):
+        async def parse(self, **kwargs):
+            response = await super().parse(**kwargs)
+            response.usage.total_tokens = 12000
+            return response
+
+    client = SimpleNamespace(responses=OverBudget(
+        ReadOnlyAdvice(next_probe="simulator.version", reason_code="NEED_VERSION"),
+    ))
+    for target, expected in (("one", "BUDGET_EXCEEDED"), ("two", "BUDGET_DENIED")):
+        async with sessions_fixture() as session:
+            incident = await admit_incident(session, "tenant", target, IncidentCreate(target_id=target))
+        await observe_unhealthy(sessions_fixture, incident)
+        assert await advise_after_unhealthy(sessions_fixture, "tenant", incident.id, client, model_id="pinned") is None
+        async with sessions_fixture() as session:
+            row = await session.get(ModelAdvisory, incident.id)
+            assert row.reason_code == expected and row.next_probe is None
+            assert row.tokens_used == (12000 if target == "one" else 0)
+    assert client.responses.calls == 1
 
 
 @pytest.mark.asyncio
@@ -53,6 +154,7 @@ async def test_model_choice_is_scoped_cached_and_read_only(sessions_fixture, mon
     fake = SimpleNamespace(responses=FakeResponses(ReadOnlyAdvice(
         next_probe="simulator.version", reason_code="NEED_VERSION",
     )))
+    await observe_unhealthy(sessions_fixture, incident)
     chosen = await advise_after_unhealthy(sessions_fixture, "t", incident.id, fake)
     assert chosen.next_probe == "simulator.version"
     assert chosen.tokens_used == 37
@@ -71,6 +173,7 @@ async def test_model_failure_has_no_blind_retries(sessions_fixture, monkeypatch)
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "t", "k", IncidentCreate(target_id="checkout"))
     fake = SimpleNamespace(responses=FakeResponses(failure=RuntimeError("service offline")))
+    await observe_unhealthy(sessions_fixture, incident)
     assert await advise_after_unhealthy(sessions_fixture, "t", incident.id, fake) is None
     assert await advise_after_unhealthy(sessions_fixture, "t", incident.id, fake) is None
     assert fake.responses.calls == 1
@@ -102,6 +205,8 @@ async def test_tenant_budget_limits_actual_provider_calls(sessions_fixture, monk
     fake = SimpleNamespace(responses=FakeResponses(ReadOnlyAdvice(
         next_probe="simulator.version", reason_code="NEED_VERSION",
     )))
+    await observe_unhealthy(sessions_fixture, first)
+    await observe_unhealthy(sessions_fixture, second)
     assert await advise_after_unhealthy(
         sessions_fixture, "t", first.id, fake
     ) is not None
@@ -136,6 +241,7 @@ async def test_advisory_budget_and_structured_contract_survive_session_restart(
     bad = SimpleNamespace(responses=FakeResponses(
         SimpleNamespace(next_probe="ABSTAIN", reason_code="NEED_VERSION")
     ))
+    await observe_unhealthy(sessions_fixture, incident)
     assert await advise_after_unhealthy(sessions_fixture, "t-restart", incident.id, bad) is None
     # Verify failed reservation state persists across a fresh session without re-calling provider.
     async with sessions_fixture() as session:

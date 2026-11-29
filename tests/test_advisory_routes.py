@@ -27,7 +27,24 @@ class CountingProvider:
     def __init__(self, monkeypatch):
         self.models = []
         self.responses = self
+        self.tool_requests = []
+        self.tool_name = "abstain"
         monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(AsyncOpenAI=lambda **_: self))
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *_):
+        pass
+
+    async def create(self, *, model, **request):
+        self.models.append(model)
+        self.tool_requests.append(request)
+        return SimpleNamespace(
+            status="completed", usage=SimpleNamespace(total_tokens=37),
+            output=[SimpleNamespace(type="function_call", name=self.tool_name,
+                                    arguments="{}", status="completed")],
+        )
 
     async def parse(self, *, model, **request):
         self.models.append(model)
@@ -46,9 +63,96 @@ async def seed(sessions, tenant, target="checkout"):
         return await admit_incident(session, tenant, uuid4().hex, IncidentCreate(target_id=target))
 
 
+@pytest.mark.parametrize("protocol", ["legacy", "unknown"])
+async def test_deployed_advisory_route_uses_recorded_contract(sessions_fixture, monkeypatch, protocol):
+    configure_advisory(monkeypatch, Settings(ai_advisory_enabled=True, ai_advisory_model="fixture"))
+    monkeypatch.setattr(activities, "get_session_maker", lambda: sessions_fixture)
+    provider = CountingProvider(monkeypatch)
+    incident = await seed(sessions_fixture, "tenant")
+    route = await decision.select_route(sessions_fixture, "tenant", incident.id)
+    async with sessions_fixture.begin() as session:
+        row = await session.get(RouteDecision, route.id)
+        features = dict(row.context_features)
+        if protocol == "legacy":
+            del features["advisory_protocol"]
+        else:
+            features["advisory_protocol"] = "future-unsupported-contract"
+        row.context_features = features
+    assert await activities.inspect_incident_read_only("tenant", str(incident.id)) == "ABSTAINED"
+    assert provider.models == (["fixture"] if protocol == "legacy" else [])
+    assert provider.tool_requests == []
+
+
+async def test_version_result_after_investigation_deadline_cannot_propose(sessions_fixture, monkeypatch):
+    from backend.investigator import baseline
+
+    now = 0
+    invoke = baseline.invoke_probe
+
+    async def timed_probe(*args):
+        nonlocal now
+        result = await invoke(*args)
+        if args[-1] == "simulator.version":
+            now += 10
+        return result
+
+    monkeypatch.setattr(baseline, "time", SimpleNamespace(perf_counter=lambda: now))
+    monkeypatch.setattr(baseline, "invoke_probe", timed_probe)
+    incident = await seed(sessions_fixture, "slow")
+    assert await baseline.inspect(sessions_fixture, "slow", incident.id, max_elapsed_seconds=5) == "ABSTAINED"
+    async with sessions_fixture() as session:
+        assert await session.scalar(select(IncidentPlan)) is None
+        assessment = await session.scalar(select(DecisionAssessment))
+        assert assessment.reason == "TOOL_UNAVAILABLE"
+
+
 def configure_advisory(monkeypatch, settings):
     monkeypatch.setattr(decision, "get_settings", lambda: settings)
     monkeypatch.setattr(advisory, "get_settings", lambda: settings)
+
+
+@pytest.mark.parametrize(("tool", "outcome"), [
+    ("abstain", "ABSTAINED"), ("request_version", "SIMULATOR_REVIEW_REQUIRED"),
+    ("unexpected", "SIMULATOR_REVIEW_REQUIRED"),
+])
+async def test_pinned_tool_advice_through_activity(sessions_fixture, monkeypatch, tool, outcome):
+    from backend.models import ContextManifest, ModelTokenWindow, ProbeCall
+
+    configure_advisory(monkeypatch, Settings(ai_advisory_enabled=True, ai_advisory_model="fixture"))
+    monkeypatch.setattr(activities, "get_session_maker", lambda: sessions_fixture)
+    provider = CountingProvider(monkeypatch)
+    provider.tool_name = tool
+    tenant = "private-tenant"
+    incident = await seed(sessions_fixture, tenant, "private-target")
+    route = await decision.select_route(sessions_fixture, tenant, incident.id)
+    assert route.context_features["advisory_protocol"] == "advisory-tools-v2"
+    assert await activities.inspect_incident_read_only(tenant, str(incident.id)) == outcome
+    assert await activities.inspect_incident_read_only(tenant, str(incident.id)) == outcome
+    assert provider.models == ["fixture"]
+    request, = provider.tool_requests
+    assert request["tool_choice"] == "required" and request["parallel_tool_calls"] is False
+    assert request["store"] is False and request["max_output_tokens"] == 128
+    assert {item["name"] for item in request["tools"]} == {"abstain", "request_version"}
+    for item in request["tools"]:
+        assert item["strict"] is True
+        assert item["parameters"] == {"type": "object", "properties": {}, "required": [], "additionalProperties": False}
+    for private in (tenant, incident.target_id, str(incident.id)):
+        assert private not in str(request)
+    async with sessions_fixture() as session:
+        stored = await session.get(ModelAdvisory, incident.id)
+        assert stored.tokens_used == 37 and stored.tokens_reserved == 512
+        assert stored.state == ("FAILED" if tool == "unexpected" else "COMPLETE")
+        window = await session.get(ModelTokenWindow, (tenant, stored.budget_window_start))
+        assert window.used_tokens == 37
+        manifest = await session.scalar(select(ContextManifest).where(
+            ContextManifest.incident_id == incident.id, ContextManifest.step_no == 1,
+        ))
+        if tool != "unexpected":
+            assert manifest.prompt_revision == "advisory-tools-v2"
+        calls = (await session.scalars(select(ProbeCall.catalog_id).where(
+            ProbeCall.incident_id == incident.id,
+        ).order_by(ProbeCall.step_no))).all()
+        assert calls == (["simulator.health"] if tool == "abstain" else ["simulator.health", "simulator.version"])
 
 
 async def test_runbook_cannot_gain_model_use_and_disabled_pin_cannot_retry(

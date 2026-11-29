@@ -56,6 +56,9 @@ test("investigation handoff directs operators to scoped read-only checks", () =>
   assert.equal(handoffGuidance("unknown untrusted text"), handoffGuidance(undefined));
   assert.match(advisoryFallbackMessage("PROVIDER_UNAVAILABLE"), /did not return usable guidance/);
   assert.match(advisoryFallbackMessage("BUDGET_DENIED"), /budget was unavailable/);
+  assert.match(advisoryFallbackMessage("BUDGET_EXCEEDED"), /exceeded the reserved token budget/);
+  assert.match(advisoryFallbackMessage("INVALID_RESPONSE"), /outside the investigation contract/);
+  assert.match(advisoryFallbackMessage("CONTEXT_UNAVAILABLE"), /fresh health observation/);
   assert.equal(advisoryFallbackMessage("unknown untrusted text"), "The advisory result was unavailable.");
 });
 

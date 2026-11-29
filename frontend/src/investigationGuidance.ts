@@ -24,6 +24,9 @@ const fallbackReason = new Map([
   ["UNCONFIRMED", "The advisory request could not be confirmed."],
   ["PROVIDER_UNAVAILABLE", "The advisory provider did not return usable guidance."],
   ["BUDGET_DENIED", "The advisory token budget was unavailable."],
+  ["BUDGET_EXCEEDED", "The provider exceeded the reserved token budget."],
+  ["INVALID_RESPONSE", "The provider returned a response outside the investigation contract."],
+  ["CONTEXT_UNAVAILABLE", "The advisory requires a fresh health observation for this target."],
   ["DISABLED", "The advisory provider was disabled."],
 ]);
 

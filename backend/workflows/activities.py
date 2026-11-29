@@ -94,6 +94,7 @@ async def inspect_incident_read_only(
     from backend.investigator.baseline import inspect
     from backend.investigator.advisory import MAX_RESERVE_TOKENS
     from backend.routing.decision import ROUTER_POLICY_ID, ROUTER_VERSION, pinned_runbook_strategy, read_route
+    from backend.investigator.advisory_protocol import STRUCTURED_V1, TOOLS_V2
 
     parent = await _activity_parent(tenant_id, incident_id)
     with _trace_activity("opsblaze.incident.inspect", incident_id, parent):
@@ -102,6 +103,7 @@ async def inspect_incident_read_only(
         async with sessions() as session:
             decision = await read_route(session, tenant_id, source_id)
         model_id = None
+        revision = STRUCTURED_V1
         reuse_legacy_advice = False
         strategy = "ADAPTIVE"
         if decision is not None:
@@ -114,6 +116,9 @@ async def inspect_incident_read_only(
                 ):
                     return "ABSTAINED"
                 model_id = decision.model_id
+                revision = (decision.context_features or {}).get("advisory_protocol", STRUCTURED_V1)
+                if revision not in (STRUCTURED_V1, TOOLS_V2):
+                    return "ABSTAINED"
             elif decision.route == "RUNBOOK":
                 reuse_legacy_advice = decision.router_version is None
                 strategy = pinned_runbook_strategy(decision)
@@ -121,6 +126,7 @@ async def inspect_incident_read_only(
                 return "ABSTAINED"
         return await inspect(
             sessions, tenant_id, source_id, advisory_model=model_id,
+            advisory_revision=revision,
             reuse_legacy_advice=reuse_legacy_advice,
             allow_memory=(decision is None or decision.route != "AGENT_NO_MEMORY"),
             strategy=strategy,

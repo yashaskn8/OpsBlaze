@@ -388,6 +388,10 @@ The model may suggest only the allowlisted `simulator.version` probe or abstenti
 
 New advisory workflows pin `AGENT_NO_MEMORY`, the model ID and the 512-token reservation before contacting the provider. The development switch can still stop a new call, and `RUNBOOK` stays deterministic if the switch is enabled later. Workers older than migration 0049 cannot replay histories that already selected `AGENT_NO_MEMORY`. Before rolling back those workers in a development lab, disable new advisory selection and finish the affected workflows on 0049-compatible workers.
 
+New routes also pin `advisory-tools-v2` in the route context. Its single Responses API request offers two argument-free functions, `request_version` and `abstain`. The server checks the first probe's incident, tenant, target version, digest and freshness before reserving tokens. The provider receives a fixed health observation. The probe gateway still checks capability and budget when performing the version read. A completed advisory records its protocol in the investigation manifest. Routes created before the protocol pin continue to use their original structured-response contract. Drain new advisory workflows before rolling back to a worker that predates the pin.
+
+With the development and AI extras installed, run `python -m pytest -q tests/advisory_sdk_contract.py` for the offline SDK wire contract and `python -m pytest -q tests/test_advisory_routes.py tests/test_model_advisory.py` for the activity and budget checks. The wire test uses an in-process HTTP transport. Model quality and latency require a separately approved provider evaluation.
+
 ## Design invariants
 
 - PostgreSQL owns admission, approval state, effect receipts, and outbox events; Temporal owns workflow history. No external calls occur inside an incident/outbox transaction.
