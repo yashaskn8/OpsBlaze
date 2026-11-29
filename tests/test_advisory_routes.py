@@ -106,6 +106,34 @@ async def test_version_result_after_investigation_deadline_cannot_propose(sessio
         assert assessment.reason == "TOOL_UNAVAILABLE"
 
 
+async def test_stalled_version_probe_is_cancelled_at_the_investigation_deadline(sessions_fixture, monkeypatch):
+    from backend.investigator import baseline
+
+    started = asyncio.Event()
+    cancelled = asyncio.Event()
+    invoke = baseline.invoke_probe
+
+    async def stalled_probe(*args):
+        if args[-1] == "simulator.version":
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                cancelled.set()
+        return await invoke(*args)
+
+    monkeypatch.setattr(baseline, "invoke_probe", stalled_probe)
+    incident = await seed(sessions_fixture, "deadline")
+    result = await asyncio.wait_for(baseline.inspect(
+        sessions_fixture, "deadline", incident.id, max_elapsed_seconds=0.5,
+    ), timeout=2)
+    assert started.is_set() and cancelled.is_set()
+    assert result == "ABSTAINED"
+    async with sessions_fixture() as session:
+        assert await session.scalar(select(IncidentPlan)) is None
+        assert (await session.scalar(select(DecisionAssessment))).reason == "TOOL_UNAVAILABLE"
+
+
 def configure_advisory(monkeypatch, settings):
     monkeypatch.setattr(decision, "get_settings", lambda: settings)
     monkeypatch.setattr(advisory, "get_settings", lambda: settings)
