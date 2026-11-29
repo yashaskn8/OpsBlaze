@@ -55,6 +55,8 @@ SERVICE_COMMANDS = {
 }
 
 REQUIRED_HARDENING = {
+    "TasksMax": "256",
+    "LimitNOFILE": "8192",
     "NoNewPrivileges": "true",
     "PrivateTmp": "true",
     "ProtectSystem": "strict",
@@ -92,6 +94,7 @@ def check_native_services(root: Path = REPOSITORY_ROOT) -> list[str]:
         service = config["Service"]
         requirements = {
             **REQUIRED_HARDENING,
+            "MemoryMax": "2G" if filename == "opsblaze-temporal-community.service" else "1G",
             "User": identity,
             "Group": identity,
             "ExecStart": command,

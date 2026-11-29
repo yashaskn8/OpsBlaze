@@ -390,7 +390,8 @@ button.recent-item:not(:disabled):hover { background: var(--paper-muted); }
   .workbench-rail nav { display: flex; flex-wrap: wrap; }
   .workbench-rail nav a { padding-inline: 8px; gap: 8px; }
   .workbench-rail nav .history-link { padding-inline-start: 8px; }
-  .rail-scope { display: none; }
+  .rail-scope { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 0 0; }
+  .rail-scope small { margin: 0; }
   .workbench-header { padding-inline: 20px; }
   .workbench-canvas { padding: 24px 20px 20px; }
 }

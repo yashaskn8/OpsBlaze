@@ -12,6 +12,15 @@ from backend.api import app
 from backend.settings import get_settings
 
 
+def workbench_application(frontend_dir: Path):
+    async def oidc_callback(_request: Request) -> FileResponse:
+        return FileResponse(frontend_dir / "index.html", media_type="text/html")
+
+    app.add_route("/auth/callback", oidc_callback, methods=["GET"], include_in_schema=False)
+    app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="workbench")
+    return app
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--frontend-dir", type=Path, default=Path("frontend/dist"))
@@ -26,12 +35,7 @@ def main() -> None:
     except ValueError as exc:
         parser.error(str(exc))
 
-    async def oidc_callback(_request: Request) -> FileResponse:
-        return FileResponse(args.frontend_dir / "index.html", media_type="text/html")
-
-    app.add_route("/auth/callback", oidc_callback, methods=["GET"], include_in_schema=False)
-    app.mount("/", StaticFiles(directory=args.frontend_dir, html=True), name="workbench")
-    uvicorn.run(app, host="127.0.0.1", port=args.port, proxy_headers=False)
+    uvicorn.run(workbench_application(args.frontend_dir), host="127.0.0.1", port=args.port, proxy_headers=False)
 
 
 if __name__ == "__main__":

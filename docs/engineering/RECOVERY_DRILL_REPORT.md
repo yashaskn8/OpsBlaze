@@ -29,4 +29,6 @@ Executed `.venv\Scripts\python.exe -m pytest -q -m "integration or not integrati
 
 The paired single-host drill at `01afb3656d7acec8ad096fd1bf9130e07e79538d` passed in the [native PostgreSQL and Temporal CI job](https://github.com/yashaskn8/OpsBlaze/actions/runs/46049377476). It stages a workflow with a pending acknowledgment, stops Temporal, restores a cold copy and a PostgreSQL dump into separate stores, and checks the original workflow history. The restored dispatcher acknowledges the row with the same run ID. The drill also passed on Windows with PostgreSQL 16.16 and Temporal CLI 1.10.1.
 
+The candidate CI drill records elapsed monotonic time from creation of the restore destination through validation of the restored PostgreSQL records, Temporal history and dispatcher reconciliation. It also records how many verified sentinel records were lost. That count measures this quiesced synthetic snapshot. Time-based RPO under active writes and recovery on an independent host require separate measurements.
+
 The drill uses a quiesced single-host snapshot window and synthetic data. Continue to require independent evidence of physical multi-host availability, network partition recovery, RPO, RTO and failover for G3.

@@ -74,6 +74,14 @@
       "accepted_evidence": {}
     },
     "enterprise": {
+      "gate_predicates": {
+        "G1": ["Provider-issued identities and revocations are verified across replicas", "Independent security review verifies reviewer separation and rotation"],
+        "G2": ["The selected external adapter passes independently witnessed fencing, idempotency, retention and postcondition checks", "Security and release owners approve the qualified adapter digest"],
+        "G3": ["An independent inventory demonstrates distinct hosts and durable service dependencies", "Witnessed failover and paired restore meet declared RPO and RTO with integrity checks"],
+        "G4": ["An independent evaluator controls signed and preregistered held-out families and the oracle", "Equal-budget paired results, safety controls and uncertainty meet the preregistered thresholds"],
+        "G5": ["Independent human signers approve the exact immutable release bundle", "A witnessed canary, abort and rollback demonstrate correct cohort and in-flight policy behavior"],
+        "G6": ["Independent security, privacy, availability and release reviews cover the deployment", "Reviewers bind release evidence, residual risks and approval to the exact source, artifacts and configuration"]
+      },
       "acceptance_source": "docs/production-acceptance-gates.md"
     }
   },

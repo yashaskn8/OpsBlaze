@@ -8,6 +8,12 @@ to hosts or certify production recovery. G1–G6 stay BLOCKED.
 
 ## Host prerequisites and trust boundaries
 
+The Community unit defaults cap each application process group at 1 GiB and the
+Temporal development service at 2 GiB. Each unit allows up to 256 tasks and
+8,192 file descriptors. These are containment limits. Capacity and recovery
+at saturation still require a measured host workload. CI records the offline
+systemd exposure analysis for each shipped service in `native-unit-exposure`.
+
 - Native PostgreSQL and a persistent Temporal service, provisioned and
   backed up separately by authorized operators. Run Alembic migrations and
   `scripts/projector_grants.sql` with trusted database-owner credentials

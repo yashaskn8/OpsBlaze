@@ -85,6 +85,9 @@ def test_dual_profile_report_preserves_the_blueprint_and_derives_release_progres
     }
     assert report["community"]["release_status"] == "PENDING"
     assert report["enterprise"]["release_status"] == "ENTERPRISE_BLOCKED"
+    assert set(report["enterprise"]["gates"]) == {f"G{i}" for i in range(1, 7)}
+    assert all(rule["status"] == "BLOCKED_EXTERNAL_DEPENDENCY" and rule["required_all"]
+               for rule in report["enterprise"]["gates"].values())
     assert set(report["community"]["gates"]) == {f"C{i}" for i in range(1, 7)}
     assert all(gate["status"] == "PENDING" for gate in report["community"]["gates"].values())
     assert report["community"]["accepted"] + report["community"]["pending"] == report["community"]["applicable"]
@@ -204,3 +207,18 @@ def test_evidence_becomes_stale_after_covered_changes_even_if_reverted(tmp_path)
         else:
             assert "current_verification" not in row
             assert omega["engineering_evidence_status"] == {"STALE": 1}
+
+
+def test_candidate_checklist_accounts_for_each_row_and_distinguishes_historical_evidence():
+    from scripts.release_requirements import render_checklist, release_requirements
+
+    root = Path(__file__).resolve().parents[1]
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    report = release_requirements(root / "docs", commit)
+    rendered = render_checklist(report)
+    ids = re.findall(r"^- \[ \] \*\*([A-Z0-9a-z-]+)\*\*", rendered, re.M)
+    assert len(ids) == len(set(ids)) == 268
+    assert set(ids) == {row["id"] for row in report["omega"]["requirements"]} - {"SH-REL-01"}
+    assert commit in rendered and "HISTORICAL_ONLY" in rendered
+    assert sum(report["omega"]["candidate_evidence_counts"].values()) == len(ids)
+    assert report["omega"]["community"]["accepted"] == 0
