@@ -308,7 +308,7 @@
     "AI-ARC-01": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "commit": "ac90ba3a216a01879fab0167f028ed915a5548be",
       "covered_paths": [
         "backend/investigator/advisory.py",
         "backend/investigator/advisory_protocol.py",
@@ -321,12 +321,12 @@
         "tests/test_advisory_register.py"
       ],
       "environment": "Windows native development checkout",
-      "evidence": "Registered both SDK calls and their typed contracts. An AST test matches runtime imports and known Responses and Chat Completions call forms to their registered paths."
+      "evidence": "Registered both SDK calls and their typed contracts. An AST test matches runtime SDK call forms to the register. The offline SDK contract suite compares the tool request digest against the actual serialized request."
     },
     "AI-HAR-05": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "77f182b0ad2f4b91b315b00486d657a1214c81d6",
+      "commit": "ac90ba3a216a01879fab0167f028ed915a5548be",
       "covered_paths": [
         "backend/investigator/advisory.py",
         "backend/investigator/advisory_protocol.py",
@@ -336,14 +336,16 @@
         "tests/test_model_advisory.py",
         "tests/advisory_sdk_contract.py"
       ],
-      "environment": "Linux candidate CI 46240109764 and Windows native simulator",
-      "evidence": "The 12 offline SDK cases and advisory activity regressions exercise refusal, malformed output, ambiguous calls, unavailable providers and over-budget output. Native workflow replay preserves the advisory decision."
+      "environment": "Windows native simulator, PostgreSQL 16.16 and native Temporal",
+      "evidence": "The offline SDK and activity regressions exercise refusals, malformed output, ambiguity, provider failure, deadline and over-budget output. A late response can settle observed usage once while the durable fallback remains final. Native Temporal workflow replay passed."
     },
     "AI-CTX-01": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "commit": "ac90ba3a216a01879fab0167f028ed915a5548be",
       "covered_paths": [
+        "migrations/versions/0055_advisory_metadata.py",
+        "backend/models.py",
         "backend/investigator/advisory.py",
         "backend/investigator/advisory_protocol.py",
         "backend/routing/decision.py",
@@ -353,8 +355,60 @@
         "tests/advisory_sdk_contract.py",
         "backend/investigator/baseline.py"
       ],
-      "environment": "Windows native development checkout",
-      "evidence": "Successful advice retains the prompt revision, evidence references, model and budget. The fixed context accepts no truncation. A separate per-attempt manifest for rejected calls is pending."
+      "environment": "Windows native development checkout and PostgreSQL 16.16",
+      "evidence": "Reservations persist the fixed contract digest, evidence ID, source and target versions, evidence digest and truncation flag before sending. Provider-reported input usage is recorded if available. The rejected-call test reads the manifest and verifies its evidence reference. Legacy rows have null metadata."
+    },
+    "AI-HAR-01": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "ac90ba3a216a01879fab0167f028ed915a5548be",
+      "covered_paths": [
+        "backend/investigator/advisory.py",
+        "backend/investigator/advisory_protocol.py",
+        "migrations/versions/0055_advisory_metadata.py",
+        "tests/advisory_sdk_contract.py",
+        "tests/test_model_advisory.py"
+      ],
+      "environment": "Windows development checkout with offline SDK transport and native PostgreSQL",
+      "evidence": "Provider, requested model, protocol, bounded decoding options and prompt/schema digest are recorded before spend. Tests verify persisted metadata and exact tool request hashing. Raw provider-specific defaults and legacy invocation attribution remain outside this evidence."
+    },
+    "AI-OPS-01": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "ac90ba3a216a01879fab0167f028ed915a5548be",
+      "covered_paths": [
+        "backend/investigator/advisory.py",
+        "migrations/versions/0055_advisory_metadata.py",
+        "tests/test_model_advisory.py",
+        "tests/test_advisory_comparison.py"
+      ],
+      "environment": "Windows native development checkout with fixture provider",
+      "evidence": "Settlement records requested and returned model attribution, elapsed time, known input/output/total counters, and failure or success outcomes. Unknown usage stays null and prompt content is absent. Monetary estimation and live provider measurements remain pending."
+    },
+    "OB-X-03": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "ac90ba3a216a01879fab0167f028ed915a5548be",
+      "covered_paths": [
+        "backend/benchmarks/advisory_comparison.py",
+        "backend/investigator/baseline.py",
+        "tests/test_advisory_comparison.py",
+        "docs/engineering/ADVISORY_REGISTER.md"
+      ],
+      "environment": "Windows SQLite and native PostgreSQL 16.16",
+      "evidence": "The frozen offline simulator fixture scored 12/15 against 15/15 for the runbook. Both arms used the same two-probe ceiling. No unsafe proposals or unexpected effects occurred. The credentialed comparison and independent recovery-effect evidence remain pending."
+    },
+    "SH-OPS-03": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "ac90ba3a216a01879fab0167f028ed915a5548be",
+      "covered_paths": [
+        "scripts/verify_community_candidate.py",
+        ".github/workflows/ci.yml",
+        "docs/engineering/RELEASE_VERIFICATION.md"
+      ],
+      "environment": "Windows with signed candidate 77f182b, native PostgreSQL 16.16 and native Temporal",
+      "evidence": "The updated verifier measured a bounded loopback burst on the prior signed archive. Four of twelve requests were admitted, eight received 429, admission p95 was 362 ms, and the burst drained 5.53 s after restarting dispatch. Admission recovered with no unexpected effects. The declared sustained workload and availability SLO remain pending."
     },
     "AI-GRD-01": {
       "profile": "community",
