@@ -17,6 +17,14 @@ The focused synthetic comparison at `556088d0391d608f6f191150b20b82c492e9f504` r
 
 All measurements below were collected on the native Windows PostgreSQL 16.16 instance (`127.0.0.1:55435`), local Python `.venv`, and in-process FastAPI ASGI transport. They are reproducible development baselines, not multi-host production SLOs (`G3`/`B4-07`).
 
+## B4 native single-host workload
+
+The workload verifier ran 50 waves of 20 healthy-target investigations on the attested `740d753` Community archive. Each wave used HTTP admission and snapshot reads, durable Temporal completion, and a PostgreSQL-backed projection check. The Windows reference host used an Intel Core i7-10870H with 16 logical processors, PostgreSQL 16.16 and Temporal CLI 1.10.1 with its persistent development store.
+
+All 1,000 investigations reached operator handoff with zero unexpected effects. The run measured 52.37 incidents per minute, 755.51 ms admission p95 and 160.27 ms snapshot p95. PostgreSQL grew by 5.50 MiB. The summed application working set grew from 318.56 MiB to 347.27 MiB, with a sampled peak of 352.74 MiB. Working-set samples cover API, dispatcher and worker processes and their Windows launcher children. They exclude the PostgreSQL and Temporal servers.
+
+Temporal emitted 332 log lines containing `context deadline exceeded`. That count includes repeated diagnostics and does not represent 332 failed investigations. The completed run establishes a workload measurement for this configuration. Sustained availability, the supported workload ceiling and multi-host recovery still require separate evidence. [Signed candidate CI](https://github.com/yashaskn8/OpsBlaze/actions/runs/46270705159)
+
 ## A1 frozen simulator comparison
 
 The Windows SQLite regression tested three deterministic strategies at the same probe ceiling over six fixed cases. Design digest `3d748bc38ebe6281e3e323b6ce259d0c8664077eb7ce0240a5714be2ba3bc5d4` covers the input cases, decision labels, budget and case-level strategy ordering. Adaptive and cheapest-first each used nine probes; the fixed runbook used eleven. Each arm scored six correct decisions with zero target changes and zero effect receipts.
