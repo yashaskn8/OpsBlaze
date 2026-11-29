@@ -1,5 +1,6 @@
 """A1/A3/A4 adaptive simulator investigation with competing hypotheses and immutable manifests."""
 
+import asyncio
 import hashlib
 import json
 import time
@@ -11,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.models import ContextManifest, HypothesisStep, Incident
 from backend.lineage_projection import replace_evidence_edges
-from backend.probes.gateway import ProbeDenied, invoke_probe
+from backend.probes.gateway import ProbeDenied, ProbeTimedOut, invoke_probe
 from backend.plan_proposals import PlanConflict, propose_simulator_plan
 from backend.investigator.advisory import advise_after_unhealthy
 from backend.investigator.advisory_protocol import STRUCTURED_V1
@@ -265,8 +266,11 @@ async def inspect(
         health = await invoke_probe(
             sessions, tenant_id, incident_id, 1, "simulator.health"
         )
-    except ProbeDenied:
-        await assess_decision(sessions, tenant_id, incident_id, 1, [], handoff_reason="TOOL_BLOCKED")
+    except ProbeDenied as exc:
+        await assess_decision(
+            sessions, tenant_id, incident_id, 1, [],
+            handoff_reason="TOOL_UNAVAILABLE" if isinstance(exc, ProbeTimedOut) else "TOOL_BLOCKED",
+        )
         return "ABSTAINED"
     step1_ms = max(0, int((time.perf_counter() - started) * 1000))
 
@@ -290,12 +294,12 @@ async def inspect(
     if current.get("healthy", False):
         if strategy == "FIXED_RUNBOOK":
             try:
-                version_extra = await invoke_probe(
-                    sessions, tenant_id, incident_id, 2, "simulator.version",
-                )
+                remaining = max(0, max_elapsed_seconds - (time.perf_counter() - started))
+                async with asyncio.timeout(remaining):
+                    version_extra = await invoke_probe(sessions, tenant_id, incident_id, 2, "simulator.version")
                 if version_extra.evidence_id:
                     ids.append(str(version_extra.evidence_id))
-            except ProbeDenied:
+            except (ProbeDenied, TimeoutError):
                 pass
             await assess_decision(sessions, tenant_id, incident_id, 2, ids, handoff_reason="TARGET_ALREADY_HEALTHY")
             await write_step(
@@ -373,18 +377,20 @@ async def inspect(
 
     step2_started = time.perf_counter()
     try:
-        version = await invoke_probe(
-            sessions, tenant_id, incident_id, 2, "simulator.version"
-        )
+        remaining = max(0, max_elapsed_seconds - (step2_started - started))
+        async with asyncio.timeout(remaining):
+            version = await invoke_probe(sessions, tenant_id, incident_id, 2, "simulator.version")
+    except (TimeoutError, ProbeTimedOut):
+        version = None
     except ProbeDenied:
         await assess_decision(sessions, tenant_id, incident_id, 2, ids, handoff_reason="TOOL_BLOCKED")
         return "ABSTAINED"
     observed_at = time.perf_counter()
     step2_ms = max(0, int((observed_at - step2_started) * 1000))
-    version_id = str(version.evidence_id) if version.evidence_id else None
-    if version.evidence_id:
-        ids.append(str(version.evidence_id))
-    if observed_at - started > max_elapsed_seconds:
+    version_id = str(version.evidence_id) if version is not None and version.evidence_id else None
+    if version_id:
+        ids.append(version_id)
+    if version is None or observed_at - started > max_elapsed_seconds:
         await assess_decision(sessions, tenant_id, incident_id, 2, ids, handoff_reason="TOOL_UNAVAILABLE")
         await write_step(
             sessions, incident_id, 2, ids, "ABSTAINED_TIMEOUT", {}, "simulator.version",

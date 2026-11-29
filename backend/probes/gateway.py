@@ -68,6 +68,10 @@ class ProbeDenied(Exception):
     pass
 
 
+class ProbeTimedOut(ProbeDenied):
+    pass
+
+
 async def _lock_native_probe_budget(
     session: AsyncSession, tenant_id: str, target_id: str, catalog_id: str, concurrent_limit: int,
 ) -> None:
@@ -85,7 +89,7 @@ async def _lock_native_probe_budget(
             await session.execute(text("SELECT pg_advisory_xact_lock(:namespace, hashtext(:scope))"),
                                   {"namespace": _RATE_LOCK_NAMESPACE, "scope": f"{tenant_id}:{catalog_id}"})
     except TimeoutError as exc:
-        raise ProbeDenied("probe budget lock timed out") from exc
+        raise ProbeTimedOut("probe budget lock timed out") from exc
 
 
 @dataclass(frozen=True)
@@ -552,7 +556,7 @@ async def invoke_probe(
                     async with asyncio.timeout(min(meta["timeout_ms"], cap.timeout_ms) / 1000):
                         target = await session.get(SimulatorTarget, (tenant_id, incident.target_id))
                 except TimeoutError as exc:
-                    raise ProbeDenied("simulator observation timed out") from exc
+                    raise ProbeTimedOut("simulator observation timed out") from exc
                 if target is None:
                     version = None
                     observation = {"status": "UNAVAILABLE"}
