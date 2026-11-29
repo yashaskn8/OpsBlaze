@@ -206,12 +206,6 @@ jobs:
         env:
           OPSBLAZE_RESTART_BASELINE: ${{ github.workspace }}/replay-baseline
         run: python -m pytest -q -p scripts.required_tests -o addopts= -o "junit_suite_name=$GITHUB_SHA" -m integration --junitxml=temporal-reports/candidate-resume.xml tests/test_temporal_worker_restart.py
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: temporal-test-evidence
-          path: temporal-reports/*.xml
-          if-no-files-found: error
-          retention-days: 30
       - name: Replay pinned-source histories against the candidate
         env:
           PRIOR_REPLAY_ARCHIVE: ${{ runner.temp }}/opsblaze-prior-replay
@@ -219,7 +213,15 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           test "$GITHUB_SHA" != "17aae2fc5500b2f95107231edae946d91b4e89e8"
-          python -m backend.workflows.replay_archive "$PRIOR_REPLAY_ARCHIVE" --source-commit 17aae2fc5500b2f95107231edae946d91b4e89e8
+          python -m backend.workflows.replay_archive "$PRIOR_REPLAY_ARCHIVE" \
+            --source-commit 17aae2fc5500b2f95107231edae946d91b4e89e8 | tee temporal-reports/pinned-replay-timing.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: temporal-test-evidence
+          path: temporal-reports/
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: synthetic-replay-histories-${{ github.sha }}
@@ -280,6 +282,7 @@ jobs:
           work="$(mktemp -d "$RUNNER_TEMP/opsblaze-paired-restore.XXXXXXXX")"
           trap 'sudo -u postgres dropdb --if-exists "$restore_db"; rm -rf -- "$work"' EXIT
           python scripts/pg_restore_smoke.py seed --manifest "$work/sentinel.json" --temporal-store "$work/source.db"
+          snapshot_quiesced_ns="$(python -c 'import time; print(time.monotonic_ns())')"
           PGPASSWORD=opsblaze pg_dump -h 127.0.0.1 -U opsblaze -d opsblaze -F c -f "$work/opsblaze.dump"
           recovery_started_ns="$(python -c 'import time; print(time.monotonic_ns())')"
           sudo -u postgres createdb -O opsblaze "$restore_db"
@@ -291,7 +294,7 @@ jobs:
           export OPSBLAZE_DATABASE_URL="postgresql+asyncpg://opsblaze:opsblaze@127.0.0.1:5432/$restore_db"
           python scripts/pg_restore_smoke.py verify --manifest "$work/sentinel.json" \
             --temporal-store "$work/restore.db" --output ci-artifacts/pg-restore-evidence.json \
-            --recovery-started-ns "$recovery_started_ns"
+            --recovery-started-ns "$recovery_started_ns" --snapshot-quiesced-ns "$snapshot_quiesced_ns"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

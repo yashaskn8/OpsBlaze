@@ -90,17 +90,16 @@ async def admit_incident(
         return incident
     except IntegrityError:
         await session.rollback()
-
-    existing = await session.scalar(
-        select(Incident).where(
-            Incident.tenant_id == tenant_id, Incident.client_key == client_key
+        existing = await session.scalar(
+            select(Incident).where(
+                Incident.tenant_id == tenant_id, Incident.client_key == client_key
+            )
         )
-    )
-    if existing is None:
-        raise RuntimeError("incident admission failed without an idempotency collision")
-    if existing.request_sha256 != fingerprint:
-        raise IdempotencyConflict("idempotency key reused for different payload")
-    return existing
+        if existing is None:
+            raise
+        if existing.request_sha256 != fingerprint:
+            raise IdempotencyConflict("idempotency key reused for different payload")
+        return existing
 
 
 async def find_incident(

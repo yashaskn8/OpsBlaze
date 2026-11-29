@@ -6,6 +6,7 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from time import perf_counter_ns
 
 from backend.workflows.replay_completion import validate_completion
 
@@ -91,7 +92,7 @@ def load_archive(directory: Path, expected_source_commit: str) -> list[tuple[str
     return histories
 
 
-async def replay_archive(directory: Path, expected_source_commit: str) -> None:
+async def replay_archive(directory: Path, expected_source_commit: str) -> dict[str, int]:
     from temporalio.client import WorkflowHistory
     from temporalio.worker import Replayer
 
@@ -99,10 +100,14 @@ async def replay_archive(directory: Path, expected_source_commit: str) -> None:
 
     histories = load_archive(directory, expected_source_commit)
     replayer = Replayer(workflows=[IncidentWorkflow])
-    for workflow_id, raw in histories:
+    elapsed_ns = {}
+    for case, (workflow_id, raw) in zip(CASES, histories, strict=True):
         history = WorkflowHistory.from_json(workflow_id, raw)
         validate_completion(workflow_id, history.events)
+        started = perf_counter_ns()
         await replayer.replay_workflow(history)
+        elapsed_ns[case] = perf_counter_ns() - started
+    return elapsed_ns
 
 
 def main() -> None:
@@ -110,8 +115,11 @@ def main() -> None:
     parser.add_argument("directory", type=Path)
     parser.add_argument("--source-commit", required=True)
     args = parser.parse_args()
-    asyncio.run(replay_archive(args.directory, args.source_commit))
-    print("Synthetic archive replay passed; not production recovery certification.")
+    elapsed_ns = asyncio.run(replay_archive(args.directory, args.source_commit))
+    print(json.dumps({
+        "result": "PASS", "scope": "OFFLINE_SYNTHETIC_REPLAY",
+        "history_source_commit": args.source_commit, "replay_elapsed_ns": elapsed_ns,
+    }))
 
 
 if __name__ == "__main__":
