@@ -6,6 +6,7 @@ from contextlib import ExitStack, contextmanager
 from datetime import timedelta
 from hashlib import file_digest
 import json
+from math import ceil
 import os
 from pathlib import Path
 import platform
@@ -89,6 +90,75 @@ async def wait_for(observe, accept, label: str, *,
     raise RuntimeError(f"candidate did not reach {label}: {observed}")
 
 
+async def measure_restart(client, headers, env, target, stack, dispatcher, processes) -> dict:
+    """Measure a bounded burst while dispatch is stopped and after a restart."""
+    queue = "/v1/operations/queues"
+    async def queues():
+        response = await client.get(queue, headers=headers)
+        response.raise_for_status()
+        return response
+
+    # The verified recovery leaves one experience projection for the separate projector.
+    background_outbox = 1
+
+    def burst_drained(response):
+        snapshot = response.json()
+        return snapshot["pending_outbox"] == background_outbox and snapshot["active_incidents"] == 0
+
+    await wait_for(queues, burst_drained, "initial Temporal queue drain", processes=processes)
+    dispatcher.terminate()
+    await asyncio.to_thread(dispatcher.wait, 8)
+    processes.remove(dispatcher)
+
+    async def submit():
+        started = perf_counter()
+        result = await client.post("/v1/incidents", headers={**headers, "Idempotency-Key": uuid4().hex},
+                                   json={"target_id": target})
+        return result, (perf_counter() - started) * 1000
+
+    burst = await asyncio.gather(*(submit() for _ in range(12)))
+    admitted = [item.json()["id"] for item, _ in burst if item.status_code == 202]
+    shed = sum(item.status_code == 429 for item, _ in burst)
+    if len(admitted) != 4 or shed != 8:
+        raise RuntimeError(f"admission ceiling violated: {len(admitted)} accepted, {shed} rejected with 429")
+    snapshot = (await queues()).json()
+    if snapshot["pending_outbox"] != background_outbox + len(admitted) or snapshot["active_incidents"] != len(admitted):
+        raise RuntimeError("live queue depth does not match durable admissions")
+
+    restarted_at = perf_counter()
+    processes.append(stack.enter_context(running_module(env, "backend.workers.dispatcher")))
+
+    async def finished(incident_id: str):
+        await wait_for(
+            lambda: client.get(f"/v1/incidents/{incident_id}", headers=headers),
+            lambda r: r.status_code == 200 and r.json()["status_projection"] == "NEEDS_REVIEW",
+            "healthy simulator handoff", processes=processes, timeout=30,
+        )
+        effects = (await client.get(f"/v1/incidents/{incident_id}/effects", headers=headers)).raise_for_status().json()
+        if effects:
+            raise RuntimeError("a healthy target investigation created an effect")
+
+    await asyncio.gather(*(finished(incident_id) for incident_id in admitted))
+    await wait_for(queues, burst_drained, "restarted Temporal queue drain",
+                   processes=processes, timeout=30)
+    drain_ms = round((perf_counter() - restarted_at) * 1000)
+    probe, probe_ms = await submit()
+    if probe.status_code != 202:
+        raise RuntimeError("admission did not recover after queue drain")
+    await finished(probe.json()["id"])
+    times = sorted(elapsed for _, elapsed in burst)
+    return {
+        "scope": "LOOPBACK_SIMULATOR_BURST", "requests": len(burst), "tenant_active_cap": 4,
+        "accepted_202": len(admitted), "shed_429": shed,
+        "admission_p95_ms": round(times[ceil(0.95 * len(times)) - 1], 3),
+        "background_experience_intents": background_outbox,
+        "durable_backlog_before_restart": snapshot["pending_outbox"] - background_outbox,
+        "restart_to_drained_ms": drain_ms, "post_drain_admitted": True,
+        "post_drain_admission_ms": round(probe_ms, 3),
+        "unexpected_effects": 0,
+    }
+
+
 async def verify(args):
     if not __debug__:
         raise RuntimeError("candidate verification requires Python assertions")
@@ -120,6 +190,8 @@ async def verify(args):
         OPSBLAZE_LOCAL_TOKEN=secrets.token_hex(24),
         OPSBLAZE_REVIEW_TOKEN=secrets.token_hex(24),
     )
+    if args.measure_restart:
+        env["OPSBLAZE_MAX_ACTIVE_INCIDENTS_PER_TENANT"] = "4"
     started = perf_counter()
     for command in (["alembic", "upgrade", "head"], ["alembic", "check"],
                     ["backend.workers.seed_simulator", "--tenant", tenant, "--target", target],
@@ -177,11 +249,13 @@ async def verify(args):
                 assert observed["healthy"] is True and observed["version"] == 2
                 handle = temporal.client.get_workflow_handle(f"opsblaze/{tenant}/{incident_id}")
                 assert await asyncio.wait_for(handle.result(), timeout=15) == "VERIFIED"
+                capacity = await measure_restart(client, headers, env, target, stack, processes[1], processes) if args.measure_restart else None
     print("Readiness, anonymous refusal, separate reviewer and simulator recovery passed", flush=True)
     args.output.write_text(json.dumps({
         "source_commit": source, "artifact_sha256": digest, "result": "PASS",
         "platform": platform.platform(), "python": platform.python_version(),
         "postgresql": postgres, "elapsed_seconds": round(perf_counter() - started, 3),
+        "bounded_restart_profile": capacity,
         "checks": ["migrations", "schema_drift", "simulator_conformance", "liveness", "readiness", "built_ui",
                    "anonymous_refusal", "reviewer_separation", "durable_simulator_recovery", "verified_postcondition"],
     }, indent=2) + "\n", encoding="utf-8")
@@ -193,6 +267,7 @@ if __name__ == "__main__":
     parser.add_argument("--source-commit", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--temporal-cli")
+    parser.add_argument("--measure-restart", action="store_true", help="measure simulator burst and dispatcher drain")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="opsblaze-candidate-temporal-") as directory:
         args.temporal_store = Path(directory) / "temporal.db"

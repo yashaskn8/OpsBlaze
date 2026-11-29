@@ -9,6 +9,14 @@
 
 The sole SDK constructor is `backend.investigator.advisory.advise_after_unhealthy`. Both protocol revisions use the operator-configured provider credential and model identifier, a fixed instruction, the fixed health fact, protocol schema, output cap and storage setting. The SDK supplies authentication, SDK metadata and network connection information to the configured endpoint. A provider can observe that the development simulator produced an unhealthy observation. No incident, tenant, target or evidence identifier, raw excerpt, user-entered text, earlier conversation or lesson is an input field. Provider usage is recorded separately from the outcome. The fixed input needs no text truncation.
 
+Migration `0055_advisory_metadata` records the request protocol, digest of application-owned prompt and tool options, source evidence ID, digest and versions, and truncation status in the same transaction as the reservation. Settlement adds elapsed time, the provider-reported model digest and token counters, and a bounded outcome. Missing usage stays unknown in the telemetry. A late reply can record observed usage while leaving a concurrent fallback decision intact. Legacy rows retain null metadata.
+
+## Developer model comparison
+
+Run `python -m backend.benchmarks.advisory_comparison --model MODEL` to print the design and its SHA-256 before using a provider. The design freezes five synthetic families, three repeats per family, a two-probe budget in both arms, one 512-token model reservation per advisory incident, and alternating arm order. The runbook uses the same investigator with model advice disabled. The scorer checks the durable proposal, target state, and absence of effect receipts. This exercise measures investigation decisions and tool use.
+
+For an explicitly enabled development advisory with the optional AI dependency and official provider credentials, use a migrated disposable loopback PostgreSQL database named `opsblaze_candidate_*`. Add `--expected-design SHA256 --output report.json` to run the frozen comparison. The report includes paired outcomes, refusals, latency, probe and token counts, and unknown provider usage. Live provider charges are possible. The offline fixture scored 12/15 against the runbook's 15/15. This design can expose regressions or resource tradeoffs. The runbook already reaches the correctness ceiling on these fixtures. Model effectiveness and G4 acceptance require separate evidence.
+
 ## Guardrail register
 
 | Protected invariant | Enforcement and authority | Required condition and safe refusal | Negative regression and residual limitation |

@@ -22,6 +22,8 @@ The clean-runner job verifies the GitHub provenance and checksums, installs the 
 
 The decisions governing the candidate’s persistence, service isolation, approval authority and model egress are recorded in the Community architecture decisions. [Architecture decisions](ARCHITECTURE_DECISIONS.md)
 
+The fresh-runner install also tests an overload burst with the dispatcher stopped. At the configured four-incident cap, it requires four durable admissions and eight HTTP 429 responses from twelve requests. It measures admission p95 and the time to drain the burst after dispatch restarts. It verifies safe handoff on the healthy target and confirms admission recovers. The Windows run against signed archive `77f182b` measured 362 ms admission p95 and 5.53 s to drain the burst with zero unexpected effects. This profile covers a bounded loopback workload. Sustained capacity and service-level objectives need separate measurement.
+
 ### Candidate support and retirement
 
 The support window for a Community candidate begins with its recorded release and ends when a newer Community candidate supersedes it. The current main branch and latest recorded candidate are eligible for security triage. A security fix normally ships on main and in the next candidate. Planned removals of a documented operator workflow or API receive release-note notice at least 30 days before removal. A security or data-integrity fix can require earlier withdrawal. The release notes name the replacement or recovery path and the maintenance end date when known. [Security policy](../../SECURITY.md)

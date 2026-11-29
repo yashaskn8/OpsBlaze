@@ -1,5 +1,6 @@
 
 from types import SimpleNamespace
+from uuid import UUID
 
 import pytest
 from sqlalchemy import select
@@ -109,6 +110,8 @@ async def test_late_bill_settled_once_after_competing_activity_falls_back(sessio
     async with sessions_fixture() as session:
         row = await session.get(ModelAdvisory, incident.id)
         assert (row.state, row.reason_code, row.next_probe, row.tokens_used) == ("FAILED", "UNCONFIRMED", None, 37)
+        assert row.response_metadata["outcome"] == "LATE_RESPONSE_DISCARDED"
+        assert row.response_metadata["reported_total_tokens"] == 37
         window = await session.get(ModelTokenWindow, ("tenant", row.budget_window_start))
         assert (window.reserved_tokens, window.used_tokens) == (512, 37)
 
@@ -180,6 +183,35 @@ async def test_model_failure_has_no_blind_retries(sessions_fixture, monkeypatch)
     async with sessions_fixture() as session:
         row = await session.get(ModelAdvisory, incident.id)
         assert row.state == "FAILED"
+        assert row.request_metadata["provider"] == "openai"
+        assert row.request_metadata["protocol"] == "advisory-readonly-v1"
+        assert len(row.request_metadata["request_sha256"]) == 64
+        assert row.request_metadata["context_evidence_id"]
+        evidence = await session.get(Evidence, UUID(row.request_metadata["context_evidence_id"]))
+        assert row.request_metadata["context_evidence_sha256"] == evidence.sha256
+        assert row.request_metadata["context_evidence_source_version"] == evidence.source_version
+        assert row.request_metadata["context_target_version"] == evidence.target_version
+        assert row.request_metadata["context_truncated"] is False
+        assert row.response_metadata["latency_ms"] >= 0
+        assert row.response_metadata["reported_total_tokens"] is None
+        assert row.response_metadata["outcome"] == "PROVIDER_UNAVAILABLE"
+        assert "service offline" not in repr(row.response_metadata)
+
+
+async def test_model_timeout_remains_unknown_spend_and_uses_fallback(sessions_fixture, monkeypatch):
+    monkeypatch.setattr("backend.investigator.advisory.get_settings", lambda: Settings(ai_advisory_enabled=True))
+    async with sessions_fixture() as session:
+        incident = await admit_incident(session, "timed", "attempt", IncidentCreate(target_id="checkout"))
+    await observe_unhealthy(sessions_fixture, incident)
+    fake = SimpleNamespace(responses=FakeResponses(failure=TimeoutError("fixture timeout")))
+    assert await advise_after_unhealthy(sessions_fixture, "timed", incident.id, fake) is None
+    assert await advise_after_unhealthy(sessions_fixture, "timed", incident.id, fake) is None
+    assert fake.responses.calls == 1
+    async with sessions_fixture() as session:
+        row = await session.get(ModelAdvisory, incident.id)
+        assert row.reason_code == row.response_metadata["outcome"] == "PROVIDER_TIMEOUT"
+        assert row.response_metadata["reported_total_tokens"] is None
+        assert row.tokens_reserved == 512 and row.tokens_used == 0
 
 
 @pytest.mark.asyncio

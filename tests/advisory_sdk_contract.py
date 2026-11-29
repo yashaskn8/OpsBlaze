@@ -1,12 +1,13 @@
 """Offline wire contract for the optional AI extra. Run explicitly in python-quality."""
 
 import json
+from hashlib import sha256
 
 import httpx
 import pytest
 from openai import AsyncOpenAI
 
-from backend.investigator.advisory_protocol import TOOLS_V2, decode_advice, request_advice
+from backend.investigator.advisory_protocol import TOOLS_V2, advisory_request_digest, decode_advice, request_advice
 
 
 def call(name="request_version", arguments="{}", status="completed"):
@@ -40,6 +41,9 @@ async def test_sdk_wire_contract(status, items, expected):
         assert data["store"] is False and data["parallel_tool_calls"] is False
         assert data["input"] == "Fresh simulator health observation: healthy=false."
         assert {tool["name"] for tool in data["tools"]} == {"request_version", "abstain"}
+        contract = {key: value for key, value in data.items() if key != "model"}
+        encoded = json.dumps(contract, sort_keys=True, separators=(",", ":")).encode()
+        assert sha256(encoded).hexdigest() == advisory_request_digest(TOOLS_V2)
         return httpx.Response(200, json={
             "id": "resp_fixture", "object": "response", "created_at": 0,
             "status": status, "model": data["model"], "output": items,

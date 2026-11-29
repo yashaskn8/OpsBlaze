@@ -23,6 +23,7 @@ export function handoffGuidance(reason: string | undefined): string {
 const fallbackReason = new Map([
   ["UNCONFIRMED", "The advisory request could not be confirmed."],
   ["PROVIDER_UNAVAILABLE", "The advisory provider did not return usable guidance."],
+  ["PROVIDER_TIMEOUT", "The advisory provider exceeded the response deadline."],
   ["BUDGET_DENIED", "The advisory token budget was unavailable."],
   ["BUDGET_EXCEEDED", "The provider exceeded the reserved token budget."],
   ["INVALID_RESPONSE", "The provider returned a response outside the investigation contract."],

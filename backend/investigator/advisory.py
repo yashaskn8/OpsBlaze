@@ -5,10 +5,12 @@ An incident gets at most one reserved model request. On a crash or ambiguous
 provider response, deterministic investigation continues without model output.
 """
 
+from asyncio import timeout
 from contextlib import nullcontext
 from dataclasses import dataclass
 from hashlib import sha256
 import logging
+from time import perf_counter
 from uuid import UUID
 
 from sqlalchemy import select
@@ -16,7 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.budgets import current_window, reserve_model_tokens, settle_model_tokens
 from backend.investigator.advisory_protocol import (
-    STRUCTURED_V1, TOOLS_V2, decode_advice, request_advice,
+    STRUCTURED_V1, TOOLS_V2, advisory_request_digest, decode_advice, request_advice,
 )
 from backend.investigator.advisory_protocol import MAX_OUTPUT_TOKENS as MAX_OUTPUT_TOKENS
 from backend.investigator.advisory_protocol import ReadOnlyAdvice as ReadOnlyAdvice
@@ -36,9 +38,9 @@ class AdvisoryResult:
     tokens_reserved: int
 
 
-async def _has_current_unhealthy_observation(
+async def _current_unhealthy_observation(
     session: AsyncSession, tenant_id: str, incident_id: UUID, target_id: str,
-) -> bool:
+) -> Evidence | None:
     evidence = await session.scalar(
         select(Evidence).join(ProbeCall, ProbeCall.evidence_id == Evidence.id)
         .join(SimulatorTarget, (SimulatorTarget.tenant_id == Evidence.tenant_id)
@@ -53,11 +55,18 @@ async def _has_current_unhealthy_observation(
         )
     )
     unhealthy = '{"healthy":false}'
-    return (
+    if (
         evidence is not None and classify_evidence_freshness(evidence) == "FRESH"
         and evidence.redacted_excerpt == unhealthy
         and evidence.sha256 == sha256(unhealthy.encode()).hexdigest()
-    )
+    ):
+        return evidence
+    return None
+
+
+def _reported_counter(value: object) -> int | None:
+    # The per-incident total is also persisted as a PostgreSQL signed INTEGER.
+    return value if type(value) is int and 0 <= value <= 2**31 - 1 else None
 
 
 async def advise_after_unhealthy(
@@ -102,7 +111,8 @@ async def advise_after_unhealthy(
                 return None
             window_start = current_window()
             enabled = settings.ai_advisory_enabled
-            if enabled and not await _has_current_unhealthy_observation(session, tenant_id, incident_id, target_id):
+            evidence = await _current_unhealthy_observation(session, tenant_id, incident_id, target_id) if enabled else None
+            if enabled and evidence is None:
                 if pinned:
                     session.add(ModelAdvisory(
                         incident_id=incident_id, tenant_id=tenant_id, model_id=model,
@@ -111,7 +121,7 @@ async def advise_after_unhealthy(
                     ))
                 return None
             reserved = (
-                enabled and settings.ai_token_limit_per_minute >= MAX_RESERVE_TOKENS
+                evidence is not None and settings.ai_token_limit_per_minute >= MAX_RESERVE_TOKENS
                 and await reserve_model_tokens(session, tenant_id, window_start, MAX_RESERVE_TOKENS)
             )
             if not reserved:
@@ -128,52 +138,84 @@ async def advise_after_unhealthy(
                 next_probe=None, reason_code=None,
                 budget_window_start=window_start,
                 tokens_reserved=MAX_RESERVE_TOKENS, tokens_used=0,
+                request_metadata={
+                    "provider": "openai",
+                    "protocol": revision,
+                    "request_sha256": advisory_request_digest(revision),
+                    "context_evidence_id": str(evidence.id),
+                    "context_evidence_sha256": evidence.sha256,
+                    "context_evidence_source_version": evidence.source_version,
+                    "context_target_version": evidence.target_version,
+                    "context_truncated": False,
+                    "max_output_tokens": MAX_OUTPUT_TOKENS,
+                },
             ))
 
     advice = None
-    used = 0
+    used = input_tokens = output_tokens = None
+    reported_model = None
     failure = "PROVIDER_UNAVAILABLE"
+    started = perf_counter()
     try:
         if client is None:
             from openai import AsyncOpenAI
 
-            manager = AsyncOpenAI(max_retries=0, timeout=10.0)
+            manager = AsyncOpenAI(max_retries=0, timeout=12.0)
         else:
             manager = nullcontext(client)
-        async with manager as provider:
+        async with manager as provider, timeout(10):
             response = await request_advice(provider, model, revision)
             failure = "INVALID_RESPONSE"
-            total = getattr(response.usage, "total_tokens", None)
-            # The per-incident usage column is a PostgreSQL signed INTEGER.
-            if type(total) is not int or not 0 <= total <= 2**31 - 1:
+            provider_model = getattr(response, "model", None)
+            if isinstance(provider_model, str) and 0 < len(provider_model) <= 128:
+                reported_model = sha256(provider_model.encode("utf-8")).hexdigest()
+            usage = getattr(response, "usage", None)
+            used = _reported_counter(getattr(usage, "total_tokens", None))
+            input_tokens = _reported_counter(getattr(usage, "input_tokens", None))
+            output_tokens = _reported_counter(getattr(usage, "output_tokens", None))
+            if used is None:
                 raise ValueError("invalid provider usage")
-            used = total
             if used > MAX_RESERVE_TOKENS:
                 failure = "BUDGET_EXCEEDED"
                 raise ValueError("provider exceeded reservation")
             advice = decode_advice(response, revision)
+    except TimeoutError:
+        # The advisory records a timeout without storing the exception or payload.
+        advice = None
+        failure = "PROVIDER_TIMEOUT"
     except Exception:
         advice = None
         # No provider payload, raw prompt, or credential is logged.
         log.warning("AI advisory unavailable; using deterministic fallback")
+
+    metrics = {
+        "latency_ms": max(0, round((perf_counter() - started) * 1000)),
+        "reported_total_tokens": used,
+        "reported_input_tokens": input_tokens,
+        "reported_output_tokens": output_tokens,
+        "reported_model_sha256": reported_model,
+        "outcome": "ACCEPTED_ADVICE" if advice is not None else failure,
+    }
 
     async with sessions() as session:
         async with session.begin():
             row = await session.get(ModelAdvisory, incident_id, with_for_update=True)
             if row is None or row.tenant_id != tenant_id:
                 return None
-            if row.state == "FAILED" and row.reason_code == "UNCONFIRMED" and row.tokens_used == 0 and used:
+            if row.state == "FAILED" and row.reason_code == "UNCONFIRMED" and row.response_metadata is None:
                 # A concurrent activity selected fallback while this call was in flight.
                 # Its decision is final, but received usage still belongs to this window.
-                row.tokens_used = used
-                await settle_model_tokens(session, tenant_id, row.budget_window_start, used)
+                row.response_metadata = {**metrics, "outcome": "LATE_RESPONSE_DISCARDED"}
+                row.tokens_used = used or 0
+                await settle_model_tokens(session, tenant_id, row.budget_window_start, row.tokens_used)
                 return None
             if row.state != "RESERVED":
                 return None
             row.state = "COMPLETE" if advice is not None else "FAILED"
-            row.tokens_used = used
+            row.response_metadata = metrics
+            row.tokens_used = used or 0
             await settle_model_tokens(
-                session, tenant_id, row.budget_window_start, used,
+                session, tenant_id, row.budget_window_start, row.tokens_used,
             )
             if advice is not None:
                 row.next_probe = advice.next_probe
@@ -185,5 +227,5 @@ async def advise_after_unhealthy(
         return None
     return AdvisoryResult(
         advice.next_probe, model,
-        used, MAX_RESERVE_TOKENS,
+        used or 0, MAX_RESERVE_TOKENS,
     )
