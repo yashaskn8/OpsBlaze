@@ -858,6 +858,7 @@ class ReplayArm(Base):
 
 class ModelAdvisory(Base):
     __tablename__ = "model_advisory"
+    __table_args__ = (Index("ix_advisory_usage_window", "tenant_id", "budget_window_start", "incident_id"),)
 
     incident_id: Mapped[UUID] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("incident.id"), primary_key=True

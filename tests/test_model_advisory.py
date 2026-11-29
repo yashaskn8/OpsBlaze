@@ -1,6 +1,6 @@
 
 from types import SimpleNamespace
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 from sqlalchemy import select
@@ -287,6 +287,16 @@ async def test_advisory_budget_and_structured_contract_survive_session_restart(
 async def test_b4_concurrent_budget_cap_exhaustion_and_fresh_sessionmaker_restart(
     sessions_fixture, monkeypatch,
 ):
+    await assert_durable_budget_limit(sessions_fixture, monkeypatch)
+
+
+@pytest.mark.integration
+@pytest.mark.pg_e2e
+async def test_native_b4_budget_reservations_survive_competing_transactions(native_sessions_fixture, monkeypatch):
+    await assert_durable_budget_limit(native_sessions_fixture, monkeypatch)
+
+
+async def assert_durable_budget_limit(sessions, monkeypatch):
     import asyncio
     from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
     from backend.budgets import current_window, reserve_model_tokens
@@ -296,11 +306,12 @@ async def test_b4_concurrent_budget_cap_exhaustion_and_fresh_sessionmaker_restar
         lambda: Settings(ai_token_limit_per_minute=1024),
     )
     window = current_window()
+    tenant = uuid4().hex
 
     async def attempt_reserve() -> bool:
-        async with sessions_fixture() as session:
+        async with sessions() as session:
             async with session.begin():
-                return await reserve_model_tokens(session, "t-conc", window, 512)
+                return await reserve_model_tokens(session, tenant, window, 512)
 
     outcomes = await asyncio.gather(*(attempt_reserve() for _ in range(4)))
     assert outcomes.count(True) == 2
@@ -308,10 +319,10 @@ async def test_b4_concurrent_budget_cap_exhaustion_and_fresh_sessionmaker_restar
 
     # Simulate process restart with a freshly constructed sessionmaker on the same DB.
     restarted = async_sessionmaker(
-        sessions_fixture.kw["bind"], class_=AsyncSession, expire_on_commit=False,
+        sessions.kw["bind"], class_=AsyncSession, expire_on_commit=False,
     )
     async with restarted() as session:
         async with session.begin():
-            assert await reserve_model_tokens(session, "t-conc", window, 512) is False
-        row = await session.get(ModelTokenWindow, ("t-conc", window))
+            assert await reserve_model_tokens(session, tenant, window, 512) is False
+        row = await session.get(ModelTokenWindow, (tenant, window))
         assert row is not None and row.reserved_tokens == 1024

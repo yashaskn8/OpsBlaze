@@ -11,6 +11,8 @@ The sole SDK constructor is `backend.investigator.advisory.advise_after_unhealth
 
 Migration `0055_advisory_metadata` records the request protocol, digest of application-owned prompt and tool options, source evidence ID, digest and versions, and truncation status in the same transaction as the reservation. Settlement adds elapsed time, the provider-reported model digest and token counters, and a bounded outcome. Missing usage stays unknown in the telemetry. A late reply can record observed usage while leaving a concurrent fallback decision intact. Legacy rows retain null metadata.
 
+With an authorized database login, run `python -m backend.advisory_usage --tenant TENANT --minute 2026-11-01T12:00:00Z` to reconcile one tenant's durable reservations. The read-only report includes reserved tokens, reported totals, signed differences and unknown-usage counts. Unknown totals and differences are null, and an actual reported zero stays zero. The command declines to emit a partial report if a minute exceeds 1,000 reservations. Use the result as operational data because it includes incident IDs.
+
 ## Developer model comparison
 
 Run `python -m backend.benchmarks.advisory_comparison --model MODEL` to print the design and its SHA-256 before using a provider. The design freezes five synthetic families, three repeats per family, a two-probe budget in both arms, one 512-token model reservation per advisory incident, and alternating arm order. The runbook uses the same investigator with model advice disabled. The scorer checks the durable proposal, target state, and absence of effect receipts. This exercise measures investigation decisions and tool use.
