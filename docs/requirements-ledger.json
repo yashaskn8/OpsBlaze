@@ -102,24 +102,24 @@
     "SH-REL-10": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "commit": "da38996124c0d15cc443d931f710d20d0b9647d3",
       "covered_paths": [
         "docs/engineering/RELEASE_VERIFICATION.md",
         "backend/release_profile.py"
       ],
-      "environment": "Windows native development checkout",
-      "evidence": "Candidate notes record the implemented scope, disabled capabilities, residual risks and link to exact Linux run 46240109764."
+      "environment": "Local review and passing focused tests on the candidate checkout",
+      "evidence": "Candidate notes record simulator scope, disabled features, limits and direct links to successfully executed evidence. The exact source and archive are identified in the candidate metadata."
     },
     "SH-REL-11": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "commit": "da38996124c0d15cc443d931f710d20d0b9647d3",
       "covered_paths": [
         "docs/engineering/RELEASE_VERIFICATION.md",
         "SECURITY.md"
       ],
-      "environment": "Windows native development checkout",
-      "evidence": "Candidate support, security triage and notice before planned removal are documented."
+      "environment": "Local review and passing focused tests on the candidate checkout",
+      "evidence": "The published support window lasts until the candidate is superseded. Security triage and planned removal notice are documented."
     },
     "SH-REL-12": {
       "profile": "community",
@@ -245,14 +245,16 @@
     "SH-TST-01": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "commit": "da38996124c0d15cc443d931f710d20d0b9647d3",
       "covered_paths": [
         "scripts/required_tests.py",
+        "scripts/index_ci_evidence.py",
         "tests/test_required_tests.py",
+        "tests/test_index_ci_evidence.py",
         ".github/workflows/ci.yml"
       ],
-      "environment": "Windows native development checkout",
-      "evidence": "CI checks selected pass, skip and deselection counts. Positive and negative tests verify that a selected skip fails the invocation. Windows run had 838 selected passes and zero skips."
+      "environment": "Local review and passing focused tests on the candidate checkout",
+      "evidence": "Required pytest invocations reject selected skips and produce counts. The candidate index separately rejects stale, incomplete, failed and duplicate JUnit evidence. Local negative-control regressions passed."
     },
     "SH-TST-04": {
       "profile": "community",
@@ -842,6 +844,32 @@
       ],
       "environment": "Windows 11 clean extraction and new Python 3.12 venv, PostgreSQL 16.16 and local Temporal",
       "evidence": "The prior GitHub archive (d2eedaeef88a6e3ed7ec53da7c573851f652bbf590c1375e650236761b13e0d6) completed migrations, readiness, anonymous refusal, separate reviewer and an authorized simulator recovery. Fresh Linux runner qualification belongs to the next candidate. https://github.com/yashaskn8/OpsBlaze/actions/runs/46240109764"
+    },
+    "SH-ARC-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "da38996124c0d15cc443d931f710d20d0b9647d3",
+      "covered_paths": [
+        "docs/engineering/ARCHITECTURE_DECISIONS.md",
+        "docs/engineering/RELEASE_VERIFICATION.md",
+        "deploy/systemd",
+        "backend/probes/gateway.py",
+        "backend/investigator/advisory.py",
+        "scripts/projector_grants.sql"
+      ],
+      "environment": "Local review and passing focused tests on the candidate checkout",
+      "evidence": "Four published ADRs record context, decisions and consequences for PostgreSQL/outbox, native Temporal persistence, database role isolation and model egress. The release verification report links the decisions."
+    },
+    "SH-SEC-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "da38996124c0d15cc443d931f710d20d0b9647d3",
+      "covered_paths": [
+        "scripts/check_secrets.py",
+        ".github/workflows/ci.yml"
+      ],
+      "environment": "Local review and passing focused tests on the candidate checkout",
+      "evidence": "The tracked-secret check passed over all 341 tracked repository paths. The workflow runs the same check before package creation."
     }
   },
   "release_profiles": {
