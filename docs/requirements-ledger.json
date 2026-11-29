@@ -18,24 +18,42 @@
     "OB-B1-08a": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "01afb3656d7acec8ad096fd1bf9130e07e79538d",
-      "covered_paths": ["scripts/pg_restore_smoke.py", "backend/workers/dispatcher.py", "migrations", "pyproject.toml"],
-      "environment": "GitHub-hosted Linux native PostgreSQL and Temporal",
-      "evidence": "CI run 46049377476 paired restore record preserves a pending workflow and its history. Cross-store recovery audit coverage and paired RPO/RTO measurements are still open."
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "scripts/pg_restore_smoke.py",
+        "backend/workers/dispatcher.py",
+        "scripts/projector_grants.sql",
+        "migrations"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "The paired Windows restore passed with zero loss of verified sentinels and preserved the original Temporal history and recovered acknowledgement. Wider cross-store recovery auditing remains pending."
     },
     "OB-X-02": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "01afb3656d7acec8ad096fd1bf9130e07e79538d",
-      "covered_paths": ["deploy/systemd/opsblaze-temporal-community.service", "scripts/check_native_services.py", "scripts/pg_restore_smoke.py", "pyproject.toml"],
-      "environment": "GitHub-hosted Linux static unit check and native restore drill",
-      "evidence": "CI run 46049377476 checks supervision source, the cold Temporal restore and the matching PostgreSQL backup. The systemd unit still needs supervised clean-host execution."
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "deploy/systemd/opsblaze-temporal-community.service",
+        "scripts/check_native_services.py",
+        "scripts/pg_restore_smoke.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "The dedicated Temporal service uses a documented single-host persistent store. Native cold restore retained the original Temporal run, but an independent supervised Linux installation and reboot remain pending."
     },
     "OB-X-04": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
       "commit": "3284eb32444473f3b123d5aad27d349808fd1d5d",
-      "covered_paths": [".env.example", ".gitignore", "scripts/issue_local_credentials.py", "scripts/check_secrets.py", "backend/settings.py", "backend/auth.py", "tests/test_release_profiles.py", "pyproject.toml"],
+      "covered_paths": [
+        ".env.example",
+        ".gitignore",
+        "scripts/issue_local_credentials.py",
+        "scripts/check_secrets.py",
+        "backend/settings.py",
+        "backend/auth.py",
+        "tests/test_release_profiles.py",
+        "pyproject.toml"
+      ],
       "environment": "Windows native ACLs and disposable Community API settings",
       "evidence": "Credential rotation regression verifies owner-only protected ACLs, separate credentials, refusal to overwrite and rejection of the old operator token."
     },
@@ -43,7 +61,16 @@
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
       "commit": "3284eb32444473f3b123d5aad27d349808fd1d5d",
-      "covered_paths": ["backend/community.py", "backend/settings.py", "backend/release_profile.py", "backend/api.py", "backend/adapters", "backend/policy", "tests/test_release_profiles.py", "pyproject.toml"],
+      "covered_paths": [
+        "backend/community.py",
+        "backend/settings.py",
+        "backend/release_profile.py",
+        "backend/api.py",
+        "backend/adapters",
+        "backend/policy",
+        "tests/test_release_profiles.py",
+        "pyproject.toml"
+      ],
       "environment": "Windows launcher subprocess and Playwright Chromium against the built loopback workbench",
       "evidence": "Both excluded configurations exit before startup. The live /release-profile response lists the excluded capabilities."
     },
@@ -51,9 +78,327 @@
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
       "commit": "01afb3656d7acec8ad096fd1bf9130e07e79538d",
-      "covered_paths": [".github/workflows/ci.yml"],
+      "covered_paths": [
+        ".github/workflows/ci.yml"
+      ],
       "environment": "GitHub-hosted provenance verified with GitHub CLI on Windows",
       "evidence": "The archive from CI run 46049377476 verifies against the exact repository, workflow, main ref, source commit and artifact SHA-256."
+    },
+    "SH-REL-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "scripts/release_requirements.py",
+        "docs/requirements-omega.json",
+        "tests/test_requirements_ledger.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Release decisions require a full source SHA, a single matching archive source marker and a readable artifact. Negative tests cover absent, unreadable and mismatched inputs."
+    },
+    "SH-REL-10": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "docs/engineering/RELEASE_VERIFICATION.md",
+        "backend/release_profile.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Candidate notes record the implemented scope, disabled capabilities, residual risks and link to exact Linux run 46240109764."
+    },
+    "SH-REL-11": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "docs/engineering/RELEASE_VERIFICATION.md",
+        "SECURITY.md"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Candidate support, security triage and notice before planned removal are documented."
+    },
+    "SH-REL-12": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "scripts/release_requirements.py",
+        "docs/requirements-omega.json",
+        "tests/test_requirements_ledger.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Release inventory evaluates path evidence against the candidate commit. The history test makes evidence stale after covered edits and reverts."
+    },
+    "SH-SEC-06": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "docs/engineering/SECURITY_REVIEW.md",
+        "docs/engineering/ADVISORY_REGISTER.md"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Data-flow diagram and threat/control mapping cover the main durable paths and model egress. Completeness review is pending."
+    },
+    "SH-SEC-08": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "backend/community.py",
+        "deploy/systemd",
+        "scripts/check_native_services.py",
+        "tests/test_release_profiles.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Native launcher and systemd sources bind to IPv4 loopback. Tests check the real bind arguments and reject unsupported invocation or scope."
+    },
+    "SH-DAT-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "docs/engineering/postgres-fields.csv",
+        "docs/engineering/DATA_INVENTORY.md",
+        "backend/models.py",
+        "migrations",
+        "tests/test_data_inventory.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "All 446 entries matched both the ORM and migrated PostgreSQL 16.16 public schema, including the Alembic revision column. Rows specify classification and lifecycle."
+    },
+    "SH-DAT-03": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "scripts/pg_restore_smoke.py",
+        "scripts/projector_grants.sql",
+        "migrations"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Native paired recovery on a disposable Windows cluster took 6344 ms after the snapshot was created, with zero loss of verified sentinels. Separate clean-host recovery and time-based RPO under active writes are pending."
+    },
+    "SH-OPS-04": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "deploy/systemd",
+        "scripts/check_native_services.py",
+        "tests/test_native_services.py",
+        ".github/workflows/ci.yml"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Local tests verify all seven service units and reject deleted or unbounded resource limits. Per-unit systemd exposure scoring is wired into Linux CI and awaits the new candidate run."
+    },
+    "SH-UX-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "frontend/src",
+        "frontend/tests/packaged-accessibility.mjs",
+        "frontend/tests/workbench_server.py",
+        "frontend/package-lock.json",
+        "backend/community.py",
+        "backend/release_profile.py"
+      ],
+      "environment": "Isolated Chrome on Windows, built Community console and disposable SQLite",
+      "evidence": "Ten axe scans across five admitted-incident workspaces at 1280 and 320 CSS px reported zero serious or critical violations. Candidate Linux CI now executes the same test."
+    },
+    "SH-UX-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "frontend/src",
+        "frontend/tests/packaged-accessibility.mjs",
+        "frontend/tests/workbench_server.py",
+        "frontend/package-lock.json",
+        "backend/community.py",
+        "backend/release_profile.py"
+      ],
+      "environment": "Isolated Chrome on Windows, built Community console and disposable SQLite",
+      "evidence": "The scope notice stays visible across five workspaces at both widths. The same loopback server reports simulator_only in release-profile metadata."
+    },
+    "SH-UX-05": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "frontend/src",
+        "frontend/tests/packaged-accessibility.mjs",
+        "frontend/tests/workbench_server.py",
+        "frontend/package-lock.json",
+        "backend/community.py",
+        "backend/release_profile.py"
+      ],
+      "environment": "Isolated Chrome on Windows, built Community console and disposable SQLite",
+      "evidence": "Keyboard navigation, incident admission and absence of horizontal page overflow passed at 320 CSS px. The test covers core workspaces with a synthetic incident."
+    },
+    "SH-TST-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "scripts/required_tests.py",
+        "tests/test_required_tests.py",
+        ".github/workflows/ci.yml"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "CI checks selected pass, skip and deselection counts. Positive and negative tests verify that a selected skip fails the invocation. Windows run had 838 selected passes and zero skips."
+    },
+    "SH-TST-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "frontend/src",
+        "frontend/tests/packaged-accessibility.mjs",
+        "frontend/tests/workbench_server.py",
+        "frontend/package-lock.json",
+        "backend/community.py",
+        "backend/release_profile.py"
+      ],
+      "environment": "Isolated Chrome on Windows, built Community console and disposable SQLite",
+      "evidence": "Browser tests use the built frontend and shared Community launcher routes. They verify an admitted incident through the real API and disposable database, with missing and incorrect credentials denied."
+    },
+    "SH-ARC-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        ".importlinter",
+        "frontend/.dependency-cruiser.cjs",
+        "frontend/package-lock.json",
+        ".github/workflows/ci.yml"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Six Python import contracts and the locked TypeScript dependency audit passed locally. Both are enforced in candidate CI."
+    },
+    "SH-ARC-03": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "scripts/release_requirements.py",
+        "docs/requirements-omega.json",
+        "tests/test_requirements_ledger.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "The candidate report validates identities, split rows and closed verification vocabularies. Some imported rows still need fresh evidence records."
+    },
+    "SH-API-03": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/request_limits.py",
+        "tests/test_api_contract.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "All HTTP mutation methods enforce a 64 KiB body limit before admission. Tests cover exact-limit and limit-plus-one bodies for declared and streamed lengths. Complete route query-cost and pagination review remains open."
+    },
+    "AI-ARC-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "backend/investigator/advisory.py",
+        "backend/investigator/advisory_protocol.py",
+        "backend/routing/decision.py",
+        "backend/workflows/activities.py",
+        "tests/test_advisory_routes.py",
+        "tests/test_model_advisory.py",
+        "tests/advisory_sdk_contract.py",
+        "docs/engineering/ADVISORY_REGISTER.md",
+        "tests/test_advisory_register.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Registered both SDK calls and their typed contracts. An AST test matches runtime imports and known Responses and Chat Completions call forms to their registered paths."
+    },
+    "AI-HAR-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "77f182b0ad2f4b91b315b00486d657a1214c81d6",
+      "covered_paths": [
+        "backend/investigator/advisory.py",
+        "backend/investigator/advisory_protocol.py",
+        "backend/routing/decision.py",
+        "backend/workflows/activities.py",
+        "tests/test_advisory_routes.py",
+        "tests/test_model_advisory.py",
+        "tests/advisory_sdk_contract.py"
+      ],
+      "environment": "Linux candidate CI 46240109764 and Windows native simulator",
+      "evidence": "The 12 offline SDK cases and advisory activity regressions exercise refusal, malformed output, ambiguous calls, unavailable providers and over-budget output. Native workflow replay preserves the advisory decision."
+    },
+    "AI-CTX-01": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "backend/investigator/advisory.py",
+        "backend/investigator/advisory_protocol.py",
+        "backend/routing/decision.py",
+        "backend/workflows/activities.py",
+        "tests/test_advisory_routes.py",
+        "tests/test_model_advisory.py",
+        "tests/advisory_sdk_contract.py",
+        "backend/investigator/baseline.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Successful advice retains the prompt revision, evidence references, model and budget. The fixed context accepts no truncation. A separate per-attempt manifest for rejected calls is pending."
+    },
+    "AI-GRD-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "backend/investigator/advisory.py",
+        "backend/investigator/advisory_protocol.py",
+        "backend/routing/decision.py",
+        "backend/workflows/activities.py",
+        "tests/test_advisory_routes.py",
+        "tests/test_model_advisory.py",
+        "tests/advisory_sdk_contract.py",
+        "docs/engineering/ADVISORY_REGISTER.md",
+        "tests/test_advisory_register.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "Documented authority, required conditions, refusal and residual risks for eight guardrails. Automated tests verify the referenced negative-regression functions exist."
+    },
+    "AI-GRD-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "backend/investigator/advisory.py",
+        "backend/investigator/advisory_protocol.py",
+        "backend/routing/decision.py",
+        "backend/workflows/activities.py",
+        "tests/test_advisory_routes.py",
+        "tests/test_model_advisory.py",
+        "tests/advisory_sdk_contract.py",
+        "docs/engineering/ADVISORY_REGISTER.md"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "The actual SDK mock transport verifies the fixed outbound body. The activity test confirms the tenant, incident and target IDs are absent. The documented schema carries no raw evidence input."
+    },
+    "OB-X-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "covered_paths": [
+        "scripts/release_requirements.py",
+        "docs/requirements-omega.json",
+        "tests/test_requirements_ledger.py"
+      ],
+      "environment": "Windows native development checkout",
+      "evidence": "The candidate report validates closed verification states and all 193 children. Original B1-08 retains a partial Community verification state and external G3 evidence remains required."
     }
   },
   "release_profiles": {
@@ -75,12 +420,30 @@
     },
     "enterprise": {
       "gate_predicates": {
-        "G1": ["Provider-issued identities and revocations are verified across replicas", "Independent security review verifies reviewer separation and rotation"],
-        "G2": ["The selected external adapter passes independently witnessed fencing, idempotency, retention and postcondition checks", "Security and release owners approve the qualified adapter digest"],
-        "G3": ["An independent inventory demonstrates distinct hosts and durable service dependencies", "Witnessed failover and paired restore meet declared RPO and RTO with integrity checks"],
-        "G4": ["An independent evaluator controls signed and preregistered held-out families and the oracle", "Equal-budget paired results, safety controls and uncertainty meet the preregistered thresholds"],
-        "G5": ["Independent human signers approve the exact immutable release bundle", "A witnessed canary, abort and rollback demonstrate correct cohort and in-flight policy behavior"],
-        "G6": ["Independent security, privacy, availability and release reviews cover the deployment", "Reviewers bind release evidence, residual risks and approval to the exact source, artifacts and configuration"]
+        "G1": [
+          "Provider-issued identities and revocations are verified across replicas",
+          "Independent security review verifies reviewer separation and rotation"
+        ],
+        "G2": [
+          "The selected external adapter passes independently witnessed fencing, idempotency, retention and postcondition checks",
+          "Security and release owners approve the qualified adapter digest"
+        ],
+        "G3": [
+          "An independent inventory demonstrates distinct hosts and durable service dependencies",
+          "Witnessed failover and paired restore meet declared RPO and RTO with integrity checks"
+        ],
+        "G4": [
+          "An independent evaluator controls signed and preregistered held-out families and the oracle",
+          "Equal-budget paired results, safety controls and uncertainty meet the preregistered thresholds"
+        ],
+        "G5": [
+          "Independent human signers approve the exact immutable release bundle",
+          "A witnessed canary, abort and rollback demonstrate correct cohort and in-flight policy behavior"
+        ],
+        "G6": [
+          "Independent security, privacy, availability and release reviews cover the deployment",
+          "Reviewers bind release evidence, residual risks and approval to the exact source, artifacts and configuration"
+        ]
       },
       "acceptance_source": "docs/production-acceptance-gates.md"
     }
