@@ -493,6 +493,7 @@ async def incident_investigation_metrics(
 ) -> dict:
     from collections import Counter
     from sqlalchemy import select
+    from backend.advisory_usage import read_incident_usage
     from backend.models import HypothesisStep, ProbeCall, ProbeCapability
 
     incident = await find_incident(session, tenant_id, incident_id)
@@ -529,6 +530,7 @@ async def incident_investigation_metrics(
         "total_elapsed_ms": sum(s.elapsed_ms or 0 for s in steps),
         "tokens_reserved": sum(s.token_reserved for s in steps),
         "tokens_used": sum(s.token_used for s in steps),
+        "advisory_usage": await read_incident_usage(session, tenant_id, incident_id),
         "capabilities_issued": len(caps),
         "capabilities_revoked": sum(1 for c in caps if c.revoked_at is not None),
     }

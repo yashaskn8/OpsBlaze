@@ -217,6 +217,25 @@ async def test_a1_timeout_ceiling_and_api_endpoints_for_catalog_pages_metrics_an
             assert metrics.status_code == 200
             assert metrics.json()["probe_calls_total"] == 1
             assert metrics.json()["capabilities_issued"] == 1
+            assert metrics.json()["advisory_usage"] is None
+
+            from backend.models import ModelAdvisory
+
+            async with sessions_fixture.begin() as store:
+                store.add(ModelAdvisory(
+                    incident_id=inc.id, tenant_id="alpha", model_id="fixture-model",
+                    state="FAILED", tokens_reserved=512, tokens_used=0,
+                    response_metadata={"reported_total_tokens": None, "latency_ms": 34, "outcome": "PROVIDER_TIMEOUT"},
+                ))
+            metrics = await client.get(f"/v1/incidents/{inc.id}/investigation/metrics", headers=own)
+            assert metrics.json()["advisory_usage"] == {
+                "state": "FAILED", "reserved_tokens": 512, "reported_tokens": None, "latency_ms": 34,
+            }
+            async with sessions_fixture.begin() as store:
+                row = await store.get(ModelAdvisory, inc.id)
+                row.response_metadata = {"reported_total_tokens": 0, "latency_ms": 0}
+            metrics = await client.get(f"/v1/incidents/{inc.id}/investigation/metrics", headers=own)
+            assert metrics.json()["advisory_usage"]["reported_tokens"] == 0
 
             # Authorized manual investigation trigger requires exact If-Match version.
             bad_ver = await client.post(

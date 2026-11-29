@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 from uuid import uuid4
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.investigator.baseline import inspect
@@ -73,6 +73,103 @@ async def test_rate_denial_replays_without_taking_another_active_probe_slot(sess
     async with sessions_fixture() as session:
         stored = await session.get(Incident, second.id)
         assert stored.probe_used == 1
+
+
+async def test_denied_probes_do_not_extend_an_exhausted_rate_window(sessions_fixture, monkeypatch):
+    tenant = f"reopen-{uuid4().hex}"
+    now = datetime.now(timezone.utc)
+    monkeypatch.setitem(gateway.PROBE_CATALOG["simulator.health"], "rate_limit_per_minute", 1)
+    incidents = []
+    for target in ("first", "second", "third"):
+        async with sessions_fixture() as session:
+            incidents.append(await admit_incident(session, tenant, target, IncidentCreate(target_id=target)))
+    for seconds, expected, incident in zip((0, 30, 61), ("UNAVAILABLE", "DENIED", "UNAVAILABLE"), incidents, strict=True):
+        result = await invoke_probe(sessions_fixture, tenant, incident.id, 1, "simulator.health",
+                                    now=now + timedelta(seconds=seconds))
+        assert result.outcome == expected
+        if expected == "DENIED":
+            async with sessions_fixture.begin() as session:
+                row = await session.scalar(select(ProbeCall).where(ProbeCall.incident_id == incident.id))
+                row.created_at = now + timedelta(seconds=seconds)
+
+
+@pytest.mark.integration
+@pytest.mark.pg_e2e
+async def test_native_probe_rate_counts_simultaneous_incidents_once(native_sessions_fixture, monkeypatch):
+    tenant = f"rate-{uuid4().hex}"
+    sessions = native_sessions_fixture
+    monkeypatch.setitem(gateway.PROBE_CATALOG["simulator.health"], "rate_limit_per_minute", 1)
+    incident_ids = []
+    for target in ("checkout", "ledger"):
+        async with sessions() as session:
+            incident = await admit_incident(session, tenant, target, IncidentCreate(target_id=target))
+            incident_ids.append(incident.id)
+
+    count_query = asyncio.Event()
+    original_scalar = AsyncSession.scalar
+
+    async def defer_first_count(session, statement, *args, **kwargs):
+        value = await original_scalar(session, statement, *args, **kwargs)
+        if "count(probe_call.id)" in str(statement) and not count_query.is_set():
+            count_query.set()
+            await asyncio.sleep(0.2)
+        return value
+
+    monkeypatch.setattr(AsyncSession, "scalar", defer_first_count)
+    first = asyncio.create_task(invoke_probe(sessions, tenant, incident_ids[0], 1, "simulator.health"))
+    await asyncio.wait_for(count_query.wait(), timeout=5)
+    second = asyncio.create_task(invoke_probe(sessions, tenant, incident_ids[1], 1, "simulator.health"))
+    results = await asyncio.wait_for(asyncio.gather(first, second), timeout=5)
+    assert [item.outcome for item in results] == ["UNAVAILABLE", "DENIED"]
+    assert results[1].evidence_id is None
+
+
+@pytest.mark.integration
+@pytest.mark.pg_e2e
+async def test_native_probe_target_slots_survive_across_sessions_and_release(native_sessions_fixture):
+    tenant = f"slots-{uuid4().hex}"
+    sessions = native_sessions_fixture
+    async with sessions() as session:
+        incident = await admit_incident(session, tenant, "checkout", IncidentCreate(target_id="checkout"))
+
+    async with sessions.begin() as first, sessions.begin() as second:
+        for index, (session, catalog_id) in enumerate(((first, "simulator.health"), (second, "simulator.version"))):
+            assert await session.scalar(text("SELECT pg_backend_pid()")) is not None
+            # The two tools count against the same target limit but have independent rate locks.
+            await gateway._lock_native_probe_budget(session, tenant, "checkout", catalog_id, 2)
+            if index == 0:
+                first_pid = await session.scalar(text("SELECT pg_backend_pid()"))
+        assert first_pid != await second.scalar(text("SELECT pg_backend_pid()"))
+        with pytest.raises(ProbeDenied, match="target probe concurrency"):
+            await invoke_probe(sessions, tenant, incident.id, 1, "simulator.health")
+        async with sessions() as check:
+            assert (await check.get(Incident, incident.id)).probe_used == 0
+
+    available = await invoke_probe(sessions, tenant, incident.id, 1, "simulator.health")
+    assert available.outcome == "UNAVAILABLE" and available.evidence_id is not None
+
+
+async def test_simulator_observation_timeout_releases_capability_slot(sessions_fixture, monkeypatch):
+    sessions = sessions_fixture
+    tenant = f"timeout-{uuid4().hex}"
+    monkeypatch.setitem(gateway.PROBE_CATALOG["simulator.health"], "timeout_ms", 20)
+    async with sessions() as session:
+        incident = await admit_incident(session, tenant, "checkout", IncidentCreate(target_id="checkout"))
+    original_get = AsyncSession.get
+
+    async def stalled_get(session, entity, *args, **kwargs):
+        if entity is SimulatorTarget:
+            await asyncio.sleep(0.1)
+        return await original_get(session, entity, *args, **kwargs)
+
+    with monkeypatch.context() as fault:
+        fault.setattr(AsyncSession, "get", stalled_get)
+        with pytest.raises(ProbeDenied, match="observation timed out"):
+            await invoke_probe(sessions, tenant, incident.id, 1, "simulator.health")
+    async with sessions() as session:
+        assert (await session.get(Incident, incident.id)).probe_used == 0
+        assert await session.scalar(select(ProbeCall.id).where(ProbeCall.incident_id == incident.id)) is None
+    assert (await invoke_probe(sessions, tenant, incident.id, 1, "simulator.health")).outcome == "UNAVAILABLE"
 
 
 @pytest.mark.integration
