@@ -1,10 +1,13 @@
 
 """Full Temporal local-server smoke; no Docker or real target connector."""
 
+import asyncio
 from uuid import uuid4
 
 import pytest
 from temporalio import activity
+from temporalio.client import WorkflowFailureError
+from temporalio.exceptions import ActivityError, RetryState
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
@@ -73,3 +76,24 @@ async def test_temporal_lifecycle_signals_and_replay_safe_activities() -> None:
             )
             assert abstained == "NEEDS_REVIEW"
             assert "abstain" not in applied
+
+
+@pytest.mark.integration
+async def test_failed_activity_stops_after_three_native_attempts() -> None:
+    attempts = []
+
+    @activity.defn(name="project_incident_status")
+    async def project(tenant_id: str, incident_id: str, state: str) -> None:
+        attempts.append((activity.info().attempt, state))
+        raise RuntimeError("synthetic persistent database fault")
+
+    async with await WorkflowEnvironment.start_local() as env:
+        queue = f"opsblaze-retry-{uuid4()}"
+        async with Worker(env.client, task_queue=queue, workflows=[IncidentWorkflow], activities=[project]):
+            with pytest.raises(WorkflowFailureError) as failure:
+                await asyncio.wait_for(env.client.execute_workflow(
+                    IncidentWorkflow.run, args=["tenant", "retry-budget"], id=queue, task_queue=queue,
+                ), timeout=20)
+    assert isinstance(failure.value.cause, ActivityError)
+    assert failure.value.cause.retry_state == RetryState.MAXIMUM_ATTEMPTS_REACHED
+    assert attempts == [(1, "INVESTIGATING"), (2, "INVESTIGATING"), (3, "INVESTIGATING")]
