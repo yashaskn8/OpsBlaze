@@ -399,9 +399,10 @@ jobs:
           cp release/staging/SBOM.cdx.json release/SBOM.cdx.json
           python -m backend.release_profile "$GITHUB_SHA" > release/staging/RELEASE_PROFILE.json
           python scripts/release_requirements.py --source-commit "$GITHUB_SHA" > release/staging/REQUIREMENT_ACCEPTANCE.json
-          python scripts/release_requirements.py --source-commit "$GITHUB_SHA" --checklist > release/staging/OPSBLAZE_CHECKLIST.md
           python scripts/index_ci_evidence.py --source-commit "$GITHUB_SHA" --reports test-evidence \
             --output release/staging/OPSBLAZE_EXECUTED_TESTS.json
+          python scripts/release_requirements.py --source-commit "$GITHUB_SHA" --checklist \
+            --executed-tests release/staging/OPSBLAZE_EXECUTED_TESTS.json > release/staging/OPSBLAZE_CHECKLIST.md
           printf '%s\n' "$GITHUB_SHA" > release/staging/SOURCE_COMMIT
           tar -C release/staging -czf "release/opsblaze-${GITHUB_SHA}.tar.gz" .
           (cd release && sha256sum "opsblaze-${GITHUB_SHA}.tar.gz" SBOM.cdx.json > SHA256SUMS)

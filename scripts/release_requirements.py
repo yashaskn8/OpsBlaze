@@ -304,36 +304,92 @@ def release_requirements(docs: Path, source_commit: str | None = None) -> dict:
 
 def render_checklist(report: dict) -> str:
     omega = report["omega"]
+    anchors = {row["id"]: row for row in report["requirements"]}
+    source = omega["source"]
+    executed = report.get("executed_test_index", {})
+    indexed_rows = executed.get("rows", {})
+    counts = omega["candidate_evidence_counts"]
     lines = [
         "# OpsBlaze candidate checklist", "",
-        (f"Candidate commit `{report['source_commit']}`. "
-        "Boxes track formal acceptance for the declared scope. Engineering checks are recorded separately."),
-        "", (f"Community release: {report['community']['release_status']}. "
-        f"Enterprise release: {report['enterprise']['release_status']}."), "",
-        "The user excluded SH-REL-01. It receives no verification or acceptance credit.",
-        ("HISTORICAL_ONLY identifies imported verification without a candidate evidence record. "
-        "STALE identifies evidence whose covered paths changed or whose history could not be verified."), "",
+        f"Candidate commit `{report['source_commit']}`. Boxes track formal acceptance for the declared scope.", "",
+        "## Scope and verification", "",
+        f"- Community release: {report['community']['release_status']}. Formal Omega acceptance: {omega['community']['accepted']}.",
+        f"- Enterprise release: {report['enterprise']['release_status']}. Formal Omega acceptance: {omega['enterprise']['accepted']}.",
+        f"- Rows in scope: {sum(counts.values())}. Original blueprint anchors: {len(anchors)}.",
+        "- Candidate evidence: " + ", ".join(f"{value} {key}" for key, value in sorted(counts.items())) + ".",
+        f"- OMEGA input snapshot: {source['generated']}, reviewed commit `{source['reviewed_commit']}`.",
+        f"- Source ledger SHA-256: `{source['ledger_sha256']}`. Source checklist SHA-256: `{source['checklist_sha256']}`.",
+        "- Scope exclusions: " + ", ".join(f"{key} ({value})" for key, value in omega["exclusions"].items()) + ".",
+        "- **FRESH** records cover unchanged paths. **STALE** records need re-verification.",
+        "- **HISTORICAL_ONLY** identifies imported verification without a current evidence record.", "",
     ]
+    if executed:
+        lines.extend([
+            "## Candidate test reports", "",
+            "The attached test index lists executed Python tests in cited files. Each checklist criterion still needs an assertion-level review.", "",
+        ])
+        for suite in executed["suites"]:
+            lines.append(f"- {suite['suite']}: {suite['passed']} passed. `{suite['file']}` SHA-256 `{suite['sha256']}`.")
+        lines.append("")
+    lines.extend(["## Requirements", ""])
     for row in omega["requirements"]:
         if row["id"] in omega["exclusions"]:
             continue
         record = row.get("engineering_evidence", {})
         status = record.get("freshness", "HISTORICAL_ONLY")
+        anchor = anchors.get(row["original_id"], {})
+        residual = row["residual_risk"]
+        remaining = (
+            residual if residual not in {"", "—", "-"} else "Apply the acceptance criterion above."
+        )
+        checks = row["evidence_required"]
+        profiles = row["verification"]
+        current = row.get("current_verification", {})
         lines.extend([
             f"- [ ] **{row['id']}** {row['requirement']}",
+            f"  - Scope: {row['domain']}, {row['origin']}, {row['classification']}, {row['priority']}.",
+            f"  - Source: {row['source_document']}, {row['source_section']}.",
+            f"  - Traceability: blueprint anchor {row['original_id'] or 'none'}, decomposed parent {row['parent_id'] or 'none'}.",
             f"  - Acceptance criterion: {row['acceptance_criterion']}",
             f"  - Verify: {row['verification_method']}",
+            f"  - Required positive evidence: {checks['positive']}",
+            f"  - Required negative evidence: {checks['negative']}",
+            f"  - Reviewer requirement: {row['reviewer_requirement']}",
             f"  - Community: {row['applicability']['community']}. Enterprise: {row['applicability']['enterprise']}.",
-            (f"  - Imported verification: Community {row['verification']['community']}, "
-            f"Enterprise {row['verification']['enterprise']}. Candidate evidence: {status}."),
+            (f"  - Imported verification: Community {profiles['community']}, Enterprise {profiles['enterprise']}. "
+             f"Candidate evidence: {status}."),
+            "  - Implementation references: " + (", ".join(row["implementation_reference"]) or "none cited."),
+            "  - Runtime consumers: " + (", ".join(row["runtime_consumer"]) or "none cited."),
+            "  - Test references: " + (", ".join(row["test_reference"]) or "none cited."),
+            "  - Standards: " + (", ".join(row["standards"]) or "none cited."),
+            (f"  - Historical evidence: {row['executed_evidence']} Recorded source commit "
+             f"`{row['source_commit']}`. Environment {row['verification_environment']}."),
+            f"  - Remaining evidence: {remaining}",
         ])
+        if anchor.get("remaining"):
+            lines.append(f"  - Original blueprint anchor notes: {anchor['remaining']}")
         if record:
             lines.append(f"  - {record['profile']} evidence at `{record['commit']}` "
-                         f"({record['verification']}): {record['evidence']}")
-        if row["profile_dependencies"]["enterprise"]:
-            lines.append("  - Enterprise dependencies: " + ", ".join(row["profile_dependencies"]["enterprise"]) + ".")
+                         f"({record['verification']}, {status}): {record['evidence']}")
+            lines.append(f"  - Candidate evidence environment: {record['environment']}.")
+            lines.append("  - Candidate evidence paths: " + ", ".join(record["covered_paths"]) + ".")
+        for profile in PROFILES:
+            dependencies = row["profile_dependencies"][profile]
+            lines.append(f"  - {profile.title()} dependencies: " + (", ".join(dependencies) or "none") + ".")
+            if profile in current:
+                lines.append(f"  - Current {profile} engineering verification: {current[profile]}.")
+        if row["id"] in indexed_rows:
+            indexed = indexed_rows[row["id"]]
+            matches = ", ".join(f"{file} ({len(cases)})" for file, cases in indexed["executed_python_references"].items())
+            unconfirmed = ", ".join(indexed["other_or_unconfirmed_references"])
+            lines.append(f"  - Executed Python references: {matches or 'none in this index'}.")
+            if unconfirmed:
+                lines.append(f"  - References outside the Python index: {unconfirmed}.")
         if row["id"] in omega["manual_acceptance"]:
-            lines.append("  - Manual acceptance pending.")
+            lines.append(f"  - Manual acceptance pending: {omega['manual_acceptance'][row['id']]}")
+    lines.extend(["", "## Community release gates", ""])
+    for gate, rule in report["community"]["gates"].items():
+        lines.append(f"- **{gate}** {rule['status']}. Evidence: {rule['evidence'] or 'pending'}.")
     lines.extend(["", "## External production gates", ""])
     for gate, rule in report["enterprise"]["gates"].items():
         lines.append(f"- **{gate}** {rule['status']}")
@@ -346,6 +402,7 @@ def main() -> None:
     parser.add_argument("--docs", type=Path, default=Path("docs"))
     parser.add_argument("--summary", action="store_true")
     parser.add_argument("--checklist", action="store_true", help="print the scoped Markdown candidate checklist")
+    parser.add_argument("--executed-tests", type=Path, help="attach an exact-commit CI test index")
     parser.add_argument("--source-commit")
     parser.add_argument("--decision", action="store_true", help="emit an artifact-bound release decision")
     parser.add_argument("--artifact", type=Path, help="completed artifact to hash for a release decision")
@@ -359,6 +416,21 @@ def main() -> None:
     if args.artifact is not None and not args.decision:
         parser.error("--artifact requires --decision")
     report = release_requirements(args.docs, args.source_commit)
+    if args.executed_tests:
+        try:
+            index = json.loads(args.executed_tests.read_bytes())
+            in_scope = {row["id"] for row in report["omega"]["requirements"]} - report["omega"]["exclusions"].keys()
+            if not args.source_commit or index["source_commit"] != args.source_commit or index["rows"].keys() != in_scope:
+                raise ValueError("test index must match the candidate commit and every in-scope requirement")
+            if not isinstance(index["suites"], list) or any(
+                not isinstance(item["executed_python_references"], dict)
+                or not isinstance(item["other_or_unconfirmed_references"], list)
+                for item in index["rows"].values()
+            ):
+                raise ValueError("test index must contain suites and per-row references")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            parser.error(f"invalid executed test index: {exc}")
+        report["executed_test_index"] = index
     if args.checklist:
         sys.stdout.buffer.write(render_checklist(report).encode("utf-8"))
         return

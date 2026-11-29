@@ -16,6 +16,8 @@ Generate the candidate checklist with `python scripts/release_requirements.py --
 
 Candidate archives also include `OPSBLAZE_EXECUTED_TESTS.json`. It links ledger references to executed tests and records each test report’s source commit and digest. A file reference can contain several unrelated tests. Use the row’s engineering evidence for reviewed assertions and the checklist criterion to identify remaining coverage.
 
+The full checklist includes the source anchor, both evidence criteria, implementation and runtime references, reviewer requirements, and residual evidence for every in-scope row. To include the exact candidate’s Python test index, pass `--executed-tests PATH_TO_INDEX` with `--source-commit FULL_GIT_SHA`. The command rejects an index for a different commit or scope. The license row remains in the JSON inventory with its exclusion status.
+
 The clean-runner job verifies the GitHub provenance and checksums, installs the wheel and hashed dependencies from the archive, and uses native PostgreSQL and Temporal. It checks migrations, health, readiness, anonymous denial, separate reviewer credentials and the independent simulator postcondition. Its evidence reports the archive digest, source commit, environment and checks under `candidate-install-evidence`. Linux systemd supervision, spoken-output acceptance and external production evidence retain their separate criteria.
 
 The decisions governing the candidate’s persistence, service isolation, approval authority and model egress are recorded in the Community architecture decisions. [Architecture decisions](ARCHITECTURE_DECISIONS.md)
