@@ -18,27 +18,30 @@
     "OB-B1-08a": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
       "covered_paths": [
         "scripts/pg_restore_smoke.py",
-        "backend/workers/dispatcher.py",
         "scripts/projector_grants.sql",
+        "backend/workers/dispatcher.py",
+        "deploy/systemd/opsblaze-temporal-community.service",
         "migrations"
       ],
-      "environment": "Windows native development checkout",
-      "evidence": "The paired Windows restore passed with zero loss of verified sentinels and preserved the original Temporal history and recovered acknowledgement. Wider cross-store recovery auditing remains pending."
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Native paired recovery completed in 1173 ms with both stores restored and zero loss of verified sentinels. Independent host recovery and time-based RPO remain open. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907948"
     },
     "OB-X-02": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
       "covered_paths": [
+        "scripts/pg_restore_smoke.py",
+        "scripts/projector_grants.sql",
+        "backend/workers/dispatcher.py",
         "deploy/systemd/opsblaze-temporal-community.service",
-        "scripts/check_native_services.py",
-        "scripts/pg_restore_smoke.py"
+        "migrations"
       ],
-      "environment": "Windows native development checkout",
-      "evidence": "The dedicated Temporal service uses a documented single-host persistent store. Native cold restore retained the original Temporal run, but an independent supervised Linux installation and reboot remain pending."
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Native paired recovery completed in 1173 ms with both stores restored and zero loss of verified sentinels. Independent host recovery and time-based RPO remain open. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907948"
     },
     "OB-X-04": {
       "profile": "community",
@@ -171,27 +174,28 @@
     "SH-DAT-03": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
       "covered_paths": [
         "scripts/pg_restore_smoke.py",
         "scripts/projector_grants.sql",
+        "backend/workers/dispatcher.py",
+        "deploy/systemd/opsblaze-temporal-community.service",
         "migrations"
       ],
-      "environment": "Windows native development checkout",
-      "evidence": "Native paired recovery on a disposable Windows cluster took 6344 ms after the snapshot was created, with zero loss of verified sentinels. Separate clean-host recovery and time-based RPO under active writes are pending."
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Native paired recovery completed in 1173 ms with both stores restored and zero loss of verified sentinels. Independent host recovery and time-based RPO remain open. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907948"
     },
     "SH-OPS-04": {
       "profile": "community",
-      "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "8926f86841a1391817e6429f76fa1bdbd0f3d248",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
       "covered_paths": [
         "deploy/systemd",
         "scripts/check_native_services.py",
-        "tests/test_native_services.py",
-        ".github/workflows/ci.yml"
+        "tests/test_native_services.py"
       ],
-      "environment": "Windows native development checkout",
-      "evidence": "Local tests verify all seven service units and reject deleted or unbounded resource limits. Per-unit systemd exposure scoring is wired into Linux CI and awaits the new candidate run."
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The enforced source audit passed and recorded exposure for all seven units. Six scored 3.9 and maintenance scored 5.0. Provisioned unit execution remains tracked separately. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907956"
     },
     "SH-UX-01": {
       "profile": "community",
@@ -399,6 +403,445 @@
       ],
       "environment": "Windows native development checkout",
       "evidence": "The candidate report validates closed verification states and all 193 children. Original B1-08 retains a partial Community verification state and external G3 evidence remains required."
+    },
+    "OB-B1-01": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/services.py",
+        "backend/schemas.py",
+        "backend/models.py",
+        "migrations",
+        "tests/test_incidents.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "One logical admission per tenant and key, with changed payload conflict. Passing assertions: test_changed_payload_is_conflict, test_duplicate_admission_has_one_outbox_intent, test_idempotency_key_is_tenant_scoped. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-B1-02": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/services.py",
+        "backend/models.py",
+        "migrations",
+        "tests/test_incidents.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "A repeat admission leaves exactly one durable workflow-start intent for the incident. Passing assertions: test_duplicate_admission_has_one_outbox_intent. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-B2-05": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/effects/reservations.py",
+        "backend/auth.py",
+        "tests/test_simulator_effects.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The authenticated reservation view returns the matching holder and fence, denies cross-tenant access and rejects oversized pages. Passing assertions: test_redteam_reservation_status_read_view_lifecycle_and_contention. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-B2-06": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/effects/reservations.py",
+        "backend/telemetry.py",
+        "tests/test_simulator_effects.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The controlled regression observes contention, releases a reservation and checks expiry. Host-load operating thresholds are still unqualified. Passing assertions: test_redteam_reservation_status_read_view_lifecycle_and_contention. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-B3-01": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/effects",
+        "backend/models.py",
+        "migrations",
+        "tests/test_simulator_effects.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Concurrent preparation preserves the exact immutable receipt ID and pins the original permit digest. Passing assertions: test_parallel_sqlite_prepare_reuses_exact_immutable_effect_id, test_receipt_pins_exact_original_permit_digest. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-B3-03": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/effects",
+        "backend/adapters/simulator.py",
+        "backend/workers/reconciler.py",
+        "tests/test_simulator_effects.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The simulator reconciles with original identity and preserves unknown status if unavailable, with no second apply. Passing assertions: test_lost_ack_with_unavailable_status_store_never_reapplies, test_uncertain_response_is_reconciled_without_reapply. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-B3-04": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/effects",
+        "backend/adapters/simulator.py",
+        "tests/test_simulator_effects.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The simulator requires a separate typed postcondition before verification and rejects untyped oracle values. Passing assertions: test_effect_receipt_and_independent_verification, test_redteam_untyped_oracle_cannot_verify_effect. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-A2-01": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/probes/gateway.py",
+        "backend/models.py",
+        "backend/auth.py",
+        "tests/test_probes.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The gateway scopes and deduplicates an allowlisted probe and refuses an out-of-scope tool without issuing an effect. Passing assertions: test_allowlisted_probe_is_tenant_scoped_and_deduplicated, test_forbidden_probe_denied_without_external_effect. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-A2-02": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/probes/gateway.py",
+        "backend/models.py",
+        "tests/test_investigation_contracts.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Capability tests confirm issuance, assigned version, revocation, expiry and bounded usage. Passing assertions: test_a2_capability_issuance_revocation_expiry_and_budgets. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-A2-04": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/probes/gateway.py",
+        "backend/models.py",
+        "tests/test_probes.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The durable read-intent reservation precedes the observation and survives an activity restart. Passing assertions: test_external_probe_intent_commits_reservation_before_read_and_survives_restart. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-A3-02": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/investigator/abstain.py",
+        "backend/plan_proposals.py",
+        "backend/plans.py",
+        "backend/probes/gateway.py",
+        "tests/test_assessments.py",
+        "tests/test_plans.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Changed probe links cause assessment abstention and prevent an approved plan from sending an effect. Passing assertions: test_probe_link_change_abstains, test_approved_plan_rechecks_original_probe_evidence_links. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-A3-06": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/probes/gateway.py",
+        "backend/investigator/baseline.py",
+        "tests/test_investigation_contracts.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Supersession preserves the original identity and record; updated evidence and manifests are separately linked. Passing assertions: test_a3_stale_labeling_append_only_supersession_and_immutable_manifests. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-A3-08a": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/probes/gateway.py",
+        "backend/workers/retention.py",
+        "backend/investigator/abstain.py",
+        "tests/test_retention.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The scoped audit records evidence access, rejects foreign references and prevents expired evidence from being used by an assessment. Passing assertions: test_evidence_lifecycle_expiry_access_audit_and_abstention. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-A4-02": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_assessments.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Corrupt, unlinked and future-dated evidence force abstention. Retains safety controls for other evidence refusals. Passing assertions: test_evidence_hash_mismatch_is_not_repaired_or_ignored, test_future_dated_evidence_abstains, test_probe_link_change_abstains. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-A4-03": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/investigator/abstain.py",
+        "backend/models.py",
+        "tests/test_assessments.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Historical assessments remain intact and an earlier positive result cannot authorize a newer or unsafe snapshot. Passing assertions: test_assessment_cannot_be_reused_for_another_evidence_snapshot, test_redteam_positive_assessment_replay_rechecks_current_safety. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-A4-04": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/workbench.py",
+        "backend/investigator",
+        "frontend/src/investigationGuidance.ts",
+        "tests/test_advisory_routes.py",
+        "tests/test_assessments.py",
+        "tests/test_workbench.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The operator view differentiates typed advisory fallback and assessment uncertainty. UI text verification is linked separately. Passing assertions: test_pinned_tool_advice_through_activity, test_activity_handoff_persists_typed_assessment_on_retry, test_investigation_only_projects_scoped_typed_fallback. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-A4-06a": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/investigator/abstain.py",
+        "tests/test_assessments.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Frozen development threshold produces reproducible family-level risk and coverage and rejects overlapping families. Passing assertions: test_a4_06_dev_threshold_freeze_split_isolation_and_risk_coverage. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-P2-01": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/plans.py",
+        "backend/plan_proposals.py",
+        "tests/test_api_contract.py",
+        "tests/test_plans.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Preview exposes the scoped action, bound policy and postcondition with conflict-state information. Passing assertions: test_plan_preview_shows_scoped_postcondition_and_current_conflicting_decision, test_plan_preview_binds_explicit_policy_version_and_assignment. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-P2-02": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/auth.py",
+        "backend/plans.py",
+        "tests/test_api_contract.py",
+        "tests/test_plans.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The review API requires a separate reviewer, rejects self-approval, and refuses use by a revoked creator. Passing assertions: test_plan_decision_requires_distinct_reviewer_token, test_incident_creator_cannot_approve_own_plan, test_redteam_revoked_creator_cannot_receive_new_approval. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-P2-03": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/auth.py",
+        "backend/plans.py",
+        "backend/plan_proposals.py",
+        "tests/test_plans.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Approval rejects stale versions, altered plan digests and unapproved or stale targets. Passing assertions: test_approval_is_version_bound_and_simulator_only, test_approval_rejects_modified_plan_digest, test_wrong_tenant_and_stale_target_rejected. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-P2-05": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/plans.py",
+        "backend/effects",
+        "tests/test_plans.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "A grant is consumed once and cannot send an effect after revocation or expiry. Passing assertions: test_approval_grant_consumed_by_first_effect_send, test_approval_revoked_before_dispatch_blocks_new_effect, test_expired_grant_never_starts_a_new_effect. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-S1-03": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/experiments/replay.py",
+        "tests/test_paired_replay.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The controller rejects requests for unreleased evidence and prevents over-budget execution. Passing assertions: test_future_evidence_denied_before_release, test_probe_budget_enforced_before_side_effect. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-S1-04": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/experiments/replay.py",
+        "tests/test_paired_replay.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Matched simulator twins are isolated. A false acknowledgement fails the independent postcondition check. Passing assertions: test_twin_state_isolation_and_false_ack_oracle. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-S1-06": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/experiments/replay.py",
+        "backend/api.py",
+        "tests/test_paired_replay.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Interrupted pairs resume and contaminated or inconsistent experiments are invalidated. Passing assertions: test_resumable_pair_invalidation_and_distinct_arm_trials, test_resume_rejects_inconsistent_stored_experiment. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-S1-07": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/experiments/replay.py",
+        "backend/evaluation/local_benchmarks.py",
+        "tests/test_paired_replay.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Distinct deterministic strategies run repeated controlled trials. The report explicitly marks measured_ai_comparison false. A real provider arm remains pending. Passing assertions: test_resumable_pair_invalidation_and_distinct_arm_trials. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-E2-04": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/outcomes.py",
+        "tests/test_outcomes.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "The outcome endpoint exposes the latest disputed revision alongside bounded history. Passing assertions: test_outcome_history_includes_latest_dispute_after_page_limit. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-E2-06": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/outcomes.py",
+        "backend/memory",
+        "backend/learning",
+        "backend/policy",
+        "tests/test_outcomes.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "A dispute or reversal invalidates dependent capsule, lesson and policy lineage. Passing assertions: test_disputing_verified_outcome_quarantines_capsules_and_lessons, test_outcome_reversal_invalidates_dependent_policy_lineage. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-E4-03": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/memory/lessons.py",
+        "backend/learning",
+        "tests/test_lessons.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Retrieval refuses tampered or premature source context. Fresh consent and scope checks remain in the selected lookup. Passing assertions: test_active_lesson_lookup_rejects_tampered_or_premature_memory. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-E4-04": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/memory/lessons.py",
+        "tests/test_lessons.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Investigation records bounded cited lesson context and a distinct no-memory control while fresh observations still determine eligibility. Passing assertions: test_e4_04_a1_investigation_feeds_cited_lower_trust_lessons_with_no_memory_control. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-E4-05": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/memory",
+        "backend/workers/retention.py",
+        "backend/outcomes.py",
+        "tests/test_lessons.py",
+        "tests/test_outcomes.py",
+        "tests/test_retention.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Consent revocation, expiry and disputed outcomes invalidate dependent lessons. Passing assertions: test_consent_revocation_cascades_to_lessons, test_disputing_verified_outcome_quarantines_capsules_and_lessons, test_expired_capsule_scrub_and_lesson_revocation. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-E7-01": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/routing/decision.py",
+        "backend/models.py",
+        "tests/test_routing.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Route is pinned once in the correct tenant and reused on replay. Passing assertions: test_route_is_pinned_and_tenant_scoped. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "OB-E7-02": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "covered_paths": [
+        "backend/routing/decision.py",
+        "backend/workflows/activities.py",
+        "tests/test_advisory_routes.py",
+        "tests/test_routing.py"
+      ],
+      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
+      "evidence": "Invalid policy, missing dependencies and insufficient probe budgets fall back or hand off without a model call. Passing assertions: test_route_digest_changes_with_budget_and_production_never_pins_model, test_e7_contextual_risk_freshness_memory_and_fallback_recovery, test_missing_or_changed_policy_pin_forces_handoff. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+    },
+    "SH-REL-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "77f182b0ad2f4b91b315b00486d657a1214c81d6",
+      "covered_paths": [
+        "scripts/release_sbom.py",
+        "tests/test_release_sbom.py",
+        "requirements-runtime.lock",
+        "frontend/package-lock.json"
+      ],
+      "environment": "GitHub-hosted release artifact tested on Windows",
+      "evidence": "The prior candidate supplies the CycloneDX inventory and includes its checksum beside the exact wheel and frontend archive. The inventory schema and dependency parity regressions passed. https://github.com/yashaskn8/OpsBlaze/actions/runs/46240109764"
+    },
+    "SH-REL-07": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "77f182b0ad2f4b91b315b00486d657a1214c81d6",
+      "covered_paths": [
+        "backend",
+        "migrations",
+        "pyproject.toml",
+        "requirements-runtime.lock",
+        "frontend/src",
+        "frontend/package-lock.json"
+      ],
+      "environment": "Windows 11 clean extraction and new Python 3.12 venv, PostgreSQL 16.16 and local Temporal",
+      "evidence": "The prior GitHub archive (d2eedaeef88a6e3ed7ec53da7c573851f652bbf590c1375e650236761b13e0d6) completed migrations, readiness, anonymous refusal, separate reviewer and an authorized simulator recovery. Fresh Linux runner qualification belongs to the next candidate. https://github.com/yashaskn8/OpsBlaze/actions/runs/46240109764"
     }
   },
   "release_profiles": {

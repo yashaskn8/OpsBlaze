@@ -14,6 +14,12 @@ With `pypdf` installed in a verification environment, run `python scripts/check_
 
 Generate the candidate checklist with `python scripts/release_requirements.py --checklist --source-commit FULL_GIT_SHA`. The packaged copy is `OPSBLAZE_CHECKLIST.md`. Engineering evidence can advance verification. Formal acceptance and external G1–G6 predicates have their own fields.
 
+Candidate archives also include `OPSBLAZE_EXECUTED_TESTS.json`. It links ledger references to executed tests and records each test report’s source commit and digest. A file reference can contain several unrelated tests. Use the row’s engineering evidence for reviewed assertions and the checklist criterion to identify remaining coverage.
+
+The clean-runner job verifies the GitHub provenance and checksums, installs the wheel and hashed dependencies from the archive, and uses native PostgreSQL and Temporal. It checks migrations, health, readiness, anonymous denial, separate reviewer credentials and the independent simulator postcondition. Its evidence reports the archive digest, source commit, environment and checks under `candidate-install-evidence`. Linux systemd supervision, spoken-output acceptance and external production evidence retain their separate criteria.
+
+The decisions governing the candidate’s persistence, service isolation, approval authority and model egress are recorded in the Community architecture decisions. [Architecture decisions](ARCHITECTURE_DECISIONS.md)
+
 ### Candidate support and retirement
 
 The support window for a Community candidate begins with its recorded release and ends when a newer Community candidate supersedes it. The current main branch and latest recorded candidate are eligible for security triage. A security fix normally ships on main and in the next candidate. Planned removals of a documented operator workflow or API receive release-note notice at least 30 days before removal. A security or data-integrity fix can require earlier withdrawal. The release notes name the replacement or recovery path and the maintenance end date when known. [Security policy](../../SECURITY.md)
