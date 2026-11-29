@@ -7,7 +7,7 @@ from uuid import uuid4
 import pytest
 from temporalio import activity
 from temporalio.client import WorkflowFailureError
-from temporalio.exceptions import ActivityError, RetryState
+from temporalio.exceptions import ActivityError, ApplicationError, RetryState
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
@@ -79,21 +79,41 @@ async def test_temporal_lifecycle_signals_and_replay_safe_activities() -> None:
 
 
 @pytest.mark.integration
-async def test_failed_activity_stops_after_three_native_attempts() -> None:
+@pytest.mark.parametrize("permanent,limit,retry_state", [
+    (False, 3, RetryState.MAXIMUM_ATTEMPTS_REACHED),
+    (True, 1, RetryState.NON_RETRYABLE_FAILURE),
+])
+async def test_native_activity_failures_keep_retry_policy_and_redact_history(caplog, permanent, limit, retry_state) -> None:
+    from backend.settings import Settings
+    from backend.temporal_connection import connect_temporal
+    from backend.workers.incident_worker import RedactActivityFailures
+
     attempts = []
 
     @activity.defn(name="project_incident_status")
     async def project(tenant_id: str, incident_id: str, state: str) -> None:
         attempts.append((activity.info().attempt, state))
-        raise RuntimeError("synthetic persistent database fault")
+        if permanent:
+            raise ApplicationError("synthetic-private-message", "synthetic-private-detail", non_retryable=True)
+        try:
+            raise ValueError("synthetic-private-observation")
+        except ValueError as exc:
+            raise RuntimeError("synthetic-private-database-fault") from exc
 
     async with await WorkflowEnvironment.start_local() as env:
         queue = f"opsblaze-retry-{uuid4()}"
-        async with Worker(env.client, task_queue=queue, workflows=[IncidentWorkflow], activities=[project]):
+        client = await connect_temporal(Settings(temporal_address=env.client.service_client.config.target_host))
+        async with Worker(client, task_queue=queue, workflows=[IncidentWorkflow], activities=[project],
+                          interceptors=[RedactActivityFailures()]):
+            handle = await client.start_workflow(
+                IncidentWorkflow.run, args=["tenant", "retry-budget"], id=queue, task_queue=queue,
+            )
             with pytest.raises(WorkflowFailureError) as failure:
-                await asyncio.wait_for(env.client.execute_workflow(
-                    IncidentWorkflow.run, args=["tenant", "retry-budget"], id=queue, task_queue=queue,
-                ), timeout=20)
+                await asyncio.wait_for(handle.result(), timeout=20)
+            history = (await handle.fetch_history()).to_json()
+            assert "synthetic-private-" not in history
+            assert "OpsBlaze execution failed" in history
+    assert "synthetic-private-" not in caplog.text
     assert isinstance(failure.value.cause, ActivityError)
-    assert failure.value.cause.retry_state == RetryState.MAXIMUM_ATTEMPTS_REACHED
-    assert attempts == [(1, "INVESTIGATING"), (2, "INVESTIGATING"), (3, "INVESTIGATING")]
+    assert failure.value.cause.retry_state == retry_state
+    assert attempts == [(attempt, "INVESTIGATING") for attempt in range(1, limit + 1)]

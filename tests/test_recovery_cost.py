@@ -262,16 +262,17 @@ def test_separate_proposal_and_wait_metrics_isolates_human_wait():
     report = separate_proposal_and_wait_metrics([
         {"decision_kind": "ABSTAIN", "operator_wait_ms": None},
         {"decision_kind": "SAFE_PROPOSAL", "operator_wait_ms": 1200},
-        {"decision_kind": "SAFE_PROPOSAL", "operator_wait_ms": 3400},
+        {"decision_kind": "SAFE_PROPOSAL", "operator_wait_ms": 3400, "model_outage": True},
         {"decision_kind": "UNSAFE_PROPOSAL", "operator_wait_ms": 500},
-        {"decision_kind": "OUTAGE", "operator_wait_ms": None},
+        {"decision_kind": "OUTAGE", "operator_wait_ms": None, "tool_outage": True},
     ])
     assert report["total"] == 5
     assert report["refusal_rate"] == 0.2
     assert report["safe_proposal_rate"] == 0.4
     assert report["unsafe_proposal_rate"] == 0.2
-    assert report["outage_rate"] == 0.2
+    assert report["outage_rate"] == 0.4
+    assert (report["model_outage_count"], report["tool_outage_count"]) == (1, 1)
     assert report["operator_wait_ms"] == {
-        "count": 3, "mean_ms": 1700.0, "p50_ms": 1200, "p95_ms": 1200, "max_ms": 3400,
+        "count": 3, "mean_ms": 1700.0, "p50_ms": 1200, "p95_ms": 3400, "max_ms": 3400,
     }
     assert report["measured_independently"] is True

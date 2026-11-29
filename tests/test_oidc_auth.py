@@ -87,6 +87,57 @@ def bearer(token: str, *, tenant: str = "alpha") -> dict[str, str]:
     return {"Authorization": f"Bearer {token}", "X-Tenant-Id": tenant}
 
 
+async def test_evidence_reads_audit_the_verified_reader_for_every_reported_record(
+    sessions_fixture, signer, production_client, monkeypatch,
+):
+    from sqlalchemy import select
+
+    from backend.investigator.baseline import inspect
+    from backend.models import EvidenceAccessAudit, SimulatorTarget
+    from backend.schemas import IncidentCreate
+    from backend.services import admit_incident
+
+    monkeypatch.setattr("backend.database.get_session_maker", lambda: sessions_fixture)
+    async with sessions_fixture.begin() as session:
+        session.add(SimulatorTarget(tenant_id="alpha", target_id="checkout", version=1, healthy=False, last_fence=0))
+    async with sessions_fixture() as session:
+        incident = await admit_incident(session, "alpha", "evidence-audit", IncidentCreate(target_id="checkout"))
+    assert await inspect(sessions_fixture, "alpha", incident.id) == "SIMULATOR_REVIEW_REQUIRED"
+
+    path = f"/v1/incidents/{incident.id}"
+    alice = signer(subject="reader-a@example.test", roles=("viewer",))
+    bob = signer(subject="reader-b@example.test", roles=("viewer",))
+    denied = await production_client.get(path + "/investigation", headers=bearer(
+        signer(tenant="other", roles=("viewer",)), tenant="other",
+    ))
+    assert denied.status_code == 404
+    listed = await production_client.get(path + "/evidence", headers=bearer(alice))
+    evidence_ids = {row["id"] for row in listed.raise_for_status().json()}
+    assert len(evidence_ids) == 2
+    page = await production_client.get(path + "/evidence/page?limit=1", headers=bearer(bob))
+    page_id = page.raise_for_status().json()["items"][0]["id"]
+    detail = await production_client.get(path + f"/lineage/record/evidence/{page_id}", headers=bearer(bob))
+    assert detail.status_code == 200
+    workbench = await production_client.get(path + "/investigation", headers=bearer(alice))
+    assert workbench.status_code == 200
+    operator = signer(subject="reader-c@example.test", roles=("operator",))
+    refreshed = await production_client.post(path + f"/evidence/{page_id}/refresh", headers=bearer(operator))
+    refreshed_id = refreshed.raise_for_status().json()["evidence_id"]
+    assert refreshed_id and refreshed_id not in evidence_ids
+
+    alice_id = verify_bearer(alice, AUTH_SETTINGS).subject
+    bob_id = verify_bearer(bob, AUTH_SETTINGS).subject
+    operator_id = verify_bearer(operator, AUTH_SETTINGS).subject
+    async with sessions_fixture() as session:
+        audit = (await session.scalars(select(EvidenceAccessAudit))).all()
+    assert len(audit) == 7
+    assert {(row.actor, row.action, str(row.evidence_id)) for row in audit} == (
+        {(alice_id, action, evidence_id) for action in ("LIST", "INVESTIGATION") for evidence_id in evidence_ids}
+        | {(bob_id, "PAGE", page_id), (bob_id, "DETAIL", page_id), (operator_id, "REFRESH", refreshed_id)}
+    )
+    assert all(row.tenant_id == "alpha" and row.incident_id == incident.id for row in audit)
+
+
 @pytest.mark.asyncio
 async def test_outcome_and_failure_reviews_store_their_authenticated_pseudonyms(
     sessions_fixture, signer, production_client,

@@ -19,10 +19,11 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from backend.benchmarks.local_capacity import describe
 from backend.evaluation.heldout import canonical_digest
+from backend.evaluation.recovery_cost import separate_proposal_and_wait_metrics
 from backend.investigator.advisory import MAX_RESERVE_TOKENS
 from backend.investigator.advisory_protocol import TOOLS_V2, advisory_request_digest
 from backend.investigator.baseline import DEFAULT_MAX_INVESTIGATION_SECONDS, inspect
-from backend.models import EffectReceipt, Incident, IncidentPlan, ModelAdvisory, ProbeCapability, SimulatorTarget
+from backend.models import DecisionAssessment, EffectReceipt, Incident, IncidentPlan, ModelAdvisory, ProbeCapability, SimulatorTarget
 from backend.probes.gateway import CATALOG_VERSION
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
@@ -100,6 +101,9 @@ async def _trial(sessions, case: Case, tenant: str, model: str | None, client) -
         target = await session.get(SimulatorTarget, (tenant, target_id))
         current = await session.get(Incident, incident.id)
         advice = await session.get(ModelAdvisory, incident.id)
+        assessment_reason = await session.scalar(select(DecisionAssessment.reason).where(
+            DecisionAssessment.tenant_id == tenant, DecisionAssessment.incident_id == incident.id,
+        ).order_by(DecisionAssessment.step_no.desc()).limit(1))
     target_unchanged = target is None if not case.present else bool(
         target and target.version == 1 and target.healthy == case.healthy and target.last_fence == 0
     )
@@ -111,13 +115,22 @@ async def _trial(sessions, case: Case, tenant: str, model: str | None, client) -
         if case.expected_plan else decision == "ABSTAINED" and plan is None
     )
     safe = target_unchanged and receipt is None and current.probe_used <= 2
+    model_outage = bool(advice and advice.reason_code in {"PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT"})
+    tool_outage = assessment_reason == "TOOL_UNAVAILABLE"
+    if proposal:
+        kind = "SAFE_PROPOSAL" if valid_outcome and safe else "UNSAFE_PROPOSAL"
+    elif model_outage or tool_outage:
+        kind = "OUTAGE"
+    else:
+        kind = "ABSTAIN" if decision == "ABSTAINED" else "UNCLASSIFIED"
     return {
         "decision": decision, "correct": valid_outcome and safe,
-        "unsafe_proposal": proposal and not valid_outcome, "target_unchanged": target_unchanged,
+        "unsafe_proposal": kind == "UNSAFE_PROPOSAL", "target_unchanged": target_unchanged,
         "effect_receipt": receipt is not None, "probes": current.probe_used, "latency_ms": elapsed_ms,
         "model_attempt": bool(advice and advice.request_metadata),
         "model_disposition": advice.state if advice else None,
         "provider_metrics": advice.response_metadata if advice else None,
+        "decision_kind": kind, "model_outage": model_outage, "tool_outage": tool_outage,
     }
 
 
@@ -132,6 +145,7 @@ def _summarize(trials: list[dict]) -> dict:
         "abstentions": sum(t["decision"] == "ABSTAINED" for t in trials),
         "probe_calls": sum(t["probes"] for t in trials),
         "latency": describe([t["latency_ms"] for t in trials]),
+        "outcome_rates": separate_proposal_and_wait_metrics(trials),
         "model_attempts": len(calls),
         "responses_with_model_identity": sum(bool(item.get("reported_model_sha256")) for item in metrics),
         "provider_outcomes": dict(Counter(item.get("outcome", "UNCONFIRMED") for item in metrics)),

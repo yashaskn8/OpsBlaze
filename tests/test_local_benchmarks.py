@@ -32,6 +32,18 @@ async def test_executable_local_comparative_benchmarks_all_pass(sessions_fixture
     assert a1["strategies"]["ADAPTIVE"]["target_mutations"] == 0
     assert a1["strategies"]["ADAPTIVE"]["total_probes"] < a1["strategies"]["FIXED_RUNBOOK"]["total_probes"]
     assert a1["strategies"]["CHEAPEST_FIRST"]["accuracy"] == a1["strategies"]["ADAPTIVE"]["accuracy"] == 1.0
+    from backend.evaluation.heldout import canonical_digest
+
+    design = a1["design"]
+    assert a1["design_sha256"] == canonical_digest(design)
+    case_ids = [case["case_id"] for case in design["cases"]]
+    assert len(case_ids) == 6
+    assert sum(case["negative_control"] for case in design["cases"]) == 3
+    for strategy in a1["strategies"].values():
+        assert [trial["case_id"] for trial in strategy["trials"]] == case_ids
+        assert all(trial["probe_cost_units"] <= design["probe_call_ceiling"] for trial in strategy["trials"])
+        assert strategy["by_family"]["missing-target"]["accuracy_95pct_wilson_interval"] == [0.2065, 1.0]
+        assert strategy["by_family"]["missing-target"]["target_mutation_rate_95pct_wilson_interval"] == [0.0, 0.7935]
 
     e4 = await run_e4_memory_ablation(sessions_fixture, "bench-e4")
     assert e4["scope"] == "SIMULATOR_LAB_ONLY"

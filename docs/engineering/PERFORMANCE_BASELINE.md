@@ -17,6 +17,12 @@ The focused synthetic comparison at `556088d0391d608f6f191150b20b82c492e9f504` r
 
 All measurements below were collected on the native Windows PostgreSQL 16.16 instance (`127.0.0.1:55435`), local Python `.venv`, and in-process FastAPI ASGI transport. They are reproducible development baselines, not multi-host production SLOs (`G3`/`B4-07`).
 
+## A1 frozen simulator comparison
+
+The Windows SQLite regression tested three deterministic strategies at the same probe ceiling over six fixed cases. Design digest `3d748bc38ebe6281e3e323b6ce259d0c8664077eb7ce0240a5714be2ba3bc5d4` covers the input cases, decision labels, budget and case-level strategy ordering. Adaptive and cheapest-first each used nine probes; the fixed runbook used eleven. Each arm scored six correct decisions with zero target changes and zero effect receipts.
+
+The report retains each trial and its control label. Per-family Wilson intervals illustrate the uncertainty at these small sample sizes, and probe-cost ranges describe observed costs. These fixed developer fixtures do not establish independent effectiveness.
+
 ## 1. Native PostgreSQL 16 `EXPLAIN (ANALYZE, BUFFERS)` Baseline (Post-Restore DB)
 
 | Query Target | Plan Summary | Planning Time | Execution Time |

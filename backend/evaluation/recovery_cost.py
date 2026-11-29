@@ -235,6 +235,9 @@ def separate_proposal_and_wait_metrics(records: list[dict]) -> dict:
     safe_proposals = 0
     unsafe_proposals = 0
     outages = 0
+    model_outages = 0
+    tool_outages = 0
+    unclassified = 0
     wait_samples: list[int] = []
     for row in records:
         if not isinstance(row, dict):
@@ -246,10 +249,17 @@ def separate_proposal_and_wait_metrics(records: list[dict]) -> dict:
             safe_proposals += 1
         elif kind == "UNSAFE_PROPOSAL":
             unsafe_proposals += 1
-        elif kind == "OUTAGE":
-            outages += 1
-        else:
+        elif kind == "UNCLASSIFIED":
+            unclassified += 1
+        elif kind != "OUTAGE":
             raise ValueError("unrecognized A4 observation decision_kind")
+        model_outage = row.get("model_outage", False)
+        tool_outage = row.get("tool_outage", False)
+        if type(model_outage) is not bool or type(tool_outage) is not bool:
+            raise ValueError("outage indicators must be boolean")
+        model_outages += model_outage
+        tool_outages += tool_outage
+        outages += kind == "OUTAGE" or model_outage or tool_outage
         wait_ms = row.get("operator_wait_ms")
         if wait_ms is not None:
             if type(wait_ms) is not int or wait_ms < 0:
@@ -257,14 +267,17 @@ def separate_proposal_and_wait_metrics(records: list[dict]) -> dict:
             wait_samples.append(wait_ms)
 
     ordered_waits = sorted(wait_samples)
-    p50 = ordered_waits[int((len(ordered_waits) - 1) * 0.5)] if ordered_waits else None
-    p95 = ordered_waits[int((len(ordered_waits) - 1) * 0.95)] if ordered_waits else None
+    p50 = ordered_waits[ceil(len(ordered_waits) * 0.50) - 1] if ordered_waits else None
+    p95 = ordered_waits[ceil(len(ordered_waits) * 0.95) - 1] if ordered_waits else None
     return {
         "total": total,
         "refusal_count": refusals,
         "safe_proposal_count": safe_proposals,
         "unsafe_proposal_count": unsafe_proposals,
         "outage_count": outages,
+        "model_outage_count": model_outages,
+        "tool_outage_count": tool_outages,
+        "unclassified_count": unclassified,
         "refusal_rate": round(refusals / total, 6),
         "safe_proposal_rate": round(safe_proposals / total, 6),
         "unsafe_proposal_rate": round(unsafe_proposals / total, 6),

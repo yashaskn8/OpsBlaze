@@ -15,6 +15,7 @@ from backend.auth import (
 )
 from backend.database import get_session
 from backend.docs_ui import CONTENT_POLICY, browser_content_policy, register_docs
+from backend.evidence_reporting import read_evidence_lifecycle, record_evidence_access
 from backend.release_profile import release_profile
 from backend.request_limits import RequestBodyLimit
 from backend.routers.operations import register_operations_routes
@@ -225,42 +226,16 @@ async def incident_investigation(
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
     settings: Settings = Depends(get_settings),
+    actor: Principal = Depends(get_principal),
 ) -> dict:
     from backend.workbench import read_investigation
 
-    report = await read_investigation(session, tenant_id, incident_id, settings.max_probe_calls_per_incident)
+    report = await read_investigation(
+        session, tenant_id, incident_id, settings.max_probe_calls_per_incident, audit_actor=actor.subject,
+    )
     if report is None:
         raise HTTPException(404, "incident not found")
     return report
-
-
-async def _record_evidence_access(
-    session: AsyncSession,
-    tenant_id: str,
-    incident_id: UUID,
-    actor: str,
-    action: str,
-    rows: list[tuple[UUID, str]],
-) -> None:
-    """Persist bounded metadata-only evidence access audits on read paths."""
-    from uuid import uuid4
-    from backend.models import EvidenceAccessAudit
-
-    if not rows:
-        return
-    for evidence_id, classification in rows[:50]:
-        session.add(
-            EvidenceAccessAudit(
-                id=uuid4(),
-                tenant_id=tenant_id,
-                incident_id=incident_id,
-                evidence_id=evidence_id,
-                actor=actor[:64],
-                action=action[:24],
-                classification=(classification or "INTERNAL")[:24],
-            )
-        )
-    await session.commit()
 
 
 @app.get("/v1/incidents/{incident_id}/evidence")
@@ -268,6 +243,7 @@ async def incident_evidence(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
+    actor: Principal = Depends(get_principal),
 ) -> list[dict]:
     from sqlalchemy import select
     from backend.models import Evidence
@@ -291,8 +267,8 @@ async def incident_evidence(
          "captured_at": row.captured_at.isoformat()}
         for row in items
     ]
-    await _record_evidence_access(
-        session, tenant_id, incident_id, "tenant-reader", "LIST",
+    await record_evidence_access(
+        session, tenant_id, incident_id, actor.subject, "LIST",
         [(row.id, row.classification) for row in items],
     )
     return payload
@@ -305,6 +281,7 @@ async def incident_evidence_page(
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
+    actor: Principal = Depends(get_principal),
 ) -> dict:
     from sqlalchemy import select
     from backend.models import Evidence
@@ -342,8 +319,8 @@ async def incident_evidence_page(
         ],
         "next_cursor": str(visible[-1].id) if len(rows) > limit else None,
     }
-    await _record_evidence_access(
-        session, tenant_id, incident_id, "tenant-reader", "PAGE",
+    await record_evidence_access(
+        session, tenant_id, incident_id, actor.subject, "PAGE",
         [(row.id, row.classification) for row in visible],
     )
     return payload
@@ -354,7 +331,7 @@ async def refresh_incident_evidence(
     incident_id: UUID,
     evidence_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    _operator: str = Depends(local_operator),
+    operator: str = Depends(local_operator),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from backend.database import get_session_maker
@@ -368,6 +345,9 @@ async def refresh_incident_evidence(
         )
     except ProbeDenied as exc:
         raise HTTPException(409, str(exc)) from exc
+    if result.evidence_id is not None:
+        # The capability gateway currently emits only INTERNAL simulator observations.
+        await record_evidence_access(session, tenant_id, incident_id, operator, "REFRESH", [(result.evidence_id, "INTERNAL")])
     return {
         "outcome": result.outcome,
         "evidence_id": str(result.evidence_id) if result.evidence_id else None,
@@ -382,65 +362,10 @@ async def incident_evidence_lifecycle(
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
-    """A3-08: expose aggregate evidence freshness, expiry, plan citations, and access audits."""
-    from collections import Counter
-    from sqlalchemy import func, select
-    from backend.models import Evidence, EvidenceAccessAudit, IncidentPlan
-    from backend.probes.gateway import classify_evidence_freshness
-
-    if await find_incident(session, tenant_id, incident_id) is None:
+    report = await read_evidence_lifecycle(session, tenant_id, incident_id)
+    if report is None:
         raise HTTPException(404, "incident not found")
-    rows = list((await session.scalars(
-        select(Evidence)
-        .where(Evidence.tenant_id == tenant_id, Evidence.incident_id == incident_id)
-        .order_by(Evidence.captured_at.desc(), Evidence.id)
-        .limit(200)
-    )).all())
-    freshness_counts = Counter(classify_evidence_freshness(row) for row in rows)
-    plans = list((await session.scalars(
-        select(IncidentPlan)
-        .where(IncidentPlan.tenant_id == tenant_id, IncidentPlan.incident_id == incident_id)
-        .limit(50)
-    )).all())
-    cited_ids = {str(ref) for plan in plans for ref in (plan.evidence_ids or [])}
-    row_ids = {str(row.id) for row in rows}
-    audit_count = int((await session.scalar(
-        select(func.count(EvidenceAccessAudit.id)).where(
-            EvidenceAccessAudit.tenant_id == tenant_id,
-            EvidenceAccessAudit.incident_id == incident_id,
-        )
-    )) or 0)
-    recent_audits = list((await session.scalars(
-        select(EvidenceAccessAudit)
-        .where(
-            EvidenceAccessAudit.tenant_id == tenant_id,
-            EvidenceAccessAudit.incident_id == incident_id,
-        )
-        .order_by(EvidenceAccessAudit.accessed_at.desc(), EvidenceAccessAudit.id)
-        .limit(20)
-    )).all())
-    return {
-        "incident_id": str(incident_id),
-        "total": len(rows),
-        "valid": sum(1 for row in rows if row.validity == "VALID"),
-        "fresh": freshness_counts.get("FRESH", 0),
-        "stale": freshness_counts.get("STALE", 0),
-        "expired": freshness_counts.get("EXPIRED", 0),
-        "unavailable": freshness_counts.get("UNAVAILABLE", 0),
-        "cited_in_plans": len(cited_ids & row_ids),
-        "access_audit_count": audit_count,
-        "recent_accesses": [
-            {
-                "id": str(item.id),
-                "evidence_id": str(item.evidence_id),
-                "actor": item.actor,
-                "action": item.action,
-                "classification": item.classification,
-                "accessed_at": item.accessed_at.isoformat(),
-            }
-            for item in recent_audits
-        ],
-    }
+    return report
 
 
 @app.get("/v1/incidents/{incident_id}/context-manifests")
@@ -1532,6 +1457,7 @@ async def incident_lineage_record_detail(
     record_id: UUID,
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
+    actor: Principal = Depends(get_principal),
 ) -> dict:
     from backend.lineage import read_lineage_record_detail
 
@@ -1542,11 +1468,11 @@ async def incident_lineage_record_detail(
         raise HTTPException(404, "lineage record not found")
     if kind == "evidence":
         details = record.get("details") or {}
-        await _record_evidence_access(
+        await record_evidence_access(
             session,
             tenant_id,
             incident_id,
-            "tenant-reader",
+            actor.subject,
             "DETAIL",
             [(record_id, str(details.get("classification", "INTERNAL")))],
         )

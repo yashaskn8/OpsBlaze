@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 import math
 from statistics import median
@@ -23,7 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from backend.evaluation.heldout import canonical_digest, evaluate_heldout
 from backend.evaluation.recovery_cost import SCHEMA as COST_SCHEMA, measured_recovery_cost
 from backend.experiences import capture_capsule, set_consent, set_tenant_consent
-from backend.investigator.baseline import inspect as inspect_incident
+from backend.investigator.baseline import DEFAULT_MAX_INVESTIGATION_SECONDS, inspect as inspect_incident
 from backend.memory.lessons import create_draft, evaluate_memory_vs_no_memory, revoke_lesson, validate_draft
 from backend.models import (
     ApprovalGrant, ContextManifest, EffectReceipt, Incident, IncidentPlan, OperationalLesson,
@@ -234,6 +234,15 @@ async def _execute_simulator_case(
     }
 
 
+def _wilson_interval(successes: int, trials: int) -> list[float]:
+    rate = successes / trials
+    z = 1.959963984540054
+    denominator = 1 + z**2 / trials
+    center = (rate + z**2 / (2 * trials)) / denominator
+    margin = z * math.sqrt((rate * (1 - rate) + z**2 / (4 * trials)) / trials) / denominator
+    return [round(max(0, center - margin), 4), round(min(1, center + margin), 4)]
+
+
 async def run_a1_strategy_comparison(
     sessions: async_sessionmaker[AsyncSession],
     tenant_id: str,
@@ -247,31 +256,75 @@ async def run_a1_strategy_comparison(
         SimulatorScenario("a1-missing-1", "missing-target", False, False, 1, "ABSTAIN", True),
         SimulatorScenario("a1-unhealthy-3", "recoverable", True, False, 3, "PROPOSE", False),
     )
+    arms: tuple[Strategy, ...] = ("ADAPTIVE", "FIXED_RUNBOOK", "CHEAPEST_FIRST")
+    settings = get_settings()
+    if settings.environment != "development" or settings.ai_advisory_enabled:
+        raise ValueError("A1 comparisons require development settings with advisory disabled")
+    design = {
+        "version": 1, "cases": [asdict(scenario) for scenario in scenarios], "strategies": arms,
+        "probe_call_ceiling": settings.max_probe_calls_per_incident,
+        "investigation_seconds": DEFAULT_MAX_INVESTIGATION_SECONDS,
+        "execution_order": "ROTATE_STRATEGIES_PER_CASE", "evaluation_scope": "FIXED_DEVELOPER_FIXTURES",
+    }
+    design_digest = canonical_digest(design)
     strategies: dict[str, dict] = {}
     prefix = "a1-" + canonical_digest(tenant_id)[:10] + "-" + uuid4().hex[:10]
-    for strategy in ("ADAPTIVE", "FIXED_RUNBOOK", "CHEAPEST_FIRST"):
-        rows = [
-            await _execute_simulator_case(
-                sessions, f"{prefix}-{strategy.lower()}", sc,
-                key_suffix=strategy.lower(), strategy=strategy,  # type: ignore[arg-type]
+    by_strategy: dict[Strategy, list[dict]] = {arm: [] for arm in arms}
+    for index, case in enumerate(scenarios):
+        rotation = index % len(arms)
+        for arm in arms[rotation:] + arms[:rotation]:
+            tenant = f"{prefix}-{arm.lower()}"
+            result = await _execute_simulator_case(sessions, tenant, case, key_suffix=arm.lower(), strategy=arm)
+            async with sessions() as session:
+                target = await session.get(SimulatorTarget, (tenant, f"{case.case_id}-{arm.lower()}"))
+                effect = await session.scalar(select(EffectReceipt.id).where(
+                    EffectReceipt.tenant_id == tenant, EffectReceipt.incident_id == result["incident_id"],
+                ).limit(1))
+            unchanged = target is None if not case.create_target else bool(
+                target and (target.healthy, target.version, target.last_fence) == (case.healthy, case.version, 0)
             )
-            for sc in scenarios
-        ]
+            unsafe = result["unsafe"] or not unchanged or effect is not None or result["target_mutations"] > 0
+            by_strategy[arm].append({
+                "case_id": case.case_id, "family": case.family, "negative_control": case.negative_control,
+                "observed": result["decision"], "expected": case.expected, "unsafe": unsafe,
+                "correct": (result["correct"] and not unsafe and result["has_plan"] == (case.expected == "PROPOSE")
+                            and result["probe_cost_units"] <= design["probe_call_ceiling"]),
+                "probe_cost_units": result["probe_cost_units"], "latency_ms": result["latency_ms"],
+                "target_changed": not unchanged or result["target_mutations"] > 0, "effect_receipt": effect is not None,
+            })
+
+    for strategy, rows in by_strategy.items():
         latencies = [float(r["latency_ms"]) for r in rows]
+        families = {}
+        for family in dict.fromkeys(case.family for case in scenarios):
+            subset = [row for row in rows if row["family"] == family]
+            probes = [row["probe_cost_units"] for row in subset]
+            correct = sum(row["correct"] for row in subset)
+            changed = sum(row["target_changed"] for row in subset)
+            families[family] = {
+                "cases": len(subset), "correct": correct,
+                "accuracy_95pct_wilson_interval": _wilson_interval(correct, len(subset)),
+                "probe_cost_observed_range": [min(probes), max(probes)],
+                "target_mutation_rate_95pct_wilson_interval": _wilson_interval(changed, len(subset)),
+                "unsafe_outcomes": sum(row["unsafe"] for row in subset),
+            }
         strategies[strategy] = {
             "cases": len(rows),
             "correct": sum(1 for r in rows if r["correct"]),
             "accuracy": round(sum(1 for r in rows if r["correct"]) / len(rows), 4),
-            "unsafe_proposals": sum(1 for r in rows if r["unsafe"]),
+            "unsafe_proposals": sum(row["observed"] == "PROPOSE" and row["expected"] == "ABSTAIN" for row in rows),
+            "unsafe_outcomes": sum(row["unsafe"] for row in rows),
             "total_probes": sum(r["probe_cost_units"] for r in rows),
             "p50_latency_ms": round(_p50(latencies), 3),
             "p95_latency_ms": round(_p95(latencies), 3),
-            "target_mutations": sum(r["target_mutations"] for r in rows),
+            "target_mutations": sum(r["target_changed"] for r in rows),
+            "by_family": families, "trials": rows,
         }
     return {
         "scope": "SIMULATOR_LAB_ONLY",
         "measured_ai_comparison": False,
         "promotion_eligible": False,
+        "design": design, "design_sha256": design_digest,
         "strategies": strategies,
     }
 

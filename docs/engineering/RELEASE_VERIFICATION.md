@@ -24,6 +24,8 @@ The decisions governing the candidate’s persistence, service isolation, approv
 
 The `temporal-test-evidence` artifact includes the pinned history replay timing for the approve, reject and cancel cases. The offline command measures elapsed time around each SDK replay after archive validation. The first case can include SDK startup time. The measurements describe the synthetic fixtures on that runner.
 
+The incident worker replaces exception messages and details before reporting activity failures to Temporal. The native retry regression verifies that the three-attempt ceiling and a non-retryable denial survive the boundary. Evidence views record the authenticated reader's pseudonym and scoped record IDs. Coverage returned by the lifecycle endpoint counts investigation-step and plan records whose citations all resolve inside the incident. When a bounded read is incomplete, the coverage counts are null.
+
 The fresh-runner install also tests an overload burst with the dispatcher stopped. At the configured four-incident cap, it requires four durable admissions and eight HTTP 429 responses from twelve requests. It measures admission p95 and the time to drain the burst after dispatch restarts. It verifies safe handoff on the healthy target and confirms admission recovers. The Windows run against signed archive `77f182b` measured 362 ms admission p95 and 5.53 s to drain the burst with zero unexpected effects. This profile covers a bounded loopback workload. Sustained capacity and service-level objectives need separate measurement.
 
 ### Candidate support and retirement
