@@ -15,19 +15,565 @@
   "gate_source": "docs/production-acceptance-gates.md",
   "omega_atomic_ledger": "requirements-omega.json",
   "omega_engineering_evidence": {
-    "OB-B1-08a": {
+    "OB-B4-07a": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "fd03a94c5f93b7280d4701cb0dfe0511014c0fc4",
+      "covered_paths": [
+        "scripts/verify_community_candidate.py",
+        "docs/engineering/PERFORMANCE_BASELINE.md"
+      ],
+      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1 with attested application archive 740d753",
+      "evidence": "Fifty waves of 20 produced 1,000 durable healthy-target handoffs and zero unexpected effects. Rate 52.37/minute; admission and snapshot p95 755.51 and 160.27 ms. Database growth 5.50 MiB; sampled application working set peak 352.74 MiB. Temporal deadline diagnostics and the measured scope are retained in the performance notes."
+    },
+    "OB-A1-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_probes.py"
+      ],
+      "environment": "Windows focused regression tests",
+      "evidence": "The investigation contract test checks a competing refuted hypothesis with counterevidence on the first step and a supported hypothesis with both fresh evidence IDs on the second."
+    },
+    "OB-A1-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_probes.py"
+      ],
+      "environment": "Windows focused regression tests",
+      "evidence": "The investigator reads health first, records a conditional version observation only for the unhealthy target, and preserves foreign-tenant and changed-probe rejection."
+    },
+    "OB-A1-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_probes.py",
+        "tests/test_assessments.py"
+      ],
+      "environment": "Windows focused regression tests",
+      "evidence": "The disposable flows persist a safe proposal, healthy or unavailable-target abstention, and a deadline handoff. Reused and invalid evidence cannot replace current observations."
+    },
+    "OB-A1-04": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "88ef38f264daab4e15c622564b34f6e809b400e9",
+      "commit": "a11dad665ba51100701f72833ca17bfe2d9cd7c0",
       "covered_paths": [
+        "backend/investigator/advisory_protocol.py",
+        "backend/investigator/advisory.py",
+        "backend/investigator/baseline.py",
+        "tests/advisory_sdk_contract.py",
+        "tests/test_model_advisory.py",
+        "tests/test_investigation_contracts.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "The provider can select one typed read-only function or abstain. The investigator owns hypotheses, citations, and plan generation. The wider model-authored hypothesis contract has no local acceptance evidence."
+    },
+    "OB-A1-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_probes.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1 with focused SQLite regressions",
+      "evidence": "Parallel PostgreSQL retries reserve one budget slot. The monotonic step test rejects a gap and changed probe identity. Manual activity dispatch pins the step before execution."
+    },
+    "OB-A1-06": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_probes.py",
+        "backend/investigator/advisory.py",
+        "tests/test_model_advisory.py",
+        "tests/test_advisory_routes.py"
+      ],
+      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1",
+      "evidence": "Provider timeout, single reservation, and late-probe refusal regressions pass. The simulator has per-process target concurrency and a database-backed rate counter; cross-process target enforcement still needs verification."
+    },
+    "OB-A1-07": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/investigator/advisory.py",
+        "backend/investigator/advisory_protocol.py",
+        "backend/routing/decision.py",
+        "tests/test_advisory_routes.py",
+        "tests/test_model_advisory.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "The offline native advisory workflow replays under its pinned contract. The competing-retry fixture maintains durable fallback and settles late reported usage once without issuing another provider call."
+    },
+    "OB-A1-08": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_probes.py",
+        "backend/api.py",
+        "backend/workflows",
+        "backend/workers/dispatcher.py",
+        "backend/workers/incident_worker.py",
+        "tests/test_manual_investigation.py"
+      ],
+      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1",
+      "evidence": "The native regression dispatches an authorized manual workflow, rejects the stale HTTP version, skips the superseded request, records one additional observation, and preserves the exact workflow identity on duplicate delivery. The original target and effect state do not change. Hypotheses remain paged."
+    },
+    "OB-A1-09": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_probes.py",
+        "backend/api.py",
+        "backend/advisory_usage.py",
+        "tests/test_model_advisory.py"
+      ],
+      "environment": "Windows development checkout",
+      "evidence": "The scoped investigation metrics expose probe selections, denials, hypothesis changes, elapsed time and reservations. The separate usage report preserves unknown provider totals. Production telemetry export is pending."
+    },
+    "OB-A1-10a": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "a11dad665ba51100701f72833ca17bfe2d9cd7c0",
+      "covered_paths": [
+        "backend/evaluation/local_benchmarks.py",
+        "backend/evaluation/heldout.py",
+        "tests/test_local_benchmarks.py",
+        "docs/engineering/PERFORMANCE_BASELINE.md"
+      ],
+      "environment": "Windows SQLite simulator regression",
+      "evidence": "Frozen design 3d748bc38ebe6281e3e323b6ce259d0c8664077eb7ce0240a5714be2ba3bc5d4 records all trials and per-family intervals. All arms scored 6/6 and recorded zero effects. Adaptive and cheapest-first used nine probes each, fixed runbook eleven. Independent evaluation is pending."
+    },
+    "OB-A2-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/probes/gateway.py",
+        "tests/test_probes.py"
+      ],
+      "environment": "Windows focused regression tests",
+      "evidence": "The recorded-probe regression rejects changed linkage, noncanonical observations, mismatched schema and foreign-scope evidence before returning a typed probe result."
+    },
+    "OB-A2-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/probes/gateway.py",
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "tests/test_probes.py",
+        "tests/test_assessments.py"
+      ],
+      "environment": "Windows focused regression tests",
+      "evidence": "Forbidden, expired and unavailable simulator probes persist or return typed outcomes and force abstention. External adapter timeout classification remains outside this simulator evidence."
+    },
+    "OB-A2-06": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/probes/gateway.py",
+        "tests/test_probes.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows focused regression tests and native PostgreSQL",
+      "evidence": "Capability timeout and response size are bounded and the per-target in-process guard activates. Durable rate counting currently lacks an explicit PostgreSQL serialization point across distinct incidents."
+    },
+    "OB-A2-07": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/probes/gateway.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_api_authorization_matrix.py"
+      ],
+      "environment": "Windows HTTP regression",
+      "evidence": "Only two allowlisted metadata entries were returned. The invalid-token request received 401 and the route inventory contains no arbitrary probe execution."
+    },
+    "OB-A3-07": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/workers/incident_worker.py",
+        "backend/workflows/incident.py",
+        "tests/test_temporal_workflow.py",
+        "tests/test_temporal_history_replay.py",
+        "tests/test_worker_limits.py"
+      ],
+      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1",
+      "evidence": "Native Temporal history and worker logs omitted supplied synthetic exception text and details. Retryable failures reached three attempts and a typed non-retryable failure stopped after one. Pinned successful histories replayed."
+    },
+    "OB-A3-08b": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/evidence_reporting.py",
+        "tests/test_retention.py"
+      ],
+      "environment": "Windows HTTP regression and Playwright",
+      "evidence": "The lifecycle report distinguishes zero assertions, cited and uncited records, and incomplete coverage with null totals. The scoped SQL snapshot reports evidence freshness and truncation."
+    },
+    "OB-A4-07": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "a11dad665ba51100701f72833ca17bfe2d9cd7c0",
+      "covered_paths": [
+        "backend/evaluation/recovery_cost.py",
+        "backend/benchmarks/advisory_comparison.py",
+        "tests/test_recovery_cost.py",
+        "tests/test_advisory_comparison.py"
+      ],
+      "environment": "Windows developer-controlled fixture evaluation",
+      "evidence": "The comparison reads actual typed decisions and outage codes. Tests keep refusals, safe and unsafe proposals, model and tool outages and wait percentiles separate. The fixture report has no observed human waits; live empirical evidence is pending."
+    },
+    "OB-B4-03a": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "9a65a3aa8047d8fd2b0239919fc4a64c98729024",
+      "covered_paths": [
+        "backend/budgets.py",
+        "backend/probes",
+        "backend/investigator/advisory.py",
+        "tests/test_model_advisory.py",
+        "tests/test_probes.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows native PostgreSQL 16.16 and SQLite regression fixtures",
+      "evidence": "Native independent sessions granted two of four 512-token requests under a 1,024-token ceiling, and a fresh session factory could not spend again. Native parallel probe retries reserved one slot; the probe restart fixture confirmed a durable reservation before observation."
+    },
+    "OB-B4-03b": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "9a65a3aa8047d8fd2b0239919fc4a64c98729024",
+      "covered_paths": [
+        "backend/advisory_usage.py",
+        "backend/investigator/advisory.py",
+        "backend/investigator/advisory_protocol.py",
+        "migrations/versions/0056_advisory_usage_window.py",
+        "tests/test_advisory_usage.py",
+        "tests/test_model_advisory.py"
+      ],
+      "environment": "Windows native PostgreSQL 16.16 and SQLite, synthetic usage",
+      "evidence": "Tenant-scoped reconciliation reports reserved tokens, provider totals, variance and unknown counts. Both stores verified zero, unknown and over-reservation values; foreign tenants and adjacent minutes were excluded. Actual provider billing evidence is pending."
+    },
+    "OB-B4-04": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/workers/incident_worker.py",
+        "backend/workflows/activity_timing.py",
+        "backend/operations.py",
+        "tests/test_worker_limits.py",
+        "tests/test_queue_metrics.py",
+        "tests/test_activity_timing.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "Worker startup used configured workflow and activity slots. Exact queue p95 and tenant-scoped age assertions passed. Missing schedule timestamps remained unknown, with measured timestamps converted to milliseconds."
+    },
+    "OB-B4-05": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/workers/state_age.py",
+        "backend/operations.py",
+        "backend/routers/operations.py",
+        "tests/test_state_age.py",
+        "tests/test_queue_metrics.py",
+        "tests/test_operations_router.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "The read-only monitor found stale work and pending approvals, recovered from a store outage and avoided presenting bounded results as complete. Queue assertions exposed aged unresolved effects without lifecycle writes."
+    },
+    "OB-B4-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "fd03a94c5f93b7280d4701cb0dfe0511014c0fc4",
+      "covered_paths": [
+        "backend/benchmarks/local_capacity.py",
+        "scripts/verify_community_candidate.py",
+        "tests/test_local_capacity.py",
+        "tests/test_scale_profile.py",
+        "tests/test_queue_metrics.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04 and Windows native reference workload",
+      "evidence": "The attested 740d753 archive recorded four admissions and eight 429s at the cap, a 1.33 second drain and resumed admission with zero unexpected effects. The optional reference profile adds staged measurements and leaves the restart scenario in place."
+    },
+    "OB-B1-03": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/workers/dispatcher.py",
+        "backend/workers/outbox.py",
+        "backend/workflows/incident.py",
+        "tests/test_temporal_dispatch_recovery.py",
+        "tests/test_dispatcher.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "Both native test_lost_start_ack_reuses_one_temporal_workflow cases retain an unacknowledged durable start after a connection failure or delivery deadline, retry under the same workflow ID, and confirm the original run ID remains unchanged."
+    },
+    "OB-B1-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "987731e231116e01d7e70ace764342433b87ae65",
+      "covered_paths": [
+        "backend/workflows/incident.py",
+        "backend/workers/incident_worker.py",
+        "backend/workflows/activities.py",
+        "tests/test_temporal_workflow.py"
+      ],
+      "environment": "Windows native Temporal 1.10.1",
+      "evidence": "test_failed_activity_stops_after_three_native_attempts observed three real activity attempts and MAXIMUM_ATTEMPTS_REACHED after a persistent fixture fault. The native lifecycle test exercises the registered activity entry points and replay remains independent of I/O."
+    },
+    "OB-B1-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "987731e231116e01d7e70ace764342433b87ae65",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/services.py",
+        "backend/workflows/incident.py",
+        "tests/test_api_contract.py",
+        "tests/test_temporal_worker_restart.py",
+        "tests/test_temporal_signal_idempotency.py",
+        "tests/test_temporal_workflow.py"
+      ],
+      "environment": "Windows native Temporal 1.10.1 and HTTP regressions",
+      "evidence": "The pinned baseline worker reaches durable AWAITING_APPROVAL; a signal sent with the worker stopped survives handoff. Approve, reject and cancel are distinct and a conflicting duplicate decision cannot replace the first. The HTTP test rejects a stale cancellation version."
+    },
+    "OB-B1-06a": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "7816162cd1fa981b8b8c365d0032ae63d6f84097",
+      "covered_paths": [
+        "backend/workflows/incident.py",
+        "backend/workflows/replay_archive.py",
+        "backend/workflows/replay_completion.py",
+        ".github/workflows/ci.yml",
+        "tests/test_temporal_history_replay.py",
+        "tests/test_temporal_worker_restart.py",
+        "tests/test_pg_two_worker_failover.py"
+      ],
+      "environment": "Windows local pinned replay and candidate resume; GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "All three synthetic histories from pinned source 17aae2f replayed against the candidate. Five pinned-source handoff cases completed across approval wait, investigation and execution. Approve/reject/cancel preserved the run ID and counters. The prior exact candidate PostgreSQL/Temporal handoff verified one simulator effect."
+    },
+    "OB-B1-07": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "7816162cd1fa981b8b8c365d0032ae63d6f84097",
+      "covered_paths": [
+        "backend/workers/recovery_audit.py",
+        "backend/workers/dispatcher.py",
+        "backend/workers/outbox.py",
+        "backend/workflows/replay_archive.py",
+        "tests/test_recovery_audit.py",
+        "tests/test_reconciler.py",
+        "tests/test_temporal_history_replay.py",
+        ".github/workflows/ci.yml"
+      ],
+      "environment": "Windows native Temporal replay and backend regressions",
+      "evidence": "The pinned archive command returned a positive elapsed measurement for approve, reject and cancel. Projection lag excludes unrelated, absent and inconsistent Temporal observations. test_batch_outbox_claim_and_partial_dispatch_preserves_causal_order covers a failed item and continued independent delivery."
+    },
+    "OB-B2-01": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/effects/reservations.py",
+        "backend/models.py",
+        "migrations/versions/0002_simulator_effects.py",
+        "tests/test_pg_temporal_e2e.py",
+        "tests/test_b2_reservation_invariants.py",
+        "tests/test_simulator_effects.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "test_parallel_target_reservations_are_epoch_fenced selected one PostgreSQL holder under independent sessions. Lock timeout tests preserved the reservation on reserve and renew; stale holders could not win."
+    },
+    "OB-B2-02": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/effects/reservations.py",
+        "backend/models.py",
+        "migrations/versions/0002_simulator_effects.py",
+        "tests/test_pg_temporal_e2e.py",
+        "tests/test_b2_reservation_invariants.py",
+        "tests/test_simulator_effects.py",
+        "backend/adapters/simulator.py",
+        "tests/test_adapter_conformance.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "The reservation lifecycle regression expired the lease and required a higher fence on replacement. test_expired_or_replaced_fence_is_rejected denied the old permit."
+    },
+    "OB-B2-03": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/adapters/simulator.py",
+        "backend/effects/gateway.py",
+        "backend/plans.py",
+        "tests/test_simulator_effects.py",
+        "tests/test_adapter_conformance.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "The version-mismatch and modified-permit cases denied simulator mutation. The exact permit digest and observed fence were tested through receipt preparation and final adapter checks."
+    },
+    "OB-B2-04": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/auth.py",
+        "backend/plans.py",
+        "backend/effects/reservations.py",
+        "backend/effects/gateway.py",
+        "tests/test_api_authorization_matrix.py",
+        "tests/test_plans.py",
+        "tests/test_simulator_effects.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "Reviewed the reservation route inventory and the approval-to-effect call path. Reservation routes are tenant-scoped reads. test_production_gateway_rejects_missing_approval_plan denied direct execution without approval; the native revoke/dispatch race serialized access."
+    },
+    "OB-B3-02": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/effects",
+        "backend/adapters/simulator.py",
+        "backend/plans.py",
+        "tests/test_simulator_effects.py",
+        "tests/test_api_contract.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "The typed simulator receipt regressions retain uncertainty after a lost status response, deny VERIFIED for a never-sent or malformed receipt, and keep a postcondition timeout unverified."
+    },
+    "OB-B3-05": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/effects",
+        "backend/adapters/simulator.py",
+        "backend/plans.py",
+        "tests/test_simulator_effects.py",
+        "tests/test_plans.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "Receipt substitution for adapter, target, version, digest or action never passes SENT. The native revocation race, modified plan and original-permit tests verify dispatch rechecks."
+    },
+    "OB-B3-06": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "covered_paths": [
+        "backend/workers/reconciler.py",
+        "backend/workers/recovery_audit.py",
+        "backend/operations.py",
+        "backend/effects",
+        "tests/test_reconciler.py",
+        "tests/test_api_contract.py",
+        "tests/test_queue_metrics.py",
+        "tests/test_state_age.py"
+      ],
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "Native reconciliation advances past an unavailable status within bounded pages. Read-only queue/state checks surface unresolved and aged receipts. The status path for a PREPARED receipt never infers that dispatch happened."
+    },
+    "OB-B4-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "7816162cd1fa981b8b8c365d0032ae63d6f84097",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/services.py",
+        "tests/test_api_contract.py",
+        "tests/test_admission.py",
+        "tests/test_queue_metrics.py"
+      ],
+      "environment": "Windows backend and native PostgreSQL",
+      "evidence": "Admission regressions assert 202 for durable acceptance, 429 with retry guidance at capacity, and redacted 503 with retry guidance for a database outage or actual outbox insert failure."
+    },
+    "OB-B4-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "7816162cd1fa981b8b8c365d0032ae63d6f84097",
+      "covered_paths": [
+        "backend/services.py",
+        "backend/lifecycle.py",
+        "backend/settings.py",
+        "tests/test_admission.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1",
+      "evidence": "test_active_capacity_is_atomic_under_parallel_admissions passed using independent PostgreSQL sessions and verifies both tenant and global limits."
+    },
+    "OB-B1-08a": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "7816162cd1fa981b8b8c365d0032ae63d6f84097",
+      "covered_paths": [
+        "backend/workers/dispatcher.py",
+        "backend/workers/recovery_audit.py",
         "scripts/pg_restore_smoke.py",
         "scripts/projector_grants.sql",
-        "backend/workers/dispatcher.py",
-        "deploy/systemd/opsblaze-temporal-community.service",
-        "migrations"
+        "deploy/systemd/README.md",
+        "migrations",
+        "tests/test_pg_restore_sentinel.py",
+        ".github/workflows/ci.yml"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04, exact signed Community candidate",
-      "evidence": "Linux paired PostgreSQL and Temporal recovery passed in 1.128 seconds with zero loss of verified sentinels from a quiesced snapshot. Multi-host recovery and measured time-based RPO are pending. https://github.com/yashaskn8/OpsBlaze/actions/runs/46268324533/job/141363258197"
+      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1",
+      "evidence": "The paired quiesced fixture restored the original run and history, acknowledged the original pending start, and passed the scoped read-only audit with zero missing sentinel records. Recovery took 8,718 ms; the measured upper bound on backup-point age at simulated failure was 344 ms. Missing, mismatched, flagged and truncated audit reports fail closed. Scope is one synthetic host."
     },
     "OB-X-02": {
       "profile": "community",
@@ -459,94 +1005,111 @@
     },
     "OB-B1-01": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "7816162cd1fa981b8b8c365d0032ae63d6f84097",
       "covered_paths": [
+        "backend/api.py",
         "backend/services.py",
-        "backend/schemas.py",
         "backend/models.py",
         "migrations",
-        "tests/test_incidents.py"
+        "tests/test_api_contract.py",
+        "tests/test_incidents.py",
+        "tests/test_pg_temporal_e2e.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "One logical admission per tenant and key, with changed payload conflict. Passing assertions: test_changed_payload_is_conflict, test_duplicate_admission_has_one_outbox_intent, test_idempotency_key_is_tenant_scoped. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1 and Windows HTTP regressions",
+      "evidence": "The PostgreSQL concurrent admission test returns one logical incident. test_idempotency_key_is_tenant_scoped and test_version_bound_cancel_and_changed_idempotency_payload verify tenant isolation, stable replay and an HTTP 409 for changed input."
     },
     "OB-B1-02": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "7816162cd1fa981b8b8c365d0032ae63d6f84097",
       "covered_paths": [
+        "backend/api.py",
         "backend/services.py",
         "backend/models.py",
         "migrations",
-        "tests/test_incidents.py"
+        "tests/test_api_contract.py",
+        "tests/test_incidents.py",
+        "tests/test_pg_temporal_e2e.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "A repeat admission leaves exactly one durable workflow-start intent for the incident. Passing assertions: test_duplicate_admission_has_one_outbox_intent. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1 and Windows HTTP regressions",
+      "evidence": "The PostgreSQL parallel test commits one incident, START_WORKFLOW, UI event and admission slot. test_outbox_insert_failure_rolls_back_admission_and_returns_retry_guidance rejects an actual fixture outbox insert, confirms all five writes rolled back, returns a redacted 503 with Retry-After, and retries to one durable start."
     },
     "OB-B2-05": {
       "profile": "community",
       "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
       "covered_paths": [
         "backend/api.py",
         "backend/effects/reservations.py",
         "backend/auth.py",
-        "tests/test_simulator_effects.py"
+        "tests/test_simulator_effects.py",
+        "tests/test_api_authorization_matrix.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The authenticated reservation view returns the matching holder and fence, denies cross-tenant access and rejects oversized pages. Passing assertions: test_redteam_reservation_status_read_view_lifecycle_and_contention. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "The reservation status regression denied unauthorized and cross-tenant reads, returned the matching holder and fence for authorized callers, and rejected an oversized page."
     },
     "OB-B2-06": {
       "profile": "community",
       "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
       "covered_paths": [
         "backend/api.py",
         "backend/effects/reservations.py",
+        "backend/effects/gateway.py",
+        "backend/adapters/simulator.py",
         "backend/telemetry.py",
-        "tests/test_simulator_effects.py"
+        "tests/test_simulator_effects.py",
+        "tests/test_pg_temporal_e2e.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The controlled regression observes contention, releases a reservation and checks expiry. Host-load operating thresholds are still unqualified. Passing assertions: test_redteam_reservation_status_read_view_lifecycle_and_contention. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "The eight-way simulator regression asserted one holder and seven busy outcomes within its test ceiling, verified projected and persisted expiry, then verified explicit release. The PostgreSQL contention check bounded lock waits."
     },
     "OB-B3-01": {
       "profile": "community",
       "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
       "covered_paths": [
         "backend/effects",
+        "backend/adapters/simulator.py",
+        "backend/plans.py",
+        "tests/test_simulator_effects.py",
         "backend/models.py",
         "migrations",
-        "tests/test_simulator_effects.py"
+        "tests/test_pg_temporal_e2e.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Concurrent preparation preserves the exact immutable receipt ID and pins the original permit digest. Passing assertions: test_parallel_sqlite_prepare_reuses_exact_immutable_effect_id, test_receipt_pins_exact_original_permit_digest. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "test_parallel_effect_preparation_creates_one_immutable_receipt passed under PostgreSQL contention. test_receipt_pins_exact_original_permit_digest verified stable receipt attribution."
     },
     "OB-B3-03": {
       "profile": "community",
       "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
       "covered_paths": [
         "backend/effects",
         "backend/adapters/simulator.py",
-        "backend/workers/reconciler.py",
-        "tests/test_simulator_effects.py"
+        "backend/plans.py",
+        "tests/test_simulator_effects.py",
+        "tests/test_api_contract.py",
+        "tests/test_adapter_conformance.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The simulator reconciles with original identity and preserves unknown status if unavailable, with no second apply. Passing assertions: test_lost_ack_with_unavailable_status_store_never_reapplies, test_uncertain_response_is_reconciled_without_reapply. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "The uncertain-response and unavailable-status regressions reuse the original effect identity for status and prove simulator state is not applied again. The authorized reconciliation API reads the existing effect."
     },
     "OB-B3-04": {
       "profile": "community",
       "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
       "covered_paths": [
         "backend/effects",
         "backend/adapters/simulator.py",
-        "tests/test_simulator_effects.py"
+        "backend/plans.py",
+        "tests/test_simulator_effects.py",
+        "tests/test_adapter_conformance.py",
+        "tests/test_pg_temporal_e2e.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The simulator requires a separate typed postcondition before verification and rejects untyped oracle values. Passing assertions: test_effect_receipt_and_independent_verification, test_redteam_untyped_oracle_cannot_verify_effect. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
+      "evidence": "The simulator effect test requires an independent observation before VERIFIED; incorrect confirmed versions and postcondition timeouts fail closed. The native workflow checks the observed target change."
     },
     "OB-A2-01": {
       "profile": "community",
@@ -615,17 +1178,19 @@
     },
     "OB-A3-08a": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
       "covered_paths": [
         "backend/api.py",
-        "backend/probes/gateway.py",
+        "backend/evidence_reporting.py",
+        "backend/workbench.py",
         "backend/workers/retention.py",
-        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_oidc_auth.py",
         "tests/test_retention.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The scoped audit records evidence access, rejects foreign references and prevents expired evidence from being used by an assessment. Passing assertions: test_evidence_lifecycle_expiry_access_audit_and_abstention. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows native PostgreSQL, signed local identity fixture, and Playwright",
+      "evidence": "The read views record the verified pseudonym for scoped evidence list, page, detail, refresh and investigation. Expired text stays suppressed even before scrubbing, and the native database permits auditing after the read-only snapshot."
     },
     "OB-A4-02": {
       "profile": "community",
