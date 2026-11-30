@@ -844,10 +844,11 @@ instrumentation and validate units/thresholds before use):
 }
 ```
 
-Supported signal keys are latency, errors, traffic and saturation. Each
-configured query must produce one finite scalar or a single-series vector.
-Up to eight services and 32 queries are supported; at most four queries run
-concurrently, with a 60-second total collection deadline. The configuration
+Supported signal keys are latency, errors, traffic, saturation and the optional
+Loki-derived loki_errors signal. Each configured query must produce one finite
+scalar or a single-series vector. Up to eight services and 40 queries are
+supported; at most four queries run concurrently, with a six-second individual
+query deadline and a 90-second total collection deadline. The configuration
 and query hashes are retained with the observation; raw PromQL and returned
 metric labels are not stored. Alert counts are grouped by exact service
 label, with unmatched alerts counted separately. Query evaluation time is
@@ -868,11 +869,26 @@ states, never service names, raw values, or PromQL. When service evidence is
 present, the model must observe and cite it before making a non-abstaining
 recommendation, and can use at most five provider requests. This is symptom
 correlation, not proof of root cause, recovery, or superior model accuracy.
-The existing alert-only CLI and report formats remain supported.
+The existing alert-only configuration remains supported. For optional log-derived
+metrics, add a top-level Loki configuration with base_url and tenant_id (null
+for a single-tenant endpoint), and add a loki_errors rule to a service using
+the same query, threshold and direction fields. Use an approved LogQL metric
+aggregation, not a raw log stream. The collector uses the Loki instant-query
+API. Configure OPSBLAZE_LOKI_TOKEN separately from OPSBLAZE_PROMETHEUS_TOKEN;
+bearer credentials require HTTPS. The tenant identifier is a configured
+single-tenant routing header, not an authorization mechanism. Enforce
+authorization at the Loki gateway. Raw log streams are rejected and the model
+receives only fixed threshold states, not raw log labels, query text or values.
+
+Triage rejects stale or future-dated observations before calling the model.
+Metric breaches can require REVIEW_METRICS even without a firing alert;
+unavailable signals can require INSUFFICIENT_TELEMETRY. Neither outcome
+establishes root cause or recovery. The deterministic policy validates the
+model's decision and cited observations.
 
 Protect the configuration, journal and reports as customer operational
 data. This path remains read-only and local, not a PostgreSQL/Temporal
-external incident workflow. Live customer Prometheus and model qualification,
+external incident workflow. Live customer Prometheus/Loki and model qualification,
 continuous deployment, identity verification and production load testing
 remain open.
 
