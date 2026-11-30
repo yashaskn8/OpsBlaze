@@ -140,3 +140,21 @@ def test_provider_failure_has_no_agreement_or_complete_usage_claim():
     assert result["decision"] == "ABSTAIN"
     assert result["reference_agreement"] is None
     assert result["usage_complete"] is False
+
+
+
+def test_model_receives_anonymous_service_evidence_and_must_cite_it():
+    report = snapshot()
+    report['service_evidence'] = {'version': 1, 'services': {'PRIVATE CUSTOMER': {
+        'firing': 1, 'pending': 0, 'signals': {'latency': {'state': 'BREACHED', 'query_sha256': 'PRIVATE QUERY'}}}}}
+    requests = []
+    result = asyncio.run(investigate(report, 'test-model', fake(iter([
+        ('overview', {}, '1'), ('inspect_signals', {}, '2'), ('inspect_state', {'state': 'firing'}, '3'),
+        ('finish', {'decision': 'REVIEW_FIRING', 'evidence': ['overview', 'signals', 'firing']}, '4')]), requests)))
+    assert result['status'] == 'COMPLETED' and 'signals' in result['evidence']
+    assert all('PRIVATE CUSTOMER' not in r and 'PRIVATE QUERY' not in r for r in requests)
+    assert 'BREACHED' in requests[-1]
+    result = asyncio.run(investigate(report, 'test-model', fake(iter([
+        ('overview', {}, '1'), ('inspect_state', {'state': 'firing'}, '2'),
+        ('finish', {'decision': 'REVIEW_FIRING', 'evidence': ['overview', 'firing']}, '3')]), [])))
+    assert result['status'] == 'FAILED_CLOSED'
