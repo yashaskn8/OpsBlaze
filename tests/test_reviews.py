@@ -59,9 +59,10 @@ async def test_operator_typed_handoff_endpoint_cites_evidence_and_next_steps(
     sessions_fixture,
 ):
     from httpx import ASGITransport, AsyncClient
+    from sqlalchemy import select
     from backend.api import app
     from backend.database import get_session
-    from backend.models import SimulatorTarget
+    from backend.models import Incident, OutboxEntry, SimulatorTarget
     from backend.probes.gateway import invoke_probe
     from backend.settings import Settings, get_settings
 
@@ -100,10 +101,25 @@ async def test_operator_typed_handoff_endpoint_cites_evidence_and_next_steps(
             assert body["reason_code"] == "LOW_CONFIDENCE"
             assert body["next_steps"] == ["Verify replica lag", "Approve manual restart"]
             assert body["evidence_ids"] == [str(probe.evidence_id)]
+            async with sessions_fixture() as session:
+                handoff = await session.scalar(select(OutboxEntry).where(
+                    OutboxEntry.incident_id == incident.id, OutboxEntry.kind == "OPERATOR_HANDOFF",
+                ))
+                assert handoff is not None
+                assert handoff.payload == {
+                    "requested_by": "DEV_OPERATOR_CREDENTIAL", "status_version": 2,
+                    "reason_code": "LOW_CONFIDENCE", "evidence_ids": [str(probe.evidence_id)],
+                }
             stale = await client.post(
                 f"/v1/incidents/{incident.id}/handoff",
                 headers={**headers, "If-Match": "1"},
             )
             assert stale.status_code == 409
+            async with sessions_fixture.begin() as session:
+                row = await session.get(Incident, incident.id)
+                row.status_projection = "EXECUTING"
+                row.status_version = 3
+            inflight = await client.post(f"/v1/incidents/{incident.id}/handoff", headers={**headers, "If-Match": "3"})
+            assert inflight.status_code == 409
     finally:
         app.dependency_overrides.clear()

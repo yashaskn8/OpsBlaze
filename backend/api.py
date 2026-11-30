@@ -1591,8 +1591,7 @@ async def request_operator_handoff(
 ) -> dict:
     from datetime import datetime, timezone
     from sqlalchemy import select
-    from backend.lifecycle import ACTIVE_STATES
-    from backend.models import Evidence, Incident, UIEvent
+    from backend.models import Evidence, Incident, OutboxEntry, UIEvent
 
     raw_version = if_match.strip('"')
     if not raw_version.isdecimal() or not 0 < len(raw_version) <= 10:
@@ -1615,8 +1614,8 @@ async def request_operator_handoff(
             raise HTTPException(404, "incident not found")
         if incident.status_version != expected_version:
             raise HTTPException(409, "incident status version changed")
-        if incident.status_projection not in ACTIVE_STATES:
-            raise HTTPException(409, "incident is not in an active state")
+        if incident.status_projection not in {"DISPATCH_PENDING", "INVESTIGATING", "AWAITING_APPROVAL"}:
+            raise HTTPException(409, "incident is past the operator handoff checkpoint")
         cited_evidence = (await session.scalars(
             select(Evidence.id)
             .where(
@@ -1630,6 +1629,14 @@ async def request_operator_handoff(
         incident.status_projection = "NEEDS_REVIEW"
         incident.status_version += 1
         incident.phase_entered_at = datetime.now(timezone.utc)
+        session.add(OutboxEntry(
+            incident_id=incident.id,
+            kind="OPERATOR_HANDOFF",
+            payload={
+                "requested_by": operator[:48], "status_version": incident.status_version,
+                "reason_code": body.reason_code, "evidence_ids": [str(eid) for eid in cited_evidence],
+            },
+        ))
         session.add(UIEvent(
             tenant_id=tenant_id,
             incident_id=incident.id,
