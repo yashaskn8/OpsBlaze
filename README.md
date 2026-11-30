@@ -1453,3 +1453,37 @@ executed in the local environment. Local request/ordering/retry contract
 and earlier monitoring boundary suite: 90 passing tests. An always-on
 schedule, real provider orchestration, retention and backup/restore of the
 new role grants require further work.
+
+
+### Shadow ML observability
+
+The existing read-only route audit can optionally emit an aggregate
+OpenTelemetry span to the existing configured OTLP traces collector:
+
+```sh
+python -m backend.evaluation.shadow_route_audit --tenant demo \
+  --artifact model.json --pin ARTIFACT_SHA --trace
+```
+
+Set the existing OPSBLAZE_OTEL_TRACES_ENDPOINT to the approved collector
+URL and install the existing observability extra. Without --trace the
+audit does not initialize the exporter. Existing trace sampling settings
+apply; set an appropriate sample ratio for diagnostic audits. The
+opsblaze.ml.shadow_audit span contains only bounded sample counts,
+drift state, aggregate proposal/handoff counts and the five fixed
+feature-distribution distances. Empty batches are NO_DATA, not evidence
+of stable distributions. Contradictory counts, unknown states and
+nonfinite distances are rejected before creating a span. Tenant IDs,
+artifact digests, route records, feature values and exception text are
+not exported as audit attributes. The audit remains non-authorizing.
+
+The one-shot command attempts to flush traces after printing the local
+JSON report. A detected initialization or flush failure returns exit
+code 2 and leaves that report available. Flush completion and sampling
+do not establish delivery to the collector. This is an opt-in audit
+span, not a continuous metrics service, a model-quality alert rule or
+proof of production drift detection.
+
+The focused ML suite passed 81 local tests, including real SDK in-memory
+span export and CLI opt-in/failure contracts. Live OTLP delivery, native
+PostgreSQL acquisition and remote CI remain unverified.
