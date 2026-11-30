@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent }
 import { createRoot } from "react-dom/client";
 import "./style.css";
 import { apiFetch } from "./transport.ts";
+import { fetchMonitoring, validSource, type MonitoringView } from "./monitoring.ts";
 import { evidenceProjectionWarning, replaceLineagePage, type EvidenceProjectionStatus } from "./lineagePages";
 import { authManager, oidcConfigError, usingOidc } from "./auth";
 import { consumeIncidentStream } from "./incidentStream";
@@ -171,6 +172,11 @@ function App() {
   const [queueBusy, setQueueBusy] = useState(false);
   const [queueError, setQueueError] = useState("");
   const queueRequestVersion = useRef(0);
+  const [monitorSource, setMonitorSource] = useState("monitor");
+  const [monitorRequest, setMonitorRequest] = useState<{
+    scope: object; source: string; state: "loading" | "loaded" | "error"; report?: MonitoringView | null;
+  } | null>(null);
+  const monitorRequestVersion = useRef(0);
   const [deadLetterPage, setDeadLetterPage] = useState<ExperienceDeadLetterPage | null>(null);
   const [deadLetterBusy, setDeadLetterBusy] = useState(false);
   const [deadLetterError, setDeadLetterError] = useState("");
@@ -208,6 +214,8 @@ function App() {
     : Boolean(token && tenant);
   const activeInvestigation = authenticated && investigation?.scope === authScope
     && investigation.report.incident.id === incident?.id ? investigation.report : null;
+  const activeMonitor = authenticated && monitorRequest && monitorRequest.scope === authScope
+    && monitorRequest.source === monitorSource ? monitorRequest : null;
   const canOperate = usingOidc ? Boolean(identity?.roles.includes("operator")) : authenticated;
   const canRedrive = usingOidc && Boolean(
     identity?.roles.includes("security_admin")
@@ -482,6 +490,8 @@ function App() {
     setReplayError("");
     setReplayBusy(false);
     queueRequestVersion.current += 1;
+    monitorRequestVersion.current += 1;
+    setMonitorRequest(null);
     deadLetterRequestVersion.current += 1;
     setQueueHealth(null);
     setQueueError("");
@@ -536,6 +546,24 @@ function App() {
       }
     } finally {
       if (queueRequestVersion.current === requestVersion) setQueueBusy(false);
+    }
+  }
+
+  async function loadMonitoring() {
+    if (!authenticated || !validSource(monitorSource)) return;
+    const scope = authScope;
+    const source = monitorSource;
+    const requestVersion = ++monitorRequestVersion.current;
+    setMonitorRequest({ scope, source, state: "loading" });
+    try {
+      const report = await fetchMonitoring(source, headers(), authRequests.current.signal);
+      if (monitorRequestVersion.current === requestVersion) {
+        setMonitorRequest({ scope, source, state: "loaded", report });
+      }
+    } catch {
+      if (monitorRequestVersion.current === requestVersion) {
+        setMonitorRequest({ scope, source, state: "error" });
+      }
     }
   }
 
@@ -1372,6 +1400,37 @@ function App() {
               Backlog requires review: {queueHealth.aged_active_incidents} aged active incidents, {queueHealth.aged_pending_approvals} aged pending approvals, {queueHealth.aged_pending_outbox} aged outbox intents and {queueHealth.aged_unresolved_effects} aged unresolved effects. Inspect receipts and worker health before admitting more work.
             </p>}
         </div>}
+        <div>
+          <h3>Monitoring intelligence (read-only)</h3>
+          <p className="muted">Latest recorded observation; not live health or recovery authorization.</p>
+          <label>Monitoring source ID
+            <input value={monitorSource} maxLength={64} onChange={event => {
+              monitorRequestVersion.current += 1;
+              setMonitorSource(event.target.value);
+              setMonitorRequest(null);
+            }} />
+          </label>
+          <button type="button" className="secondary"
+            disabled={!authenticated || !validSource(monitorSource) || activeMonitor?.state === "loading"}
+            onClick={() => void loadMonitoring()}>Load monitoring observation</button>
+          <div aria-live="polite">
+            {activeMonitor?.state === "loading" && <p>Loading observation…</p>}
+            {activeMonitor?.state === "error" && <p role="alert" className="error">Monitoring observation unavailable.</p>}
+            {activeMonitor?.state === "loaded" && !activeMonitor.report && <p>No recorded observation for this source.</p>}
+            {activeMonitor?.report && <>
+              <p>Observed at: {activeMonitor.report.observed_at}</p>
+              <p>Review: {activeMonitor.report.summary.decision} ({activeMonitor.report.summary.status})</p>
+              <p>Review kind: {activeMonitor.report.summary.review_kind}</p>
+              <p>{activeMonitor.report.summary.telemetry_complete ? "Configured telemetry available" : "Partial telemetry — additional evidence required"}</p>
+              <dl className="queue-strip">
+                <div><dt>Firing alerts</dt><dd>{activeMonitor.report.summary.firing}</dd></div>
+                <div><dt>Pending alerts</dt><dd>{activeMonitor.report.summary.pending}</dd></div>
+                <div><dt>Breached signals</dt><dd>{activeMonitor.report.summary.breached}</dd></div>
+                <div><dt>Incomplete signals</dt><dd>{activeMonitor.report.summary.incomplete}</dd></div>
+              </dl>
+            </>}
+          </div>
+        </div>
       </section>
       <section id="experience-review" tabIndex={-1} className="surface workspace-sheet" aria-label="Experience projection dead-letter review" hidden={workspace.id !== "experience-review"}>
         <div className="history-header">
