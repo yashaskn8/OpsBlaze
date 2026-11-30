@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.database import get_session
 from backend.models import RevokedIdentity
-from jwt import PyJWKClient
+from backend.security.jwks import BoundedJWKClient
 
 from backend.settings import Settings, get_settings
 
@@ -36,8 +36,8 @@ class Principal:
 
 
 @lru_cache(maxsize=8)
-def jwks_client(url: str) -> PyJWKClient:
-    return PyJWKClient(url, timeout=5, cache_jwk_set=True, lifespan=300)
+def jwks_client(url: str) -> BoundedJWKClient:
+    return BoundedJWKClient(url, timeout=5, cache_jwk_set=True, lifespan=300)
 
 
 def configured_identity(settings: Settings) -> bool:
