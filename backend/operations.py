@@ -8,7 +8,7 @@ exported as a metric label.
 import math
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.adapters.simulator import utc
@@ -220,9 +220,10 @@ async def learning_health(
     oldest_adj_at = await session.scalar(
         pending_adj_q.with_only_columns(func.min(EffectReceipt.created_at))
     )
-    total_outcomes = int((await session.scalar(
-        select(func.count()).select_from(OutcomeRevision)
-    )) or 0)
+    simulator_witness = OutcomeRevision.witness_source.in_(("SIMULATOR_WITNESS", "SIMULATOR_DELAYED_WITNESS"))
+    total_outcomes, latest_simulator_witness_at = (await session.execute(select(
+        func.count(), func.max(case((simulator_witness, OutcomeRevision.created_at))),
+    ))).one()
     disputed_outcomes = int((await session.scalar(
         select(func.count()).select_from(OutcomeRevision).where(
             OutcomeRevision.label == "DISPUTED",
@@ -288,7 +289,13 @@ async def learning_health(
             "disputed_outcomes": disputed_outcomes,
             "dispute_rate": round(disputed_outcomes / total_outcomes, 6) if total_outcomes else 0.0,
             "adjudication_lag_p95_seconds": lag_p95,
-            "oracle_health": "SIMULATOR_WITNESS_ACTIVE",
+            "oracle_health": (
+                "SIMULATOR_WITNESS_RECORDED" if latest_simulator_witness_at is not None
+                else "SIMULATOR_WITNESS_UNOBSERVED"
+            ),
+            "latest_simulator_witness_record_age_seconds": (
+                elapsed_seconds(observed, latest_simulator_witness_at) if latest_simulator_witness_at is not None else None
+            ),
         },
         "failures": {
             "active_clusters": active_clusters,
