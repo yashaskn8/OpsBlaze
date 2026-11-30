@@ -1,0 +1,81 @@
+"""Bounded, anonymous monitoring summary; never a recovery command."""
+import re
+from datetime import datetime, timezone
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from backend.evidence_consistency import validate_service_counts
+from backend.metric_evidence import validate_signal
+from backend.monitoring_pipeline import snapshot_digest
+
+IDENTIFIER = re.compile(r"[A-Za-z0-9_.-]{1,64}\Z")
+DECISIONS = ("REVIEW_FIRING", "REVIEW_METRICS", "REVIEW_PENDING", "INSUFFICIENT_TELEMETRY", "NO_ACTIVE_ALERTS")
+
+
+class MonitoringSummary(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    firing: int = Field(ge=0, le=5000)
+    pending: int = Field(ge=0, le=5000)
+    unmatched: int = Field(ge=0, le=5000)
+    breached: int = Field(ge=0, le=48)
+    incomplete: int = Field(ge=0, le=48)
+    telemetry_complete: bool
+    decision: Literal["REVIEW_FIRING", "REVIEW_METRICS", "REVIEW_PENDING", "INSUFFICIENT_TELEMETRY", "NO_ACTIVE_ALERTS", "ABSTAIN"]
+    status: Literal["COMPLETED", "FAILED_CLOSED", "TURN_LIMIT"]
+    review_kind: Literal["LOCAL_RULE_TRIAGE", "READ_ONLY_OPERATOR_TRIAGE"]
+    promotion_eligible: Literal[False] = False
+
+
+def identifier(value):
+    if not isinstance(value, str) or not IDENTIFIER.fullmatch(value):
+        raise ValueError("invalid monitoring identifier")
+    return value
+
+
+def project(observation, cycle):
+    if (not isinstance(observation, dict) or observation.get("source") != "prometheus_active_alerts"
+            or type(observation.get("schema_version")) is not int or observation["schema_version"] != 1):
+        raise ValueError("invalid observation schema")
+    evidence = observation["service_evidence"]
+    if type(evidence.get("version")) is not int or evidence["version"] != 1:
+        raise ValueError("invalid service evidence version")
+    groups = evidence["services"]
+    validate_service_counts(observation, groups)
+    firing = sum(a["state"] == "firing" for a in observation["alerts"])
+    pending = len(observation["alerts"]) - firing
+    breached = incomplete = 0
+    for group in groups.values():
+        signals = group["signals"]
+        if not isinstance(signals, dict) or not 1 <= len(signals) <= 6:
+            raise ValueError("invalid signal count")
+        for name, item in signals.items():
+            state = validate_signal(name, item)
+            breached += state == "BREACHED"
+            incomplete += state in ("UNAVAILABLE", "NO_DATA") or item.get("complete") is False
+    # The reference prioritizes firing, breaches, pending, and missing data.
+    expected = (DECISIONS[0] if firing else DECISIONS[1] if breached else DECISIONS[2] if pending
+                else DECISIONS[3] if incomplete else DECISIONS[4])
+    pin = snapshot_digest(observation)
+    triage = cycle["triage"]
+    if (cycle["scope"] != "READ_ONLY_MONITORING_CYCLE" or cycle["snapshot_sha256"] != pin
+            or triage["snapshot_sha256"] != pin or cycle["telemetry_complete"] is not (incomplete == 0)
+            or cycle["promotion_eligible"] is not False):
+        raise ValueError("cycle identity or completeness mismatch")
+    kind, status, decision = triage["scope"], triage["status"], triage["decision"]
+    if kind == "LOCAL_RULE_TRIAGE":
+        if status != "COMPLETED" or decision != expected:
+            raise ValueError("invalid local review")
+    elif kind == "READ_ONLY_OPERATOR_TRIAGE":
+        if (status == "COMPLETED" and decision not in (expected, "ABSTAIN")) or (status != "COMPLETED" and decision != "ABSTAIN"):
+            raise ValueError("invalid model review")
+    else:
+        raise ValueError("unknown review kind")
+    observed_at = datetime.fromisoformat(observation["observed_at"].replace("Z", "+00:00"))
+    if observed_at.tzinfo is None:
+        raise ValueError("observation timezone required")
+    return observed_at.astimezone(timezone.utc), MonitoringSummary(
+        firing=firing, pending=pending, unmatched=evidence["unmatched_alerts"], breached=breached,
+        incomplete=incomplete, telemetry_complete=incomplete == 0, decision=decision,
+        status=status, review_kind=kind,
+    )
