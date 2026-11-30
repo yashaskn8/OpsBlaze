@@ -946,3 +946,41 @@ Production API bearer verification and signed identity revocation events share a
 The existing five-minute key-set cache and refresh-on-new-key-ID behavior are retained. Only successfully validated sets populate the cache. The client uses a five-second HTTP timeout for connection/read operations; this is not a total authentication deadline or an upstream request-rate limiter. A deployment still requires trusted endpoint configuration, suitable proxy and identity-provider capacity controls, TLS qualification, live key rotation and a revocation delivery drill. The community release gate remains unchanged.
 
 Focused verification: `python -m pytest -q tests/test_jwks_boundary.py`. The tests use real generated RSA signing keys and a controlled HTTP transport, not a live identity provider. Run the existing OIDC API and database-backed tests separately in the native integration environment.
+
+
+### Database, worker, browser and dependency boundaries
+
+The main SQLAlchemy engine enables parameter hiding for its ordinary logging
+and errors, preserves connection pre-ping and limits asyncpg connection
+establishment and pool acquisition to ten seconds each. This does not bound
+query execution or transactions, and it does not automatically configure the
+separate projector engine. Driver/server error messages may still contain
+sensitive values; retain the existing exception redaction rules.
+
+Worker heartbeat intervals must be 1–3,600 seconds and the configured stale
+threshold must be 1–86,400 seconds. Configure a stale threshold comfortably
+above the heartbeat interval and qualify it under representative database
+latency. Configuration bounds do not prove worker presence or failover.
+
+Frontend application API helpers and the main workbench now use a shared
+same-origin /v1/ transport that rejects redirects, disables browser caching
+and suppresses referrer disclosure. Existing AbortSignals and caller headers
+are retained. The transport does not automatically retry failed mutations.
+Deploy the application and API on the same origin, and avoid API redirects.
+This policy applies to the application API, not the separate OIDC login flow.
+
+Main Python CI installs the ML extra for the required regression tests.
+Dependency auditing also covers the resolved optional AI, ML and observability
+environment; existing hashed build/runtime and npm audit steps remain. The
+dedicated ML workflow uses the same required-results plugin and does not
+persist checkout credentials. These changes expand verification coverage,
+not a claim that the vulnerability scan has passed.
+
+The focused database tests validate options at the engine factory boundary
+without a live asyncpg driver. The browser transport tests exercise request
+construction using a controlled fetch implementation. Native PostgreSQL
+transaction isolation and tenant-level RLS, Temporal replay and multi-host
+crash recovery, full browser build and deployment tests, dependency scan
+results and a real disaster-recovery drill remain separate acceptance
+requirements. Do not change the Community release gates on the basis of
+these local tests.
