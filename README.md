@@ -1357,3 +1357,28 @@ report containing only digests, window information and the anomaly result.
 It does not yet publish anomaly results to the dashboard or schedule
 continuous detection. Native PostgreSQL and live Prometheus tests are
 qualification requirements, not implied by the local parser regressions.
+
+
+### Monitoring authorization and stored-summary consistency
+
+For PostgreSQL-enabled monitoring cycles, the approved configuration digest
+is fixed before collection. The collected evidence must match that digest.
+The registry is checked again before journaling and immediately before
+investigation; a failed check stops the cycle, including any subsequent
+provider call. Publication still checks and locks the binding in its
+database transaction. These are separate checks, not atomic revocation
+of an already in-flight network request. A previously written private
+journal record may remain if a later authorization check fails.
+
+MonitoringSummary now validates its aggregate invariants during both
+projection and database readback: total and unmatched alert counts,
+telemetry completeness, rule priority, model abstention and the strictly
+non-authorizing promotion flag. A structurally valid but contradictory
+stored summary is rejected by the API's existing unavailable response.
+This does not authenticate the underlying measurements or protect against
+a compromised database owner who can fabricate internally consistent data.
+
+Focused local verification: 76 tests across monitoring binding, projection,
+pipeline and historical parser boundaries. Native registry transactions,
+live telemetry/provider access and full application CI remain separate
+qualification requirements.
