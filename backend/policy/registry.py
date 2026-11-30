@@ -253,6 +253,8 @@ async def rehearse_simulator_canary(
     """E6-06/E6-07: bounded simulator canary rehearsal with unsafe abort & pin check."""
     if not incident_ids or len(incident_ids) > 25:
         raise PolicyConflict("canary rehearsal requires 1–25 incidents")
+    if len(set(incident_ids)) != len(incident_ids):
+        raise PolicyConflict("canary rehearsal requires distinct incidents")
     t0 = perf_counter()
     async with session.begin():
         rollout = await session.scalar(
@@ -326,7 +328,7 @@ async def rehearse_simulator_canary(
             rollout.state = "ROLLED_BACK"
             rollout.version += 1
 
-    elapsed_ms = (perf_counter() - t0) * 1000.0
+    elapsed_ms = round((perf_counter() - t0) * 1000.0, 3)
     return {
         "rollout_id": str(rollout.id),
         "state": rollout.state,
@@ -336,7 +338,8 @@ async def rehearse_simulator_canary(
         "checked_incidents": len(incident_ids),
         "would_assign_count": would_assign_count,
         "active_pins_preserved": pins_ok,
-        "added_admission_latency_ms": round(elapsed_ms, 3),
+        "rehearsal_elapsed_ms": elapsed_ms,
+        "added_admission_latency_ms": elapsed_ms,  # Compatibility alias, not on the admission path.
         "candidate_exposure": 0,
         "preview_only": True,
         "promotion_eligible": False,

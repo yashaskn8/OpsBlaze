@@ -275,6 +275,14 @@ async def test_shadow_http_tenant_permissions_and_live_gate_remain_closed(
             assert safe.json()["candidate_exposure"] == 0
             assert safe.json()["promotion_eligible"] is False
             assert safe.json()["added_admission_latency_ms"] >= 0
+            assert safe.json()["rehearsal_elapsed_ms"] >= 0
+
+            duplicate = await client.post(
+                f"/v1/rollouts/{rollout.id}/rehearse",
+                json={"incident_ids": [str(incident.id), str(incident.id)], "inject_unsafe": True},
+                headers={**headers, "If-Match": "1"},
+            )
+            assert duplicate.status_code == 409
 
             # Stale version conflict returns 409, unsafe rehearsal aborts & bumps version.
             stale = await client.post(
