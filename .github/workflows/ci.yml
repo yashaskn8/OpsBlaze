@@ -241,6 +241,7 @@ jobs:
       OPSBLAZE_REVIEW_TOKEN: ci-separate-reviewer-token
       OPSBLAZE_ENVIRONMENT: development
       OPSBLAZE_PROJECTOR_DATABASE_URL: postgresql+asyncpg://opsblaze_projector:ci-only-projector@127.0.0.1:5432/opsblaze
+      OPSBLAZE_MONITORING_DATABASE_URL: postgresql+asyncpg://opsblaze_monitor_ci:ci-only-monitor@127.0.0.1:5432/opsblaze
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -267,6 +268,10 @@ jobs:
         run: |
           sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE opsblaze_projector LOGIN NOINHERIT PASSWORD 'ci-only-projector';"
           sudo -u postgres psql -v ON_ERROR_STOP=1 -d opsblaze -f scripts/projector_grants.sql
+      - name: Provision disposable source-bound monitoring login
+        run: |
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE opsblaze_monitor_ci LOGIN NOINHERIT PASSWORD 'ci-only-monitor';"
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -d opsblaze -c "GRANT USAGE ON SCHEMA public TO opsblaze_monitor_ci; GRANT SELECT ON public.monitoring_source TO opsblaze_monitor_ci; GRANT SELECT, INSERT ON public.monitoring_observation, public.monitoring_run TO opsblaze_monitor_ci;"
       - name: Disposable adapter conformance
         run: python -m backend.adapters.conformance
       - name: Native PG and Temporal integration
