@@ -1298,3 +1298,62 @@ anomaly/RCA acquisition, service dependency mapping, independent external
 incident workflow orchestration and live ML shadow/drift observability
 are separate integrations still to be implemented or qualified. Never
 translate an external service label into an authorized simulator target.
+
+
+### Approved monitoring sources and historical anomaly review
+
+Migration 0059 adds a database-managed monitoring_source registry. Before
+using --postgres-tenant, an authorized database administrator must approve
+the source ID, tenant ID and canonical configuration SHA-256. Source IDs
+are globally unique in the registry. The digest covers the full validated
+configuration (endpoints, service queries, thresholds, Loki scope and SLO
+rules); it does not cover process-environment credentials. Calculate the
+pin from the exact configuration with:
+
+```sh
+python -c "from backend.operational_review import read_config; from backend.monitoring_binding import config_pin; print(config_pin(read_config('monitoring.json')))"
+```
+
+The DBA registers the reviewed binding in monitoring_source (source_id,
+tenant_id, config_sha256, enabled). There is no HTTP registration endpoint
+and the ingestion command never creates or enables a registry entry.
+Use parameterized DBA tooling and independently review endpoints, credential
+scope and tenant ownership; do not accept a pin supplied by an untrusted
+operator as proof of approval. Existing summaries from before this migration
+have a null configuration digest and are not exposed by the latest API.
+Recollect them under the approved configuration rather than backfilling
+unverified provenance.
+
+The publication transaction locks and checks the active registry row;
+unregistered sources, wrong tenants, changed configurations and disabled
+sources fail closed. Latest API reads also join the active matching binding,
+so disabled sources and old configuration summaries are no longer exposed.
+The existing database owner still has unrestricted authority; RLS denies
+non-owner access by default but does not protect against a compromised owner.
+Separate restricted database identities and a registry administration audit
+are still required for enterprise qualification. The preflight check before
+collection is not a distributed transaction with network calls; revocation
+after preflight cannot retract requests already in flight.
+
+Historical anomaly review uses the existing configured Prometheus signal
+and the same source approval. It requests one aggregated matrix covering
+the latest completed minute boundary and the preceding 60 one-minute
+evaluations. A gap, nonfinite value, extra series, warnings or unsupported
+histogram fails closed; an empty series is NO_DATA. The latest value is
+compared only with the 60 preceding values using the existing median/MAD
+baseline (threshold 6, numerical scale floor 1e-6). This is a heuristic
+anomaly score, not a calibrated probability or root-cause proof. PromQL
+itself must be independently reviewed for causal evaluation and sample
+freshness; evaluation timestamps alone cannot establish raw sample age.
+
+```sh
+python -m backend.monitoring_history --config monitoring.json --tenant demo \
+  --service checkout --signal latency --output history-review.json
+```
+
+This operator-invoked command requires HTTPS, uses bounded read-only
+requests, and rechecks the approved binding before emitting a new private
+report containing only digests, window information and the anomaly result.
+It does not yet publish anomaly results to the dashboard or schedule
+continuous detection. Native PostgreSQL and live Prometheus tests are
+qualification requirements, not implied by the local parser regressions.
