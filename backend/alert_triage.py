@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 from collections import Counter
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -72,12 +73,17 @@ def metric_context(report):
     return result
 
 
-def reference_decision(counts):
+def reference_decision(counts, signals=None):
     """Transparent priority rule for comparison; never authorize an action."""
     if counts["firing"]["total"]:
         return "REVIEW_FIRING"
+    states = {state for group in (signals or []) for state in group["signals"].values()}
+    if "BREACHED" in states:
+        return "REVIEW_METRICS"
     if counts["pending"]["total"]:
         return "REVIEW_PENDING"
+    if states.intersection({"NO_DATA", "UNAVAILABLE"}):
+        return "INSUFFICIENT_TELEMETRY"
     return "NO_ACTIVE_ALERTS"
 
 
@@ -102,7 +108,7 @@ INSTRUCTIONS = ("Triage one recorded Prometheus snapshot. Call overview first, t
                 "Abstain when the evidence is insufficient. Only structured tool calls are accepted.")
 
 
-def validate_finish(args, seen, counts):
+def validate_finish(args, seen, counts, signals=None):
     if set(args) != {"decision", "evidence"}:
         raise ValueError("invalid final arguments")
     decision, refs = args["decision"], args["evidence"]
@@ -110,15 +116,15 @@ def validate_finish(args, seen, counts):
         raise ValueError("invalid citations")
     if len(set(refs)) != len(refs) or not set(refs) <= seen or "overview" not in refs:
         raise ValueError("unobserved or duplicate citations")
-    if decision == "REVIEW_FIRING" and "firing" in refs and counts["firing"]["total"]:
-        return
-    if (decision == "REVIEW_PENDING" and "pending" in refs and counts["pending"]["total"]
-            and not counts["firing"]["total"]):
-        return
-    if decision == "NO_ACTIVE_ALERTS" and not any(c["total"] for c in counts.values()):
-        return
     if decision == "ABSTAIN":
         return
+    if signals is not None and "signals" not in refs:
+        raise ValueError("metric evidence required")
+    if decision == reference_decision(counts, signals):
+        required = {"REVIEW_FIRING": "firing", "REVIEW_PENDING": "pending",
+                    "REVIEW_METRICS": "signals", "INSUFFICIENT_TELEMETRY": "signals"}.get(decision)
+        if required is None or required in refs:
+            return
     raise ValueError("recommendation not supported by snapshot")
 
 
@@ -131,10 +137,11 @@ async def investigate(report, model, ask):
     if signals is not None:
         tools = [*TOOLS[:-1], tool("inspect_signals", "Read anonymous service metric threshold states.", {}),
                  tool("finish", "Submit evidence-backed recommendation for human review, not recovery.",
-                      {"decision": {"type": "string", "enum": ["REVIEW_FIRING", "REVIEW_PENDING", "NO_ACTIVE_ALERTS", "ABSTAIN"]},
+                      {"decision": {"type": "string", "enum": ["REVIEW_FIRING", "REVIEW_METRICS", "REVIEW_PENDING", "INSUFFICIENT_TELEMETRY", "NO_ACTIVE_ALERTS", "ABSTAIN"]},
                        "evidence": {"type": "array", "items": {"type": "string", "enum": ["overview", *STATES, "signals"]}}})]
         instructions += (" Inspect signals after overview before finishing. Cite signals. Metric states show "
-                         "configured threshold comparisons, not root cause or service health.")
+                         "configured threshold comparisons, not root cause or service health. Prioritize firing alerts, then "
+                         "metric breaches, then pending alerts, then missing telemetry. No alerts must not hide breaches.")
         turns += 1
     digest = hashlib.sha256(json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
     history = [{"role": "user", "content": "Triage the recorded monitoring observation using the available tools."}]
@@ -143,7 +150,7 @@ async def investigate(report, model, ask):
     result = {"schema_version": 1, "scope": "READ_ONLY_OPERATOR_TRIAGE", "snapshot_sha256": digest,
               "observed_at": report.get("observed_at"), "model": model,
               "decision": "ABSTAIN", "evidence": [], "status": "INCOMPLETE",
-              "reference_decision": reference_decision(counts), "reference_agreement": None,
+              "reference_decision": reference_decision(counts, signals), "reference_agreement": None,
               "trace": trace, "usage": usage, "usage_complete": True}
     try:
         async with asyncio.timeout(45):
@@ -185,9 +192,7 @@ async def investigate(report, model, ask):
                 elif name == "inspect_signals" and signals is not None and not args and "overview" in seen and "signals" not in seen:
                     ref, data = "signals", signals
                 elif name == "finish":
-                    validate_finish(args, seen, counts)
-                    if signals is not None and args["decision"] != "ABSTAIN" and "signals" not in args["evidence"]:
-                        raise ValueError("metric evidence required")
+                    validate_finish(args, seen, counts, signals)
                     trace.append({"tool": name, "evidence": args["evidence"]})
                     result.update(decision=args["decision"], evidence=args["evidence"], status="COMPLETED",
                                   reference_agreement=args["decision"] == result["reference_decision"])
@@ -241,12 +246,29 @@ def write_report(path, result):
             temp.unlink(missing_ok=True)
 
 
+def require_recent_observation(report, max_age_seconds, *, now=None):
+    """Reject stale, future-dated, or timezone-ambiguous observations before provider use."""
+    if type(max_age_seconds) is not int or not 1 <= max_age_seconds <= 3600:
+        raise ValueError("invalid observation age limit")
+    stamp = report.get("observed_at")
+    if not isinstance(stamp, str):
+        raise ValueError("missing observation time")
+    observed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    if observed.tzinfo is None:
+        raise ValueError("observation time must include timezone")
+    current = now if now is not None else datetime.now(timezone.utc)
+    age = (current - observed).total_seconds()
+    if not -30 <= age <= max_age_seconds:
+        raise ValueError("observation outside freshness window")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--journal", required=True)
     parser.add_argument("--source-id", required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--output", type=Path, required=True, help="new private report file")
+    parser.add_argument("--max-age-seconds", type=int, default=300)
     parser.add_argument("--allow-provider", action="store_true", help="explicit consent to send aggregate counts")
     args = parser.parse_args()
     key = os.getenv("OPENAI_API_KEY")
@@ -258,6 +280,7 @@ def main():
         parser.error("report already exists")
     try:
         report = latest_snapshot(args.journal, args.source_id)
+        require_recent_observation(report, args.max_age_seconds)
         result = asyncio.run(run(report, args.model, key))
         write_report(args.output, result)
     except (ValueError, TypeError, OSError, OverflowError, sqlite3.Error, httpx.HTTPError):
