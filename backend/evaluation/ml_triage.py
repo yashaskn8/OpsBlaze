@@ -10,7 +10,7 @@ from pathlib import Path
 SPLITS = ("train", "validation", "test")
 FEATURES = ("target_available", "unresolved_effects_on_target",
             "disputed_outcomes_on_target", "probe_limit", "source_freshness")
-FRESHNESS = {"NONE", "FRESH", "STALE", "UNKNOWN"}
+FRESHNESS = {"NONE", "FRESH", "STALE", "EXPIRED", "UNAVAILABLE"}
 MAX_ROWS = 100_000
 MAX_BYTES = 32 * 1024 * 1024
 
