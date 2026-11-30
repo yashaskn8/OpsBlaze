@@ -27,7 +27,8 @@ async def check_source(session: AsyncSession, tenant, source, pin, *, lock=False
     require_binding(binding, tenant, source, pin)
 
 
-async def save_cycle(session: AsyncSession, tenant, source, observation, cycle):
+async def insert_cycle(session: AsyncSession, tenant, source, observation, cycle):
+    """Caller owns transaction. Database trigger locks the current source binding."""
     tenant, source = identifier(tenant), identifier(source)
     if cycle.get("source_id") != source:
         raise ValueError("cycle source mismatch")
@@ -37,16 +38,20 @@ async def save_cycle(session: AsyncSession, tenant, source, observation, cycle):
     config_pin = observation["service_evidence"].get("config_sha256")
     if session.get_bind().dialect.name != "postgresql":
         raise ValueError("native PostgreSQL required")
+    await check_source(session, tenant, source, config_pin)
+    await session.execute(insert(MonitoringObservation).values(
+        tenant_id=tenant, source_id=source, snapshot_sha256=pin,
+        observed_at=stamp, summary=data, config_sha256=config_pin,
+    ).on_conflict_do_nothing(index_elements=["tenant_id", "source_id", "snapshot_sha256"]))
+    stored = await session.get(MonitoringObservation, (tenant, source, pin))
+    if (stored is None or stored.observed_at != stamp or stored.summary != data
+            or stored.config_sha256 != config_pin):
+        raise ValueError("conflicting immutable monitoring summary")
+
+
+async def save_cycle(session: AsyncSession, tenant, source, observation, cycle):
     async with session.begin():
-        await check_source(session, tenant, source, config_pin, lock=True)
-        await session.execute(insert(MonitoringObservation).values(
-            tenant_id=tenant, source_id=source, snapshot_sha256=pin,
-            observed_at=stamp, summary=data, config_sha256=config_pin,
-        ).on_conflict_do_nothing(index_elements=["tenant_id", "source_id", "snapshot_sha256"]))
-        stored = await session.get(MonitoringObservation, (tenant, source, pin))
-        if (stored is None or stored.observed_at != stamp or stored.summary != data
-                or stored.config_sha256 != config_pin):
-            raise ValueError("conflicting immutable monitoring summary")
+        await insert_cycle(session, tenant, source, observation, cycle)
 
 
 async def latest_summary(session: AsyncSession, tenant, source):
