@@ -177,6 +177,7 @@ def test_slo_collection_uses_same_query_budget_and_journal(monitor, tmp_path):
     report = asyncio.run(collect_evidence(c, allow_loopback_http=True))
     slo = report['service_evidence']['services']['checkout']['signals']['slo_burn']
     assert slo['state'] == 'BREACHED' and slo['breached_pairs'] == ['5m/1h']
+    assert slo['complete'] is False
     assert slo['windows']['5m']['burn_rate'] == pytest.approx(80)
     assert slo['windows']['30m']['burn_rate'] is None
     assert server.requests.count('/api/v1/query') == 8
@@ -221,3 +222,21 @@ def test_slo_configuration_requires_all_windows_and_respects_query_budget():
     c['slos'] = {service: {'objective': 0.99, 'queries': queries} for service in c['services']}
     with pytest.raises(ValueError, match='total query budget'):
         validate_config(c)
+
+
+def test_slo_breach_with_missing_window_returns_partial_exit(monitor, tmp_path, monkeypatch, capsys):
+    import sys
+
+    _, url = monitor
+    c = config(url)
+    c['services']['checkout'] = {'latency': c['services']['checkout']['latency']}
+    c['slos'] = {'checkout': {'objective': 0.99, 'queries': {
+        '5m': 'ratio_short', '1h': 'ratio_long', '30m': 'missing', '6h': 'unavailable'}}}
+    path = tmp_path / 'config.json'
+    path.write_text(json.dumps(c))
+    journal = tmp_path / 'slo.db'
+    monkeypatch.delenv('OPSBLAZE_PROMETHEUS_TOKEN', raising=False)
+    monkeypatch.setattr(sys, 'argv', ['review', '--config', str(path), '--journal', str(journal), '--allow-loopback-http'])
+    assert main() == 2
+    evidence = json.loads(capsys.readouterr().out)['observation']['service_evidence']
+    assert evidence['services']['checkout']['signals']['slo_burn']['state'] == 'BREACHED'
