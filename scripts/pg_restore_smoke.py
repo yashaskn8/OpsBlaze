@@ -78,11 +78,9 @@ def require_clean_restored_start(report: dict, outbox_id: int) -> None:
 
 def require_ephemeral_ci(phase: str) -> str:
     settings = get_settings()
-    from sqlalchemy.engine import make_url
-
     db = make_url(settings.database_url)
     expected = (
-        db.database == "opsblaze" if phase == "seed"
+        db.database == "opsblaze" if phase in {"seed", "record-experience-revocations"}
         else db.database is not None and db.database.startswith("opsblaze_restore_")
     )
     if (
@@ -96,9 +94,44 @@ def require_ephemeral_ci(phase: str) -> str:
     return settings.database_url
 
 
+async def revoke_sentinel_capsule(sessions: async_sessionmaker, record: dict) -> None:
+    tenant = record["tenant"]
+    if not tenant.startswith("restore-ci-"):
+        raise ValueError("experience revocation replay requires a synthetic restore tenant")
+    incident_id = UUID(record["incident_id"])
+    capsule_id = UUID(record["capsule_id"])
+    outcome_id = UUID(record["outcome_id"])
+    async with sessions() as session:
+        capsules = await list_capsules(session, tenant)
+        visible = [(row.id, row.incident_id, row.outcome_revision_id, row.consent_epoch, row.tenant_consent_epoch)
+                   for row in capsules]
+        if visible != [(capsule_id, incident_id, outcome_id, 1, 2)]:
+            raise ValueError("expected the scoped, reusable pre-revocation capsule")
+    async with sessions() as session:
+        consent = await set_consent(session, tenant, incident_id, 1, False)
+        assert consent is not None and consent.epoch == 2 and not consent.allowed
+        policy = await set_tenant_consent(session, tenant, 2, False)
+        assert policy.epoch == 3 and not policy.allowed
+        assert await list_capsules(session, tenant) == [], "revoked capsule remained eligible"
+
+
+async def record_experience_revocations(database_url: str, manifest_path: Path) -> None:
+    record = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if record.get("experience_revocations") != "PENDING":
+        raise ValueError("source manifest does not have pending experience revocations")
+    engine = create_async_engine(database_url)
+    try:
+        await revoke_sentinel_capsule(async_sessionmaker(engine, expire_on_commit=False), record)
+        record["experience_revocations"] = "AFTER_SNAPSHOT"
+        manifest_path.write_text(json.dumps(record), encoding="utf-8")
+    finally:
+        await engine.dispose()
+
+
 async def seed(
     database_url: str, manifest_path: Path,
     temporal_store: Path | None = None, temporal_cli: str | None = None,
+    *, defer_experience_revocations: bool = False,
 ) -> None:
     case_id, outcome_id, evidence_id = uuid4(), uuid4(), uuid4()
     uncertain_id, receipt_id = uuid4(), uuid4()
@@ -188,16 +221,13 @@ async def seed(
             capsule = await capture_capsule(session, tenant, case_id, outcome_id)
             assert capsule is not None and capsule.evidence_ids == [str(evidence_id)] and capsule.target_digest
             assert [item.id for item in await list_capsules(session, tenant)] == [capsule.id]
-        async with sessions() as session:
-            await set_consent(session, tenant, case_id, 1, False)
-            await set_tenant_consent(session, tenant, 2, False)
-            assert await list_capsules(session, tenant) == [], "revoked capsule remained eligible before backup"
         record = {
             "tenant": tenant,
             "incident_id": str(case_id),
             "outcome_id": str(outcome_id),
             "capsule_id": str(capsule.id),
-            "capsule_captured_then_revoked_before_snapshot": True,
+            "capsule_captured_then_revoked_before_snapshot": not defer_experience_revocations,
+            "experience_revocations": "PENDING" if defer_experience_revocations else "BEFORE_SNAPSHOT",
             "uncertain_incident_id": str(uncertain_id),
             "uncertain_receipt_id": str(receipt_id),
             "pending_incident_id": str(pending_id),
@@ -208,6 +238,8 @@ async def seed(
             "identity_event_digest": event_digest,
             "revision": revision,
         }
+        if not defer_experience_revocations:
+            await revoke_sentinel_capsule(sessions, record)
         if temporal_store is not None:
             if temporal_store.exists():
                 raise ValueError("seed requires a new disposable Temporal store")
@@ -236,6 +268,12 @@ async def verify(
     ):
         raise ValueError("invalid monotonic snapshot boundary")
     record = json.loads(manifest_path.read_text(encoding="utf-8"))
+    revocations = record.get("experience_revocations")
+    if revocations == "PENDING":
+        raise ValueError("source experience revocations are pending")
+    if revocations not in (None, "BEFORE_SNAPSHOT", "AFTER_SNAPSHOT"):
+        raise ValueError("unknown experience revocation state")
+    replay_experience_revocations = revocations == "AFTER_SNAPSHOT"
     tenant = record["tenant"]
     incident_id = UUID(record["incident_id"])
     outcome_id = UUID(record["outcome_id"])
@@ -254,6 +292,11 @@ async def verify(
         raise ValueError("restored Temporal store is missing or empty")
     engine = create_async_engine(database_url)
     try:
+        if replay_experience_revocations:
+            async with engine.connect() as conn:
+                version = await conn.scalar(text("SELECT version_num FROM alembic_version"))
+                assert version == head, "restored migration version differs"
+            await revoke_sentinel_capsule(async_sessionmaker(engine, expire_on_commit=False), record)
         async with engine.connect() as conn:
             version = await conn.scalar(text("SELECT version_num FROM alembic_version"))
             assert version == head, "restored migration version differs"
@@ -513,6 +556,7 @@ async def verify(
             "unresolved_effect_attempt_count": 1,
             "capsule_status": "REVOKED",
             "capsule_captured_then_revoked_before_snapshot": record.get("capsule_captured_then_revoked_before_snapshot") is True,
+            "experience_revocations_replayed_after_restore": replay_experience_revocations,
             "capsule_reuse_blocked_after_restore": True,
             "experience_lineage_preserved": True,
             "experience_lineage_function_owner_only": True,
@@ -542,17 +586,23 @@ async def verify(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("seed", "verify"))
+    parser.add_argument("phase", choices=("seed", "record-experience-revocations", "verify"))
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--defer-experience-revocations", action="store_true")
     parser.add_argument("--temporal-store", type=Path)
     parser.add_argument("--temporal-cli", help="existing official Temporal CLI executable for disposable testing")
     parser.add_argument("--recovery-started-ns", type=int, help="same-host monotonic time before restore")
     parser.add_argument("--snapshot-quiesced-ns", type=int, help="same-host monotonic time before taking the quiesced backup")
     args = parser.parse_args()
+    if args.defer_experience_revocations and args.phase != "seed":
+        parser.error("--defer-experience-revocations is valid only for seed")
     url = require_ephemeral_ci(args.phase)
     if args.phase == "seed":
-        asyncio.run(seed(url, args.manifest, args.temporal_store, args.temporal_cli))
+        asyncio.run(seed(url, args.manifest, args.temporal_store, args.temporal_cli,
+                         defer_experience_revocations=args.defer_experience_revocations))
+    elif args.phase == "record-experience-revocations":
+        asyncio.run(record_experience_revocations(url, args.manifest))
     else:
         if args.output is None:
             parser.error("--output is required for verify")

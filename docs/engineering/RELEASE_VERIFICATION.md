@@ -36,7 +36,7 @@ Migration 0057 retains the typed handoff reason on the incident and backfills re
 
 The bounded Windows SQLite/ASGI workbench workload measured snapshot p95 at 24.885 ms and notification endpoint p95 at 49.318 ms across 36 samples per endpoint and concurrency steps 1, 2 and 4. These measurements cover the controlled in-process workload. Trusted HTTPS proxies, deployed streaming and multi-replica latency still require deployment evidence.
 
-The native restore rehearsal captures and reads a synthetic experience capsule before revoking its incident and tenant consent. After restoring the post-revocation snapshot, it checks the scrubbed capsule fields and verifies that the normal reuse query still excludes the capsule. Restoring a backup taken before revocation requires separately verified revocation replay before services regain access.
+The native restore rehearsal takes a backup while a synthetic experience capsule is eligible, then records incident and tenant revocations on the source. On the isolated restore, the verifier confirms the original capsule was eligible and replays both recorded revocations before starting the Temporal worker. It checks the scrubbed capsule fields and verifies that the normal reuse query excludes the capsule. The rehearsal covers the synthetic snapshot and its recorded revocations.
 
 Learning health reports whether a typed simulator witness has been recorded and the age of its latest record. A human dispute alone leaves the witness status unobserved. This metric describes recorded observations in the simulator.
 
