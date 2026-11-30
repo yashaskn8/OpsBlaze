@@ -1112,13 +1112,14 @@ class MonitoringSource(Base):
     __tablename__ = "monitoring_source"
     __table_args__ = (
         CheckConstraint("length(config_sha256) = 64", name="ck_monitoring_source_digest"),
+        UniqueConstraint("ingest_role", name="uq_monitoring_source_ingest_role"),
     )
 
     source_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
     config_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
-    ingest_role: Mapped[str | None] = mapped_column(String(63), unique=True)
+    ingest_role: Mapped[str | None] = mapped_column(String(63))
 
 
 class MonitoringRun(Base):
