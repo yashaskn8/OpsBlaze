@@ -751,3 +751,46 @@ these exit statuses authorizes an automatic retry or a production release.
 ## Offline ML triage experiment
 
 The optional [ML triage experiment](docs/ml-triage.md) trains and evaluates a scikit-learn classifier against a class-prior baseline on family-disjoint simulator scenarios. It is offline only; independent labeled data and comparison with the incumbent investigator are still required. No learned policy is deployed or promoted.
+
+## External observability: Prometheus alert snapshot
+
+Operators can retrieve real pending and firing alerts from a Prometheus
+server without granting OpsBlaze permission to alter infrastructure.
+This is a standalone, read-only CLI integration; it does not admit
+simulator incidents, execute recovery, or enable an external effect adapter.
+
+From an authorized operator environment, run:
+
+```bash
+python -m backend.prometheus_alerts --base-url https://prometheus.example.org
+```
+
+Set `OPSBLAZE_PROMETHEUS_TOKEN` through your organization's secret manager
+if the configured endpoint requires a bearer credential. Use an
+operator-approved endpoint and least-privilege read-only identity; the URL
+is trusted administrator configuration, never a browser-supplied value.
+For a local development HTTP server on a literal loopback address only,
+use `--allow-loopback-http` without credentials.
+
+The command calls the Prometheus `GET /api/v1/alerts` API and writes a
+versioned JSON snapshot to stdout, including observation time, alert state,
+UTC activation time, and only the allowlisted alertname, severity and
+service labels. Other labels and annotations are not exported. These three
+labels can still contain sensitive customer information: protect stdout
+and any file or system that consumes it. No credentials are included in
+the report. Do not treat an empty successful snapshot as proof of overall
+service health.
+
+The request has TLS verification, a total deadline, bounded response bytes
+and alert count, no automatic redirects, and no environment-proxy
+inheritance. Malformed upstream responses and failed requests return a
+nonzero exit code rather than an empty success report. Prometheus labels
+are untrusted data and must not be interpreted as commands. Private CA,
+mTLS, live customer identity and networking qualification remain outside
+this connector's verified scope.
+
+Verification: `python -m pytest -q tests/test_prometheus_alerts.py`.
+Tests exercise an actual local HTTP server with controlled responses;
+they do not certify a live Prometheus deployment. The API contract is
+documented at https://prometheus.io/docs/prometheus/latest/querying/api/#alerts.
+
