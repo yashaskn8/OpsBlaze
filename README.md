@@ -928,3 +928,12 @@ Write requests are limited to 64 KiB, a 10-second request-body receive deadline 
 The Settings object no longer includes the primary/projector database DSNs, local operator/reviewer tokens or Temporal API key in its ordinary string representation. Explicit serialization still contains field values and must never be logged. Local configured credentials must be printable non-whitespace ASCII. An explicit OPSBLAZE_CREDENTIALS_FILE must be a regular file with a single link; on POSIX the file must be owned by the service process user and have no group or other permission bits. Keep its parent directory private to prevent path replacement. Windows ACLs and other configuration sources, including .env and environment variables, need independent protection. Existing credential-file deployments should verify ownership and permissions before upgrading.
 
 Focused verification: `python -m pytest -q tests/test_request_body_boundary.py tests/test_settings_boundary.py`. Full API, identity-provider, database and workflow integration qualification remains separate.
+
+
+### Identity and admission header boundaries
+
+The HTTP middleware validates identity headers before reading write-request bodies or invoking endpoint dependencies, including on GET requests. Authorization, local operator/reviewer credentials and tenant identifiers must be nonempty printable ASCII within their respective limits (8,200, 8,192, 8,192 and 64 characters). Duplicate identity, Idempotency-Key or If-Match header fields produce a generic HTTP 400 without reflecting their values. Missing credentials still go through the existing authentication policy; header validation does not authenticate a principal or change role or tenant authorization. Local configured credentials are limited to 8,192 characters to match the ingress boundary.
+
+These are application-level checks for ASGI header fields, not proof of proxy-level request normalization or full authentication qualification. Deployments must retain their server and reverse-proxy limits and reject ambiguous framing there as well.
+
+Focused verification: `python -m pytest -q tests/test_request_body_boundary.py tests/test_settings_boundary.py`.
