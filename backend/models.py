@@ -1102,3 +1102,18 @@ class MonitoringObservation(Base):
     snapshot_sha256: Mapped[str] = mapped_column(String(64), primary_key=True)
     observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     summary: Mapped[dict] = mapped_column(JSON, nullable=False)
+    config_sha256: Mapped[str | None] = mapped_column(String(64))
+
+
+class MonitoringSource(Base):
+    """DBA-managed source binding; never created by observation ingestion."""
+
+    __tablename__ = "monitoring_source"
+    __table_args__ = (
+        CheckConstraint("length(config_sha256) = 64", name="ck_monitoring_source_digest"),
+    )
+
+    source_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    config_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
