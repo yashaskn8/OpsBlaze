@@ -66,3 +66,25 @@ def test_train_and_evaluate_on_separate_splits():
     changed = evaluate(data)["results"]["logistic_regression"]
     assert changed["test"]["threshold"] == candidate["test"]["threshold"]
     assert changed["test"]["brier"] > candidate["test"]["brier"]
+
+
+def test_threshold_matches_brute_force_with_ties():
+    import random
+
+    rng = random.Random(19)
+    for _ in range(100):
+        labels = [rng.randrange(2) for _ in range(80)]
+        probabilities = [rng.randrange(11) / 10 for _ in labels]
+        expected = None
+        for threshold in sorted(set(probabilities)):
+            selected = [y for y, p in zip(labels, probabilities) if p >= threshold]
+            if len(selected) >= 5 and sum(selected) / len(selected) >= 0.6:
+                expected = threshold
+                break
+        assert choose_threshold(labels, probabilities, minimum_precision=0.6) == expected
+
+
+@pytest.mark.parametrize("labels,probabilities", [([0], []), ([2], [0.5]), ([1], [float("nan")]), ([1], [1.1])])
+def test_threshold_rejects_invalid_predictions(labels, probabilities):
+    with pytest.raises(ValueError):
+        choose_threshold(labels, probabilities)
