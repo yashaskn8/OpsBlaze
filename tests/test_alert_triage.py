@@ -113,3 +113,30 @@ def test_cli_consumes_journal_and_writes_report(tmp_path, monkeypatch):
                                       "--model", "test-model", "--output", str(target), "--allow-provider"])
     assert alert_triage.main() == 0
     assert json.loads(target.read_text())["decision"] == "REVIEW_FIRING"
+
+
+
+def test_reference_decision_and_agreement():
+    from backend.alert_triage import reference_decision
+
+    report = snapshot()
+    assert reference_decision(aggregate(report)) == "REVIEW_FIRING"
+    report["alerts"].pop(0)
+    assert reference_decision(aggregate(report)) == "REVIEW_PENDING"
+    result = asyncio.run(investigate(report, "test-model", fake(iter([
+        ("overview", {}, "1"), ("finish", {"decision": "ABSTAIN", "evidence": ["overview"]}, "2")]), [])))
+    assert result["reference_decision"] == "REVIEW_PENDING"
+    assert result["reference_agreement"] is False
+    report["alerts"] = []
+    assert reference_decision(aggregate(report)) == "NO_ACTIVE_ALERTS"
+
+
+def test_provider_failure_has_no_agreement_or_complete_usage_claim():
+    async def failed(_payload):
+        raise TimeoutError
+
+    result = asyncio.run(investigate(snapshot(), "test-model", failed))
+    assert result["status"] == "FAILED_CLOSED"
+    assert result["decision"] == "ABSTAIN"
+    assert result["reference_agreement"] is None
+    assert result["usage_complete"] is False
