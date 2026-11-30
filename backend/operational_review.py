@@ -15,7 +15,7 @@ import sys
 
 import httpx
 
-from backend.prometheus_alerts import collect, endpoint, record_snapshot
+from backend.prometheus_alerts import collect, endpoint, record_snapshot, strict_json_loads
 
 SIGNALS = ("latency", "errors", "traffic", "saturation", "loki_errors")
 MAX_SERVICES = 8
@@ -29,7 +29,7 @@ def read_config(path):
         raw = stream.read(MAX_CONFIG_BYTES + 1)
     if len(raw) > MAX_CONFIG_BYTES:
         raise ValueError("configuration too large")
-    return validate_config(json.loads(raw))
+    return validate_config(strict_json_loads(raw))
 
 
 def validate_config(config):
@@ -116,7 +116,7 @@ async def query_signal(client, query_url, rule, instant, *, loki=False):
                     if len(body) + len(chunk) > MAX_QUERY_BYTES:
                         raise ValueError("oversized query result")
                     body.extend(chunk)
-        value = parse_value(json.loads(body), instant)
+        value = parse_value(strict_json_loads(body), instant)
     except (ValueError, TypeError, OverflowError, httpx.HTTPError, TimeoutError, RecursionError):
         return {**base, "state": "UNAVAILABLE", "value": None}
     if value is None:
