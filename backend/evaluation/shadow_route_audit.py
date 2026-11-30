@@ -3,13 +3,21 @@
 import argparse
 import asyncio
 import json
+import math
 import re
+import sys
+
+from opentelemetry import trace
+from opentelemetry.context import Context
 
 from backend.evaluation.ml_triage import FEATURES
 from backend.evaluation.shadow_ml import MAX_BATCH, read_json, shadow_batch, validate_artifact
 
 ROUTES = {'HANDOFF', 'RUNBOOK', 'CHEAPEST_FIRST', 'ADAPTIVE', 'AGENT_NO_MEMORY'}
 ROUTER_VERSION = 'simulator-routing-v2'
+TRACER = trace.get_tracer('opsblaze', schema_url='https://opentelemetry.io/schemas/1.27.0')
+DRIFT_STATES = ('INSUFFICIENT_SAMPLE', 'DRIFT', 'NO_DRIFT_DETECTED')
+AUDIT_COUNTS = ('shadow_proposals', 'incumbent_handoffs', 'shadow_proposals_on_incumbent_handoffs')
 
 
 def audit_records(model, pin, records):
@@ -35,6 +43,59 @@ def audit_records(model, pin, records):
             'total_variation': shadow['total_variation'], 'shadow_proposals': sum(proposals),
             'incumbent_handoffs': sum(handoffs),
             'shadow_proposals_on_incumbent_handoffs': sum(p and h for p, h in zip(proposals, handoffs, strict=True))}
+
+
+def trace_audit(report, *, tracer=TRACER):
+    """Emit only validated aggregate diagnostics; never emit identities or raw errors."""
+    if (not isinstance(report, dict) or report.get('scope') != 'READ_ONLY_ROUTE_AUDIT'
+            or report.get('promotion_eligible') is not False):
+        raise ValueError('invalid shadow audit scope')
+    samples = report.get('samples')
+    if type(samples) is not int or not 0 <= samples <= MAX_BATCH:
+        raise ValueError('invalid audit sample count')
+    state = report.get('state')
+    attrs = {'opsblaze.component': 'ml', 'opsblaze.shadow.samples': samples}
+    if state == 'NO_DATA' and samples == 0:
+        attrs['opsblaze.shadow.state'] = 'NO_DATA'
+    elif state == 'OBSERVED' and samples > 0:
+        drift = report.get('drift_state')
+        if drift not in DRIFT_STATES:
+            raise ValueError('invalid drift state')
+        attrs['opsblaze.shadow.state'] = drift
+        counts = [report.get(key) for key in AUDIT_COUNTS]
+        if (any(type(count) is not int or not 0 <= count <= samples for count in counts)
+                or counts[2] > min(counts[:2]) or counts[0] + counts[1] - counts[2] > samples
+                or (drift != 'NO_DRIFT_DETECTED' and counts[0] != 0)):
+            raise ValueError('inconsistent shadow audit counts')
+        distances = report.get('total_variation')
+        if not isinstance(distances, dict) or set(distances) != set(FEATURES):
+            raise ValueError('invalid drift features')
+        for name in FEATURES:
+            value = distances[name]
+            if type(value) not in (int, float) or not 0 <= value <= 1 or not math.isfinite(value):
+                raise ValueError('invalid drift distance')
+            attrs['opsblaze.shadow.tv.' + name] = float(value)
+        for name, count in zip(AUDIT_COUNTS, counts, strict=True):
+            attrs['opsblaze.shadow.' + name] = count
+    else:
+        raise ValueError('invalid shadow audit state')
+    # A fresh context prevents linking a standalone audit to unrelated traces.
+    with tracer.start_as_current_span('opsblaze.ml.shadow_audit', context=Context(),
+                                      record_exception=False, set_status_on_exception=False) as span:
+        span.set_attributes(attrs)
+
+
+def publish_trace(report):
+    """Use the existing explicitly configured OTLP traces exporter, not a new sink."""
+    from backend.settings import get_settings
+    from backend.telemetry import initialize_tracing
+
+    if not initialize_tracing(get_settings()):
+        raise ValueError('configure an approved OTLP traces endpoint')
+    trace_audit(report)
+    # Flush the one-shot CLI batch; this does not prove collector receipt.
+    if not trace.get_tracer_provider().force_flush(timeout_millis=5000):
+        raise RuntimeError('shadow audit trace flush incomplete')
 
 
 async def read_routes(tenant, limit):
@@ -68,12 +129,20 @@ def main():
     parser.add_argument('--limit', type=int, default=500)
     parser.add_argument('--artifact', required=True)
     parser.add_argument('--pin', required=True)
+    parser.add_argument('--trace', action='store_true', help='emit aggregate diagnostics to configured OTLP traces')
     args = parser.parse_args()
     model = read_json(args.artifact)
     validate_artifact(model, args.pin)
-    print(json.dumps(audit_records(model, args.pin, asyncio.run(read_routes(args.tenant, args.limit))),
-                     indent=2, allow_nan=False))
+    report = audit_records(model, args.pin, asyncio.run(read_routes(args.tenant, args.limit)))
+    print(json.dumps(report, indent=2, allow_nan=False))
+    if args.trace:
+        try:
+            publish_trace(report)
+        except (ValueError, RuntimeError, AttributeError, OSError):
+            print('Shadow audit trace unavailable; local report remains valid.', file=sys.stderr)
+            return 2
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())
