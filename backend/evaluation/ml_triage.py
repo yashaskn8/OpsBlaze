@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 
 SPLITS = ("train", "validation", "test")
@@ -59,14 +60,27 @@ def partition(rows):
 
 
 def choose_threshold(y, probabilities, *, minimum_precision=0.9, minimum_support=5):
-    """Choose on validation only; no qualifying threshold means always abstain."""
-    if not 0 < minimum_precision <= 1 or minimum_support < 1:
+    """Select the lowest qualifying validation threshold in O(n log n)."""
+    if not 0 < minimum_precision <= 1 or type(minimum_support) is not int or minimum_support < 1:
         raise ValueError("invalid threshold constraints")
-    for threshold in sorted(set(float(p) for p in probabilities)):
-        selected = [int(label) for label, p in zip(y, probabilities) if p >= threshold]
-        if len(selected) >= minimum_support and sum(selected) / len(selected) >= minimum_precision:
-            return threshold
-    return None
+    pairs = []
+    for label, probability in zip(y, probabilities, strict=True):
+        p = float(probability)
+        if label not in (0, 1) or not math.isfinite(p) or not 0 <= p <= 1:
+            raise ValueError("invalid validation label or probability")
+        pairs.append((p, int(label)))
+    pairs.sort(reverse=True)
+    positives = 0
+    chosen = None
+    for index, (probability, label) in enumerate(pairs):
+        positives += label
+        support = index + 1
+        # Ties must be included together: prediction is probability >= threshold.
+        if support < len(pairs) and pairs[support][0] == probability:
+            continue
+        if support >= minimum_support and positives / support >= minimum_precision:
+            chosen = probability
+    return chosen
 
 
 def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
