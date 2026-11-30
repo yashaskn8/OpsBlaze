@@ -1,6 +1,7 @@
 from collections.abc import AsyncIterator
 from functools import lru_cache
 
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -13,7 +14,12 @@ from backend.settings import get_settings
 
 @lru_cache
 def get_engine() -> AsyncEngine:
-    return create_async_engine(get_settings().database_url, pool_pre_ping=True)
+    url = make_url(get_settings().database_url)
+    options = {"pool_pre_ping": True, "hide_parameters": True}
+    if url.drivername == "postgresql+asyncpg":
+        # Bound new connections and pool acquisition, not application transactions.
+        options.update(pool_timeout=10, connect_args={"timeout": 10})
+    return create_async_engine(url, **options)
 
 
 @lru_cache
