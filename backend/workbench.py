@@ -6,6 +6,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.evidence_reporting import record_evidence_access
+from backend.handoff import DEFAULT_HANDOFF_STEPS
 from backend.lineage_refs import MAX_EVIDENCE_REFS, bounded_evidence_refs, reference_uuid
 from backend.models import DecisionAssessment, EffectReceipt, Evidence, HypothesisStep, ModelAdvisory
 from backend.outcomes import recorded_recovery_timing
@@ -107,6 +108,10 @@ async def read_investigation(
         EffectReceipt.incident_id == incident.id, EffectReceipt.tenant_id == tenant_id,
     ).order_by(EffectReceipt.created_at.desc(), EffectReceipt.id.desc()).limit(1))
     recovery = await recorded_recovery_timing(session, tenant_id, incident.id, include_outcome_source=True)
+    handoff_reason = incident.operator_handoff_reason
+    handoff = None
+    if incident.status_projection == "NEEDS_REVIEW" and handoff_reason in DEFAULT_HANDOFF_STEPS:
+        handoff = {"reason_code": handoff_reason, "next_steps": DEFAULT_HANDOFF_STEPS[handoff_reason]}
     report = {
         "incident": IncidentView.model_validate(incident),
         "probe_budget": {"used": incident.probe_used, "limit": probe_limit,
@@ -114,6 +119,7 @@ async def read_investigation(
         "steps": steps,
         "steps_truncated": len(rows) > STEP_LIMIT,
         "latest_assessment": dict(assessment._mapping) if assessment else None,
+        "operator_handoff": handoff,
         "advisory_fallback_reason": fallback,
         "latest_effect_state": latest_effect,
         "recovery": recovery,

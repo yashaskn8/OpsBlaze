@@ -16,6 +16,7 @@ from backend.auth import (
 from backend.database import get_session
 from backend.docs_ui import CONTENT_POLICY, browser_content_policy, register_docs
 from backend.evidence_reporting import read_evidence_lifecycle, record_evidence_access
+from backend.handoff import DEFAULT_HANDOFF_STEPS, HandoffReason
 from backend.release_profile import release_profile
 from backend.request_limits import RequestBodyLimit
 from backend.routers.operations import register_operations_routes
@@ -1559,25 +1560,13 @@ async def incident_route(
 
 class HandoffRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    reason_code: Literal[
-        "LOW_CONFIDENCE", "STALE_EVIDENCE", "UNRESOLVED_EFFECT",
-        "POLICY_BOUNDARY", "OPERATOR_REQUESTED",
-    ] = "OPERATOR_REQUESTED"
+    reason_code: HandoffReason = "OPERATOR_REQUESTED"
     note: str = Field(
         default="Operator escalation requested",
         min_length=8,
         max_length=256,
     )
     next_steps: list[str] = Field(default_factory=list, max_length=5)
-
-
-_DEFAULT_HANDOFF_STEPS: dict[str, list[str]] = {
-    "LOW_CONFIDENCE": ["Inspect cited probe evidence", "Trigger manual simulator verification"],
-    "STALE_EVIDENCE": ["Refresh read-only probes", "Confirm target version before approving"],
-    "UNRESOLVED_EFFECT": ["Run read-only effect reconciliation", "Review simulator ledger state"],
-    "POLICY_BOUNDARY": ["Review pinned policy scope", "Obtain secondary reviewer approval"],
-    "OPERATOR_REQUESTED": ["Inspect current evidence & plan preview", "Decide approve or cancel"],
-}
 
 
 @app.post("/v1/incidents/{incident_id}/handoff", status_code=202)
@@ -1603,7 +1592,7 @@ async def request_operator_handoff(
         raise HTTPException(422, "handoff note must contain at least 8 non-space characters")
     steps = [s.strip()[:160] for s in body.next_steps if isinstance(s, str) and s.strip()]
     if not steps:
-        steps = list(_DEFAULT_HANDOFF_STEPS[body.reason_code])
+        steps = list(DEFAULT_HANDOFF_STEPS[body.reason_code])
     async with session.begin():
         incident = await session.scalar(
             select(Incident)
@@ -1637,6 +1626,7 @@ async def request_operator_handoff(
                 "reason_code": body.reason_code, "evidence_ids": [str(eid) for eid in cited_evidence],
             },
         ))
+        incident.operator_handoff_reason = body.reason_code
         session.add(UIEvent(
             tenant_id=tenant_id,
             incident_id=incident.id,

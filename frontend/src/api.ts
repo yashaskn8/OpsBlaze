@@ -26,6 +26,7 @@ export type Investigation = {
   }[];
   steps_truncated: boolean;
   latest_assessment: { reason: string; outcome: string; step_no: number } | null;
+  operator_handoff?: { reason_code: HandoffReasonCode; next_steps: string[] } | null;
   advisory_fallback_reason: string | null;
   latest_effect_state: string | null;
   recovery: {

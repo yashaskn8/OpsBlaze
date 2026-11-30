@@ -218,6 +218,7 @@ incident,created_at,operational,database
 incident,probe_used,operational,database
 incident,projector_lock_marker,operational,database
 incident,phase_entered_at,operational,database
+incident,operator_handoff_reason,operational,database
 incident_plan,id,operational,database
 incident_plan,tenant_id,personal,database
 incident_plan,incident_id,operational,database
