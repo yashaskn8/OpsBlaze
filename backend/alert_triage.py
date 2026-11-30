@@ -40,6 +40,15 @@ def aggregate(report):
             for state, c in counts.items()}
 
 
+def reference_decision(counts):
+    """Transparent priority rule for comparison; never authorize an action."""
+    if counts["firing"]["total"]:
+        return "REVIEW_FIRING"
+    if counts["pending"]["total"]:
+        return "REVIEW_PENDING"
+    return "NO_ACTIVE_ALERTS"
+
+
 def tool(name, description, properties):
     return {"type": "function", "name": name, "description": description, "strict": True,
             "parameters": {"type": "object", "properties": properties,
@@ -87,9 +96,10 @@ async def investigate(report, model, ask):
     history = [{"role": "user", "content": "Triage the recorded monitoring observation using the available tools."}]
     seen, calls, trace = set(), set(), []
     usage = {"input_tokens": 0, "output_tokens": 0}
-    result = {"scope": "READ_ONLY_OPERATOR_TRIAGE", "snapshot_sha256": digest,
+    result = {"schema_version": 1, "scope": "READ_ONLY_OPERATOR_TRIAGE", "snapshot_sha256": digest,
               "observed_at": report.get("observed_at"), "model": model,
               "decision": "ABSTAIN", "evidence": [], "status": "INCOMPLETE",
+              "reference_decision": reference_decision(counts), "reference_agreement": None,
               "trace": trace, "usage": usage, "usage_complete": True}
     try:
         async with asyncio.timeout(45):
@@ -131,7 +141,8 @@ async def investigate(report, model, ask):
                 elif name == "finish":
                     validate_finish(args, seen, counts)
                     trace.append({"tool": name, "evidence": args["evidence"]})
-                    result.update(decision=args["decision"], evidence=args["evidence"], status="COMPLETED")
+                    result.update(decision=args["decision"], evidence=args["evidence"], status="COMPLETED",
+                                  reference_agreement=args["decision"] == result["reference_decision"])
                     return result
                 else:
                     raise ValueError("disallowed or repeated tool")
