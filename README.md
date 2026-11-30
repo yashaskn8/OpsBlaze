@@ -818,3 +818,65 @@ The model selects among three strict tools (overview, state-specific severity co
 This is a deliberately narrow monitoring triage workflow, not root-cause inference, a validated model improvement, a durable Temporal agent checkpoint, or a real recovery adapter. It does not create simulator incidents, invoke external infrastructure actions, or authorize a recovery. No model is needed to interpret the counts manually. Production credential verification, a tenant-scoped durable external incident lifecycle and live-model evaluations remain open.
 
 Verification: `python -m pytest -q tests/test_prometheus_alerts.py tests/test_alert_triage.py`. The tests use a local HTTP server for collection, an actual SQLite journal, a scripted model transport for tool behavior, and an HTTP transport fixture for the provider contract. Live model behavior and customer deployment require separately authorized qualification.
+
+
+### Configured service evidence
+
+An operator can collect active alerts and service-specific golden-signal
+observations using the same Prometheus endpoint and existing local journal.
+Use a private, administrator-controlled JSON configuration, with a unique
+source ID per monitoring instance. Example (adapt the query to your actual
+instrumentation and validate units/thresholds before use):
+
+```json
+{
+  "source_id": "checkout-monitor",
+  "base_url": "https://prometheus.example.org",
+  "services": {
+    "checkout": {
+      "traffic": {
+        "query": "sum(rate(http_requests_total{service=\"checkout\"}[5m]))",
+        "threshold": 1,
+        "direction": "below"
+      }
+    }
+  }
+}
+```
+
+Supported signal keys are latency, errors, traffic and saturation. Each
+configured query must produce one finite scalar or a single-series vector.
+Up to eight services and 32 queries are supported; at most four queries run
+concurrently, with a 60-second total collection deadline. The configuration
+and query hashes are retained with the observation; raw PromQL and returned
+metric labels are not stored. Alert counts are grouped by exact service
+label, with unmatched alerts counted separately. Query evaluation time is
+recorded, not asserted to be raw-sample freshness or an atomic snapshot.
+
+```bash
+python -m backend.operational_review --config monitoring.json --journal alerts.db
+python -m backend.alert_triage --journal alerts.db --source-id checkout-monitor --model YOUR_APPROVED_MODEL --allow-provider --output triage.json
+```
+
+Collection exit 0 means the configured observations were available, not that
+the service is healthy. Exit 2 means an observation was stored but one or
+more metric queries had no data or were unavailable. Exit 1 indicates
+collection or journal failure. Configure a scheduler to invoke collection
+at an operator-approved interval; no scheduler is bundled. The triage model
+gets anonymous numbered service groups, alert counts and fixed threshold
+states, never service names, raw values, or PromQL. When service evidence is
+present, the model must observe and cite it before making a non-abstaining
+recommendation, and can use at most five provider requests. This is symptom
+correlation, not proof of root cause, recovery, or superior model accuracy.
+The existing alert-only CLI and report formats remain supported.
+
+Protect the configuration, journal and reports as customer operational
+data. This path remains read-only and local, not a PostgreSQL/Temporal
+external incident workflow. Live customer Prometheus and model qualification,
+continuous deployment, identity verification and production load testing
+remain open.
+
+References: [Prometheus HTTP API](https://prometheus.io/docs/prometheus/latest/querying/api/)
+and [Google SRE monitoring guidance](https://sre.google/sre-book/monitoring-distributed-systems/).
+
+Focused verification: `python -m pytest -q tests/test_operational_review.py tests/test_prometheus_alerts.py tests/test_alert_triage.py`.
