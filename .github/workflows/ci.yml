@@ -281,9 +281,11 @@ jobs:
           restore_db="opsblaze_restore_$GITHUB_RUN_ID"
           work="$(mktemp -d "$RUNNER_TEMP/opsblaze-paired-restore.XXXXXXXX")"
           trap 'sudo -u postgres dropdb --if-exists "$restore_db"; rm -rf -- "$work"' EXIT
-          python scripts/pg_restore_smoke.py seed --manifest "$work/sentinel.json" --temporal-store "$work/source.db"
+          python scripts/pg_restore_smoke.py seed --manifest "$work/sentinel.json" --temporal-store "$work/source.db" \
+            --defer-experience-revocations
           snapshot_quiesced_ns="$(python -c 'import time; print(time.monotonic_ns())')"
           PGPASSWORD=opsblaze pg_dump -h 127.0.0.1 -U opsblaze -d opsblaze -F c -f "$work/opsblaze.dump"
+          python scripts/pg_restore_smoke.py record-experience-revocations --manifest "$work/sentinel.json"
           recovery_started_ns="$(python -c 'import time; print(time.monotonic_ns())')"
           sudo -u postgres createdb -O opsblaze "$restore_db"
           cp "$work/source.db" "$work/restore.db"

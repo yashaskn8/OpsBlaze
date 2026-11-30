@@ -1,6 +1,7 @@
 """G3 restore regression: a pending Temporal intent must remain replayable."""
 
 from datetime import datetime, timedelta, timezone
+import json
 from uuid import uuid4
 
 import pytest
@@ -112,3 +113,12 @@ async def test_restore_rejects_inconsistent_recovery_point_clock(tmp_path, snaps
             "unused", tmp_path / "manifest", tmp_path / "report",
             snapshot_quiesced_ns=snapshot, recovery_started_ns=started,
         )
+
+
+async def test_restore_refuses_snapshot_before_source_revocations_are_recorded(tmp_path):
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"experience_revocations": "PENDING"}), encoding="utf-8")
+    report = tmp_path / "report.json"
+    with pytest.raises(ValueError, match="source experience revocations are pending"):
+        await verify("unused", manifest, report)
+    assert not report.exists()
