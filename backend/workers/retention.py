@@ -8,6 +8,7 @@ from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.database import get_session_maker
+from backend.experiences import pending_capsule_expiry
 from backend.models import (
     Evidence, ExperienceCapsule, OperationalLesson, TenantExperienceConsent,
 )
@@ -25,10 +26,7 @@ async def expire_capsules(
         async with session.begin():
             ids = list((await session.scalars(
                 select(ExperienceCapsule.id)
-                .where(
-                    ExperienceCapsule.expires_at <= cutoff,
-                    ExperienceCapsule.status.not_in(("EXPIRED", "REVOKED")),
-                )
+                .where(pending_capsule_expiry(cutoff))
                 .limit(500)
             )).all())
             if not ids:

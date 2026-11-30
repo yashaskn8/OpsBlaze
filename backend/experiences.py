@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import and_, or_, select, text, update
 from sqlalchemy.orm import load_only
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.elements import ColumnElement
 
 from backend.adapters.simulator import utc
 from backend.models import (
@@ -21,6 +22,13 @@ from backend.telemetry import trace_operation
 
 class ConsentConflict(Exception):
     pass
+
+
+def pending_capsule_expiry(cutoff: datetime) -> ColumnElement[bool]:
+    return and_(
+        ExperienceCapsule.expires_at <= cutoff,
+        ExperienceCapsule.status.not_in(("EXPIRED", "REVOKED")),
+    )
 
 
 async def lock_tenant_consent(session: AsyncSession, tenant_id: str) -> None:

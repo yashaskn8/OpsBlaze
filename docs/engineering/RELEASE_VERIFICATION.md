@@ -36,6 +36,8 @@ Migration 0057 retains the typed handoff reason on the incident and backfills re
 
 The bounded Windows SQLite/ASGI workbench workload measured snapshot p95 at 24.885 ms and notification endpoint p95 at 49.318 ms across 36 samples per endpoint and concurrency steps 1, 2 and 4. These measurements cover the controlled in-process workload. Trusted HTTPS proxies, deployed streaming and multi-replica latency still require deployment evidence.
 
+The native restore rehearsal captures and reads a synthetic experience capsule before revoking its incident and tenant consent. After restoring the post-revocation snapshot, it checks the scrubbed capsule fields and verifies that the normal reuse query still excludes the capsule. Restoring a backup taken before revocation requires separately verified revocation replay before services regain access.
+
 The fresh-runner install also tests an overload burst with the dispatcher stopped. At the configured four-incident cap, it requires four durable admissions and eight HTTP 429 responses from twelve requests. It measures admission p95 and the time to drain the burst after dispatch restarts. It verifies safe handoff on the healthy target and confirms admission recovers. The Windows run against signed archive `77f182b` measured 362 ms admission p95 and 5.53 s to drain the burst with zero unexpected effects. This profile covers a bounded loopback workload. Sustained capacity and service-level objectives need separate measurement.
 
 ### Candidate support and retirement

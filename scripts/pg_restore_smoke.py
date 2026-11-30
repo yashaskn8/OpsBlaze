@@ -23,7 +23,9 @@ from sqlalchemy.engine import make_url
 from temporalio.client import WorkflowExecutionStatus
 from temporalio.testing import WorkflowEnvironment
 
+from backend.experiences import capture_capsule, list_capsules, set_consent, set_tenant_consent
 from backend.models import (
+    Evidence,
     EffectReceipt,
     ExperienceCapsule,
     ExperienceConsent,
@@ -98,7 +100,7 @@ async def seed(
     database_url: str, manifest_path: Path,
     temporal_store: Path | None = None, temporal_cli: str | None = None,
 ) -> None:
-    case_id, outcome_id, capsule_id = uuid4(), uuid4(), uuid4()
+    case_id, outcome_id, evidence_id = uuid4(), uuid4(), uuid4()
     uncertain_id, receipt_id = uuid4(), uuid4()
     pending_id = uuid4()
     tenant = "restore-ci-" + uuid4().hex[:12]
@@ -155,12 +157,12 @@ async def seed(
                 actor_id=revoked_actor, received_at=now,
             ))
             await conn.execute(insert(TenantExperienceConsent).values(
-                tenant_id=tenant, epoch=3, allowed=False,
+                tenant_id=tenant, epoch=2, allowed=True,
                 decided_at=now,
             ))
             await conn.execute(insert(ExperienceConsent).values(
-                incident_id=case_id, tenant_id=tenant, epoch=2,
-                allowed=False, decided_at=now,
+                incident_id=case_id, tenant_id=tenant, epoch=1,
+                allowed=True, decided_at=now,
             ))
             await conn.execute(insert(OutcomeRevision).values(
                 id=outcome_id, tenant_id=tenant, incident_id=case_id,
@@ -168,23 +170,34 @@ async def seed(
                 witness_source="SIMULATOR_WITNESS", observed_version=1,
                 reason="synthetic restore sentinel",
             ))
-            await conn.execute(insert(ExperienceCapsule).values(
-                id=capsule_id, tenant_id=tenant, incident_id=case_id,
-                outcome_revision_id=outcome_id,
-                consent_epoch=2, tenant_consent_epoch=3,
-                target_digest="", evidence_ids=[], status="REVOKED",
-                expires_at=now + timedelta(days=1),
+            excerpt = '{"healthy":true}'
+            await conn.execute(insert(Evidence).values(
+                id=evidence_id, tenant_id=tenant, incident_id=case_id,
+                target_id="synthetic-restore-only", source="simulator.health",
+                source_version="simulator-v1", target_version=1, observed_at=now,
+                sha256=hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
+                redacted_excerpt=excerpt, classification="INTERNAL", validity="VALID",
             ))
             await conn.execute(insert(OutboxEntry).values(
                 incident_id=case_id, kind="PROJECT_EXPERIENCE",
                 delivered_at=now, payload={"outcome_id": str(outcome_id)},
             ))
             revision = await conn.scalar(text("SELECT version_num FROM alembic_version"))
+        sessions = async_sessionmaker(engine, expire_on_commit=False)
+        async with sessions() as session:
+            capsule = await capture_capsule(session, tenant, case_id, outcome_id)
+            assert capsule is not None and capsule.evidence_ids == [str(evidence_id)] and capsule.target_digest
+            assert [item.id for item in await list_capsules(session, tenant)] == [capsule.id]
+        async with sessions() as session:
+            await set_consent(session, tenant, case_id, 1, False)
+            await set_tenant_consent(session, tenant, 2, False)
+            assert await list_capsules(session, tenant) == [], "revoked capsule remained eligible before backup"
         record = {
             "tenant": tenant,
             "incident_id": str(case_id),
             "outcome_id": str(outcome_id),
-            "capsule_id": str(capsule_id),
+            "capsule_id": str(capsule.id),
+            "capsule_captured_then_revoked_before_snapshot": True,
             "uncertain_incident_id": str(uncertain_id),
             "uncertain_receipt_id": str(receipt_id),
             "pending_incident_id": str(pending_id),
@@ -453,6 +466,8 @@ async def verify(
                 raise AssertionError("restored role can forge revoked capsule")
         finally:
             await restricted.dispose()
+        async with async_sessionmaker(engine)() as session:
+            assert await list_capsules(session, tenant) == [], "revoked capsule became eligible after restore"
         if temporal_store is not None:
             async with await WorkflowEnvironment.start_local(
                 dev_server_database_filename=str(temporal_store), dev_server_existing_path=temporal_cli,
@@ -497,6 +512,8 @@ async def verify(
             "unresolved_effect_state_preserved": "UNKNOWN",
             "unresolved_effect_attempt_count": 1,
             "capsule_status": "REVOKED",
+            "capsule_captured_then_revoked_before_snapshot": record.get("capsule_captured_then_revoked_before_snapshot") is True,
+            "capsule_reuse_blocked_after_restore": True,
             "experience_lineage_preserved": True,
             "experience_lineage_function_owner_only": True,
             "completed_projection_preserved": True,

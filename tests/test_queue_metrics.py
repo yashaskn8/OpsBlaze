@@ -9,11 +9,12 @@ from sqlalchemy import select
 
 from backend.api import app
 from backend.database import get_session
-from backend.models import EffectReceipt, Incident, OutboxEntry
-from backend.operations import queue_health
+from backend.models import EffectReceipt, ExperienceCapsule, Incident, OutboxEntry, OutcomeRevision
+from backend.operations import learning_health, queue_health
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.settings import Settings, get_settings
+from backend.workers.retention import expire_capsules
 
 
 @pytest.mark.asyncio
@@ -343,8 +344,6 @@ async def test_redteam_pending_approval_queue_age_and_tenant_scope(sessions_fixt
 async def test_learning_health_metrics_are_aggregate_without_tenant_labels(
     sessions_fixture,
 ):
-    from backend.operations import learning_health
-
     async with sessions_fixture() as session:
         report = await learning_health(session)
     assert report["tenant_labels_exported"] is False
@@ -369,3 +368,33 @@ async def test_learning_health_metrics_are_aggregate_without_tenant_labels(
             assert res.json()["tenant_labels_exported"] is False
     finally:
         app.dependency_overrides.clear()
+
+
+async def test_experience_purge_age_excludes_tombstones(sessions_fixture):
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    async with sessions_fixture() as session:
+        incident = await admit_incident(session, "learning", "purge-age", IncidentCreate(target_id="checkout"))
+    async with sessions_fixture.begin() as session:
+        for revision, status, age in ((1, "REVOKED", 120), (2, "EXPIRED", 90), (3, "VALID", 0), (4, "QUARANTINED", 30)):
+            outcome_id = uuid4()
+            session.add(OutcomeRevision(
+                id=outcome_id, tenant_id="learning", incident_id=incident.id,
+                revision=revision, label="VERIFIED", witness_source="SIMULATOR_WITNESS", reason="Synthetic fixture",
+            ))
+            await session.flush()
+            session.add(ExperienceCapsule(
+                id=uuid4(), tenant_id="learning", incident_id=incident.id, outcome_revision_id=outcome_id,
+                consent_epoch=1, target_digest="", evidence_ids=[], status=status,
+                expires_at=now - timedelta(seconds=age),
+            ))
+
+    async with sessions_fixture() as session:
+        before = (await learning_health(session, now))["experience"]
+    assert before["expired_unpurged_capsules"] == 2
+    assert before["oldest_expired_purge_age_seconds"] == 30
+
+    assert (await expire_capsules(sessions_fixture, now))["capsules_scrubbed"] == 2
+    async with sessions_fixture() as session:
+        after = (await learning_health(session, now))["experience"]
+    assert after["expired_unpurged_capsules"] == 0
+    assert after["oldest_expired_purge_age_seconds"] == 0
