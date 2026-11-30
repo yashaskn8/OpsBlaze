@@ -38,6 +38,16 @@ async def test_investigation_refresh_bounds_history_and_redacts_foreign_refs(ses
                 prompt_version="none", decision="ABSTAINED", probe_id="simulator.health",
                 cause_scores={"simulated_target_unhealthy": 1, "unapproved-label": 1},
                 evidence_ids=[str(own_id), str(foreign_id), {"private": "unsupported raw value"}],
+                competing_hypotheses=[
+                    {"cause": "simulated_target_unhealthy", "status": "SUPPORTED",
+                     "supporting_evidence_ids": [str(foreign_id), str(own_id), str(own_id)],
+                     "counter_evidence_ids": []},
+                    {"cause": "no_simulated_fault", "status": "REFUTED",
+                     "supporting_evidence_ids": [], "counter_evidence_ids": [str(own_id)]},
+                    {"cause": "transient_or_version_drift", "status": "CANDIDATE",
+                     "supporting_evidence_ids": [str(uuid4())], "counter_evidence_ids": []},
+                    {"cause": "unapproved-label", "status": "unsupported raw value"},
+                ] if index == 21 else None,
             )
             for index in range(1, 22)
         ])
@@ -83,6 +93,15 @@ async def test_investigation_refresh_bounds_history_and_redacts_foreign_refs(ses
     assert [step["step_no"] for step in body["steps"]] == list(range(2, 22))
     last = body["steps"][-1]
     assert last["hypotheses"] == ["simulated_target_unhealthy"]
+    assert body["steps"][0]["competing_hypotheses"] == []
+    assert last["competing_hypotheses"] == [
+        {"cause": "simulated_target_unhealthy", "status": "SUPPORTED",
+         "supporting_evidence_ids": [str(own_id)], "counter_evidence_ids": []},
+        {"cause": "no_simulated_fault", "status": "REFUTED",
+         "supporting_evidence_ids": [], "counter_evidence_ids": [str(own_id)]},
+        {"cause": "transient_or_version_drift", "status": "CANDIDATE",
+         "supporting_evidence_ids": [], "counter_evidence_ids": []},
+    ]
     assert last["incomplete_evidence"]
     assert [record["id"] for record in last["evidence"]] == [str(own_id)]
     assert body["latest_assessment"] == {"reason": "TOOL_UNAVAILABLE", "outcome": "ABSTAINED", "step_no": 21}

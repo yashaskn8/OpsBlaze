@@ -15,6 +15,12 @@ export type Investigation = {
     decision: string;
     probe_id: string;
     hypotheses: string[];
+    competing_hypotheses?: {
+      cause: string;
+      status: "SUPPORTED" | "CANDIDATE" | "REFUTED";
+      supporting_evidence_ids: string[];
+      counter_evidence_ids: string[];
+    }[];
     incomplete_evidence: boolean;
     evidence: { id: string; source: string; validity: string; freshness?: string; redacted_excerpt: string }[];
   }[];

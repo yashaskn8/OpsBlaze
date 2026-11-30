@@ -8,7 +8,46 @@ function humanize(value: string): string {
 const causeLabels: Record<string, string> = {
   simulated_target_unhealthy: "Simulator target may be unhealthy",
   no_simulated_fault: "No simulator fault observed",
+  source_unavailable: "Observation source unavailable",
+  transient_or_version_drift: "Transient fault or version drift",
 };
+
+function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][number]; incidentId: string }) {
+  const evidenceGroup = `investigation-${incidentId}-step-${step.step_no}`;
+  const evidenceOrder = new Map(step.evidence.map((item, index) => [item.id, index + 1]));
+  const hypotheses = step.competing_hypotheses ?? [];
+
+  return <div className="audit-item">
+    <strong>Step {step.step_no}</strong><span>{humanize(step.decision)}</span>
+    <p>Probe: {step.probe_id}</p>
+    {hypotheses.length > 0 ? <ul aria-label="Competing hypotheses">
+      {hypotheses.map(hypothesis => <li key={hypothesis.cause}>
+        <strong>{causeLabels[hypothesis.cause] ?? humanize(hypothesis.cause)}</strong> · {humanize(hypothesis.status)}
+        {[
+          { label: "Supporting evidence", ids: hypothesis.supporting_evidence_ids },
+          { label: "Counterevidence", ids: hypothesis.counter_evidence_ids },
+        ].map(({ label, ids }) => ids.length > 0 && <ul key={label} aria-label={label}>
+          {ids.map(id => <li key={id}>
+            <a href={`#${evidenceGroup}-${id}`} onClick={() => {
+              const group = document.getElementById(evidenceGroup);
+              if (group instanceof HTMLDetailsElement) group.open = true;
+            }}>{label} {evidenceOrder.get(id)} for {causeLabels[hypothesis.cause]}</a>
+          </li>)}
+        </ul>)}
+      </li>)}
+    </ul> : step.hypotheses.length > 0 && <ul aria-label="Recorded hypothesis labels">
+      {step.hypotheses.map(cause => <li key={cause}>{causeLabels[cause] ?? humanize(cause)}</li>)}
+    </ul>}
+    {step.evidence.length > 0 && <details id={evidenceGroup}>
+      <summary>Evidence for step {step.step_no}</summary>
+      {step.evidence.map(item => <div id={`${evidenceGroup}-${item.id}`} tabIndex={-1} key={item.id}>
+        <p>Evidence {evidenceOrder.get(item.id)} · {item.source} · {item.freshness === "EXPIRED" ? item.freshness : item.validity}</p>
+        <code>{item.redacted_excerpt}</code>
+      </div>)}
+    </details>}
+    {step.incomplete_evidence && <p className="muted">Some evidence references are unavailable.</p>}
+  </div>;
+}
 
 export function InvestigationPanel({ report, stale }: { report: Investigation; stale: boolean }) {
   const { probe_budget: budget, latest_assessment: assessment, recovery } = report;
@@ -64,19 +103,6 @@ export function InvestigationPanel({ report, stale }: { report: Investigation; s
     </section>
     {report.steps.length === 0 && <p className="muted">No investigation steps recorded.</p>}
     {report.steps_truncated && <p className="muted">Showing the latest 20 steps.</p>}
-    {report.steps.map(step => <div className="audit-item" key={step.step_no}>
-      <strong>Step {step.step_no}</strong><span>{humanize(step.decision)}</span>
-      <p>Probe: {step.probe_id}</p>
-      {step.hypotheses.length > 0 && <ul aria-label="Hypotheses and observations">
-        {step.hypotheses.map(cause => <li key={cause}>{causeLabels[cause] ?? humanize(cause)}</li>)}
-      </ul>}
-      {step.evidence.length > 0 && <details>
-        <summary>Evidence for step {step.step_no}</summary>
-        {step.evidence.map(item => <div key={item.id}>
-          <p>{item.source} · {item.freshness === "EXPIRED" ? item.freshness : item.validity}</p><code>{item.redacted_excerpt}</code>
-        </div>)}
-      </details>}
-      {step.incomplete_evidence && <p className="muted">Some evidence references are unavailable.</p>}
-    </div>)}
+    {report.steps.map(step => <InvestigationStep key={step.step_no} step={step} incidentId={report.incident.id} />)}
   </div>;
 }
