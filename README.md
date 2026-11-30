@@ -984,3 +984,31 @@ crash recovery, full browser build and deployment tests, dependency scan
 results and a real disaster-recovery drill remain separate acceptance
 requirements. Do not change the Community release gates on the basis of
 these local tests.
+
+
+### Temporal outbox lease and whole-item deadline
+
+Temporal dispatch is sequential within each bounded claim batch (at most 20
+distinct incidents). A claim reserves its row for the greater of the existing
+exponential retry delay and ten seconds per requested batch slot plus a
+30-second margin. Thus the first claim for a single item has a 40-second
+lease, and a requested ten-item batch has a 130-second lease. The timestamp
+is taken after selecting the eligible rows. Each item has a cooperative
+ten-second deadline covering trace lookup, delivery and acknowledgment;
+the inner five-second Temporal RPC delivery deadline is retained. On timeout
+there is no success acknowledgment by the dispatcher, and the durable row
+is eligible for retry when its lease expires. Attempt fencing, stable
+workflow IDs, per-incident causal ordering and projector claim separation
+remain in place. The experience-projection retry schedule is unchanged.
+
+Longer leases trade slower initial recovery after an actual crash for less
+premature reclaim during normal delivery. This is not an exactly-once
+delivery guarantee: remote operations can commit despite local cancellation,
+and local clocks, stalled database commits, scheduling pauses and cooperative
+cancellation can exceed a lease. Native multi-dispatcher PostgreSQL and
+Temporal fault injection are still required; do not infer HA certification
+from the timing policy. Maintain synchronized worker clocks.
+
+Focused policy tests: `python -m pytest -q tests/test_outbox_timing.py`.
+Database-backed regression tests in `tests/test_dispatcher.py` additionally
+check the persisted lease and progress of the next item after a stalled ACK.
