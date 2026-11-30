@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import { apiFetch } from "./transport.ts";
 import { evidenceProjectionWarning, replaceLineagePage, type EvidenceProjectionStatus } from "./lineagePages";
 import { authManager, oidcConfigError, usingOidc } from "./auth";
 import { consumeIncidentStream } from "./incidentStream";
@@ -281,7 +282,7 @@ function App() {
     const controller = new AbortController();
     async function verifyIdentity() {
       try {
-        const response = await fetch("/v1/auth/me", {
+        const response = await apiFetch("/v1/auth/me", {
           headers: { Authorization: "Bearer " + accessToken },
           signal: controller.signal,
         });
@@ -326,7 +327,7 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/v1/incidents", {
+      const response = await apiFetch("/v1/incidents", {
         method: "POST",
         signal,
         headers: { ...headers(), "Content-Type": "application/json", "Idempotency-Key": key },
@@ -351,13 +352,13 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/v1/incidents/" + incident.id, { headers: headers(), signal });
+      const response = await apiFetch("/v1/incidents/" + incident.id, { headers: headers(), signal });
       const data: unknown = await response.json();
       if (!response.ok) throw new Error(detail(data));
       if (signal.aborted) return;
       acceptIncident(data as Incident);
       const getList = async <T,>(kind: string): Promise<T[]> => {
-        const res = await fetch("/v1/incidents/" + incident.id + "/" + kind, {
+        const res = await apiFetch("/v1/incidents/" + incident.id + "/" + kind, {
           headers: headers(), signal,
         });
         const body: unknown = await res.json();
@@ -372,7 +373,7 @@ function App() {
       let preview: PlanDetail | null = null;
       let expiresAt: number | null = null;
       if (plans[0]) {
-        const planResponse = await fetch("/v1/plans/" + plans[0].id, {
+        const planResponse = await apiFetch("/v1/plans/" + plans[0].id, {
           headers: headers(), signal,
         });
         const receivedAt = performance.now();
@@ -393,7 +394,7 @@ function App() {
       setEvidence(proofPage.items);
       setEvidenceCursor(proofPage.next_cursor);
       setEffects(receipts);
-      const lineageResponse = await fetch(
+      const lineageResponse = await apiFetch(
         "/v1/incidents/" + incident.id + "/lineage", { headers: headers(), signal }
       );
       const lineageBody: unknown = await lineageResponse.json();
@@ -449,7 +450,7 @@ function App() {
     setError("");
     try {
       const query = new URLSearchParams({ kind, cursor, limit: "50" });
-      const response = await fetch(
+      const response = await apiFetch(
         "/v1/incidents/" + incident.id + "/lineage/records?" + query.toString(),
         { headers: headers(), signal }
       );
@@ -574,7 +575,7 @@ function App() {
     setDeadLetterBusy(true);
     setDeadLetterError("");
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         "/v1/operations/dead-letters/" + record.id + "/acknowledge",
         { method: "POST", headers: {
           ...headers(), "If-Match": String(record.attempts),
@@ -618,7 +619,7 @@ function App() {
     setDeadLetterBusy(true);
     setDeadLetterError("");
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         "/v1/operations/dead-letters/" + record.id + "/redrive",
         { method: "POST", headers: {
           ...headers(), "Content-Type": "application/json",
@@ -660,7 +661,7 @@ function App() {
     const { signal } = authRequests.current;
     setRegisterRequest({ scope: authScope });
     try {
-      const response = await fetch("/v1/incidents", { headers: headers(), signal });
+      const response = await apiFetch("/v1/incidents", { headers: headers(), signal });
       const data: unknown = await response.json();
       if (!response.ok) throw new Error(detail(data));
       if (!signal.aborted) {
@@ -770,7 +771,7 @@ function App() {
     }
 
     async function pollFallback() {
-      const response = await fetch(url + "/events?after_id=" + cursor, {
+      const response = await apiFetch(url + "/events?after_id=" + cursor, {
         headers: auth, signal: controller.signal
       });
       if (await resyncAfterGap(response)) return;
@@ -792,7 +793,7 @@ function App() {
         const streamSignal = AbortSignal.any([controller.signal, activeStream.signal]);
         let closeRecorded = false;
         try {
-          const response = await fetch(url + "/stream?after_id=" + cursor, {
+          const response = await apiFetch(url + "/stream?after_id=" + cursor, {
             headers: { ...auth, "Accept": "text/event-stream" },
             signal: streamSignal
           });
@@ -877,7 +878,7 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/v1/incidents/" + incident.id + "/" + action, {
+      const response = await apiFetch("/v1/incidents/" + incident.id + "/" + action, {
         method: "POST",
         signal,
         headers: { ...headers(), "If-Match": String(incident.status_version) }
@@ -930,7 +931,7 @@ function App() {
     setReviewStale(true);
     setError("");
     try {
-      const response = await fetch("/v1/plans/" + plan.id + "/decisions", {
+      const response = await apiFetch("/v1/plans/" + plan.id + "/decisions", {
         method: "POST",
         signal,
         headers: {
@@ -965,7 +966,7 @@ function App() {
     setReviewStale(true);
     setError("");
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         "/v1/approvals/" + approval.id + "/revoke", {
           method: "POST",
           signal,
@@ -998,7 +999,7 @@ function App() {
     setReplayError("");
     setReplay(null);
     try {
-      const created = await fetch("/v1/experiments", {
+      const created = await apiFetch("/v1/experiments", {
         method: "POST",
         signal,
         headers: { ...headers(), "Content-Type": "application/json" },
@@ -1007,7 +1008,7 @@ function App() {
       const started: unknown = await created.json();
       if (!created.ok) throw new Error(detail(started));
       const id = (started as { id: string }).id;
-      const response = await fetch("/v1/experiments/" + id + "/results", {
+      const response = await apiFetch("/v1/experiments/" + id + "/results", {
         headers: headers(), signal,
       });
       const result: unknown = await response.json();
