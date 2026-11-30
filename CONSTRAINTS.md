@@ -14,7 +14,7 @@ Last reviewed: 2026-11-27
 
 | Dimension | Rule | Checked by | Runs at |
 |---|---|---|---|
-| Migrations | Single linear head (`0059_monitoring_source`), zero schema drift | `.venv\Scripts\python.exe scripts/check_migrations.py` & `alembic check` | Every commit & CI |
+| Migrations | Single linear head (`0060_monitoring_run`), zero schema drift | `.venv\Scripts\python.exe scripts/check_migrations.py` & `alembic check` | Every commit & CI |
 | Tracked secrets | Zero matched key/token patterns or tracked `.env` files | `.venv\Scripts\python.exe scripts/check_secrets.py` | Every commit & CI |
 | Compile sanity | Zero Python bytecode syntax errors | `.venv\Scripts\python.exe -m compileall -q backend` | Every commit |
 | Lint correctness | Zero `F`, `W`, `B023`, `ISC004` violations | `.venv\Scripts\ruff.exe check backend tests --select F,W,B023,ISC004` | Every commit & CI |
