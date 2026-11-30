@@ -19,6 +19,7 @@ from backend.evidence_reporting import read_evidence_lifecycle, record_evidence_
 from backend.handoff import DEFAULT_HANDOFF_STEPS, HandoffReason
 from backend.release_profile import release_profile
 from backend.request_limits import RequestBodyLimit
+from backend.routers.monitoring import register_monitoring_routes
 from backend.routers.operations import register_operations_routes
 from backend.schemas import IncidentCreate, IncidentView
 from backend.services import IdempotencyConflict, RateLimited, admit_incident, find_incident
@@ -219,6 +220,7 @@ async def acknowledge_incident_review(
 
 
 register_operations_routes(app)
+register_monitoring_routes(app)
 
 
 @app.get("/v1/incidents/{incident_id}/investigation")
