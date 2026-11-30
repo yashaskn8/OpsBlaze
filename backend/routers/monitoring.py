@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Path
+from fastapi import Depends, FastAPI, HTTPException, Query
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,7 +12,7 @@ from backend.monitoring_store import MonitoringView, latest_summary
 
 
 async def latest_monitoring_observation(
-    source_id: Annotated[str, Path(pattern=r"^[A-Za-z0-9_.-]{1,64}$")],
+    source_id: Annotated[str, Query(pattern=r"^[A-Za-z0-9_.-]{1,64}$")],
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
 ) -> MonitoringView:
@@ -26,5 +26,5 @@ async def latest_monitoring_observation(
 
 
 def register_monitoring_routes(app: FastAPI):
-    app.add_api_route("/v1/monitoring/{source_id}/latest", latest_monitoring_observation,
+    app.add_api_route("/v1/monitoring/latest", latest_monitoring_observation,
                       methods=["GET"], response_model=MonitoringView)
