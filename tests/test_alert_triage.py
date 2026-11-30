@@ -1,0 +1,115 @@
+import asyncio
+import json
+
+import pytest
+
+from backend.alert_triage import investigate, aggregate
+
+
+def snapshot():
+    return {"schema_version": 1, "source": "prometheus_active_alerts", "observed_at": "2026-11-30T10:00:00Z",
+            "alerts": [{"state": "firing", "labels": {"severity": "critical", "service": "PRIVATE CUSTOMER"}},
+                       {"state": "pending", "labels": {"severity": "warning"}}]}
+
+
+def fake(sequence, requests):
+    async def ask(payload):
+        requests.append(json.dumps(payload))
+        name, arguments, call_id = next(sequence)
+        return {"status": "completed", "usage": {"input_tokens": 100, "output_tokens": 20},
+                "output": [{"type": "function_call", "name": name, "arguments": json.dumps(arguments), "call_id": call_id}]}
+    return ask
+
+
+def test_model_driven_tools_and_grounding():
+    requests = []
+    report = asyncio.run(investigate(snapshot(), "test-model", fake(iter([
+        ("overview", {}, "1"), ("inspect_state", {"state": "firing"}, "2"),
+        ("finish", {"decision": "REVIEW_FIRING", "evidence": ["overview", "firing"]}, "3")]), requests)))
+    assert report["status"] == "COMPLETED" and report["decision"] == "REVIEW_FIRING"
+    assert report["usage"] == {"input_tokens": 300, "output_tokens": 60}
+    assert len(report["trace"]) == len(requests) == 3
+    assert all("PRIVATE CUSTOMER" not in r for r in requests)
+    assert 'function_call_output' in requests[1]
+
+
+@pytest.mark.parametrize("sequence", [
+    [("delete_service", {}, "1")],
+    [("finish", {"decision": "REVIEW_FIRING", "evidence": ["overview", "firing"]}, "1")],
+    [("overview", {}, "1"), ("overview", {}, "2")],
+    [("overview", {}, "1"), ("inspect_state", {"state": "pending"}, "2"),
+     ("finish", {"decision": "REVIEW_PENDING", "evidence": ["overview", "pending"]}, "3")],
+    [("overview", {}, "1"), ("inspect_state", {"state": "firing"}, "1")],
+])
+def test_unpermitted_tools_and_claims_fail_closed(sequence):
+    result = asyncio.run(investigate(snapshot(), "test-model", fake(iter(sequence), [])))
+    assert result["decision"] == "ABSTAIN" and result["status"] == "FAILED_CLOSED"
+
+
+def test_empty_alerts_not_recovery():
+    report = snapshot()
+    report["alerts"] = []
+    result = asyncio.run(investigate(report, "test-model", fake(iter([
+        ("overview", {}, "1"), ("finish", {"decision": "NO_ACTIVE_ALERTS", "evidence": ["overview"]}, "2")]), [])))
+    assert result["status"] == "COMPLETED" and result["decision"] == "NO_ACTIVE_ALERTS"
+
+
+def test_unknown_severity_bucket_and_malformed_input():
+    report = snapshot()
+    report["alerts"][0]["labels"]["severity"] = "PRIVATE"
+    assert aggregate(report)["firing"]["severity_counts"]["other"] == 1
+    report["alerts"][0]["state"] = "unknown"
+    with pytest.raises(ValueError):
+        aggregate(report)
+
+
+def test_private_report_no_overwrite(tmp_path):
+    from backend.alert_triage import write_report
+
+    path = tmp_path / "report.json"
+    write_report(path, {"status": "COMPLETED"})
+    with pytest.raises(FileExistsError):
+        write_report(path, {"status": "FAILED"})
+    assert json.loads(path.read_text()) == {"status": "COMPLETED"}
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_provider_http_contract_and_error():
+    import httpx
+    from backend.alert_triage import provider_request
+
+    def handler(request):
+        assert request.method == "POST"
+        assert str(request.url) == "https://api.openai.com/v1/responses"
+        assert json.loads(request.content) == {"store": False}
+        return httpx.Response(429, json={"error": "rate limit"})
+
+    async def exercise():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            with pytest.raises(httpx.HTTPStatusError):
+                await provider_request(client, {"store": False})
+
+    asyncio.run(exercise())
+
+
+def test_cli_consumes_journal_and_writes_report(tmp_path, monkeypatch):
+    import sys
+    from backend import alert_triage
+    from backend.prometheus_alerts import record_snapshot
+
+    journal = tmp_path / "journal.db"
+    target = tmp_path / "triage.json"
+    record_snapshot(str(journal), "monitor", snapshot())
+
+    async def fake_run(report, model, key):
+        assert report == snapshot()
+        return await investigate(report, model, fake(iter([
+            ("overview", {}, "1"), ("inspect_state", {"state": "firing"}, "2"),
+            ("finish", {"decision": "REVIEW_FIRING", "evidence": ["overview", "firing"]}, "3")]), []))
+
+    monkeypatch.setattr(alert_triage, "run", fake_run)
+    monkeypatch.setenv("OPENAI_API_KEY", "fixture-only")
+    monkeypatch.setattr(sys, "argv", ["triage", "--journal", str(journal), "--source-id", "monitor",
+                                      "--model", "test-model", "--output", str(target), "--allow-provider"])
+    assert alert_triage.main() == 0
+    assert json.loads(target.read_text())["decision"] == "REVIEW_FIRING"
