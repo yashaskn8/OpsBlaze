@@ -70,3 +70,29 @@ def test_invalid_numeric_evidence_rejected_even_if_digest_matches():
 def test_invalid_identity(value):
     with pytest.raises(ValueError):
         identifier(value)
+
+
+@pytest.mark.parametrize("change", [
+    {"firing": 5000, "pending": 1}, {"unmatched": 2},
+    {"incomplete": 1}, {"decision": "NO_ACTIVE_ALERTS"},
+    {"status": "FAILED_CLOSED"}, {"decision": "ABSTAIN"},
+    {"promotion_eligible": 0}, {"promotion_eligible": True},
+    {"review_kind": "READ_ONLY_OPERATOR_TRIAGE", "status": "FAILED_CLOSED"},
+])
+def test_stored_summary_revalidation(change):
+    from backend.monitoring_projection import MonitoringSummary
+
+    _, summary = project(*fixture())
+    with pytest.raises(ValueError):
+        MonitoringSummary.model_validate({**summary.model_dump(), **change})
+
+
+def test_stored_partial_breach_and_model_abstention_remain_valid():
+    from backend.monitoring_projection import MonitoringSummary
+
+    _, summary = project(*fixture())
+    data = {**summary.model_dump(), "firing": 0, "incomplete": 1, "telemetry_complete": False,
+            "decision": "REVIEW_METRICS"}
+    assert MonitoringSummary.model_validate(data).decision == "REVIEW_METRICS"
+    assert MonitoringSummary.model_validate({**data, "review_kind": "READ_ONLY_OPERATOR_TRIAGE",
+                                              "decision": "ABSTAIN"}).decision == "ABSTAIN"
