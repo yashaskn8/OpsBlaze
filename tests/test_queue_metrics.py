@@ -398,3 +398,29 @@ async def test_experience_purge_age_excludes_tombstones(sessions_fixture):
         after = (await learning_health(session, now))["experience"]
     assert after["expired_unpurged_capsules"] == 0
     assert after["oldest_expired_purge_age_seconds"] == 0
+
+
+async def test_learning_health_reports_recorded_witness_age(sessions_fixture):
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    async with sessions_fixture() as session:
+        incident = await admit_incident(session, "learning", "witness-age", IncidentCreate(target_id="checkout"))
+    async with sessions_fixture.begin() as session:
+        session.add(OutcomeRevision(
+            id=uuid4(), tenant_id="learning", incident_id=incident.id, revision=1,
+            label="DISPUTED", witness_source="OPERATOR_DISPUTE", reason="Synthetic dispute", created_at=now,
+        ))
+    async with sessions_fixture() as session:
+        unobserved = (await learning_health(session, now))["outcomes"]
+    assert unobserved["oracle_health"] == "SIMULATOR_WITNESS_UNOBSERVED"
+    assert unobserved["latest_simulator_witness_record_age_seconds"] is None
+
+    async with sessions_fixture.begin() as session:
+        session.add(OutcomeRevision(
+            id=uuid4(), tenant_id="learning", incident_id=incident.id, revision=2,
+            label="FAILED", witness_source="SIMULATOR_DELAYED_WITNESS", reason="Synthetic observation",
+            created_at=now - timedelta(seconds=30),
+        ))
+    async with sessions_fixture() as session:
+        observed = (await learning_health(session, now))["outcomes"]
+    assert observed["oracle_health"] == "SIMULATOR_WITNESS_RECORDED"
+    assert observed["latest_simulator_witness_record_age_seconds"] == 30
