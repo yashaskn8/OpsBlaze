@@ -2,7 +2,8 @@
 
 from sqlalchemy import select, text
 
-from backend.models import MonitoringRun
+from backend.models import MonitoringObservation, MonitoringRun
+from backend.monitoring_binding import require_observation_config
 from backend.monitoring_run_contract import validate_request
 from backend.monitoring_store import check_source, insert_cycle
 
@@ -15,6 +16,9 @@ async def lookup_run(session, request):
     if (row.tenant_id, row.source_id, row.config_sha256) != (
             request["tenant"], request["source"], request["config_sha256"]):
         raise ValueError("monitoring run identity conflict")
+    observation = await session.get(MonitoringObservation, (row.tenant_id, row.source_id, row.snapshot_sha256))
+    if observation is None or observation.config_sha256 != row.config_sha256:
+        raise ValueError("monitoring run observation provenance mismatch")
     return row.snapshot_sha256
 
 
@@ -29,6 +33,7 @@ async def publish_run(session, request, observation, cycle):
         existing = await lookup_run(session, request)
         if existing is not None:
             return existing
+        require_observation_config(observation, request["config_sha256"])
         await insert_cycle(session, request["tenant"], request["source"], observation, cycle)
         pin = cycle["snapshot_sha256"]
         session.add(MonitoringRun(run_id=request["run_id"], tenant_id=request["tenant"],
