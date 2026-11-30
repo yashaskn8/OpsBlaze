@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     CheckConstraint,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     String,
@@ -1117,3 +1118,24 @@ class MonitoringSource(Base):
     tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
     config_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    ingest_role: Mapped[str | None] = mapped_column(String(63), unique=True)
+
+
+class MonitoringRun(Base):
+    """Immutable workflow result pointer committed with its observation."""
+
+    __tablename__ = "monitoring_run"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "source_id", "snapshot_sha256"],
+            ["monitoring_observation.tenant_id", "monitoring_observation.source_id",
+             "monitoring_observation.snapshot_sha256"],
+            name="fk_monitoring_run_observation",
+        ),
+    )
+
+    run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    config_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    snapshot_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
