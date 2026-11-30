@@ -40,6 +40,8 @@ The native restore rehearsal takes a backup while a synthetic experience capsule
 
 Learning health reports whether a typed simulator witness has been recorded and the age of its latest record. A human dispute alone leaves the witness status unobserved. This metric describes recorded observations in the simulator.
 
+Learning health aggregates the authenticated tenant's records. `reuse_eligibility` counts candidates that passed current consent and outcome checks, then shows how many passed the same evidence checks used for reuse. Each page examines up to 50 candidates. Supply the returned `next_cursor` as `eligibility_cursor` to continue. Stored-valid capsules and denied consent are reported separately.
+
 The fresh-runner install also tests an overload burst with the dispatcher stopped. At the configured four-incident cap, it requires four durable admissions and eight HTTP 429 responses from twelve requests. It measures admission p95 and the time to drain the burst after dispatch restarts. It verifies safe handoff on the healthy target and confirms admission recovers. The Windows run against signed archive `77f182b` measured 362 ms admission p95 and 5.53 s to drain the burst with zero unexpected effects. This profile covers a bounded loopback workload. Sustained capacity and service-level objectives need separate measurement.
 
 ### Candidate support and retirement

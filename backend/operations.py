@@ -7,12 +7,13 @@ exported as a metric label.
 
 import math
 from datetime import datetime, timedelta, timezone
+from uuid import UUID
 
 from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.adapters.simulator import utc
-from backend.experiences import pending_capsule_expiry
+from backend.experiences import pending_capsule_expiry, scan_capsules_page
 from backend.models import (
     EffectReceipt, ExperienceCapsule, ExperienceConsent, FailureCluster,
     ImprovementCandidate, Incident, IncidentPlan, OutboxEntry, OutcomeRevision,
@@ -168,13 +169,17 @@ async def queue_health(
 
 
 async def learning_health(
-    session: AsyncSession, now: datetime | None = None,
+    session: AsyncSession, tenant_id: str, now: datetime | None = None,
+    *, eligibility_cursor: UUID | None = None,
 ) -> dict:
-    """Aggregate-only E1/E2/E3 learning metrics with zero tenant identifiers."""
+    """Scoped E1/E2/E3 learning metrics with zero tenant identifiers."""
     observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
 
-    pending_proj_q = select(OutboxEntry.created_at).where(
+    projections = select(OutboxEntry.created_at).join(Incident, Incident.id == OutboxEntry.incident_id).where(
+        Incident.tenant_id == tenant_id,
         OutboxEntry.kind == "PROJECT_EXPERIENCE",
+    )
+    pending_proj_q = projections.where(
         OutboxEntry.delivered_at.is_(None),
         OutboxEntry.dead_lettered_at.is_(None),
     )
@@ -185,35 +190,37 @@ async def learning_health(
         pending_proj_q.with_only_columns(func.min(OutboxEntry.created_at))
     )
     dead_proj = int((await session.scalar(
-        select(func.count()).select_from(OutboxEntry).where(
-            OutboxEntry.kind == "PROJECT_EXPERIENCE",
-            OutboxEntry.dead_lettered_at.is_not(None),
-        )
+        select(func.count()).select_from(projections.where(OutboxEntry.dead_lettered_at.is_not(None)).subquery())
     )) or 0)
     valid_capsules = int((await session.scalar(
         select(func.count()).select_from(ExperienceCapsule).where(
+            ExperienceCapsule.tenant_id == tenant_id,
             ExperienceCapsule.status == "VALID",
         )
     )) or 0)
     quarantined_capsules = int((await session.scalar(
         select(func.count()).select_from(ExperienceCapsule).where(
+            ExperienceCapsule.tenant_id == tenant_id,
             ExperienceCapsule.status == "QUARANTINED",
         )
     )) or 0)
     denied_consents = int((await session.scalar(
         select(func.count()).select_from(ExperienceConsent).where(
+            ExperienceConsent.tenant_id == tenant_id,
             ExperienceConsent.allowed.is_(False),
         )
     )) or 0)
+    eligible, next_eligibility_cursor, examined = await scan_capsules_page(session, tenant_id, eligibility_cursor)
     expired_count, oldest_expired = (await session.execute(
         select(func.count(), func.min(ExperienceCapsule.expires_at))
-        .where(pending_capsule_expiry(observed))
+        .where(ExperienceCapsule.tenant_id == tenant_id, pending_capsule_expiry(observed))
     )).one()
 
     has_outcome = select(OutcomeRevision.id).where(
+        OutcomeRevision.tenant_id == tenant_id,
         OutcomeRevision.incident_id == EffectReceipt.incident_id,
     ).correlate(EffectReceipt).exists()
-    pending_adj_q = select(EffectReceipt.created_at).where(~has_outcome)
+    pending_adj_q = select(EffectReceipt.created_at).where(EffectReceipt.tenant_id == tenant_id, ~has_outcome)
     pending_adj = int((await session.scalar(
         select(func.count()).select_from(pending_adj_q.subquery())
     )) or 0)
@@ -223,15 +230,18 @@ async def learning_health(
     simulator_witness = OutcomeRevision.witness_source.in_(("SIMULATOR_WITNESS", "SIMULATOR_DELAYED_WITNESS"))
     total_outcomes, latest_simulator_witness_at = (await session.execute(select(
         func.count(), func.max(case((simulator_witness, OutcomeRevision.created_at))),
-    ))).one()
+    ).where(OutcomeRevision.tenant_id == tenant_id))).one()
     disputed_outcomes = int((await session.scalar(
         select(func.count()).select_from(OutcomeRevision).where(
+            OutcomeRevision.tenant_id == tenant_id,
             OutcomeRevision.label == "DISPUTED",
         )
     )) or 0)
     verified_effect_outcome_lags = (await session.execute(
         select(EffectReceipt.created_at, OutcomeRevision.created_at)
         .join(OutcomeRevision, OutcomeRevision.effect_id == EffectReceipt.id)
+        .where(EffectReceipt.tenant_id == tenant_id, OutcomeRevision.tenant_id == tenant_id,
+               OutcomeRevision.incident_id == EffectReceipt.incident_id)
         .order_by(OutcomeRevision.created_at.desc())
         .limit(200)
     )).all()
@@ -246,26 +256,31 @@ async def learning_health(
 
     active_clusters = int((await session.scalar(
         select(func.count()).select_from(FailureCluster).where(
+            FailureCluster.tenant_id == tenant_id,
             FailureCluster.quarantined.is_(False),
         )
     )) or 0)
     quarantined_clusters = int((await session.scalar(
         select(func.count()).select_from(FailureCluster).where(
+            FailureCluster.tenant_id == tenant_id,
             FailureCluster.quarantined.is_(True),
         )
     )) or 0)
     draft_proposals = int((await session.scalar(
         select(func.count()).select_from(ImprovementCandidate).where(
+            ImprovementCandidate.tenant_id == tenant_id,
             ImprovementCandidate.state == "DRAFT",
         )
     )) or 0)
     ready_proposals = int((await session.scalar(
         select(func.count()).select_from(ImprovementCandidate).where(
+            ImprovementCandidate.tenant_id == tenant_id,
             ImprovementCandidate.state == "EVALUATION_READY",
         )
     )) or 0)
     invalid_proposals = int((await session.scalar(
         select(func.count()).select_from(ImprovementCandidate).where(
+            ImprovementCandidate.tenant_id == tenant_id,
             ImprovementCandidate.state == "INVALID",
         )
     )) or 0)
@@ -279,6 +294,12 @@ async def learning_health(
             "valid_capsules": valid_capsules,
             "quarantined_capsules": quarantined_capsules,
             "denied_consents": denied_consents,
+            "reuse_eligibility": {
+                "examined": examined,
+                "eligible": len(eligible),
+                "rejected": examined - len(eligible),
+                "next_cursor": next_eligibility_cursor,
+            },
             "expired_unpurged_capsules": expired_count,
             "oldest_expired_purge_age_seconds": elapsed_seconds(observed, oldest_expired),
         },

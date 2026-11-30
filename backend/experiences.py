@@ -343,10 +343,11 @@ async def capsule_evidence_intact(
     )
 
 
-async def read_capsules_page(
+async def scan_capsules_page(
     session: AsyncSession, tenant_id: str,
     cursor: UUID | None = None, limit: int = 50,
-) -> tuple[list[ExperienceCapsule], str | None]:
+) -> tuple[list[ExperienceCapsule], str | None, int]:
+    """Return eligible results, the next cursor, and the number of evidence checks."""
     # Consent and expiry checks happen at read-time as well as capture-time.
     if not 1 <= limit <= 50:
         raise ValueError("experience page size must be 1–50")
@@ -436,6 +437,14 @@ async def read_capsules_page(
     # Advance past scanned (possibly invalid) rows, not only returned rows.
     # Otherwise a forged digest could produce an infinite cursor replay.
     next_cursor = str(scanned[-1][0].id) if len(rows) > limit else None
+    return visible, next_cursor, len(scanned)
+
+
+async def read_capsules_page(
+    session: AsyncSession, tenant_id: str,
+    cursor: UUID | None = None, limit: int = 50,
+) -> tuple[list[ExperienceCapsule], str | None]:
+    visible, next_cursor, _ = await scan_capsules_page(session, tenant_id, cursor, limit)
     return visible, next_cursor
 
 

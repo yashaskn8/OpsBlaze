@@ -2264,12 +2264,12 @@ async def pinned_incident_policy(
 async def learning_health_metrics(
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
+    eligibility_cursor: UUID | None = None,
 ) -> dict:
-    """E1-08/E2-07/E3-07 aggregate learning health with zero tenant labels."""
+    """E1-08/E2-07/E3-07 tenant-scoped aggregates with zero tenant labels."""
     from backend.operations import learning_health
 
-    _ = tenant_id
-    return await learning_health(session)
+    return await learning_health(session, tenant_id, eligibility_cursor=eligibility_cursor)
 
 
 @app.get("/v1/operations/model-budget")
