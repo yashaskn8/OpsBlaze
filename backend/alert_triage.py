@@ -1,0 +1,212 @@
+"""Read-only, bounded model triage of an operator's recorded alert snapshot."""
+import argparse
+import asyncio
+from collections import Counter
+import hashlib
+import json
+import os
+from pathlib import Path
+import sqlite3
+import sys
+import tempfile
+
+import httpx
+
+from backend.prometheus_alerts import MAX_ALERTS, latest_snapshot
+
+MAX_TURNS = 4
+MAX_OUTPUT_TOKENS = 512
+MAX_RESPONSE_BYTES = 256 * 1024
+STATES = ("firing", "pending")
+SEVERITIES = ("critical", "warning", "info", "other")
+
+
+def aggregate(report):
+    if (not isinstance(report, dict) or report.get("schema_version") != 1
+            or report.get("source") != "prometheus_active_alerts"):
+        raise ValueError("unsupported observation schema")
+    alerts = report.get("alerts")
+    if not isinstance(alerts, list) or len(alerts) > MAX_ALERTS:
+        raise ValueError("invalid alert list")
+    counts = {state: Counter() for state in STATES}
+    for row in alerts:
+        if not isinstance(row, dict) or row.get("state") not in STATES or not isinstance(row.get("labels"), dict):
+            raise ValueError("invalid alert record")
+        severity = row["labels"].get("severity")
+        if severity not in SEVERITIES:
+            severity = "other"
+        counts[row["state"]][severity] += 1
+    return {state: {"total": sum(c.values()), "severity_counts": {s: c[s] for s in SEVERITIES}}
+            for state, c in counts.items()}
+
+
+def tool(name, description, properties):
+    return {"type": "function", "name": name, "description": description, "strict": True,
+            "parameters": {"type": "object", "properties": properties,
+                           "required": list(properties), "additionalProperties": False}}
+
+
+TOOLS = [
+    tool("overview", "Read counts of recorded pending and firing alerts.", {}),
+    tool("inspect_state", "Read severity counts for one alert state.",
+         {"state": {"type": "string", "enum": list(STATES)}}),
+    tool("finish", "Submit evidence-backed recommendation for human review, not recovery.",
+         {"decision": {"type": "string", "enum": ["REVIEW_FIRING", "REVIEW_PENDING", "NO_ACTIVE_ALERTS", "ABSTAIN"]},
+          "evidence": {"type": "array", "items": {"type": "string", "enum": ["overview", *STATES]}}}),
+]
+
+INSTRUCTIONS = ("Triage one recorded Prometheus snapshot. Call overview first, then inspect the relevant state "
+                "before recommending review. Finish with cited tool evidence. No alerts is not proof of service health. "
+                "Do not infer root cause, claim recovery, or recommend executing infrastructure changes. "
+                "Abstain when the evidence is insufficient. Only structured tool calls are accepted.")
+
+
+def validate_finish(args, seen, counts):
+    if set(args) != {"decision", "evidence"}:
+        raise ValueError("invalid final arguments")
+    decision, refs = args["decision"], args["evidence"]
+    if not isinstance(refs, list) or not refs or any(not isinstance(r, str) for r in refs):
+        raise ValueError("invalid citations")
+    if len(set(refs)) != len(refs) or not set(refs) <= seen or "overview" not in refs:
+        raise ValueError("unobserved or duplicate citations")
+    if decision == "REVIEW_FIRING" and "firing" in refs and counts["firing"]["total"]:
+        return
+    if (decision == "REVIEW_PENDING" and "pending" in refs and counts["pending"]["total"]
+            and not counts["firing"]["total"]):
+        return
+    if decision == "NO_ACTIVE_ALERTS" and not any(c["total"] for c in counts.values()):
+        return
+    if decision == "ABSTAIN":
+        return
+    raise ValueError("recommendation not supported by snapshot")
+
+
+async def investigate(report, model, ask):
+    counts = aggregate(report)
+    digest = hashlib.sha256(json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    history = [{"role": "user", "content": "Triage the recorded monitoring observation using the available tools."}]
+    seen, calls, trace = set(), set(), []
+    usage = {"input_tokens": 0, "output_tokens": 0}
+    result = {"scope": "READ_ONLY_OPERATOR_TRIAGE", "snapshot_sha256": digest,
+              "observed_at": report.get("observed_at"), "model": model,
+              "decision": "ABSTAIN", "evidence": [], "status": "INCOMPLETE",
+              "trace": trace, "usage": usage, "usage_complete": True}
+    try:
+        async with asyncio.timeout(45):
+            for _ in range(MAX_TURNS):
+                result["usage_complete"] = False
+                response = await ask({"model": model, "instructions": INSTRUCTIONS, "input": history,
+                                      "tools": TOOLS, "tool_choice": "required", "parallel_tool_calls": False,
+                                      "max_output_tokens": MAX_OUTPUT_TOKENS, "store": False,
+                                      "include": ["reasoning.encrypted_content"]})
+                stats = response.get("usage")
+                if not isinstance(stats, dict) or any(type(stats.get(k)) is not int or stats[k] < 0 for k in usage):
+                    raise ValueError("missing provider usage")
+                for key in usage:
+                    usage[key] += stats[key]
+                result["usage_complete"] = True
+                if response.get("status") != "completed":
+                    raise ValueError("provider did not complete")
+                output = response.get("output")
+                if not isinstance(output, list) or any(not isinstance(i, dict) for i in output):
+                    raise ValueError("invalid provider output")
+                functions = [i for i in output if i.get("type") == "function_call"]
+                if len(functions) != 1 or any(i.get("type") not in ("function_call", "reasoning") for i in output):
+                    raise ValueError("expected one structured tool call")
+                call = functions[0]
+                name, call_id = call.get("name"), call.get("call_id")
+                if not isinstance(call_id, str) or not call_id or call_id in calls:
+                    raise ValueError("invalid or repeated call ID")
+                calls.add(call_id)
+                args = json.loads(call.get("arguments", ""))
+                if not isinstance(args, dict):
+                    raise ValueError("invalid arguments")
+                if name == "overview" and not args and "overview" not in seen:
+                    ref = "overview"
+                    data = {s: counts[s]["total"] for s in STATES}
+                elif (name == "inspect_state" and set(args) == {"state"} and args["state"] in STATES
+                      and "overview" in seen and args["state"] not in seen):
+                    ref = args["state"]
+                    data = counts[ref]
+                elif name == "finish":
+                    validate_finish(args, seen, counts)
+                    trace.append({"tool": name, "evidence": args["evidence"]})
+                    result.update(decision=args["decision"], evidence=args["evidence"], status="COMPLETED")
+                    return result
+                else:
+                    raise ValueError("disallowed or repeated tool")
+                seen.add(ref)
+                trace.append({"tool": name, "ref": ref, "data": data})
+                history = [*history, *output, {"type": "function_call_output", "call_id": call_id,
+                                               "output": json.dumps(data, separators=(",", ":"))}]
+    except (ValueError, TypeError, AttributeError, KeyError, OverflowError, httpx.HTTPError, TimeoutError):
+        result["status"] = "FAILED_CLOSED"
+        return result
+    result["status"] = "TURN_LIMIT"
+    return result
+
+
+async def provider_request(client, payload):
+    async with client.stream("POST", "https://api.openai.com/v1/responses", json=payload) as response:
+        response.raise_for_status()
+        body = bytearray()
+        if response.headers.get("content-encoding", "identity").lower() != "identity":
+            raise ValueError("compressed provider response unsupported")
+        async for chunk in response.aiter_raw():
+            if len(body) + len(chunk) > MAX_RESPONSE_BYTES:
+                raise ValueError("provider response too large")
+            body.extend(chunk)
+    return json.loads(body)
+
+
+async def run(report, model, key):
+    async with httpx.AsyncClient(headers={"Authorization": f"Bearer {key}", "Accept-Encoding": "identity"},
+                                 timeout=10, trust_env=False, follow_redirects=False) as client:
+        return await investigate(report, model, lambda payload: provider_request(client, payload))
+
+
+def write_report(path, result):
+    """Publish a complete private report without overwriting an existing file."""
+    path = Path(path)
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+            temp = Path(stream.name)
+            json.dump(result, stream, ensure_ascii=True, allow_nan=False)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(temp, path)
+    finally:
+        if temp is not None:
+            temp.unlink(missing_ok=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--journal", required=True)
+    parser.add_argument("--source-id", required=True)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--output", type=Path, required=True, help="new private report file")
+    parser.add_argument("--allow-provider", action="store_true", help="explicit consent to send aggregate counts")
+    args = parser.parse_args()
+    key = os.getenv("OPENAI_API_KEY")
+    if not args.allow_provider or not key:
+        parser.error("provider opt-in and API credential required")
+    if not 1 <= len(args.model) <= 128 or any(c.isspace() or ord(c) < 32 for c in args.model):
+        parser.error("invalid model identifier")
+    if args.output.exists():
+        parser.error("report already exists")
+    try:
+        report = latest_snapshot(args.journal, args.source_id)
+        result = asyncio.run(run(report, args.model, key))
+        write_report(args.output, result)
+    except (ValueError, TypeError, OSError, OverflowError, sqlite3.Error, httpx.HTTPError):
+        print("Unable to read or triage observation", file=sys.stderr)
+        return 1
+    print(json.dumps(result, ensure_ascii=True, allow_nan=False))
+    return 0 if result["status"] == "COMPLETED" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
