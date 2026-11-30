@@ -1096,3 +1096,80 @@ The dedicated ML CI workflow now selects all three files. Tests use synthetic
 fixtures and actual scikit-learn estimator fitting; no real incident dataset,
 authenticated label custody, calibrated production probabilities, online
 inference deployment or promotion authority is established by these results.
+
+
+### Anomaly benchmarks, calibrated artifacts and read-only ML shadow audit
+
+External datasets to acquire at a pinned revision, with attribution and
+independently retained data digests:
+
+- [Numenta NAB](https://github.com/numenta/NAB): labeled time series.
+- [RCAEval](https://github.com/phamquiluan/RCAEval): controlled microservice
+  failure cases with ground-truth root services.
+- [OpenRCA](https://github.com/microsoft/OpenRCA): real-world software
+  failure cases and associated telemetry.
+
+The benchmark runner accepts NAB timestamp/value CSV plus its separate
+combined_labels.json, checks raw-file SHA-256 pins, and reports point-level
+precision, recall and F1 after a causal warm-up. This is not the official
+NAB event-window scoring algorithm. The RCA rank command consumes a JSON
+array of opaque case IDs, known onset sample indices, and aligned numeric
+series per candidate service (exact fields case_id, onset, series). It
+does not accept root labels. The separate score command consumes the rank
+output and a JSON object mapping case IDs to root service names. Both
+inputs must be independently pinned. RCAEval/OpenRCA telemetry must be
+normalized into that contract first; a native full-suite converter and
+verified upstream benchmark runs are not supplied. The baseline ranks
+robust deviations from a fixed pre-onset window; association is not
+causality, and fault onset supplied by a benchmark is not an online detector.
+
+```sh
+python -m backend.evaluation.benchmark_runner nab --input series.csv \
+  --input-sha256 DATA_SHA --labels combined_labels.json --labels-sha256 LABEL_SHA \
+  --series-id 'relative/path.csv' --output anomaly-report.json
+python -m backend.evaluation.benchmark_runner rank --input cases.json \
+  --input-sha256 CASE_SHA --output rankings.json
+python -m backend.evaluation.benchmark_runner score --input rankings.json \
+  --input-sha256 RANK_SHA --labels oracle.json --labels-sha256 ORACLE_SHA \
+  --output rca-report.json
+```
+
+For supervised simulator-label prediction, the calibrated artifact harness
+requires train, calibration, validation and test case families to be disjoint.
+It trains logistic regression, fits a separate sigmoid calibrator, selects
+a guarded threshold on validation, and measures raw versus calibrated Brier
+score and log loss on test. The artifact is a versioned JSON parameter file,
+not executable pickle or joblib data. It records the dataset digest, model
+coefficients, calibration parameters, threshold and training distributions.
+The reported canonical artifact digest must be pinned independently before
+shadow scoring. Keep older approved-for-evaluation files and their pins to
+repeat or roll back an offline audit. This is not a signed production model
+registry or promotion controller.
+
+```sh
+python -m backend.evaluation.shadow_ml fit --input four-split-dataset.json --artifact model.json
+python -m backend.evaluation.shadow_ml shadow --input feature-batch.json \
+  --artifact model.json --pin ARTIFACT_SHA
+python -m backend.evaluation.shadow_route_audit --tenant approved-tenant \
+  --limit 500 --artifact model.json --pin ARTIFACT_SHA
+```
+
+Shadow batches compare fixed-binned feature distributions with training
+using total variation distance. Default drift threshold is 0.2 and minimum
+batch support is 30. Detected drift or insufficient support forces
+abstention. These heuristic thresholds require deployment calibration;
+marginal drift checks do not establish concept drift or model accuracy.
+The route audit uses the existing configured native PostgreSQL connection,
+a read-only transaction, statement deadline, tenant filter and bounded
+recent route selection. Run only under an authorized operator identity and
+prefer a separately restricted read-only database account. It projects
+known features and reports aggregate disagreement with incumbent handoffs;
+it neither mutates the router nor establishes which routing decision was
+correct. This is an operator-invoked audit, not always-on shadow serving.
+
+Focused checks: the dedicated ML workflow covers the earlier ML harness,
+triage scoring, benchmark runner, telemetry baseline, calibrated artifacts
+and route audit tests. Public benchmark ingestion, native DB execution,
+independent production labels, artifact signing/registry operations and
+live monitoring remain separate qualification tasks. No simulator output
+may authorize recovery or policy promotion.
