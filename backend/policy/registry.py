@@ -32,14 +32,14 @@ async def register_bundle(
                 ImprovementCandidate.id == candidate_id,
                 ImprovementCandidate.tenant_id == tenant_id,
                 ImprovementCandidate.state == "EVALUATION_READY",
-            )
+            ).with_for_update()
         )
         evaluation = await session.scalar(
             select(EvaluationManifest).where(
                 EvaluationManifest.id == evaluation_id,
                 EvaluationManifest.tenant_id == tenant_id,
                 EvaluationManifest.candidate_id == candidate_id,
-            )
+            ).with_for_update(read=True)
         )
         if candidate is None or evaluation is None or evaluation.state != "SMOKE_PASS":
             raise PolicyConflict("matching E5 smoke report required")

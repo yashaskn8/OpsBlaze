@@ -1,8 +1,9 @@
 
+import asyncio
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text, update
 
 from backend.models import (
     EvaluationManifest, FailureCluster, ImprovementCandidate, PolicyBundle,
@@ -18,18 +19,23 @@ from backend.evaluation.smoke import sha
 
 @pytest.fixture
 async def safe_evaluation(sessions_fixture):
+    return await seed_safe_evaluation(sessions_fixture, "tenant")
+
+
+async def seed_safe_evaluation(sessions, tenant):
     cluster_id = uuid4()
     candidate_id = uuid4()
     eval_id = uuid4()
     change = {"max_context_tokens": 512}
-    async with sessions_fixture() as session:
+    async with sessions() as session:
         async with session.begin():
             session.add(FailureCluster(
-                id=cluster_id, tenant_id="tenant", signature="source",
+                id=cluster_id, tenant_id=tenant, signature="source",
                 version=1, case_count=1, quarantined=False,
             ))
+            await session.flush()
             session.add(ImprovementCandidate(
-                id=candidate_id, tenant_id="tenant",
+                id=candidate_id, tenant_id=tenant,
                 source_cluster_id=cluster_id, kind="CONTEXT_LIMIT",
                 base_policy_id="baseline-v1", change_spec=change,
                 hypothesis="maintain sufficient context", risk="LOW",
@@ -37,15 +43,86 @@ async def safe_evaluation(sessions_fixture):
                 state="EVALUATION_READY", version=2,
                 created_by="local_operator",
             ))
+            await session.flush()
             session.add(EvaluationManifest(
-                id=eval_id, tenant_id="tenant", candidate_id=candidate_id,
+                id=eval_id, tenant_id=tenant, candidate_id=candidate_id,
                 candidate_version=2,
                 candidate_digest=sha({"kind": "CONTEXT_LIMIT", "change": change}),
                 incumbent_id="baseline-v1", fixture_digest=fixture_digest(),
                 oracle_version=ORACLE_VERSION,
                 trial_budget=12, state="SMOKE_PASS",
             ))
-    return sessions_fixture, candidate_id, eval_id
+    return sessions, candidate_id, eval_id
+
+
+@pytest.mark.integration
+@pytest.mark.pg_e2e
+async def test_native_policy_registration_and_rollout_control_are_serialized(native_sessions_fixture):
+    tenant = "policy-concurrency-" + uuid4().hex
+    sessions, candidate, evaluation = await seed_safe_evaluation(native_sessions_fixture, tenant)
+
+    async def register():
+        async with sessions() as session:
+            return await register_bundle(session, tenant, candidate, evaluation)
+
+    async with asyncio.timeout(15):
+        bundles = await asyncio.gather(*(register() for _ in range(4)))
+    assert len({bundle.id for bundle in bundles}) == 1
+    async with sessions() as session:
+        rollout = await create_rollout(session, tenant, bundles[0].id, 5)
+
+    async def transition(action):
+        async with sessions() as session:
+            try:
+                updated = await stop_rollout(session, tenant, rollout.id, 1, action)
+            except PolicyConflict:
+                return None
+            return updated.state, updated.version
+
+    async with asyncio.timeout(15):
+        states = await asyncio.gather(transition("PAUSED"), transition("ROLLED_BACK"))
+    winners = [state for state in states if state is not None]
+    assert len(winners) == 1 and winners[0][1] == 2
+    async with sessions() as session:
+        summary = await shadow_summary(session, tenant, rollout.id)
+    assert summary["state"] == winners[0][0]
+    assert summary["candidate_exposure"] == 0 and not summary["promotion_eligible"]
+
+
+@pytest.mark.integration
+@pytest.mark.pg_e2e
+async def test_native_policy_registration_waits_for_candidate_invalidation(native_sessions_fixture):
+    tenant = "policy-invalidation-" + uuid4().hex
+    sessions, candidate, evaluation = await seed_safe_evaluation(native_sessions_fixture, tenant)
+
+    async def register():
+        async with sessions() as session:
+            return await register_bundle(session, tenant, candidate, evaluation)
+
+    waiting = text("""
+        SELECT EXISTS (
+            SELECT 1 FROM pg_locks WHERE locktype = 'transactionid' AND NOT granted
+              AND transactionid = pg_current_xact_id()::xid
+        )
+    """)
+    task = None
+    try:
+        async with sessions.begin() as invalidation:
+            await invalidation.execute(update(ImprovementCandidate).where(
+                ImprovementCandidate.id == candidate, ImprovementCandidate.tenant_id == tenant,
+            ).values(state="INVALID", version=3))
+            task = asyncio.create_task(register())
+            async with asyncio.timeout(15):
+                while not task.done() and not await invalidation.scalar(waiting):
+                    await asyncio.sleep(0.02)
+        with pytest.raises(PolicyConflict, match="matching E5 smoke report required"):
+            await asyncio.wait_for(task, 15)
+        async with sessions() as session:
+            assert await session.scalar(select(PolicyBundle.id).where(PolicyBundle.tenant_id == tenant)) is None
+    finally:
+        if task is not None:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
 
 @pytest.mark.asyncio
