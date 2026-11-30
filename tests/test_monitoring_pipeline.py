@@ -122,3 +122,43 @@ def test_optional_database_publication_precedes_report(tmp_path, fail):
     else:
         assert asyncio.run(call)["postgres_persisted"] is True
         assert events == ["collect", "journal", "review", "postgres", "publish"]
+
+
+@pytest.mark.parametrize("fail_at", [1, 2, None])
+def test_source_rechecked_after_collection_and_before_review(tmp_path, fail_at):
+    events = []
+    observation = {"service_evidence": {"services": {"a": {"signals": {"latency": {"state": "BREACHED"}}}}}}
+    checks = 0
+
+    async def collect(_config):
+        events.append("collect")
+        return observation
+
+    async def authorize(report):
+        nonlocal checks
+        assert report is observation
+        checks += 1
+        events.append("authorize")
+        if checks == fail_at:
+            raise ValueError("source revoked")
+
+    def record(_journal, _source, report):
+        events.append("record")
+        return snapshot_digest(report)
+
+    async def review(report):
+        events.append("review")
+        return {"status": "COMPLETED", "snapshot_sha256": snapshot_digest(report)}
+
+    def publish(_path, _result):
+        events.append("publish")
+
+    call = execute_cycle({"source_id": "monitor"}, "journal", tmp_path / "report.json",
+                         collect=collect, record=record, review=review, publish=publish, authorize=authorize)
+    if fail_at is not None:
+        with pytest.raises(ValueError, match="source revoked"):
+            asyncio.run(call)
+        assert events == (["collect", "authorize"] if fail_at == 1 else ["collect", "authorize", "record", "authorize"])
+    else:
+        asyncio.run(call)
+        assert events == ["collect", "authorize", "record", "authorize", "review", "publish"]
