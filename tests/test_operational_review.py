@@ -240,3 +240,33 @@ def test_slo_breach_with_missing_window_returns_partial_exit(monitor, tmp_path, 
     assert main() == 2
     evidence = json.loads(capsys.readouterr().out)['observation']['service_evidence']
     assert evidence['services']['checkout']['signals']['slo_burn']['state'] == 'BREACHED'
+
+
+def test_connected_monitoring_pipeline_uses_actual_http_and_journal(monitor, tmp_path, monkeypatch, capsys):
+    import sys
+
+    from backend import alert_triage, monitoring_pipeline
+
+    server, url = monitor
+    path = tmp_path / "config.json"
+    journal = tmp_path / "observations.db"
+    output = tmp_path / "cycle.json"
+    path.write_text(json.dumps(config(url)), encoding="utf-8")
+
+    async def forbidden(*args):
+        pytest.fail("default monitoring cycle must not contact an AI provider")
+
+    monkeypatch.setattr(alert_triage, "run", forbidden)
+    monkeypatch.delenv("OPSBLAZE_PROMETHEUS_TOKEN", raising=False)
+    monkeypatch.setattr(sys, "argv", ["cycle", "--config", str(path), "--journal", str(journal),
+                                      "--output", str(output), "--allow-loopback-http"])
+    assert monitoring_pipeline.main() == 2
+    result = json.loads(output.read_text(encoding="utf-8"))
+    persisted = latest_snapshot(str(journal), "monitor")
+    assert result["snapshot_sha256"] == monitoring_pipeline.snapshot_digest(persisted)
+    assert result["triage"]["snapshot_sha256"] == result["snapshot_sha256"]
+    assert result["triage"]["scope"] == "LOCAL_RULE_TRIAGE"
+    assert result["triage"]["decision"] == "REVIEW_FIRING"
+    assert result["telemetry_complete"] is False and result["promotion_eligible"] is False
+    assert json.loads(capsys.readouterr().out) == result
+    assert server.requests.count("/api/v1/query") == 4
