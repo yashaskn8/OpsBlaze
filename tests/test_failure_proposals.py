@@ -1,8 +1,9 @@
 
+import asyncio
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from backend.learning.failures import (
     FailureConflict, draft_candidate, record_case, validate_change,
@@ -59,6 +60,66 @@ def test_change_validator_rejects_permission_or_code_edits():
     ):
         with pytest.raises(FailureConflict):
             validate_change(kind, spec)
+
+
+@pytest.mark.integration
+@pytest.mark.pg_e2e
+async def test_concurrent_first_cases_share_cluster(native_sessions_fixture, monkeypatch):
+    from backend.learning import failures
+
+    sessions = native_sessions_fixture
+    tenant = "concurrent-cluster-" + uuid4().hex
+    incidents = []
+    outcomes = [uuid4(), uuid4()]
+    for index in range(2):
+        async with sessions() as session:
+            incident = await admit_incident(session, tenant, f"case-{index}", IncidentCreate(target_id=f"target-{index}"))
+            incidents.append(incident.id)
+    async with sessions.begin() as session:
+        session.add_all([
+            OutcomeRevision(
+                id=outcome_id, tenant_id=tenant, incident_id=incident_id, revision=1, label="DISPUTED",
+                witness_source="OPERATOR_DISPUTE", reason="Synthetic concurrent classification",
+            )
+            for outcome_id, incident_id in zip(outcomes, incidents, strict=True)
+        ])
+
+    first_pending, release_first = asyncio.Event(), asyncio.Event()
+    write_edges = failures.replace_record_edges
+
+    async def hold_first_write(session, scope, incident_id, kind, case):
+        await write_edges(session, scope, incident_id, kind, case)
+        if incident_id == incidents[0]:
+            first_pending.set()
+            await release_first.wait()
+
+    monkeypatch.setattr(failures, "replace_record_edges", hold_first_write)
+
+    async def classify_first():
+        async with sessions() as session:
+            return await record_case(session, tenant, outcomes[0])
+
+    async with sessions.kw["bind"].connect() as connection, sessions(bind=connection) as second_session:
+        second_pid = await connection.scalar(text("SELECT pg_backend_pid()"))
+        await connection.rollback()
+        async with asyncio.timeout(15), asyncio.TaskGroup() as tasks:
+            first_task = tasks.create_task(classify_first())
+            try:
+                await first_pending.wait()
+                second_task = tasks.create_task(record_case(second_session, tenant, outcomes[1]))
+                async with sessions() as watcher:
+                    while not await watcher.scalar(
+                        text("SELECT cardinality(pg_blocking_pids(:pid))"), {"pid": second_pid},
+                    ):
+                        await asyncio.sleep(0.025)
+            finally:
+                release_first.set()
+
+    first, second = first_task.result(), second_task.result()
+    assert first.id != second.id and first.cluster_id == second.cluster_id
+    async with sessions() as session:
+        cluster = await session.get(FailureCluster, first.cluster_id)
+        assert cluster.case_count == 2
     validate_change("PROBE_ORDER", {"order": ["simulator.health"]})
     validate_change("ROUTE_SWITCH", {"strategy": "no_memory"})
 

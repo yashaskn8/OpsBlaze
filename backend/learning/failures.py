@@ -110,17 +110,24 @@ async def record_case(
         else:
             signature = f"{code}:effect-{effect_label}"[:128]
         cluster_id = uuid5(NAMESPACE_URL, f"opsblaze/failure/{tenant_id}/{signature}/v1")
-        cluster = await session.get(FailureCluster, cluster_id, with_for_update=True)
+        dialect = session.bind.dialect.name
+        if dialect == "postgresql":
+            from sqlalchemy.dialects.postgresql import insert
+        elif dialect == "sqlite":
+            from sqlalchemy.dialects.sqlite import insert
+        else:
+            raise RuntimeError("unsupported failure cluster database")
+        # Distinct incident locks do not serialize cases sharing a new signature.
+        cluster = await session.scalar(insert(FailureCluster).values(
+            id=cluster_id, tenant_id=tenant_id, signature=signature,
+            version=1, case_count=1, quarantined=False,
+        ).on_conflict_do_update(
+            index_elements=[FailureCluster.id],
+            set_={"case_count": FailureCluster.case_count + 1},
+            where=(FailureCluster.tenant_id == tenant_id) & (FailureCluster.signature == signature),
+        ).returning(FailureCluster.id))
         if cluster is None:
-            cluster = FailureCluster(
-                id=cluster_id, tenant_id=tenant_id, signature=signature,
-                version=1, case_count=0, quarantined=False,
-            )
-            session.add(cluster)
-            # ORM relationships are intentionally absent: flush the parent
-            # before inserting the FK-linked first case on PostgreSQL.
-            await session.flush()
-        cluster.case_count += 1
+            raise FailureConflict("failure cluster identity mismatch")
         case = FailureCase(
             id=uuid4(), tenant_id=tenant_id,
             incident_id=outcome.incident_id, outcome_revision_id=outcome.id,
