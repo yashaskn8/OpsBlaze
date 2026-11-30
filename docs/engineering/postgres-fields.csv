@@ -458,3 +458,9 @@ monitoring_source,source_id,operational,database
 monitoring_source,tenant_id,personal,database
 monitoring_source,config_sha256,derived,database
 monitoring_source,enabled,operational,database
+monitoring_source,ingest_role,operational,database
+monitoring_run,run_id,operational,database
+monitoring_run,tenant_id,personal,database
+monitoring_run,source_id,operational,database
+monitoring_run,config_sha256,derived,database
+monitoring_run,snapshot_sha256,derived,database
