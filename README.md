@@ -1173,3 +1173,66 @@ and route audit tests. Public benchmark ingestion, native DB execution,
 independent production labels, artifact signing/registry operations and
 live monitoring remain separate qualification tasks. No simulator output
 may authorize recovery or policy promotion.
+
+
+### Connected read-only monitoring cycle
+
+The monitoring collector, private SQLite observation journal and triage engine
+can now run in one operator-invoked cycle:
+
+```sh
+python -m backend.monitoring_pipeline --config monitoring.json \
+  --journal observations.db --output cycle.json
+```
+
+Default review is the existing deterministic local priority rule, with no
+model provider request. To opt in to the same bounded model triage used by
+the standalone command, provide the authorized model identifier and
+OPENAI_API_KEY through the process environment:
+
+```sh
+python -m backend.monitoring_pipeline --config monitoring.json \
+  --journal observations.db --output cycle-ai.json \
+  --allow-provider --model APPROVED_MODEL
+```
+
+The cycle binds the review to the exact observation collected in that
+invocation, checks the journal digest before review, checks review identity
+and observation integrity again before publication, and publishes a new
+private report using the existing no-overwrite writer. A concurrent newer
+observation cannot silently replace the input to that review. Partial
+telemetry is explicit even when a known SLO breach exists. Exit 0 means
+completed review with available configured signals, not healthy services;
+2 means completed review with partial telemetry; 1 means failure or
+incomplete review. Persistence is a separate step from report publication,
+so a crash or publication failure may leave a usable journal record without
+a cycle report. A provider report is nested under triage and can be
+extracted for the independent alert-triage evaluator. Local-rule results
+are not model trials.
+
+#### Stack integration boundary
+
+- The existing React/TypeScript → FastAPI → PostgreSQL outbox → Temporal
+  → simulator investigation and approval path stays authoritative.
+- The connected Prometheus/Loki → observation journal → local or model
+  triage path produces non-authorizing evidence for operator review.
+- The calibrated ML model and drift audit use the existing persisted
+  simulator routing features, not arbitrary external telemetry. The
+  read-only route audit remains separate from live route selection.
+- Offline public benchmark data feeds anomaly/RCA evaluation; separately
+  labeled route data feeds classifier training/calibration and shadow
+  scoring. Neither dataset's label semantics should be silently translated
+  into recovery authority.
+
+Next integrations require an authenticated tenant-to-monitoring-source and
+service-to-incident identity mapping, a PostgreSQL evidence schema and
+migration with scoped access, durable ingestion/idempotency, a protected
+read-only API projection for the workbench and independently verified
+external data. A monitored service name is not an authorized simulator
+target ID. Do not route external observations to a simulator recovery
+workflow or promote an ML artifact on the basis of this cycle.
+
+Focused boundary tests: `python -m pytest -q tests/test_monitoring_pipeline.py`.
+The loopback integration test in tests/test_operational_review.py exercises
+the real HTTP collector, journal and local review path; it requires the
+full repository test environment.
