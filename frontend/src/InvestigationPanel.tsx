@@ -49,10 +49,14 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
   </div>;
 }
 
-export function InvestigationPanel({ report, stale }: { report: Investigation; stale: boolean }) {
+export function InvestigationPanel({ report, stale, submittedHandoff }: {
+  report: Investigation; stale: boolean; submittedHandoff: Investigation["operator_handoff"];
+}) {
   const { probe_budget: budget, latest_assessment: assessment, recovery } = report;
-  const handoff = report.incident.status_projection === "NEEDS_REVIEW";
-  const handoffReason = assessment?.outcome === "ABSTAINED" ? assessment.reason : undefined;
+  const operatorHandoff = report.operator_handoff ?? submittedHandoff;
+  const handoff = report.incident.status_projection === "NEEDS_REVIEW" || operatorHandoff != null;
+  const handoffReason = operatorHandoff?.reason_code
+    ?? (assessment?.outcome === "ABSTAINED" ? assessment.reason : undefined);
   const fallback = report.advisory_fallback_reason;
   const outcome = recovery?.latest_outcome_label;
   const witnessTime = recovery?.admission_to_recorded_witness_ms;
@@ -68,7 +72,9 @@ export function InvestigationPanel({ report, stale }: { report: Investigation; s
     {handoff && <div className="audit-item" role="status">
       <strong>{stale ? "Last recorded handoff" : "Operator handoff"}</strong>
       <p>{handoffReason ? humanize(handoffReason) : "Review required"}</p>
-      <p>{handoffGuidance(handoffReason)}</p>
+      {operatorHandoff ? <ol>
+        {operatorHandoff.next_steps.map((step, index) => <li key={index}>{step}</li>)}
+      </ol> : <p>{handoffGuidance(handoffReason)}</p>}
     </div>}
     {fallback && <p className="muted" role="status">
       <strong>Runbook fallback.</strong> {advisoryFallbackMessage(fallback)}

@@ -197,7 +197,7 @@ function App() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [handoffReason, setHandoffReason] = useState<HandoffReasonCode>("OPERATOR_REQUESTED");
-  const [handoffInfo, setHandoffInfo] = useState<{ reason_code: string; next_steps: string[] } | null>(null);
+  const [handoffInfo, setHandoffInfo] = useState<Investigation["operator_handoff"]>(null);
 
   const headers = (): Record<string, string> => usingOidc
     ? { Authorization: "Bearer " + accessToken }
@@ -724,6 +724,7 @@ function App() {
     const auth = headers();
     const url = "/v1/incidents/" + selectedId;
     let cursor = 0;
+    let activeStream: AbortController | undefined;
     setConnection("SYNCING");
     setClientDiag(emptyDiagnostics());
 
@@ -782,23 +783,26 @@ function App() {
       if (!hasNewEvents) await refreshSnapshot();
       if (controller.signal.aborted) return;
       cursor = Math.max(cursor, page.last_id);
-      setConnection("LIVE");
+      if (navigator.onLine) setConnection("LIVE");
     }
 
     async function subscribe() {
       while (!controller.signal.aborted) {
+        activeStream = new AbortController();
+        const streamSignal = AbortSignal.any([controller.signal, activeStream.signal]);
+        let closeRecorded = false;
         try {
           const response = await fetch(url + "/stream?after_id=" + cursor, {
             headers: { ...auth, "Accept": "text/event-stream" },
-            signal: controller.signal
+            signal: streamSignal
           });
           if (await resyncAfterGap(response)) continue;
           if (!response.ok || !response.body) throw new Error("stream unavailable");
-          await consumeIncidentStream(response.body, controller.signal, {
+          await consumeIncidentStream(response.body, streamSignal, {
             async onOpen() {
               setConnection("SYNCING");
               await refreshSnapshot();
-              if (!controller.signal.aborted) setConnection("LIVE");
+              if (!streamSignal.aborted && navigator.onLine) setConnection("LIVE");
             },
             async onFrame(lines) {
               const data = lines.find(line => line.startsWith("data: "));
@@ -821,20 +825,23 @@ function App() {
               }
             },
             onClose() {
+              closeRecorded = true;
               setClientDiag(prev => ({ ...prev, disconnects: prev.disconnects + 1 }));
               setConnection("STALE");
             },
           });
         } catch {
           if (controller.signal.aborted) break;
-          setClientDiag(prev => ({
-            ...prev,
-            disconnects: prev.disconnects + 1,
-            clientErrors: prev.clientErrors + 1,
-          }));
+          if (!streamSignal.aborted && navigator.onLine) {
+            setClientDiag(prev => ({
+              ...prev,
+              disconnects: prev.disconnects + (closeRecorded ? 0 : 1),
+              clientErrors: prev.clientErrors + 1,
+            }));
+          }
           setConnection("STALE");
           try {
-            await pollFallback();
+            if (navigator.onLine) await pollFallback();
           } catch {
             if (controller.signal.aborted) break;
             setClientDiag(prev => ({ ...prev, clientErrors: prev.clientErrors + 1 }));
@@ -850,8 +857,18 @@ function App() {
       }
     }
 
+    function markOffline() {
+      setConnection("STALE");
+      activeStream?.abort();
+      setClientDiag(prev => ({ ...prev, disconnects: prev.disconnects + 1 }));
+    }
+
+    window.addEventListener("offline", markOffline);
     void subscribe();
-    return () => controller.abort();
+    return () => {
+      window.removeEventListener("offline", markOffline);
+      controller.abort();
+    };
   }, [incident?.id, authScope, authenticated]);
 
   async function decide(action: "cancel" | "acknowledge") {
@@ -1124,10 +1141,6 @@ function App() {
                 </>
               )}
             </div>
-            {handoffInfo && <div className="audit" role="status">
-              <strong>Handoff reason: {handoffInfo.reason_code}</strong>
-              <p className="muted">Next steps: {handoffInfo.next_steps.join(", ")}</p>
-            </div>}
             {plan && <section className="plan" aria-labelledby="simulator-plan-title">
               <h3 id="simulator-plan-title">Proposed simulator plan</h3>
               <p><strong>{plan.action_id}</strong> for {plan.target_id}</p>
@@ -1183,6 +1196,7 @@ function App() {
               </div>}
             </section>}
             {activeInvestigation && <InvestigationPanel report={activeInvestigation}
+              submittedHandoff={incident.status_projection === "NEEDS_REVIEW" ? handoffInfo : null}
               stale={connection !== "LIVE" || activeInvestigation.incident.status_version !== incident.status_version} />}
             {incidentWorkspace && <StreamDiagnostics key={incident.id} diagnostics={clientDiag} />}
             <p className="inline-nav"><a href="#incident-evidence">Open evidence and trace</a></p>

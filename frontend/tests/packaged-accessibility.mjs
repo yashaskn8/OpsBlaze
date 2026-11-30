@@ -57,7 +57,37 @@ try {
       headers: { "X-Tenant-Id": "demo", "X-OpsBlaze-Token": operator },
     });
     assert.equal(response.status(), 200);
-    assert.ok((await response.json()).some(row => row.target_id === target), "admission must reach the database");
+    const admitted = (await response.json()).find(row => row.target_id === target);
+    assert.ok(admitted, "admission must reach the database");
+    const snapshot = await context.request.get(origin + "/v1/incidents/" + admitted.id, {
+      headers: { "X-Tenant-Id": "demo", "X-OpsBlaze-Token": operator },
+    });
+    assert.equal(snapshot.status(), 200);
+    assert.equal(snapshot.headers().etag, `"${(await snapshot.json()).status_version}"`);
+    await page.getByRole("combobox", { name: "Handoff reason" }).selectOption("LOW_CONFIDENCE");
+    const escalate = page.getByRole("button", { name: "Escalate handoff" });
+    await page.getByRole("button", { name: "Escalate handoff" }).and(page.locator(":enabled")).waitFor();
+    await context.setOffline(true);
+    try {
+      await escalate.and(page.locator(":disabled")).waitFor({ timeout: 10_000 });
+      assert.ok(await page.getByRole("button", { name: "Request cancellation" }).isDisabled());
+    } finally {
+      await context.setOffline(false);
+    }
+    await escalate.and(page.locator(":enabled")).waitFor();
+    const diagnostics = page.locator(".stream-diagnostics");
+    await diagnostics.locator("summary").press("Enter");
+    assert.match(await diagnostics.innerText(), /Disconnects\s+1\s+Event gaps\s+0\s+Snapshot age\s+\d+ s\s+Client errors\s+0/);
+    console.log(`${width}px stream loss: writes disabled until the authoritative snapshot reconnects`);
+    await escalate.press("Enter");
+    await page.getByText("Obtain an independent read-only observation", { exact: true }).waitFor();
+    await page.reload();
+    await page.getByLabel("Local API token").fill(operator);
+    await page.getByRole("button", { name: "Load from server" }).press("Enter");
+    await page.getByRole("button", { name: new RegExp(target) }).press("Enter");
+    await page.getByText("low confidence", { exact: true }).waitFor();
+    await page.getByText("Obtain an independent read-only observation", { exact: true }).waitFor();
+    console.log(`${width}px operator handoff: reason and read-only guidance survive reload`);
     await page.getByRole("button", { name: "Load from server" }).press("Enter");
     await page.getByRole("button", { name: /citation-fixture/ }).press("Enter");
     const hypotheses = page.getByRole("list", { name: "Competing hypotheses", exact: true });

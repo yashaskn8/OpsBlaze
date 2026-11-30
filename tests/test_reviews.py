@@ -101,6 +101,16 @@ async def test_operator_typed_handoff_endpoint_cites_evidence_and_next_steps(
             assert body["reason_code"] == "LOW_CONFIDENCE"
             assert body["next_steps"] == ["Verify replica lag", "Approve manual restart"]
             assert body["evidence_ids"] == [str(probe.evidence_id)]
+            report_path = f"/v1/incidents/{incident.id}/investigation"
+            snapshot = await client.get(report_path, headers=headers)
+            assert snapshot.status_code == 200
+            assert snapshot.json()["operator_handoff"] == {
+                "reason_code": "LOW_CONFIDENCE",
+                "next_steps": ["Inspect cited probe evidence", "Obtain an independent read-only observation"],
+            }
+            assert "Verify replica lag" not in snapshot.text
+            assert "Model confidence below threshold" not in snapshot.text
+            assert (await client.get(report_path, headers={**headers, "X-Tenant-Id": "foreign"})).status_code == 404
             async with sessions_fixture() as session:
                 handoff = await session.scalar(select(OutboxEntry).where(
                     OutboxEntry.incident_id == incident.id, OutboxEntry.kind == "OPERATOR_HANDOFF",
@@ -121,5 +131,6 @@ async def test_operator_typed_handoff_endpoint_cites_evidence_and_next_steps(
                 row.status_version = 3
             inflight = await client.post(f"/v1/incidents/{incident.id}/handoff", headers={**headers, "If-Match": "3"})
             assert inflight.status_code == 409
+            assert (await client.get(report_path, headers=headers)).json()["operator_handoff"] is None
     finally:
         app.dependency_overrides.clear()
