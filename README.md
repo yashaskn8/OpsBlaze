@@ -1382,3 +1382,74 @@ Focused local verification: 76 tests across monitoring binding, projection,
 pipeline and historical parser boundaries. Native registry transactions,
 live telemetry/provider access and full application CI remain separate
 qualification requirements.
+
+
+### Durable external monitoring workflow and restricted collector identity
+
+Migration 0060 introduces monitoring_run, an immutable workflow result
+pointer, and a unique, nullable ingest_role on the source registry. The
+separate Temporal worker is operator-invoked, runs local-rule triage only,
+and does not import or execute simulator recovery activities.
+
+Before starting it, an authorized DBA must apply the migration and provision
+a dedicated, non-owner PostgreSQL LOGIN with no inherited roles, elevated
+privileges, schema CREATE privilege, or unrelated application-table access.
+Grant schema USAGE, SELECT on monitoring_source, and SELECT/INSERT on
+monitoring_observation and monitoring_run only. Do not grant UPDATE or
+DELETE. Bind the new login name to the independently reviewed source
+registry row's ingest_role. Keep the login secret outside Git and set
+OPSBLAZE_MONITORING_DATABASE_URL in the collector process's private
+environment. Do not distribute the application owner credentials to this
+worker. Existing owner-based CLI compatibility is not a least-privilege
+deployment. The startup check rejects elevated roles and unrelated public
+table/sequence privileges, but a DBA must separately qualify other schemas,
+functions, default privileges and the deployment's credential custody.
+
+After configuring the existing Temporal address, namespace, and required
+TLS settings, start the dedicated worker using its approved configuration:
+
+```sh
+python -m backend.workers.monitoring worker --config monitoring.json --tenant demo
+```
+
+An authorized Temporal client submits a caller-persisted canonical UUID:
+
+```sh
+python -m backend.workers.monitoring submit --config monitoring.json \
+  --tenant demo --run-id YOUR_PERSISTED_UUID
+```
+
+Retain the UUID before submitting. If the client loses its response, inspect
+the existing monitoring-UUID execution in the configured Temporal namespace
+rather than inventing a new UUID. Temporal task queues are not themselves
+authorization boundaries: namespace access, worker identities and client
+permissions require deployment qualification.
+
+The workflow sends only the run UUID, tenant/source identifiers and approved
+configuration digest into Temporal history. Raw telemetry stays in activity
+memory, and only the anonymous observation and run pointer reach PostgreSQL.
+Unlike the original local CLI, this workflow does not keep a raw journal.
+Activity retries are bounded (three attempts; 150 seconds per attempt and
+eight minutes total). A transaction serializes competing commits for the
+same UUID, verifies the binding and commits the observation and result
+pointer together. A retry after a committed activity returns that pointer
+without collecting again. Pre-commit retries can repeat read-only
+monitoring requests; no exactly-once network claim is made. The workflow
+is not an LLM-provider execution path.
+
+RLS restricts each non-owner source login to its enabled source, tenant and
+configuration. Insert triggers lock and recheck the binding, including
+the actual login, without granting registry mutation permissions.
+Revocation prevents new publication and hides prior records from the
+restricted login. It cannot retract network requests or history results
+already delivered. The owner still bypasses RLS. A collector can fabricate
+internally consistent summaries for its authorized source; measurements
+are not cryptographically authenticated. The complete application owner
+separation and cross-host qualification remain production gates.
+
+CI provisions a disposable restricted login and selects the new native
+PostgreSQL and Temporal regressions. Those regressions were added but not
+executed in the local environment. Local request/ordering/retry contract
+and earlier monitoring boundary suite: 90 passing tests. An always-on
+schedule, real provider orchestration, retention and backup/restore of the
+new role grants require further work.
