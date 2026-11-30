@@ -937,3 +937,12 @@ The HTTP middleware validates identity headers before reading write-request bodi
 These are application-level checks for ASGI header fields, not proof of proxy-level request normalization or full authentication qualification. Deployments must retain their server and reverse-proxy limits and reject ambiguous framing there as well.
 
 Focused verification: `python -m pytest -q tests/test_request_body_boundary.py tests/test_settings_boundary.py`.
+
+
+### Runtime identity-provider signing-key hardening
+
+Production API bearer verification and signed identity revocation events share a runtime JWKS client. It uses the administrator-pinned HTTPS endpoint, disables redirects and environment-proxy inheritance, and bounds the response to 256 KiB and 50 key records. Compressed responses, ambiguous JSON metadata and unusable key sets fail closed. Accepted signing keys are public RS256 RSA keys with 2,048–8,192-bit moduli, exponent 65537 and unique printable key identifiers. If key_ops is provided it must be ["verify"]. Other key types and algorithms are not used. An approved identity provider must meet this deliberately narrow contract.
+
+The existing five-minute key-set cache and refresh-on-new-key-ID behavior are retained. Only successfully validated sets populate the cache. The client uses a five-second HTTP timeout for connection/read operations; this is not a total authentication deadline or an upstream request-rate limiter. A deployment still requires trusted endpoint configuration, suitable proxy and identity-provider capacity controls, TLS qualification, live key rotation and a revocation delivery drill. The community release gate remains unchanged.
+
+Focused verification: `python -m pytest -q tests/test_jwks_boundary.py`. The tests use real generated RSA signing keys and a controlled HTTP transport, not a live identity provider. Run the existing OIDC API and database-backed tests separately in the native integration environment.
