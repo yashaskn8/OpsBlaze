@@ -21,3 +21,10 @@ def require_binding(binding, tenant, source, pin):
             or binding is None or binding.tenant_id != tenant or binding.source_id != source
             or binding.enabled is not True or binding.config_sha256 != pin):
         raise ValueError("monitoring source not approved for tenant and configuration")
+
+
+def require_observation_config(observation, pin):
+    evidence = observation.get("service_evidence") if isinstance(observation, dict) else None
+    if (not isinstance(pin, str) or not DIGEST.fullmatch(pin)
+            or not isinstance(evidence, dict) or evidence.get("config_sha256") != pin):
+        raise ValueError("observation configuration does not match approved configuration")
