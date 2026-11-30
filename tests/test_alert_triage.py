@@ -142,7 +142,6 @@ def test_provider_failure_has_no_agreement_or_complete_usage_claim():
     assert result["usage_complete"] is False
 
 
-
 def test_model_receives_anonymous_service_evidence_and_must_cite_it():
     report = snapshot()
     report['service_evidence'] = {'version': 1, 'services': {'PRIVATE CUSTOMER': {
