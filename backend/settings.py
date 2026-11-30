@@ -42,8 +42,8 @@ class Settings(BaseSettings):
     max_active_incidents_per_tenant: int = 20
     max_active_incidents_global: int = 100
     stuck_after_seconds: int = 300
-    worker_heartbeat_seconds: int = 10
-    worker_stale_seconds: int = 30
+    worker_heartbeat_seconds: int = Field(default=10, ge=1, le=3600)
+    worker_stale_seconds: int = Field(default=30, ge=1, le=86400)
     # Set separately on each authorized worker host; never assume a UUID
     # or hostname string proves physical isolation or actual failover.
     worker_host_id: str = ""
