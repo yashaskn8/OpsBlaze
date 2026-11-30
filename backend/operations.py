@@ -12,6 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.adapters.simulator import utc
+from backend.experiences import pending_capsule_expiry
 from backend.models import (
     EffectReceipt, ExperienceCapsule, ExperienceConsent, FailureCluster,
     ImprovementCandidate, Incident, IncidentPlan, OutboxEntry, OutcomeRevision,
@@ -204,15 +205,10 @@ async def learning_health(
             ExperienceConsent.allowed.is_(False),
         )
     )) or 0)
-    expired_q = select(ExperienceCapsule.expires_at).where(
-        ExperienceCapsule.expires_at < observed,
-    )
-    expired_count = int((await session.scalar(
-        select(func.count()).select_from(expired_q.subquery())
-    )) or 0)
-    oldest_expired = await session.scalar(
-        expired_q.with_only_columns(func.min(ExperienceCapsule.expires_at))
-    )
+    expired_count, oldest_expired = (await session.execute(
+        select(func.count(), func.min(ExperienceCapsule.expires_at))
+        .where(pending_capsule_expiry(observed))
+    )).one()
 
     has_outcome = select(OutcomeRevision.id).where(
         OutcomeRevision.incident_id == EffectReceipt.incident_id,
