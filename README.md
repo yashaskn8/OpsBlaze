@@ -896,3 +896,11 @@ References: [Prometheus HTTP API](https://prometheus.io/docs/prometheus/latest/q
 and [Google SRE monitoring guidance](https://sre.google/sre-book/monitoring-distributed-systems/).
 
 Focused verification: `python -m pytest -q tests/test_operational_review.py tests/test_prometheus_alerts.py tests/test_alert_triage.py`.
+
+### Operational input and journal hardening
+
+Monitoring responses, local configuration, model responses and tool arguments reject duplicate JSON keys, non-finite JSON numbers and container nesting beyond 64 levels. A stored snapshot may not exceed 4 MiB; the read path checks that limit before returning the stored content and verifies its digest. Latest-snapshot reads open SQLite in read-only mode and do not create missing files.
+
+Use an operator-owned private directory for the journal and its SQLite sidecars. The journal must be a regular file with a single link; on POSIX it must be owned by the effective operator and have no group or other permission bits (for example, mode 0600). Existing journals with broader permissions must be corrected by the authorized owner before use. On Windows, configure filesystem ACLs separately. These checks assume a trusted parent directory; they do not defend against a privileged local attacker who can replace that directory or rewrite both the snapshot and its digest. The digest is an integrity check, not an authenticated signature. Storage quotas and database backups remain operator responsibilities.
+
+Focused regression verification: `python -m pytest -q tests/test_prometheus_alerts.py tests/test_operational_review.py tests/test_alert_triage.py`.
