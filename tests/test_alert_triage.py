@@ -209,3 +209,17 @@ def test_cli_rejects_stale_before_provider(tmp_path, monkeypatch):
                                       "--model", "test-model", "--output", str(target), "--allow-provider"])
     assert alert_triage.main() == 1
     assert not target.exists()
+
+
+def test_log_metric_is_available_to_agent_without_raw_labels():
+    report = snapshot()
+    report['alerts'] = []
+    report['service_evidence'] = {'version': 1, 'services': {'private': {'firing': 0, 'pending': 0,
+        'signals': {'loki_errors': {'state': 'BREACHED', 'value': 123, 'query_sha256': 'SECRET QUERY'}}}}}
+    requests = []
+    result = asyncio.run(investigate(report, 'test-model', fake(iter([
+        ('overview', {}, '1'), ('inspect_signals', {}, '2'),
+        ('finish', {'decision': 'REVIEW_METRICS', 'evidence': ['overview', 'signals']}, '3')]), requests)))
+    assert result['decision'] == 'REVIEW_METRICS' and result['status'] == 'COMPLETED'
+    assert 'loki_errors' in requests[-1] and 'SECRET QUERY' not in requests[-1]
+    assert '123' not in requests[-1]
