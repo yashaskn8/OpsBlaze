@@ -919,3 +919,12 @@ Focused tests cover paired-window logic, malformed/missing ratios, local HTTP co
 ### Production design references and remaining qualification
 
 The engineering direction draws on [PagerDuty alert identity and lifecycle](https://docs.pagerduty.com/incident-management/incidents/alerts), [Alertmanager high availability](https://prometheus.io/docs/alerting/latest/high_availability/), [Datadog's reproducible SRE evaluations](https://www.datadoghq.com/blog/engineering/bits-ai-eval-platform/), [HolmesGPT diagnostic evaluation methodology](https://holmesgpt.dev/dev/development/evaluations/adding-evals/), [incident.io service catalog](https://incident.io/catalog), and [Grafana Loki query limits](https://grafana.com/docs/loki/latest/configure/loki-limits/). These are public design references, not claims of equivalent capabilities. External incident identity/lifecycle, durable automated ingestion, historical replay against independently labeled cases, service dependency context, tenant-scoped PostgreSQL/Temporal integration and real deployment qualification remain outstanding.
+
+
+### Foundation boundary hardening
+
+Write requests are limited to 64 KiB, a 10-second request-body receive deadline and 1,024 ASGI body frames before application admission. Ambiguous or inconsistent declared body lengths are rejected. This is an application boundary, not a substitute for reverse-proxy connection, header, request-rate and timeout controls; ASGI servers and proxies may normalize or reject framing before the middleware receives it.
+
+The Settings object no longer includes the primary/projector database DSNs, local operator/reviewer tokens or Temporal API key in its ordinary string representation. Explicit serialization still contains field values and must never be logged. Local configured credentials must be printable non-whitespace ASCII. An explicit OPSBLAZE_CREDENTIALS_FILE must be a regular file with a single link; on POSIX the file must be owned by the service process user and have no group or other permission bits. Keep its parent directory private to prevent path replacement. Windows ACLs and other configuration sources, including .env and environment variables, need independent protection. Existing credential-file deployments should verify ownership and permissions before upgrading.
+
+Focused verification: `python -m pytest -q tests/test_request_body_boundary.py tests/test_settings_boundary.py`. Full API, identity-provider, database and workflow integration qualification remains separate.
