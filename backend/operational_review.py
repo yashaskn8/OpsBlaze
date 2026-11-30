@@ -99,16 +99,17 @@ def evaluate_slo(objective, observations):
         item = observations[name]
         value = item["value"]
         available = value is not None and 0 <= value <= 1 and item["state"] in {"BREACHED", "WITHIN_THRESHOLD"}
+        state = ("BREACHED" if value > budget * threshold else "WITHIN_THRESHOLD") if available else (
+            "NO_DATA" if value is None and item["state"] == "NO_DATA" else "UNAVAILABLE")
         windows[name] = {**item, "value": value if available else None,
-                         "state": item["state"] if available or value is None else "UNAVAILABLE",
-                         "burn_rate": value / budget if available else None,
+                         "state": state, "burn_rate": value / budget if available else None,
                          "burn_threshold": threshold}
     breached = [short + "/" + long for short, long, _ in BURN_PAIRS
                 if all(windows[w]["state"] == "BREACHED" for w in (short, long))]
     incomplete = any(window["burn_rate"] is None for window in windows.values())
     return {"source": "prometheus", "budget_period_days": 30, "objective": objective,
             "state": "BREACHED" if breached else "UNAVAILABLE" if incomplete else "WITHIN_THRESHOLD",
-            "breached_pairs": breached, "windows": windows}
+            "breached_pairs": breached, "complete": not incomplete, "windows": windows}
 
 
 def parse_value(payload, instant):
@@ -245,9 +246,10 @@ def main():
         print("Evidence collection failed; check local configuration, monitoring endpoint and journal.", file=sys.stderr)
         return 1
     print(json.dumps({"snapshot_sha256": digest, "observation": report}, ensure_ascii=True, allow_nan=False))
-    states = [signal["state"] for group in report["service_evidence"]["services"].values()
-              for signal in group["signals"].values()]
-    return 2 if any(state in ("NO_DATA", "UNAVAILABLE") for state in states) else 0
+    signals = [signal for group in report["service_evidence"]["services"].values()
+               for signal in group["signals"].values()]
+    return 2 if any(signal["state"] in ("NO_DATA", "UNAVAILABLE") or signal.get("complete") is False
+                    for signal in signals) else 0
 
 
 if __name__ == "__main__":
