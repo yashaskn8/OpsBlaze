@@ -19,6 +19,10 @@ from backend.prometheus_alerts import collect, endpoint, record_snapshot, strict
 
 SIGNALS = ("latency", "errors", "traffic", "saturation", "loki_errors")
 MAX_SERVICES = 8
+MAX_QUERIES = 40
+# Google SRE workbook example for a 30-day error budget.
+BURN_PAIRS = (("5m", "1h", 14.4), ("30m", "6h", 6.0))
+BURN_WINDOWS = {window: rate for short, long, rate in BURN_PAIRS for window in (short, long)}
 MAX_CONFIG_BYTES = 64 * 1024
 MAX_QUERY_BYTES = 64 * 1024
 SOURCE_ID = re.compile(r"[A-Za-z0-9_.-]{1,64}\Z")
@@ -33,8 +37,8 @@ def read_config(path):
 
 
 def validate_config(config):
-    if not isinstance(config, dict) or set(config) not in (
-            {"source_id", "base_url", "services"}, {"source_id", "base_url", "services", "loki"}):
+    required = {"source_id", "base_url", "services"}
+    if not isinstance(config, dict) or not required <= set(config) <= required | {"loki", "slos"}:
         raise ValueError("invalid configuration fields")
     if not isinstance(config["source_id"], str) or not SOURCE_ID.fullmatch(config["source_id"]):
         raise ValueError("invalid source ID")
@@ -69,7 +73,42 @@ def validate_config(config):
                 raise ValueError("invalid threshold direction")
     if "loki" in config and not any("loki_errors" in signals for signals in services.values()):
         raise ValueError("unused Loki configuration")
+    slos = config.get("slos", {})
+    if not isinstance(slos, dict) or not set(slos) <= set(services):
+        raise ValueError("SLOs must reference configured services")
+    for slo in slos.values():
+        if not isinstance(slo, dict) or set(slo) != {"objective", "queries"}:
+            raise ValueError("invalid SLO configuration")
+        objective = slo["objective"]
+        if type(objective) not in (int, float) or not 0 < objective < 1:
+            raise ValueError("SLO objective must be between zero and one")
+        queries = slo["queries"]
+        if not isinstance(queries, dict) or set(queries) != set(BURN_WINDOWS) or any(
+                not isinstance(query, str) or not 1 <= len(query.strip()) <= 2048 for query in queries.values()):
+            raise ValueError("SLO requires four configured error-ratio queries")
+    if sum(map(len, services.values())) + len(slos) * len(BURN_WINDOWS) > MAX_QUERIES:
+        raise ValueError("configuration exceeds total query budget")
     return config
+
+
+def evaluate_slo(objective, observations):
+    """Evaluate 30-day multi-window burn pairs; unknown windows cannot imply health."""
+    budget = 1 - objective
+    windows = {}
+    for name, threshold in BURN_WINDOWS.items():
+        item = observations[name]
+        value = item["value"]
+        available = value is not None and 0 <= value <= 1 and item["state"] in {"BREACHED", "WITHIN_THRESHOLD"}
+        windows[name] = {**item, "value": value if available else None,
+                         "state": item["state"] if available or value is None else "UNAVAILABLE",
+                         "burn_rate": value / budget if available else None,
+                         "burn_threshold": threshold}
+    breached = [short + "/" + long for short, long, _ in BURN_PAIRS
+                if all(windows[w]["state"] == "BREACHED" for w in (short, long))]
+    incomplete = any(window["burn_rate"] is None for window in windows.values())
+    return {"source": "prometheus", "budget_period_days": 30, "objective": objective,
+            "state": "BREACHED" if breached else "UNAVAILABLE" if incomplete else "WITHIN_THRESHOLD",
+            "breached_pairs": breached, "windows": windows}
 
 
 def parse_value(payload, instant):
@@ -168,8 +207,21 @@ async def collect_evidence(config, *, token=None, loki_token=None, allow_loopbac
                     is_loki = name == "loki_errors"
                     groups[service]["signals"][name] = await query_signal(
                         loki_client if is_loki else client, loki_url if is_loki else query_url, rule, instant, loki=is_loki)
-            await asyncio.gather(*(inspect(service, name, rule) for service, rules in config["services"].items()
-                                   for name, rule in rules.items()))
+            slos = config.get("slos", {})
+            observed_slos = {service: {} for service in slos}
+
+            async def inspect_slo(service, window, query):
+                async with semaphore:
+                    rule = {"query": query, "threshold": (1 - slos[service]["objective"]) * BURN_WINDOWS[window],
+                            "direction": "above"}
+                    observed_slos[service][window] = await query_signal(client, query_url, rule, instant)
+
+            await asyncio.gather(
+                *(inspect(service, name, rule) for service, rules in config["services"].items() for name, rule in rules.items()),
+                *(inspect_slo(service, window, query) for service, slo in slos.items() for window, query in slo["queries"].items()),
+            )
+            for service, slo in slos.items():
+                groups[service]["signals"]["slo_burn"] = evaluate_slo(slo["objective"], observed_slos[service])
     config_bytes = json.dumps(config, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     report.update(service_evidence={"version": 1, "evaluated_at": instant,
                                     "config_sha256": hashlib.sha256(config_bytes).hexdigest(),
