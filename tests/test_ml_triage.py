@@ -88,3 +88,42 @@ def test_threshold_matches_brute_force_with_ties():
 def test_threshold_rejects_invalid_predictions(labels, probabilities):
     with pytest.raises(ValueError):
         choose_threshold(labels, probabilities)
+
+
+def test_guarded_model_never_proposes_on_ineligible_rows():
+    data = rows()
+    for row in data:
+        if row["split"] == "test":
+            row["features"]["target_available"] = False
+    result = evaluate(data)
+    guarded = result["results"]["guarded_logistic_regression"]
+    assert guarded["validation"]["threshold"] is not None
+    assert guarded["validation"]["threshold"] == guarded["test"]["threshold"]
+    assert guarded["test"]["ineligible_rows"] == 24
+    assert guarded["test"]["proposals_on_ineligible_rows"] == 0
+    assert guarded["test"]["coverage"] == 0
+    assert guarded["test"]["family_metrics"]["worst_observed_selective_risk"] is None
+    assert guarded["test"]["family_metrics"]["families_without_proposals"] == 4
+
+
+def test_guarded_threshold_abstains_when_validation_has_no_eligible_cases():
+    data = rows()
+    for row in data:
+        if row["split"] == "validation":
+            row["features"]["probe_limit"] = 1
+    guarded = evaluate(data)["results"]["guarded_logistic_regression"]
+    assert guarded["validation"]["threshold"] is None
+    assert guarded["test"]["coverage"] == 0
+
+
+def test_guarded_threshold_is_frozen_and_feature_overlap_is_reported():
+    data = rows()
+    result = evaluate(data)
+    assert result["feature_diagnostics"]["rows_with_vector_seen_in_other_split"]["test"] == 24
+    assert result["feature_diagnostics"]["vectors_with_conflicting_labels"] == 0
+    for row in data:
+        if row["split"] == "test":
+            row["expected"] = "ABSTAIN" if row["expected"] == "PROPOSE" else "PROPOSE"
+    changed = evaluate(data)
+    assert changed["feature_diagnostics"]["vectors_with_conflicting_labels"] == 2
+    assert changed["results"]["guarded_logistic_regression"]["test"]["threshold"] == result["results"]["guarded_logistic_regression"]["test"]["threshold"]
