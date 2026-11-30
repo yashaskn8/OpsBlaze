@@ -13,6 +13,7 @@ import tempfile
 
 import httpx
 
+from backend.evidence_consistency import validate_service_counts
 from backend.prometheus_alerts import MAX_ALERTS, latest_snapshot, strict_json_loads
 
 MAX_TURNS = 4
@@ -51,8 +52,7 @@ def metric_context(report):
     if not isinstance(evidence, dict) or evidence.get("version") != 1:
         raise ValueError("invalid service evidence")
     services = evidence.get("services")
-    if not isinstance(services, dict) or not 1 <= len(services) <= 8:
-        raise ValueError("invalid service groups")
+    validate_service_counts(report, services)
     result = []
     for name in sorted(services):
         group = services[name]
