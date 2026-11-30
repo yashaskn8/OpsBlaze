@@ -1060,3 +1060,39 @@ Focused checks: `python -m pytest -q tests/test_metric_evidence.py tests/test_al
 Full collector and triage integration regressions remain in the existing CI
 suite. Real independently labeled incidents and authenticated execution
 evidence are still required for qualification.
+
+
+### Offline ML quality and guarded-model comparison
+
+The offline simulator triage benchmark fits logistic regression on the
+training split, selects thresholds only on validation and reports untouched
+test results. It now compares unguarded logistic regression, a class-prior
+baseline and guarded logistic regression. The guarded variant uses the same
+model probabilities but may propose only when the recorded target exists,
+there are no unresolved effects on the target and at least two probe calls
+are budgeted. Its threshold is selected only among eligible validation
+examples; if none qualify it abstains everywhere. These are necessary route
+conditions, not a replacement for policy pins, evidence checks, target
+health, human review or authorization.
+
+Reports now expose per-family support, coverage, accuracy, false proposals
+and selective risk, together with macro averages and worst observed
+selective risk. A family with no proposals has undefined selective risk,
+not zero risk. Feature diagnostics count shared feature vectors across
+splits and conflicting labels for identical vectors. These identify limited
+feature discrimination and possible overlap; identical coarse features do
+not prove duplicated incidents. Probability metrics for the guarded variant
+still describe the underlying logistic model, not the guarded decisions.
+
+Use the existing offline command with an independently curated input dataset:
+```sh
+python -m backend.evaluation.ml_triage --input dataset.json --output report.json
+```
+Focused verification:
+```sh
+python -m pytest -q tests/test_ml_triage.py tests/test_ml_quality.py tests/test_alert_triage_eval.py
+```
+The dedicated ML CI workflow now selects all three files. Tests use synthetic
+fixtures and actual scikit-learn estimator fitting; no real incident dataset,
+authenticated label custody, calibrated production probabilities, online
+inference deployment or promotion authority is established by these results.
