@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 
 from backend.api import app
 from backend.database import get_session
-from backend.models import MonitoringObservation
+from backend.models import MonitoringObservation, MonitoringSource
 from backend.monitoring_store import latest_summary, save_cycle
 from backend.settings import Settings, get_settings
 from test_monitoring_projection import fixture
@@ -20,9 +20,20 @@ async def test_native_monitoring_ingest_replay_and_tenant_isolation(native_sessi
     sessions = native_sessions_fixture
     tenant = "monitor-" + uuid4().hex[:16]
     other = "monitor-" + uuid4().hex[:16]
-    source = "prometheus-a"
+    source = "prometheus-" + uuid4().hex[:16]
     observation, cycle = fixture()
     cycle["source_id"] = source
+    observation["service_evidence"]["config_sha256"] = "a" * 64
+    from backend.monitoring_projection import snapshot_digest
+    cycle["snapshot_sha256"] = cycle["triage"]["snapshot_sha256"] = snapshot_digest(observation)
+    async with sessions() as session:
+        with pytest.raises(ValueError, match="not approved"):
+            await save_cycle(session, tenant, source, observation, cycle)
+    async with sessions.begin() as session:
+        session.add(MonitoringSource(source_id=source, tenant_id=tenant, config_sha256="a" * 64, enabled=True))
+    async with sessions() as session:
+        with pytest.raises(ValueError, match="not approved"):
+            await save_cycle(session, other, source, observation, cycle)
     for _ in range(2):
         async with sessions() as session:
             await save_cycle(session, tenant, source, observation, cycle)
@@ -59,3 +70,12 @@ async def test_native_monitoring_ingest_replay_and_tenant_isolation(native_sessi
         assert "private-service" not in response.text and "PRIVATE TRACE" not in response.text
         headers["X-Tenant-Id"] = other
         assert (await client.get(path, params={"source_id": source}, headers=headers)).status_code == 404
+
+    async with sessions.begin() as session:
+        binding = await session.get(MonitoringSource, source)
+        binding.enabled = False
+    async with sessions() as session:
+        assert await latest_summary(session, tenant, source) is None
+        await session.rollback()
+        with pytest.raises(ValueError, match="not approved"):
+            await save_cycle(session, tenant, source, observation, cycle)
