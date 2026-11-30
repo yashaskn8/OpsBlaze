@@ -165,3 +165,59 @@ def test_loki_config_rejects_cross_tenant_and_unconfigured_signal():
 def test_raw_log_stream_is_not_accepted_as_numeric_evidence():
     with pytest.raises(ValueError, match='unsupported result type'):
         parse_value({'status': 'success', 'data': {'resultType': 'streams', 'result': []}}, 10)
+
+
+def test_slo_collection_uses_same_query_budget_and_journal(monitor, tmp_path):
+    from backend.prometheus_alerts import record_snapshot
+
+    server, url = monitor
+    c = config(url)
+    c['slos'] = {'checkout': {'objective': 0.99, 'queries': {
+        '5m': 'ratio_short', '1h': 'ratio_long', '30m': 'missing', '6h': 'unavailable'}}}
+    report = asyncio.run(collect_evidence(c, allow_loopback_http=True))
+    slo = report['service_evidence']['services']['checkout']['signals']['slo_burn']
+    assert slo['state'] == 'BREACHED' and slo['breached_pairs'] == ['5m/1h']
+    assert slo['windows']['5m']['burn_rate'] == pytest.approx(80)
+    assert slo['windows']['30m']['burn_rate'] is None
+    assert server.requests.count('/api/v1/query') == 8
+    journal = str(tmp_path / 'slo.db')
+    record_snapshot(journal, 'monitor', report)
+    assert latest_snapshot(journal, 'monitor') == report
+
+
+@pytest.mark.parametrize('values,expected', [
+    ([0.2, 0.01, 0.01, 0.01], 'WITHIN_THRESHOLD'),
+    ([0.2, 0.2, None, None], 'BREACHED'),
+    ([0.01, 0.01, 0.07, 0.07], 'BREACHED'),
+    ([0.01, None, 0.01, 0.01], 'UNAVAILABLE'),
+    ([0.01, 1.1, 0.01, 0.01], 'UNAVAILABLE'),
+    ([0.01, -0.1, 0.01, 0.01], 'UNAVAILABLE'),
+])
+def test_slo_pairs_require_sustained_breach_and_valid_ratios(values, expected):
+    from backend.operational_review import BURN_WINDOWS, evaluate_slo
+
+    observations = {}
+    for (window, threshold), value in zip(BURN_WINDOWS.items(), values, strict=True):
+        observations[window] = {'value': value, 'state': 'NO_DATA' if value is None else (
+            'BREACHED' if value > (1 - 0.99) * threshold else 'WITHIN_THRESHOLD')}
+    assert evaluate_slo(0.99, observations)['state'] == expected
+
+
+def test_slo_configuration_requires_all_windows_and_respects_query_budget():
+    c = config('https://example.org')
+    queries = {'5m': 'a', '1h': 'b', '30m': 'c', '6h': 'd'}
+    c['slos'] = {'checkout': {'objective': 0.99, 'queries': queries}}
+    assert validate_config(c) == c
+    c['slos']['checkout']['objective'] = 1
+    with pytest.raises(ValueError, match='objective'):
+        validate_config(c)
+    c['slos']['checkout']['objective'] = 0.99
+    c['slos']['checkout']['queries'] = {'5m': 'a'}
+    with pytest.raises(ValueError, match='four'):
+        validate_config(c)
+    c['slos']['checkout']['queries'] = queries
+    rules = c['services']['checkout']
+    c['services'] = {f'service-{i}': rules for i in range(8)}
+    c['slos'] = {service: {'objective': 0.99, 'queries': queries} for service in c['services']}
+    with pytest.raises(ValueError, match='total query budget'):
+        validate_config(c)
