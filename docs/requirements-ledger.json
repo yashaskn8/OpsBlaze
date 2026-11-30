@@ -29,35 +29,7 @@
     "OB-A1-01": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
-      "covered_paths": [
-        "backend/investigator/baseline.py",
-        "backend/investigator/abstain.py",
-        "backend/probes/gateway.py",
-        "tests/test_investigation_contracts.py",
-        "tests/test_probes.py"
-      ],
-      "environment": "Windows focused regression tests",
-      "evidence": "The investigation contract test checks a competing refuted hypothesis with counterevidence on the first step and a supported hypothesis with both fresh evidence IDs on the second."
-    },
-    "OB-A1-02": {
-      "profile": "community",
-      "verification": "LOCALLY_VERIFIED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
-      "covered_paths": [
-        "backend/investigator/baseline.py",
-        "backend/investigator/abstain.py",
-        "backend/probes/gateway.py",
-        "tests/test_investigation_contracts.py",
-        "tests/test_probes.py"
-      ],
-      "environment": "Windows focused regression tests",
-      "evidence": "The investigator reads health first, records a conditional version observation only for the unhealthy target, and preserves foreign-tenant and changed-probe rejection."
-    },
-    "OB-A1-03": {
-      "profile": "community",
-      "verification": "LOCALLY_VERIFIED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/investigator/baseline.py",
         "backend/investigator/abstain.py",
@@ -66,8 +38,38 @@
         "tests/test_probes.py",
         "tests/test_assessments.py"
       ],
-      "environment": "Windows focused regression tests",
-      "evidence": "The disposable flows persist a safe proposal, healthy or unavailable-target abstention, and a deadline handoff. Reused and invalid evidence cannot replace current observations."
+      "evidence": "The investigation contract test checks a competing refuted hypothesis with counterevidence on the first step and a supported hypothesis with both fresh evidence IDs on the second.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
+    },
+    "OB-A1-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_probes.py",
+        "tests/test_assessments.py"
+      ],
+      "evidence": "The investigator reads health first, records a conditional version observation only for the unhealthy target, and preserves foreign-tenant and changed-probe rejection.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
+    },
+    "OB-A1-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_investigation_contracts.py",
+        "tests/test_probes.py",
+        "tests/test_assessments.py"
+      ],
+      "evidence": "The disposable flows persist a safe proposal, healthy or unavailable-target abstention, and a deadline handoff. Reused and invalid evidence cannot replace current observations.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A1-04": {
       "profile": "community",
@@ -87,34 +89,35 @@
     "OB-A1-05": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/investigator/baseline.py",
         "backend/investigator/abstain.py",
         "backend/probes/gateway.py",
         "tests/test_investigation_contracts.py",
         "tests/test_probes.py",
+        "tests/test_assessments.py",
         "tests/test_pg_temporal_e2e.py"
       ],
-      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1 with focused SQLite regressions",
-      "evidence": "Parallel PostgreSQL retries reserve one budget slot. The monotonic step test rejects a gap and changed probe identity. Manual activity dispatch pins the step before execution."
+      "evidence": "Parallel PostgreSQL retries reserve one budget slot. The monotonic step test rejects a gap and changed probe identity. Manual activity dispatch pins the step before execution.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A1-06": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/investigator/baseline.py",
         "backend/investigator/abstain.py",
         "backend/probes/gateway.py",
         "tests/test_investigation_contracts.py",
         "tests/test_probes.py",
+        "tests/test_assessments.py",
         "backend/investigator/advisory.py",
-        "tests/test_model_advisory.py",
         "tests/test_advisory_routes.py"
       ],
-      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1",
-      "evidence": "Provider timeout, single reservation, and late-probe refusal regressions pass. The simulator has per-process target concurrency and a database-backed rate counter; cross-process target enforcement still needs verification."
+      "evidence": "Native PostgreSQL enforces the tenant/tool rate window and scoped target slots. A stalled version observation is cancelled at the remaining investigation deadline and persists a typed handoff with no plan. The independent external connector load envelope and a measured bound for every investigation phase remain open.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A1-07": {
       "profile": "community",
@@ -133,7 +136,7 @@
     "OB-A1-08": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/investigator/baseline.py",
         "backend/investigator/abstain.py",
@@ -146,25 +149,26 @@
         "backend/workers/incident_worker.py",
         "tests/test_manual_investigation.py"
       ],
-      "environment": "Windows native PostgreSQL 16.16 and Temporal 1.10.1",
-      "evidence": "The native regression dispatches an authorized manual workflow, rejects the stale HTTP version, skips the superseded request, records one additional observation, and preserves the exact workflow identity on duplicate delivery. The original target and effect state do not change. Hypotheses remain paged."
+      "evidence": "The native regression dispatches an authorized manual workflow, rejects the stale HTTP version, skips the superseded request, records one additional observation, and preserves the exact workflow identity on duplicate delivery. The original target and effect state do not change. Hypotheses remain paged.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A1-09": {
       "profile": "community",
-      "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/investigator/baseline.py",
         "backend/investigator/abstain.py",
         "backend/probes/gateway.py",
         "tests/test_investigation_contracts.py",
         "tests/test_probes.py",
+        "tests/test_assessments.py",
         "backend/api.py",
         "backend/advisory_usage.py",
-        "tests/test_model_advisory.py"
+        "tests/test_advisory_usage.py"
       ],
-      "environment": "Windows development checkout",
-      "evidence": "The scoped investigation metrics expose probe selections, denials, hypothesis changes, elapsed time and reservations. The separate usage report preserves unknown provider totals. Production telemetry export is pending."
+      "evidence": "The authenticated investigation endpoint exposes selections, denials, hypothesis changes and elapsed time with separate durable advisory reservation, measured provider latency and known or unknown token usage. HTTP tests distinguish no reservation, missing usage and an actual zero.",
+      "environment": "Windows focused HTTP and usage regressions"
     },
     "OB-A1-10a": {
       "profile": "community",
@@ -182,18 +186,18 @@
     "OB-A2-03": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/probes/gateway.py",
         "tests/test_probes.py"
       ],
-      "environment": "Windows focused regression tests",
-      "evidence": "The recorded-probe regression rejects changed linkage, noncanonical observations, mismatched schema and foreign-scope evidence before returning a typed probe result."
+      "evidence": "The recorded-probe regression rejects changed linkage, noncanonical observations, mismatched schema and foreign-scope evidence before returning a typed probe result.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A2-05": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/probes/gateway.py",
         "backend/investigator/baseline.py",
@@ -201,34 +205,34 @@
         "tests/test_probes.py",
         "tests/test_assessments.py"
       ],
-      "environment": "Windows focused regression tests",
-      "evidence": "Forbidden, expired and unavailable simulator probes persist or return typed outcomes and force abstention. External adapter timeout classification remains outside this simulator evidence."
+      "evidence": "Forbidden, expired and unavailable simulator probes persist or return typed outcomes and force abstention. External adapter timeout classification remains outside this simulator evidence.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A2-06": {
       "profile": "community",
-      "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/probes/gateway.py",
         "tests/test_probes.py",
         "tests/test_investigation_contracts.py",
         "tests/test_pg_temporal_e2e.py"
       ],
-      "environment": "Windows focused regression tests and native PostgreSQL",
-      "evidence": "Capability timeout and response size are bounded and the per-target in-process guard activates. Durable rate counting currently lacks an explicit PostgreSQL serialization point across distinct incidents."
+      "evidence": "Independent PostgreSQL sessions racing on different incidents cannot both consume a single tenant/tool quota. Independent same-target sessions exhaust both slots and a further observation is refused before spend. A local stalled observation hits the configured deadline; denied rows do not extend the rate window. Scope is the simulator.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A2-07": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/api.py",
         "backend/probes/gateway.py",
         "tests/test_investigation_contracts.py",
         "tests/test_api_authorization_matrix.py"
       ],
-      "environment": "Windows HTTP regression",
-      "evidence": "Only two allowlisted metadata entries were returned. The invalid-token request received 401 and the route inventory contains no arbitrary probe execution."
+      "evidence": "Only two allowlisted metadata entries were returned. The invalid-token request received 401 and the route inventory contains no arbitrary probe execution.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A3-07": {
       "profile": "community",
@@ -247,14 +251,14 @@
     "OB-A3-08b": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "commit": "8cc34109b36cad33c57d7b8745f435b04751a0ac",
       "covered_paths": [
         "backend/api.py",
         "backend/evidence_reporting.py",
         "tests/test_retention.py"
       ],
-      "environment": "Windows HTTP regression and Playwright",
-      "evidence": "The lifecycle report distinguishes zero assertions, cited and uncited records, and incomplete coverage with null totals. The scoped SQL snapshot reports evidence freshness and truncation."
+      "evidence": "The lifecycle report distinguishes zero assertions, cited and uncited records, and incomplete coverage with null totals. The scoped SQL snapshot reports evidence freshness and truncation.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A4-07": {
       "profile": "community",
@@ -1113,45 +1117,44 @@
     },
     "OB-A2-01": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/probes/gateway.py",
-        "backend/models.py",
-        "backend/auth.py",
-        "tests/test_probes.py"
+        "tests/test_probes.py",
+        "tests/test_pg_temporal_e2e.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The gateway scopes and deduplicates an allowlisted probe and refuses an out-of-scope tool without issuing an effect. Passing assertions: test_allowlisted_probe_is_tenant_scoped_and_deduplicated, test_forbidden_probe_denied_without_external_effect. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "evidence": "The allowlist, tenant scope, recorded probe identity and target-link integrity tests pass. A foreign tenant or mismatched tool cannot use or spend the incident capability.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A2-02": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/probes/gateway.py",
-        "backend/models.py",
+        "tests/test_probes.py",
         "tests/test_investigation_contracts.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Capability tests confirm issuance, assigned version, revocation, expiry and bounded usage. Passing assertions: test_a2_capability_issuance_revocation_expiry_and_budgets. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "evidence": "Native PostgreSQL verifies expiry after waiting on the incident lock in both reserve and invoke paths. The local capability regression also verifies issued version, changes in status and revocation.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A2-04": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/probes/gateway.py",
-        "backend/models.py",
-        "tests/test_probes.py"
+        "tests/test_probes.py",
+        "tests/test_pg_temporal_e2e.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The durable read-intent reservation precedes the observation and survives an activity restart. Passing assertions: test_external_probe_intent_commits_reservation_before_read_and_survives_restart. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "evidence": "The parallel native same-step retry reserves a single slot. The committed reservation fixture preserves a RESERVED row after reopening the database session and refuses another invocation under the same step.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A3-02": {
       "profile": "community",
       "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "6e6d3d2fdcb9260dc3283b2471c5079bc85cfc8b",
       "covered_paths": [
         "backend/investigator/abstain.py",
         "backend/plan_proposals.py",
@@ -1160,26 +1163,26 @@
         "tests/test_assessments.py",
         "tests/test_plans.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Changed probe links cause assessment abstention and prevent an approved plan from sending an effect. Passing assertions: test_probe_link_change_abstains, test_approved_plan_rechecks_original_probe_evidence_links. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "evidence": "Changed probe links cause assessment abstention and prevent an approved plan from sending an effect. Passing assertions: test_probe_link_change_abstains, test_approved_plan_rechecks_original_probe_evidence_links. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693",
+      "environment": "GitHub Actions run 46275048834, Ubuntu 24.04"
     },
     "OB-A3-06": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/api.py",
         "backend/probes/gateway.py",
         "backend/investigator/baseline.py",
         "tests/test_investigation_contracts.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Supersession preserves the original identity and record; updated evidence and manifests are separately linked. Passing assertions: test_a3_stale_labeling_append_only_supersession_and_immutable_manifests. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "evidence": "The scope-bound refresh writes new evidence while preserving the original identifier, series, captured digest and linked historical manifest. The append-only regression passes after the budget changes.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A3-08a": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "64509ec9e3c1235e8d6f8189011878fc27f2e85c",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/api.py",
         "backend/evidence_reporting.py",
@@ -1189,20 +1192,21 @@
         "tests/test_oidc_auth.py",
         "tests/test_retention.py"
       ],
-      "environment": "Windows native PostgreSQL, signed local identity fixture, and Playwright",
-      "evidence": "The read views record the verified pseudonym for scoped evidence list, page, detail, refresh and investigation. Expired text stays suppressed even before scrubbing, and the native database permits auditing after the read-only snapshot."
+      "evidence": "The read views record the verified pseudonym for scoped evidence list, page, detail, refresh and investigation. Expired text stays suppressed even before scrubbing, and the native database permits auditing after the read-only snapshot.",
+      "environment": "Windows native PostgreSQL, signed local identity fixture, and Playwright"
     },
     "OB-A4-02": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
       "covered_paths": [
         "backend/investigator/abstain.py",
         "backend/probes/gateway.py",
-        "tests/test_assessments.py"
+        "tests/test_assessments.py",
+        "tests/test_probes.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Corrupt, unlinked and future-dated evidence force abstention. Retains safety controls for other evidence refusals. Passing assertions: test_evidence_hash_mismatch_is_not_repaired_or_ignored, test_future_dated_evidence_abstains, test_probe_link_change_abstains. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "evidence": "The regression rejects falsified digests, a linked observation with false content, a foreign or tampered probe, stale evidence and missing evidence. An earlier positive assessment cannot bypass these controls.",
+      "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A4-03": {
       "profile": "community",
