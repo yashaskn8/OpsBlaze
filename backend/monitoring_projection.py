@@ -1,4 +1,6 @@
 """Bounded, anonymous monitoring summary; never a recovery command."""
+import hashlib
+import json
 import re
 from datetime import datetime, timezone
 from typing import Literal
@@ -7,7 +9,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.evidence_consistency import validate_service_counts
 from backend.metric_evidence import validate_signal
-from backend.monitoring_pipeline import snapshot_digest
 
 IDENTIFIER = re.compile(r"[A-Za-z0-9_.-]{1,64}\Z")
 DECISIONS = ("REVIEW_FIRING", "REVIEW_METRICS", "REVIEW_PENDING", "INSUFFICIENT_TELEMETRY", "NO_ACTIVE_ALERTS")
@@ -25,6 +26,11 @@ class MonitoringSummary(BaseModel):
     status: Literal["COMPLETED", "FAILED_CLOSED", "TURN_LIMIT"]
     review_kind: Literal["LOCAL_RULE_TRIAGE", "READ_ONLY_OPERATOR_TRIAGE"]
     promotion_eligible: Literal[False] = False
+
+
+def snapshot_digest(report):
+    return hashlib.sha256(json.dumps(report, sort_keys=True, separators=(",", ":"),
+                                     allow_nan=False).encode()).hexdigest()
 
 
 def identifier(value):
