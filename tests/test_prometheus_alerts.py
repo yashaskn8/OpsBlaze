@@ -93,3 +93,66 @@ def test_malformed_not_empty_success():
     with pytest.raises(ValueError):
         normalize(bad)
     assert normalize({"status": "success", "data": {"alerts": []}}) == []
+
+
+
+def test_journal_persists_and_replays_real_http_observation(server, tmp_path):
+    from backend.prometheus_alerts import latest_snapshot, record_snapshot
+
+    _, url = server
+    path = str(tmp_path / "alerts.db")
+    report = asyncio.run(collect(url, allow_loopback_http=True))
+    assert record_snapshot(path, "source-a", report) == record_snapshot(path, "source-a", report)
+    assert latest_snapshot(path, "source-a") == report
+    with pytest.raises(ValueError, match="no observation"):
+        latest_snapshot(path, "source-b")
+
+
+def test_journal_retention_and_exact_snapshot_dedup(tmp_path):
+    import sqlite3
+    from backend.prometheus_alerts import JOURNAL_RETENTION, latest_snapshot, record_snapshot
+
+    path = str(tmp_path / "alerts.db")
+    record_snapshot(path, "other", {"alerts": []})
+    for n in range(JOURNAL_RETENTION + 2):
+        record_snapshot(path, "main", {"observation": n})
+    report = {"observation": JOURNAL_RETENTION + 1}
+    record_snapshot(path, "main", report)
+    assert latest_snapshot(path, "main") == report
+    with sqlite3.connect(path) as conn:
+        assert conn.execute("SELECT count(*) FROM alert_snapshots WHERE source_id='main'").fetchone()[0] == JOURNAL_RETENTION
+        assert conn.execute("SELECT count(*) FROM alert_snapshots WHERE source_id='other'").fetchone()[0] == 1
+
+
+def test_journal_detects_corruption_and_invalid_source(tmp_path):
+    import sqlite3
+    from backend.prometheus_alerts import latest_snapshot, record_snapshot
+
+    path = str(tmp_path / "alerts.db")
+    with pytest.raises(ValueError, match="source ID"):
+        record_snapshot(path, "bad source", {})
+    record_snapshot(path, "main", {"alerts": []})
+    with sqlite3.connect(path) as conn:
+        conn.execute("UPDATE alert_snapshots SET body='{}'")
+    with pytest.raises(ValueError, match="digest mismatch"):
+        latest_snapshot(path, "main")
+
+
+def test_cli_persists_only_success_and_latest_is_offline(server, tmp_path, monkeypatch, capsys):
+    import sys
+    from backend.prometheus_alerts import main
+
+    instance, url = server
+    path = str(tmp_path / "alerts.db")
+    common = ["--journal", path, "--source-id", "source-a"]
+    monkeypatch.delenv("OPSBLAZE_PROMETHEUS_TOKEN", raising=False)
+    monkeypatch.setattr(sys, "argv", ["collector", *common, "--base-url", url, "--allow-loopback-http"])
+    assert main() == 0
+    first = json.loads(capsys.readouterr().out)
+    instance.redirect = True
+    assert main() == 1
+    assert not capsys.readouterr().out
+    monkeypatch.setattr(sys, "argv", ["collector", *common, "--latest"])
+    assert main() == 0
+    assert json.loads(capsys.readouterr().out) == first
+    assert len(instance.paths) == 2
