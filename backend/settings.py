@@ -63,7 +63,8 @@ class Settings(BaseSettings):
     def reject_sample_token(cls, value: str | None) -> str | None:
         if value in {"replace-with-a-long-random-local-token", "use-a-different-long-random-reviewer-token"}:
             return None
-        if value is not None and (not value.isascii() or any(not 33 <= ord(c) <= 126 for c in value)):
+        if value is not None and (len(value) > 8192 or not value.isascii()
+                                  or any(not 33 <= ord(c) <= 126 for c in value)):
             raise ValueError("local credentials must contain printable non-whitespace ASCII")
         return value
 
