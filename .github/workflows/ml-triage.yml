@@ -5,13 +5,23 @@ on:
     branches: [main]
     paths:
       - "backend/evaluation/ml_triage.py"
+      - "backend/evaluation/ml_quality.py"
+      - "backend/evaluation/alert_triage_eval.py"
       - "tests/test_ml_triage.py"
+      - "tests/test_ml_quality.py"
+      - "tests/test_alert_triage_eval.py"
+      - "scripts/required_tests.py"
       - "pyproject.toml"
       - ".github/workflows/ml-triage.yml"
   pull_request:
     paths:
       - "backend/evaluation/ml_triage.py"
+      - "backend/evaluation/ml_quality.py"
+      - "backend/evaluation/alert_triage_eval.py"
       - "tests/test_ml_triage.py"
+      - "tests/test_ml_quality.py"
+      - "tests/test_alert_triage_eval.py"
+      - "scripts/required_tests.py"
       - "pyproject.toml"
       - ".github/workflows/ml-triage.yml"
   workflow_dispatch:
@@ -32,4 +42,4 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev,ml]"
       - run: python -c "import sklearn; print(sklearn.__version__)"
-      - run: python -m pytest -q -p scripts.required_tests tests/test_ml_triage.py
+      - run: python -m pytest -q -p scripts.required_tests tests/test_ml_triage.py tests/test_ml_quality.py tests/test_alert_triage_eval.py
