@@ -8,6 +8,8 @@ import json
 import math
 from pathlib import Path
 
+from backend.evaluation.ml_quality import eligible, family_metrics, feature_diagnostics
+
 SPLITS = ("train", "validation", "test")
 FEATURES = ("target_available", "unresolved_effects_on_target",
             "disputed_outcomes_on_target", "probe_limit", "source_freshness")
@@ -111,11 +113,17 @@ def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
     candidate.fit(x_train, y_train)
     baseline.fit(x_train, y_train)
 
-    def metrics(y, p, threshold):
-        pred = [int(threshold is not None and v >= threshold) for v in p]
+    def metrics(split, y, p, threshold, *, guarded=False):
+        allowed = [eligible(row["features"]) for row in splits[split]]
+        pred = [int(threshold is not None and v >= threshold and (permit or not guarded))
+                for v, permit in zip(p, allowed, strict=True)]
         tn, fp, fn, tp = (int(v) for v in confusion_matrix(y, pred, labels=[0, 1]).ravel())
         return {
             "count": len(y), "threshold": threshold,
+            "guarded": guarded,
+            "ineligible_rows": sum(not permit for permit in allowed),
+            "proposals_on_ineligible_rows": sum(predict and not permit for predict, permit in zip(pred, allowed, strict=True)),
+            "family_metrics": family_metrics(splits[split], y, pred),
             "true_positive": tp, "false_positive": fp,
             "true_negative": tn, "false_negative": fn,
             "precision": tp / (tp + fp) if tp + fp else None,
@@ -135,9 +143,19 @@ def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
                                      minimum_support=minimum_support)
         tp = model.predict_proba(x_test)[:, 1]
         results[name] = {
-            "validation": metrics(y_val, vp, threshold),
-            "test": metrics(y_test, tp, threshold),
+            "validation": metrics("validation", y_val, vp, threshold),
+            "test": metrics("test", y_test, tp, threshold),
         }
+        if name == "logistic_regression":
+            eligible_pairs = [(label, probability) for label, probability, features in zip(y_val, vp, x_val, strict=True)
+                              if eligible(features)]
+            guarded_threshold = choose_threshold([label for label, _ in eligible_pairs],
+                                                 [probability for _, probability in eligible_pairs],
+                                                 minimum_precision=minimum_precision, minimum_support=minimum_support)
+            results["guarded_logistic_regression"] = {
+                "validation": metrics("validation", y_val, vp, guarded_threshold, guarded=True),
+                "test": metrics("test", y_test, tp, guarded_threshold, guarded=True),
+            }
     canonical = json.dumps(rows, sort_keys=True, separators=(",", ":"), allow_nan=False)
     return {
         "scope": "OFFLINE_SIMULATOR_TRIAGE_ONLY", "promotion_eligible": False,
@@ -145,6 +163,7 @@ def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
         "dataset_sha256": hashlib.sha256(canonical.encode()).hexdigest(),
         "sklearn_version": sklearn.__version__,
         "feature_names": list(FEATURES),
+        "feature_diagnostics": feature_diagnostics(splits),
         "split_counts": {k: len(v) for k, v in splits.items()},
         "split_family_counts": {k: len({r["family"] for r in v}) for k, v in splits.items()},
         "validation_minimum_precision": minimum_precision,
@@ -153,6 +172,9 @@ def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
         "limitations": [
             "Family names and labels are supplied by the evaluator; independence is not authenticated.",
             "Validation threshold is not a guarantee of test or production precision.",
+            "Repeated or conflicting feature vectors are diagnostic, not proof of data leakage.",
+            "Guarded probability metrics describe the underlying model; guards affect decisions only.",
+            "Necessary route conditions do not establish safe recovery; policy and evidence gates remain external.",
             "No runtime integration, authorization, effect execution, or policy promotion.",
         ],
     }
