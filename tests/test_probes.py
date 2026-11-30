@@ -152,17 +152,17 @@ async def test_native_probe_target_slots_survive_across_sessions_and_release(nat
 async def test_simulator_observation_timeout_releases_capability_slot(sessions_fixture, monkeypatch):
     sessions = sessions_fixture
     tenant = f"timeout-{uuid4().hex}"
-    monkeypatch.setitem(gateway.PROBE_CATALOG["simulator.health"], "timeout_ms", 20)
     async with sessions() as session:
         incident = await admit_incident(session, tenant, "checkout", IncidentCreate(target_id="checkout"))
     original_get = AsyncSession.get
 
     async def stalled_get(session, entity, *args, **kwargs):
         if entity is SimulatorTarget:
-            await asyncio.sleep(0.1)
+            await asyncio.Event().wait()
         return await original_get(session, entity, *args, **kwargs)
 
     with monkeypatch.context() as fault:
+        fault.setitem(gateway.PROBE_CATALOG["simulator.health"], "timeout_ms", 20)
         fault.setattr(AsyncSession, "get", stalled_get)
         with pytest.raises(ProbeDenied, match="observation timed out"):
             await invoke_probe(sessions, tenant, incident.id, 1, "simulator.health")

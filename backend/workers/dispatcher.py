@@ -5,9 +5,10 @@ import logging
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from temporalio.client import Client
+from temporalio.client import Client, WorkflowExecutionStatus
 from temporalio.common import WorkflowIDReusePolicy
 from temporalio.exceptions import WorkflowAlreadyStartedError
+from temporalio.service import RPCError, RPCStatusCode
 
 from backend.database import get_session_maker
 from backend.settings import get_settings
@@ -58,6 +59,22 @@ async def deliver_intent(client: Client, intent: tuple[int, str, str, str, dict 
         await client.get_workflow_handle(wid).signal(
             IncidentWorkflow.acknowledge_review
         )
+    elif kind == "OPERATOR_HANDOFF":
+        handle = client.get_workflow_handle(wid)
+        try:
+            await handle.signal(IncidentWorkflow.acknowledge_review)
+        except RPCError as exc:
+            if exc.status != RPCStatusCode.NOT_FOUND:
+                raise
+            # A concurrent abstention or lost signal acknowledgement can leave a closed workflow.
+            execution = await handle.describe()
+            if (
+                execution.id != wid
+                or execution.workflow_type != "IncidentWorkflow"
+                or execution.status != WorkflowExecutionStatus.COMPLETED
+                or await client.get_workflow_handle(wid, run_id=execution.run_id).result() != "NEEDS_REVIEW"
+            ):
+                raise
     elif kind == "PLAN_DECIDED":
         if (
             not isinstance(payload, dict)

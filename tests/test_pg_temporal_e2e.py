@@ -28,6 +28,63 @@ from backend.workflows.incident import IncidentWorkflow
 @pytest.mark.integration
 @pytest.mark.pg_e2e
 @pytest.mark.asyncio
+async def test_native_handoff_completes_waiting_workflow_and_retries_safely(native_sessions_fixture, monkeypatch) -> None:
+    from uuid import UUID
+
+    from sqlalchemy import select
+    from backend.database import get_session
+    from backend.models import OutboxEntry
+    from backend.workers.dispatcher import deliver_intent, workflow_id
+
+    settings = get_settings()
+    tenant = f"handoff-{uuid4().hex[:12]}"
+    sessions = native_sessions_fixture
+
+    async def use_store():
+        async with sessions() as session:
+            yield session
+
+    monkeypatch.setitem(app.dependency_overrides, get_session, use_store)
+    monkeypatch.setattr("backend.workers.seed_simulator.get_session_maker", lambda: sessions)
+    monkeypatch.setattr("backend.workflows.activities.get_session_maker", lambda: sessions)
+    await seed(tenant, "checkout")
+    async with await WorkflowEnvironment.start_local(dev_server_startup_timeout=timedelta(seconds=25)) as env:
+        async with Worker(
+            env.client, task_queue=settings.temporal_task_queue, workflows=[IncidentWorkflow],
+            activities=[inspect_incident_read_only, project_incident_status, select_incident_route,
+                        apply_approved_simulator_plan],
+        ):
+            async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+                headers = {"X-Tenant-Id": tenant, "X-OpsBlaze-Token": settings.local_token}
+                admitted = await client.post("/v1/incidents", headers={**headers, "Idempotency-Key": "handoff"},
+                                             json={"target_id": "checkout"})
+                case_id = admitted.raise_for_status().json()["id"]
+                path = f"/v1/incidents/{case_id}"
+                assert await dispatch_once(env.client, sessions, tenant_filter=tenant)
+                async with asyncio.timeout(25):
+                    while True:
+                        row = (await client.get(path, headers=headers)).raise_for_status().json()
+                        if row["status_projection"] == "AWAITING_APPROVAL":
+                            break
+                        await asyncio.sleep(0.1)
+                handoff = await client.post(path + "/handoff", headers={**headers, "If-Match": str(row["status_version"])},
+                                             json={"reason_code": "LOW_CONFIDENCE"})
+                assert handoff.status_code == 202 and len(handoff.json()["evidence_ids"]) == 2
+                assert await dispatch_once(env.client, sessions, tenant_filter=tenant)
+                handle = env.client.get_workflow_handle(workflow_id(tenant, UUID(case_id)))
+                assert await asyncio.wait_for(handle.result(), timeout=20) == "NEEDS_REVIEW"
+                assert (await client.get(path + "/effects", headers=headers)).raise_for_status().json() == []
+                async with sessions() as session:
+                    delivered = await session.scalar(select(OutboxEntry).where(
+                        OutboxEntry.incident_id == UUID(case_id), OutboxEntry.kind == "OPERATOR_HANDOFF",
+                    ))
+                    assert delivered.delivered_at is not None
+                await deliver_intent(env.client, (delivered.id, tenant, case_id, "OPERATOR_HANDOFF", delivered.payload))
+
+
+@pytest.mark.integration
+@pytest.mark.pg_e2e
+@pytest.mark.asyncio
 async def test_postgres_temporal_simulator_recovery() -> None:
     settings = get_settings()
     assert settings.database_url.startswith("postgresql+asyncpg:")
