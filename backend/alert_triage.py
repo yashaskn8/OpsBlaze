@@ -17,7 +17,7 @@ from backend.prometheus_alerts import MAX_ALERTS, latest_snapshot, strict_json_l
 
 MAX_TURNS = 4
 METRIC_STATES = ("BREACHED", "WITHIN_THRESHOLD", "NO_DATA", "UNAVAILABLE")
-SIGNAL_NAMES = ("latency", "errors", "traffic", "saturation", "loki_errors")
+SIGNAL_NAMES = ("latency", "errors", "traffic", "saturation", "loki_errors", "slo_burn")
 MAX_OUTPUT_TOKENS = 512
 MAX_RESPONSE_BYTES = 256 * 1024
 STATES = ("firing", "pending")
