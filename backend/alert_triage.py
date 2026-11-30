@@ -15,6 +15,8 @@ import httpx
 from backend.prometheus_alerts import MAX_ALERTS, latest_snapshot
 
 MAX_TURNS = 4
+METRIC_STATES = ("BREACHED", "WITHIN_THRESHOLD", "NO_DATA", "UNAVAILABLE")
+SIGNAL_NAMES = ("latency", "errors", "traffic", "saturation")
 MAX_OUTPUT_TOKENS = 512
 MAX_RESPONSE_BYTES = 256 * 1024
 STATES = ("firing", "pending")
@@ -38,6 +40,36 @@ def aggregate(report):
         counts[row["state"]][severity] += 1
     return {state: {"total": sum(c.values()), "severity_counts": {s: c[s] for s in SEVERITIES}}
             for state, c in counts.items()}
+
+
+def metric_context(report):
+    """Project anonymous counts and signal states, never service names or queries."""
+    if "service_evidence" not in report:
+        return None
+    evidence = report["service_evidence"]
+    if not isinstance(evidence, dict) or evidence.get("version") != 1:
+        raise ValueError("invalid service evidence")
+    services = evidence.get("services")
+    if not isinstance(services, dict) or not 1 <= len(services) <= 8:
+        raise ValueError("invalid service groups")
+    result = []
+    for name in sorted(services):
+        group = services[name]
+        if not isinstance(group, dict):
+            raise ValueError("invalid service group")
+        counts = {state: group.get(state) for state in STATES}
+        if any(type(v) is not int or not 0 <= v <= MAX_ALERTS for v in counts.values()):
+            raise ValueError("invalid group counts")
+        signals = group.get("signals")
+        if not isinstance(signals, dict) or not signals or not set(signals) <= set(SIGNAL_NAMES):
+            raise ValueError("invalid signal names")
+        states = {}
+        for signal, item in signals.items():
+            if not isinstance(item, dict) or item.get("state") not in METRIC_STATES:
+                raise ValueError("invalid metric state")
+            states[signal] = item["state"]
+        result.append({"group": len(result) + 1, **counts, "signals": states})
+    return result
 
 
 def reference_decision(counts):
@@ -92,6 +124,18 @@ def validate_finish(args, seen, counts):
 
 async def investigate(report, model, ask):
     counts = aggregate(report)
+    signals = metric_context(report)
+    tools = TOOLS
+    instructions = INSTRUCTIONS
+    turns = MAX_TURNS
+    if signals is not None:
+        tools = [*TOOLS[:-1], tool("inspect_signals", "Read anonymous service metric threshold states.", {}),
+                 tool("finish", "Submit evidence-backed recommendation for human review, not recovery.",
+                      {"decision": {"type": "string", "enum": ["REVIEW_FIRING", "REVIEW_PENDING", "NO_ACTIVE_ALERTS", "ABSTAIN"]},
+                       "evidence": {"type": "array", "items": {"type": "string", "enum": ["overview", *STATES, "signals"]}}})]
+        instructions += (" Inspect signals after overview before finishing. Cite signals. Metric states show "
+                         "configured threshold comparisons, not root cause or service health.")
+        turns += 1
     digest = hashlib.sha256(json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
     history = [{"role": "user", "content": "Triage the recorded monitoring observation using the available tools."}]
     seen, calls, trace = set(), set(), []
@@ -103,10 +147,10 @@ async def investigate(report, model, ask):
               "trace": trace, "usage": usage, "usage_complete": True}
     try:
         async with asyncio.timeout(45):
-            for _ in range(MAX_TURNS):
+            for _ in range(turns):
                 result["usage_complete"] = False
-                response = await ask({"model": model, "instructions": INSTRUCTIONS, "input": history,
-                                      "tools": TOOLS, "tool_choice": "required", "parallel_tool_calls": False,
+                response = await ask({"model": model, "instructions": instructions, "input": history,
+                                      "tools": tools, "tool_choice": "required", "parallel_tool_calls": False,
                                       "max_output_tokens": MAX_OUTPUT_TOKENS, "store": False,
                                       "include": ["reasoning.encrypted_content"]})
                 stats = response.get("usage")
@@ -138,8 +182,12 @@ async def investigate(report, model, ask):
                       and "overview" in seen and args["state"] not in seen):
                     ref = args["state"]
                     data = counts[ref]
+                elif name == "inspect_signals" and signals is not None and not args and "overview" in seen and "signals" not in seen:
+                    ref, data = "signals", signals
                 elif name == "finish":
                     validate_finish(args, seen, counts)
+                    if signals is not None and args["decision"] != "ABSTAIN" and "signals" not in args["evidence"]:
+                        raise ValueError("metric evidence required")
                     trace.append({"tool": name, "evidence": args["evidence"]})
                     result.update(decision=args["decision"], evidence=args["evidence"], status="COMPLETED",
                                   reference_agreement=args["decision"] == result["reference_decision"])
