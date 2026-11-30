@@ -1,4 +1,6 @@
 // Read-only operations HTTP contracts; auth headers belong to the caller.
+import { apiFetch } from "./transport.ts";
+
 export type Incident = {
   id: string;
   target_id: string;
@@ -137,7 +139,7 @@ export async function finishReview(
 }
 
 async function readJson<T>(path: string, headers: Record<string, string>, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(path, signal ? { headers, signal } : { headers });
+  const response = await apiFetch(path, signal ? { headers, signal } : { headers });
   const body: unknown = await response.json();
   if (!response.ok) throw new Error(detail(body));
   return body as T;
@@ -151,7 +153,7 @@ export async function fetchInvestigation(
   incidentId: string, headers: Record<string, string>, signal: AbortSignal,
 ): Promise<Investigation> {
   const path = `/v1/incidents/${encodeURIComponent(incidentId)}/investigation`;
-  const response = await fetch(path, { headers, signal });
+  const response = await apiFetch(path, { headers, signal });
   const body: unknown = await response.json();
   if (!response.ok) throw new Error(detail(body));
   const report = body as Investigation;
@@ -215,7 +217,7 @@ export async function handoffIncident(
   headers: Record<string, string>,
   signal?: AbortSignal,
 ): Promise<Incident & { reason_code: HandoffReasonCode; next_steps: string[]; evidence_ids: string[] }> {
-  const response = await fetch(`/v1/incidents/${encodeURIComponent(incidentId)}/handoff`, {
+  const response = await apiFetch(`/v1/incidents/${encodeURIComponent(incidentId)}/handoff`, {
     method: "POST",
     ...(signal ? { signal } : {}),
     headers: {
