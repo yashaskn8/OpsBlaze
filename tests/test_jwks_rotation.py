@@ -6,11 +6,11 @@ from uuid import uuid4
 import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
-from jwt import PyJWKClient
 from jwt.algorithms import RSAAlgorithm
 
 from backend.auth import jwks_client, verify_bearer
 from backend.security.idp_events import verify_identity_event
+from backend.security.jwks import BoundedJWKClient
 from backend.settings import Settings
 
 SETTINGS = Settings(
@@ -38,7 +38,7 @@ def test_pinned_jwks_refreshes_on_new_key_id_and_rejects_forged_kid(monkeypatch)
         key = private_one if state["current"] == 1 else private_two
         return {"keys": [key_payload(key, f"rotation-{state['current']}")]}
 
-    monkeypatch.setattr(PyJWKClient, "fetch_data", fake_jwks)
+    monkeypatch.setattr(BoundedJWKClient, "fetch_data", fake_jwks)
     jwks_client.cache_clear()
     try:
         now = int(time.time())
