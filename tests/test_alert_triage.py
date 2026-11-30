@@ -223,3 +223,16 @@ def test_log_metric_is_available_to_agent_without_raw_labels():
     assert result['decision'] == 'REVIEW_METRICS' and result['status'] == 'COMPLETED'
     assert 'loki_errors' in requests[-1] and 'SECRET QUERY' not in requests[-1]
     assert '123' not in requests[-1]
+
+
+def test_slo_burn_triggers_review_without_exposing_error_budget_values():
+    report = snapshot()
+    report['alerts'] = []
+    report['service_evidence'] = {'version': 1, 'services': {'private': {'firing': 0, 'pending': 0,
+        'signals': {'slo_burn': {'state': 'BREACHED', 'objective': 0.991234, 'windows': {'private': 'SECRET'}}}}}}
+    requests = []
+    result = asyncio.run(investigate(report, 'test-model', fake(iter([
+        ('overview', {}, '1'), ('inspect_signals', {}, '2'),
+        ('finish', {'decision': 'REVIEW_METRICS', 'evidence': ['overview', 'signals']}, '3')]), requests)))
+    assert result['decision'] == 'REVIEW_METRICS' and result['status'] == 'COMPLETED'
+    assert 'slo_burn' in requests[-1] and 'SECRET' not in requests[-1] and '0.991234' not in requests[-1]
