@@ -156,3 +156,58 @@ def test_cli_persists_only_success_and_latest_is_offline(server, tmp_path, monke
     assert main() == 0
     assert json.loads(capsys.readouterr().out) == first
     assert len(instance.paths) == 2
+
+
+
+@pytest.mark.parametrize('raw', ['{"status":"error","status":"success"}', '{"x":NaN}', '{"x":1e999}', '[' * 65 + ']' * 65])
+def test_strict_json_rejects_ambiguous_and_deep_payloads(raw):
+    from backend.prometheus_alerts import strict_json_loads
+
+    with pytest.raises(ValueError):
+        strict_json_loads(raw)
+
+
+def test_journal_rejects_links_and_unsafe_permissions(tmp_path):
+    import os
+    from backend.prometheus_alerts import latest_snapshot, record_snapshot
+
+    path = tmp_path / 'journal.db'
+    record_snapshot(str(path), 'monitor', {'alerts': []})
+    if os.name == 'posix':
+        path.chmod(0o644)
+        with pytest.raises(ValueError, match='private'):
+            latest_snapshot(str(path), 'monitor')
+        path.chmod(0o600)
+        alias = tmp_path / 'alias.db'
+        alias.symlink_to(path)
+        with pytest.raises(ValueError, match='regular file'):
+            latest_snapshot(str(alias), 'monitor')
+        alias.unlink()
+    alias = tmp_path / 'hardlink.db'
+    os.link(path, alias)
+    with pytest.raises(ValueError, match='extra links'):
+        record_snapshot(str(path), 'monitor', {'alerts': []})
+
+
+def test_journal_size_limit_on_write_and_read(tmp_path):
+    import sqlite3
+    from backend.prometheus_alerts import MAX_JOURNAL_BYTES, latest_snapshot, record_snapshot
+
+    path = str(tmp_path / 'journal.db')
+    with pytest.raises(ValueError, match='size limit'):
+        record_snapshot(path, 'monitor', {'oversized': 'x' * MAX_JOURNAL_BYTES})
+    assert not (tmp_path / 'journal.db').exists()
+    record_snapshot(path, 'monitor', {'alerts': []})
+    with sqlite3.connect(path) as conn:
+        conn.execute('UPDATE alert_snapshots SET body = ?', ('x' * (MAX_JOURNAL_BYTES + 1),))
+    with pytest.raises(ValueError, match='oversized'):
+        latest_snapshot(path, 'monitor')
+
+
+def test_read_only_journal_missing_does_not_create_file(tmp_path):
+    from backend.prometheus_alerts import latest_snapshot
+
+    path = tmp_path / 'missing.db'
+    with pytest.raises(ValueError, match='not found'):
+        latest_snapshot(str(path), 'monitor')
+    assert not path.exists()
