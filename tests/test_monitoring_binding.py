@@ -39,3 +39,17 @@ def test_approved_source():
 def test_unapproved_source(record, tenant, source, pin):
     with pytest.raises(ValueError, match="invalid monitoring identifier|not approved"):
         require_binding(record, tenant, source, pin)
+
+
+@pytest.mark.parametrize("evidence", [None, {}, {"config_sha256": "b" * 64}, {"config_sha256": True}])
+def test_collected_config_must_match_approved_pin(evidence):
+    from backend.monitoring_binding import require_observation_config
+
+    with pytest.raises(ValueError, match="does not match approved"):
+        require_observation_config({"service_evidence": evidence}, "a" * 64)
+
+
+def test_matching_collected_config():
+    from backend.monitoring_binding import require_observation_config
+
+    require_observation_config({"service_evidence": {"config_sha256": "a" * 64}}, "a" * 64)
