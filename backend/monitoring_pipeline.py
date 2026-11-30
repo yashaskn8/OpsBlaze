@@ -11,6 +11,7 @@ import sys
 import httpx
 from sqlalchemy.exc import SQLAlchemyError
 
+from backend.monitoring_binding import config_pin
 from backend.monitoring_projection import identifier, snapshot_digest
 
 
@@ -62,6 +63,12 @@ async def run_cycle(args):
         raise ValueError("provider credential required")
 
     async def collect(settings):
+        if tenant is not None:
+            from backend.database import get_session_maker
+            from backend.monitoring_store import check_source
+
+            async with get_session_maker()() as session:
+                await check_source(session, tenant, settings["source_id"], config_pin(settings))
         return await collect_evidence(settings, token=os.getenv("OPSBLAZE_PROMETHEUS_TOKEN"),
                                       loki_token=os.getenv("OPSBLAZE_LOKI_TOKEN"),
                                       allow_loopback_http=args.allow_loopback_http)
