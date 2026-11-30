@@ -109,3 +109,59 @@ def test_reject_multiseries_and_warnings():
     with pytest.raises(ValueError):
         parse_value({'status': 'success', 'warnings': ['partial'], 'data': {'resultType': 'vector', 'result': []}}, 10)
     assert parse_value({'status': 'success', 'data': {'resultType': 'scalar', 'result': [10, '0.5']}}, 10) == 0.5
+
+
+def test_loki_metric_integration_and_separate_tenant_header(monitor):
+    from datetime import datetime
+
+    class LokiHandler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            url = urlsplit(self.path)
+            self.server.requests.append((url.path, self.headers.get('X-Scope-OrgID'), self.headers.get('Authorization')))
+            params = parse_qs(url.query)
+            stamp = datetime.fromisoformat(params['time'][0]).timestamp()
+            body = {'status': 'success', 'data': {'resultType': 'vector', 'result': [
+                {'metric': {'private': 'PRIVATE LOG LABEL'}, 'value': [stamp, '12']}]}}
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(json.dumps(body).encode())
+
+        def log_message(self, *_args):
+            pass
+
+    loki = ThreadingHTTPServer(('127.0.0.1', 0), LokiHandler)
+    loki.requests = []
+    thread = Thread(target=loki.serve_forever, daemon=True)
+    thread.start()
+    try:
+        _, url = monitor
+        c = config(url)
+        c['loki'] = {'base_url': f'http://127.0.0.1:{loki.server_port}', 'tenant_id': 'customer-a'}
+        c['services']['checkout']['loki_errors'] = {'query': 'count_metric', 'threshold': 5, 'direction': 'above'}
+        report = asyncio.run(collect_evidence(c, allow_loopback_http=True))
+        signal = report['service_evidence']['services']['checkout']['signals']['loki_errors']
+        assert signal['source'] == 'loki' and signal['state'] == 'BREACHED' and signal['value'] == 12
+        assert loki.requests == [('/loki/api/v1/query', 'customer-a', None)]
+        assert 'PRIVATE LOG LABEL' not in json.dumps(report) and 'count_metric' not in json.dumps(report)
+        with pytest.raises(ValueError, match='Loki bearer credentials require HTTPS'):
+            asyncio.run(collect_evidence(c, loki_token='fixture-only', allow_loopback_http=True))
+        assert len(loki.requests) == 1
+    finally:
+        loki.shutdown()
+        thread.join()
+        loki.server_close()
+
+
+def test_loki_config_rejects_cross_tenant_and_unconfigured_signal():
+    c = config('https://example.org')
+    c['services']['checkout']['loki_errors'] = {'query': 'count_metric', 'threshold': 5, 'direction': 'above'}
+    with pytest.raises(ValueError, match='requires Loki'):
+        validate_config(c)
+    c['loki'] = {'base_url': 'https://logs.example.org', 'tenant_id': 'a|b'}
+    with pytest.raises(ValueError, match='one tenant only'):
+        validate_config(c)
+
+
+def test_raw_log_stream_is_not_accepted_as_numeric_evidence():
+    with pytest.raises(ValueError, match='unsupported result type'):
+        parse_value({'status': 'success', 'data': {'resultType': 'streams', 'result': []}}, 10)
