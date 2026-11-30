@@ -58,6 +58,22 @@ try {
     });
     assert.equal(response.status(), 200);
     assert.ok((await response.json()).some(row => row.target_id === target), "admission must reach the database");
+    await page.getByRole("button", { name: "Load from server" }).press("Enter");
+    await page.getByRole("button", { name: /citation-fixture/ }).press("Enter");
+    const hypotheses = page.getByRole("list", { name: "Competing hypotheses", exact: true });
+    await hypotheses.waitFor();
+    assert.match(await hypotheses.innerText(), /No simulator fault observed · supported/);
+    assert.match(await hypotheses.innerText(), /Simulator target may be unhealthy · refuted/);
+    for (const citation of ["Supporting evidence 1 for No simulator fault observed",
+      "Counterevidence 1 for Simulator target may be unhealthy"]) {
+      const link = hypotheses.getByRole("link", { name: citation, exact: true });
+      const destination = await link.getAttribute("href");
+      assert.match(destination, /^#investigation-/);
+      await link.press("Enter");
+      await page.waitForFunction(id => document.activeElement?.id === id, destination.slice(1));
+      assert.match(await page.locator(destination).innerText(), /simulator\.health.*VALID[\s\S]*"healthy":true/);
+    }
+    console.log(`${width}px hypothesis citations: keyboard reveals scoped evidence and moves focus`);
     for (const [link, title] of workspaces) {
       const nav = page.getByRole("navigation", { name: "Workbench sections" }).getByRole("link", { name: link, exact: true });
       await nav.focus();

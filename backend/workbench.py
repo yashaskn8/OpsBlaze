@@ -15,10 +15,33 @@ from backend.services import find_incident
 
 STEP_LIMIT = 20
 LAB_CAUSES = ("simulated_target_unhealthy", "no_simulated_fault")
+HYPOTHESIS_CAUSES = (*LAB_CAUSES, "source_unavailable", "transient_or_version_drift")
+HYPOTHESIS_STATUSES = ("SUPPORTED", "CANDIDATE", "REFUTED")
 ADVISORY_FALLBACK_REASONS = {
     "FAILED": {"UNCONFIRMED", "PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT", "INVALID_RESPONSE", "BUDGET_EXCEEDED"},
     "SKIPPED": {"BUDGET_DENIED", "DISABLED", "CONTEXT_UNAVAILABLE"},
 }
+
+
+def project_hypotheses(values: object, scoped_ids: set[UUID]) -> tuple[list[dict], bool]:
+    if not isinstance(values, list):
+        return [], False
+    hypotheses = {}
+    incomplete = False
+    for value in values[:len(HYPOTHESIS_CAUSES)]:
+        if not isinstance(value, dict):
+            continue
+        cause, status = value.get("cause"), value.get("status")
+        if cause not in HYPOTHESIS_CAUSES or status not in HYPOTHESIS_STATUSES or cause in hypotheses:
+            continue
+        hypothesis = {"cause": cause, "status": status}
+        for field in ("supporting_evidence_ids", "counter_evidence_ids"):
+            candidates, truncated, valid = bounded_evidence_refs(value.get(field), MAX_EVIDENCE_REFS)
+            parsed = [reference_uuid(item) for item in candidates]
+            hypothesis[field] = list(dict.fromkeys(str(item) for item in parsed if item in scoped_ids))
+            incomplete |= truncated or not valid or any(item not in scoped_ids for item in parsed)
+        hypotheses[cause] = hypothesis
+    return list(hypotheses.values()), incomplete
 
 
 async def read_investigation(
@@ -35,9 +58,10 @@ async def read_investigation(
         HypothesisStep.incident_id == incident.id,
     ).order_by(HypothesisStep.step_no.desc()).limit(STEP_LIMIT + 1))).all()
     steps = []
+    visible_rows = list(reversed(rows[:STEP_LIMIT]))
     remaining = MAX_EVIDENCE_REFS
     evidence_ids = set()
-    for row in reversed(rows[:STEP_LIMIT]):
+    for row in visible_rows:
         candidates, truncated, valid = bounded_evidence_refs(row.evidence_ids, remaining)
         remaining -= len(candidates)
         parsed = [reference_uuid(item) for item in candidates]
@@ -61,10 +85,12 @@ async def read_investigation(
                      **evidence_display(row)}
             for row in evidence_rows
         }
-    for step in steps:
+    for row, step in zip(visible_rows, steps, strict=True):
         refs = step.pop("evidence_ids")
-        step["evidence"] = [evidence[item] for item in refs if item in evidence]
-        step["incomplete_evidence"] |= any(item not in evidence for item in refs)
+        scoped = {item: evidence[item] for item in refs if item in evidence}
+        step["evidence"] = list(scoped.values())
+        step["competing_hypotheses"], incomplete = project_hypotheses(row.competing_hypotheses, set(scoped))
+        step["incomplete_evidence"] |= incomplete or len(scoped) != len(refs)
 
     assessment = (await session.execute(select(
         DecisionAssessment.reason, DecisionAssessment.outcome, DecisionAssessment.step_no,

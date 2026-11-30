@@ -21,12 +21,21 @@ async def serve() -> None:
             OPSBLAZE_ENVIRONMENT="development", OPSBLAZE_AI_ADVISORY_ENABLED="false",
         )
         from backend.community import workbench_application
-        from backend.database import get_engine
-        from backend.models import Base
+        from backend.database import get_engine, get_session_maker
+        from backend.investigator.baseline import inspect
+        from backend.models import Base, SimulatorTarget
+        from backend.schemas import IncidentCreate
+        from backend.services import admit_incident
 
         engine = get_engine()
         async with engine.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
+        sessions = get_session_maker()
+        async with sessions.begin() as session:
+            session.add(SimulatorTarget(tenant_id="demo", target_id="citation-fixture", healthy=True, version=1))
+        async with sessions() as session:
+            incident = await admit_incident(session, "demo", "citation-fixture", IncidentCreate(target_id="citation-fixture"))
+        await inspect(sessions, "demo", incident.id, allow_memory=False)
         sock.bind(("127.0.0.1", 0))
         app = workbench_application(root / "frontend/dist")
         server = uvicorn.Server(uvicorn.Config(app, log_level="warning", proxy_headers=False))
