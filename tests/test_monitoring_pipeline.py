@@ -83,3 +83,42 @@ def test_failed_triage_retained_but_not_success(tmp_path):
     call, events = exercise(tmp_path, status="FAILED_CLOSED")
     result = asyncio.run(call)
     assert events[-1] == "publish" and exit_code(result) == 1
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_optional_database_publication_precedes_report(tmp_path, fail):
+    events = []
+    observation = {"alerts": [], "service_evidence": {"services": {"checkout": {
+        "signals": {"latency": {"state": "WITHIN_THRESHOLD"}}}}}}
+
+    async def collect(_config):
+        events.append("collect")
+        return observation
+
+    def record(_journal, _source, report):
+        events.append("journal")
+        return snapshot_digest(report)
+
+    async def review(report):
+        events.append("review")
+        return {"snapshot_sha256": snapshot_digest(report), "status": "COMPLETED"}
+
+    async def persist(report, cycle):
+        events.append("postgres")
+        assert cycle["snapshot_sha256"] == snapshot_digest(report)
+        if fail:
+            raise OSError("database unavailable")
+
+    def publish(_path, result):
+        events.append("publish")
+        assert result["postgres_persisted"] is True
+
+    call = execute_cycle({"source_id": "monitor"}, "journal", tmp_path / "report.json",
+                         collect=collect, record=record, review=review, publish=publish, persist=persist)
+    if fail:
+        with pytest.raises(OSError):
+            asyncio.run(call)
+        assert events == ["collect", "journal", "review", "postgres"]
+    else:
+        assert asyncio.run(call)["postgres_persisted"] is True
+        assert events == ["collect", "journal", "review", "postgres", "publish"]
