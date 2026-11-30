@@ -20,7 +20,11 @@ REQUIRED = (
     "Attested release candidate (NO deployment)",
     "Clean runner installation and simulator recovery",
 )
-FIELDS = "databaseId,headSha,headBranch,event,status,conclusion,url,workflowName"
+FIELDS = "databaseId,headSha,headBranch,event,status,conclusion,url,workflowName,attempt,workflowDatabaseId"
+
+
+def positive_int(value):
+    return type(value) is int and value > 0
 
 
 def gh_json(*args):
@@ -31,10 +35,11 @@ def gh_json(*args):
 
 
 def validate_run(run, commit):
-    if (not isinstance(run, dict) or run.get("headSha") != commit
+    if (not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit)
+            or not isinstance(run, dict) or run.get("headSha") != commit
             or run.get("headBranch") != "main" or run.get("workflowName") != WORKFLOW
             or run.get("event") not in {"push", "workflow_dispatch"}
-            or type(run.get("databaseId")) is not int or run["databaseId"] <= 0
+            or not all(positive_int(run.get(field)) for field in ("databaseId", "attempt", "workflowDatabaseId"))
             or run.get("url") != f"https://github.com/{REPO}/actions/runs/{run['databaseId']}"):
         raise ValueError("workflow run does not match requested main commit")
 
@@ -45,12 +50,15 @@ def summarize(run, commit):
     if not isinstance(jobs, list):
         raise ValueError("missing workflow jobs")
     found = {}
+    job_ids = set()
     for job in jobs:
         if not isinstance(job, dict) or not isinstance(job.get("name"), str):
             raise ValueError("invalid workflow job")
         name = job["name"]
-        if name in found:
-            raise ValueError("duplicate workflow job")
+        job_id = job.get("databaseId")
+        if not positive_int(job_id) or job_id in job_ids or name in found:
+            raise ValueError("invalid or duplicate workflow job identity")
+        job_ids.add(job_id)
         found[name] = job
     checks = {}
     for name in REQUIRED:
@@ -61,13 +69,11 @@ def summarize(run, commit):
         complete = job.get("status") == "completed"
         passed = complete and job.get("conclusion") == "success"
         state = "PASSED" if passed else "FAILED" if complete else "PENDING"
-        checks[name] = {"state": state}
-        job_id = job.get("databaseId")
-        if type(job_id) is int and job_id > 0:
-            checks[name]["job_id"] = job_id
+        checks[name] = {"state": state, "job_id": job["databaseId"]}
     passed = (run.get("status") == "completed" and run.get("conclusion") == "success"
               and all(check["state"] == "PASSED" for check in checks.values()))
     return {"source_commit": commit, "run_id": run["databaseId"], "run_url": run["url"],
+            "run_attempt": run["attempt"], "workflow_id": run["workflowDatabaseId"],
             "state": "LAB_CI_PASSED" if passed else "LAB_CI_UNVERIFIED_OR_FAILED",
             "jobs": checks, "enterprise_qualified": False}
 
@@ -87,8 +93,8 @@ def inspect(commit):
     validate_run(chosen, commit)
     detail = gh_json("run", "view", str(chosen["databaseId"]), "--json", FIELDS + ",jobs")
     validate_run(detail, commit)
-    if detail["databaseId"] != chosen["databaseId"]:
-        raise ValueError("workflow run identity changed")
+    if any(detail[field] != chosen[field] for field in ("databaseId", "attempt", "workflowDatabaseId")):
+        raise ValueError("workflow run identity or attempt changed")
     return summarize(detail, commit)
 
 
