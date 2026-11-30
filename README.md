@@ -794,3 +794,27 @@ Tests exercise an actual local HTTP server with controlled responses;
 they do not certify a live Prometheus deployment. The API contract is
 documented at https://prometheus.io/docs/prometheus/latest/querying/api/#alerts.
 
+
+
+### Durable alert journal and read-only agent triage
+
+Run the collector from an authorized operator account, using a private directory and one source ID per configured Prometheus instance:
+
+```bash
+python -m backend.prometheus_alerts --base-url https://prometheus.example.org --journal alerts.db --source-id checkout-monitor
+python -m backend.prometheus_alerts --journal alerts.db --source-id checkout-monitor --latest
+```
+
+The journal keeps up to 100 successful snapshots per source, deduplicates exact snapshot content, and checks the stored digest when reading. It is a local SQLite store, not the tenant-scoped PostgreSQL incident store. It requires a trusted local operator and private filesystem permissions; a source ID is not an authorization boundary. An older snapshot is not current telemetry or proof of recovery.
+
+The optional operator triage command consumes the latest recorded observation and invokes the Responses API only with explicit provider opt-in. Configure an approved model and API credential through your organization's secret manager. Do not use real customer data without approval. Even aggregate counts may be sensitive.
+
+```bash
+python -m backend.alert_triage --journal alerts.db --source-id checkout-monitor --model YOUR_APPROVED_MODEL --allow-provider --output triage.json
+```
+
+The model selects among three strict tools (overview, state-specific severity counts, final review recommendation). Only aggregate numeric counts and fixed state/severity names enter model-facing tool results; original labels, alert annotations, customer identifiers, credentials and snapshot metadata are not sent. The application validates citations against observed tool results, requires supporting counts for a recommendation, rejects unexpected tools and duplicate calls, and defaults to abstention on failure. There are at most four requests, 512 output tokens per request, a 45-second overall deadline, and bounded response bytes. The report records observed time, a digest of the input snapshot, the selected model, actual provider-reported usage when available, and tool trace. The local output file is published without replacing an existing file; use a private directory on a filesystem supporting hard links. The provider is instructed not to store responses; verify organizational retention controls separately.
+
+This is a deliberately narrow monitoring triage workflow, not root-cause inference, a validated model improvement, a durable Temporal agent checkpoint, or a real recovery adapter. It does not create simulator incidents, invoke external infrastructure actions, or authorize a recovery. No model is needed to interpret the counts manually. Production credential verification, a tenant-scoped durable external incident lifecycle and live-model evaluations remain open.
+
+Verification: `python -m pytest -q tests/test_prometheus_alerts.py tests/test_alert_triage.py`. The tests use a local HTTP server for collection, an actual SQLite journal, a scripted model transport for tool behavior, and an HTTP transport fixture for the provider contract. Live model behavior and customer deployment require separately authorized qualification.
