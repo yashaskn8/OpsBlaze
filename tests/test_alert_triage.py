@@ -7,6 +7,13 @@ import pytest
 from backend.alert_triage import investigate, aggregate
 
 
+def metric(state, *, source="prometheus", value=None):
+    if value is None and state in ("BREACHED", "WITHIN_THRESHOLD"):
+        value = 12 if state == "BREACHED" else 5
+    return {"state": state, "source": source, "value": value,
+            "threshold": 5, "direction": "above", "query_sha256": "a" * 64}
+
+
 def snapshot():
     return {"schema_version": 1, "source": "prometheus_active_alerts", "observed_at": datetime.now(timezone.utc).isoformat(),
             "alerts": [{"state": "firing", "labels": {"severity": "critical", "service": "PRIVATE CUSTOMER"}},
@@ -147,13 +154,13 @@ def test_provider_failure_has_no_agreement_or_complete_usage_claim():
 def test_model_receives_anonymous_service_evidence_and_must_cite_it():
     report = snapshot()
     report['service_evidence'] = {'version': 1, 'unmatched_alerts': 1, 'services': {'PRIVATE CUSTOMER': {
-        'firing': 1, 'pending': 0, 'signals': {'latency': {'state': 'BREACHED', 'query_sha256': 'PRIVATE QUERY'}}}}}
+        'firing': 1, 'pending': 0, 'signals': {'latency': metric('BREACHED')}}}}
     requests = []
     result = asyncio.run(investigate(report, 'test-model', fake(iter([
         ('overview', {}, '1'), ('inspect_signals', {}, '2'), ('inspect_state', {'state': 'firing'}, '3'),
         ('finish', {'decision': 'REVIEW_FIRING', 'evidence': ['overview', 'signals', 'firing']}, '4')]), requests)))
     assert result['status'] == 'COMPLETED' and 'signals' in result['evidence']
-    assert all('PRIVATE CUSTOMER' not in r and 'PRIVATE QUERY' not in r for r in requests)
+    assert all('PRIVATE CUSTOMER' not in r and 'a' * 64 not in r for r in requests)
     assert 'BREACHED' in requests[-1]
     result = asyncio.run(investigate(report, 'test-model', fake(iter([
         ('overview', {}, '1'), ('inspect_state', {'state': 'firing'}, '2'),
@@ -169,7 +176,7 @@ def test_metric_only_decisions(state, decision):
     report = snapshot()
     report["alerts"] = []
     report["service_evidence"] = {"version": 1, "unmatched_alerts": 0, "services": {"checkout": {
-        "firing": 0, "pending": 0, "signals": {"latency": {"state": state}}}}}
+        "firing": 0, "pending": 0, "signals": {"latency": metric(state)}}}}
     def ask_for(choice):
         return fake(iter([("overview", {}, "1"), ("inspect_signals", {}, "2"),
                           ("finish", {"decision": choice, "evidence": ["overview", "signals"]}, "3")]), [])
@@ -215,27 +222,35 @@ def test_log_metric_is_available_to_agent_without_raw_labels():
     report = snapshot()
     report['alerts'] = []
     report['service_evidence'] = {'version': 1, 'unmatched_alerts': 0, 'services': {'private': {'firing': 0, 'pending': 0,
-        'signals': {'loki_errors': {'state': 'BREACHED', 'value': 123, 'query_sha256': 'SECRET QUERY'}}}}}
+        'signals': {'loki_errors': metric('BREACHED', source='loki', value=123)}}}}
     requests = []
     result = asyncio.run(investigate(report, 'test-model', fake(iter([
         ('overview', {}, '1'), ('inspect_signals', {}, '2'),
         ('finish', {'decision': 'REVIEW_METRICS', 'evidence': ['overview', 'signals']}, '3')]), requests)))
     assert result['decision'] == 'REVIEW_METRICS' and result['status'] == 'COMPLETED'
-    assert 'loki_errors' in requests[-1] and 'SECRET QUERY' not in requests[-1]
+    assert 'loki_errors' in requests[-1] and 'a' * 64 not in requests[-1]
     assert '123' not in requests[-1]
 
 
 def test_slo_burn_triggers_review_without_exposing_error_budget_values():
     report = snapshot()
     report['alerts'] = []
+    from backend.operational_review import BURN_WINDOWS, evaluate_slo
+
+    objective = 0.991234
+    observations = {}
+    for name, rate in BURN_WINDOWS.items():
+        threshold = (1 - objective) * rate
+        observations[name] = {**metric("BREACHED", value=0.8), "threshold": threshold}
+    slo = evaluate_slo(objective, observations)
     report['service_evidence'] = {'version': 1, 'unmatched_alerts': 0, 'services': {'private': {'firing': 0, 'pending': 0,
-        'signals': {'slo_burn': {'state': 'BREACHED', 'objective': 0.991234, 'windows': {'private': 'SECRET'}}}}}}
+        'signals': {'slo_burn': slo}}}}
     requests = []
     result = asyncio.run(investigate(report, 'test-model', fake(iter([
         ('overview', {}, '1'), ('inspect_signals', {}, '2'),
         ('finish', {'decision': 'REVIEW_METRICS', 'evidence': ['overview', 'signals']}, '3')]), requests)))
     assert result['decision'] == 'REVIEW_METRICS' and result['status'] == 'COMPLETED'
-    assert 'slo_burn' in requests[-1] and 'SECRET' not in requests[-1] and '0.991234' not in requests[-1]
+    assert 'slo_burn' in requests[-1] and 'a' * 64 not in requests[-1] and '0.991234' not in requests[-1]
 
 
 def test_inconsistent_group_counts_rejected_before_provider_call():
@@ -248,4 +263,18 @@ def test_inconsistent_group_counts_rejected_before_provider_call():
         pytest.fail("inconsistent evidence must not reach provider")
 
     with pytest.raises(ValueError, match="service counts disagree"):
+        asyncio.run(investigate(report, "test-model", forbidden))
+
+
+def test_inconsistent_numeric_metric_rejected_before_provider_call():
+    report = snapshot()
+    report["alerts"] = []
+    report["service_evidence"] = {"version": 1, "unmatched_alerts": 0, "services": {
+        "checkout": {"firing": 0, "pending": 0, "signals": {
+            "latency": metric("WITHIN_THRESHOLD", value=99)}}}}
+
+    async def forbidden(_payload):
+        pytest.fail("invalid metric evidence must not reach provider")
+
+    with pytest.raises(ValueError, match="metric state disagrees"):
         asyncio.run(investigate(report, "test-model", forbidden))
