@@ -3,8 +3,11 @@
 import argparse
 import asyncio
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
+import re
+import sqlite3
 import sys
 from urllib.parse import urlsplit
 
@@ -84,16 +87,91 @@ async def collect(base_url: str, *, token: str | None = None,
             "observed_at": datetime.now(timezone.utc).isoformat(), "alerts": alerts}
 
 
+JOURNAL_RETENTION = 100
+
+
+def _journal_connection(path: str, source_id: str) -> sqlite3.Connection:
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", source_id):
+        raise ValueError("invalid journal source ID")
+    # The operator must choose a private directory. Protect newly created files.
+    try:
+        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        pass
+    else:
+        os.close(fd)
+    connection = sqlite3.connect(path, timeout=5)
+    return connection
+
+
+def record_snapshot(path: str, source_id: str, report: dict) -> str:
+    """Persist a successful observation, not a recovery or alert-resolution event."""
+    body = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    digest = hashlib.sha256(body.encode()).hexdigest()
+    connection = _journal_connection(path, source_id)
+    try:
+        with connection:
+            connection.execute("BEGIN IMMEDIATE")
+            connection.execute("""CREATE TABLE IF NOT EXISTS alert_snapshots (
+                sequence INTEGER PRIMARY KEY, source_id TEXT NOT NULL,
+                digest TEXT NOT NULL, body TEXT NOT NULL,
+                UNIQUE(source_id, digest))""")
+            connection.execute("""CREATE INDEX IF NOT EXISTS ix_alert_snapshot_source_sequence
+                ON alert_snapshots(source_id, sequence DESC)""")
+            connection.execute("""INSERT INTO alert_snapshots(source_id, digest, body)
+                VALUES (?, ?, ?) ON CONFLICT(source_id, digest) DO NOTHING""",
+                (source_id, digest, body))
+            connection.execute("""DELETE FROM alert_snapshots WHERE source_id = ?
+                AND sequence NOT IN (SELECT sequence FROM alert_snapshots
+                WHERE source_id = ? ORDER BY sequence DESC LIMIT ?)""",
+                (source_id, source_id, JOURNAL_RETENTION))
+    finally:
+        connection.close()
+    return digest
+
+
+def latest_snapshot(path: str, source_id: str) -> dict:
+    if not os.path.isfile(path):
+        raise ValueError("journal not found")
+    connection = _journal_connection(path, source_id)
+    try:
+        row = connection.execute("""SELECT digest, body FROM alert_snapshots
+            WHERE source_id = ? ORDER BY sequence DESC LIMIT 1""", (source_id,)).fetchone()
+    finally:
+        connection.close()
+    if row is None:
+        raise ValueError("no observation for configured source")
+    digest, body = row
+    if hashlib.sha256(body.encode()).hexdigest() != digest:
+        raise ValueError("journal snapshot digest mismatch")
+    return json.loads(body)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base-url", required=True)
+    parser.add_argument("--base-url")
     parser.add_argument("--allow-loopback-http", action="store_true")
+    parser.add_argument("--journal", help="private local SQLite journal path")
+    parser.add_argument("--source-id", help="operator-assigned monitoring source identifier")
+    parser.add_argument("--latest", action="store_true", help="read latest recorded observation")
     args = parser.parse_args()
+    if bool(args.journal) != bool(args.source_id):
+        parser.error("--journal and --source-id must be supplied together")
+    if args.latest:
+        if not args.journal or args.base_url or args.allow_loopback_http:
+            parser.error("--latest requires a journal and no network options")
+    elif not args.base_url:
+        parser.error("--base-url is required for collection")
     try:
-        report = asyncio.run(collect(args.base_url, token=os.getenv("OPSBLAZE_PROMETHEUS_TOKEN"),
-                                     allow_loopback_http=args.allow_loopback_http))
-    except (ValueError, TypeError, OverflowError, httpx.HTTPError, TimeoutError):
-        print("Prometheus collection failed; check endpoint, credentials and API response.", file=sys.stderr)
+        if args.latest:
+            report = latest_snapshot(args.journal, args.source_id)
+        else:
+            report = asyncio.run(collect(args.base_url, token=os.getenv("OPSBLAZE_PROMETHEUS_TOKEN"),
+                                         allow_loopback_http=args.allow_loopback_http))
+            if args.journal:
+                record_snapshot(args.journal, args.source_id, report)
+    except (ValueError, TypeError, OverflowError, OSError, sqlite3.Error, httpx.HTTPError, TimeoutError):
+        print("Prometheus observation failed; check endpoint, credentials, API response or journal.", file=sys.stderr)
         return 1
     print(json.dumps(report, ensure_ascii=True, allow_nan=False))
     return 0
