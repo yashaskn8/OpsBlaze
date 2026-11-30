@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime, timedelta, timezone
 import json
 
 import pytest
@@ -7,7 +8,7 @@ from backend.alert_triage import investigate, aggregate
 
 
 def snapshot():
-    return {"schema_version": 1, "source": "prometheus_active_alerts", "observed_at": "2026-11-30T10:00:00Z",
+    return {"schema_version": 1, "source": "prometheus_active_alerts", "observed_at": datetime.now(timezone.utc).isoformat(),
             "alerts": [{"state": "firing", "labels": {"severity": "critical", "service": "PRIVATE CUSTOMER"}},
                        {"state": "pending", "labels": {"severity": "warning"}}]}
 
@@ -99,10 +100,11 @@ def test_cli_consumes_journal_and_writes_report(tmp_path, monkeypatch):
 
     journal = tmp_path / "journal.db"
     target = tmp_path / "triage.json"
-    record_snapshot(str(journal), "monitor", snapshot())
+    report_fixture = snapshot()
+    record_snapshot(str(journal), "monitor", report_fixture)
 
     async def fake_run(report, model, key):
-        assert report == snapshot()
+        assert report == report_fixture
         return await investigate(report, model, fake(iter([
             ("overview", {}, "1"), ("inspect_state", {"state": "firing"}, "2"),
             ("finish", {"decision": "REVIEW_FIRING", "evidence": ["overview", "firing"]}, "3")]), []))
@@ -157,3 +159,53 @@ def test_model_receives_anonymous_service_evidence_and_must_cite_it():
         ('overview', {}, '1'), ('inspect_state', {'state': 'firing'}, '2'),
         ('finish', {'decision': 'REVIEW_FIRING', 'evidence': ['overview', 'firing']}, '3')]), [])))
     assert result['status'] == 'FAILED_CLOSED'
+
+
+
+@pytest.mark.parametrize("state,decision", [("BREACHED", "REVIEW_METRICS"), ("NO_DATA", "INSUFFICIENT_TELEMETRY"),
+                                             ("UNAVAILABLE", "INSUFFICIENT_TELEMETRY"),
+                                             ("WITHIN_THRESHOLD", "NO_ACTIVE_ALERTS")])
+def test_metric_only_decisions(state, decision):
+    report = snapshot()
+    report["alerts"] = []
+    report["service_evidence"] = {"version": 1, "services": {"checkout": {
+        "firing": 0, "pending": 0, "signals": {"latency": {"state": state}}}}}
+    def ask_for(choice):
+        return fake(iter([("overview", {}, "1"), ("inspect_signals", {}, "2"),
+                          ("finish", {"decision": choice, "evidence": ["overview", "signals"]}, "3")]), [])
+    result = asyncio.run(investigate(report, "test-model", ask_for(decision)))
+    assert result["decision"] == decision and result["reference_agreement"] is True
+    if decision != "NO_ACTIVE_ALERTS":
+        result = asyncio.run(investigate(report, "test-model", ask_for("NO_ACTIVE_ALERTS")))
+        assert result["status"] == "FAILED_CLOSED"
+
+
+def test_freshness_boundary():
+    from backend.alert_triage import require_recent_observation
+
+    now = datetime(2026, 11, 30, tzinfo=timezone.utc)
+    require_recent_observation({"observed_at": (now - timedelta(seconds=300)).isoformat()}, 300, now=now)
+    for stamp in ((now - timedelta(seconds=301)).isoformat(), (now + timedelta(seconds=31)).isoformat(),
+                  "2026-11-30T00:00:00", None):
+        with pytest.raises(ValueError):
+            require_recent_observation({"observed_at": stamp}, 300, now=now)
+
+
+def test_cli_rejects_stale_before_provider(tmp_path, monkeypatch):
+    import sys
+    from backend import alert_triage
+    from backend.prometheus_alerts import record_snapshot
+
+    journal = tmp_path / "journal.db"
+    target = tmp_path / "triage.json"
+    report = snapshot()
+    report["observed_at"] = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()
+    record_snapshot(str(journal), "monitor", report)
+    async def forbidden(*args):
+        pytest.fail("provider must not be called for stale observation")
+    monkeypatch.setattr(alert_triage, "run", forbidden)
+    monkeypatch.setenv("OPENAI_API_KEY", "fixture-only")
+    monkeypatch.setattr(sys, "argv", ["triage", "--journal", str(journal), "--source-id", "monitor",
+                                      "--model", "test-model", "--output", str(target), "--allow-provider"])
+    assert alert_triage.main() == 1
+    assert not target.exists()
