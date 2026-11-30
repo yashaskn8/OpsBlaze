@@ -15,6 +15,631 @@
   "gate_source": "docs/production-acceptance-gates.md",
   "omega_atomic_ledger": "requirements-omega.json",
   "omega_engineering_evidence": {
+    "OB-S1-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/experiments/replay.py",
+        "tests/test_paired_replay.py"
+      ],
+      "environment": "Windows simulator replay and PostgreSQL 16.16",
+      "evidence": "The versioned manifest binds fixture, seed, workload, evidence release policy, budget and oracle. Resume refuses a changed budget or unknown workload and evidence policy."
+    },
+    "OB-S1-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/experiments/replay.py",
+        "tests/test_paired_replay.py"
+      ],
+      "environment": "Windows simulator replay and PostgreSQL 16.16",
+      "evidence": "Repeated inputs start isolated matched twins with distinct namespaces and the same probe budget. The adaptive arm may consume fewer permitted probes without changing its allocation."
+    },
+    "OB-S1-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/experiments/replay.py",
+        "backend/api.py",
+        "tests/test_paired_replay.py",
+        "tests/test_api_authorization_matrix.py"
+      ],
+      "environment": "Windows simulator replay and PostgreSQL 16.16",
+      "evidence": "Start, report, resume and bounded paginated listing retain tenant scope. The report reads experiment status with its arms in one PostgreSQL query."
+    },
+    "OB-S1-08a": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/experiments/replay.py",
+        "tests/test_paired_replay.py",
+        "docs/production-acceptance-gates.md"
+      ],
+      "environment": "Windows simulator replay and PostgreSQL 16.16",
+      "evidence": "The deterministic controller tests time-sealed observations. In-process strategies and the oracle share a trust boundary. A separate protected label store and an audited access-denial test for the strategy identity remain unverified."
+    },
+    "OB-P3-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/lineage.py",
+        "tests/test_lineage.py"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Supplied incident, evidence, plan, approval, effect and outcome records produce the expected causal paths. Missing links are visible and no fabricated node is created."
+    },
+    "OB-P3-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/lineage_projection.py",
+        "backend/plan_proposals.py",
+        "backend/investigator/baseline.py",
+        "backend/plans.py",
+        "backend/outcomes.py",
+        "tests/test_lineage_projection.py",
+        "tests/test_lineage.py"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Source writes and rewrites produce expected hypothesis, plan, approval and outcome links. Rebuilding the cache preserves reference-only semantics and masks invalid or foreign IDs."
+    },
+    "OB-P3-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/effects/gateway.py",
+        "backend/effect_lineage.py",
+        "backend/lineage_projection.py",
+        "tests/test_effect_lineage.py",
+        "tests/test_lineage.py"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Preparation remains a reference. Exact permit and binding checks govern recorded authority, and consumed grants carry historical authority without claiming recovery."
+    },
+    "OB-P3-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "migrations/versions/0046_experience_edge.py",
+        "backend/experiences.py",
+        "tests/test_experience_edge_migration.py",
+        "tests/test_pg_projector_role.py"
+      ],
+      "environment": "Disposable PostgreSQL 16.16 and focused Windows backend tests",
+      "evidence": "SQLite and PostgreSQL migration regressions cover history and downgrade. The restricted projector writes source-linked experience provenance, denies unrelated roles and preserves rollback behavior."
+    },
+    "OB-P3-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/memory/lessons.py",
+        "backend/learning/failures.py",
+        "backend/lineage_projection.py",
+        "tests/test_lessons.py",
+        "tests/test_failure_proposals.py"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Lesson and failure writers persist provenance to their scoped source records and preserve the corresponding live lineage after rebuild."
+    },
+    "OB-P3-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/lineage.py",
+        "backend/lineage_projection.py",
+        "tests/test_lineage.py"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Across all nine record kinds, both summary and keyset page show membership in the original scoped incident after the cache is rebuilt."
+    },
+    "OB-P3-07": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/trace_refs.py",
+        "backend/trace_identity.py",
+        "tests/test_trace_refs.py",
+        "tests/test_trace_identity.py"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Locally sampled incident and outcome references match the recorded span identifiers. Separate tracing providers reconstruct the durable incident correlation."
+    },
+    "OB-P3-08": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/trace_refs.py",
+        "backend/lineage.py",
+        "frontend/src/main.tsx",
+        "tests/test_trace_refs.py",
+        "tests/test_lineage.py"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Unsampled, missing and unavailable collectors never become claimed delivery. The graph identifies available local references and keeps a missing context count."
+    },
+    "OB-P3-09": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/lineage.py",
+        "backend/lineage_refs.py",
+        "tests/test_lineage.py",
+        "frontend/tests/lineagePages.test.mjs"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Missing, malformed and foreign relationships are redacted and flagged. The browser warns when graph links or projected sources are incomplete."
+    },
+    "OB-P3-10": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/lineage.py",
+        "backend/trace_refs.py",
+        "tests/test_lineage.py",
+        "tests/test_trace_refs.py"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "A foreign tenant or record scope cannot read another incident's lineage, trace references or source detail."
+    },
+    "OB-P3-11": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/lineage.py",
+        "frontend/src/lineagePages.ts",
+        "tests/test_lineage.py",
+        "frontend/tests/lineagePages.test.mjs"
+      ],
+      "environment": "Windows packaged Chrome and a disposable SQLite/FastAPI large-history fixture",
+      "evidence": "API traversal and query limits remain bounded. The browser kept 188 initial nodes plus 50 latest page nodes and discarded the previous additional page."
+    },
+    "OB-P3-12": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/lineage.py",
+        "backend/lineage_projection.py",
+        "frontend/src/lineagePages.ts",
+        "tests/test_lineage_projection.py",
+        "frontend/tests/lineagePages.test.mjs"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Live source edges and cached projection are compared independently. Missing, truncated and stale edge states are shown without modifying the live graph."
+    },
+    "OB-P3-13": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/lineage_projection.py",
+        "backend/workers/lineage_rebuild.py",
+        "tests/test_lineage_projection.py",
+        "tests/test_lessons.py"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Rebuild and orphan cleanup enforce tenant, incident and bounded page scope. A rollback leaves cached edges unchanged."
+    },
+    "OB-P3-14": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/workers/lineage_recovery.py",
+        "backend/workers/dispatcher.py",
+        "tests/test_lineage_recovery.py",
+        "tests/test_pg_projector_role.py"
+      ],
+      "environment": "Disposable PostgreSQL 16.16 and focused Windows backend tests",
+      "evidence": "The dispatcher starts recovery with its real store. Native restart regression verifies that only completed pages advance the checkpoint and an interrupted page is retried."
+    },
+    "OB-P3-15": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/trace_refs.py",
+        "backend/lineage.py",
+        "tests/test_trace_refs.py",
+        "tests/test_lineage.py"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "The graph remains usable while the optional collector is unavailable. Recovery does not rewrite authoritative records or treat traces as outcome evidence."
+    },
+    "OB-P3-16": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/lineage.py",
+        "frontend/src/main.tsx",
+        "tests/test_lineage.py",
+        "tests/test_outcomes.py",
+        "frontend/tests/api.test.mjs"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "The scoped detail route returns authoritative typed details for all nine record kinds and exposes unresolved effects and disputed outcomes without fabricating recovery."
+    },
+    "OB-P3-17": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/lineage.py",
+        "frontend/src/main.tsx",
+        "frontend/src/lineagePages.ts",
+        "tests/test_lineage.py",
+        "tests/test_trace_refs.py",
+        "frontend/tests/lineagePages.test.mjs"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "Graph diagnostics include missing relationships, missing local context and projection lag. Truncation, projection warnings and failed reads are visible separately."
+    },
+    "OB-P3-18": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/benchmarks/scale_profile.py",
+        "backend/lineage.py",
+        "frontend/src/main.tsx",
+        "tests/test_lineage.py",
+        "tests/test_scale_profile.py"
+      ],
+      "environment": "Windows packaged Chrome and a disposable SQLite/FastAPI large-history fixture",
+      "evidence": "Six hundred evidence rows, sixty hypotheses and seven other record kinds yielded summary and page backend p95s of 204.979 and 55.840 ms across twelve samples each. Six browser samples at 320 and 1280 CSS px took 210–235 ms for summary and 41–46 ms for the first page. The second additional page replaced the first."
+    },
+    "OB-P3-19": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/lineage.py",
+        "backend/outcomes.py",
+        "frontend/src/main.tsx",
+        "tests/test_lineage.py",
+        "tests/test_outcomes.py",
+        "frontend/tests/api.test.mjs"
+      ],
+      "environment": "Windows API, graph and frontend contract regressions",
+      "evidence": "The source-detail fixture distinguishes a model or investigator claim, a recorded effect and an independently adjudicated outcome. Neither a model claim nor an unresolved effect becomes verified recovery."
+    },
+    "OB-P1-10": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "frontend/src/main.tsx",
+        "frontend/src/incidentStream.ts",
+        "frontend/tests/packaged-accessibility.mjs"
+      ],
+      "environment": "Packaged Chromium on Windows at 320 and 1280 CSS px",
+      "evidence": "Taking the browser offline disables cancellation and handoff. The same scope reconnects and the controls are enabled after an authoritative snapshot."
+    },
+    "OB-P1-11": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/events.py",
+        "frontend/src/incidentStream.ts",
+        "frontend/src/main.tsx",
+        "tests/test_events_sse.py",
+        "frontend/tests/api.test.mjs"
+      ],
+      "environment": "Windows API and frontend contract regression",
+      "evidence": "The client rejects frames over 16 KiB, retains twenty notifications and uses 1.5 to 3 second reconnect jitter. The API rejects invalid cursors and bounds stream frames."
+    },
+    "OB-P1-12": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/auth.py",
+        "backend/plans.py",
+        "tests/test_api_authorization_matrix.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows API regression, PostgreSQL 16.16 and Temporal CLI 1.10.1",
+      "evidence": "The authorization matrix rejects unsupported roles, stale writes and cross-scope requests. Native handoff closes the original workflow without authorizing an effect."
+    },
+    "OB-P1-13": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "frontend/src/main.tsx",
+        "frontend/src/InvestigationPanel.tsx",
+        "frontend/tests/packaged-accessibility.mjs"
+      ],
+      "environment": "Packaged Chromium on Windows at 320 and 1280 CSS px",
+      "evidence": "All five workspaces reflowed without horizontal overflow and showed no serious or critical axe violations. Keyboard activation moved focus to cited evidence. Spoken acceptance stays deferred."
+    },
+    "OB-P1-14": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/workbench.py",
+        "backend/outcomes.py",
+        "frontend/src/InvestigationPanel.tsx",
+        "tests/test_workbench.py",
+        "tests/test_outcomes.py",
+        "tests/test_lineage.py"
+      ],
+      "environment": "Windows outcome and API regression",
+      "evidence": "A failed or disputed witness stays distinct from an absent outcome. The workbench labels pending independent confirmation and unknown effects separately and preserves the recorded witness source."
+    },
+    "OB-P1-15": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/benchmarks/local_capacity.py",
+        "backend/benchmarks/scale_profile.py",
+        "tests/test_local_capacity.py",
+        "tests/test_scale_profile.py"
+      ],
+      "environment": "Windows in-process SQLite and ASGI at concurrency 1, 2 and 4",
+      "evidence": "Thirty-six samples per endpoint measured snapshot p95 at 24.885 ms and notification p95 at 49.318 ms. Sixteen SSE readers received their scoped records and overflow was denied in the bounded fixture."
+    },
+    "OB-P1-16": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "frontend/src/StreamDiagnostics.tsx",
+        "frontend/src/clientDiagnostics.ts",
+        "frontend/src/main.tsx",
+        "tests/test_events_sse.py",
+        "frontend/tests/packaged-accessibility.mjs"
+      ],
+      "environment": "Packaged Chromium and scoped SSE regression on Windows",
+      "evidence": "One offline transition appears as one disconnect, snapshot age updates after recovery, and the panel shows event gaps and client errors. The API separately tests retained-cursor gaps."
+    },
+    "OB-P2-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/plans.py",
+        "backend/workers/dispatcher.py",
+        "backend/workflows/incident.py",
+        "tests/test_plans.py",
+        "tests/test_pg_temporal_e2e.py",
+        "tests/test_temporal_signal_idempotency.py"
+      ],
+      "environment": "Windows native PostgreSQL 16.16 and Temporal CLI 1.10.1",
+      "evidence": "A version-bound decision creates one durable PLAN_DECIDED intent. Conflicting signals keep the first decision and repeated approved execution produces one simulator effect."
+    },
+    "OB-P2-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/api.py",
+        "frontend/src/main.tsx",
+        "frontend/src/api.ts",
+        "tests/test_api_contract.py",
+        "frontend/tests/api.test.mjs"
+      ],
+      "environment": "Windows API and frontend contract regression",
+      "evidence": "A conflicting browser decision refreshes the authoritative review. API tests verify the latest scoped result and frontend tests require reread after conflicts and denied writes."
+    },
+    "OB-P2-07": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/operations.py",
+        "backend/plans.py",
+        "tests/test_api_contract.py",
+        "tests/test_plans.py",
+        "tests/test_queue_metrics.py",
+        "tests/test_state_age.py"
+      ],
+      "environment": "Windows API and approval lifecycle regression",
+      "evidence": "The preview exposes pending and expired states without mutating the read path. Queue metrics preserve tenant scope and clear pending age after a decision."
+    },
+    "OB-A2-08a": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "75bb50cfa8d45ac9b893aaf671dca2fd00f38faa",
+      "covered_paths": [
+        "backend/investigator/advisory.py",
+        "backend/probes/gateway.py",
+        "tests/test_advisory_routes.py"
+      ],
+      "environment": "Windows SDK transport regression with synthetic responses",
+      "evidence": "The provider client pins the declared HTTPS endpoint and disables redirects and environment proxy configuration. Simulator probes still reject arbitrary destinations. Per-unit Linux user, database identity and undeclared-egress denial need runtime evidence."
+    },
+    "OB-A4-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "75bb50cfa8d45ac9b893aaf671dca2fd00f38faa",
+      "covered_paths": [
+        "backend/investigator/baseline.py",
+        "backend/investigator/abstain.py",
+        "backend/probes/gateway.py",
+        "tests/test_assessments.py",
+        "tests/test_advisory_routes.py",
+        "tests/test_probes.py"
+      ],
+      "environment": "Windows backend regression and native PostgreSQL 16.16",
+      "evidence": "Retry retains one persisted assessment with the typed reason for a blocked probe, missing source or exhausted budget. A stalled version observation records a timeout handoff without a plan."
+    },
+    "OB-A4-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/api.py",
+        "backend/workers/dispatcher.py",
+        "backend/workers/outbox.py",
+        "backend/workflows/incident.py",
+        "tests/test_reviews.py",
+        "tests/test_pg_temporal_e2e.py",
+        "backend/handoff.py",
+        "migrations/versions/0057_operator_handoff_reason.py"
+      ],
+      "environment": "Windows PostgreSQL 16.16 and Temporal CLI 1.10.1",
+      "evidence": "The handoff API returns scoped evidence and next steps and atomically records delivery intent. Native regression closes the original waiting workflow, re-acknowledges a retried delivery only after its exact durable result matches, and records zero effects. API regressions reject stale and executing-state requests."
+    },
+    "OB-P1-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "frontend/src/main.tsx",
+        "backend/api.py",
+        "backend/services.py",
+        "frontend/tests/packaged-accessibility.mjs",
+        "tests/test_admission.py",
+        "tests/test_ui_events.py"
+      ],
+      "environment": "Windows packaged Chromium at 320 and 1280 CSS px and API tests",
+      "evidence": "Pressing Enter on Admit incident in the packaged workbench created a scoped durable incident at both widths. A separate authenticated API read found the submitted target."
+    },
+    "OB-P1-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "frontend/src/main.tsx",
+        "frontend/src/IncidentRegister.tsx",
+        "backend/workbench.py",
+        "backend/workflows/activities.py",
+        "tests/test_pg_temporal_e2e.py",
+        "tests/test_ui_events.py"
+      ],
+      "environment": "Windows browser and PostgreSQL 16.16 with Temporal CLI 1.10.1",
+      "evidence": "The workbench reads the durable incident snapshot and renders the recorded stage and version. Native tests observe the awaiting approval and terminal results through the API, and event tests check monotonic versions."
+    },
+    "OB-P1-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/api.py",
+        "frontend/src/main.tsx",
+        "tests/test_api_contract.py",
+        "frontend/tests/packaged-accessibility.mjs"
+      ],
+      "environment": "Packaged Chromium and API regression on Windows",
+      "evidence": "The browser checks the scoped incident endpoint's quoted ETag against the authoritative status version. The API rejects the snapshot for another tenant."
+    },
+    "OB-P1-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/workbench.py",
+        "backend/probes/gateway.py",
+        "backend/evidence_reporting.py",
+        "frontend/src/InvestigationPanel.tsx",
+        "tests/test_workbench.py",
+        "tests/test_lineage.py",
+        "frontend/tests/packaged-accessibility.mjs"
+      ],
+      "environment": "Windows API regression and packaged Chromium",
+      "evidence": "The workbench returns only same-tenant, same-incident redacted excerpts. Malformed and foreign evidence references do not reach the response. The packaged browser displayed the actual scoped simulator observation."
+    },
+    "OB-P1-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/workbench.py",
+        "frontend/src/InvestigationPanel.tsx",
+        "frontend/src/api.ts",
+        "tests/test_workbench.py",
+        "frontend/tests/workbench_server.py",
+        "frontend/tests/packaged-accessibility.mjs"
+      ],
+      "environment": "Windows packaged Chromium at 320 and 1280 CSS px and API regression",
+      "evidence": "The panel shows the durable supported and refuted hypotheses, with separate supporting and counterevidence links. Enter reveals the scoped redacted observation and focuses it. The API drops foreign, missing and repeated citations and preserves older hypothesis-only records."
+    },
+    "OB-P1-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/workbench.py",
+        "backend/probes/gateway.py",
+        "frontend/src/InvestigationPanel.tsx",
+        "tests/test_workbench.py",
+        "tests/test_probes.py"
+      ],
+      "environment": "Windows API regression and PostgreSQL 16.16",
+      "evidence": "The workbench response verifies used, limit and remaining probe counts. Native regressions verify that denied and timed-out calls do not consume an observation slot."
+    },
+    "OB-P1-07": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/workbench.py",
+        "backend/api.py",
+        "frontend/src/InvestigationPanel.tsx",
+        "frontend/src/investigationGuidance.ts",
+        "tests/test_assessments.py",
+        "tests/test_reviews.py",
+        "frontend/tests/api.test.mjs",
+        "backend/handoff.py",
+        "migrations/versions/0057_operator_handoff_reason.py",
+        "frontend/tests/packaged-accessibility.mjs"
+      ],
+      "environment": "Packaged Chromium at 320 and 1280 CSS px and native PostgreSQL 16.16 on Windows",
+      "evidence": "The keyboard-submitted handoff displays its typed reason and read-only guidance after a full reload. Migration 0057 backfills recognized historic codes and survives downgrade and re-upgrade. Arbitrary notes and custom steps stay in the action response."
+    },
+    "OB-P1-08": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/events.py",
+        "frontend/src/main.tsx",
+        "frontend/src/incidentStream.ts",
+        "tests/test_events_sse.py",
+        "frontend/tests/api.test.mjs"
+      ],
+      "environment": "Windows API and frontend contract regression",
+      "evidence": "The stream is tenant-scoped and frames act as notifications. A failed authoritative snapshot closes the stream before retry and leaves notification processing pending."
+    },
+    "OB-P1-09": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "covered_paths": [
+        "backend/events.py",
+        "backend/api.py",
+        "frontend/src/main.tsx",
+        "tests/test_events_sse.py",
+        "tests/test_api_contract.py",
+        "frontend/tests/api.test.mjs"
+      ],
+      "environment": "Windows API and PostgreSQL 16.16 regression",
+      "evidence": "A cursor behind the retained range requires a snapshot resync. PostgreSQL verifies that concurrent retention cannot be misreported as an empty page, and stream regressions preserve event order and scope."
+    },
     "OB-B4-07a": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
@@ -89,7 +714,7 @@
     "OB-A1-05": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/investigator/baseline.py",
         "backend/investigator/abstain.py",
@@ -105,7 +730,7 @@
     "OB-A1-06": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
+      "commit": "75bb50cfa8d45ac9b893aaf671dca2fd00f38faa",
       "covered_paths": [
         "backend/investigator/baseline.py",
         "backend/investigator/abstain.py",
@@ -116,27 +741,28 @@
         "backend/investigator/advisory.py",
         "tests/test_advisory_routes.py"
       ],
-      "evidence": "Native PostgreSQL enforces the tenant/tool rate window and scoped target slots. A stalled version observation is cancelled at the remaining investigation deadline and persists a typed handoff with no plan. The independent external connector load envelope and a measured bound for every investigation phase remain open.",
+      "evidence": "Native PostgreSQL enforces the tenant/tool rate window and scoped target slots. Stalled version and provider operations use the remaining investigation budget and settle with typed fallback. The external connector load envelope and a measured bound for every investigation phase remain open.",
       "environment": "Windows native PostgreSQL 16.16 and focused regression tests"
     },
     "OB-A1-07": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "740d75390b72e4eb9b3c3fea76f617cd7e612e58",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "75bb50cfa8d45ac9b893aaf671dca2fd00f38faa",
       "covered_paths": [
         "backend/investigator/advisory.py",
         "backend/investigator/advisory_protocol.py",
         "backend/routing/decision.py",
         "tests/test_advisory_routes.py",
-        "tests/test_model_advisory.py"
+        "tests/test_model_advisory.py",
+        "tests/test_temporal_history_replay.py"
       ],
-      "environment": "GitHub Actions run 46270705159 on Ubuntu 24.04",
-      "evidence": "The offline native advisory workflow replays under its pinned contract. The competing-retry fixture maintains durable fallback and settles late reported usage once without issuing another provider call."
+      "environment": "Windows PostgreSQL 16.16 and Temporal CLI 1.10.1",
+      "evidence": "The offline native advisory workflow replays under its pinned contract. The competing-retry fixture preserves durable fallback and settles late reported usage once without a repeat provider call. Native synthetic histories round-trip through the replay archive."
     },
     "OB-A1-08": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/investigator/baseline.py",
         "backend/investigator/abstain.py",
@@ -1182,7 +1808,7 @@
     "OB-A3-08a": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "15aa08f2ff136b10b933b65dd10ac0d2c549c18e",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/api.py",
         "backend/evidence_reporting.py",
@@ -1248,8 +1874,8 @@
     },
     "OB-P2-01": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/api.py",
         "backend/plans.py",
@@ -1257,13 +1883,13 @@
         "tests/test_api_contract.py",
         "tests/test_plans.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Preview exposes the scoped action, bound policy and postcondition with conflict-state information. Passing assertions: test_plan_preview_shows_scoped_postcondition_and_current_conflicting_decision, test_plan_preview_binds_explicit_policy_version_and_assignment. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows approval API regression and native PostgreSQL 16.16",
+      "evidence": "Scoped preview shows the proposed action, digest, policy binding and postcondition, including the durable result of a conflicting review."
     },
     "OB-P2-02": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/api.py",
         "backend/auth.py",
@@ -1271,13 +1897,13 @@
         "tests/test_api_contract.py",
         "tests/test_plans.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The review API requires a separate reviewer, rejects self-approval, and refuses use by a revoked creator. Passing assertions: test_plan_decision_requires_distinct_reviewer_token, test_incident_creator_cannot_approve_own_plan, test_redteam_revoked_creator_cannot_receive_new_approval. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows approval API regression and native PostgreSQL 16.16",
+      "evidence": "The review API requires a separate reviewer, rejects self-approval and refuses decisions by revoked identities in signed fixtures."
     },
     "OB-P2-03": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/api.py",
         "backend/auth.py",
@@ -1285,67 +1911,67 @@
         "backend/plan_proposals.py",
         "tests/test_plans.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Approval rejects stale versions, altered plan digests and unapproved or stale targets. Passing assertions: test_approval_is_version_bound_and_simulator_only, test_approval_rejects_modified_plan_digest, test_wrong_tenant_and_stale_target_rejected. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows approval API regression and native PostgreSQL 16.16",
+      "evidence": "Approval rejects stale decision versions, changed plan digests and stale or unapproved targets."
     },
     "OB-P2-05": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/api.py",
         "backend/plans.py",
         "backend/effects",
         "tests/test_plans.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "A grant is consumed once and cannot send an effect after revocation or expiry. Passing assertions: test_approval_grant_consumed_by_first_effect_send, test_approval_revoked_before_dispatch_blocks_new_effect, test_expired_grant_never_starts_a_new_effect. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows approval API regression and native PostgreSQL 16.16",
+      "evidence": "A grant is consumed once and cannot send a simulator effect after revocation or expiry. Native race tests serialize revocation and dispatch."
     },
     "OB-S1-03": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/experiments/replay.py",
         "tests/test_paired_replay.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The controller rejects requests for unreleased evidence and prevents over-budget execution. Passing assertions: test_future_evidence_denied_before_release, test_probe_budget_enforced_before_side_effect. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows simulator replay and API regression",
+      "evidence": "The controller rejects a future observation before it is released and rejects an over-budget probe before changing the simulator."
     },
     "OB-S1-04": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/experiments/replay.py",
         "tests/test_paired_replay.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Matched simulator twins are isolated. A false acknowledgement fails the independent postcondition check. Passing assertions: test_twin_state_isolation_and_false_ack_oracle. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows simulator replay and API regression",
+      "evidence": "Twin state is isolated. A false successful effect acknowledgement fails the independent postcondition oracle."
     },
     "OB-S1-06": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/experiments/replay.py",
         "backend/api.py",
         "tests/test_paired_replay.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Interrupted pairs resume and contaminated or inconsistent experiments are invalidated. Passing assertions: test_resumable_pair_invalidation_and_distinct_arm_trials, test_resume_rejects_inconsistent_stored_experiment. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows simulator replay and API regression",
+      "evidence": "An interrupted pair resumes under its original manifest. Foreign or modified arm results and premature access invalidate the pair and retain its evidence."
     },
     "OB-S1-07": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
       "covered_paths": [
         "backend/experiments/replay.py",
         "backend/evaluation/local_benchmarks.py",
         "tests/test_paired_replay.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "Distinct deterministic strategies run repeated controlled trials. The report explicitly marks measured_ai_comparison false. A real provider arm remains pending. Passing assertions: test_resumable_pair_invalidation_and_distinct_arm_trials. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows simulator replay and API regression",
+      "evidence": "Two distinct deterministic strategies complete three bounded paired trials and the report labels measured_ai_comparison false. A live model comparison with independent effectiveness evidence remains pending."
     },
     "OB-E2-04": {
       "profile": "community",
