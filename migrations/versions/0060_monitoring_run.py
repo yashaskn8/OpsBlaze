@@ -49,6 +49,7 @@ def upgrade() -> None:
             PERFORM 1 FROM public.monitoring_source s
               WHERE s.enabled AND s.source_id = NEW.source_id
               AND s.tenant_id = NEW.tenant_id AND s.config_sha256 = NEW.config_sha256
+              AND (s.ingest_role = session_user::text OR session_user = current_user)
               FOR SHARE;
             IF NOT FOUND THEN
                 RAISE EXCEPTION 'monitoring source no longer approved' USING ERRCODE = '42501';
