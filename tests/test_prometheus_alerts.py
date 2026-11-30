@@ -158,7 +158,6 @@ def test_cli_persists_only_success_and_latest_is_offline(server, tmp_path, monke
     assert len(instance.paths) == 2
 
 
-
 @pytest.mark.parametrize('raw', ['{"status":"error","status":"success"}', '{"x":NaN}', '{"x":1e999}', '[' * 65 + ']' * 65])
 def test_strict_json_rejects_ambiguous_and_deep_payloads(raw):
     from backend.prometheus_alerts import strict_json_loads
