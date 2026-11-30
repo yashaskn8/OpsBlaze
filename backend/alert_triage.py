@@ -14,6 +14,7 @@ import tempfile
 import httpx
 
 from backend.evidence_consistency import validate_service_counts
+from backend.metric_evidence import validate_signal
 from backend.prometheus_alerts import MAX_ALERTS, latest_snapshot, strict_json_loads
 
 MAX_TURNS = 4
@@ -66,9 +67,7 @@ def metric_context(report):
             raise ValueError("invalid signal names")
         states = {}
         for signal, item in signals.items():
-            if not isinstance(item, dict) or item.get("state") not in METRIC_STATES:
-                raise ValueError("invalid metric state")
-            states[signal] = item["state"]
+            states[signal] = validate_signal(signal, item)
         result.append({"group": len(result) + 1, **counts, "signals": states})
     return result
 
