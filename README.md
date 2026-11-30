@@ -1236,3 +1236,65 @@ Focused boundary tests: `python -m pytest -q tests/test_monitoring_pipeline.py`.
 The loopback integration test in tests/test_operational_review.py exercises
 the real HTTP collector, journal and local review path; it requires the
 full repository test environment.
+
+
+### Monitoring-to-PostgreSQL-to-workbench vertical slice
+
+Apply the new migration using the existing authorized migration account
+(`alembic upgrade head`). The new monitoring_observation table stores only
+a bounded anonymous aggregate and the tenant, operator-assigned source ID,
+snapshot digest and observed timestamp. Raw telemetry, service labels,
+query text and model transcripts stay out of PostgreSQL and the API.
+The private observation journal remains the source for full snapshots.
+
+A trusted operator who controls the monitoring configuration and database
+credentials can explicitly opt into publication for an approved tenant:
+
+```sh
+python -m backend.monitoring_pipeline --config monitoring.json \
+  --journal observations.db --output cycle.json --postgres-tenant demo
+```
+
+The same provider opt-in rules still apply. The cycle validates count and
+numeric evidence, binds triage to its snapshot digest, and commits the
+anonymous summary before reporting PostgreSQL publication. Exact replay
+of the same tenant/source/snapshot/summary is idempotent. A conflicting
+review for that same identity is rejected, not silently overwritten.
+A database failure does not publish a successful cycle report. The local
+journal, database and private output file are separate persistence steps,
+not a distributed atomic transaction; a committed DB row can survive a
+later report-file publication failure.
+
+The authenticated read-only API is `GET /v1/monitoring/latest?source_id=monitor`.
+It uses the established identity-derived tenant scope and returns 404 for
+an absent tenant/source observation. The latest row is selected by observed
+timestamp and digest tie-break, not by insertion time. It uses the existing
+no-store and browser security headers. The Queue health workspace now
+includes a Monitoring intelligence panel; enter the configured source ID,
+load the recorded review, and inspect its timestamp, status and counts.
+Changing authentication scope or source invalidates the displayed results
+and stale requests. No web mutation or external recovery authority was
+added.
+
+The new table enables RLS with no non-owner policies and grants no
+projector access. As with the existing application-owned schema, its
+owner bypasses RLS. Explicit tenant filtering is the API boundary; this
+does not prove isolation from a compromised owner credential. The CLI
+tenant assignment is trusted operator configuration, not a separate
+authenticated tenant-to-source registry. A dedicated restricted ingest
+identity, protected mapping, bounded retention/purge and backup
+qualification are still required before continuous production ingestion.
+
+Local projection and orchestration boundary tests and the standalone
+TypeScript monitoring contract tests cover the new interfaces.
+`tests/test_pg_monitoring_store.py` is selected by existing native
+PostgreSQL CI and tests replay, conflicting summaries and authenticated
+cross-tenant access. Full native migration/restore, frontend build and
+browser qualification remain unverified in this environment.
+
+This connects monitoring collection, rule/model triage, durable aggregate
+storage, authenticated API and operator UI. Historical Prometheus
+anomaly/RCA acquisition, service dependency mapping, independent external
+incident workflow orchestration and live ML shadow/drift observability
+are separate integrations still to be implemented or qualified. Never
+translate an external service label into an authorized simulator target.
