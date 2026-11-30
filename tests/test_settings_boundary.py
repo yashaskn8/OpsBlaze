@@ -56,3 +56,13 @@ def test_local_credential_length_matches_request_boundary():
     assert len(Settings(_env_file=None, local_token='a' * 8192).local_token) == 8192
     with pytest.raises(ValidationError, match='printable non-whitespace ASCII'):
         Settings(_env_file=None, local_token='a' * 8193)
+
+
+@pytest.mark.parametrize('field,value', [
+    ('worker_heartbeat_seconds', 0), ('worker_heartbeat_seconds', -1),
+    ('worker_heartbeat_seconds', 3601), ('worker_stale_seconds', 0),
+    ('worker_stale_seconds', -1), ('worker_stale_seconds', 86401),
+])
+def test_worker_timing_configuration_is_bounded(field, value):
+    with pytest.raises(ValidationError, match=field):
+        Settings(_env_file=None, **{field: value})
