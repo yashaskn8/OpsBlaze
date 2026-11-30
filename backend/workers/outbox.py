@@ -84,7 +84,9 @@ async def claim_intent_batch(
                     ordering_guard,
                 )
                 .order_by(OutboxEntry.id)
-                .limit(min(limit * 4, 50))
+                # The ordering guard yields at most one ready intent per incident.
+                # Lock only the rows we will claim; overfetching starves concurrent claimers.
+                .limit(limit)
                 .with_for_update(of=OutboxEntry, skip_locked=True)
             )
             if tenant_filter is not None:
