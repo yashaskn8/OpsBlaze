@@ -15,14 +15,13 @@ import sys
 
 import httpx
 
+from backend.evidence_consistency import validate_service_counts
+from backend.metric_evidence import BURN_PAIRS, BURN_WINDOWS, validate_signal
 from backend.prometheus_alerts import collect, endpoint, record_snapshot, strict_json_loads
 
 SIGNALS = ("latency", "errors", "traffic", "saturation", "loki_errors")
 MAX_SERVICES = 8
 MAX_QUERIES = 40
-# Google SRE workbook example for a 30-day error budget.
-BURN_PAIRS = (("5m", "1h", 14.4), ("30m", "6h", 6.0))
-BURN_WINDOWS = {window: rate for short, long, rate in BURN_PAIRS for window in (short, long)}
 MAX_CONFIG_BYTES = 64 * 1024
 MAX_QUERY_BYTES = 64 * 1024
 SOURCE_ID = re.compile(r"[A-Za-z0-9_.-]{1,64}\Z")
@@ -227,6 +226,10 @@ async def collect_evidence(config, *, token=None, loki_token=None, allow_loopbac
     report.update(service_evidence={"version": 1, "evaluated_at": instant,
                                     "config_sha256": hashlib.sha256(config_bytes).hexdigest(),
                                     "unmatched_alerts": unmatched, "services": groups})
+    validate_service_counts(report, groups)
+    for group in groups.values():
+        for name, item in group["signals"].items():
+            validate_signal(name, item)
     return report
 
 
