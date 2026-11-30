@@ -5,9 +5,12 @@ import asyncio
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import os
+from pathlib import Path
 import re
 import sqlite3
+import stat
 import sys
 from urllib.parse import urlsplit
 
@@ -16,6 +19,44 @@ import httpx
 MAX_BYTES = 2 * 1024 * 1024
 MAX_ALERTS = 5000
 LABELS = ("alertname", "severity", "service")
+MAX_JOURNAL_BYTES = 4 * 1024 * 1024
+
+
+def strict_json_loads(raw):
+    """Reject ambiguous JSON and non-standard constants at trust boundaries."""
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError("duplicate JSON key")
+            result[key] = value
+        return result
+
+    def invalid_constant(_value):
+        raise ValueError("non-finite JSON constant")
+
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError("non-finite JSON number")
+        return number
+
+    try:
+        value = json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid_constant,
+                           parse_float=finite_float)
+    except RecursionError as exc:
+        raise ValueError("JSON nesting too deep") from exc
+    sentinel = object()
+    stack = [iter((value,))]
+    while stack:
+        item = next(stack[-1], sentinel)
+        if item is sentinel:
+            stack.pop()
+        elif isinstance(item, (list, dict)):
+            if len(stack) > 64:
+                raise ValueError("JSON nesting too deep")
+            stack.append(iter(item.values() if isinstance(item, dict) else item))
+    return value
 
 
 def endpoint(base_url: str, allow_loopback_http: bool = False) -> str:
@@ -82,7 +123,7 @@ async def collect(base_url: str, *, token: str | None = None,
                     if len(body) + len(chunk) > MAX_BYTES:
                         raise ValueError("Prometheus response exceeds size limit")
                     body.extend(chunk)
-    alerts = normalize(json.loads(body))
+    alerts = normalize(strict_json_loads(body))
     return {"schema_version": 1, "source": "prometheus_active_alerts",
             "observed_at": datetime.now(timezone.utc).isoformat(), "alerts": alerts}
 
@@ -90,23 +131,35 @@ async def collect(base_url: str, *, token: str | None = None,
 JOURNAL_RETENTION = 100
 
 
-def _journal_connection(path: str, source_id: str) -> sqlite3.Connection:
+def _journal_connection(path: str, source_id: str, *, read_only: bool = False) -> sqlite3.Connection:
     if not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", source_id):
         raise ValueError("invalid journal source ID")
-    # The operator must choose a private directory. Protect newly created files.
+    # A trusted private parent directory is required to prevent path replacement.
+    if not read_only:
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            os.close(fd)
     try:
-        fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    except FileExistsError:
-        pass
-    else:
-        os.close(fd)
-    connection = sqlite3.connect(path, timeout=5)
-    return connection
+        info = os.lstat(path)
+    except FileNotFoundError as exc:
+        raise ValueError("journal not found") from exc
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError("journal must be a regular file without extra links")
+    if os.name == "posix" and (info.st_uid != os.geteuid() or info.st_mode & 0o077):
+        raise ValueError("journal must be owned by the operator and private")
+    if read_only:
+        return sqlite3.connect(Path(path).absolute().as_uri() + "?mode=ro", uri=True, timeout=5)
+    return sqlite3.connect(path, timeout=5)
 
 
 def record_snapshot(path: str, source_id: str, report: dict) -> str:
     """Persist a successful observation, not a recovery or alert-resolution event."""
     body = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    if len(body.encode()) > MAX_JOURNAL_BYTES:
+        raise ValueError("journal snapshot exceeds size limit")
     digest = hashlib.sha256(body.encode()).hexdigest()
     connection = _journal_connection(path, source_id)
     try:
@@ -131,20 +184,21 @@ def record_snapshot(path: str, source_id: str, report: dict) -> str:
 
 
 def latest_snapshot(path: str, source_id: str) -> dict:
-    if not os.path.isfile(path):
-        raise ValueError("journal not found")
-    connection = _journal_connection(path, source_id)
+    connection = _journal_connection(path, source_id, read_only=True)
     try:
-        row = connection.execute("""SELECT digest, body FROM alert_snapshots
-            WHERE source_id = ? ORDER BY sequence DESC LIMIT 1""", (source_id,)).fetchone()
+        row = connection.execute("""SELECT digest, CASE WHEN length(CAST(body AS BLOB)) <= ?
+            THEN body ELSE NULL END FROM alert_snapshots
+            WHERE source_id = ? ORDER BY sequence DESC LIMIT 1""", (MAX_JOURNAL_BYTES, source_id)).fetchone()
     finally:
         connection.close()
     if row is None:
         raise ValueError("no observation for configured source")
     digest, body = row
+    if not isinstance(body, str):
+        raise ValueError("invalid or oversized journal snapshot")
     if hashlib.sha256(body.encode()).hexdigest() != digest:
         raise ValueError("journal snapshot digest mismatch")
-    return json.loads(body)
+    return strict_json_loads(body)
 
 
 def main() -> int:
