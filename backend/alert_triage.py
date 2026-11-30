@@ -13,7 +13,7 @@ import tempfile
 
 import httpx
 
-from backend.prometheus_alerts import MAX_ALERTS, latest_snapshot
+from backend.prometheus_alerts import MAX_ALERTS, latest_snapshot, strict_json_loads
 
 MAX_TURNS = 4
 METRIC_STATES = ("BREACHED", "WITHIN_THRESHOLD", "NO_DATA", "UNAVAILABLE")
@@ -179,7 +179,7 @@ async def investigate(report, model, ask):
                 if not isinstance(call_id, str) or not call_id or call_id in calls:
                     raise ValueError("invalid or repeated call ID")
                 calls.add(call_id)
-                args = json.loads(call.get("arguments", ""))
+                args = strict_json_loads(call.get("arguments", ""))
                 if not isinstance(args, dict):
                     raise ValueError("invalid arguments")
                 if name == "overview" and not args and "overview" not in seen:
@@ -220,7 +220,7 @@ async def provider_request(client, payload):
             if len(body) + len(chunk) > MAX_RESPONSE_BYTES:
                 raise ValueError("provider response too large")
             body.extend(chunk)
-    return json.loads(body)
+    return strict_json_loads(body)
 
 
 async def run(report, model, key):
