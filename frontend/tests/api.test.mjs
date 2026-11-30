@@ -8,13 +8,18 @@ import { emptyDiagnostics, snapshotAgeSeconds } from "../src/clientDiagnostics.t
 import { consumeIncidentStream } from "../src/incidentStream.ts";
 import { advisoryFallbackMessage, handoffGuidance } from "../src/investigationGuidance.ts";
 
+const transportPolicy = {
+  mode: "same-origin", credentials: "same-origin", redirect: "error",
+  cache: "no-store", referrerPolicy: "no-referrer",
+};
+
 test("queue request uses the caller's headers and original read-only path", async (t) => {
   const headers = { Authorization: "Bearer synthetic-test" };
   const payload = { pending_outbox: 3 };
   const fetch = t.mock.method(globalThis, "fetch", async () => Response.json(payload));
   assert.deepEqual(await fetchQueueHealth(headers), payload);
   assert.equal(fetch.mock.calls.length, 1);
-  assert.deepEqual(fetch.mock.calls[0].arguments, ["/v1/operations/queues", { headers }]);
+  assert.deepEqual(fetch.mock.calls[0].arguments, ["/v1/operations/queues", { headers, ...transportPolicy }]);
 });
 
 test("investigation requests carry the current scope and reject mismatched snapshots", async (t) => {
@@ -24,7 +29,7 @@ test("investigation requests carry the current scope and reject mismatched snaps
   const fetch = t.mock.method(globalThis, "fetch", async () => Response.json(payload));
   assert.deepEqual(await fetchInvestigation("first", headers, signal), payload);
   assert.deepEqual(fetch.mock.calls[0].arguments, [
-    "/v1/incidents/first/investigation", { headers, signal },
+    "/v1/incidents/first/investigation", { headers, signal, ...transportPolicy },
   ]);
   await assert.rejects(fetchInvestigation("other", headers, signal), /selected incident/);
 });
@@ -69,7 +74,7 @@ test("dead-letter request preserves cursor, page limit and caller identity", asy
   const fetch = t.mock.method(globalThis, "fetch", async () => Response.json(payload));
   assert.deepEqual(await fetchDeadLetters(headers, 42), payload);
   assert.deepEqual(fetch.mock.calls[0].arguments, [
-    "/v1/operations/dead-letters?cursor=42&limit=25", { headers },
+    "/v1/operations/dead-letters?cursor=42&limit=25", { headers, ...transportPolicy },
   ]);
 });
 
@@ -150,7 +155,7 @@ test("lineage record detail enforces exact incident and node scope", async (t) =
   const fetch = t.mock.method(globalThis, "fetch", async () => Response.json(payload));
   assert.deepEqual(await fetchLineageRecordDetail("inc-1", "hypothesis", "rec-1", headers), payload);
   assert.deepEqual(fetch.mock.calls[0].arguments, [
-    "/v1/incidents/inc-1/lineage/record/hypothesis/rec-1", { headers },
+    "/v1/incidents/inc-1/lineage/record/hypothesis/rec-1", { headers, ...transportPolicy },
   ]);
   await assert.rejects(
     fetchLineageRecordDetail("other-inc", "hypothesis", "rec-1", headers),
@@ -164,7 +169,7 @@ test("evidence paging preserves cursor and non-sensitive client diagnostics stay
   const fetch = t.mock.method(globalThis, "fetch", async () => Response.json(page));
   assert.deepEqual(await fetchEvidencePage("inc-1", headers, "ev-0", 25), page);
   assert.deepEqual(fetch.mock.calls[0].arguments, [
-    "/v1/incidents/inc-1/evidence/page?limit=25&cursor=ev-0", { headers },
+    "/v1/incidents/inc-1/evidence/page?limit=25&cursor=ev-0", { headers, ...transportPolicy },
   ]);
 
   const diag = emptyDiagnostics();
