@@ -1,6 +1,7 @@
 from functools import lru_cache
 import os
 from pathlib import Path
+import stat
 from typing import Literal
 
 from pydantic import Field, field_validator
@@ -14,10 +15,10 @@ class Settings(BaseSettings):
         env_prefix="OPSBLAZE_", env_file=".env", extra="ignore", hide_input_in_errors=True
     )
 
-    database_url: str = "postgresql+asyncpg://opsblaze:opsblaze@localhost:5432/opsblaze"
-    projector_database_url: str = ""  # Dedicated DB principal; never reuse main DSN.
-    local_token: str | None = None
-    review_token: str | None = None
+    database_url: str = Field(default="postgresql+asyncpg://opsblaze:opsblaze@localhost:5432/opsblaze", repr=False)
+    projector_database_url: str = Field(default="", repr=False)  # Dedicated DB principal; never reuse main DSN.
+    local_token: str | None = Field(default=None, repr=False)
+    review_token: str | None = Field(default=None, repr=False)
     review_epoch: int = 1
     approval_ttl_seconds: int = 900
     oidc_issuer: str = ""
@@ -36,7 +37,7 @@ class Settings(BaseSettings):
     worker_workflow_slots: int = Field(default=8, ge=2, le=64)
     worker_activity_slots: int = Field(default=8, ge=1, le=64)
     temporal_tls_enabled: bool = False
-    temporal_api_key: str | None = None
+    temporal_api_key: str | None = Field(default=None, repr=False)
     admission_limit_per_minute: int = 30
     max_active_incidents_per_tenant: int = 20
     max_active_incidents_global: int = 100
@@ -62,6 +63,8 @@ class Settings(BaseSettings):
     def reject_sample_token(cls, value: str | None) -> str | None:
         if value in {"replace-with-a-long-random-local-token", "use-a-different-long-random-reviewer-token"}:
             return None
+        if value is not None and (not value.isascii() or any(not 33 <= ord(c) <= 126 for c in value)):
+            raise ValueError("local credentials must contain printable non-whitespace ASCII")
         return value
 
     @field_validator("live_policy_promotion")
@@ -78,6 +81,12 @@ def get_settings() -> Settings:
     if not credentials_file:
         return Settings()
     path = Path(credentials_file)
-    if not path.is_file():
-        raise ValueError("OPSBLAZE_CREDENTIALS_FILE must name an existing local file")
+    try:
+        info = path.lstat()
+    except OSError as exc:
+        raise ValueError("OPSBLAZE_CREDENTIALS_FILE must name an existing local file") from exc
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError("credentials file must be regular and have one link")
+    if os.name == "posix" and (info.st_uid != os.geteuid() or info.st_mode & 0o077):
+        raise ValueError("credentials file must be owned by the process user and private")
     return Settings(_env_file=(".env", path))
