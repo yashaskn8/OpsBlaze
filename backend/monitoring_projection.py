@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timezone
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend.evidence_consistency import validate_service_counts
 from backend.metric_evidence import validate_signal
@@ -26,6 +26,29 @@ class MonitoringSummary(BaseModel):
     status: Literal["COMPLETED", "FAILED_CLOSED", "TURN_LIMIT"]
     review_kind: Literal["LOCAL_RULE_TRIAGE", "READ_ONLY_OPERATOR_TRIAGE"]
     promotion_eligible: Literal[False] = False
+
+    @model_validator(mode="before")
+    @classmethod
+    def require_non_authorizing(cls, data):
+        if isinstance(data, dict) and data.get("promotion_eligible", False) is not False:
+            raise ValueError("monitoring summary cannot authorize promotion")
+        return data
+
+    @model_validator(mode="after")
+    def validate_consistency(self):
+        if self.firing + self.pending > 5000 or self.unmatched > self.firing + self.pending:
+            raise ValueError("inconsistent alert totals")
+        if self.telemetry_complete != (self.incomplete == 0):
+            raise ValueError("inconsistent telemetry completeness")
+        expected = (DECISIONS[0] if self.firing else DECISIONS[1] if self.breached else DECISIONS[2] if self.pending
+                    else DECISIONS[3] if self.incomplete else DECISIONS[4])
+        if self.review_kind == "LOCAL_RULE_TRIAGE":
+            if self.status != "COMPLETED" or self.decision != expected:
+                raise ValueError("invalid local review")
+        elif (self.status == "COMPLETED" and self.decision not in (expected, "ABSTAIN")) or (
+                self.status != "COMPLETED" and self.decision != "ABSTAIN"):
+            raise ValueError("invalid model review")
+        return self
 
 
 def snapshot_digest(report):
@@ -59,9 +82,6 @@ def project(observation, cycle):
             state = validate_signal(name, item)
             breached += state == "BREACHED"
             incomplete += state in ("UNAVAILABLE", "NO_DATA") or item.get("complete") is False
-    # The reference prioritizes firing, breaches, pending, and missing data.
-    expected = (DECISIONS[0] if firing else DECISIONS[1] if breached else DECISIONS[2] if pending
-                else DECISIONS[3] if incomplete else DECISIONS[4])
     pin = snapshot_digest(observation)
     triage = cycle["triage"]
     if (cycle["scope"] != "READ_ONLY_MONITORING_CYCLE" or cycle["snapshot_sha256"] != pin
@@ -69,14 +89,6 @@ def project(observation, cycle):
             or cycle["promotion_eligible"] is not False):
         raise ValueError("cycle identity or completeness mismatch")
     kind, status, decision = triage["scope"], triage["status"], triage["decision"]
-    if kind == "LOCAL_RULE_TRIAGE":
-        if status != "COMPLETED" or decision != expected:
-            raise ValueError("invalid local review")
-    elif kind == "READ_ONLY_OPERATOR_TRIAGE":
-        if (status == "COMPLETED" and decision not in (expected, "ABSTAIN")) or (status != "COMPLETED" and decision != "ABSTAIN"):
-            raise ValueError("invalid model review")
-    else:
-        raise ValueError("unknown review kind")
     observed_at = datetime.fromisoformat(observation["observed_at"].replace("Z", "+00:00"))
     if observed_at.tzinfo is None:
         raise ValueError("observation timezone required")
