@@ -453,3 +453,8 @@ monitoring_observation,source_id,operational,database
 monitoring_observation,snapshot_sha256,derived,database
 monitoring_observation,observed_at,operational,database
 monitoring_observation,summary,derived,database
+monitoring_observation,config_sha256,derived,database
+monitoring_source,source_id,operational,database
+monitoring_source,tenant_id,personal,database
+monitoring_source,config_sha256,derived,database
+monitoring_source,enabled,operational,database
