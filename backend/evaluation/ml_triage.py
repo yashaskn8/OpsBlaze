@@ -1,0 +1,163 @@
+"""Offline simulator triage ML; never used to authorize or execute recovery."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+SPLITS = ("train", "validation", "test")
+FEATURES = ("target_available", "unresolved_effects_on_target",
+            "disputed_outcomes_on_target", "probe_limit", "source_freshness")
+FRESHNESS = {"NONE", "FRESH", "STALE", "UNKNOWN"}
+MAX_ROWS = 100_000
+MAX_BYTES = 32 * 1024 * 1024
+
+
+def partition(rows):
+    """Validate a fixed, family-disjoint manifest before any estimator fits."""
+    if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_ROWS:
+        raise ValueError("invalid dataset size")
+    sets = {split: [] for split in SPLITS}
+    groups = {}
+    case_ids = set()
+    for row in rows:
+        if not isinstance(row, dict) or set(row) != {
+            "case_id", "family", "split", "features", "expected"
+        }:
+            raise ValueError("invalid row schema")
+        case, family, split = row["case_id"], row["family"], row["split"]
+        if not all(isinstance(v, str) and 1 <= len(v) <= 128
+                   for v in (case, family, split)):
+            raise ValueError("invalid identifiers")
+        if split not in sets or case in case_ids:
+            raise ValueError("invalid split or duplicate case")
+        if family in groups and groups[family] != split:
+            raise ValueError("scenario family crosses splits")
+        groups[family] = split
+        case_ids.add(case)
+        f = row["features"]
+        if not isinstance(f, dict) or set(f) != set(FEATURES):
+            raise ValueError("unexpected feature; only pre-decision route features allowed")
+        if type(f["target_available"]) is not bool:
+            raise ValueError("target availability must be boolean")
+        for key in FEATURES[1:4]:
+            if type(f[key]) is not int or not 0 <= f[key] <= 1_000_000:
+                raise ValueError("invalid numeric feature")
+        if not isinstance(f["source_freshness"], str) or f["source_freshness"] not in FRESHNESS:
+            raise ValueError("invalid freshness")
+        if row["expected"] not in ("PROPOSE", "ABSTAIN"):
+            raise ValueError("expected must be an externally assigned simulator triage label")
+        sets[split].append(row)
+    for split, members in sets.items():
+        if len({r["family"] for r in members}) < 2 or {
+            r["expected"] for r in members
+        } != {"PROPOSE", "ABSTAIN"}:
+            raise ValueError(f"{split} requires at least two families and both classes")
+    return sets
+
+
+def choose_threshold(y, probabilities, *, minimum_precision=0.9, minimum_support=5):
+    """Choose on validation only; no qualifying threshold means always abstain."""
+    if not 0 < minimum_precision <= 1 or minimum_support < 1:
+        raise ValueError("invalid threshold constraints")
+    for threshold in sorted(set(float(p) for p in probabilities)):
+        selected = [int(label) for label, p in zip(y, probabilities) if p >= threshold]
+        if len(selected) >= minimum_support and sum(selected) / len(selected) >= minimum_precision:
+            return threshold
+    return None
+
+
+def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
+    """Train on train, choose threshold on validation, report untouched test."""
+    import sklearn
+    from sklearn.dummy import DummyClassifier
+    from sklearn.feature_extraction import DictVectorizer
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import (
+        average_precision_score, balanced_accuracy_score, brier_score_loss,
+        confusion_matrix, log_loss, roc_auc_score,
+    )
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    splits = partition(rows)
+
+    def data(split):
+        return ([r["features"] for r in splits[split]],
+                [int(r["expected"] == "PROPOSE") for r in splits[split]])
+
+    x_train, y_train = data("train")
+    x_val, y_val = data("validation")
+    x_test, y_test = data("test")
+    candidate = make_pipeline(DictVectorizer(), StandardScaler(with_mean=False),
+                              LogisticRegression(max_iter=1000, random_state=0))
+    baseline = make_pipeline(DictVectorizer(), DummyClassifier(strategy="prior"))
+    candidate.fit(x_train, y_train)
+    baseline.fit(x_train, y_train)
+
+    def metrics(y, p, threshold):
+        pred = [int(threshold is not None and v >= threshold) for v in p]
+        tn, fp, fn, tp = (int(v) for v in confusion_matrix(y, pred, labels=[0, 1]).ravel())
+        return {
+            "count": len(y), "threshold": threshold,
+            "true_positive": tp, "false_positive": fp,
+            "true_negative": tn, "false_negative": fn,
+            "precision": tp / (tp + fp) if tp + fp else None,
+            "recall": tp / (tp + fn) if tp + fn else None,
+            "coverage": (tp + fp) / len(y),
+            "balanced_accuracy": float(balanced_accuracy_score(y, pred)),
+            "brier": float(brier_score_loss(y, p)),
+            "log_loss": float(log_loss(y, p, labels=[0, 1])),
+            "average_precision": float(average_precision_score(y, p)),
+            "roc_auc": float(roc_auc_score(y, p)),
+        }
+
+    results = {}
+    for name, model in (("logistic_regression", candidate), ("class_prior", baseline)):
+        vp = model.predict_proba(x_val)[:, 1]
+        threshold = choose_threshold(y_val, vp, minimum_precision=minimum_precision,
+                                     minimum_support=minimum_support)
+        tp = model.predict_proba(x_test)[:, 1]
+        results[name] = {
+            "validation": metrics(y_val, vp, threshold),
+            "test": metrics(y_test, tp, threshold),
+        }
+    canonical = json.dumps(rows, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return {
+        "scope": "OFFLINE_SIMULATOR_TRIAGE_ONLY", "promotion_eligible": False,
+        "target": "externally assigned PROPOSE versus ABSTAIN; not recovery probability",
+        "dataset_sha256": hashlib.sha256(canonical.encode()).hexdigest(),
+        "sklearn_version": sklearn.__version__,
+        "feature_names": list(FEATURES),
+        "split_counts": {k: len(v) for k, v in splits.items()},
+        "split_family_counts": {k: len({r["family"] for r in v}) for k, v in splits.items()},
+        "validation_minimum_precision": minimum_precision,
+        "validation_minimum_support": minimum_support,
+        "results": results,
+        "limitations": [
+            "Family names and labels are supplied by the evaluator; independence is not authenticated.",
+            "Validation threshold is not a guarantee of test or production precision.",
+            "No runtime integration, authorization, effect execution, or policy promotion.",
+        ],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True, type=Path)
+    parser.add_argument("--output", required=True, type=Path)
+    args = parser.parse_args()
+    with args.input.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError("dataset exceeds size limit")
+    report = evaluate(json.loads(raw))
+    with args.output.open("x", encoding="utf-8") as stream:
+        json.dump(report, stream, indent=2, allow_nan=False)
+        stream.write("\n")
+
+
+if __name__ == "__main__":
+    main()
