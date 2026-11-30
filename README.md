@@ -747,3 +747,7 @@ including intents outside that page. Reports are **not** a consistent
 multi-page database snapshot: concurrent writes or retention can change
 subsequent results; investigate findings independently. None of
 these exit statuses authorizes an automatic retry or a production release.
+
+## Offline ML triage experiment
+
+The optional [ML triage experiment](docs/ml-triage.md) trains and evaluates a scikit-learn classifier against a class-prior baseline on family-disjoint simulator scenarios. It is offline only; independent labeled data and comparison with the incumbent investigator are still required. No learned policy is deployed or promoted.
