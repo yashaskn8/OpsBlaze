@@ -5,14 +5,15 @@ An incident gets at most one reserved model request. On a crash or ambiguous
 provider response, deterministic investigation continues without model output.
 """
 
-from asyncio import timeout
-from contextlib import nullcontext
+from asyncio import get_running_loop, timeout
+from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from hashlib import sha256
 import logging
 from time import perf_counter
 from uuid import UUID
 
+from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -75,6 +76,7 @@ async def advise_after_unhealthy(
     incident_id: UUID,
     client=None,
     *, model_id: str | None = None, cache_only: bool = False, revision: str = STRUCTURED_V1,
+    deadline_at: float | None = None,
 ) -> AdvisoryResult | None:
     settings = get_settings()
     if revision not in (STRUCTURED_V1, TOOLS_V2) or settings.environment != "development" or (
@@ -157,13 +159,19 @@ async def advise_after_unhealthy(
     failure = "PROVIDER_UNAVAILABLE"
     started = perf_counter()
     try:
-        if client is None:
-            from openai import AsyncOpenAI
+        remaining = 10.0 if deadline_at is None else min(10.0, deadline_at - get_running_loop().time())
+        if remaining <= 0:
+            raise TimeoutError
+        async with AsyncExitStack() as stack, timeout(remaining):
+            provider = client
+            if provider is None:
+                from openai import AsyncOpenAI
 
-            manager = AsyncOpenAI(max_retries=0, timeout=12.0)
-        else:
-            manager = nullcontext(client)
-        async with manager as provider, timeout(10):
+                transport = await stack.enter_async_context(AsyncClient(follow_redirects=False, trust_env=False))
+                provider = await stack.enter_async_context(AsyncOpenAI(
+                    base_url="https://api.openai.com/v1", http_client=transport,
+                    max_retries=0, timeout=12.0,
+                ))
             response = await request_advice(provider, model, revision)
             failure = "INVALID_RESPONSE"
             provider_model = getattr(response, "model", None)

@@ -29,7 +29,13 @@ class CountingProvider:
         self.responses = self
         self.tool_requests = []
         self.tool_name = "abstain"
-        monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(AsyncOpenAI=lambda **_: self))
+        self.client_options = []
+
+        def create_client(**options):
+            self.client_options.append(options)
+            return self
+
+        monkeypatch.setitem(sys.modules, "openai", SimpleNamespace(AsyncOpenAI=create_client))
 
     async def __aenter__(self):
         return self
@@ -132,6 +138,52 @@ async def test_stalled_version_probe_is_cancelled_at_the_investigation_deadline(
     async with sessions_fixture() as session:
         assert await session.scalar(select(IncidentPlan)) is None
         assert (await session.scalar(select(DecisionAssessment))).reason == "TOOL_UNAVAILABLE"
+
+
+async def test_stalled_advisory_settles_timeout_under_the_investigation_deadline(sessions_fixture, monkeypatch):
+    from backend.investigator import baseline
+
+    configure_advisory(monkeypatch, Settings(ai_advisory_enabled=True))
+    started = asyncio.Event()
+    cancelled = asyncio.Event()
+
+    async def stalled_request(**_):
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cancelled.set()
+
+    provider = SimpleNamespace(responses=SimpleNamespace(create=stalled_request))
+    incident = await seed(sessions_fixture, "advisory-deadline")
+    result = await asyncio.wait_for(baseline.inspect(
+        sessions_fixture, "advisory-deadline", incident.id, advisory_model="fixture",
+        advisory_revision=advisory.TOOLS_V2, advisory_client=provider, max_elapsed_seconds=0.5,
+    ), timeout=2)
+    assert started.is_set() and cancelled.is_set() and result == "ABSTAINED"
+    async with sessions_fixture() as session:
+        row = await session.get(ModelAdvisory, incident.id)
+        assert row.reason_code == "PROVIDER_TIMEOUT"
+        assert row.response_metadata["reported_total_tokens"] is None
+        assert await session.scalar(select(IncidentPlan)) is None
+
+
+async def test_advisory_client_uses_only_the_declared_provider_destination(sessions_fixture, monkeypatch):
+    from backend.investigator import baseline
+
+    configure_advisory(monkeypatch, Settings(ai_advisory_enabled=True))
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://undeclared.invalid/v1")
+    provider = CountingProvider(monkeypatch)
+    incident = await seed(sessions_fixture, "destination")
+    assert await baseline.inspect(
+        sessions_fixture, "destination", incident.id, advisory_model="fixture", advisory_revision=advisory.TOOLS_V2,
+    ) == "ABSTAINED"
+    options, = provider.client_options
+    assert options["base_url"] == "https://api.openai.com/v1"
+    assert options["max_retries"] == 0
+    transport = options["http_client"]
+    assert transport.follow_redirects is False and transport.trust_env is False
+    assert transport.is_closed
 
 
 def configure_advisory(monkeypatch, settings):

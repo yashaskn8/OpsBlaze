@@ -250,6 +250,7 @@ async def inspect(
         advisory_model = None
         reuse_legacy_advice = False
     started = time.perf_counter()
+    deadline_at = asyncio.get_running_loop().time() + max_elapsed_seconds
     lesson_ids: list[str] = []
     memory_mode = "NO_MEMORY" if allow_memory else "NO_MEMORY_CONTROL"
     if allow_memory:
@@ -341,7 +342,7 @@ async def inspect(
     if advisory_model is not None or reuse_legacy_advice:
         advice = await advise_after_unhealthy(
             sessions, tenant_id, incident_id, advisory_client, model_id=advisory_model, cache_only=reuse_legacy_advice,
-            revision=advisory_revision,
+            revision=advisory_revision, deadline_at=deadline_at,
         )
     model_id = advice.model_id if advice else "deterministic-baseline-v1"
     token_used = advice.tokens_used if advice else 0
