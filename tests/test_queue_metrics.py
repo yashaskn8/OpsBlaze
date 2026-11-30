@@ -1,7 +1,8 @@
 """B4: durable queue p95, aged work and retry pressure with tenant isolation."""
 
+import hashlib
 from datetime import datetime, timedelta, timezone
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -9,7 +10,7 @@ from sqlalchemy import select
 
 from backend.api import app
 from backend.database import get_session
-from backend.models import EffectReceipt, ExperienceCapsule, Incident, OutboxEntry, OutcomeRevision
+from backend.models import EffectReceipt, ExperienceCapsule, ExperienceConsent, FailureCluster, Incident, OutboxEntry, OutcomeRevision
 from backend.operations import learning_health, queue_health
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
@@ -345,7 +346,17 @@ async def test_learning_health_metrics_are_aggregate_without_tenant_labels(
     sessions_fixture,
 ):
     async with sessions_fixture() as session:
-        report = await learning_health(session)
+        other = await admit_incident(session, "beta", "learning-health", IncidentCreate(target_id="checkout"))
+    async with sessions_fixture.begin() as session:
+        outcome_id = uuid4()
+        session.add(OutcomeRevision(
+            id=outcome_id, tenant_id="beta", incident_id=other.id, revision=1,
+            label="FAILED", witness_source="SIMULATOR_WITNESS", reason="Synthetic observation",
+        ))
+        session.add(OutboxEntry(incident_id=other.id, kind="PROJECT_EXPERIENCE"))
+        session.add(FailureCluster(id=uuid4(), tenant_id="beta", signature="fixture", version=1, case_count=1))
+    async with sessions_fixture() as session:
+        report = await learning_health(session, "alpha")
     assert report["tenant_labels_exported"] is False
     assert set(report) == {"tenant_labels_exported", "experience", "outcomes", "failures"}
     assert "pending_projections" in report["experience"]
@@ -365,7 +376,18 @@ async def test_learning_health_metrics_are_aggregate_without_tenant_labels(
                 headers={"X-Tenant-Id": "alpha", "X-OpsBlaze-Token": "lh-token"},
             )
             assert res.status_code == 200
-            assert res.json()["tenant_labels_exported"] is False
+            visible = res.json()
+            assert visible["tenant_labels_exported"] is False
+            assert visible["experience"]["pending_projections"] == 0
+            assert visible["outcomes"]["oracle_health"] == "SIMULATOR_WITNESS_UNOBSERVED"
+            assert visible["failures"]["active_clusters"] == 0
+            own = await client.get("/v1/operations/learning-health", headers={
+                "X-Tenant-Id": "beta", "X-OpsBlaze-Token": "lh-token",
+            })
+            assert own.status_code == 200
+            assert own.json()["experience"]["pending_projections"] == 1
+            assert own.json()["outcomes"]["oracle_health"] == "SIMULATOR_WITNESS_RECORDED"
+            assert own.json()["failures"]["active_clusters"] == 1
     finally:
         app.dependency_overrides.clear()
 
@@ -389,15 +411,47 @@ async def test_experience_purge_age_excludes_tombstones(sessions_fixture):
             ))
 
     async with sessions_fixture() as session:
-        before = (await learning_health(session, now))["experience"]
+        before = (await learning_health(session, "learning", now))["experience"]
     assert before["expired_unpurged_capsules"] == 2
     assert before["oldest_expired_purge_age_seconds"] == 30
 
     assert (await expire_capsules(sessions_fixture, now))["capsules_scrubbed"] == 2
     async with sessions_fixture() as session:
-        after = (await learning_health(session, now))["experience"]
+        after = (await learning_health(session, "learning", now))["experience"]
     assert after["expired_unpurged_capsules"] == 0
     assert after["oldest_expired_purge_age_seconds"] == 0
+
+
+async def test_learning_health_measures_actual_reuse_eligibility(sessions_fixture):
+    now = datetime.now(timezone.utc)
+    tenant = "eligibility-fixture"
+    for index, (allowed, correct_digest) in enumerate(((True, True), (True, False), (False, True))):
+        target = f"target-{index}"
+        async with sessions_fixture() as session:
+            incident = await admit_incident(session, tenant, target, IncidentCreate(target_id=target))
+        async with sessions_fixture.begin() as session:
+            outcome_id = uuid4()
+            session.add(ExperienceConsent(
+                incident_id=incident.id, tenant_id=tenant, epoch=1, allowed=allowed, decided_at=now,
+            ))
+            session.add(OutcomeRevision(
+                id=outcome_id, incident_id=incident.id, tenant_id=tenant, revision=1, label="VERIFIED",
+                witness_source="SIMULATOR_WITNESS", reason="Synthetic witness",
+            ))
+            await session.flush()
+            session.add(ExperienceCapsule(
+                id=UUID(int=index + 1), tenant_id=tenant, incident_id=incident.id, outcome_revision_id=outcome_id,
+                consent_epoch=1, evidence_ids=[], status="VALID", expires_at=now + timedelta(hours=1),
+                target_digest=hashlib.sha256(f"{tenant}:{target}".encode()).hexdigest() if correct_digest else "0" * 64,
+            ))
+    async with sessions_fixture() as session:
+        metrics = (await learning_health(session, tenant, now))["experience"]
+    assert metrics["valid_capsules"] == 3
+    assert metrics["denied_consents"] == 1
+    assert metrics["reuse_eligibility"] == {"examined": 2, "eligible": 1, "rejected": 1, "next_cursor": None}
+    async with sessions_fixture() as session:
+        page = (await learning_health(session, tenant, now, eligibility_cursor=UUID(int=1)))["experience"]
+    assert page["reuse_eligibility"] == {"examined": 1, "eligible": 0, "rejected": 1, "next_cursor": None}
 
 
 async def test_learning_health_reports_recorded_witness_age(sessions_fixture):
@@ -410,7 +464,7 @@ async def test_learning_health_reports_recorded_witness_age(sessions_fixture):
             label="DISPUTED", witness_source="OPERATOR_DISPUTE", reason="Synthetic dispute", created_at=now,
         ))
     async with sessions_fixture() as session:
-        unobserved = (await learning_health(session, now))["outcomes"]
+        unobserved = (await learning_health(session, "learning", now))["outcomes"]
     assert unobserved["oracle_health"] == "SIMULATOR_WITNESS_UNOBSERVED"
     assert unobserved["latest_simulator_witness_record_age_seconds"] is None
 
@@ -421,6 +475,6 @@ async def test_learning_health_reports_recorded_witness_age(sessions_fixture):
             created_at=now - timedelta(seconds=30),
         ))
     async with sessions_fixture() as session:
-        observed = (await learning_health(session, now))["outcomes"]
+        observed = (await learning_health(session, "learning", now))["outcomes"]
     assert observed["oracle_health"] == "SIMULATOR_WITNESS_RECORDED"
     assert observed["latest_simulator_witness_record_age_seconds"] == 30
