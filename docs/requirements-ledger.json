@@ -15,6 +15,193 @@
   "gate_source": "docs/production-acceptance-gates.md",
   "omega_atomic_ledger": "requirements-omega.json",
   "omega_engineering_evidence": {
+    "OB-E1-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/experiences.py",
+        "backend/workers/experience_projector.py",
+        "tests/test_experiences.py",
+        "tests/test_experience_projector.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "Committed verified source outcome and consent are required for capture. Superseded or unverified sources do not produce an eligible capsule."
+    },
+    "OB-E1-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/experiences.py",
+        "backend/models.py",
+        "tests/test_experiences.py",
+        "tests/test_experience_projector.py",
+        "tests/test_pg_projector_role.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "Capsule retention and sanitized policy, model, tool, effect and classification metadata bind to the source outcome and evidence. Reusing a mismatched provenance step is rejected."
+    },
+    "OB-E1-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/experiences.py",
+        "tests/test_tenant_consent.py",
+        "tests/test_experiences.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "Current tenant and incident consent govern both capture and reuse. Re-enabling consent does not reactivate a capsule from an older epoch."
+    },
+    "OB-E1-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/experiences.py",
+        "backend/workers/experience_projector.py",
+        "tests/test_experiences.py",
+        "tests/test_experience_projector.py",
+        "tests/test_pg_projector_role.py",
+        "tests/test_projection_redrive.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "Duplicate work deduplicates by durable source identity. Role and redrive regressions verify one linked redrive and retain separation from Temporal effect dispatch."
+    },
+    "OB-E1-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "scripts/projector_grants.sql",
+        "scripts/pg_restore_smoke.py",
+        "migrations/versions/0046_experience_edge.py",
+        "tests/test_pg_projector_role.py",
+        "tests/test_experience_edge_migration.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "The native PostgreSQL restore rechecks the restricted projector login and verifies that unrelated source reads and forged capsule writes are denied. The source-capsule-to-outcome edge survives restore."
+    },
+    "OB-E1-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/experiences.py",
+        "backend/api.py",
+        "tests/test_experiences.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "Bounded pages advance over forged records, preserve tenant scope, and redact sensitive source details. The privacy audit exposes permitted capsule provenance."
+    },
+    "OB-E1-07": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/experiences.py",
+        "backend/workers/retention.py",
+        "tests/test_experiences.py",
+        "tests/test_retention.py",
+        "tests/test_tenant_consent.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "Revocation removes reuse eligibility immediately. Retention and quarantine scrub expired or revoked capsule fields and invalidate dependent lessons."
+    },
+    "OB-E1-08": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/operations.py",
+        "backend/experiences.py",
+        "backend/workers/retention.py",
+        "tests/test_queue_metrics.py",
+        "tests/test_state_age.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "Pending projection age, dead letters, stored-valid count, denied consent and actual expiry backlog are exposed. The purge regression excludes scrubbed tombstones and falls to zero after cleanup. Stored-valid counts do not establish current evidence eligibility."
+    },
+    "OB-E1-09a": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "b0dcd36c9f52861fd84499c542beb3955846a17b",
+      "covered_paths": [
+        "scripts/pg_restore_smoke.py",
+        "backend/experiences.py",
+        "tests/test_pg_restore_sentinel.py"
+      ],
+      "environment": "Exact source commit b0dcd36 on Windows PostgreSQL 16.16 and Temporal CLI 1.10.1",
+      "evidence": "The exact-commit native rehearsal captured and read a capsule, revoked its consent, then restored the post-revocation snapshot. Scrubbed fields stayed erased and the ordinary reuse read excluded it. Revocation replay over a backup taken before erasure remains unverified."
+    },
+    "OB-E2-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/outcomes.py",
+        "backend/adapters/simulator.py",
+        "tests/test_outcomes.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "A second typed read independently checks the simulator effect. A false, untyped or foreign receipt cannot certify recovery."
+    },
+    "OB-E2-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/outcomes.py",
+        "backend/models.py",
+        "tests/test_outcomes.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "Delayed typed evidence can reverse the prior observation under the pinned rule. The new source observations and distinct failed, disputed, inconclusive and verified records are retained."
+    },
+    "OB-E2-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/outcomes.py",
+        "backend/api.py",
+        "tests/test_outcomes.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "Cross-tenant and stale corrections are refused. Competing PostgreSQL disputes serialize and preserve append-only records and the winning actor."
+    },
+    "OB-E2-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/outcomes.py",
+        "backend/api.py",
+        "tests/test_outcomes.py",
+        "tests/test_pg_temporal_e2e.py",
+        "tests/test_oidc_auth.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "The correction stores the verified reviewer pseudonym. The native concurrent write fixture preserves attribution for the canonical disputed revision."
+    },
+    "OB-E2-07": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "covered_paths": [
+        "backend/operations.py",
+        "backend/outcomes.py",
+        "tests/test_outcomes.py",
+        "tests/test_queue_metrics.py",
+        "tests/test_trace_refs.py"
+      ],
+      "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
+      "evidence": "Pending ages, adjudication delay, dispute rate and the last recorded simulator witness age are available. A human dispute alone leaves simulator witness availability unobserved. A deployed oracle availability check still requires independent evidence."
+    },
     "OB-S1-01": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
@@ -106,14 +293,14 @@
     "OB-P3-04": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
       "covered_paths": [
         "migrations/versions/0046_experience_edge.py",
         "backend/experiences.py",
         "tests/test_experience_edge_migration.py",
         "tests/test_pg_projector_role.py"
       ],
-      "environment": "Disposable PostgreSQL 16.16 and focused Windows backend tests",
+      "environment": "Windows focused backend and native PostgreSQL regression",
       "evidence": "SQLite and PostgreSQL migration regressions cover history and downgrade. The restricted projector writes source-linked experience provenance, denies unrelated roles and preserves rollback behavior."
     },
     "OB-P3-05": {
@@ -447,7 +634,7 @@
     "OB-P2-07": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "8fb6dcab28d91a061f6954dcf581b8ca219ac6ae",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
       "covered_paths": [
         "backend/api.py",
         "backend/operations.py",
@@ -457,7 +644,7 @@
         "tests/test_queue_metrics.py",
         "tests/test_state_age.py"
       ],
-      "environment": "Windows API and approval lifecycle regression",
+      "environment": "Windows focused backend and native PostgreSQL regression",
       "evidence": "The preview exposes pending and expired states without mutating the read path. Queue metrics preserve tenant scope and clear pending age after a decision."
     },
     "OB-A2-08a": {
@@ -1975,20 +2162,20 @@
     },
     "OB-E2-04": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
       "covered_paths": [
         "backend/api.py",
         "backend/outcomes.py",
         "tests/test_outcomes.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "The outcome endpoint exposes the latest disputed revision alongside bounded history. Passing assertions: test_outcome_history_includes_latest_dispute_after_page_limit. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows focused backend and native PostgreSQL regression",
+      "evidence": "Bounded history preserves the newest disputed or delayed outcome even after a large history page fills, and timing uses the latest recorded witness."
     },
     "OB-E2-06": {
       "profile": "community",
-      "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
       "covered_paths": [
         "backend/outcomes.py",
         "backend/memory",
@@ -1996,8 +2183,8 @@
         "backend/policy",
         "tests/test_outcomes.py"
       ],
-      "environment": "GitHub-hosted Ubuntu 24.04 at the cited commit",
-      "evidence": "A dispute or reversal invalidates dependent capsule, lesson and policy lineage. Passing assertions: test_disputing_verified_outcome_quarantines_capsules_and_lessons, test_outcome_reversal_invalidates_dependent_policy_lineage. https://github.com/yashaskn8/OpsBlaze/actions/runs/46266941843/job/141358907693"
+      "environment": "Windows focused backend and native PostgreSQL regression",
+      "evidence": "A dispute or delayed reversal quarantines prior capsule and lesson evidence and invalidates dependent policy lineage in the same transaction."
     },
     "OB-E4-03": {
       "profile": "community",
