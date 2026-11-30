@@ -2,7 +2,6 @@
 
 import argparse
 import asyncio
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,14 +9,12 @@ import sqlite3
 import sys
 
 import httpx
+from sqlalchemy.exc import SQLAlchemyError
+
+from backend.monitoring_projection import identifier, snapshot_digest
 
 
-def snapshot_digest(report):
-    return hashlib.sha256(json.dumps(report, sort_keys=True, separators=(",", ":"),
-                                     allow_nan=False).encode()).hexdigest()
-
-
-async def execute_cycle(config, journal, output, *, collect, record, review, publish):
+async def execute_cycle(config, journal, output, *, collect, record, review, publish, persist=None):
     """Persist before investigation; never look up a potentially newer snapshot."""
     if Path(output).exists():
         raise FileExistsError("cycle output already exists")
@@ -39,6 +36,9 @@ async def execute_cycle(config, journal, output, *, collect, record, review, pub
               "source_id": config["source_id"], "snapshot_sha256": pin,
               "telemetry_complete": complete, "promotion_eligible": False,
               "triage": triage}
+    if persist is not None:
+        await persist(observation, result)
+        result["postgres_persisted"] = True
     publish(output, result)
     return result
 
@@ -56,6 +56,7 @@ async def run_cycle(args):
     from backend.prometheus_alerts import record_snapshot
 
     config = read_config(args.config)
+    tenant = identifier(args.postgres_tenant) if args.postgres_tenant is not None else None
     key = os.getenv("OPENAI_API_KEY") if args.allow_provider else None
     if args.allow_provider and not key:
         raise ValueError("provider credential required")
@@ -73,8 +74,16 @@ async def run_cycle(args):
                 "snapshot_sha256": snapshot_digest(observation),
                 "decision": reference_decision(aggregate(observation), metric_context(observation))}
 
+    async def persist(observation, cycle):
+        from backend.database import get_session_maker
+        from backend.monitoring_store import save_cycle
+
+        async with get_session_maker()() as session:
+            await save_cycle(session, tenant, config["source_id"], observation, cycle)
+
     return await execute_cycle(config, args.journal, args.output, collect=collect,
-                               record=record_snapshot, review=review, publish=write_report)
+                               record=record_snapshot, review=review, publish=write_report,
+                               persist=persist if tenant is not None else None)
 
 
 def main():
@@ -82,6 +91,7 @@ def main():
     parser.add_argument("--config", required=True)
     parser.add_argument("--journal", required=True)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--postgres-tenant", help="explicit authorized tenant for aggregate DB publication")
     parser.add_argument("--allow-loopback-http", action="store_true")
     parser.add_argument("--allow-provider", action="store_true")
     parser.add_argument("--model")
@@ -95,7 +105,7 @@ def main():
         parser.error("invalid observation age limit")
     try:
         result = asyncio.run(run_cycle(args))
-    except (ValueError, TypeError, KeyError, OverflowError, OSError, sqlite3.Error, httpx.HTTPError, TimeoutError):
+    except (ValueError, TypeError, KeyError, OverflowError, OSError, sqlite3.Error, SQLAlchemyError, httpx.HTTPError, TimeoutError):
         print("Monitoring cycle failed; no recovery authorized. Check configuration, journal and output.", file=sys.stderr)
         return 1
     print(json.dumps(result, ensure_ascii=True, allow_nan=False))
