@@ -73,3 +73,29 @@ def test_frame_budget(monkeypatch):
 
 def test_read_request_bypasses_body_limit():
     assert asyncio.run(exercise([request(b'x')], method='GET')) == (204, [request(b'x')])
+
+
+@pytest.mark.parametrize('method', ['GET', 'POST'])
+@pytest.mark.parametrize('headers', [
+    [(b'authorization', b'Bearer fixture'), (b'authorization', b'Bearer fixture')],
+    [(b'x-opsblaze-token', b'fixture'), (b'x-opsblaze-token', b'fixture')],
+    [(b'x-opsblaze-reviewer-token', b'fixture'), (b'x-opsblaze-reviewer-token', b'fixture')],
+    [(b'x-tenant-id', b'a'), (b'x-tenant-id', b'b')],
+    [(b'x-opsblaze-token', b'\xff')],
+    [(b'x-opsblaze-reviewer-token', b'\x7f')],
+    [(b'authorization', b'Bearer ' + b'a' * 8194)],
+    [(b'x-tenant-id', b'a' * 65)],
+    [(b'idempotency-key', b'one'), (b'idempotency-key', b'two')],
+    [(b'if-match', b'1'), (b'if-match', b'2')],
+])
+def test_invalid_security_headers_never_reach_application(method, headers):
+    async def unread():
+        pytest.fail('rejected headers must not trigger a body read')
+
+    assert asyncio.run(exercise([], headers, method, receive_override=unread)) == (400, [])
+
+
+def test_valid_identity_headers_and_unrelated_repeated_headers():
+    headers = [(b'authorization', b'Bearer fixture'), (b'x-tenant-id', b'tenant-a'),
+               (b'accept', b'application/json'), (b'accept', b'text/plain')]
+    assert asyncio.run(exercise([request()], headers, 'GET')) == (204, [request()])
