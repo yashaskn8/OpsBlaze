@@ -1012,3 +1012,51 @@ from the timing policy. Maintain synchronized worker clocks.
 Focused policy tests: `python -m pytest -q tests/test_outbox_timing.py`.
 Database-backed regression tests in `tests/test_dispatcher.py` additionally
 check the persisted lease and progress of the next item after a stalled ACK.
+
+
+### Independent metric validation and offline monitoring triage scoring
+
+The collector validates service counts against the recorded alert list and
+validates every metric before returning a snapshot. Triage repeats these
+checks before contacting the model. Metric evidence must contain the numeric
+value (or null), finite threshold, direction, source and canonical query
+digest. Threshold states are recomputed rather than trusted; Loki and
+Prometheus signals must match their configured source. SLO evidence must
+contain all four window records, the 30-day budget, objective, derived burn
+rates, paired breaches and completeness flag. Each derived value and the
+summary are independently checked. Inconsistent observations are rejected;
+older incomplete or manually assembled records may need recollection. The
+provider still receives anonymous group counts and validated states only.
+These consistency checks do not authenticate the monitoring endpoint's
+underlying measurements or prove the configured query represents the SLI.
+
+The separate offline evaluator compares saved triage reports with externally
+assigned labels; it does not generate labels from the agent or its rules:
+
+```sh
+python -m backend.evaluation.alert_triage_eval --oracle labels.json \
+  --oracle-sha256 <independently-pinned-canonical-sha256> --reports reports.json
+```
+
+The oracle is a JSON array of objects with exactly snapshot_sha256 and
+expected; expected is one of REVIEW_FIRING, REVIEW_METRICS, REVIEW_PENDING,
+INSUFFICIENT_TELEMETRY or NO_ACTIVE_ALERTS. The evaluator owner must freeze
+labels and distribute their canonical SHA-256 separately before inspecting
+candidate outputs. Canonical JSON uses sorted keys, compact separators and
+no nonfinite numbers. The reports file is a JSON array of actual saved
+triage reports, with one report per snapshot digest and one model per
+evaluation. Each input is capped at 8 MiB and the oracle at 10,000 cases.
+Missing, duplicate, unrelated or inconsistent report records fail closed.
+The evaluator reports overall and selective accuracy, coverage, failed and
+abstained runs, false no-alert recommendations and per-label support.
+The comparison baseline is the rule decision reported by the original
+runner, not an independently recomputed or authenticated reference.
+A digest pin binds the submitted labels but cannot prove their independence,
+representativeness or custody; report identity likewise does not authenticate
+how a trial was produced. This is offline label-agreement measurement, not
+root-cause accuracy, recovered-service proof or permission to promote policy.
+
+Focused checks: `python -m pytest -q tests/test_metric_evidence.py tests/test_alert_triage_eval.py`.
+Full collector and triage integration regressions remain in the existing CI
+suite. Real independently labeled incidents and authenticated execution
+evidence are still required for qualification.
