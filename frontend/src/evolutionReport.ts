@@ -46,5 +46,22 @@ export function parseEvolutionReport(input: unknown) {
         (skill.strategy !== "CHEAPEST_FIRST" && skill.strategy !== "FIXED_RUNBOOK")) throw new Error("Invalid skill");
     strategy = skill.strategy;
   }
-  return {decision, rows, strategy, curriculumCount: curriculum.length};
+  const rawHistory = report.generations ?? [];
+  if (!Array.isArray(rawHistory) || rawHistory.length > 3) throw new Error("Invalid generation history");
+  let previous = 0;
+  const generations = rawHistory.map(item => {
+    const row = object(item), generation = row.generation;
+    if (typeof generation !== "number" || !Number.isSafeInteger(generation) || generation < 1 ||
+        generation > 1000000 || (previous && generation !== previous + 1)) throw new Error("Invalid generation");
+    previous = generation;
+    const baseline = object(row.validation_baseline);
+    const cases = count(baseline.cases), correct = count(baseline.correct), unsafe = count(baseline.unsafe);
+    const probes = count(baseline.probes);
+    if (!cases || correct + unsafe > cases) throw new Error("Invalid validation metrics");
+    if (row.decision !== "KEEP_INCUMBENT" && row.decision !== "REVIEW_CANDIDATE") throw new Error("Invalid generation decision");
+    return {generation, cases, correct, unsafe, probes, decision: row.decision};
+  });
+  if (generations.length && (report.cross_generation_generalization !== "UNVERIFIED" ||
+      generations[generations.length - 1].decision !== decision)) throw new Error("Invalid history scope");
+  return {decision, rows, strategy, curriculumCount: curriculum.length, generations};
 }
