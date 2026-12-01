@@ -1,6 +1,7 @@
 """Operator-only evolution lab worker, with fresh disposable storage per run."""
 import argparse
 import asyncio
+import json
 from datetime import timedelta
 from uuid import uuid4
 
@@ -62,9 +63,12 @@ def daily_schedule():
     )
 
 
-async def run(mode):
+async def run(mode, workflow_id=None):
     settings = get_settings()
     require_lab(settings)
+    if mode == "local":
+        print(json.dumps(await disposable_review(), sort_keys=True))
+        return
     client = await connect_temporal(settings, connect_timeout=timedelta(seconds=10))
     if mode == "worker":
         await Worker(client, task_queue=QUEUE, workflows=[EvolutionWorkflow],
@@ -76,14 +80,25 @@ async def run(mode):
     elif mode == "schedule":
         await client.create_schedule(SCHEDULE, daily_schedule())
         print(SCHEDULE)
+    elif mode == "result":
+        if not workflow_id or not workflow_id.startswith(("evolution-", SCHEDULE + "-")):
+            raise ValueError("expected an evolution workflow ID")
+        result = await client.get_workflow_handle(workflow_id).result()
+        if not isinstance(result, dict) or result.get("scope") != "SIMULATOR_LAB_ONLY" or result.get("promotion_eligible") is not False:
+            raise ValueError("unexpected workflow result")
+        print(json.dumps(result, sort_keys=True))
     else:
         raise ValueError("unknown mode")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("worker", "submit", "schedule"))
-    asyncio.run(run(parser.parse_args().mode))
+    parser.add_argument("mode", choices=("worker", "submit", "schedule", "local", "result"))
+    parser.add_argument("--workflow-id")
+    args = parser.parse_args()
+    if (args.mode == "result") != bool(args.workflow_id):
+        parser.error("--workflow-id is required only for result")
+    asyncio.run(run(args.mode, args.workflow_id))
 
 
 if __name__ == "__main__":
