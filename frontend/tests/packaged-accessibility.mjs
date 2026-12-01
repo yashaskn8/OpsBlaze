@@ -42,7 +42,7 @@ try {
   const context = await browser.newContext();
   const page = await context.newPage();
   const workspaces = [
-    ["Incidents", "Incident operations"], ["Evidence and trace", "Evidence and trace"],
+    ["Overview", "Operations Overview"], ["Incidents", "Incident operations"], ["Evidence and trace", "Evidence and trace"],
     ["Queue health", "Queue health"], ["Experience review", "Experience review"], ["Replay lab", "Replay lab"],
   ];
   for (const width of [1280, 320]) {
@@ -109,6 +109,14 @@ try {
       await nav.focus();
       await nav.press("Enter");
       await page.getByRole("heading", { name: title, level: 1 }).waitFor();
+      if (link === "Overview") {
+        const overview = page.getByRole("region", { name: "Operations overview" });
+        await overview.getByText(/^Fetched /).waitFor();
+        await overview.getByLabel("Search recent incidents").fill("no-match-fixture-2026");
+        await overview.getByText("No matching active records.", { exact: true }).waitFor();
+        await overview.getByLabel("Search recent incidents").fill("");
+        assert.ok(await overview.getByRole("link", { name: "Review recovery plan" }).isVisible());
+      }
       assert.equal(await page.getByText("Simulator recovery only", { exact: true }).isVisible(), true, title);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), title);
       const scan = await new AxeBuilder({ page }).withTags([
