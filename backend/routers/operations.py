@@ -243,10 +243,60 @@ async def update_incident_coordination(
     return result
 
 
+async def operational_audit(
+    category: Literal["events", "coordination", "approvals", "revocations", "evidence", "outcomes"] = "events",
+    window: Literal["1h", "24h", "7d"] = "24h",
+    limit: int = Query(default=50, ge=1, le=50),
+    tenant_id: str = Depends(local_tenant),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    from sqlalchemy.exc import SQLAlchemyError
+    from backend.operational_governance import audit_page
+
+    try:
+        async with asyncio.timeout(5):
+            return await audit_page(session, tenant_id, category, window, limit)
+    except (SQLAlchemyError, TimeoutError) as exc:
+        raise HTTPException(503, "audit records unavailable") from exc
+
+
+async def operational_attention(
+    limit: int = Query(default=50, ge=1, le=50),
+    tenant_id: str = Depends(local_tenant),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    from sqlalchemy.exc import SQLAlchemyError
+    from backend.operational_governance import attention_page
+
+    try:
+        async with asyncio.timeout(5):
+            return await attention_page(session, tenant_id, limit)
+    except (SQLAlchemyError, TimeoutError) as exc:
+        raise HTTPException(503, "attention records unavailable") from exc
+
+
+async def operational_sources(
+    limit: int = Query(default=50, ge=1, le=50),
+    tenant_id: str = Depends(local_tenant),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    from sqlalchemy.exc import SQLAlchemyError
+    from backend.operational_governance import source_inventory
+
+    try:
+        async with asyncio.timeout(5):
+            return await source_inventory(session, tenant_id, limit)
+    except (SQLAlchemyError, TimeoutError) as exc:
+        raise HTTPException(503, "monitoring sources unavailable") from exc
+
+
 def register_operations_routes(app: FastAPI) -> None:
     """Register flat routes so the structural authorization gate sees every endpoint."""
     app.add_api_route("/v1/health/ready", readiness, methods=["GET"])
     app.add_api_route("/v1/operations/queues", tenant_queues, methods=["GET"])
+    app.add_api_route("/v1/operations/audit", operational_audit, methods=["GET"])
+    app.add_api_route("/v1/operations/attention", operational_attention, methods=["GET"])
+    app.add_api_route("/v1/operations/sources", operational_sources, methods=["GET"])
     app.add_api_route("/v1/operations/incidents", incident_command_register, methods=["GET"])
     app.add_api_route("/v1/operations/incidents/{incident_id}", incident_command_snapshot, methods=["GET"])
     app.add_api_route("/v1/operations/incidents/{incident_id}/coordination", update_incident_coordination, methods=["PUT"])
