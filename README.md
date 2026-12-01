@@ -1611,7 +1611,36 @@ and remove `--trace` to verify new independent pins and report expiry
 without database access or inference. Stop the timer, stage the new
 independently approved artifact, manifest and pins, run the preflight,
 then resume only after success. This is not automatic rotation, a durable
-rollback fence or an artifact deletion policy.
+rollback fence.
+
+An authorized operator can separately retain retired model payloads in a
+private, single-signer archive directory containing only
+`<generation>.manifest.json` and `<generation>.model.json` files. The
+active model, manifest and public key must remain outside that directory.
+Stop audit and rotation activity and ensure exclusive operator access
+before running the retention command. Use the independently maintained
+active pins, not values copied from archive manifests. For example:
+
+```sh
+python -m backend.evaluation.shadow_retention --archive PRIVATE_ARCHIVE \
+  --artifact model.json --pin ARTIFACT_SHA --manifest manifest.json \
+  --public-key public.key --key-pin KEY_SHA --generation APPROVED_GENERATION
+```
+
+The default is a read-only plan with seven days of grace after signed
+expiry (configurable from zero to 30 days). Only strictly older, expired
+payloads with a different digest from the active model are eligible.
+Review the plan against organizational retention and legal-hold policy;
+append `--apply` only when authorized to remove those archived payloads.
+Signed manifests remain as evidence; their retention is a separate policy.
+The tool verifies archived signatures at issuance solely to establish
+historical authenticity, never to authorize expired inference. It rejects
+unknown files, linked files, inconsistent models and oversized inventories
+(64 entries, 64 MiB). It never writes to PostgreSQL, alters the active
+configuration, runs from the service, or grants promotion authority.
+The archive must be exclusively controlled and quiescent; concurrent
+rotation, multi-signer archives and automatic deletion are not supported.
+A deletion failure may leave a partial batch; rerun the plan to reconcile.
 
 For retained coverage diagnostics, export the structured aggregate reports
 from one trusted, access-controlled tenant/service stream as a JSON array,
