@@ -2,6 +2,8 @@
 
 Follow the TITAN-20 blueprint, with the smallest verifiable implementation first.
 
+For V1, follow the fixed capability and acceptance matrix in `docs/V1-RELEASE-CONTRACT.md`. Do not add V1 requirements during audits without explicit maintainer approval. Keep existing G1–G6 release obligations intact.
+
 - Work directly on main. No branches, pull requests, or Docker.
 - Prefer short, explicit Python and TypeScript over frameworks and abstractions.
 - Never claim a feature is complete until its failure modes are tested.
