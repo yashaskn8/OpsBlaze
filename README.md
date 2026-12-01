@@ -1595,9 +1595,33 @@ The optional units in deploy/systemd/examples/ provide an opt-in native
 oneshot service and timer, scheduled at minute 03 of each UTC hour.
 They are examples, not installed or enabled automatically. A single
 systemd unit does not overlap its own invocations, and Persistent=false
-does not replay missed windows. A manual retry or multiple hosts may
-repeat a window; late database commits and skipped hours are not
-reconciled. This is not a durable exactly-once streaming pipeline.
+does not replay missed windows automatically. An authorized operator may
+rerun one settled UTC hour by adding `--replay-end <UTC epoch seconds>`
+to the command above and removing `--trace`. The requested end must be
+hour-aligned and no more than 24 hours before the latest settled hour end.
+Replay uses the currently approved signed model, not a historical model,
+and produces only a local aggregate report marked `replay_requested`.
+
+For retained coverage diagnostics, export the structured aggregate reports
+from one trusted, access-controlled tenant/service stream as a JSON array,
+for one model generation and artifact. Run:
+
+```sh
+python -m backend.evaluation.shadow_coverage --input reports.json \
+  --start UTC_START_EPOCH --end UTC_END_EPOCH --pin ARTIFACT_SHA \
+  --generation APPROVED_GENERATION
+```
+
+The report distinguishes missing scheduled hours, zero-data observations,
+explicitly replayed hours and duplicate scheduled reports. It accepts at
+most seven days and 1,024 reports per query, rejects mismatched scope or
+window metadata, and returns nonzero for missing or duplicate scheduled
+reports. Replays do not erase scheduling gaps. Keep exports under the
+same access and retention controls as their source. The tool cannot
+authenticate saved reports or independently establish tenant provenance;
+do not combine streams. Late commits, automatic catch-up, durable journal
+configuration and collector receipt remain unqualified. This is not a
+durable exactly-once streaming pipeline.
 
 Before deploying, an authorized operator must provision the dedicated
 opsblaze-shadow Unix account and separately qualified database read
@@ -1620,8 +1644,11 @@ authorized operator enable opsblaze-shadow-audit.timer. Configure access
 and retention for the resulting aggregate journal records, and renew the
 signed model approval before expiry. Reports retain the artifact digest
 and UTC window bounds; raw route features are not printed. The existing
-trace exporter emits aggregate diagnostics only, without tenant IDs or
-artifact digests. Collector receipt is not guaranteed by flush success.
+trace exporter emits aggregate diagnostics and validated UTC window bounds
+for scheduled signed reports, without tenant IDs or artifact digests.
+Replay reports cannot be exported through the shadow trace function.
+Sampled or dropped traces cannot establish complete window coverage;
+collector receipt is not guaranteed by flush success.
 
 Local verification: 77 focused tests passed, including 22 new window,
 signature, reader-contract and static timer tests; the systemd calendar
