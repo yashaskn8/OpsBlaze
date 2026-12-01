@@ -49,6 +49,7 @@ def verify_manifest(envelope, public_key, *, key_pin, generation, artifact_pin, 
         Ed25519PublicKey.from_public_bytes(public_key).verify(bytes.fromhex(envelope["signature"]), signing_bytes(payload))
     except InvalidSignature as exc:
         raise ValueError("invalid manifest signature") from exc
+    return dict(payload)
 
 
 def read_bounded(path, limit):
@@ -71,5 +72,5 @@ def read_envelope(path):
 
 
 def verify_files(manifest_path, key_path, *, key_pin, generation, artifact_pin, dataset_pin):
-    verify_manifest(read_envelope(manifest_path), read_bounded(key_path, 32), key_pin=key_pin,
+    return verify_manifest(read_envelope(manifest_path), read_bounded(key_path, 32), key_pin=key_pin,
                     generation=generation, artifact_pin=artifact_pin, dataset_pin=dataset_pin, now=int(time.time()))

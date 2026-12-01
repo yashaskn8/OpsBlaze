@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      CANDIDATE_SHA: e059e48c1cad805c0cde02bd05f91707085dff55
+      CANDIDATE_SHA: ${{ github.sha }}
       OPSBLAZE_ENVIRONMENT: development
       OPSBLAZE_LOCAL_TOKEN: ci-local-token
       OPSBLAZE_REVIEW_TOKEN: ci-separate-reviewer-token
@@ -58,7 +58,7 @@ jobs:
           test "$uid" != 0
           sudo systemd-run --quiet --wait --collect --unit=opsblaze-shadow-audit --uid="$uid" --property=StandardOutput=journal /usr/bin/printf '%s\n' "$report"
           sudo journalctl --sync
-          sudo journalctl --no-pager --output=json _SYSTEMD_UNIT=opsblaze-shadow-audit.service _UID="$uid" _TRANSPORT=stdout > "$RUNNER_TEMP/shadow-fixture.jsonl"
+          sudo journalctl --no-pager --output=json _SYSTEMD_UNIT=opsblaze-shadow-audit.service _UID="$uid" _TRANSPORT=stdout | tee "$RUNNER_TEMP/shadow-fixture.jsonl" > /dev/null
           code=0
           python -m backend.evaluation.shadow_coverage --journal-input "$RUNNER_TEMP/shadow-fixture.jsonl" --journal-uid "$uid" --start 0 --end 7200 --pin aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --generation 4 > ci-artifacts/shadow-journal-coverage.json || code=$?
           test "$code" = 1

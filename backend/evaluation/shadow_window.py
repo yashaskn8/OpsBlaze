@@ -91,23 +91,40 @@ async def read_window(tenant, limit, start, end):
         await engine.dispose()
 
 
+def approved_model(args):
+    """Load the pinned artifact and its independently signed current approval."""
+    model = read_json(args.artifact)
+    validate_artifact(model, args.pin)
+    return model, current_approval(args, model)
+
+
+def current_approval(args, model):
+    return verify_files(args.manifest, args.public_key, key_pin=args.key_pin, generation=args.generation,
+                        artifact_pin=args.pin, dataset_pin=model['dataset_sha256'])
+
+
+def approval_preflight(args):
+    """Validate active approval without opening a database connection."""
+    _, approval = approved_model(args)
+    return {'scope': 'READ_ONLY_SHADOW_APPROVAL', 'promotion_eligible': False,
+            'manifest_verified': True, 'model_generation': approval['generation'],
+            'artifact_sha256': approval['artifact_sha256'],
+            'approval_issued_at': approval['issued_at'], 'approval_expires_at': approval['expires_at']}
+
+
 async def run_window(args, *, reader=read_window, clock=time.time, replay_end=None):
     start, end = completed_window(int(clock()), replay_end=replay_end)
     query_parameters(args.tenant, args.limit, start, end)
-    model = read_json(args.artifact)
-    validate_artifact(model, args.pin)
-
-    def verify():
-        verify_files(args.manifest, args.public_key, key_pin=args.key_pin, generation=args.generation,
-                     artifact_pin=args.pin, dataset_pin=model['dataset_sha256'])
-
-    verify()
+    model, approval = approved_model(args)
     records = await reader(args.tenant, args.limit, start, end)
     if not isinstance(records, list) or len(records) > args.limit:
         raise ValueError('audit window exceeds configured limit')
     report = audit_records(model, args.pin, records)
-    verify()
-    report.update(window_start=start, window_end=end, manifest_verified=True, model_generation=args.generation)
+    if current_approval(args, model) != approval:
+        raise ValueError('signed approval changed during audit')
+    report.update(window_start=start, window_end=end, manifest_verified=True,
+                  model_generation=approval['generation'], approval_issued_at=approval['issued_at'],
+                  approval_expires_at=approval['expires_at'])
     if replay_end is not None:
         report['replay_requested'] = True
     return report
@@ -121,11 +138,15 @@ def main():
     parser.add_argument('--limit', type=int, default=MAX_BATCH)
     parser.add_argument('--trace', action='store_true')
     parser.add_argument('--replay-end', type=int, help='UTC epoch seconds, within 24 hours of the latest settled hour end; local report only')
+    parser.add_argument('--check-approval', action='store_true', help='validate active artifact and approval; no database access')
     args = parser.parse_args()
+    if args.check_approval and (args.trace or args.replay_end is not None):
+        parser.error('approval preflight does not perform inference or trace export')
     if args.trace and args.replay_end is not None:
         parser.error('historical replay is local-only; omit --trace')
     try:
-        report = asyncio.run(run_window(args, replay_end=args.replay_end))
+        report = (approval_preflight(args) if args.check_approval
+                  else asyncio.run(run_window(args, replay_end=args.replay_end)))
         print(json.dumps(report, allow_nan=False))
         if args.trace:
             publish_trace(report)

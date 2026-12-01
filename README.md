@@ -1602,6 +1602,17 @@ hour-aligned and no more than 24 hours before the latest settled hour end.
 Replay uses the currently approved signed model, not a historical model,
 and produces only a local aggregate report marked `replay_requested`.
 
+The audit pins the exact signed approval payload across the database read
+and inference; a valid renewal or generation change during a run fails
+closed instead of producing a mixed-approval report. Reports include
+verified approval issue and expiry epochs. Before rotating an artifact,
+an authorized operator can add `--check-approval` to the command above
+and remove `--trace` to verify new independent pins and report expiry
+without database access or inference. Stop the timer, stage the new
+independently approved artifact, manifest and pins, run the preflight,
+then resume only after success. This is not automatic rotation, a durable
+rollback fence or an artifact deletion policy.
+
 For retained coverage diagnostics, export the structured aggregate reports
 from one trusted, access-controlled tenant/service stream as a JSON array,
 for one model generation and artifact. Run:
