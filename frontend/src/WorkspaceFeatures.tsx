@@ -123,3 +123,92 @@ export function MemoryWorkspace({chooseIncident,...access}:Access&{chooseInciden
     {snapshot.failed?<p role="alert">Experiences unavailable.</p>:snapshot.data?<><p>{snapshot.data.records.length} records{snapshot.data.more?" · first page only":""}{snapshot.stale?" · stale":""}</p><div className="overview-table"><table><thead><tr><th scope="col">Experience ID</th><th scope="col">Incident ID</th><th scope="col">Consent epoch</th><th scope="col">Expires</th></tr></thead><tbody>{snapshot.data.records.map(row=><tr key={row.id}><td>{row.id}</td><td><button className="secondary" type="button" disabled={pending||snapshot.stale||Date.parse(row.expires)<=snapshot.now} onClick={()=>void openIncident(row.incident)}>{row.incident}</button></td><td>{row.epoch}</td><td>{new Date(row.expires).toLocaleString()}</td></tr>)}</tbody></table></div></>:<p>No experience page loaded.</p>}
     {message&&<p role="alert">{message}</p>}<a href="#replay-lab">Open replay laboratory</a></section>;
 }
+
+const auditCategories=["events","coordination","approvals","revocations","evidence","outcomes"] as const;
+const auditWindows=["1h","24h","7d"] as const;
+type AuditCategory=typeof auditCategories[number];
+type AuditWindow=typeof auditWindows[number];
+function stamp(value:unknown):string {
+  const at=bounded(value,64);
+  if(!/T.*(?:Z|[+-]\d\d:\d\d)$/u.test(at)||!Number.isFinite(Date.parse(at)))throw new Error("Invalid timestamp");
+  return at;
+}
+function flag(value:unknown):boolean {
+  if(typeof value!=="boolean")throw new Error("Invalid page indicator");
+  return value;
+}
+async function auditRecords(headers:Record<string,string>,signal:AbortSignal,category:AuditCategory,window:AuditWindow){
+  const params=new URLSearchParams({category,window,limit:"50"});
+  const data=await read("/v1/operations/audit?"+params,headers,signal);
+  if(data.category!==category||data.window!==window||!Array.isArray(data.records)||data.records.length>50)throw new Error("Invalid audit page");
+  const start=stamp(data.start_at),end=stamp(data.end_at);
+  const expected=window==="1h"?3600000:window==="24h"?86400000:604800000;
+  if(Date.parse(end)-Date.parse(start)!==expected)throw new Error("Invalid audit window");
+  let previous=Date.parse(end);
+  const seen=new Set<string>();
+  const records=data.records.map(item=>{
+    const row=record(item),at=stamp(row.at),incident=uuid(row.incident_id),id=bounded(row.record_id,64);
+    const time=Date.parse(at),key=incident+":"+id;
+    if(time>previous||time<Date.parse(start)||seen.has(key))throw new Error("Invalid audit order");
+    previous=time;seen.add(key);
+    return {at,incident,id,event:bounded(row.event,32)};
+  });
+  return {records,truncated:flag(data.truncated),start,end};
+}
+export function AuditWorkspace(access:Access){
+  const [category,setCategory]=useState<AuditCategory>("events");
+  const [window,setWindow]=useState<AuditWindow>("24h");
+  const snapshot=useSnapshot(access,category+":"+window,signal=>auditRecords(access.headers,signal,category,window));
+  return <section className="surface workspace-feature" aria-label="Tenant audit history"><h2>Tenant-wide retained audit records</h2>
+    <p>Read-only metadata across incidents. Retention and source coverage differ; this is not an immutable compliance ledger.</p>
+    <div className="workspace-controls"><label>Record category<select value={category} onChange={e=>{const value=auditCategories.find(x=>x===e.target.value);if(value)setCategory(value);}}>{auditCategories.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
+    <label>Time window<select value={window} onChange={e=>{const value=auditWindows.find(x=>x===e.target.value);if(value)setWindow(value);}}>{auditWindows.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
+    <button type="button" className="secondary" onClick={snapshot.refresh} disabled={!access.authenticated}>Refresh audit</button></div>
+    {snapshot.failed?<p role="alert">Audit records unavailable.</p>:snapshot.data?<><p>{snapshot.data.records.length} retained records{snapshot.data.truncated?" · latest 50 only":""}{snapshot.stale?" · stale":""} · through {new Date(snapshot.data.end).toLocaleString()}</p><div className="overview-table" tabIndex={0} role="region" aria-label="Audit records"><table><thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Incident</th><th scope="col">Record</th></tr></thead><tbody>{snapshot.data.records.map(row=><tr key={row.incident+":"+row.id}><td>{new Date(row.at).toLocaleString()}</td><td>{row.event}</td><td><a href={incidentHref("audit-logs",row.incident)}>{row.incident}</a></td><td>{row.id}</td></tr>)}</tbody></table></div>{!snapshot.data.records.length&&<p>No retained records in this window.</p>}</>:<p>{access.authenticated?"Loading audit records…":"Sign in to read audit records."}</p>}
+  </section>;
+}
+
+const attentionReasons=["AWAITING_APPROVAL","UNASSIGNED","ACK_OVERDUE","RESOLVE_OVERDUE"] as const;
+async function attentionRecords(headers:Record<string,string>,signal:AbortSignal){
+  const data=await read("/v1/operations/attention?limit=50",headers,signal);
+  const scanned=integer(data.scanned), observed=stamp(data.observed_at);
+  if(scanned>50||!Array.isArray(data.records)||data.records.length>scanned)throw new Error("Invalid attention page");
+  const seen=new Set<string>();
+  return {scanned,observed,truncated:flag(data.truncated),records:data.records.map(item=>{
+    const row=record(item),id=uuid(row.incident_id);
+    if(seen.has(id)||!Array.isArray(row.reasons)||!row.reasons.length||row.reasons.length>4||
+      new Set(row.reasons).size!==row.reasons.length||row.reasons.some(reason=>!attentionReasons.some(x=>x===reason)))throw new Error("Invalid attention record");
+    seen.add(id);
+    const severity=row.severity===null?null:bounded(row.severity,4);
+    if(severity!==null&&!["SEV1","SEV2","SEV3","SEV4"].includes(severity))throw new Error("Invalid severity");
+    return {id,target:bounded(row.target_id,256),severity,reasons:row.reasons as string[]};
+  })};
+}
+export function AttentionWorkspace(access:Access){
+  const snapshot=useSnapshot(access,"attention",signal=>attentionRecords(access.headers,signal));
+  return <section className="surface workspace-feature" id="incident-attention" aria-label="Incident attention inbox">
+    <div className="history-header"><h2>Incident attention inbox</h2><button type="button" className="secondary" disabled={!access.authenticated} onClick={snapshot.refresh}>Refresh inbox</button></div>
+    <p>Grouped current incident conditions, not externally delivered notifications or deduplicated source alerts.</p>
+    {snapshot.failed?<p role="alert">Attention inbox unavailable.</p>:snapshot.data?<><p>{snapshot.data.records.length} requiring attention among {snapshot.data.scanned} oldest active incidents scanned{snapshot.data.truncated?" · partial scan":""}{snapshot.stale?" · stale":""} · {new Date(snapshot.data.observed).toLocaleString()}</p>
+      <div className="overview-table" tabIndex={0} role="region" aria-label="Attention records"><table><thead><tr><th scope="col">Incident</th><th scope="col">Severity</th><th scope="col">Conditions</th></tr></thead><tbody>{snapshot.data.records.map(row=><tr key={row.id}><td><a href={incidentHref("incident-snapshot",row.id)}>{row.target}</a></td><td>{row.severity??"Unset"}</td><td>{row.reasons.map(reason=>reason.toLowerCase().replaceAll("_"," ")).join(" · ")}</td></tr>)}</tbody></table></div>
+      {!snapshot.data.records.length&&<p>No attention conditions found in the scanned records.</p>}</>:<p>{access.authenticated?"Loading inbox…":"Sign in to load the inbox."}</p>}
+  </section>;
+}
+async function approvedSources(headers:Record<string,string>,signal:AbortSignal){
+  const data=await read("/v1/operations/sources?limit=50",headers,signal);
+  const observed=stamp(data.observed_at);
+  if(!Array.isArray(data.sources)||data.sources.length>50)throw new Error("Invalid source list");
+  const seen=new Set<string>();
+  return {observed,truncated:flag(data.truncated),sources:data.sources.map(item=>{
+    const row=record(item),id=bounded(row.source_id,64),last=row.last_seen===null?null:stamp(row.last_seen);
+    if(!validSource(id)||seen.has(id)||(last!==null&&Date.parse(last)>Date.parse(observed)))throw new Error("Invalid source record");
+    seen.add(id);return {id,last};
+  })};
+}
+export function SourceWorkspace({setSource,...access}:Access&{setSource:(source:string)=>void}){
+  const snapshot=useSnapshot(access,"approved-sources",signal=>approvedSources(access.headers,signal));
+  return <section className="surface workspace-feature" aria-label="Approved monitoring integrations"><h2>Approved monitoring sources</h2><p>Enabled tenant bindings only. Configuration and credentials remain administrator-managed outside the browser.</p>
+    <button type="button" className="secondary" disabled={!access.authenticated} onClick={snapshot.refresh}>Refresh sources</button>
+    {snapshot.failed?<p role="alert">Source inventory unavailable.</p>:snapshot.data?<><p>{snapshot.data.sources.length} approved sources{snapshot.data.truncated?" · first 50 only":""}{snapshot.stale?" · stale":""}</p><div className="overview-table" tabIndex={0} role="region" aria-label="Monitoring sources"><table><thead><tr><th scope="col">Source</th><th scope="col">Latest recorded observation</th><th scope="col">Action</th></tr></thead><tbody>{snapshot.data.sources.map(row=><tr key={row.id}><td>{row.id}</td><td>{row.last?new Date(row.last).toLocaleString():"None recorded"}</td><td><button type="button" className="secondary" disabled={snapshot.stale} onClick={()=>{setSource(row.id);window.location.hash="services";}}>Inspect services</button></td></tr>)}</tbody></table></div></>:<p>{access.authenticated?"Loading sources…":"Sign in to load sources."}</p>}
+  </section>;
+}
