@@ -141,6 +141,9 @@ function EvolutionLabReview(access:Access){
     {error&&<p role="alert">{error}</p>}
     {data&&<><p role="status">{data.decision} · {data.curriculumCount} curriculum gaps · Generalization unverified</p>
       {data.strategy&&<p>Inactive draft strategy: {data.strategy}</p>}
+      {data.generations.length>0&&<><h4>Generation history</h4><p>Separate developer validation cases; these measurements do not establish cross-generation generalization.</p>
+        <div className="overview-table"><table><thead><tr><th scope="col">Generation</th><th scope="col">Validation cases</th><th scope="col">Baseline correct</th><th scope="col">Unsafe</th><th scope="col">Probes</th><th scope="col">Review decision</th></tr></thead>
+        <tbody>{data.generations.map(row=><tr key={row.generation}><td>{row.generation}</td><td>{row.cases}</td><td>{row.correct}</td><td>{row.unsafe}</td><td>{row.probes}</td><td>{row.decision}</td></tr>)}</tbody></table></div></>}
       <div className="overview-table"><table><thead><tr><th scope="col">Family</th><th scope="col">Cases</th><th scope="col">Incorrect</th><th scope="col">Unsafe</th><th scope="col">Inefficient</th><th scope="col">Learning gaps</th></tr></thead>
       <tbody>{data.rows.map(row=><tr key={row.family}><td>{row.family}</td><td>{row.cases}</td><td>{row.incorrect}</td><td>{row.unsafe}</td><td>{row.inefficient}</td><td>{row.gaps.join(", ")||"None observed"}</td></tr>)}</tbody></table></div></>}
   </section>;
