@@ -1078,7 +1078,7 @@ function App() {
   return (
     <div className="workbench workspace-unified">
       <OverviewLighting />
-      <a className="skip-link" href="#workspace-content">Skip to workspace content</a>
+      <a className="skip-link" href="#workspace-content" onClick={event=>{event.preventDefault();document.getElementById("workspace-content")?.focus();}}>Skip to workspace content</a>
       <WorkbenchNavigation active={workspace.id} />
       <main className="workbench-main" id="workspace-content" tabIndex={-1}>
         <header className="workbench-header">
