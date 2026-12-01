@@ -2,7 +2,7 @@
 import argparse
 import asyncio
 import json
-from datetime import timedelta
+from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -14,8 +14,8 @@ from temporalio.client import (
 from temporalio.exceptions import ApplicationError
 from temporalio.worker import Worker
 
-from backend.evaluation.evolution_campaign import run_evolution_campaign
-from backend.evaluation.reflection import review_campaign
+from backend.evaluation.generation_sequence import run_sequence
+from backend.evaluation.local_benchmarks import run_a1_strategy_comparison
 from backend.models import Base
 from backend.settings import get_settings
 from backend.temporal_connection import connect_temporal
@@ -37,9 +37,15 @@ async def disposable_review():
     try:
         async with engine.begin() as connection:
             await connection.run_sync(Base.metadata.create_all)
-        campaign = await run_evolution_campaign(
-            async_sessionmaker(engine, expire_on_commit=False), "disposable-lab")
-        return review_campaign(campaign["training"], campaign.get("validation"))
+        sessions = async_sessionmaker(engine, expire_on_commit=False)
+
+        async def compare(generation, split, focus):
+            return await run_a1_strategy_comparison(
+                sessions, "disposable-lab", corpus=split, generation=generation, focus=focus)
+
+        # Distinct daily generation pairs, reproducible on the same UTC day.
+        day = (datetime.now(timezone.utc).date() - date(2020, 1, 1)).days
+        return await run_sequence(compare, day * 2 + 1)
     finally:
         await engine.dispose()
 
