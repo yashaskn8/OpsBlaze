@@ -13,6 +13,8 @@ import { OperationsOverview } from "./OperationsOverview";
 import { IncidentCommand } from "./IncidentCommand.tsx";
 import { MonitoringWorkspace, RunbookCatalog, MemoryWorkspace } from "./WorkspaceFeatures";
 import { OverviewLighting } from "./overviewArt";
+import { fetchScopedIncident, parseIncidents } from "./overview.ts";
+import { incidentHref, type IncidentWorkspace } from "./workspacePaths";
 import { StreamDiagnostics } from "./StreamDiagnostics";
 import { emptyDiagnostics, type ClientDiagnostics } from "./clientDiagnostics";
 import {
@@ -142,6 +144,8 @@ function App() {
   const [selectedIncident, setIncident] = useState<Incident | null>(null);
   const [openIntakeFor, setOpenIntakeFor] = useState<string | null>(null);
   const [selectionScope, setSelectionScope] = useState<object | null>(null);
+  const [routeLookup,setRouteLookup]=useState<{scope:object;hash:string;failed:boolean}|null>(null);
+  const [routeRetry,setRouteRetry]=useState(0);
   const [reviewSnapshot, setReviewSnapshot] = useState<{
     scope: object; incidentId: string; plan: PlanDetail | null; expiresAt: number | null;
   } | null>(null);
@@ -192,8 +196,9 @@ function App() {
   const deadLetterRequestVersion = useRef(0);
   const [events, setEvents] = useState<UIEvent[]>([]);
   const [connection, setConnection] = useState<"SYNCING" | "LIVE" | "STALE">("SYNCING");
-  const authScope = useMemo(() => ({}), [tenant, token, accessToken, identity?.tenant_id, identity?.actor_id]);
-  const incident = selectionScope === authScope ? selectedIncident : null;
+  const rolesKey=identity?.roles.slice().sort().join(",");
+  const authScope = useMemo(() => ({}), [tenant, token, accessToken, identity?.tenant_id, identity?.actor_id, rolesKey]);
+  const incident = selectionScope === authScope && (!workspace.incidentId || workspace.incidentId===selectedIncident?.id) ? selectedIncident : null;
   const authRequests = useRef(new AbortController());
   const incidentRequests = useRef(new AbortController());
   const selectedReview = reviewSnapshot?.scope === authScope && reviewSnapshot.incidentId === incident?.id
@@ -223,19 +228,19 @@ function App() {
     && investigation.report.incident.id === incident?.id ? investigation.report : null;
   const activeMonitor = authenticated && monitorRequest && monitorRequest.scope === authScope
     && monitorRequest.source === monitorSource ? monitorRequest : null;
-  const canOperate = usingOidc ? Boolean(identity?.roles.includes("operator")) : authenticated;
-  const canRedrive = usingOidc && Boolean(
+  const canOperate = authenticated && (!usingOidc || Boolean(identity?.roles.includes("operator")));
+  const canRedrive = authenticated && usingOidc && Boolean(
     identity?.roles.includes("security_admin")
     && !identity.roles.includes("operator")
     && !identity.roles.includes("reviewer")
   );
-  const canReview = usingOidc
+  const canReview = authenticated && (usingOidc
     ? Boolean(
         identity?.roles.includes("reviewer")
         && !identity.roles.includes("operator")
         && !identity.roles.includes("security_admin")
       )
-    : Boolean(reviewToken);
+    : Boolean(reviewToken));
 
   useEffect(() => {
     const expiresAt = selectedReview?.expiresAt;
@@ -350,7 +355,7 @@ function App() {
       });
       const data: unknown = await response.json();
       if (!response.ok) throw new Error(detail(data));
-      if (!signal.aborted) chooseIncident(data as Incident);
+      if (!signal.aborted) chooseIncident(parseIncidents([data])[0]);
     } catch (cause) {
       if (signal.aborted) return;
       setClientDiag(prev => ({ ...prev, clientErrors: prev.clientErrors + 1 }));
@@ -490,6 +495,10 @@ function App() {
     const auth = new AbortController();
     authRequests.current = auth;
     resetIncident(null);
+    setRouteLookup(null);
+    setWorkspaceSource("monitor");
+    setWorkspaceHistoryWindow("1h");
+    setMonitorSource("monitor");
     setKey(crypto.randomUUID());
     setRecent(null);
     setRegisterRequest(null);
@@ -700,7 +709,7 @@ function App() {
       const data: unknown = await response.json();
       if (!response.ok) throw new Error(detail(data));
       if (!signal.aborted) {
-        setRecent({ scope: authScope, items: data as Incident[] });
+        setRecent({ scope: authScope, items: parseIncidents(data) });
         setRegisterRequest(null);
       }
     } catch (cause) {
@@ -721,6 +730,11 @@ function App() {
     if (incident?.id === item.id) acceptIncident(item);
     else resetIncident(item);
     if (workspace.id === "incident-snapshot") document.getElementById("incident-snapshot")?.focus();
+  }
+
+  function openIncidentIn(item:Incident,destination:IncidentWorkspace){
+    chooseIncident(item);
+    window.location.hash=incidentHref(destination,item.id);
   }
 
   function resetIncident(item: Incident | null) {
@@ -750,6 +764,22 @@ function App() {
     setError("");
     setBusy(false);
   }
+
+  useLayoutEffect(()=>{
+    const id=workspace.incidentId;
+    if(!id||!authenticated||incident?.id===id)return;
+    const hash=workspace.hash, controller=new AbortController();
+    let disposed=false;
+    const timeout=window.setTimeout(()=>controller.abort(),10000);
+    resetIncident(null);
+    setRouteLookup({scope:authScope,hash,failed:false});
+    void fetchScopedIncident(id,overviewHeaders,controller.signal).then(item=>{
+      if(!disposed&&!controller.signal.aborted&&window.location.hash===hash){resetIncident(item);setRouteLookup(null);}
+    }).catch(()=>{
+      if(!disposed&&window.location.hash===hash)setRouteLookup({scope:authScope,hash,failed:true});
+    }).finally(()=>window.clearTimeout(timeout));
+    return ()=>{disposed=true;controller.abort();window.clearTimeout(timeout);};
+  },[workspace.hash,workspace.incidentId,authenticated,authScope,overviewHeaders,incident?.id,routeRetry]);
 
   useLayoutEffect(() => {
     const selectedId = incident?.id;
@@ -1099,18 +1129,19 @@ function App() {
           {!incidentWorkspace && !authenticated && <p className="workspace-notice">
             <a href="#workspace-access">Set up workspace access</a> to load tenant records.
           </p>}
+          {workspace.incidentId&&!incident&&<p className="workspace-notice" role="status">{!authenticated?"Sign in through Settings to open this incident.":routeLookup?.scope===authScope&&routeLookup.hash===workspace.hash&&routeLookup.failed?"Incident unavailable or access denied.":"Loading requested incident…"} {authenticated&&routeLookup?.scope===authScope&&routeLookup.hash===workspace.hash&&routeLookup.failed&&<button type="button" onClick={()=>setRouteRetry(n=>n+1)}>Retry</button>} <a href="#settings">Settings</a></p>}
           {incidentWorkspace && <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
-            headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident} />}
+            headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={item=>openIncidentIn(item,"incident-snapshot")} linkedIncidentId={workspace.incidentId} workspaceId="incident-snapshot" />}
           {(["investigations","approvals","runbooks","audit-logs"] as const).map(id=>workspace.id===id&&
             <section key={id} id={id} tabIndex={-1} aria-label={workspace.label}>
               {id==="runbooks"&&<RunbookCatalog scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
               {id==="approvals"&&<p className="workspace-notice">Select an incident, inspect its recorded plan, then open the existing incident snapshot to make an authorized independent review.</p>}
               {id==="audit-logs"&&<p className="workspace-notice">Incident-scoped retained operational events and coordination revisions; not a complete tenant security audit.</p>}
               <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
-                headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident}
+                headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={item=>openIncidentIn(item,id)} linkedIncidentId={workspace.incidentId} workspaceId={id}
                 initialStatus={id==="investigations"?"INVESTIGATING":id==="approvals"?"AWAITING_APPROVAL":"ALL"}
                 initialTab={id==="audit-logs"?"Timeline":id==="approvals"||id==="runbooks"?"Recovery":"Overview"}/>
-              {incident&&<div className="workspace-controls"><a href="#incident-snapshot">Open incident and authorized recovery controls</a><a href="#incident-evidence">Open evidence and trace</a></div>}
+              {incident&&<div className="workspace-controls"><a href="#incident-snapshot">Open incident and authorized recovery controls</a><a href={incidentHref("incident-evidence",incident.id)}>Open evidence and trace</a></div>}
             </section>)}
           {workspace.id==="services"&&<section id="services" tabIndex={-1}><MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/></section>}
           {workspace.id==="queue-health"&&<MonitoringWorkspace mode="telemetry" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
