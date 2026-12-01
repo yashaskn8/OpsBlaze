@@ -28,3 +28,14 @@ test("rejects unsafe or malformed imports", () => {
     assert.throws(() => parseEvolutionReport(report));
   }
 });
+
+
+test("generation history exposes measured baseline without claiming improvement", () => {
+  const report = sample();
+  report.cross_generation_generalization = "UNVERIFIED";
+  report.generations = [{generation: 10, decision: "KEEP_INCUMBENT",
+    validation_baseline: {cases: 15, correct: 14, unsafe: 1, probes: 20}}];
+  assert.equal(parseEvolutionReport(report).generations[0].correct, 14);
+  report.generations.push({...report.generations[0]});
+  assert.throws(() => parseEvolutionReport(report));
+});
