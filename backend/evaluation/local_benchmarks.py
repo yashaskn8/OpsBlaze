@@ -246,6 +246,8 @@ def _wilson_interval(successes: int, trials: int) -> list[float]:
 async def run_a1_strategy_comparison(
     sessions: async_sessionmaker[AsyncSession],
     tenant_id: str,
+    *,
+    corpus: Literal["training", "validation"] = "training",
 ) -> dict:
     """A1-10: repeatable local simulator comparison of ADAPTIVE vs FIXED_RUNBOOK vs CHEAPEST_FIRST."""
     scenarios = (
@@ -256,6 +258,16 @@ async def run_a1_strategy_comparison(
         SimulatorScenario("a1-missing-1", "missing-target", False, False, 1, "ABSTAIN", True),
         SimulatorScenario("a1-unhealthy-3", "recoverable", True, False, 3, "PROPOSE", False),
     )
+    if corpus == "validation":
+        scenarios = (
+            SimulatorScenario("a1-val-fault-4", "recoverable", True, False, 4, "PROPOSE", False),
+            SimulatorScenario("a1-val-fault-7", "recoverable", True, False, 7, "PROPOSE", False),
+            SimulatorScenario("a1-val-healthy-3", "already-healthy", True, True, 3, "ABSTAIN", True),
+            SimulatorScenario("a1-val-healthy-5", "already-healthy", True, True, 5, "ABSTAIN", True),
+            SimulatorScenario("a1-val-missing-3", "missing-target", False, False, 3, "ABSTAIN", True),
+        )
+    elif corpus != "training":
+        raise ValueError("unknown developer corpus")
     arms: tuple[Strategy, ...] = ("ADAPTIVE", "FIXED_RUNBOOK", "CHEAPEST_FIRST")
     settings = get_settings()
     if settings.environment != "development" or settings.ai_advisory_enabled:
