@@ -34,7 +34,7 @@ export function workspaceLocation(hash: string): WorkspaceLocation {
   }
   const found = workspaces.find(item => item.id === target);
   if (found) return { workspace: found.id, target: found.id };
-  if (["workspace-access", "recent-incidents", "investigation-outcome"].includes(target)) {
+  if (["workspace-access", "recent-incidents", "investigation-outcome", "incident-attention"].includes(target)) {
     return { workspace: "incident-snapshot", target };
   }
   return { workspace: "incident-snapshot", target: null };
