@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.auth import local_operator, local_security_admin, local_tenant
 from backend.database import get_session
+from backend.incident_coordination import CoordinationConflict, CoordinationEdit, edit_coordination
 from backend.settings import Settings, get_settings
 
 READINESS_DATABASE_TIMEOUT_SECONDS = 3
@@ -180,6 +181,8 @@ async def incident_command_register(
     window: Literal["1h", "24h", "7d", "all"] = "24h",
     status: str = Query(default="ALL", max_length=32),
     query: str = Query(default="", max_length=256),
+    severity: Literal["ALL", "UNSET", "SEV1", "SEV2", "SEV3", "SEV4"] = "ALL",
+    owner: str = Query(default="", max_length=64),
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
@@ -189,7 +192,8 @@ async def incident_command_register(
 
     try:
         async with asyncio.timeout(5):
-            return await incident_register(session, tenant_id, window=window, status=status, query=query, limit=limit)
+            return await incident_register(session, tenant_id, window=window, status=status, query=query,
+                                           severity=severity, owner=owner, limit=limit)
     except ValueError as exc:
         raise HTTPException(422, "invalid incident filters") from exc
     except (SQLAlchemyError, TimeoutError) as exc:
@@ -214,12 +218,38 @@ async def incident_command_snapshot(
     return result
 
 
+async def update_incident_coordination(
+    incident_id: UUID,
+    request: CoordinationEdit,
+    if_match: Annotated[str, Header()],
+    tenant_id: str = Depends(local_tenant),
+    session: AsyncSession = Depends(get_session),
+    operator: str = Depends(local_operator),
+) -> dict:
+    from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+
+    version = if_match.strip('"')
+    if not version.isascii() or not version.isdecimal() or len(version) > 4:
+        raise HTTPException(422, "If-Match must be a coordination revision")
+    try:
+        async with asyncio.timeout(5):
+            result = await edit_coordination(session, tenant_id, incident_id, operator, int(version), request)
+    except (CoordinationConflict, IntegrityError) as exc:
+        raise HTTPException(409, "coordination conflict; reload before retrying") from exc
+    except (SQLAlchemyError, TimeoutError) as exc:
+        raise HTTPException(503, "coordination update unavailable") from exc
+    if result is None:
+        raise HTTPException(404, "incident not found")
+    return result
+
+
 def register_operations_routes(app: FastAPI) -> None:
     """Register flat routes so the structural authorization gate sees every endpoint."""
     app.add_api_route("/v1/health/ready", readiness, methods=["GET"])
     app.add_api_route("/v1/operations/queues", tenant_queues, methods=["GET"])
     app.add_api_route("/v1/operations/incidents", incident_command_register, methods=["GET"])
     app.add_api_route("/v1/operations/incidents/{incident_id}", incident_command_snapshot, methods=["GET"])
+    app.add_api_route("/v1/operations/incidents/{incident_id}/coordination", update_incident_coordination, methods=["PUT"])
     app.add_api_route(
         "/v1/operations/dead-letters", experience_dead_letters, methods=["GET"],
     )
