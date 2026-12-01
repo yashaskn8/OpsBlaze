@@ -134,11 +134,13 @@ async def activity_report(session: AsyncSession, tenant: str, window: str, now=N
         "incidents_created": await count(Incident, Incident.created_at),
         "probe_records": await count(ProbeCall, ProbeCall.created_at),
         "advisory_records": await count(ModelAdvisory, ModelAdvisory.created_at),
-        "evidence_records": await count(Evidence, Evidence.observed_at),
-        "trace_references": await count(TraceRef, TraceRef.created_at),
+        "evidence_records": await count(Evidence, Evidence.captured_at),
         "operational_events": await count(UIEvent, UIEvent.created_at),
         "outcome_revisions": await count(OutcomeRevision, OutcomeRevision.created_at),
     }
+    counts["trace_refs_for_new_incidents"] = await session.scalar(select(func.count()).select_from(TraceRef)
+        .join(Incident, and_(Incident.id == TraceRef.incident_id, Incident.tenant_id == tenant))
+        .where(TraceRef.tenant_id == tenant, Incident.created_at >= start, Incident.created_at <= end))
     s, o = MonitoringSource, MonitoringObservation
     counts["monitoring_observations"] = await session.scalar(select(func.count()).select_from(o)
         .join(s, and_(s.tenant_id == o.tenant_id, s.source_id == o.source_id,
