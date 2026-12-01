@@ -200,7 +200,7 @@ async function attentionRecords(headers:Record<string,string>,signal:AbortSignal
 }
 export function AttentionWorkspace(access:Access){
   const snapshot=useSnapshot(access,"attention",signal=>attentionRecords(access.headers,signal));
-  return <section className="surface workspace-feature" id="incident-attention" aria-label="Incident attention inbox">
+  return <section className="surface workspace-feature" id="incident-attention" tabIndex={-1} aria-label="Incident attention inbox">
     <div className="history-header"><h2>Incident attention inbox</h2><button type="button" className="secondary" disabled={!access.authenticated} onClick={snapshot.refresh}>Refresh inbox</button></div>
     <p>Grouped current incident conditions, not externally delivered notifications or deduplicated source alerts.</p>
     {snapshot.failed?<p role="alert">Attention inbox unavailable.</p>:snapshot.data?<><p>{snapshot.data.records.length} requiring attention among {snapshot.data.scanned} oldest active incidents scanned{snapshot.data.truncated?" · partial scan":""}{snapshot.stale?" · stale":""} · {new Date(snapshot.data.observed).toLocaleString()}</p>
