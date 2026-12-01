@@ -8,7 +8,7 @@ import io
 import json
 from pathlib import Path
 
-from backend.evaluation.telemetry_benchmark import MAX_SAMPLES, anomaly_metrics, rank_metrics, rank_services
+from backend.evaluation.telemetry_benchmark import MAX_SAMPLES, anomaly_metrics, rank_dependency_services, rank_metrics, rank_services
 
 MAX_BYTES = 32 * 1024 * 1024
 MAX_CASES = 1000
@@ -58,24 +58,43 @@ def nab_point_metrics(csv_bytes, labels, series_id, **detector):
             'warmup_labeled_points': sum(stamp in marked_set for stamp in stamps[:result['warmup']])}
 
 
-def rank_cases(cases):
+def rank_cases(cases, *, graph=False):
     """Normalized aligned per-service numeric series; no labels accepted."""
     if not isinstance(cases, list) or not 1 <= len(cases) <= MAX_CASES:
         raise ValueError('invalid case count')
     predictions = {}
+    required = {'case_id', 'onset', 'series'} | ({'dependencies'} if graph else set())
     for case in cases:
-        if not isinstance(case, dict) or set(case) != {'case_id', 'onset', 'series'}:
+        if not isinstance(case, dict) or set(case) != required:
             raise ValueError('unexpected case fields')
         key = case['case_id']
         if not isinstance(key, str) or not 1 <= len(key) <= 128 or key in predictions:
             raise ValueError('invalid or duplicate case identifier')
-        predictions[key] = rank_services(case['series'], onset=case['onset'])
+        if graph:
+            predictions[key] = rank_dependency_services(case['series'], case['dependencies'], onset=case['onset'])
+        else:
+            predictions[key] = rank_services(case['series'], onset=case['onset'])
+    if graph:
+        return {name: {key: ranks[name] for key, ranks in predictions.items()}
+                for name in ('baseline', 'dependency_aware')}
     return predictions
+
+
+def compare_rankings(labels, predictions):
+    if not isinstance(predictions, dict) or set(predictions) != {'baseline', 'dependency_aware'}:
+        raise ValueError('invalid paired ranking report')
+    baseline, candidate = predictions['baseline'], predictions['dependency_aware']
+    before, after = rank_metrics(labels, baseline), rank_metrics(labels, candidate)
+    if any(set(baseline[key]) != set(candidate[key]) for key in labels):
+        raise ValueError('paired rankings require identical candidate sets')
+    return {'scope': 'OFFLINE_PAIRED_SERVICE_RANKING', 'promotion_eligible': False,
+            'baseline': before, 'dependency_aware': after,
+            'delta': {key: after[key] - before[key] for key in ('top_1', 'top_3', 'top_5', 'mrr')}}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('nab', 'rank', 'score'))
+    parser.add_argument('mode', choices=('nab', 'rank', 'score', 'rank-graph', 'compare'))
     parser.add_argument('--input', required=True)
     parser.add_argument('--input-sha256', required=True)
     parser.add_argument('--labels')
@@ -84,10 +103,10 @@ def main():
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
     raw = read_pinned(args.input, args.input_sha256)
-    if args.mode == 'rank':
+    if args.mode in ('rank', 'rank-graph'):
         if args.labels or args.labels_sha256 or args.series_id:
             parser.error('rank must not receive labels')
-        report = rank_cases(parse_json(raw))
+        report = rank_cases(parse_json(raw), graph=args.mode == 'rank-graph')
     else:
         if not args.labels or not args.labels_sha256:
             parser.error('scoring requires separately pinned labels')
@@ -96,6 +115,8 @@ def main():
             if not args.series_id:
                 parser.error('NAB requires the series ID from combined_labels.json')
             report = nab_point_metrics(raw, labels, args.series_id)
+        elif args.mode == 'compare':
+            report = compare_rankings(labels, parse_json(raw))
         else:
             report = rank_metrics(labels, parse_json(raw))
         report.update(input_sha256=args.input_sha256, labels_sha256=args.labels_sha256,
