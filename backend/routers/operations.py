@@ -290,11 +290,27 @@ async def operational_sources(
         raise HTTPException(503, "monitoring sources unavailable") from exc
 
 
+async def operational_report(
+    window: Literal["1h", "24h", "7d"] = "24h",
+    tenant_id: str = Depends(local_tenant),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    from sqlalchemy.exc import SQLAlchemyError
+    from backend.operational_governance import activity_report
+
+    try:
+        async with asyncio.timeout(5):
+            return await activity_report(session, tenant_id, window)
+    except (SQLAlchemyError, TimeoutError) as exc:
+        raise HTTPException(503, "activity report unavailable") from exc
+
+
 def register_operations_routes(app: FastAPI) -> None:
     """Register flat routes so the structural authorization gate sees every endpoint."""
     app.add_api_route("/v1/health/ready", readiness, methods=["GET"])
     app.add_api_route("/v1/operations/queues", tenant_queues, methods=["GET"])
     app.add_api_route("/v1/operations/audit", operational_audit, methods=["GET"])
+    app.add_api_route("/v1/operations/report", operational_report, methods=["GET"])
     app.add_api_route("/v1/operations/attention", operational_attention, methods=["GET"])
     app.add_api_route("/v1/operations/sources", operational_sources, methods=["GET"])
     app.add_api_route("/v1/operations/incidents", incident_command_register, methods=["GET"])
