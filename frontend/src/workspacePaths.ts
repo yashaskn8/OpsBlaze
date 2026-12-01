@@ -15,20 +15,22 @@ const replay = {id:"replay-lab",label:"Replay lab",title:"Replay lab",descriptio
 export const workspaces = [...primaryWorkspaces,replay] as const;
 export type WorkspaceId = typeof workspaces[number]["id"];
 
-export const incidentWorkspaces = ["incident-snapshot","investigations","approvals","runbooks","audit-logs","incident-evidence"] as const;
+export const incidentWorkspaces = ["operations-overview","incident-snapshot","investigations","approvals","runbooks","audit-logs","incident-evidence"] as const;
 export type IncidentWorkspace = typeof incidentWorkspaces[number];
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
-export function incidentHref(workspace: IncidentWorkspace, id: string): string {
+export function incidentHref(workspace: IncidentWorkspace, id: string, recovery = false): string {
   if (!incidentWorkspaces.includes(workspace) || !uuid.test(id)) throw new Error("Invalid incident destination");
-  return "#"+workspace+"/"+id;
+  return "#" + workspace + "/" + id + (recovery ? "/recovery" : "");
 }
-export type WorkspaceLocation = { workspace: WorkspaceId; target: string | null; incidentId?: string };
+export type WorkspaceLocation = { workspace: WorkspaceId; target: string | null; incidentId?: string; recovery?: boolean };
 export function workspaceLocation(hash: string): WorkspaceLocation {
   const target = hash.slice(1);
   const parts = target.split("/");
-  if (parts.length === 2) {
+  if (parts.length === 2 || (parts.length === 3 && parts[2] === "recovery")) {
     const workspace = incidentWorkspaces.find(id => id === parts[0]);
-    if (workspace && uuid.test(parts[1])) return {workspace, target:workspace, incidentId:parts[1]};
+    if (workspace && uuid.test(parts[1])) return {
+      workspace, target: workspace, incidentId: parts[1], ...(parts.length === 3 ? { recovery: true } : {}),
+    };
   }
   const found = workspaces.find(item => item.id === target);
   if (found) return { workspace: found.id, target: found.id };

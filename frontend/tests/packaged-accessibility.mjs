@@ -42,9 +42,10 @@ try {
   const context = await browser.newContext();
   const page = await context.newPage();
   const workspaces = [
-    ["Overview", "Operations Overview"], ["Incidents", "Incident operations"], ["Investigations", "Investigations"],
-    ["Services", "Services"], ["Telemetry", "Telemetry"], ["Approvals", "Approvals"], ["Runbooks", "Runbooks"],
-    ["Trace Explorer", "Trace Explorer"], ["Operational Memory", "Operational Memory"], ["Audit Logs", "Audit Logs"], ["Settings", "Settings"], ["Replay lab", "Replay lab"],
+    ["Overview", "Operations Overview"], ["Incidents", "Incidents"], ["Trace Explorer", "Trace Explorer"],
+    ["Telemetry", "Telemetry"], ["Operational Memory", "Operational Memory"], ["Replay lab", "Replay lab"],
+    ["Investigations", "Investigations"], ["Services", "Services"], ["Approvals", "Approvals"],
+    ["Runbooks", "Runbooks"], ["Audit Logs", "Audit Logs"], ["Settings", "Settings"],
   ];
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -53,7 +54,10 @@ try {
     const target = `synthetic-target-${width}`;
     await page.getByLabel("Target ID").fill(target);
     await page.getByRole("button", { name: "Admit incident" }).press("Enter");
+    const drawer = page.getByRole("dialog", { name: target, exact: true });
+    const dismiss = drawer.getByRole("button", { name: "Close incident details" });
     await page.getByText("Incident ID", { exact: true }).waitFor();
+    assert.equal(await dismiss.evaluate(el => el === document.activeElement), true);
     const response = await context.request.get(origin + "/v1/incidents", {
       headers: { "X-Tenant-Id": "demo", "X-OpsBlaze-Token": operator },
     });
@@ -82,6 +86,8 @@ try {
     console.log(`${width}px stream loss: writes disabled until the authoritative snapshot reconnects`);
     await escalate.press("Enter");
     await page.getByText("Obtain an independent read-only observation", { exact: true }).waitFor();
+    await dismiss.press("Enter");
+    await drawer.waitFor({ state: "hidden" });
     await page.reload();
     await page.getByLabel("Local API token").fill(operator);
     const register = page.locator("#recent-incidents");
@@ -90,6 +96,8 @@ try {
     await page.getByText("low confidence", { exact: true }).waitFor();
     await page.getByText("Obtain an independent read-only observation", { exact: true }).waitFor();
     console.log(`${width}px operator handoff: reason and read-only guidance survive reload`);
+    await dismiss.press("Enter");
+    await drawer.waitFor({ state: "hidden" });
     await register.getByRole("button", { name: "Load from server" }).press("Enter");
     await register.getByRole("button", { name: /citation-fixture/ }).press("Enter");
     const hypotheses = page.getByRole("list", { name: "Competing hypotheses", exact: true });
@@ -106,19 +114,20 @@ try {
       assert.match(await page.locator(destination).innerText(), /simulator\.health.*VALID[\s\S]*"healthy":true/);
     }
     console.log(`${width}px hypothesis citations: keyboard reveals scoped evidence and moves focus`);
+    const citationDrawer = page.getByRole("dialog", { name: "citation-fixture", exact: true });
+    await page.keyboard.press("Escape");
+    await citationDrawer.waitFor({ state: "hidden" });
     for (const [link, title] of workspaces) {
-      const nav = link === "Replay lab"
-        ? page.locator(".rail-scope").getByRole("link", { name: link, exact: true })
-        : page.getByRole("navigation", { name: "Workbench sections" }).getByRole("link", { name: link, exact: true });
+      const nav = page.getByRole("navigation", { name: "Workbench sections" }).getByRole("link", { name: link, exact: true });
       await nav.focus();
       await nav.press("Enter");
       await page.getByRole("heading", { name: title, level: 1 }).waitFor();
       if (link === "Overview") {
         const overview = page.getByRole("region", { name: "Operations overview" });
         await overview.getByText(/^Fetched /).waitFor();
-        await overview.getByLabel("Search recent incidents").fill("no-match-fixture-2026");
+        await overview.getByLabel("Search incidents").fill("no-match-fixture-2026");
         await overview.getByText("No matching active records.", { exact: true }).waitFor();
-        await overview.getByLabel("Search recent incidents").fill("");
+        await overview.getByLabel("Search incidents").fill("");
         assert.ok(await overview.getByRole("link", { name: "Review recovery plan" }).isVisible());
         for (const [desktopWidth, height] of [[1024, 768], [1280, 720], [1440, 900], [1533, 730], [1672, 941], [1920, 1080]]) {
           await page.setViewportSize({ width: desktopWidth, height });
@@ -163,30 +172,66 @@ try {
             window.scrollY + document.documentElement.clientHeight >= document.documentElement.scrollHeight - 2);
           await overview.getByRole("button", { name: "Show fewer incidents" }).press("Enter");
           console.log("1533x730 Overview: keyboard and wheel reached the bottom with expanded incident rows");
+          await overview.getByLabel("Search incidents").fill("citation-fixture");
+          const incidentTrigger = overview.getByRole("button", { name: /^Inspect citation-fixture / });
+          await incidentTrigger.focus();
+          const layout = () => page.locator("#operations-overview").evaluate(el => {
+            const rect = el.querySelector(".ov-kpis").getBoundingClientRect();
+            return { x: rect.x, y: rect.y, w: rect.width, h: rect.height, scroll: window.scrollY };
+          });
+          const before = await layout();
+          await incidentTrigger.press("Enter");
+          await citationDrawer.waitFor();
+          const dialogElement = page.locator("dialog.incident-drawer");
+          await page.waitForFunction(() => document.querySelector(".incident-drawer").getBoundingClientRect().right <= innerWidth - 11);
+          assert.deepEqual(await layout(), before, "opening the Overview drawer must preserve dashboard geometry and scroll");
+          assert.equal(await incidentTrigger.evaluate(el => {
+            el.focus();
+            return document.activeElement === el;
+          }), false, "underlying controls must not receive focus during the modal");
+          for (let index = 0; index < 6; index += 1) {
+            await page.keyboard.press("Tab");
+            assert.ok(await dialogElement.evaluate(el => el.contains(document.activeElement)));
+          }
+          await citationDrawer.getByRole("button", { name: "Recovery", exact: true }).press("Enter");
+          await citationDrawer.getByRole("heading", { name: "Controlled recovery" }).waitFor();
+          await citationDrawer.getByRole("button", { name: "Expand drawer to fullscreen" }).press("Enter");
+          assert.equal(await dialogElement.evaluate(el => el.getBoundingClientRect().width >= innerWidth - 1), true);
+          await citationDrawer.getByRole("button", { name: "Restore drawer width" }).press("Enter");
+          const scroll = await page.evaluate(() => window.scrollY);
+          await dialogElement.evaluate(el => { el.scrollTop = el.scrollHeight; });
+          assert.ok(await dialogElement.evaluate(el => el.scrollTop > 0), "the drawer must scroll independently");
+          assert.equal(await page.evaluate(() => window.scrollY), scroll);
+          await page.keyboard.press("Escape");
+          await citationDrawer.waitFor({ state: "hidden" });
+          await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label")?.startsWith("Inspect citation-fixture "));
+          await page.goForward();
+          await citationDrawer.waitFor();
+          await page.goBack();
+          await citationDrawer.waitFor({ state: "hidden" });
+          await overview.getByLabel("Search incidents").fill("");
+          console.log("1533x730 shared drawer: exact dashboard geometry, independent scroll, focus, fullscreen, Escape, Back and Forward");
         }
         await page.setViewportSize({ width, height: 900 });
       }
       if (link === "Incidents") {
-        const register = page.locator(".incident-command-left");
-        const open = page.getByRole("button", { name: "Open selected incident" });
-        await open.waitFor();
-        const before = await register.evaluate(el => el.getBoundingClientRect().width);
-        await open.press("Enter");
-        const drawer = page.getByRole("dialog", { name: "Incident details" });
+        const incidentRegister = page.getByRole("region", { name: "Incident register", exact: true });
+        await page.getByLabel("Status", { exact: true }).selectOption("ALL");
+        await page.getByLabel("Search incidents").fill(target);
+        const row = incidentRegister.getByRole("button", { name: new RegExp(target) });
+        await row.focus();
+        const widthBefore = await incidentRegister.evaluate(el => el.getBoundingClientRect().width);
+        await row.press("Enter");
         await drawer.waitFor();
-        assert.equal(await register.evaluate(el => el.getBoundingClientRect().width), before, "drawer must not resize underlying register");
+        assert.equal(await page.locator(".incident-command .overview-table").evaluate(el => el.getBoundingClientRect().width), widthBefore);
         assert.match(new URL(page.url()).hash, /^#incident-snapshot\/[0-9a-f-]{36}$/);
-        await page.keyboard.press("Escape");
+        const openScan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        assert.deepEqual(openScan.violations.filter(v => ["critical", "serious"].includes(v.impact)).map(v => v.id), []);
+        await dismiss.press("Enter");
         await drawer.waitFor({ state: "hidden" });
-        await page.waitForFunction(() => location.hash === "#incident-snapshot");
-        await page.goBack();
-        await drawer.waitFor();
-        await drawer.getByRole("button", { name: "Close", exact: true }).press("Enter");
-        await drawer.waitFor({ state: "hidden" });
-        await page.waitForFunction(() => location.hash === "#incident-snapshot");
-        console.log(`${width}px incident drawer: no register resize, Escape and history navigation`);
+        await page.getByLabel("Search incidents").fill("");
       }
-      assert.equal(await page.getByText("Simulator recovery only", { exact: true }).isVisible(), true, title);
+      assert.ok(await page.getByText(/Simulator recovery only/i).filter({ visible: true }).count(), title);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), title);
       const scan = await new AxeBuilder({ page }).withTags([
         "wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa",

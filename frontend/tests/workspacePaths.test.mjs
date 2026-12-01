@@ -2,6 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { workspaceLocation, primaryWorkspaces, workspaces, incidentHref, incidentWorkspaces } from "../src/workspacePaths.ts";
 
+test("incident deep links retain the originating workspace", () => {
+  for (const workspace of ["operations-overview", "incident-snapshot"]) {
+    assert.deepEqual(workspaceLocation(`#${workspace}/749d197e-aaf0-4381-9b4d-cc3950ae9802/recovery`),
+      { workspace, target: workspace, incidentId: "749d197e-aaf0-4381-9b4d-cc3950ae9802", recovery: true });
+  }
+});
+
 test("each workspace address has a matching focus destination", () => {
   for (const { id } of workspaces) {
     assert.deepEqual(workspaceLocation(`#${id}`), { workspace: id, target: id });
@@ -41,7 +48,7 @@ test("incident-aware routes preserve canonical incident identity and focus targe
   }
 });
 test("deep links reject unknown workspaces, extra path segments and encoded identifiers",()=>{
-  for(const hash of ["#services/"+incidentId,"#incidents/"+incidentId,"#incident-snapshot/"+incidentId+"/recovery",
+  for(const hash of ["#services/"+incidentId,"#incidents/"+incidentId,"#incident-snapshot/"+incidentId+"/recovery/unknown",
     "#approvals/"+incidentId+"?x=1","#approvals/%31"+incidentId.slice(1),"#approvals/../"+incidentId,
     "#approvals/"+incidentId.toUpperCase(),"#incident-snapshot/"]){
     assert.deepEqual(workspaceLocation(hash),{workspace:"incident-snapshot",target:null});
