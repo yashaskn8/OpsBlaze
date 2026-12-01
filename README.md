@@ -1702,3 +1702,33 @@ Existing simulator-only approval and recovery boundaries are unchanged.
 Focused contract checks: `node --experimental-strip-types --test frontend/tests/incidentCommand.test.mjs`
 and `python -m pytest -q tests/test_openapi_contract.py`. Native PostgreSQL
 migration, full frontend build and browser integration remain separate checks.
+
+
+### Operational awareness and governance
+
+The existing eleven primary workspaces include read-only tenant-scoped additions:
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /v1/operations/attention` | Groups pending approvals, unassigned incidents and overdue operator-defined targets among up to 50 oldest active incidents. A truncated result is not a complete backlog. |
+| `GET /v1/operations/audit` | Latest retained events, coordination revisions, approval decisions/revocations, evidence access or outcome revisions for a selected 1h/24h/7d window. No raw evidence, reason text, credentials or actor identities. |
+| `GET /v1/operations/sources` | Enabled tenant monitoring bindings and latest observation under the current approved configuration; no credential, endpoint or configuration digest. |
+| `GET /v1/operations/report` | Retained record counts over 1h/24h/7d, including probe/advisory activity and approved monitoring observations. Trace references are a cohort count for incidents created in the window. |
+| `GET /v1/operations/runbooks` | Current pinned simulator procedure revision and policy, with mandatory independent approval and verification. No direct execution or rollback claim. |
+
+The attention bell links to the Incidents inbox; audit records link to incident
+drawers; Settings discovers approved sources and opens Services; Telemetry and
+Investigations expose the activity report; Runbooks links to existing approvals
+and Replay Lab. No new migration or recovery authority is introduced.
+
+The attention inbox does not deliver external pages and does not deduplicate
+individual telemetry alerts. Reports are not ingestion throughput or accuracy
+metrics. Retained audit metadata is not a tamper-evident security/compliance
+ledger. Service dependency discovery, change/deployment correlation, on-call
+schedules, external notifications, postmortem task management, independent
+rollback verification and real-provider production qualification remain open.
+
+Verification: regression cases are in `tests/test_openapi_contract.py` and
+`frontend/tests/workspacePaths.test.mjs`. These supplement, not replace, the full
+API authorization matrix, PostgreSQL tests, frontend build and packaged browser
+suite.
