@@ -225,8 +225,10 @@ try {
         await drawer.waitFor();
         assert.equal(await page.locator(".incident-command .overview-table").evaluate(el => el.getBoundingClientRect().width), widthBefore);
         assert.match(new URL(page.url()).hash, /^#incident-snapshot\/[0-9a-f-]{36}$/);
+        await drawer.getByRole("button", { name: "Review recovery", exact: true }).hover();
         const openScan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-        assert.deepEqual(openScan.violations.filter(v => ["critical", "serious"].includes(v.impact)).map(v => v.id), []);
+        const openFailures = openScan.violations.filter(v => ["critical", "serious"].includes(v.impact));
+        assert.deepEqual(openFailures.map(v => [v.id, v.nodes.map(n => [n.target, n.failureSummary])]), [], `${width}px incident drawer`);
         await dismiss.press("Enter");
         await drawer.waitFor({ state: "hidden" });
         await page.getByLabel("Search incidents").fill("");
