@@ -22,10 +22,14 @@ function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
+function timestamp(value: unknown): value is string {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/u.test(value)
+    && Number.isFinite(Date.parse(value));
+}
+
 export function parseMonitoring(value: unknown, source: string): MonitoringView {
-  if (!object(value) || value.source_id !== source || typeof value.snapshot_sha256 !== "string"
-      || !/^[a-f0-9]{64}$/u.test(value.snapshot_sha256) || typeof value.observed_at !== "string"
-      || !Number.isFinite(Date.parse(value.observed_at)) || !object(value.summary)) {
+  if (!validSource(source) || !object(value) || value.source_id !== source || typeof value.snapshot_sha256 !== "string"
+      || !/^[a-f0-9]{64}$/u.test(value.snapshot_sha256) || !timestamp(value.observed_at) || !object(value.summary)) {
     throw new Error("Invalid monitoring observation");
   }
   const s = value.summary;
@@ -40,6 +44,14 @@ export function parseMonitoring(value: unknown, source: string): MonitoringView 
       || !kinds.some(kind => kind === s.review_kind) || (s.status !== "COMPLETED" && s.decision !== "ABSTAIN")) {
     throw new Error("Invalid monitoring review");
   }
+  const firing = s.firing as number, pending = s.pending as number;
+  const expected = firing ? decisions[0] : s.breached ? decisions[1] : pending ? decisions[2] : s.incomplete ? decisions[3] : decisions[4];
+  if (firing + pending > 5000 || (s.unmatched as number) > firing + pending
+      || (s.review_kind === "LOCAL_RULE_TRIAGE" && (s.status !== "COMPLETED" || s.decision !== expected))
+      || (s.review_kind === "READ_ONLY_OPERATOR_TRIAGE" && s.status === "COMPLETED"
+          && s.decision !== expected && s.decision !== "ABSTAIN")) {
+    throw new Error("Inconsistent monitoring summary");
+  }
   return { source_id: source, snapshot_sha256: value.snapshot_sha256, observed_at: value.observed_at,
     summary: { firing: s.firing as number, pending: s.pending as number, unmatched: s.unmatched as number,
       breached: s.breached as number, incomplete: s.incomplete as number, telemetry_complete: s.telemetry_complete as boolean,
@@ -53,4 +65,44 @@ export async function fetchMonitoring(source: string, headers: Record<string, st
   if (response.status === 404) return null;
   if (!response.ok) throw new Error("Monitoring observation unavailable");
   return parseMonitoring(await response.json(), source);
+}
+
+export const monitoringWindows = ["1h", "24h", "7d"] as const;
+export type MonitoringWindow = typeof monitoringWindows[number];
+const duration: Record<MonitoringWindow, number> = { "1h": 3600000, "24h": 86400000, "7d": 604800000 };
+export type MonitoringHistory = {
+  source_id: string; window: MonitoringWindow; start_at: string; end_at: string;
+  observations: MonitoringView[]; truncated: boolean;
+};
+
+export function parseMonitoringHistory(value: unknown, source: string, window: MonitoringWindow): MonitoringHistory {
+  if (!validSource(source) || !monitoringWindows.includes(window) || !object(value)
+      || value.source_id !== source || value.window !== window || !timestamp(value.start_at)
+      || !timestamp(value.end_at) || !Array.isArray(value.observations) || value.observations.length > 120
+      || typeof value.truncated !== "boolean" || (value.truncated && value.observations.length !== 120)) {
+    throw new Error("Invalid monitoring history");
+  }
+  const start = Date.parse(value.start_at), end = Date.parse(value.end_at);
+  if (end - start !== duration[window]) throw new Error("Invalid monitoring history window");
+  const seen = new Set<string>();
+  let previous = start;
+  const observations = value.observations.map(item => {
+    const report = parseMonitoring(item, source);
+    const at = Date.parse(report.observed_at);
+    if (seen.has(report.snapshot_sha256) || at < previous || at > end) throw new Error("Invalid history observation");
+    seen.add(report.snapshot_sha256);
+    previous = at;
+    return report;
+  });
+  return { source_id: source, window, start_at: value.start_at, end_at: value.end_at,
+    observations, truncated: value.truncated };
+}
+
+export async function fetchMonitoringHistory(source: string, window: MonitoringWindow, headers: Record<string, string>,
+  signal: AbortSignal): Promise<MonitoringHistory> {
+  if (!validSource(source) || !monitoringWindows.includes(window)) throw new Error("Invalid monitoring history request");
+  const params = new URLSearchParams({ source_id: source, window, limit: "120" });
+  const response = await apiFetch("/v1/monitoring/history?" + params.toString(), { headers, signal });
+  if (!response.ok) throw new Error("Monitoring history unavailable");
+  return parseMonitoringHistory(await response.json(), source, window);
 }
