@@ -5,6 +5,7 @@ import { MetricHistory, RegionStatus, ServiceInventory, SloSummary } from "./Das
 import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, snapshotState, incidentWindows, type IncidentWindow, type OverviewData } from "./overview.ts";
 import { OverviewFlame, OverviewIcon, OverviewLighting, type OverviewIconName } from "./overviewArt";
 import { WorkspaceLinks } from "./WorkbenchNavigation";
+import { incidentHref } from "./workspacePaths";
 import "./overview.css";
 
 type Props = {
@@ -78,6 +79,7 @@ function RecordedHistory({ history }: { history: MonitoringHistory }) {
 
 export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation, tenant, source, setSource, historyWindow, setHistoryWindow }: Props) {
   const [draft, setDraft] = useState(source);
+  useEffect(()=>setDraft(source),[source,scope]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("ALL");
   const [period, setPeriod] = useState<IncidentWindow>("1h");
@@ -198,8 +200,8 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
     if (validSource(draft)) { setSource(draft); setRevision(value => value + 1); }
   }
   function openIncident(incident: Incident) {
-    window.location.hash = "incident-snapshot";
     chooseIncident(incident);
+    window.location.hash = incidentHref("incident-snapshot",incident.id);
   }
 
   return <div className={"ov-shell" + (collapsed ? " ov-shell-collapsed" : "")}>
@@ -342,7 +344,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
             <li><i /><span>Telemetry correlation</span><small>No selection</small></li>
             <li><i /><span>Decision assessment</span><small>No selection</small></li>
           </ul>}
-          <div className="ov-inv-footer">{selected && <a className="ov-control" href="#incident-evidence">Inspect evidence <OverviewIcon name="arrow" /></a>}
+          <div className="ov-inv-footer">{selected && <a className="ov-control" href={incidentHref("incident-evidence",selected.incident.id)}>Inspect evidence <OverviewIcon name="arrow" /></a>}
             <details className="ov-details"><summary>Monitoring source</summary>
               <form className="ov-source" onSubmit={changeSource}><label>Approved source ID<input value={draft} maxLength={64} onChange={e => setDraft(e.target.value)} /></label><button className="ov-control" disabled={!authenticated || !validSource(draft)} type="submit">Load</button></form>
               <p>{monitoring ? label(monitoring.summary.decision) + " · " + freshness + " · " + (monitoring.summary.telemetry_complete ? "Telemetry complete" : "Partial telemetry")
@@ -369,7 +371,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
           <article className="ov-panel ov-bottom-card ov-recovery"><Heading icon="bolt" title="Recovery Suggestion" />
             <p>{selected ? "Review the simulator plan for " + selected.incident.target_id + "." : "Select an incident to review recovery."}</p>
             <div className="ov-between"><span className="ov-safety-tag"><OverviewIcon name="shield" />Approval required</span>
-              <a className="ov-primary" href="#incident-snapshot">Review recovery plan <OverviewIcon name="arrow" /></a></div>
+              <a className="ov-primary" href={selected?incidentHref("approvals",selected.incident.id):"#approvals"}>Review recovery plan <OverviewIcon name="arrow" /></a></div>
           </article>
         </div>
       </div>
