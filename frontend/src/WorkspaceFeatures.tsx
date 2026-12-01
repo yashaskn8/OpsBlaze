@@ -212,3 +212,33 @@ export function SourceWorkspace({setSource,...access}:Access&{setSource:(source:
     {snapshot.failed?<p role="alert">Source inventory unavailable.</p>:snapshot.data?<><p>{snapshot.data.sources.length} approved sources{snapshot.data.truncated?" · first 50 only":""}{snapshot.stale?" · stale":""}</p><div className="overview-table" tabIndex={0} role="region" aria-label="Monitoring sources"><table><thead><tr><th scope="col">Source</th><th scope="col">Latest recorded observation</th><th scope="col">Action</th></tr></thead><tbody>{snapshot.data.sources.map(row=><tr key={row.id}><td>{row.id}</td><td>{row.last?new Date(row.last).toLocaleString():"None recorded"}</td><td><button type="button" className="secondary" disabled={snapshot.stale} onClick={()=>{setSource(row.id);window.location.hash="services";}}>Inspect services</button></td></tr>)}</tbody></table></div></>:<p>{access.authenticated?"Loading sources…":"Sign in to load sources."}</p>}
   </section>;
 }
+
+const reportMetrics=[
+  ["incidents_created","Incidents admitted"],
+  ["probe_records","Recorded diagnostic probes"],
+  ["advisory_records","Retained AI advisory records"],
+  ["evidence_records","Evidence captured"],
+  ["operational_events","Operational events"],
+  ["outcome_revisions","Outcome revisions"],
+  ["trace_refs_for_new_incidents","Retained trace references for new incidents"],
+  ["monitoring_observations","Observations under current approved source bindings"],
+] as const;
+async function activityReport(headers:Record<string,string>,signal:AbortSignal,window:AuditWindow){
+  const data=await read("/v1/operations/report?"+new URLSearchParams({window}),headers,signal);
+  if(data.window!==window)throw new Error("Invalid report window");
+  const start=stamp(data.start_at),end=stamp(data.end_at);
+  const expected=window==="1h"?3600000:window==="24h"?86400000:604800000;
+  if(Date.parse(end)-Date.parse(start)!==expected)throw new Error("Invalid report duration");
+  const counts=record(data.counts);
+  return {start,end,metrics:reportMetrics.map(([key,label])=>({key,label,value:integer(counts[key])}))};
+}
+export function ActivityWorkspace(access:Access){
+  const [window,setWindow]=useState<AuditWindow>("24h");
+  const snapshot=useSnapshot(access,window,signal=>activityReport(access.headers,signal,window));
+  return <section className="surface workspace-feature" aria-label="Operational activity report"><h2>Operational activity report</h2>
+    <p>Counts of retained records. Not requests per second, live agent status, recovery success rate or AI accuracy.</p>
+    <div className="workspace-controls"><label>Report window<select value={window} onChange={e=>{const value=auditWindows.find(x=>x===e.target.value);if(value)setWindow(value);}}>{auditWindows.map(x=><option key={x} value={x}>{x}</option>)}</select></label><button className="secondary" type="button" disabled={!access.authenticated} onClick={snapshot.refresh}>Refresh report</button></div>
+    {snapshot.failed?<p role="alert">Report unavailable.</p>:snapshot.data?<><p>{new Date(snapshot.data.start).toLocaleString()} – {new Date(snapshot.data.end).toLocaleString()}{snapshot.stale?" · stale":""}</p><dl className="queue-strip">{snapshot.data.metrics.map(metric=><div key={metric.key}><dt>{metric.label}</dt><dd>{metric.value.toLocaleString()}</dd></div>)}</dl><p>Trace references are counted for incidents created in the selected window, because the retained reference rows have no recording timestamp. Monitoring counts exclude disabled or superseded source bindings.</p></>:<p>{access.authenticated?"Loading report…":"Sign in to load activity."}</p>}
+    <div className="workspace-controls"><a href="#investigations">Investigations</a><a href="#audit-logs">Audit records</a><a href="#experience-review">Operational memory</a></div>
+  </section>;
+}
