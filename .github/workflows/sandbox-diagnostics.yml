@@ -1,0 +1,36 @@
+name: Sandbox diagnostics
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  dns:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check DNS resolution
+        run: |
+          python3 - <<'PY'
+          import socket
+          hosts = ('github.com', 'pypi.org', 'registry.npmjs.org', 'example.com')
+          failed = []
+          for host in hosts:
+              try:
+                  addresses = {item[4][0] for item in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)}
+                  print(f'{host}: resolved ({len(addresses)} addresses)')
+              except OSError as error:
+                  print(f'{host}: FAILED ({error})')
+                  failed.append(host)
+          if failed:
+              raise SystemExit(1)
+          PY
+      - name: Check HTTPS availability
+        run: |
+          python3 - <<'PY'
+          from urllib.request import urlopen
+          for url in ('https://github.com/', 'https://pypi.org/', 'https://registry.npmjs.org/'):
+              with urlopen(url, timeout=15) as response:
+                  print(f'{url}: HTTP {response.status}')
+          PY
