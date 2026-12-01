@@ -355,7 +355,7 @@ function App() {
       });
       const data: unknown = await response.json();
       if (!response.ok) throw new Error(detail(data));
-      if (!signal.aborted) chooseIncident(parseIncidents([data])[0]);
+      if (!signal.aborted) openIncidentIn(parseIncidents([data])[0],"incident-snapshot");
     } catch (cause) {
       if (signal.aborted) return;
       setClientDiag(prev => ({ ...prev, clientErrors: prev.clientErrors + 1 }));
@@ -767,7 +767,7 @@ function App() {
 
   useLayoutEffect(()=>{
     const id=workspace.incidentId;
-    if(!id||!authenticated||incident?.id===id)return;
+    if(!id||!authenticated||incident?.id===id||window.location.hash!==workspace.hash)return;
     const hash=workspace.hash, controller=new AbortController();
     let disposed=false;
     const timeout=window.setTimeout(()=>controller.abort(),10000);
@@ -1310,7 +1310,7 @@ function App() {
         </section>
           <IncidentRegister items={registerItems} incidentId={incident?.id} events={events}
             error={activeRegisterRequest?.error} loading={registerBusy}
-            canLoad={authenticated && !busy} loadRecent={loadRecent} chooseIncident={chooseIncident} />
+            canLoad={authenticated && !busy} loadRecent={loadRecent} chooseIncident={item=>openIncidentIn(item,"incident-snapshot")} />
         </div>
         <section id="incident-evidence" className="surface workspace-sheet" tabIndex={-1}
           aria-labelledby="evidence-workspace-title" hidden={workspace.id !== "incident-evidence"}>
