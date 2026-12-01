@@ -31,6 +31,10 @@ def _connect(path, *, create=False):
             descriptor = os.open(file, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except FileExistsError:
             pass
+        except PermissionError:
+            # Windows reports access denied for an existing directory.
+            if not file.is_dir():
+                raise
         else:
             os.close(descriptor)
     info = file.lstat()

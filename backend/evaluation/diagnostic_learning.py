@@ -84,7 +84,7 @@ def investigate(model: Model, observe, *, adaptive: bool = True) -> dict:
         if adaptive and not candidates:
             break
         if adaptive:
-            def cost(index):
+            def cost(index, candidates=candidates):
                 return sum(_impurity([row for row in candidates if row.values[index] == value]) for value in VALUES)
             index = min(remaining, key=lambda i: (cost(i), i))
         else:
