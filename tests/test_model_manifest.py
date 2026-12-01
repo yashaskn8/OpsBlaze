@@ -25,7 +25,7 @@ def signed():
 
 def test_valid_signature(signed):
     _, public, envelope, trust = signed
-    verify_manifest(envelope, public, **trust)
+    assert verify_manifest(envelope, public, **trust) == envelope['payload']
 
 
 @pytest.mark.parametrize("change", [{"key_pin": "c" * 64}, {"generation": 5}, {"generation": True},

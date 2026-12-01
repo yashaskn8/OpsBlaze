@@ -32,7 +32,7 @@ def approval(tmp_path, monkeypatch):
     key.write_bytes(public)
     monkeypatch.setattr('backend.evaluation.model_manifest.time.time', lambda: 150)
     return SimpleNamespace(tenant='tenant', limit=40, artifact=artifact, pin=pin, manifest=manifest,
-                           public_key=key, key_pin=hashlib.sha256(public).hexdigest(), generation=4)
+                           public_key=key, key_pin=hashlib.sha256(public).hexdigest(), generation=4, signing_key=private)
 
 
 @pytest.mark.parametrize('now,expected', [(7320, (3600, 7200)), (10919, (3600, 7200)),
@@ -100,6 +100,7 @@ def test_signed_window_contract(approval, monkeypatch, mode, replay_end):
         assert (report['window_start'], report['window_end']) == expected
         assert report.get('replay_requested', False) is (replay_end is not None)
         assert report['state'] == ('OBSERVED' if mode == 'observed' else 'NO_DATA')
+        assert report['approval_issued_at'] == 100 and report['approval_expires_at'] == 200
         assert 'tenant' not in report
     assert called == ([] if mode == 'invalid_signature' else [('tenant', 40, *expected)])
 
@@ -248,3 +249,57 @@ def test_signed_window_inference_connects_to_trace_and_coverage(approval):
     assert recovered['missing_scheduled_ends'] == [3600] and recovered['unobserved_ends'] == []
 
     provider.shutdown()
+
+
+@pytest.mark.parametrize('change', ['renewed', 'rotated', 'unchanged'])
+def test_approval_lifetime_pinned_across_inference(approval, change):
+    async def reader(*args):
+        if change != 'unchanged':
+            payload = json.loads(approval.manifest.read_text())['payload']
+            if change == 'renewed':
+                payload['expires_at'] = 250
+            else:
+                payload['generation'] = 5
+            replacement = approval.manifest.with_suffix('.new')
+            replacement.write_text(json.dumps({'payload': payload, 'signature':
+                approval.signing_key.sign(signing_bytes(payload)).hex()}))
+            replacement.replace(approval.manifest)
+        return []
+
+    call = window.run_window(approval, reader=reader, clock=lambda: 7320)
+    if change == 'unchanged':
+        assert asyncio.run(call)['approval_expires_at'] == 200
+    else:
+        with pytest.raises(ValueError):
+            asyncio.run(call)
+
+
+def test_approval_preflight_no_database(approval, monkeypatch):
+    monkeypatch.setattr(window, 'dedicated_url', lambda: pytest.fail('database access'))
+    assert window.approval_preflight(approval) == {
+        'scope': 'READ_ONLY_SHADOW_APPROVAL', 'promotion_eligible': False,
+        'manifest_verified': True, 'model_generation': 4, 'artifact_sha256': approval.pin,
+        'approval_issued_at': 100, 'approval_expires_at': 200}
+    monkeypatch.setattr('backend.evaluation.model_manifest.time.time', lambda: 200)
+    with pytest.raises(ValueError, match='validity'):
+        window.approval_preflight(approval)
+
+
+@pytest.mark.parametrize('extra,code', [([], 0), (['--trace'], 2), (['--replay-end', '3600'], 2)])
+def test_approval_preflight_cli(approval, monkeypatch, capsys, extra, code):
+    import sys
+
+    args = ['shadow_window', '--tenant', approval.tenant, '--artifact', str(approval.artifact),
+            '--pin', approval.pin, '--manifest', str(approval.manifest), '--public-key', str(approval.public_key),
+            '--key-pin', approval.key_pin, '--generation', '4', '--check-approval']
+    monkeypatch.setattr(sys, 'argv', args + extra)
+    monkeypatch.setattr(window, 'dedicated_url', lambda: pytest.fail('database access'))
+    monkeypatch.setattr(window, 'publish_trace', lambda report: pytest.fail('trace export'))
+    if code:
+        with pytest.raises(SystemExit) as exc:
+            window.main()
+        assert exc.value.code == code
+    else:
+        assert window.main() == 0
+        result = json.loads(capsys.readouterr().out)
+        assert result['approval_expires_at'] == 200 and result['promotion_eligible'] is False
