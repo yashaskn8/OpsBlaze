@@ -4,7 +4,7 @@ import { fetchCommandRegister, fetchCommandDetail, saveCoordination, severities,
 import "./overview.css";
 
 type Props = { scope: object; authenticated: boolean; canOperate: boolean; headers: Record<string,string>; selected: Incident | null;
-  investigation: Investigation | null; chooseIncident: (incident: Incident) => void };
+  investigation: Investigation | null; chooseIncident: (incident: Incident) => void; initialStatus?: IncidentState; initialTab?: typeof tabs[number] };
 const label = (v: string) => v.toLowerCase().replaceAll("_", " ");
 const timestamp = (v: string) => new Date(v).toLocaleString();
 function age(from: string, to: string) {
@@ -71,16 +71,16 @@ function CoordinationForm({value, selected, headers, refresh, disabled}: {value:
   </form>;
 }
 
-export function IncidentCommand({scope, authenticated, canOperate, headers, selected, investigation, chooseIncident}: Props) {
+export function IncidentCommand({scope, authenticated, canOperate, headers, selected, investigation, chooseIncident, initialStatus="ACTIVE", initialTab="Overview"}: Props) {
   const [range, setRange] = useState<IncidentRange>("all");
-  const [status, setStatus] = useState<IncidentState>("ACTIVE");
+  const [status, setStatus] = useState<IncidentState>(initialStatus);
   const [draft, setDraft] = useState("");
   const [query, setQuery] = useState("");
   const [severityFilter,setSeverityFilter]=useState<SeverityFilter>("ALL");
   const [ownerDraft,setOwnerDraft]=useState("");
   const [ownerFilter,setOwnerFilter]=useState("");
   const [revision, setRevision] = useState(0);
-  const [tab, setTab] = useState<typeof tabs[number]>("Overview");
+  const [tab, setTab] = useState<typeof tabs[number]>(initialTab);
   const [register, setRegister] = useState<Scoped<CommandRegister> | null>(null);
   const [detail, setDetail] = useState<Scoped<CommandDetail> | null>(null);
   const [now,setNow] = useState(Date.now);
@@ -157,7 +157,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
             <label>Created within<select value={range} disabled={!authenticated} onChange={e=>{const item=incidentRanges.find(x=>x===e.target.value);if(item)setRange(item);}}>{incidentRanges.map(x=><option key={x} value={x}>{x==="all"?"All time":x}</option>)}</select></label></form>
           <p>Severity, team assignment and time targets come from explicit operator coordination. Unset values are not inferred.</p>
           {data && <><p>{data.rows.length} records shown{data.truncated?" · additional matches omitted; narrow filters":""} · {data.counts.total} tenant incidents</p><div className="overview-table" role="region" aria-label="Incident register" tabIndex={0}><table><thead><tr><th scope="col">Target / incident ID</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Owner team</th><th scope="col">Age at snapshot</th><th scope="col">Resolve target</th></tr></thead>
-            <tbody>{data.rows.map(row=><tr key={row.id} className={selectedId===row.id?"incident-command-selected":undefined}><td><button type="button" className="overview-incident" aria-pressed={selectedId===row.id} onClick={()=>{setTab("Overview");chooseIncident(row);}}>{row.target_id}<small>{row.id}</small></button></td><td>{row.coordination.severity??"Unset"}</td><td><span className="overview-status">{label(row.status_projection)}</span></td><td>{row.coordination.owner_team??"Unassigned"}</td><td>{age(row.created_at,data.observed_at)}</td><td>{targetText(row.coordination.resolve_target)}</td></tr>)}</tbody></table></div>{!data.rows.length&&<p>No matching incidents.</p>}</>}
+            <tbody>{data.rows.map(row=><tr key={row.id} className={selectedId===row.id?"incident-command-selected":undefined}><td><button type="button" className="overview-incident" aria-pressed={selectedId===row.id} onClick={()=>{setTab(initialTab);chooseIncident(row);}}>{row.target_id}<small>{row.id}</small></button></td><td>{row.coordination.severity??"Unset"}</td><td><span className="overview-status">{label(row.status_projection)}</span></td><td>{row.coordination.owner_team??"Unassigned"}</td><td>{age(row.created_at,data.observed_at)}</td><td>{targetText(row.coordination.resolve_target)}</td></tr>)}</tbody></table></div>{!data.rows.length&&<p>No matching incidents.</p>}</>}
           {!data && <p>{current?.failed?"Could not load register. Retry with Refresh.":"No register snapshot loaded."}</p>}
         </article>
         <article className="overview-card"><h2>Active incidents by target</h2><p>Actual tenant-wide incident counts, not correlated alert groups or customer impact.</p>{data?.active_target_groups.length?<ul className="overview-targets">{data.active_target_groups.map(item=><li key={item.target}><div className="overview-target-label"><span>{item.target}</span><strong>{item.count}</strong></div><meter min={0} max={Math.max(1,data.counts.active)} value={item.count} aria-label={item.target+" active incidents"}/></li>)}</ul>:<p>{data?"No active target groups.":"Unavailable."}</p>}</article>
