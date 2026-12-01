@@ -4,6 +4,7 @@ import { fetchMonitoringHistory, monitoringWindows, validSource, type Monitoring
 import { MetricHistory, RegionStatus, ServiceInventory, SloSummary } from "./DashboardTelemetry";
 import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, snapshotState, incidentWindows, type IncidentWindow, type OverviewData } from "./overview.ts";
 import { OverviewFlame, OverviewIcon, OverviewLighting, type OverviewIconName } from "./overviewArt";
+import { WorkspaceLinks } from "./WorkbenchNavigation";
 import "./overview.css";
 
 type Props = {
@@ -211,14 +212,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
       </a><button className="ov-icon-button ov-collapse" type="button" aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
         aria-expanded={!collapsed} aria-controls="overview-navigation" onClick={() => setCollapsed(value => !value)}><OverviewIcon name="collapse" /></button></div>
       <nav id="overview-navigation" aria-label="Workbench sections">
-        <a href="#operations-overview" aria-current="location"><OverviewIcon name="home" /><span>Overview</span></a>
-        <a href="#incident-snapshot"><OverviewIcon name="pulse" /><span>Incidents</span>{queue && queue.active_incidents > 0 && <strong className="ov-nav-count" aria-hidden="true">{queue.active_incidents}</strong>}</a>
-        <a href="#incident-evidence"><OverviewIcon name="trace" /><span>Evidence and trace</span></a>
-        <a href="#queue-health"><OverviewIcon name="chart" /><span>Queue health</span></a>
-        <button type="button" onClick={showApprovals} disabled={!incidents}><OverviewIcon name="shield" /><span>Pending approvals</span>{queue && queue.pending_approvals > 0 && <strong className="ov-nav-count ov-nav-count-orange" aria-hidden="true">{queue.pending_approvals}</strong>}</button>
-        <a href="#experience-review"><OverviewIcon name="memory" /><span>Experience review</span></a>
-        <a href="#replay-lab"><OverviewIcon name="repeat" /><span>Replay lab</span></a>
-        <a href="#recent-incidents"><OverviewIcon name="files" /><span>Recent incidents</span></a>
+        <WorkspaceLinks active="operations-overview" incidentCount={queue?.active_incidents} approvalCount={queue?.pending_approvals}/>
       </nav>
       <section className="ov-panel ov-agent" aria-label="Simulator workload">
         <Heading icon="spark" title="AI Agent">Simulator recovery only</Heading>
@@ -270,7 +264,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
 
       <div className="ov-telemetry">
         <article className="ov-panel ov-latency">
-          <div className="ov-between"><Heading icon="pulse" title="Service Latency">Recorded latency percentiles by service</Heading><a className="ov-control" href="#queue-health">Queue health <OverviewIcon name="arrow" /></a></div>
+          <div className="ov-between"><Heading icon="pulse" title="Service Latency">Recorded latency percentiles by service</Heading><a className="ov-control" href="#queue-health">Telemetry <OverviewIcon name="arrow" /></a></div>
           {hasLatencyHistory && history?.data ? <MetricHistory history={history.data} kind="latency" /> : <div className="ov-plot" role="img" aria-label="Historical service latency telemetry is unavailable">
             <div className="ov-plot-scale" aria-hidden="true"><span>400 ms</span><span>300 ms</span><span>200 ms</span><span>100 ms</span><span>0 ms</span></div>
             <div className="ov-plot-grid"><p>Latency history unavailable</p></div>
