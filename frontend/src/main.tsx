@@ -12,7 +12,7 @@ import { incidentHref, incidentWorkspaces } from "./workspacePaths";
 import { IncidentRegister } from "./IncidentRegister";
 import { OperationsOverview } from "./OperationsOverview";
 import { fetchScopedIncident, incidentTimestamp, parseIncidents } from "./overview.ts";
-import { MonitoringWorkspace, RunbookCatalog, MemoryWorkspace, AuditWorkspace, AttentionWorkspace, SourceWorkspace } from "./WorkspaceFeatures";
+import { MonitoringWorkspace, RunbookCatalog, MemoryWorkspace, AuditWorkspace, AttentionWorkspace, SourceWorkspace, ActivityWorkspace } from "./WorkspaceFeatures";
 import { OverviewLighting } from "./overviewArt";
 import { IncidentCommand } from "./IncidentCommand.tsx";
 import { StreamDiagnostics } from "./StreamDiagnostics";
@@ -1237,6 +1237,7 @@ function App() {
               {incident&&<div className="workspace-controls"><a href={incidentHref("incident-snapshot", incident.id, true)}>Open incident and authorized recovery controls</a><a href={incidentHref("incident-evidence", incident.id)}>Open evidence and trace</a></div>}
             </section>)}
           {workspace.id==="services"&&<section id="services" tabIndex={-1}><MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/></section>}
+          {(workspace.id==="queue-health"||workspace.id==="investigations")&&<ActivityWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
           {workspace.id==="queue-health"&&<MonitoringWorkspace mode="telemetry" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
           {workspace.id==="settings"&&<SourceWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} setSource={setWorkspaceSource}/>}
           {workspace.id==="experience-review"&&<MemoryWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} chooseIncident={selectIncident}/>}
