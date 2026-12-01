@@ -173,7 +173,7 @@ async def test_incident_command_metrics_and_isolation(contract_client, sessions_
     assert response.status_code == 200
     data = response.json()
     assert data["counts"] == {"total": 2, "active": 1, "review_acknowledged": 0,
-                              "investigating": 1, "awaiting_approval": 0, "verified_24h": 1}
+                              "investigating": 1, "acknowledged_active": 0, "awaiting_approval": 0, "verified_24h": 1}
     assert [item["id"] for item in data["rows"]] == [str(first_id)]
     assert data["active_target_groups"] == [{"target": "db%primary", "count": 1}]
     assert response.headers["cache-control"] == "no-store"
@@ -192,3 +192,23 @@ async def test_incident_command_metrics_and_isolation(contract_client, sessions_
     assert detail.json()["evidence_count"] == 0
     assert detail.json()["plan"] is None
     assert (await contract_client.get(f"{path}/{foreign_id}", headers=headers)).status_code == 404
+
+    edit_path = f"{path}/{first_id}/coordination"
+    edit = {"severity": "SEV1", "owner_team": "Platform SRE", "ack_target_minutes": 15,
+            "resolve_target_minutes": 120, "acknowledge": True}
+    assert (await contract_client.put(edit_path, json=edit)).status_code in (401, 403, 422)
+    assert (await contract_client.put(edit_path, json=edit, headers=headers)).status_code == 422
+    edit_headers = {**headers, "If-Match": "0"}
+    saved = await contract_client.put(edit_path, json=edit, headers=edit_headers)
+    assert saved.status_code == 200
+    assert saved.json()["revision"] == 1 and saved.json()["ack_target"]["state"] == "MET"
+    assert (await contract_client.put(edit_path, json=edit, headers=edit_headers)).status_code == 409
+    assert (await contract_client.put(f"{path}/{foreign_id}/coordination", json=edit, headers=edit_headers)).status_code == 404
+    assert (await contract_client.put(f"{path}/{second_id}/coordination", json=edit, headers=edit_headers)).status_code == 409
+    response = await contract_client.get(path, params={"window": "all", "severity": "SEV1", "owner": "Platform"}, headers=headers)
+    assert response.json()["counts"]["acknowledged_active"] == 1
+    assert [item["id"] for item in response.json()["rows"]] == [str(first_id)]
+    assert response.json()["rows"][0]["coordination"]["owner_team"] == "Platform SRE"
+    detail = await contract_client.get(f"{path}/{first_id}", headers=headers)
+    assert detail.json()["coordination_history"][0]["revision"] == 1
+    assert (await contract_client.put(edit_path, json={**edit, "ack_target_minutes": 500}, headers={**headers, "If-Match": "1"})).status_code == 422
