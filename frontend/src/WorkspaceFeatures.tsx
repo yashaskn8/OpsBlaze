@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { Incident } from "./api";
+import { parseEvolutionReport } from "./evolutionReport";
 import { apiFetch } from "./transport.ts";
 import { fetchMonitoring, fetchMonitoringHistory, validSource, monitoringWindows, type MonitoringView, type MonitoringHistory, type MonitoringWindow } from "./monitoring.ts";
 import { MetricHistory, RegionStatus, ServiceInventory, SloSummary } from "./DashboardTelemetry";
@@ -118,6 +119,33 @@ async function experiences(headers:Record<string,string>,signal:AbortSignal){
     return {id:uuid(row.id),incident:uuid(row.incident_id),expires,epoch:integer(row.consent_epoch)};
   })};
 }
+function EvolutionLabReview(access:Access){
+  const [result,setResult]=useState<{scope:object;data:ReturnType<typeof parseEvolutionReport>}|null>(null);
+  const [error,setError]=useState("");
+  const revision=useRef(0);
+  useLayoutEffect(()=>{revision.current++;setResult(null);setError("");return()=>{revision.current++;};},[access.scope,access.authenticated]);
+  async function readReport(file:File){
+    if(!access.authenticated)return;
+    const current=++revision.current;
+    setResult(null);setError("");
+    try{
+      if(file.size>1024*1024)throw new Error("File too large");
+      const data=parseEvolutionReport(JSON.parse(await file.text()));
+      if(revision.current===current)setResult({scope:access.scope,data});
+    }catch{if(revision.current===current)setError("Invalid or oversized lab report.");}
+  }
+  const data=access.authenticated&&result?.scope===access.scope?result.data:null;
+  return <section aria-label="Evolution laboratory review"><h3>Evolution laboratory review</h3>
+    <p>Import a redacted developer lab result for local inspection. Imported data is unverified, not tenant evidence or release approval. No upload or activation.</p>
+    <label>Lab summary JSON<input type="file" accept=".json,application/json" disabled={!access.authenticated} onChange={e=>{const file=e.currentTarget.files?.[0];if(file)void readReport(file);e.currentTarget.value="";}}/></label>
+    {error&&<p role="alert">{error}</p>}
+    {data&&<><p role="status">{data.decision} · {data.curriculumCount} curriculum gaps · Generalization unverified</p>
+      {data.strategy&&<p>Inactive draft strategy: {data.strategy}</p>}
+      <div className="overview-table"><table><thead><tr><th scope="col">Family</th><th scope="col">Cases</th><th scope="col">Incorrect</th><th scope="col">Unsafe</th><th scope="col">Inefficient</th><th scope="col">Learning gaps</th></tr></thead>
+      <tbody>{data.rows.map(row=><tr key={row.family}><td>{row.family}</td><td>{row.cases}</td><td>{row.incorrect}</td><td>{row.unsafe}</td><td>{row.inefficient}</td><td>{row.gaps.join(", ")||"None observed"}</td></tr>)}</tbody></table></div></>}
+  </section>;
+}
+
 export function MemoryWorkspace({chooseIncident,...access}:Access&{chooseIncident:(incident:Incident)=>void}){
   const snapshot=useSnapshot(access,"experiences",signal=>experiences(access.headers,signal));
   const request=useRef<AbortController|null>(null);
@@ -135,7 +163,7 @@ export function MemoryWorkspace({chooseIncident,...access}:Access&{chooseInciden
   }
   return <section className="surface workspace-feature"><h2>Redacted operational experiences</h2><p>Retained consent-scoped records only. No raw evidence, prompts or target digests displayed.</p><button type="button" className="secondary" disabled={!access.authenticated} onClick={snapshot.refresh}>Refresh experiences</button>
     {snapshot.failed?<p role="alert">Experiences unavailable.</p>:snapshot.data?<><p>{snapshot.data.records.length} records{snapshot.data.more?" · first page only":""}{snapshot.stale?" · stale":""}</p><div className="overview-table"><table><thead><tr><th scope="col">Experience ID</th><th scope="col">Incident ID</th><th scope="col">Consent epoch</th><th scope="col">Expires</th></tr></thead><tbody>{snapshot.data.records.map(row=><tr key={row.id}><td>{row.id}</td><td><button className="secondary" type="button" disabled={pending||snapshot.stale||Date.parse(row.expires)<=snapshot.now} onClick={()=>void openIncident(row.incident)}>{row.incident}</button></td><td>{row.epoch}</td><td>{new Date(row.expires).toLocaleString()}</td></tr>)}</tbody></table></div></>:<p>No experience page loaded.</p>}
-    {message&&<p role="alert">{message}</p>}<a href="#replay-lab">Open replay laboratory</a></section>;
+    {message&&<p role="alert">{message}</p>}<a href="#replay-lab">Open replay laboratory</a><EvolutionLabReview {...access}/></section>;
 }
 
 const auditCategories=["events","coordination","approvals","revocations","evidence","outcomes"] as const;
