@@ -124,9 +124,9 @@ async def activity_report(session: AsyncSession, tenant: str, window: str, now=N
         await session.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
     async def count(model, stamp):
         scope = [stamp >= start, stamp <= end]
-        if hasattr(model, "tenant_id"):
+        if model is not ProbeCall:
             scope.append(model.tenant_id == tenant)
-        if model is ProbeCall:
+        if model is not Incident:
             scope.append(select(Incident.id).where(Incident.id == model.incident_id,
                                                    Incident.tenant_id == tenant).exists())
         return await session.scalar(select(func.count()).select_from(model).where(*scope))
