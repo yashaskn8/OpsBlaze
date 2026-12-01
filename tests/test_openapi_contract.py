@@ -57,6 +57,8 @@ async def test_unauthenticated_v1_endpoints_fail_closed(contract_client: AsyncCl
     for method, path in (
         ("GET", "/v1/auth/me"),
         ("GET", "/v1/incidents"),
+        ("GET", "/v1/operations/incidents"),
+        ("GET", f"/v1/operations/incidents/{sample_id}"),
         ("GET", f"/v1/incidents/{sample_id}"),
         ("GET", f"/v1/incidents/{sample_id}/evidence"),
         ("GET", f"/v1/incidents/{sample_id}/evidence/lifecycle"),
@@ -142,3 +144,51 @@ def test_browser_policy_allows_only_the_configured_https_issuer_origin():
     assert "connect-src 'self' https://idp.example.test:8443" in configured
     assert "/realm" not in configured
     assert browser_content_policy("http://idp.example.test") == CONTENT_POLICY
+
+
+@pytest.mark.asyncio
+async def test_incident_command_metrics_and_isolation(contract_client, sessions_fixture):
+    from datetime import datetime, timedelta, timezone
+    from sqlalchemy import update
+    from backend.models import Incident
+
+    now = datetime.now(timezone.utc)
+    async with sessions_fixture() as session:
+        first = await admit_incident(session, "command-t", "command-1", IncidentCreate(target_id="db%primary"))
+        first_id = first.id
+        second = await admit_incident(session, "command-t", "command-2", IncidentCreate(target_id="worker"))
+        second_id = second.id
+        foreign = await admit_incident(session, "command-other", "command-3", IncidentCreate(target_id="private"))
+        foreign_id = foreign.id
+        await session.execute(update(Incident).where(Incident.id == first_id).values(
+            status_projection="INVESTIGATING", created_at=now-timedelta(minutes=10),
+            phase_entered_at=now-timedelta(minutes=5)))
+        await session.execute(update(Incident).where(Incident.id == second_id).values(
+            status_projection="VERIFIED", created_at=now-timedelta(days=2),
+            phase_entered_at=now-timedelta(hours=1)))
+        await session.commit()
+    path = "/v1/operations/incidents"
+    headers = {"X-Tenant-Id": "command-t", "X-OpsBlaze-Token": TOKEN}
+    response = await contract_client.get(path, params={"window": "all", "status": "ACTIVE"}, headers=headers)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["counts"] == {"total": 2, "active": 1, "review_acknowledged": 0,
+                              "investigating": 1, "awaiting_approval": 0, "verified_24h": 1}
+    assert [item["id"] for item in data["rows"]] == [str(first_id)]
+    assert data["active_target_groups"] == [{"target": "db%primary", "count": 1}]
+    assert response.headers["cache-control"] == "no-store"
+    response = await contract_client.get(path, params={"window": "all", "query": "%"}, headers=headers)
+    assert [item["id"] for item in response.json()["rows"]] == [str(first_id)]
+    response = await contract_client.get(path, params={"window": "all", "limit": 1}, headers=headers)
+    assert response.json()["truncated"] is True
+    response = await contract_client.get(path, params={"window": "1h", "status": "VERIFIED"}, headers=headers)
+    assert response.json()["rows"] == []
+    assert response.json()["counts"]["verified_24h"] == 1
+    for params in ({"limit": 51}, {"window": "bad"}, {"status": "UNKNOWN"}, {"query": "x"*257}):
+        assert (await contract_client.get(path, params=params, headers=headers)).status_code == 422
+    detail = await contract_client.get(f"{path}/{first_id}", headers=headers)
+    assert detail.status_code == 200
+    assert detail.json()["incident_id"] == str(first_id)
+    assert detail.json()["evidence_count"] == 0
+    assert detail.json()["plan"] is None
+    assert (await contract_client.get(f"{path}/{foreign_id}", headers=headers)).status_code == 404
