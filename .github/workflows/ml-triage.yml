@@ -10,6 +10,7 @@ on:
       - "backend/evaluation/telemetry_benchmark.py"
       - "backend/evaluation/benchmark_runner.py"
       - "backend/evaluation/shadow_ml.py"
+      - "backend/evaluation/model_manifest.py"
       - "backend/evaluation/shadow_route_audit.py"
       - "tests/test_ml_triage.py"
       - "tests/test_ml_quality.py"
@@ -18,6 +19,7 @@ on:
       - "tests/test_dependency_ranking.py"
       - "tests/test_benchmark_runner.py"
       - "tests/test_shadow_ml.py"
+      - "tests/test_model_manifest.py"
       - "tests/test_shadow_route_audit.py"
       - "scripts/required_tests.py"
       - "pyproject.toml"
@@ -30,6 +32,7 @@ on:
       - "backend/evaluation/telemetry_benchmark.py"
       - "backend/evaluation/benchmark_runner.py"
       - "backend/evaluation/shadow_ml.py"
+      - "backend/evaluation/model_manifest.py"
       - "backend/evaluation/shadow_route_audit.py"
       - "tests/test_ml_triage.py"
       - "tests/test_ml_quality.py"
@@ -38,6 +41,7 @@ on:
       - "tests/test_dependency_ranking.py"
       - "tests/test_benchmark_runner.py"
       - "tests/test_shadow_ml.py"
+      - "tests/test_model_manifest.py"
       - "tests/test_shadow_route_audit.py"
       - "scripts/required_tests.py"
       - "pyproject.toml"
@@ -60,4 +64,4 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -e ".[dev,ml]"
       - run: python -c "import sklearn; print(sklearn.__version__)"
-      - run: python -m pytest -q -p scripts.required_tests tests/test_ml_triage.py tests/test_ml_quality.py tests/test_alert_triage_eval.py tests/test_telemetry_benchmark.py tests/test_dependency_ranking.py tests/test_benchmark_runner.py tests/test_shadow_ml.py tests/test_shadow_route_audit.py
+      - run: python -m pytest -q -p scripts.required_tests tests/test_ml_triage.py tests/test_ml_quality.py tests/test_alert_triage_eval.py tests/test_telemetry_benchmark.py tests/test_dependency_ranking.py tests/test_benchmark_runner.py tests/test_shadow_ml.py tests/test_model_manifest.py tests/test_shadow_route_audit.py
