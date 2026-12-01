@@ -464,3 +464,13 @@ monitoring_run,tenant_id,personal,database
 monitoring_run,source_id,operational,database
 monitoring_run,config_sha256,derived,database
 monitoring_run,snapshot_sha256,derived,database
+incident_coordination,tenant_id,personal,database
+incident_coordination,incident_id,operational,database
+incident_coordination,revision,operational,database
+incident_coordination,severity,operational,database
+incident_coordination,owner_team,personal,database
+incident_coordination,ack_target_minutes,operational,database
+incident_coordination,resolve_target_minutes,operational,database
+incident_coordination,acknowledged_at,operational,database
+incident_coordination,changed_by,personal,database
+incident_coordination,changed_at,operational,database
