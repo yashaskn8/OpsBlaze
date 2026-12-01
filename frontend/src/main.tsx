@@ -1114,7 +1114,7 @@ function App() {
             </section>)}
           {workspace.id==="services"&&<section id="services" tabIndex={-1}><MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/></section>}
           {workspace.id==="queue-health"&&<MonitoringWorkspace mode="telemetry" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
-          {workspace.id==="experience-review"&&<MemoryWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
+          {workspace.id==="experience-review"&&<MemoryWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} chooseIncident={chooseIncident}/>}
           {workspace.id==="settings"&&<section id="settings" tabIndex={-1} className="surface workspace-feature" aria-label="Workspace settings">
             <h2>Session and workspace access</h2><p>Tenant: {workspaceTenant||"Not selected"} · {identityLabel}</p>
             {usingOidc?<><p>Identity and roles are managed by your configured identity provider.</p>
