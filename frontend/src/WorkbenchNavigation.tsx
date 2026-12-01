@@ -8,6 +8,7 @@ export function useWorkspace() {
   useEffect(() => {
     const update = () => setHash(window.location.hash);
     window.addEventListener("hashchange", update);
+    update();
     return () => window.removeEventListener("hashchange", update);
   }, []);
   useEffect(() => {
@@ -45,7 +46,7 @@ export function WorkbenchNavigation({ active }: { active: WorkspaceId }) {
     <nav aria-label="Workbench sections"><WorkspaceLinks active={active}/></nav>
     <div className="rail-scope">
       <strong>AI Agent</strong>
-      <small>Community Edition · Simulator recovery only</small>
+      <small>Community Edition</small><small>Simulator recovery only</small>
       <a href="#replay-lab" aria-current={active==="replay-lab"?"location":undefined}>Replay lab</a>
     </div>
   </aside>;
