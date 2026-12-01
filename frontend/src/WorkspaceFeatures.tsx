@@ -3,10 +3,11 @@ import type { Incident } from "./api";
 import { apiFetch } from "./transport.ts";
 import { fetchMonitoring, fetchMonitoringHistory, validSource, monitoringWindows, type MonitoringView, type MonitoringHistory, type MonitoringWindow } from "./monitoring.ts";
 import { MetricHistory, RegionStatus, ServiceInventory, SloSummary } from "./DashboardTelemetry";
-import { monitoringFreshness, parseIncidents } from "./overview.ts";
+import { monitoringFreshness, fetchScopedIncident } from "./overview.ts";
+import { incidentHref } from "./workspacePaths";
 
 type Access = {scope:object; authenticated:boolean; headers:Record<string,string>};
-type Snapshot<T> = {scope:object; key:string; result:T|null; failed:boolean; received:number};
+type Snapshot<T> = {scope:object; key:string; revision:number; result:T|null; failed:boolean; received:number};
 
 function useSnapshot<T>(access:Access,key:string,load:(signal:AbortSignal)=>Promise<T>) {
   const {scope,authenticated,headers}=access;
@@ -26,9 +27,9 @@ function useSnapshot<T>(access:Access,key:string,load:(signal:AbortSignal)=>Prom
       const deadline=window.setTimeout(()=>current.abort(),10000);
       try{
         const result=await load(current.signal);
-        if(!disposed&&!current.signal.aborted)setSnapshot({scope,key,result,failed:false,received:Date.now()});
+        if(!disposed&&!current.signal.aborted)setSnapshot({scope,key,revision,result,failed:false,received:Date.now()});
       }catch{
-        if(!disposed)setSnapshot({scope,key,result:null,failed:true,received:Date.now()});
+        if(!disposed)setSnapshot({scope,key,revision,result:null,failed:true,received:Date.now()});
       }finally{
         window.clearTimeout(deadline);
         if(!disposed)next=window.setTimeout(()=>void poll(),60000);
@@ -37,12 +38,13 @@ function useSnapshot<T>(access:Access,key:string,load:(signal:AbortSignal)=>Prom
     void poll();
     return ()=>{disposed=true;controller?.abort();window.clearTimeout(next);};
   },[scope,authenticated,headers,key,revision]);
-  const current=authenticated&&snapshot?.scope===scope&&snapshot.key===key?snapshot:null;
+  const current=authenticated&&snapshot?.scope===scope&&snapshot.key===key&&snapshot.revision===revision?snapshot:null;
   return {data:current?.result,failed:current?.failed,stale:Boolean(current&&(now-current.received>90000||current.received-now>30000)),now,refresh:()=>setRevision(n=>n+1)};
 }
 
 export function MonitoringWorkspace({mode,source,setSource,period,setPeriod,...access}:Access&{mode:"services"|"telemetry";source:string;setSource:(value:string)=>void;period:MonitoringWindow;setPeriod:(value:MonitoringWindow)=>void}){
   const [draft,setDraft]=useState(source);
+  useEffect(()=>setDraft(source),[source,access.scope]);
   const latest=useSnapshot<MonitoringView|null>(access,source,signal=>fetchMonitoring(source,access.headers,signal));
   const history=useSnapshot<MonitoringHistory>({...access,authenticated:access.authenticated&&mode==="telemetry"},source+":"+period,signal=>fetchMonitoringHistory(source,period,access.headers,signal));
   const submit=(e:FormEvent)=>{e.preventDefault();if(validSource(draft)){setSource(draft);latest.refresh();history.refresh();}};
@@ -111,14 +113,12 @@ export function MemoryWorkspace({chooseIncident,...access}:Access&{chooseInciden
     const controller=new AbortController();request.current=controller;setPending(true);setMessage("");
     const timer=window.setTimeout(()=>controller.abort(),10000);
     try{
-      const value=await read("/v1/incidents/"+uuid(id),access.headers,controller.signal);
-      const item=parseIncidents([value])[0];
-      if(item.id!==id)throw new Error("Incident identity mismatch");
-      if(!controller.signal.aborted&&request.current===controller){chooseIncident(item);window.location.hash="incident-snapshot";}
+      const item=await fetchScopedIncident(id,access.headers,controller.signal);
+      if(!controller.signal.aborted&&request.current===controller){chooseIncident(item);window.location.hash=incidentHref("incident-snapshot",item.id);}
     }catch{if(request.current===controller)setMessage("Incident unavailable. Refresh the experience list before retrying.");}
     finally{window.clearTimeout(timer);if(request.current===controller){request.current=null;setPending(false);}}
   }
   return <section className="surface workspace-feature"><h2>Redacted operational experiences</h2><p>Retained consent-scoped records only. No raw evidence, prompts or target digests displayed.</p><button type="button" className="secondary" disabled={!access.authenticated} onClick={snapshot.refresh}>Refresh experiences</button>
-    {snapshot.failed?<p role="alert">Experiences unavailable.</p>:snapshot.data?<><p>{snapshot.data.records.length} records{snapshot.data.more?" · first page only":""}{snapshot.stale?" · stale":""}</p><div className="overview-table"><table><thead><tr><th scope="col">Experience ID</th><th scope="col">Incident ID</th><th scope="col">Consent epoch</th><th scope="col">Expires</th></tr></thead><tbody>{snapshot.data.records.map(row=><tr key={row.id}><td>{row.id}</td><td><button className="secondary" type="button" disabled={pending||snapshot.stale} onClick={()=>void openIncident(row.incident)}>{row.incident}</button></td><td>{row.epoch}</td><td>{new Date(row.expires).toLocaleString()}</td></tr>)}</tbody></table></div></>:<p>No experience page loaded.</p>}
+    {snapshot.failed?<p role="alert">Experiences unavailable.</p>:snapshot.data?<><p>{snapshot.data.records.length} records{snapshot.data.more?" · first page only":""}{snapshot.stale?" · stale":""}</p><div className="overview-table"><table><thead><tr><th scope="col">Experience ID</th><th scope="col">Incident ID</th><th scope="col">Consent epoch</th><th scope="col">Expires</th></tr></thead><tbody>{snapshot.data.records.map(row=><tr key={row.id}><td>{row.id}</td><td><button className="secondary" type="button" disabled={pending||snapshot.stale||Date.parse(row.expires)<=snapshot.now} onClick={()=>void openIncident(row.incident)}>{row.incident}</button></td><td>{row.epoch}</td><td>{new Date(row.expires).toLocaleString()}</td></tr>)}</tbody></table></div></>:<p>No experience page loaded.</p>}
     {message&&<p role="alert">{message}</p>}<a href="#replay-lab">Open replay laboratory</a></section>;
 }
