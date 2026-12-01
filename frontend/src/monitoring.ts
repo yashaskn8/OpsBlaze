@@ -3,6 +3,15 @@ import { apiFetch } from "./transport.ts";
 const decisions = ["REVIEW_FIRING", "REVIEW_METRICS", "REVIEW_PENDING", "INSUFFICIENT_TELEMETRY", "NO_ACTIVE_ALERTS", "ABSTAIN"] as const;
 const statuses = ["COMPLETED", "FAILED_CLOSED", "TURN_LIMIT"] as const;
 const kinds = ["LOCAL_RULE_TRIAGE", "READ_ONLY_OPERATOR_TRIAGE"] as const;
+export const dashboardRegions = ["US-East", "US-West", "EU-Central", "AP-South", "Other", "Unknown"] as const;
+export type DashboardService = {
+  slot: number; region: typeof dashboardRegions[number]; state: "ATTENTION" | "UNKNOWN" | "WITHIN_CONFIGURED_THRESHOLDS";
+  firing: number; pending: number;
+  p50_ms: number | null; p95_ms: number | null; p99_ms: number | null;
+  error_ratio_1h: number | null; availability_7d: number | null;
+  slo_objective: number | null; slo_state: "BREACHED" | "WITHIN_THRESHOLD" | "UNAVAILABLE" | null;
+  slo_burn_1h: number | null; slo_burn_6h: number | null;
+};
 export type MonitoringView = {
   source_id: string;
   snapshot_sha256: string;
@@ -10,7 +19,7 @@ export type MonitoringView = {
   summary: {
     firing: number; pending: number; unmatched: number; breached: number; incomplete: number;
     telemetry_complete: boolean; decision: typeof decisions[number]; status: typeof statuses[number];
-    review_kind: typeof kinds[number]; promotion_eligible: false;
+    review_kind: typeof kinds[number]; promotion_eligible: false; dashboard?: DashboardService[];
   };
 };
 
@@ -20,6 +29,42 @@ export function validSource(source: string): boolean {
 
 function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+export function parseDashboard(value: unknown, firing: number, pending: number, unmatched: number): DashboardService[] {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 8) throw new Error("Invalid dashboard inventory");
+  const entries: DashboardService[] = value.map((entry, index) => {
+    if (!object(entry) || entry.slot !== index + 1 || !dashboardRegions.some(region => region === entry.region)
+        || !["ATTENTION", "UNKNOWN", "WITHIN_CONFIGURED_THRESHOLDS"].some(state => state === entry.state)) {
+      throw new Error("Invalid dashboard service");
+    }
+    for (const key of ["firing", "pending"] as const) {
+      const count = entry[key];
+      if (typeof count !== "number" || !Number.isInteger(count) || count < 0 || count > 5000) throw new Error("Invalid service alerts");
+    }
+    function metric(key: string, maximum: number): number | null {
+      const n = entry[key];
+      if (n === null) return null;
+      if (typeof n !== "number" || !Number.isFinite(n) || n < 0 || n > maximum) throw new Error("Invalid dashboard measurement");
+      return n;
+    }
+    const p50 = metric("p50_ms", 1e9), p95 = metric("p95_ms", 1e9), p99 = metric("p99_ms", 1e9);
+    const objective = metric("slo_objective", 1);
+    const burn1 = metric("slo_burn_1h", Number.MAX_VALUE), burn6 = metric("slo_burn_6h", Number.MAX_VALUE);
+    const slo = entry.slo_state;
+    if ((p50 !== null && p95 !== null && p99 !== null && !(p50 <= p95 && p95 <= p99))
+        || (objective !== null && (objective === 0 || objective === 1))
+        || (objective === null ? slo !== null || burn1 !== null || burn6 !== null
+          : !["BREACHED", "WITHIN_THRESHOLD", "UNAVAILABLE"].some(state => state === slo))
+        || ((entry.firing !== 0 || entry.pending !== 0) && entry.state !== "ATTENTION")) throw new Error("Inconsistent dashboard service");
+    return { slot: index + 1, region: entry.region as DashboardService["region"], state: entry.state as DashboardService["state"],
+      firing: entry.firing as number, pending: entry.pending as number,
+      p50_ms: p50, p95_ms: p95, p99_ms: p99, error_ratio_1h: metric("error_ratio_1h", 1), availability_7d: metric("availability_7d", 1),
+      slo_objective: objective, slo_state: slo as DashboardService["slo_state"], slo_burn_1h: burn1, slo_burn_6h: burn6 };
+  });
+  const f = entries.reduce((total, entry) => total + entry.firing, 0), p = entries.reduce((total, entry) => total + entry.pending, 0);
+  if (f > firing || p > pending || f + p + unmatched !== firing + pending) throw new Error("Dashboard totals disagree with monitoring");
+  return entries;
 }
 
 function timestamp(value: unknown): value is string {
@@ -56,7 +101,8 @@ export function parseMonitoring(value: unknown, source: string): MonitoringView 
     summary: { firing: s.firing as number, pending: s.pending as number, unmatched: s.unmatched as number,
       breached: s.breached as number, incomplete: s.incomplete as number, telemetry_complete: s.telemetry_complete as boolean,
       decision: s.decision as MonitoringView["summary"]["decision"], status: s.status as MonitoringView["summary"]["status"],
-      review_kind: s.review_kind as MonitoringView["summary"]["review_kind"], promotion_eligible: false } };
+      review_kind: s.review_kind as MonitoringView["summary"]["review_kind"], promotion_eligible: false,
+      ...(s.dashboard == null ? {} : { dashboard: parseDashboard(s.dashboard, firing, pending, s.unmatched as number) }) } };
 }
 
 export async function fetchMonitoring(source: string, headers: Record<string, string>, signal: AbortSignal): Promise<MonitoringView | null> {
