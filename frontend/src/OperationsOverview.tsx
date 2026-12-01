@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Incident, Investigation } from "./api";
-import { validSource } from "./monitoring.ts";
+import { fetchMonitoringHistory, monitoringWindows, validSource, type MonitoringHistory, type MonitoringWindow } from "./monitoring.ts";
 import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, snapshotState, incidentWindows, type IncidentWindow, type OverviewData } from "./overview.ts";
 import "./overview.css";
 
@@ -12,6 +12,36 @@ type Snapshot = { scope: object; source: string; revision: number; data: Overvie
 const filters = ["ALL", "INVESTIGATING", "AWAITING_APPROVAL", "DISPATCH_PENDING", "EXECUTING", "PLAN_DECIDED", "CANCEL_REQUESTED", "REVIEW_ACKNOWLEDGED"];
 const label = (value: string) => value.toLowerCase().replaceAll("_", " ");
 const number = (value: number | null | undefined) => value == null ? "—" : value.toLocaleString();
+
+type HistorySnapshot = { scope: object; source: string; window: MonitoringWindow; revision: number; data: MonitoringHistory | null; failed: boolean };
+const historyMetrics = [["firing", "Firing alerts"], ["breached", "Breached signals"]] as const;
+
+function RecordedHistory({ history }: { history: MonitoringHistory }) {
+  if (!history.observations.length) return <p>No recorded observations in this window. Missing data is not zero.</p>;
+  const start = Date.parse(history.start_at), end = Date.parse(history.end_at);
+  return <>
+    <p>{history.observations.length} recorded observations{history.truncated ? " · limited to the latest 120" : ""}. Points are actual observations, not interpolated measurements.</p>
+    <div className="overview-history-charts">{historyMetrics.map(([key, title]) => {
+      const max = Math.max(1, ...history.observations.map(item => item.summary[key]));
+      return <div key={key} className="overview-history-chart">
+        <h3>{title}</h3>
+        <svg viewBox="0 0 320 110" role="img" aria-label={title + " by observation time; exact values in table below"}>
+          <path d="M 25 10 V 90 H 310" fill="none" stroke="#858890" strokeWidth="1" />
+          <text x="20" y="14" textAnchor="end" fill="currentColor" fontSize="10">{max}</text>
+          <text x="20" y="93" textAnchor="end" fill="currentColor" fontSize="10">0</text>
+          {history.observations.map(item => <circle key={item.snapshot_sha256}
+            cx={25 + (Date.parse(item.observed_at) - start) / (end - start) * 285}
+            cy={90 - item.summary[key] / max * 80} r="3" fill={key === "firing" ? "#ff9b57" : "#b9a1ff"} />)}
+        </svg>
+        <div className="overview-history-axis"><span>{new Date(start).toLocaleString()}</span><span>{new Date(end).toLocaleString()}</span></div>
+      </div>;
+    })}</div>
+    <details><summary>View recorded values</summary><div className="overview-table" tabIndex={0} role="region" aria-label="Monitoring history values">
+      <table><thead><tr><th scope="col">Observed</th><th scope="col">Firing</th><th scope="col">Pending</th><th scope="col">Breached</th><th scope="col">Incomplete</th></tr></thead>
+        <tbody>{history.observations.map(item => <tr key={item.snapshot_sha256}><td>{new Date(item.observed_at).toLocaleString()}</td><td>{item.summary.firing}</td><td>{item.summary.pending}</td><td>{item.summary.breached}</td><td>{item.summary.incomplete}</td></tr>)}</tbody>
+      </table></div></details>
+  </>;
+}
 
 export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation }: Props) {
   const [source, setSource] = useState("monitor");
@@ -25,6 +55,8 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
   const [revision, setRevision] = useState(0);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [historyWindow, setHistoryWindow] = useState<MonitoringWindow>("1h");
+  const [historySnapshot, setHistorySnapshot] = useState<HistorySnapshot | null>(null);
   useEffect(() => {
     if (!authenticated) return;
     const tick = window.setInterval(() => setNow(Date.now()), 15000);
@@ -63,6 +95,30 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
     void refresh();
     return () => { disposed = true; controller?.abort(); window.clearTimeout(timer); };
   }, [scope, authenticated, headers, source, revision]);
+  useEffect(() => {
+    if (!authenticated) return;
+    let disposed = false;
+    let timer: number | undefined;
+    let controller: AbortController | undefined;
+    async function refreshHistory() {
+      const current = new AbortController();
+      controller = current;
+      const deadline = window.setTimeout(() => current.abort(), 15000);
+      try {
+        const data = await fetchMonitoringHistory(source, historyWindow, headers, current.signal);
+        if (!disposed && !current.signal.aborted) setHistorySnapshot({ scope, source, window: historyWindow, revision, data, failed: false });
+      } catch {
+        if (!disposed) setHistorySnapshot({ scope, source, window: historyWindow, revision, data: null, failed: true });
+      } finally {
+        window.clearTimeout(deadline);
+        if (!disposed) timer = window.setTimeout(() => void refreshHistory(), 60000);
+      }
+    }
+    void refreshHistory();
+    return () => { disposed = true; controller?.abort(); window.clearTimeout(timer); };
+  }, [scope, authenticated, headers, source, historyWindow, revision]);
+  const history = authenticated && historySnapshot?.scope === scope && historySnapshot.source === source
+    && historySnapshot.window === historyWindow && historySnapshot.revision === revision ? historySnapshot : null;
   const current = authenticated && snapshot?.scope === scope && snapshot.source === source && snapshot.revision === revision ? snapshot : null;
   const data = current?.data;
   const queue = data?.queue;
@@ -103,6 +159,15 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
       <article className="overview-card"><h2>Error rate</h2><strong className="overview-number">—</strong><p>No rate series in the aggregate API.</p></article>
       <article className="overview-card"><h2>Service health</h2><p>{monitorNote}. {freshness && `Observation ${freshness}.`}</p><p>{monitoring ? `${monitoring.summary.firing} firing alerts · ${monitoring.summary.breached} breached signals` : "No health measurement"}</p>{monitoring && <dl className="overview-signals"><div><dt>Firing alerts</dt><dd>{number(monitoring.summary.firing)}</dd></div><div><dt>Pending alerts</dt><dd>{number(monitoring.summary.pending)}</dd></div><div><dt>Unmatched alerts</dt><dd>{number(monitoring.summary.unmatched)}</dd></div><div><dt>Breached signals</dt><dd>{number(monitoring.summary.breached)}</dd></div><div><dt>Incomplete signals</dt><dd>{number(monitoring.summary.incomplete)}</dd></div></dl>}<p>Regional health and live uptime are not measured here.</p></article>
     </div>
+    <article className="overview-card">
+      <div className="overview-card-heading"><h2>Recorded monitoring history</h2><label>Monitoring window <select disabled={!authenticated} value={historyWindow}
+        onChange={event => { const value = monitoringWindows.find(item => item === event.target.value); if (value) setHistoryWindow(value); }}>
+        <option value="1h">Last hour</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option>
+      </select></label></div>
+      <p>Approved source: {source}. Alert and threshold counts only; not latency, error rate or anomaly scores.</p>
+      {!authenticated ? <p>Sign in to inspect monitoring history.</p> : history?.failed ? <p role="alert">Monitoring history unavailable. Refresh to retry.</p>
+        : history?.data ? <><p>Window ended {new Date(history.data.end_at).toLocaleString()}{now - Date.parse(history.data.end_at) > 90000 || Date.parse(history.data.end_at) - now > 30000 ? " · stale or clock mismatch" : ""}.</p><RecordedHistory history={history.data} /></> : <p role="status">Loading recorded history…</p>}
+    </article>
     <div className="overview-grid overview-middle">
       <article className="overview-card"><div className="overview-card-heading"><h2 ref={resultsRef} tabIndex={-1}>Active incidents</h2><a href="#recent-incidents">View register</a></div>
         <p>Active subset of the latest 50 tenant records; not the full incident inventory.</p>
