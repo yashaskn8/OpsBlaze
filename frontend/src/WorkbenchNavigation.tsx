@@ -4,7 +4,7 @@ import { OverviewFlame, OverviewIcon } from "./overviewArt";
 
 export function useWorkspace() {
   const [hash, setHash] = useState(() => window.location.hash);
-  const { workspace, target } = workspaceLocation(hash);
+  const { workspace, target, incidentId } = workspaceLocation(hash);
   useEffect(() => {
     const update = () => setHash(window.location.hash);
     window.addEventListener("hashchange", update);
@@ -21,7 +21,7 @@ export function useWorkspace() {
     }
     section.scrollIntoView({ block: "start" });
   }, [target, workspace]);
-  return workspaces.find(item => item.id === workspace) ?? primaryWorkspaces[1];
+  return { ...(workspaces.find(item => item.id === workspace) ?? primaryWorkspaces[1]), incidentId, hash };
 }
 
 export function WorkspaceLinks({active,incidentCount,approvalCount}:{
