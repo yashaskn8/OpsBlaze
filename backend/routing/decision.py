@@ -28,12 +28,13 @@ from backend.probes.gateway import classify_evidence_freshness
 from backend.settings import get_settings
 
 ROUTER_POLICY_ID = INCUMBENT_POLICY_ID
-ROUTER_VERSION = "simulator-routing-v2"
+ROUTER_VERSION = "simulator-routing-v3"
+PINNED_ROUTE_VERSIONS = {"simulator-routing-v2", ROUTER_VERSION}
 
 
 def pinned_runbook_strategy(decision: RouteDecision) -> Literal["ADAPTIVE", "FIXED_RUNBOOK"]:
     if (
-        decision.router_version == ROUTER_VERSION
+        decision.router_version in PINNED_ROUTE_VERSIONS
         and (decision.context_features or {}).get("selected_strategy") == "FIXED_RUNBOOK"
     ):
         return "FIXED_RUNBOOK"
@@ -141,10 +142,19 @@ async def select_route(
                 route, reason = "HANDOFF", "PROBE_BUDGET_INSUFFICIENT"
                 cost_cap = 0
             elif 1 <= len(model) <= 64 and settings.ai_token_limit_per_minute >= MAX_RESERVE_TOKENS and strategy_mode in {"DEFAULT", "ADAPTIVE"}:
-                route, reason = "AGENT_NO_MEMORY", "DEVELOPMENT_READ_ONLY_ADVISORY"
                 cost_cap = 2
-                model_id = model
-                reservation = MAX_RESERVE_TOKENS
+                if disputed_on_target > 0:
+                    route, reason = "RUNBOOK", "DISPUTED_HISTORY_BASELINE"
+                elif source_freshness not in {"NONE", "FRESH"}:
+                    route, reason = "RUNBOOK", "SOURCE_REVALIDATION_BASELINE"
+                elif memory_status == "MEMORY_FALLBACK_UNAVAILABLE":
+                    route, reason = "RUNBOOK", "MEMORY_UNAVAILABLE_BASELINE"
+                elif eligible_memory_ids:
+                    route, reason = "RUNBOOK", "VALIDATED_MEMORY_BASELINE"
+                else:
+                    route, reason = "AGENT_NO_MEMORY", "DEVELOPMENT_READ_ONLY_ADVISORY"
+                    model_id = model
+                    reservation = MAX_RESERVE_TOKENS
             elif strategy_mode == "CHEAPEST_FIRST":
                 route, reason = "CHEAPEST_FIRST", "APPROVED_CHEAPEST_FIRST_BASELINE"
                 cost_cap = 2

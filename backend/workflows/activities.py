@@ -93,7 +93,7 @@ async def inspect_incident_read_only(
 ) -> str:
     from backend.investigator.baseline import inspect
     from backend.investigator.advisory import MAX_RESERVE_TOKENS
-    from backend.routing.decision import ROUTER_POLICY_ID, ROUTER_VERSION, pinned_runbook_strategy, read_route
+    from backend.routing.decision import PINNED_ROUTE_VERSIONS, ROUTER_POLICY_ID, pinned_runbook_strategy, read_route
     from backend.investigator.advisory_protocol import STRUCTURED_V1, TOOLS_V2
 
     parent = await _activity_parent(tenant_id, incident_id)
@@ -111,7 +111,7 @@ async def inspect_incident_read_only(
                 return "ABSTAINED"
             if decision.route == "AGENT_NO_MEMORY":
                 if (
-                    decision.router_version != ROUTER_VERSION or not decision.model_id
+                    decision.router_version not in PINNED_ROUTE_VERSIONS or not decision.model_id
                     or decision.model_token_reservation != MAX_RESERVE_TOKENS
                 ):
                     return "ABSTAINED"
