@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     CheckConstraint,
     ForeignKey,
+    ForeignKeyConstraint,
     Index,
     Integer,
     String,
@@ -1086,3 +1087,56 @@ class AdapterEnablement(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now(),
     )
+
+
+class MonitoringObservation(Base):
+    """Anonymous monitoring review, isolated from simulator recovery records."""
+
+    __tablename__ = "monitoring_observation"
+    __table_args__ = (
+        Index("ix_monitoring_observation_latest", "tenant_id", "source_id", "observed_at", "snapshot_sha256"),
+        CheckConstraint("length(snapshot_sha256) = 64", name="ck_monitoring_observation_digest"),
+    )
+
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    source_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    snapshot_sha256: Mapped[str] = mapped_column(String(64), primary_key=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    summary: Mapped[dict] = mapped_column(JSON, nullable=False)
+    config_sha256: Mapped[str | None] = mapped_column(String(64))
+
+
+class MonitoringSource(Base):
+    """DBA-managed source binding; never created by observation ingestion."""
+
+    __tablename__ = "monitoring_source"
+    __table_args__ = (
+        CheckConstraint("length(config_sha256) = 64", name="ck_monitoring_source_digest"),
+        UniqueConstraint("ingest_role", name="uq_monitoring_source_ingest_role"),
+    )
+
+    source_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    config_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    ingest_role: Mapped[str | None] = mapped_column(String(63))
+
+
+class MonitoringRun(Base):
+    """Immutable workflow result pointer committed with its observation."""
+
+    __tablename__ = "monitoring_run"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "source_id", "snapshot_sha256"],
+            ["monitoring_observation.tenant_id", "monitoring_observation.source_id",
+             "monitoring_observation.snapshot_sha256"],
+            name="fk_monitoring_run_observation",
+        ),
+    )
+
+    run_id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    source_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    config_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    snapshot_sha256: Mapped[str] = mapped_column(String(64), nullable=False)

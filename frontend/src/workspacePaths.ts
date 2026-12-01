@@ -1,5 +1,5 @@
 const workspacePaths = [
-  "incident-snapshot", "incident-evidence", "queue-health", "experience-review", "replay-lab",
+  "incident-snapshot", "incident-evidence", "queue-health", "experience-review", "replay-lab", "operations-overview",
 ] as const;
 
 export type WorkspaceId = (typeof workspacePaths)[number];

@@ -1,12 +1,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import { apiFetch } from "./transport.ts";
+import { fetchMonitoring, validSource, type MonitoringView } from "./monitoring.ts";
 import { evidenceProjectionWarning, replaceLineagePage, type EvidenceProjectionStatus } from "./lineagePages";
 import { authManager, oidcConfigError, usingOidc } from "./auth";
 import { consumeIncidentStream } from "./incidentStream";
 import { InvestigationPanel } from "./InvestigationPanel";
 import { useWorkspace, WorkbenchNavigation } from "./WorkbenchNavigation";
 import { IncidentRegister } from "./IncidentRegister";
+import { OperationsOverview } from "./OperationsOverview";
 import { StreamDiagnostics } from "./StreamDiagnostics";
 import { emptyDiagnostics, type ClientDiagnostics } from "./clientDiagnostics";
 import {
@@ -170,6 +173,11 @@ function App() {
   const [queueBusy, setQueueBusy] = useState(false);
   const [queueError, setQueueError] = useState("");
   const queueRequestVersion = useRef(0);
+  const [monitorSource, setMonitorSource] = useState("monitor");
+  const [monitorRequest, setMonitorRequest] = useState<{
+    scope: object; source: string; state: "loading" | "loaded" | "error"; report?: MonitoringView | null;
+  } | null>(null);
+  const monitorRequestVersion = useRef(0);
   const [deadLetterPage, setDeadLetterPage] = useState<ExperienceDeadLetterPage | null>(null);
   const [deadLetterBusy, setDeadLetterBusy] = useState(false);
   const [deadLetterError, setDeadLetterError] = useState("");
@@ -205,8 +213,11 @@ function App() {
   const authenticated = usingOidc
     ? Boolean(accessToken && identity)
     : Boolean(token && tenant);
+  const overviewHeaders = useMemo(() => headers(), [authScope]);
   const activeInvestigation = authenticated && investigation?.scope === authScope
     && investigation.report.incident.id === incident?.id ? investigation.report : null;
+  const activeMonitor = authenticated && monitorRequest && monitorRequest.scope === authScope
+    && monitorRequest.source === monitorSource ? monitorRequest : null;
   const canOperate = usingOidc ? Boolean(identity?.roles.includes("operator")) : authenticated;
   const canRedrive = usingOidc && Boolean(
     identity?.roles.includes("security_admin")
@@ -281,7 +292,7 @@ function App() {
     const controller = new AbortController();
     async function verifyIdentity() {
       try {
-        const response = await fetch("/v1/auth/me", {
+        const response = await apiFetch("/v1/auth/me", {
           headers: { Authorization: "Bearer " + accessToken },
           signal: controller.signal,
         });
@@ -326,7 +337,7 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/v1/incidents", {
+      const response = await apiFetch("/v1/incidents", {
         method: "POST",
         signal,
         headers: { ...headers(), "Content-Type": "application/json", "Idempotency-Key": key },
@@ -351,13 +362,13 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/v1/incidents/" + incident.id, { headers: headers(), signal });
+      const response = await apiFetch("/v1/incidents/" + incident.id, { headers: headers(), signal });
       const data: unknown = await response.json();
       if (!response.ok) throw new Error(detail(data));
       if (signal.aborted) return;
       acceptIncident(data as Incident);
       const getList = async <T,>(kind: string): Promise<T[]> => {
-        const res = await fetch("/v1/incidents/" + incident.id + "/" + kind, {
+        const res = await apiFetch("/v1/incidents/" + incident.id + "/" + kind, {
           headers: headers(), signal,
         });
         const body: unknown = await res.json();
@@ -372,7 +383,7 @@ function App() {
       let preview: PlanDetail | null = null;
       let expiresAt: number | null = null;
       if (plans[0]) {
-        const planResponse = await fetch("/v1/plans/" + plans[0].id, {
+        const planResponse = await apiFetch("/v1/plans/" + plans[0].id, {
           headers: headers(), signal,
         });
         const receivedAt = performance.now();
@@ -393,7 +404,7 @@ function App() {
       setEvidence(proofPage.items);
       setEvidenceCursor(proofPage.next_cursor);
       setEffects(receipts);
-      const lineageResponse = await fetch(
+      const lineageResponse = await apiFetch(
         "/v1/incidents/" + incident.id + "/lineage", { headers: headers(), signal }
       );
       const lineageBody: unknown = await lineageResponse.json();
@@ -449,7 +460,7 @@ function App() {
     setError("");
     try {
       const query = new URLSearchParams({ kind, cursor, limit: "50" });
-      const response = await fetch(
+      const response = await apiFetch(
         "/v1/incidents/" + incident.id + "/lineage/records?" + query.toString(),
         { headers: headers(), signal }
       );
@@ -481,6 +492,8 @@ function App() {
     setReplayError("");
     setReplayBusy(false);
     queueRequestVersion.current += 1;
+    monitorRequestVersion.current += 1;
+    setMonitorRequest(null);
     deadLetterRequestVersion.current += 1;
     setQueueHealth(null);
     setQueueError("");
@@ -538,6 +551,24 @@ function App() {
     }
   }
 
+  async function loadMonitoring() {
+    if (!authenticated || !validSource(monitorSource)) return;
+    const scope = authScope;
+    const source = monitorSource;
+    const requestVersion = ++monitorRequestVersion.current;
+    setMonitorRequest({ scope, source, state: "loading" });
+    try {
+      const report = await fetchMonitoring(source, headers(), authRequests.current.signal);
+      if (monitorRequestVersion.current === requestVersion) {
+        setMonitorRequest({ scope, source, state: "loaded", report });
+      }
+    } catch {
+      if (monitorRequestVersion.current === requestVersion) {
+        setMonitorRequest({ scope, source, state: "error" });
+      }
+    }
+  }
+
   async function loadDeadLetters(more = false) {
     if (!authenticated || deadLetterBusy) return;
     const cursor = more ? deadLetterPage?.next_cursor : 0;
@@ -574,7 +605,7 @@ function App() {
     setDeadLetterBusy(true);
     setDeadLetterError("");
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         "/v1/operations/dead-letters/" + record.id + "/acknowledge",
         { method: "POST", headers: {
           ...headers(), "If-Match": String(record.attempts),
@@ -618,7 +649,7 @@ function App() {
     setDeadLetterBusy(true);
     setDeadLetterError("");
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         "/v1/operations/dead-letters/" + record.id + "/redrive",
         { method: "POST", headers: {
           ...headers(), "Content-Type": "application/json",
@@ -660,7 +691,7 @@ function App() {
     const { signal } = authRequests.current;
     setRegisterRequest({ scope: authScope });
     try {
-      const response = await fetch("/v1/incidents", { headers: headers(), signal });
+      const response = await apiFetch("/v1/incidents", { headers: headers(), signal });
       const data: unknown = await response.json();
       if (!response.ok) throw new Error(detail(data));
       if (!signal.aborted) {
@@ -770,7 +801,7 @@ function App() {
     }
 
     async function pollFallback() {
-      const response = await fetch(url + "/events?after_id=" + cursor, {
+      const response = await apiFetch(url + "/events?after_id=" + cursor, {
         headers: auth, signal: controller.signal
       });
       if (await resyncAfterGap(response)) return;
@@ -792,7 +823,7 @@ function App() {
         const streamSignal = AbortSignal.any([controller.signal, activeStream.signal]);
         let closeRecorded = false;
         try {
-          const response = await fetch(url + "/stream?after_id=" + cursor, {
+          const response = await apiFetch(url + "/stream?after_id=" + cursor, {
             headers: { ...auth, "Accept": "text/event-stream" },
             signal: streamSignal
           });
@@ -877,7 +908,7 @@ function App() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch("/v1/incidents/" + incident.id + "/" + action, {
+      const response = await apiFetch("/v1/incidents/" + incident.id + "/" + action, {
         method: "POST",
         signal,
         headers: { ...headers(), "If-Match": String(incident.status_version) }
@@ -930,7 +961,7 @@ function App() {
     setReviewStale(true);
     setError("");
     try {
-      const response = await fetch("/v1/plans/" + plan.id + "/decisions", {
+      const response = await apiFetch("/v1/plans/" + plan.id + "/decisions", {
         method: "POST",
         signal,
         headers: {
@@ -965,7 +996,7 @@ function App() {
     setReviewStale(true);
     setError("");
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         "/v1/approvals/" + approval.id + "/revoke", {
           method: "POST",
           signal,
@@ -998,7 +1029,7 @@ function App() {
     setReplayError("");
     setReplay(null);
     try {
-      const created = await fetch("/v1/experiments", {
+      const created = await apiFetch("/v1/experiments", {
         method: "POST",
         signal,
         headers: { ...headers(), "Content-Type": "application/json" },
@@ -1007,7 +1038,7 @@ function App() {
       const started: unknown = await created.json();
       if (!created.ok) throw new Error(detail(started));
       const id = (started as { id: string }).id;
-      const response = await fetch("/v1/experiments/" + id + "/results", {
+      const response = await apiFetch("/v1/experiments/" + id + "/results", {
         headers: headers(), signal,
       });
       const result: unknown = await response.json();
@@ -1056,6 +1087,8 @@ function App() {
           {!incidentWorkspace && !authenticated && <p className="workspace-notice">
             <a href="#workspace-access">Set up workspace access</a> to load tenant records.
           </p>}
+          {workspace.id === "operations-overview" && <OperationsOverview scope={authScope}
+            authenticated={authenticated} headers={overviewHeaders} chooseIncident={chooseIncident} investigation={activeInvestigation} />}
           <div className="layout" hidden={!incidentWorkspace}>
             <section id="workspace-access" tabIndex={-1} className="intake surface" aria-labelledby="intake-title">
               <div className="history-header intake-heading">
@@ -1371,6 +1404,37 @@ function App() {
               Backlog requires review: {queueHealth.aged_active_incidents} aged active incidents, {queueHealth.aged_pending_approvals} aged pending approvals, {queueHealth.aged_pending_outbox} aged outbox intents and {queueHealth.aged_unresolved_effects} aged unresolved effects. Inspect receipts and worker health before admitting more work.
             </p>}
         </div>}
+        <div>
+          <h3>Monitoring intelligence (read-only)</h3>
+          <p className="muted">Latest recorded observation; not live health or recovery authorization.</p>
+          <label>Monitoring source ID
+            <input value={monitorSource} maxLength={64} onChange={event => {
+              monitorRequestVersion.current += 1;
+              setMonitorSource(event.target.value);
+              setMonitorRequest(null);
+            }} />
+          </label>
+          <button type="button" className="secondary"
+            disabled={!authenticated || !validSource(monitorSource) || activeMonitor?.state === "loading"}
+            onClick={() => void loadMonitoring()}>Load monitoring observation</button>
+          <div aria-live="polite">
+            {activeMonitor?.state === "loading" && <p>Loading observation…</p>}
+            {activeMonitor?.state === "error" && <p role="alert" className="error">Monitoring observation unavailable.</p>}
+            {activeMonitor?.state === "loaded" && !activeMonitor.report && <p>No recorded observation for this source.</p>}
+            {activeMonitor?.report && <>
+              <p>Observed at: {activeMonitor.report.observed_at}</p>
+              <p>Review: {activeMonitor.report.summary.decision} ({activeMonitor.report.summary.status})</p>
+              <p>Review kind: {activeMonitor.report.summary.review_kind}</p>
+              <p>{activeMonitor.report.summary.telemetry_complete ? "Configured telemetry available" : "Partial telemetry — additional evidence required"}</p>
+              <dl className="queue-strip">
+                <div><dt>Firing alerts</dt><dd>{activeMonitor.report.summary.firing}</dd></div>
+                <div><dt>Pending alerts</dt><dd>{activeMonitor.report.summary.pending}</dd></div>
+                <div><dt>Breached signals</dt><dd>{activeMonitor.report.summary.breached}</dd></div>
+                <div><dt>Incomplete signals</dt><dd>{activeMonitor.report.summary.incomplete}</dd></div>
+              </dl>
+            </>}
+          </div>
+        </div>
       </section>
       <section id="experience-review" tabIndex={-1} className="surface workspace-sheet" aria-label="Experience projection dead-letter review" hidden={workspace.id !== "experience-review"}>
         <div className="history-header">

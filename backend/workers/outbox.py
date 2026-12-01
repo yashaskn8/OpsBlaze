@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import aliased
 
 from backend.models import Incident, OutboxEntry
+from backend.workers.outbox_timing import MAX_BATCH_SIZE, temporal_claim_delay
 
 OutboxDomain = Literal["temporal", "experience"]
 Claim = tuple[int, str, str, str, dict | None, int]
@@ -29,7 +30,7 @@ async def claim_intent_batch(
     """Claim up to `limit` causally ready outbox intents across distinct incidents."""
     if domain not in ("temporal", "experience"):
         raise ValueError("unrecognized outbox consumer domain")
-    if not 1 <= limit <= 20:
+    if type(limit) is not int or not 1 <= limit <= MAX_BATCH_SIZE:
         raise ValueError("outbox claim batch limit must be between 1 and 20")
     now = datetime.now(timezone.utc)
     start = aliased(OutboxEntry)
@@ -84,7 +85,9 @@ async def claim_intent_batch(
                     ordering_guard,
                 )
                 .order_by(OutboxEntry.id)
-                .limit(min(limit * 4, 50))
+                # The ordering guard yields at most one ready intent per incident.
+                # Lock only the rows we will claim; overfetching starves concurrent claimers.
+                .limit(limit)
                 .with_for_update(of=OutboxEntry, skip_locked=True)
             )
             if tenant_filter is not None:
@@ -94,15 +97,18 @@ async def claim_intent_batch(
                 return []
             claims: list[Claim] = []
             seen_incidents: set[UUID] = set()
+            claimed_at = datetime.now(timezone.utc)
             for entry, tenant_id in rows:
                 # Preserve causal per-incident ordering: at most one intent per incident.
                 if entry.incident_id in seen_incidents:
                     continue
                 seen_incidents.add(entry.incident_id)
                 entry.attempt += 1
-                entry.available_at = now + timedelta(
-                    seconds=min(300, 2 ** min(entry.attempt, 8))
-                )
+                if domain == "temporal":
+                    delay = temporal_claim_delay(entry.attempt, limit)
+                else:
+                    delay = min(300, 2 ** min(entry.attempt, 8))
+                entry.available_at = claimed_at + timedelta(seconds=delay)
                 claims.append((
                     entry.id, tenant_id, str(entry.incident_id),
                     entry.kind, entry.payload, entry.attempt,

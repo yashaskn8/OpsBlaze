@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { workspaceLocation, type WorkspaceId } from "./workspacePaths";
 
 const workspaces: Record<WorkspaceId, { label: string; title: string; description: string }> = {
+  "operations-overview": { label: "Overview", title: "Operations Overview", description: "Tenant-scoped incident investigation, controlled recovery and operational intelligence." },
   "incident-snapshot": { label: "Incidents", title: "Incident operations", description: "Admit incidents, inspect investigations, and review simulator recovery." },
   "incident-evidence": { label: "Evidence and trace", title: "Evidence and trace", description: "Follow the selected incident from source evidence to durable effects." },
   "queue-health": { label: "Queue health", title: "Queue health", description: "Inspect tenant-scoped backlog, age, and unresolved effects." },
@@ -41,6 +42,9 @@ export function WorkbenchNavigation({ active }: { active: string }) {
       <span><strong>OpsBlaze</strong><small>Operations console</small></span>
     </a>
     <nav aria-label="Workbench sections">
+      <a href="#operations-overview" aria-current={active === "operations-overview" ? "location" : undefined}>
+        <span className="nav-icon queue" aria-hidden="true" />Overview
+      </a>
       <a href="#incident-snapshot" aria-current={active === "incident-snapshot" ? "location" : undefined}>
         <span className="nav-icon register" aria-hidden="true" />Incidents
       </a>

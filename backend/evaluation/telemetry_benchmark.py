@@ -1,0 +1,135 @@
+"""Causal anomaly baseline and offline service-ranking benchmark (no effects)."""
+
+import math
+from statistics import median
+
+MAX_SAMPLES = 10000
+MAX_SERVICES = 128
+
+
+def finite(value):
+    try:
+        return type(value) in (int, float) and math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def causal_scores(values, *, window=60, floor=1e-6):
+    """Compare each sample only with the preceding window; never use future values."""
+    if (not isinstance(values, list) or not 1 <= len(values) <= MAX_SAMPLES
+            or type(window) is not int or not 3 <= window <= 256
+            or not finite(floor) or floor <= 0 or any(not finite(v) for v in values)):
+        raise ValueError("invalid series or detector configuration")
+    scores = []
+    for i, value in enumerate(values):
+        if i < window:
+            scores.append(None)
+            continue
+        history = values[i - window:i]
+        center = median(history)
+        scale = max(1.4826 * median(abs(v - center) for v in history), floor)
+        score = abs(value - center) / scale
+        if not finite(score):
+            raise ValueError("nonfinite anomaly score")
+        scores.append(score)
+    return scores
+
+
+def anomaly_metrics(values, labels, *, window=60, threshold=6.0, floor=1e-6):
+    """Point-level benchmark, excluding warm-up, not NAB's event-window score."""
+    if (not isinstance(labels, list) or len(labels) != len(values)
+            or any(type(v) is not bool for v in labels) or not finite(threshold) or threshold <= 0):
+        raise ValueError("invalid anomaly labels or threshold")
+    scores = causal_scores(values, window=window, floor=floor)
+    pairs = [(score >= threshold, label) for score, label in zip(scores, labels, strict=True) if score is not None]
+    if not pairs:
+        raise ValueError("no samples after warm-up")
+    tp = sum(pred and label for pred, label in pairs)
+    fp = sum(pred and not label for pred, label in pairs)
+    fn = sum(not pred and label for pred, label in pairs)
+    tn = len(pairs) - tp - fp - fn
+    return {"scope": "POINT_LEVEL_OFFLINE", "evaluated": len(pairs), "warmup": len(values) - len(pairs),
+            "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+            "precision": tp / (tp + fp) if tp + fp else None,
+            "recall": tp / (tp + fn) if tp + fn else None,
+            "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None}
+
+
+def service_scores(series, *, onset, window=60, horizon=30, floor=1e-6):
+    """Rank by maximum fixed-pre-onset robust deviation; association, not causality."""
+    if (not isinstance(series, dict) or not 1 <= len(series) <= MAX_SERVICES
+            or type(onset) is not int or type(window) is not int or not 3 <= window <= 256
+            or not window <= onset <= MAX_SAMPLES or type(horizon) is not int or not 1 <= horizon <= 256
+            or not finite(floor) or floor <= 0):
+        raise ValueError("invalid ranking configuration")
+    scores = {}
+    for name, values in series.items():
+        if (not isinstance(name, str) or not 1 <= len(name) <= 128 or not name.isprintable()
+                or not isinstance(values, list) or not onset + horizon <= len(values) <= MAX_SAMPLES
+                or any(not finite(v) for v in values)):
+            raise ValueError("invalid candidate series")
+        baseline = values[onset - window:onset]
+        center = median(baseline)
+        scale = max(1.4826 * median(abs(v - center) for v in baseline), floor)
+        score = max(abs(v - center) / scale for v in values[onset:onset + horizon])
+        if not finite(score):
+            raise ValueError("nonfinite ranking score")
+        scores[name] = score
+    return scores
+
+
+def rank_services(series, **options):
+    scores = service_scores(series, **options)
+    return sorted(scores, key=lambda name: (-scores[name], name))
+
+
+def rank_dependency_services(series, dependencies, **options):
+    """Compare a fixed anomaly baseline with one-hop caller evidence.
+
+    Each edge is [caller, dependency]. Only anomalous dependencies receive
+    support, and repeated paths/cycles cannot amplify scores recursively.
+    """
+    scores = service_scores(series, **options)
+    if len({len(values) for values in series.values()}) != 1:
+        raise ValueError("dependency ranking requires equal-length series")
+    if not isinstance(dependencies, list) or len(dependencies) > MAX_SERVICES * (MAX_SERVICES - 1):
+        raise ValueError("invalid dependency graph")
+    callers = {name: set() for name in scores}
+    for edge in dependencies:
+        if (not isinstance(edge, list) or len(edge) != 2
+                or any(not isinstance(name, str) or name not in scores for name in edge)):
+            raise ValueError("unknown dependency endpoint")
+        caller, dependency = edge
+        if caller == dependency or caller in callers[dependency]:
+            raise ValueError("duplicate or self dependency")
+        callers[dependency].add(caller)
+    baseline = sorted(scores, key=lambda name: (-scores[name], name))
+    peak = max(scores.values()) or 1
+    adjusted = {}
+    for name, score in scores.items():
+        support = max((scores[caller] / peak for caller in callers[name]
+                       if scores[caller] >= 6), default=0.0) if score >= 6 else 0.0
+        adjusted[name] = score / peak + 0.5 * support
+    return {"baseline": baseline,
+            "dependency_aware": sorted(scores, key=lambda name: (-adjusted[name], -scores[name], name))}
+
+
+
+def rank_metrics(oracle, predictions):
+    """Exact case coverage, one independently supplied root service per case."""
+    if (not isinstance(oracle, dict) or not isinstance(predictions, dict)
+            or not 1 <= len(oracle) <= 10000 or set(oracle) != set(predictions)):
+        raise ValueError("incomplete or unrelated root-cause cases")
+    ranks = []
+    for key, root in oracle.items():
+        candidates = predictions[key]
+        if (not isinstance(key, str) or not isinstance(root, str) or not root
+                or not isinstance(candidates, list) or len(candidates) > MAX_SERVICES
+                or any(not isinstance(v, str) or not v for v in candidates)
+                or len(set(candidates)) != len(candidates)):
+            raise ValueError("invalid oracle or ranked candidate list")
+        ranks.append(candidates.index(root) + 1 if root in candidates else None)
+    return {"scope": "OFFLINE_SERVICE_RANKING", "cases": len(ranks), "promotion_eligible": False,
+            **{f"top_{k}": sum(rank is not None and rank <= k for rank in ranks) / len(ranks) for k in (1, 3, 5)},
+            "mrr": sum(1 / rank for rank in ranks if rank is not None) / len(ranks),
+            "missing_root": sum(rank is None for rank in ranks)}
