@@ -62,6 +62,28 @@ class Incident(Base):
     operator_handoff_reason: Mapped[str | None] = mapped_column(String(32))
 
 
+class IncidentCoordination(Base):
+    """Operator metadata revisions; never part of recovery authorization."""
+    __tablename__ = "incident_coordination"
+    __table_args__ = (
+        CheckConstraint("revision >= 1 AND revision <= 1000", name="ck_coord_revision"),
+        CheckConstraint("severity IS NULL OR severity IN ('SEV1','SEV2','SEV3','SEV4')", name="ck_coord_severity"),
+        CheckConstraint("ack_target_minutes IS NULL OR ack_target_minutes BETWEEN 1 AND 43200", name="ck_coord_ack_target"),
+        CheckConstraint("resolve_target_minutes IS NULL OR resolve_target_minutes BETWEEN 1 AND 43200", name="ck_coord_resolve_target"),
+        CheckConstraint("ack_target_minutes IS NULL OR resolve_target_minutes IS NULL OR ack_target_minutes <= resolve_target_minutes", name="ck_coord_target_order"),
+    )
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    incident_id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("incident.id"), primary_key=True)
+    revision: Mapped[int] = mapped_column(Integer, primary_key=True)
+    severity: Mapped[str | None] = mapped_column(String(4))
+    owner_team: Mapped[str | None] = mapped_column(String(64))
+    ack_target_minutes: Mapped[int | None] = mapped_column(Integer)
+    resolve_target_minutes: Mapped[int | None] = mapped_column(Integer)
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    changed_by: Mapped[str] = mapped_column(String(48), nullable=False)
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class TraceRef(Base):
     """Local recorded-span reference; never an effect or recovery authority."""
     __tablename__ = "trace_ref"
