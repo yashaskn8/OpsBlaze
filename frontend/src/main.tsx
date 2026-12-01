@@ -9,6 +9,7 @@ import { consumeIncidentStream } from "./incidentStream";
 import { InvestigationPanel } from "./InvestigationPanel";
 import { useWorkspace, WorkbenchNavigation } from "./WorkbenchNavigation";
 import { IncidentRegister } from "./IncidentRegister";
+import { OperationsOverview } from "./OperationsOverview";
 import { StreamDiagnostics } from "./StreamDiagnostics";
 import { emptyDiagnostics, type ClientDiagnostics } from "./clientDiagnostics";
 import {
@@ -212,6 +213,7 @@ function App() {
   const authenticated = usingOidc
     ? Boolean(accessToken && identity)
     : Boolean(token && tenant);
+  const overviewHeaders = useMemo(() => headers(), [authScope]);
   const activeInvestigation = authenticated && investigation?.scope === authScope
     && investigation.report.incident.id === incident?.id ? investigation.report : null;
   const activeMonitor = authenticated && monitorRequest && monitorRequest.scope === authScope
@@ -1085,6 +1087,8 @@ function App() {
           {!incidentWorkspace && !authenticated && <p className="workspace-notice">
             <a href="#workspace-access">Set up workspace access</a> to load tenant records.
           </p>}
+          {workspace.id === "operations-overview" && <OperationsOverview scope={authScope}
+            authenticated={authenticated} headers={overviewHeaders} chooseIncident={chooseIncident} investigation={activeInvestigation} />}
           <div className="layout" hidden={!incidentWorkspace}>
             <section id="workspace-access" tabIndex={-1} className="intake surface" aria-labelledby="intake-title">
               <div className="history-header intake-heading">
