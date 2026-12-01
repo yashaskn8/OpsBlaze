@@ -90,11 +90,25 @@ async function catalog(headers:Record<string,string>,signal:AbortSignal){
     return {id:bounded(row.catalog_id,64),description:bounded(row.description,256),calls:integer(row.max_calls_per_incident),timeout:integer(row.timeout_ms)};
   })};
 }
+async function recoveryProcedures(headers:Record<string,string>,signal:AbortSignal){
+  const data=await read("/v1/operations/runbooks",headers,signal);
+  if(data.scope!=="SIMULATOR_ONLY"||data.direct_execution!==false||!Array.isArray(data.runbooks)||data.runbooks.length>16)throw new Error("Invalid recovery catalog");
+  const seen=new Set<string>();
+  return data.runbooks.map(item=>{
+    const row=record(item),id=bounded(row.id,64);
+    if(seen.has(id)||row.action_id!=="SIMULATOR_MARK_HEALTHY"||row.approval_required!==true||
+      row.independent_verification_required!==true||row.rollback_supported!==false)throw new Error("Invalid recovery procedure");
+    seen.add(id);return {id,policy:bounded(row.policy_id,64),action:row.action_id};
+  });
+}
+
 export function RunbookCatalog(access:Access){
   const snapshot=useSnapshot(access,"catalog",signal=>catalog(access.headers,signal));
-  return <section className="surface workspace-feature"><h2>Approved diagnostic catalog</h2><p>Read-only diagnostic tools, not executable recovery runbooks. Arbitrary execution is disabled.</p><button className="secondary" type="button" disabled={!access.authenticated} onClick={snapshot.refresh}>Refresh catalog</button>
+  const procedures=useSnapshot(access,"recovery-procedures",signal=>recoveryProcedures(access.headers,signal));
+  return <section className="surface workspace-feature"><h2>Approved diagnostic catalog</h2><p>Read-only diagnostic tools, not executable recovery runbooks. Arbitrary execution is disabled.</p><button className="secondary" type="button" disabled={!access.authenticated} onClick={()=>{snapshot.refresh();procedures.refresh();}}>Refresh catalog</button>
     {snapshot.failed?<p role="alert">Catalog unavailable.</p>:snapshot.data?<><p>Version {snapshot.data.version}{snapshot.stale?" · stale":""}</p><div className="overview-table"><table><thead><tr><th scope="col">Tool</th><th scope="col">Purpose</th><th scope="col">Calls / incident</th><th scope="col">Timeout (ms)</th></tr></thead><tbody>{snapshot.data.tools.map(tool=><tr key={tool.id}><td>{tool.id}</td><td>{tool.description}</td><td>{tool.calls}</td><td>{tool.timeout}</td></tr>)}</tbody></table></div></>:<p>No catalog loaded.</p>}
-    <p>Recovery execution remains bound to an incident plan and independent approval. No direct run action is provided here.</p><a href="#approvals">Review pending approvals</a></section>;
+    <h3>Versioned simulator recovery procedures</h3>{procedures.failed?<p role="alert">Recovery procedure catalog unavailable.</p>:procedures.data?<><p>{procedures.stale?"Stale snapshot · ":""}Simulator only. No direct execution.</p><div className="overview-table"><table><thead><tr><th scope="col">Procedure revision</th><th scope="col">Pinned policy</th><th scope="col">Action</th></tr></thead><tbody>{procedures.data.map(row=><tr key={row.id}><td>{row.id}</td><td>{row.policy}</td><td>{row.action}</td></tr>)}</tbody></table></div></>:<p>No procedures loaded.</p>}
+    <p>Independent approval and outcome verification are required. Rollback is not supported by this procedure. Recovery remains bound to an incident plan.</p><div className="workspace-controls"><a href="#approvals">Review pending approvals</a><a href="#replay-lab">Run a paired simulator experiment</a></div></section>;
 }
 async function experiences(headers:Record<string,string>,signal:AbortSignal){
   const data=await read("/v1/experiences?limit=50",headers,signal);
