@@ -15,16 +15,22 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from backend.evaluation.model_manifest import verify_files
 from backend.evaluation.shadow_ml import MAX_BATCH, read_json, validate_artifact
-from backend.evaluation.shadow_route_audit import ROUTER_VERSION, audit_records, publish_trace
-
-WINDOW_SECONDS = 3600
+from backend.evaluation.shadow_route_audit import (
+    MAX_TIMESTAMP, ROUTER_VERSION, WINDOW_SECONDS, audit_records, publish_trace, validate_window_bounds,
+)
 SETTLE_SECONDS = 120
+MAX_REPLAY_AGE_SECONDS = 24 * WINDOW_SECONDS
 
 
-def completed_window(now):
-    if type(now) is not int or not WINDOW_SECONDS + SETTLE_SECONDS <= now <= 253402300799:
+def completed_window(now, *, replay_end=None):
+    if type(now) is not int or not WINDOW_SECONDS + SETTLE_SECONDS <= now <= MAX_TIMESTAMP:
         raise ValueError('invalid audit clock')
     end = (now - SETTLE_SECONDS) // WINDOW_SECONDS * WINDOW_SECONDS
+    if replay_end is not None:
+        if (type(replay_end) is not int or replay_end % WINDOW_SECONDS
+                or not max(WINDOW_SECONDS, end - MAX_REPLAY_AGE_SECONDS) <= replay_end <= end):
+            raise ValueError('invalid replay window end')
+        end = replay_end
     return end - WINDOW_SECONDS, end
 
 
@@ -33,9 +39,7 @@ def query_parameters(tenant, limit, start, end):
         raise ValueError('invalid tenant')
     if type(limit) is not int or not 1 <= limit <= MAX_BATCH:
         raise ValueError('invalid audit limit')
-    if (type(start) is not int or type(end) is not int or start < 0 or end > 253402300799
-            or start % WINDOW_SECONDS or end - start != WINDOW_SECONDS):
-        raise ValueError('invalid audit window')
+    validate_window_bounds(start, end)
     return {'tenant': tenant, 'version': ROUTER_VERSION, 'start': datetime.fromtimestamp(start, timezone.utc),
             'end': datetime.fromtimestamp(end, timezone.utc), 'limit': limit + 1}
 
@@ -87,8 +91,8 @@ async def read_window(tenant, limit, start, end):
         await engine.dispose()
 
 
-async def run_window(args, *, reader=read_window, clock=time.time):
-    start, end = completed_window(int(clock()))
+async def run_window(args, *, reader=read_window, clock=time.time, replay_end=None):
+    start, end = completed_window(int(clock()), replay_end=replay_end)
     query_parameters(args.tenant, args.limit, start, end)
     model = read_json(args.artifact)
     validate_artifact(model, args.pin)
@@ -104,6 +108,8 @@ async def run_window(args, *, reader=read_window, clock=time.time):
     report = audit_records(model, args.pin, records)
     verify()
     report.update(window_start=start, window_end=end, manifest_verified=True, model_generation=args.generation)
+    if replay_end is not None:
+        report['replay_requested'] = True
     return report
 
 
@@ -114,9 +120,12 @@ def main():
     parser.add_argument('--generation', required=True, type=int)
     parser.add_argument('--limit', type=int, default=MAX_BATCH)
     parser.add_argument('--trace', action='store_true')
+    parser.add_argument('--replay-end', type=int, help='UTC epoch seconds, within 24 hours of the latest settled hour end; local report only')
     args = parser.parse_args()
+    if args.trace and args.replay_end is not None:
+        parser.error('historical replay is local-only; omit --trace')
     try:
-        report = asyncio.run(run_window(args))
+        report = asyncio.run(run_window(args, replay_end=args.replay_end))
         print(json.dumps(report, allow_nan=False))
         if args.trace:
             publish_trace(report)

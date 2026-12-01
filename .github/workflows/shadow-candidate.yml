@@ -1,9 +1,22 @@
-name: Native shadow candidate qualification
+name: Native shadow qualification
 
 on:
   push:
     branches: [main]
-    paths: [.github/workflows/shadow-candidate.yml]
+    paths:
+      - '.github/workflows/shadow-candidate.yml'
+      - 'backend/evaluation/shadow*.py'
+      - 'backend/evaluation/model_manifest.py'
+      - 'backend/evaluation/ml_*.py'
+      - 'backend/models.py'
+      - 'backend/settings.py'
+      - 'migrations/**'
+      - 'tests/test_shadow*.py'
+      - 'tests/test_model_manifest.py'
+      - 'tests/shadow_native_contract.py'
+      - 'tests/conftest.py'
+      - 'scripts/required_tests.py'
+      - 'pyproject.toml'
   workflow_dispatch:
 
 permissions:
@@ -14,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      CANDIDATE_SHA: 82fb6065ea11cb70dec042e8d4546408bb434efc
+      CANDIDATE_SHA: ${{ github.sha }}
       OPSBLAZE_ENVIRONMENT: development
       OPSBLAZE_LOCAL_TOKEN: ci-local-token
       OPSBLAZE_REVIEW_TOKEN: ci-separate-reviewer-token

@@ -73,7 +73,8 @@ def test_explicit_dedicated_url(monkeypatch):
 
 
 @pytest.mark.parametrize('mode', ['empty', 'observed', 'invalid_signature', 'expired_after_read', 'overflow'])
-def test_signed_window_contract(approval, monkeypatch, mode):
+@pytest.mark.parametrize('replay_end', [None, 3600])
+def test_signed_window_contract(approval, monkeypatch, mode, replay_end):
     called = []
     if mode == 'invalid_signature':
         approval.generation = 5
@@ -87,17 +88,20 @@ def test_signed_window_contract(approval, monkeypatch, mode):
                   'disputed_outcomes_on_target': 0}}
         return [record] * (41 if mode == 'overflow' else 40 if mode == 'observed' else 0)
 
-    call = window.run_window(approval, reader=reader, clock=lambda: 7320)
+    options = {} if replay_end is None else {'replay_end': replay_end}
+    call = window.run_window(approval, reader=reader, clock=lambda: 7320, **options)
+    expected = (3600, 7200) if replay_end is None else (0, 3600)
     if mode in ('invalid_signature', 'expired_after_read', 'overflow'):
         with pytest.raises(ValueError):
             asyncio.run(call)
     else:
         report = asyncio.run(call)
         assert report['promotion_eligible'] is False and report['manifest_verified'] is True
-        assert (report['window_start'], report['window_end']) == (3600, 7200)
+        assert (report['window_start'], report['window_end']) == expected
+        assert report.get('replay_requested', False) is (replay_end is not None)
         assert report['state'] == ('OBSERVED' if mode == 'observed' else 'NO_DATA')
         assert 'tenant' not in report
-    assert called == ([] if mode == 'invalid_signature' else [('tenant', 40, 3600, 7200)])
+    assert called == ([] if mode == 'invalid_signature' else [('tenant', 40, *expected)])
 
 
 @pytest.mark.parametrize('mode', ['success', 'privileged', 'overflow'])
@@ -161,3 +165,86 @@ def test_timer_uses_signed_one_shot_and_no_catchup():
     assert timer['Timer']['OnCalendar'] == '*-*-* *:03:00 UTC'
     assert timer['Timer']['Persistent'] == 'false'
     assert timer['Timer']['Unit'] == 'opsblaze-shadow-audit.service'
+
+
+@pytest.mark.parametrize('end,expected', [(108000, (104400, 108000)), (21600, (18000, 21600)),
+                                         (3600, (0, 3600))])
+def test_replay_window_bounds(end, expected):
+    now = 3720 if end == 3600 else 108120
+    assert window.completed_window(now, replay_end=end) == expected
+
+
+@pytest.mark.parametrize('end', [18000, 108001, 111600, 0, -3600, True, 21600.0, '21600'])
+def test_replay_rejects_invalid_or_unsettled_window(end):
+    with pytest.raises(ValueError, match='invalid replay window end'):
+        window.completed_window(108120, replay_end=end)
+
+
+def test_invalid_replay_rejected_before_reader_or_artifact(approval):
+    async def reader(*args):
+        pytest.fail('invalid replay must not read data')
+
+    approval.artifact = 'missing-artifact'
+    with pytest.raises(ValueError, match='invalid replay window end'):
+        asyncio.run(window.run_window(approval, reader=reader, clock=lambda: 7320, replay_end=10800))
+
+
+@pytest.mark.parametrize('trace', [False, True])
+def test_replay_cli_local_only(monkeypatch, capsys, trace):
+    import sys
+
+    arguments = ['shadow_window', '--tenant', 'tenant', '--artifact', 'model.json',
+                 '--pin', 'pin', '--manifest', 'manifest.json', '--public-key', 'key',
+                 '--key-pin', 'pin', '--generation', '4', '--replay-end', '3600']
+    if trace:
+        arguments.append('--trace')
+    monkeypatch.setattr(sys, 'argv', arguments)
+    calls = []
+
+    async def run(args, *, replay_end):
+        calls.append((args.tenant, replay_end))
+        return {'promotion_eligible': False}
+
+    monkeypatch.setattr(window, 'run_window', run)
+    monkeypatch.setattr(window, 'publish_trace', lambda report: pytest.fail('historical trace must not be exported'))
+    if trace:
+        with pytest.raises(SystemExit) as exc:
+            window.main()
+        assert exc.value.code == 2 and not calls
+        assert 'historical replay is local-only' in capsys.readouterr().err
+    else:
+        assert window.main() == 0 and calls == [('tenant', 3600)]
+        assert json.loads(capsys.readouterr().out)['promotion_eligible'] is False
+
+
+def test_signed_window_inference_connects_to_trace_and_coverage(approval):
+    async def reader(*args):
+        return []
+
+    from opentelemetry.sdk.trace import TracerProvider
+    from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+    from backend.evaluation.shadow_coverage import coverage
+    from backend.evaluation.shadow_route_audit import trace_audit
+
+    provider = TracerProvider()
+    exporter = InMemorySpanExporter()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    tracer = provider.get_tracer('opsblaze')
+    result = asyncio.run(window.run_window(approval, reader=reader, clock=lambda: 7320))
+    trace_audit(result, tracer=tracer)
+    span, = exporter.get_finished_spans()
+    assert span.attributes['opsblaze.shadow.window_start'] == 3600
+    assert span.attributes['opsblaze.shadow.window_end'] == 7200
+    assert span.attributes['opsblaze.shadow.state'] == 'NO_DATA'
+    assert approval.pin not in str(span.attributes) and approval.tenant not in str(span.attributes)
+    observed = coverage([result], start=0, end=7200, pin=approval.pin, generation=4, now=7320)
+    assert observed['missing_scheduled_ends'] == [3600]
+    replay = asyncio.run(window.run_window(approval, reader=reader, clock=lambda: 7320, replay_end=3600))
+    with pytest.raises(ValueError):
+        trace_audit(replay, tracer=tracer)
+    assert len(exporter.get_finished_spans()) == 1
+    recovered = coverage([result, replay], start=0, end=7200, pin=approval.pin, generation=4, now=7320)
+    assert recovered['missing_scheduled_ends'] == [3600] and recovered['unobserved_ends'] == []
+
+    provider.shutdown()

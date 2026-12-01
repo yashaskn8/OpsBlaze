@@ -18,6 +18,8 @@ ROUTER_VERSION = 'simulator-routing-v2'
 TRACER = trace.get_tracer('opsblaze', schema_url='https://opentelemetry.io/schemas/1.27.0')
 DRIFT_STATES = ('INSUFFICIENT_SAMPLE', 'DRIFT', 'NO_DRIFT_DETECTED')
 AUDIT_COUNTS = ('shadow_proposals', 'incumbent_handoffs', 'shadow_proposals_on_incumbent_handoffs')
+WINDOW_SECONDS = 3600
+MAX_TIMESTAMP = 253402300799
 
 
 def audit_records(model, pin, records):
@@ -45,16 +47,35 @@ def audit_records(model, pin, records):
             'shadow_proposals_on_incumbent_handoffs': sum(p and h for p, h in zip(proposals, handoffs, strict=True))}
 
 
+def validate_window_bounds(start, end):
+    if (type(start) is not int or type(end) is not int or start < 0 or end > MAX_TIMESTAMP
+            or start % WINDOW_SECONDS or end - start != WINDOW_SECONDS):
+        raise ValueError('invalid audit window')
+
+
+def signed_report_window(report):
+    """Validate reported window metadata, not the authenticity of a saved report."""
+    start, end = report.get('window_start'), report.get('window_end')
+    validate_window_bounds(start, end)
+    generation = report.get('model_generation')
+    if report.get('manifest_verified') is not True or type(generation) is not int or generation < 1:
+        raise ValueError('invalid signed window metadata')
+    return start, end
+
+
 def trace_audit(report, *, tracer=TRACER):
     """Emit only validated aggregate diagnostics; never emit identities or raw errors."""
     if (not isinstance(report, dict) or report.get('scope') != 'READ_ONLY_ROUTE_AUDIT'
-            or report.get('promotion_eligible') is not False):
+            or report.get('promotion_eligible') is not False or 'replay_requested' in report):
         raise ValueError('invalid shadow audit scope')
     samples = report.get('samples')
     if type(samples) is not int or not 0 <= samples <= MAX_BATCH:
         raise ValueError('invalid audit sample count')
     state = report.get('state')
     attrs = {'opsblaze.component': 'ml', 'opsblaze.shadow.samples': samples}
+    if 'window_start' in report or 'window_end' in report:
+        start, end = signed_report_window(report)
+        attrs.update({'opsblaze.shadow.window_start': start, 'opsblaze.shadow.window_end': end})
     if state == 'NO_DATA' and samples == 0:
         attrs['opsblaze.shadow.state'] = 'NO_DATA'
     elif state == 'OBSERVED' and samples > 0:
