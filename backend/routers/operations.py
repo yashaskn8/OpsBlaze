@@ -305,12 +305,33 @@ async def operational_report(
         raise HTTPException(503, "activity report unavailable") from exc
 
 
+async def recovery_catalog(
+    _tenant_id: str = Depends(local_tenant),
+) -> dict:
+    from backend.investigator.baseline import RUNBOOK_REVISION
+    from backend.policy.constants import INCUMBENT_POLICY_ID
+
+    return {
+        "scope": "SIMULATOR_ONLY",
+        "direct_execution": False,
+        "runbooks": [{
+            "id": RUNBOOK_REVISION,
+            "policy_id": INCUMBENT_POLICY_ID,
+            "action_id": "SIMULATOR_MARK_HEALTHY",
+            "approval_required": True,
+            "independent_verification_required": True,
+            "rollback_supported": False,
+        }],
+    }
+
+
 def register_operations_routes(app: FastAPI) -> None:
     """Register flat routes so the structural authorization gate sees every endpoint."""
     app.add_api_route("/v1/health/ready", readiness, methods=["GET"])
     app.add_api_route("/v1/operations/queues", tenant_queues, methods=["GET"])
     app.add_api_route("/v1/operations/audit", operational_audit, methods=["GET"])
     app.add_api_route("/v1/operations/report", operational_report, methods=["GET"])
+    app.add_api_route("/v1/operations/runbooks", recovery_catalog, methods=["GET"])
     app.add_api_route("/v1/operations/attention", operational_attention, methods=["GET"])
     app.add_api_route("/v1/operations/sources", operational_sources, methods=["GET"])
     app.add_api_route("/v1/operations/incidents", incident_command_register, methods=["GET"])
