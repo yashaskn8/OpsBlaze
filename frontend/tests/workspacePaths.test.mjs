@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { workspaceLocation } from "../src/workspacePaths.ts";
+import { workspaceLocation, primaryWorkspaces, workspaces } from "../src/workspacePaths.ts";
 
 test("each workspace address has a matching focus destination", () => {
-  for (const id of ["incident-snapshot", "incident-evidence", "queue-health", "experience-review", "replay-lab"]) {
+  for (const { id } of workspaces) {
     assert.deepEqual(workspaceLocation(`#${id}`), { workspace: id, target: id });
   }
 });
@@ -17,5 +17,17 @@ test("legacy and nested links open the incident workspace without losing their t
 test("empty and unrecognized fragments leave the default workspace unfocused", () => {
   for (const hash of ["", "#", "#unknown", "#approvals?"]) {
     assert.deepEqual(workspaceLocation(hash), { workspace: "incident-snapshot", target: null });
+  }
+});
+
+test("primary navigation has exactly eleven unique stable destinations", () => {
+  assert.equal(primaryWorkspaces.length, 11);
+  assert.equal(new Set(primaryWorkspaces.map(x=>x.id)).size, 11);
+  assert.deepEqual(primaryWorkspaces.map(x=>x.label), ["Overview","Incidents","Investigations","Services","Telemetry","Approvals","Runbooks","Trace Explorer","Operational Memory","Audit Logs","Settings"]);
+  assert.equal(workspaces.length,12);
+});
+test("malformed and ambiguous fragments cannot select a workspace",()=>{
+  for(const hash of ["#settings/","##services","#approvals?status=all","#%73ettings","#audit-logs%00"]){
+    assert.deepEqual(workspaceLocation(hash),{workspace:"incident-snapshot",target:null});
   }
 });
