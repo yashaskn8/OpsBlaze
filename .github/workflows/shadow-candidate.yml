@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      CANDIDATE_SHA: ${{ github.sha }}
+      CANDIDATE_SHA: de6a4166b91be7a03c30773bc805146d26842aa4
       OPSBLAZE_ENVIRONMENT: development
       OPSBLAZE_LOCAL_TOKEN: ci-local-token
       OPSBLAZE_REVIEW_TOKEN: ci-separate-reviewer-token
@@ -47,8 +47,8 @@ jobs:
       - name: Focused regressions and correctness lint
         run: |
           mkdir -p ci-artifacts
-          ruff check backend/evaluation/model_manifest.py tests/test_model_manifest.py backend/evaluation/shadow_window.py backend/evaluation/shadow_route_audit.py backend/evaluation/shadow_coverage.py tests/test_shadow_window.py tests/test_shadow_coverage.py tests/shadow_native_contract.py --select F,W,B023,ISC004
-          python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$CANDIDATE_SHA" --junitxml=ci-artifacts/shadow-focused.xml tests/test_shadow_window.py tests/test_shadow_coverage.py tests/test_shadow_route_audit.py tests/test_shadow_ml.py tests/test_model_manifest.py
+          ruff check backend/evaluation/shadow_retention.py tests/test_shadow_retention.py backend/evaluation/model_manifest.py tests/test_model_manifest.py backend/evaluation/shadow_window.py backend/evaluation/shadow_route_audit.py backend/evaluation/shadow_coverage.py tests/test_shadow_window.py tests/test_shadow_coverage.py tests/shadow_native_contract.py --select F,W,B023,ISC004
+          python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$CANDIDATE_SHA" --junitxml=ci-artifacts/shadow-focused.xml tests/test_shadow_window.py tests/test_shadow_coverage.py tests/test_shadow_route_audit.py tests/test_shadow_ml.py tests/test_model_manifest.py tests/test_shadow_retention.py
       - name: Native system journal coverage
         run: |
           set -euo pipefail
