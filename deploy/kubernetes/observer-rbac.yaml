@@ -1,0 +1,31 @@
+# Example for an explicitly authorized namespace; adapt names before applying.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: opsblaze-observer
+  namespace: demo
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: opsblaze-observer
+  namespace: demo
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: opsblaze-observer
+  namespace: demo
+subjects:
+  - kind: ServiceAccount
+    name: opsblaze-observer
+    namespace: demo
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: opsblaze-observer
