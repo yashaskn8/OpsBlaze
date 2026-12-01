@@ -10,7 +10,7 @@ import { InvestigationPanel } from "./InvestigationPanel";
 import { useWorkspace, WorkbenchNavigation } from "./WorkbenchNavigation";
 import { IncidentRegister } from "./IncidentRegister";
 import { OperationsOverview } from "./OperationsOverview";
-import { IncidentCommand } from "./IncidentCommand";
+import { IncidentCommand } from "./IncidentCommand.tsx";
 import { StreamDiagnostics } from "./StreamDiagnostics";
 import { emptyDiagnostics, type ClientDiagnostics } from "./clientDiagnostics";
 import {
@@ -1068,6 +1068,11 @@ function App() {
   const activeRegisterRequest = registerRequest?.scope === authScope ? registerRequest : null;
   const registerBusy = Boolean(activeRegisterRequest && !activeRegisterRequest.error);
 
+  if (workspace.id === "operations-overview") {
+    return <OperationsOverview scope={authScope} authenticated={authenticated} headers={overviewHeaders}
+      chooseIncident={chooseIncident} investigation={activeInvestigation} tenant={workspaceTenant} />;
+  }
+
   return (
     <div className="workbench">
       <a className="skip-link" href="#incident-snapshot">Skip to incident snapshot</a>
@@ -1088,8 +1093,6 @@ function App() {
           {!incidentWorkspace && !authenticated && <p className="workspace-notice">
             <a href="#workspace-access">Set up workspace access</a> to load tenant records.
           </p>}
-          {workspace.id === "operations-overview" && <OperationsOverview scope={authScope}
-            authenticated={authenticated} headers={overviewHeaders} chooseIncident={chooseIncident} investigation={activeInvestigation} />}
           {incidentWorkspace && <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
             headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident} />}
           <div className="layout" hidden={!incidentWorkspace}>

@@ -14,6 +14,11 @@ function record(value: unknown): value is Record<string, unknown> {
 function count(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
+
+function incidentTimestamp(value: string): string {
+  // SQLite removes the offset from UTC database timestamps in the local simulator.
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/u.test(value) ? value + "Z" : value;
+}
 export function parseQueue(value: unknown): OverviewQueue {
   if (!record(value)) throw new Error("Invalid queue snapshot");
   const result = {} as OverviewQueue;
@@ -32,12 +37,12 @@ export function parseIncidents(value: unknown): Incident[] {
     if (!record(item) || typeof item.id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(item.id)
       || seen.has(item.id.toLowerCase()) || typeof item.target_id !== "string" || item.target_id.length < 1 || item.target_id.length > 256
       || typeof item.status_projection !== "string" || !states.has(item.status_projection)
-      || !count(item.status_version) || typeof item.created_at !== "string" || !Number.isFinite(Date.parse(item.created_at))) {
+      || !count(item.status_version) || typeof item.created_at !== "string" || !Number.isFinite(Date.parse(incidentTimestamp(item.created_at)))) {
       throw new Error("Invalid incident record");
     }
     seen.add(item.id.toLowerCase());
     return { id: item.id, target_id: item.target_id, status_projection: item.status_projection,
-      status_version: item.status_version, created_at: item.created_at };
+      status_version: item.status_version, created_at: incidentTimestamp(item.created_at) };
   });
 }
 export const incidentWindows = ["all", "1h", "24h", "7d"] as const;
