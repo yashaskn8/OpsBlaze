@@ -62,6 +62,7 @@ async def test_unauthenticated_v1_endpoints_fail_closed(contract_client: AsyncCl
         ("GET", "/v1/operations/attention"),
         ("GET", "/v1/operations/sources"),
         ("GET", "/v1/operations/report"),
+        ("GET", "/v1/operations/runbooks"),
         ("GET", f"/v1/operations/incidents/{sample_id}"),
         ("GET", f"/v1/incidents/{sample_id}"),
         ("GET", f"/v1/incidents/{sample_id}/evidence"),
@@ -265,6 +266,15 @@ async def test_governance_read_models_are_scoped_and_bounded(contract_client, se
     assert report.status_code == 200
     assert report.json()["counts"]["incidents_created"] == 1
     assert report.json()["counts"]["monitoring_observations"] == 0
+    assert report.json()["counts"]["operational_events"] == len(records)
+    procedures = await contract_client.get(base+"runbooks", headers=headers)
+    assert procedures.status_code == 200
+    assert procedures.json()["scope"] == "SIMULATOR_ONLY"
+    assert procedures.json()["direct_execution"] is False
+    assert len(procedures.json()["runbooks"]) == 1
+    item = procedures.json()["runbooks"][0]
+    assert item["approval_required"] is True and item["independent_verification_required"] is True
+    assert item["rollback_supported"] is False
     for endpoint, params in (("audit",{"category":"unknown"}),("audit",{"window":"all"}),
                              ("audit",{"limit":51}),("attention",{"limit":0}),
                              ("sources",{"limit":51}),("report",{"window":"all"})):
