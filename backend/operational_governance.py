@@ -10,6 +10,7 @@ from backend.lifecycle import ACTIVE_STATES
 from backend.models import (
     ApprovalGrant, ApprovalRevocation, EvidenceAccessAudit, Incident, IncidentCoordination,
     IncidentPlan, MonitoringSource, MonitoringObservation, OutcomeRevision, UIEvent,
+    ModelAdvisory, ProbeCall, TraceRef, Evidence,
 )
 
 AUDIT_CATEGORIES = ("events", "coordination", "approvals", "revocations", "evidence", "outcomes")
@@ -50,7 +51,8 @@ async def audit_page(session: AsyncSession, tenant: str, category: str, window: 
         stamp, tie = m.created_at, m.id
     # A tenant-scoped parent join also rejects inconsistent foreign-key rows.
     incident_column = statement.selected_columns[0]
-    statement = statement.join_from(statement.get_final_froms()[0], Incident, and_(Incident.id == incident_column, Incident.tenant_id == tenant))
+    statement = statement.where(select(Incident.id).where(
+        Incident.id == incident_column, Incident.tenant_id == tenant).exists())
     ordering = [stamp.desc(), tie.desc()]
     if category == "coordination":
         ordering.append(IncidentCoordination.revision.desc())
@@ -109,3 +111,37 @@ async def source_inventory(session: AsyncSession, tenant: str, limit: int, now=N
     return {"observed_at": observed.isoformat(), "truncated": len(rows) > limit,
             "sources": [{"source_id": source, "last_seen": utc(stamp).isoformat() if stamp else None}
                         for source, stamp in rows[:limit]]}
+
+
+async def activity_report(session: AsyncSession, tenant: str, window: str, now=None):
+    """Count retained activity in a fixed time window; not throughput or AI accuracy."""
+    if window not in WINDOWS:
+        raise ValueError("invalid report window")
+    end = now or datetime.now(timezone.utc)
+    start = end - WINDOWS[window]
+    if session.get_bind().dialect.name == "postgresql":
+        from sqlalchemy import text
+        await session.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
+    async def count(model, stamp):
+        scope = [stamp >= start, stamp <= end]
+        if hasattr(model, "tenant_id"):
+            scope.append(model.tenant_id == tenant)
+        if model is ProbeCall:
+            scope.append(select(Incident.id).where(Incident.id == model.incident_id,
+                                                   Incident.tenant_id == tenant).exists())
+        return await session.scalar(select(func.count()).select_from(model).where(*scope))
+    counts = {
+        "incidents_created": await count(Incident, Incident.created_at),
+        "probe_records": await count(ProbeCall, ProbeCall.created_at),
+        "advisory_records": await count(ModelAdvisory, ModelAdvisory.created_at),
+        "evidence_records": await count(Evidence, Evidence.observed_at),
+        "trace_references": await count(TraceRef, TraceRef.created_at),
+        "operational_events": await count(UIEvent, UIEvent.created_at),
+        "outcome_revisions": await count(OutcomeRevision, OutcomeRevision.created_at),
+    }
+    s, o = MonitoringSource, MonitoringObservation
+    counts["monitoring_observations"] = await session.scalar(select(func.count()).select_from(o)
+        .join(s, and_(s.tenant_id == o.tenant_id, s.source_id == o.source_id,
+                      s.config_sha256 == o.config_sha256))
+        .where(o.tenant_id == tenant, s.enabled.is_(True), o.observed_at >= start, o.observed_at <= end))
+    return {"window": window, "start_at": start.isoformat(), "end_at": end.isoformat(), "counts": counts}
