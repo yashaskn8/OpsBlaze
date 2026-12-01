@@ -2,6 +2,7 @@
 
 import asyncio
 from typing import Annotated, Literal
+from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from pydantic import BaseModel, ConfigDict
@@ -175,10 +176,50 @@ async def redrive_experience_dead_letter(
     }
 
 
+async def incident_command_register(
+    window: Literal["1h", "24h", "7d", "all"] = "24h",
+    status: str = Query(default="ALL", max_length=32),
+    query: str = Query(default="", max_length=256),
+    limit: int = Query(default=50, ge=1, le=50),
+    tenant_id: str = Depends(local_tenant),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    from sqlalchemy.exc import SQLAlchemyError
+    from backend.incident_command import incident_register
+
+    try:
+        async with asyncio.timeout(5):
+            return await incident_register(session, tenant_id, window=window, status=status, query=query, limit=limit)
+    except ValueError as exc:
+        raise HTTPException(422, "invalid incident filters") from exc
+    except (SQLAlchemyError, TimeoutError) as exc:
+        raise HTTPException(503, "incident register unavailable") from exc
+
+
+async def incident_command_snapshot(
+    incident_id: UUID,
+    tenant_id: str = Depends(local_tenant),
+    session: AsyncSession = Depends(get_session),
+) -> dict:
+    from sqlalchemy.exc import SQLAlchemyError
+    from backend.incident_command import incident_command_detail
+
+    try:
+        async with asyncio.timeout(5):
+            result = await incident_command_detail(session, tenant_id, incident_id)
+    except (SQLAlchemyError, TimeoutError) as exc:
+        raise HTTPException(503, "incident detail unavailable") from exc
+    if result is None:
+        raise HTTPException(404, "incident not found")
+    return result
+
+
 def register_operations_routes(app: FastAPI) -> None:
     """Register flat routes so the structural authorization gate sees every endpoint."""
     app.add_api_route("/v1/health/ready", readiness, methods=["GET"])
     app.add_api_route("/v1/operations/queues", tenant_queues, methods=["GET"])
+    app.add_api_route("/v1/operations/incidents", incident_command_register, methods=["GET"])
+    app.add_api_route("/v1/operations/incidents/{incident_id}", incident_command_snapshot, methods=["GET"])
     app.add_api_route(
         "/v1/operations/dead-letters", experience_dead_letters, methods=["GET"],
     )
