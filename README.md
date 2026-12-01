@@ -1562,3 +1562,69 @@ The 55 focused tests passed locally across RCA, benchmark and manifest
 verification, including real Ed25519 signatures and mocked database-read
 boundary checks for the CLI. Native database reads and remote CI remain
 unverified.
+
+
+### Recurring signed shadow audits (native Linux)
+
+The signed model manifest verifier, persisted route decisions, shadow
+classifier, drift checks and existing OpenTelemetry exporter now have a
+shared one-shot scheduled entrypoint. It audits the last settled UTC
+hour, with a two-minute settlement delay, and selects only the first
+simulator-routing-v2 decision for the explicitly supplied tenant.
+The query uses a half-open time interval and fetches at most the
+configured limit plus one; exceeding the limit fails the audit instead
+of silently representing a partial sample as a complete window. It
+does not infer recovery permission.
+
+The scheduled entrypoint requires a valid signed manifest, independently
+approved model/key digests and model generation. The approval is checked
+before database acquisition and again before report publication. Its
+database connection uses only OPSBLAZE_SHADOW_DATABASE_URL, never the
+main application DSN. The database transaction is read-only and bounded.
+A role preflight rejects obvious privileged or inherited-role logins;
+it is not a proof of least-privilege grants or cross-tenant isolation.
+
+```sh
+python -m backend.evaluation.shadow_window --tenant TENANT \
+  --artifact model.json --pin ARTIFACT_SHA \
+  --manifest manifest.json --public-key public.key \
+  --key-pin KEY_SHA --generation APPROVED_GENERATION --trace
+```
+
+The optional units in deploy/systemd/examples/ provide an opt-in native
+oneshot service and timer, scheduled at minute 03 of each UTC hour.
+They are examples, not installed or enabled automatically. A single
+systemd unit does not overlap its own invocations, and Persistent=false
+does not replay missed windows. A manual retry or multiple hosts may
+repeat a window; late database commits and skipped hours are not
+reconciled. This is not a durable exactly-once streaming pipeline.
+
+Before deploying, an authorized operator must provision the dedicated
+opsblaze-shadow Unix account and separately qualified database read
+identity, with only necessary route columns and independently enforced
+tenant access. The application-side tenant predicate alone is not
+database-enforced tenant isolation. Keep the owner credentials out of
+the service environment. Place the independently approved model,
+manifest and raw public key under /etc/opsblaze/shadow/ with read-only
+access for the service account; do not install a signing private key.
+Provide a protected /etc/opsblaze/shadow.env with the dedicated database
+URL, OPSBLAZE_SHADOW_TENANT, OPSBLAZE_SHADOW_ARTIFACT_PIN,
+OPSBLAZE_SHADOW_KEY_PIN, OPSBLAZE_SHADOW_GENERATION and the approved
+existing OTLP traces settings. The example service requires tracing;
+the command can also be run without --trace. Install the existing
+observability extra when enabling tracing.
+
+Inspect the unit files and validate them on the actual host before
+installing the two examples under /etc/systemd/system/. Only then may an
+authorized operator enable opsblaze-shadow-audit.timer. Configure access
+and retention for the resulting aggregate journal records, and renew the
+signed model approval before expiry. Reports retain the artifact digest
+and UTC window bounds; raw route features are not printed. The existing
+trace exporter emits aggregate diagnostics only, without tenant IDs or
+artifact digests. Collector receipt is not guaranteed by flush success.
+
+Local verification: 77 focused tests passed, including 22 new window,
+signature, reader-contract and static timer tests; the systemd calendar
+expression was parsed by systemd-analyze. The reader tests use a fake
+connection, not native PostgreSQL. Native execution, deployed timer
+behavior and live collector delivery remain unverified.
