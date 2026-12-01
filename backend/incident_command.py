@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.adapters.simulator import utc
 from backend.incident_coordination import latest_coordination_revision, project_coordination
 from backend.lifecycle import ACTIVE_STATES, TERMINAL_STATES
-from backend.models import Evidence, Incident, IncidentCoordination, IncidentPlan, UIEvent, UIEventWatermark
+from backend.models import Evidence, Incident, IncidentCoordination, IncidentPlan, TraceRef, UIEvent, UIEventWatermark
 
 WINDOWS = {"1h": timedelta(hours=1), "24h": timedelta(days=1), "7d": timedelta(days=7)}
 STATES = (*ACTIVE_STATES, *TERMINAL_STATES)
@@ -110,6 +110,11 @@ async def incident_command_detail(session: AsyncSession, tenant: str, incident_i
     sources = (await session.execute(select(Evidence.source, func.count().label("count"))
         .where(*evidence_scope).group_by(Evidence.source)
         .order_by(func.count().desc(), Evidence.source).limit(8))).all()
+    targets = (await session.execute(select(Evidence.target_id, func.count().label("count"))
+        .where(*evidence_scope).group_by(Evidence.target_id)
+        .order_by(func.count().desc(), Evidence.target_id).limit(9))).all()
+    trace_count = await session.scalar(select(func.count()).select_from(TraceRef).where(
+        TraceRef.tenant_id == tenant, TraceRef.incident_id == incident_id))
     coordination = (await session.scalars(select(IncidentCoordination).where(
         IncidentCoordination.tenant_id == tenant, IncidentCoordination.incident_id == incident_id
     ).order_by(IncidentCoordination.revision.desc()).limit(21))).all()
@@ -123,11 +128,16 @@ async def incident_command_detail(session: AsyncSession, tenant: str, incident_i
         "timeline_partial": len(events) > 50 or bool(watermark and watermark.last_purged_id > 0),
         "coordination": project_coordination(coordination[0] if coordination else None, incident, observed),
         "coordination_history": [{"revision": row.revision, "severity": row.severity, "owner_team": row.owner_team,
-                                  "changed_at": utc(row.changed_at).isoformat(), "changed_by": row.changed_by}
+                                  "changed_at": utc(row.changed_at).isoformat(), "changed_by": row.changed_by,
+                                  "ack_target_minutes": row.ack_target_minutes, "resolve_target_minutes": row.resolve_target_minutes,
+                                  "acknowledged_at": utc(row.acknowledged_at).isoformat() if row.acknowledged_at else None}
                                  for row in reversed(coordination[:20])],
         "coordination_history_partial": len(coordination) > 20,
         "evidence_count": evidence_count,
         "evidence_sources": [{"source": source, "count": count} for source, count in sources],
+        "evidence_targets": [{"target": target, "count": count} for target, count in targets[:8]],
+        "evidence_targets_partial": len(targets) > 8,
+        "trace_ref_count": trace_count,
         "plan": None if plan is None else {"action_id": plan.action_id, "status": plan.status,
                                            "version": plan.version},
     }
