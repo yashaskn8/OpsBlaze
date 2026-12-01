@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fetchCommandRegister, parseCommandRegister, parseCommandDetail } from "../src/incidentCommand.ts";
+import { fetchCommandRegister, parseCommandRegister, parseCommandDetail, parseCoordination, saveCoordination } from "../src/incidentCommand.ts";
 
 const id = "12345678-1234-1234-1234-123456789abc";
 const other = "22345678-1234-1234-1234-123456789abc";
@@ -10,7 +10,7 @@ const row = () => ({ id, target_id:"db", status_projection:"INVESTIGATING", stat
 const register = () => ({ observed_at:stamp, counts:{total:1, active:1, review_acknowledged:0, investigating:1, acknowledged_active:0, awaiting_approval:0, verified_24h:0},
   rows:[row()], truncated:false, active_target_groups:[{target:"db",count:1}] });
 const detail = () => ({ incident_id:id, status_version:2, observed_at:stamp, events:[{id:"9007199254740993",kind:"CREATED",created_at:stamp,projection_version:1}],
-  timeline_partial:false, evidence_count:0, evidence_sources:[], plan:null, coordination:coordination(),coordination_history:[],coordination_history_partial:false });
+  timeline_partial:false, evidence_count:0, evidence_sources:[], evidence_targets:[], evidence_targets_partial:false, trace_ref_count:0, plan:null, coordination:coordination(),coordination_history:[],coordination_history_partial:false });
 test("register projects only recognized fields and rejects invalid counts and duplicate records", () => {
   assert.deepEqual(parseCommandRegister({...register(),private:"secret"}, "ACTIVE"), register());
   for (const change of [
@@ -36,4 +36,31 @@ test("bounded search uses authenticated same-origin requests", async t => {
   assert.equal(init.signal,signal);
   assert.equal(init.redirect,"error");
   assert.equal(init.headers.Authorization,"Bearer fixture");
+});
+
+test("coordination targets and revision zero are internally consistent", () => {
+  assert.deepEqual(parseCoordination(coordination()),coordination());
+  for(const change of [{revision:0,severity:"SEV1"},{revision:1001},{severity:"P0"},
+    {revision:1,ack_target_minutes:15},{revision:1,owner_team:"<invalid>"},
+    {revision:1,resolve_target_minutes:0}]) {
+    assert.throws(()=>parseCoordination({...coordination(),...change}));
+  }
+});
+test("detail rejects impossible evidence targets and invalid trace counts",()=>{
+  for(const change of [{evidence_targets:[{target:"db",count:1}]},{trace_ref_count:-1},
+    {evidence_targets_partial:"true"},{coordination:{...coordination(),revision:1}}]) {
+    assert.throws(()=>parseCommandDetail({...detail(),...change},id));
+  }
+});
+test("coordination write uses version precondition and rejects conflict",async t=>{
+  const updated={...coordination(),revision:1,severity:"SEV1"};
+  const mock=t.mock.method(globalThis,"fetch",async()=>Response.json(updated));
+  const edit={severity:"SEV1",owner_team:null,ack_target_minutes:null,resolve_target_minutes:null,acknowledge:false};
+  const signal=new AbortController().signal;
+  assert.deepEqual(await saveCoordination({},signal,id,0,edit),updated);
+  const [path,init]=mock.mock.calls[0].arguments;
+  assert.equal(path,"/v1/operations/incidents/"+id+"/coordination");
+  assert.equal(init.method,"PUT");assert.equal(init.headers["If-Match"],"0");
+  mock.mock.mockImplementation(async()=>new Response("",{status:409}));
+  await assert.rejects(saveCoordination({},signal,id,0,edit),/changed or is closed/);
 });
