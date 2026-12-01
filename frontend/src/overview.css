@@ -180,7 +180,7 @@
   background: linear-gradient(165deg,#ff9b49 0%,#ff7c23 40%,#f36308 100%);
   box-shadow: inset 0 1px 1px #ffe9cd48, 0 1px 13px #ff6e101b;
 }
-.ov-shell .ov-primary:hover { background: #ffa158; }
+.ov-shell .ov-primary:hover { color: #15100c; background: #ffa158; }
 .ov-shell .ov-primary svg { width: 20px; height: 20px; }
 .ov-period { display: flex; gap: 8px; align-items: center; color: var(--ov-ink); padding-inline-start: 12px; border: 1px solid var(--ov-border); border-radius: 11px; background: linear-gradient(140deg,#242020a6,#171717d6); }
 .ov-period svg { width: 18px; height: 18px; }
