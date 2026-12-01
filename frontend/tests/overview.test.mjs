@@ -26,6 +26,12 @@ test("active filter and affected-target totals use only recent active records", 
   assert.deepEqual(activeIncidents(items,"","AWAITING_APPROVAL").map(x=>x.id),[id(3)]);
   assert.deepEqual(affectedTargets(items),[{target:"db",incidents:2},{target:"checkout",incidents:1}]);
 });
+test("local SQLite timestamps enter the same UTC window as explicit UTC timestamps", () => {
+  const items = parseIncidents([{ ...incident(1), created_at: "2026-11-30T00:00:00" },
+    { ...incident(2), created_at: "2026-11-30T05:30:00+05:30" }]);
+  assert.equal(items[0].created_at, "2026-11-30T00:00:00Z");
+  assert.deepEqual(activeIncidents(items, "", "ALL", "1h", Date.parse("2026-11-30T01:00:00Z")).map(item => item.id), [id(1), id(2)]);
+});
 test("old or future timestamps are not labeled recent", () => {
   const now = Date.parse(monitor().observed_at);
   assert.equal(monitoringFreshness(monitor(),now),"recent");

@@ -1,18 +1,48 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import type { Incident, Investigation } from "./api";
 import { fetchMonitoringHistory, monitoringWindows, validSource, type MonitoringHistory, type MonitoringWindow } from "./monitoring.ts";
-import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, snapshotState, incidentWindows, type IncidentWindow, type OverviewData } from "./overview.ts";
 import { MetricHistory, RegionStatus, ServiceInventory, SloSummary } from "./DashboardTelemetry";
+import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, snapshotState, incidentWindows, type IncidentWindow, type OverviewData } from "./overview.ts";
+import { OverviewFlame, OverviewIcon, OverviewLighting, type OverviewIconName } from "./overviewArt";
 import "./overview.css";
 
 type Props = {
   scope: object; authenticated: boolean; headers: Record<string, string>;
-  chooseIncident: (item: Incident) => void; investigation: Investigation | null;
+  chooseIncident: (item: Incident) => void; investigation: Investigation | null; tenant?: string;
 };
-type Snapshot = { scope: object; source: string; revision: number; data: OverviewData | null; error: boolean };
+type Sample = { active: number | undefined; investigating: number | undefined; approvals: number | undefined };
+type Snapshot = { scope: object; source: string; revision: number; data: OverviewData | null; error: boolean; samples: Sample[] };
 const filters = ["ALL", "INVESTIGATING", "AWAITING_APPROVAL", "DISPATCH_PENDING", "EXECUTING", "PLAN_DECIDED", "CANCEL_REQUESTED", "REVIEW_ACKNOWLEDGED"];
 const label = (value: string) => value.toLowerCase().replaceAll("_", " ");
-const number = (value: number | null | undefined) => value == null ? "—" : value.toLocaleString();
+const number = (value: number | null | undefined) => value == null ? "—" : value.toLocaleString(undefined, { minimumIntegerDigits: 2 });
+const investigatingCount = (data: OverviewData) => data.incidents?.filter(item => item.status_projection === "INVESTIGATING").length;
+const relativeTime = (value: string, now: number) => {
+  const minutes = Math.max(0, Math.floor((now - Date.parse(value)) / 60000));
+  return minutes < 1 ? "Just now" : minutes < 60 ? minutes + " min ago" :
+    minutes < 1440 ? Math.floor(minutes / 60) + " hr ago" : Math.floor(minutes / 1440) + " d ago";
+};
+
+function Heading({ icon, title, children }: { icon: OverviewIconName; title: string; children?: ReactNode }) {
+  return <div className="ov-panel-title"><OverviewIcon name={icon} /><div><h2>{title}</h2>{children && <p>{children}</p>}</div></div>;
+}
+
+function Metric({ tone, icon, title, value, samples = [], children }: {
+  tone: string; icon: OverviewIconName; title: string; value?: number | string; samples?: (number | undefined)[]; children: ReactNode;
+}) {
+  const points = samples.filter((item): item is number => item !== undefined);
+  const trend = points.length > 1 && points.length === samples.length;
+  const min = Math.min(...points), span = Math.max(1, Math.max(...points) - min);
+  const coords = trend ? points.map((point, i) => [i * 118 / (points.length - 1), 40 - (point - min) * 34 / span].join(",")).join(" ") : "";
+  const delta = trend ? points.at(-1)! - points.at(-2)! : 0;
+  return <article className={"ov-panel ov-metric ov-tone-" + tone}>
+    <div className="ov-metric-heading"><span className="ov-medallion"><OverviewIcon name={icon} /></span><h2>{title}</h2></div>
+    <div className="ov-metric-value"><strong>{typeof value === "string" ? value : number(value)}</strong>{trend && <span className="ov-trend" aria-label={delta + " since the previous snapshot"}>{delta > 0 ? "+" : ""}{delta}</span>}</div>
+    <div className="ov-metric-detail">{children}</div>
+    {trend && <svg className="ov-sparkline" aria-hidden="true" viewBox="0 0 118 44" preserveAspectRatio="none">
+      <polyline points={coords} fill="none" stroke="currentColor" strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
+    </svg>}
+  </article>;
+}
 
 type HistorySnapshot = { scope: object; source: string; window: MonitoringWindow; revision: number; data: MonitoringHistory | null; failed: boolean };
 const historyMetrics = [["firing", "Firing alerts"], ["breached", "Breached signals"]] as const;
@@ -44,12 +74,14 @@ function RecordedHistory({ history }: { history: MonitoringHistory }) {
   </>;
 }
 
-export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation }: Props) {
+export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation, tenant }: Props) {
   const [source, setSource] = useState("monitor");
   const [draft, setDraft] = useState("monitor");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("ALL");
-  const [period, setPeriod] = useState<IncidentWindow>("all");
+  const [period, setPeriod] = useState<IncidentWindow>("1h");
+  const [collapsed, setCollapsed] = useState(false);
+  const [showAllRows, setShowAllRows] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const searchRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
@@ -71,7 +103,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
     return () => { window.clearInterval(tick); window.removeEventListener("keydown", shortcut); };
   }, [authenticated]);
   useEffect(() => {
-    if (!authenticated) { setRefreshing(false); return; }
+    if (!authenticated) return;
     let disposed = false;
     let timer: number | undefined;
     let controller: AbortController | undefined;
@@ -82,9 +114,17 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
       const deadline = window.setTimeout(() => current.abort(), 15000);
       try {
         const data = await loadOverview(headers, source, current.signal);
-        if (!disposed) { setNow(Date.now()); setSnapshot({ scope, source, revision, data, error: false }); }
+        if (!disposed) {
+          setNow(Date.now());
+          setSnapshot(previous => ({
+            scope, source, revision, data, error: false,
+            samples: [...(previous?.scope === scope && previous.source === source ? previous.samples : []), {
+              active: data.queue?.active_incidents, investigating: investigatingCount(data), approvals: data.queue?.pending_approvals,
+            }].slice(-12),
+          }));
+        }
       } catch {
-        if (!disposed) setSnapshot({ scope, source, revision, data: null, error: true });
+        if (!disposed) setSnapshot({ scope, source, revision, data: null, error: true, samples: [] });
       } finally {
         window.clearTimeout(deadline);
         if (!disposed) {
@@ -120,6 +160,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
   }, [scope, authenticated, headers, source, historyWindow, revision]);
   const history = authenticated && historySnapshot?.scope === scope && historySnapshot.source === source
     && historySnapshot.window === historyWindow && historySnapshot.revision === revision ? historySnapshot : null;
+
   const current = authenticated && snapshot?.scope === scope && snapshot.source === source && snapshot.revision === revision ? snapshot : null;
   const data = current?.data;
   const queue = data?.queue;
@@ -127,67 +168,233 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
   const monitoring = data?.monitoring;
   const freshness = monitoring && monitoringFreshness(monitoring, now);
   const services = monitoring?.summary.dashboard;
-  const serviceHealthy = services?.filter(item => item.state === "WITHIN_CONFIGURED_THRESHOLDS").length;
+  const serviceHealthy = services?.filter(item => item.state === "WITHIN_CONFIGURED_THRESHOLDS").length ?? 0;
+  const serviceAttention = services?.filter(item => item.state === "ATTENTION").length ?? 0;
+  const serviceUnknown = (services?.length ?? 0) - serviceHealthy - serviceAttention;
+  const healthPercent = services?.length ? Math.round(100 * serviceHealthy / services.length) : null;
+  const healthStops = services?.length ? [100 * serviceHealthy / services.length,
+    100 * (serviceHealthy + serviceAttention) / services.length] : null;
+  const hasLatencyHistory = history?.data?.observations.some(item => item.summary.dashboard?.length);
   const health = snapshotState(data, now);
   const rows = incidents && activeIncidents(incidents, query, status, period, now);
+  const visibleRows = showAllRows ? rows : rows?.slice(0, 3);
   const targets = incidents && affectedTargets(incidents);
-  const activeRecent = incidents && activeIncidents(incidents, "", "ALL");
-  const investigating = incidents?.filter(item => item.status_projection === "INVESTIGATING").length;
-  const monitorNote = !data ? "Not loaded" : data.monitoringState === "empty" ? "No recorded observation for this source" : data.monitoringState === "unavailable" ? "Monitoring unavailable" : "Recorded observation";
-  const queueWarning = queue && (queue.aged_active_incidents + queue.aged_pending_approvals + queue.aged_pending_outbox + queue.aged_unresolved_effects + queue.experience_dead_letters_unreviewed > 0);
+  const activity = incidents?.slice(0, 4);
+  const selected = authenticated ? investigation : null;
+  const timeline = selected?.steps.slice(-3);
+  const queueWarnings = queue && queue.aged_active_incidents + queue.aged_pending_approvals + queue.aged_pending_outbox
+    + queue.aged_unresolved_effects + queue.experience_dead_letters_unreviewed;
+  const stateText = !authenticated ? "Access required" : refreshing ? "Refreshing" : health === "current" ? "Current snapshot" :
+    health === "partial" ? "Partial snapshot" : health === "stale" ? "Stale snapshot" : "Snapshot unavailable";
+  const snapshotTitle = data ? "Fetched " + new Date(data.receivedAt).toLocaleString() + " · Polls every minute" : stateText;
   function showApprovals() {
-    setQuery(""); setPeriod("all"); setStatus("AWAITING_APPROVAL");
+    setQuery("");
+    setPeriod("all");
+    setStatus("AWAITING_APPROVAL");
     resultsRef.current?.focus();
-    resultsRef.current?.scrollIntoView({ block: "start" });
   }
   function changeSource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (validSource(draft)) { setSource(draft); setRevision(value => value + 1); }
   }
-  return <section id="operations-overview" tabIndex={-1} className="operations-overview" aria-label="Operations overview">
-    <div className="overview-toolbar">
-      <div><strong>Tenant operations</strong><p role="status">{!authenticated ? "Not signed in" : refreshing ? "Refreshing" : health === "current" ? "Current snapshot" : health === "partial" ? "Partial snapshot" : health === "stale" ? "Stale snapshot" : "Snapshot unavailable"} · {data ? `Fetched ${new Date(data.receivedAt).toLocaleString()}` : "No current snapshot"} · polls every minute</p></div>
-      <div className="overview-actions"><button type="button" disabled={!authenticated || refreshing} onClick={() => setRevision(value => value + 1)}>Refresh</button><a className="overview-primary" href="#workspace-access">Investigate incident</a></div>
-    </div>
-    {!authenticated && <p className="overview-warning">Sign in or enter credentials in <a href="#workspace-access">incident access</a>. No tenant data is displayed.</p>}
-    {current?.error && <p role="alert" className="overview-warning">Snapshot request unavailable. Refresh to retry.</p>}
-    <div className="overview-grid overview-kpis" aria-label="Operations indicators">
-      <article className="overview-card overview-red"><h2>Active incidents</h2><strong className="overview-number">{number(queue?.active_incidents)}</strong><p>Tenant queue count</p></article>
-      <article className="overview-card overview-green"><h2>Service health</h2><strong className="overview-number">{services ? `${serviceHealthy}/${services.length}` : "—"}</strong><p>{services ? `Within configured thresholds · observation ${freshness}` : "Health inventory not available"}</p></article>
-      <article className="overview-card overview-blue"><h2>Investigating</h2><strong className="overview-number">{number(investigating)}</strong><p>Within latest 50 incidents</p></article>
-      <article className="overview-card overview-gold"><h2>Pending approvals</h2><strong className="overview-number">{number(queue?.pending_approvals)}</strong><button type="button" disabled={!incidents} onClick={showApprovals}>Find recent pending approvals</button></article>
-    </div>
-    <div className="overview-grid overview-telemetry">
-      <article className="overview-card"><h2>Service latency</h2>{history?.data ? <MetricHistory history={history.data} kind="latency" /> : <p>Recorded latency history unavailable or loading.</p>}<a href="#queue-health">Monitoring evidence</a></article>
-      <article className="overview-card"><h2>Error rate</h2>{history?.data ? <MetricHistory history={history.data} kind="error" /> : <p>Recorded error ratio history unavailable or loading.</p>}</article>
-      <article className="overview-card"><h2>Service health</h2><p>{monitorNote}. {freshness && `Observation ${freshness}.`}</p><p>{monitoring ? `${monitoring.summary.firing} firing alerts · ${monitoring.summary.breached} breached signals` : "No health measurement"}</p>{monitoring && <dl className="overview-signals"><div><dt>Firing alerts</dt><dd>{number(monitoring.summary.firing)}</dd></div><div><dt>Pending alerts</dt><dd>{number(monitoring.summary.pending)}</dd></div><div><dt>Unmatched alerts</dt><dd>{number(monitoring.summary.unmatched)}</dd></div><div><dt>Breached signals</dt><dd>{number(monitoring.summary.breached)}</dd></div><div><dt>Incomplete signals</dt><dd>{number(monitoring.summary.incomplete)}</dd></div></dl>}{services ? <RegionStatus services={services} /> : <p>No approved regional service inventory available.</p>}</article>
-    </div>
-    <article className="overview-card">
-      <div className="overview-card-heading"><h2>Recorded monitoring history</h2><label>Monitoring window <select disabled={!authenticated} value={historyWindow}
-        onChange={event => { const value = monitoringWindows.find(item => item === event.target.value); if (value) setHistoryWindow(value); }}>
-        <option value="1h">Last hour</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option>
-      </select></label></div>
-      <p>Approved source: {source}. Stored observations, not continuous measurements; configured metrics appear above.</p>
-      {!authenticated ? <p>Sign in to inspect monitoring history.</p> : history?.failed ? <p role="alert">Monitoring history unavailable. Refresh to retry.</p>
-        : history?.data ? <><p>Window ended {new Date(history.data.end_at).toLocaleString()}{now - Date.parse(history.data.end_at) > 90000 || Date.parse(history.data.end_at) - now > 30000 ? " · stale or clock mismatch" : ""}.</p><RecordedHistory history={history.data} /></> : <p role="status">Loading recorded history…</p>}
-    </article>
-    <article className="overview-card"><h2>Configured service inventory</h2>{services ? <><p>Observation {freshness}. Anonymous slots are local to the approved configuration.</p><ServiceInventory services={services} /></> : <p>No configured service projection in the latest observation.</p>}</article>
-    <article className="overview-card"><h2>Service SLO and error budget</h2>{services ? <><p>Observation {freshness}.</p><SloSummary services={services} /></> : <p>No recorded SLO projection.</p>}</article>
-    <div className="overview-grid overview-middle">
-      <article className="overview-card"><div className="overview-card-heading"><h2 ref={resultsRef} tabIndex={-1}>Active incidents</h2><a href="#recent-incidents">View register</a></div>
-        <p>Active subset of the latest 50 tenant records; not the full incident inventory.</p>
-        <div className="overview-filters"><label>Search recent incidents<input ref={searchRef} disabled={!authenticated} value={query} maxLength={256} onChange={e => setQuery(e.target.value)} placeholder="Target or incident ID" aria-keyshortcuts="Control+k Meta+k" /></label><label>Status<select value={status} onChange={e => setStatus(e.target.value)}>{filters.map(item => <option key={item} value={item}>{item === "ALL" ? "All active" : label(item)}</option>)}</select></label><label>Created within<select value={period} onChange={e => { const value = incidentWindows.find(item => item === e.target.value); if (value) setPeriod(value); }}><option value="all">All recent records</option><option value="1h">Last hour</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option></select></label></div>
-        {!rows ? <p>Incident register unavailable or not loaded.</p> : rows.length === 0 ? <p>No matching active records.</p> : <div className="overview-table" tabIndex={0} role="region" aria-label="Active incident results"><table><thead><tr><th scope="col">Target / ID</th><th scope="col">Status</th><th scope="col">Created</th></tr></thead><tbody>{rows.map(item => <tr key={item.id}><td><button className="overview-incident" type="button" onClick={() => { window.location.hash = "incident-snapshot"; chooseIncident(item); }}>{item.target_id}<small>{item.id}</small></button></td><td><span className="overview-status">{label(item.status_projection)}</span></td><td>{new Date(item.created_at).toLocaleString()}</td></tr>)}</tbody></table></div>}
-        {activeRecent && <p role="status">{activeRecent.length} active recent records · {rows?.length ?? 0} matching. Time filter applies to creation date, not tenant totals.</p>}
-      </article>
-      <article className="overview-card"><h2>AI investigation</h2><p>Recorded evidence and assessment, not estimated progress.</p>{authenticated && investigation ? <><strong>{investigation.incident.target_id}</strong><p>{investigation.steps.length} recorded steps · {investigation.probe_budget.used}/{investigation.probe_budget.limit} probes used</p><p>{investigation.steps_truncated ? "Step list truncated" : investigation.latest_assessment ? label(investigation.latest_assessment.outcome) : "No assessment recorded"}</p><a href="#incident-evidence">Inspect evidence and traces</a></> : <p>No selected investigation. Choose an incident to inspect its evidence.</p>}<h3>Operational monitoring</h3><form onSubmit={changeSource} className="overview-source"><label>Approved source ID<input value={draft} maxLength={64} onChange={e => setDraft(e.target.value)} /></label><button disabled={!authenticated || !validSource(draft)} type="submit">Load</button></form>{monitoring && <><p>Observed {new Date(monitoring.observed_at).toLocaleString()} · {freshness}</p><p>{label(monitoring.summary.decision)} · {label(monitoring.summary.status)}</p><p>{monitoring.summary.telemetry_complete ? "Configured telemetry available" : "Partial telemetry"}</p></>}</article>
-    </div>
-    <div className="overview-grid overview-bottom">
-      <article className="overview-card"><h2>SLOs &amp; reliability</h2><p>Configured availability and SLO burn rates are shown in the service sections above.</p>{queue && <dl className="overview-signals"><div><dt>Aged incidents</dt><dd>{number(queue.aged_active_incidents)}</dd></div><div><dt>Aged approvals</dt><dd>{number(queue.aged_pending_approvals)}</dd></div><div><dt>Aged outbox</dt><dd>{number(queue.aged_pending_outbox)}</dd></div><div><dt>Aged effects</dt><dd>{number(queue.aged_unresolved_effects)}</dd></div><div><dt>Unreviewed dead letters</dt><dd>{number(queue.experience_dead_letters_unreviewed)}</dd></div></dl>}<p>{queueWarning ? "Durable backlog requires review." : queue ? "No aged queue warnings reported; not a service health claim." : "Queue snapshot unavailable."}</p><a href="#queue-health">Inspect queue health</a></article>
-      <article className="overview-card"><h2>Anomaly detection</h2><strong className="overview-number">—</strong><p>Historical anomaly reports are not published to this API. Breached threshold signals are not anomaly counts.</p></article>
-      <article className="overview-card"><h2>Recovery suggestion</h2><p>Simulator plans require evidence and authorized human review. No model confidence percentage is available.</p><a className="overview-primary" href="#incident-snapshot">Review recovery plan</a></article>
-      <article className="overview-card"><h2>Top affected targets</h2><p>Active incidents within recent records, not measured impact. Bar scale is the total active recent records.</p>{targets?.length ? <ul className="overview-targets">{targets.map(item => <li key={item.target}><div className="overview-target-label"><span>{item.target}</span><strong>{item.incidents}</strong></div><meter min={0} max={Math.max(1, activeRecent?.length ?? 0)} value={item.incidents} aria-label={`${item.target}: active recent incidents`} /></li>)}</ul> : <p>{targets ? "No active targets in recent records." : "Target data unavailable."}</p>}</article>
-    </div>
-    <p className="overview-foot">Separate API reads may reflect different instants. Simulator recovery only. No global operational, model-quality, or production-health claim.</p>
-  </section>;
+  function openIncident(incident: Incident) {
+    window.location.hash = "incident-snapshot";
+    chooseIncident(incident);
+  }
+
+  return <div className={"ov-shell" + (collapsed ? " ov-shell-collapsed" : "")}>
+    <OverviewLighting />
+    <a className="skip-link ov-skip" href="#operations-overview">Skip to operations overview</a>
+    <aside className="ov-rail">
+      <div className="ov-brand-row"><a href="#operations-overview" className="ov-brand" aria-label="OpsBlaze overview">
+        <OverviewFlame /><span>Ops<span>Blaze</span></span>
+      </a><button className="ov-icon-button ov-collapse" type="button" aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+        aria-expanded={!collapsed} aria-controls="overview-navigation" onClick={() => setCollapsed(value => !value)}><OverviewIcon name="collapse" /></button></div>
+      <nav id="overview-navigation" aria-label="Workbench sections">
+        <a href="#operations-overview" aria-current="location"><OverviewIcon name="home" /><span>Overview</span></a>
+        <a href="#incident-snapshot"><OverviewIcon name="pulse" /><span>Incidents</span>{queue && queue.active_incidents > 0 && <strong className="ov-nav-count" aria-hidden="true">{queue.active_incidents}</strong>}</a>
+        <a href="#incident-evidence"><OverviewIcon name="trace" /><span>Evidence and trace</span></a>
+        <a href="#queue-health"><OverviewIcon name="chart" /><span>Queue health</span></a>
+        <button type="button" onClick={showApprovals} disabled={!incidents}><OverviewIcon name="shield" /><span>Pending approvals</span>{queue && queue.pending_approvals > 0 && <strong className="ov-nav-count ov-nav-count-orange" aria-hidden="true">{queue.pending_approvals}</strong>}</button>
+        <a href="#experience-review"><OverviewIcon name="memory" /><span>Experience review</span></a>
+        <a href="#replay-lab"><OverviewIcon name="repeat" /><span>Replay lab</span></a>
+        <a href="#recent-incidents"><OverviewIcon name="files" /><span>Recent incidents</span></a>
+      </nav>
+      <section className="ov-panel ov-agent" aria-label="Simulator workload">
+        <Heading icon="spark" title="AI Agent">Simulator recovery only</Heading>
+        <dl className="ov-lines">
+          <div><dt>Investigating</dt><dd>{number(data ? investigatingCount(data) : undefined)}</dd></div>
+          <div><dt>Pending outbox</dt><dd>{number(queue?.pending_outbox)}</dd></div>
+          <div><dt>Unresolved effects</dt><dd>{number(queue?.unresolved_effects)}</dd></div>
+        </dl>
+      </section>
+    </aside>
+
+    <main className="ov-main"><section id="operations-overview" tabIndex={-1} className="operations-overview" aria-label="Operations overview">
+      <div className="ov-top">
+        <div className="ov-search">
+          <OverviewIcon name="search" /><label className="sr-only" htmlFor="overview-search">Search recent incidents</label>
+          <input id="overview-search" ref={searchRef} disabled={!authenticated} value={query} type="search" maxLength={256}
+            onChange={e => setQuery(e.target.value)} placeholder="Search incidents by target or ID…" aria-keyshortcuts="Control+k Meta+k" />
+          <kbd aria-hidden="true">Ctrl K</kbd>
+        </div>
+        <div className="ov-top-actions">
+          <span className="ov-health-pill" data-state={authenticated ? health : "unavailable"} title={snapshotTitle}><i />{stateText}</span>
+          <button className="ov-icon-button" type="button" title="Refresh snapshot" aria-label="Refresh snapshot"
+            disabled={!authenticated || refreshing} onClick={() => setRevision(value => value + 1)}><OverviewIcon name="repeat" /></button>
+          <a className="ov-account" href="#workspace-access" aria-label={authenticated && tenant ? "Workspace access for " + tenant : "Workspace access"}><span className="ov-avatar"><OverviewIcon name="person" /></span><span>{authenticated ? tenant || "Tenant access" : "Workspace access"}</span></a>
+        </div>
+      </div>
+      <header className="ov-header">
+        <div><span className="ov-eyebrow">Operations</span><h1 id="ov-title">Operations Overview</h1>
+          <p>Incident investigation, controlled recovery and operational intelligence.</p></div>
+        <div className="ov-head-actions"><span className="ov-filter-pill" role="status" title={snapshotTitle}><i />{authenticated ? refreshing ? "Refreshing" : data && <span>Fetched {new Date(data.receivedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> : "Offline"}</span>
+          <label className="ov-period"><OverviewIcon name="calendar" /><span className="sr-only">Created within</span>
+            <select value={period} onChange={e => { const value = incidentWindows.find(item => item === e.target.value); if (value) setPeriod(value); }}>
+              <option value="all">All recent</option><option value="1h">Last 1 hour</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option>
+            </select>
+          </label><a className="ov-primary" href="#workspace-access"><OverviewIcon name="spark" />Investigate Incident</a>
+        </div>
+      </header>
+      {current?.error && <p role="alert" className="ov-notice">Snapshot unavailable. Use Refresh snapshot to retry.</p>}
+      <div className="ov-kpis" aria-label="Operations indicators">
+        <Metric tone="red" icon="alert" title="Active Incidents" value={queue?.active_incidents} samples={current?.samples.map(s => s.active)}>Tenant queue</Metric>
+        <Metric tone="green" icon="check" title="Healthy Services" value={services?.length ? serviceHealthy + " / " + services.length : undefined}>
+          {services?.length ? "Within configured thresholds · " + freshness : "Inventory unavailable"}
+        </Metric>
+        <Metric tone="blue" icon="spark" title="Investigating" value={data ? investigatingCount(data) : undefined} samples={current?.samples.map(s => s.investigating)}>Latest 50 records</Metric>
+        <Metric tone="gold" icon="timer" title="Pending Approvals" value={queue?.pending_approvals} samples={current?.samples.map(s => s.approvals)}>
+          <button className="ov-text-button" type="button" onClick={showApprovals} disabled={!incidents}>Filter incidents</button>
+        </Metric>
+      </div>
+
+      <div className="ov-telemetry">
+        <article className="ov-panel ov-latency">
+          <div className="ov-between"><Heading icon="pulse" title="Service Latency">Recorded latency percentiles by service</Heading><a className="ov-control" href="#queue-health">Queue health <OverviewIcon name="arrow" /></a></div>
+          {hasLatencyHistory && history?.data ? <MetricHistory history={history.data} kind="latency" /> : <div className="ov-plot" role="img" aria-label="Historical service latency telemetry is unavailable">
+            <div className="ov-plot-scale" aria-hidden="true"><span>400 ms</span><span>300 ms</span><span>200 ms</span><span>100 ms</span><span>0 ms</span></div>
+            <div className="ov-plot-grid"><p>Latency history unavailable</p></div>
+          </div>}
+        </article>
+        <article className="ov-panel ov-service">
+          <Heading icon="layers" title="Service Health" />
+          <div className="ov-health-body">
+            <div className="ov-donut" data-measured={healthStops !== null} style={healthStops ? {
+              "--ov-healthy-stop": healthStops[0] + "%", "--ov-attention-stop": healthStops[1] + "%",
+            } as CSSProperties : undefined}>
+              <strong>{healthPercent === null ? "—" : healthPercent + "%"}</strong><span>{healthPercent === null ? "Health inventory" : "Within thresholds"}</span>
+            </div>
+            {services?.length ? <dl className="ov-lines ov-legend ov-health-legend">
+              <div><dt><i />Within limits</dt><dd>{number(serviceHealthy)}</dd></div>
+              <div><dt><i />Attention</dt><dd>{number(serviceAttention)}</dd></div>
+              <div><dt><i />Unknown</dt><dd>{number(serviceUnknown)}</dd></div>
+            </dl> : <dl className="ov-lines ov-legend">
+              <div><dt><i />Firing alerts</dt><dd>{number(monitoring?.summary.firing)}</dd></div>
+              <div><dt><i />Pending alerts</dt><dd>{number(monitoring?.summary.pending)}</dd></div>
+              <div><dt><i />Unmatched</dt><dd>{number(monitoring?.summary.unmatched)}</dd></div>
+            </dl>}
+          </div>
+        </article>
+        <article className="ov-panel ov-activity">
+          <Heading icon="bolt" title="Operational Activity">Recent incident admissions</Heading>
+          {activity?.length ? <ul className="ov-timeline">{activity.map((item, index) => <li key={item.id} data-index={index}>
+            <button type="button" onClick={() => openIncident(item)} title={item.target_id}>{item.target_id}</button>
+            <time dateTime={item.created_at} title={new Date(item.created_at).toLocaleString()}>{relativeTime(item.created_at, now)}</time>
+          </li>)}</ul> : <p className="ov-empty">{activity ? "No recent incident activity." : "Recent activity unavailable."}</p>}
+        </article>
+      </div>
+
+      <div className="ov-lower">
+        <article className="ov-panel ov-incidents">
+          <div className="ov-between">
+            <div className="ov-panel-title"><OverviewIcon name="layers" /><div><h2 ref={resultsRef} tabIndex={-1}>Active Incidents</h2><p>Active incidents in the latest 50 tenant records</p></div></div>
+            <div className="ov-table-actions">
+              <button className="ov-control" data-selected={status === "ALL"} type="button" onClick={() => setStatus("ALL")}>All{rows && status === "ALL" ? " (" + rows.length + ")" : ""}</button>
+              <label><span className="sr-only">Status</span><select value={status} onChange={e => setStatus(e.target.value)}>
+                {filters.map(item => <option key={item} value={item}>{item === "ALL" ? "All statuses" : label(item)}</option>)}
+              </select></label>
+              <a className="ov-control" href="#recent-incidents">View All <OverviewIcon name="arrow" /></a>
+            </div>
+          </div>
+          <div id="overview-incident-results" className="ov-table" role="region" tabIndex={0} aria-label="Active incident results">
+            <table><thead><tr><th scope="col">ID</th><th scope="col">Incident target</th><th scope="col">Status</th><th scope="col">Duration</th><th scope="col"><span className="sr-only">Details</span></th></tr></thead>
+              <tbody>{visibleRows?.length ? visibleRows.map(item => <tr key={item.id}>
+                <td><button className="ov-text-button" type="button" title={item.id} aria-label={"Open incident " + item.id} onClick={() => openIncident(item)}>{item.id.slice(0, 8).toUpperCase()}</button></td>
+                <td><strong title={item.target_id}>{item.target_id}</strong></td><td><span className="ov-status-chip" data-status={item.status_projection}><i />{label(item.status_projection)}</span></td>
+                <td><time dateTime={item.created_at} title={new Date(item.created_at).toLocaleString()}>{relativeTime(item.created_at, now)}</time></td>
+                <td><button className="ov-text-button" aria-label={"Inspect " + item.target_id + " " + item.id} type="button" onClick={() => openIncident(item)}><OverviewIcon name="arrow" /></button></td>
+              </tr>) : <tr><td colSpan={5} className="ov-table-empty">{!authenticated ? <a href="#workspace-access">Set up workspace access to load incidents</a> :
+                rows ? "No matching active records." : "Incident register unavailable."}</td></tr>}</tbody>
+            </table>
+          </div>
+          {rows && rows.length > 3 && <button className="ov-text-button ov-show-incidents" type="button" aria-expanded={showAllRows}
+            aria-controls="overview-incident-results" onClick={() => setShowAllRows(value => !value)}>
+            {showAllRows ? "Show fewer incidents" : "Show all " + rows.length + " matching incidents"}
+          </button>}
+          {rows && <p className="sr-only" role="status">{rows.length} matching active incidents</p>}
+        </article>
+
+        <article className="ov-panel ov-investigation">
+          <Heading icon="spark" title="AI Investigation">Recorded evidence, assessments and probe budget</Heading>
+          <div className="ov-inv-summary"><OverviewIcon name="layers" /><div><strong>{selected ? selected.incident.target_id : "No selected investigation"}</strong>
+            <p>{selected ? label(selected.incident.status_projection) : "Choose an incident to inspect its evidence."}</p></div>
+            {selected && <span>{selected.probe_budget.used}/{selected.probe_budget.limit}</span>}
+          </div>
+          {selected ? <ul className="ov-step-list">
+            {timeline?.map(step => <li key={step.step_no}><i /><span>{label(step.decision)}</span><small>Step {step.step_no}</small></li>)}
+            <li><i /><span>Latest assessment</span><small>{selected.latest_assessment ? label(selected.latest_assessment.outcome) : "Unavailable"}</small></li>
+            <li><i /><span>Effect receipt</span><small>{selected.latest_effect_state ? label(selected.latest_effect_state) : "None recorded"}</small></li>
+          </ul> : <ul className="ov-step-list ov-step-idle">
+            <li><i /><span>Evidence collection</span><small>No selection</small></li>
+            <li><i /><span>Telemetry correlation</span><small>No selection</small></li>
+            <li><i /><span>Decision assessment</span><small>No selection</small></li>
+          </ul>}
+          <div className="ov-inv-footer">{selected && <a className="ov-control" href="#incident-evidence">Inspect evidence <OverviewIcon name="arrow" /></a>}
+            <details className="ov-details"><summary>Monitoring source</summary>
+              <form className="ov-source" onSubmit={changeSource}><label>Approved source ID<input value={draft} maxLength={64} onChange={e => setDraft(e.target.value)} /></label><button className="ov-control" disabled={!authenticated || !validSource(draft)} type="submit">Load</button></form>
+              <p>{monitoring ? label(monitoring.summary.decision) + " · " + freshness + " · " + (monitoring.summary.telemetry_complete ? "Telemetry complete" : "Partial telemetry")
+                : data?.monitoringState === "empty" ? "No observation for this source." : "Monitoring data unavailable."}</p>
+              {monitoring && <p>Observed {new Date(monitoring.observed_at).toLocaleString()} · {label(monitoring.summary.status)}</p>}
+            </details>
+          </div>
+        </article>
+
+        <div className="ov-bottom">
+          <article className="ov-panel ov-bottom-card"><Heading icon="target" title="SLOs &amp; Reliability">Service objectives and queue age</Heading>
+            <div className="ov-bottom-value"><strong>{number(queueWarnings)}</strong><span>Aged queue items</span></div>
+            <details className="ov-details ov-backlog"><summary>Queue and affected targets</summary>
+              {queue && <dl className="ov-lines"><div><dt>Aged incidents</dt><dd>{queue.aged_active_incidents}</dd></div><div><dt>Aged approvals</dt><dd>{queue.aged_pending_approvals}</dd></div>
+                <div><dt>Aged outbox</dt><dd>{queue.aged_pending_outbox}</dd></div><div><dt>Aged effects</dt><dd>{queue.aged_unresolved_effects}</dd></div><div><dt>Unreviewed dead letters</dt><dd>{queue.experience_dead_letters_unreviewed}</dd></div></dl>}
+              {targets?.length ? <ul className="ov-targets">{targets.map(item => <li key={item.target}><span>{item.target}</span><strong>{item.incidents}</strong></li>)}</ul> : <p>{targets ? "No active targets in recent records." : "Target data unavailable."}</p>}
+              <a href="#queue-health">Inspect queue health</a>
+            </details>
+          </article>
+          <article className="ov-panel ov-bottom-card"><Heading icon="anomaly" title="Anomaly Detection">Configured threshold signals</Heading>
+            <div className="ov-bottom-value"><strong>{number(monitoring?.summary.breached)}</strong><span>Breached signals</span></div>
+            {monitoring && <p className="ov-bottom-note">{monitoring.summary.incomplete} incomplete · {freshness}</p>}
+          </article>
+          <article className="ov-panel ov-bottom-card ov-recovery"><Heading icon="bolt" title="Recovery Suggestion" />
+            <p>{selected ? "Review the simulator plan for " + selected.incident.target_id + "." : "Select an incident to review recovery."}</p>
+            <div className="ov-between"><span className="ov-safety-tag"><OverviewIcon name="shield" />Approval required</span>
+              <a className="ov-primary" href="#incident-snapshot">Review recovery plan <OverviewIcon name="arrow" /></a></div>
+          </article>
+        </div>
+      </div>
+      {authenticated && <details className="ov-panel ov-monitoring-details">
+        <summary>Monitoring history and service inventory</summary>
+        <label className="ov-history-window">Monitoring window <select value={historyWindow}
+          onChange={event => { const value = monitoringWindows.find(item => item === event.target.value); if (value) setHistoryWindow(value); }}>
+          <option value="1h">Last hour</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option>
+        </select></label>
+        <p>Approved source {source}{freshness ? " · Observation " + freshness : ""}.</p>
+        {history?.failed ? <p role="alert">Monitoring history unavailable. Refresh to retry.</p>
+          : history?.data ? <><p>Window ended {new Date(history.data.end_at).toLocaleString()}{now - Date.parse(history.data.end_at) > 90000 || Date.parse(history.data.end_at) - now > 30000 ? " · stale or clock mismatch" : ""}.</p>
+            <RecordedHistory history={history.data} /><h3>Error ratio</h3><MetricHistory history={history.data} kind="error" /></>
+            : <p role="status">Loading recorded history…</p>}
+        {services?.length ? <><h3>Configured service inventory</h3><ServiceInventory services={services} />
+          <h3>Regional service status</h3><RegionStatus services={services} />
+          <h3>Service SLO and error budget</h3><SloSummary services={services} /></> : <p>No configured service inventory or SLO observation.</p>}
+      </details>}
+    </section></main>
+  </div>;
 }

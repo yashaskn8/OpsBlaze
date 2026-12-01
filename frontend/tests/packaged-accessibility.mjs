@@ -83,13 +83,14 @@ try {
     await page.getByText("Obtain an independent read-only observation", { exact: true }).waitFor();
     await page.reload();
     await page.getByLabel("Local API token").fill(operator);
-    await page.getByRole("button", { name: "Load from server" }).press("Enter");
-    await page.getByRole("button", { name: new RegExp(target) }).press("Enter");
+    const register = page.locator("#recent-incidents");
+    await register.getByRole("button", { name: "Load from server" }).press("Enter");
+    await register.getByRole("button", { name: new RegExp(target) }).press("Enter");
     await page.getByText("low confidence", { exact: true }).waitFor();
     await page.getByText("Obtain an independent read-only observation", { exact: true }).waitFor();
     console.log(`${width}px operator handoff: reason and read-only guidance survive reload`);
-    await page.getByRole("button", { name: "Load from server" }).press("Enter");
-    await page.getByRole("button", { name: /citation-fixture/ }).press("Enter");
+    await register.getByRole("button", { name: "Load from server" }).press("Enter");
+    await register.getByRole("button", { name: /citation-fixture/ }).press("Enter");
     const hypotheses = page.getByRole("list", { name: "Competing hypotheses", exact: true });
     await hypotheses.waitFor();
     assert.match(await hypotheses.innerText(), /No simulator fault observed · supported/);
@@ -116,6 +117,51 @@ try {
         await overview.getByText("No matching active records.", { exact: true }).waitFor();
         await overview.getByLabel("Search recent incidents").fill("");
         assert.ok(await overview.getByRole("link", { name: "Review recovery plan" }).isVisible());
+        for (const [desktopWidth, height] of [[1024, 768], [1280, 720], [1440, 900], [1533, 730], [1672, 941], [1920, 1080]]) {
+          await page.setViewportSize({ width: desktopWidth, height });
+          const clipped = await overview.evaluate(element => {
+            const edge = document.documentElement.clientWidth;
+            return [...element.querySelectorAll(".ov-top-actions, .ov-head-actions, .ov-panel, .ov-legend, .ov-table")]
+              .filter(panel => {
+                const { left, right } = panel.getBoundingClientRect();
+                return left < 0 || right > edge + 1 || panel.scrollWidth > panel.clientWidth + 1;
+              }).map(panel => panel.className);
+          });
+          assert.deepEqual(clipped, [], `dashboard content extends beyond the viewport at ${desktopWidth}px`);
+        }
+        if (width === 1280) {
+          await page.setViewportSize({ width: 1533, height: 730 });
+          for (let index = 0; index < 4; index += 1) {
+            const extra = await context.request.post(origin + "/v1/incidents", {
+              headers: { "X-Tenant-Id": "demo", "X-OpsBlaze-Token": operator, "Idempotency-Key": `dashboard-scroll-${index}` },
+              data: { target_id: `dashboard-scroll-${index}` },
+            });
+            assert.equal(extra.status(), 202);
+          }
+          await overview.getByRole("button", { name: "Refresh snapshot" }).press("Enter");
+          const showRows = overview.getByRole("button", { name: /Show all .* matching incidents/ });
+          await showRows.press("Enter");
+          const table = overview.getByRole("region", { name: "Active incident results" });
+          assert.ok(await table.getByRole("row").count() >= 5);
+          assert.equal(await table.evaluate(el => el.scrollHeight === el.clientHeight), true);
+          await overview.focus();
+          await page.keyboard.press("End");
+          await page.waitForFunction(() => window.scrollY > 0 &&
+            window.scrollY + document.documentElement.clientHeight >= document.documentElement.scrollHeight - 2);
+          assert.equal(await overview.getByRole("link", { name: "Review recovery plan" }).evaluate(el => {
+            const { bottom, top } = el.getBoundingClientRect();
+            return top >= 0 && bottom <= document.documentElement.clientHeight;
+          }), true, "the recovery action must be reachable at the bottom of the document");
+          await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+          await page.waitForFunction(() => window.scrollY <= 1);
+          await page.mouse.move(750, 620);
+          await page.mouse.wheel(0, 1600);
+          await page.waitForFunction(() => window.scrollY > 0 &&
+            window.scrollY + document.documentElement.clientHeight >= document.documentElement.scrollHeight - 2);
+          await overview.getByRole("button", { name: "Show fewer incidents" }).press("Enter");
+          console.log("1533x730 Overview: keyboard and wheel reached the bottom with expanded incident rows");
+        }
+        await page.setViewportSize({ width, height: 900 });
       }
       assert.equal(await page.getByText("Simulator recovery only", { exact: true }).isVisible(), true, title);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), title);
