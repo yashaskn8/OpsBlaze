@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, parseIncidents, parseQueue, queueKeys } from "../src/overview.ts";
+import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, parseIncidents, parseQueue, queueKeys, snapshotState } from "../src/overview.ts";
 import { workspaceLocation } from "../src/workspacePaths.ts";
 
 const id = n => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
@@ -49,4 +49,26 @@ test("aborted requests cannot return a snapshot",async t=>{
   t.mock.method(globalThis,"fetch",async()=>Response.json([]));
   const controller=new AbortController(); controller.abort();
   await assert.rejects(loadOverview({},"monitor",controller.signal),/cancelled/);
+});
+
+test("incident time windows include exact boundaries, reject future dates and compose with search", () => {
+  const now = Date.parse("2026-12-01T00:00:00Z");
+  const at = (n, age, target = "db", status = "INVESTIGATING") => ({ ...incident(n, target, status), created_at: new Date(now-age).toISOString() });
+  const items = [at(1, 0), at(2, 3600000), at(3, 3600001), at(4, -1), at(5, 86400001), at(6, 10, "other"), at(7, 0, "db", "VERIFIED")];
+  assert.deepEqual(activeIncidents(items, "DB", "ALL", "1h", now).map(x=>x.id), [id(1),id(2)]);
+  assert.deepEqual(activeIncidents(items, "DB", "ALL", "24h", now).map(x=>x.id), [id(1),id(2),id(3)]);
+  assert.deepEqual(activeIncidents(items, "DB", "ALL", "7d", now).map(x=>x.id), [id(1),id(2),id(3),id(5)]);
+  assert.deepEqual(activeIncidents(items, "DB", "ALL", "1h", NaN), []);
+});
+test("snapshot status distinguishes fresh data, partial reads, stale clocks and complete failures", () => {
+  const now = Date.parse(monitor().observed_at);
+  const data = {queue:queue(),incidents:[],monitoring:monitor(),monitoringState:"available",receivedAt:now};
+  assert.equal(snapshotState(data,now),"current");
+  assert.equal(snapshotState({...data,queue:null},now),"partial");
+  assert.equal(snapshotState({...data,monitoring:null,monitoringState:"empty"},now),"partial");
+  assert.equal(snapshotState(data,now+90001),"stale");
+  assert.equal(snapshotState(data,now-30001),"stale");
+  assert.equal(snapshotState({...data,monitoring:{...monitor(),observed_at:new Date(now-300001).toISOString()}},now),"stale");
+  assert.equal(snapshotState({...data,queue:null,incidents:null,monitoring:null},now),"unavailable");
+  assert.equal(snapshotState(null,now),"unavailable");
 });
