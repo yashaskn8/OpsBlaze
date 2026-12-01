@@ -1,25 +1,15 @@
 import { useEffect, useState } from "react";
-import { workspaceLocation, type WorkspaceId } from "./workspacePaths";
-
-const workspaces: Record<WorkspaceId, { label: string; title: string; description: string }> = {
-  "operations-overview": { label: "Overview", title: "Operations Overview", description: "Tenant-scoped incident investigation, controlled recovery and operational intelligence." },
-  "incident-snapshot": { label: "Incidents", title: "Incident operations", description: "Admit incidents, inspect investigations, and review simulator recovery." },
-  "incident-evidence": { label: "Evidence and trace", title: "Evidence and trace", description: "Follow the selected incident from source evidence to durable effects." },
-  "queue-health": { label: "Queue health", title: "Queue health", description: "Inspect tenant-scoped backlog, age, and unresolved effects." },
-  "experience-review": { label: "Experience review", title: "Experience review", description: "Inspect failed experience projections and record authorized follow-up." },
-  "replay-lab": { label: "Replay lab", title: "Replay lab", description: "Compare two deterministic strategies on the same simulator fixture." },
-};
+import { primaryWorkspaces, workspaces, workspaceLocation, type WorkspaceId } from "./workspacePaths";
+import { OverviewFlame, OverviewIcon } from "./overviewArt";
 
 export function useWorkspace() {
   const [hash, setHash] = useState(() => window.location.hash);
   const { workspace, target } = workspaceLocation(hash);
-
   useEffect(() => {
     const update = () => setHash(window.location.hash);
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
-
   useEffect(() => {
     if (!target) return;
     const section = document.getElementById(target);
@@ -31,40 +21,32 @@ export function useWorkspace() {
     }
     section.scrollIntoView({ block: "start" });
   }, [target, workspace]);
-
-  return { ...workspaces[workspace], id: workspace };
+  return workspaces.find(item => item.id === workspace) ?? primaryWorkspaces[1];
 }
 
-export function WorkbenchNavigation({ active }: { active: string }) {
+export function WorkspaceLinks({active,incidentCount,approvalCount}:{
+  active:WorkspaceId;incidentCount?:number;approvalCount?:number;
+}) {
+  return <>{primaryWorkspaces.map(item => {
+    const count = item.id === "incident-snapshot" ? incidentCount : item.id === "approvals" ? approvalCount : undefined;
+    return <a key={item.id} href={"#"+item.id} aria-current={active===item.id?"location":undefined}>
+      <OverviewIcon name={item.icon}/><span>{item.label}</span>
+      {typeof count==="number"&&count>0&&<strong className={"ov-nav-count"+(item.id==="approvals"?" ov-nav-count-orange":"")} aria-hidden="true">{count}</strong>}
+    </a>;
+  })}</>;
+}
+
+export function WorkbenchNavigation({ active }: { active: WorkspaceId }) {
   return <aside className="workbench-rail">
-    <a className="workbench-brand" href="#incident-snapshot">
-      <span className="mark" aria-hidden="true"><i /><i /><i /></span>
+    <a className="workbench-brand" href="#operations-overview">
+      <span className="workspace-flame" aria-hidden="true"><OverviewFlame/></span>
       <span><strong>OpsBlaze</strong><small>Operations console</small></span>
     </a>
-    <nav aria-label="Workbench sections">
-      <a href="#operations-overview" aria-current={active === "operations-overview" ? "location" : undefined}>
-        <span className="nav-icon queue" aria-hidden="true" />Overview
-      </a>
-      <a href="#incident-snapshot" aria-current={active === "incident-snapshot" ? "location" : undefined}>
-        <span className="nav-icon register" aria-hidden="true" />Incidents
-      </a>
-      <a href="#incident-evidence" aria-current={active === "incident-evidence" ? "location" : undefined}>
-        <span className="nav-icon trace" aria-hidden="true" />Evidence and trace
-      </a>
-      <a href="#queue-health" aria-current={active === "queue-health" ? "location" : undefined}>
-        <span className="nav-icon queue" aria-hidden="true" />Queue health
-      </a>
-      <a href="#experience-review" aria-current={active === "experience-review" ? "location" : undefined}>
-        <span className="nav-icon review" aria-hidden="true" />Experience review
-      </a>
-      <a href="#replay-lab" aria-current={active === "replay-lab" ? "location" : undefined}>
-        <span className="nav-icon compare" aria-hidden="true" />Replay lab
-      </a>
-      <a href="#recent-incidents" className="history-link">Recent incidents</a>
-    </nav>
+    <nav aria-label="Workbench sections"><WorkspaceLinks active={active}/></nav>
     <div className="rail-scope">
-      <strong>Community Edition</strong>
-      <small>Simulator recovery only</small>
+      <strong>AI Agent</strong>
+      <small>Community Edition · Simulator recovery only</small>
+      <a href="#replay-lab" aria-current={active==="replay-lab"?"location":undefined}>Replay lab</a>
     </div>
   </aside>;
 }
