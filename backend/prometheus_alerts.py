@@ -82,6 +82,8 @@ def normalize(payload: object) -> list[dict]:
     if not isinstance(alerts, list) or len(alerts) > MAX_ALERTS:
         raise ValueError("invalid or oversized alerts list")
     result = []
+    # Compare complete label sets only in memory; never store private labels.
+    seen = {}
     for alert in alerts:
         if not isinstance(alert, dict) or alert.get("state") not in ("pending", "firing"):
             raise ValueError("invalid alert state")
@@ -89,6 +91,9 @@ def normalize(payload: object) -> list[dict]:
         active = alert.get("activeAt")
         if not isinstance(labels, dict) or not isinstance(active, str):
             raise ValueError("invalid alert fields")
+        if any(not isinstance(k, str) or not isinstance(v, str) for k, v in labels.items()):
+            raise ValueError("invalid full alert identity")
+        identity = tuple(sorted(labels.items()))
         selected = {key: labels[key] for key in LABELS if key in labels}
         if not selected.get("alertname") or any(
             not isinstance(v, str) or not 1 <= len(v) <= 256
@@ -99,8 +104,14 @@ def normalize(payload: object) -> list[dict]:
         stamp = datetime.fromisoformat(active.replace("Z", "+00:00"))
         if stamp.tzinfo is None:
             raise ValueError("alert timestamp must include timezone")
-        result.append({"labels": selected, "state": alert["state"],
-                       "active_at": stamp.astimezone(timezone.utc).isoformat()})
+        active_at = stamp.astimezone(timezone.utc).isoformat()
+        occurrence = (alert["state"], active_at)
+        if identity in seen:
+            if seen[identity] != occurrence:
+                raise ValueError("conflicting active alert identity")
+            continue
+        seen[identity] = occurrence
+        result.append({"labels": selected, "state": alert["state"], "active_at": active_at})
     return result
 
 
