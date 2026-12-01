@@ -4,6 +4,7 @@ import { fetchMonitoringHistory, monitoringWindows, validSource, type Monitoring
 import { MetricHistory, RegionStatus, ServiceInventory, SloSummary } from "./DashboardTelemetry";
 import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, snapshotState, incidentWindows, type IncidentWindow, type OverviewData } from "./overview.ts";
 import { OverviewFlame, OverviewIcon, OverviewLighting, type OverviewIconName } from "./overviewArt";
+import { OverviewMetric } from "./OverviewMetric";
 import { WorkspaceLinks } from "./WorkbenchNavigation";
 import { incidentHref } from "./workspacePaths";
 import "./overview.css";
@@ -11,7 +12,11 @@ import "./overview.css";
 type Props = {
   scope: object; authenticated: boolean; headers: Record<string, string>;
   chooseIncident: (item: Incident) => void; investigation: Investigation | null; tenant?: string;
-  source: string; setSource:(value:string)=>void; historyWindow:MonitoringWindow; setHistoryWindow:(value:MonitoringWindow)=>void;
+  workspace: "operations-overview" | "incident-snapshot";
+  source: string; setSource: (value: string) => void;
+  historyWindow: MonitoringWindow; setHistoryWindow: (value: MonitoringWindow) => void;
+  query: string; setQuery: (query: string) => void;
+  reviewSelected?: () => void; children: ReactNode;
 };
 type Sample = { active: number | undefined; investigating: number | undefined; approvals: number | undefined };
 type Snapshot = { scope: object; source: string; revision: number; data: OverviewData | null; error: boolean; samples: Sample[] };
@@ -27,24 +32,6 @@ const relativeTime = (value: string, now: number) => {
 
 function Heading({ icon, title, children }: { icon: OverviewIconName; title: string; children?: ReactNode }) {
   return <div className="ov-panel-title"><OverviewIcon name={icon} /><div><h2>{title}</h2>{children && <p>{children}</p>}</div></div>;
-}
-
-function Metric({ tone, icon, title, value, samples = [], children }: {
-  tone: string; icon: OverviewIconName; title: string; value?: number | string; samples?: (number | undefined)[]; children: ReactNode;
-}) {
-  const points = samples.filter((item): item is number => item !== undefined);
-  const trend = points.length > 1 && points.length === samples.length;
-  const min = Math.min(...points), span = Math.max(1, Math.max(...points) - min);
-  const coords = trend ? points.map((point, i) => [i * 118 / (points.length - 1), 40 - (point - min) * 34 / span].join(",")).join(" ") : "";
-  const delta = trend ? points.at(-1)! - points.at(-2)! : 0;
-  return <article className={"ov-panel ov-metric ov-tone-" + tone}>
-    <div className="ov-metric-heading"><span className="ov-medallion"><OverviewIcon name={icon} /></span><h2>{title}</h2></div>
-    <div className="ov-metric-value"><strong>{typeof value === "string" ? value : number(value)}</strong>{trend && <span className="ov-trend" aria-label={delta + " since the previous snapshot"}>{delta > 0 ? "+" : ""}{delta}</span>}</div>
-    <div className="ov-metric-detail">{children}</div>
-    {trend && <svg className="ov-sparkline" aria-hidden="true" viewBox="0 0 118 44" preserveAspectRatio="none">
-      <polyline points={coords} fill="none" stroke="currentColor" strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
-    </svg>}
-  </article>;
 }
 
 type HistorySnapshot = { scope: object; source: string; window: MonitoringWindow; revision: number; data: MonitoringHistory | null; failed: boolean };
@@ -77,10 +64,11 @@ function RecordedHistory({ history }: { history: MonitoringHistory }) {
   </>;
 }
 
-export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation, tenant, source, setSource, historyWindow, setHistoryWindow }: Props) {
+export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation, tenant,
+  workspace, source, setSource, historyWindow, setHistoryWindow, query, setQuery, reviewSelected, children }: Props) {
+  const overview = workspace === "operations-overview";
   const [draft, setDraft] = useState(source);
-  useEffect(()=>setDraft(source),[source,scope]);
-  const [query, setQuery] = useState("");
+  useEffect(() => setDraft(source), [source, scope]);
   const [status, setStatus] = useState("ALL");
   const [period, setPeriod] = useState<IncidentWindow>("1h");
   const [collapsed, setCollapsed] = useState(false);
@@ -139,7 +127,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
     return () => { disposed = true; controller?.abort(); window.clearTimeout(timer); };
   }, [scope, authenticated, headers, source, revision]);
   useEffect(() => {
-    if (!authenticated) return;
+    if (!authenticated || !overview) return;
     let disposed = false;
     let timer: number | undefined;
     let controller: AbortController | undefined;
@@ -159,7 +147,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
     }
     void refreshHistory();
     return () => { disposed = true; controller?.abort(); window.clearTimeout(timer); };
-  }, [scope, authenticated, headers, source, historyWindow, revision]);
+  }, [scope, authenticated, overview, headers, source, historyWindow, revision]);
   const history = authenticated && historySnapshot?.scope === scope && historySnapshot.source === source
     && historySnapshot.window === historyWindow && historySnapshot.revision === revision ? historySnapshot : null;
 
@@ -193,27 +181,25 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
     setQuery("");
     setPeriod("all");
     setStatus("AWAITING_APPROVAL");
-    resultsRef.current?.focus();
+    if (overview) resultsRef.current?.focus();
+    else window.location.hash = "operations-overview";
   }
   function changeSource(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (validSource(draft)) { setSource(draft); setRevision(value => value + 1); }
   }
-  function openIncident(incident: Incident) {
-    chooseIncident(incident);
-    window.location.hash = incidentHref("incident-snapshot",incident.id);
-  }
-
   return <div className={"ov-shell" + (collapsed ? " ov-shell-collapsed" : "")}>
     <OverviewLighting />
-    <a className="skip-link ov-skip" href="#operations-overview">Skip to operations overview</a>
+    <a className="skip-link ov-skip" href={"#" + workspace}>{overview ? "Skip to operations overview" : "Skip to incidents"}</a>
     <aside className="ov-rail">
       <div className="ov-brand-row"><a href="#operations-overview" className="ov-brand" aria-label="OpsBlaze overview">
         <OverviewFlame /><span>Ops<span>Blaze</span></span>
       </a><button className="ov-icon-button ov-collapse" type="button" aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
         aria-expanded={!collapsed} aria-controls="overview-navigation" onClick={() => setCollapsed(value => !value)}><OverviewIcon name="collapse" /></button></div>
       <nav id="overview-navigation" aria-label="Workbench sections">
-        <WorkspaceLinks active="operations-overview" incidentCount={queue?.active_incidents} approvalCount={queue?.pending_approvals}/>
+        <WorkspaceLinks active={workspace} incidentCount={queue?.active_incidents} approvalCount={queue?.pending_approvals} />
+        <a href="#replay-lab"><OverviewIcon name="repeat" /><span>Replay lab</span></a>
+        <a href="#recent-incidents"><OverviewIcon name="files" /><span>Recent incidents</span></a>
       </nav>
       <section className="ov-panel ov-agent" aria-label="Simulator workload">
         <Heading icon="spark" title="AI Agent">Simulator recovery only</Heading>
@@ -225,10 +211,11 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
       </section>
     </aside>
 
-    <main className="ov-main"><section id="operations-overview" tabIndex={-1} className="operations-overview" aria-label="Operations overview">
+    <main className="ov-main"><section id={workspace} tabIndex={-1} className="operations-overview"
+      aria-label={overview ? "Operations overview" : "Incidents workspace"}>
       <div className="ov-top">
         <div className="ov-search">
-          <OverviewIcon name="search" /><label className="sr-only" htmlFor="overview-search">Search recent incidents</label>
+          <OverviewIcon name="search" /><label className="sr-only" htmlFor="overview-search">Search incidents</label>
           <input id="overview-search" ref={searchRef} disabled={!authenticated} value={query} type="search" maxLength={256}
             onChange={e => setQuery(e.target.value)} placeholder="Search incidents by target or ID…" aria-keyshortcuts="Control+k Meta+k" />
           <kbd aria-hidden="true">Ctrl K</kbd>
@@ -240,7 +227,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
           <a className="ov-account" href="#workspace-access" aria-label={authenticated && tenant ? "Workspace access for " + tenant : "Workspace access"}><span className="ov-avatar"><OverviewIcon name="person" /></span><span>{authenticated ? tenant || "Tenant access" : "Workspace access"}</span></a>
         </div>
       </div>
-      <header className="ov-header">
+      {overview ? <><header className="ov-header">
         <div><span className="ov-eyebrow">Operations</span><h1 id="ov-title">Operations Overview</h1>
           <p>Incident investigation, controlled recovery and operational intelligence.</p></div>
         <div className="ov-head-actions"><span className="ov-filter-pill" role="status" title={snapshotTitle}><i />{authenticated ? refreshing ? "Refreshing" : data && <span>Fetched {new Date(data.receivedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> : "Offline"}</span>
@@ -253,19 +240,19 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
       </header>
       {current?.error && <p role="alert" className="ov-notice">Snapshot unavailable. Use Refresh snapshot to retry.</p>}
       <div className="ov-kpis" aria-label="Operations indicators">
-        <Metric tone="red" icon="alert" title="Active Incidents" value={queue?.active_incidents} samples={current?.samples.map(s => s.active)}>Tenant queue</Metric>
-        <Metric tone="green" icon="check" title="Healthy Services" value={services?.length ? serviceHealthy + " / " + services.length : undefined}>
+        <OverviewMetric tone="red" icon="alert" title="Active Incidents" value={queue?.active_incidents} samples={current?.samples.map(s => s.active)}>Tenant queue</OverviewMetric>
+        <OverviewMetric tone="green" icon="check" title="Healthy Services" value={services?.length ? serviceHealthy + " / " + services.length : undefined}>
           {services?.length ? "Within configured thresholds · " + freshness : "Inventory unavailable"}
-        </Metric>
-        <Metric tone="blue" icon="spark" title="Investigating" value={data ? investigatingCount(data) : undefined} samples={current?.samples.map(s => s.investigating)}>Latest 50 records</Metric>
-        <Metric tone="gold" icon="timer" title="Pending Approvals" value={queue?.pending_approvals} samples={current?.samples.map(s => s.approvals)}>
+        </OverviewMetric>
+        <OverviewMetric tone="blue" icon="spark" title="Investigating" value={data ? investigatingCount(data) : undefined} samples={current?.samples.map(s => s.investigating)}>Latest 50 records</OverviewMetric>
+        <OverviewMetric tone="gold" icon="timer" title="Pending Approvals" value={queue?.pending_approvals} samples={current?.samples.map(s => s.approvals)}>
           <button className="ov-text-button" type="button" onClick={showApprovals} disabled={!incidents}>Filter incidents</button>
-        </Metric>
+        </OverviewMetric>
       </div>
 
       <div className="ov-telemetry">
         <article className="ov-panel ov-latency">
-          <div className="ov-between"><Heading icon="pulse" title="Service Latency">Recorded latency percentiles by service</Heading><a className="ov-control" href="#queue-health">Telemetry <OverviewIcon name="arrow" /></a></div>
+          <div className="ov-between"><Heading icon="pulse" title="Service Latency">Recorded latency percentiles by service</Heading><a className="ov-control" href="#queue-health">Queue health <OverviewIcon name="arrow" /></a></div>
           {hasLatencyHistory && history?.data ? <MetricHistory history={history.data} kind="latency" /> : <div className="ov-plot" role="img" aria-label="Historical service latency telemetry is unavailable">
             <div className="ov-plot-scale" aria-hidden="true"><span>400 ms</span><span>300 ms</span><span>200 ms</span><span>100 ms</span><span>0 ms</span></div>
             <div className="ov-plot-grid"><p>Latency history unavailable</p></div>
@@ -293,7 +280,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
         <article className="ov-panel ov-activity">
           <Heading icon="bolt" title="Operational Activity">Recent incident admissions</Heading>
           {activity?.length ? <ul className="ov-timeline">{activity.map((item, index) => <li key={item.id} data-index={index}>
-            <button type="button" onClick={() => openIncident(item)} title={item.target_id}>{item.target_id}</button>
+            <button type="button" aria-haspopup="dialog" onClick={() => chooseIncident(item)} title={item.target_id}>{item.target_id}</button>
             <time dateTime={item.created_at} title={new Date(item.created_at).toLocaleString()}>{relativeTime(item.created_at, now)}</time>
           </li>)}</ul> : <p className="ov-empty">{activity ? "No recent incident activity." : "Recent activity unavailable."}</p>}
         </article>
@@ -314,10 +301,10 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
           <div id="overview-incident-results" className="ov-table" role="region" tabIndex={0} aria-label="Active incident results">
             <table><thead><tr><th scope="col">ID</th><th scope="col">Incident target</th><th scope="col">Status</th><th scope="col">Duration</th><th scope="col"><span className="sr-only">Details</span></th></tr></thead>
               <tbody>{visibleRows?.length ? visibleRows.map(item => <tr key={item.id}>
-                <td><button className="ov-text-button" type="button" title={item.id} aria-label={"Open incident " + item.id} onClick={() => openIncident(item)}>{item.id.slice(0, 8).toUpperCase()}</button></td>
+                <td><button className="ov-text-button" type="button" aria-haspopup="dialog" title={item.id} aria-label={"Open incident " + item.id} onClick={() => chooseIncident(item)}>{item.id.slice(0, 8).toUpperCase()}</button></td>
                 <td><strong title={item.target_id}>{item.target_id}</strong></td><td><span className="ov-status-chip" data-status={item.status_projection}><i />{label(item.status_projection)}</span></td>
                 <td><time dateTime={item.created_at} title={new Date(item.created_at).toLocaleString()}>{relativeTime(item.created_at, now)}</time></td>
-                <td><button className="ov-text-button" aria-label={"Inspect " + item.target_id + " " + item.id} type="button" onClick={() => openIncident(item)}><OverviewIcon name="arrow" /></button></td>
+                <td><button className="ov-text-button" aria-haspopup="dialog" aria-label={"Inspect " + item.target_id + " " + item.id} type="button" onClick={() => chooseIncident(item)}><OverviewIcon name="arrow" /></button></td>
               </tr>) : <tr><td colSpan={5} className="ov-table-empty">{!authenticated ? <a href="#workspace-access">Set up workspace access to load incidents</a> :
                 rows ? "No matching active records." : "Incident register unavailable."}</td></tr>}</tbody>
             </table>
@@ -371,7 +358,11 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
           <article className="ov-panel ov-bottom-card ov-recovery"><Heading icon="bolt" title="Recovery Suggestion" />
             <p>{selected ? "Review the simulator plan for " + selected.incident.target_id + "." : "Select an incident to review recovery."}</p>
             <div className="ov-between"><span className="ov-safety-tag"><OverviewIcon name="shield" />Approval required</span>
-              <a className="ov-primary" href={selected?incidentHref("approvals",selected.incident.id):"#approvals"}>Review recovery plan <OverviewIcon name="arrow" /></a></div>
+              <a className="ov-primary" href={reviewSelected && selected ? incidentHref("operations-overview", selected.incident.id, true) : "#approvals"} onClick={event => {
+                if (!reviewSelected || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                reviewSelected();
+              }}>Review recovery plan <OverviewIcon name="arrow" /></a></div>
           </article>
         </div>
       </div>
@@ -390,6 +381,8 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
           <h3>Regional service status</h3><RegionStatus services={services} />
           <h3>Service SLO and error budget</h3><SloSummary services={services} /></> : <p>No configured service inventory or SLO observation.</p>}
       </details>}
+      </> : null}
+      {children}
     </section></main>
   </div>;
 }

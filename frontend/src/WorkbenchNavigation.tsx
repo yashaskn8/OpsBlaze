@@ -4,15 +4,19 @@ import { OverviewFlame, OverviewIcon } from "./overviewArt";
 
 export function useWorkspace() {
   const [hash, setHash] = useState(() => window.location.hash);
-  const { workspace, target, incidentId } = workspaceLocation(hash);
+  const { workspace, target, incidentId, recovery } = workspaceLocation(hash);
   useEffect(() => {
     const update = () => setHash(window.location.hash);
     window.addEventListener("hashchange", update);
+    window.addEventListener("popstate", update);
     update();
-    return () => window.removeEventListener("hashchange", update);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("popstate", update);
+    };
   }, []);
   useEffect(() => {
-    if (!target) return;
+    if (!target || (incidentId && workspace !== "incident-evidence")) return;
     const section = document.getElementById(target);
     if (!section || section.closest("[hidden]")) return;
     section.focus({ preventScroll: true });
@@ -22,7 +26,7 @@ export function useWorkspace() {
     }
     section.scrollIntoView({ block: "start" });
   }, [target, workspace]);
-  return { ...(workspaces.find(item => item.id === workspace) ?? primaryWorkspaces[1]), incidentId, hash };
+  return { ...(workspaces.find(item => item.id === workspace) ?? primaryWorkspaces[1]), incidentId, recovery, hash };
 }
 
 export function WorkspaceLinks({active,incidentCount,approvalCount}:{
@@ -43,11 +47,10 @@ export function WorkbenchNavigation({ active }: { active: WorkspaceId }) {
       <span className="workspace-flame" aria-hidden="true"><OverviewFlame/></span>
       <span><strong>OpsBlaze</strong><small>Operations console</small></span>
     </a>
-    <nav aria-label="Workbench sections"><WorkspaceLinks active={active}/></nav>
+    <nav aria-label="Workbench sections"><WorkspaceLinks active={active}/><a href="#replay-lab"><OverviewIcon name="repeat"/><span>Replay lab</span></a></nav>
     <div className="rail-scope">
       <strong>AI Agent</strong>
       <small>Community Edition</small><small>Simulator recovery only</small>
-      <a href="#replay-lab" aria-current={active==="replay-lab"?"location":undefined}>Replay lab</a>
     </div>
   </aside>;
 }

@@ -22,6 +22,9 @@ const paths = {
   bell: "M5 17h14l-2-3V9a5 5 0 0 0-10 0v5z M10 21h4",
   apps: "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
   person: "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0z M4 21v-2a8 8 0 0 1 16 0v2",
+  close: "m6 6 12 12 M6 18 18 6",
+  maximize: "M9 3H3v6 M15 3h6v6 M3 15v6h6 M21 15v6h-6",
+  minimize: "M3 9h6V3 M21 9h-6V3 M9 21v-6H3 M15 21v-6h6",
 } as const;
 
 export type OverviewIconName = keyof typeof paths;

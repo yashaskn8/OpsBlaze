@@ -28,9 +28,14 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
           { label: "Counterevidence", ids: hypothesis.counter_evidence_ids },
         ].map(({ label, ids }) => ids.length > 0 && <ul key={label} aria-label={label}>
           {ids.map(id => <li key={id}>
-            <a href={`#${evidenceGroup}-${id}`} onClick={() => {
+            <a href={`#${evidenceGroup}-${id}`} onClick={event => {
+              const destination = document.getElementById(`${evidenceGroup}-${id}`);
+              if (!destination) return;
+              event.preventDefault();
               const group = document.getElementById(evidenceGroup);
               if (group instanceof HTMLDetailsElement) group.open = true;
+              destination.focus({ preventScroll: true });
+              destination.scrollIntoView({ block: "nearest" });
             }}>{label} {evidenceOrder.get(id)} for {causeLabels[hypothesis.cause]}</a>
           </li>)}
         </ul>)}

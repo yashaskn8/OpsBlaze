@@ -15,7 +15,7 @@ function count(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
-function incidentTimestamp(value: string): string {
+export function incidentTimestamp(value: string): string {
   // SQLite removes the offset from UTC database timestamps in the local simulator.
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?$/u.test(value) ? value + "Z" : value;
 }
