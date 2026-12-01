@@ -135,5 +135,3 @@ async def test_tenant_consent_epoch_policy_is_tenant_scoped(sessions_fixture):
     async with sessions_fixture() as session:
         found = (await session.scalars(select(TenantExperienceConsent))).all()
         assert [row.tenant_id for row in found] == ["alpha"]
-
-
