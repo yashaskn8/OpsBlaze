@@ -224,6 +224,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
           <span className="ov-health-pill" data-state={authenticated ? health : "unavailable"} title={snapshotTitle}><i />{stateText}</span>
           <button className="ov-icon-button" type="button" title="Refresh snapshot" aria-label="Refresh snapshot"
             disabled={!authenticated || refreshing} onClick={() => setRevision(value => value + 1)}><OverviewIcon name="repeat" /></button>
+          <a className="ov-icon-button" href="#incident-attention" aria-label="Incident attention inbox" title="Incident attention inbox"><OverviewIcon name="bell"/></a>
           <a className="ov-account" href="#workspace-access" aria-label={authenticated && tenant ? "Workspace access for " + tenant : "Workspace access"}><span className="ov-avatar"><OverviewIcon name="person" /></span><span>{authenticated ? tenant || "Tenant access" : "Workspace access"}</span></a>
         </div>
       </div>
