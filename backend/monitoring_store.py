@@ -1,6 +1,7 @@
 """PostgreSQL storage of bounded, non-authorizing monitoring summaries."""
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from typing import Literal
 
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -54,9 +55,9 @@ async def save_cycle(session: AsyncSession, tenant, source, observation, cycle):
         await insert_cycle(session, tenant, source, observation, cycle)
 
 
-async def latest_summary(session: AsyncSession, tenant, source):
+def _scoped_observations(tenant, source):
     tenant, source = identifier(tenant), identifier(source)
-    row = await session.scalar(select(MonitoringObservation).join(
+    return select(MonitoringObservation).join(
         MonitoringSource, (MonitoringObservation.source_id == MonitoringSource.source_id)
         & (MonitoringObservation.tenant_id == MonitoringSource.tenant_id)
         & (MonitoringObservation.config_sha256 == MonitoringSource.config_sha256),
@@ -64,9 +65,46 @@ async def latest_summary(session: AsyncSession, tenant, source):
         MonitoringSource.enabled.is_(True),
         MonitoringObservation.tenant_id == tenant,
         MonitoringObservation.source_id == source,
-    ).order_by(MonitoringObservation.observed_at.desc(),
-               MonitoringObservation.snapshot_sha256.desc()).limit(1))
-    if row is None:
-        return None
+    )
+
+
+def _view(row):
     return MonitoringView(source_id=row.source_id, snapshot_sha256=row.snapshot_sha256,
                           observed_at=row.observed_at, summary=MonitoringSummary.model_validate(row.summary))
+
+
+async def latest_summary(session: AsyncSession, tenant, source):
+    row = await session.scalar(_scoped_observations(tenant, source).order_by(
+        MonitoringObservation.observed_at.desc(),
+        MonitoringObservation.snapshot_sha256.desc()).limit(1))
+    return None if row is None else _view(row)
+
+
+class MonitoringHistory(BaseModel):
+    source_id: str
+    window: Literal["1h", "24h", "7d"]
+    start_at: datetime
+    end_at: datetime
+    observations: list[MonitoringView]
+    truncated: bool
+
+
+async def summary_history(session: AsyncSession, tenant, source, window, *, limit=120, now=None):
+    """Read a bounded chronological series of actual observations, without interpolation."""
+    source = identifier(source)
+    durations = {"1h": timedelta(hours=1), "24h": timedelta(days=1), "7d": timedelta(days=7)}
+    if window not in durations or type(limit) is not int or not 1 <= limit <= 120:
+        raise ValueError("invalid monitoring history bounds")
+    end = datetime.now(timezone.utc) if now is None else now
+    if end.tzinfo is None or end.utcoffset() is None:
+        raise ValueError("history requires an aware clock")
+    start = end - durations[window]
+    # The active configuration and tenant are checked on the same SQL statement.
+    rows = (await session.scalars(_scoped_observations(tenant, source).where(
+        MonitoringObservation.observed_at >= start,
+        MonitoringObservation.observed_at <= end,
+    ).order_by(MonitoringObservation.observed_at.desc(),
+               MonitoringObservation.snapshot_sha256.desc()).limit(limit + 1))).all()
+    return MonitoringHistory(source_id=source, window=window, start_at=start, end_at=end,
+                             observations=[_view(row) for row in reversed(rows[:limit])],
+                             truncated=len(rows) > limit)
