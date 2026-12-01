@@ -27,7 +27,7 @@ function useSnapshot<T>(access:Access,key:string,load:(signal:AbortSignal)=>Prom
       const deadline=window.setTimeout(()=>current.abort(),10000);
       try{
         const result=await load(current.signal);
-        if(!disposed&&!current.signal.aborted)setSnapshot({scope,key,revision,result,failed:false,received:Date.now()});
+        if(!disposed)setSnapshot({scope,key,revision,result:current.signal.aborted?null:result,failed:current.signal.aborted,received:Date.now()});
       }catch{
         if(!disposed)setSnapshot({scope,key,revision,result:null,failed:true,received:Date.now()});
       }finally{
@@ -44,7 +44,7 @@ function useSnapshot<T>(access:Access,key:string,load:(signal:AbortSignal)=>Prom
 
 export function MonitoringWorkspace({mode,source,setSource,period,setPeriod,...access}:Access&{mode:"services"|"telemetry";source:string;setSource:(value:string)=>void;period:MonitoringWindow;setPeriod:(value:MonitoringWindow)=>void}){
   const [draft,setDraft]=useState(source);
-  useEffect(()=>setDraft(source),[source,access.scope]);
+  useLayoutEffect(()=>setDraft(source),[source,access.scope]);
   const latest=useSnapshot<MonitoringView|null>(access,source,signal=>fetchMonitoring(source,access.headers,signal));
   const history=useSnapshot<MonitoringHistory>({...access,authenticated:access.authenticated&&mode==="telemetry"},source+":"+period,signal=>fetchMonitoringHistory(source,period,access.headers,signal));
   const submit=(e:FormEvent)=>{e.preventDefault();if(validSource(draft)){setSource(draft);latest.refresh();history.refresh();}};
@@ -53,6 +53,7 @@ export function MonitoringWorkspace({mode,source,setSource,period,setPeriod,...a
     <div className="history-header"><h2>{mode==="services"?"Configured service inventory":"Monitoring intelligence"}</h2><button type="button" className="secondary" disabled={!access.authenticated} onClick={()=>{latest.refresh();history.refresh();}}>Refresh</button></div>
     <form onSubmit={submit} className="workspace-controls"><label>Approved source ID<input value={draft} maxLength={64} onChange={e=>setDraft(e.target.value)} disabled={!access.authenticated}/></label><button disabled={!access.authenticated||!validSource(draft)}>Load source</button></form>
     <p role="status">{!access.authenticated?"Sign in to load tenant records.":latest.failed?"Observation unavailable.":latest.stale?"Snapshot stale.":latest.data?"Recorded "+new Date(latest.data.observed_at).toLocaleString()+" · "+monitoringFreshness(latest.data,latest.now):latest.data===null?"No recorded observation.":"Loading observation…"}</p>
+    {latest.data&&<p>Review: {latest.data.summary.decision} ({latest.data.summary.status}) · {latest.data.summary.review_kind} · {latest.data.summary.telemetry_complete?"Configured telemetry available":"Partial telemetry — additional evidence required"}</p>}
     {latest.data&&<dl className="queue-strip"><div><dt>Firing alerts</dt><dd>{latest.data.summary.firing}</dd></div><div><dt>Pending alerts</dt><dd>{latest.data.summary.pending}</dd></div><div><dt>Breached signals</dt><dd>{latest.data.summary.breached}</dd></div><div><dt>Incomplete signals</dt><dd>{latest.data.summary.incomplete}</dd></div></dl>}
     {mode==="services"?<>{services?<><h3>Service status</h3><ServiceInventory services={services}/><h3>Regional classification</h3><RegionStatus services={services}/><h3>Reliability objectives</h3><SloSummary services={services}/></>:<p>No configured inventory in this observation.</p>}<p>Service slots are scoped to the approved configuration. Dependency edges are not inferred.</p><a href="#queue-health">Explore telemetry</a></>:
       <><label>History window<select value={period} onChange={e=>{const value=monitoringWindows.find(x=>x===e.target.value);if(value)setPeriod(value);}}>{monitoringWindows.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
