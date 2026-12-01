@@ -65,3 +65,8 @@
 .incident-command-timeline time { color: #c2c6cc; font-size: .8rem; }
 @media (max-width: 1100px) { .incident-command-grid { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 650px) { .incident-command .overview-kpis { grid-template-columns: minmax(0,1fr); } }
+
+.incident-coordination-form fieldset { display: grid; gap: 8px; border: 1px solid #45484d; border-radius: 8px; padding: 12px; min-width: 0; }
+.incident-coordination-form label { display: grid; gap: 4px; }
+.incident-coordination-form .incident-ack-check { display: flex; align-items: center; }
+.incident-coordination-form .incident-ack-check input { width: 18px; min-height: 18px; }
