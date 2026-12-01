@@ -1522,3 +1522,43 @@ production accuracy is implied.
 
 Focused local verification: 32 tests, including 16 new graph and CLI cases.
 The dedicated ML workflow selects the new test file.
+
+
+### Signed shadow-model approval
+
+The read-only route audit supports an additional signed-manifest check
+before loading route records. An independent model reviewer supplies
+the canonical model digest, approved generation and trusted Ed25519
+public-key digest through a protected configuration or operator channel.
+The manifest envelope has exactly two fields, payload and signature.
+The payload contains schema_version (1), scope (READ_ONLY_SHADOW),
+generation (positive integer), artifact_sha256, dataset_sha256, issued_at
+and expires_at (integer Unix seconds). The validity interval is at most
+30 days. The signature is the lowercase hexadecimal Ed25519 signature
+over the domain-separated canonical JSON bytes produced by
+backend.evaluation.model_manifest.signing_bytes. Sign outside the worker;
+never commit signing keys.
+
+```sh
+python -m backend.evaluation.shadow_route_audit --tenant demo \
+  --artifact model.json --pin ARTIFACT_SHA --manifest approval.json \
+  --public-key reviewer-public.raw --key-pin APPROVED_KEY_SHA --generation 4
+```
+
+The public key file contains exactly 32 raw bytes. All four signing
+options must be present together. The verifier checks key identity,
+signature, model and dataset identity, approved generation, and
+expiration. Wrong signers, stale generations and malformed envelopes
+are rejected before the audit reads PostgreSQL. The existing digest-only
+research invocation remains supported and does not assert signed approval.
+A signed manifest verifies the designated reviewer's approval for shadow
+evaluation, not model accuracy or authorization to recover a service.
+The trusted generation and key must be maintained independently; there
+is no automatic key custody, revocation service or persistent production
+registry. Changing the trusted configuration is an administrative
+operation, not an ML model decision.
+
+The 55 focused tests passed locally across RCA, benchmark and manifest
+verification, including real Ed25519 signatures and mocked database-read
+boundary checks for the CLI. Native database reads and remote CI remain
+unverified.
