@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import type { Incident } from "./api";
 import { apiFetch } from "./transport.ts";
 import { fetchMonitoring, fetchMonitoringHistory, validSource, monitoringWindows, type MonitoringView, type MonitoringHistory, type MonitoringWindow } from "./monitoring.ts";
 import { MetricHistory, RegionStatus, ServiceInventory, SloSummary } from "./DashboardTelemetry";
-import { monitoringFreshness } from "./overview.ts";
+import { monitoringFreshness, parseIncidents } from "./overview.ts";
 
 type Access = {scope:object; authenticated:boolean; headers:Record<string,string>};
 type Snapshot<T> = {scope:object; key:string; result:T|null; failed:boolean; received:number};
@@ -100,9 +101,24 @@ async function experiences(headers:Record<string,string>,signal:AbortSignal){
     return {id:uuid(row.id),incident:uuid(row.incident_id),expires,epoch:integer(row.consent_epoch)};
   })};
 }
-export function MemoryWorkspace(access:Access){
+export function MemoryWorkspace({chooseIncident,...access}:Access&{chooseIncident:(incident:Incident)=>void}){
   const snapshot=useSnapshot(access,"experiences",signal=>experiences(access.headers,signal));
+  const request=useRef<AbortController|null>(null);
+  const [pending,setPending]=useState(false),[message,setMessage]=useState("");
+  useLayoutEffect(()=>{setPending(false);setMessage("");return()=>{request.current?.abort();request.current=null;};},[access.scope,access.authenticated]);
+  async function openIncident(id:string){
+    if(!access.authenticated||request.current)return;
+    const controller=new AbortController();request.current=controller;setPending(true);setMessage("");
+    const timer=window.setTimeout(()=>controller.abort(),10000);
+    try{
+      const value=await read("/v1/incidents/"+uuid(id),access.headers,controller.signal);
+      const item=parseIncidents([value])[0];
+      if(item.id!==id)throw new Error("Incident identity mismatch");
+      if(!controller.signal.aborted&&request.current===controller){chooseIncident(item);window.location.hash="incident-snapshot";}
+    }catch{if(request.current===controller)setMessage("Incident unavailable. Refresh the experience list before retrying.");}
+    finally{window.clearTimeout(timer);if(request.current===controller){request.current=null;setPending(false);}}
+  }
   return <section className="surface workspace-feature"><h2>Redacted operational experiences</h2><p>Retained consent-scoped records only. No raw evidence, prompts or target digests displayed.</p><button type="button" className="secondary" disabled={!access.authenticated} onClick={snapshot.refresh}>Refresh experiences</button>
-    {snapshot.failed?<p role="alert">Experiences unavailable.</p>:snapshot.data?<><p>{snapshot.data.records.length} records{snapshot.data.more?" · first page only":""}{snapshot.stale?" · stale":""}</p><div className="overview-table"><table><thead><tr><th scope="col">Experience ID</th><th scope="col">Incident ID</th><th scope="col">Consent epoch</th><th scope="col">Expires</th></tr></thead><tbody>{snapshot.data.records.map(row=><tr key={row.id}><td>{row.id}</td><td>{row.incident}</td><td>{row.epoch}</td><td>{new Date(row.expires).toLocaleString()}</td></tr>)}</tbody></table></div></>:<p>No experience page loaded.</p>}
-    <a href="#replay-lab">Open replay laboratory</a></section>;
+    {snapshot.failed?<p role="alert">Experiences unavailable.</p>:snapshot.data?<><p>{snapshot.data.records.length} records{snapshot.data.more?" · first page only":""}{snapshot.stale?" · stale":""}</p><div className="overview-table"><table><thead><tr><th scope="col">Experience ID</th><th scope="col">Incident ID</th><th scope="col">Consent epoch</th><th scope="col">Expires</th></tr></thead><tbody>{snapshot.data.records.map(row=><tr key={row.id}><td>{row.id}</td><td><button className="secondary" type="button" disabled={pending||snapshot.stale} onClick={()=>void openIncident(row.incident)}>{row.incident}</button></td><td>{row.epoch}</td><td>{new Date(row.expires).toLocaleString()}</td></tr>)}</tbody></table></div></>:<p>No experience page loaded.</p>}
+    {message&&<p role="alert">{message}</p>}<a href="#replay-lab">Open replay laboratory</a></section>;
 }
