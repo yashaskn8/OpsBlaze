@@ -44,3 +44,11 @@
 .overview-targets meter::-webkit-meter-bar { border: 0; border-radius: 5px; background: #41434a; }
 .overview-targets meter::-webkit-meter-optimum-value { background: #ff812d; border-radius: 5px; }
 .overview-targets meter::-moz-meter-bar { background: #ff812d; border-radius: 5px; }
+
+.overview-history-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 12px 0; }
+.overview-history-chart { min-width: 0; border: 1px solid #45484d; border-radius: 8px; padding: 10px; }
+.overview-history-chart h3 { margin: 0 0 8px; }
+.overview-history-chart svg { display: block; width: 100%; height: auto; }
+.overview-history-axis { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #c2c6cc; font-size: .75rem; }
+.operations-overview details summary { cursor: pointer; color: #ffb276; padding: 10px 0; }
+@media (max-width: 650px) { .overview-history-charts { grid-template-columns: minmax(0, 1fr); } }
