@@ -303,8 +303,8 @@ function App() {
         if (!response.ok) throw new Error("Access token rejected by OpsBlaze API");
         const actor = await response.json() as AuthIdentity;
         if (!controller.signal.aborted) {
-          setTenant(actor.tenant_id);
           if(typeof actor.tenant_id!=="string"||!actor.tenant_id||typeof actor.actor_id!=="string"||!actor.actor_id||!Array.isArray(actor.roles)||actor.roles.some(role=>typeof role!=="string"))throw new Error("Invalid authenticated identity");
+          setTenant(actor.tenant_id);
           setIdentity(actor);
           setVerifiedToken(accessToken);
           setSignInError("");
@@ -353,7 +353,7 @@ function App() {
       });
       const data: unknown = await response.json();
       if (!response.ok) throw new Error(detail(data));
-      if (!signal.aborted) openIncidentIn(parseIncidents([data])[0],"incident-snapshot");
+      if (!signal.aborted) { chooseIncident(parseIncidents([data])[0]); window.location.hash="incident-snapshot"; }
     } catch (cause) {
       if (signal.aborted) return;
       setClientDiag(prev => ({ ...prev, clientErrors: prev.clientErrors + 1 }));
@@ -1279,7 +1279,7 @@ function App() {
               submittedHandoff={incident.status_projection === "NEEDS_REVIEW" ? handoffInfo : null}
               stale={connection !== "LIVE" || activeInvestigation.incident.status_version !== incident.status_version} />}
             {incidentWorkspace && <StreamDiagnostics key={incident.id} diagnostics={clientDiag} />}
-            <p className="inline-nav"><a href="#incident-evidence">Open evidence and trace</a></p>
+            <p className="inline-nav"><a href={incidentHref("incident-evidence",incident.id)}>Open evidence and trace</a></p>
           </> : !error && <div className="empty">
             <strong>No incident selected</strong>
             <p>Admit a simulator incident or open one from the recent register.</p>
@@ -1287,7 +1287,7 @@ function App() {
         </section>
           <IncidentRegister items={registerItems} incidentId={incident?.id} events={events}
             error={activeRegisterRequest?.error} loading={registerBusy}
-            canLoad={authenticated && !busy} loadRecent={loadRecent} chooseIncident={item=>openIncidentIn(item,"incident-snapshot")} />
+            canLoad={authenticated && !busy} loadRecent={loadRecent} chooseIncident={item=>{chooseIncident(item);window.location.hash="incident-snapshot";}} />
         </div>
         <section id="incident-evidence" className="surface workspace-sheet" tabIndex={-1}
           aria-labelledby="evidence-workspace-title" hidden={workspace.id !== "incident-evidence"}>
@@ -1420,7 +1420,7 @@ function App() {
             </div>}
             {!lineage && evidence.length === 0 && effects.length === 0 && !error &&
               <p className="empty">No evidence or effect records loaded for this incident.</p>}
-          </> : <div className="empty"><strong>No incident selected</strong><p>Choose an incident to inspect its evidence and causal links.</p></div>}
+          </> : <div className="empty"><strong>No incident selected</strong><p>Choose an incident to inspect its evidence and causal links.</p><a href="#incident-snapshot">Choose incident</a></div>}
         </section>
       <section id="queue-health" tabIndex={-1} className="surface workspace-sheet" aria-label="Tenant queue health" hidden={workspace.id !== "queue-health"}>
         <div className="history-header">
