@@ -45,6 +45,14 @@ export function parseIncidents(value: unknown): Incident[] {
       status_version: item.status_version, created_at: incidentTimestamp(item.created_at) };
   });
 }
+export async function fetchScopedIncident(id: string, headers: Record<string,string>, signal: AbortSignal): Promise<Incident> {
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(id) || signal.aborted) throw new Error("Invalid incident request");
+  const response = await apiFetch("/v1/incidents/" + id, { headers, signal });
+  if (!response.ok) throw new Error("Incident unavailable");
+  const item = parseIncidents([await response.json()])[0];
+  if (signal.aborted || item.id !== id) throw new Error("Incident response mismatch");
+  return item;
+}
 export const incidentWindows = ["all", "1h", "24h", "7d"] as const;
 export type IncidentWindow = typeof incidentWindows[number];
 const windowMs: Record<Exclude<IncidentWindow, "all">, number> = {
