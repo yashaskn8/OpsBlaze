@@ -11,6 +11,8 @@ import { useWorkspace, WorkbenchNavigation } from "./WorkbenchNavigation";
 import { IncidentRegister } from "./IncidentRegister";
 import { OperationsOverview } from "./OperationsOverview";
 import { IncidentCommand } from "./IncidentCommand.tsx";
+import { MonitoringWorkspace, RunbookCatalog, MemoryWorkspace } from "./WorkspaceFeatures";
+import { OverviewLighting } from "./overviewArt";
 import { StreamDiagnostics } from "./StreamDiagnostics";
 import { emptyDiagnostics, type ClientDiagnostics } from "./clientDiagnostics";
 import {
@@ -716,7 +718,7 @@ function App() {
   function chooseIncident(item: Incident) {
     if (incident?.id === item.id) acceptIncident(item);
     else resetIncident(item);
-    document.getElementById("incident-snapshot")?.focus();
+    if (workspace.id === "incident-snapshot") document.getElementById("incident-snapshot")?.focus();
   }
 
   function resetIncident(item: Incident | null) {
@@ -1074,10 +1076,11 @@ function App() {
   }
 
   return (
-    <div className="workbench">
-      <a className="skip-link" href="#incident-snapshot">Skip to incident snapshot</a>
+    <div className="workbench workspace-unified">
+      <OverviewLighting />
+      <a className="skip-link" href="#workspace-content">Skip to workspace content</a>
       <WorkbenchNavigation active={workspace.id} />
-      <main className="workbench-main">
+      <main className="workbench-main" id="workspace-content" tabIndex={-1}>
         <header className="workbench-header">
           <span>{workspace.label}</span>
           <div className="workspace-context">
@@ -1095,6 +1098,33 @@ function App() {
           </p>}
           {incidentWorkspace && <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
             headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident} />}
+          {(["investigations","approvals","runbooks","audit-logs"] as const).map(id=>workspace.id===id&&
+            <section key={id} id={id} tabIndex={-1} aria-label={workspace.label}>
+              {id==="runbooks"&&<RunbookCatalog scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
+              {id==="approvals"&&<p className="workspace-notice">Select an incident, inspect its recorded plan, then open the existing incident snapshot to make an authorized independent review.</p>}
+              {id==="audit-logs"&&<p className="workspace-notice">Incident-scoped retained operational events and coordination revisions; not a complete tenant security audit.</p>}
+              <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
+                headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident}
+                initialStatus={id==="investigations"?"INVESTIGATING":id==="approvals"?"AWAITING_APPROVAL":"ALL"}
+                initialTab={id==="audit-logs"?"Timeline":id==="approvals"||id==="runbooks"?"Recovery":"Overview"}/>
+              {incident&&<div className="workspace-controls"><a href="#incident-snapshot">Open incident and authorized recovery controls</a><a href="#incident-evidence">Open evidence and trace</a></div>}
+            </section>)}
+          {workspace.id==="services"&&<section id="services" tabIndex={-1}><MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders}/></section>}
+          {workspace.id==="queue-health"&&<MonitoringWorkspace mode="telemetry" scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
+          {workspace.id==="experience-review"&&<MemoryWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
+          {workspace.id==="settings"&&<section id="settings" tabIndex={-1} className="surface workspace-feature" aria-label="Workspace settings">
+            <h2>Session and workspace access</h2><p>Tenant: {workspaceTenant||"Not selected"} · {identityLabel}</p>
+            {usingOidc?<><p>Identity and roles are managed by your configured identity provider.</p>
+              {authLoading&&<p role="status">Checking sign-in…</p>}{signInError&&<p role="alert">{signInError}</p>}
+              {identity?<button className="secondary" type="button" onClick={()=>void signOut()}>Clear browser session</button>:!authLoading&&authManager&&<button type="button" onClick={()=>void signIn()}>Sign in with identity provider</button>}</>
+              :<><p>Development credentials stay in this browser session; entering them does not prove server authorization.</p>
+                <label>Tenant ID<input autoComplete="off" spellCheck={false} maxLength={64} value={tenant} onChange={e=>setTenant(e.target.value)}/></label>
+                <label>Local API token<input type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)}/></label>
+                <label>Local reviewer token<input type="password" autoComplete="off" value={reviewToken} onChange={e=>setReviewToken(e.target.value)}/></label>
+                <button type="button" className="secondary" onClick={()=>{setToken("");setReviewToken("");}}>Clear local credentials</button></>}
+            <p>Simulator recovery only. Production policies, identity provisioning and monitoring source configuration remain administrator-managed outside this screen.</p>
+            <div className="workspace-controls"><a href="#services">Service monitoring</a><a href="#queue-health">Telemetry and queues</a><a href="#incident-snapshot">Incident workspace</a></div>
+          </section>}
           <div className="layout" hidden={!incidentWorkspace}>
             <section id="workspace-access" tabIndex={-1} className="intake surface" aria-labelledby="intake-title">
               <div className="history-header intake-heading">
