@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from backend.dashboard_projection import DashboardService, project_dashboard
 from backend.evidence_consistency import validate_service_counts
 from backend.metric_evidence import validate_signal
 
@@ -26,6 +27,7 @@ class MonitoringSummary(BaseModel):
     status: Literal["COMPLETED", "FAILED_CLOSED", "TURN_LIMIT"]
     review_kind: Literal["LOCAL_RULE_TRIAGE", "READ_ONLY_OPERATOR_TRIAGE"]
     promotion_eligible: Literal[False] = False
+    dashboard: list[DashboardService] | None = Field(default=None, min_length=1, max_length=8)
 
     @model_validator(mode="before")
     @classmethod
@@ -38,6 +40,13 @@ class MonitoringSummary(BaseModel):
     def validate_consistency(self):
         if self.firing + self.pending > 5000 or self.unmatched > self.firing + self.pending:
             raise ValueError("inconsistent alert totals")
+        if self.dashboard is not None:
+            if [item.slot for item in self.dashboard] != list(range(1, len(self.dashboard) + 1)):
+                raise ValueError("invalid service slot order")
+            if sum(item.firing for item in self.dashboard) > self.firing or sum(item.pending for item in self.dashboard) > self.pending:
+                raise ValueError("service alert totals exceed observation")
+            if sum(item.firing + item.pending for item in self.dashboard) + self.unmatched != self.firing + self.pending:
+                raise ValueError("service and unmatched alert totals disagree")
         if self.telemetry_complete != (self.incomplete == 0):
             raise ValueError("inconsistent telemetry completeness")
         expected = (DECISIONS[0] if self.firing else DECISIONS[1] if self.breached else DECISIONS[2] if self.pending
@@ -95,5 +104,5 @@ def project(observation, cycle):
     return observed_at.astimezone(timezone.utc), MonitoringSummary(
         firing=firing, pending=pending, unmatched=evidence["unmatched_alerts"], breached=breached,
         incomplete=incomplete, telemetry_complete=incomplete == 0, decision=decision,
-        status=status, review_kind=kind,
+        status=status, review_kind=kind, dashboard=project_dashboard(evidence),
     )
