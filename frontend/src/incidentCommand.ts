@@ -23,9 +23,11 @@ export type CommandDetail = {
   incident_id: string; status_version: number; observed_at: string;
   events: { id: string; kind: string; created_at: string; projection_version: number }[];
   timeline_partial: boolean; evidence_count: number; evidence_sources: { source: string; count: number }[];
+  evidence_targets: {target:string;count:number}[]; evidence_targets_partial:boolean; trace_ref_count:number;
   plan: { action_id: string; status: string; version: number } | null;
   coordination: Coordination;
-  coordination_history: { revision:number; severity:Severity|null; owner_team:string|null; changed_at:string; changed_by:string }[];
+  coordination_history: { revision:number; severity:Severity|null; owner_team:string|null; changed_at:string; changed_by:string;
+    ack_target_minutes:number|null; resolve_target_minutes:number|null; acknowledged_at:string|null }[];
   coordination_history_partial: boolean;
 };
 function obj(v: unknown): v is Record<string, unknown> { return v !== null && typeof v === "object" && !Array.isArray(v); }
@@ -125,6 +127,16 @@ export function parseCommandDetail(v: unknown, selected: string): CommandDetail 
     return { source, count: n };
   });
   if (evidence_sources.reduce((n, item) => n + item.count, 0) > evidence_count) throw new Error("Inconsistent evidence count");
+  if(!Array.isArray(v.evidence_targets)||v.evidence_targets.length>8||typeof v.evidence_targets_partial!=="boolean")throw new Error("Invalid evidence targets");
+  const targetNames=new Set<string>();
+  const evidence_targets=v.evidence_targets.map(item=>{
+    if(!obj(item))throw new Error("Invalid evidence target");
+    const name=string(item.target,256), n=count(item.count);
+    if(!n||targetNames.has(name))throw new Error("Invalid evidence target count");
+    targetNames.add(name);return {target:name,count:n};
+  });
+  if(evidence_targets.reduce((n,item)=>n+item.count,0)>evidence_count)throw new Error("Inconsistent evidence targets");
+  const trace_ref_count=count(v.trace_ref_count);
   let plan: CommandDetail["plan"] = null;
   if (v.plan !== null) {
     if (!obj(v.plan)) throw new Error("Invalid plan metadata");
@@ -138,11 +150,14 @@ export function parseCommandDetail(v: unknown, selected: string): CommandDetail 
     const n=count(row.revision);
     if(n<=revision||n>coordination.revision)throw new Error("Invalid coordination audit order");
     revision=n;
-    return {revision:n,severity:severity(row.severity),owner_team:ownerTeam(row.owner_team),changed_at:stamp(row.changed_at),changed_by:string(row.changed_by,48)};
+    return {revision:n,severity:severity(row.severity),owner_team:ownerTeam(row.owner_team),changed_at:stamp(row.changed_at),changed_by:string(row.changed_by,48),
+      ack_target_minutes:minutes(row.ack_target_minutes),resolve_target_minutes:minutes(row.resolve_target_minutes),
+      acknowledged_at:row.acknowledged_at===null?null:stamp(row.acknowledged_at)};
   });
   if(revision!==coordination.revision)throw new Error("Coordination revision mismatch");
   return { incident_id: selected, status_version: count(v.status_version), observed_at: stamp(v.observed_at),
-    events, timeline_partial: v.timeline_partial, evidence_count, evidence_sources, plan,coordination,coordination_history,coordination_history_partial:v.coordination_history_partial };
+    events, timeline_partial: v.timeline_partial, evidence_count, evidence_sources, evidence_targets,
+    evidence_targets_partial:v.evidence_targets_partial,trace_ref_count,plan,coordination,coordination_history,coordination_history_partial:v.coordination_history_partial };
 }
 export async function fetchCommandRegister(headers: Record<string,string>, signal: AbortSignal, range: IncidentRange, status: IncidentState, query: string, severityFilter: SeverityFilter = "ALL", owner = "") {
   if (!incidentRanges.includes(range) || !incidentStates.includes(status) || query.length > 256 || !severities.includes(severityFilter) || owner.length>64) throw new Error("Invalid incident filters");
