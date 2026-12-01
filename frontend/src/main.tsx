@@ -10,6 +10,7 @@ import { InvestigationPanel } from "./InvestigationPanel";
 import { useWorkspace, WorkbenchNavigation } from "./WorkbenchNavigation";
 import { IncidentRegister } from "./IncidentRegister";
 import { OperationsOverview } from "./OperationsOverview";
+import { IncidentCommand } from "./IncidentCommand";
 import { StreamDiagnostics } from "./StreamDiagnostics";
 import { emptyDiagnostics, type ClientDiagnostics } from "./clientDiagnostics";
 import {
@@ -1089,6 +1090,8 @@ function App() {
           </p>}
           {workspace.id === "operations-overview" && <OperationsOverview scope={authScope}
             authenticated={authenticated} headers={overviewHeaders} chooseIncident={chooseIncident} investigation={activeInvestigation} />}
+          {incidentWorkspace && <IncidentCommand scope={authScope} authenticated={authenticated}
+            headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident} />}
           <div className="layout" hidden={!incidentWorkspace}>
             <section id="workspace-access" tabIndex={-1} className="intake surface" aria-labelledby="intake-title">
               <div className="history-header intake-heading">
