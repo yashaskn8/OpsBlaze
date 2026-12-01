@@ -130,10 +130,30 @@ def main():
     parser.add_argument('--artifact', required=True)
     parser.add_argument('--pin', required=True)
     parser.add_argument('--trace', action='store_true', help='emit aggregate diagnostics to configured OTLP traces')
+    parser.add_argument('--manifest', help='signed shadow approval envelope')
+    parser.add_argument('--public-key', help='trusted raw Ed25519 public-key file')
+    parser.add_argument('--key-pin', help='independently approved public-key SHA-256')
+    parser.add_argument('--generation', type=int, help='independently approved model generation')
     args = parser.parse_args()
+    signed_options = (args.manifest, args.public_key, args.key_pin, args.generation)
+    signed = all(option is not None for option in signed_options)
+    if any(option is not None for option in signed_options) and not signed:
+        parser.error('signed audit requires manifest, public key, key pin and generation together')
     model = read_json(args.artifact)
     validate_artifact(model, args.pin)
+    if signed:
+        from backend.evaluation.model_manifest import verify_files
+
+        try:
+            verify_files(args.manifest, args.public_key, key_pin=args.key_pin,
+                         generation=args.generation, artifact_pin=args.pin, dataset_pin=model['dataset_sha256'])
+        except (ValueError, OSError, TypeError, RecursionError):
+            print('Signed shadow model approval unavailable or invalid.', file=sys.stderr)
+            return 2
     report = audit_records(model, args.pin, asyncio.run(read_routes(args.tenant, args.limit)))
+    if signed:
+        report['manifest_verified'] = True
+        report['model_generation'] = args.generation
     print(json.dumps(report, indent=2, allow_nan=False))
     if args.trace:
         try:
