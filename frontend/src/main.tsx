@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent }
 import { createRoot } from "react-dom/client";
 import "./style.css";
 import { apiFetch } from "./transport.ts";
-import { fetchMonitoring, validSource, type MonitoringView } from "./monitoring.ts";
+import { fetchMonitoring, validSource, type MonitoringView, type MonitoringWindow } from "./monitoring.ts";
 import { evidenceProjectionWarning, replaceLineagePage, type EvidenceProjectionStatus } from "./lineagePages";
 import { authManager, oidcConfigError, usingOidc } from "./auth";
 import { consumeIncidentStream } from "./incidentStream";
@@ -177,6 +177,8 @@ function App() {
   const [queueError, setQueueError] = useState("");
   const queueRequestVersion = useRef(0);
   const [monitorSource, setMonitorSource] = useState("monitor");
+  const [workspaceSource,setWorkspaceSource]=useState("monitor");
+  const [workspaceHistoryWindow,setWorkspaceHistoryWindow]=useState<MonitoringWindow>("1h");
   const [monitorRequest, setMonitorRequest] = useState<{
     scope: object; source: string; state: "loading" | "loaded" | "error"; report?: MonitoringView | null;
   } | null>(null);
@@ -1072,7 +1074,8 @@ function App() {
 
   if (workspace.id === "operations-overview") {
     return <OperationsOverview scope={authScope} authenticated={authenticated} headers={overviewHeaders}
-      chooseIncident={chooseIncident} investigation={activeInvestigation} tenant={workspaceTenant} />;
+      chooseIncident={chooseIncident} investigation={activeInvestigation} tenant={workspaceTenant}
+      source={workspaceSource} setSource={setWorkspaceSource} historyWindow={workspaceHistoryWindow} setHistoryWindow={setWorkspaceHistoryWindow} />;
   }
 
   return (
@@ -1109,8 +1112,8 @@ function App() {
                 initialTab={id==="audit-logs"?"Timeline":id==="approvals"||id==="runbooks"?"Recovery":"Overview"}/>
               {incident&&<div className="workspace-controls"><a href="#incident-snapshot">Open incident and authorized recovery controls</a><a href="#incident-evidence">Open evidence and trace</a></div>}
             </section>)}
-          {workspace.id==="services"&&<section id="services" tabIndex={-1}><MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders}/></section>}
-          {workspace.id==="queue-health"&&<MonitoringWorkspace mode="telemetry" scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
+          {workspace.id==="services"&&<section id="services" tabIndex={-1}><MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/></section>}
+          {workspace.id==="queue-health"&&<MonitoringWorkspace mode="telemetry" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
           {workspace.id==="experience-review"&&<MemoryWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
           {workspace.id==="settings"&&<section id="settings" tabIndex={-1} className="surface workspace-feature" aria-label="Workspace settings">
             <h2>Session and workspace access</h2><p>Tenant: {workspaceTenant||"Not selected"} · {identityLabel}</p>
