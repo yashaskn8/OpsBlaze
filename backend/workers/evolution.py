@@ -15,6 +15,7 @@ from temporalio.client import (
 from temporalio.exceptions import ApplicationError
 from temporalio.worker import Worker
 
+from backend.evaluation.diagnostic_learning import compare as compare_diagnostics
 from backend.evaluation.generation_sequence import run_sequence
 from backend.evaluation.history import load, recent, record
 from backend.evaluation.local_benchmarks import run_a1_strategy_comparison
@@ -47,7 +48,10 @@ async def disposable_review():
 
         # Distinct daily generation pairs, reproducible on the same UTC day.
         day = (datetime.now(timezone.utc).date() - date(2020, 1, 1)).days
-        return await run_sequence(compare, day * 2 + 1)
+        first_generation = day * 2 + 1
+        report = await run_sequence(compare, first_generation)
+        report["diagnostic_lab"] = compare_diagnostics(first_generation + 1)
+        return report
     finally:
         await engine.dispose()
 
