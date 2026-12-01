@@ -12,7 +12,7 @@ import { incidentHref, incidentWorkspaces } from "./workspacePaths";
 import { IncidentRegister } from "./IncidentRegister";
 import { OperationsOverview } from "./OperationsOverview";
 import { fetchScopedIncident, incidentTimestamp, parseIncidents } from "./overview.ts";
-import { MonitoringWorkspace, RunbookCatalog, MemoryWorkspace } from "./WorkspaceFeatures";
+import { MonitoringWorkspace, RunbookCatalog, MemoryWorkspace, AuditWorkspace, AttentionWorkspace, SourceWorkspace } from "./WorkspaceFeatures";
 import { OverviewLighting } from "./overviewArt";
 import { IncidentCommand } from "./IncidentCommand.tsx";
 import { StreamDiagnostics } from "./StreamDiagnostics";
@@ -1214,6 +1214,7 @@ function App() {
   const drawerError = drawerFailure?.scope === authScope && drawerFailure.id === drawerId
     ? "This incident is unavailable in the current workspace." : "";
   const canvas = <>
+        {incidentWorkspace&&<AttentionWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
         {!sharedWorkspace && <>
           <div className="intro">
             <h1>{workspace.title}</h1>
@@ -1226,7 +1227,7 @@ function App() {
             <section key={id} id={id} tabIndex={-1} aria-label={workspace.label}>
               {id==="runbooks"&&<RunbookCatalog scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
               {id==="approvals"&&<p className="workspace-notice">Select an incident, inspect its recorded plan, then open the existing incident snapshot to make an authorized independent review.</p>}
-              {id==="audit-logs"&&<p className="workspace-notice">Incident-scoped retained operational events and coordination revisions; not a complete tenant security audit.</p>}
+              {id==="audit-logs"&&<AuditWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
               <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
                 headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident}
                 initialStatus={id==="investigations"?"INVESTIGATING":id==="approvals"?"AWAITING_APPROVAL":"ALL"}
@@ -1237,6 +1238,7 @@ function App() {
             </section>)}
           {workspace.id==="services"&&<section id="services" tabIndex={-1}><MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/></section>}
           {workspace.id==="queue-health"&&<MonitoringWorkspace mode="telemetry" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
+          {workspace.id==="settings"&&<SourceWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} setSource={setWorkspaceSource}/>}
           {workspace.id==="experience-review"&&<MemoryWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} chooseIncident={selectIncident}/>}
           {workspace.id==="settings"&&<section id="settings" tabIndex={-1} className="surface workspace-feature" aria-label="Workspace settings">
             <h2>Session and workspace access</h2><p>Tenant: {workspaceTenant||"Not selected"} · {identityLabel}</p>
