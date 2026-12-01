@@ -109,3 +109,81 @@ held-out incident corpus, cross-generation evaluation, authenticated evolution
 history, full Kubernetes deployment and qualification, identity-backed customer
 onboarding, metering/entitlements and subscription/billing provider integration.
 V1 acceptance and G1–G6 remain unchanged.
+
+
+## Multi-generation and startup sandbox increment
+
+The lab worker now runs two generated curriculum generations per UTC day.
+Training reflection prioritizes additional developer scenarios in the following
+generation; validation observations never select the next training focus.
+Every generation runs a separate validation split, including when no candidate
+is selected, and records measured baseline counts, data digests, decisions and
+inactive skill proposals. The Operational Memory import viewer displays those
+generation records. These are variations of three simulator families, not
+independent operational incident families or proof of cross-generation uplift.
+
+Optional persistence: configure `OPSBLAZE_EVOLUTION_JOURNAL` to an operator-owned,
+private SQLite file inside a private directory. The local and Temporal lab
+execution paths retain up to 100 immutable review results keyed by run UUID.
+The journal detects conflicting retries and content corruption. It contains
+only developer results, not customer experiences. On POSIX, directory/file
+permissions must be owner-only. Run `python -m backend.workers.evolution history`
+to list retained run IDs and `python -m backend.workers.evolution load --run-id
+<run-uuid>` to retrieve a report. This journal is not a tenant-authenticated
+server-side registry; it does not carry learned policies between daily runs.
+
+The new `backend/evaluation/diagnostic_learning.py` lab fits empirical
+hypotheses on a synthetic four-signal world, chooses observations using
+weighted Gini impurity and abstains on missing or contradictory evidence.
+Its local developer comparison used 48 training records (repeated synthetic
+patterns) and 20 validation records: both fixed and adaptive investigation
+were correct on 20/20 cases; fixed used 80 probes and adaptive used 62.
+No incorrect non-abstaining decision was observed in either arm.
+This is a constructed pattern benchmark, not production diagnosis, independent
+field evidence, or a calibrated probability. The lab result is included in the
+worker review; the model is not used on production telemetry.
+
+### Kubernetes deployment source
+
+`scripts/render_kubernetes_backend.py` renders a Kubernetes List with five
+backend role deployments and a ClusterIP API service. It requires an explicit
+digest-pinned OCI image and namespace, enforces non-root/read-only containers,
+separate app/projector secret references, disabled automatic service-account
+token mounts and node anti-affinity for replicated roles. It generates JSON
+only, never contacts a cluster. The API is not publicly exposed by the source.
+The cluster owner must supply an independently built and verified image,
+external PostgreSQL/Temporal services, restricted database roles, role-specific
+secrets (see deploy/systemd/README.md), database migrations, identity configuration,
+TLS reverse proxy, same-origin frontend, and network policy. A pod UID is only
+a process identity; it is not independent physical-host proof. No Kubernetes
+deployment, image build or external cluster acceptance was performed.
+
+### Commercial sandbox
+
+`backend/commercial_sandbox.py` implements operator-provisioned synthetic
+subscription intervals, configurable pricing/quotas, tenant-scoped retry-safe
+investigation usage, entitlement checks and minor-unit charge previews.
+Use a dedicated SQLite connection, never the production database. The
+module has no public endpoint, external provider integration, identity
+provisioning, or live charge/admission authority. Prices must be supplied
+explicitly by the operator; no price point or real subscription is assumed.
+
+### Verification of this increment
+
+In the isolated execution environment, 21 focused Python tests passed
+(curriculum, generation sequence, history, diagnostic learning, Kubernetes
+renderer and commercial sandbox); standalone Python compilation passed.
+Strict standalone TypeScript checking of the generation-report parser and
+three Node tests also passed. The newly tested files' Git blob hashes match
+the repository. This is not a full repository build, native PostgreSQL/Temporal
+test, Kubernetes server validation or browser acceptance. Repository cloning
+remains unavailable in the environment; the full exact-revision CI and
+native integration gates are not verified here.
+
+Production blockers remain: live tenant-authorized telemetry ingestion and
+causal inference, customer consent-scoped persistent knowledge and skill
+lifecycle, independent real-world evaluation and policy approval, authenticated
+evolution history, image/build/deployed cluster qualification, real IdP
+onboarding, production usage events, billing provider and subscription
+reconciliation. V1 and G1–G6 have not been changed. No customer was onboarded,
+no payment was initiated, and no schedule or cluster deployment was started.
