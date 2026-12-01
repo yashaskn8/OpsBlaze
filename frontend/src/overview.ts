@@ -40,10 +40,29 @@ export function parseIncidents(value: unknown): Incident[] {
       status_version: item.status_version, created_at: item.created_at };
   });
 }
-export function activeIncidents(items: Incident[], query: string, status: string): Incident[] {
+export const incidentWindows = ["all", "1h", "24h", "7d"] as const;
+export type IncidentWindow = typeof incidentWindows[number];
+const windowMs: Record<Exclude<IncidentWindow, "all">, number> = {
+  "1h": 3600000, "24h": 86400000, "7d": 604800000,
+};
+export function activeIncidents(items: Incident[], query: string, status: string,
+  window: IncidentWindow = "all", now = Date.now()): Incident[] {
   const needle = query.trim().toLowerCase();
-  return items.filter(item => active.has(item.status_projection) && (status === "ALL" || item.status_projection === status)
-    && (!needle || item.target_id.toLowerCase().includes(needle) || item.id.toLowerCase().includes(needle)));
+  return items.filter(item => {
+    const created = Date.parse(item.created_at);
+    const inWindow = window === "all" || (Number.isFinite(now) && Number.isFinite(created)
+      && created <= now && created >= now - windowMs[window]);
+    return inWindow && active.has(item.status_projection) && (status === "ALL" || item.status_projection === status)
+      && (!needle || item.target_id.toLowerCase().includes(needle) || item.id.toLowerCase().includes(needle));
+  });
+}
+export function snapshotState(data: OverviewData | null | undefined, now: number): "unavailable" | "partial" | "stale" | "current" {
+  if (!data || (!data.queue && !data.incidents && !data.monitoring)) return "unavailable";
+  const age = now - data.receivedAt;
+  if (!Number.isFinite(age) || age < -30000 || age > 90000) return "stale";
+  if (!data.queue || !data.incidents || data.monitoringState !== "available" || !data.monitoring) return "partial";
+  if (monitoringFreshness(data.monitoring, now) !== "recent") return "stale";
+  return "current";
 }
 export function affectedTargets(items: Incident[]) {
   const counts = new Map<string, number>();
