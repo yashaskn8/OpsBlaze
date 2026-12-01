@@ -55,7 +55,7 @@ def anomaly_metrics(values, labels, *, window=60, threshold=6.0, floor=1e-6):
             "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None}
 
 
-def rank_services(series, *, onset, window=60, horizon=30, floor=1e-6):
+def service_scores(series, *, onset, window=60, horizon=30, floor=1e-6):
     """Rank by maximum fixed-pre-onset robust deviation; association, not causality."""
     if (not isinstance(series, dict) or not 1 <= len(series) <= MAX_SERVICES
             or type(onset) is not int or type(window) is not int or not 3 <= window <= 256
@@ -75,8 +75,44 @@ def rank_services(series, *, onset, window=60, horizon=30, floor=1e-6):
         if not finite(score):
             raise ValueError("nonfinite ranking score")
         scores[name] = score
-    # Equal scores have a deterministic identifier tie-break, not evidence of causality.
+    return scores
+
+
+def rank_services(series, **options):
+    scores = service_scores(series, **options)
     return sorted(scores, key=lambda name: (-scores[name], name))
+
+
+def rank_dependency_services(series, dependencies, **options):
+    """Compare a fixed anomaly baseline with one-hop caller evidence.
+
+    Each edge is [caller, dependency]. Only anomalous dependencies receive
+    support, and repeated paths/cycles cannot amplify scores recursively.
+    """
+    scores = service_scores(series, **options)
+    if len({len(values) for values in series.values()}) != 1:
+        raise ValueError("dependency ranking requires equal-length series")
+    if not isinstance(dependencies, list) or len(dependencies) > MAX_SERVICES * (MAX_SERVICES - 1):
+        raise ValueError("invalid dependency graph")
+    callers = {name: set() for name in scores}
+    for edge in dependencies:
+        if (not isinstance(edge, list) or len(edge) != 2
+                or any(not isinstance(name, str) or name not in scores for name in edge)):
+            raise ValueError("unknown dependency endpoint")
+        caller, dependency = edge
+        if caller == dependency or caller in callers[dependency]:
+            raise ValueError("duplicate or self dependency")
+        callers[dependency].add(caller)
+    baseline = sorted(scores, key=lambda name: (-scores[name], name))
+    peak = max(scores.values()) or 1
+    adjusted = {}
+    for name, score in scores.items():
+        support = max((scores[caller] / peak for caller in callers[name]
+                       if scores[caller] >= 6), default=0.0) if score >= 6 else 0.0
+        adjusted[name] = score / peak + 0.5 * support
+    return {"baseline": baseline,
+            "dependency_aware": sorted(scores, key=lambda name: (-adjusted[name], -scores[name], name))}
+
 
 
 def rank_metrics(oracle, predictions):
