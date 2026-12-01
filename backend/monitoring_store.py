@@ -36,6 +36,9 @@ async def insert_cycle(session: AsyncSession, tenant, source, observation, cycle
     stamp, summary = project(observation, cycle)
     pin = cycle["snapshot_sha256"]
     data = summary.model_dump()
+    # Preserve the immutable legacy representation for non-opt-in sources.
+    if data["dashboard"] is None:
+        del data["dashboard"]
     config_pin = observation["service_evidence"].get("config_sha256")
     if session.get_bind().dialect.name != "postgresql":
         raise ValueError("native PostgreSQL required")
