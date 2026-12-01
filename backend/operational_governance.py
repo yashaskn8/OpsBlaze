@@ -34,7 +34,7 @@ async def audit_page(session: AsyncSession, tenant: str, category: str, window: 
         m = ApprovalGrant
         p = IncidentPlan
         if category == "approvals":
-            statement = select(p.incident_id, m.created_at, m.decision, m.id).join(p, and_(p.id == m.plan_id, p.tenant_id == tenant)).where(m.tenant_id == tenant)
+            statement = select(p.incident_id, m.created_at, m.decision, m.id).select_from(m).join(p, and_(p.id == m.plan_id, p.tenant_id == tenant)).where(m.tenant_id == tenant)
             stamp, tie = m.created_at, m.id
         else:
             v = ApprovalRevocation
@@ -50,7 +50,7 @@ async def audit_page(session: AsyncSession, tenant: str, category: str, window: 
         stamp, tie = m.created_at, m.id
     # A tenant-scoped parent join also rejects inconsistent foreign-key rows.
     incident_column = statement.selected_columns[0]
-    statement = statement.join(Incident, and_(Incident.id == incident_column, Incident.tenant_id == tenant))
+    statement = statement.join_from(statement.get_final_froms()[0], Incident, and_(Incident.id == incident_column, Incident.tenant_id == tenant))
     ordering = [stamp.desc(), tie.desc()]
     if category == "coordination":
         ordering.append(IncidentCoordination.revision.desc())
