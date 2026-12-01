@@ -248,6 +248,8 @@ async def run_a1_strategy_comparison(
     tenant_id: str,
     *,
     corpus: Literal["training", "validation"] = "training",
+    generation: int | None = None,
+    focus: tuple[str, ...] = (),
 ) -> dict:
     """A1-10: repeatable local simulator comparison of ADAPTIVE vs FIXED_RUNBOOK vs CHEAPEST_FIRST."""
     scenarios = (
@@ -268,6 +270,12 @@ async def run_a1_strategy_comparison(
         )
     elif corpus != "training":
         raise ValueError("unknown developer corpus")
+    if generation is not None:
+        from backend.evaluation.curriculum import generate
+
+        scenarios = tuple(SimulatorScenario(**asdict(case)) for case in generate(generation, corpus, focus))
+    elif focus:
+        raise ValueError("focus requires a generated corpus")
     arms: tuple[Strategy, ...] = ("ADAPTIVE", "FIXED_RUNBOOK", "CHEAPEST_FIRST")
     settings = get_settings()
     if settings.environment != "development" or settings.ai_advisory_enabled:
@@ -278,6 +286,8 @@ async def run_a1_strategy_comparison(
         "investigation_seconds": DEFAULT_MAX_INVESTIGATION_SECONDS,
         "execution_order": "ROTATE_STRATEGIES_PER_CASE", "evaluation_scope": "FIXED_DEVELOPER_FIXTURES",
     }
+    if generation is not None:
+        design.update(evaluation_scope="GENERATED_DEVELOPER_FIXTURES", generation=generation, split=corpus)
     design_digest = canonical_digest(design)
     strategies: dict[str, dict] = {}
     prefix = "a1-" + canonical_digest(tenant_id)[:10] + "-" + uuid4().hex[:10]
