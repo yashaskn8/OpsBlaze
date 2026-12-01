@@ -1487,3 +1487,38 @@ proof of production drift detection.
 The focused ML suite passed 81 local tests, including real SDK in-memory
 span export and CLI opt-in/failure contracts. Live OTLP delivery, native
 PostgreSQL acquisition and remote CI remain unverified.
+
+
+### Dependency-aware RCA benchmark
+
+The existing offline ranking baseline can now be compared with a
+one-hop topology-aware candidate using the same input and held-out labels.
+The rank-graph command expects the usual case_id, onset and series fields
+plus dependencies, a list of directed [caller, dependency] edges over the
+known candidate services. Provide aligned, equal-length series and an
+independently established pre-incident topology; do not include root labels.
+
+```sh
+python -m backend.evaluation.benchmark_runner rank-graph --input cases.json \
+  --input-sha256 CASE_SHA --output paired-rankings.json
+python -m backend.evaluation.benchmark_runner compare --input paired-rankings.json \
+  --input-sha256 RANK_SHA --labels oracle.json --labels-sha256 ORACLE_SHA \
+  --output paired-scores.json
+```
+
+Both variants use the same robust anomaly scores and candidate set. The
+topology variant normalizes by the largest score and adds half the largest
+normalized anomalous direct-caller score only when the candidate itself
+is anomalous (robust deviation >= 6). It never recursively propagates
+scores, so cycles and repeated paths cannot inflate evidence repeatedly.
+Unknown endpoints, self edges, duplicates and unequal lengths are rejected.
+Comparison requires identical case coverage and candidate sets, then reports
+both top-1/3/5 and MRR plus paired differences. The weight and cutoff are
+fixed heuristics, not learned or production-calibrated. A healthy-looking
+dependency receives no boost, and a ranking is not a verified cause or
+authorization. Supply real, independently labeled telemetry and topology
+to establish whether the approach helps; no live topology discovery or
+production accuracy is implied.
+
+Focused local verification: 32 tests, including 16 new graph and CLI cases.
+The dedicated ML workflow selects the new test file.
