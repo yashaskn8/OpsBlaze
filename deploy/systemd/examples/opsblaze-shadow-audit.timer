@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the signed OpsBlaze shadow audit after each UTC hour
+
+[Timer]
+OnCalendar=*-*-* *:03:00 UTC
+AccuracySec=1min
+Persistent=false
+Unit=opsblaze-shadow-audit.service
+
+[Install]
+WantedBy=timers.target
