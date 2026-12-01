@@ -33,3 +33,14 @@
 .overview-foot { border-top: 1px solid #45484d; padding-top: 10px; }
 @media (max-width: 1200px) { .overview-kpis, .overview-bottom { grid-template-columns: repeat(2, minmax(0,1fr)); } .overview-middle { grid-template-columns: minmax(0,1fr); } }
 @media (max-width: 650px) { .operations-overview { padding: 12px; } .overview-kpis, .overview-telemetry, .overview-bottom { grid-template-columns: minmax(0,1fr); } }
+
+.overview-signals { margin: 10px 0; display: grid; gap: 0; }
+.overview-signals div { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid #45484d; }
+.overview-signals dt { color: #c2c6cc; font-size: .8rem; }
+.overview-signals dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.overview-targets li { display: grid; gap: 5px; }
+.overview-target-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.overview-targets meter { display: block; width: 100%; height: 12px; accent-color: #ff812d; }
+.overview-targets meter::-webkit-meter-bar { border: 0; border-radius: 5px; background: #41434a; }
+.overview-targets meter::-webkit-meter-optimum-value { background: #ff812d; border-radius: 5px; }
+.overview-targets meter::-moz-meter-bar { background: #ff812d; border-radius: 5px; }
