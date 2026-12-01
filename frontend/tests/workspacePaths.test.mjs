@@ -16,7 +16,7 @@ test("each workspace address has a matching focus destination", () => {
 });
 
 test("legacy and nested links open the incident workspace without losing their target", () => {
-  for (const id of ["recent-incidents", "investigation-outcome", "workspace-access"]) {
+  for (const id of ["recent-incidents", "investigation-outcome", "workspace-access", "incident-attention"]) {
     assert.deepEqual(workspaceLocation(`#${id}`), { workspace: "incident-snapshot", target: id });
   }
 });
