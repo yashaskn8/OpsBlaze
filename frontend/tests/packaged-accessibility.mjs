@@ -42,8 +42,9 @@ try {
   const context = await browser.newContext();
   const page = await context.newPage();
   const workspaces = [
-    ["Overview", "Operations Overview"], ["Incidents", "Incident operations"], ["Evidence and trace", "Evidence and trace"],
-    ["Queue health", "Queue health"], ["Experience review", "Experience review"], ["Replay lab", "Replay lab"],
+    ["Overview", "Operations Overview"], ["Incidents", "Incident operations"], ["Investigations", "Investigations"],
+    ["Services", "Services"], ["Telemetry", "Telemetry"], ["Approvals", "Approvals"], ["Runbooks", "Runbooks"],
+    ["Trace Explorer", "Trace Explorer"], ["Operational Memory", "Operational Memory"], ["Audit Logs", "Audit Logs"], ["Settings", "Settings"], ["Replay lab", "Replay lab"],
   ];
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -106,7 +107,9 @@ try {
     }
     console.log(`${width}px hypothesis citations: keyboard reveals scoped evidence and moves focus`);
     for (const [link, title] of workspaces) {
-      const nav = page.getByRole("navigation", { name: "Workbench sections" }).getByRole("link", { name: link, exact: true });
+      const nav = link === "Replay lab"
+        ? page.locator(".rail-scope").getByRole("link", { name: link, exact: true })
+        : page.getByRole("navigation", { name: "Workbench sections" }).getByRole("link", { name: link, exact: true });
       await nav.focus();
       await nav.press("Enter");
       await page.getByRole("heading", { name: title, level: 1 }).waitFor();
@@ -162,6 +165,26 @@ try {
           console.log("1533x730 Overview: keyboard and wheel reached the bottom with expanded incident rows");
         }
         await page.setViewportSize({ width, height: 900 });
+      }
+      if (link === "Incidents") {
+        const register = page.locator(".incident-command-left");
+        const open = page.getByRole("button", { name: "Open selected incident" });
+        await open.waitFor();
+        const before = await register.evaluate(el => el.getBoundingClientRect().width);
+        await open.press("Enter");
+        const drawer = page.getByRole("dialog", { name: "Incident details" });
+        await drawer.waitFor();
+        assert.equal(await register.evaluate(el => el.getBoundingClientRect().width), before, "drawer must not resize underlying register");
+        assert.match(new URL(page.url()).hash, /^#incident-snapshot\/[0-9a-f-]{36}$/);
+        await page.keyboard.press("Escape");
+        await drawer.waitFor({ state: "hidden" });
+        await page.waitForFunction(() => location.hash === "#incident-snapshot");
+        await page.goBack();
+        await drawer.waitFor();
+        await drawer.getByRole("button", { name: "Close", exact: true }).press("Enter");
+        await drawer.waitFor({ state: "hidden" });
+        await page.waitForFunction(() => location.hash === "#incident-snapshot");
+        console.log(`${width}px incident drawer: no register resize, Escape and history navigation`);
       }
       assert.equal(await page.getByText("Simulator recovery only", { exact: true }).isVisible(), true, title);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), title);
