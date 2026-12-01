@@ -15,10 +15,508 @@
   "gate_source": "docs/production-acceptance-gates.md",
   "omega_atomic_ledger": "requirements-omega.json",
   "omega_engineering_evidence": {
+    "OB-E6-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/policy/registry.py",
+        "tests/test_policy_drafts.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Native registration returns one canonical bundle across concurrent callers and refuses registration after a competing source invalidation commits."
+    },
+    "OB-E6-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/policy/release_evidence.py",
+        "backend/evaluation/preregistration.py",
+        "tests/test_release_evidence.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Distinct independently pinned test keys bind the same frozen evidence, which is recomputed. Valid fixture signatures cannot substitute for missing E5 proof."
+    },
+    "OB-E6-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/services.py",
+        "backend/workflows/activities.py",
+        "backend/routing/decision.py",
+        "tests/test_routing.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Admission persists the known-good assignment with the incident intent, and the workflow refuses a missing or changed pin. Shadow previews never change the assignment."
+    },
+    "OB-E6-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/policy/registry.py",
+        "backend/api.py",
+        "tests/test_policy_drafts.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "A deterministic cohort choice is recorded under the scoped bundle and is stable across retries. Foreign or tampered requests fail and exposure is zero."
+    },
+    "OB-E6-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/policy/registry.py",
+        "backend/api.py",
+        "tests/test_policy_drafts.py",
+        "tests/test_api_authorization_matrix.py",
+        "tests/test_outcomes.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Pause and rollback enforce reviewer access and an exact version. Native concurrent control selects one transition and stale requests cannot rewrite its outcome."
+    },
+    "OB-E6-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/policy/registry.py",
+        "tests/test_policy_drafts.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "The bounded canary rejects duplicate incident IDs, aborts on a simulated unsafe outcome, and preserves active known-good policy pins. The rehearsal never exposes candidates."
+    },
+    "OB-E6-07": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/policy/registry.py",
+        "backend/benchmarks/local_capacity.py",
+        "tests/test_policy_drafts.py",
+        "tests/test_local_capacity.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Native PostgreSQL confirms concurrent preview control has one winner. Scoped shadow monitoring reports zero exposure. Explicit rehearsal time is labeled correctly. Admission overhead under a controlled concurrent rollout workload still requires measurement."
+    },
+    "OB-E7-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/routing/decision.py",
+        "backend/investigator/advisory.py",
+        "backend/workflows/activities.py",
+        "tests/test_advisory_routes.py",
+        "tests/test_model_advisory.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Native Temporal and the pinned SDK contract verify model, protocol and the bounded advisory budget across retries. Completed or ambiguous provider requests do not issue repeat calls."
+    },
+    "OB-E7-04": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/routing/decision.py",
+        "backend/memory/lessons.py",
+        "tests/test_routing.py",
+        "tests/test_advisory_routes.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Unresolved effect risk gates routing and a failed memory read preserves the deterministic fallback. Source freshness, disputed history and eligible memory are recorded. They do not all independently alter the selected route."
+    },
+    "OB-E7-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/routing/decision.py",
+        "backend/api.py",
+        "tests/test_routing.py",
+        "tests/test_advisory_routes.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Scoped route reads expose the digest, versioned context features, cost caps, selection reason and deterministic propensity. Synthetic mutation tests verify the contract."
+    },
+    "OB-E7-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/routing/decision.py",
+        "backend/probes/gateway.py",
+        "backend/plans.py",
+        "backend/policy/registry.py",
+        "tests/test_routing.py",
+        "tests/test_probes.py",
+        "tests/test_plans.py",
+        "tests/test_policy_drafts.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Routing leaves target-scoped read-only probes, exact approval and release limits in force. The strategy cannot itself grant a simulator effect or a policy promotion."
+    },
+    "OB-E7-07": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/workflows/incident.py",
+        "backend/workers/dispatcher.py",
+        "backend/api.py",
+        "backend/routing/decision.py",
+        "tests/test_routing.py",
+        "tests/test_reviews.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Native PostgreSQL forces a deterministic fallback on a memory statement error. An authorized, versioned handoff closes the original workflow with no effect. Stale requests are rejected."
+    },
+    "OB-E7-08a": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/evaluation/local_benchmarks.py",
+        "backend/benchmarks/advisory_comparison.py",
+        "tests/test_local_benchmarks.py",
+        "tests/test_heldout.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Frozen simulator families compare adaptive, fixed-runbook, cheapest-first and default routing. Risky and rare cases are retained. There is no single live-model control in this frozen E7 report."
+    },
+    "OB-E8-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/adapters/conformance.py",
+        "backend/adapters/simulator.py",
+        "backend/effects/gateway.py",
+        "tests/test_adapter_conformance.py",
+        "tests/test_simulator_effects.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "The disposable conformance suite exercises duplicate applies, stale fences, changed versions, ambiguous replies, lookup failure and false oracle results. Native recovery does not blindly apply again."
+    },
+    "OB-E8-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/adapters/conformance.py",
+        "backend/plans.py",
+        "backend/workflows/activities.py",
+        "tests/test_adapter_conformance.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "The simulator effect path requires a current source-bound conformance pass alongside exact approval. Unsupported adapters and expired retention or qualification cannot authorize an effect."
+    },
+    "OB-E8-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/adapters/conformance.py",
+        "backend/api.py",
+        "tests/test_adapter_conformance.py",
+        "tests/test_api_authorization_matrix.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Reproducible scoped conformance records retain adapter/version semantics and the declared retention contract. Unauthenticated and foreign-role requests fail the API checks."
+    },
+    "OB-E8-04": {
+      "profile": "community",
+      "verification": "CI_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/adapters/qualification.py",
+        "tests/test_external_adapter_qualification.py"
+      ],
+      "environment": "GitHub Linux CI 46373731422, 11 jobs passed",
+      "evidence": "The exact Linux candidate run 46373731422 passed the verification suite with rejection of tampered or out-of-order trace evidence and invalid reviewer signatures. Those checks never authorize a real effect."
+    },
+    "OB-E8-05": {
+      "profile": "community",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/adapters/conformance.py",
+        "backend/api.py",
+        "tests/test_adapter_conformance.py",
+        "tests/test_api_authorization_matrix.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "The local simulator enablement path verifies roles and durable conformance. A named real adapter remains disabled pending independent qualification and human review."
+    },
+    "OB-E8-06a": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "4c444cd72ddcb0573f93fde9ac343ae91fc9743d",
+      "covered_paths": [
+        "backend/adapters/conformance.py",
+        "backend/adapters/simulator.py",
+        "tests/test_adapter_conformance.py",
+        "tests/test_simulator_effects.py"
+      ],
+      "environment": "Windows backend regression and disposable PostgreSQL 16.16 or Temporal CLI 1.10.1 as cited",
+      "evidence": "Native conformance confirms retention exceeds reconciliation, checks recovery after a partial apply and denies unprovable expired status. The scoped fixture does not measure a provider retention guarantee."
+    },
+    "OB-E3-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/learning/failures.py",
+        "backend/learning/invalidation.py",
+        "tests/test_failure_proposals.py",
+        "tests/test_outcomes.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "The classifier uses only the current scoped outcome and receipt. A disputed observation stays uncertain and a superseded outcome cannot create a case."
+    },
+    "OB-E3-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/learning/failures.py",
+        "tests/test_failure_proposals.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Step and tool counterexamples form separate signatures. In native PostgreSQL, two simultaneous first cases in one signature both commit to one cluster and the durable count is exactly two."
+    },
+    "OB-E3-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/learning/failures.py",
+        "backend/learning/invalidation.py",
+        "tests/test_failure_reviews.py",
+        "tests/test_pg_temporal_e2e.py",
+        "tests/test_oidc_auth.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Version-bound reviewer correction retains attribution and invalidates dependent evaluated policy drafts. Stale and unsupported corrections fail closed."
+    },
+    "OB-E3-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/learning/failures.py",
+        "backend/api.py",
+        "tests/test_failure_proposals.py",
+        "tests/test_failure_reviews.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "A typed proposal requires a current classified source and human review before evaluation. Missing review, uncertain sources and superseded cases are refused."
+    },
+    "OB-E3-05": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/learning/failures.py",
+        "backend/api.py",
+        "tests/test_failure_proposals.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Invalid strategy types, unknown strategies and invalid proposal shapes return the existing validation response."
+    },
+    "OB-E3-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/learning/failures.py",
+        "backend/policy/registry.py",
+        "tests/test_failure_proposals.py",
+        "tests/test_policy_drafts.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "The proposal allowlist refuses permission and code changes. A proposal cannot enable live rollout or change source assignments."
+    },
+    "OB-E3-07": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/learning/failures.py",
+        "backend/operations.py",
+        "backend/api.py",
+        "tests/test_failure_proposals.py",
+        "tests/test_queue_metrics.py",
+        "tests/test_api_authorization_matrix.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Case, cluster and proposal cursors are bounded. The health endpoint masks foreign-tenant cluster counts and preserves authorized aggregate counts."
+    },
+    "OB-E4-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/memory/lessons.py",
+        "backend/experiences.py",
+        "tests/test_lessons.py",
+        "tests/test_pg_temporal_e2e.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Lesson drafts require the scoped, currently verified capsule and current consent. Poisoned evidence, revoked consent and corrected outcomes fail closed."
+    },
+    "OB-E4-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/memory/lessons.py",
+        "backend/workers/retention.py",
+        "tests/test_lessons.py",
+        "tests/test_retention.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Lesson retrieval rejects invalid or premature timestamps and rewritten target scope. Expiry scrubs the applicable source and revokes its lesson."
+    },
+    "OB-E4-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/memory/lessons.py",
+        "backend/lineage_projection.py",
+        "tests/test_lessons.py",
+        "tests/test_lineage_projection.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Source lineage is scoped and remains reproducible after the lesson is revoked. Bounded rebuild preserves the durable lesson-to-source edge."
+    },
+    "OB-E4-07a": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/memory/lessons.py",
+        "backend/evaluation/local_benchmarks.py",
+        "tests/test_local_benchmarks.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Frozen synthetic memory-on/off ablation records decision, probe, memory use, recovery and latency observations without promotion authority. Native PostgreSQL retains at most three SQL statements per pair. Each arm makes six correct decisions, uses ten probes and attempts zero effects. Independent efficacy is accounted separately."
+    },
+    "OB-E5-01": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/evaluation/smoke.py",
+        "tests/test_evaluation_smoke.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Parallel native PostgreSQL evaluation registration binds one immutable candidate and one deterministic incumbent. Competing invalidation is serialized."
+    },
+    "OB-E5-02": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/evaluation/smoke.py",
+        "backend/evaluation/fixtures.py",
+        "tests/test_evaluation_smoke.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Rewriting a same-version candidate does not mutate its frozen record. Digest and oracle mismatches fail integrity checks."
+    },
+    "OB-E5-03": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/evaluation/smoke.py",
+        "backend/evaluation/stats.py",
+        "tests/test_evaluation_smoke.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Matched synthetic arms test negative controls, pair completeness and cost and latency gates without promoting policy."
+    },
+    "OB-E5-04": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/evaluation/preregistration.py",
+        "backend/evaluation/heldout.py",
+        "tests/test_heldout.py",
+        "tests/test_preregistration.py",
+        "tests/test_release_evidence.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Pinned-signature preregistration denies changed inputs. Held-out family contamination, false recovery on negative controls and tampered reports are rejected."
+    },
+    "OB-E5-05a": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/evaluation/recovery_cost.py",
+        "backend/evaluation/local_benchmarks.py",
+        "backend/benchmarks/paired_simulator.py",
+        "tests/test_recovery_cost.py",
+        "tests/test_heldout.py",
+        "tests/test_local_benchmarks.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Native PostgreSQL and Temporal witness tests count only authorized, verified simulator recovery and preserve unknown and disputed outcomes. Cost, latency and safety regressions are checked per family."
+    },
+    "OB-E5-06": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/evaluation/smoke.py",
+        "backend/evaluation/heldout.py",
+        "tests/test_evaluation_smoke.py",
+        "tests/test_heldout.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "A partial campaign resumes missing trials and keeps incomplete, duplicate, invalidated and unavailable results in its accounting. New evaluations retain supersession history."
+    },
+    "OB-E5-07": {
+      "profile": "community",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/evaluation/smoke.py",
+        "backend/api.py",
+        "tests/test_evaluation_smoke.py",
+        "tests/test_api_authorization_matrix.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "Tenant-scoped trial history is bounded and review transitions are authorized. Unavailable or failed pairs retain their status."
+    },
+    "OB-E5-08": {
+      "profile": "enterprise",
+      "verification": "PARTIALLY_IMPLEMENTED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
+      "covered_paths": [
+        "backend/evaluation/recovery_cost.py",
+        "backend/policy/release_evidence.py",
+        "backend/evaluation/preregistration.py",
+        "tests/test_release_evidence.py"
+      ],
+      "environment": "Windows focused regression and native PostgreSQL 16.16 with Temporal CLI 1.10.1 where applicable",
+      "evidence": "The offline verifier requires separately pinned reviewer keys and recomputes the frozen evaluation evidence. Verified receipts remain non-authorizing. Independent live custody is tracked by G4 and G5."
+    },
     "OB-E1-01": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/experiences.py",
         "backend/workers/experience_projector.py",
@@ -32,7 +530,7 @@
     "OB-E1-02": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/experiences.py",
         "backend/models.py",
@@ -46,7 +544,7 @@
     "OB-E1-03": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/experiences.py",
         "tests/test_tenant_consent.py",
@@ -58,7 +556,7 @@
     "OB-E1-04": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/experiences.py",
         "backend/workers/experience_projector.py",
@@ -73,7 +571,7 @@
     "OB-E1-05": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "scripts/projector_grants.sql",
         "scripts/pg_restore_smoke.py",
@@ -87,7 +585,7 @@
     "OB-E1-06": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/experiences.py",
         "backend/api.py",
@@ -99,7 +597,7 @@
     "OB-E1-07": {
       "profile": "community",
       "verification": "LOCALLY_VERIFIED",
-      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/experiences.py",
         "backend/workers/retention.py",
@@ -112,29 +610,31 @@
     },
     "OB-E1-08": {
       "profile": "community",
-      "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/operations.py",
         "backend/experiences.py",
         "backend/workers/retention.py",
         "tests/test_queue_metrics.py",
-        "tests/test_state_age.py"
+        "tests/test_state_age.py",
+        "backend/api.py"
       ],
       "environment": "Windows focused backend regression and native PostgreSQL 16.16 evidence where applicable",
-      "evidence": "Pending projection age, dead letters, stored-valid count, denied consent and actual expiry backlog are exposed. The purge regression excludes scrubbed tombstones and falls to zero after cleanup. Stored-valid counts do not establish current evidence eligibility."
+      "evidence": "The tenant-scoped health endpoint reports projection age, denied consent and unswept expiry. Bounded reuse counters share the actual eligibility checks and distinguish an eligible capsule from a rejected digest and from denied consent. The cursor resumes the same scoped scan."
     },
     "OB-E1-09a": {
       "profile": "community",
-      "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "b0dcd36c9f52861fd84499c542beb3955846a17b",
+      "verification": "LOCALLY_VERIFIED",
+      "commit": "bdfb7996ea29c6679b054079d4868ed61d128b68",
       "covered_paths": [
         "scripts/pg_restore_smoke.py",
         "backend/experiences.py",
-        "tests/test_pg_restore_sentinel.py"
+        "tests/test_pg_restore_sentinel.py",
+        ".github/workflows/ci.yml"
       ],
-      "environment": "Exact source commit b0dcd36 on Windows PostgreSQL 16.16 and Temporal CLI 1.10.1",
-      "evidence": "The exact-commit native rehearsal captured and read a capsule, revoked its consent, then restored the post-revocation snapshot. Scrubbed fields stayed erased and the ordinary reuse read excluded it. Revocation replay over a backup taken before erasure remains unverified."
+      "environment": "Exact source commit bdfb799 on Windows PostgreSQL 16.16 and Temporal CLI 1.10.1",
+      "evidence": "The backup contained an eligible capsule. Revocations were applied to the source after the backup, then replayed on the isolated restore before worker start. The authoritative reuse path excluded the scrubbed capsule. The paired PostgreSQL/Temporal report records both replay and blocked reuse."
     },
     "OB-E2-01": {
       "profile": "community",
@@ -191,7 +691,7 @@
     "OB-E2-07": {
       "profile": "community",
       "verification": "PARTIALLY_IMPLEMENTED",
-      "commit": "2e72fb32998047ad5811c4e9ec59a47a954394a0",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/operations.py",
         "backend/outcomes.py",
@@ -2189,7 +2689,7 @@
     "OB-E4-03": {
       "profile": "community",
       "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/memory/lessons.py",
         "backend/learning",
@@ -2201,7 +2701,7 @@
     "OB-E4-04": {
       "profile": "community",
       "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/investigator/baseline.py",
         "backend/memory/lessons.py",
@@ -2213,7 +2713,7 @@
     "OB-E4-05": {
       "profile": "community",
       "verification": "CI_VERIFIED",
-      "commit": "41a3b889063c2ff312502612175425d147b3d9ea",
+      "commit": "65ef40143ccf432e511425cf842b27c1b1e041ee",
       "covered_paths": [
         "backend/memory",
         "backend/workers/retention.py",

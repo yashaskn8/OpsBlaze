@@ -8,6 +8,59 @@ from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 
 
+@pytest.mark.parametrize(("context", "expected_reason"), [
+    ("disputed", "DISPUTED_HISTORY_BASELINE"),
+    ("stale", "SOURCE_REVALIDATION_BASELINE"),
+    ("memory_unavailable", "MEMORY_UNAVAILABLE_BASELINE"),
+    ("validated_lesson", "VALIDATED_MEMORY_BASELINE"),
+])
+async def test_advisory_route_defers_to_deterministic_baseline_for_context(
+    sessions_fixture, monkeypatch, context, expected_reason,
+):
+    from datetime import datetime, timedelta, timezone
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from sqlalchemy.exc import OperationalError
+
+    from backend.models import Evidence, OutcomeRevision
+    from backend.settings import Settings
+
+    monkeypatch.setattr("backend.routing.decision.get_settings", lambda: Settings(
+        ai_advisory_enabled=True, ai_advisory_model="synthetic-policy-test",
+    ))
+    async with sessions_fixture() as session:
+        incident = await admit_incident(session, "t", "advisory-route", IncidentCreate(target_id="checkout"))
+    async with sessions_fixture.begin() as session:
+        session.add(SimulatorTarget(tenant_id="t", target_id="checkout", version=1, healthy=False))
+        if context == "disputed":
+            session.add(OutcomeRevision(
+                id=uuid4(), tenant_id="t", incident_id=incident.id, revision=1, label="DISPUTED",
+                witness_source="OPERATOR_DISPUTE", reason="synthetic context fixture",
+            ))
+        if context == "stale":
+            session.add(Evidence(
+                id=uuid4(), tenant_id="t", incident_id=incident.id, target_id="checkout", target_version=1,
+                source="simulator.health", source_version="simulator-v1", validity="VALID",
+                observed_at=datetime.now(timezone.utc) - timedelta(days=1), classification="INTERNAL",
+                sha256="a" * 64, redacted_excerpt='{"healthy":false}',
+            ))
+
+    lesson_id = uuid4()
+
+    async def lessons(*_args, **_kwargs):
+        if context == "memory_unavailable":
+            raise OperationalError("read lessons", {}, Exception("simulated outage"))
+        return [SimpleNamespace(id=lesson_id)] if context == "validated_lesson" else []
+
+    monkeypatch.setattr("backend.routing.decision.retrieve_active_lessons", lessons)
+    route = await select_route(sessions_fixture, "t", incident.id)
+    assert route.route == "RUNBOOK" and route.selection_reason == expected_reason
+    assert route.model_id is None and route.model_token_reservation == 0
+    assert route.cost_cap_probes == 2 and route.propensity == 1
+    assert (await select_route(sessions_fixture, "t", incident.id)).id == route.id
+
+
 @pytest.mark.asyncio
 async def test_route_is_pinned_and_tenant_scoped(sessions_fixture):
     async with sessions_fixture() as session:
