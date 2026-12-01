@@ -301,3 +301,51 @@ async def test_dispatch_ack_outage_keeps_intent_for_stable_retry(
             OutboxEntry.incident_id == incident.id,
         ))
         assert pending.delivered_at is None and pending.attempt == 1
+
+
+@pytest.mark.asyncio
+async def test_batch_claim_persists_lease_covering_dispatch_budget(sessions_fixture):
+    from backend.schemas import IncidentCreate
+    from backend.services import admit_incident
+    from backend.workers.outbox import claim_intent_batch
+    from backend.workers.outbox_timing import temporal_claim_delay
+
+    async with sessions_fixture() as session:
+        await admit_incident(session, "tenant", "lease-budget", IncidentCreate(target_id="checkout"))
+    before = datetime.now(timezone.utc)
+    claims = await claim_intent_batch(sessions_fixture, limit=10)
+    assert len(claims) == 1 and claims[0][5] == 1
+    async with sessions_fixture() as session:
+        row = await session.get(OutboxEntry, claims[0][0])
+        available = row.available_at
+        if available.tzinfo is None:
+            available = available.replace(tzinfo=timezone.utc)
+        assert available >= before + timedelta(seconds=temporal_claim_delay(1, 10))
+    assert await claim_intent(sessions_fixture) is None
+
+
+@pytest.mark.asyncio
+async def test_stalled_ack_does_not_block_remaining_batch(sessions_fixture, monkeypatch):
+    from backend.schemas import IncidentCreate
+    from backend.services import admit_incident
+    from backend.workers import dispatcher
+
+    async with sessions_fixture() as session:
+        first = await admit_incident(session, "tenant", "first-ack", IncidentCreate(target_id="first"))
+    async with sessions_fixture() as session:
+        second = await admit_incident(session, "tenant", "second-ack", IncidentCreate(target_id="second"))
+    original_ack = dispatcher.acknowledge_claim
+
+    async def stall_first(sessions, claim):
+        if claim[2] == str(first.id):
+            await asyncio.Event().wait()
+        return await original_ack(sessions, claim)
+
+    monkeypatch.setattr(dispatcher, "TEMPORAL_ITEM_TIMEOUT_SECONDS", 0.05)
+    monkeypatch.setattr(dispatcher, "deliver_intent", AsyncMock())
+    monkeypatch.setattr(dispatcher, "acknowledge_claim", stall_first)
+    assert await asyncio.wait_for(dispatch_batch(AsyncMock(), sessions_fixture), timeout=2) == 2
+    async with sessions_fixture() as session:
+        entries = {row.incident_id: row for row in await session.scalars(select(OutboxEntry))}
+        assert entries[first.id].delivered_at is None
+        assert entries[second.id].delivered_at is not None

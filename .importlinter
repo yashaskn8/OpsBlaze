@@ -45,6 +45,7 @@ name = Temporal workflow definition stays deterministic and isolated from I/O la
 type = forbidden
 source_modules =
     backend.workflows.incident
+    backend.workflows.monitoring
 forbidden_modules =
     backend.api
     backend.routers

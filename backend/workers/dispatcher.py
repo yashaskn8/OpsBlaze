@@ -22,6 +22,8 @@ from backend.workers.outbox import (
     Claim, acknowledge_claim, claim_intent, claim_intent_batch,
 )
 
+from backend.workers.outbox_timing import TEMPORAL_ITEM_TIMEOUT_SECONDS
+
 log = logging.getLogger(__name__)
 DELIVERY_TIMEOUT_SECONDS = 5
 
@@ -97,7 +99,7 @@ async def deliver_intent(client: Client, intent: tuple[int, str, str, str, dict 
         raise ValueError("unsupported outbox kind")
 
 
-async def _deliver_and_ack(
+async def _deliver_and_ack_inner(
     client: Client, sessions: async_sessionmaker[AsyncSession], intent: Claim,
 ) -> None:
     entry_id = intent[0]
@@ -131,6 +133,18 @@ async def _deliver_and_ack(
             "Temporal outbox acknowledgment deferred: intent_id=%s class=%s",
             entry_id, type(exc).__name__,
         )
+
+
+async def _deliver_and_ack(
+    client: Client, sessions: async_sessionmaker[AsyncSession], intent: Claim,
+) -> None:
+    # Bound the whole item, including trace lookup and ACK. A timeout does
+    # not prove the remote operation failed; leave it eligible for retry.
+    try:
+        async with asyncio.timeout(TEMPORAL_ITEM_TIMEOUT_SECONDS):
+            await _deliver_and_ack_inner(client, sessions, intent)
+    except TimeoutError:
+        log.warning("Temporal outbox item deadline exceeded: intent_id=%s", intent[0])
 
 
 async def dispatch_once(
