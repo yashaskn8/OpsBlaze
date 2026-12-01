@@ -1628,3 +1628,41 @@ signature, reader-contract and static timer tests; the systemd calendar
 expression was parsed by systemd-analyze. The reader tests use a fake
 connection, not native PostgreSQL. Native execution, deployed timer
 behavior and live collector delivery remain unverified.
+
+
+### Operations overview workspace
+
+The Overview navigation entry (/#operations-overview) provides a responsive
+dark operations dashboard based on tenant-authorized queue, recent incident,
+and monitoring APIs. The existing incident workspace remains the default
+entrypoint for credential setup. Overview fetches the three read-only APIs
+when opened by an authenticated session, with a 15-second cancellation
+deadline and a new fetch 60 seconds after completion. Navigating away,
+changing authentication scope or selecting a new monitoring source cancels
+the old request; results are bound to their source and scope. An absent or
+failed API response is displayed as unavailable rather than a zero count.
+The three reads are not an atomic database snapshot.
+
+Active incidents and pending approvals are the existing tenant queue counts.
+Investigation counts, search, status filtering and affected-target rankings
+are limited to the latest 50 incident records, not a full inventory. An
+affected target's count is not measured service impact. The selected
+investigation links to its recorded evidence; the recovery link opens the
+existing simulator review workflow without authorizing any action.
+Monitoring observations show their recorded timestamp, completeness and
+review status rather than asserting live service health.
+
+The reference dashboard's percentile latency curves, actual error rate,
+regional health, 7-day SLO availability, active anomaly inventory, severity,
+ownership, global search, notifications and verified model confidence need
+separate data contracts and authorization. Unavailable values are explicitly
+labeled; no invented trends or operational success claims are rendered.
+This is the first connected overview slice, not full implementation of
+the reference dashboard.
+
+Local verification: eight Node contract tests, standalone strict TypeScript
+checking of the overview data helper against the current API types used by
+it, and TSX/CSS syntax parsing. The full React/Vite build and browser checks
+require repository dependencies; they have not been executed locally.
+Existing frontend CI discovers the new contract tests and the packaged
+accessibility script now includes the Overview workspace.
