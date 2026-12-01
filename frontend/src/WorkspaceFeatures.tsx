@@ -40,11 +40,10 @@ function useSnapshot<T>(access:Access,key:string,load:(signal:AbortSignal)=>Prom
   return {data:current?.result,failed:current?.failed,stale:Boolean(current&&(now-current.received>90000||current.received-now>30000)),now,refresh:()=>setRevision(n=>n+1)};
 }
 
-export function MonitoringWorkspace({mode,...access}:Access&{mode:"services"|"telemetry"}){
-  const [source,setSource]=useState("monitor"),[draft,setDraft]=useState("monitor");
-  const [period,setPeriod]=useState<MonitoringWindow>("1h");
+export function MonitoringWorkspace({mode,source,setSource,period,setPeriod,...access}:Access&{mode:"services"|"telemetry";source:string;setSource:(value:string)=>void;period:MonitoringWindow;setPeriod:(value:MonitoringWindow)=>void}){
+  const [draft,setDraft]=useState(source);
   const latest=useSnapshot<MonitoringView|null>(access,source,signal=>fetchMonitoring(source,access.headers,signal));
-  const history=useSnapshot<MonitoringHistory>(access,source+":"+period,signal=>fetchMonitoringHistory(source,period,access.headers,signal));
+  const history=useSnapshot<MonitoringHistory>({...access,authenticated:access.authenticated&&mode==="telemetry"},source+":"+period,signal=>fetchMonitoringHistory(source,period,access.headers,signal));
   const submit=(e:FormEvent)=>{e.preventDefault();if(validSource(draft)){setSource(draft);latest.refresh();history.refresh();}};
   const services=latest.data?.summary.dashboard;
   return <section className="surface workspace-feature" aria-label={mode==="services"?"Service inventory":"Recorded telemetry"}>
