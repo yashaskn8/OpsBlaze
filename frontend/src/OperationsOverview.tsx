@@ -10,6 +10,7 @@ import "./overview.css";
 type Props = {
   scope: object; authenticated: boolean; headers: Record<string, string>;
   chooseIncident: (item: Incident) => void; investigation: Investigation | null; tenant?: string;
+  source: string; setSource:(value:string)=>void; historyWindow:MonitoringWindow; setHistoryWindow:(value:MonitoringWindow)=>void;
 };
 type Sample = { active: number | undefined; investigating: number | undefined; approvals: number | undefined };
 type Snapshot = { scope: object; source: string; revision: number; data: OverviewData | null; error: boolean; samples: Sample[] };
@@ -75,9 +76,8 @@ function RecordedHistory({ history }: { history: MonitoringHistory }) {
   </>;
 }
 
-export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation, tenant }: Props) {
-  const [source, setSource] = useState("monitor");
-  const [draft, setDraft] = useState("monitor");
+export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation, tenant, source, setSource, historyWindow, setHistoryWindow }: Props) {
+  const [draft, setDraft] = useState(source);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("ALL");
   const [period, setPeriod] = useState<IncidentWindow>("1h");
@@ -89,7 +89,6 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
   const [revision, setRevision] = useState(0);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [historyWindow, setHistoryWindow] = useState<MonitoringWindow>("1h");
   const [historySnapshot, setHistorySnapshot] = useState<HistorySnapshot | null>(null);
   useEffect(() => {
     if (!authenticated) return;
