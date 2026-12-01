@@ -15,6 +15,7 @@ import sys
 
 import httpx
 
+from backend.dashboard_projection import bounded_measurement, dashboard_query_count
 from backend.evidence_consistency import validate_service_counts
 from backend.metric_evidence import BURN_PAIRS, BURN_WINDOWS, validate_signal
 from backend.prometheus_alerts import collect, endpoint, record_snapshot, strict_json_loads
@@ -37,7 +38,7 @@ def read_config(path):
 
 def validate_config(config):
     required = {"source_id", "base_url", "services"}
-    if not isinstance(config, dict) or not required <= set(config) <= required | {"loki", "slos"}:
+    if not isinstance(config, dict) or not required <= set(config) <= required | {"loki", "slos", "dashboard"}:
         raise ValueError("invalid configuration fields")
     if not isinstance(config["source_id"], str) or not SOURCE_ID.fullmatch(config["source_id"]):
         raise ValueError("invalid source ID")
@@ -85,7 +86,7 @@ def validate_config(config):
         if not isinstance(queries, dict) or set(queries) != set(BURN_WINDOWS) or any(
                 not isinstance(query, str) or not 1 <= len(query.strip()) <= 2048 for query in queries.values()):
             raise ValueError("SLO requires four configured error-ratio queries")
-    if sum(map(len, services.values())) + len(slos) * len(BURN_WINDOWS) > MAX_QUERIES:
+    if sum(map(len, services.values())) + len(slos) * len(BURN_WINDOWS) + dashboard_query_count(config) > MAX_QUERIES:
         raise ValueError("configuration exceeds total query budget")
     return config
 
@@ -216,7 +217,18 @@ async def collect_evidence(config, *, token=None, loki_token=None, allow_loopbac
                             "direction": "above"}
                     observed_slos[service][window] = await query_signal(client, query_url, rule, instant)
 
+            dashboard = {service: {"region": spec["region"], "measurements": {}}
+                         for service, spec in config.get("dashboard", {}).items()}
+
+            async def inspect_dashboard(service, name, query):
+                async with semaphore:
+                    rule = {"query": query, "threshold": 0, "direction": "above"}
+                    result = await query_signal(client, query_url, rule, instant)
+                    dashboard[service]["measurements"][name] = bounded_measurement(name, result["value"])
+
             await asyncio.gather(
+                *(inspect_dashboard(service, name, query) for service, spec in config.get("dashboard", {}).items()
+                  for name, query in spec["queries"].items()),
                 *(inspect(service, name, rule) for service, rules in config["services"].items() for name, rule in rules.items()),
                 *(inspect_slo(service, window, query) for service, slo in slos.items() for window, query in slo["queries"].items()),
             )
@@ -226,6 +238,8 @@ async def collect_evidence(config, *, token=None, loki_token=None, allow_loopbac
     report.update(service_evidence={"version": 1, "evaluated_at": instant,
                                     "config_sha256": hashlib.sha256(config_bytes).hexdigest(),
                                     "unmatched_alerts": unmatched, "services": groups})
+    if dashboard:
+        report["service_evidence"]["dashboard"] = dashboard
     validate_service_counts(report, groups)
     for group in groups.values():
         for name, item in group["signals"].items():
