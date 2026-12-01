@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, parseIncidents, parseQueue, queueKeys, snapshotState } from "../src/overview.ts";
+import { activeIncidents, affectedTargets, fetchScopedIncident, loadOverview, monitoringFreshness, parseIncidents, parseQueue, queueKeys, snapshotState } from "../src/overview.ts";
 import { workspaceLocation } from "../src/workspacePaths.ts";
 
 const id = n => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
@@ -77,4 +77,26 @@ test("snapshot status distinguishes fresh data, partial reads, stale clocks and 
   assert.equal(snapshotState({...data,monitoring:{...monitor(),observed_at:new Date(now-300001).toISOString()}},now),"stale");
   assert.equal(snapshotState({...data,queue:null,incidents:null,monitoring:null},now),"unavailable");
   assert.equal(snapshotState(null,now),"unavailable");
+});
+
+
+test("deep-linked incident lookup is authenticated and rejects mismatched records",async t=>{
+  const signal=new AbortController().signal;
+  const mock=t.mock.method(globalThis,"fetch",async()=>Response.json(incident(1)));
+  assert.deepEqual(await fetchScopedIncident(id(1),{Authorization:"Bearer fixture"},signal),incident(1));
+  assert.equal(mock.mock.calls[0].arguments[0],"/v1/incidents/"+id(1));
+  assert.equal(mock.mock.calls[0].arguments[1].signal,signal);
+  assert.equal(mock.mock.calls[0].arguments[1].headers.Authorization,"Bearer fixture");
+  assert.equal(mock.mock.calls[0].arguments[1].redirect,"error");
+  await assert.rejects(fetchScopedIncident(id(2),{},signal));
+  await assert.rejects(fetchScopedIncident("../bad",{},signal));
+  assert.equal(mock.mock.calls.length,2);
+  mock.mock.mockImplementation(async()=>new Response(null,{status:404}));
+  await assert.rejects(fetchScopedIncident(id(1),{},signal),/unavailable/);
+});
+test("deep-link lookup does not publish records after cancellation",async t=>{
+  const controller=new AbortController();
+  t.mock.method(globalThis,"fetch",async()=>{controller.abort();return Response.json(incident(1));});
+  await assert.rejects(fetchScopedIncident(id(1),{},controller.signal),/mismatch/);
+  await assert.rejects(fetchScopedIncident(id(1),{},controller.signal),/Invalid incident request/);
 });
