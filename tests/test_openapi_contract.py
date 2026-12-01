@@ -58,6 +58,10 @@ async def test_unauthenticated_v1_endpoints_fail_closed(contract_client: AsyncCl
         ("GET", "/v1/auth/me"),
         ("GET", "/v1/incidents"),
         ("GET", "/v1/operations/incidents"),
+        ("GET", "/v1/operations/audit"),
+        ("GET", "/v1/operations/attention"),
+        ("GET", "/v1/operations/sources"),
+        ("GET", "/v1/operations/report"),
         ("GET", f"/v1/operations/incidents/{sample_id}"),
         ("GET", f"/v1/incidents/{sample_id}"),
         ("GET", f"/v1/incidents/{sample_id}/evidence"),
@@ -212,3 +216,56 @@ async def test_incident_command_metrics_and_isolation(contract_client, sessions_
     detail = await contract_client.get(f"{path}/{first_id}", headers=headers)
     assert detail.json()["coordination_history"][0]["revision"] == 1
     assert (await contract_client.put(edit_path, json={**edit, "ack_target_minutes": 500}, headers={**headers, "If-Match": "1"})).status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_governance_read_models_are_scoped_and_bounded(contract_client, sessions_fixture):
+    from datetime import datetime, timedelta, timezone
+    from backend.models import IncidentCoordination, MonitoringSource, UIEvent
+
+    now = datetime.now(timezone.utc)
+    async with sessions_fixture() as session:
+        first = await admit_incident(session, "gov-t", "gov-1", IncidentCreate(target_id="checkout"))
+        local_id = first.id
+        foreign = await admit_incident(session, "gov-other", "gov-2", IncidentCreate(target_id="foreign"))
+        foreign_id = foreign.id
+        session.add_all([
+            UIEvent(tenant_id="gov-t", incident_id=local_id, kind="FIXTURE", projection_version=1, created_at=now),
+            UIEvent(tenant_id="gov-other", incident_id=foreign_id, kind="FOREIGN", projection_version=1, created_at=now),
+            UIEvent(tenant_id="gov-t", incident_id=foreign_id, kind="BAD_SCOPE", projection_version=1, created_at=now),
+            UIEvent(tenant_id="gov-t", incident_id=local_id, kind="OLD", projection_version=1, created_at=now-timedelta(days=8)),
+            IncidentCoordination(tenant_id="gov-t", incident_id=local_id, revision=1, severity="SEV2",
+                                 owner_team=None, changed_by="fixture", changed_at=now),
+            MonitoringSource(tenant_id="gov-t", source_id="gov-visible", config_sha256="a"*64, enabled=True),
+            MonitoringSource(tenant_id="gov-t", source_id="gov-disabled", config_sha256="b"*64, enabled=False),
+            MonitoringSource(tenant_id="gov-other", source_id="gov-foreign", config_sha256="c"*64, enabled=True),
+        ])
+        await session.commit()
+    headers = {"X-Tenant-Id": "gov-t", "X-OpsBlaze-Token": TOKEN}
+    base = "/v1/operations/"
+    response = await contract_client.get(base+"audit", headers=headers, params={"category":"events","window":"1h","limit":50})
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    records = response.json()["records"]
+    assert any(row["event"] == "FIXTURE" for row in records)
+    assert all(row["incident_id"] == str(local_id) and row["event"] not in {"OLD","BAD_SCOPE","FOREIGN"} for row in records)
+    for category in ("coordination","approvals","revocations","evidence","outcomes"):
+        page = await contract_client.get(base+"audit", headers=headers, params={"category":category})
+        assert page.status_code == 200, (category, page.text)
+        assert all(row["incident_id"] == str(local_id) for row in page.json()["records"])
+        assert all(set(row) == {"incident_id","at","record_id","event"} for row in page.json()["records"])
+    attention = await contract_client.get(base+"attention", headers=headers)
+    assert attention.status_code == 200
+    assert attention.json()["records"] == [{"incident_id": str(local_id), "target_id":"checkout",
+                                             "reasons":["UNASSIGNED"], "severity":"SEV2"}]
+    sources = await contract_client.get(base+"sources", headers=headers)
+    assert sources.status_code == 200
+    assert sources.json()["sources"] == [{"source_id":"gov-visible", "last_seen":None}]
+    report = await contract_client.get(base+"report", headers=headers, params={"window":"1h"})
+    assert report.status_code == 200
+    assert report.json()["counts"]["incidents_created"] == 1
+    assert report.json()["counts"]["monitoring_observations"] == 0
+    for endpoint, params in (("audit",{"category":"unknown"}),("audit",{"window":"all"}),
+                             ("audit",{"limit":51}),("attention",{"limit":0}),
+                             ("sources",{"limit":51}),("report",{"window":"all"})):
+        assert (await contract_client.get(base+endpoint, headers=headers, params=params)).status_code == 422
