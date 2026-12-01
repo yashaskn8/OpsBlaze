@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 import json
+import os
 from datetime import date, datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -15,6 +16,7 @@ from temporalio.exceptions import ApplicationError
 from temporalio.worker import Worker
 
 from backend.evaluation.generation_sequence import run_sequence
+from backend.evaluation.history import load, recent, record
 from backend.evaluation.local_benchmarks import run_a1_strategy_comparison
 from backend.models import Base
 from backend.settings import get_settings
@@ -50,10 +52,18 @@ async def disposable_review():
         await engine.dispose()
 
 
+async def publish_review(run_id):
+    report = await disposable_review()
+    path = os.environ.get("OPSBLAZE_EVOLUTION_JOURNAL")
+    if path:
+        await asyncio.to_thread(record, path, run_id, report)
+    return report
+
+
 @activity.defn(name="run_disposable_evolution")
 async def run_disposable_evolution() -> dict:
     try:
-        return await disposable_review()
+        return await publish_review(activity.info().workflow_run_id)
     except Exception:
         raise ApplicationError("disposable evolution campaign failed", non_retryable=True) from None
 
@@ -69,11 +79,18 @@ def daily_schedule():
     )
 
 
-async def run(mode, workflow_id=None):
+async def run(mode, workflow_id=None, run_id=None):
     settings = get_settings()
     require_lab(settings)
     if mode == "local":
-        print(json.dumps(await disposable_review(), sort_keys=True))
+        print(json.dumps(await publish_review(str(uuid4())), sort_keys=True))
+        return
+    if mode in {"history", "load"}:
+        path = os.environ.get("OPSBLAZE_EVOLUTION_JOURNAL")
+        if not path:
+            raise ValueError("private evolution journal is not configured")
+        result = await asyncio.to_thread(recent, path) if mode == "history" else await asyncio.to_thread(load, path, run_id)
+        print(json.dumps(result, sort_keys=True))
         return
     client = await connect_temporal(settings, connect_timeout=timedelta(seconds=10))
     if mode == "worker":
@@ -99,12 +116,15 @@ async def run(mode, workflow_id=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("worker", "submit", "schedule", "local", "result"))
+    parser.add_argument("mode", choices=("worker", "submit", "schedule", "local", "result", "history", "load"))
     parser.add_argument("--workflow-id")
+    parser.add_argument("--run-id")
     args = parser.parse_args()
     if (args.mode == "result") != bool(args.workflow_id):
         parser.error("--workflow-id is required only for result")
-    asyncio.run(run(args.mode, args.workflow_id))
+    if (args.mode == "load") != bool(args.run_id):
+        parser.error("--run-id is required only for load")
+    asyncio.run(run(args.mode, args.workflow_id, args.run_id))
 
 
 if __name__ == "__main__":
