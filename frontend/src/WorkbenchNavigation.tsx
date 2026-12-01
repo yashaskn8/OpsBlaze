@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { primaryWorkspaces, workspaces, workspaceLocation, type WorkspaceId } from "./workspacePaths";
-import { OverviewFlame, OverviewIcon } from "./overviewArt";
+import { OverviewIcon } from "./overviewArt";
 
 export function useWorkspace() {
   const [hash, setHash] = useState(() => window.location.hash);
@@ -39,18 +39,4 @@ export function WorkspaceLinks({active,incidentCount,approvalCount}:{
       {typeof count==="number"&&count>0&&<strong className={"ov-nav-count"+(item.id==="approvals"?" ov-nav-count-orange":"")} aria-hidden="true">{count}</strong>}
     </a>;
   })}</>;
-}
-
-export function WorkbenchNavigation({ active }: { active: WorkspaceId }) {
-  return <aside className="workbench-rail">
-    <a className="workbench-brand" href="#operations-overview">
-      <span className="workspace-flame" aria-hidden="true"><OverviewFlame/></span>
-      <span><strong>OpsBlaze</strong><small>Operations console</small></span>
-    </a>
-    <nav aria-label="Workbench sections"><WorkspaceLinks active={active}/><a href="#replay-lab"><OverviewIcon name="repeat"/><span>Replay lab</span></a></nav>
-    <div className="rail-scope">
-      <strong>AI Agent</strong>
-      <small>Community Edition</small><small>Simulator recovery only</small>
-    </div>
-  </aside>;
 }

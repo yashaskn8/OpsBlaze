@@ -102,98 +102,7 @@ section[tabindex="-1"]:focus {
 }
 .skip-link:focus-visible { transform: translateY(0); }
 
-.workbench {
-  display: grid;
-  grid-template-columns: 224px minmax(0, 1fr);
-  min-height: 100dvh;
-  width: 100%;
-}
-.workbench-rail {
-  position: sticky;
-  inset-block-start: 0;
-  align-self: start;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  padding: 24px 16px;
-  color: var(--rail-ink);
-  background: var(--rail);
-}
-.workbench-rail :focus-visible { outline-color: var(--mark); }
-.workbench-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
-  margin-block-end: 36px;
-  color: var(--rail-ink);
-  text-decoration: none;
-}
-.workbench-brand strong { display: block; font: 600 1.92rem/1 var(--font-display); }
-.workbench-brand small { color: var(--rail-muted); margin-top: 4px; white-space: nowrap; }
-.mark {
-  display: flex;
-  align-items: end;
-  gap: 4px;
-  padding: 8px;
-  inline-size: 36px;
-  block-size: 36px;
-  border: 1px solid var(--rail-rule);
-}
-.mark i { display: block; inline-size: 4px; background: var(--mark); }
-.mark i:nth-child(1) { block-size: 8px; }
-.mark i:nth-child(2) { block-size: 12px; }
-.mark i:nth-child(3) { block-size: 16px; }
-.workbench-rail nav { display: grid; gap: 4px; }
-.workbench-rail nav a {
-  display: flex;
-  align-items: center;
-  padding: 8px 12px;
-  min-height: 40px;
-  gap: 12px;
-  text-decoration: none;
-  color: var(--rail-muted);
-  border-radius: var(--radius);
-  white-space: nowrap;
-}
-.workbench-rail nav a:hover { color: var(--rail-ink); background: var(--rail-hover); }
-.workbench-rail nav a[aria-current] { color: var(--rail-ink); background: var(--rail-active); }
-.workbench-rail nav a[aria-current] .nav-icon { color: var(--mark); }
-.nav-icon { display: inline-block; position: relative; inline-size: 16px; block-size: 16px; flex: 0 0 16px; }
-.nav-icon::before, .nav-icon::after { content: ""; position: absolute; }
-.nav-icon.register::before, .nav-icon.review::before { inset: 1px 2px; border: 1px solid currentColor; border-radius: 2px; }
-.nav-icon.register::after { inset: 5px 5px; border-block: 1px solid currentColor; }
-.nav-icon.trace::before { inset: 2px 7px 2px 2px; border-inline-start: 1px solid currentColor; border-block: 1px solid currentColor; }
-.nav-icon.trace::after { inset: 4px 2px 4px 8px; border-block: 1px solid currentColor; }
-.nav-icon.queue::before { inset: 3px 0 3px 0; border-block: 1px solid currentColor; }
-.nav-icon.queue::after { inset: 7px 4px 7px 0; border-block-start: 1px solid currentColor; }
-.nav-icon.review::after { width: 6px; height: 4px; inset: 5px; border-inline-start: 1px solid currentColor; border-block-end: 1px solid currentColor; transform: rotate(-45deg); }
-.nav-icon.compare::before, .nav-icon.compare::after { border: 1px solid currentColor; inset: 2px 9px 2px 0; }
-.nav-icon.compare::after { inset: 2px 0 2px 9px; }
-.workbench-rail nav .history-link { padding-inline-start: 40px; font-size: .87rem; }
-.rail-scope { margin-top: auto; padding: 16px 8px 4px; border-top: 1px solid var(--rail-rule); }
-.rail-scope small { color: var(--rail-muted); margin-top: 4px; }
-
-.workbench-main, .workbench-canvas, .layout > * { min-width: 0; }
-.workbench-header {
-  min-height: 60px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  padding: 12px 36px;
-  color: var(--ink);
-  background: var(--paper);
-  border-bottom: 1px solid var(--rule);
-  font-size: .93rem;
-  font-weight: 600;
-}
-.workspace-context { display: flex; flex-wrap: wrap; gap: 4px 16px; font-weight: 400; color: var(--ink-muted); overflow-wrap: anywhere; }
-.workspace-context strong { color: var(--ink); }
-.workbench-canvas { max-width: 1760px; margin-inline: auto; padding: 36px 36px 28px; }
-.intro { display: grid; gap: 4px; margin-block-end: 28px; }
-.intro p { color: var(--ink-muted); max-width: 68ch; margin: 0; }
+.layout > * { min-width: 0; }
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(272px, 360px);
@@ -373,40 +282,19 @@ button.recent-item:not(:disabled):hover { background: var(--paper-muted); }
 .comparison-table tbody th { text-transform: capitalize; font-weight: 500; }
 .replay-form { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; margin: 16px 0; }
 
-@media (max-height: 600px) {
-  .workbench-rail { position: static; min-height: 100%; height: auto; }
-}
 @media (max-width: 1080px) {
-  .workbench { grid-template-columns: 192px minmax(0, 1fr); }
-  .workbench-header, .workbench-canvas { padding-inline: 24px; }
   .layout { gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(236px, 272px); }
   .surface { padding: 16px; }
   .signal-strip > div { padding-inline: 8px; }
 }
-@media (max-width: 870px) {
-  .workbench { display: block; }
-  .workbench-rail { position: static; height: auto; padding: 12px 20px; gap: 12px; }
-  .workbench-brand { margin: 0; padding: 0; }
-  .workbench-rail nav { display: flex; flex-wrap: wrap; }
-  .workbench-rail nav a { padding-inline: 8px; gap: 8px; }
-  .workbench-rail nav .history-link { padding-inline-start: 8px; }
-  .rail-scope { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 0 0; }
-  .rail-scope small { margin: 0; }
-  .workbench-header { padding-inline: 20px; }
-  .workbench-canvas { padding: 24px 20px 20px; }
-}
 @media (max-width: 620px) {
-  .workbench-rail nav a, button, summary { min-height: 44px; }
-  .workbench-rail nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .workbench-rail nav a { white-space: normal; }
-  .workbench-header { min-height: 48px; }
+  button, summary { min-height: 44px; }
   .layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "intake" "snapshot" "register";
     grid-template-rows: auto;
   }
   .intake .actions { margin-top: 4px; }
-  .intro { margin-bottom: 16px; }
   .replay-form { grid-template-columns: minmax(0, 1fr); }
   .trace-inspector { grid-template-columns: minmax(0, 1fr); }
   .signal-strip, .queue-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }

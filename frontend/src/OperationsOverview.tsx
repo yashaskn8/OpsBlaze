@@ -6,13 +6,14 @@ import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, sn
 import { OverviewFlame, OverviewIcon, OverviewLighting, type OverviewIconName } from "./overviewArt";
 import { OverviewMetric } from "./OverviewMetric";
 import { WorkspaceLinks } from "./WorkbenchNavigation";
-import { incidentHref } from "./workspacePaths";
+import { incidentHref, type WorkspaceId } from "./workspacePaths";
 import "./overview.css";
 
 type Props = {
   scope: object; authenticated: boolean; headers: Record<string, string>;
   chooseIncident: (item: Incident) => void; investigation: Investigation | null; tenant?: string;
-  workspace: "operations-overview" | "incident-snapshot";
+  workspace: WorkspaceId;
+  workspaceLabel: string;
   source: string; setSource: (value: string) => void;
   historyWindow: MonitoringWindow; setHistoryWindow: (value: MonitoringWindow) => void;
   query: string; setQuery: (query: string) => void;
@@ -65,8 +66,9 @@ function RecordedHistory({ history }: { history: MonitoringHistory }) {
 }
 
 export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation, tenant,
-  workspace, source, setSource, historyWindow, setHistoryWindow, query, setQuery, reviewSelected, children }: Props) {
+  workspace, workspaceLabel, source, setSource, historyWindow, setHistoryWindow, query, setQuery, reviewSelected, children }: Props) {
   const overview = workspace === "operations-overview";
+  const dashboard = overview || workspace === "incident-snapshot";
   const [draft, setDraft] = useState(source);
   useEffect(() => setDraft(source), [source, scope]);
   const [status, setStatus] = useState("ALL");
@@ -76,13 +78,14 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
   const [now, setNow] = useState(() => Date.now());
   const searchRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
+  const workspaceRef = useRef<HTMLElement>(null);
   const [revision, setRevision] = useState(0);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [historySnapshot, setHistorySnapshot] = useState<HistorySnapshot | null>(null);
   useEffect(() => {
     if (!authenticated) return;
-    const tick = window.setInterval(() => setNow(Date.now()), 15000);
+    const tick = dashboard ? window.setInterval(() => setNow(Date.now()), 15000) : undefined;
     const shortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k" && !event.defaultPrevented) {
         event.preventDefault();
@@ -91,9 +94,12 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
     };
     window.addEventListener("keydown", shortcut);
     return () => { window.clearInterval(tick); window.removeEventListener("keydown", shortcut); };
-  }, [authenticated]);
+  }, [authenticated, dashboard]);
   useEffect(() => {
-    if (!authenticated) return;
+    if (!authenticated || !dashboard) {
+      setRefreshing(false);
+      return;
+    }
     let disposed = false;
     let timer: number | undefined;
     let controller: AbortController | undefined;
@@ -125,7 +131,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
     }
     void refresh();
     return () => { disposed = true; controller?.abort(); window.clearTimeout(timer); };
-  }, [scope, authenticated, headers, source, revision]);
+  }, [scope, authenticated, dashboard, headers, source, revision]);
   useEffect(() => {
     if (!authenticated || !overview) return;
     let disposed = false;
@@ -151,7 +157,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
   const history = authenticated && historySnapshot?.scope === scope && historySnapshot.source === source
     && historySnapshot.window === historyWindow && historySnapshot.revision === revision ? historySnapshot : null;
 
-  const current = authenticated && snapshot?.scope === scope && snapshot.source === source && snapshot.revision === revision ? snapshot : null;
+  const current = authenticated && dashboard && snapshot?.scope === scope && snapshot.source === source && snapshot.revision === revision ? snapshot : null;
   const data = current?.data;
   const queue = data?.queue;
   const incidents = data?.incidents;
@@ -188,9 +194,18 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
     event.preventDefault();
     if (validSource(draft)) { setSource(draft); setRevision(value => value + 1); }
   }
+  function submitSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (overview) resultsRef.current?.focus();
+    else if (!dashboard) window.location.hash = "incident-snapshot";
+    else document.getElementById("incident-command-results")?.focus();
+  }
   return <div className={"ov-shell" + (collapsed ? " ov-shell-collapsed" : "")}>
     <OverviewLighting />
-    <a className="skip-link ov-skip" href={"#" + workspace}>{overview ? "Skip to operations overview" : "Skip to incidents"}</a>
+    <a className="skip-link ov-skip" href={"#" + workspace} onClick={event => {
+      event.preventDefault();
+      workspaceRef.current?.focus();
+    }}>Skip to workspace content</a>
     <aside className="ov-rail">
       <div className="ov-brand-row"><a href="#operations-overview" className="ov-brand" aria-label="OpsBlaze overview">
         <OverviewFlame /><span>Ops<span>Blaze</span></span>
@@ -198,32 +213,33 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
         aria-expanded={!collapsed} aria-controls="overview-navigation" onClick={() => setCollapsed(value => !value)}><OverviewIcon name="collapse" /></button></div>
       <nav id="overview-navigation" aria-label="Workbench sections">
         <WorkspaceLinks active={workspace} incidentCount={queue?.active_incidents} approvalCount={queue?.pending_approvals} />
-        <a href="#replay-lab"><OverviewIcon name="repeat" /><span>Replay lab</span></a>
+        <a href="#replay-lab" aria-current={workspace === "replay-lab" ? "location" : undefined}><OverviewIcon name="repeat" /><span>Replay lab</span></a>
         <a href="#recent-incidents"><OverviewIcon name="files" /><span>Recent incidents</span></a>
       </nav>
-      <section className="ov-panel ov-agent" aria-label="Simulator workload">
+      <section className="ov-panel ov-agent" aria-label={dashboard ? "Simulator workload" : "Simulator scope"}>
         <Heading icon="spark" title="AI Agent">Simulator recovery only</Heading>
-        <dl className="ov-lines">
+        {dashboard && <dl className="ov-lines">
           <div><dt>Investigating</dt><dd>{number(data ? investigatingCount(data) : undefined)}</dd></div>
           <div><dt>Pending outbox</dt><dd>{number(queue?.pending_outbox)}</dd></div>
           <div><dt>Unresolved effects</dt><dd>{number(queue?.unresolved_effects)}</dd></div>
-        </dl>
+        </dl>}
       </section>
     </aside>
 
-    <main className="ov-main"><section id={workspace} tabIndex={-1} className="operations-overview"
-      aria-label={overview ? "Operations overview" : "Incidents workspace"}>
+    <main className="ov-main"><section id={workspace} ref={workspaceRef} tabIndex={-1} className="operations-overview"
+      aria-label={overview ? "Operations overview" : workspaceLabel + " workspace"}>
       <div className="ov-top">
-        <div className="ov-search">
+        <form className="ov-search" onSubmit={submitSearch}>
           <OverviewIcon name="search" /><label className="sr-only" htmlFor="overview-search">Search incidents</label>
           <input id="overview-search" ref={searchRef} disabled={!authenticated} value={query} type="search" maxLength={256}
             onChange={e => setQuery(e.target.value)} placeholder="Search incidents by target or ID…" aria-keyshortcuts="Control+k Meta+k" />
           <kbd aria-hidden="true">Ctrl K</kbd>
-        </div>
+        </form>
         <div className="ov-top-actions">
-          <span className="ov-health-pill" data-state={authenticated ? health : "unavailable"} title={snapshotTitle}><i />{stateText}</span>
+          {(dashboard || !authenticated) && <span className="ov-health-pill" data-state={authenticated ? health : "unavailable"} title={snapshotTitle}><i />{stateText}</span>}
+          {dashboard &&
           <button className="ov-icon-button" type="button" title="Refresh snapshot" aria-label="Refresh snapshot"
-            disabled={!authenticated || refreshing} onClick={() => setRevision(value => value + 1)}><OverviewIcon name="repeat" /></button>
+            disabled={!authenticated || refreshing} onClick={() => setRevision(value => value + 1)}><OverviewIcon name="repeat" /></button>}
           <a className="ov-icon-button" href="#incident-attention" aria-label="Incident attention inbox" title="Incident attention inbox"><OverviewIcon name="bell"/></a>
           <a className="ov-account" href="#workspace-access" aria-label={authenticated && tenant ? "Workspace access for " + tenant : "Workspace access"}><span className="ov-avatar"><OverviewIcon name="person" /></span><span>{authenticated ? tenant || "Tenant access" : "Workspace access"}</span></a>
         </div>

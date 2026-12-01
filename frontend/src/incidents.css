@@ -1,4 +1,4 @@
-html:has(.ov-shell, .workspace-unified) {
+html:has(.ov-shell) {
   scrollbar-gutter: stable;
   background: #080809;
   color-scheme: dark;
@@ -6,12 +6,7 @@ html:has(.ov-shell, .workspace-unified) {
 }
 html:has(.incident-drawer[open]) { overflow-y: hidden; }
 
-.workspace-unified {
-  --ov-ink: #f5f5f5;
-  --ov-muted: #c0bfc1;
-  --ov-border: #ffffff24;
-}
-.ov-shell, .workspace-unified {
+.ov-shell {
   --canvas: #080809;
   --paper: #171718;
   --paper-strong: #202021;
@@ -24,9 +19,14 @@ html:has(.incident-drawer[open]) { overflow-y: hidden; }
   --signal-hover: #8d3b11;
   --signal-soft: #472614;
   --failure: #ffaaa4;
+  --good: #82e5ac;
   --good-soft: #20392d;
+  --warning: #ffd36a;
+  --warning-soft: #453317;
+  --danger: #ffaaa4;
+  --danger-soft: #49201f;
+  --focus: var(--ov-focus);
 }
-.workspace-unified .workbench-main a { color: #ffb583; }
 
 .incident-command { display: grid; gap: 14px; }
 .incident-command .ov-header { margin-block-end: 6px; }

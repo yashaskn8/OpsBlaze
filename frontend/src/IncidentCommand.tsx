@@ -189,7 +189,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
             <button type="button" disabled={!authenticated} onClick={refresh} aria-label="Refresh incident register"><OverviewIcon name="repeat" /></button>
           </form>
         </div>
-        <article className="overview-card"><h2><OverviewIcon name="layers" />Incident register</h2>
+        <article className="overview-card"><h2 id={showHeading ? "incident-command-results" : undefined} tabIndex={showHeading ? -1 : undefined}><OverviewIcon name="layers" />Incident register</h2>
           <p role="status">{!authenticated ? "Sign in to load incident data" : current?.failed ? "Register unavailable" : stale ? "Stale snapshot" : data ? "Recorded snapshot · " + timestamp(data.observed_at) : "Loading register"}</p>
 
           <p>Severity, team assignment and time targets come from explicit operator coordination. Unset values are not inferred.</p>
