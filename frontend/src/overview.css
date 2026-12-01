@@ -52,3 +52,16 @@
 .overview-history-axis { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #c2c6cc; font-size: .75rem; }
 .operations-overview details summary { cursor: pointer; color: #ffb276; padding: 10px 0; }
 @media (max-width: 650px) { .overview-history-charts { grid-template-columns: minmax(0, 1fr); } }
+
+.incident-command { margin-bottom: 18px; }
+.incident-command-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; }
+.incident-command-left, .incident-command-right { min-width: 0; display: grid; align-content: start; gap: 12px; }
+.incident-command .overview-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.incident-command-selected { background: #402716; outline: 1px solid #e58b42; outline-offset: -1px; }
+.incident-command button[aria-pressed="true"] { border-color: #ff9b57; background: #472717; }
+.incident-command-timeline { padding-left: 20px; margin: 12px 0; display: grid; gap: 10px; }
+.incident-command-timeline li { border-left: 2px solid #ff9b57; padding: 4px 10px; }
+.incident-command-timeline li > * { display: block; }
+.incident-command-timeline time { color: #c2c6cc; font-size: .8rem; }
+@media (max-width: 1100px) { .incident-command-grid { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 650px) { .incident-command .overview-kpis { grid-template-columns: minmax(0,1fr); } }
