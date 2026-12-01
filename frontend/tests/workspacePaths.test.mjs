@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { workspaceLocation, primaryWorkspaces, workspaces } from "../src/workspacePaths.ts";
+import { workspaceLocation, primaryWorkspaces, workspaces, incidentHref, incidentWorkspaces } from "../src/workspacePaths.ts";
 
 test("each workspace address has a matching focus destination", () => {
   for (const { id } of workspaces) {
@@ -30,4 +30,22 @@ test("malformed and ambiguous fragments cannot select a workspace",()=>{
   for(const hash of ["#settings/","##services","#approvals?status=all","#%73ettings","#audit-logs%00"]){
     assert.deepEqual(workspaceLocation(hash),{workspace:"incident-snapshot",target:null});
   }
+});
+
+
+const incidentId = "12345678-1234-1234-1234-123456789abc";
+test("incident-aware routes preserve canonical incident identity and focus target",()=>{
+  for(const workspace of incidentWorkspaces){
+    assert.deepEqual(workspaceLocation(incidentHref(workspace,incidentId)),{workspace,target:workspace,incidentId});
+    assert.deepEqual(workspaceLocation("#"+workspace),{workspace,target:workspace});
+  }
+});
+test("deep links reject unknown workspaces, extra path segments and encoded identifiers",()=>{
+  for(const hash of ["#services/"+incidentId,"#incidents/"+incidentId,"#incident-snapshot/"+incidentId+"/recovery",
+    "#approvals/"+incidentId+"?x=1","#approvals/%31"+incidentId.slice(1),"#approvals/../"+incidentId,
+    "#approvals/"+incidentId.toUpperCase(),"#incident-snapshot/"]){
+    assert.deepEqual(workspaceLocation(hash),{workspace:"incident-snapshot",target:null});
+  }
+  assert.throws(()=>incidentHref("services",incidentId));
+  assert.throws(()=>incidentHref("incident-snapshot","../bad"));
 });
