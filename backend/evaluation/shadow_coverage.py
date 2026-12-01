@@ -4,6 +4,7 @@ import argparse
 import json
 import sys
 import time
+from pathlib import Path
 
 from backend.evaluation.model_manifest import valid_digest
 from backend.evaluation.shadow_ml import MAX_BATCH, read_json
@@ -12,6 +13,61 @@ from backend.evaluation.shadow_window import completed_window
 
 MAX_HOURS = 168
 MAX_REPORTS = 1024
+MAX_JOURNAL_ENTRIES = 4096
+MAX_JOURNAL_LINE = 64 * 1024
+MAX_JOURNAL_BYTES = 16 * 1024 * 1024
+SHADOW_UNIT = 'opsblaze-shadow-audit.service'
+AUDIT_FAILURE = 'Signed hourly shadow audit unavailable.'
+
+
+def unique_json(raw):
+    def unique(items):
+        result = {}
+        for key, value in items:
+            if key in result:
+                raise ValueError('duplicate journal JSON key')
+            result[key] = value
+        return result
+    return json.loads(raw, object_pairs_hook=unique)
+
+
+def read_journal(path, uid):
+    """Read a bounded, already-authorized JSON-lines journal export.
+
+    Journal metadata is checked for consistency, not authenticated here.
+    The caller must ensure a single tenant/service stream and trusted provenance.
+    """
+    if type(uid) is not int or not 1 <= uid < 2**32 - 1:
+        raise ValueError('invalid journal service UID')
+    reports, cursors = [], set()
+    total = 0
+    with Path(path).open('rb') as stream:
+        for _ in range(MAX_JOURNAL_ENTRIES + 1):
+            line = stream.readline(MAX_JOURNAL_LINE + 1)
+            if not line:
+                return reports
+            total += len(line)
+            if len(line) > MAX_JOURNAL_LINE or total > MAX_JOURNAL_BYTES:
+                raise ValueError('journal export exceeds size limit')
+            entry = unique_json(line)
+            if (not isinstance(entry, dict) or entry.get('_SYSTEMD_UNIT') != SHADOW_UNIT
+                    or entry.get('_UID') != str(uid) or entry.get('_TRANSPORT') != 'stdout'):
+                raise ValueError('unexpected journal stream')
+            cursor = entry.get('__CURSOR')
+            if (not isinstance(cursor, str) or not 1 <= len(cursor) <= 1024 or cursor in cursors
+                    or len(cursors) >= MAX_JOURNAL_ENTRIES):
+                raise ValueError('invalid or repeated journal cursor')
+            cursors.add(cursor)
+            message = entry.get('MESSAGE')
+            if message == AUDIT_FAILURE:
+                continue  # A failed audit supplies no observation for the window.
+            if not isinstance(message, str):
+                raise ValueError('invalid journal message')
+            report = unique_json(message)
+            if not isinstance(report, dict) or len(reports) >= MAX_REPORTS:
+                raise ValueError('invalid or excessive journal reports')
+            reports.append(report)
+    raise ValueError('journal export exceeds entry limit')
 
 
 def coverage(reports, *, start, end, pin, generation, now):
@@ -54,14 +110,21 @@ def coverage(reports, *, start, end, pin, generation, now):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--input', required=True, help='JSON array of reports from one trusted scoped stream')
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument('--input', help='JSON array of reports from one trusted scoped stream')
+    source.add_argument('--journal-input', help='JSON-lines journal export from the shadow unit')
+    parser.add_argument('--journal-uid', type=int, help='independently configured shadow service UID')
     parser.add_argument('--start', required=True, type=int, help='UTC epoch seconds')
     parser.add_argument('--end', required=True, type=int, help='UTC epoch seconds')
     parser.add_argument('--pin', required=True)
     parser.add_argument('--generation', required=True, type=int)
     args = parser.parse_args()
+    if (args.journal_input is None) != (args.journal_uid is None):
+        parser.error('--journal-input and --journal-uid must be supplied together')
     try:
-        report = coverage(read_json(args.input), start=args.start, end=args.end, pin=args.pin,
+        reports = (read_journal(args.journal_input, args.journal_uid) if args.journal_input is not None
+                   else read_json(args.input))
+        report = coverage(reports, start=args.start, end=args.end, pin=args.pin,
                           generation=args.generation, now=int(time.time()))
         print(json.dumps(report, allow_nan=False))
     except (ValueError, OSError, TypeError, RecursionError):

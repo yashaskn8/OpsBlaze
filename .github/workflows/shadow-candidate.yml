@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      CANDIDATE_SHA: 714eb56f64403950b3ebe50f54fa6608f0975534
+      CANDIDATE_SHA: ${{ github.sha }}
       OPSBLAZE_ENVIRONMENT: development
       OPSBLAZE_LOCAL_TOKEN: ci-local-token
       OPSBLAZE_REVIEW_TOKEN: ci-separate-reviewer-token
