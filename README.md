@@ -1612,6 +1612,32 @@ python -m backend.evaluation.shadow_coverage --input reports.json \
   --generation APPROVED_GENERATION
 ```
 
+Alternatively, an already-authorized operator can use the existing service
+journal directly, without changing service permissions. Export only the
+intended service account and time interval into an access-controlled file:
+
+```sh
+umask 077
+journalctl --no-pager --output=json --since "$SINCE" --until "$UNTIL" \
+  _SYSTEMD_UNIT=opsblaze-shadow-audit.service _UID="$SHADOW_UID" \
+  _TRANSPORT=stdout > shadow-journal.jsonl
+python -m backend.evaluation.shadow_coverage --journal-input shadow-journal.jsonl \
+  --journal-uid "$SHADOW_UID" --start UTC_START_EPOCH --end UTC_END_EPOCH \
+  --pin ARTIFACT_SHA --generation APPROVED_GENERATION
+```
+
+Choose the export interval to include only the requested audit windows
+and account for scheduling delay; out-of-scope reports are rejected.
+The reader checks the unit, non-root UID, stdout transport and unique
+journal cursors. Failed-audit notices without a report do not count as
+observations; unexpected or malformed messages fail closed. The export
+is bounded to 4,096 entries, 16 MiB total and 64 KiB per entry. Use a new
+file in a private directory and retain it only under approved policy.
+This checks report coverage, not trace delivery, and cannot authenticate
+an exported journal, guarantee persistence, or distinguish tenant
+configuration changes in the same unit. Independently establish a
+single tenant and model generation before interpreting the result.
+
 The report distinguishes missing scheduled hours, zero-data observations,
 explicitly replayed hours and duplicate scheduled reports. It accepts at
 most seven days and 1,024 reports per query, rejects mismatched scope or

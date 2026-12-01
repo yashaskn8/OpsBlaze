@@ -81,3 +81,81 @@ def test_invalid_window_metadata_never_exports(tracer_exporter, change):
     with pytest.raises(ValueError):
         trace_audit(report(3600) | change, tracer=tracer)
     assert not exporter.get_finished_spans()
+
+
+def journal_entry(end, cursor, **changes):
+    return {'_SYSTEMD_UNIT': 'opsblaze-shadow-audit.service', '_UID': '1001',
+            '_TRANSPORT': 'stdout', '__CURSOR': cursor,
+            'MESSAGE': json.dumps(report(end)), **changes}
+
+
+def write_journal(tmp_path, entries):
+    path = tmp_path / 'journal.jsonl'
+    path.write_text(''.join(json.dumps(entry) + '\n' for entry in entries))
+    return path
+
+
+def test_journal_source_distinguishes_gap_failure_and_duplicate(tmp_path):
+    from backend.evaluation.shadow_coverage import read_journal
+
+    entries = [journal_entry(3600, 'one'), journal_entry(3600, 'two'),
+               journal_entry(7200, 'three', MESSAGE='Signed hourly shadow audit unavailable.'),
+               journal_entry(14400, 'four')]
+    result = inspect(read_journal(write_journal(tmp_path, entries), 1001))
+    assert result['scheduled_hours'] == 2
+    assert result['missing_scheduled_ends'] == [7200, 10800]
+    assert result['duplicate_scheduled_ends'] == [3600]
+
+
+@pytest.mark.parametrize('changes', [
+    {'_SYSTEMD_UNIT': 'other.service'}, {'_UID': '1002'}, {'_UID': ['1001']},
+    {'_TRANSPORT': 'journal'}, {'__CURSOR': ''}, {'MESSAGE': ['unexpected']},
+    {'MESSAGE': '{"state":"NO_DATA","state":"OBSERVED"}'}, {'MESSAGE': 'other log'},
+])
+def test_journal_rejects_ambiguous_or_wrong_stream(tmp_path, changes):
+    from backend.evaluation.shadow_coverage import read_journal
+
+    with pytest.raises(ValueError):
+        read_journal(write_journal(tmp_path, [journal_entry(3600, 'one', **changes)]), 1001)
+
+
+def test_journal_rejects_duplicate_cursor_and_oversized_line(tmp_path, monkeypatch):
+    from backend.evaluation import shadow_coverage as module
+
+    path = write_journal(tmp_path, [journal_entry(3600, 'one'), journal_entry(7200, 'one')])
+    with pytest.raises(ValueError, match='cursor'):
+        module.read_journal(path, 1001)
+    monkeypatch.setattr(module, 'MAX_JOURNAL_LINE', 32)
+    with pytest.raises(ValueError, match='size limit'):
+        module.read_journal(path, 1001)
+
+
+def test_journal_rejects_entry_and_total_size_limits(tmp_path, monkeypatch):
+    from backend.evaluation import shadow_coverage as module
+
+    path = write_journal(tmp_path, [journal_entry(3600, 'one'), journal_entry(7200, 'two')])
+    monkeypatch.setattr(module, 'MAX_JOURNAL_ENTRIES', 1)
+    with pytest.raises(ValueError):
+        module.read_journal(path, 1001)
+    monkeypatch.setattr(module, 'MAX_JOURNAL_ENTRIES', 4)
+    monkeypatch.setattr(module, 'MAX_JOURNAL_BYTES', path.stat().st_size - 1)
+    with pytest.raises(ValueError, match='size limit'):
+        module.read_journal(path, 1001)
+
+
+@pytest.mark.parametrize('uid', [0, -1, True, '1001', 2**32 - 1])
+def test_journal_requires_nonroot_uid(tmp_path, uid):
+    from backend.evaluation.shadow_coverage import read_journal
+
+    with pytest.raises(ValueError, match='UID'):
+        read_journal(tmp_path / 'absent', uid)
+
+
+def test_journal_cli_reports_missing_hours(tmp_path, monkeypatch, capsys):
+    import sys
+
+    path = write_journal(tmp_path, [journal_entry(3600, 'one')])
+    monkeypatch.setattr(sys, 'argv', ['shadow_coverage', '--journal-input', str(path), '--journal-uid', '1001',
+                                    '--start', '0', '--end', '14400', '--pin', PIN, '--generation', '4'])
+    assert main() == 1
+    assert json.loads(capsys.readouterr().out)['missing_scheduled_ends'] == [7200, 10800, 14400]
