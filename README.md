@@ -1666,3 +1666,39 @@ it, and TSX/CSS syntax parsing. The full React/Vite build and browser checks
 require repository dependencies; they have not been executed locally.
 Existing frontend CI discovers the new contract tests and the packaged
 accessibility script now includes the Overview workspace.
+
+
+### Incident command center
+
+The Incidents workspace includes tenant-wide current incident counts, a bounded
+register with target/UUID, status, severity, owner-team and creation-window
+filters, and a selected-incident overview, evidence, timeline and recovery view.
+
+- `GET /v1/operations/incidents`: tenant-wide lifecycle counts and up to 50
+  matching records; the filter window is based on creation time.
+- `GET /v1/operations/incidents/{incident_id}`: scoped evidence-source and
+  evidence-target counts, retained trace references, up to 50 operational events,
+  current plan metadata and the latest 20 coordination revisions.
+- `PUT /v1/operations/incidents/{incident_id}/coordination`: operator-only
+  severity, owner-team label, acknowledgement and acknowledgement/resolution
+  time targets. Supply the current coordination revision in `If-Match`;
+  stale revisions conflict rather than overwriting another operator's changes.
+  Closed incidents cannot be edited. This is not an effect authorization.
+
+Apply migration `0061_incident_coordination` using `alembic upgrade head`
+before using the new endpoints. Older incidents have unset coordination fields.
+The acknowledgement KPI counts active incidents with an explicit recorded
+acknowledgement; review acknowledgement is a separate workflow state.
+Time targets are operator-defined, measured from incident creation, and are
+not contractual SLAs. Verified (24h) counts incidents currently verified
+that entered that state within the last 24 hours.
+
+Evidence targets and trace-reference counts are observed records, not verified
+service dependencies, deduplicated alert groups, customer impact, or proof of
+root cause. Those measurements require additional trusted telemetry and
+correlation. No artificial trend or confidence percentages are generated.
+Existing simulator-only approval and recovery boundaries are unchanged.
+
+Focused contract checks: `node --experimental-strip-types --test frontend/tests/incidentCommand.test.mjs`
+and `python -m pytest -q tests/test_openapi_contract.py`. Native PostgreSQL
+migration, full frontend build and browser integration remain separate checks.
