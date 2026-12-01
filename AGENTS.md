@@ -14,3 +14,10 @@ For V1, follow the fixed capability and acceptance matrix in `docs/V1-RELEASE-CO
 - Add tests for changed behavior. Run them before claiming verification.
 - Never commit credentials, local .env files, or raw incident evidence.
 - Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.
+
+## Frontend layout freeze
+
+- Preserve the approved shared workspace layout and orange lighting. Changes to shell geometry, navigation placement, workspace scroll ownership, drawer placement or responsive breakpoints require explicit maintainer approval.
+- The shell and main workspace fill the browser viewport. The document is the only vertical workspace scroller when the incident drawer is closed. The open incident drawer scrolls independently without moving the workspace.
+- Keep fixed test viewports in isolated browser tests. Use the native window viewport when opening the operator preview.
+- Run `node frontend/tests/packaged-accessibility.mjs` after a fresh frontend build. Keep its layout and scrolling regressions active for all workspaces.

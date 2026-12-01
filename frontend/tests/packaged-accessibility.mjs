@@ -47,6 +47,57 @@ try {
     ["Investigations", "Investigations"], ["Services", "Services"], ["Approvals", "Approvals"],
     ["Runbooks", "Runbooks"], ["Audit Logs", "Audit Logs"], ["Settings", "Settings"],
   ];
+  const frame = page.locator(".ov-shell");
+  const sectionNavigation = page.getByRole("navigation", { name: "Workbench sections" });
+  async function assertLayout(label) {
+    const dimensions = await frame.evaluate(shell => {
+      const documentWidth = document.documentElement.clientWidth;
+      const contentEdge = document.documentElement.getBoundingClientRect().right;
+      const main = shell.querySelector("main");
+      const sidebar = shell.querySelector("aside");
+      const pageContent = main.firstElementChild;
+      const edge = node => node.getBoundingClientRect().right;
+      return {
+        documentOverflow: document.documentElement.scrollWidth - documentWidth,
+        viewportGutter: innerWidth - contentEdge,
+        shellGap: contentEdge - edge(shell),
+        mainGap: contentEdge - edge(main),
+        contentGap: contentEdge - edge(pageContent),
+        nestedScroll: [sidebar, main, pageContent].some(element =>
+          /^(auto|scroll)$/.test(getComputedStyle(element).overflowY) && element.scrollHeight > element.clientHeight),
+      };
+    });
+    assert.ok(dimensions.documentOverflow <= 1, `${label} has a horizontal page scrollbar`);
+    // Chromium can reserve its native scrollbar gutter without painting a scrollbar.
+    assert.ok(dimensions.viewportGutter <= 20 && Math.abs(dimensions.shellGap) <= 1 && Math.abs(dimensions.mainGap) <= 1 &&
+      Math.abs(dimensions.contentGap) <= 1, `${label} does not fill the viewport: ${JSON.stringify(dimensions)}`);
+    assert.equal(dimensions.nestedScroll, false, `${label} has a second vertical workspace scrollbar`);
+  }
+  for (const [width, height] of [[320, 680], [390, 844], [768, 1024], [1280, 720], [1533, 730], [1917, 905], [1920, 1080]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(origin + "/#queue-health");
+    const originalShell = await frame.elementHandle();
+    assert.ok(originalShell);
+    for (const [link, title] of workspaces) {
+      await sectionNavigation.getByRole("link", { name: link, exact: true }).press("Enter");
+      await page.getByRole("heading", { name: title, level: 1 }).waitFor();
+      assert.ok(await frame.evaluate((shell, original) => shell === original, originalShell), `${title} remounts the shell`);
+      await assertLayout(`${width}x${height} ${title}`);
+    }
+    await originalShell.dispose();
+    await sectionNavigation.getByRole("link", { name: "Telemetry", exact: true }).press("Enter");
+    await page.getByRole("heading", { name: "Telemetry", level: 1 }).waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === "queue-health");
+    await page.keyboard.press("Control+End");
+    await page.waitForFunction(() => {
+      const root = document.scrollingElement;
+      return Math.abs(root.scrollHeight - root.clientHeight - root.scrollTop) <= 1;
+    });
+    await page.mouse.move(width * .75, height / 2);
+    await page.mouse.wheel(0, -await page.evaluate(() => document.scrollingElement.scrollHeight));
+    await page.waitForFunction(() => document.scrollingElement.scrollTop <= 1);
+    console.log(`${width}x${height}: all 12 signed-out workspaces fill the viewport; Telemetry scrolls from top to bottom`);
+  }
   for (const width of [1280, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(origin);
@@ -122,6 +173,9 @@ try {
       await nav.focus();
       await nav.press("Enter");
       await page.getByRole("heading", { name: title, level: 1 }).waitFor();
+      assert.equal(await nav.getAttribute("aria-current"), "location", `${link} highlights its shared navigation entry`);
+      assert.ok(await page.getByRole("searchbox", { name: "Search incidents" }).isVisible(),
+        `${link} exposes the shared incident search`);
       if (link === "Overview") {
         const overview = page.getByRole("region", { name: "Operations overview" });
         await overview.getByText(/^Fetched /).waitFor();
@@ -234,7 +288,7 @@ try {
         await page.getByLabel("Search incidents").fill("");
       }
       assert.ok(await page.getByText(/Simulator recovery only/i).filter({ visible: true }).count(), title);
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), title);
+      await assertLayout(`${width}px ${title}`);
       const scan = await new AxeBuilder({ page }).withTags([
         "wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa",
       ]).analyze();

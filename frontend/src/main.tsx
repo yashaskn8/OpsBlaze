@@ -7,13 +7,12 @@ import { evidenceProjectionWarning, replaceLineagePage, type EvidenceProjectionS
 import { authManager, oidcConfigError, usingOidc } from "./auth";
 import { consumeIncidentStream } from "./incidentStream";
 import { InvestigationPanel } from "./InvestigationPanel";
-import { useWorkspace, WorkbenchNavigation } from "./WorkbenchNavigation";
+import { useWorkspace } from "./WorkbenchNavigation";
 import { incidentHref, incidentWorkspaces } from "./workspacePaths";
 import { IncidentRegister } from "./IncidentRegister";
 import { OperationsOverview } from "./OperationsOverview";
 import { fetchScopedIncident, incidentTimestamp, parseIncidents } from "./overview.ts";
 import { MonitoringWorkspace, RunbookCatalog, MemoryWorkspace, AuditWorkspace, AttentionWorkspace, SourceWorkspace, ActivityWorkspace } from "./WorkspaceFeatures";
-import { OverviewLighting } from "./overviewArt";
 import { IncidentCommand } from "./IncidentCommand.tsx";
 import { StreamDiagnostics } from "./StreamDiagnostics";
 import { emptyDiagnostics, type ClientDiagnostics } from "./clientDiagnostics";
@@ -196,7 +195,7 @@ function App() {
   const authScope = useMemo(() => ({}), [tenant, token, accessToken, identity?.tenant_id, identity?.actor_id, rolesKey, verifiedToken]);
   const incident = selectionScope === authScope && (!workspace.incidentId || workspace.incidentId === selectedIncident?.id)
     ? selectedIncident : null;
-  const sharedWorkspace = workspace.id === "operations-overview" || workspace.id === "incident-snapshot";
+  const dashboardWorkspace = workspace.id === "operations-overview" || workspace.id === "incident-snapshot";
   const drawerId = workspace.id === "incident-evidence" ? null : workspace.incidentId ?? null;
   const authRequests = useRef(new AbortController());
   const incidentRequests = useRef(new AbortController());
@@ -1215,16 +1214,17 @@ function App() {
     ? "This incident is unavailable in the current workspace." : "";
   const canvas = <>
         {incidentWorkspace&&<AttentionWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
-        {!sharedWorkspace && <>
-          <div className="intro">
-            <h1>{workspace.title}</h1>
+        {!dashboardWorkspace && <>
+          <header className="ov-header">
+            <div><span className="ov-eyebrow">Operations</span><h1>{workspace.title}</h1>
             <p>{workspace.description}</p>
-          </div>
+            </div>
+          </header>
           {!incidentWorkspace && !authenticated && <p className="workspace-notice">
             <a href="#workspace-access">Set up workspace access</a> to load tenant records.
           </p>}
           {(["investigations","approvals","runbooks","audit-logs"] as const).map(id=>workspace.id===id&&
-            <section key={id} id={id} tabIndex={-1} aria-label={workspace.label}>
+            <section key={id} aria-label={workspace.label}>
               {id==="runbooks"&&<RunbookCatalog scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
               {id==="approvals"&&<p className="workspace-notice">Select an incident, inspect its recorded plan, then open the existing incident snapshot to make an authorized independent review.</p>}
               {id==="audit-logs"&&<AuditWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
@@ -1236,12 +1236,12 @@ function App() {
                 close={closeIncidentDrawer} detailError={drawerError}>{snapshot}</IncidentCommand>
               {incident&&<div className="workspace-controls"><a href={incidentHref("incident-snapshot", incident.id, true)}>Open incident and authorized recovery controls</a><a href={incidentHref("incident-evidence", incident.id)}>Open evidence and trace</a></div>}
             </section>)}
-          {workspace.id==="services"&&<section id="services" tabIndex={-1}><MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/></section>}
+          {workspace.id==="services"&&<MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
           {(workspace.id==="queue-health"||workspace.id==="investigations")&&<ActivityWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
           {workspace.id==="queue-health"&&<MonitoringWorkspace mode="telemetry" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
           {workspace.id==="settings"&&<SourceWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} setSource={setWorkspaceSource}/>}
           {workspace.id==="experience-review"&&<MemoryWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} chooseIncident={selectIncident}/>}
-          {workspace.id==="settings"&&<section id="settings" tabIndex={-1} className="surface workspace-feature" aria-label="Workspace settings">
+          {workspace.id==="settings"&&<section className="surface workspace-feature" aria-label="Workspace settings">
             <h2>Session and workspace access</h2><p>Tenant: {workspaceTenant||"Not selected"} · {identityLabel}</p>
             {usingOidc?<><p>Identity and roles are managed by your configured identity provider.</p>
               {authLoading&&<p role="status">Checking sign-in…</p>}{signInError&&<p role="alert">{signInError}</p>}
@@ -1301,7 +1301,7 @@ function App() {
             error={activeRegisterRequest?.error} loading={registerBusy}
             canLoad={authenticated && !busy} loadRecent={loadRecent} chooseIncident={chooseIncident} />
         </div>
-        <section id="incident-evidence" className="surface workspace-sheet" tabIndex={-1}
+        <section className="surface workspace-sheet"
           aria-labelledby="evidence-workspace-title" hidden={workspace.id !== "incident-evidence"}>
           <div className="history-header">
             <h2 id="evidence-workspace-title">{incident ? incident.target_id : "Selected incident"}</h2>
@@ -1434,7 +1434,7 @@ function App() {
               <p className="empty">No evidence or effect records loaded for this incident.</p>}
           </> : <div className="empty"><strong>No incident selected</strong><p>Choose an incident to inspect its evidence and causal links.</p><a href="#incident-snapshot">Choose incident</a></div>}
         </section>
-      <section id="queue-health" tabIndex={-1} className="surface workspace-sheet" aria-label="Tenant queue health" hidden={workspace.id !== "queue-health"}>
+      <section className="surface workspace-sheet" aria-label="Tenant queue health" hidden={workspace.id !== "queue-health"}>
         <div className="history-header">
           <h2>Queue health</h2>
           <button type="button" className="secondary"
@@ -1464,7 +1464,7 @@ function App() {
             </p>}
         </div>}
       </section>
-      <section id="experience-review" tabIndex={-1} className="surface workspace-sheet" aria-label="Experience projection dead-letter review" hidden={workspace.id !== "experience-review"}>
+      <section className="surface workspace-sheet" aria-label="Experience projection dead-letter review" hidden={workspace.id !== "experience-review"}>
         <div className="history-header">
           <h2>Experience projection review</h2>
           <button type="button" className="secondary"
@@ -1527,7 +1527,7 @@ function App() {
             </button>}
         </div>}
       </section>
-      <section id="replay-lab" tabIndex={-1} className="surface workspace-sheet replay-lab" aria-labelledby="replay-lab-title" hidden={workspace.id !== "replay-lab"}>
+      <section className="surface workspace-sheet replay-lab" aria-labelledby="replay-lab-title" hidden={workspace.id !== "replay-lab"}>
         <h2 id="replay-lab-title">Isolated replay laboratory</h2>
         <p className="muted">
           Both strategies use the same fixture, virtual-time evidence release, and independent postcondition.
@@ -1569,43 +1569,28 @@ function App() {
           }
         </>}
       </section>
-      {!sharedWorkspace && <footer>Simulator recovery only. Enterprise operations require independent qualification.</footer>}
+      {!dashboardWorkspace && <footer>Simulator recovery only. Enterprise operations require independent qualification.</footer>}
   </>;
 
-  if (workspace.id === "operations-overview" || workspace.id === "incident-snapshot") {
-    return <OperationsOverview scope={authScope} authenticated={authenticated} headers={overviewHeaders}
+  return <OperationsOverview scope={authScope} authenticated={authenticated} headers={overviewHeaders}
       chooseIncident={chooseIncident} investigation={activeInvestigation} tenant={workspaceTenant}
       source={workspaceSource} setSource={setWorkspaceSource} historyWindow={workspaceHistoryWindow} setHistoryWindow={setWorkspaceHistoryWindow}
-      workspace={workspace.id} query={incidentSearch} setQuery={setIncidentSearch}
+      workspace={workspace.id} workspaceLabel={workspace.label} query={incidentSearch} setQuery={setIncidentSearch}
       reviewSelected={incident ? () => openIncidentDrawer(incident.id, true) : undefined}>
-      <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
+      {dashboardWorkspace && <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
         headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident}
         shown={incidentWorkspace} query={incidentSearch} drawerId={authenticated ? drawerId : null}
         recovery={workspace.recovery ?? false} close={closeIncidentDrawer}
         detailError={drawerError}>
         {snapshot}
-      </IncidentCommand>
+      </IncidentCommand>}
       {drawerId && !authenticated && <p className="ov-notice">Sign in to access the linked incident.{" "}
         <button type="button" className="ov-control" onClick={() => document.getElementById("workspace-access")?.focus()}>
           Set up workspace access
         </button>
       </p>}
       {canvas}
-    </OperationsOverview>;
-  }
-
-  return <div className="workbench workspace-unified">
-    <OverviewLighting />
-    <a className="skip-link" href="#workspace-content" onClick={event => {event.preventDefault();document.getElementById("workspace-content")?.focus();}}>Skip to workspace content</a>
-    <WorkbenchNavigation active={workspace.id} />
-    <main className="workbench-main" id="workspace-content" tabIndex={-1}>
-      <header className="workbench-header">
-        <span>{workspace.label}</span>
-        <div className="workspace-context"><span>Tenant <strong>{workspaceTenant || "Not selected"}</strong></span><span>{identityLabel}</span></div>
-      </header>
-      <div className="workbench-canvas">{canvas}</div>
-    </main>
-  </div>;
+  </OperationsOverview>;
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
