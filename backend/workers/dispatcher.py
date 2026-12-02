@@ -22,7 +22,9 @@ from backend.workers.outbox import (
     Claim, acknowledge_claim, claim_intent, claim_intent_batch,
 )
 
-from backend.workers.outbox_timing import TEMPORAL_ITEM_TIMEOUT_SECONDS
+from backend.workers.outbox_timing import (
+    MAX_BATCH_SIZE, TEMPORAL_ITEM_TIMEOUT_SECONDS,
+)
 
 log = logging.getLogger(__name__)
 DELIVERY_TIMEOUT_SECONDS = 5
@@ -181,8 +183,8 @@ async def dispatch_batch(
             type(exc).__name__,
         )
         return 0
-    for intent in intents:
-        await _deliver_and_ack(client, sessions, intent)
+    if intents:
+        await asyncio.gather(*(_deliver_and_ack(client, sessions, intent) for intent in intents))
     return len(intents)
 
 
@@ -195,10 +197,14 @@ async def main() -> None:
     async with asyncio.TaskGroup() as tasks:
         tasks.create_task(heartbeat_loop("dispatcher"))
         tasks.create_task(lineage_recovery_loop(sessions))
+        idle_sleep = 0.02
         while True:
-            claimed = await dispatch_batch(client, sessions, limit=10)
+            claimed = await dispatch_batch(client, sessions, limit=MAX_BATCH_SIZE)
             if claimed == 0:
-                await asyncio.sleep(1)
+                await asyncio.sleep(idle_sleep)
+                idle_sleep = min(0.25, idle_sleep * 2)
+            else:
+                idle_sleep = 0.02
 
 
 if __name__ == "__main__":

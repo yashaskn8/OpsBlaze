@@ -9,7 +9,7 @@ import math
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
-from sqlalchemy import case, func, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.adapters.simulator import utc
@@ -40,35 +40,19 @@ async def queue_health(
     observed = observed.astimezone(timezone.utc)
     cutoff = observed - timedelta(seconds=stuck_after_seconds)
 
-    pending = (
-        select(OutboxEntry.created_at, OutboxEntry.attempt)
-        .join(Incident, Incident.id == OutboxEntry.incident_id)
-        .where(
-            Incident.tenant_id == tenant_id,
-            OutboxEntry.delivered_at.is_(None),
-            OutboxEntry.dead_lettered_at.is_(None),
-        )
+    is_pending = and_(
+        OutboxEntry.delivered_at.is_(None),
+        OutboxEntry.dead_lettered_at.is_(None),
     )
-    dead_lettered = select(OutboxEntry.id).join(
-        Incident, Incident.id == OutboxEntry.incident_id,
-    ).where(
-        Incident.tenant_id == tenant_id,
+    is_dead_letter = and_(
         OutboxEntry.dead_lettered_at.is_not(None),
         OutboxEntry.dead_letter_reviewed_at.is_(None),
         OutboxEntry.kind == "PROJECT_EXPERIENCE",
     )
-    active = select(Incident.phase_entered_at).where(
-        Incident.tenant_id == tenant_id,
-        Incident.status_projection.in_(ACTIVE_STATES),
-    )
-    unresolved = (
-        select(EffectReceipt.updated_at)
-        .join(Incident, Incident.id == EffectReceipt.incident_id)
-        .where(
-            EffectReceipt.tenant_id == tenant_id,
-            Incident.tenant_id == tenant_id,
-            EffectReceipt.state.in_(UNRESOLVED_EFFECT_STATES),
-        )
+    pending = (
+        select(OutboxEntry.created_at)
+        .join(Incident, Incident.id == OutboxEntry.incident_id)
+        .where(Incident.tenant_id == tenant_id, is_pending)
     )
     pending_approvals_q = (
         select(Incident.phase_entered_at, IncidentPlan.id)
@@ -81,54 +65,82 @@ async def queue_health(
         )
     )
 
-    pending_count = int((await session.scalar(
-        select(func.count()).select_from(pending.subquery())
-    )) or 0)
-    needs_review_count = int((await session.scalar(
-        select(func.count()).select_from(dead_lettered.subquery())
-    )) or 0)
-    active_count = int((await session.scalar(
-        select(func.count()).select_from(active.subquery())
-    )) or 0)
-    unresolved_count = int((await session.scalar(
-        select(func.count()).select_from(unresolved.subquery())
-    )) or 0)
-    pending_approval_count = int((await session.scalar(
-        select(func.count()).select_from(pending_approvals_q.subquery())
-    )) or 0)
+    outbox_row = (
+        await session.execute(
+            select(
+                func.count(case((is_pending, 1))),
+                func.count(case((is_dead_letter, 1))),
+                func.min(case((is_pending, OutboxEntry.created_at))),
+                func.count(case((and_(is_pending, OutboxEntry.created_at < cutoff), 1))),
+                func.max(case((is_pending, OutboxEntry.attempt))),
+            )
+            .select_from(OutboxEntry)
+            .join(Incident, Incident.id == OutboxEntry.incident_id)
+            .where(Incident.tenant_id == tenant_id, or_(is_pending, is_dead_letter))
+        )
+    ).one()
+    pending_count = int(outbox_row[0] or 0)
+    needs_review_count = int(outbox_row[1] or 0)
+    oldest_pending = outbox_row[2]
+    aged_pending = int(outbox_row[3] or 0)
+    max_attempt = outbox_row[4]
 
-    oldest_pending = await session.scalar(
-        pending.with_only_columns(func.min(OutboxEntry.created_at))
-    )
-    oldest_active = await session.scalar(
-        active.with_only_columns(func.min(Incident.phase_entered_at))
-    )
-    oldest_pending_approval = await session.scalar(
-        pending_approvals_q.with_only_columns(func.min(Incident.phase_entered_at))
-    )
-    aged_pending = int((await session.scalar(
-        select(func.count()).select_from(
-            pending.where(OutboxEntry.created_at < cutoff).subquery()
+    active_row = (
+        await session.execute(
+            select(
+                func.count(),
+                func.min(Incident.phase_entered_at),
+                func.count(case((Incident.phase_entered_at < cutoff, 1))),
+            )
+            .select_from(Incident)
+            .where(
+                Incident.tenant_id == tenant_id,
+                Incident.status_projection.in_(ACTIVE_STATES),
+            )
         )
-    )) or 0)
-    aged_active = int((await session.scalar(
-        select(func.count()).select_from(
-            active.where(Incident.phase_entered_at < cutoff).subquery()
+    ).one()
+    active_count = int(active_row[0] or 0)
+    oldest_active = active_row[1]
+    aged_active = int(active_row[2] or 0)
+
+    unresolved_row = (
+        await session.execute(
+            select(
+                func.count(),
+                func.count(case((EffectReceipt.updated_at < cutoff, 1))),
+            )
+            .select_from(EffectReceipt)
+            .join(Incident, Incident.id == EffectReceipt.incident_id)
+            .where(
+                EffectReceipt.tenant_id == tenant_id,
+                Incident.tenant_id == tenant_id,
+                EffectReceipt.state.in_(UNRESOLVED_EFFECT_STATES),
+            )
         )
-    )) or 0)
-    aged_unresolved = int((await session.scalar(
-        select(func.count()).select_from(
-            unresolved.where(EffectReceipt.updated_at < cutoff).subquery()
+    ).one()
+    unresolved_count = int(unresolved_row[0] or 0)
+    aged_unresolved = int(unresolved_row[1] or 0)
+
+    approvals_row = (
+        await session.execute(
+            select(
+                func.count(),
+                func.min(Incident.phase_entered_at),
+                func.count(case((Incident.phase_entered_at < cutoff, 1))),
+            )
+            .select_from(Incident)
+            .join(IncidentPlan, IncidentPlan.incident_id == Incident.id)
+            .where(
+                Incident.tenant_id == tenant_id,
+                IncidentPlan.tenant_id == tenant_id,
+                Incident.status_projection == "AWAITING_APPROVAL",
+                IncidentPlan.status == "PROPOSED",
+            )
         )
-    )) or 0)
-    aged_pending_approvals = int((await session.scalar(
-        select(func.count()).select_from(
-            pending_approvals_q.where(Incident.phase_entered_at < cutoff).subquery()
-        )
-    )) or 0)
-    max_attempt = await session.scalar(
-        pending.with_only_columns(func.max(OutboxEntry.attempt))
-    )
+    ).one()
+    pending_approval_count = int(approvals_row[0] or 0)
+    oldest_pending_approval = approvals_row[1]
+    aged_pending_approvals = int(approvals_row[2] or 0)
 
     # Sorting by newest-first sorts elapsed ages from small to large.
     # Fetch just the exact nearest-rank 95th percentile row. This avoids

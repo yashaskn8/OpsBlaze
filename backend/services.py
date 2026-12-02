@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from opentelemetry.context import Context
-from sqlalchemy import func, select, text, update
+from sqlalchemy import case, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -182,20 +182,17 @@ async def reserve_admission_slot(
     else:
         raise RuntimeError("unsupported admission database dialect")
 
-    stmt = insert(AdmissionUsage).values(
-        tenant_id=tenant_id, window_start=now, accepted=0
-    ).on_conflict_do_nothing(index_elements=["tenant_id", "window_start"])
-    await session.execute(stmt)
-    result = await session.execute(
-        update(AdmissionUsage)
-        .where(
-            AdmissionUsage.tenant_id == tenant_id,
-            AdmissionUsage.window_start == now,
-            AdmissionUsage.accepted < limit,
+    stmt = (
+        insert(AdmissionUsage)
+        .values(tenant_id=tenant_id, window_start=now, accepted=1)
+        .on_conflict_do_update(
+            index_elements=["tenant_id", "window_start"],
+            set_={"accepted": AdmissionUsage.accepted + 1},
+            where=AdmissionUsage.accepted < limit,
         )
-        .values(accepted=AdmissionUsage.accepted + 1)
+        .returning(AdmissionUsage.accepted)
     )
-    if result.rowcount != 1:
+    if (await session.scalar(stmt)) is None:
         raise RateLimited("tenant admission limit reached")
 
 
@@ -210,15 +207,17 @@ async def enforce_active_capacity(
     global_limit = settings.max_active_incidents_global
     if tenant_limit < 1 or global_limit < 1:
         raise ValueError("active incident limits must be positive")
-    active = (
-        select(func.count()).select_from(Incident)
-        .where(Incident.status_projection.in_(ACTIVE_STATES))
-    )
-    global_count = await session.scalar(active)
+    global_count, tenant_count = (
+        await session.execute(
+            select(
+                func.count(),
+                func.count(case((Incident.tenant_id == tenant_id, 1))),
+            )
+            .select_from(Incident)
+            .where(Incident.status_projection.in_(ACTIVE_STATES))
+        )
+    ).one()
     if (global_count or 0) >= global_limit:
         raise RateLimited("global active-incident capacity exhausted")
-    tenant_count = await session.scalar(
-        active.where(Incident.tenant_id == tenant_id)
-    )
     if (tenant_count or 0) >= tenant_limit:
         raise RateLimited("tenant active-incident capacity exhausted")
