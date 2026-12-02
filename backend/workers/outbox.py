@@ -98,23 +98,33 @@ async def claim_intent_batch(
             claims: list[Claim] = []
             seen_incidents: set[UUID] = set()
             claimed_at = datetime.now(UTC)
+            updates_by_attempt: dict[int, list[int]] = {}
             for entry, tenant_id in rows:
                 # Preserve causal per-incident ordering: at most one intent per incident.
                 if entry.incident_id in seen_incidents:
                     continue
                 seen_incidents.add(entry.incident_id)
-                entry.attempt += 1
-                if domain == "temporal":
-                    delay = temporal_claim_delay(entry.attempt, limit)
-                else:
-                    delay = min(300, 2 ** min(entry.attempt, 8))
-                entry.available_at = claimed_at + timedelta(seconds=delay)
+                next_attempt = entry.attempt + 1
+                updates_by_attempt.setdefault(next_attempt, []).append(entry.id)
                 claims.append((
                     entry.id, tenant_id, str(entry.incident_id),
-                    entry.kind, entry.payload, entry.attempt,
+                    entry.kind, entry.payload, next_attempt,
                 ))
                 if len(claims) >= limit:
                     break
+            for next_attempt, entry_ids in updates_by_attempt.items():
+                if domain == "temporal":
+                    delay = temporal_claim_delay(next_attempt, limit)
+                else:
+                    delay = min(300, 2 ** min(next_attempt, 8))
+                await session.execute(
+                    update(OutboxEntry)
+                    .where(OutboxEntry.id.in_(entry_ids))
+                    .values(
+                        attempt=OutboxEntry.attempt + 1,
+                        available_at=claimed_at + timedelta(seconds=delay),
+                    )
+                )
             return claims
 
 

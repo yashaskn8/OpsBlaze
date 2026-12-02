@@ -60,6 +60,8 @@ async def main() -> None:
         interceptors=[RedactActivityFailures()],
         max_concurrent_workflow_tasks=settings.worker_workflow_slots,
         max_concurrent_activities=settings.worker_activity_slots,
+        max_concurrent_workflow_task_polls=settings.worker_workflow_polls,
+        max_concurrent_activity_task_polls=settings.worker_activity_polls,
     )
     heartbeat = asyncio.create_task(heartbeat_loop("incident_worker"))
     try:
