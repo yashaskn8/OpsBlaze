@@ -44,3 +44,17 @@ The drill uses a quiesced single-host snapshot window and synthetic data. Contin
    - Admitted 2 incidents until started in Temporal, hard-killed (`SIGKILL` / `TerminateProcess`) both `dispatcher` and `incident_worker`, admitted 3 more incidents while workers were down, and spawned replacement workers.
    - **Outcome**: All **5 / 5** incidents reached `NEEDS_REVIEW` cleanly with **`failover_rto_seconds = 10.728 s`**, **`rpo_data_loss_incidents = 0`**, **`duplicate_executions = 0`**, and **`undelivered_start_intents = 0`**.
    - **G3 Boundary**: Single-host synthetic drills do not certify multi-host HA (`G3`).
+
+
+## Phase F V1 Community Candidate Restart & Recovery Check (`fcbab89`)
+
+Executed `scripts/verify_community_candidate.py --measure-restart` against an isolated native PostgreSQL `16.16` database, Temporal dev server, and production-built frontend (`frontend/dist`) at commit `fcbab896b66b51957887a153785e3f0775dce5e7` (`artifact_sha256: be28fc1cda932ea82c2324c4ab4bebcb17dc1c6bde164295acf3ed86daf8e33a`):
+
+- **Overall Result**: **`PASS`** (`20.779 s` elapsed)
+- **Checks Executed**: `migrations`, `schema_drift`, `simulator_conformance`, `liveness`, `readiness`, `built_ui`, `anonymous_refusal`, `reviewer_separation`, `durable_simulator_recovery`, `verified_postcondition`.
+- **Bounded Restart Profile (`LOOPBACK_SIMULATOR_BURST`)**:
+  - `requests`: `12` against `tenant_active_cap: 4` -> **`4` accepted (`202`), `8` shed (`429`)** (`admission_p95_ms: 266.937 ms`).
+  - `durable_backlog_before_restart`: `4`
+  - **`restart_to_drained_ms`: `3,290 ms`** (`post_drain_admitted: true`, `post_drain_admission_ms: 22.516 ms`)
+  - **`unexpected_effects`: `0`**
+- **Scope Boundary**: Native single-host community loopsback verification only (`single_host_workload: null`); external multi-host HA failover (`G3`) remains blocked.

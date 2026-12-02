@@ -4,7 +4,7 @@
 
 - **Dataset evaluated**: Published `RCAEval` `re1-ob` (`online-boutique.zip`, 125 cases: 25 each of `cpu`, `mem`, `disk`, `delay`, `loss`), pinned upstream revision [`3c3e25f3f50a511beb777117b63ead4acb8fdf5a`](https://github.com/phamquiluan/RCAEval).
 - **Blind task view**: Evaluated via `RCAEval.agent export` / `RCAEval.agent evaluate --report-chance` with immutable SHA-256 manifest verification (`backend/evaluation/rcaeval_blind.py`).
-- **Holdouts untouched**: `re1-ss` and `re1-tt` remain completely untouched locally. These results cover development evaluation on `re1-ob` only and carry no `G4` promotion eligibility.
+- **Holdouts protocol**: `re1-ss` and `re1-tt` remained completely untouched during all `re1-ob` development ablations; code and parameters were frozen at commit `4b33dc8` prior to downloading the Zenodo holdout archives for single-shot blinded evaluation below (still local execution; external third-party `G4` custody remains blocked).
 
 ## Quantitative Results (`re1-ob`, `n = 125`)
 

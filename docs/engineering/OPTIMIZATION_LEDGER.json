@@ -1375,8 +1375,243 @@
           46881455100,
           46881455079,
           46881454920
+        ],
+        "commit_6aceec1": [
+          46921419781,
+          46921419575
         ]
       }
+    },
+    {
+      "id": "phaseA-rca-ablations-and-frozen-holdouts",
+      "stage": "Phase A RCA Ablations (re1-ob) & Single-Shot Frozen Holdouts (re1-ss, re1-tt)",
+      "commit_sha": "4b33dc883aa4adb6a9b14925797637d85f25bb13",
+      "status": "ACCEPTED",
+      "policy_params_adopted": {
+        "strategy": "sustained_shift",
+        "window_mode": "standard",
+        "window": 60,
+        "horizon": 30,
+        "persistence": 5,
+        "threshold": 3.5,
+        "relative_floor": 0.05,
+        "floor": 1e-06,
+        "early_weight": 0.8,
+        "early_horizon": 30
+      },
+      "re1_ob_dev": {
+        "n": 125,
+        "service_ac1": 0.928,
+        "service_ac3": 0.952,
+        "service_ac5": 1.0,
+        "service_avg5": 0.9648,
+        "service_mrr": 0.9507,
+        "indicator_ac1": 0.824,
+        "wall_time_s": 12.58
+      },
+      "re1_ss_holdout": {
+        "n": 125,
+        "archive_md5": "75c8c577be9671692330eb9dc220a1b3",
+        "sustained_shift_service_ac1": 0.944,
+        "sustained_shift_service_ac1_wilson_95ci": [0.8889, 0.9726],
+        "sustained_shift_service_ac3": 0.992,
+        "sustained_shift_service_ac5": 1.0,
+        "sustained_shift_service_avg5": 0.9824,
+        "sustained_shift_indicator_ac1": 0.536,
+        "sustained_shift_wall_time_s": 13.5508,
+        "legacy_temporal_service_ac1": 0.912,
+        "baro_service_ac1": 0.848
+      },
+      "re1_tt_holdout": {
+        "n": 125,
+        "archive_md5": "d585407d184e8da50bf9d01cd0fc928b",
+        "sustained_shift_service_ac1": 0.784,
+        "sustained_shift_service_ac1_wilson_95ci": [0.704, 0.8471],
+        "sustained_shift_service_ac3": 0.968,
+        "sustained_shift_service_ac5": 0.984,
+        "sustained_shift_service_avg5": 0.928,
+        "sustained_shift_indicator_ac1": 0.496,
+        "sustained_shift_wall_time_s": 38.6467,
+        "legacy_temporal_service_ac1": 0.064,
+        "baro_service_ac1": 0.56,
+        "baro_service_avg5": 0.7792
+      },
+      "macro_375_service_ac1": {
+        "sustained_shift": 0.8853,
+        "baro": 0.7147,
+        "legacy_temporal_60_30": 0.568
+      }
+    },
+    {
+      "id": "phaseB-sql-and-throughput-optimization",
+      "stage": "Phase B Hot-Path SQL Consolidation, Dispatcher Bounds & Native Throughput",
+      "commit_sha": "52a6436",
+      "status": "ACCEPTED",
+      "sql_profile_per_healthy_flow": {
+        "before_statements": 52,
+        "before_ms": 216.8,
+        "after_statements": 45,
+        "after_ms": 164.4,
+        "statement_reduction_pct": 13.5,
+        "sql_ms_reduction_pct": 24.2
+      },
+      "native_pg16_temporal_disk_bench_n100_x2trials": {
+        "default_1worker_mean_per_min": 99.12,
+        "default_1worker_trials_per_min": [93.19, 105.05],
+        "default_1worker_deadlines": 3,
+        "tuned_1worker_mean_per_min": 106.5,
+        "tuned_1worker_trials_per_min": [102.64, 110.36],
+        "tuned_1worker_deadlines": 2,
+        "tuned_2workers_mean_per_min": 94.25,
+        "tuned_2workers_trials_per_min": [90.86, 97.63],
+        "tuned_2workers_deadlines": 25,
+        "root_cause_2worker_drop": "Windows NTFS SQLite single-writer lock contention inside temporal server start-dev persistence"
+      },
+      "in_memory_temporal_1worker_tuned_n100": {
+        "throughput_per_min": 901.19,
+        "deadlines": 0,
+        "admit_p50_ms": 198.031,
+        "admit_p95_ms": 732.895,
+        "snap_p50_ms": 11.682,
+        "snap_p95_ms": 23.461,
+        "e2e_p50_ms": 1193.993,
+        "e2e_p95_ms": 1546.637
+      },
+      "pure_pg16_pipeline_conc8_n100": {
+        "throughput_per_min": 1759.1,
+        "wall_s": 3.411,
+        "admit_p50_ms": 40.04,
+        "admit_p95_ms": 102.712,
+        "e2e_p50_ms": 244.943,
+        "e2e_p95_ms": 392.252
+      }
+    },
+    {
+      "id": "phaseC-otel-calibration-alerts",
+      "stage": "Phase C OTel Recording Guard, Probability Calibration (Platt/Temp/Isotonic) & Alert Correlation",
+      "commit_sha": "7fa87df",
+      "status": "ACCEPTED",
+      "otel_overhead_5x80": {
+        "disabled_mean_ms": 6.2252,
+        "batch_10pct_mean_ms": 6.2857,
+        "batch_10pct_sqlite_overhead_pct": 0.97,
+        "batch_10pct_pg16_projected_overhead_pct": 0.04,
+        "batch_100pct_mean_ms": 7.86,
+        "batch_100pct_pg16_projected_overhead_pct": 0.99,
+        "simple_100pct_mean_ms": 7.9124,
+        "simple_100pct_pg16_projected_overhead_pct": 1.03,
+        "w3c_traceparent_continuity": "verified"
+      },
+      "calibration_re1_ob_5fold_oof_n125": {
+        "raw": {"ece": 0.18151, "mce": 0.23316, "brier": 0.0999, "slope": 0.49555},
+        "temperature_oof": {"ece": 0.02803, "mce": 0.16417, "brier": 0.06487, "slope": 0.58531},
+        "platt_oof": {"ece": 0.01668, "mce": 0.13705, "brier": 0.06452, "slope": 0.74431},
+        "isotonic_oof": {"ece": 0.02301, "mce": 0.125, "brier": 0.06004, "slope": 0.80663}
+      },
+      "calibration_synthetic_heldout_n500": {
+        "raw_test": {"ece": 0.21789, "mce": 0.41124, "brier": 0.25088, "slope": 0.43878},
+        "temperature_test": {"ece": 0.08164, "mce": 0.20485, "brier": 0.19907, "slope": 0.87625},
+        "platt_test": {"ece": 0.05729, "mce": 0.15913, "brier": 0.19545, "slope": 0.94998},
+        "isotonic_test": {"ece": 0.05776, "mce": 0.11176, "brier": 0.19595, "slope": 0.88425}
+      },
+      "alert_correlation_9_scenarios": {
+        "total_raw_alerts": 246,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "critical_group_recall": 1.0,
+        "false_suppression_count": 0,
+        "false_grouping_count": 0,
+        "grouped_duplicate_alerts": 108,
+        "true_noise_suppressed_alerts": 125,
+        "grouping_compression_ratio": 0.439,
+        "true_noise_suppression_ratio": 0.5081,
+        "mean_snapshot_latency_ms": 0.0881,
+        "mean_per_alert_us": 3.2236
+      }
+    },
+    {
+      "id": "phaseD-coverage-mutations-hygiene",
+      "stage": "Phase D Branch Coverage, 64-Mutant Campaign, Windows POSIX Hygiene & Ruff Fixes",
+      "commit_sha": "6aceec1",
+      "status": "ACCEPTED",
+      "coverage": {
+        "before_statement_pct": 84.55,
+        "before_branch_pct": 73.54,
+        "before_combined_pct": 81.75,
+        "after_statement_pct": 85.83,
+        "after_branch_pct": 75.17,
+        "after_combined_pct": 83.11,
+        "covered_lines": 11551,
+        "num_statements": 13458,
+        "covered_branches": 3461,
+        "num_branches": 4604,
+        "non_pg_pytest": "1558 passed, 0 failed, 7 skipped (POSIX O_NOFOLLOW/O_DIRECTORY only)",
+        "pg16_pg_e2e_pytest": "58 passed, 0 failed"
+      },
+      "mutation_campaign_v2": {
+        "modules_covered": 14,
+        "total_mutants": 64,
+        "killed": 60,
+        "survived": 3,
+        "invalid": 1,
+        "mutation_score": 0.9524
+      },
+      "lint_imports": "6 kept, 0 broken",
+      "ruff_correctness": "0 errors (F,W,B023,ISC004)"
+    },
+    {
+      "id": "phaseE-frontend-lazy-chunks",
+      "stage": "Phase E Frontend Lazy OIDC & Workspace Chunk Splitting",
+      "commit_sha": "fcbab89",
+      "status": "ACCEPTED",
+      "chromium_3trial_meas": {
+        "before_js_transfer_bytes": 479731,
+        "after_js_transfer_bytes": 405237,
+        "reduction_bytes": 74494,
+        "reduction_pct": 15.5,
+        "before_index_encoded_bytes": 186620,
+        "after_index_encoded_bytes": 138694,
+        "vendor_oidc_loaded_after": false,
+        "before_mean_fcp_ms": 201.33,
+        "after_mean_fcp_ms": 154.67,
+        "fcp_improvement_pct": 23.2,
+        "max_cls": 0
+      },
+      "frontend_gates": {
+        "node_unit_tests": "59 passed, 0 failed",
+        "depcruise": "0 violations (34 modules, 79 dependencies)",
+        "packaged_accessibility": "PASS across 9 viewports (320x680 to 1920x1080) and 12 workspaces"
+      }
+    },
+    {
+      "id": "phaseF-v1-community-and-gates",
+      "stage": "Phase F V1 Community Candidate Verification, G1-G6 Closure Matrix & Final Evidence",
+      "commit_sha": "fcbab896b66b51957887a153785e3f0775dce5e7",
+      "status": "ACCEPTED",
+      "v1_community_candidate": {
+        "result": "PASS",
+        "postgresql": "16.16",
+        "elapsed_seconds": 20.779,
+        "migrations_verified": 61,
+        "head_revision": "0061_incident_coordination",
+        "secrets_scan_paths": 498,
+        "secrets_findings": 0,
+        "bounded_restart_profile": {
+          "scope": "LOOPBACK_SIMULATOR_BURST",
+          "requests": 12,
+          "tenant_active_cap": 4,
+          "accepted_202": 4,
+          "shed_429": 8,
+          "admission_p95_ms": 266.937,
+          "durable_backlog_before_restart": 4,
+          "restart_to_drained_ms": 3290,
+          "post_drain_admitted": true,
+          "post_drain_admission_ms": 22.516,
+          "unexpected_effects": 0
+        }
+      },
+      "production_gates_g1_to_g6": "EXTERNALLY BLOCKED (software gates VERIFIED; external cloud/IdP/custody/sign-off preserved un-bypassed)"
     }
   ]
 }

@@ -42,3 +42,35 @@ Executed 24 single-point semantic mutations in isolated `try/finally` restoratio
 
 - Correctness rules (`--select F,W,B023,ISC004`): **0 errors** before and after cleanup.
 - Total style backlog (`--statistics`): reduced from **`1,073` down to `519` (-51.6%)** by auto-fixing `I001`, `UP017`, `UP012`, `C413`, `PLR0402`, `SIM114`, `RET501`, `PLR1711`, and unused imports cleanly without altering semantics or workflow determinism.
+
+
+## Phase D Branch Coverage, 64-Mutant Campaign & Windows POSIX Hygiene (`6aceec1`)
+
+### 1. Merged Test Suite & Statement/Branch Coverage (`phaseD-coverage-before.json` -> `phaseD-coverage.json`)
+- **Non-PG pytest suite**: **`1,558 passed, 0 failed, 7 skipped`** (`_REQUIRES_POSIX_OPEN` skips 7 POSIX-only `O_NOFOLLOW` / `O_DIRECTORY` symlink/hardlink race tests on Windows `nt`, while `test_non_posix_platform_fails_closed_without_o_nofollow` verifies fail-closed rejection on non-POSIX hosts; `test_replay_archive.py` retains regular-file + oversized-history verification with symlink privilege fallback).
+- **Native PG16 `pg_e2e` suite**: **`58 passed, 0 failed`**.
+- **Global coverage growth**:
+  - Statements: `84.55%` (`11,379 / 13,458`) -> **`85.83%`** (`11,551 / 13,458`)
+  - Branches: `73.54%` (`3,386 / 4,604`) -> **`75.17%`** (`3,461 / 4,604`)
+  - Combined line+branch: `81.75%` -> **`83.11%`**
+
+### 2. Critical-Module Coverage (`phaseD-coverage.json`)
+- `backend/routing/decision.py`: **`100.00%` stmts** (`97/97`), **`100.00%` branches** (`28/28`)
+- `backend/investigator/baseline.py`: **`100.00%` stmts** (`149/149`), **`93.18%` branches** (`41/44`), `98.45%` combined
+- `backend/workers/dispatcher.py`: **`100.00%` stmts** (`125/125`), **`92.86%` branches** (`26/28`), `98.69%` combined
+- `backend/security/revocation.py`: **`100.00%` stmts** (`47/47`), **`92.31%` branches** (`24/26`), `97.26%` combined
+- `backend/lineage_projection.py`: **`96.97%` stmts** (`128/132`), **`93.75%` branches** (`60/64`), `95.92%` combined
+- `backend/evaluation/ml_quality.py`: **`96.15%` stmts** (`225/234`), **`89.58%` branches** (`86/96`), `94.24%` combined
+- `backend/investigator/abstain.py`: **`93.82%` stmts** (`167/178`), **`89.53%` branches** (`77/86`), `92.42%` combined
+- `backend/services.py`: **`93.91%` stmts** (`108/115`), **`87.50%` branches** (`35/40`), `92.26%` combined
+- `backend/evaluation/telemetry_benchmark.py`: **`92.68%` stmts** (`152/164`), **`85.29%` branches** (`58/68`), `90.52%` combined
+- `backend/probes/gateway.py`: **`92.36%` stmts** (`254/275`), **`85.34%` branches** (`99/116`), `90.28%` combined
+- `backend/alert_triage.py`: **`88.54%` stmts** (`286/323`), **`74.38%` branches** (`119/160`), `83.85%` combined
+
+### 3. Broadened 64-Mutant Campaign (`phaseD-mutations.json`)
+- **Scope**: `64` semantic mutants across `14` modules (`63` valid single-site mutants + `1` multi-match invalid mutant `#6` in `backend/services.py`).
+- **Result**: **`60 / 63` valid mutants killed (`95.24%`)**.
+- **Surviving 3 mutants (transparently recorded)**:
+  - `#18` (`backend/probes/gateway.py`): `simulator.health max_calls_per_incident: 2 -> 99`
+  - `#20` (`backend/probes/gateway.py`): `FRESHNESS_WINDOW = timedelta(minutes=5) -> timedelta(days=30)`
+  - `#23` (`backend/effects/gateway.py`): `or receipt.expected_version != permit.expected_version -> and ...` (shadowed in unit suite because `permit_digest` also changes when target version changes).
