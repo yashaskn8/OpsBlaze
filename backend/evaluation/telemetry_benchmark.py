@@ -115,17 +115,20 @@ def rank_dependency_services(series, dependencies, **options):
 
 
 
-def rank_temporal_services(series, *, onset, window=60, horizon=30, floor=1e-6):
+def rank_temporal_services(series, *, onset, persistence, threshold, relative_floor,
+                           window=60, horizon=30, floor=1e-6):
     """Experimental offline ranking of sustained deviations, not causal proof.
 
-    Preserve the frozen peak-deviation baseline. Require three consecutive
-    anomalous samples; use a relative noise floor to avoid tiny changes on
-    constant, large-magnitude counters overwhelming the evidence. Earlier
+    Preserve the frozen peak-deviation baseline. Require a declared number
+    of consecutive anomalous samples and a declared relative noise floor.
+    These experimental parameters must be frozen before scoring. Earlier
     sustained changes receive a bounded preference within the same horizon.
     """
     service_scores(series, onset=onset, window=window, horizon=horizon, floor=floor)
-    if horizon < 3:
-        raise ValueError("temporal ranking requires at least three post-onset samples")
+    if (type(persistence) is not int or not 1 <= persistence <= horizon
+            or not finite(threshold) or threshold <= 0
+            or not finite(relative_floor) or not 0 <= relative_floor <= 1):
+        raise ValueError("invalid temporal ranking policy")
     if len({len(values) for values in series.values()}) != 1:
         raise ValueError("temporal ranking requires equal-length series")
     ranked = {}
@@ -133,10 +136,13 @@ def rank_temporal_services(series, *, onset, window=60, horizon=30, floor=1e-6):
         baseline = values[onset - window:onset]
         center = median(baseline)
         scale = max(1.4826 * median(abs(v - center) for v in baseline),
-                    0.01 * median(abs(v) for v in baseline), floor)
+                    relative_floor * median(abs(v) for v in baseline), floor)
         deviations = [abs(v - center) / scale for v in values[onset:onset + horizon]]
-        sustained = [(i, min(deviations[i:i + 3]))
-                     for i in range(horizon - 2) if min(deviations[i:i + 3]) >= 6]
+        if any(not finite(value) for value in deviations):
+            raise ValueError("nonfinite temporal score")
+        sustained = [(i, min(deviations[i:i + persistence]))
+                     for i in range(horizon - persistence + 1)
+                     if min(deviations[i:i + persistence]) >= threshold]
         if not sustained:
             continue
         first = sustained[0][0]
