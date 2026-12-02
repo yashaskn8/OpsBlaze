@@ -49,3 +49,11 @@ flowchart LR
 | Worker to model and simulator | Exposed evidence, malformed tool output or repeated effects | Fixed outbound data, one reserved request, capability gateway, separate review and fenced receipts. AI-ARC-01, AI-GRD-02, G2. |
 | Projector, retention and metrics consumers | Cross-tenant reads, old consent or sensitive telemetry | Restricted PostgreSQL role, current consent, evidence expiry and allowlisted fields. SH-DAT-01, SH-OPS-01, G6. |
 | Backup operators and external reviewers | Resurrected grants, incomplete restore, unsupported release claims | Post-restore revocation checks and independent release evidence. SH-DAT-02, SH-DAT-03, G3–G6. |
+
+
+## 5. Stage 4–5 Security Gate Re-Verification (`ab20cdf` -> `2c3a0b7`)
+
+- `bandit -q -r backend -ll`: exit code **`0`** (`0` medium/high issues).
+- `scripts/check_secrets.py`: **`Checked 490 tracked paths`**, `0` findings.
+- Targeted security, authorization, tenant-isolation, and redteam pytest run: **`294 passed`** (`4` Windows symlink/O_NOFOLLOW privilege exclusions in `tests/test_external_adapter_qualification.py`, which execute natively on Linux CI).
+- Critical revocation enforcement ([backend/security/revocation.py](../../backend/security/revocation.py)): **`94.52%` coverage** (`46/47` stmts, `23/26` branches) and **`4 / 4` (100%) killed mutants** verifying self-revocation rejection, reason bounds (`8–256`), IdP replay identity matching, and cascading `APPROVED -> REVOKED` plan/grant transitions.

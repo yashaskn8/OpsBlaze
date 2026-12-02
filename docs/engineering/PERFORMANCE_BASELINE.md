@@ -56,3 +56,17 @@ The report retains each trial and its control label. Per-family Wilson intervals
 - **Comparative Simulators**:
   - **A1-10** (`run_a1_strategy_comparison`): `ADAPTIVE` & `CHEAPEST_FIRST` `9` probes (`6/6`, `0` unsafe, `0` target mutations, `p50=40.0ms`) vs `FIXED_RUNBOOK` `11` probes (`6/6`).
   - **E5-05** (`run_e5_paired_recovery_cost`, 36 pairs SQLite / native Temporal): Native Temporal run (`0aae1c0`/`7fa9f69`) recorded `36/36` correct, `22` verified recoveries, `1` unknown, `13` nonrecoveries, `56` adaptive vs `64` runbook probes (`p95 = 556 ms` vs `564 ms`).
+
+
+## Stage 3 Native PG16 + Temporal Performance Optimization (`541e14c`)
+
+Measured on isolated native Windows PostgreSQL 16.16 + Temporal CLI 1.10.1 (`127.0.0.1`, random loopback ports, `10` waves × `20` = `200` healthy-target investigations per sustained run; `scratch/native_bench.py`):
+
+| Configuration / Workload | Throughput | Admit p50 | Admit p95 | Snap p95 | E2E p95 | Errors | Temporal Deadlines |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Stage 1 Baseline (`e2f0a1c`, default pool/slots) | `104.89 /min` | `362.54 ms` | `636.56 ms` | `86.33 ms` | `12,868.69 ms` | `0` | `0` (`warn`) |
+| Stage 3 Default Settings (`541e14c`, `pool=default, slots=8`) | `93.11 /min` | `336.16 ms` | `555.02 ms` | `77.26 ms` | `14,979.97 ms` | `0` | `0` (`warn`) |
+| **Stage 3 Tuned Runtime (`541e14c`, `db_pool_size=20, db_max_overflow=20, worker_slots=24`)** | **`128.76 /min` (`+22.8%`)** | **`149.76 ms` (`-58.7%`)** | **`364.98 ms` (`-42.7%`)** | **`13.38 ms` (`-84.5%`)** | **`9,889.11 ms` (`-23.2%`)** | **`0`** | `6` SQLite `update-wf-execution` retries |
+
+- **SQLite `backend.benchmarks.local_capacity` (`541e14c`)**: Admission `p50 31.048 -> 23.949 ms` (`p95 130.663 -> 107.034 ms`), Notifications `p95 46.716 -> 29.460 ms`, Snapshot `p95 31.862 -> 18.071 ms`.
+- **Optimizations applied**: Single atomic `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` in `reserve_admission_slot`; 1-query conditional aggregate in `enforce_active_capacity`; `UPDATE ... RETURNING` in `project_incident_status`; conditional `UPDATE` in `acknowledge_claim`; `13 -> 4` single-pass conditional aggregates in `queue_health`; concurrent `asyncio.gather` over distinct-incident claims in `dispatch_batch` (`MAX_BATCH_SIZE=20`, adaptive `0.02–0.25 s` backoff); configurable `db_pool_size` / `db_max_overflow`.

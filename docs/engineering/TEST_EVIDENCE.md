@@ -31,3 +31,16 @@ All counts below come directly from executed runs on the local repository (`main
 | **Schemathesis CLI** | `BLOCKED` | `schemathesis` is not installed in locked `.venv`. OpenAPI 3.x validation, unauthenticated refusal, and response header contracts run in `tests/test_openapi_contract.py` + `tests/test_api_authorization_matrix.py`. |
 | **9 Windows-excluded Linux tests** | `BLOCKED` (Windows) / `VERIFIED` (Linux CI) | POSIX symlink/hardlink qualification & oversize archive checks in `tests/test_external_adapter_qualification.py` (8) and `tests/test_replay_archive.py` (1) run in Linux GitHub Actions CI (`45848362323`, `45821688845`). |
 | **Manual screen-reader AT (`P2-08`)** | `BLOCKED` | Automated Playwright keyboard/focus/ARIA checks passed; manual Windows Narrator spoken-output acceptance is deferred to UI redesign ([README.md](../../README.md)). |
+
+
+## 3. Stages 2–5 Verification Summary (`b599185` -> `2c3a0b7`)
+
+| Check / Suite | Scope | Result | Reference |
+|---|---|---|---|
+| **Full Non-PG Pytest + Branch Coverage (`2c3a0b7`)** | `pytest -q -m "not pg_e2e" -k "not symlink and not hardlink" --cov=backend --cov-branch` | **`1,562 passed`**, `62` deselected, `5` documented Windows `O_NOFOLLOW` failures (`test_external_adapter_qualification.py`); **`79.77%` combined (`82.68%` stmts, `71.25%` br)** | [`MUTATION_AND_COVERAGE_REPORT.md`](MUTATION_AND_COVERAGE_REPORT.md) |
+| **Native PostgreSQL 16 Full Suite (`541e14c`)** | Ephemeral PG16 + `opsblaze_projector` + `opsblaze_monitor_ci` + RLS (`-m pg_e2e`) | **`58 passed, 0 failed` in `58.40 s`** | [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) |
+| **Native Temporal Integration & Replay** | `-m "integration and not pg_e2e"` | **`15 passed, 0 failed` in `24.51 s`** | — |
+| **Targeted Mutation Testing (`2c3a0b7`)** | 24 semantic mutants across `services`, `outbox`, `revocation`, `ml_quality`, `alert_triage`, `telemetry_benchmark` | **`24 / 24 killed (100.00%)`** | [`MUTATION_AND_COVERAGE_REPORT.md`](MUTATION_AND_COVERAGE_REPORT.md) |
+| **RCAEval Blind `re1-ob` (`b599185`)** | 125 `online-boutique` cases (`sustained_shift`, `standard` window) | **Service AC@1 `0.928`**, AC@3 `0.952`, AC@5 **`1.000`**, MRR **`0.9493`** | [`RCA_BENCHMARK_REPORT.md`](RCA_BENCHMARK_REPORT.md) |
+| **Frontend Build, Contract & Packaged A11y** | `node --test`, `vite build`, `depcruise`, `packaged-accessibility.mjs` | **`59 / 59` pass**, app chunk `186.62 kB`, `0` depcruise violations, **PASS** `320–1920 px` (`0` axe violations) | [`FRONTEND_PERFORMANCE_REPORT.md`](FRONTEND_PERFORMANCE_REPORT.md) |
+| **Architecture & Static Hygiene** | `check_migrations`, `check_secrets`, `lint-imports`, `ruff` | `61` migrations, `490` paths `0` secrets, `6 kept / 0 broken`, `0` Ruff correctness errors (`519` style items) | [`OPTIMIZATION_LEDGER.json`](OPTIMIZATION_LEDGER.json) |
