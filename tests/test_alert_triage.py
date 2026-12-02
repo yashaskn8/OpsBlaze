@@ -278,3 +278,36 @@ def test_inconsistent_numeric_metric_rejected_before_provider_call():
 
     with pytest.raises(ValueError, match="metric state disagrees"):
         asyncio.run(investigate(report, "test-model", forbidden))
+
+
+def test_report_publication_concurrent_writers(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from backend.alert_triage import write_report
+
+    path = tmp_path / "report.json"
+    barrier = Barrier(2)
+
+    def publish(value):
+        barrier.wait(timeout=5)
+        try:
+            write_report(path, {"winner": value})
+            return value
+        except FileExistsError:
+            return None
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(publish, [1, 2]))
+    winners = [value for value in outcomes if value is not None]
+    assert len(winners) == 1
+    assert json.loads(path.read_text()) == {"winner": winners[0]}
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_report_serialization_failure_leaves_no_partial_file(tmp_path):
+    from backend.alert_triage import write_report
+
+    path = tmp_path / "report.json"
+    with pytest.raises(ValueError):
+        write_report(path, {"invalid": float("nan")})
+    assert not list(tmp_path.iterdir())

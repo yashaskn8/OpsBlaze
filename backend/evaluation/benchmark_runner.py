@@ -166,9 +166,9 @@ def main():
             report = rank_metrics(labels, parse_json(raw))
         report.update(input_sha256=args.input_sha256, labels_sha256=args.labels_sha256,
                       promotion_eligible=False)
-    with Path(args.output).open('x', encoding='utf-8') as stream:
-        json.dump(report, stream, indent=2, allow_nan=False)
-        stream.write('\n')
+    from backend.alert_triage import write_report
+
+    write_report(args.output, report)
 
 
 if __name__ == '__main__':
