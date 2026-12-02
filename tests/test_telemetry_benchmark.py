@@ -1,6 +1,9 @@
 import pytest
 
-from backend.evaluation.telemetry_benchmark import causal_scores, anomaly_metrics, rank_services, rank_metrics
+from backend.evaluation.telemetry_benchmark import (
+    anomaly_metrics, causal_scores, quantile_linear,
+    rank_metrics, rank_services, rank_sustained_shift_services,
+)
 
 
 def test_causal_prefix_is_unchanged_by_future():
@@ -44,3 +47,29 @@ def test_root_cause_missing_counts_as_miss():
 def test_bad_rank_evidence(predictions):
     with pytest.raises(ValueError):
         rank_metrics({'1': 'b'}, predictions)
+
+
+def test_sustained_shift_suppresses_spike_and_zero_baseline_noise():
+    pre = [1.0] * 30
+    zero_pre = [0.0, 2.0] * 15
+    data = {
+        'spike': pre + [1000.0] + [1.0] * 29,
+        'zero_center_noise': zero_pre + [0.5] + [0.0, 2.0] * 14 + [0.0],
+        'sustained': pre + [3.0] * 30,
+    }
+    assert rank_sustained_shift_services(data, onset=30, window=30, horizon=30)[0] == 'sustained'
+    assert rank_sustained_shift_services({'healthy': [2.0] * 60}, onset=30, window=30, horizon=30) == []
+
+
+def test_sustained_shift_prefers_earlier_onset_among_equal_shifts():
+    data = {
+        'late': [1.0] * 40 + [4.0] * 20,
+        'early': [1.0] * 30 + [4.0] * 30,
+    }
+    assert rank_sustained_shift_services(data, onset=30, window=30, horizon=30) == ['early', 'late']
+
+
+def test_quantile_linear_validates_bounds():
+    assert quantile_linear([10.0, 20.0, 30.0, 40.0], 0.25) == pytest.approx(17.5)
+    with pytest.raises(ValueError):
+        quantile_linear([], 0.5)
