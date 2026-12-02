@@ -132,25 +132,63 @@ def fit_artifact(rows):
     return model, report
 
 
-def shadow_batch(model, pin, rows, *, drift_threshold=0.2, min_samples=30):
+def _js_divergence(base, current):
+    total = 0.0
+    for key in set(base) | set(current):
+        p = base.get(key, 0.0)
+        q = current.get(key, 0.0)
+        m = 0.5 * (p + q)
+        if p > 0.0:
+            total += 0.5 * p * math.log2(p / m)
+        if q > 0.0:
+            total += 0.5 * q * math.log2(q / m)
+    return min(1.0, max(0.0, total))
+
+
+def _psi(base, current, eps=1e-6):
+    return sum(
+        (max(current.get(k, 0.0), eps) - max(base.get(k, 0.0), eps))
+        * math.log(max(current.get(k, 0.0), eps) / max(base.get(k, 0.0), eps))
+        for k in set(base) | set(current)
+    )
+
+
+def shadow_batch(model, pin, rows, *, drift_threshold=0.2, min_samples=30,
+                 psi_threshold=None, jsd_threshold=None):
     validate_artifact(model, pin)
     if (not isinstance(rows, list) or not 1 <= len(rows) <= MAX_BATCH
             or type(min_samples) is not int or not 1 <= min_samples <= MAX_BATCH
-            or type(drift_threshold) not in (float, int) or not 0 < drift_threshold <= 1):
+            or type(drift_threshold) not in (float, int) or not 0 < drift_threshold <= 1
+            or (psi_threshold is not None and (type(psi_threshold) not in (float, int) or psi_threshold <= 0 or not math.isfinite(psi_threshold)))
+            or (jsd_threshold is not None and (type(jsd_threshold) not in (float, int) or not 0 < jsd_threshold <= 1))):
         raise ValueError('invalid shadow batch')
     observed = distribution(rows)
-    distances = {}
+    distances, psi_scores, jsd_scores = {}, {}, {}
     for name in FEATURES:
         base, current = model['baseline'][name], observed[name]
         distances[name] = sum(abs(base.get(k, 0) - current.get(k, 0)) for k in set(base) | set(current)) / 2
-    state = 'INSUFFICIENT_SAMPLE' if len(rows) < min_samples else 'DRIFT' if max(distances.values()) >= drift_threshold else 'NO_DRIFT_DETECTED'
+        psi_scores[name] = _psi(base, current)
+        jsd_scores[name] = _js_divergence(base, current)
+    max_tv = max(distances.values())
+    max_psi = max(psi_scores.values())
+    max_jsd = max(jsd_scores.values())
+    drifted = (
+        max_tv >= drift_threshold
+        or (psi_threshold is not None and max_psi >= psi_threshold)
+        or (jsd_threshold is not None and max_jsd >= jsd_threshold)
+    )
+    state = 'INSUFFICIENT_SAMPLE' if len(rows) < min_samples else 'DRIFT' if drifted else 'NO_DRIFT_DETECTED'
     predictions = []
     for row in rows:
         p = probability(model, row)
         propose = state == 'NO_DRIFT_DETECTED' and eligible(row) and model['threshold'] is not None and p >= model['threshold']
         predictions.append({'label_probability': p, 'decision': 'PROPOSE' if propose else 'ABSTAIN'})
+    abstentions = sum(1 for item in predictions if item['decision'] == 'ABSTAIN')
     return {'scope': 'OFFLINE_SHADOW_ONLY', 'promotion_eligible': False, 'artifact_sha256': pin,
-            'drift_state': state, 'total_variation': distances, 'samples': len(rows), 'predictions': predictions}
+            'drift_state': state, 'total_variation': distances, 'psi': psi_scores, 'jsd': jsd_scores,
+            'max_total_variation': max_tv, 'max_psi': max_psi, 'max_jsd': max_jsd,
+            'abstention_rate': abstentions / len(predictions),
+            'samples': len(rows), 'predictions': predictions}
 
 
 def read_json(path):

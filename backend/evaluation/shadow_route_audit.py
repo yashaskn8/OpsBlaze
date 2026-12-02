@@ -17,6 +17,7 @@ from backend.evaluation.shadow_ml import (
     shadow_batch,
     validate_artifact,
 )
+from backend.telemetry import record_drift_check
 
 ROUTES = {'HANDOFF', 'RUNBOOK', 'CHEAPEST_FIRST', 'ADAPTIVE', 'AGENT_NO_MEMORY'}
 ROUTER_VERSION = 'simulator-routing-v2'
@@ -83,11 +84,13 @@ def trace_audit(report, *, tracer=TRACER):
         attrs.update({'opsblaze.shadow.window_start': start, 'opsblaze.shadow.window_end': end})
     if state == 'NO_DATA' and samples == 0:
         attrs['opsblaze.shadow.state'] = 'NO_DATA'
+        record_drift_check('NO_DATA')
     elif state == 'OBSERVED' and samples > 0:
         drift = report.get('drift_state')
         if drift not in DRIFT_STATES:
             raise ValueError('invalid drift state')
         attrs['opsblaze.shadow.state'] = drift
+        record_drift_check(drift)
         counts = [report.get(key) for key in AUDIT_COUNTS]
         if (any(type(count) is not int or not 0 <= count <= samples for count in counts)
                 or counts[2] > min(counts[:2]) or counts[0] + counts[1] - counts[2] > samples

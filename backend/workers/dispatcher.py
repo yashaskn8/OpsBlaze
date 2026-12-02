@@ -12,7 +12,12 @@ from temporalio.service import RPCError, RPCStatusCode
 
 from backend.database import get_session_maker
 from backend.settings import get_settings
-from backend.telemetry import initialize_tracing, trace_operation
+from backend.telemetry import (
+    initialize_metrics,
+    initialize_tracing,
+    record_outbox_delivered,
+    trace_operation,
+)
 from backend.temporal_connection import connect_temporal
 from backend.trace_refs import admission_parent
 from backend.workers.heartbeat import heartbeat_loop
@@ -121,7 +126,9 @@ async def _deliver_and_ack_inner(
         ):
             async with asyncio.timeout(DELIVERY_TIMEOUT_SECONDS):
                 await deliver_intent(client, intent)
+        record_outbox_delivered(intent[3], "ok")
     except Exception as exc:
+        record_outbox_delivered(intent[3], "deferred")
         # Temporal exception text may include sensitive payloads. Persist a
         # safe class label only; never log the exception or traceback.
         log.warning(
@@ -203,6 +210,7 @@ async def dispatch_batch(
 async def main() -> None:
     settings = get_settings()
     initialize_tracing(settings)
+    initialize_metrics(settings)
     client = await connect_temporal(settings)
     sessions = get_session_maker()
     log.info("Outbox dispatcher started")
