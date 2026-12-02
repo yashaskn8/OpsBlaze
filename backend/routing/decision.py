@@ -64,10 +64,6 @@ async def select_route(
             )
             if incident is None:
                 return None
-            existing = await read_route(session, tenant_id, incident_id)
-            if existing is not None:
-                return existing
-
             unresolved_sq = (
                 select(func.count(EffectReceipt.id))
                 .where(
@@ -98,6 +94,7 @@ async def select_route(
             ctx_row = (
                 await session.execute(
                     select(
+                        RouteDecision,
                         PolicyAssignment,
                         SimulatorTarget,
                         unresolved_sq,
@@ -105,6 +102,12 @@ async def select_route(
                         latest_ev_sq,
                     )
                     .select_from(Incident)
+                    .outerjoin(
+                        RouteDecision,
+                        (RouteDecision.tenant_id == Incident.tenant_id)
+                        & (RouteDecision.incident_id == Incident.id)
+                        & (RouteDecision.decision_no == 1),
+                    )
                     .outerjoin(
                         PolicyAssignment,
                         (PolicyAssignment.tenant_id == Incident.tenant_id)
@@ -118,7 +121,9 @@ async def select_route(
                     .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
                 )
             ).one()
-            assignment, target, unresolved_raw, disputed_raw, latest_ev_id = ctx_row
+            existing, assignment, target, unresolved_raw, disputed_raw, latest_ev_id = ctx_row
+            if existing is not None:
+                return existing
             unresolved_on_target = int(unresolved_raw or 0)
             disputed_on_target = int(disputed_raw or 0)
             latest_ev = await session.get(Evidence, latest_ev_id) if latest_ev_id is not None else None

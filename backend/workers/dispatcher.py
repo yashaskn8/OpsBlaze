@@ -176,6 +176,7 @@ async def dispatch_once(
 async def dispatch_batch(
     client: Client, sessions: async_sessionmaker[AsyncSession],
     *, tenant_filter: str | None = None, limit: int = 10,
+    concurrency: int | None = None,
 ) -> int:
     try:
         intents = await claim_intent_batch(
@@ -188,7 +189,8 @@ async def dispatch_batch(
         )
         return 0
     if intents:
-        sem = asyncio.Semaphore(MAX_CONCURRENT_DISPATCHES)
+        bound = max(1, min(32, concurrency or get_settings().dispatcher_concurrency))
+        sem = asyncio.Semaphore(bound)
 
         async def _bounded_deliver(intent: Claim) -> None:
             async with sem:
@@ -209,7 +211,10 @@ async def main() -> None:
         tasks.create_task(lineage_recovery_loop(sessions))
         idle_sleep = 0.02
         while True:
-            claimed = await dispatch_batch(client, sessions, limit=MAX_BATCH_SIZE)
+            claimed = await dispatch_batch(
+                client, sessions, limit=MAX_BATCH_SIZE,
+                concurrency=settings.dispatcher_concurrency,
+            )
             if claimed == 0:
                 await asyncio.sleep(idle_sleep)
                 idle_sleep = min(0.25, idle_sleep * 2)

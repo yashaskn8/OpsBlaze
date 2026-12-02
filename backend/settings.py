@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     temporal_task_queue: str = "opsblaze-incidents-v1"
     worker_workflow_slots: int = Field(default=8, ge=2, le=64)
     worker_activity_slots: int = Field(default=8, ge=1, le=64)
+    worker_workflow_polls: int = Field(default=5, ge=1, le=32)
+    worker_activity_polls: int = Field(default=5, ge=1, le=32)
+    dispatcher_concurrency: int = Field(default=8, ge=1, le=32)
     db_pool_size: int | None = Field(default=None, ge=5, le=100)
     db_max_overflow: int | None = Field(default=None, ge=0, le=100)
     temporal_tls_enabled: bool = False

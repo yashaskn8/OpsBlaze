@@ -64,17 +64,46 @@ async def admit_incident(
                 # processes. No lock is held over network or workflow calls.
                 if session.bind.dialect.name == "postgresql":
                     await session.execute(text("SELECT pg_advisory_xact_lock(817263)"))
-                existing = await session.scalar(
-                    select(Incident).where(
+                tenant_limit = settings.max_active_incidents_per_tenant
+                global_limit = settings.max_active_incidents_global
+                if tenant_limit < 1 or global_limit < 1:
+                    raise ValueError("active incident limits must be positive")
+                existing_sq = (
+                    select(Incident.id)
+                    .where(
                         Incident.tenant_id == tenant_id,
                         Incident.client_key == client_key,
                     )
+                    .limit(1)
+                    .scalar_subquery()
                 )
-                if existing is not None:
+                global_sq = (
+                    select(func.count())
+                    .select_from(Incident)
+                    .where(Incident.status_projection.in_(ACTIVE_STATES))
+                    .scalar_subquery()
+                )
+                tenant_sq = (
+                    select(func.count())
+                    .select_from(Incident)
+                    .where(
+                        Incident.tenant_id == tenant_id,
+                        Incident.status_projection.in_(ACTIVE_STATES),
+                    )
+                    .scalar_subquery()
+                )
+                existing_id, global_count, tenant_count = (
+                    await session.execute(select(existing_sq, global_sq, tenant_sq))
+                ).one()
+                if existing_id is not None:
+                    existing = await session.get(Incident, existing_id)
                     if existing.request_sha256 != fingerprint:
                         raise IdempotencyConflict("idempotency key reused for different payload")
                     return existing
-                await enforce_active_capacity(session, tenant_id, settings=settings)
+                if (global_count or 0) >= global_limit:
+                    raise RateLimited("global active-incident capacity exhausted")
+                if (tenant_count or 0) >= tenant_limit:
+                    raise RateLimited("tenant active-incident capacity exhausted")
                 await reserve_admission_slot(
                     session, tenant_id, limit=settings.admission_limit_per_minute,
                 )

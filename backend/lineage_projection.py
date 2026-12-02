@@ -65,11 +65,12 @@ async def replace_record_edges(
     kind: str, source,
     *,
     is_new: bool = False,
+    incident_verified: bool = False,
 ) -> None:
     """Caller owns the transaction; source must be flushed and new or locked."""
     if kind not in SOURCE_MODELS or not isinstance(source, SOURCE_MODELS[kind]):
         raise ValueError("invalid causal projection source")
-    if await session.scalar(select(Incident.id).where(
+    if not incident_verified and await session.scalar(select(Incident.id).where(
         Incident.id == incident_id, Incident.tenant_id == tenant_id,
     )) is None:
         raise ValueError("invalid causal projection scope")
@@ -134,11 +135,15 @@ async def replace_evidence_edges(
     kind: str, source: HypothesisStep | IncidentPlan,
     *,
     is_new: bool = False,
+    incident_verified: bool = False,
 ) -> None:
     """Compatibility entrypoint for existing evidence writers."""
     if kind not in {"hypothesis", "plan"}:
         raise ValueError("invalid evidence projection source")
-    await replace_record_edges(session, tenant_id, incident_id, kind, source, is_new=is_new)
+    await replace_record_edges(
+        session, tenant_id, incident_id, kind, source,
+        is_new=is_new, incident_verified=incident_verified,
+    )
 
 
 async def rebuild_evidence_page(
