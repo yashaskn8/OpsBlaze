@@ -91,8 +91,10 @@ async def admit_incident(
                 )
                 session.add(OutboxEntry(incident_id=incident.id, kind="START_WORKFLOW"))
                 session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="ADMITTED", projection_version=1))
-                await session.flush()
-                await store_trace_ref(session, tenant_id, incident.id, "incident", incident.id, recorded_span_ids(span))
+                span_ids = recorded_span_ids(span)
+                if span_ids is not None:
+                    await session.flush()
+                    await store_trace_ref(session, tenant_id, incident.id, "incident", incident.id, span_ids)
         return incident
     except IntegrityError:
         await session.rollback()

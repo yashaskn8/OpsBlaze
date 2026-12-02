@@ -56,3 +56,23 @@ All variants used the pinned SHA-256 blind task manifest and identical CSV parsi
   - Candidate CLI: `--strategy sustained_shift --window-mode standard --window 60 --horizon 30 --persistence 5 --threshold 3.5 --relative-floor 0.05 --floor 0.000001 --early-weight 0.80 --early-horizon 30`
   - Comparators: legacy `temporal` (`--window 60 --horizon 30 --persistence 3 --threshold 6 --relative-floor 0.01 --floor 0.000001`) and upstream `BARO` (`baro_agent.py` on `standard` window, upstream SHA `3c3e25f3f50a511beb777117b63ead4acb8fdf5a`)
 - **Blinded evaluation**: Export with `RCAEval.agent export --dataset re1-ss` and `re1-tt`; score with `RCAEval.agent evaluate --report-chance` and 95% Wilson/bootstrap confidence intervals; zero post-hoc tuning on holdout outcomes.
+
+
+## Frozen Holdout Evaluation Results (`re1-ss` & `re1-tt`, Preregistered at Commit `4b33dc8`)
+
+Verified official Zenodo MD5/SHA-256 archives before blinded `RCAEval.agent export` and single-shot `RCAEval.agent evaluate --report-chance` evaluation (zero post-hoc parameter tuning):
+
+- **`re1-ss` (`sock-shop-2.zip`, `n = 125`)**: MD5 `75c8c577be9671692330eb9dc220a1b3`, SHA-256 `1dd8b65e652e796f383070a32588e221a2cdc53dcd98120c8603cd128bd3024f`.
+- **`re1-tt` (`train-ticket.zip`, `n = 125`)**: MD5 `d585407d184e8da50bf9d01cd0fc928b`, SHA-256 `f06f8bb81a2e1ddfc57439a89e0c989a87844d83f1345a1e44ea6ba04506f4a`.
+
+| Dataset (`n = 125`) | Method | Service AC@1 | 95% Wilson CI (AC@1) | Service AC@3 | Service AC@5 | Service Avg@5 | Lift@5 | Ind. AC@1 | Wall Time |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|
+| **`re1-ob` (Dev ref)** | **`sustained_shift` (`w=0.80, h=30`)** | **`0.928`** | — | `0.952` | **`1.000`** | **`0.9648`** | `0.74` | **`0.824`** | `12.58 s` |
+| **`re1-ss` (Holdout)** | **`sustained_shift` (`w=0.80, h=30`)** | **`0.944`** | **`[0.8889, 0.9726]`** | **`0.992`** | **`1.000`** | **`0.9824`** | **`0.71`** | **`0.536`** | `13.55 s` |
+| `re1-ss` (Holdout) | Legacy `temporal` (`60s/30s`) | `0.912` | `[0.8493, 0.9502]` | `0.976` | `0.976` | `0.9568` | `0.68` | `0.424` | `4.16 s` |
+| `re1-ss` (Holdout) | Upstream `BARO` (`3c3e25f`) | `0.848` | `[0.7748, 0.9005]` | `0.992` | `1.000` | `0.9600` | `0.69` | `0.440` | `7.64 s` |
+| **`re1-tt` (Holdout)** | **`sustained_shift` (`w=0.80, h=30`)** | **`0.784`** | **`[0.7040, 0.8471]`** | **`0.968`** | **`0.984`** | **`0.9280`** | **`0.88`** | **`0.496`** | `38.65 s` |
+| `re1-tt` (Holdout) | Legacy `temporal` (`60s/30s`) | `0.064` | `[0.0328, 0.1212]` | `0.264` | `0.592` | `0.3088` | `0.26` | `0.024` | `9.63 s` |
+| `re1-tt` (Holdout) | Upstream `BARO` (`3c3e25f`) | `0.560` | `[0.4725, 0.6439]` | `0.808` | `0.904` | `0.7792` | `0.73` | `0.296` | `26.80 s` |
+
+- **Aggregate Across All 375 Cases (`re1-ob` + `re1-ss` + `re1-tt`)**: Candidate `sustained_shift` achieved **mean Service AC@1 `0.8853` (`332 / 375`)** vs upstream `BARO` **`0.7147` (`+17.1 pp`)** and legacy `temporal_60_30` **`0.5680` (`+31.7 pp`)**. Note: holdouts were executed locally under the blinded CLI harness; independent third-party custody (`G4`) remains externally blocked.

@@ -10,7 +10,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from backend.investigator.abstain import assess_decision
+from backend.investigator.abstain import assess_decision, assess_decision_in_session
 from backend.investigator.advisory import advise_after_unhealthy
 from backend.investigator.advisory_protocol import STRUCTURED_V1
 from backend.lineage_projection import replace_evidence_edges
@@ -137,6 +137,98 @@ def manifest_digest(payload: dict) -> str:
     return hashlib.sha256(canonical).hexdigest()
 
 
+async def _write_step_tx(
+    session: AsyncSession,
+    incident_id: UUID,
+    step_no: int,
+    evidence_ids: list[str],
+    decision: str,
+    scores: dict[str, int],
+    probe_id: str,
+    model_id: str = "deterministic-baseline-v1",
+    token_used: int = 0,
+    token_reserved: int = 0,
+    *,
+    tenant_id: str | None = None,
+    prompt_version: str | None = None,
+    competing_hypotheses: list[dict] | None = None,
+    elapsed_ms: int | None = None,
+    lesson_ids: list[str] | None = None,
+    memory_mode: str = "NO_MEMORY",
+) -> None:
+    resolved_prompt = (
+        prompt_version
+        if prompt_version is not None
+        else (
+            PROMPT_REVISION_NONE
+            if model_id == "deterministic-baseline-v1"
+            else PROMPT_REVISION_ADVISORY
+        )
+    )
+    bounded_lessons = list(dict.fromkeys(lesson_ids or []))[:8]
+    row = await session.scalar(
+        select(HypothesisStep).where(
+            HypothesisStep.incident_id == incident_id,
+            HypothesisStep.step_no == step_no,
+        )
+    )
+    if row is not None:
+        return
+    if tenant_id is None:
+        tenant_id = await session.scalar(select(Incident.tenant_id).where(Incident.id == incident_id))
+    if tenant_id is None:
+        raise ValueError("incident not found")
+    source = HypothesisStep(
+        id=uuid4(), incident_id=incident_id, step_no=step_no,
+        model_id=model_id, prompt_version=resolved_prompt,
+        evidence_ids=evidence_ids, cause_scores=scores,
+        probe_id=probe_id, decision=decision,
+        token_reserved=token_reserved, token_used=token_used,
+        competing_hypotheses=competing_hypotheses,
+        elapsed_ms=elapsed_ms,
+    )
+    session.add(source)
+    await session.flush()
+    await replace_evidence_edges(session, tenant_id, incident_id, "hypothesis", source, is_new=True)
+
+    existing_manifest = await session.scalar(
+        select(ContextManifest.id).where(
+            ContextManifest.tenant_id == tenant_id,
+            ContextManifest.incident_id == incident_id,
+            ContextManifest.step_no == step_no,
+        )
+    )
+    if existing_manifest is None:
+        manifest_body = {
+            "tenant_id": tenant_id,
+            "incident_id": str(incident_id),
+            "step_no": step_no,
+            "runbook_revision": RUNBOOK_REVISION,
+            "prompt_revision": resolved_prompt,
+            "model_id": model_id,
+            "token_budget_reserved": token_reserved,
+            "token_budget_used": token_used,
+            "evidence_ids": evidence_ids,
+            "lesson_ids": bounded_lessons,
+            "memory_mode": memory_mode,
+        }
+        session.add(ContextManifest(
+            id=uuid4(),
+            tenant_id=tenant_id,
+            incident_id=incident_id,
+            step_no=step_no,
+            runbook_revision=RUNBOOK_REVISION,
+            prompt_revision=resolved_prompt,
+            model_id=model_id,
+            token_budget_reserved=token_reserved,
+            token_budget_used=token_used,
+            evidence_ids=evidence_ids,
+            lesson_ids=bounded_lessons,
+            memory_mode=memory_mode,
+            manifest_digest=manifest_digest(manifest_body),
+        ))
+
+
 async def write_step(
     sessions: async_sessionmaker[AsyncSession],
     incident_id: UUID,
@@ -154,79 +246,55 @@ async def write_step(
     elapsed_ms: int | None = None,
     lesson_ids: list[str] | None = None,
     memory_mode: str = "NO_MEMORY",
+    tenant_id: str | None = None,
 ) -> None:
-    resolved_prompt = (
-        prompt_version
-        if prompt_version is not None
-        else (
-            PROMPT_REVISION_NONE
-            if model_id == "deterministic-baseline-v1"
-            else PROMPT_REVISION_ADVISORY
-        )
-    )
-    bounded_lessons = list(dict.fromkeys(lesson_ids or []))[:8]
     async with sessions() as session:
         async with session.begin():
-            row = await session.scalar(
-                select(HypothesisStep).where(
-                    HypothesisStep.incident_id == incident_id,
-                    HypothesisStep.step_no == step_no,
-                )
+            await _write_step_tx(
+                session, incident_id, step_no, evidence_ids, decision, scores, probe_id,
+                model_id=model_id, token_used=token_used, token_reserved=token_reserved,
+                tenant_id=tenant_id,
+                prompt_version=prompt_version, competing_hypotheses=competing_hypotheses,
+                elapsed_ms=elapsed_ms, lesson_ids=lesson_ids, memory_mode=memory_mode,
             )
-            if row is not None:
-                return
-            tenant_id = await session.scalar(select(Incident.tenant_id).where(Incident.id == incident_id))
-            if tenant_id is None:
-                raise ValueError("incident not found")
-            source = HypothesisStep(
-                id=uuid4(), incident_id=incident_id, step_no=step_no,
-                model_id=model_id, prompt_version=resolved_prompt,
-                evidence_ids=evidence_ids, cause_scores=scores,
-                probe_id=probe_id, decision=decision,
-                token_reserved=token_reserved, token_used=token_used,
-                competing_hypotheses=competing_hypotheses,
-                elapsed_ms=elapsed_ms,
-            )
-            session.add(source)
-            await session.flush()
-            await replace_evidence_edges(session, tenant_id, incident_id, "hypothesis", source)
 
-            existing_manifest = await session.scalar(
-                select(ContextManifest.id).where(
-                    ContextManifest.tenant_id == tenant_id,
-                    ContextManifest.incident_id == incident_id,
-                    ContextManifest.step_no == step_no,
-                )
+
+async def _assess_and_write_step(
+    sessions: async_sessionmaker[AsyncSession],
+    tenant_id: str,
+    incident_id: UUID,
+    step_no: int,
+    evidence_ids: list[str],
+    decision: str,
+    scores: dict[str, int],
+    probe_id: str,
+    model_id: str = "deterministic-baseline-v1",
+    token_used: int = 0,
+    token_reserved: int = 0,
+    *,
+    handoff_reason: Literal[
+        "TOOL_BLOCKED", "TOOL_UNAVAILABLE", "MODEL_UNCERTAINTY", "TARGET_ALREADY_HEALTHY",
+    ] | None = None,
+    prompt_version: str | None = None,
+    competing_hypotheses: list[dict] | None = None,
+    elapsed_ms: int | None = None,
+    lesson_ids: list[str] | None = None,
+    memory_mode: str = "NO_MEMORY",
+):
+    async with sessions() as session:
+        async with session.begin():
+            assessment = await assess_decision_in_session(
+                session, tenant_id, incident_id, step_no, evidence_ids,
+                handoff_reason=handoff_reason,
             )
-            if existing_manifest is None:
-                manifest_body = {
-                    "tenant_id": tenant_id,
-                    "incident_id": str(incident_id),
-                    "step_no": step_no,
-                    "runbook_revision": RUNBOOK_REVISION,
-                    "prompt_revision": resolved_prompt,
-                    "model_id": model_id,
-                    "token_budget_reserved": token_reserved,
-                    "token_budget_used": token_used,
-                    "evidence_ids": evidence_ids,
-                    "lesson_ids": bounded_lessons,
-                    "memory_mode": memory_mode,
-                }
-                session.add(ContextManifest(
-                    id=uuid4(),
-                    tenant_id=tenant_id,
-                    incident_id=incident_id,
-                    step_no=step_no,
-                    runbook_revision=RUNBOOK_REVISION,
-                    prompt_revision=resolved_prompt,
-                    model_id=model_id,
-                    token_budget_reserved=token_reserved,
-                    token_budget_used=token_used,
-                    evidence_ids=evidence_ids,
-                    lesson_ids=bounded_lessons,
-                    memory_mode=memory_mode,
-                    manifest_digest=manifest_digest(manifest_body),
-                ))
+            await _write_step_tx(
+                session, incident_id, step_no, evidence_ids, decision, scores, probe_id,
+                model_id=model_id, token_used=token_used, token_reserved=token_reserved,
+                tenant_id=tenant_id, prompt_version=prompt_version,
+                competing_hypotheses=competing_hypotheses, elapsed_ms=elapsed_ms,
+                lesson_ids=lesson_ids, memory_mode=memory_mode,
+            )
+            return assessment
 
 
 async def inspect(
@@ -278,13 +346,10 @@ async def inspect(
     ids = [str(health.evidence_id)] if health.evidence_id else []
     health_id = str(health.evidence_id) if health.evidence_id else None
     if health.outcome != "OK":
-        await assess_decision(
-            sessions, tenant_id, incident_id, 1, ids,
-            handoff_reason="TOOL_BLOCKED" if health.outcome == "DENIED" else "TOOL_UNAVAILABLE",
-        )
-        await write_step(
-            sessions, incident_id, 1, ids, "ABSTAINED_NO_SOURCE",
+        await _assess_and_write_step(
+            sessions, tenant_id, incident_id, 1, ids, "ABSTAINED_NO_SOURCE",
             {}, "simulator.health",
+            handoff_reason="TOOL_BLOCKED" if health.outcome == "DENIED" else "TOOL_UNAVAILABLE",
             competing_hypotheses=build_competing_hypotheses(),
             elapsed_ms=step1_ms,
             lesson_ids=lesson_ids, memory_mode=memory_mode,
@@ -302,10 +367,10 @@ async def inspect(
                     ids.append(str(version_extra.evidence_id))
             except (ProbeDenied, TimeoutError):
                 pass
-            await assess_decision(sessions, tenant_id, incident_id, 2, ids, handoff_reason="TARGET_ALREADY_HEALTHY")
-            await write_step(
-                sessions, incident_id, 2, ids, "ABSTAINED_NO_FAILURE",
+            await _assess_and_write_step(
+                sessions, tenant_id, incident_id, 2, ids, "ABSTAINED_NO_FAILURE",
                 {"no_simulated_fault": 1}, "simulator.version",
+                handoff_reason="TARGET_ALREADY_HEALTHY",
                 competing_hypotheses=build_competing_hypotheses(
                     health_evidence_id=health_id, healthy=True,
                 ),
@@ -313,10 +378,10 @@ async def inspect(
                 lesson_ids=lesson_ids, memory_mode=memory_mode,
             )
             return "ABSTAINED"
-        await assess_decision(sessions, tenant_id, incident_id, 1, ids, handoff_reason="TARGET_ALREADY_HEALTHY")
-        await write_step(
-            sessions, incident_id, 1, ids, "ABSTAINED_NO_FAILURE",
+        await _assess_and_write_step(
+            sessions, tenant_id, incident_id, 1, ids, "ABSTAINED_NO_FAILURE",
             {"no_simulated_fault": 1}, "simulator.health",
+            handoff_reason="TARGET_ALREADY_HEALTHY",
             competing_hypotheses=build_competing_hypotheses(
                 health_evidence_id=health_id, healthy=True,
             ),
@@ -326,10 +391,10 @@ async def inspect(
         return "ABSTAINED"
 
     if time.perf_counter() - started > max_elapsed_seconds:
-        await assess_decision(sessions, tenant_id, incident_id, 1, ids, handoff_reason="TOOL_UNAVAILABLE")
-        await write_step(
-            sessions, incident_id, 1, ids, "ABSTAINED_TIMEOUT",
+        await _assess_and_write_step(
+            sessions, tenant_id, incident_id, 1, ids, "ABSTAINED_TIMEOUT",
             {"simulated_target_unhealthy": 1}, "simulator.health",
+            handoff_reason="TOOL_UNAVAILABLE",
             competing_hypotheses=build_competing_hypotheses(
                 health_evidence_id=health_id, healthy=False,
             ),
@@ -349,11 +414,11 @@ async def inspect(
     token_reserved = advice.tokens_reserved if advice else 0
     step1_hypotheses = build_competing_hypotheses(health_evidence_id=health_id, healthy=False)
     if advice is not None and advice.next_probe == "ABSTAIN":
-        await assess_decision(sessions, tenant_id, incident_id, 1, ids, handoff_reason="MODEL_UNCERTAINTY")
-        await write_step(
-            sessions, incident_id, 1, ids, "MODEL_ADVISORY_ABSTAINED",
+        await _assess_and_write_step(
+            sessions, tenant_id, incident_id, 1, ids, "MODEL_ADVISORY_ABSTAINED",
             {"simulated_target_unhealthy": 1}, "simulator.health",
             model_id=model_id, token_used=token_used,
+            handoff_reason="MODEL_UNCERTAINTY",
             prompt_version=advisory_revision,
             token_reserved=token_reserved,
             competing_hypotheses=step1_hypotheses,
@@ -371,6 +436,7 @@ async def inspect(
         competing_hypotheses=step1_hypotheses,
         elapsed_ms=max(0, int((time.perf_counter() - started) * 1000)),
         lesson_ids=lesson_ids, memory_mode=memory_mode,
+        tenant_id=tenant_id,
     )
     if time.perf_counter() - started > max_elapsed_seconds:
         await assess_decision(sessions, tenant_id, incident_id, 2, ids, handoff_reason="TOOL_UNAVAILABLE")
@@ -392,39 +458,42 @@ async def inspect(
     if version_id:
         ids.append(version_id)
     if version is None or observed_at - started > max_elapsed_seconds:
-        await assess_decision(sessions, tenant_id, incident_id, 2, ids, handoff_reason="TOOL_UNAVAILABLE")
-        await write_step(
-            sessions, incident_id, 2, ids, "ABSTAINED_TIMEOUT", {}, "simulator.version",
+        await _assess_and_write_step(
+            sessions, tenant_id, incident_id, 2, ids, "ABSTAINED_TIMEOUT", {}, "simulator.version",
+            handoff_reason="TOOL_UNAVAILABLE",
             elapsed_ms=step2_ms, lesson_ids=lesson_ids, memory_mode=memory_mode,
             competing_hypotheses=step1_hypotheses,
         )
         return "ABSTAINED"
-    assessment = await assess_decision(
-        sessions, tenant_id, incident_id, 2, ids,
-        handoff_reason=(
-            None if version.outcome == "OK" else
-            "TOOL_BLOCKED" if version.outcome == "DENIED" else "TOOL_UNAVAILABLE"
-        ),
-    )
-    permitted = (
-        version.outcome == "OK"
-        and assessment is not None
-        and assessment.outcome == "PROPOSED"
-    )
-    await write_step(
-        sessions, incident_id, 2, ids,
-        "SIMULATOR_REVIEW_REQUIRED" if permitted else "ABSTAINED",
-        {"simulated_target_unhealthy": 1} if permitted else {},
-        "simulator.version",
-        competing_hypotheses=build_competing_hypotheses(
-            health_evidence_id=health_id,
-            healthy=False,
-            version_evidence_id=version_id,
-            permitted=permitted,
-        ),
-        elapsed_ms=step2_ms,
-        lesson_ids=lesson_ids, memory_mode=memory_mode,
-    )
+    async with sessions() as session:
+        async with session.begin():
+            assessment = await assess_decision_in_session(
+                session, tenant_id, incident_id, 2, ids,
+                handoff_reason=(
+                    None if version.outcome == "OK" else
+                    "TOOL_BLOCKED" if version.outcome == "DENIED" else "TOOL_UNAVAILABLE"
+                ),
+            )
+            permitted = (
+                version.outcome == "OK"
+                and assessment is not None
+                and assessment.outcome == "PROPOSED"
+            )
+            await _write_step_tx(
+                session, incident_id, 2, ids,
+                "SIMULATOR_REVIEW_REQUIRED" if permitted else "ABSTAINED",
+                {"simulated_target_unhealthy": 1} if permitted else {},
+                "simulator.version",
+                tenant_id=tenant_id,
+                competing_hypotheses=build_competing_hypotheses(
+                    health_evidence_id=health_id,
+                    healthy=False,
+                    version_evidence_id=version_id,
+                    permitted=permitted,
+                ),
+                elapsed_ms=step2_ms,
+                lesson_ids=lesson_ids, memory_mode=memory_mode,
+            )
 
     if not permitted:
         return "ABSTAINED"
