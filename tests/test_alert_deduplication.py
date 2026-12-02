@@ -138,6 +138,10 @@ def test_correlate_alerts_suppresses_storm_noise_while_preserving_critical_and_s
     correlated = correlate_alerts(report, min_pending_seconds=60)
     assert correlated["total_alerts"] == 500
     assert correlated["actionable_groups"] == 3
+    assert correlated["grouped_duplicate_alerts"] == 199 + 11 + 7
+    assert correlated["true_noise_suppressed_alerts"] == 180 + 100
+    assert correlated["grouping_compression_ratio"] == pytest.approx((199 + 11 + 7) / 500)
+    assert correlated["true_noise_suppression_ratio"] == pytest.approx(280 / 500)
     assert correlated["noise_reduction_ratio"] >= 0.95
     assert correlated["noise_suppression_ratio"] >= 0.80
     assert correlated["critical_total"] == 12
@@ -148,6 +152,37 @@ def test_correlate_alerts_suppresses_storm_noise_while_preserving_critical_and_s
     assert correlated["groups"][0]["slo_burn_breached"] is True
     assert correlated["groups"][1]["alertname"] == "CheckoutDown"
     assert correlated["groups"][2]["alertname"] == "HighLatency"
+
+
+def test_correlate_alerts_handles_mixed_conflicting_and_missing_labels():
+    from backend.alert_triage import correlate_alerts
+
+    report = {
+        "schema_version": 1,
+        "source": "prometheus_active_alerts",
+        "observed_at": "2026-11-30T04:30:00+00:00",
+        "alerts": [
+            # Simultaneous critical firing on service A + warning firing on service B
+            {"labels": {"alertname": "HighLatency", "service": "svc-a", "severity": "critical"}, "state": "firing", "active_at": "2026-11-30T04:20:00+00:00"},
+            {"labels": {"alertname": "HighLatency", "service": "svc-b", "severity": "warning"}, "state": "firing", "active_at": "2026-11-30T04:15:00+00:00"},
+            # Conflicting firing + pending states for same service & alertname remain distinct groups
+            {"labels": {"alertname": "QueueBacklog", "service": "svc-c", "severity": "warning"}, "state": "firing", "active_at": "2026-11-30T04:22:00+00:00"},
+            {"labels": {"alertname": "QueueBacklog", "service": "svc-c", "severity": "warning"}, "state": "pending", "active_at": "2026-11-30T04:29:45+00:00"},
+            # Delayed/missing service + missing active_at warning alert is retained (not blindly suppressed)
+            {"labels": {"alertname": "UnlabeledDegradation", "severity": "warning"}, "state": "pending"},
+            # Duplicate critical alerts compress into 1 actionable group while keeping 100% critical_recall
+            {"labels": {"alertname": "HighLatency", "service": "svc-a", "severity": "critical"}, "state": "firing", "active_at": "2026-11-30T04:21:00+00:00"},
+        ],
+    }
+    res = correlate_alerts(report, min_pending_seconds=60)
+    assert res["critical_total"] == 2
+    assert res["critical_retained"] == 2
+    assert res["critical_recall"] == 1.0
+    # 4 actionable groups: svc-a HighLatency(critical, count=2), svc-b HighLatency, svc-c QueueBacklog firing, UnlabeledDegradation pending
+    assert res["actionable_groups"] == 4
+    assert res["suppressed_groups"] == 1
+    assert res["grouped_duplicate_alerts"] == 1
+    assert res["true_noise_suppressed_alerts"] == 1
 
 
 def test_correlate_alerts_rejects_invalid_inputs():

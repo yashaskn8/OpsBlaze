@@ -1,10 +1,16 @@
 import pytest
 
 from backend.evaluation.ml_quality import (
+    apply_isotonic_calibration,
+    apply_platt_scaling,
+    apply_temperature_scaling,
     calibration_metrics,
     eligible,
     family_metrics,
     feature_diagnostics,
+    fit_isotonic_calibration,
+    fit_platt_scaling,
+    fit_temperature_scaling,
 )
 
 
@@ -101,3 +107,44 @@ def test_calibration_edge_bins_and_validation():
     ):
         with pytest.raises(ValueError):
             calibration_metrics(*bad_args[:2], **bad_args[2])
+
+
+def test_calibration_slope_intercept_and_recalibration_methods():
+    # Sharp/overconfident logits where positive probability flips smoothly around score=0.5
+    scores = [0.05, 0.12, 0.18, 0.25, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85, 0.92, 0.97] * 4
+    labels = [0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1] * 4
+    overconfident = [0.01 if s < 0.5 else 0.99 for s in scores]
+    raw = calibration_metrics(labels, overconfident, n_bins=5)
+    assert raw["calibration_slope"] is not None
+    assert raw["calibration_intercept"] is not None
+    assert calibration_metrics([0, 1], [0.5, 0.5])["calibration_slope"] is None
+
+    temp = fit_temperature_scaling(overconfident, labels)
+    assert temp > 1.0
+    t_probs = apply_temperature_scaling(overconfident, temp)
+    assert calibration_metrics(labels, t_probs, n_bins=5)["ece"] < raw["ece"]
+
+    a, b = fit_platt_scaling(scores, labels)
+    p_probs = apply_platt_scaling(scores, a, b)
+    assert len(p_probs) == len(scores)
+    assert all(p_probs[i] <= p_probs[i + 1] + 1e-12 for i in range(11))
+
+    iso = fit_isotonic_calibration(scores, labels)
+    i_probs = apply_isotonic_calibration([0.05, 0.25, 0.5, 0.75, 0.97], iso)
+    assert all(i_probs[i] <= i_probs[i + 1] + 1e-12 for i in range(len(i_probs) - 1))
+    assert calibration_metrics(labels, apply_isotonic_calibration(scores, iso), n_bins=5)["ece"] < 0.05
+
+
+def test_calibrators_validate_bad_inputs():
+    with pytest.raises(ValueError):
+        fit_temperature_scaling([], [])
+    with pytest.raises(ValueError):
+        apply_temperature_scaling([0.5], 0.0)
+    with pytest.raises(ValueError):
+        fit_platt_scaling([1.5], [1], scores_are_logits=False)
+    with pytest.raises(ValueError):
+        apply_platt_scaling([0.5], float("nan"), 0.0)
+    with pytest.raises(ValueError):
+        fit_isotonic_calibration([0.5], [2])
+    with pytest.raises(ValueError):
+        apply_isotonic_calibration([0.5], {"thresholds": [0.5], "values": []})

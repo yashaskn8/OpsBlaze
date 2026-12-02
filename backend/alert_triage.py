@@ -357,6 +357,8 @@ def correlate_alerts(
     critical_retained = 0
     slo_burn_escalations = 0
     suppressed_raw_alerts = 0
+    grouped_duplicate_alerts = 0
+    true_noise_suppressed_alerts = 0
 
     for entry in grouped.values():
         is_critical = entry["severity"] == "critical"
@@ -375,8 +377,11 @@ def correlate_alerts(
         if reason is not None:
             suppressed.append(record)
             suppressed_raw_alerts += entry["count"]
+            true_noise_suppressed_alerts += entry["count"]
         else:
             actionable.append(record)
+            if entry["count"] > 1:
+                grouped_duplicate_alerts += entry["count"] - 1
             if is_critical:
                 critical_retained += entry["count"]
             elif entry["count"] > 1:
@@ -398,6 +403,10 @@ def correlate_alerts(
         "actionable_groups": len(actionable),
         "suppressed_groups": len(suppressed),
         "suppressed_raw_alerts": suppressed_raw_alerts,
+        "grouped_duplicate_alerts": grouped_duplicate_alerts,
+        "true_noise_suppressed_alerts": true_noise_suppressed_alerts,
+        "grouping_compression_ratio": grouped_duplicate_alerts / total_alerts if total_alerts else 0.0,
+        "true_noise_suppression_ratio": true_noise_suppressed_alerts / total_alerts if total_alerts else 0.0,
         "noise_reduction_ratio": (total_alerts - len(actionable)) / total_alerts if total_alerts else 0.0,
         "noise_suppression_ratio": suppressed_raw_alerts / total_alerts if total_alerts else 0.0,
         "critical_total": critical_total,
