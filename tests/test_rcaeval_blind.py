@@ -50,3 +50,9 @@ def test_blind_run_retains_missing_case_and_refuses_overwrite(tmp_path):
     assert json.loads(rows[1]["reasoning"])["state"] == "UNUSABLE_CASE"
     with pytest.raises(FileExistsError):
         run(root, output, digest, POLICY)
+
+
+def test_bad_policy_rejected_before_task_reads(tmp_path):
+    with pytest.raises(ValueError, match="window or horizon"):
+        run(tmp_path, tmp_path / "out", "a" * 64, {**POLICY, "window": 10**12})
+    assert not (tmp_path / "out").exists()
