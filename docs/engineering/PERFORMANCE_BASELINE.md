@@ -70,3 +70,25 @@ Measured on isolated native Windows PostgreSQL 16.16 + Temporal CLI 1.10.1 (`127
 
 - **SQLite `backend.benchmarks.local_capacity` (`541e14c`)**: Admission `p50 31.048 -> 23.949 ms` (`p95 130.663 -> 107.034 ms`), Notifications `p95 46.716 -> 29.460 ms`, Snapshot `p95 31.862 -> 18.071 ms`.
 - **Optimizations applied**: Single atomic `INSERT ... ON CONFLICT DO UPDATE ... RETURNING` in `reserve_admission_slot`; 1-query conditional aggregate in `enforce_active_capacity`; `UPDATE ... RETURNING` in `project_incident_status`; conditional `UPDATE` in `acknowledge_claim`; `13 -> 4` single-pass conditional aggregates in `queue_health`; concurrent `asyncio.gather` over distinct-incident claims in `dispatch_batch` (`MAX_BATCH_SIZE=20`, adaptive `0.02–0.25 s` backoff); configurable `db_pool_size` / `db_max_overflow`.
+
+
+## Phase B SQL Consolidation & Multi-Mode Native Throughput (`52a6436`)
+
+### 1. Hot-Path SQL Profile (`phaseB-sql-profile.json` vs `phaseB-sql-profile-after.json`)
+- **Total SQL statements per healthy admission-to-inspection cycle**: **`52 -> 45`** (`-7` statements, **`-13.5%`**)
+- **Measured total SQL execution time (PG16)**: **`216.8 ms -> 164.4 ms`** (**`-24.2%`**)
+- **Key code consolidations**:
+  - Removed redundant intermediate flush in [backend/probes/gateway.py](../../backend/probes/gateway.py) and conditionalized unnecessary trace flushes in [backend/services.py](../../backend/services.py).
+  - Consolidated `assess_decision_in_session` ([backend/investigator/abstain.py](../../backend/investigator/abstain.py)) and `_write_step_tx` / `_assess_and_write_step` ([backend/investigator/baseline.py](../../backend/investigator/baseline.py)) into a single DB transaction per healthy step.
+  - Added `is_new=True` fast path in [backend/lineage_projection.py](../../backend/lineage_projection.py) while retaining strict tenant-scoped DB `Incident` & `Evidence` ownership verification.
+  - Bounded outbox dispatcher concurrency in [backend/workers/dispatcher.py](../../backend/workers/dispatcher.py) (`MAX_CONCURRENT_DISPATCHES = 8`).
+
+### 2. Multi-Mode Native Throughput & Bottleneck Decomposition (`n = 100` bursts)
+
+| Execution Mode | Topology / Config | Mean Throughput | Latency (`p50` / `p95`) | Deadlines | Notes |
+|---|---|---:|---|---:|---|
+| PG16 + disk-backed `temporal server start-dev` (2 trials x 100) | `default_1worker` | **`99.12/min`** (`[93.19, 105.05]`) | — / `13.40–13.44 s` e2e | 3 | Baseline disk persistence |
+| PG16 + disk-backed `temporal server start-dev` (2 trials x 100) | `tuned_1worker` (pool `20+20`, slots `16/24`) | **`106.50/min`** (`[102.64, 110.36]`) | `8.11–9.11 / 11.48–12.49 ms` snap; `11.34–14.01 s` e2e | 2 | Optimal single-worker disk setting |
+| PG16 + disk-backed `temporal server start-dev` (2 trials x 100) | `tuned_2workers` (2 worker procs) | **`94.25/min`** (`[90.86, 97.63]`) | `8.52–9.02 / 12.84–15.24 ms` snap; `11.32–13.26 s` e2e | 25 | NTFS SQLite single-writer lock contention inside Temporal dev DB |
+| PG16 + in-memory Temporal dev (`--sqlite-pragma` omitted) | `tuned_1worker` (`n = 100`) | **`901.19/min`** | `198.0 / 732.9 ms` admit; `1.19 / 1.55 s` e2e | **0** | Confirms disk-SQLite dev server was 89% of previous wall time |
+| Pure PG16 pipeline (`conc=8`, no Temporal RPC) | Direct Python pipeline (`n = 100`) | **`1,759.1/min`** (`3.411 s` wall) | `40.04 / 102.71 ms` admit; `244.9 / 392.3 ms` e2e | 0 | Remaining concurrent admission serialization is `pg_advisory_xact_lock(817263)` |

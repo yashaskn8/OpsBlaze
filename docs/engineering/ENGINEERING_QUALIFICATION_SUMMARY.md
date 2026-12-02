@@ -1,32 +1,29 @@
-# OpsBlaze — Engineering Qualification Summary (Stages 1–5)
+# OpsBlaze Engineering Qualification Summary (Phases A–F Final)
 
-This summary consolidates verified engineering improvements executed directly on `main` across native PostgreSQL 16, Temporal, Python/FastAPI, RCAEval, and the React/TypeScript workbench from baseline `e2f0a1c`.
+Generated on branch `main` at commit `fcbab896b66b51957887a153785e3f0775dce5e7` (superseding Stage 5 `2c3a0b7`).
 
-## Executed Increments & Verified Commits
+## Executive Metric Matrix
 
-| Stage | Commit | Focus & Key Verified Outcomes |
-|---|---|---|
-| **Stage 1 Baseline** | `e2f0a1c` | Captured reproducible baselines across SQLite (`admission p95 130.66 ms`), native PG16+Temporal (`104.89 incidents/min`, `admit p95 636.56 ms`, `snap p95 86.33 ms`, `e2e p95 12,868.69 ms`), `re1-ob` (`svc AC@1 0.728`), coverage (`78.63%`), and frontend (`480.46 kB` JS, `59/59` tests). |
-| **Stage 2 RCAEval** | [`b599185`](../../backend/evaluation/telemetry_benchmark.py) | Implemented `sustained_shift` scoring + `standard` window mode (`rcaeval_blind.py`). Raised `re1-ob` (`n = 125`) Service AC@1 **`0.728 -> 0.928`** (vs upstream BARO `0.736`), Service AC@5 **`1.000`**, MRR **`0.9493`**, Indicator AC@1 **`0.808`**, wall time `11.002 s`. `re1-ss`/`re1-tt` holdouts untouched. |
-| **Stage 3 Backend Throughput** | [`541e14c`](../../backend/services.py) | Consolidated `reserve_admission_slot`, `enforce_active_capacity`, `project_incident_status`, `acknowledge_claim`, and `queue_health` (`13 -> 4` aggregates); added `db_pool_size`/`db_max_overflow`; parallelized `dispatch_batch` across distinct incidents (`MAX_BATCH_SIZE=20`, adaptive `0.02–0.25 s` backoff). Sustained PG16+Temporal **`104.89 -> 128.76 incidents/min` (`+22.8%`)**, `admit p50` **`-58.7%`**, `snap p95` **`-84.5%`**, `58/58 pg_e2e` passing; CI green (`46880481030`, `46880480941`, `46880480781`). |
-| **Stage 4 Calibration, Alerts, DR, OTel & Security** | [`ab20cdf`](../../backend/alert_triage.py) | Added `calibration_metrics` (Brier `0.0295`, ECE `0.17` vs `0.525` overconfident), `correlate_alerts` (`1000 -> 6` actionable groups, `99.4%` noise reduction, `100%` critical recall, `2.886 ms`), PG16+Temporal cold restore (`4,844 ms` RTO, `0` lost sentinels, `7` RLS tables) + worker kill failover (`10.728 s` RTO, `0` duplicates), OTel sync overhead (`+1.817 ms`), Bandit/secrets `0` issues; CI green (`46881455100`, `46881455079`, `46881454920`). |
-| **Stage 5 Quality, Frontend & RCA CI** | [`2c3a0b7`](../../frontend/vite.config.ts) | Added `tests/test_critical_coverage.py` (`1,562` passing, `79.77%` combined, `88.74–100%` critical paths), `24/24 (100%)` mutation kill rate, Ruff backlog `1073 -> 519` (`F,W,B023,ISC004 == 0`), Vite chunking (`480.46 -> 186.62 kB` app JS, `59/59` tests, `0` depcruise violations, `packaged-accessibility.mjs` PASS), updated `rca-candidate.yml`. |
+| Area | Pre-Optimization / Prior Baseline | Final Verified Result (`fcbab89`) | Evidence Artifact / Report |
+|---|---|---|---|
+| **RCA Diagnosis (`re1-ob` dev, `n=125`)** | `temporal_60_30`: `0.728` AC@1 (`0.8560` Avg@5) | **`sustained_shift`: `0.928` AC@1 (`0.9648` Avg@5, `0.824` Ind AC@1)** | [`RCA_BENCHMARK_REPORT.md`](RCA_BENCHMARK_REPORT.md) |
+| **RCA Holdout (`re1-ss`, `n=125`, frozen `4b33dc8`)** | Upstream BARO: `0.848` AC@1 / `0.9600` Avg@5 | **`0.944` AC@1 (`[0.8889, 0.9726]`) / `0.9824` Avg@5** | [`RCA_BENCHMARK_REPORT.md`](RCA_BENCHMARK_REPORT.md) |
+| **RCA Holdout (`re1-tt`, `n=125`, frozen `4b33dc8`)** | Upstream BARO: `0.560` AC@1 / `0.7792` Avg@5 | **`0.784` AC@1 (`[0.7040, 0.8471]`) / `0.9280` Avg@5 (+22.4 pp)** | [`RCA_BENCHMARK_REPORT.md`](RCA_BENCHMARK_REPORT.md) |
+| **Healthy Flow SQL Profile (PG16)** | `52` SQL statements / `216.8 ms` | **`45` SQL statements / `164.4 ms` (`-13.5%` SQL, `-24.2%` ms)** | [`PERFORMANCE_BASELINE.md`](PERFORMANCE_BASELINE.md) |
+| **Native PG16 + Temporal Throughput (`n=100`)** | `default_1worker` disk: `99.12/min` | **`106.5/min` disk (`1w`), `901.19/min` in-mem Temporal (`0` deadlines), `1,759.1/min` pure PG16** | [`PERFORMANCE_BASELINE.md`](PERFORMANCE_BASELINE.md) |
+| **Probability Calibration (`re1-ob` 5-fold OOF)** | Raw: `ECE 0.18151`, `Brier 0.09990`, `Slope 0.49555` | **Platt `ECE 0.01668`, Isotonic `ECE 0.02301` (`Brier 0.06004`, `Slope 0.80663`)** | [`INVESTIGATION_AND_CALIBRATION_REPORT.md`](INVESTIGATION_AND_CALIBRATION_REPORT.md) |
+| **Alert Correlation (9 scenarios, 246 raw)** | Uncorrelated raw alerts | **`1.0` F1, `1.0` critical recall, `0` false suppressions, `43.9%` dup + `50.81%` noise** | [`ALERT_INTELLIGENCE_REPORT.md`](ALERT_INTELLIGENCE_REPORT.md) |
+| **OTel Tracing Overhead (5 x 80 trials)** | `7.951 -> 9.768 ms` (`+22.85%` raw SQLite) | **`+0.97%` SQLite / `+0.04%` PG16 at `10%` batch; `+0.99%` PG16 at `100%` batch** | [`OBSERVABILITY_AND_SLOS.md`](OBSERVABILITY_AND_SLOS.md) |
+| **Paired DR & V1 Candidate Restart (PG16)** | Stage 4 DR: `4,844 ms` RTO | **`verify_community_candidate.py` `PASS` (`3,290 ms` restart-to-drain, `0` unexpected effects)** | [`RECOVERY_DRILL_REPORT.md`](RECOVERY_DRILL_REPORT.md) |
+| **Test Suite & Merged Coverage** | Stage 5: `82.68%` stmts / `71.25%` br / `79.77%` comb | **`85.83%` stmts / `75.17%` br / `83.11%` comb (`1,558` non-PG + `58` PG16)** | [`MUTATION_AND_COVERAGE_REPORT.md`](MUTATION_AND_COVERAGE_REPORT.md) |
+| **Mutation Testing** | Stage 5: `24/24` targeted mutants | **`60/63 = 95.24%` valid mutants killed across 14 modules / 12 domains** | [`MUTATION_AND_COVERAGE_REPORT.md`](MUTATION_AND_COVERAGE_REPORT.md) |
+| **Frontend Chromium Startup (3 trials)** | `479,731 B` transfer, `201.33 ms` FCP/LCP, `vendor-oidc` loaded | **`405,237 B` (`-15.5%`), `154.67 ms` (`-23.2%`), `CLS 0`, `vendor-oidc` deferred (`0 B`)** | [`FRONTEND_PERFORMANCE_REPORT.md`](FRONTEND_PERFORMANCE_REPORT.md) |
+| **Architecture & Static Hygiene** | — | **`6/6` `lint-imports`, `0` `depcruise`, `0` Ruff `F,W,B023,ISC004`, `61` migrations, `0/498` secrets** | [`SECURITY_REVIEW.md`](SECURITY_REVIEW.md) |
 
-## Deliverable Index
+## Closure & Handoff Index
 
-- [OPTIMIZATION_LEDGER.json](OPTIMIZATION_LEDGER.json) — Machine-readable before/after measurements
-- [PERFORMANCE_BASELINE.md](PERFORMANCE_BASELINE.md) — Native PG16 + Temporal & SQLite latency/throughput baselines
-- [RCA_BENCHMARK_REPORT.md](RCA_BENCHMARK_REPORT.md) — Blind `RCAEval` `re1-ob` qualification vs BARO
-- [INVESTIGATION_AND_CALIBRATION_REPORT.md](INVESTIGATION_AND_CALIBRATION_REPORT.md) — Brier/ECE calibration & E5/E7 strategy comparison
-- [ALERT_INTELLIGENCE_REPORT.md](ALERT_INTELLIGENCE_REPORT.md) — Deterministic deduplication & SLO burn correlation
-- [RECOVERY_DRILL_REPORT.md](RECOVERY_DRILL_REPORT.md) — Paired PG16 + Temporal restore & worker failover drills
-- [OBSERVABILITY_AND_SLOS.md](OBSERVABILITY_AND_SLOS.md) — OTel span overhead & proposed uncertified SLOs
-- [SECURITY_REVIEW.md](SECURITY_REVIEW.md) — Auth matrix, PG RLS, Bandit, secret scan & revocation gates
-- [MUTATION_AND_COVERAGE_REPORT.md](MUTATION_AND_COVERAGE_REPORT.md) — Branch coverage, 24-mutant score & Ruff cleanup
-- [FRONTEND_PERFORMANCE_REPORT.md](FRONTEND_PERFORMANCE_REPORT.md) — Bundle chunking, depcruise & Playwright a11y
-- [TEST_EVIDENCE.md](TEST_EVIDENCE.md) & [RELEASE_VERIFICATION.md](RELEASE_VERIFICATION.md) — Full suite & gate status
-
-## Explicit Release & Scope Boundaries
-
-- All local database, Temporal, simulator, and `re1-ob` evaluations remain **non-production development evidence**.
-- External production acceptance gates **`G1` (Enterprise IdP), `G2` (External Effect Provider), `G3` (Multi-Host HA/Failover), `G4` (Independent Efficacy), `G5` (Production Cutover/Promotion), and `G6` (Penetration & Compliance Audit)** remain `BLOCKED` pending external production infrastructure and independent evaluation.
+- **V1 Community Matrix (`V1-01..V1-08`, `R1..R6`)**: [`V1_COMMUNITY_ACCEPTANCE_MATRIX.md`](V1_COMMUNITY_ACCEPTANCE_MATRIX.md)
+- **Production Gates (`G1–G6`) & Operator Handoff**: [`G1_G6_CLOSURE_AND_HANDOFF.md`](G1_G6_CLOSURE_AND_HANDOFF.md)
+- **Verified Engineering Achievement Bullets**: [`RESUME_ACHIEVEMENTS.md`](RESUME_ACHIEVEMENTS.md)
+- **Machine-Readable Ledger**: [`OPTIMIZATION_LEDGER.json`](OPTIMIZATION_LEDGER.json)
+- **External Production Certification Boundary**: Community loopback/single-host software controls are `VERIFIED` locally (`verify_community_candidate.py` `PASS`). External Enterprise gates **`G1–G6` remain `EXTERNALLY BLOCKED`** pending live production IdP, external effect provider, multi-host HA failover, independent `G4` evaluation custody, signed E6 rollout, external pentest, and manual `P2-08` Narrator check.

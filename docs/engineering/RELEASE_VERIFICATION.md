@@ -132,3 +132,13 @@ Community decision remains **pending qualification**. Enterprise decision remain
 - Verified engineering improvements across RCA ranking (`re1-ob` Service AC@1 `0.728 -> 0.928`), native PG16 + Temporal throughput (`104.89 -> 128.76 incidents/min` with tuned pool/slots), probability calibration & selective risk metrics, deterministic alert storm deduplication (`99.4%` noise reduction, `100%` critical recall), paired PG16+Temporal DR (`4,844 ms` RTO) and worker failover (`10.728 s` RTO, `0` duplicates), critical-path coverage + `24/24` mutation testing, Ruff style hygiene (`1,073 -> 519`), and Vite vendor chunk splitting (`480.46 -> 186.62 kB` app JS).
 - See [Engineering Qualification Summary](ENGINEERING_QUALIFICATION_SUMMARY.md) and [Optimization Ledger](OPTIMIZATION_LEDGER.json) for full metrics.
 - All formal Community C1–C6 and Enterprise `G1–G6` external release boundaries remain intact and un-bypassed.
+
+
+### Phases A–F Final Campaign Update (`4b33dc8` -> `fcbab89`)
+
+- **RCA Ranking (`4b33dc8`)**: Single-shot frozen holdouts (`re1-ss` `0.944` Service AC@1, `0.9824` Avg@5; `re1-tt` `0.784` Service AC@1, `0.9280` Avg@5 vs BARO `0.560` / `0.7792`; macro across 375 cases `0.8853` vs BARO `0.7147`).
+- **SQL & Throughput (`52a6436`)**: Healthy flow SQL reduced `52 -> 45` (`216.8 -> 164.4 ms`, `-24.2%`); tuned single-worker PG16 + disk Temporal `106.5/min` (mean of `[102.64, 110.36]`), in-memory Temporal `901.19/min` (`0` deadlines, `1.547 s` e2e p95), pure PG16 `1,759.1/min`.
+- **Telemetry, Calibration & Alert Correlation (`7fa87df`)**: `batch_10pct` OTel overhead `+0.97%` SQLite / `+0.04%` projected PG16 (`+0.99%` at 100% batch); 5-fold OOF `re1-ob` calibration `ECE 0.18151 -> 0.01668` (Platt) / `0.02301` (Isotonic); 9-scenario alert correlation `1.0` F1 / `1.0` critical recall / `0` false suppressions (`43.9%` duplicate grouping + `50.81%` noise suppression).
+- **Coverage, Mutations & Hygiene (`6aceec1`)**: `85.83%` stmts / `75.17%` branches / `83.11%` combined across `1,558` non-PG + `58` PG16 tests; `60/63 = 95.24%` mutant kill rate across 14 modules; `0` Ruff correctness issues; `6/6` `lint-imports` contracts kept.
+- **Frontend & V1 Candidate (`fcbab89`)**: Initial JS transfer `479,731 -> 405,237 B` (`-15.5%`), FCP/LCP `201.33 -> 154.67 ms` (`-23.2%`), `CLS = 0`, `packaged-accessibility.mjs` PASS; `verify_community_candidate.py --measure-restart` **`PASS`** (`20.779 s`, `restart_to_drained_ms: 3,290 ms`, `unexpected_effects: 0`).
+- **Closure Matrices**: See [V1 Community Acceptance Matrix](V1_COMMUNITY_ACCEPTANCE_MATRIX.md), [G1–G6 Closure & Handoff](G1_G6_CLOSURE_AND_HANDOFF.md), and [Resume Achievements](RESUME_ACHIEVEMENTS.md).

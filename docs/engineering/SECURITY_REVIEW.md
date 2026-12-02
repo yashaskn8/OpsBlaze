@@ -57,3 +57,11 @@ flowchart LR
 - `scripts/check_secrets.py`: **`Checked 490 tracked paths`**, `0` findings.
 - Targeted security, authorization, tenant-isolation, and redteam pytest run: **`294 passed`** (`4` Windows symlink/O_NOFOLLOW privilege exclusions in `tests/test_external_adapter_qualification.py`, which execute natively on Linux CI).
 - Critical revocation enforcement ([backend/security/revocation.py](../../backend/security/revocation.py)): **`94.52%` coverage** (`46/47` stmts, `23/26` branches) and **`4 / 4` (100%) killed mutants** verifying self-revocation rejection, reason bounds (`8–256`), IdP replay identity matching, and cascading `APPROVED -> REVOKED` plan/grant transitions.
+
+
+## Phase D–F Security & Static Verification Update (`6aceec1` -> `fcbab89`)
+
+- **Secrets scan (`scripts/check_secrets.py`)**: Checked `498` tracked paths -> **`0` findings**.
+- **External adapter symlink/hardlink qualification (`backend/adapters/qualification.py`)**: Added explicit fail-closed Windows/non-POSIX coverage (`test_non_posix_platform_fails_closed_without_o_nofollow` in [tests/test_external_adapter_qualification.py](../../tests/test_external_adapter_qualification.py)) and scoped 7 POSIX `O_NOFOLLOW`/`O_DIRECTORY` race tests via `_REQUIRES_POSIX_OPEN` so Windows test runs report `45 passed, 7 skipped` with zero weakened security guarantees.
+- **Ruff correctness & import boundaries**: `ruff check --select F,W,B023,ISC004 backend tests scripts` -> **`0` errors**; `lint-imports` -> **`6` contracts kept, `0` broken**.
+- **External `G1`/`G2`/`G5`/`G6` status**: Preserved strictly **`EXTERNALLY BLOCKED`** (development token remains simulator-only; real IdP, external effect provider, signed E6 rollout, and external pentest remain required outside the repo).

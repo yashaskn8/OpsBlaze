@@ -32,3 +32,33 @@ Executed live in-memory SQLite benchmark suites on `run_e7_routing_comparison` a
 - **SQLite in-process cost comparison (`drive_trial=None`)**: Candidate (`ADAPTIVE`) consumed **`7,530` total microcredits** (`6,000` probe + `1,530` compute) vs incumbent (`FIXED_RUNBOOK`) **`8,421` total microcredits** (`6,800` probe + `1,621` compute) — **`-10.6%` microcredit usage** with `0` verified recoveries in both arms due to omitting the live Temporal approval driver.
 - **Native Temporal paired baseline (historical checkpoint `0aae1c0`)**: `36 / 36` correct, `22` verified recoveries, `56` adaptive probes vs `64` runbook probes (`p95 = 556 ms` vs `564 ms`).
 - **Scope boundary**: All measurements carry `promotion_eligible=False` and `measured_in_lab_only=True`; independent `G4` clinical/production efficacy remains open.
+
+
+## Phase C Parametric & Non-Parametric Calibration (`7fa87df`)
+
+Implemented `fit_temperature_scaling` / `apply_temperature_scaling`, `fit_platt_scaling` / `apply_platt_scaling`, `fit_isotonic_calibration` / `apply_isotonic_calibration` (PAVA with `bisect_left`), and regression `calibration_slope` / `calibration_intercept` inside [backend/evaluation/ml_quality.py](../../backend/evaluation/ml_quality.py).
+
+### 1. Frozen `RCAEval` `re1-ob` 5-Fold Stratified Out-of-Fold CV (`n = 125`, `positive_rate = 0.928`, 5 bins)
+
+| Calibrator | Brier Score | ECE | MCE | Calibration Slope | Calibration Intercept |
+|---|---:|---:|---:|---:|---:|
+| Raw heuristic confidence | `0.09990` | `0.18151` | `0.23316` | `0.49555` | `0.55808` |
+| **Temperature scaling (OOF)** | `0.06487` | **`0.02803`** | `0.16417` | `0.58531` | `0.40124` |
+| **Platt scaling (OOF)** | `0.06452` | **`0.01668`** | `0.13705` | `0.74431` | `0.23792` |
+| **Isotonic PAVA (OOF)** | **`0.06004`** | **`0.02301`** | **`0.12500`** | **`0.80663`** | `0.17378` |
+
+### 2. Held-Out Synthetic Miscalibrated Cohort (`n_train = 500`, `n_test = 500`, 10 bins)
+
+| Calibrator | Brier Score | ECE | MCE | Calibration Slope | Calibration Intercept |
+|---|---:|---:|---:|---:|---:|
+| Raw (`test`) | `0.25088` | `0.21789` | `0.41124` | `0.43878` | `0.35406` |
+| Temperature (`T=3.694`) | `0.19907` | `0.08164` | `0.20485` | `0.87625` | `0.12348` |
+| **Platt (`a=0.2513, b=0.1922`)** | **`0.19545`** | **`0.05729`** | `0.15913` | **`0.94998`** | `0.04829` |
+| **Isotonic PAVA (`test`)** | `0.19595` | `0.05776` | **`0.11176`** | `0.88425` | `0.09100` |
+
+### 3. Selective Risk-Coverage Tradeoff (Platt OOF on `re1-ob`)
+- `threshold = 0.50`: coverage `1.000`, selective accuracy `0.928`, selective risk `0.072` (`loss` risk `0.360`, `cpu/delay/disk/mem` risk `0.000`).
+- `threshold = 0.70`: coverage `0.984`, selective accuracy `0.9350`, selective risk `0.0650`.
+- `threshold = 0.85`: coverage `0.872`, selective accuracy **`0.9541`**, selective risk **`0.0459`** (`loss` coverage `0.680`, risk `0.2941`).
+- `threshold = 0.90`: coverage `0.768`, selective accuracy **`0.9583`**, selective risk **`0.0417`** (`loss` risk `0.250`).
+- `threshold = 0.93`: coverage `0.584`, selective accuracy **`0.9589`**, selective risk **`0.0411`**.

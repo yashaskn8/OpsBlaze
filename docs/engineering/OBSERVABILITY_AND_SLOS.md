@@ -28,3 +28,18 @@ The values below are **proposed engineering targets grounded in Stage 3–4 sing
 | Outbox -> Temporal handoff error rate (non-overload) | `0.00%` (`0 / 200` errors) | `< 0.1%` HTTP 5xx | Excludes intentional `429` overload |
 | Logical backup/restore sentinel data loss (`RPO`) | `0` lost sentinels (`2,610 ms` quiesced window bound) | `0` committed sentinel loss | Quiesced single-host `pg_dump` drill |
 | Worker crash failover completion (`RTO`) | `10.728 s` (live kill + restart of `5` incidents) | `<= 30 s` | Single-host replacement worker restart |
+
+
+## Phase C Recording Guard & Multi-Trial Telemetry Benchmark (`7fa87df`)
+
+Added precomputed component lookup (`_COMPONENTS`) and `if span.is_recording():` short-circuiting in [backend/telemetry.py](../../backend/telemetry.py) (`phaseC-otel-overhead.json`, 5 trials x 80 iterations each):
+
+| Telemetry Mode | Mean Flow (ms) | Delta vs Disabled (ms) | In-Process SQLite Overhead | Projected PG16 Overhead (164.4 ms Flow) | Spans Emitted (Last Trial) |
+|---|---:|---:|---:|---:|---:|
+| `disabled` | `6.2252` | `0.0000` | `0.00%` | `0.00%` | `0` |
+| `batch_10pct` (`TraceIdRatioBased(0.1)` + `BatchSpanProcessor`) | `6.2857` | `+0.0605` | **`+0.97%`** | **`+0.04%`** | `41` |
+| `batch_100pct` (`BatchSpanProcessor`, 100% sampled) | `7.8600` | `+1.6348` | `+26.26%` | **`+0.99%`** | `430` |
+| `simple_100pct` (`SimpleSpanProcessor`, 100% sampled) | `7.9124` | `+1.6872` | `+27.10%` | **`+1.03%`** | `400` |
+
+- **Note on SQLite delta**: Recording spans triggers `trace_ref` persistence inside `admit_incident`, explaining the fixed `~1.63 ms` DB write delta at 100% sampling on in-process SQLite (`< 1.0%` against native PostgreSQL 16 healthy flow `164.4 ms`).
+- **W3C `traceparent` continuity**: Verified `admit_span_id == deliver.parent.span_id == inspect.parent.span_id` across outbox delivery and investigation spans (`opsblaze.incident.admit`, `opsblaze.outbox.deliver`, `opsblaze.incident.project`, `opsblaze.incident.route`, `opsblaze.incident.inspect`).

@@ -44,3 +44,14 @@ All counts below come directly from executed runs on the local repository (`main
 | **RCAEval Blind `re1-ob` (`b599185`)** | 125 `online-boutique` cases (`sustained_shift`, `standard` window) | **Service AC@1 `0.928`**, AC@3 `0.952`, AC@5 **`1.000`**, MRR **`0.9493`** | [`RCA_BENCHMARK_REPORT.md`](RCA_BENCHMARK_REPORT.md) |
 | **Frontend Build, Contract & Packaged A11y** | `node --test`, `vite build`, `depcruise`, `packaged-accessibility.mjs` | **`59 / 59` pass**, app chunk `186.62 kB`, `0` depcruise violations, **PASS** `320–1920 px` (`0` axe violations) | [`FRONTEND_PERFORMANCE_REPORT.md`](FRONTEND_PERFORMANCE_REPORT.md) |
 | **Architecture & Static Hygiene** | `check_migrations`, `check_secrets`, `lint-imports`, `ruff` | `61` migrations, `490` paths `0` secrets, `6 kept / 0 broken`, `0` Ruff correctness errors (`519` style items) | [`OPTIMIZATION_LEDGER.json`](OPTIMIZATION_LEDGER.json) |
+
+
+## Phase A–F Consolidated Test & Verification Evidence (`4b33dc8` -> `fcbab89`)
+
+- **Non-PG Python backend & evaluation suite**: **`1,558 passed, 0 failed, 7 skipped`** (7 POSIX-only `O_NOFOLLOW`/`O_DIRECTORY` tests in `tests/test_external_adapter_qualification.py`; fail-closed non-POSIX path explicitly tested).
+- **Native PostgreSQL 16 `pg_e2e` suite**: **`58 passed, 0 failed`**.
+- **Schema migrations (`scripts/check_migrations.py`)**: **`61` migrations verified; head `0061_incident_coordination`**.
+- **V1 Security/Auth/Policy/SBOM targeted checks**: `97 passed, 2 deselected` (`tests/test_oidc_auth.py`, `tests/test_adapter_conformance.py`, `tests/test_preregistration.py`, `tests/test_recovery_cost.py`, `tests/test_policy_drafts.py`, `tests/test_release_sbom.py`).
+- **V1 Community Candidate E2E (`scripts/verify_community_candidate.py --measure-restart`, PG `16.16` + Temporal + `frontend/dist`)**: **`PASS`** (`20.779 s`, `restart_to_drained_ms: 3,290 ms`, `unexpected_effects: 0`).
+- **Frontend**: `59 passed, 0 failed` Node unit tests; `depcruise` `0` violations; `node frontend/tests/packaged-accessibility.mjs` **`PASS`** across `9` viewports and `12` workspaces.
+- **Architectural & static checks**: `lint-imports` **`6 kept, 0 broken`**; `ruff check --select F,W,B023,ISC004` **`0` issues**; `check_secrets.py` **`0` findings across `498` paths**.
