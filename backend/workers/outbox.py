@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.orm import aliased
 
@@ -137,18 +137,16 @@ async def acknowledge_claim(
     """A stale consumer must not acknowledge a newer claim or terminal item."""
     async with sessions() as session:
         async with session.begin():
-            row = await session.scalar(
-                select(OutboxEntry).where(
+            result = await session.execute(
+                update(OutboxEntry)
+                .where(
                     OutboxEntry.id == claim[0],
                     OutboxEntry.incident_id == UUID(claim[2]),
                     OutboxEntry.kind == claim[3],
-                ).with_for_update()
+                    OutboxEntry.delivered_at.is_(None),
+                    OutboxEntry.dead_lettered_at.is_(None),
+                    OutboxEntry.attempt == claim[5],
+                )
+                .values(delivered_at=datetime.now(timezone.utc))
             )
-            if (
-                row is None or row.delivered_at is not None
-                or row.dead_lettered_at is not None
-                or row.attempt != claim[5]
-            ):
-                return False
-            row.delivered_at = datetime.now(timezone.utc)
-            return True
+            return result.rowcount == 1

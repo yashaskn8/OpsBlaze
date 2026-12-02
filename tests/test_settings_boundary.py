@@ -62,7 +62,34 @@ def test_local_credential_length_matches_request_boundary():
     ('worker_heartbeat_seconds', 0), ('worker_heartbeat_seconds', -1),
     ('worker_heartbeat_seconds', 3601), ('worker_stale_seconds', 0),
     ('worker_stale_seconds', -1), ('worker_stale_seconds', 86401),
+    ('db_pool_size', 4), ('db_pool_size', 101),
+    ('db_max_overflow', -1), ('db_max_overflow', 101),
 ])
 def test_worker_timing_configuration_is_bounded(field, value):
     with pytest.raises(ValidationError, match=field):
         Settings(_env_file=None, **{field: value})
+
+
+def test_postgres_pool_options_forward_when_configured(monkeypatch):
+    from backend import database
+
+    calls = []
+    monkeypatch.setattr(
+        database, "get_settings",
+        lambda: Settings(
+            _env_file=None,
+            database_url="postgresql+asyncpg://fixture:fixture@localhost/test",
+            db_pool_size=20, db_max_overflow=15,
+        ),
+    )
+    monkeypatch.setattr(database, "create_async_engine", lambda url, **opts: calls.append(opts) or object())
+    database.get_engine.cache_clear()
+    try:
+        database.get_engine()
+        assert calls == [{
+            "pool_pre_ping": True, "hide_parameters": True,
+            "pool_timeout": 10, "connect_args": {"timeout": 10},
+            "pool_size": 20, "max_overflow": 15,
+        }]
+    finally:
+        database.get_engine.cache_clear()

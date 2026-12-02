@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     temporal_task_queue: str = "opsblaze-incidents-v1"
     worker_workflow_slots: int = Field(default=8, ge=2, le=64)
     worker_activity_slots: int = Field(default=8, ge=1, le=64)
+    db_pool_size: int | None = Field(default=None, ge=5, le=100)
+    db_max_overflow: int | None = Field(default=None, ge=0, le=100)
     temporal_tls_enabled: bool = False
     temporal_api_key: str | None = Field(default=None, repr=False)
     admission_limit_per_minute: int = 30

@@ -64,10 +64,11 @@ async def project_incident_status(
     with _trace_activity("opsblaze.incident.project", incident_id, parent):
         async with get_session_maker()() as session:
             async with session.begin():
-                result = await session.execute(
+                source_id = UUID(incident_id)
+                new_version = await session.scalar(
                     update(Incident)
                     .where(
-                        Incident.id == UUID(incident_id),
+                        Incident.id == source_id,
                         Incident.tenant_id == tenant_id,
                         Incident.status_projection.in_(predecessors),
                     )
@@ -76,12 +77,12 @@ async def project_incident_status(
                         status_version=Incident.status_version + 1,
                         phase_entered_at=datetime.now(timezone.utc),
                     )
+                    .returning(Incident.status_version)
                 )
-                if result.rowcount == 1:
-                    incident = await session.get(Incident, UUID(incident_id))
+                if new_version is not None:
                     session.add(UIEvent(
-                        tenant_id=tenant_id, incident_id=incident.id,
-                        kind=state, projection_version=incident.status_version,
+                        tenant_id=tenant_id, incident_id=source_id,
+                        kind=state, projection_version=new_version,
                     ))
                 # Duplicate deliveries, stale projections and cancellation races
                 # change neither status_version nor the event ledger.

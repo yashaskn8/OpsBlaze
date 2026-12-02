@@ -14,11 +14,16 @@ from backend.settings import get_settings
 
 @lru_cache
 def get_engine() -> AsyncEngine:
-    url = make_url(get_settings().database_url)
-    options = {"pool_pre_ping": True, "hide_parameters": True}
+    settings = get_settings()
+    url = make_url(settings.database_url)
+    options: dict = {"pool_pre_ping": True, "hide_parameters": True}
     if url.drivername == "postgresql+asyncpg":
         # Bound new connections and pool acquisition, not application transactions.
         options.update(pool_timeout=10, connect_args={"timeout": 10})
+        if (pool_size := getattr(settings, "db_pool_size", None)) is not None:
+            options["pool_size"] = pool_size
+        if (max_overflow := getattr(settings, "db_max_overflow", None)) is not None:
+            options["max_overflow"] = max_overflow
     return create_async_engine(url, **options)
 
 
