@@ -1,21 +1,30 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 import { apiFetch } from "./transport.ts";
 import { type MonitoringWindow } from "./monitoring.ts";
 import { evidenceProjectionWarning, replaceLineagePage, type EvidenceProjectionStatus } from "./lineagePages";
-import { authManager, oidcConfigError, usingOidc } from "./auth";
+import { hasOidcConfig, loadAuthManager, oidcConfigError, usingOidc } from "./auth";
 import { consumeIncidentStream } from "./incidentStream";
-import { InvestigationPanel } from "./InvestigationPanel";
 import { useWorkspace } from "./WorkbenchNavigation";
 import { incidentHref, incidentWorkspaces } from "./workspacePaths";
 import { IncidentRegister } from "./IncidentRegister";
-import { LineageGraph } from "./LineageGraph";
 import { OperationsOverview } from "./OperationsOverview";
 import { fetchScopedIncident, incidentTimestamp, parseIncidents } from "./overview.ts";
-import { MonitoringWorkspace, RunbookCatalog, MemoryWorkspace, AuditWorkspace, AttentionWorkspace, SourceWorkspace, ActivityWorkspace, GovernanceSettings, ReplayHistory } from "./WorkspaceFeatures";
 import { IncidentCommand } from "./IncidentCommand.tsx";
 import { StreamDiagnostics } from "./StreamDiagnostics";
+
+const InvestigationPanel = lazy(() => import("./InvestigationPanel").then(m => ({ default: m.InvestigationPanel })));
+const LineageGraph = lazy(() => import("./LineageGraph").then(m => ({ default: m.LineageGraph })));
+const MonitoringWorkspace = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.MonitoringWorkspace })));
+const RunbookCatalog = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.RunbookCatalog })));
+const MemoryWorkspace = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.MemoryWorkspace })));
+const AuditWorkspace = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.AuditWorkspace })));
+const AttentionWorkspace = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.AttentionWorkspace })));
+const SourceWorkspace = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.SourceWorkspace })));
+const ActivityWorkspace = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.ActivityWorkspace })));
+const GovernanceSettings = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.GovernanceSettings })));
+const ReplayHistory = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.ReplayHistory })));
 import { emptyDiagnostics, type ClientDiagnostics } from "./clientDiagnostics";
 import {
   detail, fetchQueueHealth, fetchDeadLetters, fetchEvidencePage,
@@ -270,15 +279,20 @@ function App() {
 
   useEffect(() => {
     if (!usingOidc) return;
-    if (!authManager) {
+    if (!hasOidcConfig) {
       setAuthLoading(false);
       setSignInError(oidcConfigError);
       return;
     }
     let active = true;
-    const manager = authManager;
+    let loadedManager: Awaited<ReturnType<typeof loadAuthManager>> = null;
+    const expired = () => { setAccessToken(""); setIdentity(null); };
     async function loadOidcSession() {
       try {
+        const manager = await loadAuthManager();
+        if (!manager || !active) return;
+        loadedManager = manager;
+        manager.events.addAccessTokenExpired(expired);
         const user = window.location.pathname === "/auth/callback"
           ? await manager.signinRedirectCallback()
           : await manager.getUser();
@@ -302,11 +316,9 @@ function App() {
       }
     }
     void loadOidcSession();
-    const expired = () => { setAccessToken(""); setIdentity(null); };
-    manager.events.addAccessTokenExpired(expired);
     return () => {
       active = false;
-      manager.events.removeAccessTokenExpired(expired);
+      loadedManager?.events.removeAccessTokenExpired(expired);
     };
   }, []);
 
@@ -344,10 +356,11 @@ function App() {
   }, [accessToken]);
 
   async function signIn() {
-    if (!authManager) return;
+    const manager = await loadAuthManager();
+    if (!manager) return;
     setSignInError("");
     try {
-      await authManager.signinRedirect();
+      await manager.signinRedirect();
     } catch (cause) {
       setSignInError(cause instanceof Error ? cause.message : "Sign-in failed");
     }
@@ -357,7 +370,10 @@ function App() {
     setAccessToken("");
     setVerifiedToken("");
     setIdentity(null);
-    try { await authManager?.removeUser(); }
+    try {
+      const manager = await loadAuthManager();
+      await manager?.removeUser();
+    }
     catch { setSignInError("Browser session removal failed. Retry sign-out with the identity provider."); }
   }
 
@@ -1265,7 +1281,7 @@ function App() {
                 initialStatus={id==="investigations"?"INVESTIGATING":id==="approvals"?"AWAITING_APPROVAL":"ALL"}
                 initialTab={id==="audit-logs"?"Timeline":id==="approvals"||id==="runbooks"?"Recovery":"Overview"}
                 shown showHeading={false} query="" drawerId={authenticated ? drawerId : null} recovery={workspace.recovery ?? false}
-                close={closeIncidentDrawer} detailError={drawerError}>{snapshot}</IncidentCommand>
+                close={closeIncidentDrawer} detailError={drawerError}><Suspense fallback={null}>{snapshot}</Suspense></IncidentCommand>
               {incident&&id!=="investigations"&&<div className="workspace-controls"><a href={incidentHref("incident-snapshot", incident.id, true)}>Open incident and authorized recovery controls</a><a href={incidentHref("incident-evidence", incident.id)}>Open evidence and trace</a></div>}
               {id==="approvals"&&<AuditWorkspace approvalHistory scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
             </section>)}
@@ -1277,7 +1293,7 @@ function App() {
             <h2>Session and workspace access</h2><p>Tenant: {workspaceTenant||"Not selected"} · {identityLabel}</p>
             {usingOidc?<><p>Identity and roles are managed by your configured identity provider.</p>
               {authLoading&&<p role="status">Checking sign-in…</p>}{signInError&&<p role="alert">{signInError}</p>}
-              {identity?<button className="secondary" type="button" onClick={()=>void signOut()}>Clear browser session</button>:!authLoading&&authManager&&<button type="button" onClick={()=>void signIn()}>Sign in with identity provider</button>}</>
+              {identity?<button className="secondary" type="button" onClick={()=>void signOut()}>Clear browser session</button>:!authLoading&&hasOidcConfig&&<button type="button" onClick={()=>void signIn()}>Sign in with identity provider</button>}</>
               :<><p>Development credentials stay in this browser session; entering them does not prove server authorization.</p>
                 <label>Tenant ID<input autoComplete="off" spellCheck={false} maxLength={64} value={tenant} onChange={e=>setTenant(e.target.value)}/></label>
                 <label>Local API token<input type="password" autoComplete="off" value={token} onChange={e=>setToken(e.target.value)}/></label>
@@ -1311,7 +1327,7 @@ function App() {
               <button className="secondary" type="button" onClick={() => void signOut()}>
                 Clear browser session
               </button>
-            </> : !authLoading && authManager && <button type="button" className="action-label"
+            </> : !authLoading && hasOidcConfig && <button type="button" className="action-label"
               onClick={() => void signIn()}>Sign in with identity provider</button>}
           </div>}
           <form onSubmit={admit}>
@@ -1637,14 +1653,14 @@ function App() {
         shown={incidentWorkspace} query={incidentSearch} clearQuery={() => setIncidentSearch("")} drawerId={authenticated ? drawerId : null}
         recovery={workspace.recovery ?? false} close={closeIncidentDrawer}
         detailError={drawerError}>
-        {snapshot}
+        <Suspense fallback={null}>{snapshot}</Suspense>
       </IncidentCommand>}
       {drawerId && !authenticated && <p className="ov-notice">Sign in to access the linked incident.{" "}
         <button type="button" className="ov-control" onClick={() => document.getElementById("workspace-access")?.focus()}>
           Set up workspace access
         </button>
       </p>}
-      {canvas}
+      <Suspense fallback={null}>{canvas}</Suspense>
   </OperationsOverview>;
 }
 
