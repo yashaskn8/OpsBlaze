@@ -12,9 +12,7 @@ PROTOCOL = "backend/investigator/advisory_protocol.py"
 def model_sites(source):
     tree = ast.parse(source)
     for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "openai":
-            yield "sdk_import"
-        elif isinstance(node, ast.Import) and any(a.name.split(".")[0] == "openai" for a in node.names):
+        if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] == "openai" or isinstance(node, ast.Import) and any(a.name.split(".")[0] == "openai" for a in node.names):
             yield "sdk_import"
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
             path = ast.unparse(node.func)

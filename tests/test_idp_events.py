@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
-import backend.auth as auth
+from backend import auth
 from backend.api import app
 from backend.database import get_session
 from backend.models import (

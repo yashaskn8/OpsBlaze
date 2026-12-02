@@ -1,11 +1,11 @@
 """Link successful exact-commit Python checks to the Omega rows citing them."""
 
 import argparse
+import json
+import re
 from collections import defaultdict
 from hashlib import file_digest
-import json
 from pathlib import Path
-import re
 from xml.etree import ElementTree
 
 SUITES = {

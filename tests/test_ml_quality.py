@@ -134,6 +134,10 @@ def test_calibration_slope_intercept_and_recalibration_methods():
     assert all(i_probs[i] <= i_probs[i + 1] + 1e-12 for i in range(len(i_probs) - 1))
     assert calibration_metrics(labels, apply_isotonic_calibration(scores, iso), n_bins=5)["ece"] < 0.05
 
+    # Explicit PAVA pool-adjacent-violators merge check (kills loop removal)
+    pava = fit_isotonic_calibration([0.1, 0.2, 0.3, 0.4], [1, 0, 1, 0])
+    assert pava["values"] == [pytest.approx(0.5), pytest.approx(0.5)]
+
 
 def test_calibrators_validate_bad_inputs():
     with pytest.raises(ValueError):

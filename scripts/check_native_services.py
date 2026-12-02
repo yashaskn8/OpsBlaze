@@ -4,7 +4,8 @@ This checks deployable source files, not a running host or production gate.
 It deliberately never reads /etc/opsblaze secrets or invokes systemctl.
 """
 
-from configparser import ConfigParser, Error as ConfigError
+from configparser import ConfigParser
+from configparser import Error as ConfigError
 from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]

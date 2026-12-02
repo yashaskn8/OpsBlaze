@@ -1,14 +1,14 @@
 """Report the OpsBlaze Omega inventory and its historical blueprint traceability."""
 
 import argparse
-from collections import Counter
-from hashlib import file_digest
 import json
-from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import sys
 import tarfile
+from collections import Counter
+from hashlib import file_digest
+from pathlib import Path, PurePosixPath
 
 COMMUNITY_GATES = ("C1", "C2", "C3", "C4", "C5", "C6")
 ENTERPRISE_GATES = frozenset(f"G{i}" for i in range(1, 7))

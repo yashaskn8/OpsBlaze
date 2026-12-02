@@ -1,8 +1,8 @@
 """Offline dataset and selective classification diagnostics; no effect authority."""
 
-from bisect import bisect_left
 import json
 import math
+from bisect import bisect_left
 from collections import Counter, defaultdict
 
 

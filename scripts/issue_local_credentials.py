@@ -2,9 +2,9 @@
 
 import argparse
 import os
-from pathlib import Path
 import secrets
 import subprocess
+from pathlib import Path
 
 WINDOWS_PRIVATE_ACL = """
 $ErrorActionPreference = 'Stop'
