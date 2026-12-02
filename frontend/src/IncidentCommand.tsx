@@ -4,13 +4,15 @@ import { fetchCommandRegister, fetchCommandDetail, saveCoordination, severities,
 import { IncidentDrawer } from "./IncidentDrawer";
 import { OverviewIcon } from "./overviewArt";
 import { OverviewMetric } from "./OverviewMetric";
+import { RecordPager, recordsPerPage } from "./RecordPager";
 import { incidentTimestamp } from "./overview.ts";
+import { incidentHref } from "./workspacePaths";
 import "./overview.css";
 import "./incidents.css";
 
 type Props = { scope: object; authenticated: boolean; canOperate: boolean; headers: Record<string,string>; selected: Incident | null;
   investigation: Investigation | null; chooseIncident: (incident: Incident) => void;
-  shown: boolean; query: string; drawerId: string | null; recovery: boolean; detailError: string;
+  shown: boolean; query: string; clearQuery?: () => void; drawerId: string | null; recovery: boolean; detailError: string;
   initialStatus?: IncidentState; initialTab?: typeof tabs[number]; showHeading?: boolean;
   close: () => void; children: ReactNode };
 const label = (v: string) => v.toLowerCase().replaceAll("_", " ");
@@ -87,7 +89,7 @@ function CoordinationForm({value, selected, headers, refresh, disabled}: {value:
 }
 
 export function IncidentCommand({scope, authenticated, canOperate, headers, selected, investigation, chooseIncident,
-  shown, query, drawerId, recovery, detailError, initialStatus = "ACTIVE", initialTab = "Overview", showHeading = true, close, children}: Props) {
+  shown, query, clearQuery, drawerId, recovery, detailError, initialStatus = "ACTIVE", initialTab = "Overview", showHeading = true, close, children}: Props) {
   const [range, setRange] = useState<IncidentRange>("all");
   const [status, setStatus] = useState<IncidentState>(initialStatus);
   const [searchQuery, setSearchQuery] = useState("");
@@ -96,6 +98,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
   const [ownerDraft,setOwnerDraft]=useState("");
   const [ownerFilter,setOwnerFilter]=useState("");
   const [revision, setRevision] = useState(0);
+  const [pagination, setPagination] = useState<{scope:object;key:string;page:number}|null>(null);
   const [view, setView] = useState<{ context: string; tab: typeof tabs[number] }>();
   const context = JSON.stringify([drawerId, recovery]);
   const tab = view?.context === context ? view.tab : recovery ? "Recovery" : initialTab;
@@ -156,6 +159,8 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
   },[selectedId,scope,headers,detailKey]);
   const current = authenticated && register?.scope===scope && register.key===registerKey ? register : null;
   const data = current?.data;
+  const page = pagination?.scope === scope && pagination.key === registerKey
+    ? Math.min(pagination.page, Math.max(0, Math.ceil((data?.rows.length ?? 0) / recordsPerPage) - 1)) : 0;
   const selectedDetail = selectedId && detail?.scope===scope && detail.key===detailKey ? detail : null;
   const report = selectedDetail?.data;
   const stale = Boolean(current && (now-current.receivedAt>75000 || current.receivedAt-now>30000));
@@ -169,6 +174,17 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
     setOwnerFilter(ownerDraft.trim());
   };
   const refresh = ()=>setRevision(n=>n+1);
+  function clearFilters() {
+    clearQuery?.();
+    setSearchQuery("");
+    setTargetDraft("");
+    setOwnerDraft("");
+    setOwnerFilter("");
+    setRange("all");
+    setStatus(initialStatus);
+    setSeverityFilter("ALL");
+    setPagination(null);
+  }
   const coord=report?.coordination;
   return <><section className="incident-command" aria-label="Incident command center" hidden={!shown}>
     {showHeading && <header className="ov-header"><div><span className="ov-eyebrow">Operations</span><h1>Incidents</h1>
@@ -186,6 +202,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
             <label>Severity<select value={severityFilter} disabled={!authenticated} onChange={e=>{const item=severities.find(x=>x===e.target.value);if(item)setSeverityFilter(item);}}>{severities.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
             <label>Status<select aria-label="Status" value={status} disabled={!authenticated} onChange={e=>{const item=incidentStates.find(x=>x===e.target.value);if(item)setStatus(item);}}>{incidentStates.map(x=><option key={x} value={x}>{label(x)}</option>)}</select></label>
             <label>Created within<select value={range} disabled={!authenticated} onChange={e=>{const item=incidentRanges.find(x=>x===e.target.value);if(item)setRange(item);}}>{incidentRanges.map(x=><option key={x} value={x}>{x==="all"?"All time":x}</option>)}</select></label>
+            <button type="button" className="secondary" disabled={!authenticated} onClick={clearFilters}>Clear filters</button>
             <button type="button" disabled={!authenticated} onClick={refresh} aria-label="Refresh incident register"><OverviewIcon name="repeat" /></button>
           </form>
         </div>
@@ -193,8 +210,9 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
           <p role="status">{!authenticated ? "Sign in to load incident data" : current?.failed ? "Register unavailable" : stale ? "Stale snapshot" : data ? "Recorded snapshot · " + timestamp(data.observed_at) : "Loading register"}</p>
 
           <p>Severity, team assignment and time targets come from explicit operator coordination. Unset values are not inferred.</p>
-          {data && <><p>{data.rows.length} records shown{data.truncated?" · additional matches omitted; narrow filters":""} · {data.counts.total} tenant incidents</p><div className="overview-table" role="region" aria-label="Incident register" tabIndex={0}><table><thead><tr><th scope="col">Target / incident ID</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Owner team</th><th scope="col">Age at snapshot</th><th scope="col">Resolve target</th></tr></thead>
-            <tbody>{data.rows.map(row=><tr key={row.id} className={selected?.id===row.id?"incident-command-selected":undefined}><td><button type="button" className="overview-incident" aria-haspopup="dialog" onClick={()=>{setView(undefined);chooseIncident(row);}}>{row.target_id}<small>{row.id}</small></button></td><td>{row.coordination.severity??"Unset"}</td><td><span className="ov-status-chip" data-status={row.status_projection}><i />{label(row.status_projection)}</span></td><td>{row.coordination.owner_team??"Unassigned"}</td><td>{age(row.created_at,data.observed_at)}</td><td>{targetText(row.coordination.resolve_target)}</td></tr>)}</tbody></table></div>{!data.rows.length&&<p>No matching incidents.</p>}</>}
+          {data && <><p>{data.rows.length} records loaded{data.truncated?" · additional matches omitted; narrow filters":""} · {data.counts.total} tenant incidents</p><div className="overview-table" role="region" aria-label="Incident register" tabIndex={0}><table><thead><tr><th scope="col">Target / incident ID</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Owner team</th><th scope="col">Age at snapshot</th><th scope="col">Acknowledgment</th><th scope="col">Resolve target</th></tr></thead>
+            <tbody>{data.rows.slice(page * recordsPerPage,(page + 1) * recordsPerPage).map(row=><tr key={row.id} className={selected?.id===row.id?"incident-command-selected":undefined}><td><button type="button" className="overview-incident" aria-haspopup="dialog" onClick={()=>{setView(undefined);chooseIncident(row);}}>{row.target_id}<small>{row.id}</small></button></td><td>{row.coordination.severity??"Unset"}</td><td><span className="ov-status-chip" data-status={row.status_projection}><i />{label(row.status_projection)}</span></td><td>{row.coordination.owner_team??"Unassigned"}</td><td><time dateTime={row.created_at} title={timestamp(row.created_at)}>{age(row.created_at,data.observed_at)}</time></td><td>{row.coordination.acknowledged_at ? <time dateTime={row.coordination.acknowledged_at}>{timestamp(row.coordination.acknowledged_at)}</time> : targetText(row.coordination.ack_target)}</td><td>{targetText(row.coordination.resolve_target)}</td></tr>)}</tbody></table></div>
+            <RecordPager page={page} total={data.rows.length} onPage={page=>setPagination({scope,key:registerKey,page})}/>{!data.rows.length&&<p>No matching incidents.</p>}</>}
           {!data && <p>{current?.failed?"Could not load register. Retry with Refresh.":"No register snapshot loaded."}</p>}
         </article>
         <article className="overview-card"><h2>Active incidents by target</h2><p>Actual tenant-wide incident counts, not correlated alert groups or customer impact.</p>{data?.active_target_groups.length?<ul className="overview-targets">{data.active_target_groups.map(item=><li key={item.target}><div className="overview-target-label"><span>{item.target}</span><strong>{item.count}</strong></div><meter min={0} max={Math.max(1,data.counts.active)} value={item.count} aria-label={item.target+" active incidents"}/></li>)}</ul>:<p>{data?"No active target groups.":"Unavailable."}</p>}</article>
@@ -243,7 +261,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
                   headers={headers} refresh={refresh} disabled={detailStale} />
               </details>}
           </>}
-          {tab==="Evidence"&&<><h3>Recorded evidence</h3><strong className="overview-number">{report?.evidence_count??"—"}</strong>{report&&<dl className="overview-signals">{report.evidence_sources.map(item=><div key={item.source}><dt>{item.source}</dt><dd>{item.count}</dd></div>)}</dl>}<p>Recorded trace references: {report?.trace_ref_count??"—"}. Counts include retained records, not necessarily fresh or valid evidence or verified correlations.</p><a href="#incident-evidence">Open evidence and trace explorer</a></>}
+          {tab==="Evidence"&&<><h3>Recorded evidence</h3><strong className="overview-number">{report?.evidence_count??"—"}</strong>{report&&<dl className="overview-signals">{report.evidence_sources.map(item=><div key={item.source}><dt>{item.source}</dt><dd>{item.count}</dd></div>)}</dl>}<p>Recorded trace references: {report?.trace_ref_count??"—"}. Counts include retained evidence records.</p><a href={incidentHref("incident-evidence", selected.id)}>Open evidence and trace explorer</a></>}
           {tab==="Timeline"&&<><h3>Operational timeline</h3>{report?.timeline_partial&&<p>Partial history: earlier records may be trimmed or omitted.</p>}<CommandTimeline events={report?.events ?? []} /><h3>Coordination audit</h3>{report?.coordination_history_partial&&<p>Latest 20 revisions only.</p>}{report?.coordination_history.length?<ol className="incident-command-timeline">{report.coordination_history.map(row=><li key={row.revision}><time dateTime={row.changed_at}>{timestamp(row.changed_at)}</time><strong>Revision {row.revision} · {row.severity??"Unset"} · {row.owner_team??"Unassigned"}</strong><small>Operator {row.changed_by} · Ack target {row.ack_target_minutes??"unset"} min · Resolve target {row.resolve_target_minutes??"unset"} min{row.acknowledged_at?" · Acknowledged "+timestamp(row.acknowledged_at):""}</small></li>)}</ol>:<p>No coordination revisions recorded.</p>}</>}
           {tab === "Recovery" && <><h3>Controlled recovery</h3>
             {report?.plan ? <p>{report.plan.action_id} · {label(report.plan.status)} · version {report.plan.version}</p>
@@ -274,6 +292,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
             <div><dt>Probes used</dt><dd>{investigationCurrent.probe_budget.used} / {investigationCurrent.probe_budget.limit}</dd></div>
             <div><dt>Latest assessment</dt><dd>{investigationCurrent.latest_assessment ? label(investigationCurrent.latest_assessment.outcome) : "Not recorded"}</dd></div>
           </dl>
+          {initialTab !== "Recovery" && <a href={incidentHref("investigations",selected.id)}>Open incident investigation</a>}
         </article>}
         {children}
         </> : <p role={detailError ? "alert" : "status"}>{!authenticated ? "Enter workspace credentials to view this incident." : detailError || "Loading incident details…"}</p>}

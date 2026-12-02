@@ -4,6 +4,8 @@ import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { mkdir, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { chromium } from "playwright";
@@ -18,6 +20,9 @@ const server = spawn(process.env.OPSBLAZE_TEST_PYTHON || "python", [fixture], {
 const exited = once(server, "exit");
 const lines = createInterface({ input: server.stdout });
 let browser;
+const evidenceDirectory = process.env.OPSBLAZE_BROWSER_EVIDENCE;
+const diagnostics = { pageErrors: [], consoleErrors: 0, requestsFailed: {}, errorResponses: {} };
+if (evidenceDirectory) await mkdir(evidenceDirectory, { recursive: true });
 try {
   const [line] = await once(lines, "line", { signal: AbortSignal.timeout(20000) });
   assert.match(line, /^WORKBENCH_PORT=\d+$/);
@@ -41,6 +46,18 @@ try {
   browser = await chromium.launch({ channel: process.env.OPSBLAZE_BROWSER_CHANNEL || undefined });
   const context = await browser.newContext();
   const page = await context.newPage();
+  page.on("pageerror", error => diagnostics.pageErrors.push(error.name));
+  page.on("console", message => { if (message.type() === "error") diagnostics.consoleErrors++; });
+  page.on("requestfailed", request => {
+    const cause = request.failure()?.errorText ?? "unknown";
+    diagnostics.requestsFailed[cause] = (diagnostics.requestsFailed[cause] ?? 0) + 1;
+  });
+  page.on("response", response => {
+    if (response.status() < 400) return;
+    const path = new URL(response.url()).pathname.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, "{id}");
+    const key = `${response.status()} ${path}`;
+    diagnostics.errorResponses[key] = (diagnostics.errorResponses[key] ?? 0) + 1;
+  });
   const workspaces = [
     ["Overview", "Operations Overview"], ["Incidents", "Incidents"], ["Trace Explorer", "Trace Explorer"],
     ["Telemetry", "Telemetry"], ["Operational Memory", "Operational Memory"], ["Replay lab", "Replay lab"],
@@ -73,7 +90,7 @@ try {
       Math.abs(dimensions.contentGap) <= 1, `${label} does not fill the viewport: ${JSON.stringify(dimensions)}`);
     assert.equal(dimensions.nestedScroll, false, `${label} has a second vertical workspace scrollbar`);
   }
-  for (const [width, height] of [[320, 680], [390, 844], [768, 1024], [1280, 720], [1533, 730], [1917, 905], [1920, 1080]]) {
+  for (const [width, height] of [[320, 680], [390, 844], [768, 1024], [1280, 720], [1366, 768], [1440, 900], [1533, 730], [1917, 905], [1920, 1080]]) {
     await page.setViewportSize({ width, height });
     await page.goto(origin + "/#queue-health");
     const originalShell = await frame.elementHandle();
@@ -113,7 +130,8 @@ try {
       headers: { "X-Tenant-Id": "demo", "X-OpsBlaze-Token": operator },
     });
     assert.equal(response.status(), 200);
-    const admitted = (await response.json()).find(row => row.target_id === target);
+    const incidents = await response.json();
+    const admitted = incidents.find(row => row.target_id === target);
     assert.ok(admitted, "admission must reach the database");
     const snapshot = await context.request.get(origin + "/v1/incidents/" + admitted.id, {
       headers: { "X-Tenant-Id": "demo", "X-OpsBlaze-Token": operator },
@@ -285,7 +303,56 @@ try {
         assert.deepEqual(openFailures.map(v => [v.id, v.nodes.map(n => [n.target, n.failureSummary])]), [], `${width}px incident drawer`);
         await dismiss.press("Enter");
         await drawer.waitFor({ state: "hidden" });
-        await page.getByLabel("Search incidents").fill("");
+        await page.getByRole("button", { name: "Clear filters", exact: true }).press("Enter");
+        assert.equal(await page.getByLabel("Search incidents").inputValue(), "");
+        assert.equal(await page.getByLabel("Status", { exact: true }).inputValue(), "ACTIVE");
+      }
+      if (width === 1280 && link === "Trace Explorer") {
+        const citation = incidents.find(row => row.target_id === "citation-fixture");
+        assert.ok(citation);
+        await page.evaluate(id => { location.hash = "incident-evidence/" + id; }, citation.id);
+        const recordList = page.getByRole("button", { name: "List", exact: true });
+        await recordList.press("Enter");
+        assert.equal(await recordList.getAttribute("aria-pressed"), "true");
+        await page.getByRole("button", { name: "Graph", exact: true }).press("Enter");
+        const graph = page.getByRole("region", { name: "Durable lineage graph" });
+        await graph.getByRole("button", { name: /Inspect .* in graph/ }).first().press("Enter");
+        await page.getByRole("region", { name: "Source record", exact: true }).getByRole("heading", { name: /^Source record:/ }).waitFor();
+      }
+      if (width === 1280 && link === "Runbooks") {
+        await page.getByRole("region", { name: "Simulator procedures" }).getByRole("button").first().waitFor();
+        const runbookSearch = page.getByLabel("Search runbooks");
+        await runbookSearch.fill("not-a-runbook");
+        await page.getByText("No matching runbooks.").waitFor();
+        await runbookSearch.fill("");
+        await page.getByRole("region", { name: "Procedure detail" }).getByText("Independent approval", { exact: true }).waitFor();
+      }
+      if (width === 1280 && link === "Audit Logs") {
+        const search = page.getByLabel("Search loaded audit records");
+        const audit = page.getByRole("region", { name: "Audit records", exact: true });
+        const first = audit.getByRole("button").first();
+        await first.waitFor();
+        await first.press("Enter");
+        await page.getByRole("region", { name: "Audit event details" }).getByRole("link", { name: "Open incident trace" }).waitFor();
+        await search.fill("no-fixture-matches");
+        await page.getByText("No loaded audit records match this search.").waitFor();
+        await search.fill("");
+      }
+      if (width === 1280 && link === "Settings") {
+        await page.getByRole("region", { name: "Consent and privacy" }).getByText("Per-incident consent", { exact: true }).waitFor();
+        await page.getByRole("region", { name: "Release information" }).getByText("Simulator only", { exact: true }).waitFor();
+      }
+      if (width === 1280 && link === "Replay lab") {
+        await page.getByRole("button", { name: "Run paired replay", exact: true }).press("Enter");
+        await page.getByRole("region", { name: "Paired replay results" }).getByRole("row").nth(2).waitFor();
+        await page.getByRole("region", { name: "Replay experiments" }).getByRole("button").first().press("Enter");
+        await page.getByRole("region", { name: "Paired replay results" }).getByRole("row").nth(2).waitFor();
+      }
+      if (width === 1280 && evidenceDirectory) {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.evaluate(() => window.scrollTo({ top: 0 }));
+        await page.screenshot({ path: join(evidenceDirectory, `${link.toLowerCase().replaceAll(" ", "-")}.png`), animations: "disabled" });
+        await page.setViewportSize({ width, height: 900 });
       }
       assert.ok(await page.getByText(/Simulator recovery only/i).filter({ visible: true }).count(), title);
       await assertLayout(`${width}px ${title}`);
@@ -297,8 +364,10 @@ try {
       console.log(`${width}px ${title}: scope visible, reflow passed, zero serious/critical axe violations`);
     }
   }
+  assert.deepEqual(diagnostics.pageErrors, [], "packaged workbench page errors");
 } finally {
   await browser?.close();
+  if (evidenceDirectory) await writeFile(join(evidenceDirectory, "browser-diagnostics.json"), JSON.stringify(diagnostics, null, 2) + "\n");
   lines.close();
   server.stdin.end();
   const [code] = await exited;
