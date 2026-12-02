@@ -115,7 +115,7 @@ def rank_dependency_services(series, dependencies, **options):
 
 
 
-def rank_temporal_services(series, *, onset, persistence, threshold, relative_floor,
+def temporal_scores(series, *, onset, persistence, threshold, relative_floor,
                            window=60, horizon=30, floor=1e-6):
     """Experimental offline ranking of sustained deviations, not causal proof.
 
@@ -148,6 +148,11 @@ def rank_temporal_services(series, *, onset, persistence, threshold, relative_fl
         first = sustained[0][0]
         peak = max(score for _, score in sustained)
         ranked[name] = (peak / (1 + first / horizon), first)
+    return ranked
+
+
+def rank_temporal_services(series, **options):
+    ranked = temporal_scores(series, **options)
     return sorted(ranked, key=lambda name: (-ranked[name][0], ranked[name][1], name))
 
 

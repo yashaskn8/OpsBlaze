@@ -1,0 +1,58 @@
+import hashlib
+import json
+
+import pytest
+
+from backend.evaluation.rcaeval_blind import rank_case, run
+
+
+POLICY = {"window": 3, "horizon": 3, "persistence": 2,
+          "threshold": 2.0, "relative_floor": 0.01, "floor": 0.1}
+TASK = {"schema_version": 1, "case_id": "fixture-0001", "dataset": "fixture",
+        "inject_time": 3, "standard_window": {"start": 0, "end": 6},
+        "files": {"metrics": "metrics.csv"},
+        "candidate_indicators": ["api_latency", "db_cpu", "db_mem"]}
+RAW = b"time,api_latency-90,db_cpu,db_mem\n0,1,1,1\n1,1,1,1\n2,1,1,1\n3,1,5,1\n4,1,5,1\n5,1,5,1\n"
+
+
+def test_indicator_ranks_from_all_declared_series():
+    assert rank_case(TASK, RAW, POLICY) == (
+        ["db_cpu"], {"unusable_indicators": 0, "candidate_indicators": 3})
+
+
+def test_missing_grid_not_imputed():
+    with pytest.raises(ValueError, match="incomplete"):
+        rank_case(TASK, RAW.replace(b"4,1,5,1\n", b""), POLICY)
+
+
+def test_nonfinite_indicator_omitted_not_zero_filled():
+    ranks, coverage = rank_case(TASK, RAW.replace(b"4,1,5,1", b"4,1,5,nan"), POLICY)
+    assert ranks == ["db_cpu"]
+    assert coverage["unusable_indicators"] == 1
+
+
+def test_blind_run_retains_missing_case_and_refuses_overwrite(tmp_path):
+    root = tmp_path / "tasks"
+    case = root / "cases" / TASK["case_id"]
+    case.mkdir(parents=True)
+    (case / "task.json").write_text(json.dumps(TASK), encoding="utf-8")
+    (case / "metrics.csv").write_bytes(RAW)
+    manifest = {"schema_version": 1, "dataset": "fixture", "n_cases": 2,
+                "case_ids": [TASK["case_id"], "fixture-0002"]}
+    raw = json.dumps(manifest).encode()
+    (root / "manifest.json").write_bytes(raw)
+    (tmp_path / "fixture.answers.jsonl").write_text("not used", encoding="utf-8")
+    output = tmp_path / "predictions.jsonl"
+    digest = hashlib.sha256(raw).hexdigest()
+    run(root, output, digest, POLICY)
+    rows = [json.loads(line) for line in output.read_text().splitlines()]
+    assert [row["ranks"] for row in rows] == [["db_cpu"], []]
+    assert json.loads(rows[1]["reasoning"])["state"] == "UNUSABLE_CASE"
+    with pytest.raises(FileExistsError):
+        run(root, output, digest, POLICY)
+
+
+def test_bad_policy_rejected_before_task_reads(tmp_path):
+    with pytest.raises(ValueError, match="window or horizon"):
+        run(tmp_path, tmp_path / "out", "a" * 64, {**POLICY, "window": 10**12})
+    assert not (tmp_path / "out").exists()
