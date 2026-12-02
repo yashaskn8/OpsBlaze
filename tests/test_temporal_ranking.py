@@ -70,3 +70,37 @@ def test_paired_temporal_scoring_keeps_abstentions_in_denominator():
 def test_invalid_temporal_policy_rejected(policy):
     with pytest.raises(ValueError, match='invalid temporal ranking policy'):
         rank_temporal_services({'a': [1.] * 90}, onset=60, **policy)
+
+
+def test_temporal_cli_publishes_and_scores_paired_report(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import sys
+    from backend.evaluation.benchmark_runner import main
+
+    def pinned(name, value):
+        path = tmp_path / name
+        raw = json.dumps(value).encode()
+        path.write_bytes(raw)
+        return str(path), hashlib.sha256(raw).hexdigest()
+
+    cases, digest = pinned("cases.json", [
+        {"case_id": "case", "onset": 60, "series": {
+            "api": [1.] * 60 + [3.] * 30, "db": [1.] * 90}},
+    ])
+    prediction = tmp_path / "prediction.json"
+    monkeypatch.setattr(sys, "argv", ["benchmark", "rank-temporal",
+        "--input", cases, "--input-sha256", digest, "--output", str(prediction),
+        "--persistence", "3", "--threshold", "6", "--relative-floor", "0.01"])
+    main()
+    report = json.loads(prediction.read_text())
+    assert report["policy"] == POLICY
+    assert report["temporal"] == {"case": ["api"]}
+    labels, label_digest = pinned("labels.json", {"case": "api"})
+    output = tmp_path / "score.json"
+    monkeypatch.setattr(sys, "argv", ["benchmark", "compare-temporal",
+        "--input", str(prediction), "--input-sha256",
+        hashlib.sha256(prediction.read_bytes()).hexdigest(),
+        "--labels", labels, "--labels-sha256", label_digest, "--output", str(output)])
+    main()
+    assert json.loads(output.read_text())["temporal"]["top_1"] == 1

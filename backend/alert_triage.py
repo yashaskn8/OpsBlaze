@@ -239,7 +239,12 @@ def write_report(path, result):
             stream.write("\n")
             stream.flush()
             os.fsync(stream.fileno())
-        os.link(temp, path)
+        if os.name == "nt":
+            # Windows rename fails when the destination exists. Unlike
+            # hard links, it also works on filesystems without link support.
+            os.rename(temp, path)
+        else:
+            os.link(temp, path)
     finally:
         if temp is not None:
             temp.unlink(missing_ok=True)
