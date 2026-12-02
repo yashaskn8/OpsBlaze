@@ -8,7 +8,7 @@ import io
 import json
 from pathlib import Path
 
-from backend.evaluation.telemetry_benchmark import MAX_SAMPLES, anomaly_metrics, rank_dependency_services, rank_metrics, rank_services
+from backend.evaluation.telemetry_benchmark import MAX_SAMPLES, anomaly_metrics, rank_dependency_services, rank_metrics, rank_services, rank_temporal_services
 
 MAX_BYTES = 32 * 1024 * 1024
 MAX_CASES = 1000
@@ -58,10 +58,12 @@ def nab_point_metrics(csv_bytes, labels, series_id, **detector):
             'warmup_labeled_points': sum(stamp in marked_set for stamp in stamps[:result['warmup']])}
 
 
-def rank_cases(cases, *, graph=False):
+def rank_cases(cases, *, graph=False, temporal=False):
     """Normalized aligned per-service numeric series; no labels accepted."""
     if not isinstance(cases, list) or not 1 <= len(cases) <= MAX_CASES:
         raise ValueError('invalid case count')
+    if graph and temporal:
+        raise ValueError('choose one ranking mode')
     predictions = {}
     required = {'case_id', 'onset', 'series'} | ({'dependencies'} if graph else set())
     for case in cases:
@@ -72,6 +74,8 @@ def rank_cases(cases, *, graph=False):
             raise ValueError('invalid or duplicate case identifier')
         if graph:
             predictions[key] = rank_dependency_services(case['series'], case['dependencies'], onset=case['onset'])
+        elif temporal:
+            predictions[key] = rank_temporal_services(case['series'], onset=case['onset'])
         else:
             predictions[key] = rank_services(case['series'], onset=case['onset'])
     if graph:
@@ -94,7 +98,7 @@ def compare_rankings(labels, predictions):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('mode', choices=('nab', 'rank', 'score', 'rank-graph', 'compare'))
+    parser.add_argument('mode', choices=('nab', 'rank', 'score', 'rank-graph', 'rank-temporal', 'compare'))
     parser.add_argument('--input', required=True)
     parser.add_argument('--input-sha256', required=True)
     parser.add_argument('--labels')
@@ -103,10 +107,11 @@ def main():
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
     raw = read_pinned(args.input, args.input_sha256)
-    if args.mode in ('rank', 'rank-graph'):
+    if args.mode in ('rank', 'rank-graph', 'rank-temporal'):
         if args.labels or args.labels_sha256 or args.series_id:
             parser.error('rank must not receive labels')
-        report = rank_cases(parse_json(raw), graph=args.mode == 'rank-graph')
+        report = rank_cases(parse_json(raw), graph=args.mode == 'rank-graph',
+                            temporal=args.mode == 'rank-temporal')
     else:
         if not args.labels or not args.labels_sha256:
             parser.error('scoring requires separately pinned labels')

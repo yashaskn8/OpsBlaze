@@ -115,6 +115,36 @@ def rank_dependency_services(series, dependencies, **options):
 
 
 
+def rank_temporal_services(series, *, onset, window=60, horizon=30, floor=1e-6):
+    """Experimental offline ranking of sustained deviations, not causal proof.
+
+    Preserve the frozen peak-deviation baseline. Require three consecutive
+    anomalous samples; use a relative noise floor to avoid tiny changes on
+    constant, large-magnitude counters overwhelming the evidence. Earlier
+    sustained changes receive a bounded preference within the same horizon.
+    """
+    service_scores(series, onset=onset, window=window, horizon=horizon, floor=floor)
+    if horizon < 3:
+        raise ValueError("temporal ranking requires at least three post-onset samples")
+    if len({len(values) for values in series.values()}) != 1:
+        raise ValueError("temporal ranking requires equal-length series")
+    ranked = {}
+    for name, values in series.items():
+        baseline = values[onset - window:onset]
+        center = median(baseline)
+        scale = max(1.4826 * median(abs(v - center) for v in baseline),
+                    0.01 * median(abs(v) for v in baseline), floor)
+        deviations = [abs(v - center) / scale for v in values[onset:onset + horizon]]
+        sustained = [(i, min(deviations[i:i + 3]))
+                     for i in range(horizon - 2) if min(deviations[i:i + 3]) >= 6]
+        if not sustained:
+            continue
+        first = sustained[0][0]
+        peak = max(score for _, score in sustained)
+        ranked[name] = (peak / (1 + first / horizon), first)
+    return sorted(ranked, key=lambda name: (-ranked[name][0], ranked[name][1], name))
+
+
 def rank_metrics(oracle, predictions):
     """Exact case coverage, one independently supplied root service per case."""
     if (not isinstance(oracle, dict) or not isinstance(predictions, dict)
