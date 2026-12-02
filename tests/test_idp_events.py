@@ -5,7 +5,7 @@ An actual external identity provider still needs integration certification.
 """
 
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import jwt
@@ -18,7 +18,10 @@ import backend.auth as auth
 from backend.api import app
 from backend.database import get_session
 from backend.models import (
-    ApprovalGrant, IdentityProviderEvent, IncidentPlan, RevokedIdentity,
+    ApprovalGrant,
+    IdentityProviderEvent,
+    IncidentPlan,
+    RevokedIdentity,
 )
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
@@ -135,7 +138,7 @@ async def test_idp_revocation_is_idempotent_and_revokes_pending_grant(
                 scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
                 state="APPROVED", version=1,
                 reason="trusted independent simulator reviewer",
-                expires_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+                expires_at=datetime.now(UTC) + timedelta(minutes=5),
             ))
     accepted = await client.post("/v1/security/idp-events", headers=headers(token))
     assert accepted.status_code == 202, accepted.text

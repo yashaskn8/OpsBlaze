@@ -9,13 +9,21 @@ import hashlib
 import io
 import json
 import math
-from pathlib import Path
 import re
 import time
+from pathlib import Path
 
-from backend.evaluation.benchmark_runner import MAX_BYTES, MAX_CASES, parse_json, read_pinned
+from backend.evaluation.benchmark_runner import (
+    MAX_BYTES,
+    MAX_CASES,
+    parse_json,
+    read_pinned,
+)
 from backend.evaluation.telemetry_benchmark import (
-    MAX_SAMPLES, finite, sustained_shift_indicator_score, temporal_scores,
+    MAX_SAMPLES,
+    finite,
+    sustained_shift_indicator_score,
+    temporal_scores,
 )
 
 MAX_INDICATORS = 2048

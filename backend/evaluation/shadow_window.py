@@ -2,12 +2,12 @@
 
 import argparse
 import asyncio
-from datetime import datetime, timezone
 import json
 import os
 import re
 import sys
 import time
+from datetime import UTC, datetime
 
 from sqlalchemy import JSON, String, text
 from sqlalchemy.engine import make_url
@@ -16,8 +16,14 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from backend.evaluation.model_manifest import verify_files
 from backend.evaluation.shadow_ml import MAX_BATCH, read_json, validate_artifact
 from backend.evaluation.shadow_route_audit import (
-    MAX_TIMESTAMP, ROUTER_VERSION, WINDOW_SECONDS, audit_records, publish_trace, validate_window_bounds,
+    MAX_TIMESTAMP,
+    ROUTER_VERSION,
+    WINDOW_SECONDS,
+    audit_records,
+    publish_trace,
+    validate_window_bounds,
 )
+
 SETTLE_SECONDS = 120
 MAX_REPLAY_AGE_SECONDS = 24 * WINDOW_SECONDS
 
@@ -40,8 +46,8 @@ def query_parameters(tenant, limit, start, end):
     if type(limit) is not int or not 1 <= limit <= MAX_BATCH:
         raise ValueError('invalid audit limit')
     validate_window_bounds(start, end)
-    return {'tenant': tenant, 'version': ROUTER_VERSION, 'start': datetime.fromtimestamp(start, timezone.utc),
-            'end': datetime.fromtimestamp(end, timezone.utc), 'limit': limit + 1}
+    return {'tenant': tenant, 'version': ROUTER_VERSION, 'start': datetime.fromtimestamp(start, UTC),
+            'end': datetime.fromtimestamp(end, UTC), 'limit': limit + 1}
 
 
 QUERY = text('''SELECT route, context_features FROM public.route_decision

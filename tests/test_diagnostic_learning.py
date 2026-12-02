@@ -1,6 +1,13 @@
 import pytest
 
-from backend.evaluation.diagnostic_learning import Case, SIGNALS, compare, corpus, fit, investigate
+from backend.evaluation.diagnostic_learning import (
+    SIGNALS,
+    Case,
+    compare,
+    corpus,
+    fit,
+    investigate,
+)
 
 
 def test_learned_probe_selection_on_separate_developer_cases():

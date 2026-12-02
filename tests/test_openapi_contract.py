@@ -1,11 +1,12 @@
 """OpenAPI schema, fail-closed auth, and HTTP security header contract tests."""
 
 from collections.abc import AsyncIterator
+from datetime import UTC
 from uuid import uuid4
 
+import pytest
 from fastapi.routing import APIRoute
 from httpx import ASGITransport, AsyncClient
-import pytest
 
 from backend.api import app
 from backend.database import get_session
@@ -153,11 +154,13 @@ def test_browser_policy_allows_only_the_configured_https_issuer_origin():
 
 @pytest.mark.asyncio
 async def test_incident_command_metrics_and_isolation(contract_client, sessions_fixture):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
+
     from sqlalchemy import update
+
     from backend.models import Incident
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     async with sessions_fixture() as session:
         first = await admit_incident(session, "command-t", "command-1", IncidentCreate(target_id="db%primary"))
         first_id = first.id
@@ -221,10 +224,11 @@ async def test_incident_command_metrics_and_isolation(contract_client, sessions_
 
 @pytest.mark.asyncio
 async def test_governance_read_models_are_scoped_and_bounded(contract_client, sessions_fixture):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
+
     from backend.models import IncidentCoordination, MonitoringSource, UIEvent
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     async with sessions_fixture() as session:
         first = await admit_incident(session, "gov-t", "gov-1", IncidentCreate(target_id="checkout"))
         local_id = first.id

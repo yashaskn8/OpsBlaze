@@ -7,8 +7,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.evidence_reporting import record_evidence_access
 from backend.handoff import DEFAULT_HANDOFF_STEPS
-from backend.lineage_refs import MAX_EVIDENCE_REFS, bounded_evidence_refs, reference_uuid
-from backend.models import DecisionAssessment, EffectReceipt, Evidence, HypothesisStep, ModelAdvisory
+from backend.lineage_refs import (
+    MAX_EVIDENCE_REFS,
+    bounded_evidence_refs,
+    reference_uuid,
+)
+from backend.models import (
+    DecisionAssessment,
+    EffectReceipt,
+    Evidence,
+    HypothesisStep,
+    ModelAdvisory,
+)
 from backend.outcomes import recorded_recovery_timing
 from backend.probes.gateway import evidence_display
 from backend.schemas import IncidentView

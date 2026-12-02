@@ -1,12 +1,18 @@
 
 import hashlib
+from datetime import UTC
 from uuid import UUID, uuid4
 
 import pytest
 
 from backend.experiences import (
-    ConsentConflict, capture_capsule, export_privacy_page, list_capsules,
-    quarantine_capsule, read_capsules_page, set_consent,
+    ConsentConflict,
+    capture_capsule,
+    export_privacy_page,
+    list_capsules,
+    quarantine_capsule,
+    read_capsules_page,
+    set_consent,
 )
 from backend.models import ExperienceCapsule, OutcomeRevision
 from backend.schemas import IncidentCreate
@@ -382,6 +388,7 @@ async def test_redteam_experience_cursor_pages_skip_forged_rows_without_stalling
 @pytest.mark.asyncio
 async def test_redteam_experiences_http_cursor_and_tenant_scope(sessions_fixture):
     from httpx import ASGITransport, AsyncClient
+
     from backend.api import app
     from backend.database import get_session
     from backend.settings import Settings, get_settings
@@ -425,7 +432,8 @@ async def test_redteam_capsule_evidence_integrity_blocks_poisoned_memory(
     sessions_fixture,
 ):
     """A valid source must not cite another incident's evidence or a forged hash."""
-    from datetime import datetime, timezone
+    from datetime import datetime
+
     from backend.memory.lessons import valid_source
     from backend.models import Evidence
 
@@ -461,7 +469,7 @@ async def test_redteam_capsule_evidence_integrity_blocks_poisoned_memory(
                 id=proof_id, tenant_id="alpha", incident_id=second.id,
                 target_id="payments", source="simulator.health",
                 source_version="simulator-v1", target_version=1,
-                observed_at=datetime.now(timezone.utc),
+                observed_at=datetime.now(UTC),
                 sha256=hashlib.sha256(excerpt.encode()).hexdigest(),
                 redacted_excerpt=excerpt, classification="INTERNAL",
                 validity="VALID",

@@ -12,8 +12,14 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.models import (
-    EvaluationManifest, ExperienceCapsule, FailureCase, FailureCluster,
-    ImprovementCandidate, OperationalLesson, PolicyBundle, PolicyRollout,
+    EvaluationManifest,
+    ExperienceCapsule,
+    FailureCase,
+    FailureCluster,
+    ImprovementCandidate,
+    OperationalLesson,
+    PolicyBundle,
+    PolicyRollout,
 )
 
 

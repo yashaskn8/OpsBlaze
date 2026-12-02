@@ -4,8 +4,8 @@ All tokens are synthetic RSA-signed fixtures; no external IdP is contacted.
 """
 
 import time
-from datetime import datetime, timedelta, timezone
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import jwt
@@ -17,7 +17,6 @@ from backend.api import app
 from backend.auth import configured_identity, verify_bearer
 from backend.database import get_session
 from backend.settings import Settings, get_settings
-
 
 ISSUER = "https://idp.example.test/"
 AUDIENCE = "opsblaze-api"
@@ -270,8 +269,9 @@ async def test_verified_tenant_role_and_admission_actor(signer, production_clien
     assert (
         await production_client.get("/v1/incidents", headers=operator)
     ).status_code == 200
-    from backend.models import Incident
     from uuid import UUID
+
+    from backend.models import Incident
 
     async with sessions_fixture() as session:
         row = await session.get(Incident, UUID(incident_id))
@@ -385,13 +385,18 @@ async def test_authenticated_identity_returns_verified_roles_without_raw_sub(
 async def test_security_admin_revokes_identity_and_all_its_pending_grants(
     signer, production_client, sessions_fixture,
 ):
+    from uuid import uuid4
+
+    from sqlalchemy import select
+
     from backend.models import (
-        ApprovalGrant, ApprovalRevocation, IncidentPlan, RevokedIdentity,
+        ApprovalGrant,
+        ApprovalRevocation,
+        IncidentPlan,
+        RevokedIdentity,
     )
     from backend.schemas import IncidentCreate
     from backend.services import admit_incident
-    from sqlalchemy import select
-    from uuid import uuid4
 
     tenant = "alpha"
     reviewer_token = signer(subject="reviewer-to-revoke", roles=("reviewer",))
@@ -421,7 +426,7 @@ async def test_security_admin_revokes_identity_and_all_its_pending_grants(
                 scope="SIMULATOR_MARK_HEALTHY",
                 decision="APPROVE", state="APPROVED",
                 reason="approved isolated simulator fixture",
-                version=1, expires_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+                version=1, expires_at=datetime.now(UTC) + timedelta(minutes=5),
             ))
 
     route = f"/v1/security/identities/{reviewer_id}/revoke"
@@ -663,7 +668,7 @@ async def test_redteam_projection_dead_letters_require_tenant_and_operator_for_r
                 incident_id=incident.id, kind="PROJECT_EXPERIENCE",
                 payload={"outcome_id": "private malformed source"},
                 attempt=5, dead_letter_code="RETRY_EXHAUSTED",
-                dead_lettered_at=datetime.now(timezone.utc),
+                dead_lettered_at=datetime.now(UTC),
             )
             session.add(item)
             await session.flush()
@@ -750,8 +755,8 @@ async def test_redteam_redrive_requires_prior_operator_review_and_independent_ad
             source = OutboxEntry(
                 incident_id=incident.id, kind="PROJECT_EXPERIENCE",
                 payload={"outcome_id": str(outcome_id)}, attempt=5,
-                created_at=datetime.now(timezone.utc),
-                dead_lettered_at=datetime.now(timezone.utc),
+                created_at=datetime.now(UTC),
+                dead_lettered_at=datetime.now(UTC),
                 dead_letter_code="RETRY_EXHAUSTED",
             )
             session.add(source)

@@ -1,24 +1,32 @@
 
 """E2: append-only independent simulator witness and bounded operator disputes."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from backend.adapters.simulator import SimulatorAdapter, observed_healthy_at_version, utc
-from backend.models import (
-    EffectReceipt, Incident, OutboxEntry, OutcomeRevision, PolicyAssignment, UIEvent,
+from backend.adapters.simulator import (
+    SimulatorAdapter,
+    observed_healthy_at_version,
+    utc,
 )
 from backend.learning.invalidation import invalidate_outcome_dependents
-from backend.telemetry import trace_operation
 from backend.lineage_projection import replace_record_edges
+from backend.models import (
+    EffectReceipt,
+    Incident,
+    OutboxEntry,
+    OutcomeRevision,
+    PolicyAssignment,
+    UIEvent,
+)
+from backend.settings import get_settings
+from backend.telemetry import trace_operation
 from backend.trace_identity import recorded_span_ids
 from backend.trace_refs import admission_parent, store_trace_ref
-from backend.settings import get_settings
 from backend.workflows.activity_timing import schedule_to_start_ms
-
 
 ADJUDICATION_RULE_VERSION = "adjudication-v1"
 
@@ -152,7 +160,7 @@ async def adjudicate_simulator(
                     return previous.label
             assignment = await session.get(PolicyAssignment, (tenant_id, incident_id))
             next_revision = 1 if previous is None else previous.revision + 1
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             obs_entry = {
                 "source": "SIMULATOR_WITNESS",
                 "observed_version": observed_version,
@@ -230,7 +238,7 @@ async def record_delayed_observation(
         if isinstance(observation, tuple) and len(observation) == 2 and type(observation[0]) is int
         else None
     )
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     obs_entry = {
         "source": "SIMULATOR_DELAYED_WITNESS",
         "observed_version": observed_version,

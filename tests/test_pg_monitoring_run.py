@@ -7,12 +7,12 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker
+from test_monitoring_projection import fixture
 
 from backend.models import MonitoringObservation, MonitoringRun, MonitoringSource
 from backend.monitoring_database import monitoring_engine, verify_ingest_role
 from backend.monitoring_projection import snapshot_digest
 from backend.monitoring_run_store import lookup_run, publish_run
-from test_monitoring_projection import fixture
 
 pytestmark = [pytest.mark.integration, pytest.mark.pg_e2e, pytest.mark.asyncio]
 

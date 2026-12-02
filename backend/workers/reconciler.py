@@ -8,7 +8,7 @@ import argparse
 import asyncio
 import json
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import select
@@ -43,7 +43,7 @@ async def compare_temporal_projection(
 ) -> list[dict]:
     if stale_seconds < 1 or not 1 <= limit <= 100:
         raise ValueError("scan bounds must be positive and limited")
-    cutoff = datetime.now(timezone.utc) - timedelta(seconds=stale_seconds)
+    cutoff = datetime.now(UTC) - timedelta(seconds=stale_seconds)
     async with sessions() as session:
         rows = (await session.execute(
             select(Incident.tenant_id, Incident.id, Incident.status_projection)

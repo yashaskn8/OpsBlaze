@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 """Native PostgreSQL + Temporal vertical slice; no Docker, no production effects."""
 
@@ -10,8 +10,8 @@ from httpx import ASGITransport, AsyncClient
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
 
-from backend.api import app
 from backend.adapters.conformance import execute_suite
+from backend.api import app
 from backend.database import get_session_maker
 from backend.settings import get_settings
 from backend.workers.dispatcher import dispatch_once
@@ -32,6 +32,7 @@ async def test_native_handoff_completes_waiting_workflow_and_retries_safely(nati
     from uuid import UUID
 
     from sqlalchemy import select
+
     from backend.database import get_session
     from backend.models import OutboxEntry
     from backend.workers.dispatcher import deliver_intent, workflow_id
@@ -139,8 +140,9 @@ async def test_postgres_temporal_simulator_recovery() -> None:
                         await asyncio.sleep(0.1)
                     # Include only workflow status/event types; no raw
                     # activity payloads, incident evidence or secrets.
-                    from backend.workers.dispatcher import workflow_id
                     from uuid import UUID
+
+                    from backend.workers.dispatcher import workflow_id
 
                     handle = env.client.get_workflow_handle(
                         workflow_id("demo", UUID(incident_id))
@@ -217,7 +219,13 @@ async def test_parallel_postgres_admission_is_one_logical_incident() -> None:
     from sqlalchemy import func, select
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-    from backend.models import AdmissionUsage, Incident, OutboxEntry, PolicyAssignment, UIEvent
+    from backend.models import (
+        AdmissionUsage,
+        Incident,
+        OutboxEntry,
+        PolicyAssignment,
+        UIEvent,
+    )
     from backend.schemas import IncidentCreate
     from backend.services import admit_incident
 
@@ -322,7 +330,8 @@ async def test_parallel_target_reservations_are_epoch_fenced() -> None:
 
     from backend.adapters.simulator import SimulatorAdapter, StaleFence
     from backend.effects.reservations import (
-        ReservationBusy, reserve_simulator_target,
+        ReservationBusy,
+        reserve_simulator_target,
     )
     from backend.models import ResourceEpoch, ResourceReservation, SimulatorTarget
     from backend.schemas import IncidentCreate
@@ -381,7 +390,7 @@ async def test_parallel_target_reservations_are_epoch_fenced() -> None:
                     ResourceReservation, (tenant, target_id), with_for_update=True
                 )
                 reservation.expires_at = (
-                    datetime.now(timezone.utc) - timedelta(seconds=1)
+                    datetime.now(UTC) - timedelta(seconds=1)
                 )
 
         successor = (winner_index + 1) % len(ids)
@@ -407,7 +416,10 @@ async def test_postgres_approval_revoke_and_dispatch_race_is_serialized(monkeypa
 
     from backend.effects.gateway import EffectConflict, set_state
     from backend.models import (
-        ApprovalGrant, ApprovalRevocation, EffectReceipt, IncidentPlan,
+        ApprovalGrant,
+        ApprovalRevocation,
+        EffectReceipt,
+        IncidentPlan,
     )
     from backend.plans import PlanConflict, revoke_approval
     from backend.schemas import IncidentCreate
@@ -452,7 +464,7 @@ async def test_postgres_approval_revoke_and_dispatch_race_is_serialized(monkeypa
                     scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
                     state="APPROVED", reason="reviewed exact fixture",
                     version=1,
-                    expires_at=datetime.now(timezone.utc) + timedelta(minutes=2),
+                    expires_at=datetime.now(UTC) + timedelta(minutes=2),
                 ))
                 session.add(EffectReceipt(
                     id=receipt_id, tenant_id=tenant_id,
@@ -515,10 +527,16 @@ async def test_parallel_outcome_witnesses_and_disputes_serialize_by_incident() -
     from backend.effects.gateway import execute_simulator_effect
     from backend.effects.reservations import reserve_simulator_target
     from backend.models import (
-        EffectReceipt, OutcomeRevision, ResourceEpoch, SimulatorTarget, UIEvent,
+        EffectReceipt,
+        OutcomeRevision,
+        ResourceEpoch,
+        SimulatorTarget,
+        UIEvent,
     )
     from backend.outcomes import (
-        OutcomeConflict, adjudicate_simulator, dispute_outcome,
+        OutcomeConflict,
+        adjudicate_simulator,
+        dispute_outcome,
     )
     from backend.schemas import IncidentCreate
     from backend.services import admit_incident
@@ -620,7 +638,10 @@ async def test_capture_cannot_remain_eligible_when_outcome_disputed_concurrently
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
     from backend.experiences import (
-        ConsentConflict, capture_capsule, list_capsules, set_consent,
+        ConsentConflict,
+        capture_capsule,
+        list_capsules,
+        set_consent,
     )
     from backend.models import ExperienceCapsule, OutcomeRevision
     from backend.outcomes import dispute_outcome
@@ -689,7 +710,10 @@ async def test_security_revocation_serializes_with_new_reviewer_grant(monkeypatc
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
     from backend.models import (
-        ApprovalGrant, Incident, IncidentPlan, RevokedIdentity,
+        ApprovalGrant,
+        Incident,
+        IncidentPlan,
+        RevokedIdentity,
     )
     from backend.plans import PlanConflict, decide_plan
     from backend.schemas import IncidentCreate
@@ -836,10 +860,15 @@ async def test_failure_review_serializes_with_outcome_dispute():
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
     from backend.learning.failures import (
-        FailureConflict, record_case, review_classification,
+        FailureConflict,
+        record_case,
+        review_classification,
     )
     from backend.models import (
-        EffectReceipt, FailureCase, FailureCluster, OutcomeRevision,
+        EffectReceipt,
+        FailureCase,
+        FailureCluster,
+        OutcomeRevision,
     )
     from backend.outcomes import dispute_outcome
     from backend.schemas import IncidentCreate
@@ -943,7 +972,7 @@ async def test_parallel_dispatchers_do_not_reorder_same_incident_signals():
                     )
                 )).all()
                 for row in starts:
-                    row.delivered_at = datetime.now(timezone.utc)
+                    row.delivered_at = datetime.now(UTC)
                 first_signal = OutboxEntry(
                     incident_id=first.id, kind="ACKNOWLEDGE_REVIEW",
                 )
@@ -971,7 +1000,7 @@ async def test_parallel_dispatchers_do_not_reorder_same_incident_signals():
         async with sessions() as session:
             async with session.begin():
                 (await session.get(OutboxEntry, first_id)).delivered_at = (
-                    datetime.now(timezone.utc)
+                    datetime.now(UTC)
                 )
         new_claim = await claim_intent(sessions, tenant)
         assert new_claim is not None and new_claim[0] == second_id
@@ -1005,7 +1034,7 @@ async def test_parallel_effect_preparation_creates_one_immutable_receipt():
             tenant_id=tenant, incident_id=incident.id,
             target_id="checkout", action_digest="b" * 64,
             fence=1, expected_version=1,
-            expires_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+            expires_at=datetime.now(UTC) + timedelta(minutes=5),
         )
         ids = await asyncio.gather(*(
             prepare_receipt(sessions, permit) for _ in range(10)
@@ -1049,7 +1078,10 @@ async def test_postgres_racing_sent_checkpoint_only_calls_adapter_once(monkeypat
     from backend.effects import gateway
     from backend.effects.reservations import reserve_simulator_target
     from backend.models import (
-        EffectReceipt, ResourceEpoch, SimulatorAppliedEffect, SimulatorTarget,
+        EffectReceipt,
+        ResourceEpoch,
+        SimulatorAppliedEffect,
+        SimulatorTarget,
     )
     from backend.schemas import IncidentCreate
     from backend.services import admit_incident
@@ -1254,8 +1286,11 @@ async def test_idp_event_replay_concurrency_revokes_once_without_duplicated_audi
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
     from backend.models import (
-        ApprovalGrant, ApprovalRevocation, IdentityProviderEvent,
-        IncidentPlan, RevokedIdentity,
+        ApprovalGrant,
+        ApprovalRevocation,
+        IdentityProviderEvent,
+        IncidentPlan,
+        RevokedIdentity,
     )
     from backend.schemas import IncidentCreate
     from backend.security.revocation import revoke_identity
@@ -1290,7 +1325,7 @@ async def test_idp_event_replay_concurrency_revokes_once_without_duplicated_audi
                     scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
                     state="APPROVED", version=1,
                     reason="approved local concurrency fixture",
-                    expires_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+                    expires_at=datetime.now(UTC) + timedelta(minutes=5),
                 ))
 
         async def deliver_same_event():

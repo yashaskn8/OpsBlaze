@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -12,7 +12,7 @@ from backend.operational_governance import audit_page
 @pytest.mark.asyncio
 async def test_native_audit_pages_keep_scope_and_exact_tie_order(native_sessions_fixture):
     tenant = "audit-paging-" + uuid4().hex[:12]
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     incident_id = uuid4()
     actor = "oidc:" + "1" * 32
     async with native_sessions_fixture.begin() as session:

@@ -5,20 +5,25 @@ import logging
 from contextlib import suppress
 
 from temporalio.exceptions import ApplicationError, CancelledError
-from temporalio.worker import ActivityInboundInterceptor, ExecuteActivityInput, Interceptor, Worker
+from temporalio.worker import (
+    ActivityInboundInterceptor,
+    ExecuteActivityInput,
+    Interceptor,
+    Worker,
+)
 
 from backend.settings import get_settings
 from backend.telemetry import initialize_tracing
 from backend.temporal_connection import connect_temporal
+from backend.workers.heartbeat import heartbeat_loop
 from backend.workflows.activities import (
-    inspect_incident_read_only,
     apply_approved_simulator_plan,
-    select_incident_route,
+    inspect_incident_read_only,
     project_incident_status,
     run_manual_investigation,
+    select_incident_route,
 )
 from backend.workflows.incident import IncidentWorkflow, ManualInvestigationWorkflow
-from backend.workers.heartbeat import heartbeat_loop
 
 
 class _RedactedActivity(ActivityInboundInterceptor):

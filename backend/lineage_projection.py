@@ -5,12 +5,25 @@ from uuid import UUID
 from sqlalchemy import and_, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.lineage_projection_refs import EDGE_SPECS, evidence_candidates, projection_status
 from backend.effect_lineage import EFFECT_RELATIONS, effect_relationships
+from backend.lineage_projection_refs import (
+    EDGE_SPECS,
+    evidence_candidates,
+    projection_status,
+)
 from backend.lineage_refs import MAX_EVIDENCE_REFS
 from backend.models import (
-    ApprovalGrant, EffectReceipt, Evidence, ExperienceCapsule, FailureCase,
-    HypothesisStep, Incident, IncidentPlan, LineageEdge, OperationalLesson, OutcomeRevision,
+    ApprovalGrant,
+    EffectReceipt,
+    Evidence,
+    ExperienceCapsule,
+    FailureCase,
+    HypothesisStep,
+    Incident,
+    IncidentPlan,
+    LineageEdge,
+    OperationalLesson,
+    OutcomeRevision,
 )
 
 SOURCE_MODELS = {

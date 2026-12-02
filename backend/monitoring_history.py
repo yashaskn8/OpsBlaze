@@ -6,9 +6,9 @@ import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 
 import httpx
 
@@ -103,8 +103,9 @@ async def run(args):
 
 
 def main():
-    from backend.alert_triage import write_report
     from sqlalchemy.exc import SQLAlchemyError
+
+    from backend.alert_triage import write_report
 
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("config", "tenant", "service", "signal", "output"):

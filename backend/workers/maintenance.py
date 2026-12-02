@@ -6,7 +6,7 @@ scheduled run. Incident/effect/approval/outcome audit rows are not deleted.
 
 import asyncio
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -15,10 +15,12 @@ from backend.settings import Settings, get_settings
 from backend.telemetry import initialize_tracing
 from backend.workers.budget_retention import prune_budget_windows
 from backend.workers.event_retention import purge_ui_events
-from backend.workers.retention import (
-    expire_capsules, expire_evidence_payloads, scrub_revoked_tenant_capsules,
-)
 from backend.workers.heartbeat import prune_worker_host_presence
+from backend.workers.retention import (
+    expire_capsules,
+    expire_evidence_payloads,
+    scrub_revoked_tenant_capsules,
+)
 
 
 async def run_maintenance(
@@ -27,7 +29,7 @@ async def run_maintenance(
     now: datetime | None = None,
     max_batches: int = 20,
 ) -> dict[str, int]:
-    today = now or datetime.now(timezone.utc)
+    today = now or datetime.now(UTC)
     if today.tzinfo is None:
         raise ValueError("maintenance time must include timezone")
     if not 1 <= max_batches <= 100:

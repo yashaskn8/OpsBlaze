@@ -1,12 +1,17 @@
 import asyncio
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from backend.operational_review import collect_evidence, main, parse_value, validate_config
+from backend.operational_review import (
+    collect_evidence,
+    main,
+    parse_value,
+    validate_config,
+)
 from backend.prometheus_alerts import latest_snapshot
 
 

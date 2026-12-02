@@ -1,7 +1,7 @@
 """Read-only incident command-center projections; no transition authority."""
-from datetime import datetime, timedelta, timezone
 import hashlib
 import json
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import and_, case, func, or_, select, text, tuple_
@@ -9,9 +9,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from backend.adapters.simulator import utc
-from backend.incident_coordination import latest_coordination_revision, project_coordination
+from backend.incident_coordination import (
+    latest_coordination_revision,
+    project_coordination,
+)
 from backend.lifecycle import ACTIVE_STATES, TERMINAL_STATES
-from backend.models import Evidence, Incident, IncidentCoordination, IncidentPlan, TraceRef, UIEvent, UIEventWatermark
+from backend.models import (
+    Evidence,
+    Incident,
+    IncidentCoordination,
+    IncidentPlan,
+    TraceRef,
+    UIEvent,
+    UIEventWatermark,
+)
 
 WINDOWS = {"1h": timedelta(hours=1), "24h": timedelta(days=1), "7d": timedelta(days=7)}
 STATES = (*ACTIVE_STATES, *TERMINAL_STATES)
@@ -38,12 +49,12 @@ async def incident_register(session: AsyncSession, tenant: str, *, window="24h",
         raise ValueError("invalid coordination filter")
     if type(limit) is not int or not 1 <= limit <= 50 or not isinstance(query, str) or len(query) > 256:
         raise ValueError("invalid incident query")
-    observed = now or datetime.now(timezone.utc)
+    observed = now or datetime.now(UTC)
     if observed.utcoffset() is None:
         raise ValueError("timezone required")
     filter_scope = hashlib.sha256(json.dumps([tenant, window, status, query, severity, owner, limit],
                                              separators=(",", ":")).encode()).hexdigest()
-    cutoff, boundary = observed.astimezone(timezone.utc), None
+    cutoff, boundary = observed.astimezone(UTC), None
     if cursor is not None:
         if not isinstance(cursor, str) or len(cursor) > 150:
             raise ValueError("invalid incident cursor")
@@ -127,7 +138,7 @@ async def incident_register(session: AsyncSession, tenant: str, *, window="24h",
 
 async def incident_command_detail(session: AsyncSession, tenant: str, incident_id: UUID, *, now=None):
     """Expose only scoped event metadata and evidence counts, not raw payloads."""
-    observed = now or datetime.now(timezone.utc)
+    observed = now or datetime.now(UTC)
     await _read_snapshot(session)
     incident = await session.scalar(select(Incident).where(
         Incident.tenant_id == tenant, Incident.id == incident_id))

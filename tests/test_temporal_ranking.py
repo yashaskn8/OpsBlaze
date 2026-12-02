@@ -76,6 +76,7 @@ def test_temporal_cli_publishes_and_scores_paired_report(tmp_path, monkeypatch):
     import hashlib
     import json
     import sys
+
     from backend.evaluation.benchmark_runner import main
 
     def pinned(name, value):

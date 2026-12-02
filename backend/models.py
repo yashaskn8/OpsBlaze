@@ -2,10 +2,11 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     Boolean,
-    DateTime,
     CheckConstraint,
+    DateTime,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
@@ -15,7 +16,6 @@ from sqlalchemy import (
     Uuid,
     func,
     text,
-    JSON,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 

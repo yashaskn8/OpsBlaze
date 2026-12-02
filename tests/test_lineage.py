@@ -1,4 +1,5 @@
 
+from datetime import UTC
 from uuid import uuid4
 
 import pytest
@@ -128,7 +129,7 @@ async def test_redteam_large_lineage_never_claims_complete_when_truncated(sessio
 
 @pytest.mark.asyncio
 async def test_redteam_approval_grant_is_part_of_effect_causal_chain(sessions_fixture):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     from backend.models import ApprovalGrant, EffectReceipt, IncidentPlan
 
@@ -161,7 +162,7 @@ async def test_redteam_approval_grant_is_part_of_effect_causal_chain(sessions_fi
                 scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
                 state="CONSUMED", reason="authorized synthetic trace",
                 version=2,
-                expires_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+                expires_at=datetime.now(UTC) + timedelta(minutes=5),
             ))
             session.add(EffectReceipt(
                 id=effect_id, tenant_id="t", incident_id=incident.id,
@@ -269,7 +270,8 @@ async def test_redteam_approval_grant_is_part_of_effect_causal_chain(sessions_fi
 async def test_redteam_paginated_lineage_resolves_real_references_without_leaks(
     sessions_fixture,
 ):
-    from datetime import datetime, timezone
+    from datetime import datetime
+
     from backend.models import Evidence
 
     async with sessions_fixture() as session:
@@ -283,7 +285,7 @@ async def test_redteam_paginated_lineage_resolves_real_references_without_leaks(
             IncidentCreate(target_id="sensitive-service"),
         )
     own_evidence_id, foreign_evidence_id = uuid4(), uuid4()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     async with sessions_fixture() as session:
         async with session.begin():
             for tenant, incident_id, evidence_id, target in [
@@ -423,7 +425,8 @@ async def test_redteam_all_nine_record_kinds_membership_parity_detail_and_diagno
     sessions_fixture,
 ):
     """P3-06, P3-16, P3-17, P3-19: full 9-kind membership parity, scoped detail & claim distinction."""
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
+
     from httpx import ASGITransport, AsyncClient
 
     from backend.api import app
@@ -431,13 +434,19 @@ async def test_redteam_all_nine_record_kinds_membership_parity_detail_and_diagno
     from backend.lineage import read_lineage_record_detail
     from backend.lineage_projection import rebuild_evidence_page
     from backend.models import (
-        ApprovalGrant, EffectReceipt, Evidence, ExperienceCapsule,
-        FailureCase, FailureCluster, IncidentPlan, OperationalLesson,
+        ApprovalGrant,
+        EffectReceipt,
+        Evidence,
+        ExperienceCapsule,
+        FailureCase,
+        FailureCluster,
+        IncidentPlan,
+        OperationalLesson,
         OutcomeRevision,
     )
     from backend.settings import Settings, get_settings
 
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+    now = datetime.now(UTC).replace(microsecond=0)
     async with sessions_fixture() as session:
         own = await admit_incident(session, "alpha", "parity-own", IncidentCreate(target_id="checkout"))
     async with sessions_fixture() as session:

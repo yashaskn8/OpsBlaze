@@ -14,7 +14,12 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from backend.adapters.qualification import (
-    ACTION, ROLES, SCENARIOS, SCHEMA, main, review_bytes,
+    ACTION,
+    ROLES,
+    SCENARIOS,
+    SCHEMA,
+    main,
+    review_bytes,
     verify_qualification,
 )
 from backend.evaluation.heldout import canonical_digest

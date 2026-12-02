@@ -7,13 +7,13 @@ routing decisions, memory retrieval, and held-out/cost evaluators. Results carry
 
 from __future__ import annotations
 
+import math
+import time
 from collections import Counter
 from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
-import math
 from statistics import median
-import time
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -21,20 +21,40 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.evaluation.heldout import canonical_digest, evaluate_heldout
-from backend.evaluation.recovery_cost import SCHEMA as COST_SCHEMA, measured_recovery_cost
+from backend.evaluation.recovery_cost import SCHEMA as COST_SCHEMA
+from backend.evaluation.recovery_cost import measured_recovery_cost
 from backend.experiences import capture_capsule, set_consent, set_tenant_consent
-from backend.investigator.baseline import DEFAULT_MAX_INVESTIGATION_SECONDS, inspect as inspect_incident
-from backend.memory.lessons import create_draft, evaluate_memory_vs_no_memory, revoke_lesson, validate_draft
+from backend.investigator.baseline import DEFAULT_MAX_INVESTIGATION_SECONDS
+from backend.investigator.baseline import inspect as inspect_incident
+from backend.memory.lessons import (
+    create_draft,
+    evaluate_memory_vs_no_memory,
+    revoke_lesson,
+    validate_draft,
+)
 from backend.models import (
-    ApprovalGrant, ContextManifest, EffectReceipt, Incident, IncidentPlan, OperationalLesson,
-    OutcomeRevision, PolicyAssignment, ProbeCall, ResourceEpoch, SimulatorAppliedEffect, SimulatorTarget,
+    ApprovalGrant,
+    ContextManifest,
+    EffectReceipt,
+    Incident,
+    IncidentPlan,
+    OperationalLesson,
+    OutcomeRevision,
+    PolicyAssignment,
+    ProbeCall,
+    ResourceEpoch,
+    SimulatorAppliedEffect,
+    SimulatorTarget,
 )
 from backend.policy.constants import INCUMBENT_POLICY_ID
-from backend.routing.decision import ROUTER_POLICY_ID, pinned_runbook_strategy, select_route
+from backend.routing.decision import (
+    ROUTER_POLICY_ID,
+    pinned_runbook_strategy,
+    select_route,
+)
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.settings import get_settings
-
 
 Strategy = Literal["ADAPTIVE", "FIXED_RUNBOOK", "CHEAPEST_FIRST"]
 DriveTrial = Callable[[str, UUID, Strategy], Awaitable[None]]

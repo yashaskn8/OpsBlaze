@@ -5,15 +5,20 @@ import pytest
 from sqlalchemy import select
 
 from backend.learning.failures import (
-    FailureConflict, draft_candidate, record_case, review_classification,
+    FailureConflict,
+    draft_candidate,
+    record_case,
+    review_classification,
 )
 from backend.models import (
-    FailureCluster, FailureReview, ImprovementCandidate,
-    OutcomeRevision, ProbeCall,
+    FailureCluster,
+    FailureReview,
+    ImprovementCandidate,
+    OutcomeRevision,
+    ProbeCall,
 )
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
-
 
 REVIEWER = "DEV_REVIEWER_CREDENTIAL"
 
@@ -94,7 +99,9 @@ async def test_reviewed_classification_allows_bounded_draft(disputed_probe):
 @pytest.mark.asyncio
 async def test_review_correction_invalidates_evaluated_policy_draft(disputed_probe):
     from backend.models import (
-        EvaluationManifest, PolicyBundle, PolicyRollout,
+        EvaluationManifest,
+        PolicyBundle,
+        PolicyRollout,
     )
 
     sessions, case_id, cluster_id = disputed_probe

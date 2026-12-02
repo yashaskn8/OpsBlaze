@@ -2,7 +2,6 @@ import pytest
 
 from scripts.render_kubernetes_backend import ROLES, render
 
-
 IMAGE = "registry.example/opsblaze@sha256:" + "a" * 64
 
 

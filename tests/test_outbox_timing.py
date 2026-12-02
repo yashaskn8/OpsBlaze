@@ -1,7 +1,9 @@
 import pytest
 
 from backend.workers.outbox_timing import (
-    MAX_BATCH_SIZE, TEMPORAL_ITEM_TIMEOUT_SECONDS, TEMPORAL_LEASE_MARGIN_SECONDS,
+    MAX_BATCH_SIZE,
+    TEMPORAL_ITEM_TIMEOUT_SECONDS,
+    TEMPORAL_LEASE_MARGIN_SECONDS,
     temporal_claim_delay,
 )
 

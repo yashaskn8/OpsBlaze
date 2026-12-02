@@ -1,6 +1,6 @@
 """A1-A3 investigation contracts: capabilities, manifests, supersession, competing hypotheses & metrics."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -19,9 +19,9 @@ from backend.models import (
     SimulatorTarget,
 )
 from backend.probes.gateway import (
+    _ACTIVE_TARGET_PROBES,
     CATALOG_VERSION,
     ProbeDenied,
-    _ACTIVE_TARGET_PROBES,
     classify_evidence_freshness,
     invoke_probe,
     issue_incident_capabilities,
@@ -71,7 +71,7 @@ async def test_a2_capability_issuance_revocation_expiry_and_budgets(sessions_fix
     async with sessions_fixture() as session:
         inc2 = await admit_incident(session, "t1", "cap-exp", IncidentCreate(target_id="checkout"))
     await issue_incident_capabilities(sessions_fixture, "t1", inc2.id, ttl_seconds=10)
-    future = datetime.now(timezone.utc) + timedelta(seconds=30)
+    future = datetime.now(UTC) + timedelta(seconds=30)
     denied_exp = await invoke_probe(sessions_fixture, "t1", inc2.id, 1, "simulator.health", now=future)
     assert denied_exp.outcome == "DENIED"
 
@@ -128,7 +128,7 @@ async def test_a3_stale_labeling_append_only_supersession_and_immutable_manifest
         )
         assert classify_evidence_freshness(first_ev) == "FRESH"
         assert classify_evidence_freshness(
-            first_ev, now=datetime.now(timezone.utc) + timedelta(minutes=10),
+            first_ev, now=datetime.now(UTC) + timedelta(minutes=10),
         ) == "STALE"
         orig_id, orig_hash = first_ev.id, first_ev.sha256
 

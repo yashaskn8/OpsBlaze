@@ -1,13 +1,12 @@
 """B4: real attempt scheduling delay, never a fabricated zero on bad clocks."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
 from backend.workflows.activity_timing import schedule_to_start_ms
 
-
-NOW = datetime(2026, 11, 25, tzinfo=timezone.utc)
+NOW = datetime(2026, 11, 25, tzinfo=UTC)
 
 
 @pytest.mark.parametrize("started, expected", [

@@ -20,7 +20,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.database import get_session
 from backend.models import RevokedIdentity
 from backend.security.jwks import BoundedJWKClient
-
 from backend.settings import Settings, get_settings
 
 TENANT_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z")

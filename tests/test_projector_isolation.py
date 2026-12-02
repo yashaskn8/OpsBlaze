@@ -1,6 +1,6 @@
 """E1: no Temporal client in the projector process or shared outbox claims."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -11,7 +11,8 @@ from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.settings import Settings
 from backend.workers.experience_projector import (
-    projector_database_url, run_projector_once,
+    projector_database_url,
+    run_projector_once,
 )
 from backend.workers.outbox import claim_intent
 
@@ -40,7 +41,7 @@ async def test_redteam_projector_cannot_claim_temporal_signals_and_vice_versa(
                 OutboxEntry.incident_id == incident.id,
                 OutboxEntry.kind == "START_WORKFLOW",
             ))
-            start.delivered_at = datetime.now(timezone.utc)
+            start.delivered_at = datetime.now(UTC)
             session.add(OutboxEntry(
                 incident_id=incident.id, kind="CANCEL_WORKFLOW",
             ))
@@ -55,7 +56,7 @@ async def test_redteam_projector_cannot_claim_temporal_signals_and_vice_versa(
     async with sessions() as session:
         async with session.begin():
             row = await session.get(OutboxEntry, projected[0])
-            row.available_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+            row.available_at = datetime.now(UTC) - timedelta(seconds=1)
     assert await run_projector_once(sessions)
     async with sessions() as session:
         entry = await session.get(OutboxEntry, projected[0])
@@ -78,10 +79,10 @@ async def test_redteam_projection_awaits_older_unacknowledged_workflow_signal(
                 OutboxEntry.incident_id == incident.id,
                 OutboxEntry.kind == "START_WORKFLOW",
             ))
-            start.delivered_at = datetime.now(timezone.utc)
+            start.delivered_at = datetime.now(UTC)
             prior = OutboxEntry(
                 incident_id=incident.id, kind="PLAN_DECIDED",
-                available_at=datetime.now(timezone.utc) + timedelta(hours=1),
+                available_at=datetime.now(UTC) + timedelta(hours=1),
             )
             session.add(prior)
             await session.flush()

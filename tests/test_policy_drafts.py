@@ -5,16 +5,25 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import select, text, update
 
+from backend.evaluation.fixtures import ORACLE_VERSION, fixture_digest
+from backend.evaluation.smoke import sha
 from backend.models import (
-    EvaluationManifest, FailureCluster, ImprovementCandidate, PolicyBundle,
-    PolicyAssignment, PolicyShadowObservation,
+    EvaluationManifest,
+    FailureCluster,
+    ImprovementCandidate,
+    PolicyAssignment,
+    PolicyBundle,
+    PolicyShadowObservation,
 )
 from backend.policy.registry import (
-    PolicyConflict, create_rollout, dry_run_assignment, register_bundle,
-    stop_rollout, record_shadow_observation, shadow_summary,
+    PolicyConflict,
+    create_rollout,
+    dry_run_assignment,
+    record_shadow_observation,
+    register_bundle,
+    shadow_summary,
+    stop_rollout,
 )
-from backend.evaluation.fixtures import fixture_digest, ORACLE_VERSION
-from backend.evaluation.smoke import sha
 
 
 @pytest.fixture
@@ -169,9 +178,9 @@ async def test_rollout_scope_and_cohort_are_restricted(safe_evaluation):
 async def test_shadow_preview_is_idempotent_and_never_changes_assignment(
     safe_evaluation,
 ):
+    from backend.policy.constants import INCUMBENT_POLICY_ID
     from backend.schemas import IncidentCreate
     from backend.services import admit_incident
-    from backend.policy.constants import INCUMBENT_POLICY_ID
 
     sessions, candidate_id, eval_id = safe_evaluation
     async with sessions() as session:

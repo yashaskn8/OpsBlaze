@@ -9,7 +9,8 @@ import pytest
 
 from backend.evaluation.heldout import canonical_digest, evaluate_heldout, main
 from backend.evaluation.recovery_cost import (
-    measured_recovery_cost, separate_proposal_and_wait_metrics,
+    measured_recovery_cost,
+    separate_proposal_and_wait_metrics,
 )
 
 

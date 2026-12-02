@@ -1,6 +1,6 @@
 """E1 automatic experience projection: exact source, consent and crash replay."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -12,7 +12,8 @@ from backend.models import ExperienceCapsule, OutboxEntry, OutcomeRevision
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.workers.experience_projector import (
-    project_experience_outbox, run_projector_once,
+    project_experience_outbox,
+    run_projector_once,
 )
 
 
@@ -33,7 +34,7 @@ async def setup_projector_lab(sessions, *, allowed: bool, superseded: bool = Fal
                     OutboxEntry.kind == "START_WORKFLOW",
                 )
             )
-            start.delivered_at = datetime.now(timezone.utc)
+            start.delivered_at = datetime.now(UTC)
             session.add(OutcomeRevision(
                 id=outcome_id, tenant_id="tenant", incident_id=incident.id,
                 revision=1, label="VERIFIED", effect_id=None,
@@ -79,7 +80,7 @@ async def test_projector_is_idempotent_after_lost_ack(sessions_fixture):
                 OutboxEntry.kind == "PROJECT_EXPERIENCE",
             ))
             projection.delivered_at = None
-            projection.available_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+            projection.available_at = datetime.now(UTC) - timedelta(seconds=1)
     assert await run_projector_once(sessions)
     async with sessions() as session:
         assert len(await list_capsules(session, "tenant")) == 1
@@ -135,7 +136,7 @@ async def test_projector_retry_preserves_intent_on_store_outage(sessions_fixture
                 OutboxEntry.incident_id == incident_id,
                 OutboxEntry.kind == "PROJECT_EXPERIENCE",
             ))
-            row.available_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+            row.available_at = datetime.now(UTC) - timedelta(seconds=1)
 
     assert await run_projector_once(sessions)
     async with sessions() as session:

@@ -1,10 +1,10 @@
 import asyncio
-from datetime import datetime, timedelta, timezone
 import json
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from backend.alert_triage import investigate, aggregate
+from backend.alert_triage import aggregate, investigate
 
 
 def metric(state, *, source="prometheus", value=None):
@@ -15,7 +15,7 @@ def metric(state, *, source="prometheus", value=None):
 
 
 def snapshot():
-    return {"schema_version": 1, "source": "prometheus_active_alerts", "observed_at": datetime.now(timezone.utc).isoformat(),
+    return {"schema_version": 1, "source": "prometheus_active_alerts", "observed_at": datetime.now(UTC).isoformat(),
             "alerts": [{"state": "firing", "labels": {"severity": "critical", "service": "PRIVATE CUSTOMER"}},
                        {"state": "pending", "labels": {"severity": "warning"}}]}
 
@@ -84,6 +84,7 @@ def test_private_report_no_overwrite(tmp_path):
 
 def test_provider_http_contract_and_error():
     import httpx
+
     from backend.alert_triage import provider_request
 
     def handler(request):
@@ -102,6 +103,7 @@ def test_provider_http_contract_and_error():
 
 def test_cli_consumes_journal_and_writes_report(tmp_path, monkeypatch):
     import sys
+
     from backend import alert_triage
     from backend.prometheus_alerts import record_snapshot
 
@@ -190,7 +192,7 @@ def test_metric_only_decisions(state, decision):
 def test_freshness_boundary():
     from backend.alert_triage import require_recent_observation
 
-    now = datetime(2026, 11, 30, tzinfo=timezone.utc)
+    now = datetime(2026, 11, 30, tzinfo=UTC)
     require_recent_observation({"observed_at": (now - timedelta(seconds=300)).isoformat()}, 300, now=now)
     for stamp in ((now - timedelta(seconds=301)).isoformat(), (now + timedelta(seconds=31)).isoformat(),
                   "2026-11-30T00:00:00", None):
@@ -200,13 +202,14 @@ def test_freshness_boundary():
 
 def test_cli_rejects_stale_before_provider(tmp_path, monkeypatch):
     import sys
+
     from backend import alert_triage
     from backend.prometheus_alerts import record_snapshot
 
     journal = tmp_path / "journal.db"
     target = tmp_path / "triage.json"
     report = snapshot()
-    report["observed_at"] = (datetime.now(timezone.utc) - timedelta(hours=2)).isoformat()
+    report["observed_at"] = (datetime.now(UTC) - timedelta(hours=2)).isoformat()
     record_snapshot(str(journal), "monitor", report)
     async def forbidden(*args):
         pytest.fail("provider must not be called for stale observation")
@@ -283,6 +286,7 @@ def test_inconsistent_numeric_metric_rejected_before_provider_call():
 def test_report_publication_concurrent_writers(tmp_path):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier
+
     from backend.alert_triage import write_report
 
     path = tmp_path / "report.json"

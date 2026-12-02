@@ -1,6 +1,6 @@
 """B2: allocate an epoch-fenced permit in a short database transaction."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import select, text
@@ -48,7 +48,7 @@ def _project_reservation(
         "stored_state": reservation.state,
         "effective_state": effective_state,
         "expired": expired,
-        "expires_at": expires.astimezone(timezone.utc).isoformat(),
+        "expires_at": expires.astimezone(UTC).isoformat(),
         "lease_remaining_seconds": remaining,
         "latest_fence": epoch.latest_fence if epoch is not None else reservation.fence,
         "version_seen": epoch.version_seen if epoch is not None else None,
@@ -88,7 +88,7 @@ async def expire_stale_reservations(
     """Bounded durable projection of expired leases into EXPIRED without altering fences."""
     if type(limit) is not int or not 1 <= limit <= 50:
         raise ValueError("reservation expiry batch must be 1–50")
-    observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    observed = (now or datetime.now(UTC)).astimezone(UTC)
     async with sessions() as session:
         async with session.begin():
             rows = (await session.scalars(
@@ -114,7 +114,7 @@ async def read_reservation_status(
     now: datetime | None = None,
 ) -> dict | None:
     """B2-05: tenant-scoped read-only reservation status with explicit expiry projection."""
-    observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    observed = (now or datetime.now(UTC)).astimezone(UTC)
     key = (tenant_id, target_id)
     reservation = await session.get(ResourceReservation, key)
     if reservation is None:
@@ -134,7 +134,7 @@ async def list_reservations(
     """Bounded, tenant-scoped reservation list ordered by target_id."""
     if type(limit) is not int or not 1 <= limit <= 50:
         raise ValueError("reservation page size must be 1–50")
-    observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    observed = (now or datetime.now(UTC)).astimezone(UTC)
     stmt = select(ResourceReservation).where(
         ResourceReservation.tenant_id == tenant_id,
     )
@@ -185,7 +185,7 @@ async def reserve_simulator_target(
                 if epoch is None or target is None:
                     raise ValueError("simulator target must be provisioned first")
                 # Row-lock waits count against the incumbent lease.
-                now = datetime.now(timezone.utc)
+                now = datetime.now(UTC)
                 if (
                     reservation is not None
                     and reservation.state == "RESERVED"
@@ -264,7 +264,7 @@ async def renew_simulator_reservation(
                 epoch = await session.get(ResourceEpoch, key, with_for_update=True)
                 reservation = await session.get(ResourceReservation, key, with_for_update=True)
                 target = await session.get(SimulatorTarget, key, with_for_update=True)
-                observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+                observed = (now or datetime.now(UTC)).astimezone(UTC)
                 if (
                     epoch is None
                     or reservation is None

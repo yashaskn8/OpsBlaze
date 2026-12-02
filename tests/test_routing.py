@@ -1,4 +1,6 @@
 
+from datetime import UTC
+
 import pytest
 from sqlalchemy import select, text
 
@@ -17,7 +19,7 @@ from backend.services import admit_incident
 async def test_advisory_route_defers_to_deterministic_baseline_for_context(
     sessions_fixture, monkeypatch, context, expected_reason,
 ):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
     from types import SimpleNamespace
     from uuid import uuid4
 
@@ -42,7 +44,7 @@ async def test_advisory_route_defers_to_deterministic_baseline_for_context(
             session.add(Evidence(
                 id=uuid4(), tenant_id="t", incident_id=incident.id, target_id="checkout", target_version=1,
                 source="simulator.health", source_version="simulator-v1", validity="VALID",
-                observed_at=datetime.now(timezone.utc) - timedelta(days=1), classification="INTERNAL",
+                observed_at=datetime.now(UTC) - timedelta(days=1), classification="INTERNAL",
                 sha256="a" * 64, redacted_excerpt='{"healthy":false}',
             ))
 
@@ -163,8 +165,9 @@ async def test_e7_contextual_risk_freshness_memory_and_fallback_recovery(
     sessions_fixture, monkeypatch,
 ):
     """E7-04, E7-05, E7-07: unresolved effect risk forces HANDOFF, persisted features, memory failure fallback & operator handoff."""
-    from datetime import datetime, timezone
+    from datetime import datetime
     from uuid import uuid4
+
     from httpx import ASGITransport, AsyncClient
     from sqlalchemy.exc import OperationalError
 
@@ -189,7 +192,7 @@ async def test_e7_contextual_risk_freshness_memory_and_fallback_recovery(
             session.add(Evidence(
                 id=uuid4(), tenant_id="t", incident_id=inc_clean.id, target_id="checkout",
                 source="simulator.health", source_version="simulator-v1", target_version=1,
-                observed_at=datetime.now(timezone.utc), sha256="a" * 64,
+                observed_at=datetime.now(UTC), sha256="a" * 64,
                 redacted_excerpt='{"healthy":false}', classification="INTERNAL", validity="VALID",
             ))
 

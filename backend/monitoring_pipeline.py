@@ -4,9 +4,9 @@ import argparse
 import asyncio
 import json
 import os
-from pathlib import Path
 import sqlite3
 import sys
+from pathlib import Path
 
 import httpx
 from sqlalchemy.exc import SQLAlchemyError
@@ -59,8 +59,14 @@ def exit_code(result):
 
 
 async def run_cycle(args):
-    from backend.alert_triage import (aggregate, metric_context, reference_decision,
-                                      require_recent_observation, run, write_report)
+    from backend.alert_triage import (
+        aggregate,
+        metric_context,
+        reference_decision,
+        require_recent_observation,
+        run,
+        write_report,
+    )
     from backend.operational_review import collect_evidence, read_config
     from backend.prometheus_alerts import record_snapshot
 

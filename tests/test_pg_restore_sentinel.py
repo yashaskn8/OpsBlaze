@@ -1,19 +1,23 @@
 """G3 restore regression: a pending Temporal intent must remain replayable."""
 
-from datetime import datetime, timedelta, timezone
 import json
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 
 from backend.workers.dispatcher import workflow_id
-from scripts.pg_restore_smoke import require_clean_restored_start, validate_pending_restore, verify
+from scripts.pg_restore_smoke import (
+    require_clean_restored_start,
+    validate_pending_restore,
+    verify,
+)
 
 
 def pending_fixture():
     tenant = "ci-pending-sentinel"
     incident_id = uuid4()
-    available = datetime.now(timezone.utc).replace(microsecond=0)
+    available = datetime.now(UTC).replace(microsecond=0)
     expected = {
         "outbox_id": 42,
         "incident_id": str(incident_id),
@@ -57,9 +61,9 @@ def test_restore_sentinel_rejects_corrupt_or_prematurely_replayed_outbox(failure
     elif failure == "boolean_retry":
         values[3] = True
     elif failure == "premature_delivery":
-        values[4] = datetime.now(timezone.utc)
+        values[4] = datetime.now(UTC)
     elif failure == "dead_lettered":
-        values[5] = datetime.now(timezone.utc)
+        values[5] = datetime.now(UTC)
     elif failure == "invented_signal_payload":
         values[6] = {"approved": True}
     elif failure == "missing_eligibility":

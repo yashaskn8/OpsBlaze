@@ -5,8 +5,8 @@ The activation gate is closed until the offline evaluation subsystem is ready.
 """
 
 import hashlib
-from datetime import datetime, timedelta, timezone
-from uuid import UUID, NAMESPACE_URL, uuid5
+from datetime import UTC, datetime, timedelta
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import SQLAlchemyError
@@ -15,8 +15,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.adapters.simulator import utc
 from backend.lineage_projection import replace_record_edges
 from backend.models import (
-    ExperienceCapsule, ExperienceConsent, Incident, OperationalLesson,
-    OutcomeRevision, TenantExperienceConsent,
+    ExperienceCapsule,
+    ExperienceConsent,
+    Incident,
+    OperationalLesson,
+    OutcomeRevision,
+    TenantExperienceConsent,
 )
 
 LESSON_RULES = {
@@ -56,7 +60,7 @@ async def valid_source(
             ExperienceCapsule.id == capsule_id,
             ExperienceCapsule.tenant_id == tenant_id,
             ExperienceCapsule.status == "VALID",
-            ExperienceCapsule.expires_at > datetime.now(timezone.utc),
+            ExperienceCapsule.expires_at > datetime.now(UTC),
             or_(
                 and_(TenantExperienceConsent.tenant_id.is_(None), ExperienceCapsule.tenant_consent_epoch == 0),
                 and_(TenantExperienceConsent.allowed.is_(True),
@@ -122,10 +126,10 @@ async def create_draft(
             target_digest=capsule.target_digest, rule_id=rule_id,
             summary_redacted=LESSON_RULES[rule_id],
             consent_epoch=capsule.consent_epoch, status="DRAFT",
-            version=1, valid_from=datetime.now(timezone.utc),
+            version=1, valid_from=datetime.now(UTC),
             valid_until=min(
                 utc(capsule.expires_at),
-                datetime.now(timezone.utc) + timedelta(days=7),
+                datetime.now(UTC) + timedelta(days=7),
             ),
         )
         session.add(lesson)
@@ -179,7 +183,7 @@ async def validate_draft(
             or source.outcome_revision_id != lesson.source_outcome_id
         ):
             raise LessonConflict("source lineage changed")
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if (
             not utc(lesson.valid_from) <= now < utc(lesson.valid_until)
             or utc(lesson.valid_until) > utc(source.expires_at)
@@ -229,7 +233,7 @@ async def retrieve_active_lessons(
     if limit < 1 or limit > 8:
         raise ValueError("lesson result limit must be 1–8")
     digest = hashlib.sha256(
-        f"{tenant_id}:{target_id}".encode("utf-8")
+        f"{tenant_id}:{target_id}".encode()
     ).hexdigest()
     rows = (await session.scalars(
         select(OperationalLesson)
@@ -239,13 +243,13 @@ async def retrieve_active_lessons(
             OperationalLesson.status == "ACTIVE",
             OperationalLesson.target_family == target_family,
             OperationalLesson.policy_id == policy_id,
-            OperationalLesson.valid_until > datetime.now(timezone.utc),
+            OperationalLesson.valid_until > datetime.now(UTC),
         )
         .order_by(OperationalLesson.created_at.desc())
         .limit(limit)
     )).all()
     allowed = []
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for lesson in rows:
         capsule = await valid_source(session, tenant_id, lesson.source_capsule_id)
         if (
@@ -268,9 +272,9 @@ async def evaluate_memory_vs_no_memory(
     *, iterations: int = 5,
 ) -> dict:
     """E4-07: lab latency and context comparison against isolated no-memory control."""
-    from time import perf_counter
     from math import ceil
     from statistics import median
+    from time import perf_counter
 
     if not 1 <= iterations <= 20:
         raise ValueError("iterations must be 1–20")

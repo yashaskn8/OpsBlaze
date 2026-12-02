@@ -1,12 +1,19 @@
 """Scheduled retention operates in bounded, idempotent transactions."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 from sqlalchemy import select, update
 
-from backend.models import AdmissionUsage, Evidence, Incident, ModelTokenWindow, UIEvent, UIEventWatermark
+from backend.models import (
+    AdmissionUsage,
+    Evidence,
+    Incident,
+    ModelTokenWindow,
+    UIEvent,
+    UIEventWatermark,
+)
 from backend.probes.gateway import EXPIRED_EXCERPT
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
@@ -16,7 +23,7 @@ from backend.workers.maintenance import run_maintenance
 
 @pytest.mark.asyncio
 async def test_one_shot_maintenance_keeps_durable_incident_records(sessions_fixture):
-    now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+    now = datetime.now(UTC).replace(second=0, microsecond=0)
     old = now - timedelta(days=9)
     async with sessions_fixture() as session:
         incident = await admit_incident(
@@ -74,7 +81,7 @@ async def test_native_maintenance_scrubs_only_expired_evidence(native_sessions_f
 
 
 async def assert_scheduled_evidence_scrub(sessions):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     tenant = f"evidence-maintenance-{uuid4().hex}"
     expired_at = now - timedelta(days=1)
     expired_id, fresh_id = uuid4(), uuid4()
@@ -98,13 +105,13 @@ async def assert_scheduled_evidence_scrub(sessions):
         expired = await session.get(Evidence, expired_id)
         fresh = await session.get(Evidence, fresh_id)
         assert expired.validity == "EXPIRED" and expired.redacted_excerpt == EXPIRED_EXCERPT
-        assert expired.sha256 == digest and expired.expires_at.replace(tzinfo=timezone.utc) == expired_at
+        assert expired.sha256 == digest and expired.expires_at.replace(tzinfo=UTC) == expired_at
         assert fresh.validity == "VALID" and fresh.redacted_excerpt == '{"healthy":false}'
 
 
 @pytest.mark.asyncio
 async def test_scheduled_evidence_scrub_resumes_after_reaching_batch_limit(sessions_fixture):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "tenant", "evidence-backlog", IncidentCreate(target_id="checkout"),
@@ -140,10 +147,11 @@ async def test_maintenance_rejects_unbounded_schedule_settings(sessions_fixture)
 @pytest.mark.asyncio
 async def test_maintenance_prunes_only_retired_host_presence(sessions_fixture):
     from backend.workers.heartbeat import (
-        present_worker_host_counts, record_heartbeat,
+        present_worker_host_counts,
+        record_heartbeat,
     )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     await record_heartbeat(
         sessions_fixture, "dispatcher", now - timedelta(days=8),
         host_id="retired",

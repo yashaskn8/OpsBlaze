@@ -2,14 +2,14 @@
 
 import argparse
 import asyncio
+import json
+import os
+import re
 from collections import Counter
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from importlib.util import find_spec
-import json
-import os
 from pathlib import Path
-import re
 from time import perf_counter
 from uuid import uuid4
 
@@ -23,7 +23,15 @@ from backend.evaluation.recovery_cost import separate_proposal_and_wait_metrics
 from backend.investigator.advisory import MAX_RESERVE_TOKENS
 from backend.investigator.advisory_protocol import TOOLS_V2, advisory_request_digest
 from backend.investigator.baseline import DEFAULT_MAX_INVESTIGATION_SECONDS, inspect
-from backend.models import DecisionAssessment, EffectReceipt, Incident, IncidentPlan, ModelAdvisory, ProbeCapability, SimulatorTarget
+from backend.models import (
+    DecisionAssessment,
+    EffectReceipt,
+    Incident,
+    IncidentPlan,
+    ModelAdvisory,
+    ProbeCapability,
+    SimulatorTarget,
+)
 from backend.probes.gateway import CATALOG_VERSION
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident

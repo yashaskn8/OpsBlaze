@@ -1,17 +1,24 @@
 """B3: persisted receipt before call, no blind retry after uncertainty."""
 
-from uuid import UUID, NAMESPACE_URL, uuid5
+from datetime import UTC
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.adapters.simulator import (
-    EffectIdentityConflict, Permit, SimulatorAdapter, StaleFence, TargetVersionConflict,
-    observed_healthy_at_version, permit_digest, utc,
+    EffectIdentityConflict,
+    Permit,
+    SimulatorAdapter,
+    StaleFence,
+    TargetVersionConflict,
+    observed_healthy_at_version,
+    permit_digest,
+    utc,
 )
 from backend.effects.reservations import release_simulator_reservation
-from backend.models import ApprovalGrant, EffectReceipt, IncidentPlan, RevokedIdentity
 from backend.lineage_projection import replace_record_edges
+from backend.models import ApprovalGrant, EffectReceipt, IncidentPlan, RevokedIdentity
 
 
 class EffectConflict(Exception):
@@ -131,7 +138,8 @@ async def set_state(
                         "production receipt dispatch requires an approved plan ID"
                     )
             if state == "SENT" and plan_id is not None:
-                from datetime import datetime, timezone
+                from datetime import datetime
+
                 from backend.plans import current_plan_evidence_is_intact
                 from backend.settings import get_settings
 
@@ -159,7 +167,7 @@ async def set_state(
                     or approval.plan_digest != receipt.plan_digest
                     or approval.plan_digest != plan.plan_digest
                     or approval.scope != "SIMULATOR_MARK_HEALTHY"
-                    or utc(approval.expires_at) <= datetime.now(timezone.utc)
+                    or utc(approval.expires_at) <= datetime.now(UTC)
                     or plan.status != "APPROVED"
                     or plan.version != 2
                     or plan.action_id != "SIMULATOR_MARK_HEALTHY"
@@ -171,7 +179,7 @@ async def set_state(
                     raise EffectConflict("approval expired, revoked or evidence changed")
                 # Approval and SENT cross the dispatch boundary atomically.
                 approval.state = "CONSUMED"
-                approval.consumed_at = datetime.now(timezone.utc)
+                approval.consumed_at = datetime.now(UTC)
                 approval.version += 1
             receipt.state = state
             if observed_version is not None:

@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -10,7 +10,10 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from backend.database import get_session_maker
 from backend.experiences import pending_capsule_expiry
 from backend.models import (
-    Evidence, ExperienceCapsule, OperationalLesson, TenantExperienceConsent,
+    Evidence,
+    ExperienceCapsule,
+    OperationalLesson,
+    TenantExperienceConsent,
 )
 from backend.probes.gateway import EVIDENCE_RETENTION_DAYS, EXPIRED_EXCERPT
 
@@ -19,7 +22,7 @@ async def expire_capsules(
     sessions: async_sessionmaker[AsyncSession],
     now: datetime | None = None,
 ) -> dict[str, int]:
-    cutoff = now or datetime.now(timezone.utc)
+    cutoff = now or datetime.now(UTC)
     if cutoff.tzinfo is None:
         raise ValueError("expiry cutoff must have timezone")
     async with sessions() as session:
@@ -118,7 +121,7 @@ async def expire_evidence_payloads(
     """A3-08: scrub expired evidence excerpts while preserving authoritative history IDs."""
     if default_ttl_days < 1:
         raise ValueError("evidence retention TTL must be at least 1 day")
-    cutoff = now or datetime.now(timezone.utc)
+    cutoff = now or datetime.now(UTC)
     if cutoff.tzinfo is None:
         raise ValueError("expiry cutoff must have timezone")
     fallback_cutoff = cutoff - timedelta(days=default_ttl_days)

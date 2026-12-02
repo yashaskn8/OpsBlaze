@@ -10,13 +10,13 @@ from uuid import UUID, uuid4
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from backend.models import ContextManifest, HypothesisStep, Incident
-from backend.lineage_projection import replace_evidence_edges
-from backend.probes.gateway import ProbeDenied, ProbeTimedOut, invoke_probe
-from backend.plan_proposals import PlanConflict, propose_simulator_plan
+from backend.investigator.abstain import assess_decision
 from backend.investigator.advisory import advise_after_unhealthy
 from backend.investigator.advisory_protocol import STRUCTURED_V1
-from backend.investigator.abstain import assess_decision
+from backend.lineage_projection import replace_evidence_edges
+from backend.models import ContextManifest, HypothesisStep, Incident
+from backend.plan_proposals import PlanConflict, propose_simulator_plan
+from backend.probes.gateway import ProbeDenied, ProbeTimedOut, invoke_probe
 
 RUNBOOK_REVISION = "simulator-runbook-v1"
 PROMPT_REVISION_NONE = "none"

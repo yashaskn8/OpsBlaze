@@ -2,7 +2,7 @@
 import hashlib
 import json
 import re
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -101,7 +101,7 @@ def project(observation, cycle):
     observed_at = datetime.fromisoformat(observation["observed_at"].replace("Z", "+00:00"))
     if observed_at.tzinfo is None:
         raise ValueError("observation timezone required")
-    return observed_at.astimezone(timezone.utc), MonitoringSummary(
+    return observed_at.astimezone(UTC), MonitoringSummary(
         firing=firing, pending=pending, unmatched=evidence["unmatched_alerts"], breached=breached,
         incomplete=incomplete, telemetry_complete=incomplete == 0, decision=decision,
         status=status, review_kind=kind, dashboard=project_dashboard(evidence),

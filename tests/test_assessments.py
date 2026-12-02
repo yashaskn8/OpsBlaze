@@ -1,6 +1,6 @@
 
 import hashlib
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 import httpx
@@ -10,7 +10,11 @@ from sqlalchemy import select
 from backend.api import app, get_session, local_tenant
 from backend.investigator.abstain import assess_decision
 from backend.models import (
-    DecisionAssessment, Evidence, IncidentPlan, ProbeCall, SimulatorTarget,
+    DecisionAssessment,
+    Evidence,
+    IncidentPlan,
+    ProbeCall,
+    SimulatorTarget,
 )
 from backend.probes.gateway import invoke_probe
 from backend.schemas import IncidentCreate
@@ -114,7 +118,7 @@ async def test_future_dated_evidence_abstains(assessment_lab):
     async with sessions() as session:
         async with session.begin():
             evidence = await session.get(Evidence, UUID(ids[0]))
-            evidence.observed_at = datetime.now(timezone.utc) + timedelta(days=1)
+            evidence.observed_at = datetime.now(UTC) + timedelta(days=1)
     assessment = await assess_decision(sessions, "t", incident_id, 2, ids)
     assert assessment.outcome == "ABSTAINED"
     assert assessment.reason == "STALE_EVIDENCE"
@@ -168,7 +172,7 @@ async def test_redteam_positive_assessment_replay_rechecks_current_safety(
                     elif damage == "source":
                         evidence.source = "unknown.telemetry"
                     else:
-                        evidence.observed_at = datetime.now(timezone.utc) + timedelta(days=1)
+                        evidence.observed_at = datetime.now(UTC) + timedelta(days=1)
 
     assert await assess_decision(
         sessions, "t", incident_id, 2, evidence_ids,

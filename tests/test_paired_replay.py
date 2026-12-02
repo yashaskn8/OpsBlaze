@@ -3,9 +3,17 @@ import pytest
 from sqlalchemy import event, select
 
 from backend.experiments.replay import (
-    FIXTURES, FutureEvidenceDenied, ProbeBudgetExceeded,
-    Twin, create_pair, list_pairs_page, pair_report,
-    resume_pair, run_arm, run_paired_trials, start_pair,
+    FIXTURES,
+    FutureEvidenceDenied,
+    ProbeBudgetExceeded,
+    Twin,
+    create_pair,
+    list_pairs_page,
+    pair_report,
+    resume_pair,
+    run_arm,
+    run_paired_trials,
+    start_pair,
 )
 from backend.models import ReplayArm, ReplayExperiment
 
@@ -115,6 +123,7 @@ async def assert_replay_report_snapshot(sessions):
 @pytest.mark.asyncio
 async def test_resumable_pair_invalidation_and_distinct_arm_trials(sessions_fixture):
     from httpx import ASGITransport, AsyncClient
+
     from backend.api import app
     from backend.database import get_session
     from backend.settings import Settings, get_settings

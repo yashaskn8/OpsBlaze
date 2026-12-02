@@ -1,18 +1,18 @@
 """Exercise migrated native PostgreSQL and the authenticated monitoring API."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select
+from test_monitoring_projection import fixture
 
 from backend.api import app
 from backend.database import get_session
 from backend.models import MonitoringObservation, MonitoringSource
 from backend.monitoring_store import latest_summary, save_cycle, summary_history
 from backend.settings import Settings, get_settings
-from test_monitoring_projection import fixture
 
 pytestmark = [pytest.mark.integration, pytest.mark.pg_e2e, pytest.mark.asyncio]
 
@@ -89,7 +89,7 @@ async def test_native_history_bounds_order_and_authorization(native_sessions_fix
     tenant = "history-" + uuid4().hex[:16]
     other = "history-" + uuid4().hex[:16]
     source = "history-" + uuid4().hex[:16]
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+    now = datetime.now(UTC).replace(microsecond=0)
     async with sessions.begin() as session:
         session.add(MonitoringSource(source_id=source, tenant_id=tenant,
                                      config_sha256="a" * 64, enabled=True))

@@ -1,6 +1,6 @@
 """PostgreSQL storage of bounded, non-authorizing monitoring summaries."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from pydantic import BaseModel
@@ -104,7 +104,7 @@ async def summary_history(session: AsyncSession, tenant, source, window, *, limi
     durations = {"1h": timedelta(hours=1), "24h": timedelta(days=1), "7d": timedelta(days=7)}
     if window not in durations or type(limit) is not int or not 1 <= limit <= 120:
         raise ValueError("invalid monitoring history bounds")
-    end = datetime.now(timezone.utc) if now is None else now
+    end = datetime.now(UTC) if now is None else now
     if end.tzinfo is None or end.utcoffset() is None:
         raise ValueError("history requires an aware clock")
     start = end - durations[window]

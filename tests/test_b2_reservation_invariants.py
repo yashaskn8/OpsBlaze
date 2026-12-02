@@ -1,15 +1,19 @@
 """B2 stateful randomized & lease-renewal invariant tests."""
 
 import asyncio
-from datetime import datetime, timedelta, timezone
 import random
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
-from backend.adapters.simulator import SimulatorAdapter, StaleFence, TargetVersionConflict
+from backend.adapters.simulator import (
+    SimulatorAdapter,
+    StaleFence,
+    TargetVersionConflict,
+)
 from backend.effects import reservations
 from backend.effects.reservations import (
     ReservationBusy,
@@ -18,7 +22,12 @@ from backend.effects.reservations import (
     renew_simulator_reservation,
     reserve_simulator_target,
 )
-from backend.models import ResourceEpoch, ResourceReservation, SimulatorAppliedEffect, SimulatorTarget
+from backend.models import (
+    ResourceEpoch,
+    ResourceReservation,
+    SimulatorAppliedEffect,
+    SimulatorTarget,
+)
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.settings import get_settings
@@ -38,7 +47,7 @@ async def test_b2_lease_renewal_enforces_fence_owner_and_expiry(sessions_fixture
     async with sessions_fixture() as session:
         inc_b = await admit_incident(session, "t-b2", "k-b", IncidentCreate(target_id="svc-a"))
 
-    base = datetime.now(timezone.utc)
+    base = datetime.now(UTC)
     permit = await reserve_simulator_target(
         sessions_fixture, "t-b2", "svc-a", inc_a.id, "a" * 64, lease_seconds=30,
     )
@@ -264,7 +273,7 @@ async def test_b2_stateful_fencing_invariants_across_120_transitions(sessions_fi
             )
         elif op == "expire":
             await expire_stale_reservations(
-                sessions_fixture, limit=10, now=datetime.now(timezone.utc) + timedelta(seconds=5),
+                sessions_fixture, limit=10, now=datetime.now(UTC) + timedelta(seconds=5),
             )
         elif op == "apply" and inc_id in active_permits:
             p = active_permits[inc_id]

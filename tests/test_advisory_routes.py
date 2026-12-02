@@ -14,7 +14,14 @@ from temporalio.worker import Replayer, Worker
 from backend.api import app
 from backend.database import get_engine, get_session, get_session_maker
 from backend.investigator import advisory
-from backend.models import DecisionAssessment, Incident, IncidentPlan, ModelAdvisory, RouteDecision, SimulatorTarget
+from backend.models import (
+    DecisionAssessment,
+    Incident,
+    IncidentPlan,
+    ModelAdvisory,
+    RouteDecision,
+    SimulatorTarget,
+)
 from backend.routing import decision
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident

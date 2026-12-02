@@ -7,9 +7,9 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
+from backend.evaluation import shadow_window as window
 from backend.evaluation.model_manifest import signing_bytes
 from backend.evaluation.shadow_ml import WIDTH, digest
-from backend.evaluation import shadow_window as window
 
 
 @pytest.fixture
@@ -224,7 +224,10 @@ def test_signed_window_inference_connects_to_trace_and_coverage(approval):
 
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
+        InMemorySpanExporter,
+    )
+
     from backend.evaluation.shadow_coverage import coverage
     from backend.evaluation.shadow_route_audit import trace_audit
 

@@ -9,9 +9,9 @@ import asyncio
 import json
 import math
 import tempfile
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from time import perf_counter
-from collections.abc import Awaitable, Callable
 
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select

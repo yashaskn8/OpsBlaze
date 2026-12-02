@@ -15,8 +15,13 @@ from temporalio.worker import Worker
 
 from backend.adapters.conformance import execute_suite
 from backend.models import (
-    EffectReceipt, Incident, IncidentPlan, OutboxEntry, ResourceEpoch,
-    SimulatorAppliedEffect, SimulatorTarget,
+    EffectReceipt,
+    Incident,
+    IncidentPlan,
+    OutboxEntry,
+    ResourceEpoch,
+    SimulatorAppliedEffect,
+    SimulatorTarget,
 )
 from backend.plans import decide_plan
 from backend.schemas import IncidentCreate
@@ -25,8 +30,10 @@ from backend.settings import get_settings
 from backend.workers.dispatcher import dispatch_once
 from backend.workers.experience_projector import run_projector_once
 from backend.workflows.activities import (
-    apply_approved_simulator_plan, inspect_incident_read_only,
-    project_incident_status, select_incident_route,
+    apply_approved_simulator_plan,
+    inspect_incident_read_only,
+    project_incident_status,
+    select_incident_route,
 )
 from backend.workflows.incident import IncidentWorkflow
 

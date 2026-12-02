@@ -2,8 +2,12 @@ import hashlib
 
 import pytest
 
-from backend.evaluation.benchmark_runner import nab_point_metrics, parse_json, rank_cases, read_pinned
-
+from backend.evaluation.benchmark_runner import (
+    nab_point_metrics,
+    parse_json,
+    rank_cases,
+    read_pinned,
+)
 
 CSV = b'timestamp,value\n2020-01-01 00:00:00,1\n2020-01-01 00:00:01,1\n2020-01-01 00:00:02,1\n2020-01-01 00:00:03,10\n'
 LABELS = {'series.csv': ['2020-01-01 00:00:03']}

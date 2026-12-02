@@ -1,5 +1,6 @@
 """P3 source commits, explicit cache drift, and bounded repair."""
 
+from datetime import UTC
 from uuid import uuid4
 
 import pytest
@@ -68,12 +69,12 @@ async def test_redteam_rebuild_masks_foreign_and_invalid_refs(sessions_fixture):
         other = await admit_incident(session, "b", "other-edge", IncidentCreate(target_id="checkout"))
     async with sessions_fixture() as session:
         async with session.begin():
-            from datetime import datetime, timezone
+            from datetime import datetime
             foreign = uuid4()
             session.add(Evidence(
                 id=foreign, tenant_id="b", incident_id=other.id, target_id="checkout",
                 source="simulator.health", source_version="simulator-v1", target_version=1,
-                observed_at=datetime.now(timezone.utc), sha256="a" * 64, redacted_excerpt="{}",
+                observed_at=datetime.now(UTC), sha256="a" * 64, redacted_excerpt="{}",
                 classification="INTERNAL", validity="VALID",
             ))
             session.add(HypothesisStep(

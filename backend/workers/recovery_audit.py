@@ -9,7 +9,7 @@ import argparse
 import asyncio
 import json
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import func, or_, select
@@ -150,11 +150,11 @@ async def audit_recovery_consistency(
         ))
     ):
         raise ValueError("audit scan bounds out of range")
-    observed = datetime.now(timezone.utc) if now is None else now
+    observed = datetime.now(UTC) if now is None else now
     if not isinstance(observed, datetime) or observed.tzinfo is None or observed.utcoffset() is None:
         raise ValueError("audit observation time must include timezone")
     try:
-        cutoff = observed.astimezone(timezone.utc) - timedelta(seconds=stale_seconds)
+        cutoff = observed.astimezone(UTC) - timedelta(seconds=stale_seconds)
     except OverflowError as exc:
         raise ValueError("audit observation time outside supported range") from exc
 
@@ -315,7 +315,7 @@ async def audit_recovery_consistency(
     ]
     return {
         "status": "AUDIT_ONLY",
-        "observed_at": observed.astimezone(timezone.utc).isoformat(),
+        "observed_at": observed.astimezone(UTC).isoformat(),
         "scanned": len(selected),
         "scan_truncated": len(starts) > limit,
         "after_id": after_id,

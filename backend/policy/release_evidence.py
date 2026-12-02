@@ -17,10 +17,13 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from backend.evaluation.heldout import (
-    canonical_digest, evaluate_heldout, read_json,
+    canonical_digest,
+    evaluate_heldout,
+    read_json,
 )
 from backend.evaluation.preregistration import (
-    load_trusted_public_key, verify_preregistration,
+    load_trusted_public_key,
+    verify_preregistration,
 )
 from backend.evaluation.recovery_cost import measured_recovery_cost
 

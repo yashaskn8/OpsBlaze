@@ -1,7 +1,7 @@
 """The workbench receives bounded source details through an authenticated read."""
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -10,7 +10,14 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from backend.api import app
 from backend.database import get_session
-from backend.models import DecisionAssessment, Evidence, HypothesisStep, Incident, ModelAdvisory, OutcomeRevision
+from backend.models import (
+    DecisionAssessment,
+    Evidence,
+    HypothesisStep,
+    Incident,
+    ModelAdvisory,
+    OutcomeRevision,
+)
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.settings import Settings, get_settings
@@ -30,7 +37,7 @@ async def test_investigation_refresh_bounds_history_and_redacts_foreign_refs(ses
                 id=evidence_id, tenant_id=scope, incident_id=incident.id, target_id="checkout",
                 source="simulator.health", source_version="simulator-v1", validity="VALID",
                 classification="INTERNAL", sha256="a" * 64, redacted_excerpt=excerpt,
-                observed_at=datetime.now(timezone.utc),
+                observed_at=datetime.now(UTC),
             ))
         session.add_all([
             HypothesisStep(

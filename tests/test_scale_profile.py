@@ -2,7 +2,10 @@
 
 import pytest
 
-from backend.benchmarks.scale_profile import measure_mixed_lineage_and_overload, measure_sse_fanout
+from backend.benchmarks.scale_profile import (
+    measure_mixed_lineage_and_overload,
+    measure_sse_fanout,
+)
 
 
 @pytest.mark.asyncio

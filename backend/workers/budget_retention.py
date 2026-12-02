@@ -6,7 +6,7 @@ outcome, and event audit records are outside the deletion boundary.
 
 import argparse
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -58,7 +58,7 @@ async def main() -> None:
     )
     if not 1 <= days <= 365:
         parser.error("counter retention must be 1–365 days")
-    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    cutoff = datetime.now(UTC) - timedelta(days=days)
     totals = {"admission_usage": 0, "model_token_window": 0}
     while True:
         removed = await prune_budget_windows(get_session_maker(), cutoff)

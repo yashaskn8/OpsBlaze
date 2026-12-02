@@ -1,20 +1,34 @@
 """Bounded, read-only governance and operational awareness projections."""
-from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import re
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import String, and_, cast, func, literal, null, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.adapters.simulator import utc
-from backend.incident_coordination import latest_coordination_revision, project_coordination
+from backend.incident_coordination import (
+    latest_coordination_revision,
+    project_coordination,
+)
 from backend.lifecycle import ACTIVE_STATES
 from backend.models import (
-    ApprovalGrant, ApprovalRevocation, EvidenceAccessAudit, Incident, IncidentCoordination,
-    IncidentPlan, MonitoringSource, MonitoringObservation, OutcomeRevision, UIEvent,
-    ModelAdvisory, ProbeCall, TraceRef, Evidence,
+    ApprovalGrant,
+    ApprovalRevocation,
+    Evidence,
+    EvidenceAccessAudit,
+    Incident,
+    IncidentCoordination,
+    IncidentPlan,
+    ModelAdvisory,
+    MonitoringObservation,
+    MonitoringSource,
+    OutcomeRevision,
+    ProbeCall,
+    TraceRef,
+    UIEvent,
 )
 
 AUDIT_CATEGORIES = ("events", "coordination", "approvals", "revocations", "evidence", "outcomes")
@@ -35,7 +49,7 @@ async def audit_page(session: AsyncSession, tenant: str, category: str, window: 
     if (category not in AUDIT_CATEGORIES or window not in WINDOWS or type(limit) is not int
             or not 1 <= limit <= 50 or not isinstance(query, str) or len(query) > 128):
         raise ValueError("invalid audit bounds")
-    end = now or datetime.now(timezone.utc)
+    end = now or datetime.now(UTC)
     term = query.strip()
     scope = hashlib.sha256(json.dumps([tenant, category, window, limit, term], separators=(",", ":")).encode()).hexdigest()
     after = None
@@ -138,7 +152,7 @@ async def attention_page(session: AsyncSession, tenant: str, limit: int, now=Non
     """Current review queue, grouped by incident, never an external notification delivery."""
     if type(limit) is not int or not 1 <= limit <= 50:
         raise ValueError("invalid attention bounds")
-    observed = now or datetime.now(timezone.utc)
+    observed = now or datetime.now(UTC)
     # Restrict to active incidents, not stale terminal review plans.
     scope = (Incident.tenant_id == tenant, Incident.status_projection.in_(ACTIVE_STATES),
              Incident.created_at <= observed)
@@ -171,7 +185,7 @@ async def source_inventory(session: AsyncSession, tenant: str, limit: int, now=N
     """Tenant-approved bindings only; omit roles, config digest and endpoints."""
     if type(limit) is not int or not 1 <= limit <= 50:
         raise ValueError("invalid source bounds")
-    observed = now or datetime.now(timezone.utc)
+    observed = now or datetime.now(UTC)
     s, o = MonitoringSource, MonitoringObservation
     latest = (select(func.max(o.observed_at)).where(o.tenant_id == s.tenant_id,
         o.source_id == s.source_id, o.config_sha256 == s.config_sha256,
@@ -187,7 +201,7 @@ async def activity_report(session: AsyncSession, tenant: str, window: str, now=N
     """Count retained activity in a fixed time window; not throughput or AI accuracy."""
     if window not in WINDOWS:
         raise ValueError("invalid report window")
-    end = now or datetime.now(timezone.utc)
+    end = now or datetime.now(UTC)
     start = end - WINDOWS[window]
     if session.get_bind().dialect.name == "postgresql":
         from sqlalchemy import text

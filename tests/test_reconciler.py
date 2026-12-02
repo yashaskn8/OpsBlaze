@@ -1,6 +1,6 @@
 """B1 discrepancy scan never guesses workflow state or mutates incidents."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -9,12 +9,21 @@ from sqlalchemy import select
 from backend.adapters.simulator import SimulatorAdapter
 from backend.effects.gateway import execute_simulator_effect, prepare_receipt
 from backend.effects.reservations import reserve_simulator_target
-from backend.models import EffectReceipt, Incident, OutboxEntry, ResourceEpoch, SimulatorTarget
+from backend.models import (
+    EffectReceipt,
+    Incident,
+    OutboxEntry,
+    ResourceEpoch,
+    SimulatorTarget,
+)
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.workers.dispatcher import dispatch_batch
 from backend.workers.outbox import acknowledge_claim, claim_intent_batch
-from backend.workers.reconciler import compare_temporal_projection, reconcile_unresolved_effects
+from backend.workers.reconciler import (
+    compare_temporal_projection,
+    reconcile_unresolved_effects,
+)
 
 
 class FakeWorkflow:
@@ -43,7 +52,7 @@ async def test_aged_temporal_projection_report_is_read_only(sessions_fixture):
         incident = await admit_incident(
             session, "tenant", "reconcile", IncidentCreate(target_id="checkout")
         )
-    old = datetime.now(timezone.utc) - timedelta(hours=1)
+    old = datetime.now(UTC) - timedelta(hours=1)
     async with sessions_fixture() as session:
         async with session.begin():
             current = await session.get(Incident, incident.id)
@@ -84,7 +93,7 @@ async def test_human_approval_wait_is_not_misdiagnosed_as_worker_stall(sessions_
         incident = await admit_incident(
             session, "tenant", "human", IncidentCreate(target_id="checkout")
         )
-    old = datetime.now(timezone.utc) - timedelta(hours=3)
+    old = datetime.now(UTC) - timedelta(hours=3)
     async with sessions_fixture() as session:
         async with session.begin():
             current = await session.get(Incident, incident.id)
@@ -235,7 +244,6 @@ async def test_batch_outbox_claim_and_partial_dispatch_preserves_causal_order(se
         async def start_workflow(self, *args, **kwargs):
             if str(inc_3.id) in kwargs["id"]:
                 raise RuntimeError("temporal start failed")
-            return None
 
         def get_workflow_handle(self, wid):
             class _Handle:

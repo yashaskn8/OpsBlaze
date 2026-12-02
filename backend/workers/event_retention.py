@@ -2,9 +2,9 @@
 
 import argparse
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select, func
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.database import get_session_maker
@@ -78,7 +78,7 @@ async def main() -> None:
     days = args.days if args.days is not None else get_settings().ui_event_retention_days
     if not 1 <= days <= 365:
         parser.error("retention days must be 1–365")
-    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    cutoff = datetime.now(UTC) - timedelta(days=days)
     total = 0
     while True:
         count = await purge_ui_events(get_session_maker(), cutoff)

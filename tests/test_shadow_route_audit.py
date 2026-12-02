@@ -1,10 +1,10 @@
 import asyncio
 
 import pytest
+from test_shadow_ml import rows
 
 from backend.evaluation.shadow_ml import digest, fit_artifact
 from backend.evaluation.shadow_route_audit import audit_records, read_routes
-from test_shadow_ml import rows
 
 
 def test_route_audit_projects_features_and_returns_only_aggregates():
@@ -36,7 +36,9 @@ def test_invalid_scope_rejected_before_database_access(tenant, limit):
 def trace_capture():
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
+        InMemorySpanExporter,
+    )
 
     provider = TracerProvider()
     exporter = InMemorySpanExporter()

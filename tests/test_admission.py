@@ -4,7 +4,10 @@ from sqlalchemy import select
 from backend.models import AdmissionUsage
 from backend.schemas import IncidentCreate
 from backend.services import (
-    IdempotencyConflict, RateLimited, admit_incident, reserve_admission_slot
+    IdempotencyConflict,
+    RateLimited,
+    admit_incident,
+    reserve_admission_slot,
 )
 
 
@@ -56,6 +59,7 @@ async def test_active_capacity_rejects_then_reopens_after_terminal(
     sessions_fixture, monkeypatch,
 ):
     from sqlalchemy import update
+
     from backend.models import Incident
     from backend.schemas import IncidentCreate
     from backend.services import RateLimited, admit_incident

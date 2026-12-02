@@ -13,18 +13,21 @@ from temporalio.service import RPCError, RPCStatusCode
 from backend.database import get_session_maker
 from backend.settings import get_settings
 from backend.telemetry import initialize_tracing, trace_operation
-from backend.trace_refs import admission_parent
 from backend.temporal_connection import connect_temporal
-from backend.workflows.incident import IncidentWorkflow, ManualInvestigationWorkflow
+from backend.trace_refs import admission_parent
 from backend.workers.heartbeat import heartbeat_loop
 from backend.workers.lineage_recovery import lineage_recovery_loop
 from backend.workers.outbox import (
-    Claim, acknowledge_claim, claim_intent, claim_intent_batch,
+    Claim,
+    acknowledge_claim,
+    claim_intent,
+    claim_intent_batch,
 )
-
 from backend.workers.outbox_timing import (
-    MAX_BATCH_SIZE, TEMPORAL_ITEM_TIMEOUT_SECONDS,
+    MAX_BATCH_SIZE,
+    TEMPORAL_ITEM_TIMEOUT_SECONDS,
 )
+from backend.workflows.incident import IncidentWorkflow, ManualInvestigationWorkflow
 
 log = logging.getLogger(__name__)
 DELIVERY_TIMEOUT_SECONDS = 5

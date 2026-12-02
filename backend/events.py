@@ -8,8 +8,8 @@ import asyncio
 import json
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
-from uuid import UUID
 from threading import Lock
+from uuid import UUID
 
 
 class StreamCapacity:

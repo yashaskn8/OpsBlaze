@@ -8,7 +8,6 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 from backend.evaluation.shadow_coverage import coverage, main
 from backend.evaluation.shadow_route_audit import trace_audit
 
-
 PIN = 'a' * 64
 
 

@@ -1,6 +1,13 @@
 """Bounded consecutive developer generations; validation never tunes training."""
 from backend.evaluation.curriculum import generate, next_focus
-from backend.evaluation.evolution import BASELINE, _correct, _fingerprint, _parse, _safe, learn
+from backend.evaluation.evolution import (
+    BASELINE,
+    _correct,
+    _fingerprint,
+    _parse,
+    _safe,
+    learn,
+)
 from backend.evaluation.reflection import review_campaign
 
 

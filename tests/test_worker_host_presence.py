@@ -1,6 +1,6 @@
 """G3 multi-host presence tracking is a self-report, not HA certification."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -9,8 +9,11 @@ from backend.api import app
 from backend.database import get_session
 from backend.settings import Settings, get_settings
 from backend.workers.heartbeat import (
-    present_worker_host_counts, present_worker_hosts, present_workers,
-    prune_worker_host_presence, record_heartbeat,
+    present_worker_host_counts,
+    present_worker_hosts,
+    present_workers,
+    prune_worker_host_presence,
+    record_heartbeat,
 )
 
 
@@ -18,7 +21,7 @@ from backend.workers.heartbeat import (
 async def test_worker_host_presence_tracks_two_hosts_without_collapsing_roles(
     sessions_fixture,
 ):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for host in ("site-a", "site-b"):
         await record_heartbeat(sessions_fixture, "dispatcher", now, host_id=host)
         await record_heartbeat(sessions_fixture, "incident_worker", now, host_id=host)
@@ -46,7 +49,7 @@ async def test_worker_host_presence_tracks_two_hosts_without_collapsing_roles(
 
 @pytest.mark.asyncio
 async def test_worker_host_presence_ignores_expired_and_future_rows(sessions_fixture):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     await record_heartbeat(
         sessions_fixture, "dispatcher", now - timedelta(minutes=10),
         host_id="stale",
@@ -148,7 +151,7 @@ def test_required_worker_hosts_parameter_is_bounded():
 
 @pytest.mark.asyncio
 async def test_bounded_stale_host_pruning_keeps_current_topology(sessions_fixture):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for role in ("dispatcher", "incident_worker"):
         for number in range(3):
             await record_heartbeat(
@@ -185,12 +188,12 @@ async def test_host_pruning_rejects_unbounded_and_naive_inputs(sessions_fixture)
         )
     with pytest.raises(ValueError, match="batch size"):
         await prune_worker_host_presence(
-            sessions_fixture, datetime.now(timezone.utc), batch_size=1001,
+            sessions_fixture, datetime.now(UTC), batch_size=1001,
         )
     async with sessions_fixture() as session:
         with pytest.raises(ValueError, match="timezone"):
             await present_worker_host_counts(session, datetime(2026, 11, 22))
         with pytest.raises(ValueError, match="positive"):
             await present_worker_host_counts(
-                session, datetime.now(timezone.utc), max_age_seconds=0,
+                session, datetime.now(UTC), max_age_seconds=0,
             )

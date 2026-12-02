@@ -7,7 +7,12 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from jwt.algorithms import RSAAlgorithm
 
-from backend.security.jwks import BoundedJWKClient, MAX_JWKS_BYTES, retrieve_signing_set, validated_signing_set
+from backend.security.jwks import (
+    MAX_JWKS_BYTES,
+    BoundedJWKClient,
+    retrieve_signing_set,
+    validated_signing_set,
+)
 
 URL = 'https://idp.example.test/jwks'
 

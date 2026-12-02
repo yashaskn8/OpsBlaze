@@ -166,7 +166,10 @@ def test_release_decision_requires_commit_and_hashes_the_built_artifact(tmp_path
 
 
 def test_evidence_becomes_stale_after_covered_changes_even_if_reverted(tmp_path):
-    from scripts.release_requirements import apply_engineering_evidence, evidence_freshness
+    from scripts.release_requirements import (
+        apply_engineering_evidence,
+        evidence_freshness,
+    )
 
     def git(*args):
         return subprocess.run(
@@ -210,7 +213,7 @@ def test_evidence_becomes_stale_after_covered_changes_even_if_reverted(tmp_path)
 
 
 def test_candidate_checklist_accounts_for_each_row_and_distinguishes_historical_evidence():
-    from scripts.release_requirements import render_checklist, release_requirements
+    from scripts.release_requirements import release_requirements, render_checklist
 
     root = Path(__file__).resolve().parents[1]
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
@@ -241,6 +244,7 @@ def test_candidate_checklist_accounts_for_each_row_and_distinguishes_historical_
 
 def test_executed_test_index_must_match_the_candidate_and_scope(tmp_path, monkeypatch, capsys):
     import pytest
+
     from scripts import release_requirements as candidate
 
     commit = "b" * 40

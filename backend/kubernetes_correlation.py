@@ -3,9 +3,9 @@
 Edges are observations, never proof of causation. No cluster access or effects.
 Only combine snapshots from the same operator-authorized scope.
 """
-from datetime import datetime, timezone
 import hashlib
 import json
+from datetime import UTC, datetime
 
 MAX_SERVICES = 100
 MAX_ALERTS = 5000
@@ -21,7 +21,7 @@ def _timestamp(value):
     stamp = datetime.fromisoformat(_text(value, 64).replace("Z", "+00:00"))
     if stamp.tzinfo is None:
         raise ValueError("observation must be timezone aware")
-    return stamp.astimezone(timezone.utc)
+    return stamp.astimezone(UTC)
 
 
 def _digest(value):

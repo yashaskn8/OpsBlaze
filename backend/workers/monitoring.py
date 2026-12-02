@@ -2,9 +2,9 @@
 
 import argparse
 import asyncio
-from datetime import timedelta
 import os
 import sys
+from datetime import timedelta
 from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import async_sessionmaker
@@ -13,7 +13,12 @@ from temporalio.common import WorkflowIDReusePolicy
 from temporalio.exceptions import ApplicationError
 from temporalio.worker import Worker
 
-from backend.alert_triage import aggregate, metric_context, reference_decision, require_recent_observation
+from backend.alert_triage import (
+    aggregate,
+    metric_context,
+    reference_decision,
+    require_recent_observation,
+)
 from backend.monitoring_binding import config_pin
 from backend.monitoring_database import monitoring_engine, verify_ingest_role
 from backend.monitoring_projection import snapshot_digest

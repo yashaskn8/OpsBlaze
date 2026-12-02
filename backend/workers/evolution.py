@@ -3,14 +3,19 @@ import argparse
 import asyncio
 import json
 import os
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from temporalio import activity
 from temporalio.client import (
-    Schedule, ScheduleActionStartWorkflow, ScheduleIntervalSpec,
-    ScheduleOverlapPolicy, SchedulePolicy, ScheduleSpec, ScheduleState,
+    Schedule,
+    ScheduleActionStartWorkflow,
+    ScheduleIntervalSpec,
+    ScheduleOverlapPolicy,
+    SchedulePolicy,
+    ScheduleSpec,
+    ScheduleState,
 )
 from temporalio.exceptions import ApplicationError
 from temporalio.worker import Worker
@@ -47,7 +52,7 @@ async def disposable_review():
                 sessions, "disposable-lab", corpus=split, generation=generation, focus=focus)
 
         # Distinct daily generation pairs, reproducible on the same UTC day.
-        day = (datetime.now(timezone.utc).date() - date(2020, 1, 1)).days
+        day = (datetime.now(UTC).date() - date(2020, 1, 1)).days
         first_generation = day * 2 + 1
         report = await run_sequence(compare, first_generation)
         report["diagnostic_lab"] = compare_diagnostics(first_generation + 1)

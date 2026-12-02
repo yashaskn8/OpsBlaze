@@ -1,6 +1,6 @@
 import asyncio
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 
 import httpx
@@ -110,7 +110,12 @@ def test_journal_persists_and_replays_real_http_observation(server, tmp_path):
 
 def test_journal_retention_and_exact_snapshot_dedup(tmp_path):
     import sqlite3
-    from backend.prometheus_alerts import JOURNAL_RETENTION, latest_snapshot, record_snapshot
+
+    from backend.prometheus_alerts import (
+        JOURNAL_RETENTION,
+        latest_snapshot,
+        record_snapshot,
+    )
 
     path = str(tmp_path / "alerts.db")
     record_snapshot(path, "other", {"alerts": []})
@@ -126,6 +131,7 @@ def test_journal_retention_and_exact_snapshot_dedup(tmp_path):
 
 def test_journal_detects_corruption_and_invalid_source(tmp_path):
     import sqlite3
+
     from backend.prometheus_alerts import latest_snapshot, record_snapshot
 
     path = str(tmp_path / "alerts.db")
@@ -140,6 +146,7 @@ def test_journal_detects_corruption_and_invalid_source(tmp_path):
 
 def test_cli_persists_only_success_and_latest_is_offline(server, tmp_path, monkeypatch, capsys):
     import sys
+
     from backend.prometheus_alerts import main
 
     instance, url = server
@@ -168,6 +175,7 @@ def test_strict_json_rejects_ambiguous_and_deep_payloads(raw):
 
 def test_journal_rejects_links_and_unsafe_permissions(tmp_path):
     import os
+
     from backend.prometheus_alerts import latest_snapshot, record_snapshot
 
     path = tmp_path / 'journal.db'
@@ -190,7 +198,12 @@ def test_journal_rejects_links_and_unsafe_permissions(tmp_path):
 
 def test_journal_size_limit_on_write_and_read(tmp_path):
     import sqlite3
-    from backend.prometheus_alerts import MAX_JOURNAL_BYTES, latest_snapshot, record_snapshot
+
+    from backend.prometheus_alerts import (
+        MAX_JOURNAL_BYTES,
+        latest_snapshot,
+        record_snapshot,
+    )
 
     path = str(tmp_path / 'journal.db')
     with pytest.raises(ValueError, match='size limit'):

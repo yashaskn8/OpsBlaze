@@ -1,5 +1,5 @@
+from datetime import UTC, datetime
 from uuid import UUID
-from datetime import datetime, timezone
 
 from opentelemetry.context import Context
 from sqlalchemy import update
@@ -8,8 +8,8 @@ from temporalio import activity
 from backend.database import get_session_maker
 from backend.models import Incident, UIEvent
 from backend.settings import get_settings
-from backend.trace_refs import admission_parent
 from backend.telemetry import trace_operation
+from backend.trace_refs import admission_parent
 from backend.workflows.activity_timing import schedule_to_start_ms
 
 
@@ -75,7 +75,7 @@ async def project_incident_status(
                     .values(
                         status_projection=state,
                         status_version=Incident.status_version + 1,
-                        phase_entered_at=datetime.now(timezone.utc),
+                        phase_entered_at=datetime.now(UTC),
                     )
                     .returning(Incident.status_version)
                 )
@@ -92,10 +92,15 @@ async def project_incident_status(
 async def inspect_incident_read_only(
     tenant_id: str, incident_id: str
 ) -> str:
-    from backend.investigator.baseline import inspect
     from backend.investigator.advisory import MAX_RESERVE_TOKENS
-    from backend.routing.decision import PINNED_ROUTE_VERSIONS, ROUTER_POLICY_ID, pinned_runbook_strategy, read_route
     from backend.investigator.advisory_protocol import STRUCTURED_V1, TOOLS_V2
+    from backend.investigator.baseline import inspect
+    from backend.routing.decision import (
+        PINNED_ROUTE_VERSIONS,
+        ROUTER_POLICY_ID,
+        pinned_runbook_strategy,
+        read_route,
+    )
 
     parent = await _activity_parent(tenant_id, incident_id)
     with _trace_activity("opsblaze.incident.inspect", incident_id, parent):

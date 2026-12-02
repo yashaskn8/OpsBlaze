@@ -1,6 +1,6 @@
 """Check the capsule trigger against SQLAlchemy models and both supported databases."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -8,11 +8,16 @@ import sqlalchemy as sa
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from sqlalchemy.ext.asyncio import create_async_engine
-
-from backend.models import Base, ExperienceCapsule, Incident, LineageEdge, OutcomeRevision
-from backend.settings import get_settings
 from test_lineage_edge_migration import migration
 
+from backend.models import (
+    Base,
+    ExperienceCapsule,
+    Incident,
+    LineageEdge,
+    OutcomeRevision,
+)
+from backend.settings import get_settings
 
 capsules = ExperienceCapsule.__table__
 lineage = LineageEdge.__table__
@@ -48,7 +53,7 @@ def check_projection(conn, *, installed):
         return dict(
             id=uuid4(), tenant_id=scope, incident_id=incident, outcome_revision_id=outcome,
             consent_epoch=1, tenant_consent_epoch=0, target_digest="0" * 64,
-            evidence_ids=[], status="VALID", expires_at=datetime(2030, 1, 1, tzinfo=timezone.utc),
+            evidence_ids=[], status="VALID", expires_at=datetime(2030, 1, 1, tzinfo=UTC),
         )
 
     def edges():
@@ -85,7 +90,7 @@ def check_projection(conn, *, installed):
         # A retry against an identical projection must retain the existing row.
         conn.execute(capsules.delete().where(capsules.c.id == valid["id"]))
         conn.execute(lineage.update().where(lineage.c.from_id == valid["id"]).values(
-            created_at=datetime(2000, 1, 1, tzinfo=timezone.utc),
+            created_at=datetime(2000, 1, 1, tzinfo=UTC),
         ))
         conn.execute(capsules.insert().values(valid))
         assert edges() == [expected]

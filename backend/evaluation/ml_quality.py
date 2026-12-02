@@ -1,8 +1,8 @@
 """Offline dataset and selective classification diagnostics; no effect authority."""
 
-from collections import Counter, defaultdict
 import json
 import math
+from collections import Counter, defaultdict
 
 
 def feature_diagnostics(splits):

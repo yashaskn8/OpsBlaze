@@ -1,18 +1,24 @@
 """A2/A3: narrow simulator probes with scoped capabilities, budgets, and provenance."""
 
 import asyncio
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import re
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.adapters.simulator import utc
-from backend.models import Evidence, Incident, ProbeCall, ProbeCapability, SimulatorTarget
+from backend.models import (
+    Evidence,
+    Incident,
+    ProbeCall,
+    ProbeCapability,
+    SimulatorTarget,
+)
 from backend.settings import get_settings
 
 CATALOG_VERSION = "simulator-catalog-v1"
@@ -122,7 +128,7 @@ def classify_evidence_freshness(
     row: Evidence, *, now: datetime | None = None,
 ) -> str:
     """A3-03/A3-08: explicitly label expired, unavailable, fresh, or stale evidence."""
-    observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    observed = (now or datetime.now(UTC)).astimezone(UTC)
     if row.validity == "EXPIRED" or (
         row.expires_at is not None and utc(row.expires_at) <= observed
     ):
@@ -155,7 +161,7 @@ async def issue_incident_capabilities(
     timeout_ms: int = 2000,
 ) -> list[ProbeCapability]:
     """A2-02: issue versioned, expiring, revocable capabilities for allowlisted probes."""
-    requested = list(sorted(ALLOWED_PROBES)) if catalog_ids is None else list(dict.fromkeys(catalog_ids))
+    requested = sorted(ALLOWED_PROBES) if catalog_ids is None else list(dict.fromkeys(catalog_ids))
     if not requested or any(item not in ALLOWED_PROBES for item in requested):
         raise ProbeDenied("capability catalog must contain only allowlisted read-only probes")
     if not 1 <= ttl_seconds <= 3600:
@@ -167,7 +173,7 @@ async def issue_incident_capabilities(
     if not 100 <= timeout_ms <= 10000:
         raise ProbeDenied("capability timeout_ms must be 100–10000")
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expires = now + timedelta(seconds=ttl_seconds)
     issued: list[ProbeCapability] = []
     async with sessions() as session:
@@ -229,7 +235,7 @@ async def revoke_incident_capability(
         if cap is None:
             return None
         if cap.revoked_at is None:
-            cap.revoked_at = datetime.now(timezone.utc)
+            cap.revoked_at = datetime.now(UTC)
             cap.revoked_by = actor_id[:48]
             cap.version += 1
     return cap
@@ -247,7 +253,7 @@ async def list_incident_capabilities(
     )
     if incident is None:
         return None
-    observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    observed = (now or datetime.now(UTC)).astimezone(UTC)
     rows = (await session.scalars(
         select(ProbeCapability)
         .where(
@@ -321,7 +327,7 @@ async def reserve_external_probe_intent(
                     ProbeCapability.catalog_id == catalog_id,
                 ).with_for_update()
             )
-            observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+            observed = (now or datetime.now(UTC)).astimezone(UTC)
             if cap is None:
                 cap = ProbeCapability(
                     id=uuid4(),
@@ -492,7 +498,7 @@ async def invoke_probe(
                         ProbeCapability.catalog_id == catalog_id,
                     ).with_for_update()
                 )
-                observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+                observed = (now or datetime.now(UTC)).astimezone(UTC)
                 if cap is None:
                     cap = ProbeCapability(
                         id=uuid4(),

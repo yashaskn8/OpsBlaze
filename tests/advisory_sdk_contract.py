@@ -7,7 +7,12 @@ import httpx
 import pytest
 from openai import AsyncOpenAI
 
-from backend.investigator.advisory_protocol import TOOLS_V2, advisory_request_digest, decode_advice, request_advice
+from backend.investigator.advisory_protocol import (
+    TOOLS_V2,
+    advisory_request_digest,
+    decode_advice,
+    request_advice,
+)
 
 
 def call(name="request_version", arguments="{}", status="completed"):

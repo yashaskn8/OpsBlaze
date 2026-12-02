@@ -2,7 +2,15 @@
 
 Never uses customer incident content or changes a live strategy.
 """
-from backend.evaluation.evolution import BASELINE, _correct, _fingerprint, _parse, _safe, evaluate, learn
+from backend.evaluation.evolution import (
+    BASELINE,
+    _correct,
+    _fingerprint,
+    _parse,
+    _safe,
+    evaluate,
+    learn,
+)
 
 MIN_CASES_PER_FAMILY = 5
 

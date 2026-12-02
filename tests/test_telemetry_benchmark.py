@@ -1,8 +1,12 @@
 import pytest
 
 from backend.evaluation.telemetry_benchmark import (
-    anomaly_metrics, causal_scores, quantile_linear,
-    rank_metrics, rank_services, rank_sustained_shift_services,
+    anomaly_metrics,
+    causal_scores,
+    quantile_linear,
+    rank_metrics,
+    rank_services,
+    rank_sustained_shift_services,
 )
 
 
@@ -73,3 +77,19 @@ def test_quantile_linear_validates_bounds():
     assert quantile_linear([10.0, 20.0, 30.0, 40.0], 0.25) == pytest.approx(17.5)
     with pytest.raises(ValueError):
         quantile_linear([], 0.5)
+
+
+def test_sustained_shift_indicator_earliness_and_bounds():
+    from backend.evaluation.telemetry_benchmark import sustained_shift_indicator_score
+
+    pre = [1.0] * 10
+    post_early = [5.0] * 10 + [1.0] * 10
+    post_late = [1.0] * 10 + [5.0] * 10
+    s_early = sustained_shift_indicator_score(pre, post_early, early_weight=0.45, early_horizon=60)
+    s_late = sustained_shift_indicator_score(pre, post_late, early_weight=0.45, early_horizon=60)
+    assert s_early > s_late
+
+    with pytest.raises(ValueError):
+        sustained_shift_indicator_score([1.0, 1.0], [5.0])
+    with pytest.raises(ValueError):
+        sustained_shift_indicator_score(pre, post_early, early_horizon=0)

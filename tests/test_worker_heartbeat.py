@@ -1,7 +1,7 @@
 """Worker heartbeats are durable and prevent false production readiness."""
 
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -99,7 +99,7 @@ async def test_readiness_releases_postgres_connection_after_cancelled_probe(monk
 
 @pytest.mark.asyncio
 async def test_heartbeat_presence_is_tenant_independent_and_age_bounded(sessions_fixture):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     await record_heartbeat(
         sessions_fixture, "dispatcher", now - timedelta(seconds=10),
     )
@@ -277,12 +277,12 @@ async def test_redteam_readiness_rejects_general_app_database_for_projector(
 async def test_delayed_heartbeat_cannot_overwrite_newer_presence(sessions_fixture):
     from backend.models import WorkerHeartbeat
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     await record_heartbeat(sessions_fixture, "dispatcher", now)
     await record_heartbeat(
         sessions_fixture, "dispatcher", now - timedelta(hours=1),
     )
     async with sessions_fixture() as session:
         row = await session.get(WorkerHeartbeat, "dispatcher")
-        assert row.last_seen.replace(tzinfo=timezone.utc) >= now
+        assert row.last_seen.replace(tzinfo=UTC) >= now
         assert "dispatcher" in await present_workers(session, now, 30)

@@ -1,5 +1,7 @@
 """P1 bounded SSE parser and tenant-isolated replay."""
 
+from datetime import UTC
+
 import pytest
 from sqlalchemy import event
 
@@ -54,7 +56,7 @@ async def test_event_page_checks_retention_and_reads_notifications_in_one_statem
 @pytest.mark.pg_e2e
 @pytest.mark.asyncio
 async def test_native_retention_commit_cannot_be_reported_as_an_empty_event_page(native_sessions_fixture):
-    from datetime import datetime, timezone
+    from datetime import datetime
     from uuid import uuid4
 
     from sqlalchemy import select, update
@@ -71,11 +73,11 @@ async def test_native_retention_commit_cannot_be_reported_as_an_empty_event_page
         async with session.begin():
             event_id = await session.scalar(select(UIEvent.id).where(UIEvent.incident_id == incident.id))
             await session.execute(update(UIEvent).where(UIEvent.id == event_id).values(
-                created_at=datetime(2000, 1, 1, tzinfo=timezone.utc),
+                created_at=datetime(2000, 1, 1, tzinfo=UTC),
             ))
 
     async def purge():
-        assert await purge_ui_events(sessions, datetime(2000, 1, 2, tzinfo=timezone.utc)) == 1
+        assert await purge_ui_events(sessions, datetime(2000, 1, 2, tzinfo=UTC)) == 1
 
     class PausedReader(AsyncSession):
         async def get(self, entity, ident, **kwargs):
@@ -142,13 +144,15 @@ def test_per_process_stream_capacity_is_bounded_and_released():
 
 @pytest.mark.asyncio
 async def test_retention_watermark_requires_snapshot_and_preserves_other_tenants(sessions_fixture):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
+
     from sqlalchemy import update
+
     from backend.events import ExpiredCursor, read_event_batch
     from backend.models import UIEventWatermark
     from backend.workers.event_retention import purge_ui_events
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     async with sessions_fixture() as session:
         first = await admit_incident(
             session, "alpha", "old-ui", IncidentCreate(target_id="checkout")
@@ -199,7 +203,7 @@ async def test_retention_watermark_requires_snapshot_and_preserves_other_tenants
 
 @pytest.mark.asyncio
 async def test_redteam_revocation_terminates_open_sse_before_next_event(sessions_fixture):
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from backend.events import StreamAccessRevoked
     from backend.models import RevokedIdentity
@@ -225,7 +229,7 @@ async def test_redteam_revocation_terminates_open_sse_before_next_event(sessions
         async with session.begin():
             session.add(RevokedIdentity(
                 tenant_id="alpha", actor_id=actor,
-                revoked_at=datetime.now(timezone.utc),
+                revoked_at=datetime.now(UTC),
                 revoked_by="oidc:" + "c" * 32,
                 reason="security authority revoked this active stream",
             ))
@@ -337,7 +341,8 @@ async def test_redteam_sse_expires_between_frames_even_inside_one_event_batch(
 async def test_redteam_revocation_blocks_second_prefetched_sse_frame(
     sessions_fixture,
 ):
-    from datetime import datetime, timezone
+    from datetime import datetime
+
     from backend.models import RevokedIdentity
 
     actor = "oidc:" + "8" * 32
@@ -366,7 +371,7 @@ async def test_redteam_revocation_blocks_second_prefetched_sse_frame(
         async with session.begin():
             session.add(RevokedIdentity(
                 tenant_id="alpha", actor_id=actor,
-                revoked_at=datetime.now(timezone.utc),
+                revoked_at=datetime.now(UTC),
                 revoked_by="oidc:" + "9" * 32,
                 reason="mid-batch revocation",
             ))

@@ -1,7 +1,7 @@
+import pytest
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.sampling import ALWAYS_OFF, ALWAYS_ON
 from opentelemetry.trace import INVALID_SPAN, NonRecordingSpan, SpanContext, TraceFlags
-import pytest
 
 from backend.trace_identity import recorded_span_ids, valid_hex_id
 
@@ -36,6 +36,7 @@ def test_unsampled_or_remote_nonrecording_context_is_not_evidence():
 
 def test_parent_reconstruction_correlates_separate_providers_without_ambient_context():
     from opentelemetry.trace import get_current_span
+
     from backend.trace_identity import parent_context
 
     api = TracerProvider(sampler=ALWAYS_ON)

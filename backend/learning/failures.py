@@ -4,17 +4,24 @@
 No external model is trusted to classify root causes or modify permissions.
 """
 
-from uuid import UUID, NAMESPACE_URL, uuid4, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.lineage_projection import replace_record_edges
-
 from backend.models import (
-    EffectReceipt, EvaluationManifest, FailureCase, FailureCluster,
-    FailureReview, ImprovementCandidate, Incident, OutcomeRevision, ProbeCall,
-    PolicyBundle, PolicyRollout,
+    EffectReceipt,
+    EvaluationManifest,
+    FailureCase,
+    FailureCluster,
+    FailureReview,
+    ImprovementCandidate,
+    Incident,
+    OutcomeRevision,
+    PolicyBundle,
+    PolicyRollout,
+    ProbeCall,
 )
 
 

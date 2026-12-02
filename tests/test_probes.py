@@ -1,18 +1,27 @@
 import asyncio
-from datetime import datetime, timedelta, timezone
 import hashlib
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
+
 import pytest
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.investigator.baseline import inspect
 from backend.models import (
-    Evidence, HypothesisStep, Incident, ProbeCall, ProbeCapability, SimulatorTarget
+    Evidence,
+    HypothesisStep,
+    Incident,
+    ProbeCall,
+    ProbeCapability,
+    SimulatorTarget,
 )
 from backend.probes import gateway
 from backend.probes.gateway import (
-    _ACTIVE_TARGET_PROBES, ProbeDenied, invoke_probe, redact_evidence_excerpt,
+    _ACTIVE_TARGET_PROBES,
+    ProbeDenied,
+    invoke_probe,
+    redact_evidence_excerpt,
     reserve_external_probe_intent,
 )
 from backend.schemas import IncidentCreate
@@ -77,7 +86,7 @@ async def test_rate_denial_replays_without_taking_another_active_probe_slot(sess
 
 async def test_denied_probes_do_not_extend_an_exhausted_rate_window(sessions_fixture, monkeypatch):
     tenant = f"reopen-{uuid4().hex}"
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     monkeypatch.setitem(gateway.PROBE_CATALOG["simulator.health"], "rate_limit_per_minute", 1)
     incidents = []
     for target in ("first", "second", "third"):
@@ -183,7 +192,7 @@ async def test_native_probe_capability_expiry_includes_incident_lock_wait(
     tenant = f"probe-expiry-{uuid4().hex}"
     async with sessions() as session:
         incident = await admit_incident(session, tenant, "expiry", IncidentCreate(target_id="checkout"))
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     first = await invoke_probe(sessions, tenant, incident.id, 1, "simulator.health", now=now)
     assert first.evidence_id is not None
     lock_requested = asyncio.Event()
