@@ -7,7 +7,7 @@ A LAB_PASS report is not production enablement or external adapter certification
 import asyncio
 import hashlib
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -15,17 +15,31 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.adapters.simulator import (
-    EffectIdentityConflict, Permit, SimulatorAdapter, StaleFence,
+    EffectIdentityConflict,
+    Permit,
+    SimulatorAdapter,
+    StaleFence,
     TargetVersionConflict,
 )
 from backend.effects.gateway import (
-    execute_simulator_effect, reconcile_effect, prepare_receipt,
+    execute_simulator_effect,
+    prepare_receipt,
+    reconcile_effect,
 )
 from backend.effects.reservations import reserve_simulator_target
 from backend.models import (
-    AdapterConformanceRun, AdapterEnablement, AdmissionUsage, EffectReceipt, Incident, OutboxEntry,
-    ResourceEpoch, ResourceReservation, SimulatorAppliedEffect, SimulatorTarget,
-    UIEvent, PolicyAssignment,
+    AdapterConformanceRun,
+    AdapterEnablement,
+    AdmissionUsage,
+    EffectReceipt,
+    Incident,
+    OutboxEntry,
+    PolicyAssignment,
+    ResourceEpoch,
+    ResourceReservation,
+    SimulatorAppliedEffect,
+    SimulatorTarget,
+    UIEvent,
 )
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
@@ -176,7 +190,7 @@ async def execute_suite(
                 reservation = await session.get(
                     ResourceReservation, (tenant, target_id),
                 )
-                reservation.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+                reservation.expires_at = datetime.now(UTC) - timedelta(seconds=1)
         try:
             await adapter.apply(uuid4(), permit_three)
             outcome("expired-lease", False, "expired reservation was accepted")
@@ -372,7 +386,7 @@ async def execute_suite(
                         target_id=target_id,
                         observed_version=99,
                         permit_digest="e" * 64,
-                        created_at=datetime.now(timezone.utc) - timedelta(seconds=601),
+                        created_at=datetime.now(UTC) - timedelta(seconds=601),
                     )
                 )
         expired_lookup = await expired_adapter.query_effect(expired_id)
@@ -480,7 +494,7 @@ async def current_simulator_is_conformant(
     )
     if run is None:
         return False
-    age = datetime.now(timezone.utc) - utc(run.created_at)
+    age = datetime.now(UTC) - utc(run.created_at)
     return (
         run.state == "LAB_PASS"
         and run.code_digest == simulator_digest()
@@ -561,7 +575,7 @@ async def set_lab_adapter_enablement(
             .where(AdapterEnablement.adapter_id == adapter_id)
             .with_for_update()
         )
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if existing is None:
             if expected_version != 0:
                 raise ValueError("initial adapter enablement expects If-Match: 0")

@@ -12,7 +12,7 @@ from sqlalchemy import select
 from backend.api import app
 from backend.database import get_session
 from backend.lineage import build_lineage, read_lineage_page
-from backend.models import Incident, TraceRef, OutcomeRevision
+from backend.models import Incident, OutcomeRevision, TraceRef
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.settings import Settings, get_settings
@@ -128,11 +128,11 @@ async def test_collector_outage_and_recovery_keep_authoritative_lineage_usable(
     sessions_fixture, monkeypatch,
 ):
     """P3-15: unreachable optional OTLP collector never degrades durable lineage."""
-    from http.server import BaseHTTPRequestHandler, HTTPServer
     import socket
     import threading
     import urllib.error
     import urllib.request
+    from http.server import BaseHTTPRequestHandler, HTTPServer
 
     from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
 

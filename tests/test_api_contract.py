@@ -1,6 +1,7 @@
 """HTTP-level contract checks for tenant isolation and fail-closed controls."""
 
 from collections.abc import AsyncIterator
+from datetime import UTC
 from uuid import uuid4
 
 import pytest
@@ -10,7 +11,13 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from backend.api import app
 from backend.database import get_session
-from backend.models import AdmissionUsage, Incident, OutboxEntry, PolicyAssignment, UIEvent
+from backend.models import (
+    AdmissionUsage,
+    Incident,
+    OutboxEntry,
+    PolicyAssignment,
+    UIEvent,
+)
 from backend.settings import Settings, get_settings
 
 TOKEN = "test-local-token"
@@ -448,8 +455,10 @@ async def test_approval_revocation_requires_reviewer_and_version(api_client):
 
 @pytest.mark.asyncio
 async def test_expired_notification_cursor_requires_snapshot_resync(api_client, sessions_fixture):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
+
     from sqlalchemy import update
+
     from backend.models import UIEvent
     from backend.workers.event_retention import purge_ui_events
 
@@ -469,10 +478,10 @@ async def test_expired_notification_cursor_requires_snapshot_resync(api_client, 
             await session.execute(
                 update(UIEvent)
                 .where(UIEvent.tenant_id == "alpha")
-                .values(created_at=datetime.now(timezone.utc) - timedelta(days=10))
+                .values(created_at=datetime.now(UTC) - timedelta(days=10))
             )
     assert await purge_ui_events(
-        sessions_fixture, datetime.now(timezone.utc) - timedelta(days=7),
+        sessions_fixture, datetime.now(UTC) - timedelta(days=7),
     ) == 1
     route = f"/v1/incidents/{incident_id}"
     stale = await api_client.get(route + "/events?after_id=0", headers=headers("alpha"))
@@ -512,7 +521,10 @@ async def test_authorized_reconcile_queries_existing_effect_without_reapply(
     from backend.effects.gateway import execute_simulator_effect
     from backend.effects.reservations import reserve_simulator_target
     from backend.models import (
-        EffectReceipt, ResourceEpoch, SimulatorAppliedEffect, SimulatorTarget,
+        EffectReceipt,
+        ResourceEpoch,
+        SimulatorAppliedEffect,
+        SimulatorTarget,
     )
     from backend.schemas import IncidentCreate
     from backend.services import admit_incident
@@ -645,12 +657,12 @@ async def test_admission_uses_request_settings_for_both_capacity_limits(
     assert (await submit("beta", "first")).status_code == 202
 
     # Raise the active cap and use a fixed minute for the rate-limit case.
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     class FixedClock(datetime):
         @classmethod
         def now(cls, tz=None):
-            return cls(2026, 11, 24, 12, 0, tzinfo=timezone.utc)
+            return cls(2026, 11, 24, 12, 0, tzinfo=UTC)
 
     monkeypatch.setattr("backend.services.datetime", FixedClock)
     app.dependency_overrides[get_settings] = lambda: Settings(

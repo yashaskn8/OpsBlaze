@@ -1,13 +1,18 @@
 import asyncio
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 import pytest
-from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 
 from backend.models import OutboxEntry
-from backend.workers.dispatcher import claim_intent, dispatch_batch, dispatch_once, workflow_id
+from backend.workers.dispatcher import (
+    claim_intent,
+    dispatch_batch,
+    dispatch_once,
+    workflow_id,
+)
 
 
 def test_workflow_identity_is_stable() -> None:
@@ -79,7 +84,7 @@ async def test_cancel_signal_cannot_overtake_unacknowledged_start(sessions_fixtu
             start = await session.scalar(
                 select(OutboxEntry).where(OutboxEntry.kind == "START_WORKFLOW")
             )
-            start.available_at = datetime.now(timezone.utc) + timedelta(minutes=5)
+            start.available_at = datetime.now(UTC) + timedelta(minutes=5)
             start_id = start.id
 
     assert await claim_intent(sessions_fixture) is None
@@ -87,7 +92,7 @@ async def test_cancel_signal_cannot_overtake_unacknowledged_start(sessions_fixtu
     async with sessions_fixture() as session:
         async with session.begin():
             start = await session.get(OutboxEntry, start_id)
-            start.delivered_at = datetime.now(timezone.utc)
+            start.delivered_at = datetime.now(UTC)
 
     claimed = await claim_intent(sessions_fixture)
     assert claimed is not None and claimed[3] == "CANCEL_WORKFLOW"
@@ -112,10 +117,10 @@ async def test_later_signals_wait_for_oldest_unacknowledged_intent(sessions_fixt
                 select(OutboxEntry).where(OutboxEntry.kind == "START_WORKFLOW")
             )).all()
             for row in starts:
-                row.delivered_at = datetime.now(timezone.utc)
+                row.delivered_at = datetime.now(UTC)
             oldest = OutboxEntry(
                 incident_id=first.id, kind="ACKNOWLEDGE_REVIEW",
-                available_at=datetime.now(timezone.utc) + timedelta(minutes=10),
+                available_at=datetime.now(UTC) + timedelta(minutes=10),
             )
             session.add(oldest)
             await session.flush()
@@ -137,10 +142,10 @@ async def test_later_signals_wait_for_oldest_unacknowledged_intent(sessions_fixt
     async with sessions_fixture() as session:
         async with session.begin():
             (await session.get(OutboxEntry, oldest_id)).available_at = (
-                datetime.now(timezone.utc) - timedelta(seconds=1)
+                datetime.now(UTC) - timedelta(seconds=1)
             )
             (await session.get(OutboxEntry, other_id)).delivered_at = (
-                datetime.now(timezone.utc)
+                datetime.now(UTC)
             )
 
     assert (await claim_intent(sessions_fixture))[0] == oldest_id
@@ -149,7 +154,7 @@ async def test_later_signals_wait_for_oldest_unacknowledged_intent(sessions_fixt
     async with sessions_fixture() as session:
         async with session.begin():
             (await session.get(OutboxEntry, oldest_id)).delivered_at = (
-                datetime.now(timezone.utc)
+                datetime.now(UTC)
             )
     assert (await claim_intent(sessions_fixture))[0] == later_id
 
@@ -191,7 +196,7 @@ async def test_redteam_older_dispatcher_cannot_ack_a_newer_delivery_claim(
                 OutboxEntry.incident_id == incident.id,
                 OutboxEntry.kind == "START_WORKFLOW",
             ))
-            start.delivered_at = datetime.now(timezone.utc)
+            start.delivered_at = datetime.now(UTC)
             followup = OutboxEntry(
                 incident_id=incident.id, kind="ACKNOWLEDGE_REVIEW",
             )
@@ -216,7 +221,7 @@ async def test_redteam_older_dispatcher_cannot_ack_a_newer_delivery_claim(
             async with session.begin():
                 row = await session.get(OutboxEntry, followup_id)
                 assert row.attempt == 1
-                row.available_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+                row.available_at = datetime.now(UTC) - timedelta(seconds=1)
         newer_claim = await claim_intent(sessions)
         assert newer_claim is not None
         assert newer_claim[0] == followup_id and newer_claim[5] == 2
@@ -312,14 +317,14 @@ async def test_batch_claim_persists_lease_covering_dispatch_budget(sessions_fixt
 
     async with sessions_fixture() as session:
         await admit_incident(session, "tenant", "lease-budget", IncidentCreate(target_id="checkout"))
-    before = datetime.now(timezone.utc)
+    before = datetime.now(UTC)
     claims = await claim_intent_batch(sessions_fixture, limit=10)
     assert len(claims) == 1 and claims[0][5] == 1
     async with sessions_fixture() as session:
         row = await session.get(OutboxEntry, claims[0][0])
         available = row.available_at
         if available.tzinfo is None:
-            available = available.replace(tzinfo=timezone.utc)
+            available = available.replace(tzinfo=UTC)
         assert available >= before + timedelta(seconds=temporal_claim_delay(1, 10))
     assert await claim_intent(sessions_fixture) is None
 

@@ -7,8 +7,18 @@ from uuid import UUID
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.lineage_refs import MAX_EVIDENCE_REFS, bounded_evidence_refs, reference_uuid
-from backend.models import Evidence, EvidenceAccessAudit, HypothesisStep, Incident, IncidentPlan
+from backend.lineage_refs import (
+    MAX_EVIDENCE_REFS,
+    bounded_evidence_refs,
+    reference_uuid,
+)
+from backend.models import (
+    Evidence,
+    EvidenceAccessAudit,
+    HypothesisStep,
+    Incident,
+    IncidentPlan,
+)
 from backend.probes.gateway import classify_evidence_freshness
 from backend.services import find_incident
 

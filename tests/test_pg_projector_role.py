@@ -1,7 +1,7 @@
 """E1 restricted PostgreSQL account: real DB grants, not mocked roles."""
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -11,13 +11,18 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from backend.experiences import set_consent, set_tenant_consent
 from backend.models import (
-    ExperienceCapsule, Evidence, LineageEdge, OutboxEntry, OutcomeRevision,
+    Evidence,
+    ExperienceCapsule,
+    LineageEdge,
+    OutboxEntry,
+    OutcomeRevision,
 )
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.settings import get_settings
 from backend.workers.experience_projector import (
-    projector_database_url, run_projector_once,
+    projector_database_url,
+    run_projector_once,
 )
 from backend.workers.heartbeat import record_heartbeat
 
@@ -143,7 +148,7 @@ async def test_restricted_projector_can_capture_but_cannot_mutate_recovery():
                     id=foreign_evidence_id, tenant_id=foreign_tenant,
                     incident_id=foreign.id, target_id="foreign-target",
                     source="SIMULATOR", source_version="1",
-                    target_version=1, observed_at=datetime.now(timezone.utc),
+                    target_version=1, observed_at=datetime.now(UTC),
                     sha256="a" * 64, redacted_excerpt="unrelated private source",
                     classification="INTERNAL", validity="VALID",
                 ))
@@ -155,7 +160,7 @@ async def test_restricted_projector_can_capture_but_cannot_mutate_recovery():
                     OutboxEntry.incident_id == incident.id,
                     OutboxEntry.kind == "START_WORKFLOW",
                 ))
-                start.delivered_at = datetime.now(timezone.utc)
+                start.delivered_at = datetime.now(UTC)
                 start_id = start.id
                 session.add(OutcomeRevision(
                     id=outcome_id, tenant_id=tenant, incident_id=incident.id,
@@ -222,7 +227,7 @@ async def test_restricted_projector_can_capture_but_cannot_mutate_recovery():
             async with session.begin():
                 prior = await session.get(OutboxEntry, pending_id)
                 assert prior.delivered_at is None
-                prior.delivered_at = datetime.now(timezone.utc)
+                prior.delivered_at = datetime.now(UTC)
 
         # Fail the edge write after the restricted role inserts its capsule.
         async with main_engine.begin() as conn:
@@ -244,7 +249,7 @@ async def test_restricted_projector_can_capture_but_cannot_mutate_recovery():
                 assert await session.scalar(select(LineageEdge.from_id).where(
                     LineageEdge.incident_id == incident.id,
                 )) is None
-                intent.available_at = datetime.now(timezone.utc)
+                intent.available_at = datetime.now(UTC)
         finally:
             async with main_engine.begin() as conn:
                 await conn.exec_driver_sql(

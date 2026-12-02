@@ -7,7 +7,13 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
-from backend.evaluation.model_manifest import MAX_VALIDITY_SECONDS, read_envelope, signing_bytes, verify_files, verify_manifest
+from backend.evaluation.model_manifest import (
+    MAX_VALIDITY_SECONDS,
+    read_envelope,
+    signing_bytes,
+    verify_files,
+    verify_manifest,
+)
 
 
 @pytest.fixture
@@ -89,7 +95,7 @@ def test_shadow_cli_checks_signature_before_reading_routes(tmp_path, monkeypatch
     import sys
 
     from backend.evaluation import shadow_route_audit as audit
-    from backend.evaluation.shadow_ml import digest, WIDTH
+    from backend.evaluation.shadow_ml import WIDTH, digest
 
     model = {"schema": 1, "dataset_sha256": "b" * 64, "sklearn_version": "test",
              "weights": [0] * WIDTH, "intercept": 0, "calibration_slope": 1,

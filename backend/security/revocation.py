@@ -1,13 +1,16 @@
 """Security-admin revocations that fence new reviewer grants and effects."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.models import (
-    ApprovalGrant, ApprovalRevocation, IdentityProviderEvent, IncidentPlan,
+    ApprovalGrant,
+    ApprovalRevocation,
+    IdentityProviderEvent,
+    IncidentPlan,
     RevokedIdentity,
 )
 
@@ -36,7 +39,7 @@ async def revoke_identity(
         raise ValueError("security administrator cannot self-revoke")
     if not 8 <= len(reason.strip()) <= 256:
         raise ValueError("revocation reason must contain 8–256 characters")
-    when = datetime.now(timezone.utc)
+    when = datetime.now(UTC)
     async with session.begin():
         await lock_reviewer_subject(session, tenant_id, actor_id)
         if event_digest is not None:

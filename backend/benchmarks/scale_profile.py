@@ -2,9 +2,9 @@
 
 import asyncio
 import json
-from datetime import datetime, timedelta, timezone
-from time import perf_counter
 import tracemalloc
+from datetime import UTC, datetime, timedelta
+from time import perf_counter
 from uuid import UUID, uuid4
 
 from httpx import ASGITransport, AsyncClient
@@ -99,7 +99,7 @@ async def measure_mixed_lineage_and_overload(
     tenant_cap: int = 8,
 ) -> dict:
     """P3-18 & B4-06: mixed 9-kind large-history graph queries, recovery, and overload/drain."""
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+    now = datetime.now(UTC).replace(microsecond=0)
     async with sessions() as session:
         incident = await admit_incident(
             session, "mix-bench", "mix-1", IncidentCreate(target_id="checkout"),

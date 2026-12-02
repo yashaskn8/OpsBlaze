@@ -8,12 +8,18 @@ from sqlalchemy import delete, func, select, text, update
 from backend.api import app
 from backend.database import get_engine, get_session_maker
 from backend.evaluation.fixtures import (
-    FIXTURES, candidate_config, evaluate_strategy, oracle_expected,
+    FIXTURES,
+    candidate_config,
+    evaluate_strategy,
+    oracle_expected,
 )
 from backend.evaluation.smoke import EvaluationConflict, freeze, report, run_smoke
 from backend.evaluation.stats import paired_smoke_statistics
 from backend.models import (
-    EvaluationManifest, EvaluationTrial, FailureCluster, ImprovementCandidate,
+    EvaluationManifest,
+    EvaluationTrial,
+    FailureCluster,
+    ImprovementCandidate,
 )
 from backend.settings import get_settings
 
@@ -251,7 +257,9 @@ def test_paired_statistics_rejects_duplicate_or_unpaired_trials():
 async def test_resumable_smoke_supersession_trial_pagination_and_review(candidate_lab):
     from backend.database import get_session
     from backend.evaluation.smoke import (
-        record_evaluation_review, resume_smoke, supersede_manifest,
+        record_evaluation_review,
+        resume_smoke,
+        supersede_manifest,
     )
     from backend.settings import Settings
 

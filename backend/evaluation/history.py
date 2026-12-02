@@ -1,11 +1,11 @@
 """Private operator journal for synthetic, review-only evolution reports."""
-from contextlib import closing
 import hashlib
 import json
 import os
-from pathlib import Path
 import sqlite3
 import stat
+from contextlib import closing
+from pathlib import Path
 from uuid import UUID
 
 MAX_REPORT_BYTES = 1024 * 1024

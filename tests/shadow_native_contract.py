@@ -1,6 +1,6 @@
 """Native reader contract; run only in the disposable, restricted CI database."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -33,7 +33,7 @@ async def test_native_shadow_reader_scope_boundaries_and_overflow(native_session
                                       risk_band='LOW', route='HANDOFF', selection_reason='test',
                                       propensity=100, cost_cap_probes=2, router_version=version,
                                       context_features={'probe_limit': at},
-                                      created_at=datetime.fromtimestamp(at, timezone.utc)))
+                                      created_at=datetime.fromtimestamp(at, UTC)))
 
     records = await read_window(tenant, 2, 3600, 7200)
     assert records == [{'route': 'HANDOFF', 'context_features': {'probe_limit': at}} for at in (3600, 7199)]

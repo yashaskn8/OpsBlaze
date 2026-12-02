@@ -6,12 +6,18 @@ import pytest
 from sqlalchemy import select
 
 from backend.experiences import (
-    ConsentConflict, capture_capsule, current_tenant_consent,
-    list_capsules, set_consent, set_tenant_consent,
+    ConsentConflict,
+    capture_capsule,
+    current_tenant_consent,
+    list_capsules,
+    set_consent,
+    set_tenant_consent,
 )
 from backend.memory.lessons import create_draft, retrieve_active_lessons, valid_source
 from backend.models import (
-    ExperienceCapsule, OperationalLesson, OutcomeRevision,
+    ExperienceCapsule,
+    OperationalLesson,
+    OutcomeRevision,
     TenantExperienceConsent,
 )
 from backend.schemas import IncidentCreate

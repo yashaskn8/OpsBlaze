@@ -3,25 +3,41 @@
 
 import hashlib
 import json
-from datetime import datetime, timedelta, timezone
-from uuid import UUID, NAMESPACE_URL, uuid5
+from datetime import UTC, datetime, timedelta
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from backend.adapters.simulator import SimulatorAdapter, utc
 from backend.adapters.conformance import current_simulator_is_conformant
+from backend.adapters.simulator import SimulatorAdapter, utc
 from backend.effects.gateway import execute_simulator_effect, reconcile_effect
 from backend.effects.reservations import ReservationBusy, reserve_simulator_target
-from backend.models import ApprovalGrant, ApprovalRevocation, RevokedIdentity, DecisionAssessment, EffectReceipt, Evidence, Incident, IncidentPlan, OutboxEntry, PolicyAssignment, ProbeCall, SimulatorTarget, UIEvent
-from backend.policy.constants import INCUMBENT_POLICY_ID
-from backend.outcomes import adjudicate_simulator
 from backend.lineage_projection import replace_record_edges
+from backend.models import (
+    ApprovalGrant,
+    ApprovalRevocation,
+    DecisionAssessment,
+    EffectReceipt,
+    Evidence,
+    Incident,
+    IncidentPlan,
+    OutboxEntry,
+    PolicyAssignment,
+    ProbeCall,
+    RevokedIdentity,
+    SimulatorTarget,
+    UIEvent,
+)
+from backend.outcomes import adjudicate_simulator
 from backend.plan_proposals import (
     PlanConflict,
     digest_plan,
+)
+from backend.plan_proposals import (
     propose_simulator_plan as propose_simulator_plan,
 )
+from backend.policy.constants import INCUMBENT_POLICY_ID
 from backend.probes.gateway import classify_evidence_freshness, evidence_links_intact
 from backend.settings import get_settings
 
@@ -93,7 +109,7 @@ async def current_plan_evidence_is_intact(
     )).all()
     if len(items) != 2:
         return False
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if (
         {row.source for row in items} != {"simulator.health", "simulator.version"}
         or any(
@@ -187,7 +203,7 @@ async def decide_plan(
                 raise PlanConflict("plan evidence, assessment, or target version changed")
         plan.status = "APPROVED" if decision == "APPROVE" else "REJECTED"
         plan.version += 1
-        decided_at = datetime.now(timezone.utc)
+        decided_at = datetime.now(UTC)
         plan.decided_at = decided_at
         plan.decided_by = decided_by
         plan.review_epoch = epoch
@@ -206,7 +222,7 @@ async def decide_plan(
         await replace_record_edges(session, tenant_id, incident.id, "approval", grant)
         incident.status_projection = "PLAN_DECIDED"
         incident.status_version += 1
-        incident.phase_entered_at = datetime.now(timezone.utc)
+        incident.phase_entered_at = datetime.now(UTC)
         session.add(
             UIEvent(
                 tenant_id=tenant_id, incident_id=incident.id,
@@ -250,7 +266,7 @@ async def revoke_approval(
         if plan is None or plan.status != "APPROVED":
             raise PlanConflict("approved plan no longer available")
         grant.state = "REVOKED"
-        grant.revoked_at = datetime.now(timezone.utc)
+        grant.revoked_at = datetime.now(UTC)
         grant.version += 1
         plan.status = "REVOKED"
         plan.version += 1
@@ -307,7 +323,7 @@ async def execute_approved_simulator_plan(
                 grant is None or grant.state != "APPROVED"
                 or grant.plan_digest != plan.plan_digest
                 or grant.scope != "SIMULATOR_MARK_HEALTHY"
-                or utc(grant.expires_at) <= datetime.now(timezone.utc)
+                or utc(grant.expires_at) <= datetime.now(UTC)
                 or plan.review_epoch != get_settings().review_epoch
                 or not await current_plan_evidence_is_intact(session, plan)
             ):

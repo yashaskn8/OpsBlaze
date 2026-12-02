@@ -1,7 +1,7 @@
 """B4: durable queue p95, aged work and retry pressure with tenant isolation."""
 
 import hashlib
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -10,7 +10,15 @@ from sqlalchemy import select
 
 from backend.api import app
 from backend.database import get_session
-from backend.models import EffectReceipt, ExperienceCapsule, ExperienceConsent, FailureCluster, Incident, OutboxEntry, OutcomeRevision
+from backend.models import (
+    EffectReceipt,
+    ExperienceCapsule,
+    ExperienceConsent,
+    FailureCluster,
+    Incident,
+    OutboxEntry,
+    OutcomeRevision,
+)
 from backend.operations import learning_health, queue_health
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
@@ -20,7 +28,7 @@ from backend.workers.retention import expire_capsules
 
 @pytest.mark.asyncio
 async def test_redteam_queue_health_exact_p95_and_tenant_scope(sessions_fixture):
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+    now = datetime.now(UTC).replace(microsecond=0)
     own_ids = []
     for index in range(5):
         async with sessions_fixture() as session:
@@ -153,7 +161,7 @@ async def test_redteam_unresolved_effect_is_reported_as_aged_work(
 ):
     from backend.workers.state_age import scan_stuck
 
-    old = datetime.now(timezone.utc).replace(microsecond=0) - timedelta(hours=2)
+    old = datetime.now(UTC).replace(microsecond=0) - timedelta(hours=2)
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "alpha", "unknown-effect",
@@ -263,7 +271,7 @@ async def test_redteam_queue_ignores_forged_tenant_tag_on_foreign_effect(
                 adapter_id="simulator", idempotency_key=str(effect_id),
                 fence=1, expected_version=1, state="UNKNOWN",
                 attempt_count=1, updated_at=(
-                    datetime.now(timezone.utc) - timedelta(days=1)
+                    datetime.now(UTC) - timedelta(days=1)
                 ),
             ))
     async with sessions_fixture() as session:
@@ -280,7 +288,7 @@ async def test_redteam_pending_approval_queue_age_and_tenant_scope(sessions_fixt
     """P2-07: authoritative pending approval queue counts, exact p95, and tenant isolation."""
     from backend.models import IncidentPlan
 
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+    now = datetime.now(UTC).replace(microsecond=0)
     alpha_ids = []
     for index in range(3):
         async with sessions_fixture() as session:
@@ -393,7 +401,7 @@ async def test_learning_health_metrics_are_aggregate_without_tenant_labels(
 
 
 async def test_experience_purge_age_excludes_tombstones(sessions_fixture):
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+    now = datetime.now(UTC).replace(microsecond=0)
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "learning", "purge-age", IncidentCreate(target_id="checkout"))
     async with sessions_fixture.begin() as session:
@@ -423,7 +431,7 @@ async def test_experience_purge_age_excludes_tombstones(sessions_fixture):
 
 
 async def test_learning_health_measures_actual_reuse_eligibility(sessions_fixture):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     tenant = "eligibility-fixture"
     for index, (allowed, correct_digest) in enumerate(((True, True), (True, False), (False, True))):
         target = f"target-{index}"
@@ -455,7 +463,7 @@ async def test_learning_health_measures_actual_reuse_eligibility(sessions_fixtur
 
 
 async def test_learning_health_reports_recorded_witness_age(sessions_fixture):
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+    now = datetime.now(UTC).replace(microsecond=0)
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "learning", "witness-age", IncidentCreate(target_id="checkout"))
     async with sessions_fixture.begin() as session:

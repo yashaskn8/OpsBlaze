@@ -1,15 +1,15 @@
 """Read-only, bounded model triage of an operator's recorded alert snapshot."""
 import argparse
 import asyncio
-from collections import Counter
-from datetime import datetime, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
 import sqlite3
 import sys
 import tempfile
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
 
 import httpx
 
@@ -260,7 +260,7 @@ def require_recent_observation(report, max_age_seconds, *, now=None):
     observed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
     if observed.tzinfo is None:
         raise ValueError("observation time must include timezone")
-    current = now if now is not None else datetime.now(timezone.utc)
+    current = now if now is not None else datetime.now(UTC)
     age = (current - observed).total_seconds()
     if not -30 <= age <= max_age_seconds:
         raise ValueError("observation outside freshness window")
@@ -287,7 +287,7 @@ def correlate_alerts(
         observed_at = datetime.fromisoformat(report["observed_at"].replace("Z", "+00:00"))
         if observed_at.tzinfo is None:
             raise ValueError("observation time must include timezone")
-        observed_at = observed_at.astimezone(timezone.utc)
+        observed_at = observed_at.astimezone(UTC)
 
     burn_services = set(slo_burn_services or ())
     evidence = report.get("service_evidence")
@@ -321,7 +321,7 @@ def correlate_alerts(
             ts = datetime.fromisoformat(active_at_iso.replace("Z", "+00:00"))
             if ts.tzinfo is None:
                 raise ValueError("alert timestamp must include timezone")
-            ts_utc = ts.astimezone(timezone.utc)
+            ts_utc = ts.astimezone(UTC)
             active_at_iso = ts_utc.isoformat()
             if observed_at is not None:
                 age_s = max(0.0, (observed_at - ts_utc).total_seconds())

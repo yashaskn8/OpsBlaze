@@ -12,12 +12,19 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from backend.evaluation.heldout import canonical_digest, evaluate_heldout
 from backend.evaluation.preregistration import (
-    SCHEMA, PRIMARY_METRIC, STOPPING_RULE, registration_bytes,
+    PRIMARY_METRIC,
+    SCHEMA,
+    STOPPING_RULE,
+    registration_bytes,
     verify_preregistration,
 )
 from backend.evaluation.recovery_cost import measured_recovery_cost
 from backend.policy.release_evidence import (
-    ACTION, ROLES, main, review_bytes, recompute_signed_e5,
+    ACTION,
+    ROLES,
+    main,
+    recompute_signed_e5,
+    review_bytes,
     verify_release_evidence,
 )
 

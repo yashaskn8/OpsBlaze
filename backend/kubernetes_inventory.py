@@ -5,11 +5,11 @@ A page with a continuation token is explicitly incomplete.
 """
 import argparse
 import asyncio
-from datetime import datetime, timezone
 import json
 import os
 import re
 import ssl
+from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
 import httpx
@@ -101,7 +101,7 @@ async def collect(base_url: str, namespace: str, *, token: str, ca_file: str | N
                         raise ValueError("inventory response exceeds size limit")
                     body.extend(chunk)
     result = normalize(strict_json_loads(body), namespace)
-    result["observed_at"] = datetime.now(timezone.utc).isoformat()
+    result["observed_at"] = datetime.now(UTC).isoformat()
     return result
 
 

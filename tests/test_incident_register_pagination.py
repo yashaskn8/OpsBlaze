@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -9,7 +9,7 @@ from backend.models import Incident
 
 
 async def exercise_register(sessions, tenant):
-    cutoff = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    cutoff = datetime(2026, 12, 1, tzinfo=UTC)
 
     def row(number, created, scope):
         return Incident(id=UUID(int=seed + number), tenant_id=scope, client_key=str(number),

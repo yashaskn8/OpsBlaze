@@ -1,6 +1,6 @@
 """B4 pending age must not reset on retry lease updates."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -26,8 +26,8 @@ async def test_monitor_finds_executing_incident_and_old_retry(sessions_fixture, 
         incident = await admit_incident(
             session, "t", "stuck", IncidentCreate(target_id="checkout")
         )
-    old = datetime.now(timezone.utc) - timedelta(hours=1)
-    later = datetime.now(timezone.utc) + timedelta(hours=1)
+    old = datetime.now(UTC) - timedelta(hours=1)
+    later = datetime.now(UTC) + timedelta(hours=1)
     async with sessions_fixture() as session:
         async with session.begin():
             stored = await session.get(Incident, incident.id)
@@ -48,13 +48,14 @@ async def test_monitor_finds_executing_incident_and_old_retry(sessions_fixture, 
             intent = await session.scalar(
                 select(OutboxEntry).where(OutboxEntry.incident_id == incident.id)
             )
-            intent.delivered_at = datetime.now(timezone.utc)
+            intent.delivered_at = datetime.now(UTC)
     assert await scan_stuck() == 0
 
 
 @pytest.mark.asyncio
 async def test_redteam_age_monitor_retries_after_database_failure(monkeypatch, caplog):
     import asyncio
+
     from backend.workers import state_age
 
     attempts = []
@@ -92,7 +93,7 @@ async def test_redteam_stuck_monitor_never_reports_100_as_the_total_of_101(
         "backend.workers.state_age.get_settings",
         lambda: Settings(stuck_after_seconds=300),
     )
-    old = datetime.now(timezone.utc) - timedelta(hours=2)
+    old = datetime.now(UTC) - timedelta(hours=2)
     async with sessions_fixture() as session:
         async with session.begin():
             session.add_all([
@@ -114,13 +115,14 @@ async def test_pending_approval_queue_age_is_logged_and_cleared_on_decision(
     sessions_fixture, monkeypatch, caplog,
 ):
     from uuid import uuid4
+
     from backend.models import IncidentPlan
 
     monkeypatch.setattr("backend.workers.state_age.get_session_maker", lambda: sessions_fixture)
     monkeypatch.setattr(
         "backend.workers.state_age.get_settings", lambda: Settings(stuck_after_seconds=300),
     )
-    old = datetime.now(timezone.utc) - timedelta(minutes=20)
+    old = datetime.now(UTC) - timedelta(minutes=20)
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "t", "aged-approval", IncidentCreate(target_id="checkout"),

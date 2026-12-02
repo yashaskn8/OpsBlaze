@@ -92,8 +92,12 @@ def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
     from sklearn.feature_extraction import DictVectorizer
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import (
-        average_precision_score, balanced_accuracy_score, brier_score_loss,
-        confusion_matrix, log_loss, roc_auc_score,
+        average_precision_score,
+        balanced_accuracy_score,
+        brier_score_loss,
+        confusion_matrix,
+        log_loss,
+        roc_auc_score,
     )
     from sklearn.pipeline import make_pipeline
     from sklearn.preprocessing import StandardScaler

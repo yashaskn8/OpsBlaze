@@ -1,15 +1,18 @@
 """Conformant local-only simulator. It never touches real infrastructure."""
 
-from dataclasses import dataclass
 import hashlib
 import json
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.models import (
-    EffectReceipt, ResourceEpoch, ResourceReservation, SimulatorAppliedEffect,
+    EffectReceipt,
+    ResourceEpoch,
+    ResourceReservation,
+    SimulatorAppliedEffect,
     SimulatorTarget,
 )
 
@@ -38,7 +41,7 @@ class Permit:
 
 
 def utc(value: datetime) -> datetime:
-    return value if value.tzinfo is not None else value.replace(tzinfo=timezone.utc)
+    return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
 
 
 def observed_healthy_at_version(
@@ -65,7 +68,7 @@ def permit_digest(permit: Permit) -> str:
         "action": permit.action_digest,
         "fence": permit.fence,
         "expected_version": permit.expected_version,
-        "expires_at": utc(permit.expires_at).astimezone(timezone.utc).isoformat(),
+        "expires_at": utc(permit.expires_at).astimezone(UTC).isoformat(),
     }
     canonical = json.dumps(data, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(canonical.encode()).hexdigest()
@@ -114,8 +117,8 @@ class SimulatorAdapter:
                     or reservation.holder_incident != permit.incident_id
                     or reservation.action_digest != permit.action_digest
                     or reservation.state != "RESERVED"
-                    or datetime.now(timezone.utc) >= utc(reservation.expires_at)
-                    or datetime.now(timezone.utc) >= utc(permit.expires_at)
+                    or datetime.now(UTC) >= utc(reservation.expires_at)
+                    or datetime.now(UTC) >= utc(permit.expires_at)
                 ):
                     raise StaleFence("permit is stale or expired")
                 if (
@@ -149,7 +152,7 @@ class SimulatorAdapter:
             row = await session.get(SimulatorAppliedEffect, effect_id)
             if row is None:
                 return None
-            observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+            observed = (now or datetime.now(UTC)).astimezone(UTC)
             if (
                 row.created_at is not None
                 and (observed - utc(row.created_at)).total_seconds() > self.retention_seconds

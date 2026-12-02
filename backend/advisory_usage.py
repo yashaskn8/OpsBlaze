@@ -2,8 +2,8 @@
 
 import argparse
 import asyncio
-from datetime import UTC, datetime
 import json
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import select

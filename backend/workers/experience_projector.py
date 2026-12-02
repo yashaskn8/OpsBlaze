@@ -5,21 +5,18 @@ import logging
 from contextlib import suppress
 from uuid import UUID
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import create_async_engine
-
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import load_only
 
 from backend.experiences import ConsentConflict, capture_capsule
 from backend.models import OutcomeRevision
-
 from backend.settings import Settings, get_settings
 from backend.telemetry import initialize_tracing, trace_operation
 from backend.workers.dead_letters import (
-    MAX_PROJECTOR_ATTEMPTS, mark_projection_dead_letter,
+    MAX_PROJECTOR_ATTEMPTS,
+    mark_projection_dead_letter,
 )
 from backend.workers.heartbeat import heartbeat_loop
 from backend.workers.outbox import acknowledge_claim, claim_intent

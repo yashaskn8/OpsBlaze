@@ -2,16 +2,16 @@
 
 import argparse
 import asyncio
-from datetime import datetime, timezone
 import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import re
 import sqlite3
 import stat
 import sys
+from datetime import UTC, datetime
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
@@ -104,7 +104,7 @@ def normalize(payload: object) -> list[dict]:
         stamp = datetime.fromisoformat(active.replace("Z", "+00:00"))
         if stamp.tzinfo is None:
             raise ValueError("alert timestamp must include timezone")
-        active_at = stamp.astimezone(timezone.utc).isoformat()
+        active_at = stamp.astimezone(UTC).isoformat()
         occurrence = (alert["state"], active_at)
         if identity in seen:
             if seen[identity] != occurrence:
@@ -136,7 +136,7 @@ async def collect(base_url: str, *, token: str | None = None,
                     body.extend(chunk)
     alerts = normalize(strict_json_loads(body))
     return {"schema_version": 1, "source": "prometheus_active_alerts",
-            "observed_at": datetime.now(timezone.utc).isoformat(), "alerts": alerts}
+            "observed_at": datetime.now(UTC).isoformat(), "alerts": alerts}
 
 
 JOURNAL_RETENTION = 100

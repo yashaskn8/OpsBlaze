@@ -5,11 +5,11 @@ An incident gets at most one reserved model request. On a crash or ambiguous
 provider response, deterministic investigation continues without model output.
 """
 
+import logging
 from asyncio import get_running_loop, timeout
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from hashlib import sha256
-import logging
 from time import perf_counter
 from uuid import UUID
 
@@ -19,9 +19,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.budgets import current_window, reserve_model_tokens, settle_model_tokens
 from backend.investigator.advisory_protocol import (
-    STRUCTURED_V1, TOOLS_V2, advisory_request_digest, decode_advice, request_advice,
+    MAX_OUTPUT_TOKENS as MAX_OUTPUT_TOKENS,
 )
-from backend.investigator.advisory_protocol import MAX_OUTPUT_TOKENS as MAX_OUTPUT_TOKENS
+from backend.investigator.advisory_protocol import (
+    STRUCTURED_V1,
+    TOOLS_V2,
+    advisory_request_digest,
+    decode_advice,
+    request_advice,
+)
 from backend.investigator.advisory_protocol import ReadOnlyAdvice as ReadOnlyAdvice
 from backend.models import Evidence, Incident, ModelAdvisory, ProbeCall, SimulatorTarget
 from backend.probes.gateway import classify_evidence_freshness

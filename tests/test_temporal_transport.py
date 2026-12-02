@@ -1,6 +1,7 @@
 """Production transport configuration cannot permit plaintext credentials."""
 
 import pytest
+
 from backend.settings import Settings
 from backend.temporal_connection import validate_temporal_transport
 

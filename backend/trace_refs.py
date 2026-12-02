@@ -4,10 +4,10 @@ import asyncio
 import logging
 from uuid import UUID
 
+from opentelemetry.context import Context
 from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from opentelemetry.context import Context
 
 from backend.models import Incident, OutcomeRevision, TraceRef
 from backend.trace_identity import parent_context, valid_hex_id

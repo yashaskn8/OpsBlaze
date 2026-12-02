@@ -8,10 +8,12 @@ from starlette.routing import Route
 
 from backend.api import app
 from backend.auth import (
-    get_principal, local_operator, local_reviewer,
-    local_security_admin, local_tenant,
+    get_principal,
+    local_operator,
+    local_reviewer,
+    local_security_admin,
+    local_tenant,
 )
-
 
 PUBLIC_GETS = frozenset({"/v1/health/ready"})
 # This write endpoint authenticates a separately-audienced signed IdP JWT in

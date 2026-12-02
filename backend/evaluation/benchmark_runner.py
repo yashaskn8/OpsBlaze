@@ -2,13 +2,20 @@
 
 import argparse
 import csv
-from datetime import datetime
 import hashlib
 import io
 import json
+from datetime import datetime
 from pathlib import Path
 
-from backend.evaluation.telemetry_benchmark import MAX_SAMPLES, anomaly_metrics, rank_dependency_services, rank_metrics, rank_services, rank_temporal_services
+from backend.evaluation.telemetry_benchmark import (
+    MAX_SAMPLES,
+    anomaly_metrics,
+    rank_dependency_services,
+    rank_metrics,
+    rank_services,
+    rank_temporal_services,
+)
 
 MAX_BYTES = 32 * 1024 * 1024
 MAX_CASES = 1000

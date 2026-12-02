@@ -4,7 +4,7 @@
 import hashlib
 import json
 from typing import Literal
-from uuid import UUID, NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError

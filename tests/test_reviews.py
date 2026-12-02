@@ -60,6 +60,7 @@ async def test_operator_typed_handoff_endpoint_cites_evidence_and_next_steps(
 ):
     from httpx import ASGITransport, AsyncClient
     from sqlalchemy import select
+
     from backend.api import app
     from backend.database import get_session
     from backend.models import Incident, OutboxEntry, SimulatorTarget

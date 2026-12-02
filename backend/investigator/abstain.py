@@ -1,10 +1,10 @@
 
 """A4 deterministic hard gates and development-only ordinal threshold calibration."""
 
-from dataclasses import asdict, dataclass
 import hashlib
 import json
-from datetime import datetime, timedelta, timezone
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -13,7 +13,11 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.adapters.simulator import utc
 from backend.models import (
-    DecisionAssessment, Evidence, Incident, ProbeCall, SimulatorTarget,
+    DecisionAssessment,
+    Evidence,
+    Incident,
+    ProbeCall,
+    SimulatorTarget,
 )
 from backend.probes.gateway import evidence_links_intact
 from backend.settings import get_settings
@@ -221,7 +225,7 @@ async def accepted_snapshot_is_still_safe(
         "simulator.health", "simulator.version",
     }:
         return False
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     if any(
         row.validity != "VALID"
         or (row.expires_at is not None and utc(row.expires_at) <= now)
@@ -325,7 +329,7 @@ async def assess_decision(
                             )
                         )).all()
                         sources = {row.source for row in evidence}
-                        now = datetime.now(timezone.utc)
+                        now = datetime.now(UTC)
                         if (
                             len(evidence) == 2
                             and any(
@@ -354,7 +358,7 @@ async def assess_decision(
                             reason = "HASH_MISMATCH"
                         elif any(
                             not timedelta(0)
-                            <= datetime.now(timezone.utc) - utc(row.observed_at)
+                            <= datetime.now(UTC) - utc(row.observed_at)
                             <= timedelta(minutes=5)
                             for row in evidence
                         ):

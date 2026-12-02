@@ -9,7 +9,9 @@ from shutil import copytree
 import pytest
 
 from scripts.check_native_services import (
-    REPOSITORY_ROOT, SERVICE_COMMANDS, check_native_services,
+    REPOSITORY_ROOT,
+    SERVICE_COMMANDS,
+    check_native_services,
 )
 
 

@@ -8,7 +8,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.auth import local_tenant
 from backend.database import get_session
-from backend.monitoring_store import MonitoringHistory, MonitoringView, latest_summary, summary_history
+from backend.monitoring_store import (
+    MonitoringHistory,
+    MonitoringView,
+    latest_summary,
+    summary_history,
+)
 
 
 async def latest_monitoring_observation(

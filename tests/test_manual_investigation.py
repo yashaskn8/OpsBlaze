@@ -10,7 +10,14 @@ from temporalio.worker import Worker
 
 from backend.api import app
 from backend.database import get_session
-from backend.models import EffectReceipt, HypothesisStep, Incident, OutboxEntry, ProbeCall, SimulatorTarget
+from backend.models import (
+    EffectReceipt,
+    HypothesisStep,
+    Incident,
+    OutboxEntry,
+    ProbeCall,
+    SimulatorTarget,
+)
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.settings import Settings, get_settings

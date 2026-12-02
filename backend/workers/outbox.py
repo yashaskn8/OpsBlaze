@@ -5,7 +5,7 @@ claim domains. An unfinished memory projection must not block a later
 workflow signal; projection itself still waits for prior workflow signals.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -32,7 +32,7 @@ async def claim_intent_batch(
         raise ValueError("unrecognized outbox consumer domain")
     if type(limit) is not int or not 1 <= limit <= MAX_BATCH_SIZE:
         raise ValueError("outbox claim batch limit must be between 1 and 20")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     start = aliased(OutboxEntry)
     older = aliased(OutboxEntry)
     older_predicates = [
@@ -97,7 +97,7 @@ async def claim_intent_batch(
                 return []
             claims: list[Claim] = []
             seen_incidents: set[UUID] = set()
-            claimed_at = datetime.now(timezone.utc)
+            claimed_at = datetime.now(UTC)
             for entry, tenant_id in rows:
                 # Preserve causal per-incident ordering: at most one intent per incident.
                 if entry.incident_id in seen_incidents:
@@ -147,6 +147,6 @@ async def acknowledge_claim(
                     OutboxEntry.dead_lettered_at.is_(None),
                     OutboxEntry.attempt == claim[5],
                 )
-                .values(delivered_at=datetime.now(timezone.utc))
+                .values(delivered_at=datetime.now(UTC))
             )
             return result.rowcount == 1

@@ -6,7 +6,6 @@ import pytest
 import sqlalchemy as sa
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
-
 from test_lineage_edge_migration import migration
 
 

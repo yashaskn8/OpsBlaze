@@ -1,6 +1,6 @@
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
 from opentelemetry.context import Context
@@ -9,7 +9,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.lifecycle import ACTIVE_STATES as ACTIVE_STATES
-from backend.models import AdmissionUsage, Incident, OutboxEntry, PolicyAssignment, UIEvent
+from backend.models import (
+    AdmissionUsage,
+    Incident,
+    OutboxEntry,
+    PolicyAssignment,
+    UIEvent,
+)
 from backend.policy.constants import INCUMBENT_POLICY_ID
 from backend.schemas import IncidentCreate
 from backend.settings import Settings, get_settings
@@ -133,7 +139,7 @@ async def request_cancellation(
         }:
             raise VersionConflict("incident is past the cancellable checkpoint")
         incident.status_projection = "CANCEL_REQUESTED"
-        incident.phase_entered_at = datetime.now(timezone.utc)
+        incident.phase_entered_at = datetime.now(UTC)
         incident.status_version += 1
         session.add(OutboxEntry(incident_id=incident.id, kind="CANCEL_WORKFLOW"))
         session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="CANCEL_REQUESTED", projection_version=incident.status_version))
@@ -156,7 +162,7 @@ async def acknowledge_review(
         if incident.status_projection != "AWAITING_APPROVAL":
             raise VersionConflict("incident is not awaiting review")
         incident.status_projection = "REVIEW_ACKNOWLEDGED"
-        incident.phase_entered_at = datetime.now(timezone.utc)
+        incident.phase_entered_at = datetime.now(UTC)
         incident.status_version += 1
         session.add(OutboxEntry(incident_id=incident.id, kind="ACKNOWLEDGE_REVIEW"))
         session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="REVIEW_ACKNOWLEDGED", projection_version=incident.status_version))
@@ -174,7 +180,7 @@ async def reserve_admission_slot(
     if limit < 1:
         raise ValueError("admission limit must be positive")
 
-    now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+    now = datetime.now(UTC).replace(second=0, microsecond=0)
     if session.bind.dialect.name == "postgresql":
         from sqlalchemy.dialects.postgresql import insert
     elif session.bind.dialect.name == "sqlite":

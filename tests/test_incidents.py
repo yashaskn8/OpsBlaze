@@ -1,4 +1,5 @@
 from collections.abc import AsyncIterator
+from datetime import UTC
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -99,12 +100,13 @@ async def test_api_rejects_cross_tenant_read_and_bad_token(sessions) -> None:
 @pytest.mark.asyncio
 async def test_status_changes_reset_active_phase_age(sessions):
     """Manual transitions must not inherit the previous phase's queue age."""
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
+
     from backend.adapters.simulator import utc
     from backend.models import Incident
     from backend.services import acknowledge_review, request_cancellation
 
-    old = datetime.now(timezone.utc) - timedelta(days=2)
+    old = datetime.now(UTC) - timedelta(days=2)
     async with sessions() as session:
         cancelling = await admit_incident(
             session, "tenant", "clock-cancel", IncidentCreate(target_id="checkout"),
@@ -122,7 +124,7 @@ async def test_status_changes_reset_active_phase_age(sessions):
             two.status_projection = "AWAITING_APPROVAL"
             two.status_version = 2
 
-    checkpoint = datetime.now(timezone.utc) - timedelta(seconds=5)
+    checkpoint = datetime.now(UTC) - timedelta(seconds=5)
     async with sessions() as session:
         cancelled = await request_cancellation(
             session, "tenant", cancelling.id, 1,

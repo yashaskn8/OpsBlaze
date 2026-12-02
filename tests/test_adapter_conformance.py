@@ -1,10 +1,16 @@
 
+from datetime import UTC
+
 import pytest
 from sqlalchemy import select
 
 from backend.adapters.conformance import execute_suite, simulator_digest
 from backend.models import (
-    AdapterConformanceRun, Incident, PolicyAssignment, SimulatorAppliedEffect, SimulatorTarget,
+    AdapterConformanceRun,
+    Incident,
+    PolicyAssignment,
+    SimulatorAppliedEffect,
+    SimulatorTarget,
 )
 
 
@@ -34,6 +40,7 @@ async def test_adapter_conformance_is_isolated_and_persisted(sessions_fixture):
 @pytest.mark.asyncio
 async def test_scoped_conformance_registry_and_lab_only_enablement(sessions_fixture):
     from httpx import ASGITransport, AsyncClient
+
     from backend.api import app
     from backend.auth import Principal, get_principal
     from backend.database import get_session
@@ -104,14 +111,15 @@ async def test_scoped_conformance_registry_and_lab_only_enablement(sessions_fixt
 
 @pytest.mark.asyncio
 async def test_simulator_adapter_refuses_expired_retention_horizon(sessions_fixture):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
     from uuid import uuid4
+
     from backend.adapters.simulator import SimulatorAdapter
     from backend.models import SimulatorAppliedEffect
 
     expired_id = uuid4()
     fresh_id = uuid4()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     async with sessions_fixture.begin() as session:
         session.add(SimulatorAppliedEffect(
             id=expired_id, tenant_id="t-ret", target_id="checkout",

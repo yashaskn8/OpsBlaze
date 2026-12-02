@@ -4,18 +4,24 @@
 import hashlib
 import secrets
 from time import perf_counter
-from uuid import UUID, NAMESPACE_URL, uuid4, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.evaluation.smoke import sha
-from backend.policy.constants import INCUMBENT_POLICY_ID
 from backend.learning.failures import validate_change
 from backend.models import (
-    EvaluationManifest, ImprovementCandidate, Incident, OutcomeRevision, PolicyAssignment,
-    PolicyBundle, PolicyRollout, PolicyShadowObservation,
+    EvaluationManifest,
+    ImprovementCandidate,
+    Incident,
+    OutcomeRevision,
+    PolicyAssignment,
+    PolicyBundle,
+    PolicyRollout,
+    PolicyShadowObservation,
 )
+from backend.policy.constants import INCUMBENT_POLICY_ID
 
 
 class PolicyConflict(Exception):

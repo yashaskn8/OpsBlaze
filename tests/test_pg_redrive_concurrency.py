@@ -4,7 +4,7 @@ This uses the disposable CI database only; no external adapter or target.
 """
 
 import asyncio
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -18,7 +18,8 @@ from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.settings import get_settings
 from backend.workers.dead_letters import (
-    DeadLetterConflict, redrive_projection_dead_letter,
+    DeadLetterConflict,
+    redrive_projection_dead_letter,
 )
 
 
@@ -50,7 +51,7 @@ async def test_two_administrators_cannot_create_duplicate_redrive_intents():
                     OutboxEntry.incident_id == incident.id,
                     OutboxEntry.kind == "START_WORKFLOW",
                 ))
-                start.delivered_at = datetime.now(timezone.utc)
+                start.delivered_at = datetime.now(UTC)
                 session.add(OutcomeRevision(
                     id=source_outcome, tenant_id=tenant,
                     incident_id=incident.id, revision=1,
@@ -62,11 +63,11 @@ async def test_two_administrators_cannot_create_duplicate_redrive_intents():
                 source = OutboxEntry(
                     incident_id=incident.id, kind="PROJECT_EXPERIENCE",
                     payload={"outcome_id": str(source_outcome)},
-                    dead_lettered_at=datetime.now(timezone.utc),
+                    dead_lettered_at=datetime.now(UTC),
                     dead_letter_code="RETRY_EXHAUSTED",
-                    dead_letter_reviewed_at=datetime.now(timezone.utc),
+                    dead_letter_reviewed_at=datetime.now(UTC),
                     dead_letter_reviewed_by="oidc:operator",
-                    created_at=datetime.now(timezone.utc),
+                    created_at=datetime.now(UTC),
                     attempt=5,
                 )
                 session.add(source)
@@ -122,6 +123,6 @@ async def test_two_administrators_cannot_create_duplicate_redrive_intents():
                             OutboxEntry.incident_id == incident_id,
                             OutboxEntry.delivered_at.is_(None),
                             OutboxEntry.dead_lettered_at.is_(None),
-                        ).values(delivered_at=datetime.now(timezone.utc))
+                        ).values(delivered_at=datetime.now(UTC))
                     )
         await engine.dispose()

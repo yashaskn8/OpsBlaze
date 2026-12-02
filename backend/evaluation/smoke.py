@@ -3,19 +3,26 @@
 
 import hashlib
 import json
-from uuid import UUID, NAMESPACE_URL, uuid5
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.evaluation.fixtures import (
-    FIXTURES, INCUMBENT, ORACLE_VERSION, candidate_config,
-    evaluate_strategy, fixture_digest, oracle_expected,
+    FIXTURES,
+    INCUMBENT,
+    ORACLE_VERSION,
+    candidate_config,
+    evaluate_strategy,
+    fixture_digest,
+    oracle_expected,
 )
-from backend.learning.failures import validate_change
 from backend.evaluation.stats import paired_smoke_statistics
+from backend.learning.failures import validate_change
 from backend.models import (
-    EvaluationGate, EvaluationManifest, EvaluationTrial,
+    EvaluationGate,
+    EvaluationManifest,
+    EvaluationTrial,
     ImprovementCandidate,
 )
 

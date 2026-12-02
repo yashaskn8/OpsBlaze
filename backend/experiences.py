@@ -2,18 +2,23 @@
 """E1: opt-in, metadata-only experience capsules with revocation and expiry."""
 
 import hashlib
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 from sqlalchemy import and_, or_, select, text, update
-from sqlalchemy.orm import load_only
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
 from sqlalchemy.sql.elements import ColumnElement
 
 from backend.adapters.simulator import utc
 from backend.models import (
-    Evidence, ExperienceCapsule, ExperienceConsent, Incident, OperationalLesson,
-    OutcomeRevision, TenantExperienceConsent,
+    Evidence,
+    ExperienceCapsule,
+    ExperienceConsent,
+    Incident,
+    OperationalLesson,
+    OutcomeRevision,
+    TenantExperienceConsent,
 )
 from backend.probes.gateway import classify_evidence_freshness
 from backend.settings import get_settings
@@ -55,7 +60,7 @@ async def set_tenant_consent(
         actual = 0 if policy is None else policy.epoch
         if actual != expected_epoch:
             raise ConsentConflict("tenant consent epoch changed")
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if policy is None:
             policy = TenantExperienceConsent(
                 tenant_id=tenant_id, epoch=1, allowed=allowed, decided_at=now,
@@ -101,13 +106,13 @@ async def set_consent(
         if consent is None:
             consent = ExperienceConsent(
                 incident_id=incident_id, tenant_id=tenant_id, epoch=1,
-                allowed=allowed, decided_at=datetime.now(timezone.utc),
+                allowed=allowed, decided_at=datetime.now(UTC),
             )
             session.add(consent)
         else:
             consent.epoch += 1
             consent.allowed = allowed
-            consent.decided_at = datetime.now(timezone.utc)
+            consent.decided_at = datetime.now(UTC)
         if not allowed:
             # Keep minimum audit metadata; revoke all previously captured content.
             ids = list((await session.scalars(
@@ -182,7 +187,7 @@ async def capture_capsule(
 ) -> ExperienceCapsule | None:
     if not isinstance(step_key, str) or not 1 <= len(step_key) <= 128:
         raise ValueError("source step key must be 1–128 characters")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     retention = get_settings().experience_retention_days
     if not 1 <= retention <= 30:
         raise ValueError("experience retention must be within 1–30 days")
@@ -236,7 +241,7 @@ async def capture_capsule(
                     or existing.consent_epoch != consent.epoch
                     or existing.tenant_consent_epoch != tenant_epoch
                     or existing.target_digest != hashlib.sha256(
-                        f"{tenant_id}:{incident.target_id}".encode("utf-8")
+                        f"{tenant_id}:{incident.target_id}".encode()
                     ).hexdigest()
                     or utc(existing.expires_at) <= now
                     or (existing.source_step_key not in {step_key, "outcome"} and step_key != "outcome")
@@ -254,7 +259,7 @@ async def capture_capsule(
                 .limit(25)
             )).all()
             digest = hashlib.sha256(
-                f"{tenant_id}:{incident.target_id}".encode("utf-8")
+                f"{tenant_id}:{incident.target_id}".encode()
             ).hexdigest()
             evidence_strs = [str(item) for item in evidence]
             capsule = ExperienceCapsule(
@@ -304,7 +309,7 @@ def capsule_evidence_matches(
     refs = capsule_evidence_refs(capsule)
     if refs is None:
         return False
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for ref in refs:
         proof = proofs.get(ref)
         if (
@@ -401,7 +406,7 @@ async def scan_capsules_page(
             ExperienceCapsule.outcome_revision_id == latest_outcome_id,
             OutcomeRevision.tenant_id == tenant_id,
             OutcomeRevision.label == "VERIFIED",
-            ExperienceCapsule.expires_at > datetime.now(timezone.utc),
+            ExperienceCapsule.expires_at > datetime.now(UTC),
         )
     )
     if cursor is not None:
@@ -430,7 +435,7 @@ async def scan_capsules_page(
     visible = [
         capsule for capsule, target_id in scanned
         if capsule.target_digest == hashlib.sha256(
-            f"{tenant_id}:{target_id}".encode("utf-8")
+            f"{tenant_id}:{target_id}".encode()
         ).hexdigest()
         and capsule_evidence_matches(capsule, target_id, proofs)
     ]

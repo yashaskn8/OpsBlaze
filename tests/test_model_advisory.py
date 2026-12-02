@@ -1,4 +1,5 @@
 
+from datetime import UTC
 from types import SimpleNamespace
 from uuid import UUID, uuid4
 
@@ -6,7 +7,9 @@ import pytest
 from sqlalchemy import select
 
 from backend.investigator.advisory import (
-    MAX_OUTPUT_TOKENS, ReadOnlyAdvice, advise_after_unhealthy,
+    MAX_OUTPUT_TOKENS,
+    ReadOnlyAdvice,
+    advise_after_unhealthy,
 )
 from backend.models import Evidence, ModelAdvisory, ModelTokenWindow, SimulatorTarget
 from backend.probes.gateway import invoke_probe
@@ -46,7 +49,7 @@ async def observe_unhealthy(sessions, incident):
 
 @pytest.mark.parametrize("fault", ["missing", "stale", "expired", "wrong_tenant", "bad_digest", "recovered"])
 async def test_unusable_context_cannot_spend_or_call(sessions_fixture, monkeypatch, fault):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     monkeypatch.setattr("backend.investigator.advisory.get_settings",
                         lambda: Settings(ai_advisory_enabled=True))
@@ -57,7 +60,7 @@ async def test_unusable_context_cannot_spend_or_call(sessions_fixture, monkeypat
         async with sessions_fixture.begin() as session:
             evidence = await session.get(Evidence, eid)
             if fault == "stale":
-                evidence.observed_at = datetime.now(timezone.utc) - timedelta(minutes=6)
+                evidence.observed_at = datetime.now(UTC) - timedelta(minutes=6)
             elif fault == "expired":
                 evidence.validity = "EXPIRED"
             elif fault == "wrong_tenant":
@@ -298,7 +301,9 @@ async def test_native_b4_budget_reservations_survive_competing_transactions(nati
 
 async def assert_durable_budget_limit(sessions, monkeypatch):
     import asyncio
+
     from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
     from backend.budgets import current_window, reserve_model_tokens
 
     monkeypatch.setattr(

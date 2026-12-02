@@ -299,7 +299,8 @@ def main() -> None:
         runs = read_json(args.trials)
         if args.preregistration:
             from backend.evaluation.preregistration import (
-                load_trusted_public_key, verify_preregistration,
+                load_trusted_public_key,
+                verify_preregistration,
             )
 
             registration = read_json(args.preregistration)

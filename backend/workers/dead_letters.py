@@ -5,16 +5,21 @@ PROJECT_EXPERIENCE may become terminal here; Temporal recovery signals retain
 their existing durable retry semantics. No raw exception is persisted.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.adapters.simulator import utc
 from backend.experiences import lock_tenant_consent
 from backend.models import (
-    ExperienceCapsule, ExperienceConsent, Incident, OutboxEntry,
-    OutcomeRevision, TenantExperienceConsent,
+    ExperienceCapsule,
+    ExperienceConsent,
+    Incident,
+    OutboxEntry,
+    OutcomeRevision,
+    TenantExperienceConsent,
 )
 from backend.settings import get_settings
 
@@ -53,7 +58,7 @@ async def mark_projection_dead_letter(
                 or row.attempt != attempt
             ):
                 return False
-            row.dead_lettered_at = datetime.now(timezone.utc)
+            row.dead_lettered_at = datetime.now(UTC)
             row.dead_letter_code = code
             return True
 
@@ -135,7 +140,7 @@ async def acknowledge_projection_dead_letter(
             raise DeadLetterConflict("dead-letter attempt version changed")
         if not operator_id or len(operator_id) > 48:
             raise DeadLetterConflict("invalid operator identity")
-        row.dead_letter_reviewed_at = datetime.now(timezone.utc)
+        row.dead_letter_reviewed_at = datetime.now(UTC)
         row.dead_letter_reviewed_by = operator_id
     return row
 
@@ -156,7 +161,7 @@ async def redrive_projection_dead_letter(
         raise DeadLetterConflict("invalid expected delivery attempt")
     if not administrator_id or len(administrator_id) > 48:
         raise DeadLetterConflict("invalid administrator identity")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     retention = get_settings().experience_retention_days
     if not 1 <= retention <= 30:
         raise DeadLetterConflict("invalid experience retention policy")

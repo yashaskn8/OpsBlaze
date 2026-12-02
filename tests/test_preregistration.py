@@ -14,8 +14,11 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from backend.evaluation.heldout import canonical_digest, main
 from backend.evaluation.preregistration import (
-    SCHEMA, PRIMARY_METRIC, STOPPING_RULE,
-    registration_bytes, verify_preregistration,
+    PRIMARY_METRIC,
+    SCHEMA,
+    STOPPING_RULE,
+    registration_bytes,
+    verify_preregistration,
 )
 
 

@@ -1,7 +1,7 @@
 
 """Atomic, per-tenant minute token reservations for optional model calls."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,7 +11,7 @@ from backend.settings import get_settings
 
 
 def current_window() -> datetime:
-    return datetime.now(timezone.utc).replace(second=0, microsecond=0)
+    return datetime.now(UTC).replace(second=0, microsecond=0)
 
 
 async def reserve_model_tokens(

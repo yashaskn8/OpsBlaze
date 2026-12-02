@@ -6,7 +6,7 @@ exported as a metric label.
 """
 
 import math
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import and_, case, func, or_, select
@@ -14,11 +14,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.adapters.simulator import utc
 from backend.experiences import pending_capsule_expiry, scan_capsules_page
-from backend.models import (
-    EffectReceipt, ExperienceCapsule, ExperienceConsent, FailureCluster,
-    ImprovementCandidate, Incident, IncidentPlan, OutboxEntry, OutcomeRevision,
-)
 from backend.lifecycle import ACTIVE_STATES, UNRESOLVED_EFFECT_STATES
+from backend.models import (
+    EffectReceipt,
+    ExperienceCapsule,
+    ExperienceConsent,
+    FailureCluster,
+    ImprovementCandidate,
+    Incident,
+    IncidentPlan,
+    OutboxEntry,
+    OutcomeRevision,
+)
 
 
 def elapsed_seconds(now: datetime, then: datetime | None) -> int:
@@ -34,10 +41,10 @@ async def queue_health(
     """Report durable age distribution, not a claim of worker health or HA."""
     if stuck_after_seconds < 1:
         raise ValueError("stuck threshold must be positive")
-    observed = now or datetime.now(timezone.utc)
+    observed = now or datetime.now(UTC)
     if observed.tzinfo is None:
         raise ValueError("observation time must have a timezone")
-    observed = observed.astimezone(timezone.utc)
+    observed = observed.astimezone(UTC)
     cutoff = observed - timedelta(seconds=stuck_after_seconds)
 
     is_pending = and_(
@@ -185,7 +192,7 @@ async def learning_health(
     *, eligibility_cursor: UUID | None = None,
 ) -> dict:
     """Scoped E1/E2/E3 learning metrics with zero tenant identifiers."""
-    observed = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    observed = (now or datetime.now(UTC)).astimezone(UTC)
 
     projections = select(OutboxEntry.created_at).join(Incident, Incident.id == OutboxEntry.incident_id).where(
         Incident.tenant_id == tenant_id,

@@ -2,7 +2,7 @@
 
 import asyncio
 from contextlib import suppress
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
@@ -11,7 +11,14 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from backend.models import Base, Evidence, HypothesisStep, Incident, LineageEdge, LineageRecoveryCheckpoint
+from backend.models import (
+    Base,
+    Evidence,
+    HypothesisStep,
+    Incident,
+    LineageEdge,
+    LineageRecoveryCheckpoint,
+)
 from backend.settings import get_settings
 from backend.workers import dispatcher
 from backend.workers import lineage_recovery as worker
@@ -29,7 +36,7 @@ async def seed_incident(sessions, tenant, *, incident_id=None):
         await session.flush()
         session.add(Evidence(
             id=evidence_id, tenant_id=tenant, incident_id=incident_id, target_id="synthetic",
-            observed_at=datetime.now(timezone.utc), source="simulator.health", source_version="simulator-v1",
+            observed_at=datetime.now(UTC), source="simulator.health", source_version="simulator-v1",
             sha256="0" * 64, redacted_excerpt="{}", classification="INTERNAL", validity="VALID",
         ))
         session.add_all([
@@ -63,10 +70,10 @@ async def test_runtime_sweep_rebuilds_and_reaps_in_pages_across_tenants(sessions
     async with sessions_fixture.begin() as session:
         session.add(LineageRecoveryCheckpoint(id=1))
         retained = edge("own", own, sources[0], evidence)
-        retained.created_at = datetime(2001, 1, 1, tzinfo=timezone.utc)
+        retained.created_at = datetime(2001, 1, 1, tzinfo=UTC)
         session.add_all([retained, edge("own", own, orphan, evidence)])
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     assert await worker.recover_lineage_page(sessions_fixture, limit=1, now=now)
     async with sessions_fixture() as session:
         checkpoint = await session.get(LineageRecoveryCheckpoint, 1)

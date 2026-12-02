@@ -1,9 +1,8 @@
 """Guard the SDK ingress, transport methods and maintained evidence references."""
 
 import ast
-from pathlib import Path
 import re
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ADVISORY = "backend/investigator/advisory.py"

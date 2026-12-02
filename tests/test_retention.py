@@ -1,6 +1,6 @@
 """E1 expiry must scrub content and revoke dependent memory."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -10,11 +10,17 @@ from backend.experiences import capture_capsule, list_capsules, set_consent
 from backend.investigator.abstain import assess_decision
 from backend.memory.lessons import create_draft, retrieve_active_lessons
 from backend.models import (
-    Evidence, EvidenceAccessAudit, ExperienceCapsule, OperationalLesson,
-    OutcomeRevision, SimulatorTarget,
+    Evidence,
+    EvidenceAccessAudit,
+    ExperienceCapsule,
+    OperationalLesson,
+    OutcomeRevision,
+    SimulatorTarget,
 )
 from backend.probes.gateway import (
-    EXPIRED_EXCERPT, classify_evidence_freshness, invoke_probe,
+    EXPIRED_EXCERPT,
+    classify_evidence_freshness,
+    invoke_probe,
 )
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
@@ -43,7 +49,7 @@ async def test_expired_capsule_scrub_and_lesson_revocation(sessions_fixture):
         lesson = await create_draft(
             session, "tenant", capsule.id, "CHECK_VERSION"
         )
-    cutoff = datetime.now(timezone.utc)
+    cutoff = datetime.now(UTC)
     async with sessions_fixture() as session:
         async with session.begin():
             stored = await session.get(ExperienceCapsule, capsule.id)
@@ -68,6 +74,7 @@ async def test_evidence_lifecycle_expiry_access_audit_and_abstention(
     sessions_fixture, monkeypatch,
 ):
     from httpx import ASGITransport, AsyncClient
+
     from backend.api import app
     from backend.auth import Principal, get_principal
     from backend.database import get_session
@@ -110,7 +117,7 @@ async def test_evidence_lifecycle_expiry_access_audit_and_abstention(
             "complete": True, "assertions": 0, "cited_assertions": 0, "uncited_assertions": 0,
         }
 
-    cutoff = datetime.now(timezone.utc) + timedelta(days=31)
+    cutoff = datetime.now(UTC) + timedelta(days=31)
     scrubbed = await expire_evidence_payloads(sessions_fixture, now=cutoff)
     assert scrubbed == {"evidence_scrubbed": 2}
     assert await expire_evidence_payloads(sessions_fixture, now=cutoff) == {"evidence_scrubbed": 0}
@@ -192,7 +199,7 @@ async def test_expired_evidence_is_unavailable_before_scrub(sessions_fixture, mo
             ))
             evidence_id = health.id
             assert health.validity == "VALID" and health.redacted_excerpt == '{"healthy":false}'
-            health.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+            health.expires_at = datetime.now(UTC) - timedelta(seconds=1)
             row = await session.get(Incident, incident.id)
             row.status_projection = "AWAITING_APPROVAL"
             plan_id = await session.scalar(select(IncidentPlan.id).where(IncidentPlan.incident_id == incident.id))

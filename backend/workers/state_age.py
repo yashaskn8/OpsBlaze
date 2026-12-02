@@ -2,13 +2,14 @@
 
 import asyncio
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
 
 from backend.database import get_session_maker
+from backend.lifecycle import ACTIVE_STATES
+from backend.lifecycle import UNRESOLVED_EFFECT_STATES as UNRESOLVED_EFFECT_STATES
 from backend.models import EffectReceipt, Incident, IncidentPlan, OutboxEntry
-from backend.lifecycle import ACTIVE_STATES, UNRESOLVED_EFFECT_STATES as UNRESOLVED_EFFECT_STATES
 from backend.settings import get_settings
 from backend.telemetry import initialize_tracing
 
@@ -16,7 +17,7 @@ log = logging.getLogger(__name__)
 
 
 async def scan_stuck() -> int:
-    threshold = datetime.now(timezone.utc) - timedelta(
+    threshold = datetime.now(UTC) - timedelta(
         seconds=get_settings().stuck_after_seconds
     )
     incident_filter = (

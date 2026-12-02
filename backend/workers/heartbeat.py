@@ -3,7 +3,7 @@
 import asyncio
 import logging
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, func, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -19,7 +19,7 @@ HOST_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z")
 
 
 def utc(value: datetime) -> datetime:
-    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
 
 async def record_heartbeat(
@@ -42,7 +42,7 @@ async def record_heartbeat(
         or HOST_ID_PATTERN.fullmatch(declared_host) is None
     ):
         raise ValueError("invalid or unsupported worker host identity")
-    observed = now or datetime.now(timezone.utc)
+    observed = now or datetime.now(UTC)
     if observed.tzinfo is None:
         raise ValueError("heartbeat must have timezone")
     async with sessions() as session:
@@ -80,7 +80,7 @@ async def present_worker_hosts(
     max_age_seconds: int | None = None,
 ) -> dict[str, frozenset[str]]:
     """Recent self-reported host IDs per operational role (not HA proof)."""
-    current = now or datetime.now(timezone.utc)
+    current = now or datetime.now(UTC)
     max_age = (
         get_settings().worker_stale_seconds
         if max_age_seconds is None else max_age_seconds
@@ -108,7 +108,7 @@ async def present_worker_host_counts(
     max_age_seconds: int | None = None,
 ) -> dict[str, int]:
     """Count fresh reported hosts within the database (not HA proof)."""
-    current = now or datetime.now(timezone.utc)
+    current = now or datetime.now(UTC)
     if current.tzinfo is None:
         raise ValueError("host presence observation must be timezone-aware")
     max_age = (
@@ -178,7 +178,7 @@ async def present_workers(
     now: datetime | None = None,
     max_age_seconds: int | None = None,
 ) -> frozenset[str]:
-    cutoff_time = now or datetime.now(timezone.utc)
+    cutoff_time = now or datetime.now(UTC)
     max_age = (
         get_settings().worker_stale_seconds
         if max_age_seconds is None else max_age_seconds

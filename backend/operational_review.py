@@ -2,23 +2,28 @@
 
 import argparse
 import asyncio
-from contextlib import AsyncExitStack
-from datetime import datetime, timezone
 import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import re
 import sqlite3
 import sys
+from contextlib import AsyncExitStack
+from datetime import UTC, datetime
+from pathlib import Path
 
 import httpx
 
 from backend.dashboard_projection import bounded_measurement, dashboard_query_count
 from backend.evidence_consistency import validate_service_counts
 from backend.metric_evidence import BURN_PAIRS, BURN_WINDOWS, validate_signal
-from backend.prometheus_alerts import collect, endpoint, record_snapshot, strict_json_loads
+from backend.prometheus_alerts import (
+    collect,
+    endpoint,
+    record_snapshot,
+    strict_json_loads,
+)
 
 SIGNALS = ("latency", "errors", "traffic", "saturation", "loki_errors")
 MAX_SERVICES = 8
@@ -143,7 +148,7 @@ async def query_signal(client, query_url, rule, instant, *, loki=False):
     query_hash = hashlib.sha256(rule["query"].encode()).hexdigest()
     base = {"query_sha256": query_hash, "threshold": rule["threshold"], "direction": rule["direction"],
             "source": "loki" if loki else "prometheus"}
-    params = {"query": rule["query"], "time": datetime.fromtimestamp(instant, timezone.utc).isoformat()} if loki else {
+    params = {"query": rule["query"], "time": datetime.fromtimestamp(instant, UTC).isoformat()} if loki else {
         "query": rule["query"], "time": instant, "timeout": "3s"}
     try:
         async with asyncio.timeout(6):
@@ -186,7 +191,7 @@ async def collect_evidence(config, *, token=None, loki_token=None, allow_loopbac
             loki_headers["X-Scope-OrgID"] = config["loki"]["tenant_id"]
     async with asyncio.timeout(90):
         report = await collect(config["base_url"], token=token, allow_loopback_http=allow_loopback_http)
-        instant = datetime.now(timezone.utc).timestamp()
+        instant = datetime.now(UTC).timestamp()
         groups = {service: {"firing": 0, "pending": 0, "signals": {}} for service in config["services"]}
         unmatched = 0
         for alert in report["alerts"]:

@@ -10,7 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.auth import local_operator, local_security_admin, local_tenant
 from backend.database import get_session
-from backend.incident_coordination import CoordinationConflict, CoordinationEdit, edit_coordination
+from backend.incident_coordination import (
+    CoordinationConflict,
+    CoordinationEdit,
+    edit_coordination,
+)
 from backend.settings import Settings, get_settings
 
 READINESS_DATABASE_TIMEOUT_SECONDS = 3
@@ -21,13 +25,16 @@ async def readiness(
     settings: Settings = Depends(get_settings),
 ) -> dict[str, str]:
     from sqlalchemy import text
-    from backend.workers.heartbeat import (
-        MULTIHOST_ROLES, REQUIRED_ROLES, present_worker_host_counts, present_workers,
-    )
 
-    from backend.workers.temporal_health import check_temporal_health
-    from backend.temporal_connection import validate_temporal_transport
     from backend.auth import configured_identity
+    from backend.temporal_connection import validate_temporal_transport
+    from backend.workers.heartbeat import (
+        MULTIHOST_ROLES,
+        REQUIRED_ROLES,
+        present_worker_host_counts,
+        present_workers,
+    )
+    from backend.workers.temporal_health import check_temporal_health
 
     if settings.environment == "production":
         if not configured_identity(settings):
@@ -117,7 +124,8 @@ async def acknowledge_experience_dead_letter(
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.workers.dead_letters import (
-        DeadLetterConflict, acknowledge_projection_dead_letter,
+        DeadLetterConflict,
+        acknowledge_projection_dead_letter,
     )
 
     if entry_id < 1 or entry_id > (1 << 63) - 1:
@@ -150,8 +158,10 @@ async def redrive_experience_dead_letter(
     security_admin: str = Depends(local_security_admin),
 ) -> dict:
     from sqlalchemy.exc import IntegrityError
+
     from backend.workers.dead_letters import (
-        DeadLetterConflict, redrive_projection_dead_letter,
+        DeadLetterConflict,
+        redrive_projection_dead_letter,
     )
 
     if not 1 <= entry_id <= (1 << 63) - 1:
@@ -189,6 +199,7 @@ async def incident_command_register(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
+
     from backend.incident_command import incident_register
 
     try:
@@ -207,6 +218,7 @@ async def incident_command_snapshot(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
+
     from backend.incident_command import incident_command_detail
 
     try:
@@ -254,6 +266,7 @@ async def operational_audit(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
+
     from backend.operational_governance import audit_page
 
     try:
@@ -271,6 +284,7 @@ async def operational_attention(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
+
     from backend.operational_governance import attention_page
 
     try:
@@ -286,6 +300,7 @@ async def operational_sources(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
+
     from backend.operational_governance import source_inventory
 
     try:
@@ -301,6 +316,7 @@ async def operational_report(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
+
     from backend.operational_governance import activity_report
 
     try:

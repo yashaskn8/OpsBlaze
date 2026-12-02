@@ -1,5 +1,5 @@
 """Operator-defined coordination and time targets, not recovery authorization."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -82,7 +82,7 @@ async def edit_coordination(session: AsyncSession, tenant: str, incident_id: UUI
             raise CoordinationConflict("coordination changed; reload before retrying")
         if revision >= 1000:
             raise CoordinationConflict("coordination history limit reached")
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         ack = previous.acknowledged_at if previous else None
         if edit.acknowledge and ack is None:
             ack = now

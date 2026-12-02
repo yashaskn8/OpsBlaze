@@ -1,6 +1,6 @@
 """G3 cross-system red team: a read-only audit cannot retry or invent success."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -12,7 +12,9 @@ from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.workers.dispatcher import workflow_id
 from backend.workers.recovery_audit import (
-    audit_exit_code, audit_recovery_consistency, check_receipt,
+    audit_exit_code,
+    audit_recovery_consistency,
+    check_receipt,
 )
 
 
@@ -53,7 +55,7 @@ async def incident_start(sessions, client_key="case"):
                 target_id="synthetic-audit-target"
             ),
         )
-    old = datetime.now(timezone.utc) - timedelta(hours=2)
+    old = datetime.now(UTC) - timedelta(hours=2)
     async with sessions() as session:
         async with session.begin():
             row = await session.get(Incident, incident.id)
@@ -178,7 +180,7 @@ async def test_delivered_start_with_terminal_history_cannot_self_repair_projecti
     async with sessions_fixture() as session:
         async with session.begin():
             start = await session.get(OutboxEntry, entry)
-            start.delivered_at = datetime.now(timezone.utc) - timedelta(hours=1)
+            start.delivered_at = datetime.now(UTC) - timedelta(hours=1)
     wid = workflow_id("audit-tenant", iid)
     result = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid, "COMPLETED")}),
@@ -225,7 +227,7 @@ async def test_acknowledged_start_without_recorded_attempt_requires_review(
         async with session.begin():
             start = await session.get(OutboxEntry, entry)
             start.attempt = 0
-            start.delivered_at = datetime.now(timezone.utc) - timedelta(hours=1)
+            start.delivered_at = datetime.now(UTC) - timedelta(hours=1)
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}),
@@ -251,7 +253,7 @@ async def test_running_history_with_terminal_db_projection_is_reported(
             incident = await session.get(Incident, iid)
             incident.status_projection = "VERIFIED"
             start = await session.get(OutboxEntry, entry)
-            start.delivered_at = datetime.now(timezone.utc)
+            start.delivered_at = datetime.now(UTC)
     wid = workflow_id("audit-tenant", iid)
     result = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}),
@@ -333,7 +335,7 @@ async def test_dead_lettered_start_is_never_hidden_by_attempt_filter(
     sessions_fixture, attempts,
 ):
     iid, entry = await incident_start(sessions_fixture)
-    old = datetime.now(timezone.utc) - timedelta(hours=2)
+    old = datetime.now(UTC) - timedelta(hours=2)
     async with sessions_fixture() as session:
         async with session.begin():
             start = await session.get(OutboxEntry, entry)
@@ -361,7 +363,7 @@ async def test_dead_lettered_start_is_never_hidden_by_attempt_filter(
 @pytest.mark.asyncio
 async def test_duplicate_start_intents_and_conflicting_terminal_flags(sessions_fixture):
     iid, entry = await incident_start(sessions_fixture)
-    old = datetime.now(timezone.utc) - timedelta(hours=2)
+    old = datetime.now(UTC) - timedelta(hours=2)
     async with sessions_fixture() as session:
         async with session.begin():
             first = await session.get(OutboxEntry, entry)
@@ -427,7 +429,7 @@ async def test_pinned_high_water_excludes_later_duplicate_from_next_page(
 ):
     await incident_start(sessions_fixture, "first-window")
     iid, _ = await incident_start(sessions_fixture, "second-window")
-    observed = datetime.now(timezone.utc)
+    observed = datetime.now(UTC)
     first = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal(), limit=1, now=observed,
     )
@@ -461,7 +463,7 @@ async def test_pinned_high_water_excludes_later_duplicate_from_next_page(
 async def test_high_water_mark_excludes_new_starts_between_pages(sessions_fixture):
     await incident_start(sessions_fixture, "initial-a")
     await incident_start(sessions_fixture, "initial-b")
-    observed = datetime.now(timezone.utc)
+    observed = datetime.now(UTC)
     first = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal(), limit=1, now=observed,
     )
@@ -489,7 +491,7 @@ async def test_fixed_observation_time_keeps_age_cutoff_stable_across_pages(
 ):
     old_id, _ = await incident_start(sessions_fixture, "old")
     future_id, future_start = await incident_start(sessions_fixture, "future")
-    fixed = datetime.now(timezone.utc)
+    fixed = datetime.now(UTC)
     async with sessions_fixture() as session:
         async with session.begin():
             row = await session.get(OutboxEntry, future_start)
@@ -516,7 +518,7 @@ async def test_fixed_observation_time_keeps_age_cutoff_stable_across_pages(
 @pytest.mark.asyncio
 async def test_duplicate_start_across_pages_is_detected_on_each_page(sessions_fixture):
     iid, first_id = await incident_start(sessions_fixture)
-    old = datetime.now(timezone.utc) - timedelta(hours=2)
+    old = datetime.now(UTC) - timedelta(hours=2)
     async with sessions_fixture() as session:
         async with session.begin():
             session.add(OutboxEntry(
@@ -547,7 +549,7 @@ async def test_unattempted_starts_do_not_generate_false_temporal_loss(sessions_f
         )
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal(), stale_seconds=1,
-        now=datetime.now(timezone.utc) + timedelta(hours=2),
+        now=datetime.now(UTC) + timedelta(hours=2),
     )
     assert report["scanned"] == 0
 
@@ -557,7 +559,7 @@ async def test_unattempted_starts_do_not_generate_false_temporal_loss(sessions_f
     {"stale_seconds": 86401}, {"limit": False},
     {"limit": 0}, {"limit": 51},
     {"now": datetime(2026, 11, 22)},
-    {"now": datetime.min.replace(tzinfo=timezone.utc)},
+    {"now": datetime.min.replace(tzinfo=UTC)},
     {"after_id": True}, {"after_id": -1}, {"after_id": 1.5},
     {"through_id": True}, {"through_id": -1}, {"through_id": 1.5},
     {"after_id": 2, "through_id": 1},
@@ -658,7 +660,7 @@ async def test_receipt_overflow_identifies_only_incidents_with_missing_evidence(
 ):
     crowded, _ = await incident_start(sessions_fixture, "crowded")
     clean, _ = await incident_start(sessions_fixture, "clean")
-    base = datetime.now(timezone.utc) - timedelta(hours=3)
+    base = datetime.now(UTC) - timedelta(hours=3)
     async with sessions_fixture() as session:
         async with session.begin():
             for index in range(17):
@@ -695,7 +697,7 @@ async def test_receipt_overflow_does_not_flag_fully_inspected_incident(
 ):
     clean, _ = await incident_start(sessions_fixture, "clean-first")
     crowded, _ = await incident_start(sessions_fixture, "crowded-second")
-    base = datetime.now(timezone.utc) - timedelta(hours=3)
+    base = datetime.now(UTC) - timedelta(hours=3)
     async with sessions_fixture() as session:
         async with session.begin():
             session.add(EffectReceipt(
@@ -790,7 +792,7 @@ async def test_invalid_projection_cannot_be_reported_clean_or_as_terminal(
             incident = await session.get(Incident, iid)
             incident.status_projection = "INVALID_SYNTHETIC_VALUE"
             start = await session.get(OutboxEntry, entry)
-            start.delivered_at = datetime.now(timezone.utc)
+            start.delivered_at = datetime.now(UTC)
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid, status)}),
@@ -822,7 +824,7 @@ async def test_terminal_projection_timing_is_observed_and_identity_bound(
     sessions_fixture, case, expected_runtime, expected_lag,
 ):
     iid, entry = await incident_start(sessions_fixture)
-    fixed = datetime.now(timezone.utc)
+    fixed = datetime.now(UTC)
     async with sessions_fixture() as session:
         async with session.begin():
             start = await session.get(OutboxEntry, entry)

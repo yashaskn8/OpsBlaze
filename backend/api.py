@@ -5,13 +5,17 @@ from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.responses import PlainTextResponse, StreamingResponse
-from sqlalchemy.exc import SQLAlchemyError
 from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.auth import (
-    Principal, get_principal, local_operator, local_reviewer,
-    local_security_admin, local_tenant,
+    Principal,
+    get_principal,
+    local_operator,
+    local_reviewer,
+    local_security_admin,
+    local_tenant,
 )
 from backend.database import get_session
 from backend.docs_ui import CONTENT_POLICY, browser_content_policy, register_docs
@@ -22,9 +26,15 @@ from backend.request_limits import RequestBodyLimit
 from backend.routers.monitoring import register_monitoring_routes
 from backend.routers.operations import register_operations_routes
 from backend.schemas import IncidentCreate, IncidentView
-from backend.services import IdempotencyConflict, RateLimited, admit_incident, find_incident
+from backend.services import (
+    IdempotencyConflict,
+    RateLimited,
+    admit_incident,
+    find_incident,
+)
 from backend.settings import Settings, get_settings
 from backend.telemetry import initialize_tracing
+
 
 @asynccontextmanager
 async def app_lifespan(_app: FastAPI):
@@ -86,6 +96,7 @@ async def accept_signed_idp_revocation(
 ) -> dict[str, object]:
     """Dedicated, separately-audienced IdP event JWT; never an API access token."""
     import asyncio
+
     import jwt
     from sqlalchemy.exc import IntegrityError
 
@@ -249,6 +260,7 @@ async def incident_evidence(
     actor: Principal = Depends(get_principal),
 ) -> list[dict]:
     from sqlalchemy import select
+
     from backend.models import Evidence
     from backend.probes.gateway import evidence_display
 
@@ -287,6 +299,7 @@ async def incident_evidence_page(
     actor: Principal = Depends(get_principal),
 ) -> dict:
     from sqlalchemy import select
+
     from backend.models import Evidence
     from backend.probes.gateway import evidence_display
 
@@ -380,6 +393,7 @@ async def incident_context_manifests(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from sqlalchemy import select
+
     from backend.models import ContextManifest
 
     if await find_incident(session, tenant_id, incident_id) is None:
@@ -424,6 +438,7 @@ async def incident_hypotheses(
     session: AsyncSession = Depends(get_session),
 ) -> list[dict]:
     from sqlalchemy import select
+
     from backend.models import HypothesisStep
 
     incident = await find_incident(session, tenant_id, incident_id)
@@ -454,6 +469,7 @@ async def incident_hypotheses_page(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from sqlalchemy import select
+
     from backend.models import HypothesisStep
 
     if await find_incident(session, tenant_id, incident_id) is None:
@@ -495,7 +511,9 @@ async def incident_investigation_metrics(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from collections import Counter
+
     from sqlalchemy import select
+
     from backend.advisory_usage import read_incident_usage
     from backend.models import HypothesisStep, ProbeCall, ProbeCapability
 
@@ -549,6 +567,7 @@ async def trigger_manual_investigation(
     settings: Settings = Depends(get_settings),
 ) -> dict:
     from sqlalchemy import select
+
     from backend.models import Incident, OutboxEntry, UIEvent
 
     raw_version = if_match.strip('"')
@@ -649,6 +668,7 @@ async def incident_effects(
     session: AsyncSession = Depends(get_session),
 ) -> list[dict]:
     from sqlalchemy import select
+
     from backend.models import EffectReceipt
 
     incident = await find_incident(session, tenant_id, incident_id)
@@ -684,6 +704,7 @@ async def incident_plans(
     session: AsyncSession = Depends(get_session),
 ) -> list[dict]:
     from sqlalchemy import select
+
     from backend.models import IncidentPlan
 
     if await find_incident(session, tenant_id, incident_id) is None:
@@ -761,6 +782,7 @@ async def incident_outcomes(
     session: AsyncSession = Depends(get_session),
 ) -> list[dict]:
     from sqlalchemy import select
+
     from backend.models import OutcomeRevision
 
     if await find_incident(session, tenant_id, incident_id) is None:
@@ -854,6 +876,7 @@ async def update_tenant_experience_consent(
     security_admin: str = Depends(local_security_admin),
 ) -> Response:
     from sqlalchemy.exc import IntegrityError
+
     from backend.experiences import ConsentConflict, set_tenant_consent
 
     version = if_match.strip('"')
@@ -1024,6 +1047,7 @@ async def list_failure_cases(
     session: AsyncSession = Depends(get_session),
 ) -> list[dict]:
     from sqlalchemy import select
+
     from backend.models import FailureCase
 
     cases = (await session.scalars(
@@ -1097,6 +1121,7 @@ async def failure_cluster_view(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from sqlalchemy import select
+
     from backend.models import FailureCase, FailureCluster
 
     cluster = await session.scalar(
@@ -1173,6 +1198,7 @@ async def list_improvements(
     session: AsyncSession = Depends(get_session),
 ) -> list[dict]:
     from sqlalchemy import select
+
     from backend.models import ImprovementCandidate
 
     rows = (await session.scalars(
@@ -1522,8 +1548,8 @@ async def incident_trace(
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
-    from backend.trace_refs import read_trace
     from backend.trace_identity import valid_hex_id
+    from backend.trace_refs import read_trace
 
     if not valid_hex_id(trace_id, 32):
         raise HTTPException(422, "invalid trace identifier")
@@ -1580,8 +1606,10 @@ async def request_operator_handoff(
     operator: str = Depends(local_operator),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
-    from datetime import datetime, timezone
+    from datetime import datetime
+
     from sqlalchemy import select
+
     from backend.models import Evidence, Incident, OutboxEntry, UIEvent
 
     raw_version = if_match.strip('"')
@@ -1619,7 +1647,7 @@ async def request_operator_handoff(
         )).all()
         incident.status_projection = "NEEDS_REVIEW"
         incident.status_version += 1
-        incident.phase_entered_at = datetime.now(timezone.utc)
+        incident.phase_entered_at = datetime.now(UTC)
         session.add(OutboxEntry(
             incident_id=incident.id,
             kind="OPERATOR_HANDOFF",
@@ -1654,6 +1682,7 @@ async def simulator_conformance_results(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     from sqlalchemy import select
+
     from backend.models import AdapterConformanceRun
 
     row = await session.scalar(
@@ -1697,6 +1726,7 @@ async def run_simulator_conformance_suite(
     settings: Settings = Depends(get_settings),
 ) -> dict:
     from sqlalchemy.ext.asyncio import async_sessionmaker
+
     from backend.adapters.conformance import execute_suite
 
     if settings.environment != "development":
@@ -1775,8 +1805,8 @@ async def create_policy_draft(
     session: AsyncSession = Depends(get_session),
     operator_identity: str = Depends(local_operator),
 ) -> dict:
-    from backend.policy.registry import PolicyConflict, register_bundle
     from backend.learning.failures import FailureConflict
+    from backend.policy.registry import PolicyConflict, register_bundle
 
     try:
         bundle = await register_bundle(
@@ -1949,6 +1979,7 @@ async def recent_incidents(
     session: AsyncSession = Depends(get_session),
 ) -> list[IncidentView]:
     from sqlalchemy import select
+
     from backend.models import Incident
 
     rows = (await session.scalars(
@@ -2146,6 +2177,7 @@ async def incident_decision_assessments(
     session: AsyncSession = Depends(get_session),
 ) -> list[dict]:
     from sqlalchemy import select
+
     from backend.models import DecisionAssessment
 
     if await find_incident(session, tenant_id, incident_id) is None:
@@ -2181,7 +2213,9 @@ async def stream_incident_updates(
 ) -> StreamingResponse:
     from backend.database import get_session_maker
     from backend.events import (
-        STREAM_CAPACITY, ExpiredCursor, stream_incident_events,
+        STREAM_CAPACITY,
+        ExpiredCursor,
+        stream_incident_events,
         validate_event_cursor,
     )
 
@@ -2306,6 +2340,7 @@ async def plan_preview(
     settings: Settings = Depends(get_settings),
 ) -> dict:
     from sqlalchemy import and_, select
+
     from backend.adapters.simulator import utc
     from backend.models import ApprovalGrant, Incident, IncidentPlan, PolicyAssignment
 
@@ -2422,6 +2457,7 @@ async def security_revoke_identity(
     session: AsyncSession = Depends(get_session),
 ) -> dict:
     import re
+
     from backend.security.revocation import revoke_identity
 
     if not re.fullmatch(r"oidc:[0-9a-f]{32}", actor_id):

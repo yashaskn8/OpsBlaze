@@ -3,7 +3,10 @@
 import pytest
 
 from backend.evaluation.heldout import (
-    blinded_cases, canonical_digest, evaluate_heldout, read_json,
+    blinded_cases,
+    canonical_digest,
+    evaluate_heldout,
+    read_json,
 )
 
 

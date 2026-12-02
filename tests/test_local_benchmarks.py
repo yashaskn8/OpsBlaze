@@ -177,7 +177,9 @@ async def test_postgres_temporal_e5_counts_only_authorized_witnessed_recovery(
     from backend.models import IncidentPlan, OutcomeRevision
     from backend.settings import get_settings
     from backend.workflows.activities import (
-        apply_approved_simulator_plan, inspect_incident_read_only, project_incident_status,
+        apply_approved_simulator_plan,
+        inspect_incident_read_only,
+        project_incident_status,
         select_incident_route,
     )
     from backend.workflows.incident import IncidentWorkflow

@@ -1,6 +1,6 @@
 """E1 administrative redrive is single-use, source-pinned, and local only."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -8,12 +8,15 @@ from sqlalchemy import select
 
 from backend.experiences import set_consent, set_tenant_consent
 from backend.models import (
-    ExperienceCapsule, OutboxEntry, OutcomeRevision,
+    ExperienceCapsule,
+    OutboxEntry,
+    OutcomeRevision,
 )
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.workers.dead_letters import (
-    DeadLetterConflict, list_projection_dead_letters,
+    DeadLetterConflict,
+    list_projection_dead_letters,
     redrive_projection_dead_letter,
 )
 from backend.workers.experience_projector import run_projector_once
@@ -34,7 +37,7 @@ async def redrive_lab(sessions, *, tenant="alpha", status="RETRY_EXHAUSTED"):
                 OutboxEntry.incident_id == incident.id,
                 OutboxEntry.kind == "START_WORKFLOW",
             ))
-            start.delivered_at = datetime.now(timezone.utc)
+            start.delivered_at = datetime.now(UTC)
             session.add(OutcomeRevision(
                 id=outcome_id, tenant_id=tenant, incident_id=incident.id,
                 revision=1, label="VERIFIED", effect_id=None,
@@ -44,10 +47,10 @@ async def redrive_lab(sessions, *, tenant="alpha", status="RETRY_EXHAUSTED"):
             source = OutboxEntry(
                 incident_id=incident.id, kind="PROJECT_EXPERIENCE",
                 payload={"outcome_id": str(outcome_id)}, attempt=5,
-                created_at=datetime.now(timezone.utc),
-                dead_lettered_at=datetime.now(timezone.utc),
+                created_at=datetime.now(UTC),
+                dead_lettered_at=datetime.now(UTC),
                 dead_letter_code=status,
-                dead_letter_reviewed_at=datetime.now(timezone.utc),
+                dead_letter_reviewed_at=datetime.now(UTC),
                 dead_letter_reviewed_by="oidc:original-operator",
             )
             session.add(source)
@@ -193,7 +196,7 @@ async def test_redteam_redrive_never_resurrects_stale_memory(
         async with sessions() as session:
             async with session.begin():
                 source = await session.get(OutboxEntry, source_id)
-                source.created_at = datetime.now(timezone.utc) - timedelta(days=31)
+                source.created_at = datetime.now(UTC) - timedelta(days=31)
     elif mutation == "ALREADY_CAPTURED":
         from backend.experiences import capture_capsule
 
@@ -237,9 +240,9 @@ async def test_redteam_redrive_child_cannot_form_unlimited_redrive_chain(
     async with sessions() as session:
         async with session.begin():
             child = await session.get(OutboxEntry, child_id)
-            child.dead_lettered_at = datetime.now(timezone.utc)
+            child.dead_lettered_at = datetime.now(UTC)
             child.dead_letter_code = "RETRY_EXHAUSTED"
-            child.dead_letter_reviewed_at = datetime.now(timezone.utc)
+            child.dead_letter_reviewed_at = datetime.now(UTC)
             child.dead_letter_reviewed_by = "oidc:operator-two"
             child.attempt = 5
     async with sessions() as session:

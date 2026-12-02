@@ -1,4 +1,6 @@
 
+from datetime import UTC
+
 import pytest
 from sqlalchemy import select
 
@@ -6,12 +8,15 @@ from backend.adapters.simulator import SimulatorAdapter
 from backend.effects.gateway import execute_simulator_effect
 from backend.effects.reservations import reserve_simulator_target
 from backend.models import (
-    EffectReceipt, OutcomeRevision, ResourceEpoch, SimulatorTarget, UIEvent
+    EffectReceipt,
+    OutcomeRevision,
+    ResourceEpoch,
+    SimulatorTarget,
+    UIEvent,
 )
 from backend.outcomes import OutcomeConflict, adjudicate_simulator, dispute_outcome
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
-
 
 REVIEWER = "DEV_REVIEWER_CREDENTIAL"
 
@@ -130,9 +135,14 @@ async def test_disputing_verified_outcome_quarantines_capsules_and_lessons(witne
 @pytest.mark.asyncio
 async def test_outcome_reversal_invalidates_dependent_policy_lineage(witnessed_effect):
     from uuid import uuid4
+
     from backend.models import (
-        EvaluationManifest, FailureCase, FailureCluster, ImprovementCandidate,
-        PolicyBundle, PolicyRollout
+        EvaluationManifest,
+        FailureCase,
+        FailureCluster,
+        ImprovementCandidate,
+        PolicyBundle,
+        PolicyRollout,
     )
 
     sessions, adapter, incident_id, effect_id = witnessed_effect
@@ -248,13 +258,13 @@ async def test_redteam_outcome_cannot_be_attributed_to_forged_effect_lineage(
 
 @pytest.mark.asyncio
 async def test_recorded_recovery_latency_uses_latest_witness_not_projection(witnessed_effect):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     from backend.models import Incident
     from backend.outcomes import recorded_recovery_timing
 
     sessions, adapter, incident_id, effect_id = witnessed_effect
-    fixed = datetime(2026, 11, 25, tzinfo=timezone.utc)
+    fixed = datetime(2026, 11, 25, tzinfo=UTC)
     async with sessions() as session:
         async with session.begin():
             incident = await session.get(Incident, incident_id)
@@ -294,14 +304,14 @@ async def test_recorded_recovery_latency_uses_latest_witness_not_projection(witn
 async def test_recorded_recovery_timing_rejects_wrong_witness_and_negative_duration(
     witnessed_effect,
 ):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     from backend.models import Incident
     from backend.outcomes import recorded_recovery_timing
 
     sessions, adapter, incident_id, effect_id = witnessed_effect
     assert await adjudicate_simulator(sessions, adapter, "a", incident_id, effect_id) == "VERIFIED"
-    fixed = datetime(2026, 11, 25, tzinfo=timezone.utc)
+    fixed = datetime(2026, 11, 25, tzinfo=UTC)
     async with sessions() as session:
         async with session.begin():
             incident = await session.get(Incident, incident_id)
@@ -394,7 +404,10 @@ async def test_redteam_recovery_timing_api_requires_tenant_and_token(witnessed_e
 async def test_recorded_witness_span_links_exact_immutable_outcome(witnessed_effect, monkeypatch):
     from opentelemetry.sdk.trace import TracerProvider
     from opentelemetry.sdk.trace.export import SimpleSpanProcessor
-    from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+    from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
+        InMemorySpanExporter,
+    )
+
     from backend.models import TraceRef
     from backend.trace_refs import read_trace
 
@@ -426,9 +439,10 @@ async def test_recorded_witness_span_links_exact_immutable_outcome(witnessed_eff
 @pytest.mark.asyncio
 async def test_outcome_projection_preserves_both_revisions_and_rebuilds(witnessed_effect):
     from sqlalchemy import delete
-    from backend.models import LineageEdge
+
     from backend.lineage import build_lineage
     from backend.lineage_projection import rebuild_evidence_page
+    from backend.models import LineageEdge
 
     sessions, adapter, incident_id, effect_id = witnessed_effect
     assert await adjudicate_simulator(sessions, adapter, "a", incident_id, effect_id) == "VERIFIED"
@@ -463,13 +477,19 @@ async def test_delayed_observation_reversal_pins_rule_and_cascades_invalidation(
     witnessed_effect,
 ):
     from uuid import uuid4
+
     from backend.evaluation.smoke import freeze, run_smoke
     from backend.experiences import capture_capsule, set_consent
     from backend.learning.failures import draft_candidate, record_case, submit_candidate
     from backend.memory.lessons import create_draft
     from backend.models import (
-        EvaluationManifest, ExperienceCapsule, FailureCluster,
-        ImprovementCandidate, OperationalLesson, PolicyBundle, PolicyRollout,
+        EvaluationManifest,
+        ExperienceCapsule,
+        FailureCluster,
+        ImprovementCandidate,
+        OperationalLesson,
+        PolicyBundle,
+        PolicyRollout,
     )
     from backend.outcomes import ADJUDICATION_RULE_VERSION, record_delayed_observation
     from backend.policy.registry import create_rollout, register_bundle

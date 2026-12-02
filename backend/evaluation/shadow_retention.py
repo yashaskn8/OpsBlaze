@@ -7,13 +7,17 @@ rotation or with a directory writable by another principal.
 import argparse
 import json
 import os
-from pathlib import Path
 import re
 import stat
 import sys
 import time
+from pathlib import Path
 
-from backend.evaluation.model_manifest import read_bounded, read_envelope, verify_manifest
+from backend.evaluation.model_manifest import (
+    read_bounded,
+    read_envelope,
+    verify_manifest,
+)
 from backend.evaluation.shadow_ml import MAX_FILE, read_json, validate_artifact
 from backend.evaluation.shadow_window import approved_model
 

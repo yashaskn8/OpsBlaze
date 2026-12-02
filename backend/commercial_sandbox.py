@@ -1,8 +1,8 @@
 """Operator-only subscription and metering sandbox. No customer billing authority."""
-from dataclasses import dataclass
-from datetime import date
 import re
 import sqlite3
+from dataclasses import dataclass
+from datetime import date
 
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}\Z")
 

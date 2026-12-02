@@ -1,6 +1,6 @@
 """Budget cleanup never changes admission/effect audit facts."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -13,7 +13,7 @@ from backend.workers.budget_retention import prune_budget_windows
 
 @pytest.mark.asyncio
 async def test_prunes_only_old_counter_windows_and_is_idempotent(sessions_fixture):
-    now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+    now = datetime.now(UTC).replace(second=0, microsecond=0)
     stale = now - timedelta(days=15)
     current = now - timedelta(minutes=1)
     async with sessions_fixture() as session:
@@ -59,5 +59,5 @@ async def test_budget_cleanup_rejects_unsafe_cutoffs(sessions_fixture):
         await prune_budget_windows(sessions_fixture, datetime(2025, 1, 1))
     with pytest.raises(ValueError, match="batch size"):
         await prune_budget_windows(
-            sessions_fixture, datetime.now(timezone.utc), batch_size=0
+            sessions_fixture, datetime.now(UTC), batch_size=0
         )

@@ -6,10 +6,15 @@ import pytest
 from sqlalchemy import select, text
 
 from backend.learning.failures import (
-    FailureConflict, draft_candidate, record_case, validate_change,
+    FailureConflict,
+    draft_candidate,
+    record_case,
+    validate_change,
 )
 from backend.models import (
-    FailureCase, FailureCluster, OutcomeRevision,
+    FailureCase,
+    FailureCluster,
+    OutcomeRevision,
 )
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
@@ -172,6 +177,7 @@ async def test_uncertain_cluster_cannot_submit_unreviewed_proposal(failure_case)
 @pytest.mark.asyncio
 async def test_old_outcome_revision_cannot_create_failure_case(sessions_fixture):
     from uuid import uuid4
+
     from backend.learning.failures import FailureConflict, record_case
     from backend.models import OutcomeRevision
     from backend.schemas import IncidentCreate
@@ -209,8 +215,12 @@ async def test_old_outcome_revision_cannot_create_failure_case(sessions_fixture)
 @pytest.mark.asyncio
 async def test_candidate_submission_rechecks_latest_source_revision(sessions_fixture):
     from uuid import uuid4
+
     from backend.learning.failures import (
-        FailureConflict, record_case, draft_candidate, submit_candidate,
+        FailureConflict,
+        draft_candidate,
+        record_case,
+        submit_candidate,
     )
     from backend.models import FailureCase, OutcomeRevision
     from backend.schemas import IncidentCreate
@@ -259,6 +269,7 @@ async def test_candidate_submission_rechecks_latest_source_revision(sessions_fix
 @pytest.mark.asyncio
 async def test_failure_lineage_is_transactional_and_reconstructable(failure_case):
     from sqlalchemy import delete
+
     from backend.lineage import build_lineage, read_lineage_page
     from backend.lineage_projection import rebuild_evidence_page
     from backend.models import LineageEdge
@@ -287,8 +298,12 @@ async def test_root_step_clustering_separates_counterexamples_and_attributes_own
 ):
     import asyncio
     from uuid import uuid4
+
     from backend.learning.failures import (
-        list_clusters_page, list_failures_page, list_improvements_page, submit_candidate,
+        list_clusters_page,
+        list_failures_page,
+        list_improvements_page,
+        submit_candidate,
     )
     from backend.models import ProbeCall
 

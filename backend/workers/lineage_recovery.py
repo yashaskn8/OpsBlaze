@@ -1,15 +1,19 @@
 """Repair the lineage cache one committed page at a time."""
 
 import asyncio
-from datetime import datetime, timedelta, timezone
 import logging
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from backend.lineage_projection import SOURCE_MODELS, rebuild_evidence_page, scan_orphan_edges
+from backend.lineage_projection import (
+    SOURCE_MODELS,
+    rebuild_evidence_page,
+    scan_orphan_edges,
+)
 from backend.models import Incident, LineageRecoveryCheckpoint
 
 PHASES = (*SOURCE_MODELS, "orphans")
@@ -24,7 +28,7 @@ async def recover_lineage_page(
     """Advance one page, committing the repair and its checkpoint together."""
     if type(limit) is not int or not 1 <= limit <= 20:
         raise ValueError("invalid lineage recovery page size")
-    now = now or datetime.now(timezone.utc)
+    now = now or datetime.now(UTC)
     async with sessions.begin() as session:
         if session.bind.dialect.name == "postgresql":
             await session.execute(text("SET LOCAL lock_timeout = '1s'"))
@@ -40,7 +44,7 @@ async def recover_lineage_page(
             if checkpoint.incident_id is None and completed_at is not None:
                 # PG returns an aware timestamp. SQLite stores the same instant without a zone.
                 if completed_at.tzinfo is None:
-                    completed_at = completed_at.replace(tzinfo=timezone.utc)
+                    completed_at = completed_at.replace(tzinfo=UTC)
                 if now < completed_at + INTERVAL:
                     return False
             query = select(Incident.id, Incident.tenant_id).order_by(Incident.id).limit(1)

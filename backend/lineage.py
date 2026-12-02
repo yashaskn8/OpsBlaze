@@ -4,24 +4,35 @@
 No fabricated telemetry spans; a missing durable foreign reference is explicit.
 """
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.adapters.simulator import utc
-from backend.lineage_refs import MAX_EVIDENCE_REFS, bounded_evidence_refs, reference_uuid
-from backend.lineage_projection import check_evidence_projection
 from backend.effect_lineage import effect_relationships
-from backend.trace_refs import graph_trace_refs
-from backend.probes.gateway import evidence_display
-from backend.models import (
-    ApprovalGrant, Evidence, EffectReceipt, ExperienceCapsule,
-    FailureCase, HypothesisStep, Incident, IncidentPlan,
-    LineageRecoveryCheckpoint, OperationalLesson, OutcomeRevision,
+from backend.lineage_projection import check_evidence_projection
+from backend.lineage_refs import (
+    MAX_EVIDENCE_REFS,
+    bounded_evidence_refs,
+    reference_uuid,
 )
-
+from backend.models import (
+    ApprovalGrant,
+    EffectReceipt,
+    Evidence,
+    ExperienceCapsule,
+    FailureCase,
+    HypothesisStep,
+    Incident,
+    IncidentPlan,
+    LineageRecoveryCheckpoint,
+    OperationalLesson,
+    OutcomeRevision,
+)
+from backend.probes.gateway import evidence_display
+from backend.trace_refs import graph_trace_refs
 
 # Shared authoritative kinds for graph projection and paginated detail reads.
 LINEAGE_SOURCE_MODELS = {
@@ -89,7 +100,7 @@ async def _lineage_diagnostics(
     else:
         checkpoint = await session.get(LineageRecoveryCheckpoint, 1)
         if checkpoint is not None and checkpoint.completed_at is not None:
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             projection_lag_seconds = max(
                 0, int((now - utc(checkpoint.completed_at)).total_seconds()),
             )

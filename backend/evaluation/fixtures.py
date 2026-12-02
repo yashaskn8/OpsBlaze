@@ -1,9 +1,9 @@
 
 """E5 isolated deterministic smoke fixtures, NOT a hidden-label production benchmark."""
 
-from dataclasses import asdict, dataclass
 import hashlib
 import json
+from dataclasses import asdict, dataclass
 
 
 @dataclass(frozen=True)

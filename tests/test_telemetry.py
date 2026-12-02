@@ -1,5 +1,6 @@
 """P3 redacted OpenTelemetry spans; no secrets or untrusted metadata."""
 
+from datetime import UTC
 from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
@@ -110,7 +111,7 @@ def test_redteam_trace_exception_text_not_automatically_exported(monkeypatch):
 
 
 def test_redteam_activity_span_contains_only_attempt_delay_and_safe_identity(monkeypatch):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
     from types import SimpleNamespace
 
     from backend.workflows import activities
@@ -119,7 +120,7 @@ def test_redteam_activity_span_contains_only_attempt_delay_and_safe_identity(mon
     provider = TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     monkeypatch.setattr("backend.telemetry.TRACER", provider.get_tracer("opsblaze"))
-    started = datetime.now(timezone.utc)
+    started = datetime.now(UTC)
     monkeypatch.setattr(activities.activity, "in_activity", lambda: True)
     monkeypatch.setattr(activities.activity, "info", lambda: SimpleNamespace(
         current_attempt_scheduled_time=started - timedelta(milliseconds=125),
@@ -149,9 +150,10 @@ def test_redteam_activity_span_contains_only_attempt_delay_and_safe_identity(mon
 async def test_redteam_admission_parent_correlates_dispatch_and_projection_without_header_trust(
     sessions_fixture, monkeypatch,
 ):
-    from backend.workflows import activities
-    from backend.trace_refs import admission_parent
     from opentelemetry.trace import get_current_span
+
+    from backend.trace_refs import admission_parent
+    from backend.workflows import activities
 
     api = TracerProvider()
     worker = TracerProvider()
@@ -195,8 +197,10 @@ async def test_redteam_admission_parent_correlates_dispatch_and_projection_witho
 @pytest.mark.asyncio
 async def test_optional_parent_read_failure_and_disabled_mode_are_root_contexts():
     from contextlib import asynccontextmanager
+
     from opentelemetry.trace import get_current_span
     from sqlalchemy.exc import OperationalError
+
     from backend.trace_refs import admission_parent
 
     calls = []

@@ -1,8 +1,8 @@
 """FastAPI documentation pages with narrowly scoped browser permissions."""
 
+import re
 from base64 import b64encode
 from hashlib import sha256
-import re
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request

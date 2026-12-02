@@ -8,7 +8,12 @@ from collections import Counter
 from pathlib import Path
 
 from backend.evaluation.ml_quality import eligible
-from backend.evaluation.ml_triage import FEATURES, FRESHNESS, choose_threshold, partition
+from backend.evaluation.ml_triage import (
+    FEATURES,
+    FRESHNESS,
+    choose_threshold,
+    partition,
+)
 
 CATEGORIES = tuple(sorted(FRESHNESS))
 WIDTH = 4 + len(CATEGORIES)

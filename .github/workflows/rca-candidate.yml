@@ -19,7 +19,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
-      CANDIDATE_SHA: 3962b66ccd8513ab9ad7908d25afec6cd228b5e6
+      CANDIDATE_SHA: ${{ github.sha }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -52,7 +52,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      CANDIDATE_SHA: 3962b66ccd8513ab9ad7908d25afec6cd228b5e6
+      CANDIDATE_SHA: ${{ github.sha }}
       UPSTREAM_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -95,10 +95,12 @@ jobs:
           cp "$tasks/manifest.json" public-evidence/manifest.json
           chmod -R a-w "$tasks"
           "$py" -m backend.evaluation.rcaeval_blind --tasks "$tasks" --manifest-sha256 "$pin" --output public-evidence/temporal.jsonl --window 60 --horizon 30 --persistence 3 --threshold 6 --relative-floor 0.01 --floor 0.000001
+          "$py" -m backend.evaluation.rcaeval_blind --tasks "$tasks" --manifest-sha256 "$pin" --output public-evidence/sustained-shift.jsonl --strategy sustained_shift --window-mode standard --persistence 5 --threshold 3.5 --relative-floor 0.05 --floor 0.000001 --early-weight 0.45 --early-horizon 60
           "$py" rcaeval-upstream/docs/examples/baro_agent.py "$tasks" public-evidence/baro.jsonl
           "$py" -m RCAEval.agent evaluate --tasks "$tasks" --predictions public-evidence/temporal.jsonl --report-chance --per-case-out public-evidence/temporal-cases.jsonl --json-out public-evidence/temporal-summary.json
+          "$py" -m RCAEval.agent evaluate --tasks "$tasks" --predictions public-evidence/sustained-shift.jsonl --report-chance --per-case-out public-evidence/sustained-shift-cases.jsonl --json-out public-evidence/sustained-shift-summary.json
           "$py" -m RCAEval.agent evaluate --tasks "$tasks" --predictions public-evidence/baro.jsonl --report-chance --per-case-out public-evidence/baro-cases.jsonl --json-out public-evidence/baro-summary.json
-          printf '%s\n' "DEVELOPMENT ONLY; unequal windows: temporal 60/30 seconds, upstream BARO standard window; no promotion eligibility." > public-evidence/scope.txt
+          printf '%s\n' "DEVELOPMENT ONLY; sustained_shift and upstream BARO both use standard windows; temporal baseline uses 60/30 seconds; no promotion eligibility." > public-evidence/scope.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

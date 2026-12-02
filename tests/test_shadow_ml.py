@@ -2,7 +2,12 @@ import copy
 
 import pytest
 
-from backend.evaluation.shadow_ml import digest, fit_artifact, shadow_batch, validate_artifact
+from backend.evaluation.shadow_ml import (
+    digest,
+    fit_artifact,
+    shadow_batch,
+    validate_artifact,
+)
 
 
 def rows():

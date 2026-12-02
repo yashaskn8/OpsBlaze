@@ -5,7 +5,6 @@ import pytest
 
 from backend.evaluation.rcaeval_blind import rank_case, run
 
-
 POLICY = {"window": 3, "horizon": 3, "persistence": 2,
           "threshold": 2.0, "relative_floor": 0.01, "floor": 0.1}
 TASK = {"schema_version": 1, "case_id": "fixture-0001", "dataset": "fixture",

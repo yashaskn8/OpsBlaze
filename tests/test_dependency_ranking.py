@@ -5,7 +5,10 @@ import sys
 import pytest
 
 from backend.evaluation.benchmark_runner import compare_rankings, main, rank_cases
-from backend.evaluation.telemetry_benchmark import rank_dependency_services, rank_services
+from backend.evaluation.telemetry_benchmark import (
+    rank_dependency_services,
+    rank_services,
+)
 
 
 def series():

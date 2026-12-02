@@ -11,7 +11,12 @@ from opentelemetry import trace
 from opentelemetry.context import Context
 
 from backend.evaluation.ml_triage import FEATURES
-from backend.evaluation.shadow_ml import MAX_BATCH, read_json, shadow_batch, validate_artifact
+from backend.evaluation.shadow_ml import (
+    MAX_BATCH,
+    read_json,
+    shadow_batch,
+    validate_artifact,
+)
 
 ROUTES = {'HANDOFF', 'RUNBOOK', 'CHEAPEST_FIRST', 'ADAPTIVE', 'AGENT_NO_MEMORY'}
 ROUTER_VERSION = 'simulator-routing-v2'
@@ -125,6 +130,7 @@ async def read_routes(tenant, limit):
     if type(limit) is not int or not 1 <= limit <= MAX_BATCH:
         raise ValueError('invalid route audit limit')
     from sqlalchemy import select, text
+
     from backend.database import get_engine, get_session_maker
     from backend.models import RouteDecision
 

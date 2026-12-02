@@ -1,7 +1,7 @@
 """B1 lost-ack replay against native Temporal, with a durable outbox row."""
 
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -44,7 +44,7 @@ async def test_lost_start_ack_reuses_one_temporal_workflow(sessions_fixture, mon
             # Advance eligibility without sleep; the original Temporal
             # execution remains running since no worker has been started.
             async with session.begin_nested():
-                pending.available_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+                pending.available_at = datetime.now(UTC) - timedelta(seconds=1)
             await session.commit()
 
         # Temporal reports the existing stable execution; the dispatcher

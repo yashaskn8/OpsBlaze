@@ -1,7 +1,7 @@
 """Native PostgreSQL lease regression; uses only disposable simulator incidents."""
 
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -23,7 +23,7 @@ async def test_postgres_concurrent_claim_lease_and_stale_ack(native_sessions_fix
         incident = await admit_incident(
             session, tenant, "lease-regression", IncidentCreate(target_id="checkout"),
         )
-    before = datetime.now(timezone.utc)
+    before = datetime.now(UTC)
     batches = await asyncio.gather(
         claim_intent_batch(sessions, tenant_filter=tenant, limit=10),
         claim_intent_batch(sessions, tenant_filter=tenant, limit=10),
@@ -42,7 +42,7 @@ async def test_postgres_concurrent_claim_lease_and_stale_ack(native_sessions_fix
     # Simulate lease expiry in the disposable test store, without real delays.
     async with sessions.begin() as session:
         row = await session.get(OutboxEntry, original[0])
-        row.available_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+        row.available_at = datetime.now(UTC) - timedelta(seconds=1)
 
     retried = await claim_intent_batch(sessions, tenant_filter=tenant, limit=10)
     assert len(retried) == 1 and retried[0][0] == original[0]

@@ -1,17 +1,29 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 from sqlalchemy import select
 
 from backend.adapters.simulator import (
-    EffectIdentityConflict, Permit, SimulatorAdapter, StaleFence, TargetVersionConflict
+    EffectIdentityConflict,
+    Permit,
+    SimulatorAdapter,
+    StaleFence,
+    TargetVersionConflict,
 )
 from backend.effects.gateway import (
-    EffectConflict, execute_simulator_effect, prepare_receipt, reconcile_effect
+    EffectConflict,
+    execute_simulator_effect,
+    prepare_receipt,
+    reconcile_effect,
 )
 from backend.effects.reservations import ReservationBusy, reserve_simulator_target
-from backend.models import EffectReceipt, ResourceEpoch, SimulatorAppliedEffect, SimulatorTarget
+from backend.models import (
+    EffectReceipt,
+    ResourceEpoch,
+    SimulatorAppliedEffect,
+    SimulatorTarget,
+)
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 
@@ -51,7 +63,7 @@ async def test_expired_or_replaced_fence_is_rejected(lab):
         async with session.begin():
             from backend.models import ResourceReservation
             row = await session.get(ResourceReservation, ("a", "checkout"))
-            row.expires_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+            row.expires_at = datetime.now(UTC) - timedelta(seconds=1)
     replacement = await reserve_simulator_target(sessions, "a", "checkout", incident_id, "c" * 64)
     assert replacement.fence > original.fence
     with pytest.raises(StaleFence):
@@ -208,14 +220,14 @@ async def find_receipt(sessions):
 @pytest.mark.asyncio
 async def test_parallel_sqlite_prepare_reuses_exact_immutable_effect_id(lab):
     import asyncio
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     sessions, incident_id, adapter = lab
     permit = Permit(
         tenant_id="a", incident_id=incident_id,
         target_id="checkout", action_digest="f" * 64,
         fence=1, expected_version=1,
-        expires_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+        expires_at=datetime.now(UTC) + timedelta(minutes=5),
     )
     ids = await asyncio.gather(*(
         prepare_receipt(sessions, permit) for _ in range(5)
@@ -650,6 +662,7 @@ async def test_redteam_reservation_status_read_view_lifecycle_and_contention(lab
     """B2-05 & B2-06: authorized reservation status view, explicit release/expiry & contention."""
     import asyncio
     import time
+
     from httpx import ASGITransport, AsyncClient
 
     from backend.api import app

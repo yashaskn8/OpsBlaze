@@ -1,10 +1,21 @@
 
+from datetime import UTC
+
 import pytest
 from sqlalchemy import select, update
 
-from backend.investigator.baseline import inspect
 from backend.adapters.conformance import execute_suite
-from backend.models import EffectReceipt, Evidence, Incident, IncidentPlan, OutboxEntry, ProbeCall, ResourceEpoch, SimulatorTarget
+from backend.investigator.baseline import inspect
+from backend.models import (
+    EffectReceipt,
+    Evidence,
+    Incident,
+    IncidentPlan,
+    OutboxEntry,
+    ProbeCall,
+    ResourceEpoch,
+    SimulatorTarget,
+)
 from backend.plans import PlanConflict, decide_plan, execute_approved_simulator_plan
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
@@ -287,7 +298,8 @@ async def test_approval_revoked_before_dispatch_blocks_new_effect(proposed_lab):
 
 @pytest.mark.asyncio
 async def test_expired_grant_never_starts_a_new_effect(proposed_lab):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
+
     from backend.models import ApprovalGrant
 
     sessions, incident_id, plan_id = proposed_lab
@@ -296,7 +308,7 @@ async def test_expired_grant_never_starts_a_new_effect(proposed_lab):
     async with sessions() as session:
         async with session.begin():
             grant = await session.scalar(select(ApprovalGrant))
-            grant.expires_at = datetime.now(timezone.utc) - timedelta(seconds=5)
+            grant.expires_at = datetime.now(UTC) - timedelta(seconds=5)
     assert (await execute_suite(sessions)).state == "LAB_PASS"
     assert await execute_approved_simulator_plan(
         sessions, "a", incident_id, plan_id
@@ -447,6 +459,7 @@ async def test_redteam_receipt_plan_substitution_never_crosses_sent(
     proposed_lab, tamper,
 ):
     from uuid import uuid4
+
     from backend.effects.gateway import EffectConflict, set_state
     from backend.models import ApprovalGrant
 
@@ -516,9 +529,10 @@ async def test_redteam_provenance_metadata_swap_blocks_preapproved_effect(
 @pytest.mark.parametrize("decision", ["APPROVE", "REJECT"])
 async def test_approval_projection_records_review_not_authority(proposed_lab, decision):
     from sqlalchemy import delete
-    from backend.models import ApprovalGrant, LineageEdge
+
     from backend.lineage import build_lineage, read_lineage_page
     from backend.lineage_projection import rebuild_evidence_page
+    from backend.models import ApprovalGrant, LineageEdge
 
     sessions, incident_id, plan_id = proposed_lab
     async with sessions() as session:
@@ -546,9 +560,10 @@ async def test_approval_projection_records_review_not_authority(proposed_lab, de
 @pytest.mark.asyncio
 async def test_effect_projection_tracks_actual_lab_dispatch_and_detects_relation_drift(proposed_lab):
     from sqlalchemy import delete
-    from backend.models import LineageEdge
+
     from backend.lineage import build_lineage, read_lineage_page
     from backend.lineage_projection import rebuild_evidence_page
+    from backend.models import LineageEdge
 
     sessions, incident_id, plan_id = proposed_lab
     async with sessions() as session:
@@ -585,6 +600,7 @@ async def test_effect_projection_tracks_actual_lab_dispatch_and_detects_relation
 @pytest.mark.asyncio
 async def test_plan_preview_binds_explicit_policy_version_and_assignment(proposed_lab):
     from httpx import ASGITransport, AsyncClient
+
     from backend.api import app
     from backend.database import get_session
     from backend.models import PolicyAssignment

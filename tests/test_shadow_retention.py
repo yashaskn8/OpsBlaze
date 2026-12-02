@@ -131,6 +131,7 @@ def test_reject_linked_artifact(archive):
 
 def test_cli_dry_run(archive, monkeypatch, capsys):
     import sys
+
     from backend.evaluation.shadow_retention import main
 
     monkeypatch.setattr(sys, 'argv', ['retention', '--archive', str(archive.archive),

@@ -2,7 +2,11 @@
 
 from uuid import UUID
 
-from backend.lineage_refs import MAX_EVIDENCE_REFS, bounded_evidence_refs, reference_uuid
+from backend.lineage_refs import (
+    MAX_EVIDENCE_REFS,
+    bounded_evidence_refs,
+    reference_uuid,
+)
 
 EDGE_SPECS = {
     "hypothesis": ("evidence", "CITES"),

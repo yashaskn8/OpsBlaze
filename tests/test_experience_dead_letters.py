@@ -1,6 +1,6 @@
 """E1 terminal local projection: bounded retries, review and tenant fences."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -12,12 +12,15 @@ from backend.operations import queue_health
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 from backend.workers.dead_letters import (
-    DEAD_LETTER_CODES, MAX_PROJECTOR_ATTEMPTS, DeadLetterConflict,
-    acknowledge_projection_dead_letter, list_projection_dead_letters,
+    DEAD_LETTER_CODES,
+    MAX_PROJECTOR_ATTEMPTS,
+    DeadLetterConflict,
+    acknowledge_projection_dead_letter,
+    list_projection_dead_letters,
     mark_projection_dead_letter,
 )
-from backend.workers.outbox import claim_intent
 from backend.workers.experience_projector import run_projector_once
+from backend.workers.outbox import claim_intent
 
 
 async def make_lab(sessions):
@@ -32,7 +35,7 @@ async def make_lab(sessions):
                 OutboxEntry.incident_id == incident.id,
                 OutboxEntry.kind == "START_WORKFLOW",
             ))
-            start.delivered_at = datetime.now(timezone.utc)
+            start.delivered_at = datetime.now(UTC)
             poison = OutboxEntry(
                 incident_id=incident.id, kind="PROJECT_EXPERIENCE",
                 payload={"outcome_id": "not-a-uuid"},
@@ -100,7 +103,7 @@ async def test_redteam_projector_exhausts_retries_without_marking_delivered(
                     assert poison.delivered_at is None
                     if attempt < MAX_PROJECTOR_ATTEMPTS:
                         assert poison.dead_lettered_at is None
-                        poison.available_at = datetime.now(timezone.utc) - timedelta(
+                        poison.available_at = datetime.now(UTC) - timedelta(
                             seconds=1
                         )
                     else:
@@ -171,7 +174,7 @@ async def test_redteam_old_worker_cannot_dead_letter_a_newer_claim(
     async with sessions() as session:
         async with session.begin():
             row = await session.get(OutboxEntry, poison_id)
-            row.available_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+            row.available_at = datetime.now(UTC) - timedelta(seconds=1)
     newer = await claim_intent(sessions, domain="experience")
     assert newer is not None and newer[0] == poison_id
     assert newer[5] == first[5] + 1
@@ -204,7 +207,7 @@ async def test_redteam_dead_letter_page_keyset_and_validation(sessions_fixture):
             session.add(OutboxEntry(
                 incident_id=second_incident.id, kind="PROJECT_EXPERIENCE",
                 payload={"outcome_id": "invalid"},
-                dead_lettered_at=datetime.now(timezone.utc),
+                dead_lettered_at=datetime.now(UTC),
                 dead_letter_code="INVALID_PAYLOAD",
                 attempt=1,
             ))
@@ -239,7 +242,7 @@ async def test_redteam_terminal_ledger_outage_preserves_unacknowledged_work(
         async with session.begin():
             row = await session.get(OutboxEntry, poison_id)
             assert row.delivered_at is None and row.dead_lettered_at is None
-            row.available_at = datetime.now(timezone.utc) - timedelta(seconds=1)
+            row.available_at = datetime.now(UTC) - timedelta(seconds=1)
     assert "private database DSN" not in caplog.text
     assert "Experience dead-letter store unavailable" in caplog.text
 
