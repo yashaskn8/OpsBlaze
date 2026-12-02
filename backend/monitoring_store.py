@@ -39,6 +39,12 @@ async def insert_cycle(session: AsyncSession, tenant, source, observation, cycle
     # Preserve the immutable legacy representation for non-opt-in sources.
     if data["dashboard"] is None:
         del data["dashboard"]
+    else:
+        # The same snapshot digest must replay against pre-upgrade dashboard rows.
+        for service in data["dashboard"]:
+            for metric in ("requests_per_second", "saturation_ratio"):
+                if service[metric] is None:
+                    del service[metric]
     config_pin = observation["service_evidence"].get("config_sha256")
     if session.get_bind().dialect.name != "postgresql":
         raise ValueError("native PostgreSQL required")

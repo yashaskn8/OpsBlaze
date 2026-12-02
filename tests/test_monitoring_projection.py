@@ -33,6 +33,33 @@ def test_summary_is_anonymous():
     assert 'query_sha256' not in summary.model_dump_json()
 
 
+def test_dashboard_projects_configured_request_rate_and_saturation():
+    observation, cycle = fixture()
+    observation['service_evidence']['dashboard'] = {'private-service': {
+        'region': 'Other', 'measurements': {'requests_per_second': 12.5, 'saturation_ratio': 0.4},
+    }}
+    cycle['snapshot_sha256'] = cycle['triage']['snapshot_sha256'] = snapshot_digest(observation)
+    _, summary = project(observation, cycle)
+    assert summary.dashboard[0].requests_per_second == 12.5
+    assert summary.dashboard[0].saturation_ratio == 0.4
+    assert 'private-service' not in summary.model_dump_json()
+
+
+def test_new_measurements_preserve_missing_legacy_fields_and_reject_invalid_values():
+    from backend.dashboard_projection import DashboardService, bounded_measurement
+
+    legacy = dict(slot=1, region='Other', state='UNKNOWN', firing=0, pending=0, p50_ms=None,
+                  p95_ms=None, p99_ms=None, error_ratio_1h=None, availability_7d=None,
+                  slo_objective=None, slo_state=None, slo_burn_1h=None, slo_burn_6h=None)
+    record = DashboardService.model_validate(legacy)
+    assert record.requests_per_second is None and record.saturation_ratio is None
+    assert bounded_measurement('requests_per_second', 0) == 0
+    assert bounded_measurement('requests_per_second', -1) is None
+    assert bounded_measurement('saturation_ratio', 1.01) is None
+    with pytest.raises(ValueError):
+        DashboardService.model_validate({**legacy, 'saturation_ratio': 1.01})
+
+
 @pytest.mark.parametrize('field,value', [('snapshot_sha256', '0'*64), ('telemetry_complete', False), ('promotion_eligible', True)])
 def test_cycle_mismatch(field, value):
     observation, cycle = fixture()

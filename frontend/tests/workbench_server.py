@@ -23,7 +23,7 @@ async def serve() -> None:
         from backend.community import workbench_application
         from backend.database import get_engine, get_session_maker
         from backend.investigator.baseline import inspect
-        from backend.models import Base, SimulatorTarget
+        from backend.models import Base, Incident, SimulatorTarget
         from backend.schemas import IncidentCreate
         from backend.services import admit_incident
 
@@ -33,6 +33,9 @@ async def serve() -> None:
         sessions = get_session_maker()
         async with sessions.begin() as session:
             session.add(SimulatorTarget(tenant_id="demo", target_id="citation-fixture", healthy=True, version=1))
+            session.add_all(Incident(tenant_id="paging-lab", client_key=f"paging-{number}",
+                                     target_id=f"paging-fixture-{number:02d}", request_sha256="a" * 64)
+                            for number in range(55))
         async with sessions() as session:
             incident = await admit_incident(session, "demo", "citation-fixture", IncidentCreate(target_id="citation-fixture"))
         await inspect(sessions, "demo", incident.id, allow_memory=False)

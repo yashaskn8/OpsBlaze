@@ -184,6 +184,7 @@ async def incident_command_register(
     severity: Literal["ALL", "UNSET", "SEV1", "SEV2", "SEV3", "SEV4"] = "ALL",
     owner: str = Query(default="", max_length=64),
     limit: int = Query(default=50, ge=1, le=50),
+    cursor: str | None = Query(default=None, max_length=150),
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
@@ -193,7 +194,7 @@ async def incident_command_register(
     try:
         async with asyncio.timeout(5):
             return await incident_register(session, tenant_id, window=window, status=status, query=query,
-                                           severity=severity, owner=owner, limit=limit)
+                                           severity=severity, owner=owner, limit=limit, cursor=cursor)
     except ValueError as exc:
         raise HTTPException(422, "invalid incident filters") from exc
     except (SQLAlchemyError, TimeoutError) as exc:

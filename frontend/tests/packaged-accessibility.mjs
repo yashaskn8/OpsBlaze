@@ -364,6 +364,33 @@ try {
       console.log(`${width}px ${title}: scope visible, reflow passed, zero serious/critical axe violations`);
     }
   }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(origin);
+  await page.getByLabel("Tenant ID", { exact: true }).fill("paging-lab");
+  await page.getByLabel("Local API token", { exact: true }).fill(operator);
+  const pagedRegister = page.getByRole("region", { name: "Incident register", exact: true });
+  const pageNav = page.getByRole("navigation", { name: "Incident register pages" });
+  const identity = () => pagedRegister.getByRole("button").allTextContents();
+  await pagedRegister.getByRole("button").first().waitFor();
+  const firstPage = await identity();
+  assert.equal(firstPage.length, 12);
+  const records = [...firstPage];
+  for (let number = 2; number <= 5; number++) {
+    await pageNav.getByRole("button", { name: "Next page", exact: true }).press("Enter");
+    await pageNav.getByText(new RegExp(`^Page ${number} `)).waitFor();
+    await pagedRegister.getByRole("button").first().waitFor();
+    records.push(...await identity());
+  }
+  assert.equal(records.length, 55);
+  assert.equal(new Set(records).size, 55, "stable server pages return distinct records");
+  assert.ok(await pageNav.getByRole("button", { name: "Next page", exact: true }).isDisabled());
+  for (let number = 4; number >= 1; number--) {
+    await pageNav.getByRole("button", { name: "Previous page", exact: true }).press("Enter");
+    await pageNav.getByText(new RegExp(`^Page ${number} `)).waitFor();
+    await pagedRegister.getByRole("button").first().waitFor();
+  }
+  assert.deepEqual(await identity(), firstPage);
+  console.log("Incident register: 55 persisted fixtures across five server pages, including backward navigation");
   assert.deepEqual(diagnostics.pageErrors, [], "packaged workbench page errors");
 } finally {
   await browser?.close();

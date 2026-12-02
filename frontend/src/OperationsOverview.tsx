@@ -312,7 +312,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
               <label><span className="sr-only">Status</span><select value={status} onChange={e => setStatus(e.target.value)}>
                 {filters.map(item => <option key={item} value={item}>{item === "ALL" ? "All statuses" : label(item)}</option>)}
               </select></label>
-              <a className="ov-control" href="#recent-incidents">View All <OverviewIcon name="arrow" /></a>
+              <a className="ov-control" href="#incident-snapshot">View All <OverviewIcon name="arrow" /></a>
             </div>
           </div>
           <div id="overview-incident-results" className="ov-table" role="region" tabIndex={0} aria-label="Active incident results">

@@ -9,6 +9,7 @@ export type DashboardService = {
   firing: number; pending: number;
   p50_ms: number | null; p95_ms: number | null; p99_ms: number | null;
   error_ratio_1h: number | null; availability_7d: number | null;
+  requests_per_second: number | null; saturation_ratio: number | null;
   slo_objective: number | null; slo_state: "BREACHED" | "WITHIN_THRESHOLD" | "UNAVAILABLE" | null;
   slo_burn_1h: number | null; slo_burn_6h: number | null;
 };
@@ -60,6 +61,8 @@ export function parseDashboard(value: unknown, firing: number, pending: number, 
     return { slot: index + 1, region: entry.region as DashboardService["region"], state: entry.state as DashboardService["state"],
       firing: entry.firing as number, pending: entry.pending as number,
       p50_ms: p50, p95_ms: p95, p99_ms: p99, error_ratio_1h: metric("error_ratio_1h", 1), availability_7d: metric("availability_7d", 1),
+      requests_per_second: "requests_per_second" in entry ? metric("requests_per_second", 1e9) : null,
+      saturation_ratio: "saturation_ratio" in entry ? metric("saturation_ratio", 1) : null,
       slo_objective: objective, slo_state: slo as DashboardService["slo_state"], slo_burn_1h: burn1, slo_burn_6h: burn6 };
   });
   const f = entries.reduce((total, entry) => total + entry.firing, 0), p = entries.reduce((total, entry) => total + entry.pending, 0);
