@@ -292,7 +292,7 @@ async def test_active_capacity_is_atomic_under_parallel_admissions() -> None:
 
     # A local settings override applies only to service capacity accounting,
     # not the database URL, and is restored before returning.
-    import backend.services as services
+    from backend import services
     original_settings = services.get_settings
     services.get_settings = lambda: Settings(
         max_active_incidents_per_tenant=2,

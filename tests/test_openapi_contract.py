@@ -113,7 +113,7 @@ async def test_docs_keep_interactive_assets_and_hash_inline_scripts():
             policy = response.headers["content-security-policy"]
             assert ("worker-src blob:" in policy) is (path == "/redoc")
             assert ("https://cdn.redoc.ly/redoc/logo-mini.svg" in policy) is (path == "/redoc")
-            scripts = re.findall(rb"<script>(.*?)</script>", response.content, flags=re.S)
+            scripts = re.findall(rb"<script>(.*?)</script>", response.content, flags=re.DOTALL)
             for script in scripts:
                 digest = base64.b64encode(hashlib.sha256(script).digest()).decode("ascii")
                 assert f"'sha256-{digest}'" in policy

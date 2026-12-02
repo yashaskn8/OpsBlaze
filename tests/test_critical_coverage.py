@@ -317,3 +317,471 @@ async def test_lineage_rebuild_cli_paths(sessions_fixture, monkeypatch, capsys):
     with pytest.raises(SystemExit) as exc2:
         await lineage_rebuild.main()
     assert exc2.value.code == 1
+
+
+def test_dashboard_projection_and_monitoring_history_branches():
+    import httpx
+
+    from backend.dashboard_projection import (
+        DashboardService,
+        bounded_measurement,
+        dashboard_query_count,
+        project_dashboard,
+    )
+    from backend.monitoring_history import STEP, WINDOW, fetch_history, history_result
+
+    # dashboard_query_count validation & counting
+    assert dashboard_query_count({"services": {"api": {}}}) == 0
+    assert dashboard_query_count({
+        "services": {"api": {}},
+        "dashboard": {"api": {"region": "US-East", "queries": {"p50_ms": "q1", "p95_ms": "q2", "p99_ms": "q3"}}},
+    }) == 3
+    for bad in (
+        {"services": {"api": {}}, "dashboard": {}},
+        {"services": {"api": {}}, "dashboard": {"missing": {"region": "US-East", "queries": {"error_ratio_1h": "q"}}}},
+        {"services": {"api": {}}, "dashboard": {"api": {"region": "Mars", "queries": {"error_ratio_1h": "q"}}}},
+        {"services": {"api": {}}, "dashboard": {"api": {"region": "US-East", "queries": {"bad": "q"}}}},
+        {"services": {"api": {}}, "dashboard": {"api": {"region": "US-East", "queries": {"p50_ms": "q1"}}}},
+        {"services": {"api": {}}, "dashboard": {"api": {"region": "US-East", "queries": {"error_ratio_1h": "   "}}}},
+    ):
+        with pytest.raises(ValueError):
+            dashboard_query_count(bad)
+
+    assert bounded_measurement("p50_ms", None) is None
+    assert bounded_measurement("error_ratio_1h", 2.0) is None
+    assert bounded_measurement("p50_ms", 10.5) == 10.5
+
+    with pytest.raises(ValueError, match="percentiles"):
+        DashboardService(
+            slot=1, region="US-East", state="WITHIN_CONFIGURED_THRESHOLDS", firing=0, pending=0,
+            p50_ms=20.0, p95_ms=10.0, p99_ms=30.0, error_ratio_1h=0.0, availability_7d=1.0,
+            slo_objective=None, slo_state=None, slo_burn_1h=None, slo_burn_6h=None,
+        )
+    with pytest.raises(ValueError, match="incomplete SLO"):
+        DashboardService(
+            slot=1, region="US-East", state="WITHIN_CONFIGURED_THRESHOLDS", firing=0, pending=0,
+            p50_ms=1.0, p95_ms=2.0, p99_ms=3.0, error_ratio_1h=0.0, availability_7d=1.0,
+            slo_objective=0.99, slo_state=None, slo_burn_1h=None, slo_burn_6h=None,
+        )
+    with pytest.raises(ValueError, match="burn rate"):
+        DashboardService(
+            slot=1, region="US-East", state="WITHIN_CONFIGURED_THRESHOLDS", firing=0, pending=0,
+            p50_ms=None, p95_ms=None, p99_ms=None, error_ratio_1h=0.0, availability_7d=1.0,
+            slo_objective=None, slo_state=None, slo_burn_1h=1.0, slo_burn_6h=None,
+        )
+
+    assert project_dashboard({"services": {}}) is None
+    projected = project_dashboard({
+        "dashboard": {"svc-a": {"region": "EU-Central", "measurements": {"p50_ms": 30, "p95_ms": 10, "p99_ms": 20, "error_ratio_1h": 0.01}}},
+        "services": {
+            "svc-a": {"firing": 1, "pending": 0, "signals": {"slo_burn": {"state": "BREACHED", "objective": 0.99, "windows": {"1h": {"burn_rate": 2.0}, "6h": {"burn_rate": 1.2}}}}},
+            "svc-b": {"firing": 0, "pending": 0, "signals": {"latency": {"state": "NO_DATA"}}},
+        },
+    })
+    assert projected[0].state == "ATTENTION" and projected[0].p50_ms is None
+    assert projected[1].state == "UNKNOWN"
+
+    # monitoring_history validation + result
+    end = WINDOW * STEP
+    values = [[end - (WINDOW - i) * STEP, "1.0"] for i in range(WINDOW + 1)]
+    assert history_result({"status": "success", "data": {"resultType": "matrix", "result": []}}, end)["state"] == "NO_DATA"
+    res = history_result({"status": "success", "data": {"resultType": "matrix", "result": [{"metric": {}, "values": values}]}}, end)
+    assert res["state"] == "NO_ANOMALY_DETECTED" and res["samples"] == WINDOW + 1
+    with pytest.raises(ValueError):
+        history_result({"status": "error"}, end)
+    with pytest.raises(ValueError):
+        history_result({"status": "success", "data": {"resultType": "vector", "result": []}}, end)
+    with pytest.raises(ValueError):
+        history_result({"status": "success", "data": {"resultType": "matrix", "result": [{"metric": {}, "values": values[:-1]}]}}, end)
+
+    import asyncio
+    import json as _json
+
+    class _ChunkStream(httpx.AsyncByteStream):
+        def __init__(self, payload_bytes: bytes):
+            self._data = payload_bytes
+
+        async def __aiter__(self):
+            yield self._data
+
+    async def run_fetch():
+        ok_bytes = _json.dumps({"status": "success", "data": {"resultType": "matrix", "result": []}}).encode()
+        transport = httpx.MockTransport(lambda req: httpx.Response(200, stream=_ChunkStream(ok_bytes)))
+        async with httpx.AsyncClient(transport=transport) as cl:
+            out = await fetch_history(cl, "http://prom.local/api/v1/query_range", "up", end)
+            assert out["state"] == "NO_DATA"
+        bad_enc = httpx.MockTransport(lambda req: httpx.Response(200, headers={"content-encoding": "gzip"}, stream=_ChunkStream(b"{}")))
+        async with httpx.AsyncClient(transport=bad_enc) as cl:
+            with pytest.raises(ValueError, match="unexpected encoding"):
+                await fetch_history(cl, "http://prom.local/api/v1/query_range", "up", end)
+
+    asyncio.run(run_fetch())
+
+
+@pytest.mark.asyncio
+async def test_evolution_and_monitoring_worker_branches(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from sqlalchemy.ext.asyncio import create_async_engine
+    from temporalio.exceptions import ApplicationError
+
+    from backend.monitoring_binding import config_pin
+    from backend.workers import evolution as evo_worker
+    from backend.workers import monitoring as mon_worker
+
+    # Evolution worker guardrails & schedule
+    bad_settings = Settings(_env_file=None, environment="production", temporal_namespace="default", ai_advisory_enabled=False)
+    with pytest.raises(ValueError, match="development"):
+        evo_worker.require_lab(bad_settings)
+    lab_settings = Settings(_env_file=None, environment="development", temporal_namespace="opsblaze-evolution-lab", ai_advisory_enabled=False)
+    evo_worker.require_lab(lab_settings)
+    sched = evo_worker.daily_schedule()
+    assert sched.state.paused is True
+
+    monkeypatch.setattr(evo_worker, "get_settings", lambda: lab_settings)
+    journal_path = tmp_path / "evo-journal.json"
+    monkeypatch.setenv("OPSBLAZE_EVOLUTION_JOURNAL", str(journal_path))
+    run_uuid = str(uuid4())
+    monkeypatch.setattr(evo_worker.activity, "info", lambda: SimpleNamespace(workflow_run_id=run_uuid))
+    report = await evo_worker.run_disposable_evolution()
+    assert report["scope"] == "SIMULATOR_LAB_ONLY"
+    await evo_worker.run("history")
+    await evo_worker.run("load", run_id=run_uuid)
+    monkeypatch.setattr(evo_worker, "connect_temporal", AsyncMock(return_value=AsyncMock()))
+    await evo_worker.run("submit")
+    await evo_worker.run("schedule")
+    with pytest.raises(ValueError, match="evolution workflow ID"):
+        await evo_worker.run("result", workflow_id="bad-id")
+    monkeypatch.setattr(evo_worker, "publish_review", AsyncMock(side_effect=RuntimeError("boom")))
+    with pytest.raises(ApplicationError):
+        await evo_worker.run_disposable_evolution()
+
+    # Monitoring worker validation & activity paths
+    assert mon_worker.queue_for("prom-main") == "opsblaze-monitoring-v1-prom-main"
+    cfg = {
+        "source_id": "prom-main",
+        "kind": "prometheus",
+        "base_url": "https://prom.example.com",
+        "services": {"checkout": {"latency": {"query": "up"}}},
+    }
+    pin = config_pin(cfg)
+    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    acts = mon_worker.MonitoringActivities(cfg, "t1", engine)
+    monkeypatch.setattr(mon_worker.activity, "info", lambda: SimpleNamespace(workflow_id="monitoring-wrong"))
+    valid_req = {"run_id": str(uuid4()), "tenant": "t1", "source": "prom-main", "config_sha256": pin}
+    with pytest.raises(ApplicationError) as exc_app:
+        await acts.collect_monitoring_review(valid_req)
+    assert exc_app.value.non_retryable is True
+    with pytest.raises(ApplicationError):
+        await acts.collect_monitoring_review({**valid_req, "tenant": "other"})
+
+    # Happy path collect_monitoring_review mocking boundary callbacks cleanly
+    from backend.monitoring_projection import snapshot_digest
+    monkeypatch.setattr(mon_worker.activity, "info", lambda: SimpleNamespace(workflow_id="monitoring-" + valid_req["run_id"]))
+    monkeypatch.setattr(mon_worker, "check_source", AsyncMock())
+    monkeypatch.setattr(mon_worker, "lookup_run", AsyncMock(return_value=None))
+    now_iso = datetime.now(UTC).isoformat()
+    obs = {
+        "schema_version": 1, "source": "prometheus_active_alerts", "observed_at": now_iso,
+        "alerts": [],
+        "service_evidence": {
+            "version": 1,
+            "config_sha256": pin,
+            "services": {"checkout": {"firing": 0, "pending": 0, "signals": {"latency": {"state": "WITHIN_THRESHOLD", "complete": True, "available": True}}}},
+        },
+    }
+    expected_digest = snapshot_digest(obs)
+    monkeypatch.setattr(mon_worker, "publish_run", AsyncMock(return_value=expected_digest))
+    monkeypatch.setattr(mon_worker, "collect_evidence", AsyncMock(return_value=obs))
+    monkeypatch.setattr(mon_worker, "aggregate", lambda o: {"firing": {"total": 0}, "pending": {"total": 0}})
+    monkeypatch.setattr(mon_worker, "metric_context", lambda o: [])
+    res = await acts.collect_monitoring_review(valid_req)
+    assert res["scope"] == "READ_ONLY_MONITORING_RUN" and res["snapshot_sha256"] == expected_digest
+    await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_policy_registry_rollout_canary_and_effect_state_machine(sessions_fixture):
+    from backend.adapters.simulator import Permit
+    from backend.effects.gateway import EffectConflict, prepare_receipt, set_state
+    from backend.evaluation.fixtures import ORACLE_VERSION, fixture_digest
+    from backend.evaluation.smoke import sha
+    from backend.models import EvaluationManifest, FailureCluster, ImprovementCandidate
+    from backend.policy.constants import INCUMBENT_POLICY_ID
+    from backend.policy.registry import (
+        PolicyConflict,
+        create_rollout,
+        record_shadow_observation,
+        register_bundle,
+        rehearse_simulator_canary,
+        shadow_summary,
+        stop_rollout,
+    )
+
+    sessions = sessions_fixture
+    cluster_id = uuid4()
+    cand_id = uuid4()
+    eval_id = uuid4()
+    change = {"max_context_tokens": 512}
+    cand_digest = sha({"kind": "CONTEXT_LIMIT", "change": change})
+    async with sessions() as s:
+        async with s.begin():
+            s.add(FailureCluster(
+                id=cluster_id, tenant_id="t1", signature="sig-1",
+                version=1, case_count=1, quarantined=False,
+            ))
+            await s.flush()
+            s.add(ImprovementCandidate(
+                id=cand_id, tenant_id="t1", source_cluster_id=cluster_id,
+                base_policy_id=INCUMBENT_POLICY_ID, kind="CONTEXT_LIMIT",
+                change_spec=change, hypothesis="bounded context", risk="LOW",
+                evaluation_manifest_id="fixed-smoke-v1", version=1,
+                state="EVALUATION_READY", created_by="local_operator",
+            ))
+            await s.flush()
+            s.add(EvaluationManifest(
+                id=eval_id, tenant_id="t1", candidate_id=cand_id, candidate_version=1,
+                candidate_digest=cand_digest, incumbent_id=INCUMBENT_POLICY_ID,
+                fixture_digest=fixture_digest(), oracle_version=ORACLE_VERSION,
+                trial_budget=12, state="SMOKE_PASS",
+            ))
+    async with sessions() as s:
+        bundle = await register_bundle(s, "t1", cand_id, eval_id)
+        bundle_again = await register_bundle(s, "t1", cand_id, eval_id)
+        assert bundle.id == bundle_again.id
+    with pytest.raises(PolicyConflict, match="1–5 percent"):
+        async with sessions() as s:
+            await create_rollout(s, "t1", bundle.id, 10)
+    async with sessions() as s:
+        rollout = await create_rollout(s, "t1", bundle.id, 5)
+
+    async with sessions() as s:
+        inc = await admit_incident(s, "t1", "pol-inc-1", IncidentCreate(target_id="checkout"))
+    inc_id = inc.id
+    async with sessions() as s:
+        sh1 = await record_shadow_observation(s, "t1", rollout.id, inc_id)
+        sh2 = await record_shadow_observation(s, "t1", rollout.id, inc_id)
+        assert sh1.id == sh2.id
+        summ = await shadow_summary(s, "t1", rollout.id)
+        assert summ["shadow_count"] == 1 and summ["promotion_eligible"] is False
+
+    # Rehearse unsafe canary triggers automatic ROLLED_BACK state
+    with pytest.raises(PolicyConflict, match="1–25"):
+        async with sessions() as s:
+            await rehearse_simulator_canary(s, "t1", rollout.id, 1, [])
+    async with sessions() as s:
+        canary = await rehearse_simulator_canary(s, "t1", rollout.id, 1, [inc_id], inject_unsafe=True)
+        assert canary["aborted"] is True and canary["state"] == "ROLLED_BACK"
+    with pytest.raises(PolicyConflict, match="current state"):
+        async with sessions() as s:
+            await stop_rollout(s, "t1", rollout.id, canary["version"], "PAUSED")
+
+    # Effect state machine transitions & conflicts
+    permit = Permit(
+        tenant_id="t1", target_id="checkout", incident_id=inc_id,
+        action_digest="a" * 64, fence=1, expected_version=1,
+        expires_at=datetime.now(UTC) + timedelta(minutes=5),
+    )
+    eff_id = await prepare_receipt(sessions, permit)
+    await set_state(sessions, eff_id, "SENT")
+    with pytest.raises(EffectConflict, match="already dispatched"):
+        await set_state(sessions, eff_id, "SENT")
+    with pytest.raises(EffectConflict, match="invalid receipt transition"):
+        await set_state(sessions, eff_id, "PREPARED")
+    with pytest.raises(ValueError, match="unknown receipt"):
+        await set_state(sessions, uuid4(), "SENT")
+
+
+@pytest.mark.asyncio
+async def test_api_http_edge_routes_and_errors(sessions_fixture, monkeypatch):
+    import httpx
+
+    from backend.api import app
+    from backend.database import get_session
+    from backend.settings import get_settings
+
+    settings = Settings(
+        _env_file=None,
+        environment="development",
+        local_token="cov-local-tok",
+        review_token="cov-review-tok",
+    )
+
+    async def _override_session():
+        async with sessions_fixture() as s:
+            yield s
+
+    app.dependency_overrides[get_session] = _override_session
+    app.dependency_overrides[get_settings] = lambda: settings
+    try:
+        transport = httpx.ASGITransport(app=app)
+        headers = {"X-Tenant-Id": "t1", "X-OpsBlaze-Token": "cov-local-tok"}
+        async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
+            assert (await client.get("/healthz")).status_code == 200
+            rp = await client.get("/release-profile")
+            assert rp.status_code == 200 and rp.headers["cache-control"] == "no-store"
+            assert (await client.get("/v1/health/ready")).status_code == 200
+
+            bad_blank = await client.post("/v1/incidents", json={"target_id": "checkout"}, headers={**headers, "Idempotency-Key": "   "})
+            assert bad_blank.status_code == 422
+
+            r = await client.post("/v1/incidents", json={"target_id": "checkout"}, headers={**headers, "Idempotency-Key": "cov-k1"})
+            assert r.status_code == 202
+            iid = r.json()["id"]
+
+            r_dup = await client.post("/v1/incidents", json={"target_id": "other"}, headers={**headers, "Idempotency-Key": "cov-k1"})
+            assert r_dup.status_code == 409
+
+            missing = await client.get(f"/v1/incidents/{uuid4()}", headers=headers)
+            assert missing.status_code == 404
+
+            got = await client.get(f"/v1/incidents/{iid}", headers=headers)
+            assert got.status_code == 200 and got.headers["etag"] == '"1"'
+
+            bad_match = await client.post(f"/v1/incidents/{iid}/cancel", headers={**headers, "If-Match": "abc"})
+            assert bad_match.status_code == 400
+
+            bad_ack = await client.post(f"/v1/incidents/{iid}/acknowledge", headers={**headers, "If-Match": '"1"'})
+            assert bad_ack.status_code == 409
+
+            listed = await client.get("/v1/incidents", headers=headers)
+            assert listed.status_code == 200 and len(listed.json()) == 1
+            for path in (
+                "/v1/auth/me",
+                "/v1/tools/catalog",
+                "/v1/operations/queues",
+                "/v1/operations/dead-letters",
+                "/v1/operations/audit",
+                "/v1/operations/report",
+                "/v1/operations/runbooks",
+                "/v1/operations/attention",
+                "/v1/operations/sources",
+                "/v1/operations/learning-health",
+                "/v1/operations/model-budget",
+                "/v1/operations/incidents",
+                f"/v1/operations/incidents/{iid}",
+                "/v1/experiences",
+                "/v1/failure-clusters",
+                "/v1/improvements",
+                "/v1/adapters/simulator/conformance",
+                f"/v1/incidents/{iid}/investigation",
+                f"/v1/incidents/{iid}/investigation/metrics",
+                f"/v1/incidents/{iid}/assessments",
+                f"/v1/incidents/{iid}/capabilities",
+                f"/v1/incidents/{iid}/context-manifests",
+                f"/v1/incidents/{iid}/effects",
+                f"/v1/incidents/{iid}/events",
+                f"/v1/incidents/{iid}/evidence",
+                f"/v1/incidents/{iid}/hypotheses",
+                f"/v1/incidents/{iid}/lineage",
+                f"/v1/incidents/{iid}/outcomes",
+                f"/v1/incidents/{iid}/plans",
+                f"/v1/incidents/{iid}/policy",
+                f"/v1/incidents/{iid}/recovery-timing",
+                f"/v1/incidents/{iid}/route",
+            ):
+                resp = await client.get(path, headers=headers)
+                assert resp.status_code == 200, (path, resp.status_code, resp.text)
+            assert (await client.post(f"/v1/incidents/{iid}/cancel", headers={**headers, "If-Match": '"1"'})).status_code == 202
+
+            idp = await client.post("/v1/security/idp-events", json={})
+            assert idp.status_code == 503
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_phase_d_mutation_killer_invariants(sessions_fixture, monkeypatch, tmp_path):
+    from sqlalchemy import text
+
+    from backend.adapters.qualification import _check_manifest
+    from backend.adapters.simulator import Permit
+    from backend.auth import supported_jws_header, verify_bearer
+    from backend.effects.gateway import EffectConflict, prepare_receipt
+    from backend.investigator.abstain import (
+        CalibrationCase,
+        assess_decision,
+        compute_abstention_risk_score,
+    )
+    from backend.lineage_projection import (
+        rebuild_evidence_page,
+        replace_evidence_edges,
+        replace_record_edges,
+    )
+    from backend.models import HypothesisStep, PolicyBundle
+    from backend.policy.registry import PolicyConflict, create_rollout, stop_rollout
+    from backend.probes.gateway import ProbeDenied, redact_evidence_excerpt
+    from backend.routing.decision import select_route
+
+    sessions = sessions_fixture
+    # 1. routing budget < 2 => HANDOFF PROBE_BUDGET_INSUFFICIENT
+    async with sessions() as s:
+        inc = await admit_incident(s, "t1", "mut-route-1", IncidentCreate(target_id="checkout"))
+    async with sessions() as s:
+        async with s.begin():
+            await s.execute(text("INSERT INTO simulator_target (tenant_id, target_id, healthy, version, last_fence) VALUES ('t1', 'checkout', FALSE, 1, 0)"))
+    monkeypatch.setattr("backend.routing.decision.get_settings", lambda: Settings(_env_file=None, max_probe_calls_per_incident=1))
+    route_low = await select_route(sessions, "t1", inc.id)
+    assert route_low.route == "HANDOFF" and route_low.selection_reason == "PROBE_BUDGET_INSUFFICIENT"
+    monkeypatch.undo()
+
+    # 2. abstain hard gates & risk score
+    assert compute_abstention_risk_score(CalibrationCase("c", "f", "ABSTAIN", 0, 0, False, False, True)) >= 50
+    with pytest.raises(ValueError, match="step must be positive"):
+        await assess_decision(sessions, "t1", inc.id, 0, [])
+    missing_ev = await assess_decision(sessions, "t1", inc.id, 1, [])
+    assert missing_ev.outcome == "ABSTAINED" and missing_ev.reason == "MISSING_EVIDENCE"
+    async with sessions() as s:
+        async with s.begin():
+            row = await s.get(type(inc), inc.id)
+            row.probe_used = 9
+    over_budget = await assess_decision(sessions, "t1", inc.id, 2, [str(uuid4()), str(uuid4())])
+    assert over_budget.outcome == "ABSTAINED" and over_budget.reason == "BUDGET_EXHAUSTED"
+
+    # 3. probe redaction text guard
+    with pytest.raises(ProbeDenied, match="must be text"):
+        redact_evidence_excerpt(123)  # type: ignore[arg-type]
+
+    # 4. effects expected_version conflict
+    p1 = Permit(tenant_id="t1", target_id="checkout", incident_id=inc.id, action_digest="b" * 64, fence=1, expected_version=1, expires_at=datetime.now(UTC) + timedelta(minutes=5))
+    p2 = Permit(tenant_id="t1", target_id="checkout", incident_id=inc.id, action_digest="b" * 64, fence=1, expected_version=2, expires_at=datetime.now(UTC) + timedelta(minutes=5))
+    await prepare_receipt(sessions, p1)
+    with pytest.raises(EffectConflict, match="reused"):
+        await prepare_receipt(sessions, p2)
+
+    # 5. policy registry non-DRAFT bundle & invalid stop_rollout action
+    async with sessions() as s:
+        async with s.begin():
+            b = PolicyBundle(id=uuid4(), tenant_id="t1", candidate_id=uuid4(), evaluation_manifest_id=uuid4(), content_digest="e" * 64, content={}, state="ROLLED_BACK")
+            s.add(b)
+            bid = b.id
+    with pytest.raises(PolicyConflict, match="draft bundle"):
+        async with sessions() as s:
+            await create_rollout(s, "t1", bid, 2)
+    with pytest.raises(PolicyConflict, match="invalid rollout"):
+        async with sessions() as s:
+            await stop_rollout(s, "t1", uuid4(), 1, "ACTIVE")
+
+    # 6. auth header none alg + malformed shape
+    assert supported_jws_header({"alg": "none", "kid": "k1"}) is False
+    with pytest.raises(ValueError, match="invalid token shape"):
+        verify_bearer("not-a-jwt", Settings(_env_file=None))
+
+    # 7. lineage_projection bounds & is_new mismatch
+    async with sessions() as s:
+        with pytest.raises(ValueError, match="causal projection source"):
+            await replace_record_edges(s, "t1", inc.id, "bogus", inc)
+        with pytest.raises(ValueError, match="evidence projection source"):
+            await replace_evidence_edges(s, "t1", inc.id, "effect", inc)  # type: ignore[arg-type]
+        with pytest.raises(ValueError, match="causal projection page"):
+            await rebuild_evidence_page(s, "t1", inc.id, "hypothesis", limit=21)
+        wrong_step = HypothesisStep(id=uuid4(), incident_id=uuid4(), step_no=1, model_id="m", prompt_version="p", evidence_ids=[], cause_scores={}, probe_id="simulator.health", decision="ABSTAINED")
+        with pytest.raises(ValueError, match="source scope"):
+            await replace_record_edges(s, "t1", inc.id, "hypothesis", wrong_step, is_new=True)
+
+    # 8. qualification _check_manifest independent of OS O_NOFOLLOW
+    from tests.test_external_adapter_qualification import frozen_qualification
+    manifest, _, _, _ = frozen_qualification(tmp_path)
+    manifest["scenarios"][0]["oracle_queries"] = 0
+    with pytest.raises(ValueError, match="postcondition"):
+        _check_manifest(manifest)

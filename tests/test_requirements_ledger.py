@@ -219,7 +219,7 @@ def test_candidate_checklist_accounts_for_each_row_and_distinguishes_historical_
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     report = release_requirements(root / "docs", commit)
     rendered = render_checklist(report)
-    ids = re.findall(r"^- \[ \] \*\*([A-Z0-9a-z-]+)\*\*", rendered, re.M)
+    ids = re.findall(r"^- \[ \] \*\*([A-Z0-9a-z-]+)\*\*", rendered, re.MULTILINE)
     assert len(ids) == len(set(ids)) == 268
     assert set(ids) == {row["id"] for row in report["omega"]["requirements"]} - {"SH-REL-01"}
     assert commit in rendered and "HISTORICAL_ONLY" in rendered
@@ -230,7 +230,7 @@ def test_candidate_checklist_accounts_for_each_row_and_distinguishes_historical_
     assert "Spoken screen-reader verification deferred to UI redesign." in rendered
     assert "USER_AUTHORIZED_SCOPE_EXCLUSION" in rendered
     rows = {r["id"]: r for r in report["omega"]["requirements"]}
-    blocks = re.findall(r"^- \[ \] \*\*([\w-]+)\*\* .*?\n((?:  - .*\n)*)", rendered, re.M)
+    blocks = re.findall(r"^- \[ \] \*\*([\w-]+)\*\* .*?\n((?:  - .*\n)*)", rendered, re.MULTILINE)
     assert len(blocks) == len(ids)
     for row_id, body in blocks:
         row = rows[row_id]

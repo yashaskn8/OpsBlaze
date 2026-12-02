@@ -9,7 +9,7 @@ import asyncio
 import hashlib
 import json
 import os
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from time import monotonic_ns
 from uuid import UUID, uuid4
@@ -17,16 +17,21 @@ from uuid import UUID, uuid4
 from alembic.config import Config
 from alembic.script import ScriptDirectory
 from sqlalchemy import insert, select, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from sqlalchemy.engine import make_url
 from temporalio.client import WorkflowExecutionStatus
 from temporalio.testing import WorkflowEnvironment
 
-from backend.experiences import capture_capsule, list_capsules, set_consent, set_tenant_consent
+from backend.experiences import (
+    capture_capsule,
+    list_capsules,
+    set_consent,
+    set_tenant_consent,
+)
 from backend.models import (
-    Evidence,
     EffectReceipt,
+    Evidence,
     ExperienceCapsule,
     ExperienceConsent,
     IdentityProviderEvent,
@@ -64,7 +69,7 @@ def validate_pending_restore(
         or found[6] is not None  # START has no arbitrary signal payload.
         or found[7] is None
         or found[7].tzinfo is None
-        or found[7].astimezone(timezone.utc).isoformat()
+        or found[7].astimezone(UTC).isoformat()
             != expected["available_at"]
         or found[8] != expected["workflow_id"]
     ):
@@ -139,9 +144,9 @@ async def seed(
     tenant = "restore-ci-" + uuid4().hex[:12]
     revoked_actor = "ci-revoked-" + uuid4().hex[:12]
     event_digest = hashlib.sha256(
-        f"{tenant}:{revoked_actor}:synthetic-revocation".encode("utf-8")
+        f"{tenant}:{revoked_actor}:synthetic-revocation".encode()
     ).hexdigest()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     engine = create_async_engine(database_url)
     try:
         async with engine.begin() as conn:

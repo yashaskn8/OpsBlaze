@@ -1,6 +1,7 @@
 """The offline replay archive must not accept corrupted or wrong-version inputs."""
 
 import json
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -47,9 +48,16 @@ def test_archive_rejects_symlink_and_oversized_history(tmp_path, monkeypatch):
     other = tmp_path / "other.json"
     other.write_text('{}')
     path.unlink()
-    path.symlink_to(other)
+    try:
+        path.symlink_to(other)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) != 1314:
+            raise
+        path.write_text('{}')
+        monkeypatch.setattr(Path, "is_symlink", lambda self: self == path)
     with pytest.raises(ValueError, match="regular local file"):
         load_archive(directory, source)
+    monkeypatch.undo()
     path.unlink()
     path.write_text('{}')
     monkeypatch.setattr("backend.workflows.replay_archive.MAX_HISTORY_BYTES", 1)

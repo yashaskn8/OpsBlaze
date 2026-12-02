@@ -47,7 +47,7 @@ def doc_content_policy(response: HTMLResponse, script: str = "", stylesheet: str
     # Only hash the inline code emitted by the trusted FastAPI documentation templates.
     hashes = [
         f"'sha256-{b64encode(sha256(body).digest()).decode('ascii')}'"
-        for body in re.findall(rb"<script>(.*?)</script>", response.body, flags=re.S)
+        for body in re.findall(rb"<script>(.*?)</script>", response.body, flags=re.DOTALL)
     ]
     scripts = " ".join(source for source in ("'self'", script, *hashes) if source)
     styles = " ".join(source for source in ("'self'", "'unsafe-inline'", stylesheet) if source)

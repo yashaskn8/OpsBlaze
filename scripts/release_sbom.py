@@ -1,10 +1,10 @@
 """Create the release's CycloneDX inventory from the runtime lock inputs."""
 
 import argparse
-from hashlib import sha256
 import json
-from pathlib import Path
 import tomllib
+from hashlib import sha256
+from pathlib import Path
 
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name

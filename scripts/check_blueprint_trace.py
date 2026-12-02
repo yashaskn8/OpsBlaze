@@ -1,10 +1,10 @@
 """Reconcile the user-supplied blueprint with the atomic OpsBlaze inventory."""
 
 import argparse
-from hashlib import file_digest
 import json
-from pathlib import Path
 import re
+from hashlib import file_digest
+from pathlib import Path
 
 
 def reconcile(pdf, audit, omega):
