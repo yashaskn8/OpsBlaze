@@ -19,7 +19,7 @@ from backend.models import (
 from backend.policy.constants import INCUMBENT_POLICY_ID
 from backend.schemas import IncidentCreate
 from backend.settings import Settings, get_settings
-from backend.telemetry import trace_operation
+from backend.telemetry import record_incident_admitted, trace_operation
 from backend.trace_identity import recorded_span_ids
 from backend.trace_refs import store_trace_ref
 
@@ -98,11 +98,15 @@ async def admit_incident(
                 if existing_id is not None:
                     existing = await session.get(Incident, existing_id)
                     if existing.request_sha256 != fingerprint:
+                        record_incident_admitted("conflict")
                         raise IdempotencyConflict("idempotency key reused for different payload")
+                    record_incident_admitted("idempotent_replay")
                     return existing
                 if (global_count or 0) >= global_limit:
+                    record_incident_admitted("rate_limited")
                     raise RateLimited("global active-incident capacity exhausted")
                 if (tenant_count or 0) >= tenant_limit:
+                    record_incident_admitted("rate_limited")
                     raise RateLimited("tenant active-incident capacity exhausted")
                 await reserve_admission_slot(
                     session, tenant_id, limit=settings.admission_limit_per_minute,
@@ -124,6 +128,7 @@ async def admit_incident(
                 if span_ids is not None:
                     await session.flush()
                     await store_trace_ref(session, tenant_id, incident.id, "incident", incident.id, span_ids)
+        record_incident_admitted("admitted")
         return incident
     except IntegrityError:
         await session.rollback()
@@ -135,7 +140,9 @@ async def admit_incident(
         if existing is None:
             raise
         if existing.request_sha256 != fingerprint:
+            record_incident_admitted("conflict")
             raise IdempotencyConflict("idempotency key reused for different payload")
+        record_incident_admitted("idempotent_replay")
         return existing
 
 

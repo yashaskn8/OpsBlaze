@@ -19,6 +19,7 @@ from backend.adapters.simulator import (
 from backend.effects.reservations import release_simulator_reservation
 from backend.lineage_projection import replace_record_edges
 from backend.models import ApprovalGrant, EffectReceipt, IncidentPlan, RevokedIdentity
+from backend.telemetry import record_effect_blocked
 
 
 class EffectConflict(Exception):
@@ -122,18 +123,22 @@ async def set_state(
                 type(observed_version) is not int
                 or observed_version != receipt.expected_version + 1
             ):
+                record_effect_blocked("version_mismatch")
                 raise EffectConflict("confirmed effect version is inconsistent")
             if state == "VERIFIED" and (
                 type(receipt.observed_version) is not int
                 or receipt.observed_version != receipt.expected_version + 1
             ):
+                record_effect_blocked("version_mismatch")
                 raise EffectConflict("cannot verify an inconsistent effect version")
             if state == "SENT" and receipt.adapter_id != "simulator":
+                record_effect_blocked("adapter_disabled")
                 raise EffectConflict("non-simulator effect adapter is disabled")
             if state == "SENT" and plan_id is None:
                 from backend.settings import get_settings
 
                 if get_settings().environment == "production":
+                    record_effect_blocked("approval_expired_or_revoked")
                     raise EffectConflict(
                         "production receipt dispatch requires an approved plan ID"
                     )
@@ -176,6 +181,7 @@ async def set_state(
                     or plan.review_epoch != get_settings().review_epoch
                     or not await current_plan_evidence_is_intact(session, plan)
                 ):
+                    record_effect_blocked("approval_expired_or_revoked")
                     raise EffectConflict("approval expired, revoked or evidence changed")
                 # Approval and SENT cross the dispatch boundary atomically.
                 approval.state = "CONSUMED"

@@ -33,12 +33,14 @@ from backend.services import (
     find_incident,
 )
 from backend.settings import Settings, get_settings
-from backend.telemetry import initialize_tracing
+from backend.telemetry import initialize_metrics, initialize_tracing
 
 
 @asynccontextmanager
 async def app_lifespan(_app: FastAPI):
-    initialize_tracing(get_settings())
+    settings = get_settings()
+    initialize_tracing(settings)
+    initialize_metrics(settings)
     yield
 
 

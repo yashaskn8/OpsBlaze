@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     effect_adapter: Literal["simulator"] = "simulator"
     live_policy_promotion: bool = False
     otel_traces_endpoint: str = ""  # Off by default; explicit collector only.
+    otel_metrics_endpoint: str = ""  # Off by default; explicit collector only.
     otel_sample_ratio: float = Field(default=0.1, ge=0, le=1)
     temporal_address: str = "127.0.0.1:7233"
     temporal_namespace: str = "default"

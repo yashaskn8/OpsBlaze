@@ -8,12 +8,14 @@ from contextlib import contextmanager
 from urllib.parse import urlparse
 from uuid import UUID
 
-from opentelemetry import trace
+from opentelemetry import metrics, trace
 from opentelemetry.context import Context
 
 from backend.settings import Settings
 
 TRACER = trace.get_tracer("opsblaze", schema_url="https://opentelemetry.io/schemas/1.27.0")
+METER = metrics.get_meter("opsblaze", schema_url="https://opentelemetry.io/schemas/1.27.0")
+_COUNTERS: dict[tuple[int, str], object] = {}
 
 OPERATIONS = frozenset({
     "opsblaze.incident.admit",
@@ -61,6 +63,68 @@ def trace_operation(
         yield span
 
 
+_TRACER_PROVIDER = None
+_METER_PROVIDER = None
+_ADMIT_OUTCOMES = frozenset({"admitted", "idempotent_replay", "rate_limited", "conflict"})
+_OUTBOX_KINDS = frozenset({"START_WORKFLOW", "CANCEL_WORKFLOW", "PLAN_DECIDED"})
+_OUTBOX_OUTCOMES = frozenset({"ok", "deferred"})
+_EFFECT_BLOCK_REASONS = frozenset({"permit_mismatch", "version_mismatch", "adapter_disabled", "approval_expired_or_revoked"})
+_DRIFT_STATES = frozenset({"NO_DATA", "INSUFFICIENT_SAMPLE", "DRIFT", "NO_DRIFT_DETECTED"})
+
+
+def _validate_otlp_endpoint(endpoint: str, *, suffix: str, environment: str, label: str) -> None:
+    parsed = urlparse(endpoint)
+    loopback = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+    if (
+        not parsed.hostname
+        or parsed.username is not None or parsed.password is not None
+        or parsed.query or parsed.fragment or not parsed.path.endswith(suffix)
+        or not (
+            parsed.scheme == "https"
+            or (environment == "development" and parsed.scheme == "http" and loopback)
+        )
+    ):
+        raise ValueError(f"OTLP endpoint must be an approved HTTPS {label} URL")
+
+
+def _counter(name: str, description: str):
+    key = (id(METER), name)
+    counter = _COUNTERS.get(key)
+    if counter is None:
+        counter = METER.create_counter(name, description=description)
+        _COUNTERS[key] = counter
+    return counter
+
+
+def record_incident_admitted(outcome: str) -> None:
+    label = outcome if outcome in _ADMIT_OUTCOMES else "other"
+    _counter("opsblaze.incidents.admitted", "Incident admission outcomes").add(
+        1, {"opsblaze.outcome": label},
+    )
+
+
+def record_outbox_delivered(kind: str, outcome: str) -> None:
+    kind_label = kind if kind in _OUTBOX_KINDS else "other"
+    outcome_label = outcome if outcome in _OUTBOX_OUTCOMES else "other"
+    _counter("opsblaze.outbox.deliveries", "Outbox intent delivery outcomes").add(
+        1, {"opsblaze.outbox.kind": kind_label, "opsblaze.outcome": outcome_label},
+    )
+
+
+def record_effect_blocked(reason: str) -> None:
+    label = reason if reason in _EFFECT_BLOCK_REASONS else "other"
+    _counter("opsblaze.effects.blocked", "Fail-closed blocked effect attempts").add(
+        1, {"opsblaze.reason": label},
+    )
+
+
+def record_drift_check(state: str) -> None:
+    label = state if state in _DRIFT_STATES else "other"
+    _counter("opsblaze.ml.drift_checks", "Shadow drift evaluations").add(
+        1, {"opsblaze.drift.state": label},
+    )
+
+
 def initialize_tracing(settings: Settings) -> bool:
     """Opt-in OTLP exporter with fail-closed endpoint validation.
 
@@ -68,22 +132,13 @@ def initialize_tracing(settings: Settings) -> bool:
     A production collector must use HTTPS; local development may use
     loopback HTTP. This does not claim full Temporal trace propagation.
     """
+    global _TRACER_PROVIDER, TRACER
     endpoint = settings.otel_traces_endpoint
     if not endpoint:
         return False
-    parsed = urlparse(endpoint)
-    loopback = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
-    if (
-        not parsed.hostname
-        or parsed.username is not None or parsed.password is not None
-        or parsed.query or parsed.fragment or not parsed.path.endswith("/v1/traces")
-        or not (
-            parsed.scheme == "https"
-            or (settings.environment == "development"
-                and parsed.scheme == "http" and loopback)
-        )
-    ):
-        raise ValueError("OTLP endpoint must be an approved HTTPS traces URL")
+    _validate_otlp_endpoint(
+        endpoint, suffix="/v1/traces", environment=settings.environment, label="traces",
+    )
     try:
         from opentelemetry.exporter.otlp.proto.http.trace_exporter import (
             OTLPSpanExporter,
@@ -101,7 +156,75 @@ def initialize_tracing(settings: Settings) -> bool:
         sampler=ParentBased(TraceIdRatioBased(settings.otel_sample_ratio)),
     )
     provider.add_span_processor(
-        BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint, timeout=3)),
+        BatchSpanProcessor(
+            OTLPSpanExporter(endpoint=endpoint, timeout=3),
+            max_queue_size=512,
+            max_export_batch_size=64,
+            schedule_delay_millis=500,
+            export_timeout_millis=3000,
+        ),
     )
+    _TRACER_PROVIDER = provider
+    TRACER = provider.get_tracer("opsblaze", schema_url="https://opentelemetry.io/schemas/1.27.0")
     trace.set_tracer_provider(provider)
     return True
+
+
+def initialize_metrics(settings: Settings) -> bool:
+    """Opt-in OTLP metrics exporter with fail-closed endpoint validation."""
+    global _METER_PROVIDER, METER
+    endpoint = settings.otel_metrics_endpoint
+    if not endpoint:
+        return False
+    _validate_otlp_endpoint(
+        endpoint, suffix="/v1/metrics", environment=settings.environment, label="metrics",
+    )
+    try:
+        from opentelemetry.exporter.otlp.proto.http.metric_exporter import (
+            OTLPMetricExporter,
+        )
+        from opentelemetry.sdk.metrics import MeterProvider
+        from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
+        from opentelemetry.sdk.resources import Resource
+    except ImportError as exc:
+        raise RuntimeError(
+            "install opsblaze[observability] to enable OTLP export"
+        ) from exc
+    reader = PeriodicExportingMetricReader(
+        OTLPMetricExporter(endpoint=endpoint, timeout=3),
+        export_interval_millis=1000,
+        export_timeout_millis=3000,
+    )
+    provider = MeterProvider(
+        resource=Resource.create({"service.name": "opsblaze"}),
+        metric_readers=[reader],
+    )
+    _METER_PROVIDER = provider
+    METER = provider.get_meter("opsblaze", schema_url="https://opentelemetry.io/schemas/1.27.0")
+    _COUNTERS.clear()
+    metrics.set_meter_provider(provider)
+    return True
+
+
+def flush_telemetry(timeout_millis: int = 5000) -> bool:
+    """Flush explicitly initialized trace/metric providers cleanly."""
+    ok = True
+    if _TRACER_PROVIDER is not None:
+        ok = bool(_TRACER_PROVIDER.force_flush(timeout_millis=timeout_millis)) and ok
+    if _METER_PROVIDER is not None:
+        ok = bool(_METER_PROVIDER.force_flush(timeout_millis=timeout_millis)) and ok
+    return ok
+
+
+def shutdown_telemetry() -> None:
+    """Shut down explicitly initialized providers and restore defaults."""
+    global _TRACER_PROVIDER, _METER_PROVIDER, TRACER, METER
+    if _TRACER_PROVIDER is not None:
+        _TRACER_PROVIDER.shutdown()
+        _TRACER_PROVIDER = None
+    if _METER_PROVIDER is not None:
+        _METER_PROVIDER.shutdown()
+        _METER_PROVIDER = None
+    _COUNTERS.clear()
+    TRACER = trace.NoOpTracer()
+    METER = metrics.NoOpMeter("opsblaze")
