@@ -7,10 +7,15 @@ const state = (value: string | null) => value == null ? "Unavailable" : value.to
 const latencyKeys = ["p50_ms", "p95_ms", "p99_ms"] as const;
 type Metric = typeof latencyKeys[number] | "error_ratio_1h";
 
-export function ServiceInventory({ services }: { services: DashboardService[] }) {
+export function ServiceInventory({ services, selected, onSelect }: {
+  services: DashboardService[]; selected?: number; onSelect?: (slot: number) => void;
+}) {
   return <div className="overview-table" tabIndex={0} role="region" aria-label="Configured service inventory">
     <table><thead><tr><th scope="col">Service slot</th><th scope="col">Region</th><th scope="col">Evidence status</th><th scope="col">7-day availability</th><th scope="col">Firing / pending</th></tr></thead>
-      <tbody>{services.map(item => <tr key={item.slot}><td>Service {item.slot}</td><td>{item.region}</td><td>{state(item.state)}</td><td>{percent(item.availability_7d)}</td><td>{item.firing} / {item.pending}</td></tr>)}</tbody>
+      <tbody>{services.map(item => <tr key={item.slot} data-selected={selected === item.slot || undefined}>
+        <td>{onSelect ? <button type="button" className="record-select" aria-pressed={selected === item.slot}
+          onClick={() => onSelect(item.slot)}>Service {item.slot}</button> : `Service ${item.slot}`}</td>
+        <td>{item.region}</td><td>{state(item.state)}</td><td>{percent(item.availability_7d)}</td><td>{item.firing} / {item.pending}</td></tr>)}</tbody>
     </table></div>;
 }
 
@@ -49,12 +54,12 @@ export function SloSummary({ services }: { services: DashboardService[] }) {
     <p>30-day objective; burn is measured over configured windows, not remaining 30-day budget.</p></div> : <p>No SLO objective configured for these services.</p>;
 }
 
-export function MetricHistory({ history, kind }: { history: MonitoringHistory; kind: "latency" | "error" }) {
+export function MetricHistory({ history, kind, serviceSlot }: { history: MonitoringHistory; kind: "latency" | "error"; serviceSlot?: number }) {
   const [selected, setSelected] = useState(1);
   const [percentile, setPercentile] = useState<typeof latencyKeys[number]>("p95_ms");
   const available = [...new Set(history.observations.flatMap(item => (item.summary.dashboard ?? []).map(service => service.slot)))].sort((a,b)=>a-b);
   if (!available.length) return <p>No configured measurements in this observation window.</p>;
-  const slot = available.includes(selected) ? selected : available[0];
+  const slot = serviceSlot ?? (available.includes(selected) ? selected : available[0]);
   const metric: Metric = kind === "latency" ? percentile : "error_ratio_1h";
   const values = history.observations.map(item => {
     const value = item.summary.dashboard?.find(service => service.slot === slot)?.[metric] ?? null;
@@ -65,8 +70,8 @@ export function MetricHistory({ history, kind }: { history: MonitoringHistory; k
   const max = kind === "error" ? Math.max(.001,...points.map(point=>point.value)) : Math.max(1,...points.map(point=>point.value));
   const unit = kind === "error" ? "%" : " ms";
   return <>
-    <div className="overview-filters"><label>Service slot<select value={slot} onChange={e=>setSelected(Number(e.target.value))}>
-      {available.map(id=><option key={id} value={id}>Service {id}</option>)}</select></label>
+    <div className="overview-filters">{serviceSlot === undefined && <label>Service slot<select value={slot} onChange={e=>setSelected(Number(e.target.value))}>
+      {available.map(id=><option key={id} value={id}>Service {id}</option>)}</select></label>}
       {kind === "latency" && <label>Percentile<select value={percentile} onChange={e=>{const key=latencyKeys.find(item=>item===e.target.value);if(key)setPercentile(key);}}>
         {latencyKeys.map(key=><option key={key} value={key}>{key.replace("_ms","")}</option>)}</select></label>}</div>
     {points.length ? <><strong className="overview-number">{format(values.at(-1)?.value,unit)}</strong>

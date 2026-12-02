@@ -467,6 +467,54 @@
 .workspace-feature :is(td, th) { overflow-wrap: anywhere; }
 .workspace-feature .overview-table { min-inline-size: 0; }
 
+/* Workspace interiors use compact bordered panels inside the frozen shell. */
+.records-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (min-width: 1151px) {
+  .records-split { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); }
+  .records-split-detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr); }
+}
+.record-panel { display: grid; align-content: start; gap: 10px; min-width: 0; padding: 12px;
+  border: 1px solid var(--ov-border); border-radius: 10px; background: #0f0f11cb; overflow-wrap: anywhere; }
+.record-panel h3 { display: flex; gap: 8px; align-items: center; }
+.record-panel h3 > svg { width: 18px; height: 18px; }
+.record-panel thead { background: #ffffff09; }
+.record-panel tr[data-selected="true"] { background: #5f321f70; }
+.ov-shell .record-select { width: fit-content; max-width: 100%; border: 1px solid transparent; border-radius: 6px;
+  padding: 4px 6px; min-height: 32px; color: #ffbc8d; background: transparent; text-align: start; overflow-wrap: anywhere; }
+.ov-shell .record-select:hover:not(:disabled), .ov-shell .record-select[aria-pressed="true"] { background: #562d18; border-color: #af653e; }
+.record-search { flex: 1 1 220px; }
+.record-pager { display: flex; justify-content: end; align-items: center; flex-wrap: wrap; gap: 8px; padding-block: 8px 0; }
+.record-pager span { margin-inline-end: auto; color: var(--ov-muted); }
+.record-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr)); gap: 8px; }
+.record-facts > div { padding: 8px 10px; border: 1px solid var(--ov-border); border-radius: 8px; min-width: 0; }
+.record-facts dt { font-size: 12px; }
+.record-facts dd { margin: 3px 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.record-workflow { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.record-workflow li { padding: 5px 8px; border-radius: 6px; border: 1px solid var(--ov-border); background: #2e1d13; }
+.lineage-preview { min-width: 0; }
+.lineage-preview > p { margin-bottom: 8px; color: var(--ov-muted); }
+.lineage-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--ov-border); border-radius: 9px; }
+.lineage-stage { position: relative; min-width: 520px; background: radial-gradient(circle, #aa684233 1px, transparent 1px) 0 0 / 12px 12px, #0f0f11; }
+.ov-shell .lineage-stage > svg { position: absolute; width: 100%; height: 100%; inset: 0; }
+.ov-shell .lineage-node {
+  display: flex; align-items: center; gap: 7px; position: absolute; width: 26%; height: 46px;
+  transform: translate(-50%, -50%); padding: 5px 7px; text-align: start; border: 1px solid #90725d;
+  border-radius: 7px; background: #221b17; color: var(--ov-ink); line-height: 1.05; font-size: 12px;
+}
+.ov-shell .lineage-node svg { width: 16px; height: 16px; color: #ffad74; }
+.lineage-node span { min-width: 0; text-transform: capitalize; }
+.lineage-node small { color: var(--ov-muted); font-size: 10px; overflow-wrap: anywhere; }
+.ov-shell .lineage-root { border-color: #f48f4c; box-shadow: 0 0 10px #f17f433d; }
+.ov-shell button.lineage-node:hover:not(:disabled) { background: #50301d; }
+.replay-lab > .record-panel { margin-top: 12px; }
+.replay-meters { display: grid; gap: 5px; }
+.replay-meters meter { display: block; width: 100%; accent-color: var(--ov-orange); }
+.ov-shell :is(ul[aria-label="Supporting evidence"], ul[aria-label="Counterevidence"]) a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+}
+
 @media (max-width: 560px) {
   .workspace-feature, .workspace-sheet { padding: 14px; }
 }

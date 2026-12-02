@@ -10,9 +10,10 @@ import { InvestigationPanel } from "./InvestigationPanel";
 import { useWorkspace } from "./WorkbenchNavigation";
 import { incidentHref, incidentWorkspaces } from "./workspacePaths";
 import { IncidentRegister } from "./IncidentRegister";
+import { LineageGraph } from "./LineageGraph";
 import { OperationsOverview } from "./OperationsOverview";
 import { fetchScopedIncident, incidentTimestamp, parseIncidents } from "./overview.ts";
-import { MonitoringWorkspace, RunbookCatalog, MemoryWorkspace, AuditWorkspace, AttentionWorkspace, SourceWorkspace, ActivityWorkspace } from "./WorkspaceFeatures";
+import { MonitoringWorkspace, RunbookCatalog, MemoryWorkspace, AuditWorkspace, AttentionWorkspace, SourceWorkspace, ActivityWorkspace, GovernanceSettings, ReplayHistory } from "./WorkspaceFeatures";
 import { IncidentCommand } from "./IncidentCommand.tsx";
 import { StreamDiagnostics } from "./StreamDiagnostics";
 import { emptyDiagnostics, type ClientDiagnostics } from "./clientDiagnostics";
@@ -210,6 +211,8 @@ function App() {
   const [replay, setReplay] = useState<ReplayReport | null>(null);
   const [replayError, setReplayError] = useState("");
   const [replayBusy, setReplayBusy] = useState(false);
+  const [replayHistoryVersion, setReplayHistoryVersion] = useState<string>();
+  const [traceView, setTraceView] = useState<"graph" | "list">("graph");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [handoffReason, setHandoffReason] = useState<HandoffReasonCode>("OPERATOR_REQUESTED");
@@ -448,6 +451,10 @@ function App() {
       if (!signal.aborted) setBusy(false);
     }
   }
+
+  useEffect(() => {
+    if (workspace.id === "incident-evidence" && authenticated && incident?.id) void refresh();
+  }, [workspace.id, authenticated, authScope, incident?.id]);
 
   async function loadMoreEvidence() {
     if (!incident || !authenticated || !evidenceCursor || evidencePaging) return;
@@ -1051,6 +1058,7 @@ function App() {
 
   async function runReplay(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canOperate || replayBusy) return;
     const seed = Number(replaySeed);
     if (!Number.isInteger(seed) || seed < 0 || seed > 1000000) {
       setReplayError("Seed must be an integer from 0 to 1,000,000.");
@@ -1070,17 +1078,33 @@ function App() {
       const started: unknown = await created.json();
       if (!created.ok) throw new Error(detail(started));
       const id = (started as { id: string }).id;
-      const response = await apiFetch("/v1/experiments/" + id + "/results", {
-        headers: headers(), signal,
-      });
-      const result: unknown = await response.json();
-      if (!response.ok) throw new Error(detail(result));
-      if (!signal.aborted) setReplay(result as ReplayReport);
+      if (!signal.aborted) setReplayHistoryVersion(id);
+      await readReplay(id, signal);
     } catch (cause) {
       if (!signal.aborted) setReplayError(cause instanceof Error ? cause.message : "Replay failed");
     } finally {
       if (!signal.aborted) setReplayBusy(false);
     }
+  }
+
+  async function readReplay(id: string, signal: AbortSignal) {
+    if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) throw new Error("Invalid experiment ID");
+    const response = await apiFetch("/v1/experiments/" + id + "/results", { headers: headers(), signal });
+    const result = await response.json();
+    if (!response.ok) throw new Error(detail(result));
+    if (result?.id !== id || result.measured_ai_comparison !== false || !Array.isArray(result.arms)) throw new Error("Invalid experiment result");
+    if (!signal.aborted) setReplay(result as ReplayReport);
+  }
+
+  async function openReplay(id: string) {
+    if (!authenticated || replayBusy) return;
+    const { signal } = authRequests.current;
+    setReplayBusy(true);
+    setReplayError("");
+    setReplay(null);
+    try { await readReplay(id, signal); }
+    catch (cause) { if (!signal.aborted) setReplayError(cause instanceof Error ? cause.message : "Replay unavailable"); }
+    finally { if (!signal.aborted) setReplayBusy(false); }
   }
 
   const additionalLineagePages = incident && lineagePages.incidentId === incident.id
@@ -1228,20 +1252,28 @@ function App() {
               {id==="runbooks"&&<RunbookCatalog scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
               {id==="approvals"&&<p className="workspace-notice">Select an incident, inspect its recorded plan, then open the existing incident snapshot to make an authorized independent review.</p>}
               {id==="audit-logs"&&<AuditWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
+              {id==="investigations"&&incident&&!drawerId&&<section className="surface workspace-feature" aria-label="Selected investigation">
+                <div className="history-header"><h2>{incident.target_id}</h2><span className="ov-status-chip" data-status={incident.status_projection}>{incident.status_projection.toLowerCase().replaceAll("_"," ")}</span></div>
+                <dl className="record-facts"><div><dt>Incident</dt><dd>{incident.id}</dd></div><div><dt>Created</dt><dd>{new Date(incidentTimestamp(incident.created_at)).toLocaleString()}</dd></div><div><dt>Connection</dt><dd>{connection.toLowerCase()}</dd></div></dl>
+                {activeInvestigation?<InvestigationPanel report={activeInvestigation} submittedHandoff={handoffInfo}
+                  stale={connection!=="LIVE"||activeInvestigation.incident.status_version!==incident.status_version}/>:<p>Waiting for the authoritative investigation snapshot.</p>}
+                <div className="workspace-controls"><a href={incidentHref("incident-evidence",incident.id)}>Open evidence and trace</a>
+                  <a href={incidentHref("runbooks",incident.id,true)}>View incident procedure</a><a href={incidentHref("approvals",incident.id,true)}>View recovery review</a></div>
+              </section>}
               <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
                 headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident}
                 initialStatus={id==="investigations"?"INVESTIGATING":id==="approvals"?"AWAITING_APPROVAL":"ALL"}
                 initialTab={id==="audit-logs"?"Timeline":id==="approvals"||id==="runbooks"?"Recovery":"Overview"}
                 shown showHeading={false} query="" drawerId={authenticated ? drawerId : null} recovery={workspace.recovery ?? false}
                 close={closeIncidentDrawer} detailError={drawerError}>{snapshot}</IncidentCommand>
-              {incident&&<div className="workspace-controls"><a href={incidentHref("incident-snapshot", incident.id, true)}>Open incident and authorized recovery controls</a><a href={incidentHref("incident-evidence", incident.id)}>Open evidence and trace</a></div>}
+              {incident&&id!=="investigations"&&<div className="workspace-controls"><a href={incidentHref("incident-snapshot", incident.id, true)}>Open incident and authorized recovery controls</a><a href={incidentHref("incident-evidence", incident.id)}>Open evidence and trace</a></div>}
+              {id==="approvals"&&<AuditWorkspace approvalHistory scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
             </section>)}
           {workspace.id==="services"&&<MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
-          {(workspace.id==="queue-health"||workspace.id==="investigations")&&<ActivityWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
+          {workspace.id==="investigations"&&<ActivityWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
           {workspace.id==="queue-health"&&<MonitoringWorkspace mode="telemetry" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
-          {workspace.id==="settings"&&<SourceWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} setSource={setWorkspaceSource}/>}
           {workspace.id==="experience-review"&&<MemoryWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} chooseIncident={selectIncident}/>}
-          {workspace.id==="settings"&&<section className="surface workspace-feature" aria-label="Workspace settings">
+          {workspace.id==="settings"&&<><div className="records-split records-split-detail"><section className="surface workspace-feature" aria-label="Workspace settings">
             <h2>Session and workspace access</h2><p>Tenant: {workspaceTenant||"Not selected"} · {identityLabel}</p>
             {usingOidc?<><p>Identity and roles are managed by your configured identity provider.</p>
               {authLoading&&<p role="status">Checking sign-in…</p>}{signInError&&<p role="alert">{signInError}</p>}
@@ -1253,7 +1285,8 @@ function App() {
                 <button type="button" className="secondary" onClick={()=>{setToken("");setReviewToken("");}}>Clear local credentials</button></>}
             <p>Simulator recovery only. Production policies, identity provisioning and monitoring source configuration remain administrator-managed outside this screen.</p>
             <div className="workspace-controls"><a href="#services">Service monitoring</a><a href="#queue-health">Telemetry and queues</a><a href="#incident-snapshot">Incident workspace</a></div>
-          </section>}
+          </section><SourceWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} setSource={setWorkspaceSource}/></div>
+            <GovernanceSettings scope={authScope} authenticated={authenticated} headers={overviewHeaders}/></>}
         </>}
           <div className="layout incident-utilities" hidden={!incidentWorkspace && !(drawerId && !authenticated)}>
             <section id="workspace-access" tabIndex={-1} className="intake surface" aria-labelledby="intake-title">
@@ -1360,8 +1393,15 @@ function App() {
                 <p className="error">One or more record pages have over 200 references. Some links were intentionally omitted; this is not a complete trace.</p>}
               {additionalLineagePages.some(page => page.missing_refs.length > 0) &&
                 <p className="error">Additional record pages contain {additionalLineagePages.reduce((n, page) => n + page.missing_refs.length, 0)} out-of-scope or missing references.</p>}
+              <div className="workspace-controls" role="group" aria-label="Lineage view">
+                <button type="button" className="ov-control" data-selected={traceView === "graph"} aria-pressed={traceView === "graph"} onClick={() => setTraceView("graph")}>Graph</button>
+                <button type="button" className="ov-control" data-selected={traceView === "list"} aria-pressed={traceView === "list"} onClick={() => setTraceView("list")}>List</button>
+              </div>
               <div className="trace-inspector">
               <div>
+              {traceView === "graph" && <LineageGraph nodes={[...lineage.nodes, ...additionalLineagePages.flatMap(page => page.nodes)]}
+                edges={allLineageEdges} busy={recordBusy} inspect={node => void inspectLineageNode(node.kind, node.id.split(":")[1])}/>}
+              <div hidden={traceView !== "list"}>
               <h4>Durable records</h4>
               <div className="trace-records">
                 {[...lineage.nodes, ...additionalLineagePages.flatMap(page => page.nodes)].map((node, index) => {
@@ -1379,6 +1419,7 @@ function App() {
                       <a href="#investigation-outcome">View latest outcome record</a>}
                   </div>;
                 })}
+              </div>
               </div>
               </div>
               <section className="source-inspector" aria-labelledby="source-inspector-title" aria-busy={recordBusy}>
@@ -1464,6 +1505,7 @@ function App() {
             </p>}
         </div>}
       </section>
+      {workspace.id==="queue-health"&&<ActivityWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
       <section className="surface workspace-sheet" aria-label="Experience projection dead-letter review" hidden={workspace.id !== "experience-review"}>
         <div className="history-header">
           <h2>Experience projection review</h2>
@@ -1532,7 +1574,9 @@ function App() {
         <p className="muted">
           Both strategies use the same fixture, virtual-time evidence release, and independent postcondition.
         </p>
-        <form className="replay-form" onSubmit={runReplay}>
+        <div className="records-split records-split-detail">
+        <form className="record-panel" onSubmit={runReplay}>
+          <h3>Experiment configuration</h3>
           <label>Fixture
             <select name="fixture" value={replayFixture} onChange={event => setReplayFixture(event.target.value as ReplayFixture)}>
               <option value="recoverable-v1">Recoverable fault</option>
@@ -1548,7 +1592,10 @@ function App() {
             {replayBusy ? "Running…" : "Run paired replay"}
           </button>
         </form>
+        <section className="record-panel" aria-label="Experiment result"><h3>Experiment result</h3>
         {replayError && <p role="alert" className="error">{replayError}</p>}
+        {replayBusy && <p role="status">Loading replay results…</p>}
+        {!replayBusy && !replay && !replayError && <p>Run a paired replay or select a recorded experiment.</p>}
         {replay && <>
           <p className="muted">Experiment {replay.id}, {replay.status}, Seed {replay.seed}</p>
           <div className="table-scroll" tabIndex={0} role="region" aria-label="Paired replay results">
@@ -1564,10 +1611,18 @@ function App() {
               ))}</tbody>
             </table>
           </div>
+          {replay.arms.length > 0 && <div className="replay-meters"><h4>Read probe comparison</h4>
+            {replay.arms.map(arm => <label key={arm.kind}>{arm.kind.toLowerCase().replaceAll("_", " ")} · {arm.probe_cost}
+              <meter min={0} max={Math.max(1, ...replay.arms.map(item => item.probe_cost))} value={arm.probe_cost}/>
+            </label>)}
+          </div>}
           {!replay.measured_ai_comparison &&
             <p className="muted">Deterministic baseline only; no production or model performance claim.</p>
           }
         </>}
+        </section></div>
+        {workspace.id === "replay-lab" && <ReplayHistory scope={authScope} authenticated={authenticated && !replayBusy}
+          headers={overviewHeaders} version={replayHistoryVersion} onSelect={id => void openReplay(id)}/>}
       </section>
       {!dashboardWorkspace && <footer>Simulator recovery only. Enterprise operations require independent qualification.</footer>}
   </>;
@@ -1579,7 +1634,7 @@ function App() {
       reviewSelected={incident ? () => openIncidentDrawer(incident.id, true) : undefined}>
       {dashboardWorkspace && <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
         headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident}
-        shown={incidentWorkspace} query={incidentSearch} drawerId={authenticated ? drawerId : null}
+        shown={incidentWorkspace} query={incidentSearch} clearQuery={() => setIncidentSearch("")} drawerId={authenticated ? drawerId : null}
         recovery={workspace.recovery ?? false} close={closeIncidentDrawer}
         detailError={drawerError}>
         {snapshot}
