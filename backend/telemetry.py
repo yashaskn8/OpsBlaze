@@ -26,6 +26,8 @@ OPERATIONS = frozenset({
     "opsblaze.incident.simulator_apply",
 })
 
+_COMPONENTS = {op: op.split(".")[1] for op in OPERATIONS}
+
 
 @contextmanager
 def trace_operation(
@@ -48,13 +50,14 @@ def trace_operation(
     with TRACER.start_as_current_span(
         operation, context=parent, record_exception=False, set_status_on_exception=False,
     ) as span:
-        span.set_attribute("opsblaze.component", operation.split(".")[1])
-        if incident_id is not None:
-            span.set_attribute("opsblaze.incident_id", str(incident_id))
-        if event_id is not None:
-            span.set_attribute("opsblaze.outbox_id", event_id)
-        if activity_schedule_to_start_ms is not None:
-            span.set_attribute("opsblaze.activity.schedule_to_start_ms", activity_schedule_to_start_ms)
+        if span.is_recording():
+            span.set_attribute("opsblaze.component", _COMPONENTS[operation])
+            if incident_id is not None:
+                span.set_attribute("opsblaze.incident_id", str(incident_id))
+            if event_id is not None:
+                span.set_attribute("opsblaze.outbox_id", event_id)
+            if activity_schedule_to_start_ms is not None:
+                span.set_attribute("opsblaze.activity.schedule_to_start_ms", activity_schedule_to_start_ms)
         yield span
 
 
