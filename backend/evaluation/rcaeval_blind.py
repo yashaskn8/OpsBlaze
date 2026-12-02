@@ -100,6 +100,10 @@ def rank_case(task, raw, policy):
 
 
 def run(root, output, manifest_sha256, policy):
+    # Bound dimensions before allocating the validation series.
+    if (type(policy["window"]) is not int or not 3 <= policy["window"] <= 256
+            or type(policy["horizon"]) is not int or not 1 <= policy["horizon"] <= 256):
+        raise ValueError("invalid ranking window or horizon")
     # Validate the complete policy before any case is scored or output created.
     temporal_scores({"validation": [1.] * (policy["window"] + policy["horizon"])},
                     onset=policy["window"], **policy)
