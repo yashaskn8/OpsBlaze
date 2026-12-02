@@ -19,7 +19,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
-      CANDIDATE_SHA: e7be53b1f8e8ac83bb2545e0546c167378ee677d
+      CANDIDATE_SHA: 3962b66ccd8513ab9ad7908d25afec6cd228b5e6
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
@@ -38,11 +38,70 @@ jobs:
         shell: bash
         run: |
           mkdir -p ci-artifacts
-          ruff check backend/evaluation/telemetry_benchmark.py backend/evaluation/benchmark_runner.py tests/test_temporal_ranking.py --select F,W,B023,ISC004
-          python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$CANDIDATE_SHA" --junitxml=ci-artifacts/rca.xml tests/test_telemetry_benchmark.py tests/test_dependency_ranking.py tests/test_benchmark_runner.py tests/test_temporal_ranking.py tests/test_alert_triage.py
+          ruff check backend/evaluation/telemetry_benchmark.py backend/evaluation/benchmark_runner.py tests/test_temporal_ranking.py backend/evaluation/rcaeval_blind.py tests/test_rcaeval_blind.py --select F,W,B023,ISC004
+          python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$CANDIDATE_SHA" --junitxml=ci-artifacts/rca.xml tests/test_telemetry_benchmark.py tests/test_dependency_ranking.py tests/test_benchmark_runner.py tests/test_temporal_ranking.py tests/test_alert_triage.py tests/test_rcaeval_blind.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: rca-candidate-test-evidence-${{ matrix.os }}
           path: ci-artifacts/
+          retention-days: 14
+
+  public-re1-ob:
+    needs: rank-regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CANDIDATE_SHA: 3962b66ccd8513ab9ad7908d25afec6cd228b5e6
+      UPSTREAM_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+      - name: Verify candidate
+        run: test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: phamquiluan/RCAEval
+          ref: ${{ env.UPSTREAM_SHA }}
+          path: rcaeval-upstream
+          persist-credentials: false
+      - name: Verify upstream revision
+        run: test "$(git -C rcaeval-upstream rev-parse HEAD)" = "$UPSTREAM_SHA"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install isolated public evaluation dependencies
+        run: |
+          python -m venv "$RUNNER_TEMP/rca-env"
+          "$RUNNER_TEMP/rca-env/bin/python" -m pip install --no-deps ./rcaeval-upstream
+          "$RUNNER_TEMP/rca-env/bin/python" -m pip install 'numpy>=2.3.3,<3' 'pandas>=2.3.3,<4' 'scipy>=1.16.1' 'scikit-learn>=1.7.2' 'networkx>=3.4,<4' 'requests>=2.32' 'tqdm>=4.66'
+          mkdir -p public-evidence
+          "$RUNNER_TEMP/rca-env/bin/python" -m pip freeze > public-evidence/dependencies.txt
+      - name: Download published development dataset and verify published checksum
+        run: |
+          curl --fail --location --retry 2 --max-time 180 --max-filesize 60000000 --output "$RUNNER_TEMP/online-boutique.zip" 'https://zenodo.org/records/13305663/files/online-boutique.zip?download=1'
+          echo "ed1c9989b57365ea78b72eb93d17bff9  $RUNNER_TEMP/online-boutique.zip" | md5sum --check
+          sha256sum "$RUNNER_TEMP/online-boutique.zip" > public-evidence/archive-sha256.txt
+          python -m zipfile -e "$RUNNER_TEMP/online-boutique.zip" "$RUNNER_TEMP/rca-data"
+      - name: Export blind task view and execute development comparisons
+        run: |
+          set -euo pipefail
+          py="$RUNNER_TEMP/rca-env/bin/python"
+          "$py" -m RCAEval.agent export --dataset re1-ob --out "$RUNNER_TEMP/agent-tasks" --data-root "$RUNNER_TEMP/rca-data/online-boutique" --copy
+          tasks="$RUNNER_TEMP/agent-tasks/re1-ob"
+          pin=$(sha256sum "$tasks/manifest.json" | cut -d' ' -f1)
+          cp "$tasks/manifest.json" public-evidence/manifest.json
+          chmod -R a-w "$tasks"
+          "$py" -m backend.evaluation.rcaeval_blind --tasks "$tasks" --manifest-sha256 "$pin" --output public-evidence/temporal.jsonl --window 60 --horizon 30 --persistence 3 --threshold 6 --relative-floor 0.01 --floor 0.000001
+          "$py" rcaeval-upstream/docs/examples/baro_agent.py "$tasks" public-evidence/baro.jsonl
+          "$py" -m RCAEval.agent evaluate --tasks "$tasks" --predictions public-evidence/temporal.jsonl --report-chance --per-case-out public-evidence/temporal-cases.jsonl --json-out public-evidence/temporal-summary.json
+          "$py" -m RCAEval.agent evaluate --tasks "$tasks" --predictions public-evidence/baro.jsonl --report-chance --per-case-out public-evidence/baro-cases.jsonl --json-out public-evidence/baro-summary.json
+          printf '%s\n' "DEVELOPMENT ONLY; unequal windows: temporal 60/30 seconds, upstream BARO standard window; no promotion eligibility." > public-evidence/scope.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: public-re1-ob-development-evidence
+          path: public-evidence/
           retention-days: 14
