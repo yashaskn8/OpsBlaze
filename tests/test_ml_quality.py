@@ -1,6 +1,11 @@
 import pytest
 
-from backend.evaluation.ml_quality import eligible, family_metrics, feature_diagnostics
+from backend.evaluation.ml_quality import (
+    calibration_metrics,
+    eligible,
+    family_metrics,
+    feature_diagnostics,
+)
 
 
 def row(family, expected="PROPOSE", **features):
@@ -50,3 +55,48 @@ def test_mismatched_and_empty_family_measurements_rejected():
         family_metrics([row("a")], [], [])
     with pytest.raises(ValueError):
         family_metrics([], [], [])
+
+
+def test_calibration_metrics_exact_and_overconfident():
+    # Perfectly calibrated across 2 populated bins: 0.25 with 1/4 positive, 0.75 with 3/4 positive
+    labels = [1, 0, 0, 0, 1, 1, 1, 0]
+    probs = [0.25, 0.25, 0.25, 0.25, 0.75, 0.75, 0.75, 0.75]
+    perfect = calibration_metrics(labels, probs, n_bins=2)
+    assert perfect["n"] == 8
+    assert perfect["brier_score"] == pytest.approx(0.1875)
+    assert perfect["ece"] == pytest.approx(0.0)
+    assert perfect["mce"] == pytest.approx(0.0)
+    assert perfect["coverage"] is None
+
+    # Overconfident miscalibration with selective abstention (2 abstentions at low confidence)
+    preds = [0, 0, 1, 1, 1, 1, 1, 1]
+    miscal = calibration_metrics(labels, [0.9] * 8, predictions=preds, n_bins=5)
+    assert miscal["ece"] == pytest.approx(0.4)
+    assert miscal["mce"] == pytest.approx(0.4)
+    assert miscal["coverage"] == pytest.approx(6 / 8)
+    assert miscal["selective_accuracy"] == pytest.approx(3 / 6)
+    assert miscal["selective_risk"] == pytest.approx(3 / 6)
+
+
+def test_calibration_edge_bins_and_validation():
+    res = calibration_metrics([0, 1], [0.0, 1.0], predictions=[0, 0], n_bins=4)
+    assert res["brier_score"] == 0.0
+    assert res["ece"] == 0.0
+    assert res["coverage"] == 0.0
+    assert res["selective_accuracy"] is None
+    assert res["selective_risk"] is None
+    assert res["reliability_bins"][0]["count"] == 1
+    assert res["reliability_bins"][-1]["count"] == 1
+
+    for bad_args in (
+        ([], [], {}),
+        ([1], [0.5, 0.5], {}),
+        ([True], [0.5], {}),
+        ([1], [1.2], {}),
+        ([1], [float("nan")], {}),
+        ([1], [0.5], {"n_bins": 0}),
+        ([1], [0.5], {"predictions": [2]}),
+        ([1], [0.5], {"predictions": [True]}),
+    ):
+        with pytest.raises(ValueError):
+            calibration_metrics(*bad_args[:2], **bad_args[2])

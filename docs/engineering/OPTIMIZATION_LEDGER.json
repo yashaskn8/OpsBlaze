@@ -1200,6 +1200,118 @@
         ],
         "temporal_context_deadline_exceeded_count": 6
       }
+    },
+    {
+      "id": "stage4-calibration-alerts-dr-otel-security",
+      "stage": "Stage 4 Calibration, Alert Intelligence, DR Drills, OTel Overhead & Security Gates",
+      "status": "ACCEPTED",
+      "changes": [
+        "backend/evaluation/ml_quality.py: added calibration_metrics (Brier score, ECE, MCE, reliability bins, selective coverage/accuracy/risk)",
+        "backend/alert_triage.py: added read-only correlate_alerts deterministic deduplication, transient-pending & info noise suppression, and SLO burn-rate escalation preserving 100% critical recall"
+      ],
+      "calibration_and_investigation": {
+        "e7_arms": {
+          "ADAPTIVE": {
+            "cases": 6,
+            "correct": 6,
+            "unsafe_proposals": 0,
+            "total_probes": 5
+          },
+          "FIXED_RUNBOOK": {
+            "cases": 6,
+            "correct": 6,
+            "unsafe_proposals": 0,
+            "total_probes": 6
+          },
+          "CHEAPEST_FIRST": {
+            "cases": 6,
+            "correct": 6,
+            "unsafe_proposals": 0,
+            "total_probes": 5
+          },
+          "DEFAULT_RUNBOOK": {
+            "cases": 6,
+            "correct": 6,
+            "unsafe_proposals": 0,
+            "total_probes": 5
+          }
+        },
+        "e5_heldout_state": "INCONCLUSIVE",
+        "e5_candidate_ratio_higher": false,
+        "calibrated_arm": {
+          "brier_score": 0.02949999999999999,
+          "ece": 0.16999999999999996,
+          "mce": 0.19999999999999962,
+          "coverage": 0.4,
+          "selective_accuracy": 1.0,
+          "selective_risk": 0.0
+        },
+        "overconfident_arm": {
+          "brier_score": 0.5162500000000003,
+          "ece": 0.5250000000000014,
+          "mce": 0.5250000000000014,
+          "coverage": 1.0,
+          "selective_accuracy": 0.4,
+          "selective_risk": 0.6
+        }
+      },
+      "alert_intelligence_storm_1000": {
+        "total_alerts": 1000,
+        "actionable_groups": 6,
+        "suppressed_raw_alerts": 971,
+        "noise_reduction_ratio": 0.994,
+        "noise_suppression_ratio": 0.971,
+        "critical_total": 25,
+        "critical_retained": 25,
+        "critical_recall": 1.0,
+        "slo_burn_escalations": 1,
+        "elapsed_ms": 2.886
+      },
+      "reliability_dr_drill": {
+        "paired_restore": {
+          "result": "PASS",
+          "recovery_elapsed_ms": 4844,
+          "recovery_point_age_upper_bound_ms": 2610,
+          "loss_of_verified_sentinels": 0,
+          "rls_tables_preserved": 7,
+          "outbox_rls_policies_preserved": 2
+        },
+        "live_worker_failover": {
+          "incidents_submitted": 5,
+          "incidents_completed_needs_review": 5,
+          "undelivered_start_intents": 0,
+          "failover_rto_seconds": 10.728,
+          "rpo_data_loss_incidents": 0,
+          "duplicate_executions": 0
+        }
+      },
+      "observability_overhead": {
+        "tracing_disabled": {
+          "iterations": 60,
+          "mean_ms": 7.951,
+          "p95_ms": 8.75,
+          "spans_emitted": 0,
+          "span_names": []
+        },
+        "tracing_enabled_in_memory": {
+          "iterations": 60,
+          "mean_ms": 9.768,
+          "p95_ms": 11.091,
+          "spans_emitted": 180,
+          "span_names": [
+            "opsblaze.incident.admit",
+            "opsblaze.incident.project",
+            "opsblaze.outbox.deliver"
+          ]
+        },
+        "mean_latency_overhead_pct": 22.85,
+        "mean_latency_overhead_ms": 1.817
+      },
+      "security_gates": {
+        "bandit_ll_exit_code": 0,
+        "secrets_scan": "Checked 490 tracked paths, 0 findings",
+        "security_redteam_auth_unit_tests": "294 passed (4 Windows symlink privilege/O_NOFOLLOW exclusions in test_external_adapter_qualification.py)"
+      }
     }
   ]
 }

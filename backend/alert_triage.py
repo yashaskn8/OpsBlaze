@@ -266,6 +266,149 @@ def require_recent_observation(report, max_age_seconds, *, now=None):
         raise ValueError("observation outside freshness window")
 
 
+def correlate_alerts(
+    report,
+    *,
+    min_pending_seconds: int = 60,
+    slo_burn_services=None,
+) -> dict:
+    """Group duplicate instance alerts, suppress transient/low-severity noise, and preserve critical/SLO-burn alerts."""
+    if (not isinstance(report, dict) or report.get("schema_version") != 1
+            or report.get("source") != "prometheus_active_alerts"):
+        raise ValueError("unsupported observation schema")
+    if type(min_pending_seconds) is not int or min_pending_seconds < 0:
+        raise ValueError("min_pending_seconds must be a non-negative integer")
+    alerts = report.get("alerts")
+    if not isinstance(alerts, list) or len(alerts) > MAX_ALERTS:
+        raise ValueError("invalid alert list")
+
+    observed_at = None
+    if isinstance(report.get("observed_at"), str):
+        observed_at = datetime.fromisoformat(report["observed_at"].replace("Z", "+00:00"))
+        if observed_at.tzinfo is None:
+            raise ValueError("observation time must include timezone")
+        observed_at = observed_at.astimezone(timezone.utc)
+
+    burn_services = set(slo_burn_services or ())
+    evidence = report.get("service_evidence")
+    if isinstance(evidence, dict) and isinstance(evidence.get("services"), dict):
+        for svc_name, group in evidence["services"].items():
+            if isinstance(svc_name, str) and isinstance(group, dict):
+                signals = group.get("signals")
+                if isinstance(signals, dict) and isinstance(signals.get("slo_burn"), dict):
+                    if signals["slo_burn"].get("breached") is True:
+                        burn_services.add(svc_name)
+
+    grouped: dict[tuple[str, str, str, str], dict] = {}
+    critical_total = 0
+    for row in alerts:
+        if not isinstance(row, dict) or row.get("state") not in STATES or not isinstance(row.get("labels"), dict):
+            raise ValueError("invalid alert record")
+        labels = row["labels"]
+        alertname = labels.get("alertname")
+        if not isinstance(alertname, str) or not alertname:
+            raise ValueError("alert missing alertname")
+        service = labels.get("service") if isinstance(labels.get("service"), str) else ""
+        raw_sev = labels.get("severity")
+        severity = raw_sev if raw_sev in SEVERITIES else "other"
+        state = row["state"]
+        if severity == "critical":
+            critical_total += 1
+
+        age_s = None
+        active_at_iso = row.get("active_at")
+        if isinstance(active_at_iso, str):
+            ts = datetime.fromisoformat(active_at_iso.replace("Z", "+00:00"))
+            if ts.tzinfo is None:
+                raise ValueError("alert timestamp must include timezone")
+            ts_utc = ts.astimezone(timezone.utc)
+            active_at_iso = ts_utc.isoformat()
+            if observed_at is not None:
+                age_s = max(0.0, (observed_at - ts_utc).total_seconds())
+
+        key = (service, alertname, severity, state)
+        entry = grouped.get(key)
+        if entry is None:
+            grouped[key] = {
+                "service": service or None,
+                "alertname": alertname,
+                "severity": severity,
+                "state": state,
+                "count": 1,
+                "earliest_active_at": active_at_iso,
+                "latest_active_at": active_at_iso,
+                "max_age_seconds": age_s,
+                "slo_burn_breached": bool(service and service in burn_services),
+            }
+        else:
+            entry["count"] += 1
+            if active_at_iso is not None:
+                if entry["earliest_active_at"] is None or active_at_iso < entry["earliest_active_at"]:
+                    entry["earliest_active_at"] = active_at_iso
+                if entry["latest_active_at"] is None or active_at_iso > entry["latest_active_at"]:
+                    entry["latest_active_at"] = active_at_iso
+            if age_s is not None:
+                entry["max_age_seconds"] = age_s if entry["max_age_seconds"] is None else max(entry["max_age_seconds"], age_s)
+
+    sev_rank = {"critical": 0, "warning": 1, "info": 2, "other": 3}
+    state_rank = {"firing": 0, "pending": 1}
+    actionable = []
+    suppressed = []
+    critical_retained = 0
+    slo_burn_escalations = 0
+    suppressed_raw_alerts = 0
+
+    for entry in grouped.values():
+        is_critical = entry["severity"] == "critical"
+        slo_burn = entry["slo_burn_breached"]
+        if slo_burn:
+            slo_burn_escalations += 1
+        max_age = entry["max_age_seconds"]
+        reason = None
+        if not is_critical and not slo_burn:
+            if entry["state"] == "pending" and max_age is not None and max_age < min_pending_seconds:
+                reason = "TRANSIENT_PENDING"
+            elif entry["severity"] in ("info", "other"):
+                reason = "LOW_SEVERITY_NOISE"
+
+        record = {**entry, "suppressed": reason is not None, "suppression_reason": reason}
+        if reason is not None:
+            suppressed.append(record)
+            suppressed_raw_alerts += entry["count"]
+        else:
+            actionable.append(record)
+            if is_critical:
+                critical_retained += entry["count"]
+            elif entry["count"] > 1:
+                suppressed_raw_alerts += entry["count"] - 1
+
+    actionable.sort(key=lambda g: (
+        not g["slo_burn_breached"],
+        sev_rank[g["severity"]],
+        state_rank[g["state"]],
+        -g["count"],
+        g["service"] or "",
+        g["alertname"],
+    ))
+    total_alerts = len(alerts)
+    return {
+        "schema_version": 1,
+        "scope": "READ_ONLY_ALERT_CORRELATION",
+        "total_alerts": total_alerts,
+        "actionable_groups": len(actionable),
+        "suppressed_groups": len(suppressed),
+        "suppressed_raw_alerts": suppressed_raw_alerts,
+        "noise_reduction_ratio": (total_alerts - len(actionable)) / total_alerts if total_alerts else 0.0,
+        "noise_suppression_ratio": suppressed_raw_alerts / total_alerts if total_alerts else 0.0,
+        "critical_total": critical_total,
+        "critical_retained": critical_retained,
+        "critical_recall": critical_retained / critical_total if critical_total else 1.0,
+        "slo_burn_escalations": slo_burn_escalations,
+        "groups": actionable,
+        "suppressed": suppressed,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--journal", required=True)

@@ -79,6 +79,89 @@ def test_duplicate_state_is_not_carried_between_observations():
     assert normalize(payload()) == []
 
 
+def test_correlate_alerts_suppresses_storm_noise_while_preserving_critical_and_slo_burn():
+    from backend.alert_triage import correlate_alerts
+
+    alerts = []
+    # 200 duplicate warning HighLatency alerts across checkout pods
+    for i in range(200):
+        alerts.append({
+            "labels": {"alertname": "HighLatency", "service": "checkout", "severity": "warning"},
+            "state": "firing",
+            "active_at": "2026-11-30T04:20:00+00:00",
+        })
+    # 180 transient pending alerts younger than 60s
+    for i in range(180):
+        alerts.append({
+            "labels": {"alertname": f"TransientSpike{i % 15}", "service": f"svc-{i % 10}", "severity": "warning"},
+            "state": "pending",
+            "active_at": "2026-11-30T04:29:40+00:00",
+        })
+    # 100 low-severity info noise alerts
+    for i in range(100):
+        alerts.append({
+            "labels": {"alertname": f"PodRestartNotice{i % 8}", "service": "cache", "severity": "info"},
+            "state": "firing",
+            "active_at": "2026-11-30T04:10:00+00:00",
+        })
+    # 12 critical firing alerts (must NEVER be suppressed)
+    for _ in range(12):
+        alerts.append({
+            "labels": {"alertname": "CheckoutDown", "service": "checkout", "severity": "critical"},
+            "state": "firing",
+            "active_at": "2026-11-30T04:28:00+00:00",
+        })
+    # 8 transient pending info alerts on a service experiencing SLO burn breach -> MUST escalate, never suppress
+    for _ in range(8):
+        alerts.append({
+            "labels": {"alertname": "ErrorBudgetFastBurn", "service": "payments", "severity": "info"},
+            "state": "pending",
+            "active_at": "2026-11-30T04:29:50+00:00",
+        })
+
+    report = {
+        "schema_version": 1,
+        "source": "prometheus_active_alerts",
+        "observed_at": "2026-11-30T04:30:00+00:00",
+        "alerts": alerts,
+        "service_evidence": {
+            "version": 1,
+            "services": {
+                "payments": {
+                    "firing": 0,
+                    "pending": 8,
+                    "signals": {"slo_burn": {"breached": True, "available": True}},
+                },
+            },
+        },
+    }
+    correlated = correlate_alerts(report, min_pending_seconds=60)
+    assert correlated["total_alerts"] == 500
+    assert correlated["actionable_groups"] == 3
+    assert correlated["noise_reduction_ratio"] >= 0.95
+    assert correlated["noise_suppression_ratio"] >= 0.80
+    assert correlated["critical_total"] == 12
+    assert correlated["critical_retained"] == 12
+    assert correlated["critical_recall"] == 1.0
+    assert correlated["slo_burn_escalations"] == 1
+    assert correlated["groups"][0]["service"] == "payments"
+    assert correlated["groups"][0]["slo_burn_breached"] is True
+    assert correlated["groups"][1]["alertname"] == "CheckoutDown"
+    assert correlated["groups"][2]["alertname"] == "HighLatency"
+
+
+def test_correlate_alerts_rejects_invalid_inputs():
+    from backend.alert_triage import correlate_alerts
+
+    with pytest.raises(ValueError, match="unsupported observation schema"):
+        correlate_alerts({"schema_version": 2})
+    with pytest.raises(ValueError, match="non-negative"):
+        correlate_alerts(
+            {"schema_version": 1, "source": "prometheus_active_alerts", "alerts": []},
+            min_pending_seconds=-1,
+        )
+
+
 def test_original_alert_limit_applies_before_deduplication():
     first = alert()
     assert len(normalize(payload(*([first] * MAX_ALERTS)))) == 1
