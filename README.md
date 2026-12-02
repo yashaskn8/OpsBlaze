@@ -822,6 +822,36 @@ Verification: `python -m pytest -q tests/test_prometheus_alerts.py tests/test_al
 
 ### Configured service evidence
 
+The opt-in dashboard accepts `requests_per_second` and `saturation_ratio`
+queries in addition to latency, error ratio, and availability. Configure a
+single aggregated Prometheus request rate in requests per second and a
+single resource utilization ratio between 0 and 1. The historian records
+observations under their approved source binding. Missing values stay
+unavailable and configured zeroes remain visible.
+
+The native telemetry qualification uses a disposable loopback database,
+Prometheus, tenant-routed Loki, and an OpenTelemetry Collector. It checks
+the real read-only monitoring cycle, partial observations during a Loki
+outage, recovery after restart, tenant isolation, and denial after source
+disablement. The Collector log must contain the admission trace and span
+identifiers recorded by OpsBlaze. The Services and Telemetry browser check
+uses the actual persisted observations. CI pins and verifies the three
+binary archives, then retains the aggregate report and browser captures
+as `native-telemetry-evidence`.
+
+With a migrated disposable PostgreSQL database in `OPSBLAZE_DATABASE_URL`,
+a built frontend, the observability extra, and Playwright Chromium installed,
+run the same check with explicit binary paths:
+
+```sh
+python -m scripts.verify_native_telemetry --disposable-postgres --browser \
+  --prometheus /path/to/prometheus --loki /path/to/loki --collector /path/to/otelcol \
+  --output /path/to/disposable-evidence/result.json
+```
+
+These results qualify the named disposable stack. The application retains
+its diagnostic trace references and simulator-only recovery scope.
+
 An operator can collect active alerts and service-specific golden-signal
 observations using the same Prometheus endpoint and existing local journal.
 Use a private, administrator-controlled JSON configuration, with a unique
@@ -1762,6 +1792,12 @@ accessibility script now includes the Overview workspace.
 
 
 ### Incident command center
+
+The incident register pages on the server using the existing tenant,
+creation-time, and incident-ID index. Each filtered page is limited to 12
+records in the workbench. Next and Previous keep the admission cutoff
+from page one. Refresh starts from the latest admissions. Status and
+coordination can change as the live incident progresses.
 
 The Incidents workspace includes tenant-wide current incident counts, a bounded
 register with target/UUID, status, severity, owner-team and creation-window

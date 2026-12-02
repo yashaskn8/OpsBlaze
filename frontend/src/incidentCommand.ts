@@ -17,6 +17,7 @@ type CountKey = typeof countKeys[number];
 export type CommandIncident = Incident & { phase_entered_at: string; coordination: Coordination };
 export type CommandRegister = {
   observed_at: string; counts: Record<CountKey, number>; rows: CommandIncident[]; truncated: boolean;
+  page_cursor: string; next_cursor: string | null;
   active_target_groups: { target: string; count: number }[];
 };
 export type CommandDetail = {
@@ -46,6 +47,15 @@ function stamp(v: unknown): string {
 function uuid(v: unknown): string {
   if (typeof v !== "string" || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u.test(v)) throw new Error("Invalid incident ID");
   return v;
+}
+function registerCursor(value: unknown) {
+  const token = string(value, 150);
+  const pieces = token.split("!");
+  if (pieces.length !== 3 || !/^[a-f0-9]{64}$/u.test(pieces[2])) throw new Error("Invalid incident cursor");
+  const [snapshot, boundary, digest] = pieces;
+  stamp(snapshot);
+  if (boundary !== "-") uuid(boundary);
+  return { token, snapshot, boundary, digest };
 }
 function severity(v: unknown): Severity|null {
   if(v===null)return null;
@@ -105,7 +115,13 @@ export function parseCommandRegister(v: unknown, status: IncidentState): Command
     return { target, count: n };
   });
   if (active_target_groups.reduce((total, item) => total + item.count, 0) > counts.active) throw new Error("Inconsistent target groups");
-  return { observed_at: observed, counts, rows, truncated: v.truncated, active_target_groups };
+  const page = registerCursor(v.page_cursor);
+  const next = v.next_cursor === null ? null : registerCursor(v.next_cursor);
+  if (Boolean(next) !== v.truncated || Date.parse(page.snapshot) > Date.parse(observed) ||
+      (next && (next.boundary !== rows.at(-1)?.id || next.boundary === page.boundary ||
+                next.snapshot !== page.snapshot || next.digest !== page.digest))) throw new Error("Inconsistent incident page");
+  return { observed_at: observed, counts, rows, truncated: v.truncated, page_cursor: page.token,
+    next_cursor: next?.token ?? null, active_target_groups };
 }
 export function parseCommandDetail(v: unknown, selected: string): CommandDetail {
   if (!obj(v) || uuid(v.incident_id) !== selected || !Array.isArray(v.events) || v.events.length > 50
@@ -159,12 +175,15 @@ export function parseCommandDetail(v: unknown, selected: string): CommandDetail 
     events, timeline_partial: v.timeline_partial, evidence_count, evidence_sources, evidence_targets,
     evidence_targets_partial:v.evidence_targets_partial,trace_ref_count,plan,coordination,coordination_history,coordination_history_partial:v.coordination_history_partial };
 }
-export async function fetchCommandRegister(headers: Record<string,string>, signal: AbortSignal, range: IncidentRange, status: IncidentState, query: string, severityFilter: SeverityFilter = "ALL", owner = "") {
+export async function fetchCommandRegister(headers: Record<string,string>, signal: AbortSignal, range: IncidentRange,
+  status: IncidentState, query: string, severityFilter: SeverityFilter = "ALL", owner = "", cursor?: string) {
   if (!incidentRanges.includes(range) || !incidentStates.includes(status) || query.length > 256 || !severities.includes(severityFilter) || owner.length>64) throw new Error("Invalid incident filters");
-  const params = new URLSearchParams({ window: range, status, query, severity:severityFilter, owner, limit: "50" });
+  const params = new URLSearchParams({ window: range, status, query, severity:severityFilter, owner, limit: "12" });
+  if (cursor !== undefined) params.set("cursor", registerCursor(cursor).token);
   const response = await apiFetch("/v1/operations/incidents?" + params.toString(), { headers, signal });
   if (!response.ok) throw new Error("Incident register unavailable");
   const result = parseCommandRegister(await response.json(), status);
+  if (cursor !== undefined && result.page_cursor !== cursor) throw new Error("Incident page cursor changed");
   if (signal.aborted) throw new Error("Incident request cancelled");
   return result;
 }

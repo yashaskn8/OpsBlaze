@@ -29,6 +29,21 @@ test("rejects cross-source or malformed observations", () => {
   }
 });
 
+test("preserves validated request rate and saturation while supporting historical observations", () => {
+  const body = observation();
+  const slot = { slot: 1, region: "Other", state: "ATTENTION", firing: 1, pending: 0,
+    p50_ms: null, p95_ms: null, p99_ms: null, error_ratio_1h: null, availability_7d: null,
+    slo_objective: null, slo_state: null, slo_burn_1h: null, slo_burn_6h: null };
+  body.summary.dashboard = [slot];
+  assert.equal(parseMonitoring(body, "monitor").summary.dashboard[0].requests_per_second, null);
+  Object.assign(slot, { requests_per_second: 0, saturation_ratio: 0.64 });
+  const measured = parseMonitoring(body, "monitor").summary.dashboard[0];
+  assert.equal(measured.requests_per_second, 0);
+  assert.equal(measured.saturation_ratio, 0.64);
+  slot.saturation_ratio = 1.01;
+  assert.throws(() => parseMonitoring(body, "monitor"), /Invalid dashboard measurement/);
+});
+
 test("no observation is distinct from service failure", async t => {
   const fetch = t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 404 }));
   assert.equal(await fetchMonitoring("monitor", {}, new AbortController().signal), null);

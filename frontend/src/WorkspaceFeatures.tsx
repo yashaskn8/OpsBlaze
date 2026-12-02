@@ -57,10 +57,12 @@ export function MonitoringWorkspace({mode,source,setSource,period,setPeriod,...a
   const selected=services?.find(service=>service.slot===slot)??services?.[0];
   const historyControls=<label>History window<select value={period} disabled={!access.authenticated}
     onChange={e=>{const value=monitoringWindows.find(x=>x===e.target.value);if(value)setPeriod(value);}}>{monitoringWindows.map(value=><option key={value} value={value}>{value}</option>)}</select></label>;
-  const charts=history.failed?<p role="alert">History unavailable.</p>:history.data?<>
-    <p>Recorded window ended <time dateTime={history.data.end_at}>{new Date(history.data.end_at).toLocaleString()}</time>{history.stale?" · stale":""}.</p>
-    <div className="workspace-metric-grid"><article><h3>Latency percentiles</h3><MetricHistory history={history.data} kind="latency" serviceSlot={mode==="services"?selected?.slot:undefined}/></article>
-      <article><h3>Error ratio</h3><MetricHistory history={history.data} kind="error" serviceSlot={mode==="services"?selected?.slot:undefined}/></article></div>
+  const recordedHistory=history.data;
+  const charts=history.failed?<p role="alert">History unavailable.</p>:recordedHistory?<>
+    <p>Recorded window ended <time dateTime={recordedHistory.end_at}>{new Date(recordedHistory.end_at).toLocaleString()}</time>{history.stale?" · stale":""}.</p>
+    <div className="workspace-metric-grid">{([["latency", "Latency percentiles"], ["error", "Error ratio"],
+      ["traffic", "Request rate"], ["saturation", "Resource saturation"]] as const).map(([kind, label]) =>
+      <article key={kind} aria-label={label}><h3>{label}</h3><MetricHistory history={recordedHistory} kind={kind} serviceSlot={mode==="services"?selected?.slot:undefined}/></article>)}</div>
   </>:<p>{access.authenticated?"Loading observation history…":"Sign in to view recorded history."}</p>;
   return <section className="surface workspace-feature" aria-label={mode==="services"?"Service inventory":"Recorded telemetry"}>
     <div className="history-header"><h2>{mode==="services"?"Configured service inventory":"Monitoring intelligence"}</h2><button type="button" className="secondary" disabled={!access.authenticated} onClick={()=>{latest.refresh();history.refresh();}}>Refresh</button></div>

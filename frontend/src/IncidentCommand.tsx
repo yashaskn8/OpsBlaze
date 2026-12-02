@@ -4,7 +4,6 @@ import { fetchCommandRegister, fetchCommandDetail, saveCoordination, severities,
 import { IncidentDrawer } from "./IncidentDrawer";
 import { OverviewIcon } from "./overviewArt";
 import { OverviewMetric } from "./OverviewMetric";
-import { RecordPager, recordsPerPage } from "./RecordPager";
 import { incidentTimestamp } from "./overview.ts";
 import { incidentHref } from "./workspacePaths";
 import "./overview.css";
@@ -98,7 +97,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
   const [ownerDraft,setOwnerDraft]=useState("");
   const [ownerFilter,setOwnerFilter]=useState("");
   const [revision, setRevision] = useState(0);
-  const [pagination, setPagination] = useState<{scope:object;key:string;page:number}|null>(null);
+  const [pagination, setPagination] = useState<{scope:object;key:string;cursors:string[]}|null>(null);
   const [view, setView] = useState<{ context: string; tab: typeof tabs[number] }>();
   const context = JSON.stringify([drawerId, recovery]);
   const tab = view?.context === context ? view.tab : recovery ? "Recovery" : initialTab;
@@ -106,7 +105,10 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
   const [register, setRegister] = useState<Scoped<CommandRegister> | null>(null);
   const [detail, setDetail] = useState<Scoped<CommandDetail> | null>(null);
   const [now,setNow] = useState(Date.now);
-  const registerKey = JSON.stringify([range,status,searchQuery,severityFilter,ownerFilter,revision]);
+  const filtersKey = JSON.stringify([range,status,searchQuery,severityFilter,ownerFilter,revision]);
+  const cursors = pagination?.scope === scope && pagination.key === filtersKey ? pagination.cursors : [];
+  const cursor = cursors.at(-1);
+  const registerKey = JSON.stringify([filtersKey,cursor]);
   const selectedId = authenticated && selected?.id === drawerId ? selected.id : undefined;
   const detailKey = JSON.stringify([selectedId,selected?.status_version,revision]);
   useEffect(() => {
@@ -125,7 +127,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
       const current = new AbortController(); controller = current;
       const timeout = window.setTimeout(()=>current.abort(),10000);
       try {
-        const data = await fetchCommandRegister(headers,current.signal,range,status,searchQuery,severityFilter,ownerFilter);
+        const data = await fetchCommandRegister(headers,current.signal,range,status,searchQuery,severityFilter,ownerFilter,cursor);
         if (!disposed) setRegister({scope,key:registerKey,data,failed:false,receivedAt:Date.now()});
       } catch {
         if (!disposed) setRegister({scope,key:registerKey,data:null,failed:true,receivedAt:Date.now()});
@@ -136,7 +138,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
     }
     void refresh();
     return ()=>{disposed=true;controller?.abort();window.clearTimeout(timer);};
-  },[authenticated,shown,scope,headers,registerKey,range,status,searchQuery,severityFilter,ownerFilter]);
+  },[authenticated,shown,scope,headers,registerKey,range,status,searchQuery,severityFilter,ownerFilter,cursor]);
   useEffect(() => {
     if (!selectedId) return;
     let disposed = false, timer: number | undefined, controller: AbortController | undefined;
@@ -159,8 +161,6 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
   },[selectedId,scope,headers,detailKey]);
   const current = authenticated && register?.scope===scope && register.key===registerKey ? register : null;
   const data = current?.data;
-  const page = pagination?.scope === scope && pagination.key === registerKey
-    ? Math.min(pagination.page, Math.max(0, Math.ceil((data?.rows.length ?? 0) / recordsPerPage) - 1)) : 0;
   const selectedDetail = selectedId && detail?.scope===scope && detail.key===detailKey ? detail : null;
   const report = selectedDetail?.data;
   const stale = Boolean(current && (now-current.receivedAt>75000 || current.receivedAt-now>30000));
@@ -210,9 +210,17 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
           <p role="status">{!authenticated ? "Sign in to load incident data" : current?.failed ? "Register unavailable" : stale ? "Stale snapshot" : data ? "Recorded snapshot · " + timestamp(data.observed_at) : "Loading register"}</p>
 
           <p>Severity, team assignment and time targets come from explicit operator coordination. Unset values are not inferred.</p>
-          {data && <><p>{data.rows.length} records loaded{data.truncated?" · additional matches omitted; narrow filters":""} · {data.counts.total} tenant incidents</p><div className="overview-table" role="region" aria-label="Incident register" tabIndex={0}><table><thead><tr><th scope="col">Target / incident ID</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Owner team</th><th scope="col">Age at snapshot</th><th scope="col">Acknowledgment</th><th scope="col">Resolve target</th></tr></thead>
-            <tbody>{data.rows.slice(page * recordsPerPage,(page + 1) * recordsPerPage).map(row=><tr key={row.id} className={selected?.id===row.id?"incident-command-selected":undefined}><td><button type="button" className="overview-incident" aria-haspopup="dialog" onClick={()=>{setView(undefined);chooseIncident(row);}}>{row.target_id}<small>{row.id}</small></button></td><td>{row.coordination.severity??"Unset"}</td><td><span className="ov-status-chip" data-status={row.status_projection}><i />{label(row.status_projection)}</span></td><td>{row.coordination.owner_team??"Unassigned"}</td><td><time dateTime={row.created_at} title={timestamp(row.created_at)}>{age(row.created_at,data.observed_at)}</time></td><td>{row.coordination.acknowledged_at ? <time dateTime={row.coordination.acknowledged_at}>{timestamp(row.coordination.acknowledged_at)}</time> : targetText(row.coordination.ack_target)}</td><td>{targetText(row.coordination.resolve_target)}</td></tr>)}</tbody></table></div>
-            <RecordPager page={page} total={data.rows.length} onPage={page=>setPagination({scope,key:registerKey,page})}/>{!data.rows.length&&<p>No matching incidents.</p>}</>}
+          {data && <><p>{data.rows.length} records on this page · {data.counts.total} tenant incidents</p><div className="overview-table" role="region" aria-label="Incident register" tabIndex={0}><table><thead><tr><th scope="col">Target / incident ID</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Owner team</th><th scope="col">Age at snapshot</th><th scope="col">Acknowledgment</th><th scope="col">Resolve target</th></tr></thead>
+            <tbody>{data.rows.map(row=><tr key={row.id} className={selected?.id===row.id?"incident-command-selected":undefined}><td><button type="button" className="overview-incident" aria-haspopup="dialog" onClick={()=>{setView(undefined);chooseIncident(row);}}>{row.target_id}<small>{row.id}</small></button></td><td>{row.coordination.severity??"Unset"}</td><td><span className="ov-status-chip" data-status={row.status_projection}><i />{label(row.status_projection)}</span></td><td>{row.coordination.owner_team??"Unassigned"}</td><td><time dateTime={row.created_at} title={timestamp(row.created_at)}>{age(row.created_at,data.observed_at)}</time></td><td>{row.coordination.acknowledged_at ? <time dateTime={row.coordination.acknowledged_at}>{timestamp(row.coordination.acknowledged_at)}</time> : targetText(row.coordination.ack_target)}</td><td>{targetText(row.coordination.resolve_target)}</td></tr>)}</tbody></table></div>
+            {!data.rows.length&&<p>No matching incidents.</p>}</>}
+          {(cursors.length>0||data?.next_cursor)&&<nav className="record-pager" aria-label="Incident register pages">
+            <span role="status">Page {Math.max(1,cursors.length)}{cursor?" · Refresh for newer admissions":""}</span>
+            <button type="button" className="secondary" disabled={cursors.length<2}
+              onClick={()=>setPagination({scope,key:filtersKey,cursors:cursors.slice(0,-1)})}>Previous page</button>
+            <button type="button" className="secondary" disabled={!data?.next_cursor||stale} onClick={()=>{
+              if(data?.next_cursor)setPagination({scope,key:filtersKey,cursors:[...(cursors.length?cursors:[data.page_cursor]),data.next_cursor]});
+            }}>Next page</button>
+          </nav>}
           {!data && <p>{current?.failed?"Could not load register. Retry with Refresh.":"No register snapshot loaded."}</p>}
         </article>
         <article className="overview-card"><h2>Active incidents by target</h2><p>Actual tenant-wide incident counts, not correlated alert groups or customer impact.</p>{data?.active_target_groups.length?<ul className="overview-targets">{data.active_target_groups.map(item=><li key={item.target}><div className="overview-target-label"><span>{item.target}</span><strong>{item.count}</strong></div><meter min={0} max={Math.max(1,data.counts.active)} value={item.count} aria-label={item.target+" active incidents"}/></li>)}</ul>:<p>{data?"No active target groups.":"Unavailable."}</p>}</article>

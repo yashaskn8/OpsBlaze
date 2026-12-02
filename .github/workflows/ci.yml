@@ -268,7 +268,7 @@ jobs:
           sudo service postgresql start
           sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE USER opsblaze WITH PASSWORD 'opsblaze';"
           sudo -u postgres createdb -O opsblaze opsblaze
-      - run: python -m pip install -e ".[dev]"
+      - run: python -m pip install -e ".[dev,observability]"
       - name: Validate migrations and detect schema drift
         run: |
           python scripts/check_migrations.py
@@ -292,6 +292,45 @@ jobs:
           path: native-postgres.xml
           if-no-files-found: error
           retention-days: 30
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Qualify native telemetry from instrumentation through the browser
+        run: |
+          set -euo pipefail
+          tools="$(mktemp -d "$RUNNER_TEMP/opsblaze-telemetry-tools.XXXXXXXX")"
+          curl -fsSL --retry 2 --max-time 120 -o "$tools/prometheus.tar.gz" https://github.com/prometheus/prometheus/releases/download/v3.16.0/prometheus-3.16.0.linux-amd64.tar.gz
+          curl -fsSL --retry 2 --max-time 120 -o "$tools/loki.zip" https://github.com/grafana/loki/releases/download/v3.7.11/loki-linux-amd64.zip
+          curl -fsSL --retry 2 --max-time 120 -o "$tools/otelcol.tar.gz" https://github.com/open-telemetry/opentelemetry-collector-releases/releases/download/v0.166.0/otelcol_0.166.0_linux_amd64.tar.gz
+          (
+            cd "$tools"
+            sha256sum --check --strict <<'SUMS'
+          68727009472a2c02e1ff7f062fd5b3e637285bffc8fc2d340c76fb449d6e0f34  prometheus.tar.gz
+          85063c20203a7c1f24c2eaab3b057ae088a849118a1ee7828351785ce195af79  loki.zip
+          b2feb1185c156dc9def40d800afe58977bc2c85b2560274147a4f631f3e0deda  otelcol.tar.gz
+          SUMS
+          )
+          tar -xzf "$tools/prometheus.tar.gz" -C "$tools" prometheus-3.16.0.linux-amd64/prometheus
+          unzip -q "$tools/loki.zip" -d "$tools"
+          tar -xzf "$tools/otelcol.tar.gz" -C "$tools" otelcol
+          (
+            cd frontend
+            npm ci --no-audit --no-fund
+            npm run build
+            npx --no-install playwright install --with-deps chromium
+          )
+          python -m scripts.verify_native_telemetry --disposable-postgres --browser \
+            --prometheus "$tools/prometheus-3.16.0.linux-amd64/prometheus" \
+            --loki "$tools/loki-linux-amd64" --collector "$tools/otelcol" \
+            --output "$RUNNER_TEMP/opsblaze-telemetry-evidence/result.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: native-telemetry-evidence
+          path: ${{ runner.temp }}/opsblaze-telemetry-evidence/
+          retention-days: 14
       - name: Paired native PostgreSQL and Temporal restore rehearsal (simulator only)
         run: |
           set -euo pipefail

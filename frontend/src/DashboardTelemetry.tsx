@@ -5,7 +5,11 @@ const format = (value: number | null | undefined, suffix = "") => value == null 
 const percent = (value: number | null) => format(value == null ? null : value * 100, "%");
 const state = (value: string | null) => value == null ? "Unavailable" : value.toLowerCase().replaceAll("_", " ");
 const latencyKeys = ["p50_ms", "p95_ms", "p99_ms"] as const;
-type Metric = typeof latencyKeys[number] | "error_ratio_1h";
+const historyMetrics = {
+  error: { key: "error_ratio_1h", unit: "%", scale: 100, description: "Configured one-hour error-ratio query, shown as percent." },
+  traffic: { key: "requests_per_second", unit: " req/s", scale: 1, description: "Configured request rate in requests per second." },
+  saturation: { key: "saturation_ratio", unit: "%", scale: 100, description: "Configured resource saturation ratio, shown as percent." },
+} as const;
 
 export function ServiceInventory({ services, selected, onSelect }: {
   services: DashboardService[]; selected?: number; onSelect?: (slot: number) => void;
@@ -54,21 +58,21 @@ export function SloSummary({ services }: { services: DashboardService[] }) {
     <p>30-day objective; burn is measured over configured windows, not remaining 30-day budget.</p></div> : <p>No SLO objective configured for these services.</p>;
 }
 
-export function MetricHistory({ history, kind, serviceSlot }: { history: MonitoringHistory; kind: "latency" | "error"; serviceSlot?: number }) {
+export function MetricHistory({ history, kind, serviceSlot }: { history: MonitoringHistory; kind: "latency" | keyof typeof historyMetrics; serviceSlot?: number }) {
   const [selected, setSelected] = useState(1);
   const [percentile, setPercentile] = useState<typeof latencyKeys[number]>("p95_ms");
   const available = [...new Set(history.observations.flatMap(item => (item.summary.dashboard ?? []).map(service => service.slot)))].sort((a,b)=>a-b);
   if (!available.length) return <p>No configured measurements in this observation window.</p>;
   const slot = serviceSlot ?? (available.includes(selected) ? selected : available[0]);
-  const metric: Metric = kind === "latency" ? percentile : "error_ratio_1h";
+  const definition = kind === "latency" ? { key: percentile, unit: " ms", scale: 1, description: "Configured percentile queries in milliseconds." } : historyMetrics[kind];
   const values = history.observations.map(item => {
-    const value = item.summary.dashboard?.find(service => service.slot === slot)?.[metric] ?? null;
-    return { id: item.snapshot_sha256, at: item.observed_at, value: value === null ? null : kind === "error" ? value * 100 : value };
+    const value = item.summary.dashboard?.find(service => service.slot === slot)?.[definition.key] ?? null;
+    return { id: item.snapshot_sha256, at: item.observed_at, value: value === null ? null : value * definition.scale };
   });
   const points = values.filter((point): point is {id:string; at:string; value:number} => point.value !== null);
   const start = Date.parse(history.start_at), end = Date.parse(history.end_at);
   const max = kind === "error" ? Math.max(.001,...points.map(point=>point.value)) : Math.max(1,...points.map(point=>point.value));
-  const unit = kind === "error" ? "%" : " ms";
+  const unit = definition.unit;
   return <>
     <div className="overview-filters">{serviceSlot === undefined && <label>Service slot<select value={slot} onChange={e=>setSelected(Number(e.target.value))}>
       {available.map(id=><option key={id} value={id}>Service {id}</option>)}</select></label>}
@@ -85,6 +89,6 @@ export function MetricHistory({ history, kind, serviceSlot }: { history: Monitor
       <details><summary>Recorded values</summary><div className="overview-table" tabIndex={0} role="region" aria-label="Metric observations"><table><thead><tr><th scope="col">Time</th><th scope="col">Value</th></tr></thead><tbody>{values.map(point=><tr key={point.id}><td>{new Date(point.at).toLocaleString()}</td><td>{format(point.value,unit)}</td></tr>)}</tbody></table></div></details>
     </> : <p>No measurement recorded for this service and metric.</p>}
     <p>{points.length} measured / {values.length} observations · no interpolation or zero fill{history.truncated ? " · latest 120 observations only" : ""}.</p>
-    <p>{kind==="latency"?"Configured percentile queries in milliseconds.":"Configured one-hour error-ratio query, shown as percent."}</p>
+    <p>{definition.description}</p>
   </>;
 }

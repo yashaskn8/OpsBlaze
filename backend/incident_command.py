@@ -1,9 +1,12 @@
 """Read-only incident command-center projections; no transition authority."""
 from datetime import datetime, timedelta, timezone
+import hashlib
+import json
 from uuid import UUID
 
-from sqlalchemy import and_, case, func, or_, select, text
+from sqlalchemy import and_, case, func, or_, select, text, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from backend.adapters.simulator import utc
 from backend.incident_coordination import latest_coordination_revision, project_coordination
@@ -27,7 +30,7 @@ async def _read_snapshot(session):
 
 
 async def incident_register(session: AsyncSession, tenant: str, *, window="24h", status="ALL",
-                            query="", severity="ALL", owner="", limit=50, now=None):
+                            query="", severity="ALL", owner="", limit=50, cursor=None, now=None):
     """Tenant-wide current counts; the register has separate creation-time filters."""
     if window not in (*WINDOWS, "all") or status not in ("ALL", "ACTIVE", *STATES):
         raise ValueError("invalid incident filter")
@@ -38,8 +41,27 @@ async def incident_register(session: AsyncSession, tenant: str, *, window="24h",
     observed = now or datetime.now(timezone.utc)
     if observed.utcoffset() is None:
         raise ValueError("timezone required")
+    filter_scope = hashlib.sha256(json.dumps([tenant, window, status, query, severity, owner, limit],
+                                             separators=(",", ":")).encode()).hexdigest()
+    cutoff, boundary = observed.astimezone(timezone.utc), None
+    if cursor is not None:
+        if not isinstance(cursor, str) or len(cursor) > 150:
+            raise ValueError("invalid incident cursor")
+        stamp, row_id, digest = cursor.split("!")
+        cutoff = datetime.fromisoformat(stamp)
+        if cutoff.utcoffset() != timedelta(0) or cutoff > observed or digest != filter_scope:
+            raise ValueError("invalid incident cursor scope")
+        boundary = UUID(row_id) if row_id != "-" else None
+
+    def page_token(row_id):
+        return f"{cutoff.isoformat()}!{row_id or '-'}!{filter_scope}"
+
+    try:
+        since = cutoff - WINDOWS[window] if window != "all" else None
+    except OverflowError as exc:
+        raise ValueError("incident cursor window invalid") from exc
     await _read_snapshot(session)
-    scope = (Incident.tenant_id == tenant, Incident.created_at <= observed)
+    scope = (Incident.tenant_id == tenant, Incident.created_at <= cutoff)
     counts = (await session.execute(select(
         func.count(),
         func.count(case((Incident.status_projection.in_(ACTIVE_STATES), 1))),
@@ -52,8 +74,8 @@ async def incident_register(session: AsyncSession, tenant: str, *, window="24h",
                          & (Incident.phase_entered_at <= observed), 1))),
     ).select_from(Incident).outerjoin(IncidentCoordination, _coord_join()).where(*scope))).one()
     conditions = list(scope)
-    if window != "all":
-        conditions.append(Incident.created_at >= observed - WINDOWS[window])
+    if since is not None:
+        conditions.append(Incident.created_at >= since)
     if status == "ACTIVE":
         conditions.append(Incident.status_projection.in_(ACTIVE_STATES))
     elif status != "ALL":
@@ -73,6 +95,14 @@ async def incident_register(session: AsyncSession, tenant: str, *, window="24h",
             conditions.append(match)
         else:
             conditions.append(or_(match, Incident.id == identity))
+    if boundary is not None:
+        cursor_row = aliased(Incident)
+        boundary_scope = (cursor_row.tenant_id == tenant, cursor_row.id == boundary, cursor_row.created_at <= cutoff)
+        if await session.scalar(select(cursor_row.id).where(*boundary_scope)) is None:
+            raise ValueError("incident cursor boundary unavailable")
+        # Compare the stored timestamp without reformatting it through the driver.
+        anchor = select(cursor_row.created_at).where(*boundary_scope).scalar_subquery()
+        conditions.append(tuple_(Incident.created_at, Incident.id) < tuple_(anchor, boundary))
     rows = (await session.execute(select(Incident, IncidentCoordination).select_from(Incident)
         .outerjoin(IncidentCoordination, _coord_join()).where(*conditions)
         .order_by(Incident.created_at.desc(), Incident.id.desc()).limit(limit + 1))).all()
@@ -89,6 +119,8 @@ async def incident_register(session: AsyncSession, tenant: str, *, window="24h",
                   "phase_entered_at": utc(row.phase_entered_at).isoformat(),
                   "coordination": project_coordination(coord, row, observed)} for row, coord in rows[:limit]],
         "truncated": len(rows) > limit,
+        "page_cursor": page_token(boundary),
+        "next_cursor": page_token(rows[limit - 1][0].id) if len(rows) > limit else None,
         "active_target_groups": [{"target": target, "count": count} for target, count in groups],
     }
 

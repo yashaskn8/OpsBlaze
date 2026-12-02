@@ -6,7 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from backend.metric_evidence import finite
 
 REGIONS = ("US-East", "US-West", "EU-Central", "AP-South", "Other", "Unknown")
-METRICS = ("p50_ms", "p95_ms", "p99_ms", "error_ratio_1h", "availability_7d")
+METRICS = ("p50_ms", "p95_ms", "p99_ms", "error_ratio_1h", "availability_7d",
+           "requests_per_second", "saturation_ratio")
 PERCENTILES = METRICS[:3]
 
 
@@ -37,7 +38,7 @@ def dashboard_query_count(config):
 def bounded_measurement(name, value):
     if value is None:
         return None
-    maximum = 1e9 if name in PERCENTILES else 1
+    maximum = 1e9 if name in (*PERCENTILES, "requests_per_second") else 1
     return value if finite(value) and 0 <= value <= maximum else None
 
 
@@ -53,6 +54,8 @@ class DashboardService(BaseModel):
     p99_ms: float | None = Field(ge=0, le=1e9)
     error_ratio_1h: float | None = Field(ge=0, le=1)
     availability_7d: float | None = Field(ge=0, le=1)
+    requests_per_second: float | None = Field(default=None, ge=0, le=1e9)
+    saturation_ratio: float | None = Field(default=None, ge=0, le=1)
     slo_objective: float | None = Field(gt=0, lt=1)
     slo_state: Literal["BREACHED", "WITHIN_THRESHOLD", "UNAVAILABLE"] | None
     slo_burn_1h: float | None = Field(ge=0)
