@@ -59,7 +59,60 @@ def metric_columns(header):
     return columns
 
 
-def rank_case(task, raw, policy):
+def extract_service_dependencies_from_traces(
+    raw_traces: bytes,
+    candidate_services: list[str] | None = None,
+    *,
+    max_rows: int = 200000,
+) -> list[list[str]]:
+    """Extract unique directed [caller, dependency] service edges from traces.csv."""
+    if not raw_traces:
+        return []
+    reader = csv.reader(io.StringIO(raw_traces.decode("utf-8-sig", errors="replace")))
+    header = next(reader, None)
+    if not header:
+        return []
+    try:
+        span_idx = header.index("spanID")
+        parent_idx = header.index("parentSpanID")
+        svc_idx = header.index("serviceName")
+    except ValueError:
+        return []
+    allowed = set(candidate_services) if candidate_services else None
+    span_service: dict[str, str] = {}
+    parent_links: list[tuple[str, str]] = []
+    width = max(span_idx, parent_idx, svc_idx) + 1
+    for count, row in enumerate(reader):
+        if count >= max_rows:
+            break
+        if len(row) < width:
+            continue
+        span_id = row[span_idx].strip()
+        svc = row[svc_idx].strip()
+        if span_id and svc:
+            span_service[span_id] = svc
+            parent_id = row[parent_idx].strip()
+            if parent_id and parent_id != span_id:
+                parent_links.append((parent_id, svc))
+    edges: set[tuple[str, str]] = set()
+    for parent_id, callee in parent_links:
+        caller = span_service.get(parent_id)
+        if caller and caller != callee:
+            if allowed is not None and (caller not in allowed or callee not in allowed):
+                continue
+            edges.add((caller, callee))
+    return [[caller, callee] for caller, callee in sorted(edges)]
+
+
+def _indicator_service(name: str, candidate_services: list[str] | None = None) -> str:
+    if candidate_services:
+        for svc in sorted(candidate_services, key=len, reverse=True):
+            if name == svc or name.startswith(svc + "_"):
+                return svc
+    return name.rsplit("_", 1)[0] if "_" in name else name
+
+
+def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
     indicators = task["candidate_indicators"]
     if (not isinstance(indicators, list) or not 1 <= len(indicators) <= MAX_INDICATORS
             or any(not isinstance(name, str) or not name for name in indicators)
@@ -127,7 +180,7 @@ def rank_case(task, raw, policy):
         ranks = sorted(scores, key=lambda name: (-scores[name][0], scores[name][1], name))
         return ranks, {"unusable_indicators": missing, "candidate_indicators": len(indicators)}
 
-    if strategy != "sustained_shift":
+    if strategy not in ("sustained_shift", "dependency_sustained_shift"):
         raise ValueError("unsupported ranking strategy")
     ordered_stamps = sorted(rows)
     if not ordered_stamps:
@@ -164,26 +217,77 @@ def rank_case(task, raw, policy):
         score = sustained_shift_indicator_score(pre, post, **shift_policy)
         if score[0] > 0.0:
             scores[name] = score
-    ranks = sorted(scores, key=lambda name: (-scores[name][0], scores[name][1], name))
+
+    edge_count = 0
+    if strategy == "dependency_sustained_shift" and scores:
+        cand_svcs = task.get("candidate_services")
+        edges = extract_service_dependencies_from_traces(traces_raw or b"", cand_svcs)
+        edge_count = len(edges)
+        if edges:
+            svc_best: dict[str, tuple[float, int]] = {}
+            for name, (sc, fi) in scores.items():
+                svc = _indicator_service(name, cand_svcs)
+                prev = svc_best.get(svc)
+                if prev is None or sc > prev[0] or (sc == prev[0] and fi < prev[1]):
+                    svc_best[svc] = (sc, fi)
+            peak_svc = max(sc for sc, _ in svc_best.values()) or 1.0
+            callers: dict[str, set[str]] = {}
+            callees: dict[str, set[str]] = {}
+            for caller, callee in edges:
+                callers.setdefault(callee, set()).add(caller)
+                callees.setdefault(caller, set()).add(callee)
+            dep_weight = float(policy.get("dep_weight", 0.35))
+            boosted: dict[str, tuple[float, int]] = {}
+            for name, (sc, fi) in scores.items():
+                svc = _indicator_service(name, cand_svcs)
+                svc_score, svc_first = svc_best[svc]
+                corroborations = [
+                    (svc_best[c][0] / peak_svc) * (1.0 if svc_first <= svc_best[c][1] + 2 else 0.75)
+                    for c in callers.get(svc, ())
+                    if c in svc_best
+                ]
+                support = min(1.5, max(corroborations) + 0.2 * (len(corroborations) - 1)) if corroborations else 0.0
+                explained = [
+                    (svc_best[d][0] / peak_svc) * (1.0 if svc_best[d][1] <= svc_first + 2 else 0.5)
+                    for d in callees.get(svc, ())
+                    if d in svc_best
+                ]
+                penalty = 0.25 * dep_weight * max(explained) if explained else 0.0
+                adj = max(1e-9, sc + (dep_weight * support - penalty) * peak_svc)
+                boosted[name] = (adj, fi)
+            scores = boosted
+
+    min_score = float(policy.get("min_score", 0.0))
+    if scores and min_score > 0.0 and max(sc for sc, _ in scores.values()) < min_score:
+        ranks = []
+    else:
+        ranks = sorted(scores, key=lambda name: (-scores[name][0], scores[name][1], name))
     top_margin = None
     if len(ranks) >= 2 and scores[ranks[0]][0] > 0:
         top_margin = round((scores[ranks[0]][0] - scores[ranks[1]][0]) / scores[ranks[0]][0], 4)
-    return ranks, {
+    meta = {
         "unusable_indicators": missing,
         "candidate_indicators": len(indicators),
         "top_margin": top_margin,
     }
+    if strategy == "dependency_sustained_shift":
+        meta["trace_edges"] = edge_count
+    return ranks, meta
 
 
 def run(root, output, manifest_sha256, policy):
     strategy = policy.get("strategy", "temporal")
     window_mode = policy.get("window_mode", "fixed")
     # Bound dimensions before allocating the validation series.
-    if (strategy not in ("temporal", "sustained_shift")
+    if (strategy not in ("temporal", "sustained_shift", "dependency_sustained_shift")
             or window_mode not in ("fixed", "standard")
             or type(policy["window"]) is not int or not 3 <= policy["window"] <= 256
             or type(policy["horizon"]) is not int or not 1 <= policy["horizon"] <= 256):
         raise ValueError("invalid ranking window or horizon")
+    dep_weight = policy.get("dep_weight", 0.35)
+    min_score = policy.get("min_score", 0.0)
+    if not finite(dep_weight) or not 0.0 <= dep_weight <= 2.0 or not finite(min_score) or min_score < 0.0:
+        raise ValueError("invalid dependency or abstention policy")
     # Validate the complete policy before any case is scored or output created.
     if strategy == "temporal":
         if window_mode != "fixed":
@@ -207,7 +311,10 @@ def run(root, output, manifest_sha256, policy):
             or any(not isinstance(cid, str) or not CASE_ID.fullmatch(cid) for cid in ids)
             or len(set(ids)) != len(ids) or manifest["n_cases"] != len(ids)):
         raise ValueError("invalid blind task manifest")
-    model_name = "opsblaze-temporal" if strategy == "temporal" else "opsblaze-sustained-shift"
+    model_name = (
+        "opsblaze-temporal" if strategy == "temporal"
+        else ("opsblaze-dep-sustained-shift" if strategy == "dependency_sustained_shift" else "opsblaze-sustained-shift")
+    )
     with Path(output).open("x", encoding="utf-8", newline="\n") as stream:
         for cid in ids:
             started = time.perf_counter()
@@ -219,7 +326,15 @@ def run(root, output, manifest_sha256, policy):
                     raise ValueError("case metadata mismatch")
                 raw = read_bounded(confined_file(root, f"cases/{cid}/metrics.csv"))
                 evidence["metrics_sha256"] = hashlib.sha256(raw).hexdigest()
-                ranks, coverage = rank_case(task, raw, policy)
+                traces_raw = None
+                traces_rel = task["files"].get("traces")
+                if strategy == "dependency_sustained_shift" and isinstance(traces_rel, str):
+                    traces_path = confined_file(root, f"cases/{cid}/{traces_rel}")
+                    with traces_path.open("rb") as tf:
+                        traces_raw = tf.read(MAX_BYTES + 1)
+                    if len(traces_raw) > MAX_BYTES:
+                        traces_raw = traces_raw[:MAX_BYTES]
+                ranks, coverage = rank_case(task, raw, policy, traces_raw=traces_raw)
                 evidence.update(coverage)
             except (OSError, ValueError, TypeError, KeyError, IndexError, StopIteration, OverflowError, csv.Error):
                 ranks = []
@@ -238,7 +353,7 @@ def main():
     parser.add_argument("--tasks", required=True)
     parser.add_argument("--manifest-sha256", required=True)
     parser.add_argument("--output", required=True)
-    parser.add_argument("--strategy", choices=("temporal", "sustained_shift"), default="temporal")
+    parser.add_argument("--strategy", choices=("temporal", "sustained_shift", "dependency_sustained_shift"), default="temporal")
     parser.add_argument("--window-mode", choices=("fixed", "standard"), default="fixed")
     for name in ("window", "horizon", "persistence"):
         parser.add_argument("--" + name, type=int, required=True)
@@ -246,6 +361,8 @@ def main():
         parser.add_argument("--" + name, type=float, required=True)
     parser.add_argument("--early-weight", type=float, default=0.45)
     parser.add_argument("--early-horizon", type=int, default=60)
+    parser.add_argument("--dep-weight", type=float, default=0.35)
+    parser.add_argument("--min-score", type=float, default=0.0)
     args = parser.parse_args()
     policy = {key: getattr(args, key) for key in
               ("window", "horizon", "persistence", "threshold", "relative_floor", "floor")}
@@ -254,6 +371,8 @@ def main():
             strategy=args.strategy, window_mode=args.window_mode,
             early_weight=args.early_weight, early_horizon=args.early_horizon,
         )
+    if args.strategy == "dependency_sustained_shift" or args.min_score > 0.0:
+        policy.update(dep_weight=args.dep_weight, min_score=args.min_score)
     run(args.tasks, args.output, args.manifest_sha256, policy)
 
 

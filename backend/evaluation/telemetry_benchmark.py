@@ -249,6 +249,88 @@ def rank_sustained_shift_services(series, **options):
     return sorted(ranked, key=lambda name: (-ranked[name][0], ranked[name][1], name))
 
 
+def dependency_sustained_shift_scores(
+    series,
+    dependencies,
+    *,
+    onset,
+    window=600,
+    horizon=600,
+    dep_weight=0.35,
+    min_score=0.0,
+    min_margin=0.0,
+    **policy,
+):
+    """Combine sustained-shift scoring with explicit source-bound call dependencies.
+
+    Each edge in ``dependencies`` is ``[caller, dependency]``. Anomalous callers
+    corroborate an anomalous downstream dependency (especially when the dependency
+    degrades no later than the caller). Cycles never amplify recursively and
+    healthy dependencies receive zero support. Returns empty dict on abstention.
+    """
+    if (
+        not finite(dep_weight) or not 0.0 <= dep_weight <= 2.0
+        or not finite(min_score) or min_score < 0.0
+        or not finite(min_margin) or not 0.0 <= min_margin <= 1.0
+    ):
+        raise ValueError("invalid dependency sustained-shift policy")
+    base = sustained_shift_scores(series, onset=onset, window=window, horizon=horizon, **policy)
+    if not isinstance(dependencies, list) or len(dependencies) > MAX_SERVICES * (MAX_SERVICES - 1):
+        raise ValueError("invalid dependency graph")
+    callers = {name: set() for name in series}
+    callees = {name: set() for name in series}
+    for edge in dependencies:
+        if (
+            not isinstance(edge, list) or len(edge) != 2
+            or any(not isinstance(name, str) or name not in series for name in edge)
+        ):
+            raise ValueError("unknown dependency endpoint")
+        caller, dependency = edge
+        if caller == dependency or caller in callers[dependency]:
+            raise ValueError("duplicate or self dependency")
+        callers[dependency].add(caller)
+        callees[caller].add(dependency)
+    if not base:
+        return {}
+    peak = max(score for score, _ in base.values())
+    if peak < min_score or peak <= 0.0:
+        return {}
+    adjusted = {}
+    for name, (score, first_idx) in base.items():
+        support = 0.0
+        if callers[name]:
+            corroborations = [
+                (base[caller][0] / peak) * (1.0 if first_idx <= base[caller][1] + 2 else 0.75)
+                for caller in callers[name]
+                if caller in base
+            ]
+            if corroborations:
+                # Bounded multi-caller corroboration (capped at 1.5x max single caller)
+                support = min(1.5, max(corroborations) + 0.2 * (len(corroborations) - 1))
+        downstream_penalty = 0.0
+        if callees[name]:
+            explained = [
+                (base[dep][0] / peak) * (1.0 if base[dep][1] <= first_idx + 2 else 0.5)
+                for dep in callees[name]
+                if dep in base
+            ]
+            if explained:
+                downstream_penalty = 0.25 * dep_weight * max(explained)
+        adj_score = max(1e-9, (score / peak) + dep_weight * support - downstream_penalty)
+        adjusted[name] = (adj_score, first_idx)
+    if min_margin > 0.0 and len(adjusted) >= 2:
+        ordered = sorted(adjusted, key=lambda n: (-adjusted[n][0], adjusted[n][1], n))
+        s0, s1 = adjusted[ordered[0]][0], adjusted[ordered[1]][0]
+        if s0 <= 0.0 or (s0 - s1) / s0 < min_margin:
+            return {}
+    return adjusted
+
+
+def rank_dependency_sustained_shift_services(series, dependencies, **options):
+    ranked = dependency_sustained_shift_scores(series, dependencies, **options)
+    return sorted(ranked, key=lambda name: (-ranked[name][0], ranked[name][1], name))
+
+
 def rank_metrics(oracle, predictions):
     """Exact case coverage, one independently supplied root service per case."""
     if (not isinstance(oracle, dict) or not isinstance(predictions, dict)

@@ -3,7 +3,11 @@ import json
 
 import pytest
 
-from backend.evaluation.rcaeval_blind import rank_case, run
+from backend.evaluation.rcaeval_blind import (
+    extract_service_dependencies_from_traces,
+    rank_case,
+    run,
+)
 
 POLICY = {"window": 3, "horizon": 3, "persistence": 2,
           "threshold": 2.0, "relative_floor": 0.01, "floor": 0.1}
@@ -94,3 +98,54 @@ def test_sustained_shift_standard_window_handles_isolated_nan_without_zero_fill(
     entry = json.loads(out.read_text().strip())
     assert entry["model"] == "opsblaze-sustained-shift"
     assert entry["ranks"] == ["db_cpu"]
+
+
+def test_dependency_sustained_shift_uses_source_bound_traces_and_abstains(tmp_path):
+    traces = (
+        b"time,traceID,spanID,serviceName,methodName,operationName,startTimeMillis,startTime,duration,statusCode,parentSpanID\n"
+        b"1,t1,s1,front-end,GET,op,1000,1000,50,200,\n"
+        b"2,t1,s2,carts-db,query,op,1001,1001,40,500,s1\n"
+    )
+    assert extract_service_dependencies_from_traces(traces, ["front-end", "carts-db", "orders"]) == [
+        ["front-end", "carts-db"],
+    ]
+    rows = ["time,front-end_latency,carts-db_cpu,orders_cpu"]
+    for t in range(12):
+        fe = "10.0" if t < 6 else "25.0"
+        db = "10.0" if t < 6 else "22.0"
+        orders = "10.0"
+        rows.append(f"{t},{fe},{db},{orders}")
+    raw = ("\n".join(rows) + "\n").encode()
+    task = {
+        "schema_version": 1, "case_id": "dep-0001", "dataset": "fixture",
+        "inject_time": 6, "standard_window": {"start": 0, "end": 11},
+        "files": {"metrics": "metrics.csv", "traces": "traces.csv"},
+        "candidate_services": ["front-end", "carts-db", "orders"],
+        "candidate_indicators": ["front-end_latency", "carts-db_cpu", "orders_cpu"],
+    }
+    policy = {
+        "strategy": "dependency_sustained_shift", "window_mode": "standard",
+        "window": 6, "horizon": 6, "persistence": 3,
+        "threshold": 3.5, "relative_floor": 0.05, "floor": 1e-6,
+        "early_weight": 0.80, "early_horizon": 30, "dep_weight": 0.35,
+    }
+    ranks, cov = rank_case(task, raw, policy, traces_raw=traces)
+    assert ranks[0] == "carts-db_cpu"
+    assert cov["trace_edges"] == 1
+    # High min_score enforces fail-closed abstention -> zero unsupported conclusions.
+    abs_ranks, _ = rank_case(task, raw, {**policy, "min_score": 1e6}, traces_raw=traces)
+    assert abs_ranks == []
+    root = tmp_path / "dep"
+    case = root / "cases" / "dep-0001"
+    case.mkdir(parents=True)
+    (case / "task.json").write_text(json.dumps(task), encoding="utf-8")
+    (case / "metrics.csv").write_bytes(raw)
+    (case / "traces.csv").write_bytes(traces)
+    manifest = {"schema_version": 1, "dataset": "fixture", "n_cases": 1, "case_ids": ["dep-0001"]}
+    mraw = json.dumps(manifest).encode()
+    (root / "manifest.json").write_bytes(mraw)
+    out = tmp_path / "dep-pred.jsonl"
+    run(root, out, hashlib.sha256(mraw).hexdigest(), policy)
+    pred = json.loads(out.read_text().strip())
+    assert pred["model"] == "opsblaze-dep-sustained-shift"
+    assert pred["ranks"][0] == "carts-db_cpu"
