@@ -12,16 +12,21 @@ permissions:
 
 jobs:
   rank-regressions:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
-      CANDIDATE_SHA: 073fb5c888f188fdf3223ba0618e52535f4276f4
+      CANDIDATE_SHA: e7be53b1f8e8ac83bb2545e0546c167378ee677d
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           ref: ${{ env.CANDIDATE_SHA }}
           persist-credentials: false
       - name: Verify candidate source
+        shell: bash
         run: test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
@@ -30,13 +35,14 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: python -m pip install -e ".[dev]"
       - name: Focused ranking regressions
+        shell: bash
         run: |
           mkdir -p ci-artifacts
           ruff check backend/evaluation/telemetry_benchmark.py backend/evaluation/benchmark_runner.py tests/test_temporal_ranking.py --select F,W,B023,ISC004
-          python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$CANDIDATE_SHA" --junitxml=ci-artifacts/rca.xml tests/test_telemetry_benchmark.py tests/test_dependency_ranking.py tests/test_benchmark_runner.py tests/test_temporal_ranking.py
+          python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$CANDIDATE_SHA" --junitxml=ci-artifacts/rca.xml tests/test_telemetry_benchmark.py tests/test_dependency_ranking.py tests/test_benchmark_runner.py tests/test_temporal_ranking.py tests/test_alert_triage.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: rca-candidate-test-evidence
+          name: rca-candidate-test-evidence-${{ matrix.os }}
           path: ci-artifacts/
           retention-days: 14
