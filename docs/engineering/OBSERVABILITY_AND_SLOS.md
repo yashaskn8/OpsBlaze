@@ -1,0 +1,30 @@
+# Observability Overhead & Proposed Service-Level Objectives
+
+## 1. OpenTelemetry Instrumentation Audit & Latency Measurement
+
+Measured end-to-end span overhead across `admit_incident`, `opsblaze.outbox.deliver`, and `opsblaze.incident.project` (`backend/telemetry.py` + `backend/services.py`) over `60` iterations per configuration using SQLite + in-memory `SimpleSpanProcessor` (`InMemorySpanExporter`, synchronous export worst case):
+
+| Configuration | Iterations | Mean Total Latency | p95 Total Latency | Spans Emitted | Emitted Span Names |
+|---|---:|---:|---:|---:|---|
+| Tracing disabled (`otel_traces_endpoint=""`) | 60 | `7.951 ms` | `8.750 ms` | 0 | `[]` |
+| Tracing enabled (`SimpleSpanProcessor`, 100% sampled in-memory) | 60 | `9.768 ms` | `11.091 ms` | 180 (`3/incident`) | `opsblaze.incident.admit`, `opsblaze.outbox.deliver`, `opsblaze.incident.project` |
+
+- **Measured synchronous in-memory overhead**: **`+1.817 ms`** mean (`+22.85%`) across a 3-span incident trace; when tracing is disabled (`otel_traces_endpoint=""`, the default), zero spans are created or exported.
+- **Privacy enforcement**: [backend/telemetry.py](../../backend/telemetry.py) exports only allowlisted IDs (`incident_id`, `event_id`) and scheduling metrics with `record_exception=False` and `set_status_on_exception=False`.
+
+## 2. Measured Queue Health Query Consolidation (`backend/operations.py`)
+
+Consolidated `queue_health()` from **13 separate SQL scalar queries into 4 single-pass conditional aggregates** (preserving exact `OFFSET` nearest-rank `p95` queries and `100.00%` statement/branch test coverage across `77/77` statements and `10/10` branches).
+
+## 3. Proposed Single-Host Engineering Target SLOs (Uncertified Development Targets)
+
+The values below are **proposed engineering targets grounded in Stage 3–4 single-host PostgreSQL 16 + Temporal measurements**. Multi-host production SLOs remain uncertified pending independent `G3` infrastructure evidence.
+
+| SLI | Measured Stage 3/4 Value | Proposed Target SLO | Window / Scope |
+|---|---|---|---|
+| `POST /v1/incidents` admission latency (`p95`) | `364.98 ms` (`conc=20`, tuned pool) / `16.67 ms` (`conc=1`) | `<= 400 ms` at `c <= 20` | Rolling 10-wave native PG16 burst |
+| `GET /v1/incidents/{id}` snapshot read latency (`p95`) | `13.38 ms` (tuned pool) / `77.26 ms` (default pool) | `<= 50 ms` (with `db_pool_size >= 20`) | Rolling read requests under load |
+| Sustained healthy investigation handoff throughput | `128.76 incidents/min` (tuned pool) | `>= 120 incidents/min` | Single-host PG16 + Temporal dev server |
+| Outbox -> Temporal handoff error rate (non-overload) | `0.00%` (`0 / 200` errors) | `< 0.1%` HTTP 5xx | Excludes intentional `429` overload |
+| Logical backup/restore sentinel data loss (`RPO`) | `0` lost sentinels (`2,610 ms` quiesced window bound) | `0` committed sentinel loss | Quiesced single-host `pg_dump` drill |
+| Worker crash failover completion (`RTO`) | `10.728 s` (live kill + restart of `5` incidents) | `<= 30 s` | Single-host replacement worker restart |

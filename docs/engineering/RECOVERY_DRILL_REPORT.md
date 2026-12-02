@@ -32,3 +32,15 @@ The paired single-host drill at `01afb3656d7acec8ad096fd1bf9130e07e79538d` passe
 The candidate CI drill records elapsed monotonic time from creation of the restore destination through validation of the restored PostgreSQL records, Temporal history and dispatcher reconciliation. It also records how many verified sentinel records were lost. That count measures this quiesced synthetic snapshot. Time-based RPO under active writes and recovery on an independent host require separate measurements.
 
 The drill uses a quiesced single-host snapshot window and synthetic data. Continue to require independent evidence of physical multi-host availability, network partition recovery, RPO, RTO and failover for G3.
+
+
+## 4. Stage 4 Paired PG16 + Temporal Restore & Live Worker Crash Failover Drills (`ab20cdf`)
+
+1. **Paired PG16 + Temporal Cold Restore Drill (`scripts/pg_restore_smoke.py verify`, `.venv/opsblaze-native/stage4-dr-drill.json`)**:
+   - **Result**: `PASS` (`0061_incident_coordination`, `production_certified: false`).
+   - **Measured RTO (`recovery_elapsed_ms`)**: **`4,844 ms`** (~`4.84 s` across `pg_restore --no-owner --no-acl`, `scripts/projector_grants.sql`, Temporal SQLite copy, and full invariant verification).
+   - **Measured RPO upper bound (`recovery_point_age_upper_bound_ms`)**: **`2,610 ms`**, `loss_of_verified_sentinels = 0`, `rls_tables_preserved = 7`, `outbox_rls_policies_preserved = 2`.
+2. **Live Dispatcher + Incident Worker Hard-Kill Failover Drill**:
+   - Admitted 2 incidents until started in Temporal, hard-killed (`SIGKILL` / `TerminateProcess`) both `dispatcher` and `incident_worker`, admitted 3 more incidents while workers were down, and spawned replacement workers.
+   - **Outcome**: All **5 / 5** incidents reached `NEEDS_REVIEW` cleanly with **`failover_rto_seconds = 10.728 s`**, **`rpo_data_loss_incidents = 0`**, **`duplicate_executions = 0`**, and **`undelivered_start_intents = 0`**.
+   - **G3 Boundary**: Single-host synthetic drills do not certify multi-host HA (`G3`).

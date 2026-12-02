@@ -95,7 +95,7 @@ jobs:
           cp "$tasks/manifest.json" public-evidence/manifest.json
           chmod -R a-w "$tasks"
           "$py" -m backend.evaluation.rcaeval_blind --tasks "$tasks" --manifest-sha256 "$pin" --output public-evidence/temporal.jsonl --window 60 --horizon 30 --persistence 3 --threshold 6 --relative-floor 0.01 --floor 0.000001
-          "$py" -m backend.evaluation.rcaeval_blind --tasks "$tasks" --manifest-sha256 "$pin" --output public-evidence/sustained-shift.jsonl --strategy sustained_shift --window-mode standard --persistence 5 --threshold 3.5 --relative-floor 0.05 --floor 0.000001 --early-weight 0.45 --early-horizon 60
+          "$py" -m backend.evaluation.rcaeval_blind --tasks "$tasks" --manifest-sha256 "$pin" --output public-evidence/sustained-shift.jsonl --strategy sustained_shift --window-mode standard --window 60 --horizon 30 --persistence 5 --threshold 3.5 --relative-floor 0.05 --floor 0.000001 --early-weight 0.45 --early-horizon 60
           "$py" rcaeval-upstream/docs/examples/baro_agent.py "$tasks" public-evidence/baro.jsonl
           "$py" -m RCAEval.agent evaluate --tasks "$tasks" --predictions public-evidence/temporal.jsonl --report-chance --per-case-out public-evidence/temporal-cases.jsonl --json-out public-evidence/temporal-summary.json
           "$py" -m RCAEval.agent evaluate --tasks "$tasks" --predictions public-evidence/sustained-shift.jsonl --report-chance --per-case-out public-evidence/sustained-shift-cases.jsonl --json-out public-evidence/sustained-shift-summary.json

@@ -1312,6 +1312,71 @@
         "secrets_scan": "Checked 490 tracked paths, 0 findings",
         "security_redteam_auth_unit_tests": "294 passed (4 Windows symlink privilege/O_NOFOLLOW exclusions in test_external_adapter_qualification.py)"
       }
+    },
+    {
+      "id": "stage5-quality-frontend-ci",
+      "stage": "Stage 5 Branch Coverage, Mutation Testing, Ruff Cleanup, Frontend Chunking & CI",
+      "status": "ACCEPTED",
+      "coverage": {
+        "combined_pct": 79.77,
+        "statement_pct": 82.68,
+        "branch_pct": 71.25,
+        "covered_lines": 10977,
+        "num_statements": 13277,
+        "covered_branches": 3225,
+        "num_branches": 4526,
+        "pytest_suite_result": "1562 passed, 62 deselected, 5 expected Windows O_NOFOLLOW failures in test_external_adapter_qualification.py",
+        "critical_modules_pct": {
+          "backend/operations.py": 100.0,
+          "backend/evaluation/ml_quality.py": 98.23,
+          "backend/workers/dispatcher.py": 95.27,
+          "backend/workers/outbox.py": 94.94,
+          "backend/security/revocation.py": 94.52,
+          "backend/workers/lineage_rebuild.py": 94.12,
+          "backend/plans.py": 90.91,
+          "backend/evaluation/telemetry_benchmark.py": 90.52,
+          "backend/services.py": 88.74,
+          "backend/workflows/incident.py": 85.9,
+          "backend/alert_triage.py": 82.56
+        }
+      },
+      "mutation_testing": {
+        "total_mutants": 24,
+        "killed": 24,
+        "survived": 0,
+        "mutation_score": 1.0
+      },
+      "ruff_cleanup": {
+        "style_backlog_before": 1073,
+        "style_backlog_after": 519,
+        "correctness_errors": 0,
+        "lint_imports": "6 kept, 0 broken"
+      },
+      "frontend_build": {
+        "before_monolithic_js_kb": 480.46,
+        "before_monolithic_gzip_kb": 137.73,
+        "after_index_js_kb": 186.62,
+        "after_index_gzip_kb": 50.81,
+        "after_vendor_react_js_kb": 223.08,
+        "after_vendor_react_gzip_kb": 69.17,
+        "after_vendor_oidc_js_kb": 69.13,
+        "after_vendor_oidc_gzip_kb": 17.67,
+        "node_tests": "59 pass, 0 fail",
+        "depcruise": "0 violations (34 modules, 79 dependencies)",
+        "packaged_accessibility": "PASS across 320px-1920px and 12 workspaces, 0 serious/critical axe violations"
+      },
+      "verified_ci_runs": {
+        "commit_541e14c": [
+          46880481030,
+          46880480941,
+          46880480781
+        ],
+        "commit_ab20cdf": [
+          46881455100,
+          46881455079,
+          46881454920
+        ]
+      }
     }
   ]
 }

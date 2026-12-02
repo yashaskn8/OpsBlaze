@@ -125,3 +125,10 @@ Community decision remains **pending qualification**. Enterprise decision remain
 
 - **Local Automatable Software Completeness**: **`VERIFIED` / `154 VERIFIED`, `2 PARTIAL` (`P2-08` manual AT, `E4-07` external G4 efficacy), `20 EXTERNALLY BLOCKED`** (`176` total in [docs/requirements-audit.json](../requirements-audit.json)).
 - **Production Release Decision**: **`BLOCKED`** — Simulator-only controls, local development tokens, and non-promotable evaluation gates remain strictly enforced until externally witnessed G1–G6 evidence is supplied.
+
+
+### Stages 1–5 Engineering Qualification Update (`b599185` -> `2c3a0b7`)
+
+- Verified engineering improvements across RCA ranking (`re1-ob` Service AC@1 `0.728 -> 0.928`), native PG16 + Temporal throughput (`104.89 -> 128.76 incidents/min` with tuned pool/slots), probability calibration & selective risk metrics, deterministic alert storm deduplication (`99.4%` noise reduction, `100%` critical recall), paired PG16+Temporal DR (`4,844 ms` RTO) and worker failover (`10.728 s` RTO, `0` duplicates), critical-path coverage + `24/24` mutation testing, Ruff style hygiene (`1,073 -> 519`), and Vite vendor chunk splitting (`480.46 -> 186.62 kB` app JS).
+- See [Engineering Qualification Summary](ENGINEERING_QUALIFICATION_SUMMARY.md) and [Optimization Ledger](OPTIMIZATION_LEDGER.json) for full metrics.
+- All formal Community C1–C6 and Enterprise `G1–G6` external release boundaries remain intact and un-bypassed.
