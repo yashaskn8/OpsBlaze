@@ -2,13 +2,13 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID, uuid4
 
 import pytest
+from sqlalchemy import delete
 
 from backend.incident_command import incident_register
 from backend.models import Incident
 
 
-async def exercise_register(sessions):
-    tenant = "paging-" + uuid4().hex[:16]
+async def exercise_register(sessions, tenant):
     cutoff = datetime(2026, 12, 1, tzinfo=timezone.utc)
 
     def row(number, created, scope):
@@ -51,7 +51,7 @@ async def exercise_register(sessions):
 
 @pytest.mark.asyncio
 async def test_incident_register_pages_past_fifty_and_holds_admission_boundary(sessions_fixture):
-    await exercise_register(sessions_fixture)
+    await exercise_register(sessions_fixture, "paging-sqlite")
 
 
 @pytest.mark.asyncio
@@ -72,4 +72,10 @@ async def test_server_generated_timestamps_do_not_repeat_boundary_record(session
 @pytest.mark.pg_e2e
 @pytest.mark.asyncio
 async def test_native_incident_register_pages_past_fifty_and_holds_admission_boundary(native_sessions_fixture):
-    await exercise_register(native_sessions_fixture)
+    tenant = "paging-" + uuid4().hex[:16]
+    try:
+        await exercise_register(native_sessions_fixture, tenant)
+    finally:
+        # The native suite shares a database and admission capacity across tenants.
+        async with native_sessions_fixture.begin() as session:
+            await session.execute(delete(Incident).where(Incident.tenant_id.in_((tenant, tenant + "-other"))))

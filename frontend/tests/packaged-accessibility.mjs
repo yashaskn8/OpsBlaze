@@ -290,9 +290,12 @@ try {
         const incidentRegister = page.getByRole("region", { name: "Incident register", exact: true });
         await page.getByLabel("Status", { exact: true }).selectOption("ALL");
         await page.getByLabel("Search incidents").fill(target);
+        // The existing row can also appear before the debounced search returns.
+        await page.getByText(/^1 records on this page · \d+ tenant incidents$/).waitFor();
         const row = incidentRegister.getByRole("button", { name: new RegExp(target) });
         await row.focus();
         const widthBefore = await incidentRegister.evaluate(el => el.getBoundingClientRect().width);
+        assert.ok(widthBefore > 0);
         await row.press("Enter");
         await drawer.waitFor();
         assert.equal(await page.locator(".incident-command .overview-table").evaluate(el => el.getBoundingClientRect().width), widthBefore);
@@ -328,14 +331,16 @@ try {
         await page.getByRole("region", { name: "Procedure detail" }).getByText("Independent approval", { exact: true }).waitFor();
       }
       if (width === 1280 && link === "Audit Logs") {
-        const search = page.getByLabel("Search loaded audit records");
+        const search = page.getByLabel("Search audit records");
         const audit = page.getByRole("region", { name: "Audit records", exact: true });
         const first = audit.getByRole("button").first();
         await first.waitFor();
         await first.press("Enter");
-        await page.getByRole("region", { name: "Audit event details" }).getByRole("link", { name: "Open incident trace" }).waitFor();
+        const details = page.getByRole("region", { name: "Audit event details" });
+        await details.getByRole("link", { name: "Open incident trace" }).waitFor();
+        await details.getByText("Unknown", { exact: true }).waitFor();
         await search.fill("no-fixture-matches");
-        await page.getByText("No loaded audit records match this search.").waitFor();
+        await page.getByText("No audit records match this search.").waitFor();
         await search.fill("");
       }
       if (width === 1280 && link === "Settings") {
@@ -391,6 +396,22 @@ try {
   }
   assert.deepEqual(await identity(), firstPage);
   console.log("Incident register: 55 persisted fixtures across five server pages, including backward navigation");
+  await sectionNavigation.getByRole("link", { name: "Audit Logs", exact: true }).press("Enter");
+  const auditTable = page.getByRole("region", { name: "Audit records", exact: true });
+  const auditNavigation = page.getByRole("navigation", { name: "Audit record pages" });
+  const auditRecords = [];
+  for (let number=1; number<=5; number++) {
+    if (number>1) await auditNavigation.getByRole("button", { name: "Next page", exact: true }).press("Enter");
+    await auditNavigation.getByText(`Page ${number}`, { exact: true }).waitFor();
+    await auditTable.getByRole("button").first().waitFor();
+    auditRecords.push(...await auditTable.getByRole("button").allTextContents());
+  }
+  assert.equal(auditRecords.length, 55);
+  assert.equal(new Set(auditRecords).size, 55);
+  assert.ok(await auditNavigation.getByRole("button", { name: "Next page", exact: true }).isDisabled());
+  await page.getByLabel("Search audit records").fill("no-existing-events");
+  await page.getByText("No audit records match this search.").waitFor();
+  console.log("Audit log: 55 persisted events across five server pages, with search reset");
   assert.deepEqual(diagnostics.pageErrors, [], "packaged workbench page errors");
 } finally {
   await browser?.close();
