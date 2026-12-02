@@ -68,20 +68,16 @@ async def select_route(
             if existing is not None:
                 return existing
 
-            assignment = await session.get(
-                PolicyAssignment, (tenant_id, incident_id)
-            )
-            target = await session.get(
-                SimulatorTarget, (tenant_id, incident.target_id)
-            )
-            unresolved_on_target = int((await session.scalar(
-                select(func.count(EffectReceipt.id)).where(
+            unresolved_sq = (
+                select(func.count(EffectReceipt.id))
+                .where(
                     EffectReceipt.tenant_id == tenant_id,
                     EffectReceipt.target_id == incident.target_id,
                     EffectReceipt.state.in_(UNRESOLVED_EFFECT_STATES),
                 )
-            )) or 0)
-            disputed_on_target = int((await session.scalar(
+                .scalar_subquery()
+            )
+            disputed_sq = (
                 select(func.count(OutcomeRevision.id))
                 .join(Incident, Incident.id == OutcomeRevision.incident_id)
                 .where(
@@ -90,13 +86,42 @@ async def select_route(
                     Incident.target_id == incident.target_id,
                     OutcomeRevision.label == "DISPUTED",
                 )
-            )) or 0)
-            latest_ev = await session.scalar(
-                select(Evidence)
+                .scalar_subquery()
+            )
+            latest_ev_sq = (
+                select(Evidence.id)
                 .where(Evidence.tenant_id == tenant_id, Evidence.incident_id == incident_id)
                 .order_by(Evidence.captured_at.desc(), Evidence.id.desc())
                 .limit(1)
+                .scalar_subquery()
             )
+            ctx_row = (
+                await session.execute(
+                    select(
+                        PolicyAssignment,
+                        SimulatorTarget,
+                        unresolved_sq,
+                        disputed_sq,
+                        latest_ev_sq,
+                    )
+                    .select_from(Incident)
+                    .outerjoin(
+                        PolicyAssignment,
+                        (PolicyAssignment.tenant_id == Incident.tenant_id)
+                        & (PolicyAssignment.incident_id == Incident.id),
+                    )
+                    .outerjoin(
+                        SimulatorTarget,
+                        (SimulatorTarget.tenant_id == Incident.tenant_id)
+                        & (SimulatorTarget.target_id == Incident.target_id),
+                    )
+                    .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
+                )
+            ).one()
+            assignment, target, unresolved_raw, disputed_raw, latest_ev_id = ctx_row
+            unresolved_on_target = int(unresolved_raw or 0)
+            disputed_on_target = int(disputed_raw or 0)
+            latest_ev = await session.get(Evidence, latest_ev_id) if latest_ev_id is not None else None
             source_freshness = (
                 classify_evidence_freshness(latest_ev) if latest_ev is not None else "NONE"
             )

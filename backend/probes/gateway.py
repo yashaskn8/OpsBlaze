@@ -514,7 +514,6 @@ async def invoke_probe(
                         expires_at=observed + timedelta(seconds=300),
                     )
                     session.add(cap)
-                    await session.flush()
 
                 # Enforce capability revocation, expiry, call cap, and per-tool minute rate.
                 if (

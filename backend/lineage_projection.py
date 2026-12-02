@@ -63,6 +63,8 @@ def source_query(kind, tenant_id, incident_id):
 async def replace_record_edges(
     session: AsyncSession, tenant_id: str, incident_id: UUID,
     kind: str, source,
+    *,
+    is_new: bool = False,
 ) -> None:
     """Caller owns the transaction; source must be flushed and new or locked."""
     if kind not in SOURCE_MODELS or not isinstance(source, SOURCE_MODELS[kind]):
@@ -71,11 +73,17 @@ async def replace_record_edges(
         Incident.id == incident_id, Incident.tenant_id == tenant_id,
     )) is None:
         raise ValueError("invalid causal projection scope")
-    model = SOURCE_MODELS[kind]
-    if await session.scalar(source_query(kind, tenant_id, incident_id).where(
-        model.id == source.id,
-    )) is None:
-        raise ValueError("invalid causal projection source scope")
+    if is_new:
+        if getattr(source, "incident_id", None) != incident_id or (
+            kind != "hypothesis" and getattr(source, "tenant_id", None) != tenant_id
+        ):
+            raise ValueError("invalid causal projection source scope")
+    else:
+        model = SOURCE_MODELS[kind]
+        if await session.scalar(source_query(kind, tenant_id, incident_id).where(
+            model.id == source.id,
+        )) is None:
+            raise ValueError("invalid causal projection source scope")
     if kind == "effect":
         plan = await session.scalar(select(IncidentPlan).where(
             IncidentPlan.tenant_id == tenant_id, IncidentPlan.incident_id == incident_id,
@@ -98,10 +106,13 @@ async def replace_record_edges(
             target.incident_id == incident_id,
         ))).all() if ids else []
         links = [(target_kind, target_id, relation) for target_id in known]
-    current = (await session.scalars(select(LineageEdge).where(
-        LineageEdge.tenant_id == tenant_id, LineageEdge.incident_id == incident_id,
-        LineageEdge.from_type == kind, LineageEdge.from_id == source.id,
-    ))).all()
+    if is_new:
+        current = []
+    else:
+        current = (await session.scalars(select(LineageEdge).where(
+            LineageEdge.tenant_id == tenant_id, LineageEdge.incident_id == incident_id,
+            LineageEdge.from_type == kind, LineageEdge.from_id == source.id,
+        ))).all()
     expected = set(links)
     for edge in current:
         key = (edge.to_type, edge.to_id, edge.relation)
@@ -121,11 +132,13 @@ async def replace_record_edges(
 async def replace_evidence_edges(
     session: AsyncSession, tenant_id: str, incident_id: UUID,
     kind: str, source: HypothesisStep | IncidentPlan,
+    *,
+    is_new: bool = False,
 ) -> None:
     """Compatibility entrypoint for existing evidence writers."""
     if kind not in {"hypothesis", "plan"}:
         raise ValueError("invalid evidence projection source")
-    await replace_record_edges(session, tenant_id, incident_id, kind, source)
+    await replace_record_edges(session, tenant_id, incident_id, kind, source, is_new=is_new)
 
 
 async def rebuild_evidence_page(

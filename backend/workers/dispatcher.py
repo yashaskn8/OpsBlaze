@@ -31,6 +31,7 @@ from backend.workflows.incident import IncidentWorkflow, ManualInvestigationWork
 
 log = logging.getLogger(__name__)
 DELIVERY_TIMEOUT_SECONDS = 5
+MAX_CONCURRENT_DISPATCHES = 8
 
 
 def workflow_id(tenant_id: str, incident_id: UUID) -> str:
@@ -187,7 +188,13 @@ async def dispatch_batch(
         )
         return 0
     if intents:
-        await asyncio.gather(*(_deliver_and_ack(client, sessions, intent) for intent in intents))
+        sem = asyncio.Semaphore(MAX_CONCURRENT_DISPATCHES)
+
+        async def _bounded_deliver(intent: Claim) -> None:
+            async with sem:
+                await _deliver_and_ack(client, sessions, intent)
+
+        await asyncio.gather(*(_bounded_deliver(intent) for intent in intents))
     return len(intents)
 
 

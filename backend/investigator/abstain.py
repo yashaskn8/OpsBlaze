@@ -247,8 +247,8 @@ async def accepted_snapshot_is_still_safe(
     )
 
 
-async def assess_decision(
-    sessions: async_sessionmaker[AsyncSession],
+async def assess_decision_in_session(
+    session: AsyncSession,
     tenant_id: str, incident_id: UUID,
     step_no: int, evidence_ids: list[str],
     *, handoff_reason: Literal[
@@ -263,144 +263,157 @@ async def assess_decision(
         raise ValueError("invalid assessment handoff reason")
     canonical = json.dumps(evidence_ids, separators=(",", ":"), sort_keys=False)
     digest = hashlib.sha256(canonical.encode()).hexdigest()
+    incident = await session.scalar(
+        select(Incident).where(
+            Incident.tenant_id == tenant_id,
+            Incident.id == incident_id,
+        ).with_for_update()
+    )
+    if incident is None:
+        return None
+    existing = await session.scalar(
+        select(DecisionAssessment).where(
+            DecisionAssessment.incident_id == incident_id,
+            DecisionAssessment.step_no == step_no,
+        )
+    )
+    if existing is not None:
+        # An old positive decision is never reusable for a new snapshot.
+        # Keep the durable assessment immutable; the caller must abstain.
+        if existing.evidence_digest != digest:
+            return None
+        if existing.outcome == "PROPOSED" and (
+            handoff_reason is not None or not await accepted_snapshot_is_still_safe(
+                session, incident, tenant_id, evidence_ids,
+            )
+        ):
+            return None
+        return existing
 
-    async with sessions() as session:
-        async with session.begin():
-            incident = await session.scalar(
-                select(Incident).where(
-                    Incident.tenant_id == tenant_id,
-                    Incident.id == incident_id,
-                ).with_for_update()
-            )
-            if incident is None:
-                return None
-            existing = await session.scalar(
-                select(DecisionAssessment).where(
-                    DecisionAssessment.incident_id == incident_id,
-                    DecisionAssessment.step_no == step_no,
-                )
-            )
-            if existing is not None:
-                # An old positive decision is never reusable for a new snapshot.
-                # Keep the durable assessment immutable; the caller must abstain.
-                if existing.evidence_digest != digest:
-                    return None
-                if existing.outcome == "PROPOSED" and (
-                    handoff_reason is not None or not await accepted_snapshot_is_still_safe(
-                        session, incident, tenant_id, evidence_ids,
+    reason = "ACCEPTED"
+    if handoff_reason is not None:
+        reason = handoff_reason
+        if (
+            handoff_reason == "TOOL_BLOCKED"
+            and step_no == incident.probe_used + 1
+            and incident.probe_used >= get_settings().max_probe_calls_per_incident
+        ):
+            reason = "BUDGET_EXHAUSTED"
+    elif len(evidence_ids) != 2 or len(set(evidence_ids)) != 2:
+        reason = "MISSING_EVIDENCE"
+    elif incident.probe_used > get_settings().max_probe_calls_per_incident:
+        reason = "BUDGET_EXHAUSTED"
+    else:
+        probes = (await session.scalars(
+            select(ProbeCall).where(
+                ProbeCall.incident_id == incident_id,
+                ProbeCall.outcome == "DENIED",
+            ).limit(1)
+        )).first()
+        if probes is not None:
+            reason = "TOOL_BLOCKED"
+        else:
+            try:
+                refs = [UUID(value) for value in evidence_ids]
+            except (ValueError, TypeError):
+                reason = "INVALID_REFERENCE"
+            else:
+                evidence = (await session.scalars(
+                    select(Evidence).where(
+                        Evidence.tenant_id == tenant_id,
+                        Evidence.incident_id == incident_id,
+                        Evidence.id.in_(refs),
+                    )
+                )).all()
+                sources = {row.source for row in evidence}
+                now = datetime.now(UTC)
+                if (
+                    len(evidence) == 2
+                    and any(
+                        row.validity == "EXPIRED"
+                        or (row.expires_at is not None and utc(row.expires_at) <= now)
+                        for row in evidence
                     )
                 ):
-                    return None
-                return existing
-
-            reason = "ACCEPTED"
-            if handoff_reason is not None:
-                reason = handoff_reason
-                if (
-                    handoff_reason == "TOOL_BLOCKED"
-                    and step_no == incident.probe_used + 1
-                    and incident.probe_used >= get_settings().max_probe_calls_per_incident
+                    reason = "EXPIRED_EVIDENCE"
+                elif (
+                    len(evidence) != 2
+                    or sources != {"simulator.health", "simulator.version"}
+                    or any(
+                        row.validity != "VALID"
+                        or row.source_version != "simulator-v1"
+                        or row.classification != "INTERNAL"
+                        for row in evidence
+                    )
                 ):
-                    reason = "BUDGET_EXHAUSTED"
-            elif len(evidence_ids) != 2 or len(set(evidence_ids)) != 2:
-                reason = "MISSING_EVIDENCE"
-            elif incident.probe_used > get_settings().max_probe_calls_per_incident:
-                reason = "BUDGET_EXHAUSTED"
-            else:
-                probes = (await session.scalars(
-                    select(ProbeCall).where(
-                        ProbeCall.incident_id == incident_id,
-                        ProbeCall.outcome == "DENIED",
-                    ).limit(1)
-                )).first()
-                if probes is not None:
-                    reason = "TOOL_BLOCKED"
+                    reason = "INVALID_EVIDENCE"
+                elif any(
+                    hashlib.sha256(row.redacted_excerpt.encode()).hexdigest()
+                    != row.sha256
+                    for row in evidence
+                ):
+                    reason = "HASH_MISMATCH"
+                elif any(
+                    not timedelta(0)
+                    <= datetime.now(UTC) - utc(row.observed_at)
+                    <= timedelta(minutes=5)
+                    for row in evidence
+                ):
+                    reason = "STALE_EVIDENCE"
+                elif not await evidence_links_intact(
+                    session, incident_id, refs
+                ):
+                    reason = "UNLINKED_EVIDENCE"
                 else:
-                    try:
-                        refs = [UUID(value) for value in evidence_ids]
-                    except (ValueError, TypeError):
-                        reason = "INVALID_REFERENCE"
+                    target = await session.get(
+                        SimulatorTarget, (tenant_id, incident.target_id)
+                    )
+                    versions = {row.target_version for row in evidence}
+                    if (
+                        target is None or len(versions) != 1
+                        or target.version not in versions
+                        or any(row.target_id != incident.target_id for row in evidence)
+                    ):
+                        reason = "VERSION_CHANGED"
+                    elif target.healthy:
+                        reason = "TARGET_ALREADY_HEALTHY"
                     else:
-                        evidence = (await session.scalars(
-                            select(Evidence).where(
-                                Evidence.tenant_id == tenant_id,
-                                Evidence.incident_id == incident_id,
-                                Evidence.id.in_(refs),
-                            )
-                        )).all()
-                        sources = {row.source for row in evidence}
-                        now = datetime.now(UTC)
+                        observations = {
+                            row.source: row.redacted_excerpt for row in evidence
+                        }
                         if (
-                            len(evidence) == 2
-                            and any(
-                                row.validity == "EXPIRED"
-                                or (row.expires_at is not None and utc(row.expires_at) <= now)
-                                for row in evidence
+                            observations["simulator.health"] != '{"healthy":false}'
+                            or observations["simulator.version"] != json.dumps(
+                                {"version": target.version},
+                                sort_keys=True, separators=(",", ":"),
                             )
                         ):
-                            reason = "EXPIRED_EVIDENCE"
-                        elif (
-                            len(evidence) != 2
-                            or sources != {"simulator.health", "simulator.version"}
-                            or any(
-                                row.validity != "VALID"
-                                or row.source_version != "simulator-v1"
-                                or row.classification != "INTERNAL"
-                                for row in evidence
-                            )
-                        ):
-                            reason = "INVALID_EVIDENCE"
-                        elif any(
-                            hashlib.sha256(row.redacted_excerpt.encode()).hexdigest()
-                            != row.sha256
-                            for row in evidence
-                        ):
-                            reason = "HASH_MISMATCH"
-                        elif any(
-                            not timedelta(0)
-                            <= datetime.now(UTC) - utc(row.observed_at)
-                            <= timedelta(minutes=5)
-                            for row in evidence
-                        ):
-                            reason = "STALE_EVIDENCE"
-                        elif not await evidence_links_intact(
-                            session, incident_id, refs
-                        ):
-                            reason = "UNLINKED_EVIDENCE"
-                        else:
-                            target = await session.get(
-                                SimulatorTarget, (tenant_id, incident.target_id)
-                            )
-                            versions = {row.target_version for row in evidence}
-                            if (
-                                target is None or len(versions) != 1
-                                or target.version not in versions
-                                or any(row.target_id != incident.target_id for row in evidence)
-                            ):
-                                reason = "VERSION_CHANGED"
-                            elif target.healthy:
-                                reason = "TARGET_ALREADY_HEALTHY"
-                            else:
-                                observations = {
-                                    row.source: row.redacted_excerpt for row in evidence
-                                }
-                                if (
-                                    observations["simulator.health"] != '{"healthy":false}'
-                                    or observations["simulator.version"] != json.dumps(
-                                        {"version": target.version},
-                                        sort_keys=True, separators=(",", ":"),
-                                    )
-                                ):
-                                    reason = "INVALID_OBSERVATION"
+                            reason = "INVALID_OBSERVATION"
 
-            assessment = DecisionAssessment(
-                id=uuid4(), tenant_id=tenant_id, incident_id=incident_id,
-                step_no=step_no, feature_version=FEATURE_VERSION,
-                threshold_version=THRESHOLD_VERSION,
-                evidence_digest=digest,
-                risk_score=0 if reason == "ACCEPTED" else 100,
-                reason=reason,
-                outcome="PROPOSED" if reason == "ACCEPTED" else "ABSTAINED",
+    assessment = DecisionAssessment(
+        id=uuid4(), tenant_id=tenant_id, incident_id=incident_id,
+        step_no=step_no, feature_version=FEATURE_VERSION,
+        threshold_version=THRESHOLD_VERSION,
+        evidence_digest=digest,
+        risk_score=0 if reason == "ACCEPTED" else 100,
+        reason=reason,
+        outcome="PROPOSED" if reason == "ACCEPTED" else "ABSTAINED",
+    )
+    session.add(assessment)
+    return assessment
+
+
+async def assess_decision(
+    sessions: async_sessionmaker[AsyncSession],
+    tenant_id: str, incident_id: UUID,
+    step_no: int, evidence_ids: list[str],
+    *, handoff_reason: Literal[
+        "TOOL_BLOCKED", "TOOL_UNAVAILABLE", "MODEL_UNCERTAINTY", "TARGET_ALREADY_HEALTHY",
+    ] | None = None,
+) -> DecisionAssessment | None:
+    async with sessions() as session:
+        async with session.begin():
+            return await assess_decision_in_session(
+                session, tenant_id, incident_id, step_no, evidence_ids,
+                handoff_reason=handoff_reason,
             )
-            session.add(assessment)
-        return assessment
