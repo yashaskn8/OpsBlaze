@@ -1,0 +1,42 @@
+name: Offline RCA candidate qualification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rca-candidate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rank-regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CANDIDATE_SHA: 073fb5c888f188fdf3223ba0618e52535f4276f4
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+      - name: Verify candidate source
+        run: test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[dev]"
+      - name: Focused ranking regressions
+        run: |
+          mkdir -p ci-artifacts
+          ruff check backend/evaluation/telemetry_benchmark.py backend/evaluation/benchmark_runner.py tests/test_temporal_ranking.py --select F,W,B023,ISC004
+          python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$CANDIDATE_SHA" --junitxml=ci-artifacts/rca.xml tests/test_telemetry_benchmark.py tests/test_dependency_ranking.py tests/test_benchmark_runner.py tests/test_temporal_ranking.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: rca-candidate-test-evidence
+          path: ci-artifacts/
+          retention-days: 14
