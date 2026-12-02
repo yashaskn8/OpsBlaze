@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.adapters.conformance import current_simulator_is_conformant
@@ -157,84 +158,87 @@ async def decide_plan(
     ttl = get_settings().approval_ttl_seconds
     if not 1 <= ttl <= 3600:
         raise PlanConflict("approval TTL must be 1–3600 seconds")
-    async with session.begin():
-        if decided_by.startswith("oidc:"):
-            from backend.security.revocation import lock_reviewer_subject
+    try:
+        async with session.begin():
+            if decided_by.startswith("oidc:"):
+                from backend.security.revocation import lock_reviewer_subject
 
-            await lock_reviewer_subject(session, tenant_id, decided_by)
-            if await session.get(
-                RevokedIdentity, (tenant_id, decided_by)
-            ) is not None:
-                raise PlanConflict("reviewer identity has been revoked")
-        plan = await session.scalar(
-            select(IncidentPlan)
-            .where(IncidentPlan.id == plan_id, IncidentPlan.tenant_id == tenant_id)
-            .with_for_update()
-        )
-        if plan is None:
-            return None
-        incident = await session.scalar(
-            select(Incident)
-            .where(Incident.id == plan.incident_id, Incident.tenant_id == tenant_id)
-            .with_for_update()
-        )
-        if (
-            plan.version != expected_version or plan.status != "PROPOSED"
-            or incident is None or incident.status_projection != "AWAITING_APPROVAL"
-        ):
-            raise PlanConflict("plan or incident version/state changed")
-        if decided_by.startswith("oidc:") and incident.created_by is None:
-            raise PlanConflict("legacy incident has no authenticated creator")
-        if (
-            incident.created_by is not None
-            and decided_by == incident.created_by
-        ):
-            raise PlanConflict("incident creator cannot decide the same plan")
-        if decision == "APPROVE":
-            assignment = await session.get(PolicyAssignment, (tenant_id, incident.id))
+                await lock_reviewer_subject(session, tenant_id, decided_by)
+                if await session.get(
+                    RevokedIdentity, (tenant_id, decided_by)
+                ) is not None:
+                    raise PlanConflict("reviewer identity has been revoked")
+            plan = await session.scalar(
+                select(IncidentPlan)
+                .where(IncidentPlan.id == plan_id, IncidentPlan.tenant_id == tenant_id)
+                .with_for_update()
+            )
+            if plan is None:
+                return None
+            incident = await session.scalar(
+                select(Incident)
+                .where(Incident.id == plan.incident_id, Incident.tenant_id == tenant_id)
+                .with_for_update()
+            )
             if (
-                assignment is None
-                or assignment.policy_id != INCUMBENT_POLICY_ID
-                or assignment.bundle_id is not None
-                or assignment.rollout_id is not None
+                plan.version != expected_version or plan.status != "PROPOSED"
+                or incident is None or incident.status_projection != "AWAITING_APPROVAL"
             ):
-                raise PlanConflict("incident not pinned to an authorized policy")
-            if not await current_plan_evidence_is_intact(session, plan):
-                raise PlanConflict("plan evidence, assessment, or target version changed")
-        plan.status = "APPROVED" if decision == "APPROVE" else "REJECTED"
-        plan.version += 1
-        decided_at = datetime.now(UTC)
-        plan.decided_at = decided_at
-        plan.decided_by = decided_by
-        plan.review_epoch = epoch
-        grant = ApprovalGrant(
-            id=uuid5(NAMESPACE_URL, f"opsblaze/approval/{plan.id}"),
-            tenant_id=tenant_id, plan_id=plan.id,
-            plan_digest=plan.plan_digest, reviewer_id=decided_by,
-            scope=plan.action_id,
-            decision=decision,
-            state="APPROVED" if decision == "APPROVE" else "REJECTED",
-            reason=reason.strip(), version=1,
-            expires_at=decided_at + timedelta(seconds=ttl),
-        )
-        session.add(grant)
-        await session.flush()
-        await replace_record_edges(session, tenant_id, incident.id, "approval", grant)
-        incident.status_projection = "PLAN_DECIDED"
-        incident.status_version += 1
-        incident.phase_entered_at = datetime.now(UTC)
-        session.add(
-            UIEvent(
-                tenant_id=tenant_id, incident_id=incident.id,
-                kind="PLAN_DECIDED", projection_version=incident.status_version,
+                raise PlanConflict("plan or incident version/state changed")
+            if decided_by.startswith("oidc:") and incident.created_by is None:
+                raise PlanConflict("legacy incident has no authenticated creator")
+            if (
+                incident.created_by is not None
+                and decided_by == incident.created_by
+            ):
+                raise PlanConflict("incident creator cannot decide the same plan")
+            if decision == "APPROVE":
+                assignment = await session.get(PolicyAssignment, (tenant_id, incident.id))
+                if (
+                    assignment is None
+                    or assignment.policy_id != INCUMBENT_POLICY_ID
+                    or assignment.bundle_id is not None
+                    or assignment.rollout_id is not None
+                ):
+                    raise PlanConflict("incident not pinned to an authorized policy")
+                if not await current_plan_evidence_is_intact(session, plan):
+                    raise PlanConflict("plan evidence, assessment, or target version changed")
+            plan.status = "APPROVED" if decision == "APPROVE" else "REJECTED"
+            plan.version += 1
+            decided_at = datetime.now(UTC)
+            plan.decided_at = decided_at
+            plan.decided_by = decided_by
+            plan.review_epoch = epoch
+            grant = ApprovalGrant(
+                id=uuid5(NAMESPACE_URL, f"opsblaze/approval/{plan.id}"),
+                tenant_id=tenant_id, plan_id=plan.id,
+                plan_digest=plan.plan_digest, reviewer_id=decided_by,
+                scope=plan.action_id,
+                decision=decision,
+                state="APPROVED" if decision == "APPROVE" else "REJECTED",
+                reason=reason.strip(), version=1,
+                expires_at=decided_at + timedelta(seconds=ttl),
             )
-        )
-        session.add(
-            OutboxEntry(
-                incident_id=incident.id, kind="PLAN_DECIDED",
-                payload={"plan_id": str(plan.id), "approved": decision == "APPROVE"},
+            session.add(grant)
+            await session.flush()
+            await replace_record_edges(session, tenant_id, incident.id, "approval", grant)
+            incident.status_projection = "PLAN_DECIDED"
+            incident.status_version += 1
+            incident.phase_entered_at = datetime.now(UTC)
+            session.add(
+                UIEvent(
+                    tenant_id=tenant_id, incident_id=incident.id,
+                    kind="PLAN_DECIDED", projection_version=incident.status_version,
+                )
             )
-        )
+            session.add(
+                OutboxEntry(
+                    incident_id=incident.id, kind="PLAN_DECIDED",
+                    payload={"plan_id": str(plan.id), "approved": decision == "APPROVE"},
+                )
+            )
+    except IntegrityError as exc:
+        raise PlanConflict("plan decision conflict; refetch before retrying") from exc
     return plan
 
 
