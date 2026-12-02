@@ -56,3 +56,42 @@ def test_bad_policy_rejected_before_task_reads(tmp_path):
     with pytest.raises(ValueError, match="window or horizon"):
         run(tmp_path, tmp_path / "out", "a" * 64, {**POLICY, "window": 10**12})
     assert not (tmp_path / "out").exists()
+
+
+def test_sustained_shift_standard_window_handles_isolated_nan_without_zero_fill(tmp_path):
+    rows = ["time,api_latency-90,db_cpu,missing_col"]
+    for t in range(12):
+        api_v = "1.0"
+        db_v = "1.0" if t < 6 else "8.0"
+        if t == 1:
+            db_v = ""
+        rows.append(f"{t},{api_v},{db_v},")
+    raw = ("\n".join(rows) + "\n").encode()
+    task = {
+        "schema_version": 1, "case_id": "fixture-0002", "dataset": "fixture",
+        "inject_time": 6, "standard_window": {"start": 0, "end": 11},
+        "files": {"metrics": "metrics.csv"},
+        "candidate_indicators": ["api_latency", "db_cpu", "missing_col"],
+    }
+    policy = {
+        "strategy": "sustained_shift", "window_mode": "standard",
+        "window": 6, "horizon": 6, "persistence": 3,
+        "threshold": 3.5, "relative_floor": 0.05, "floor": 1e-6,
+        "early_weight": 0.45, "early_horizon": 60,
+    }
+    ranks, cov = rank_case(task, raw, policy)
+    assert ranks == ["db_cpu"]
+    assert cov["unusable_indicators"] == 1
+    root = tmp_path / "std"
+    case = root / "cases" / "fixture-0002"
+    case.mkdir(parents=True)
+    (case / "task.json").write_text(json.dumps(task), encoding="utf-8")
+    (case / "metrics.csv").write_bytes(raw)
+    manifest = {"schema_version": 1, "dataset": "fixture", "n_cases": 1, "case_ids": ["fixture-0002"]}
+    mraw = json.dumps(manifest).encode()
+    (root / "manifest.json").write_bytes(mraw)
+    out = tmp_path / "pred.jsonl"
+    run(root, out, hashlib.sha256(mraw).hexdigest(), {**policy, "window": 6, "horizon": 6})
+    entry = json.loads(out.read_text().strip())
+    assert entry["model"] == "opsblaze-sustained-shift"
+    assert entry["ranks"] == ["db_cpu"]

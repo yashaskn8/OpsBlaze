@@ -14,7 +14,9 @@ import re
 import time
 
 from backend.evaluation.benchmark_runner import MAX_BYTES, MAX_CASES, parse_json, read_pinned
-from backend.evaluation.telemetry_benchmark import MAX_SAMPLES, finite, temporal_scores
+from backend.evaluation.telemetry_benchmark import (
+    MAX_SAMPLES, finite, sustained_shift_indicator_score, temporal_scores,
+)
 
 MAX_INDICATORS = 2048
 CASE_ID = re.compile(r"[a-z0-9-]{1,80}")
@@ -56,11 +58,23 @@ def rank_case(task, raw, policy):
             or len(set(indicators)) != len(indicators)):
         raise ValueError("invalid candidate vocabulary")
     onset = task["inject_time"]
-    window, horizon = policy["window"], policy["horizon"]
+    strategy = policy.get("strategy", "temporal")
+    window_mode = policy.get("window_mode", "fixed")
     standard = task["standard_window"]
-    if (type(onset) is not int or onset - window < standard["start"]
-            or onset + horizon - 1 > standard["end"]):
-        raise ValueError("requested policy outside declared observation window")
+    if type(onset) is not int or type(standard["start"]) is not int or type(standard["end"]) is not int:
+        raise ValueError("invalid declared observation window")
+    if window_mode == "standard":
+        win_start, win_end = standard["start"], standard["end"]
+        if not win_start < onset <= win_end or win_end - win_start + 1 > MAX_SAMPLES:
+            raise ValueError("requested policy outside declared observation window")
+    elif window_mode == "fixed":
+        window, horizon = policy["window"], policy["horizon"]
+        win_start, win_end = onset - window, onset + horizon - 1
+        if win_start < standard["start"] or win_end > standard["end"]:
+            raise ValueError("requested policy outside declared observation window")
+    else:
+        raise ValueError("unsupported window mode")
+
     reader = csv.reader(io.StringIO(raw.decode("utf-8-sig")))
     header = next(reader)
     if "time" not in header or len(header) > MAX_INDICATORS + 3:
@@ -73,40 +87,110 @@ def rank_case(task, raw, policy):
     for index, row in enumerate(reader):
         if index >= MAX_SAMPLES or len(row) != len(header):
             raise ValueError("invalid or oversized metrics table")
-        stamp = float(row[time_index])
+        raw_time = row[time_index]
+        if window_mode == "standard" and not raw_time:
+            continue
+        stamp = float(raw_time)
         if not math.isfinite(stamp) or not stamp.is_integer():
             raise ValueError("invalid metric timestamp")
-        if onset - window <= stamp < onset + horizon:
+        if win_start <= stamp <= win_end:
             if stamp in rows:
                 raise ValueError("duplicate timestamp in analysis window")
             rows[int(stamp)] = row
-    if set(rows) != set(range(onset - window, onset + horizon)):
-        raise ValueError("incomplete analysis time grid")
+
     scores = {}
     missing = 0
+    if strategy == "temporal" and window_mode == "fixed":
+        window, horizon = policy["window"], policy["horizon"]
+        if set(rows) != set(range(onset - window, onset + horizon)):
+            raise ValueError("incomplete analysis time grid")
+        temporal_policy = {k: policy[k] for k in ("window", "horizon", "persistence", "threshold", "relative_floor", "floor")}
+        for name in indicators:
+            try:
+                values = [float(rows[stamp][columns[name]])
+                          for stamp in range(onset - window, onset + horizon)]
+            except ValueError:
+                missing += 1
+                continue
+            if not all(finite(value) for value in values):
+                missing += 1
+                continue
+            scores.update(temporal_scores({name: values}, onset=window, **temporal_policy))
+        ranks = sorted(scores, key=lambda name: (-scores[name][0], scores[name][1], name))
+        return ranks, {"unusable_indicators": missing, "candidate_indicators": len(indicators)}
+
+    if strategy != "sustained_shift":
+        raise ValueError("unsupported ranking strategy")
+    ordered_stamps = sorted(rows)
+    if not ordered_stamps:
+        raise ValueError("empty analysis window")
+    if window_mode == "fixed" and set(rows) != set(range(win_start, win_end + 1)):
+        raise ValueError("incomplete analysis time grid")
+    min_pre = max(3, min(10, policy["window"] // 2))
+    min_post = max(1, min(3, policy["horizon"]))
+    shift_policy = {
+        "persistence": policy.get("persistence", 5),
+        "threshold": policy.get("threshold", 3.5),
+        "relative_floor": policy.get("relative_floor", 0.05),
+        "floor": policy.get("floor", 1e-6),
+        "early_weight": policy.get("early_weight", 0.45),
+        "early_horizon": policy.get("early_horizon", 60),
+    }
     for name in indicators:
-        try:
-            values = [float(rows[stamp][columns[name]])
-                      for stamp in range(onset - window, onset + horizon)]
-        except ValueError:
+        col = columns[name]
+        pre, post = [], []
+        for stamp in ordered_stamps:
+            raw_cell = rows[stamp][col]
+            if not raw_cell:
+                continue
+            try:
+                value = float(raw_cell)
+            except ValueError:
+                continue
+            if not finite(value):
+                continue
+            (pre if stamp < onset else post).append(value)
+        if len(pre) < min_pre or len(post) < min_post:
             missing += 1
             continue
-        if not all(finite(value) for value in values):
-            missing += 1
-            continue
-        scores.update(temporal_scores({name: values}, onset=window, **policy))
+        score = sustained_shift_indicator_score(pre, post, **shift_policy)
+        if score[0] > 0.0:
+            scores[name] = score
     ranks = sorted(scores, key=lambda name: (-scores[name][0], scores[name][1], name))
-    return ranks, {"unusable_indicators": missing, "candidate_indicators": len(indicators)}
+    top_margin = None
+    if len(ranks) >= 2 and scores[ranks[0]][0] > 0:
+        top_margin = round((scores[ranks[0]][0] - scores[ranks[1]][0]) / scores[ranks[0]][0], 4)
+    return ranks, {
+        "unusable_indicators": missing,
+        "candidate_indicators": len(indicators),
+        "top_margin": top_margin,
+    }
 
 
 def run(root, output, manifest_sha256, policy):
+    strategy = policy.get("strategy", "temporal")
+    window_mode = policy.get("window_mode", "fixed")
     # Bound dimensions before allocating the validation series.
-    if (type(policy["window"]) is not int or not 3 <= policy["window"] <= 256
+    if (strategy not in ("temporal", "sustained_shift")
+            or window_mode not in ("fixed", "standard")
+            or type(policy["window"]) is not int or not 3 <= policy["window"] <= 256
             or type(policy["horizon"]) is not int or not 1 <= policy["horizon"] <= 256):
         raise ValueError("invalid ranking window or horizon")
     # Validate the complete policy before any case is scored or output created.
-    temporal_scores({"validation": [1.] * (policy["window"] + policy["horizon"])},
-                    onset=policy["window"], **policy)
+    if strategy == "temporal":
+        if window_mode != "fixed":
+            raise ValueError("temporal strategy requires fixed window mode")
+        temporal_policy = {k: policy[k] for k in ("window", "horizon", "persistence", "threshold", "relative_floor", "floor")}
+        temporal_scores({"validation": [1.] * (policy["window"] + policy["horizon"])},
+                        onset=policy["window"], **temporal_policy)
+    else:
+        sustained_shift_indicator_score(
+            [1.] * 10, [2.] * 5,
+            persistence=policy["persistence"], threshold=policy["threshold"],
+            relative_floor=policy["relative_floor"], floor=policy["floor"],
+            early_weight=policy.get("early_weight", 0.45),
+            early_horizon=policy.get("early_horizon", 60),
+        )
     root = Path(root).resolve()
     manifest = parse_json(read_pinned(confined_file(root, "manifest.json"), manifest_sha256))
     ids = manifest["case_ids"]
@@ -115,6 +199,7 @@ def run(root, output, manifest_sha256, policy):
             or any(not isinstance(cid, str) or not CASE_ID.fullmatch(cid) for cid in ids)
             or len(set(ids)) != len(ids) or manifest["n_cases"] != len(ids)):
         raise ValueError("invalid blind task manifest")
+    model_name = "opsblaze-temporal" if strategy == "temporal" else "opsblaze-sustained-shift"
     with Path(output).open("x", encoding="utf-8", newline="\n") as stream:
         for cid in ids:
             started = time.perf_counter()
@@ -133,7 +218,7 @@ def run(root, output, manifest_sha256, policy):
                 evidence["state"] = "UNUSABLE_CASE"
             else:
                 evidence["state"] = "RANKED" if ranks else "ABSTAINED"
-            line = {"case_id": cid, "ranks": ranks, "model": "opsblaze-temporal",
+            line = {"case_id": cid, "ranks": ranks, "model": model_name,
                     "reasoning": json.dumps(evidence, sort_keys=True, allow_nan=False),
                     "usage": {"wall_time_s": time.perf_counter() - started}}
             stream.write(json.dumps(line, allow_nan=False) + "\n")
@@ -145,13 +230,22 @@ def main():
     parser.add_argument("--tasks", required=True)
     parser.add_argument("--manifest-sha256", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--strategy", choices=("temporal", "sustained_shift"), default="temporal")
+    parser.add_argument("--window-mode", choices=("fixed", "standard"), default="fixed")
     for name in ("window", "horizon", "persistence"):
         parser.add_argument("--" + name, type=int, required=True)
     for name in ("threshold", "relative-floor", "floor"):
         parser.add_argument("--" + name, type=float, required=True)
+    parser.add_argument("--early-weight", type=float, default=0.45)
+    parser.add_argument("--early-horizon", type=int, default=60)
     args = parser.parse_args()
     policy = {key: getattr(args, key) for key in
               ("window", "horizon", "persistence", "threshold", "relative_floor", "floor")}
+    if args.strategy != "temporal" or args.window_mode != "fixed":
+        policy.update(
+            strategy=args.strategy, window_mode=args.window_mode,
+            early_weight=args.early_weight, early_horizon=args.early_horizon,
+        )
     run(args.tasks, args.output, args.manifest_sha256, policy)
 
 

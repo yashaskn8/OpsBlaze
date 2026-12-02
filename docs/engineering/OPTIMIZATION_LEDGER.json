@@ -1,0 +1,785 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "e2f0a1c5747aa89feeeb92388bd891ff2a77ae4a",
+  "entries": [
+    {
+      "id": "baseline-stage1",
+      "stage": "Stage 1 Baseline",
+      "commit_sha": "e2f0a1c5747aa89feeeb92388bd891ff2a77ae4a",
+      "status": "BASELINE",
+      "environments": {
+        "sqlite_in_process": {
+          "admissions": 12,
+          "measurements": {
+            "admission": {
+              "p50_ms": 31.048,
+              "p95_ms": 130.663,
+              "p99_ms": 130.663,
+              "samples": 12
+            },
+            "notifications": {
+              "p50_ms": 18.522,
+              "p95_ms": 46.716,
+              "p99_ms": 50.013,
+              "samples": 36
+            },
+            "snapshot": {
+              "p50_ms": 10.897,
+              "p95_ms": 31.862,
+              "p99_ms": 32.701,
+              "samples": 36
+            }
+          },
+          "network_requests": 0,
+          "overload": {
+            "concurrency": 4,
+            "durable_incidents": 12,
+            "durable_start_intents": 12,
+            "elapsed_seconds": 0.04565050000383053,
+            "idempotent_replay_preserved": true,
+            "p50_ms": 41.397,
+            "p95_ms": 44.969,
+            "p99_ms": 44.969,
+            "raw_latency_ms": [
+              33.817,
+              41.397,
+              43.8,
+              44.969
+            ],
+            "requests_per_second": 87.6222604279112,
+            "retry_after_seconds": 60,
+            "samples": 4,
+            "status_counts": {
+              "429": 4
+            },
+            "tenant_capacity": 12
+          },
+          "production_slo_certified": false,
+          "raw_latency_ms": {
+            "admission": [
+              130.663,
+              33.307,
+              36.518,
+              31.252,
+              30.223,
+              31.048,
+              28.775,
+              32.273,
+              31.909,
+              29.093,
+              29.024,
+              29.539
+            ],
+            "notifications": [
+              15.443,
+              8.977,
+              8.379,
+              9.143,
+              10.217,
+              10.762,
+              9.17,
+              9.226,
+              9.707,
+              11.784,
+              11.518,
+              8.672,
+              15.699,
+              11.663,
+              32.155,
+              43.468,
+              46.127,
+              18.368,
+              16.403,
+              18.522,
+              19.124,
+              18.581,
+              19.202,
+              11.369,
+              24.997,
+              28.348,
+              33.372,
+              33.873,
+              25.63,
+              32.274,
+              27.164,
+              27.732,
+              50.013,
+              46.716,
+              42.912,
+              42.733
+            ],
+            "snapshot": [
+              7.806,
+              5.916,
+              6.26,
+              6.509,
+              7.798,
+              5.651,
+              5.632,
+              6.018,
+              5.865,
+              5.637,
+              5.984,
+              6.413,
+              31.673,
+              32.701,
+              11.324,
+              12.107,
+              10.897,
+              10.734,
+              9.329,
+              9.795,
+              10.355,
+              10.149,
+              12.694,
+              12.55,
+              21.105,
+              21.567,
+              21.273,
+              31.862,
+              24.167,
+              20.819,
+              30.44,
+              30.968,
+              20.558,
+              11.652,
+              17.504,
+              18.026
+            ]
+          },
+          "read_concurrency_steps": [
+            1,
+            2,
+            4
+          ],
+          "read_steps": [
+            {
+              "concurrency": 1,
+              "elapsed_seconds": 0.07589219999499619,
+              "operation": "snapshot",
+              "p50_ms": 5.984,
+              "p95_ms": 7.806,
+              "p99_ms": 7.806,
+              "raw_latency_ms": [
+                7.806,
+                5.916,
+                6.26,
+                6.509,
+                7.798,
+                5.651,
+                5.632,
+                6.018,
+                5.865,
+                5.637,
+                5.984,
+                6.413
+              ],
+              "requests_per_second": 158.1190161939066,
+              "samples": 12
+            },
+            {
+              "concurrency": 1,
+              "elapsed_seconds": 0.12343370000598952,
+              "operation": "notifications",
+              "p50_ms": 9.226,
+              "p95_ms": 15.443,
+              "p99_ms": 15.443,
+              "raw_latency_ms": [
+                15.443,
+                8.977,
+                8.379,
+                9.143,
+                10.217,
+                10.762,
+                9.17,
+                9.226,
+                9.707,
+                11.784,
+                11.518,
+                8.672
+              ],
+              "requests_per_second": 97.21818271199608,
+              "samples": 12
+            },
+            {
+              "concurrency": 2,
+              "elapsed_seconds": 0.08936779999930877,
+              "operation": "snapshot",
+              "p50_ms": 10.897,
+              "p95_ms": 32.701,
+              "p99_ms": 32.701,
+              "raw_latency_ms": [
+                31.673,
+                32.701,
+                11.324,
+                12.107,
+                10.897,
+                10.734,
+                9.329,
+                9.795,
+                10.355,
+                10.149,
+                12.694,
+                12.55
+              ],
+              "requests_per_second": 134.27655151064272,
+              "samples": 12
+            },
+            {
+              "concurrency": 2,
+              "elapsed_seconds": 0.13860890000069048,
+              "operation": "notifications",
+              "p50_ms": 18.522,
+              "p95_ms": 46.127,
+              "p99_ms": 46.127,
+              "raw_latency_ms": [
+                15.699,
+                11.663,
+                32.155,
+                43.468,
+                46.127,
+                18.368,
+                16.403,
+                18.522,
+                19.124,
+                18.581,
+                19.202,
+                11.369
+              ],
+              "requests_per_second": 86.57452732068592,
+              "samples": 12
+            },
+            {
+              "concurrency": 4,
+              "elapsed_seconds": 0.07128219999140128,
+              "operation": "snapshot",
+              "p50_ms": 21.105,
+              "p95_ms": 31.862,
+              "p99_ms": 31.862,
+              "raw_latency_ms": [
+                21.105,
+                21.567,
+                21.273,
+                31.862,
+                24.167,
+                20.819,
+                30.44,
+                30.968,
+                20.558,
+                11.652,
+                17.504,
+                18.026
+              ],
+              "requests_per_second": 168.34497253799054,
+              "samples": 12
+            },
+            {
+              "concurrency": 4,
+              "elapsed_seconds": 0.10563189999083988,
+              "operation": "notifications",
+              "p50_ms": 32.274,
+              "p95_ms": 50.013,
+              "p99_ms": 50.013,
+              "raw_latency_ms": [
+                24.997,
+                28.348,
+                33.372,
+                33.873,
+                25.63,
+                32.274,
+                27.164,
+                27.732,
+                50.013,
+                46.716,
+                42.912,
+                42.733
+              ],
+              "requests_per_second": 113.60204636137955,
+              "samples": 12
+            }
+          ],
+          "scope": "in-process SQLite/ASGI only"
+        },
+        "native_pg16_temporal": {
+          "sustained_20w": {
+            "waves": 10,
+            "incidents": 200,
+            "elapsed_seconds": 114.405,
+            "throughput_per_min": 104.89,
+            "app_rss_start_mib": 344.83,
+            "app_rss_end_mib": 288.85,
+            "admission_ms": {
+              "n": 200,
+              "min_ms": 111.284,
+              "p50_ms": 362.543,
+              "p95_ms": 636.558,
+              "p99_ms": 692.236,
+              "max_ms": 713.813,
+              "mean_ms": 374.157
+            },
+            "snapshot_ms": {
+              "n": 200,
+              "min_ms": 4.042,
+              "p50_ms": 9.868,
+              "p95_ms": 86.332,
+              "p99_ms": 119.913,
+              "max_ms": 140.658,
+              "mean_ms": 24.205
+            },
+            "e2e_handoff_ms": {
+              "n": 200,
+              "min_ms": 3495.306,
+              "p50_ms": 9677.184,
+              "p95_ms": 12868.692,
+              "p99_ms": 14154.982,
+              "max_ms": 14296.622,
+              "mean_ms": 9358.172
+            }
+          },
+          "concurrency_sweep": [
+            {
+              "concurrency": 1,
+              "incidents": 20,
+              "errors": 0,
+              "wall_seconds": 20.986,
+              "throughput_per_min": 57.18,
+              "admission_ms": {
+                "n": 20,
+                "min_ms": 11.347,
+                "p50_ms": 12.398,
+                "p95_ms": 15.157,
+                "p99_ms": 15.451,
+                "max_ms": 15.451,
+                "mean_ms": 12.997
+              },
+              "snapshot_ms": {
+                "n": 20,
+                "min_ms": 4.009,
+                "p50_ms": 4.9,
+                "p95_ms": 6.611,
+                "p99_ms": 8.066,
+                "max_ms": 8.066,
+                "mean_ms": 5.097
+              },
+              "e2e_handoff_ms": {
+                "n": 20,
+                "min_ms": 948.395,
+                "p50_ms": 1044.638,
+                "p95_ms": 1118.87,
+                "p99_ms": 1153.053,
+                "max_ms": 1153.053,
+                "mean_ms": 1049.235
+              },
+              "queue_health_ms": 131.162
+            },
+            {
+              "concurrency": 2,
+              "incidents": 20,
+              "errors": 0,
+              "wall_seconds": 11.558,
+              "throughput_per_min": 103.83,
+              "admission_ms": {
+                "n": 20,
+                "min_ms": 13.74,
+                "p50_ms": 22.75,
+                "p95_ms": 77.018,
+                "p99_ms": 86.499,
+                "max_ms": 86.499,
+                "mean_ms": 30.357
+              },
+              "snapshot_ms": {
+                "n": 20,
+                "min_ms": 3.956,
+                "p50_ms": 6.999,
+                "p95_ms": 11.746,
+                "p99_ms": 13.83,
+                "max_ms": 13.83,
+                "mean_ms": 7.266
+              },
+              "e2e_handoff_ms": {
+                "n": 20,
+                "min_ms": 790.1,
+                "p50_ms": 1082.69,
+                "p95_ms": 1267.382,
+                "p99_ms": 1375.523,
+                "max_ms": 1375.523,
+                "mean_ms": 1093.994
+              },
+              "queue_health_ms": 28.723
+            },
+            {
+              "concurrency": 4,
+              "incidents": 20,
+              "errors": 0,
+              "wall_seconds": 12.338,
+              "throughput_per_min": 97.26,
+              "admission_ms": {
+                "n": 20,
+                "min_ms": 21.562,
+                "p50_ms": 44.031,
+                "p95_ms": 115.741,
+                "p99_ms": 155.654,
+                "max_ms": 155.654,
+                "mean_ms": 50.938
+              },
+              "snapshot_ms": {
+                "n": 20,
+                "min_ms": 4.548,
+                "p50_ms": 10.394,
+                "p95_ms": 13.018,
+                "p99_ms": 15.606,
+                "max_ms": 15.606,
+                "mean_ms": 9.663
+              },
+              "e2e_handoff_ms": {
+                "n": 20,
+                "min_ms": 1674.004,
+                "p50_ms": 2295.618,
+                "p95_ms": 2708.117,
+                "p99_ms": 2768.886,
+                "max_ms": 2768.886,
+                "mean_ms": 2286.734
+              },
+              "queue_health_ms": 15.452
+            },
+            {
+              "concurrency": 8,
+              "incidents": 16,
+              "errors": 0,
+              "wall_seconds": 9.18,
+              "throughput_per_min": 104.57,
+              "admission_ms": {
+                "n": 16,
+                "min_ms": 40.741,
+                "p50_ms": 108.212,
+                "p95_ms": 222.457,
+                "p99_ms": 222.457,
+                "max_ms": 222.457,
+                "mean_ms": 120.14
+              },
+              "snapshot_ms": {
+                "n": 16,
+                "min_ms": 5.24,
+                "p50_ms": 7.776,
+                "p95_ms": 31.929,
+                "p99_ms": 31.929,
+                "max_ms": 31.929,
+                "mean_ms": 11.61
+              },
+              "e2e_handoff_ms": {
+                "n": 16,
+                "min_ms": 2922.691,
+                "p50_ms": 4026.423,
+                "p95_ms": 5149.89,
+                "p99_ms": 5149.89,
+                "max_ms": 5149.89,
+                "mean_ms": 4158.176
+              },
+              "queue_health_ms": 28.669
+            },
+            {
+              "concurrency": 16,
+              "incidents": 16,
+              "errors": 0,
+              "wall_seconds": 9.183,
+              "throughput_per_min": 104.54,
+              "admission_ms": {
+                "n": 16,
+                "min_ms": 51.285,
+                "p50_ms": 267.138,
+                "p95_ms": 521.397,
+                "p99_ms": 521.397,
+                "max_ms": 521.397,
+                "mean_ms": 297.742
+              },
+              "snapshot_ms": {
+                "n": 16,
+                "min_ms": 5.152,
+                "p50_ms": 8.45,
+                "p95_ms": 115.3,
+                "p99_ms": 115.3,
+                "max_ms": 115.3,
+                "mean_ms": 17.418
+              },
+              "e2e_handoff_ms": {
+                "n": 16,
+                "min_ms": 4844.838,
+                "p50_ms": 8044.258,
+                "p95_ms": 9179.373,
+                "p99_ms": 9179.373,
+                "max_ms": 9179.373,
+                "mean_ms": 7871.571
+              },
+              "queue_health_ms": 17.156
+            },
+            {
+              "concurrency": 20,
+              "incidents": 20,
+              "errors": 0,
+              "wall_seconds": 9.012,
+              "throughput_per_min": 133.15,
+              "admission_ms": {
+                "n": 20,
+                "min_ms": 56.327,
+                "p50_ms": 331.699,
+                "p95_ms": 527.305,
+                "p99_ms": 560.541,
+                "max_ms": 560.541,
+                "mean_ms": 340.592
+              },
+              "snapshot_ms": {
+                "n": 20,
+                "min_ms": 5.951,
+                "p50_ms": 10.37,
+                "p95_ms": 65.746,
+                "p99_ms": 160.252,
+                "max_ms": 160.252,
+                "mean_ms": 24.996
+              },
+              "e2e_handoff_ms": {
+                "n": 20,
+                "min_ms": 3424.321,
+                "p50_ms": 7677.447,
+                "p95_ms": 8921.558,
+                "p99_ms": 9008.568,
+                "max_ms": 9008.568,
+                "mean_ms": 7251.655
+              },
+              "queue_health_ms": 35.552
+            }
+          ],
+          "temporal_context_deadline_exceeded_count": 0
+        },
+        "rcaeval_re1_ob": {
+          "temporal": {
+            "dataset": "re1-ob",
+            "n_cases": 125,
+            "n_predicted": 125,
+            "service": {
+              "n": 125,
+              "AC@1": 0.728,
+              "AC@3": 0.864,
+              "AC@5": 0.952,
+              "Avg@5": 0.8560000000000001,
+              "Chance@5": 0.22359282822440715,
+              "Lift@5": 0.6324071717755929
+            },
+            "indicator": {
+              "n": 125,
+              "AC@1": 0.512,
+              "AC@3": 0.704,
+              "AC@5": 0.8,
+              "Avg@5": 0.6832,
+              "Chance@5": 0.06202363093312223,
+              "Lift@5": 0.6211763690668778
+            },
+            "service_by_fault": {
+              "cpu": {
+                "n": 25,
+                "AC@1": 0.6,
+                "AC@3": 0.76,
+                "AC@5": 0.88,
+                "Avg@5": 0.768,
+                "Chance@5": 0.21203007518796987,
+                "Lift@5": 0.5559699248120301
+              },
+              "mem": {
+                "n": 25,
+                "AC@1": 0.76,
+                "AC@3": 0.92,
+                "AC@5": 1.0,
+                "Avg@5": 0.9039999999999999,
+                "Chance@5": 0.21428571428571427,
+                "Lift@5": 0.6897142857142856
+              },
+              "disk": {
+                "n": 25,
+                "AC@1": 0.92,
+                "AC@3": 1.0,
+                "AC@5": 1.0,
+                "Avg@5": 0.968,
+                "Chance@5": 0.23010989010989008,
+                "Lift@5": 0.7378901098901098
+              },
+              "delay": {
+                "n": 25,
+                "AC@1": 0.92,
+                "AC@3": 1.0,
+                "AC@5": 1.0,
+                "Avg@5": 0.984,
+                "Chance@5": 0.23076923076923078,
+                "Lift@5": 0.7532307692307691
+              },
+              "loss": {
+                "n": 25,
+                "AC@1": 0.44,
+                "AC@3": 0.64,
+                "AC@5": 0.88,
+                "Avg@5": 0.656,
+                "Chance@5": 0.23076923076923078,
+                "Lift@5": 0.42523076923076925
+              }
+            },
+            "usage": {
+              "wall_time_s": {
+                "total": 2.296584574999912,
+                "mean": 0.018372676599999294,
+                "n": 125
+              }
+            },
+            "evidence": null
+          },
+          "baro": {
+            "dataset": "re1-ob",
+            "n_cases": 125,
+            "n_predicted": 125,
+            "service": {
+              "n": 125,
+              "AC@1": 0.736,
+              "AC@3": 0.928,
+              "AC@5": 0.984,
+              "Avg@5": 0.8960000000000001,
+              "Chance@5": 0.22359282822440715,
+              "Lift@5": 0.672407171775593
+            },
+            "indicator": {
+              "n": 125,
+              "AC@1": 0.624,
+              "AC@3": 0.824,
+              "AC@5": 0.896,
+              "Avg@5": 0.792,
+              "Chance@5": 0.06202363093312223,
+              "Lift@5": 0.7299763690668778
+            },
+            "service_by_fault": {
+              "cpu": {
+                "n": 25,
+                "AC@1": 0.92,
+                "AC@3": 1.0,
+                "AC@5": 1.0,
+                "Avg@5": 0.984,
+                "Chance@5": 0.21203007518796987,
+                "Lift@5": 0.7719699248120301
+              },
+              "mem": {
+                "n": 25,
+                "AC@1": 0.96,
+                "AC@3": 1.0,
+                "AC@5": 1.0,
+                "Avg@5": 0.992,
+                "Chance@5": 0.21428571428571427,
+                "Lift@5": 0.7777142857142857
+              },
+              "disk": {
+                "n": 25,
+                "AC@1": 0.72,
+                "AC@3": 1.0,
+                "AC@5": 1.0,
+                "Avg@5": 0.9359999999999999,
+                "Chance@5": 0.23010989010989008,
+                "Lift@5": 0.7058901098901098
+              },
+              "delay": {
+                "n": 25,
+                "AC@1": 0.64,
+                "AC@3": 1.0,
+                "AC@5": 1.0,
+                "Avg@5": 0.9199999999999999,
+                "Chance@5": 0.23076923076923078,
+                "Lift@5": 0.6892307692307691
+              },
+              "loss": {
+                "n": 25,
+                "AC@1": 0.44,
+                "AC@3": 0.64,
+                "AC@5": 0.92,
+                "Avg@5": 0.648,
+                "Chance@5": 0.23076923076923078,
+                "Lift@5": 0.41723076923076924
+              }
+            },
+            "usage": {
+              "wall_time_s": {
+                "total": 4.825999999999997,
+                "mean": 0.038607999999999976,
+                "n": 125
+              }
+            },
+            "evidence": null
+          }
+        },
+        "quality": {
+          "pytest_passed": 1527,
+          "pytest_posix_exclusions_failed": 5,
+          "pytest_deselected": 77,
+          "combined_branch_coverage_pct": 78.63,
+          "ruff_correctness_errors": 0,
+          "ruff_style_backlog": 1068,
+          "vite_js_raw_bytes": 480460,
+          "vite_js_gzip_bytes": 137730
+        }
+      }
+    },
+    {
+      "id": "stage2-rcaeval-sustained-shift",
+      "stage": "Stage 2 RCAEval Quality",
+      "status": "ACCEPTED",
+      "dataset": "re1-ob (development, n=125)",
+      "baseline": {
+        "temporal_60_30": {
+          "svc_ac1": 0.728,
+          "svc_ac3": 0.864,
+          "svc_ac5": 0.952,
+          "svc_avg5": 0.856,
+          "svc_mrr": 0.8088,
+          "ind_ac1": 0.512,
+          "ind_avg5": 0.6832
+        },
+        "upstream_baro": {
+          "svc_ac1": 0.736,
+          "svc_ac3": 0.928,
+          "svc_ac5": 0.984,
+          "svc_avg5": 0.896,
+          "svc_mrr": 0.8387,
+          "ind_ac1": 0.624,
+          "ind_avg5": 0.792
+        }
+      },
+      "candidate": {
+        "strategy": "sustained_shift",
+        "window_mode": "standard",
+        "params": {
+          "persistence": 5,
+          "threshold": 3.5,
+          "relative_floor": 0.05,
+          "floor": 1e-06,
+          "early_weight": 0.45,
+          "early_horizon": 60
+        },
+        "svc_ac1": 0.928,
+        "svc_ac3": 0.952,
+        "svc_ac5": 1.0,
+        "svc_avg5": 0.9632,
+        "svc_mrr": 0.9493,
+        "svc_median_rank": 1,
+        "ind_ac1": 0.808,
+        "ind_ac3": 0.88,
+        "ind_ac5": 0.952,
+        "ind_avg5": 0.8911999999999999,
+        "ind_mrr": 0.8674,
+        "per_fault_ac1": {
+          "cpu": 1.0,
+          "mem": 1.0,
+          "disk": 1.0,
+          "delay": 1.0,
+          "loss": 0.64
+        },
+        "wall_time_s": {
+          "total": 11.001922399998875,
+          "mean": 0.088015379199991,
+          "n": 125
+        }
+      }
+    }
+  ]
+}

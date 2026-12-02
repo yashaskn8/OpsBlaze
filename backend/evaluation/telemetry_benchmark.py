@@ -156,6 +156,99 @@ def rank_temporal_services(series, **options):
     return sorted(ranked, key=lambda name: (-ranked[name][0], ranked[name][1], name))
 
 
+def quantile_linear(values, q):
+    """Deterministic linear-interpolated empirical quantile over finite values."""
+    if not values or not 0.0 <= q <= 1.0:
+        raise ValueError("quantile requires nonempty values and q in [0, 1]")
+    ordered = sorted(values)
+    pos = q * (len(ordered) - 1)
+    lo = math.floor(pos)
+    hi = math.ceil(pos)
+    if lo == hi:
+        return float(ordered[lo])
+    return float(ordered[lo] + (ordered[hi] - ordered[lo]) * (pos - lo))
+
+
+def sustained_shift_indicator_score(
+    pre, post, *, persistence=5, threshold=3.5, relative_floor=0.05,
+    floor=1e-6, early_weight=0.45, early_horizon=60,
+):
+    """Score one pre/post pair using robust scale, sustained shift and onset earliness.
+
+    Never zero-fills missing points, uses future-blind baseline dispersion
+    (max of IQR/1.349, 1.4826*MAD, and a relative baseline floor), rewards sustained
+    post-onset magnitude over isolated spikes, and applies bounded earliness precedence.
+    """
+    if (not isinstance(pre, list) or not isinstance(post, list)
+            or len(pre) < 3 or len(post) < 1
+            or len(pre) + len(post) > MAX_SAMPLES
+            or any(not finite(v) for v in pre) or any(not finite(v) for v in post)):
+        raise ValueError("invalid pre/post indicator series")
+    if (type(persistence) is not int or persistence < 1
+            or not finite(threshold) or threshold <= 0
+            or not finite(relative_floor) or not 0 <= relative_floor <= 1
+            or not finite(floor) or floor <= 0
+            or not finite(early_weight) or early_weight < 0
+            or type(early_horizon) is not int or early_horizon < 1):
+        raise ValueError("invalid sustained-shift policy")
+
+    center = median(pre)
+    mad = 1.4826 * median(abs(v - center) for v in pre)
+    iqr = (quantile_linear(pre, 0.75) - quantile_linear(pre, 0.25)) / 1.349
+    abs_pre = [abs(v) for v in pre]
+    base_mag = max(median(abs_pre), abs(center), iqr, mad, quantile_linear(abs_pre, 0.75), floor)
+    scale = max(iqr, mad, relative_floor * base_mag, floor)
+
+    devs = [abs(v - center) / scale for v in post]
+    med_post = median(post)
+    med_shift = abs(med_post - center) / scale
+    q75_dev = quantile_linear(devs, 0.75)
+    k = min(persistence, len(devs))
+    roll = [min(devs[i:i + k]) for i in range(len(devs) - k + 1)]
+    sustained = max(roll)
+    rel_shift = abs(med_post - center) / base_mag
+    onset_thresh = max(threshold, 0.35 * sustained)
+    first_idx = next((i for i, val in enumerate(roll) if val >= onset_thresh), len(roll))
+    earliness = 1.0 / (1.0 + early_weight * (min(first_idx, early_horizon) / early_horizon))
+    magnitude = (
+        math.log1p(med_shift)
+        + 0.6 * math.log1p(q75_dev)
+        + 0.4 * math.log1p(sustained)
+        + 1.5 * math.log1p(rel_shift * 10.0)
+    )
+    score = magnitude * earliness
+    if not finite(score):
+        raise ValueError("nonfinite sustained-shift score")
+    return (score, first_idx)
+
+
+def sustained_shift_scores(series, *, onset, window=600, horizon=600, **policy):
+    """Causal pre/post split scoring over aligned equal-length indicator series."""
+    if (not isinstance(series, dict) or not 1 <= len(series) <= MAX_SERVICES
+            or type(onset) is not int or type(window) is not int or not 3 <= window <= MAX_SAMPLES
+            or not window <= onset <= MAX_SAMPLES
+            or type(horizon) is not int or not 1 <= horizon <= MAX_SAMPLES):
+        raise ValueError("invalid sustained-shift ranking configuration")
+    if len({len(values) for values in series.values()}) != 1:
+        raise ValueError("sustained-shift ranking requires equal-length series")
+    ranked = {}
+    for name, values in series.items():
+        if (not isinstance(name, str) or not 1 <= len(name) <= 128 or not name.isprintable()
+                or not isinstance(values, list) or not onset + horizon <= len(values) <= MAX_SAMPLES):
+            raise ValueError("invalid candidate series")
+        result = sustained_shift_indicator_score(
+            values[onset - window:onset], values[onset:onset + horizon], **policy,
+        )
+        if result[0] > 0.0:
+            ranked[name] = result
+    return ranked
+
+
+def rank_sustained_shift_services(series, **options):
+    ranked = sustained_shift_scores(series, **options)
+    return sorted(ranked, key=lambda name: (-ranked[name][0], ranked[name][1], name))
+
+
 def rank_metrics(oracle, predictions):
     """Exact case coverage, one independently supplied root service per case."""
     if (not isinstance(oracle, dict) or not isinstance(predictions, dict)
@@ -170,7 +263,9 @@ def rank_metrics(oracle, predictions):
                 or len(set(candidates)) != len(candidates)):
             raise ValueError("invalid oracle or ranked candidate list")
         ranks.append(candidates.index(root) + 1 if root in candidates else None)
+    finite_ranks = sorted(rank for rank in ranks if rank is not None)
     return {"scope": "OFFLINE_SERVICE_RANKING", "cases": len(ranks), "promotion_eligible": False,
             **{f"top_{k}": sum(rank is not None and rank <= k for rank in ranks) / len(ranks) for k in (1, 3, 5)},
             "mrr": sum(1 / rank for rank in ranks if rank is not None) / len(ranks),
+            "median_rank": median(finite_ranks) if len(finite_ranks) == len(ranks) else None,
             "missing_root": sum(rank is None for rank in ranks)}
