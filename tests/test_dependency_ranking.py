@@ -6,7 +6,9 @@ import pytest
 
 from backend.evaluation.benchmark_runner import compare_rankings, main, rank_cases
 from backend.evaluation.telemetry_benchmark import (
+    dependency_sustained_shift_scores,
     rank_dependency_services,
+    rank_dependency_sustained_shift_services,
     rank_services,
 )
 
@@ -106,3 +108,38 @@ def test_cli_pinned_blind_graph_and_compare(tmp_path, monkeypatch):
                                      '--labels-sha256', label_pin, '--output', str(output)])
     main()
     assert json.loads(output.read_text())['delta']['top_1'] == 1
+
+
+def test_dependency_sustained_shift_promotes_shared_root_dependency_above_noisy_callers():
+    pre = [10.0] * 60
+    # Callers amplify dependency error slightly higher/noisier than db, while db starts earlier.
+    data = {
+        'frontend': pre + [10.0, 10.0, 28.0] + [26.0] * 27,
+        'checkout': pre + [10.0, 24.0, 24.0] + [24.0] * 27,
+        'db': pre + [19.0] * 30,
+        'cache': pre + [10.0] * 30,
+    }
+    edges = [['frontend', 'checkout'], ['checkout', 'db'], ['frontend', 'db'], ['checkout', 'cache']]
+    ranks = rank_dependency_sustained_shift_services(
+        data, edges, onset=60, window=60, horizon=30, persistence=5, dep_weight=0.35,
+    )
+    assert ranks[0] == 'db'
+    assert 'cache' not in ranks
+
+
+def test_dependency_sustained_shift_abstains_on_quiet_or_conflicting_series():
+    quiet = {
+        'a': [10.0] * 90,
+        'b': [10.0] * 90,
+    }
+    assert rank_dependency_sustained_shift_services(
+        quiet, [['a', 'b']], onset=60, window=60, horizon=30, min_score=1.5,
+    ) == []
+    ambiguous = {
+        'a': [10.0] * 60 + [20.0] * 30,
+        'b': [10.0] * 60 + [20.0] * 30,
+    }
+    assert rank_dependency_sustained_shift_services(
+        ambiguous, [], onset=60, window=60, horizon=30, min_margin=0.05,
+    ) == []
+    assert dependency_sustained_shift_scores(ambiguous, [['a', 'b'], ['b', 'a']], onset=60, window=60, horizon=30) != {}
