@@ -269,10 +269,21 @@ function flag(value:unknown):boolean {
   if(typeof value!=="boolean")throw new Error("Invalid page indicator");
   return value;
 }
-async function auditRecords(headers:Record<string,string>,signal:AbortSignal,category:AuditCategory,window:AuditWindow){
-  const params=new URLSearchParams({category,window,limit:"50"});
+function auditCursor(value:unknown, end:string) {
+  const token=bounded(value,180);
+  const [stampValue,incident,recordId,signature,...extra]=token.split("!");
+  if(extra.length||stamp(stampValue)!==end||!/^[a-f0-9]{64}$/u.test(signature))throw new Error("Invalid audit page cursor");
+  if(incident!=="-"||recordId!=="-"){
+    uuid(incident);
+    if(!/^[1-9][0-9]{0,18}$/u.test(recordId))uuid(recordId);
+  }
+  return token;
+}
+async function auditRecords(headers:Record<string,string>,signal:AbortSignal,category:AuditCategory,window:AuditWindow,query:string,cursor?:string){
+  const params=new URLSearchParams({category,window,query,limit:"12"});
+  if(cursor)params.set("cursor",cursor);
   const data=await read("/v1/operations/audit?"+params,headers,signal);
-  if(data.category!==category||data.window!==window||!Array.isArray(data.records)||data.records.length>50)throw new Error("Invalid audit page");
+  if(data.category!==category||data.window!==window||!Array.isArray(data.records)||data.records.length>12)throw new Error("Invalid audit page");
   const start=stamp(data.start_at),end=stamp(data.end_at);
   const expected=window==="1h"?3600000:window==="24h"?86400000:604800000;
   if(Date.parse(end)-Date.parse(start)!==expected)throw new Error("Invalid audit window");
@@ -283,48 +294,67 @@ async function auditRecords(headers:Record<string,string>,signal:AbortSignal,cat
     const time=Date.parse(at),key=incident+":"+id;
     if(time>previous||time<Date.parse(start)||seen.has(key))throw new Error("Invalid audit order");
     previous=time;seen.add(key);
-    return {at,incident,id,event:bounded(row.event,32)};
+    const actor=row.actor==null?null:bounded(row.actor,37);
+    if(actor!==null&&!/^(?:DEV_(?:OPERATOR|REVIEWER)_CREDENTIAL|oidc:[0-9a-f]{32})$/u.test(actor))throw new Error("Invalid audit actor");
+    return {at,incident,id,actor,event:bounded(row.event,32)};
   });
-  return {records,truncated:flag(data.truncated),start,end};
+  const current=auditCursor(data.page_cursor,end),next=data.next_cursor===null?null:auditCursor(data.next_cursor,end);
+  const last=records.at(-1);
+  if((cursor&&current!==cursor)||flag(data.truncated)!==Boolean(next)||
+     (next&&(!last||next===current||!next.startsWith(`${end}!${last.incident}!${last.id}!`))))throw new Error("Inconsistent audit page");
+  return {records,current,next,end};
 }
 export function AuditWorkspace({approvalHistory=false,...access}:Access&{approvalHistory?:boolean}){
   const [category,setCategory]=useState<AuditCategory>(approvalHistory?"approvals":"events");
   const [window,setWindow]=useState<AuditWindow>("24h");
   const [search,setSearch]=useState("");
-  const [page,setPage]=useState(0);
+  const [term,setTerm]=useState("");
+  const [paging,setPaging]=useState<{scope:object;key:string;cursors:string[]}|null>(null);
   const [inspected,setInspected]=useState<{scope:object; key:string}|null>(null);
-  const snapshot=useSnapshot(access,category+":"+window,signal=>auditRecords(access.headers,signal,category,window));
-  const term=search.trim().toLowerCase();
-  const matches=(snapshot.data?.records??[]).filter(row=>[row.id,row.incident,row.event].some(value=>value.toLowerCase().includes(term)));
-  const currentPage=Math.min(page,Math.max(0,Math.ceil(matches.length/recordsPerPage)-1));
-  const rowKey=(row:typeof matches[number])=>[category,window,row.incident,row.id].join(":");
-  const selected=inspected?.scope===access.scope?matches.find(row=>rowKey(row)===inspected.key):undefined;
+  useEffect(()=>{
+    const timer=globalThis.setTimeout(()=>setTerm(search.trim()),250);
+    return ()=>globalThis.clearTimeout(timer);
+  },[search]);
+  const filtersKey=JSON.stringify([category,window,term]);
+  const cursors=paging?.scope===access.scope&&paging.key===filtersKey?paging.cursors:[];
+  const cursor=cursors.at(-1);
+  const snapshot=useSnapshot(access,JSON.stringify([filtersKey,cursor]),signal=>auditRecords(access.headers,signal,category,window,term,cursor));
+  const records=snapshot.data?.records??[];
+  const rowKey=(row:typeof records[number])=>[filtersKey,row.incident,row.id].join(":");
+  const selected=inspected?.scope===access.scope?records.find(row=>rowKey(row)===inspected.key):undefined;
   const title=approvalHistory?"Recorded approval decisions":"Tenant-wide retained audit records";
   return <section className="surface workspace-feature" aria-label={title}><h2>{title}</h2>
     <p>Read-only metadata across incidents. Retention and source coverage differ; this is not an immutable compliance ledger.</p>
-    <div className="workspace-controls"><label>Record category<select value={category} onChange={e=>{const value=auditCategories.find(x=>x===e.target.value);if(value){setCategory(value);setPage(0);setInspected(null);}}}>{(approvalHistory?["approvals","revocations"]:auditCategories).map(x=><option key={x} value={x}>{x}</option>)}</select></label>
-    <label>Time window<select value={window} onChange={e=>{const value=auditWindows.find(x=>x===e.target.value);if(value){setWindow(value);setPage(0);setInspected(null);}}}>{auditWindows.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
-    <label className="record-search">Search loaded audit records<input type="search" maxLength={128} value={search} disabled={!access.authenticated}
-      onChange={e=>{setSearch(e.target.value);setPage(0);setInspected(null);}} placeholder="Record ID, incident ID or event"/></label>
-    <button type="button" className="secondary" onClick={snapshot.refresh} disabled={!access.authenticated}>Refresh audit</button></div>
+    <div className="workspace-controls"><label>Record category<select value={category} onChange={e=>{const value=auditCategories.find(x=>x===e.target.value);if(value){setCategory(value);setPaging(null);setInspected(null);}}}>{(approvalHistory?["approvals","revocations"]:auditCategories).map(x=><option key={x} value={x}>{x}</option>)}</select></label>
+    <label>Time window<select value={window} onChange={e=>{const value=auditWindows.find(x=>x===e.target.value);if(value){setWindow(value);setPaging(null);setInspected(null);}}}>{auditWindows.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
+    <label className="record-search">Search audit records<input type="search" maxLength={128} value={search} disabled={!access.authenticated}
+      onChange={e=>{setSearch(e.target.value);setPaging(null);setInspected(null);}} placeholder="Record ID, incident ID, exact actor or event"/></label>
+    <button type="button" className="secondary" onClick={()=>{setPaging(null);setInspected(null);snapshot.refresh();}} disabled={!access.authenticated}>Refresh audit</button></div>
     {snapshot.failed ? <p role="alert">Audit records unavailable.</p> : snapshot.data ? <>
-      <p role="status">{matches.length} of {snapshot.data.records.length} loaded records{snapshot.data.truncated?" · newest 50 only":""}{snapshot.stale?" · stale":""} · through {new Date(snapshot.data.end).toLocaleString()}</p>
+      <p role="status">{records.length} records on this page{snapshot.stale?" · stale":""} · through {new Date(snapshot.data.end).toLocaleString()}</p>
       <div className="records-split"><div className="record-panel">
         <div className="overview-table" tabIndex={0} role="region" aria-label="Audit records"><table>
-          <thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Incident</th><th scope="col">Record</th></tr></thead>
-          <tbody>{matches.slice(currentPage*recordsPerPage,(currentPage+1)*recordsPerPage).map(row=><tr key={rowKey(row)} data-selected={row===selected||undefined}>
+          <thead><tr><th scope="col">Time</th><th scope="col">Event</th><th scope="col">Incident</th><th scope="col">Record</th><th scope="col">Actor</th></tr></thead>
+          <tbody>{records.map(row=><tr key={rowKey(row)} data-selected={row===selected||undefined}>
             <td><time dateTime={row.at}>{new Date(row.at).toLocaleString()}</time></td><td>{row.event.replaceAll("_"," ")}</td>
             <td><a href={incidentHref(approvalHistory?"approvals":"audit-logs",row.incident,approvalHistory)}>{row.incident}</a></td>
             <td><button className="record-select" type="button" aria-pressed={row===selected} onClick={()=>setInspected({scope:access.scope,key:rowKey(row)})}>{row.id}</button></td>
+            <td>{row.actor??"Unknown"}</td>
           </tr>)}</tbody></table></div>
-        {!matches.length&&<p>{term?"No loaded audit records match this search.":"No retained records in this window."}</p>}
-        <RecordPager page={currentPage} total={matches.length} onPage={setPage}/>
+        {!records.length&&<p>{term?"No audit records match this search.":"No retained records in this window."}</p>}
       </div><section className="record-panel" aria-label="Audit event details"><h3><OverviewIcon name="files"/>Event details</h3>
         {selected?<><dl className="record-facts"><div><dt>Record</dt><dd>{selected.id}</dd></div><div><dt>Event</dt><dd>{selected.event.replaceAll("_"," ")}</dd></div>
-          <div><dt>Recorded</dt><dd>{new Date(selected.at).toLocaleString()}</dd></div></dl>
+          <div><dt>Recorded</dt><dd>{new Date(selected.at).toLocaleString()}</dd></div><div><dt>Actor</dt><dd>{selected.actor??"Unknown"}</dd></div></dl>
           <a href={incidentHref("incident-evidence",selected.incident)}>Open incident trace</a></>:<p>Select a record to inspect its retained metadata.</p>}
       </section></div>
     </> : <p>{access.authenticated?"Loading audit records…":"Sign in to read audit records."}</p>}
+    {(cursors.length>0||snapshot.data?.next)&&<nav className="record-pager" aria-label="Audit record pages">
+      <span role="status">Page {Math.max(1,cursors.length)}</span>
+      <button type="button" className="secondary" disabled={cursors.length<2}
+        onClick={()=>setPaging({scope:access.scope,key:filtersKey,cursors:cursors.slice(0,-1)})}>Previous page</button>
+      <button type="button" className="secondary" disabled={!snapshot.data?.next||snapshot.stale}
+        onClick={()=>{const data=snapshot.data;if(data?.next)setPaging({scope:access.scope,key:filtersKey,cursors:[...(cursors.length?cursors:[data.current]),data.next]});}}>Next page</button>
+    </nav>}
   </section>;
 }
 

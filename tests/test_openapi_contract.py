@@ -236,7 +236,7 @@ async def test_governance_read_models_are_scoped_and_bounded(contract_client, se
             UIEvent(tenant_id="gov-t", incident_id=foreign_id, kind="BAD_SCOPE", projection_version=1, created_at=now),
             UIEvent(tenant_id="gov-t", incident_id=local_id, kind="OLD", projection_version=1, created_at=now-timedelta(days=8)),
             IncidentCoordination(tenant_id="gov-t", incident_id=local_id, revision=1, severity="SEV2",
-                                 owner_team=None, changed_by="fixture", changed_at=now),
+                                 owner_team=None, changed_by="oidc:"+"a"*32, changed_at=now),
             MonitoringSource(tenant_id="gov-t", source_id="gov-visible", config_sha256="a"*64, enabled=True),
             MonitoringSource(tenant_id="gov-t", source_id="gov-disabled", config_sha256="b"*64, enabled=False),
             MonitoringSource(tenant_id="gov-other", source_id="gov-foreign", config_sha256="c"*64, enabled=True),
@@ -249,12 +249,28 @@ async def test_governance_read_models_are_scoped_and_bounded(contract_client, se
     assert response.headers["cache-control"] == "no-store"
     records = response.json()["records"]
     assert any(row["event"] == "FIXTURE" for row in records)
+    assert all(row["actor"] is None for row in records)
     assert all(row["incident_id"] == str(local_id) and row["event"] not in {"OLD","BAD_SCOPE","FOREIGN"} for row in records)
+    params = {"category": "events", "window": "1h", "limit": 1}
+    first = (await contract_client.get(base+"audit", headers=headers, params=params)).json()
+    assert first["next_cursor"] and first["page_cursor"] and first["truncated"]
+    second = await contract_client.get(base+"audit", headers=headers, params={**params, "cursor": first["next_cursor"]})
+    assert second.status_code == 200 and second.json()["end_at"] == first["end_at"]
+    assert second.json()["records"][0]["record_id"] != first["records"][0]["record_id"]
+    assert (await contract_client.get(base+"audit", headers={**headers, "X-Tenant-Id": "gov-other"},
+                                     params={**params, "cursor": first["next_cursor"]})).status_code == 422
+    assert (await contract_client.get(base+"audit", headers=headers,
+                                     params={**params, "query": "fixture", "cursor": first["next_cursor"]})).status_code == 422
+    filtered = await contract_client.get(base+"audit", headers=headers, params={**params, "query": "fixture"})
+    assert [row["event"] for row in filtered.json()["records"]] == ["FIXTURE"]
+    assert filtered.json()["next_cursor"] is None
     for category in ("coordination","approvals","revocations","evidence","outcomes"):
         page = await contract_client.get(base+"audit", headers=headers, params={"category":category})
         assert page.status_code == 200, (category, page.text)
         assert all(row["incident_id"] == str(local_id) for row in page.json()["records"])
-        assert all(set(row) == {"incident_id","at","record_id","event"} for row in page.json()["records"])
+        assert all(set(row) == {"incident_id","at","record_id","event","actor"} for row in page.json()["records"])
+        if category == "coordination":
+            assert [row["actor"] for row in page.json()["records"]] == ["oidc:"+"a"*32]
     attention = await contract_client.get(base+"attention", headers=headers)
     assert attention.status_code == 200
     assert attention.json()["records"] == [{"incident_id": str(local_id), "target_id":"checkout",

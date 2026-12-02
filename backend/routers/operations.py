@@ -248,6 +248,8 @@ async def operational_audit(
     category: Literal["events", "coordination", "approvals", "revocations", "evidence", "outcomes"] = "events",
     window: Literal["1h", "24h", "7d"] = "24h",
     limit: int = Query(default=50, ge=1, le=50),
+    cursor: str | None = Query(default=None, max_length=180),
+    query: str = Query(default="", max_length=128),
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = Depends(get_session),
 ) -> dict:
@@ -256,7 +258,9 @@ async def operational_audit(
 
     try:
         async with asyncio.timeout(5):
-            return await audit_page(session, tenant_id, category, window, limit)
+            return await audit_page(session, tenant_id, category, window, limit, cursor=cursor, query=query)
+    except ValueError as exc:
+        raise HTTPException(422, "invalid audit filters or cursor") from exc
     except (SQLAlchemyError, TimeoutError) as exc:
         raise HTTPException(503, "audit records unavailable") from exc
 

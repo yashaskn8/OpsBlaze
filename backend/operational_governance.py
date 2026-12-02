@@ -1,7 +1,11 @@
 """Bounded, read-only governance and operational awareness projections."""
 from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+import re
+from uuid import UUID
 
-from sqlalchemy import and_, select, func
+from sqlalchemy import String, and_, cast, func, literal, null, or_, select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.adapters.simulator import utc
@@ -17,51 +21,117 @@ AUDIT_CATEGORIES = ("events", "coordination", "approvals", "revocations", "evide
 WINDOWS = {"1h": timedelta(hours=1), "24h": timedelta(days=1), "7d": timedelta(days=7)}
 
 
-async def audit_page(session: AsyncSession, tenant: str, category: str, window: str, limit: int, now=None):
+def _public_audit_actor(value):
+    """Only emit credential classes and the existing authenticated pseudonym format."""
+    if value in ("DEV_OPERATOR_CREDENTIAL", "DEV_REVIEWER_CREDENTIAL"):
+        return value
+    if isinstance(value, str) and re.fullmatch(r"oidc:[0-9a-f]{32}", value):
+        return value
+    return None
+
+
+async def audit_page(session: AsyncSession, tenant: str, category: str, window: str, limit: int, now=None, *, cursor=None, query=""):
     """Each source has a bounded, stable ordering. Never expose reasons or raw evidence."""
-    if category not in AUDIT_CATEGORIES or window not in WINDOWS or type(limit) is not int or not 1 <= limit <= 50:
+    if (category not in AUDIT_CATEGORIES or window not in WINDOWS or type(limit) is not int
+            or not 1 <= limit <= 50 or not isinstance(query, str) or len(query) > 128):
         raise ValueError("invalid audit bounds")
     end = now or datetime.now(timezone.utc)
-    start = end - WINDOWS[window]
+    term = query.strip()
+    scope = hashlib.sha256(json.dumps([tenant, category, window, limit, term], separators=(",", ":")).encode()).hexdigest()
+    after = None
+    if cursor is not None:
+        if not isinstance(cursor, str) or len(cursor) > 180:
+            raise ValueError("invalid audit cursor")
+        raw_end, incident_id, record_id, cursor_scope = cursor.split("!")
+        cursor_end = datetime.fromisoformat(raw_end)
+        if cursor_end.utcoffset() != timedelta(0) or cursor_end > end or cursor_scope != scope:
+            raise ValueError("invalid audit cursor scope")
+        end = cursor_end
+        if (incident_id, record_id) != ("-", "-"):
+            if category in ("events", "coordination"):
+                if not re.fullmatch(r"[1-9][0-9]{0,18}", record_id) or int(record_id) > 9223372036854775807:
+                    raise ValueError("invalid audit record cursor")
+                key = int(record_id)
+                if category == "coordination" and key > 1000:
+                    raise ValueError("invalid coordination revision")
+            else:
+                key = UUID(record_id)
+            after = UUID(incident_id), key
+    try:
+        start = end - WINDOWS[window]
+    except OverflowError as exc:
+        raise ValueError("invalid audit cursor window") from exc
     if category == "events":
         m = UIEvent
         statement = select(m.incident_id, m.created_at, m.kind, m.id).where(m.tenant_id == tenant)
         stamp, tie = m.created_at, m.id
+        actor = null()
     elif category == "coordination":
         m = IncidentCoordination
         statement = select(m.incident_id, m.changed_at, m.severity, m.revision).where(m.tenant_id == tenant)
         stamp, tie = m.changed_at, m.incident_id
+        actor = m.changed_by
     elif category in ("approvals", "revocations"):
         m = ApprovalGrant
         p = IncidentPlan
         if category == "approvals":
             statement = select(p.incident_id, m.created_at, m.decision, m.id).select_from(m).join(p, and_(p.id == m.plan_id, p.tenant_id == tenant)).where(m.tenant_id == tenant)
             stamp, tie = m.created_at, m.id
+            actor = m.reviewer_id
         else:
             v = ApprovalRevocation
-            statement = select(p.incident_id, v.created_at, v.id, v.id).select_from(v).join(m, and_(m.id == v.approval_id, m.tenant_id == tenant)).join(p, and_(p.id == m.plan_id, p.tenant_id == tenant)).where(v.tenant_id == tenant)
+            statement = select(p.incident_id, v.created_at, literal("APPROVAL_REVOKED"), v.id).select_from(v).join(m, and_(m.id == v.approval_id, m.tenant_id == tenant)).join(p, and_(p.id == m.plan_id, p.tenant_id == tenant)).where(v.tenant_id == tenant)
             stamp, tie = v.created_at, v.id
+            actor = v.revoked_by
     elif category == "evidence":
         m = EvidenceAccessAudit
         statement = select(m.incident_id, m.accessed_at, m.action, m.id).where(m.tenant_id == tenant)
         stamp, tie = m.accessed_at, m.id
+        actor = m.actor
     else:
         m = OutcomeRevision
         statement = select(m.incident_id, m.created_at, m.label, m.id).where(m.tenant_id == tenant)
         stamp, tie = m.created_at, m.id
+        actor = m.reviewer_id
     # A tenant-scoped parent join also rejects inconsistent foreign-key rows.
     incident_column = statement.selected_columns[0]
     statement = statement.where(select(Incident.id).where(
         Incident.id == incident_column, Incident.tenant_id == tenant).exists())
-    ordering = [stamp.desc(), tie.desc()]
-    if category == "coordination":
-        ordering.append(IncidentCoordination.revision.desc())
-    rows = (await session.execute(statement.where(stamp >= start, stamp <= end).order_by(*ordering).limit(limit + 1))).all()
+    record_column = statement.selected_columns[3]
+    scoped = statement.where(stamp >= start, stamp <= end)
+    if term:
+        event = func.coalesce(statement.selected_columns[2], "SEVERITY_UNSET")
+        matches = [event.icontains(term.replace(" ", "_"), autoescape=True)]
+        canonical = term.replace("-", "")
+        if canonical:
+            matches.extend(func.replace(cast(column, String), "-", "").icontains(canonical, autoescape=True)
+                           for column in (incident_column, record_column))
+        if _public_audit_actor(term):
+            matches.append(actor == term)
+        scoped = scoped.where(or_(*matches))
+    order = (stamp, tie, record_column) if category == "coordination" else (stamp, tie)
+    if after is not None:
+        # Query through the same source and parent scope, comparing the exact stored timestamp.
+        boundary = scoped.with_only_columns(stamp).where(incident_column == after[0], record_column == after[1])
+        if await session.scalar(boundary) is None:
+            raise ValueError("audit cursor record unavailable")
+        keys = after if category == "coordination" else (after[1],)
+        scoped = scoped.where(tuple_(*order) < tuple_(boundary.scalar_subquery(), *keys))
+    rows = (await session.execute(scoped.add_columns(actor).order_by(*(item.desc() for item in order)).limit(limit + 1))).all()
+
+    def token(incident, key):
+        return f"{utc(end).isoformat()}!{incident}!{key}!{scope}"
+
+    more = len(rows) > limit
+    last = rows[limit - 1] if more else None
     return {"category": category, "window": window, "start_at": start.isoformat(), "end_at": end.isoformat(),
-            "truncated": len(rows) > limit, "records": [
+            "page_cursor": token(*(after or ("-", "-"))),
+            "next_cursor": token(last[0], last[3]) if last else None,
+            "truncated": more, "records": [
                 {"incident_id": str(incident), "at": utc(at).isoformat(), "record_id": str(key),
-                 "event": "APPROVAL_REVOKED" if category == "revocations" else (event or "SEVERITY_UNSET")}
-                for incident, at, event, key in rows[:limit]]}
+                 "event": event or "SEVERITY_UNSET",
+                 "actor": _public_audit_actor(identity)}
+                for incident, at, event, key, identity in rows[:limit]]}
 
 
 async def attention_page(session: AsyncSession, tenant: str, limit: int, now=None):

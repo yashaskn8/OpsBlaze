@@ -1840,7 +1840,7 @@ The existing eleven primary workspaces include read-only tenant-scoped additions
 | Endpoint | Purpose |
 | --- | --- |
 | `GET /v1/operations/attention` | Groups pending approvals, unassigned incidents and overdue operator-defined targets among up to 50 oldest active incidents. A truncated result is not a complete backlog. |
-| `GET /v1/operations/audit` | Latest retained events, coordination revisions, approval decisions/revocations, evidence access or outcome revisions for a selected 1h/24h/7d window. No raw evidence, reason text, credentials or actor identities. |
+| `GET /v1/operations/audit` | Retained events, coordination revisions, approval decisions/revocations, evidence access or outcome revisions for a selected 1h/24h/7d window. Pages are scoped to the tenant, category and search and share a fixed end time. Search matches event names, record and incident IDs, and exact actor pseudonyms. Responses contain metadata and allowlisted actor pseudonyms or development credential classes. Raw identities, credentials, reasons and evidence are omitted. |
 | `GET /v1/operations/sources` | Enabled tenant monitoring bindings and latest observation under the current approved configuration; no credential, endpoint or configuration digest. |
 | `GET /v1/operations/report` | Retained record counts over 1h/24h/7d, including probe/advisory activity and approved monitoring observations. Trace references are a cohort count for incidents created in the window. |
 | `GET /v1/operations/runbooks` | Current pinned simulator procedure revision and policy, with mandatory independent approval and verification. No direct execution or rollback claim. |
