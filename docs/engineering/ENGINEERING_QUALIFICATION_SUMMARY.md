@@ -27,3 +27,17 @@ Generated on branch `main` at commit `fcbab896b66b51957887a153785e3f0775dce5e7` 
 - **Verified Engineering Achievement Bullets**: [`RESUME_ACHIEVEMENTS.md`](RESUME_ACHIEVEMENTS.md)
 - **Machine-Readable Ledger**: [`OPTIMIZATION_LEDGER.json`](OPTIMIZATION_LEDGER.json)
 - **External Production Certification Boundary**: Community loopback/single-host software controls are `VERIFIED` locally (`verify_community_candidate.py` `PASS`). External Enterprise gates **`G1–G6` remain `EXTERNALLY BLOCKED`** pending live production IdP, external effect provider, multi-host HA failover, independent `G4` evaluation custody, signed E6 rollout, external pentest, and manual `P2-08` Narrator check.
+
+## Campaign Steps 1–7 Continuation Summary (`28b1ea9` -> `752d58c`)
+
+| Area | Prior Phase A–F Baseline | Verified Campaign Result (`752d58c`) | Evidence Report |
+|---|---|---|---|
+| **Adversarial P0 Invariants** | Standard unit/integration suite | **`15` P0 classes + `50`-run fuzzer `PASS`** (`PlanConflict` `IntegrityError` fix, `28b1ea9`) | [`TEST_EVIDENCE.md`](TEST_EVIDENCE.md) |
+| **PG16 Hot-Path SQL Profile** | `45` SQLs / `164.4 ms` | **`39` SQLs / `54.75 ms` warm average (`d61e5fe`)** | [`PERFORMANCE_BASELINE.md`](PERFORMANCE_BASELINE.md) |
+| **Durable WAL Temporal (`wal_2w_w40`)** | `106.5/min` (`1w`) | **`1,028.47/min` (`deadlines=0`), `15/15` mid-flight WAL restart recovery** | [`PERFORMANCE_BASELINE.md`](PERFORMANCE_BASELINE.md) |
+| **Frozen RCA (`RE2-SS` & Unseen Synthetic)** | `re1` holdouts (`0.944` / `0.784`) | **`RE2-SS` (`n=90`): `0.9333` AC@1 / `0.9889` AC@3 / `1.0` AC@5 (`e9f4006`); Synthetic `seed=20261202`: `1.0000` top@1** | [`RCA_BENCHMARK_REPORT.md`](RCA_BENCHMARK_REPORT.md) |
+| **Live Loopback OTLP & Drift Monitoring** | In-memory OTel bench | **Live loopback HTTP OTLP `+4.53%` (`10%`) / `+21.19%` (`100%`) + `PSI`/`JSD`/`TV`/abstention drift (`be9b7fd`)** | [`OBSERVABILITY_AND_SLOS.md`](OBSERVABILITY_AND_SLOS.md) |
+| **Coverage & Mutation Score** | `85.83%` / `75.17%`; `60/63` (`95.24%`) | **`91.85%` stmts (`12,617/13,737`), `85.10%` br (`4,010/4,712`), `90.12%` comb; `81/81 = 100.00%` mutants across `25` files (`06acb0b`)** | [`MUTATION_AND_COVERAGE_REPORT.md`](MUTATION_AND_COVERAGE_REPORT.md) |
+| **Frontend Transfer & SSE GZip** | `405,237 B` JS transfer | **`121,821 B` (`118.97 KiB` `<= 300 KiB`) median initial JS transfer, `77.4 ms` cold load, SSE-safe gzip (`752d58c`)** | [`FRONTEND_PERFORMANCE_REPORT.md`](FRONTEND_PERFORMANCE_REPORT.md) |
+| **Staging Chaos & V1 Candidate** | Stage 4 DR + `fcbab89` candidate | **`25/25` chaos WAL+worker recovery + `pg_dump`/`pg_restore` parity + `245` OTLP spans; `verify_community_candidate.py` `PASS` (`20.411 s`, `3,475 ms` restart drain)** | [`RECOVERY_DRILL_REPORT.md`](RECOVERY_DRILL_REPORT.md) |
+| **Final Static & Test Gates** | `1,558` non-PG + `58` PG16 | **`1,624 passed, 7 skipped` (POSIX on Windows) + `59 passed` PG16 `pg_e2e`, `0` Bandit/Ruff/`lint-imports`/`depcruise`/secret issues** | [`TEST_EVIDENCE.md`](TEST_EVIDENCE.md) |

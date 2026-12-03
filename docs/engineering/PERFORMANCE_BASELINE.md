@@ -92,3 +92,17 @@ Measured on isolated native Windows PostgreSQL 16.16 + Temporal CLI 1.10.1 (`127
 | PG16 + disk-backed `temporal server start-dev` (2 trials x 100) | `tuned_2workers` (2 worker procs) | **`94.25/min`** (`[90.86, 97.63]`) | `8.52–9.02 / 12.84–15.24 ms` snap; `11.32–13.26 s` e2e | 25 | NTFS SQLite single-writer lock contention inside Temporal dev DB |
 | PG16 + in-memory Temporal dev (`--sqlite-pragma` omitted) | `tuned_1worker` (`n = 100`) | **`901.19/min`** | `198.0 / 732.9 ms` admit; `1.19 / 1.55 s` e2e | **0** | Confirms disk-SQLite dev server was 89% of previous wall time |
 | Pure PG16 pipeline (`conc=8`, no Temporal RPC) | Direct Python pipeline (`n = 100`) | **`1,759.1/min`** (`3.411 s` wall) | `40.04 / 102.71 ms` admit; `244.9 / 392.3 ms` e2e | 0 | Remaining concurrent admission serialization is `pg_advisory_xact_lock(817263)` |
+
+
+## Step 2 SQL Consolidation & Durable WAL Temporal Benchmark (`d61e5fe`)
+
+- **PG16 Warm SQL Profile (`phase2-sql-profile.json`, 10 warm flows averaged)**:
+  - **Total SQL statements**: **`39`** (reduced from `52 -> 45 -> 39`), **warm total SQL time: `54.75 ms`** (`admit_incident`: `7` SQLs / `8.066 ms`, `claim_and_ack`: `3` SQLs / `10.548 ms`, `project_incident_status`: `2` SQLs / `4.71 ms`, `select_route`: `6` SQLs / `8.986 ms`, `inspect_healthy`: `20` SQLs / `20.088 ms`, `find_incident_snapshot`: `1` SQL / `2.352 ms`).
+- **Direct PG16 Pipeline Throughput (`phase2-pg-bench.json` & `phase2-pg-bench-mt.json`)**:
+  - `conc_8` (2-trial mean, `n = 100`): **`1,605.76 /min`** (`trial 1: 1,540.41/min`, `trial 2: 1,671.10/min`).
+  - `multi_tenant_4t_conc16` (`4` tenants, `n = 100`): **`1,700.68 /min`** (`3.528 s` wall, admit `p50/p95 = 222.543 / 397.121 ms`, e2e `p50/p95 = 523.991 / 684.959 ms`).
+- **Durable Disk WAL Temporal Benchmark (`phase2-durable-temporal.json`, `--sqlite-pragma journal_mode=WAL synchronous=NORMAL busy_timeout=10000`)**:
+  - `baseline_1w`: **`125.67 /min`** (`0` deadlines).
+  - `wal_1w_tuned`: **`828.62 / 913.13 /min`** across 2 trials (`0` deadlines).
+  - **`wal_2w_w40` (`2` workers, wave `40`, `3` waves = `120` incidents)**: **`1,028.47 /min`** (`stdev 40.6/min`, **`0` deadlines**, snapshot `p50/p95 = 15.035 / 179.167 ms`).
+  - **`wal_4w_w40_durability`**: **`984.52 /min`** (`0` deadlines) + **`15 / 15` mid-flight crash/restart durable completion** (`restart_recovery_ms = 16,463.9 ms`, `disk_db_preserved = true`, `unexpected_effects = 0`).

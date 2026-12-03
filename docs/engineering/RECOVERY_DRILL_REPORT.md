@@ -58,3 +58,14 @@ Executed `scripts/verify_community_candidate.py --measure-restart` against an is
   - **`restart_to_drained_ms`: `3,290 ms`** (`post_drain_admitted: true`, `post_drain_admission_ms: 22.516 ms`)
   - **`unexpected_effects`: `0`**
 - **Scope Boundary**: Native single-host community loopsback verification only (`single_host_workload: null`); external multi-host HA failover (`G3`) remains blocked.
+
+
+## Step 7 Isolated Staging Chaos, OTLP & Backup/Restore Drill (`phase7-staging-drill.json`)
+
+Executed against disposable isolated PostgreSQL `16.16` (Alembic head `0061_incident_coordination` + `projector_grants.sql`), WAL-backed Temporal dev server (`--db-filename`), loopback OTLP HTTP/protobuf collector, `backend.community` API, `dispatcher`, and 2 `incident_worker` processes (`752d58cb`):
+
+- **Workload & Chaos Recovery**: Submitted `25` multi-tenant incidents (`10` sustained across `tenant-a`/`tenant-b`, `10` concurrent burst, plus `5` admitted while `dispatcher`, both workers, and Temporal WAL server were down mid-flight). Restarted WAL Temporal + workers: **`25 / 25` recovered to `NEEDS_REVIEW` (`chaos_recovery_seconds = 16.078 s`, `total_drill_seconds = 21.773 s`)** with **`0` lost incidents**, **`0` undelivered `START_WORKFLOW` outbox rows**, and **`0` duplicate or unauthorized `EffectReceipt`s**.
+- **Tenant & Authorization Enforcement**: Verified cross-tenant incident GET returned **`404`**, wrong operator token returned **`401`**, and operator token on reviewer `/decisions` returned **`403`**.
+- **Logical `pg_dump` -> `pg_restore` Parity**: **`pg_restore_parity: true`** across `incident` (`25`), `outbox` (`25`), `ui_event` (`75`), `policy_assignment` (`25`), and `effect_receipt` (`0`).
+- **Live Telemetry**: Loopback OTLP collector ingested **`245` spans (`20` posts)** and **`75` metrics (`35` posts)**.
+- **Re-verified V1 Community Candidate (`scripts/verify_community_candidate.py --measure-restart` at `752d58cb`, `phase7-v1-community.json`)**: **`PASS`** in `20.411 s`, `restart_to_drained_ms = 3,475 ms`, `post_drain_admitted = true`, `post_drain_admission_ms = 12.972 ms`, `unexpected_effects = 0`. External multi-host `G3` remains blocked.

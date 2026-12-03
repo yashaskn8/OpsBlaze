@@ -74,3 +74,15 @@ Executed 24 single-point semantic mutations in isolated `try/finally` restoratio
   - `#18` (`backend/probes/gateway.py`): `simulator.health max_calls_per_incident: 2 -> 99`
   - `#20` (`backend/probes/gateway.py`): `FRESHNESS_WINDOW = timedelta(minutes=5) -> timedelta(days=30)`
   - `#23` (`backend/effects/gateway.py`): `or receipt.expected_version != permit.expected_version -> and ...` (shadowed in unit suite because `permit_digest` also changes when target version changes).
+
+
+## Step 5 Branch Coverage Closure & 81-Mutant Campaign (`06acb0b`)
+
+- **Coverage Profiler Root-Cause Fix ([`pyproject.toml`](../../pyproject.toml))**: Configured `[tool.coverage.run]` with `branch = true` and `concurrency = ["greenlet", "thread"]` so SQLAlchemy `greenlet_spawn` async frames and FastAPI `TestClient` worker threads retain accurate coverage attribution.
+- **Merged Statement & Branch Coverage (`phase5-coverage.json`)**:
+  - **Statements**: **`91.85%`** (`12,617 / 13,737`, target `>= 90%`)
+  - **Branches**: **`85.10%`** (`4,010 / 4,712`, target `>= 85%`)
+  - **Combined**: **`90.12%`**
+- **Expanded Mutation Testing Campaign (`phase5-mutations.json`)**:
+  - **Scope**: **`81` semantic mutants across `25` backend files** (covering `services`, `routing`, `abstain`, `probes`, `effects`, `policy`, `auth`, `lineage`, `alert_triage`, `ml_quality`, `ml_triage`, `outbox`, `dispatcher`, `reconciler`, `revocation`, `qualification`, `plans`, `telemetry`, `shadow_ml`, `kubernetes_inventory`, `prometheus_alerts`, `benchmark_runner`, `telemetry_benchmark`, `operational_governance`, `incident_coordination`).
+  - **Outcome**: **`81 / 81` (`100.00%`) KILLED**, `survived = 0`, `invalid = 0`, `timeout = 0` — closing all 3 prior Step-D survivors (`#18`, `#20`, `#23`) plus fixing `#6` via `tests/test_mutant_kills.py`.
