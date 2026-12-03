@@ -1,0 +1,36 @@
+{
+  "source_commit": "9847edf02a30671561b4495eaa64a610d9e35ea8",
+  "artifact_sha256": "f710ffeeb91229a825ac5dac58e45f89b3d05f4ed242cd57f35b0489c43ca2a8",
+  "result": "PASS",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10",
+  "postgresql": "16.16",
+  "elapsed_seconds": 22.947,
+  "bounded_restart_profile": {
+    "scope": "LOOPBACK_SIMULATOR_BURST",
+    "requests": 12,
+    "tenant_active_cap": 4,
+    "accepted_202": 4,
+    "shed_429": 8,
+    "admission_p95_ms": 242.776,
+    "background_experience_intents": 1,
+    "durable_backlog_before_restart": 4,
+    "restart_to_drained_ms": 3717,
+    "post_drain_admitted": true,
+    "post_drain_admission_ms": 18.126,
+    "unexpected_effects": 0
+  },
+  "single_host_workload": null,
+  "checks": [
+    "migrations",
+    "schema_drift",
+    "simulator_conformance",
+    "liveness",
+    "readiness",
+    "built_ui",
+    "anonymous_refusal",
+    "reviewer_separation",
+    "durable_simulator_recovery",
+    "verified_postcondition"
+  ]
+}

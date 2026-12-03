@@ -1,0 +1,115 @@
+"""Validate qualification gate definitions and numerical evidence consistency."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+CANONICAL_GATES: dict[str, tuple[str, ...]] = {
+    "G1": ("identity-provider", "governance"),
+    "G2": ("external target adapter", "adapter"),
+    "G3": ("multi-host", "restore"),
+    "G4": ("held-out", "e5"),
+    "G5": ("signed", "e6"),
+    "G6": ("cross-cutting",),
+    "P2-08": ("screen-reader", "accessibility"),
+    "E4-07": ("held-out", "custody"),
+}
+
+
+def check_evidence_consistency() -> list[str]:
+    """Return a list of consistency violations across authoritative and generated docs."""
+    errors: list[str] = []
+
+    gates_doc = (ROOT / "docs/production-acceptance-gates.md").read_text(encoding="utf-8")
+    matrix_doc = (ROOT / "docs/engineering/repolens-integration/G1_G6_EVIDENCE_MATRIX.md").read_text(
+        encoding="utf-8"
+    )
+    report_doc = (ROOT / "docs/engineering/repolens-integration/QUALIFICATION_REPORT.md").read_text(
+        encoding="utf-8"
+    )
+    eval_results = json.loads(
+        (ROOT / "docs/engineering/repolens-integration/evaluation_results.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    bench_results = json.loads(
+        (ROOT / "docs/engineering/repolens-integration/overhead_benchmark.json").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    for line_marker in (
+        "## G1 — Identity-provider integration and governance: BLOCKED",
+        "## G2 — External target adapter qualification: BLOCKED",
+        "## G3 — Multi-host recovery, restore and operational reliability: BLOCKED",
+        "## G4 — Protected independent held-out E5 evaluation: BLOCKED",
+        "## G5 — Signed human-controlled E6 release: BLOCKED",
+        "## G6 — Cross-cutting production release: BLOCKED",
+    ):
+        if line_marker not in gates_doc:
+            errors.append(f"Missing canonical blocked header in production-acceptance-gates.md: {line_marker}")
+
+    matrix_lower = matrix_doc.lower()
+    for gate, required_terms in CANONICAL_GATES.items():
+        if gate in {"G4", "E4-07"}:
+            matching_lines = [
+                ln.lower()
+                for ln in matrix_doc.splitlines()
+                if ln.strip().startswith("|") and gate.lower() in ln.lower().split("|")[1]
+            ]
+        else:
+            matching_lines = [
+                ln.lower()
+                for ln in matrix_doc.splitlines()
+                if ln.strip().startswith("|") and f"**{gate.lower()}**" in ln.lower()
+            ]
+        if not matching_lines:
+            errors.append(f"Missing row for {gate} in G1_G6_EVIDENCE_MATRIX.md")
+            continue
+        row = matching_lines[0]
+        for term in required_terms:
+            if term not in row:
+                errors.append(f"Gate row {gate} missing canonical keyword {term!r} in G1_G6_EVIDENCE_MATRIX.md")
+        if "| **`blocked`** |" not in row and "| **`manual pending`** (`blocked`) |" not in row:
+            errors.append(f"Gate row {gate} must remain BLOCKED locally in G1_G6_EVIDENCE_MATRIX.md")
+
+    if "formally accepted" in matrix_lower:
+        errors.append("G1_G6_EVIDENCE_MATRIX.md must not claim any gate is FORMALLY ACCEPTED")
+
+    # Numerical reconciliation: evaluation_results.json vs QUALIFICATION_REPORT.md
+    baseline_mrr = eval_results["rca_comparison_on_identical_frozen_inputs"]["sustained_shift_baseline"]["mrr"]
+    if f"`{baseline_mrr:.4f}`" not in report_doc:
+        errors.append(
+            f"QUALIFICATION_REPORT.md missing exact baseline MRR `{baseline_mrr:.4f}` from evaluation_results.json"
+        )
+    if "0.8333" in report_doc:
+        errors.append("QUALIFICATION_REPORT.md still contains stale MRR 0.8333")
+    if "synthetic_deterministic" not in report_doc:
+        errors.append("QUALIFICATION_REPORT.md must classify the 16-scenario suite as synthetic_deterministic")
+
+    # Numerical reconciliation: overhead_benchmark.json math
+    dis = bench_results["repolens_http_overhead"]["observability_disabled"]["latency_ms_p50"]
+    en = bench_results["repolens_http_overhead"]["observability_enabled"]["latency_ms_p50"]
+    expected_delta = round(en - dis, 3)
+    if abs(bench_results["p50_latency_overhead_ms"] - expected_delta) > 1e-3:
+        errors.append(f"overhead_benchmark.json p50 delta mismatch: {bench_results['p50_latency_overhead_ms']} != {expected_delta}")
+
+    return errors
+
+
+def main() -> int:
+    violations = check_evidence_consistency()
+    if violations:
+        for item in violations:
+            print(f"EVIDENCE_CONSISTENCY_ERROR: {item}", file=sys.stderr)
+        return 1
+    print("Checked qualification gate alignment and numerical reconciliation: 0 contradictions")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

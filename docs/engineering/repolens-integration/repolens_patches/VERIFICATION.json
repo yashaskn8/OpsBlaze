@@ -1,6 +1,10 @@
 {
   "repolens_baseline_sha": "8ec5170b9c5c7565257e3deababda015c68ece5d",
   "codex_checkout_status": "Untouched read-only boundary preserved; patch exported as handoff diff",
+  "handoff_coordination_notes": {
+    "rl2_tracing_overlap": "RL-2 (post-shutdown provider rebinding) overlaps with RepoLens's active tracing restart correction in the live checkout; active engineer should reconcile against current RepoLens HEAD before applying RL-2.",
+    "rl4_live_emission_verified": "Live OTLP metric catalog emission and collector/Prometheus receipt verified in both isolated SDK InMemoryMetricReader tests (test_rl4_low_cardinality_dependency_acquisition_scanner_metrics) and live Prometheus --web.enable-otlp-receiver integration."
+  },
   "fixes_verified": [
     {
       "id": "RL-1",

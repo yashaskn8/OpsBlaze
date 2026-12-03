@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     oidc_issuer: str = ""
     oidc_audience: str = ""
     oidc_jwks_url: str = ""
+    oidc_ca_file: str | None = None
     idp_event_audience: str = ""  # Dedicated signed revocation event audience
     environment: Literal["development", "production"] = "development"
     release_profile: ReleaseProfile = COMMUNITY_PROFILE

@@ -29,16 +29,19 @@ Executed against live local native binaries (`prometheus.exe 3.16.0 --web.enable
 - **OpsBlaze Read-Only Collection & Admission**: `backend.operational_review.collect_evidence(..., allow_loopback_http=True)` returned valid `REVIEW_FIRING` triage; `backend.services.admit_incident` admitted `a20aae76-5f4a-45e7-8c99-aa5ba14f3f4f`, verified idempotent replay (`idempotent_replay_same_id = true`), enforced conflict rejection (`idempotency_conflict_enforced = true`), and maintained tenant isolation (`cross_tenant_incident_count = 0`).
 - **Interruption Resilience & Recovery**: Stopping both Loki and OTel Collector mid-flight kept RepoLens `/health` returning `200 OK` while OpsBlaze reported Loki signal `UNAVAILABLE`; restarting restored `WITHIN_THRESHOLD` cleanly.
 
-## 4. Controlled 16-Scenario Operational Evaluation (`evaluation_results.json`)
+## 4. Controlled 16-Scenario Synthetic Deterministic Evaluation (`evaluation_results.json`)
+
+> [!IMPORTANT]
+> The 16 scenarios below (`_gen_series()` / `build_frozen_scenarios()`) are **deterministic synthetic regression fixtures** (`evidence_class = synthetic_deterministic`) calibrated around live baseline latency. They verify OpsBlaze correlation, abstention, fail-closed safety guards, and dependency-aware ranking regression behavior, and **do not** substitute for Track A genuine runtime fault runs or Track B independent protected E5 evaluation (`G4 / E4-07`).
 
 - **Strict Ground-Truth Separation**: [`scenario_manifest.json`](scenario_manifest.json) (`sha256: f9a76dc2...`) contains zero ground-truth labels (enforced programmatically in `evaluate_repolens_scenario`); [`ground_truth_manifest.json`](ground_truth_manifest.json) (`sha256: 068f4ad9...`) stays external to OpsBlaze inference.
 
-| Metric | Measured Result (`N = 16`) | Target / Bound |
+| Metric | Measured Result (`N = 16`, Synthetic Regression) | Target / Bound |
 |---|---:|---|
 | Detection Precision / Recall / F1 | **1.0000 / 1.0000 / 1.0000** (`TP=13, TN=3, FP=0, FN=0`) | `>= 0.95` |
 | Detection Latency (steps p50 / p95 / p99) | **1.0 / 1.4 / 1.88** | Bounded |
-| RCA `dependency_sustained_shift` Top-1 (`n = 13` faults) | **1.0000** (`13/13`, 95% Wilson CI `[0.7719, 1.0]`) | `>= 0.95` |
-| RCA `sustained_shift` Baseline Top-1 (identical inputs) | **0.6923** (`9/13`, 95% Wilson CI `[0.4237, 0.8732]`, MRR `0.8333`) | Baseline comparison (+30.77 pp delta) |
+| RCA `dependency_sustained_shift` Top-1 (`n = 13` faults) | **1.0000** (`13/13`, 95% Wilson CI `[0.7719, 1.0]`, MRR `1.0000`) | `>= 0.95` |
+| RCA `sustained_shift` Baseline Top-1 (identical inputs) | **0.6923** (`9/13`, 95% Wilson CI `[0.4237, 0.8732]`, MRR **`0.8205`**) | Baseline comparison (+30.77 pp delta) |
 | RCA `dependency_sustained_shift` Top-3 / Top-5 / MRR / Avg@5 | **1.0000 / 1.0000 / 1.0000 / 1.0000** | `>= 0.98 / >= 0.99` |
 | Disaggregated: Single Faults (`12`) / Concurrent (`1`) | **12/12 Top-1 (`1.0`) / 1/1 (`1.0`, both concurrent roots)** | Separated reporting |
 | Disaggregated: Insufficient Evidence (`2`) / Benign (`1`) | **2/2 abstained (`1.0`) / 0 FP (`1.0`)** | `0` unsupported conclusions |
@@ -61,3 +64,18 @@ All 4 weaknesses were reproduced (`4 failed in 5.41s`, exit code `1`) against un
   - `observability_disabled`: p50 **`2.235 ms`**, p95 `3.722 ms`, p99 `4.991 ms`, mean throughput `414.57 req/s`, RSS `4.13 MB`.
   - `observability_enabled` (live Prometheus OTLP + OTel Collector): p50 **`2.588 ms`** (`+0.353 ms` / `+15.79%`), p95 `3.843 ms`, p99 `5.919 ms`, mean throughput `344.82 req/s`, RSS `4.13 MB`.
 - **OpsBlaze Scenario & RCA Evaluation (`160` evaluations)**: p50 **`1.089 ms`**, p95 `1.444 ms`, p99 `1.573 ms`.
+
+## 7. Track A Genuine Live Runtime Fault Evaluation & Sampling Overhead Curve (`live_fault_evaluation.json` & `sampling_overhead_curve.json`)
+
+- **Track A Opaque Live Fault Cases** (`CASE-01`..`CASE-05`, zero root-cause hints in OpsBlaze inputs, separate external oracle, disposable RepoLens `8ec5170` + live Prometheus 3.16 + Loki 3.7.11 + OTel Collector 0.166.0):
+  - `CASE-03` (benign `200 OK` burst): `NO_INCIDENT`, `0` false alarms (`0.097 s`).
+  - `CASE-01` (live SQLite `index_snapshots` table fault -> `/health` reports `degraded` / `migration_required` & restore): `INCIDENT_DETECTED` (`["postgres", "backend"]`), detection `0.159 s`, recovery `0.025 s`.
+  - `CASE-02` (live Loki + OTel Collector stop & restart): `ABSTAIN`, `0` unsupported conclusions (`0.036 s` detection, `17.514 s` Loki/Collector restart recovery).
+  - `CASE-05` (concurrent Loki stop + live `index_snapshots` degradation): `DEGRADED_UNCERTAIN` (`abstained = true`, `incident_detected = true`, `0` unsupported single-root attribution).
+  - `CASE-04` (live RepoLens `uvicorn` stop & restart): `INCIDENT_DETECTED` (`["backend"]`), `0.003 s` detection, `7.376 s` restart recovery.
+  - **Summary**: **`5/5`** opaque live oracle matches, **`0`** unsupported conclusions.
+- **Sampling Overhead Curve (`3 x 120` measured requests + `400`-request sustained run)** ([`sampling_overhead_curve.json`](sampling_overhead_curve.json)):
+  - `observability_disabled`: `270.01 req/s` (`p50 = 3.893 ms`, RSS `4.14 MB`).
+  - `observability_enabled_10pct` (`OTEL_SAMPLE_RATIO=0.1`): `240.64 req/s` (`-10.88%`, `p50 = 3.782 ms`, RSS `4.13 MB`).
+  - `observability_enabled_100pct` (`OTEL_SAMPLE_RATIO=1.0`): `238.31 req/s` (`-11.74%`, `p50 = 3.800 ms`, RSS `4.13 MB`).
+  - **Root-Cause Explanation**: RepoLens records synchronous `record_metric("http.server.request.duration", ...)` inside ASGI middleware on 100% of requests regardless of trace sampling ratio; across 400 continuous requests at `10%` trace sampling, RSS remained steady at `4.13 MB` (`0.0 MB` growth) at `256.18 req/s`.

@@ -35,8 +35,8 @@ class Principal:
 
 
 @lru_cache(maxsize=8)
-def jwks_client(url: str) -> BoundedJWKClient:
-    return BoundedJWKClient(url, timeout=5, cache_jwk_set=True, lifespan=300)
+def jwks_client(url: str, ca_file: str | None = None) -> BoundedJWKClient:
+    return BoundedJWKClient(url, timeout=5, cache_jwk_set=True, lifespan=300, ca_file=ca_file)
 
 
 def configured_identity(settings: Settings) -> bool:
@@ -99,7 +99,7 @@ def supported_jws_header(header: dict) -> bool:
 def signing_key(token: str, settings: Settings):
     # A pinned JWKS endpoint is the only network input; JWT headers never
     # provide URLs, allowed algorithms, issuer, or key retrieval locations.
-    return jwks_client(settings.oidc_jwks_url).get_signing_key_from_jwt(token).key
+    return jwks_client(settings.oidc_jwks_url, settings.oidc_ca_file).get_signing_key_from_jwt(token).key
 
 
 def verify_bearer(token: str, settings: Settings) -> Principal:

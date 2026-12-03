@@ -1,0 +1,73 @@
+{
+  "cases": [
+    {
+      "abstained": false,
+      "case_id": "CASE-03",
+      "detected": false,
+      "detection_latency_seconds": 0.161,
+      "oracle_match": true,
+      "predicted_candidates": [],
+      "recovery_latency_seconds": 0.0,
+      "status": "NO_INCIDENT",
+      "unsupported_conclusion": false
+    },
+    {
+      "abstained": false,
+      "case_id": "CASE-01",
+      "detected": true,
+      "detection_latency_seconds": 0.033,
+      "oracle_match": true,
+      "predicted_candidates": [
+        "postgres",
+        "backend"
+      ],
+      "recovery_latency_seconds": 0.022,
+      "status": "INCIDENT_DETECTED",
+      "unsupported_conclusion": false
+    },
+    {
+      "abstained": true,
+      "case_id": "CASE-02",
+      "detected": false,
+      "detection_latency_seconds": 0.034,
+      "oracle_match": true,
+      "predicted_candidates": [],
+      "recovery_latency_seconds": 17.433,
+      "status": "ABSTAIN",
+      "unsupported_conclusion": false
+    },
+    {
+      "abstained": true,
+      "case_id": "CASE-05",
+      "detected": true,
+      "detection_latency_seconds": 0.042,
+      "oracle_match": true,
+      "predicted_candidates": [
+        "postgres",
+        "backend"
+      ],
+      "recovery_latency_seconds": null,
+      "status": "DEGRADED_UNCERTAIN",
+      "unsupported_conclusion": false
+    },
+    {
+      "abstained": false,
+      "case_id": "CASE-04",
+      "detected": true,
+      "detection_latency_seconds": 0.026,
+      "oracle_match": true,
+      "predicted_candidates": [
+        "backend"
+      ],
+      "recovery_latency_seconds": 7.441,
+      "status": "INCIDENT_DETECTED",
+      "unsupported_conclusion": false
+    }
+  ],
+  "oracle_matches": 5,
+  "repolens_baseline_sha": "8ec5170b9c5c7565257e3deababda015c68ece5d",
+  "schema_version": 1,
+  "scope": "TRACK_A_GENUINE_LIVE_RUNTIME_FAULTS",
+  "total_opaque_cases": 5,
+  "unsupported_conclusions": 0
+}

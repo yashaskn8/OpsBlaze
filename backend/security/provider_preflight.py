@@ -7,6 +7,8 @@ settings. This does not sign in users, use credentials, or certify G1.
 import base64
 import hashlib
 import json
+import ssl
+from pathlib import Path
 from urllib.parse import urlparse
 
 import httpx
@@ -168,13 +170,21 @@ def verify_provider(settings: Settings, client: httpx.Client) -> dict:
 
 def main() -> None:
     try:
+        settings = Settings()
+        verify: bool | ssl.SSLContext = True
+        if settings.oidc_ca_file:
+            ca_path = Path(settings.oidc_ca_file)
+            if not ca_path.is_file():
+                raise ValueError("pinned OIDC CA bundle not found")
+            verify = ssl.create_default_context(cafile=str(ca_path))
         with httpx.Client(
             timeout=httpx.Timeout(5.0),
+            verify=verify,
             follow_redirects=False,
             trust_env=False,
         ) as client:
-            result = verify_provider(Settings(), client)
-    except (httpx.HTTPError, ValueError, OSError, json.JSONDecodeError):
+            result = verify_provider(settings, client)
+    except (httpx.HTTPError, ValueError, OSError, json.JSONDecodeError, ssl.SSLError):
         result = {
             "status": "INVALID",
             "production_gate_passed": False,
