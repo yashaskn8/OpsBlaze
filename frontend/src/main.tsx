@@ -8,11 +8,12 @@ import { hasOidcConfig, loadAuthManager, oidcConfigError, usingOidc } from "./au
 import { consumeIncidentStream } from "./incidentStream";
 import { useWorkspace } from "./WorkbenchNavigation";
 import { incidentHref, incidentWorkspaces } from "./workspacePaths";
-import { IncidentRegister } from "./IncidentRegister";
 import { OperationsOverview } from "./OperationsOverview";
 import { fetchScopedIncident, incidentTimestamp, parseIncidents } from "./overview.ts";
-import { IncidentCommand } from "./IncidentCommand.tsx";
-import { StreamDiagnostics } from "./StreamDiagnostics";
+
+const IncidentRegister = lazy(() => import("./IncidentRegister").then(m => ({ default: m.IncidentRegister })));
+const IncidentCommand = lazy(() => import("./IncidentCommand.tsx").then(m => ({ default: m.IncidentCommand })));
+const StreamDiagnostics = lazy(() => import("./StreamDiagnostics").then(m => ({ default: m.StreamDiagnostics })));
 
 const InvestigationPanel = lazy(() => import("./InvestigationPanel").then(m => ({ default: m.InvestigationPanel })));
 const LineageGraph = lazy(() => import("./LineageGraph").then(m => ({ default: m.LineageGraph })));
@@ -1241,7 +1242,7 @@ function App() {
             {activeInvestigation && <InvestigationPanel report={activeInvestigation}
               submittedHandoff={incident.status_projection === "NEEDS_REVIEW" ? handoffInfo : null}
               stale={connection !== "LIVE" || activeInvestigation.incident.status_version !== incident.status_version} />}
-            <StreamDiagnostics key={incident.id} diagnostics={clientDiag} />
+            <Suspense fallback={null}><StreamDiagnostics key={incident.id} diagnostics={clientDiag} /></Suspense>
             <p className="inline-nav"><a href={incidentHref("incident-evidence", incident.id)}>Open evidence and trace</a></p>
           </> : !error && <div className="empty">
             <strong>No incident selected</strong>
@@ -1276,12 +1277,12 @@ function App() {
                 <div className="workspace-controls"><a href={incidentHref("incident-evidence",incident.id)}>Open evidence and trace</a>
                   <a href={incidentHref("runbooks",incident.id,true)}>View incident procedure</a><a href={incidentHref("approvals",incident.id,true)}>View recovery review</a></div>
               </section>}
-              <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
+              <Suspense fallback={null}><IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
                 headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident}
                 initialStatus={id==="investigations"?"INVESTIGATING":id==="approvals"?"AWAITING_APPROVAL":"ALL"}
                 initialTab={id==="audit-logs"?"Timeline":id==="approvals"||id==="runbooks"?"Recovery":"Overview"}
                 shown showHeading={false} query="" drawerId={authenticated ? drawerId : null} recovery={workspace.recovery ?? false}
-                close={closeIncidentDrawer} detailError={drawerError}><Suspense fallback={null}>{snapshot}</Suspense></IncidentCommand>
+                close={closeIncidentDrawer} detailError={drawerError}><Suspense fallback={null}>{snapshot}</Suspense></IncidentCommand></Suspense>
               {incident&&id!=="investigations"&&<div className="workspace-controls"><a href={incidentHref("incident-snapshot", incident.id, true)}>Open incident and authorized recovery controls</a><a href={incidentHref("incident-evidence", incident.id)}>Open evidence and trace</a></div>}
               {id==="approvals"&&<AuditWorkspace approvalHistory scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
             </section>)}
@@ -1346,9 +1347,9 @@ function App() {
           </form>
         </div>
         </section>
-          <IncidentRegister items={registerItems} incidentId={incident?.id} events={events}
+          <Suspense fallback={null}><IncidentRegister items={registerItems} incidentId={incident?.id} events={events}
             error={activeRegisterRequest?.error} loading={registerBusy}
-            canLoad={authenticated && !busy} loadRecent={loadRecent} chooseIncident={chooseIncident} />
+            canLoad={authenticated && !busy} loadRecent={loadRecent} chooseIncident={chooseIncident} /></Suspense>
         </div>
         <section className="surface workspace-sheet"
           aria-labelledby="evidence-workspace-title" hidden={workspace.id !== "incident-evidence"}>
@@ -1648,13 +1649,13 @@ function App() {
       source={workspaceSource} setSource={setWorkspaceSource} historyWindow={workspaceHistoryWindow} setHistoryWindow={setWorkspaceHistoryWindow}
       workspace={workspace.id} workspaceLabel={workspace.label} query={incidentSearch} setQuery={setIncidentSearch}
       reviewSelected={incident ? () => openIncidentDrawer(incident.id, true) : undefined}>
-      {dashboardWorkspace && <IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
+      {dashboardWorkspace && (incidentWorkspace || Boolean(drawerId)) && <Suspense fallback={null}><IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
         headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident}
         shown={incidentWorkspace} query={incidentSearch} clearQuery={() => setIncidentSearch("")} drawerId={authenticated ? drawerId : null}
         recovery={workspace.recovery ?? false} close={closeIncidentDrawer}
         detailError={drawerError}>
         <Suspense fallback={null}>{snapshot}</Suspense>
-      </IncidentCommand>}
+      </IncidentCommand></Suspense>}
       {drawerId && !authenticated && <p className="ov-notice">Sign in to access the linked incident.{" "}
         <button type="button" className="ov-control" onClick={() => document.getElementById("workspace-access")?.focus()}>
           Set up workspace access

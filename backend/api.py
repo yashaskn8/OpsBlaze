@@ -8,6 +8,9 @@ from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.datastructures import Headers
+from starlette.middleware.gzip import GZipMiddleware
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from backend.auth import (
     Principal,
@@ -44,12 +47,30 @@ async def app_lifespan(_app: FastAPI):
     yield
 
 
+class SSESafeGZipMiddleware:
+    """Apply GZip compression to >=1 KiB payloads while bypassing SSE streams."""
+
+    def __init__(self, app: ASGIApp, minimum_size: int = 1024) -> None:
+        self.app = app
+        self._gzip = GZipMiddleware(app, minimum_size=minimum_size)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http":
+            path = scope.get("path", "")
+            accept = Headers(scope=scope).get("accept", "").lower()
+            if path.endswith("/stream") or "text/event-stream" in accept:
+                await self.app(scope, receive, send)
+                return
+        await self._gzip(scope, receive, send)
+
+
 app = FastAPI(
     title="OpsBlaze", version="0.1.0", lifespan=app_lifespan,
     docs_url=None, redoc_url=None,
 )
 register_docs(app)
 app.add_middleware(RequestBodyLimit)
+app.add_middleware(SSESafeGZipMiddleware, minimum_size=1024)
 
 
 @app.middleware("http")
