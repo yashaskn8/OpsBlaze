@@ -50,3 +50,8 @@ markers = [
     "pg_e2e: requires a native PostgreSQL instance and migrated schema",
 ]
 addopts = "-m 'not integration'"
+
+[tool.coverage.run]
+source = ["backend"]
+branch = true
+concurrency = ["greenlet", "thread"]
