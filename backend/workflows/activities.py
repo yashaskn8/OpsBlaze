@@ -6,6 +6,7 @@ from sqlalchemy import update
 from temporalio import activity
 
 from backend.database import get_session_maker
+from backend.events import notify_ui_event
 from backend.models import Incident, UIEvent
 from backend.settings import get_settings
 from backend.telemetry import trace_operation
@@ -84,6 +85,7 @@ async def project_incident_status(
                         tenant_id=tenant_id, incident_id=source_id,
                         kind=state, projection_version=new_version,
                     ))
+                    await notify_ui_event(session, tenant_id, source_id)
                 # Duplicate deliveries, stale projections and cancellation races
                 # change neither status_version nor the event ledger.
 
@@ -130,12 +132,23 @@ async def inspect_incident_read_only(
                 strategy = pinned_runbook_strategy(decision)
             else:
                 return "ABSTAINED"
+        allow_memory = decision is None or decision.route != "AGENT_NO_MEMORY"
+        preloaded_lessons = None
+        if (
+            allow_memory
+            and decision is not None
+            and isinstance(decision.context_features, dict)
+            and decision.context_features.get("memory_status") == "NO_MEMORY"
+            and decision.context_features.get("eligible_lesson_ids") == []
+        ):
+            preloaded_lessons = ([], "NO_MEMORY")
         return await inspect(
             sessions, tenant_id, source_id, advisory_model=model_id,
             advisory_revision=revision,
             reuse_legacy_advice=reuse_legacy_advice,
-            allow_memory=(decision is None or decision.route != "AGENT_NO_MEMORY"),
+            allow_memory=allow_memory,
             strategy=strategy,
+            preloaded_lessons=preloaded_lessons,
         )
 
 

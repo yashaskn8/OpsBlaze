@@ -15,7 +15,7 @@ from backend.investigator.advisory import advise_after_unhealthy
 from backend.investigator.advisory_protocol import STRUCTURED_V1
 from backend.lineage_projection import replace_evidence_edges
 from backend.models import ContextManifest, HypothesisStep, Incident
-from backend.plan_proposals import PlanConflict, propose_simulator_plan
+from backend.plan_proposals import PlanConflict, propose_simulator_plan_in_session
 from backend.probes.gateway import ProbeDenied, ProbeTimedOut, invoke_probe
 
 RUNBOOK_REVISION = "simulator-runbook-v1"
@@ -351,6 +351,7 @@ async def inspect(
     max_elapsed_seconds: float = DEFAULT_MAX_INVESTIGATION_SECONDS,
     allow_memory: bool = True,
     strategy: Literal["ADAPTIVE", "FIXED_RUNBOOK", "CHEAPEST_FIRST"] = "ADAPTIVE",
+    preloaded_lessons: tuple[list[str], str] | None = None,
 ) -> str:
     """Choose a second read based on the first observation. Never perform an effect."""
     if strategy in {"FIXED_RUNBOOK", "CHEAPEST_FIRST"}:
@@ -359,8 +360,11 @@ async def inspect(
         reuse_legacy_advice = False
     started = time.perf_counter()
     deadline_at = asyncio.get_running_loop().time() + max_elapsed_seconds
-    lesson_ids: list[str] | None = None
-    memory_mode = "NO_MEMORY" if allow_memory else "NO_MEMORY_CONTROL"
+    if preloaded_lessons is not None and allow_memory:
+        lesson_ids, memory_mode = preloaded_lessons
+    else:
+        lesson_ids = None if allow_memory else []
+        memory_mode = "NO_MEMORY" if allow_memory else "NO_MEMORY_CONTROL"
     try:
         health = await invoke_probe(
             sessions, tenant_id, incident_id, 1, "simulator.health"
@@ -495,6 +499,7 @@ async def inspect(
             competing_hypotheses=step1_hypotheses,
         )
         return "ABSTAINED"
+    plan_proposed = False
     async with sessions() as session:
         async with session.begin():
             assessment = await assess_decision_in_session(
@@ -525,14 +530,18 @@ async def inspect(
                 lesson_ids=lesson_ids, memory_mode=memory_mode,
                 incident_verified=assessment is not None,
             )
+            if permitted:
+                try:
+                    async with session.begin_nested():
+                        await propose_simulator_plan_in_session(
+                            session, tenant_id, incident_id,
+                            json.loads(version.excerpt)["version"], ids,
+                            incident_verified=True,
+                        )
+                    plan_proposed = True
+                except (PlanConflict, KeyError, TypeError):
+                    plan_proposed = False
 
-    if not permitted:
-        return "ABSTAINED"
-    try:
-        await propose_simulator_plan(
-            sessions, tenant_id, incident_id,
-            json.loads(version.excerpt)["version"], ids,
-        )
-    except (PlanConflict, KeyError, TypeError):
+    if not permitted or not plan_proposed:
         return "ABSTAINED"
     return "SIMULATOR_REVIEW_REQUIRED"

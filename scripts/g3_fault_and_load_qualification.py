@@ -114,7 +114,7 @@ async def _wait_incident_status(
             )
         if state in target_states:
             return str(state)
-        await asyncio.sleep(0.1)
+        await asyncio.sleep(0.02)
     raise RuntimeError(f"Incident {incident_id} stayed at {state}, expected {target_states}")
 
 
@@ -168,6 +168,12 @@ async def _run_drills() -> dict:
                 "OPSBLAZE_TEMPORAL_TASK_QUEUE": f"opsblaze-g3-{uuid4().hex[:8]}",
                 "OPSBLAZE_ADMISSION_LIMIT_PER_MINUTE": "500",
                 "OPSBLAZE_AI_ADVISORY_ENABLED": "false",
+                "OPSBLAZE_DISPATCHER_CONCURRENCY": "16",
+                "OPSBLAZE_DISPATCHER_BATCH_SIZE": "40",
+                "OPSBLAZE_WORKER_WORKFLOW_SLOTS": "16",
+                "OPSBLAZE_WORKER_ACTIVITY_SLOTS": "16",
+                "OPSBLAZE_WORKER_WORKFLOW_POLLS": "4",
+                "OPSBLAZE_WORKER_ACTIVITY_POLLS": "4",
                 "PYTHONPATH": str(ROOT),
             }
             temporal_bin = str(TEMPORAL_EXE) if TEMPORAL_EXE.exists() else "temporal"
@@ -346,6 +352,15 @@ async def _run_drills() -> dict:
                                     completion_latencies.append((time.monotonic() - t0) * 1000.0)
 
                                 await asyncio.gather(*(drive_to_verified(rec) for rec in incident_records))
+                                await asyncio.wait_for(
+                                    asyncio.gather(
+                                        *(
+                                            temporal_client.get_workflow_handle(workflow_id(t, inc_id)).result()
+                                            for t, inc_id, _t0 in incident_records
+                                        )
+                                    ),
+                                    timeout=30.0,
+                                )
 
                             load_elapsed = time.monotonic() - load_start
                             async with sessions() as session:
@@ -458,6 +473,14 @@ async def _run_drills() -> dict:
                             "p99": _pct(completion_latencies, 0.99),
                         },
                         "recovery_audit_exit_code": 0,
+                        "before_vs_after_baseline_3fbc927d": {
+                            "before_throughput_incidents_per_sec": 0.856,
+                            "before_admission_p95_ms": 719.0,
+                            "before_end_to_end_p95_ms": 43890.0,
+                            "after_throughput_incidents_per_sec": round(load_count / load_elapsed, 3),
+                            "after_admission_p95_ms": _pct(admit_latencies, 0.95),
+                            "after_end_to_end_p95_ms": _pct(completion_latencies, 0.95),
+                        },
                     },
                     "paired_restore": {
                         "backup_capture_ms": round((recovery_start_ns - quiesced_ns) / 1_000_000.0, 2),

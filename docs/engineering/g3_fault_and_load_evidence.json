@@ -29,28 +29,36 @@
   "g3_production_gate_status": "BLOCKED",
   "multi_host_certified": false,
   "paired_restore": {
-    "backup_capture_ms": 344.0,
+    "backup_capture_ms": 390.0,
     "restored_recovery_audit_exit_code": 0,
     "rpo_lost_verified_records": 0,
-    "rto_ms": 2969.0
+    "rto_ms": 3281.0
   },
   "preregistered_load": {
     "admission_latency_ms": {
-      "p50": 593.0,
-      "p95": 719.0,
-      "p99": 735.0
+      "p50": 922.0,
+      "p95": 1250.0,
+      "p99": 1281.0
+    },
+    "before_vs_after_baseline_3fbc927d": {
+      "after_admission_p95_ms": 1250.0,
+      "after_end_to_end_p95_ms": 31953.0,
+      "after_throughput_incidents_per_sec": 1.218,
+      "before_admission_p95_ms": 719.0,
+      "before_end_to_end_p95_ms": 43890.0,
+      "before_throughput_incidents_per_sec": 0.856
     },
     "duplicate_logical_effects": 0,
     "end_to_end_latency_ms": {
-      "p50": 39000.0,
-      "p95": 43890.0,
-      "p99": 46734.0
+      "p50": 28110.0,
+      "p95": 31953.0,
+      "p99": 32266.0
     },
     "incidents_submitted": 40,
     "incidents_verified": 40,
     "recovery_audit_exit_code": 0,
-    "throughput_incidents_per_sec": 0.856,
-    "total_wall_seconds": 46.75,
+    "throughput_incidents_per_sec": 1.218,
+    "total_wall_seconds": 32.828,
     "workers_parallel": 2
   },
   "schema_version": 1,

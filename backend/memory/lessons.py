@@ -232,39 +232,134 @@ async def retrieve_active_lessons(
     """Fail closed on expiry, consent loss, target family/policy mismatch, or corrected outcome."""
     if limit < 1 or limit > 8:
         raise ValueError("lesson result limit must be 1–8")
-    digest = hashlib.sha256(
-        f"{tenant_id}:{target_id}".encode()
-    ).hexdigest()
-    rows = (await session.scalars(
-        select(OperationalLesson)
+    now = datetime.now(UTC)
+    digest = hashlib.sha256(f"{tenant_id}:{target_id}".encode()).hexdigest()
+    latest_outcome_id = (
+        select(OutcomeRevision.id)
+        .where(
+            OutcomeRevision.tenant_id == tenant_id,
+            OutcomeRevision.incident_id == ExperienceCapsule.incident_id,
+        )
+        .order_by(OutcomeRevision.revision.desc())
+        .limit(1)
+        .correlate(ExperienceCapsule)
+        .scalar_subquery()
+    )
+    rows = (await session.execute(
+        select(OperationalLesson, ExperienceCapsule, Incident.target_id)
+        .join(
+            ExperienceCapsule,
+            and_(
+                ExperienceCapsule.id == OperationalLesson.source_capsule_id,
+                ExperienceCapsule.tenant_id == tenant_id,
+            ),
+        )
+        .join(
+            Incident,
+            and_(
+                Incident.id == ExperienceCapsule.incident_id,
+                Incident.tenant_id == tenant_id,
+            ),
+        )
+        .join(
+            ExperienceConsent,
+            and_(
+                ExperienceConsent.incident_id == Incident.id,
+                ExperienceConsent.tenant_id == tenant_id,
+                ExperienceConsent.allowed.is_(True),
+                ExperienceConsent.epoch == ExperienceCapsule.consent_epoch,
+            ),
+        )
+        .outerjoin(
+            TenantExperienceConsent,
+            TenantExperienceConsent.tenant_id == ExperienceCapsule.tenant_id,
+        )
+        .join(
+            OutcomeRevision,
+            and_(
+                OutcomeRevision.id == latest_outcome_id,
+                OutcomeRevision.id == ExperienceCapsule.outcome_revision_id,
+                OutcomeRevision.label == "VERIFIED",
+            ),
+        )
         .where(
             OperationalLesson.tenant_id == tenant_id,
             OperationalLesson.target_digest == digest,
             OperationalLesson.status == "ACTIVE",
             OperationalLesson.target_family == target_family,
             OperationalLesson.policy_id == policy_id,
-            OperationalLesson.valid_until > datetime.now(UTC),
+            OperationalLesson.valid_until > now,
+            OperationalLesson.consent_epoch == ExperienceCapsule.consent_epoch,
+            OperationalLesson.source_outcome_id == ExperienceCapsule.outcome_revision_id,
+            OperationalLesson.target_digest == ExperienceCapsule.target_digest,
+            ExperienceCapsule.status == "VALID",
+            ExperienceCapsule.expires_at > now,
+            or_(
+                and_(
+                    TenantExperienceConsent.tenant_id.is_(None),
+                    ExperienceCapsule.tenant_consent_epoch == 0,
+                ),
+                and_(
+                    TenantExperienceConsent.allowed.is_(True),
+                    TenantExperienceConsent.epoch == ExperienceCapsule.tenant_consent_epoch,
+                ),
+            ),
         )
         .order_by(OperationalLesson.created_at.desc())
-        .limit(limit)
+        .limit(limit * 4)
+        .execution_options(populate_existing=True)
     )).all()
-    allowed = []
-    now = datetime.now(UTC)
-    for lesson in rows:
-        capsule = await valid_source(session, tenant_id, lesson.source_capsule_id)
+    if not rows:
+        return []
+    from backend.experiences import capsule_evidence_intact
+
+    allowed: list[OperationalLesson] = []
+    for lesson, capsule, resolved_target_id in rows:
         if (
-            capsule is not None
-            and lesson.consent_epoch == capsule.consent_epoch
-            and lesson.source_outcome_id == capsule.outcome_revision_id
-            and lesson.target_digest == capsule.target_digest
-            and lesson.target_family == target_family
-            and lesson.policy_id == policy_id
-            and lesson.summary_redacted == LESSON_RULES.get(lesson.rule_id)
-            and utc(lesson.valid_from) <= now < utc(lesson.valid_until)
-            and utc(lesson.valid_until) <= utc(capsule.expires_at)
+            capsule.target_digest
+            != hashlib.sha256(f"{tenant_id}:{resolved_target_id}".encode()).hexdigest()
         ):
-            allowed.append(lesson)
+            continue
+        if (
+            lesson.summary_redacted != LESSON_RULES.get(lesson.rule_id)
+            or not utc(lesson.valid_from) <= now < utc(lesson.valid_until)
+            or utc(lesson.valid_until) > utc(capsule.expires_at)
+        ):
+            continue
+        if not await capsule_evidence_intact(session, capsule, resolved_target_id):
+            continue
+        allowed.append(lesson)
+        if len(allowed) >= limit:
+            break
     return allowed
+
+
+def rank_applicable_lessons(
+    lessons: list[OperationalLesson],
+    *,
+    preferred_rules: tuple[str, ...] = (),
+) -> list[OperationalLesson]:
+    """Deduplicate by rule_id and deterministically prioritize preferred applicable rules."""
+    priority = {rule: idx for idx, rule in enumerate(preferred_rules)}
+    best_by_rule: dict[str, OperationalLesson] = {}
+    for lesson in lessons:
+        prev = best_by_rule.get(lesson.rule_id)
+        if prev is None or (
+            utc(lesson.valid_until),
+            lesson.version,
+        ) > (
+            utc(prev.valid_until),
+            prev.version,
+        ):
+            best_by_rule[lesson.rule_id] = lesson
+    return sorted(
+        best_by_rule.values(),
+        key=lambda item: (
+            priority.get(item.rule_id, len(priority)),
+            -item.version,
+            str(item.id),
+        ),
+    )
 
 
 async def evaluate_memory_vs_no_memory(

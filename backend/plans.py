@@ -14,6 +14,7 @@ from backend.adapters.conformance import current_simulator_is_conformant
 from backend.adapters.simulator import SimulatorAdapter, utc
 from backend.effects.gateway import execute_simulator_effect, reconcile_effect
 from backend.effects.reservations import ReservationBusy, reserve_simulator_target
+from backend.events import notify_ui_event
 from backend.lineage_projection import replace_record_edges
 from backend.models import (
     ApprovalGrant,
@@ -231,6 +232,7 @@ async def decide_plan(
                     kind="PLAN_DECIDED", projection_version=incident.status_version,
                 )
             )
+            await notify_ui_event(session, tenant_id, incident.id)
             session.add(
                 OutboxEntry(
                     incident_id=incident.id, kind="PLAN_DECIDED",
@@ -330,15 +332,13 @@ async def execute_approved_simulator_plan(
                 or utc(grant.expires_at) <= datetime.now(UTC)
                 or plan.review_epoch != get_settings().review_epoch
                 or not await current_plan_evidence_is_intact(session, plan)
+                or not await current_simulator_is_conformant(session)
             ):
                 return "NEEDS_REVIEW"
     adapter = SimulatorAdapter(sessions)
     if existing is not None:
         state = await reconcile_effect(sessions, adapter, existing.id)
         return (await adjudicate_simulator(sessions, adapter, tenant_id, incident_id, existing.id)) if state == "VERIFIED" else state
-    async with sessions() as session:
-        if not await current_simulator_is_conformant(session):
-            return "NEEDS_REVIEW"
     try:
         permit = await reserve_simulator_target(
             sessions, tenant_id, target_id, incident_id, digest

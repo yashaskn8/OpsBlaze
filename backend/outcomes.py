@@ -12,6 +12,7 @@ from backend.adapters.simulator import (
     observed_healthy_at_version,
     utc,
 )
+from backend.events import notify_ui_event
 from backend.learning.invalidation import invalidate_outcome_dependents
 from backend.lineage_projection import replace_record_edges
 from backend.models import (
@@ -184,6 +185,7 @@ async def adjudicate_simulator(
                 tenant_id=tenant_id, incident_id=incident_id,
                 kind="OUTCOME_RECORDED", projection_version=projection_version,
             ))
+            await notify_ui_event(session, tenant_id, incident_id)
             if label == "VERIFIED":
                 # The verified source revision and its projection intent commit
                 # together. A crash before the projector is replay-safe.
@@ -282,6 +284,7 @@ async def record_delayed_observation(
                 kind="OUTCOME_DISPUTED" if new_label == "DISPUTED" else "OUTCOME_RECORDED",
                 projection_version=projection_version,
             ))
+            await notify_ui_event(session, tenant_id, incident_id)
             await session.flush()
             await replace_record_edges(session, tenant_id, incident_id, "outcome", row)
             if new_label == "DISPUTED":
@@ -331,6 +334,7 @@ async def dispute_outcome(
             tenant_id=tenant_id, incident_id=prior.incident_id,
             kind="OUTCOME_DISPUTED", projection_version=projection_version,
         ))
+        await notify_ui_event(session, tenant_id, prior.incident_id)
         await session.flush()
         await replace_record_edges(session, tenant_id, prior.incident_id, "outcome", disputed)
         await invalidate_outcome_dependents(session, tenant_id, prior.incident_id)

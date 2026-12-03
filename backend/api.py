@@ -22,6 +22,7 @@ from backend.auth import (
 )
 from backend.database import get_session
 from backend.docs_ui import CONTENT_POLICY, browser_content_policy, register_docs
+from backend.events import notify_ui_event
 from backend.evidence_reporting import read_evidence_lifecycle, record_evidence_access
 from backend.handoff import DEFAULT_HANDOFF_STEPS, HandoffReason
 from backend.release_profile import release_profile
@@ -625,6 +626,7 @@ async def trigger_manual_investigation(
             kind="MANUAL_INVESTIGATION_REQUESTED",
             projection_version=incident.status_version,
         ))
+        await notify_ui_event(session, tenant_id, incident.id)
         await session.flush()
         intent_id = intent.id
         status_version = incident.status_version
@@ -1686,6 +1688,7 @@ async def request_operator_handoff(
             kind="NEEDS_REVIEW",
             projection_version=incident.status_version,
         ))
+        await notify_ui_event(session, tenant_id, incident.id)
         status_version = incident.status_version
     return {
         "incident_id": str(incident_id),

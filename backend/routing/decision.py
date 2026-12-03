@@ -56,6 +56,9 @@ async def select_route(
 ) -> RouteDecision | None:
     async with sessions() as session:
         async with session.begin():
+            existing = await read_route(session, tenant_id, incident_id)
+            if existing is not None:
+                return existing
             incident = await session.scalar(
                 select(Incident).where(
                     Incident.id == incident_id,
