@@ -898,3 +898,15 @@ async def test_redteam_ambiguous_jwks_config_fails_before_fetching_token_keys(
     )
     assert response.status_code == 503
     assert called is False
+
+
+def test_missing_pinned_ca_bundle_fails_closed(tmp_path) -> None:
+    from jwt.exceptions import PyJWKClientError
+    from backend.security.jwks import BoundedJWKClient
+
+    client = BoundedJWKClient(
+        "https://idp.example.test/jwks",
+        ca_file=str(tmp_path / "missing-ca.pem"),
+    )
+    with pytest.raises(PyJWKClientError, match="unable to retrieve validated public signing keys"):
+        client.fetch_data()

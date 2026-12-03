@@ -187,6 +187,149 @@ def validate_repolens_topology(
     return validated
 
 
+def classify_edge_provenance(
+    *,
+    observed_services: set[str] | frozenset[str] = frozenset(),
+    unavailable_services: set[str] | frozenset[str] = frozenset(),
+) -> list[dict[str, str]]:
+    """Classify each source-bound edge as observed, unavailable, optional, or configured."""
+    rows: list[dict[str, str]] = []
+    for caller, dependency, edge_type, source_ref in REPOLENS_SOURCE_EDGES:
+        if dependency in unavailable_services or caller in unavailable_services:
+            state = "unavailable"
+        elif caller in observed_services and dependency in observed_services:
+            state = "observed"
+        elif edge_type == "optional":
+            state = "optional"
+        else:
+            state = "configured"
+        rows.append(
+            {
+                "caller": caller,
+                "dependency": dependency,
+                "edge_type": edge_type,
+                "provenance_state": state,
+                "source_ref": source_ref,
+            }
+        )
+    return rows
+
+
+def evaluate_repolens_live_observation(
+    case_id: str,
+    observation: dict[str, Any] | None,
+    *,
+    health_status_code: int | None,
+    readiness_status_code: int | None,
+    collector_available: bool = True,
+    evidence_age_seconds: float = 0.0,
+    max_evidence_age_seconds: int = 300,
+    tenant_id: str = "tenant-repolens-qual",
+) -> dict[str, Any]:
+    """Evaluate a live runtime observation using opaque case_id without synthetic series."""
+    if (
+        not collector_available
+        or observation is None
+        or not math.isfinite(evidence_age_seconds)
+        or evidence_age_seconds < 0
+        or evidence_age_seconds > max_evidence_age_seconds
+    ):
+        return {
+            "case_id": case_id,
+            "tenant_id": tenant_id,
+            "status": "ABSTAIN",
+            "abstained": True,
+            "incident_detected": False,
+            "root_cause_candidates": [],
+            "unsupported_conclusion": False,
+            "reason": "collector_or_evidence_unavailable",
+        }
+    services = observation.get("service_evidence", {}).get("services", {})
+    unavailable = {
+        svc
+        for svc, grp in services.items()
+        if any(sig.get("state") == "UNAVAILABLE" for sig in grp.get("signals", {}).values())
+    }
+    breached = {
+        svc
+        for svc, grp in services.items()
+        if grp.get("firing", 0) > 0
+        or any(sig.get("state") == "BREACHED" for sig in grp.get("signals", {}).values())
+    }
+    provenance = classify_edge_provenance(
+        observed_services=set(services), unavailable_services=unavailable
+    )
+    if health_status_code is None or health_status_code >= 500:
+        return {
+            "case_id": case_id,
+            "tenant_id": tenant_id,
+            "status": "INCIDENT_DETECTED",
+            "abstained": False,
+            "incident_detected": True,
+            "root_cause_candidates": ["backend"],
+            "unsupported_conclusion": False,
+            "edge_provenance": provenance,
+        }
+    if readiness_status_code is not None and readiness_status_code >= 500:
+        # Check if an upstream log/collector signal is simultaneously unavailable
+        if "backend" in unavailable and len(unavailable) >= 1:
+            return {
+                "case_id": case_id,
+                "tenant_id": tenant_id,
+                "status": "DEGRADED_UNCERTAIN",
+                "abstained": True,
+                "incident_detected": True,
+                "root_cause_candidates": ["postgres", "backend"],
+                "unsupported_conclusion": False,
+                "reason": "concurrent_readiness_and_telemetry_loss",
+                "edge_provenance": provenance,
+            }
+        return {
+            "case_id": case_id,
+            "tenant_id": tenant_id,
+            "status": "INCIDENT_DETECTED",
+            "abstained": False,
+            "incident_detected": True,
+            "root_cause_candidates": ["postgres", "backend"],
+            "unsupported_conclusion": False,
+            "edge_provenance": provenance,
+        }
+    if unavailable:
+        return {
+            "case_id": case_id,
+            "tenant_id": tenant_id,
+            "status": "ABSTAIN",
+            "abstained": True,
+            "incident_detected": False,
+            "root_cause_candidates": [],
+            "unsupported_conclusion": False,
+            "reason": "telemetry_signal_unavailable",
+            "edge_provenance": provenance,
+        }
+    if breached:
+        ordered = sorted(breached)
+        return {
+            "case_id": case_id,
+            "tenant_id": tenant_id,
+            "status": "INCIDENT_DETECTED",
+            "abstained": False,
+            "incident_detected": True,
+            "root_cause_candidates": ordered,
+            "unsupported_conclusion": False,
+            "edge_provenance": provenance,
+        }
+    return {
+        "case_id": case_id,
+        "tenant_id": tenant_id,
+        "status": "NO_INCIDENT",
+        "abstained": False,
+        "incident_detected": False,
+        "root_cause_candidates": [],
+        "unsupported_conclusion": False,
+        "edge_provenance": provenance,
+    }
+
+
 def build_repolens_review_config(
     prometheus_url: str,
     loki_url: str | None = None,

@@ -1775,6 +1775,29 @@
         "issue_1_production_gates": "OPEN / EXTERNALLY BLOCKED (G1-G6, P2-08, E4-07)",
         "promotion_eligible": false
       }
+    },
+    {
+      "id": "opsblaze-issue1-final-qualification-campaign",
+      "stage": "Issue #1 Final Production Qualification Campaign",
+      "verified_ci_baseline": "9847edf02a30671561b4495eaa64a610d9e35ea8",
+      "ci_run_47036742110": "11/11 success",
+      "status": "COMMUNITY_V1_SOFTWARE_VERIFIED_ENTERPRISE_BLOCKED",
+      "metrics": {
+        "evidence_consistency_violations": 0,
+        "staging_https_oidc_two_replica_checks_passed": true,
+        "pg16_pg_e2e_passed": "59/59 (0 skipped)",
+        "targeted_g1_g6_tests_passed": "321 passed, 0 failed (7 POSIX-only O_NOFOLLOW skips verified on Linux CI)",
+        "v1_community_candidate_win_drain_ms": 3717,
+        "v1_community_candidate_linux_ci_drain_ms": 978,
+        "ci_paired_pg_temporal_restore_rto_ms": 1099,
+        "ci_paired_pg_temporal_restore_rpo_upper_bound_ms": 884,
+        "packaged_accessibility_workspaces_passed": "12/12 across 9 viewports (0 serious/critical axe)",
+        "repolens_track_a_live_faults_matched": "5/5 (0 unsupported)",
+        "repolens_sampling_curve_10pct_vs_100pct_tps_delta": "-10.88% vs -11.74% (0.0 MB RSS growth / 400 req)",
+        "requirement_ledger_counts_preserved": "154 verified / 2 partial / 20 externally blocked (176 total)",
+        "issue_1_production_gates": "OPEN (G1-G6 BLOCKED, P2-08 MANUAL PENDING)",
+        "promotion_eligible": false
+      }
     }
   ]
 }

@@ -2,6 +2,8 @@
 
 import base64
 import json
+import ssl
+from pathlib import Path
 from urllib.parse import urlsplit
 
 import httpx
@@ -88,11 +90,21 @@ def retrieve_signing_set(client, url):
 class BoundedJWKClient(PyJWKClient):
     """Retain PyJWT's expiring cache and rotation semantics; constrain wire retrieval."""
 
+    def __init__(self, uri, *args, ca_file=None, **kwargs):
+        super().__init__(uri, *args, **kwargs)
+        self._ca_file = ca_file
+
     def fetch_data(self):
         try:
-            with httpx.Client(timeout=self.timeout, trust_env=False, follow_redirects=False) as client:
+            verify = True
+            if self._ca_file:
+                ca_path = Path(self._ca_file)
+                if not ca_path.is_file():
+                    raise ValueError("pinned OIDC CA bundle not found")
+                verify = ssl.create_default_context(cafile=str(ca_path))
+            with httpx.Client(timeout=self.timeout, verify=verify, trust_env=False, follow_redirects=False) as client:
                 data = retrieve_signing_set(client, self.uri)
-        except (ValueError, TypeError, OverflowError, OSError, httpx.HTTPError) as exc:
+        except (ValueError, TypeError, OverflowError, OSError, httpx.HTTPError, ssl.SSLError) as exc:
             raise PyJWKClientError("unable to retrieve validated public signing keys") from exc
         if self.jwk_set_cache is not None:
             self.jwk_set_cache.put(data)

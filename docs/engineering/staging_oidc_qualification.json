@@ -1,0 +1,20 @@
+{
+  "admit_status_replica1": 202,
+  "conflicting_jti_event_status_replica2": 409,
+  "cross_tenant_refused_status_replica2": 403,
+  "expired_token_refused_status": 401,
+  "g1_production_gate_status": "BLOCKED",
+  "jwks_key_rotation_kid2_status_replica2": 200,
+  "non_security_admin_revoke_refused_status": 403,
+  "pkce_s256_code_exchange_verified": true,
+  "provider_preflight_status": "PROVIDER_METADATA_VALID",
+  "revoked_identity_rejected_replica1_status": 403,
+  "revoked_identity_rejected_replica2_status": 403,
+  "schema_version": 1,
+  "scope": "DISPOSABLE_HTTPS_STAGING_OIDC_PG16_TWO_REPLICAS",
+  "security_admin_self_revoke_refused_status": 403,
+  "signed_idp_revocation_status_replica1": 202,
+  "usable_rs256_signing_keys_initial": 1,
+  "viewer_mutation_refused_status_replica2": 403,
+  "wrong_audience_idp_event_status": 401
+}

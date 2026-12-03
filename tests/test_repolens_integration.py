@@ -214,3 +214,30 @@ def test_remediation_proposals_never_auto_execute_and_refuse_unsafe_inputs() -> 
         assert refused["refusal_reason"] == expected_reason
         assert refused["auto_execute"] is False
         assert refused["promotion_eligible"] is False
+
+
+def test_edge_provenance_and_live_observation_evaluation() -> None:
+    from backend.repolens_monitoring import classify_edge_provenance, evaluate_repolens_live_observation
+
+    edges = classify_edge_provenance(
+        observed_services={"backend", "postgres"},
+        unavailable_services={"loki"},
+    )
+    by_pair = {(row["caller"], row["dependency"]): row["provenance_state"] for row in edges}
+    assert by_pair[("backend", "postgres")] == "observed"
+    assert by_pair[("backend", "redis")] == "optional"
+    assert by_pair[("backend", "loki")] == "unavailable"
+    assert by_pair[("frontend", "backend")] == "configured"
+
+    healthy_obs = {"service_evidence": {"services": {"backend": {"firing": 0, "signals": {"loki_errors": {"state": "WITHIN_THRESHOLD"}}}}}}
+    benign = evaluate_repolens_live_observation("CASE-BENIGN", healthy_obs, health_status_code=200, readiness_status_code=200)
+    assert benign["status"] == "NO_INCIDENT"
+    assert benign["incident_detected"] is False
+
+    abstained = evaluate_repolens_live_observation("CASE-COL-DOWN", healthy_obs, health_status_code=200, readiness_status_code=200, collector_available=False)
+    assert abstained["status"] == "ABSTAIN"
+    assert abstained["abstained"] is True
+
+    degraded = evaluate_repolens_live_observation("CASE-DB-DOWN", healthy_obs, health_status_code=200, readiness_status_code=503)
+    assert degraded["status"] == "INCIDENT_DETECTED"
+    assert degraded["root_cause_candidates"] == ["postgres", "backend"]

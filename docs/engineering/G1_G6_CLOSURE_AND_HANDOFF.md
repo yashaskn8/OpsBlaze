@@ -1,37 +1,26 @@
 # Enterprise Production Gates (`G1–G6`) Closure & Operator Handoff
 
-Truthful accounting of software readiness vs external qualification blockers on branch `main` at commit `fcbab896b66b51957887a153785e3f0775dce5e7`. External gates `G1–G6` are **never** self-certified inside the development sandbox and remain strictly **`EXTERNALLY BLOCKED`**.
+Truthful accounting of software qualification vs independent acceptance blockers on branch `main` (pushed CI baseline `9847edf02a30671561b4495eaa64a610d9e35ea8`, [`47036742110`](https://github.com/yashaskn8/OpsBlaze/actions/runs/47036742110) `11/11` `success`, plus local staging OIDC, PG16/Temporal, and live RepoLens runs). External gates `G1–G6` and `P2-08` are **never** self-certified inside CI or local sandboxes and remain **`BLOCKED`** (`MANUAL PENDING` for `P2-08`) on [`yashaskn8/OpsBlaze#1`](https://github.com/yashaskn8/OpsBlaze/issues/1).
 
-## 1. G1–G6 Status Matrix
+## 1. G1–G6 & Acceptance Status Matrix
 
-Status vocabulary: `IMPLEMENTED`, `TESTED`, `VERIFIED`, `INCONCLUSIVE`, `EXTERNALLY BLOCKED`.
-
-| Gate | Software Implementation | Local Software Verification (`fcbab89`) | External Release Gate Status | What External Infrastructure / Custody Is Required |
+| Gate / ID | Contractual Scope | Engineering Status | Acceptance Disposition | Independent Acceptance Packet & Remaining External Action |
 |---|---|---|---|---|
-| **G1 — Enterprise IdP & Multi-Tenant Auth** | `IMPLEMENTED` | `TESTED` / `VERIFIED` (`tests/test_oidc_auth.py` + fail-closed anonymous refusal + `vendor-oidc` lazy loading in `frontend/src/auth.ts`) | **`EXTERNALLY BLOCKED`** | Live production OIDC Identity Provider (JWKS rotation, tenant claims binding, revocation SLA); development token must remain disabled outside loopback |
-| **G2 — External Action / Effect Provider** | `IMPLEMENTED` | `TESTED` / `VERIFIED` (`tests/test_adapter_conformance.py`, `backend/adapters/qualification.py` fail-closed `O_NOFOLLOW`/non-POSIX checks, simulator conformance `PASS`, `0` unexpected effects) | **`EXTERNALLY BLOCKED`** | Non-simulator external provider sandbox & production credentials, idempotency receipt verification against live third-party APIs, and `O_NOFOLLOW` POSIX host execution for race tests |
-| **G3 — Multi-Host HA & Failover** | `IMPLEMENTED` | `TESTED` / `VERIFIED` (Stage 4 paired PG16+Temporal DR `4,844 ms` RTO, `0` lost sentinels, `7` RLS tables; live worker failover `10.728 s` RTO, `0` duplicates; Phase F restart drain `3,290 ms`) | **`EXTERNALLY BLOCKED`** | Multi-AZ PostgreSQL primary/replica failover, Temporal multi-node cluster (`PostgreSQL`/`Cassandra` persistence instead of dev SQLite), and multi-host load balancer chaos testing |
-| **G4 — Independent Empirical Efficacy** | `IMPLEMENTED` | `TESTED` / `VERIFIED` (Frozen protocol at `4b33dc8`: `re1-ob` `0.928`, `re1-ss` `0.944`, `re1-tt` `0.784`, 375-case macro `0.8853` vs BARO `0.7147`; 5-fold OOF Platt `ECE 0.01668`) | **`EXTERNALLY BLOCKED`** | Independent third-party custody evaluation (`E4-07`), shadow production traffic comparison, and human clinical/SRE adjudicator scoring outside repo control |
-| **G5 — Production Cutover & Signed E6 Rollout** | `IMPLEMENTED` | `TESTED` / `VERIFIED` (`tests/test_release_sbom.py`, `tests/test_policy_drafts.py`, `tests/test_preregistration.py`, `scripts/check_migrations.py` `61/61`, `scripts/check_secrets.py` `0/498`) | **`EXTERNALLY BLOCKED`** | Separate human evaluator, security reviewer, and release owner Ed25519 cryptographic signatures + change-advisory sign-off for E6 promotion |
-| **G6 — Penetration Test, Privacy & Manual AT** | `IMPLEMENTED` | `TESTED` / `VERIFIED` (`packaged-accessibility.mjs` `PASS` across 9 viewports/12 workspaces, `ruff`/`lint-imports`/`depcruise` clean, `60/63 = 95.24%` mutant kill rate) | **`EXTERNALLY BLOCKED`** | Independent external penetration test, privacy/DPA sign-off, and manual human screen-reader (`P2-08` Windows Narrator spoken output) acceptance session |
+| **G1** | **Identity-provider integration and governance** | `IMPLEMENTED` / `TESTED` (`provider_preflight`, PKCE `S256`, JWKS rotation, 2-replica PG16 revocation in [`staging_oidc_qualification.json`](staging_oidc_qualification.json)) | **`BLOCKED`** | [`G1_IDP_ACCEPTANCE_PACKET.md`](acceptance-packets/G1_IDP_ACCEPTANCE_PACKET.md) — Requires real staging IdP & independent Identity Admin + Security Reviewer sign-off. |
+| **G2** | **External target adapter qualification** | `IMPLEMENTED` / `TESTED` (14 failure scenarios offline verifier `LAB_PASS`, read-only RepoLens boundary `auto_execute=false`) | **`BLOCKED`** | [`G2_ADAPTER_ACCEPTANCE_PACKET.md`](acceptance-packets/G2_ADAPTER_ACCEPTANCE_PACKET.md) — Requires authorized external provider sandbox & 3 distinct Ed25519 signers. |
+| **G3** | **Multi-host recovery, restore and operational reliability** | `IMPLEMENTED` / `PARTIALLY VERIFIED` (59/59 PG16 `pg_e2e`, CI `47036742110` paired PG+Temporal restore RTO `1,099 ms` / RPO `<= 884 ms` / `0` loss, recovery audit) | **`BLOCKED`** | [`G3_MULTIHOST_RESTORE_PACKET.md`](acceptance-packets/G3_MULTIHOST_RESTORE_PACKET.md) — Requires >= 2 independently inventoried physical/virtual hosts & platform-owner sign-off. |
+| **G4 / E4-07** | **Protected independent held-out E5 evaluation & custody** | `IMPLEMENTED` / `PARTIALLY VERIFIED` (Offline E5 verifier, Track A `5/5` live RepoLens faults in [`live_fault_evaluation.json`](repolens-integration/live_fault_evaluation.json), 16 synthetic regression scenarios) | **`BLOCKED`** | [`G4_E407_EVALUATION_PACKET.md`](acceptance-packets/G4_E407_EVALUATION_PACKET.md) — Requires independent evaluator owning sealed held-out oracle & preregistered E5 `verified_recovery_per_total_cost`. |
+| **G5** | **Signed human-controlled E6 release** | `IMPLEMENTED` / `TESTED` (3-role Ed25519 offline verifier, immutable digests, `promotion_eligible=false`) | **`BLOCKED`** | [`G5_E6_RELEASE_PACKET.md`](acceptance-packets/G5_E6_RELEASE_PACKET.md) — Requires prerequisite G1–G4/G6 completion + 3 independent human signatures & staged canary review. |
+| **G6** | **Cross-cutting production release** | `IMPLEMENTED` / `PARTIALLY VERIFIED` (Static scans, CodeQL, SBOM, `npm audit`, retention/SSE tests, `packaged-accessibility.mjs` `PASS`) | **`BLOCKED`** | [`G6_CROSS_CUTTING_PACKET.md`](acceptance-packets/G6_CROSS_CUTTING_PACKET.md) — Requires independent pentest, privacy/purge audit, multi-replica SSE load & final sign-off. |
+| **P2-08** | **Manual screen-reader acceptance** | `IMPLEMENTED` (`COMPLETE_AUTOMATABLE_SOFTWARE`) | **`MANUAL PENDING`** | [`P2_08_SCREEN_READER_PACKET.md`](acceptance-packets/P2_08_SCREEN_READER_PACKET.md) — Requires human Windows Narrator / NVDA spoken-output check on built UI. |
 
-## 2. Operator & Reviewer Verification Handoff Runbook
+## 2. Verification & Consistency Runbook
 
-Run all commands from the repo root (`OpsBlaze/`) on `main`:
-
-1. **Static & Schema Gates**:
-   - `.venv\Scripts\python.exe scripts\check_migrations.py`
-   - `.venv\Scripts\python.exe scripts\check_secrets.py`
-   - `.venv\Scripts\ruff.exe check --select F,W,B023,ISC004 backend tests scripts`
-   - `.venv\Scripts\lint-imports.exe`
-   - `.\frontend\node_modules\.bin\depcruise.cmd --config frontend\.dependency-cruiser.cjs frontend\src`
-2. **Backend Unit, PG16 & Temporal Qualification**:
-   - `.venv\Scripts\pytest.exe -q -m "not pg_e2e"` (`1,558 passed, 7 skipped` POSIX-only on Windows)
-   - With native PG16 test DB env configured: `.venv\Scripts\pytest.exe -q -m pg_e2e` (`58 passed`)
-   - V1 Community E2E (isolated native PG16 + Temporal + built `frontend/dist`): `python scripts/verify_community_candidate.py --measure-restart`
-3. **Frontend Build, Unit & Accessibility Layout Freeze**:
-   - `npm --prefix frontend run build`
-   - `npm --prefix frontend test` (`59` Node unit tests)
-   - `node frontend/tests/packaged-accessibility.mjs` (`PASS` across `320px–1920px` and `12` workspaces)
-4. **Offline ML & Alert Benchmarks**:
-   - `python -m backend.evaluation.rcaeval_blind --dataset re1-ob --strategy sustained_shift --window-mode standard --early-weight 0.80 --early-horizon 30 --persistence 5`
+Run from repository root (`OpsBlaze/`):
+- `.venv\Scripts\python.exe scripts/check_migrations.py` (`61` migrations)
+- `.venv\Scripts\python.exe scripts/check_secrets.py` (`0` findings)
+- `.venv\Scripts\python.exe scripts/check_qualification_evidence.py` (`0` contradictions)
+- `.venv\Scripts\ruff.exe check --select F,W,B023,ISC004 backend tests scripts`
+- `.venv\Scripts\lint-imports.exe` (`6 kept, 0 broken`)
+- `node frontend/node_modules/dependency-cruiser/bin/dependency-cruiser.mjs --config frontend/.dependency-cruiser.cjs frontend/src` (`0` violations)
+- `npm --prefix frontend run build` and `node frontend/tests/packaged-accessibility.mjs` (`PASS`)
