@@ -1,24 +1,49 @@
 {
   "qualification_type": "G6_MULTIREPLICA_SSE_AND_BACKUP_PURGE_QUALIFICATION",
   "g6_production_gate_status": "BLOCKED",
-  "captured_at_utc": "2026-12-03T09:20:53.971949+00:00",
+  "captured_at_utc": "2026-12-03T10:24:40.045514+00:00",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10",
     "postgresql": "postgres (PostgreSQL) 16.16"
   },
   "multireplica_sse": {
+    "notify_transport": "postgresql_listen_notify",
     "subscribers_on_replica_2": 24,
+    "mutation_waves": 10,
+    "delivered_events_total": 240,
+    "sustained_throughput_events_per_sec": 497.05,
     "writer_replica": "replica_1",
-    "cross_replica_delivery_latency_ms": {
-      "p50": 2090.54,
-      "p95": 2111.53,
-      "p99": 2112.31
+    "wave_1_http_delivery_latency_ms": {
+      "p50": 155.83,
+      "p95": 183.78,
+      "max": 188.21
     },
-    "replica_2_rss_mb": {
-      "baseline": 4.25,
-      "under_24_streams": 4.25,
-      "delta_mb": 0.0
+    "cross_replica_delivery_latency_ms": {
+      "p50": 144.22,
+      "p95": 185.2,
+      "p99": 267.92,
+      "max": 268.45
+    },
+    "replica_2_worker_telemetry": {
+      "worker_pid": 5836,
+      "launcher_pid": 5928,
+      "rss_baseline_mb": 92.52,
+      "rss_under_24_streams_mb": 105.53,
+      "rss_after_240_events_mb": 106.89,
+      "peak_rss_mb": 106.91,
+      "rss_delta_mb": 14.37,
+      "cpu_ms_delta_under_load": 890.63
+    },
+    "before_vs_after_baseline_3fbc927d": {
+      "before_poll_p50_ms": 2090.54,
+      "before_poll_p95_ms": 2111.53,
+      "before_poll_p99_ms": 2112.31,
+      "before_launcher_stub_rss_mb": 4.25,
+      "after_notify_p50_ms": 144.22,
+      "after_notify_p95_ms": 185.2,
+      "after_notify_p99_ms": 267.92,
+      "after_worker_rss_mb": 106.89
     },
     "last_event_id_resume_dedup": true,
     "expired_cursor_after_purge_status": 410,

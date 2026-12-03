@@ -145,18 +145,32 @@ async def acknowledge_claim(
     claim: Claim,
 ) -> bool:
     """A stale consumer must not acknowledge a newer claim or terminal item."""
+    return await acknowledge_claims(sessions, [claim]) == 1
+
+
+async def acknowledge_claims(
+    sessions: async_sessionmaker[AsyncSession],
+    claims: list[Claim],
+) -> int:
+    """Batch-acknowledge delivered claims in a single transaction using CAS guards."""
+    if not claims:
+        return 0
+    now = datetime.now(UTC)
+    acknowledged = 0
     async with sessions() as session:
         async with session.begin():
-            result = await session.execute(
-                update(OutboxEntry)
-                .where(
-                    OutboxEntry.id == claim[0],
-                    OutboxEntry.incident_id == UUID(claim[2]),
-                    OutboxEntry.kind == claim[3],
-                    OutboxEntry.delivered_at.is_(None),
-                    OutboxEntry.dead_lettered_at.is_(None),
-                    OutboxEntry.attempt == claim[5],
+            for claim in claims:
+                result = await session.execute(
+                    update(OutboxEntry)
+                    .where(
+                        OutboxEntry.id == claim[0],
+                        OutboxEntry.incident_id == UUID(claim[2]),
+                        OutboxEntry.kind == claim[3],
+                        OutboxEntry.delivered_at.is_(None),
+                        OutboxEntry.dead_lettered_at.is_(None),
+                        OutboxEntry.attempt == claim[5],
+                    )
+                    .values(delivered_at=now)
                 )
-                .values(delivered_at=datetime.now(UTC))
-            )
-            return result.rowcount == 1
+                acknowledged += result.rowcount or 0
+    return acknowledged

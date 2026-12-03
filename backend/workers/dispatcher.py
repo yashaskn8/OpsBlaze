@@ -25,9 +25,12 @@ from backend.workers.lineage_recovery import lineage_recovery_loop
 from backend.workers.outbox import (
     Claim,
     acknowledge_claim,
+    acknowledge_claims,
     claim_intent,
     claim_intent_batch,
 )
+_DEFAULT_ACK_CLAIM = acknowledge_claim
+_DEFAULT_ACK_CLAIMS = acknowledge_claims
 from backend.workers.outbox_timing import (
     MAX_BATCH_SIZE,
     TEMPORAL_ITEM_TIMEOUT_SECONDS,
@@ -198,12 +201,57 @@ async def dispatch_batch(
     if intents:
         bound = max(1, min(32, concurrency or get_settings().dispatcher_concurrency))
         sem = asyncio.Semaphore(bound)
+        batch_ack = (
+            acknowledge_claim is _DEFAULT_ACK_CLAIM
+            and acknowledge_claims is _DEFAULT_ACK_CLAIMS
+        )
 
-        async def _bounded_deliver(intent: Claim) -> None:
-            async with sem:
-                await _deliver_and_ack(client, sessions, intent)
+        if not batch_ack:
+            async def _bounded_deliver(intent: Claim) -> None:
+                async with sem:
+                    await _deliver_and_ack(client, sessions, intent)
 
-        await asyncio.gather(*(_bounded_deliver(intent) for intent in intents))
+            await asyncio.gather(*(_bounded_deliver(intent) for intent in intents))
+        else:
+            delivered: list[Claim] = []
+
+            async def _deliver_only(intent: Claim) -> None:
+                async with sem:
+                    entry_id = intent[0]
+                    try:
+                        async with asyncio.timeout(TEMPORAL_ITEM_TIMEOUT_SECONDS):
+                            incident_id = UUID(intent[2])
+                            parent = await admission_parent(
+                                sessions, intent[1], incident_id,
+                                enabled=bool(get_settings().otel_traces_endpoint),
+                            )
+                            with trace_operation(
+                                "opsblaze.outbox.deliver", incident_id=incident_id,
+                                event_id=entry_id, parent=parent,
+                            ):
+                                async with asyncio.timeout(DELIVERY_TIMEOUT_SECONDS):
+                                    await deliver_intent(client, intent)
+                            record_outbox_delivered(intent[3], "ok")
+                            delivered.append(intent)
+                    except TimeoutError:
+                        log.warning("Temporal outbox item deadline exceeded: intent_id=%s", entry_id)
+                    except Exception as exc:
+                        record_outbox_delivered(intent[3], "deferred")
+                        log.warning(
+                            "Temporal outbox delivery deferred: intent_id=%s class=%s",
+                            entry_id, type(exc).__name__,
+                        )
+
+            await asyncio.gather(*(_deliver_only(intent) for intent in intents))
+            if delivered:
+                try:
+                    async with asyncio.timeout(TEMPORAL_ITEM_TIMEOUT_SECONDS):
+                        await acknowledge_claims(sessions, delivered)
+                except Exception as exc:
+                    log.warning(
+                        "Temporal outbox batch acknowledgment deferred: count=%s class=%s",
+                        len(delivered), type(exc).__name__,
+                    )
     return len(intents)
 
 
@@ -217,7 +265,7 @@ async def main() -> None:
     async with asyncio.TaskGroup() as tasks:
         tasks.create_task(heartbeat_loop("dispatcher"))
         tasks.create_task(lineage_recovery_loop(sessions))
-        idle_sleep = 0.02
+        idle_sleep = 0.005
         while True:
             claimed = await dispatch_batch(
                 client, sessions, limit=MAX_BATCH_SIZE,
@@ -225,9 +273,9 @@ async def main() -> None:
             )
             if claimed == 0:
                 await asyncio.sleep(idle_sleep)
-                idle_sleep = min(0.25, idle_sleep * 2)
+                idle_sleep = min(0.05, idle_sleep * 2)
             else:
-                idle_sleep = 0.02
+                idle_sleep = 0.005
 
 
 if __name__ == "__main__":

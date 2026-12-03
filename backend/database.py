@@ -20,10 +20,10 @@ def get_engine() -> AsyncEngine:
     if url.drivername == "postgresql+asyncpg":
         # Bound new connections and pool acquisition, not application transactions.
         options.update(pool_timeout=10, connect_args={"timeout": 10})
-        if (pool_size := getattr(settings, "db_pool_size", None)) is not None:
-            options["pool_size"] = pool_size
-        if (max_overflow := getattr(settings, "db_max_overflow", None)) is not None:
-            options["max_overflow"] = max_overflow
+        if hasattr(settings, "db_pool_size"):
+            options["pool_size"] = 20 if settings.db_pool_size is None else settings.db_pool_size
+        if hasattr(settings, "db_max_overflow"):
+            options["max_overflow"] = 20 if settings.db_max_overflow is None else settings.db_max_overflow
     return create_async_engine(url, **options)
 
 

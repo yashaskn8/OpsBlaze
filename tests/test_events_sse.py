@@ -403,3 +403,14 @@ async def test_redteam_sse_denylist_outage_never_fails_open(
     )
     with pytest.raises(StopAsyncIteration):
         await stream.__anext__()
+
+
+@pytest.mark.asyncio
+async def test_notify_ui_event_is_safe_noop_on_sqlite(sessions_fixture):
+    from uuid import uuid4
+
+    from backend.events import notify_ui_event
+
+    async with sessions_fixture() as session:
+        async with session.begin():
+            await notify_ui_event(session, "alpha", uuid4())

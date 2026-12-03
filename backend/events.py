@@ -8,8 +8,10 @@ import asyncio
 import json
 import time
 from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from threading import Lock
 from uuid import UUID
+from weakref import WeakKeyDictionary
 
 
 class StreamCapacity:
@@ -39,10 +41,111 @@ class StreamCapacity:
 STREAM_CAPACITY = StreamCapacity()
 
 
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.models import RevokedIdentity, UIEvent, UIEventWatermark
+
+UI_EVENT_NOTIFY_CHANNEL = "opsblaze_ui_events"
+
+
+def _asyncpg_dsn(url: str) -> str:
+    if url.startswith("postgresql+asyncpg://"):
+        return "postgresql://" + url[len("postgresql+asyncpg://") :]
+    if url.startswith("postgresql+psycopg://"):
+        return "postgresql://" + url[len("postgresql+psycopg://") :]
+    return url
+
+
+async def notify_ui_event(
+    session: AsyncSession,
+    tenant_id: str,
+    incident_id: UUID,
+) -> None:
+    """Emit transactional PostgreSQL NOTIFY after commit; no-op on SQLite."""
+    try:
+        bind = session.get_bind()
+    except Exception:
+        return
+    if bind is None or bind.dialect.name != "postgresql":
+        return
+    await session.execute(
+        text("SELECT pg_notify(:channel, :payload)"),
+        {"channel": UI_EVENT_NOTIFY_CHANNEL, "payload": f"{tenant_id}:{incident_id}"},
+    )
+
+
+class _PGEventNotifier:
+    """Single shared asyncpg LISTEN connection per asyncio event loop."""
+
+    def __init__(self) -> None:
+        self._lock = asyncio.Lock()
+        self._conn = None
+        self._dsn: str | None = None
+        self._subscribers: dict[str, set[asyncio.Event]] = {}
+        self._total = 0
+
+    def _on_notify(self, _conn, _pid: int, _channel: str, payload: str) -> None:
+        for wake in list(self._subscribers.get(payload, ())):
+            wake.set()
+
+    @asynccontextmanager
+    async def subscribe(self, dsn: str, key: str) -> AsyncIterator[asyncio.Event | None]:
+        import asyncpg
+
+        wake = asyncio.Event()
+        async with self._lock:
+            self._subscribers.setdefault(key, set()).add(wake)
+            self._total += 1
+            try:
+                if self._conn is None or self._conn.is_closed() or self._dsn != dsn:
+                    if self._conn is not None and not self._conn.is_closed():
+                        try:
+                            await self._conn.close()
+                        except Exception:
+                            pass
+                    self._conn = await asyncpg.connect(dsn)
+                    self._dsn = dsn
+                    await self._conn.add_listener(UI_EVENT_NOTIFY_CHANNEL, self._on_notify)
+            except Exception:
+                self._subscribers.get(key, set()).discard(wake)
+                self._total = max(0, self._total - 1)
+                wake = None
+        try:
+            yield wake
+        finally:
+            if wake is not None:
+                async with self._lock:
+                    bucket = self._subscribers.get(key)
+                    if bucket is not None:
+                        bucket.discard(wake)
+                        if not bucket:
+                            del self._subscribers[key]
+                    self._total = max(0, self._total - 1)
+                    if self._total == 0 and self._conn is not None:
+                        conn = self._conn
+                        self._conn = None
+                        self._dsn = None
+                        try:
+                            await conn.remove_listener(UI_EVENT_NOTIFY_CHANNEL, self._on_notify)
+                        except Exception:
+                            pass
+                        try:
+                            await conn.close()
+                        except Exception:
+                            pass
+
+
+_LOOP_NOTIFIERS: WeakKeyDictionary[asyncio.AbstractEventLoop, _PGEventNotifier] = WeakKeyDictionary()
+
+
+def _loop_notifier() -> _PGEventNotifier:
+    loop = asyncio.get_running_loop()
+    notifier = _LOOP_NOTIFIERS.get(loop)
+    if notifier is None:
+        notifier = _PGEventNotifier()
+        _LOOP_NOTIFIERS[loop] = notifier
+    return notifier
 
 
 class StreamAccessRevoked(Exception):
@@ -137,6 +240,16 @@ def encode_sse(event: UIEvent) -> str:
     return f"id: {event.id}\nevent: incident\ndata: {body}\n\n"
 
 
+async def _wait_for_wake(wake_event: asyncio.Event | None, poll_seconds: float) -> None:
+    if wake_event is None or poll_seconds <= 0:
+        await asyncio.sleep(poll_seconds)
+        return
+    try:
+        await asyncio.wait_for(wake_event.wait(), timeout=poll_seconds)
+    except TimeoutError:
+        pass
+
+
 async def stream_incident_events(
     sessions: async_sessionmaker[AsyncSession],
     tenant_id: str,
@@ -149,42 +262,62 @@ async def stream_incident_events(
     token_expires_at: int | None = None,
 ) -> AsyncIterator[str]:
     """Bound each stream lifetime so a reconnect can recover missed events."""
-    for _ in range(max_ticks):
-        if token_expires_at is not None and time.time() >= token_expires_at:
-            return
-        if await disconnected():
-            return
-        try:
-            rows = await read_event_batch(
-                sessions, tenant_id, incident_id, after_id, actor_id=actor_id,
-            )
-        except StreamAccessRevoked:
-            return
-        except ExpiredCursor as expired:
-            yield (
-                "event: gap\n"
-                + "data: " + json.dumps(
-                    {"min_after_id": expired.min_after_id}
-                ) + "\n\n"
-            )
-            return
-        if rows:
-            for event in rows:
-                if token_expires_at is not None and time.time() >= token_expires_at:
-                    return
-                if actor_id is not None:
-                    try:
-                        if await is_stream_identity_revoked(
-                            sessions, tenant_id, actor_id,
-                        ):
-                            return
-                    except Exception:
-                        # Failure of the deny-list must close, not fail open.
-                        return
-                if await disconnected():
-                    return
-                after_id = event.id
-                yield encode_sse(event)
+    bind = sessions.kw.get("bind")
+    pg_dsn: str | None = None
+    if poll_seconds > 0 and bind is not None and bind.dialect.name == "postgresql":
+        pg_dsn = _asyncpg_dsn(bind.url.render_as_string(hide_password=False))
+
+    @asynccontextmanager
+    async def _maybe_listen() -> AsyncIterator[asyncio.Event | None]:
+        if pg_dsn is None:
+            yield None
         else:
-            yield ": heartbeat\n\n"
-        await asyncio.sleep(poll_seconds)
+            async with _loop_notifier().subscribe(pg_dsn, f"{tenant_id}:{incident_id}") as ev:
+                yield ev
+
+    async with _maybe_listen() as wake_event:
+        ticks_remaining = max_ticks
+        while ticks_remaining > 0:
+            ticks_remaining -= 1
+            if token_expires_at is not None and time.time() >= token_expires_at:
+                return
+            if await disconnected():
+                return
+            if wake_event is not None:
+                wake_event.clear()
+            try:
+                rows = await read_event_batch(
+                    sessions, tenant_id, incident_id, after_id, actor_id=actor_id,
+                )
+            except StreamAccessRevoked:
+                return
+            except ExpiredCursor as expired:
+                yield (
+                    "event: gap\n"
+                    + "data: " + json.dumps(
+                        {"min_after_id": expired.min_after_id}
+                    ) + "\n\n"
+                )
+                return
+            if rows:
+                for event in rows:
+                    if token_expires_at is not None and time.time() >= token_expires_at:
+                        return
+                    if actor_id is not None:
+                        try:
+                            if await is_stream_identity_revoked(
+                                sessions, tenant_id, actor_id,
+                            ):
+                                return
+                        except Exception:
+                            # Failure of the deny-list must close, not fail open.
+                            return
+                    if await disconnected():
+                        return
+                    after_id = event.id
+                    yield encode_sse(event)
+                if wake_event is not None:
+                    continue
+            else:
+                yield ": heartbeat\n\n"
+            await _wait_for_wake(wake_event, poll_seconds)

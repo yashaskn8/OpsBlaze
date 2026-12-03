@@ -8,6 +8,7 @@ import asyncio
 import hashlib
 import json
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -66,10 +67,15 @@ def complete_report(results: list[dict]) -> bool:
     )
 
 
+@lru_cache(maxsize=4)
+def _simulator_digest_for_stat(path_str: str, mtime_ns: int, size: int) -> str:
+    return hashlib.sha256(Path(path_str).read_bytes()).hexdigest()
+
+
 def simulator_digest() -> str:
-    return hashlib.sha256(
-        Path(__file__).with_name("simulator.py").read_bytes()
-    ).hexdigest()
+    sim_path = Path(__file__).with_name("simulator.py")
+    stat = sim_path.stat()
+    return _simulator_digest_for_stat(str(sim_path), stat.st_mtime_ns, stat.st_size)
 
 
 async def execute_suite(

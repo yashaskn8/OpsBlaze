@@ -28,9 +28,11 @@ async def run_e5_with_temporal(
         )
         handle = client.get_workflow_handle(workflow_id(tenant, incident_id))
         notified = False
+        status: str | None = "DISPATCH_PENDING"
         async with asyncio.timeout(30):
             while True:
-                await dispatch_once(client, sessions, tenant_filter=tenant)
+                if status in {"DISPATCH_PENDING", "PLAN_DECIDED"}:
+                    await dispatch_once(client, sessions, tenant_filter=tenant)
                 async with sessions() as session:
                     status, plan_id, plan_version = (await session.execute(
                         select(Incident.status_projection, IncidentPlan.id, IncidentPlan.version)
@@ -44,6 +46,8 @@ async def run_e5_with_temporal(
                 if status == "AWAITING_APPROVAL" and plan_id is not None and not notified:
                     notified = True
                     await review_requested(tenant, plan_id, plan_version)
-                await asyncio.sleep(0.02)
+                    status = "PLAN_DECIDED"
+                    continue
+                await asyncio.sleep(0.005)
 
     return await run_e5_paired_recovery_cost(sessions, tenant_prefix, drive_trial=drive)

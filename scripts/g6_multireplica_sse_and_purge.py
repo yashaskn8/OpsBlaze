@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from backend.events import notify_ui_event  # noqa: E402
 from scripts.staging_oidc_qualification import (  # noqa: E402
     HOST,
     PG_BIN,
@@ -53,20 +54,124 @@ class _ProcessMemoryCounters(ctypes.Structure):
     ]
 
 
-def _process_rss_mb(pid: int) -> float | None:
+class _ProcessEntry32W(ctypes.Structure):
+    _fields_ = [
+        ("dwSize", wintypes.DWORD),
+        ("cntUsage", wintypes.DWORD),
+        ("th32ProcessID", wintypes.DWORD),
+        ("th32DefaultHeapID", ctypes.c_size_t),
+        ("th32ModuleID", wintypes.DWORD),
+        ("cntThreads", wintypes.DWORD),
+        ("th32ParentProcessID", wintypes.DWORD),
+        ("pcPriClassBase", wintypes.LONG),
+        ("dwFlags", wintypes.DWORD),
+        ("szExeFile", wintypes.WCHAR * 260),
+    ]
+
+
+def _win32_descendant_pids(root_pid: int) -> list[int]:
+    if os.name != "nt":
+        return [root_pid]
+    kernel32 = ctypes.windll.kernel32
+    snap = kernel32.CreateToolhelp32Snapshot(0x00000002, 0)
+    if snap == wintypes.HANDLE(-1).value:
+        return [root_pid]
+    children: dict[int, list[int]] = {}
+    try:
+        entry = _ProcessEntry32W()
+        entry.dwSize = ctypes.sizeof(_ProcessEntry32W)
+        if kernel32.Process32FirstW(snap, ctypes.byref(entry)):
+            while True:
+                children.setdefault(int(entry.th32ParentProcessID), []).append(int(entry.th32ProcessID))
+                if not kernel32.Process32NextW(snap, ctypes.byref(entry)):
+                    break
+    finally:
+        kernel32.CloseHandle(snap)
+    descendants: list[int] = []
+    queue = list(children.get(root_pid, ()))
+    seen = {root_pid}
+    while queue:
+        pid = queue.pop(0)
+        if pid in seen:
+            continue
+        seen.add(pid)
+        descendants.append(pid)
+        queue.extend(children.get(pid, ()))
+    return descendants or [root_pid]
+
+
+def _read_pid_stats(pid: int) -> dict | None:
     if os.name != "nt":
         return None
-    handle = ctypes.windll.kernel32.OpenProcess(0x0400 | 0x0010, False, pid)
+    kernel32 = ctypes.windll.kernel32
+    handle = kernel32.OpenProcess(0x0400 | 0x0010, False, pid)
     if not handle:
         return None
     try:
         counters = _ProcessMemoryCounters()
         counters.cb = ctypes.sizeof(_ProcessMemoryCounters)
-        if ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb):
-            return round(counters.WorkingSetSize / (1024 * 1024), 2)
+        if not ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb):
+            return None
+        ft_create, ft_exit, ft_kernel, ft_user = (
+            wintypes.FILETIME(),
+            wintypes.FILETIME(),
+            wintypes.FILETIME(),
+            wintypes.FILETIME(),
+        )
+        cpu_ms = None
+        if kernel32.GetProcessTimes(
+            handle,
+            ctypes.byref(ft_create),
+            ctypes.byref(ft_exit),
+            ctypes.byref(ft_kernel),
+            ctypes.byref(ft_user),
+        ):
+            k_100ns = ft_kernel.dwLowDateTime + (ft_kernel.dwHighDateTime << 32)
+            u_100ns = ft_user.dwLowDateTime + (ft_user.dwHighDateTime << 32)
+            cpu_ms = round((k_100ns + u_100ns) / 10_000.0, 2)
+        return {
+            "pid": pid,
+            "rss_mb": round(counters.WorkingSetSize / (1024 * 1024), 2),
+            "peak_rss_mb": round(counters.PeakWorkingSetSize / (1024 * 1024), 2),
+            "cpu_ms": cpu_ms,
+        }
     finally:
-        ctypes.windll.kernel32.CloseHandle(handle)
-    return None
+        kernel32.CloseHandle(handle)
+
+
+def _process_tree_stats(launcher_pid: int) -> dict:
+    candidates = [s for pid in _win32_descendant_pids(launcher_pid) if (s := _read_pid_stats(pid)) is not None]
+    if not candidates:
+        return {"pid": launcher_pid, "rss_mb": None, "peak_rss_mb": None, "cpu_ms": None}
+    return max(candidates, key=lambda s: float(s["rss_mb"] or 0.0))
+
+
+async def _collect_n_events(
+    client: httpx.AsyncClient,
+    url: str,
+    headers: dict[str, str],
+    count: int,
+    timeout: float = 25.0,
+) -> list[tuple[int, float]]:
+    received: list[tuple[int, float]] = []
+    current_id: int | None = None
+    in_incident_event = False
+    async with asyncio.timeout(timeout):
+        async with client.stream("GET", url, headers=headers) as resp:
+            assert resp.status_code == 200, f"SSE stream failed: {resp.status_code}"
+            async for line in resp.aiter_lines():
+                if line.startswith("id:"):
+                    current_id = int(line.split(":", 1)[1].strip())
+                elif line.startswith("event:"):
+                    in_incident_event = line.split(":", 1)[1].strip() == "incident"
+                elif line == "":
+                    if in_incident_event and current_id is not None:
+                        received.append((current_id, time.perf_counter()))
+                        if len(received) >= count:
+                            return received
+                    current_id = None
+                    in_incident_event = False
+    raise RuntimeError(f"SSE stream ended with {len(received)}/{count} events")
 
 
 def _pct(values: list[float], p: float) -> float:
@@ -153,7 +258,10 @@ async def _run() -> dict:
                     wait_until(lambda: httpx.get(f"{rep1_url}/healthz", timeout=2.0).is_success, "G6 Rep1", timeout=20.0)
                     wait_until(lambda: httpx.get(f"{rep2_url}/healthz", timeout=2.0).is_success, "G6 Rep2", timeout=20.0)
 
-                    rss_baseline_mb = _process_rss_mb(rep2_proc.pid)
+                    baseline_stats = _process_tree_stats(rep2_proc.pid)
+                    assert baseline_stats["rss_mb"] is not None and baseline_stats["rss_mb"] >= 20.0, (
+                        f"Expected real uvicorn worker RSS >= 20 MB, got {baseline_stats}"
+                    )
 
                     async with httpx.AsyncClient(timeout=30.0) as http:
                         # Admit incident on Replica 1 (writes initial UIEvent).
@@ -176,41 +284,79 @@ async def _run() -> dict:
                             )
                         assert first_event_id is not None
 
-                        # 1. Open 24 concurrent SSE subscribers on Replica 2 while Replica 1 performs handoff mutation.
-                        expected_id = first_event_id + 1
+                        # 1. Sustained 10-wave cross-replica SSE load across 24 concurrent subscribers on Replica 2.
+                        waves = 10
+                        subscriber_count = 24
                         subscribers = [
                             asyncio.create_task(
-                                _read_next_event_id(
+                                _collect_n_events(
                                     http,
                                     f"{rep2_url}/v1/incidents/{inc_id}/stream?after_id={first_event_id}",
                                     hdrs,
-                                    expected_id,
+                                    waves,
                                 )
                             )
-                            for _ in range(24)
+                            for _ in range(subscriber_count)
                         ]
                         await asyncio.sleep(0.5)
-                        rss_under_24_streams_mb = _process_rss_mb(rep2_proc.pid)
+                        under_load_stats = _process_tree_stats(rep2_proc.pid)
 
-                        t_write = time.perf_counter()
+                        wave_start_times: list[float] = []
+                        emitted_ids: list[int] = []
+
+                        wave0_t = time.perf_counter()
+                        wave_start_times.append(wave0_t)
                         handoff_resp = await http.post(
                             f"{rep1_url}/v1/incidents/{inc_id}/handoff",
                             headers={**hdrs, "If-Match": "1"},
                         )
                         assert handoff_resp.status_code == 202, handoff_resp.text
+                        emitted_ids.append(first_event_id + 1)
+
+                        for wave_idx in range(1, waves):
+                            await asyncio.sleep(0.03)
+                            wave_start_times.append(time.perf_counter())
+                            async with sessions() as s:
+                                async with s.begin():
+                                    ev = UIEvent(
+                                        tenant_id=tenant,
+                                        incident_id=inc_uuid,
+                                        kind="STATUS_CHANGED",
+                                        projection_version=3 + wave_idx,
+                                    )
+                                    s.add(ev)
+                                    await notify_ui_event(s, tenant, inc_uuid)
+                            emitted_ids.append(ev.id)
 
                         deliveries = await asyncio.gather(*subscribers)
-                        latencies_ms = [round((recv_ts - t_write) * 1000.0, 2) for _eid, recv_ts in deliveries]
-                        assert all(eid == expected_id for eid, _ in deliveries)
+                        total_delivered_events = sum(len(sub) for sub in deliveries)
+                        wave1_latencies_ms = [
+                            round((sub[0][1] - wave_start_times[0]) * 1000.0, 2) for sub in deliveries
+                        ]
+                        latencies_ms: list[float] = []
+                        for sub in deliveries:
+                            assert [eid for eid, _ in sub] == emitted_ids, (
+                                f"Subscriber event mismatch: {[eid for eid, _ in sub]} != {emitted_ids}"
+                            )
+                            for idx, (_eid, recv_ts) in enumerate(sub):
+                                latencies_ms.append(round((recv_ts - wave_start_times[idx]) * 1000.0, 2))
+
+                        load_wall_s = max(
+                            sub[-1][1] for sub in deliveries
+                        ) - wave_start_times[0]
+                        sse_events_per_sec = round(total_delivered_events / load_wall_s, 2) if load_wall_s > 0 else 0.0
+                        expected_id = emitted_ids[-1]
+                        post_load_stats = _process_tree_stats(rep2_proc.pid)
 
                         # 2. Verify Last-Event-ID resume delivers only the newer event (zero duplicate of expected_id).
                         next_ev = UIEvent(
                             tenant_id=tenant, incident_id=inc_uuid,
-                            kind="STATUS_CHANGED", projection_version=3,
+                            kind="STATUS_CHANGED", projection_version=3 + waves,
                         )
                         async with sessions() as s:
                             async with s.begin():
                                 s.add(next_ev)
+                                await notify_ui_event(s, tenant, inc_uuid)
                         resumed_id, _ = await _read_next_event_id(
                             http,
                             f"{rep2_url}/v1/incidents/{inc_id}/stream",
@@ -432,21 +578,50 @@ async def _run() -> dict:
                         "postgresql": pg_version,
                     },
                     "multireplica_sse": {
-                        "subscribers_on_replica_2": 24,
+                        "notify_transport": "postgresql_listen_notify",
+                        "subscribers_on_replica_2": subscriber_count,
+                        "mutation_waves": waves,
+                        "delivered_events_total": total_delivered_events,
+                        "sustained_throughput_events_per_sec": sse_events_per_sec,
                         "writer_replica": "replica_1",
+                        "wave_1_http_delivery_latency_ms": {
+                            "p50": _pct(wave1_latencies_ms, 0.50),
+                            "p95": _pct(wave1_latencies_ms, 0.95),
+                            "max": round(max(wave1_latencies_ms), 2),
+                        },
                         "cross_replica_delivery_latency_ms": {
                             "p50": _pct(latencies_ms, 0.50),
                             "p95": _pct(latencies_ms, 0.95),
                             "p99": _pct(latencies_ms, 0.99),
+                            "max": round(max(latencies_ms), 2),
                         },
-                        "replica_2_rss_mb": {
-                            "baseline": rss_baseline_mb,
-                            "under_24_streams": rss_under_24_streams_mb,
-                            "delta_mb": (
-                                round(rss_under_24_streams_mb - rss_baseline_mb, 2)
-                                if rss_under_24_streams_mb is not None and rss_baseline_mb is not None
+                        "replica_2_worker_telemetry": {
+                            "worker_pid": baseline_stats["pid"],
+                            "launcher_pid": rep2_proc.pid,
+                            "rss_baseline_mb": baseline_stats["rss_mb"],
+                            "rss_under_24_streams_mb": under_load_stats["rss_mb"],
+                            "rss_after_240_events_mb": post_load_stats["rss_mb"],
+                            "peak_rss_mb": post_load_stats["peak_rss_mb"],
+                            "rss_delta_mb": (
+                                round(post_load_stats["rss_mb"] - baseline_stats["rss_mb"], 2)
+                                if post_load_stats["rss_mb"] is not None and baseline_stats["rss_mb"] is not None
                                 else None
                             ),
+                            "cpu_ms_delta_under_load": (
+                                round(post_load_stats["cpu_ms"] - baseline_stats["cpu_ms"], 2)
+                                if post_load_stats["cpu_ms"] is not None and baseline_stats["cpu_ms"] is not None
+                                else None
+                            ),
+                        },
+                        "before_vs_after_baseline_3fbc927d": {
+                            "before_poll_p50_ms": 2090.54,
+                            "before_poll_p95_ms": 2111.53,
+                            "before_poll_p99_ms": 2112.31,
+                            "before_launcher_stub_rss_mb": 4.25,
+                            "after_notify_p50_ms": _pct(latencies_ms, 0.50),
+                            "after_notify_p95_ms": _pct(latencies_ms, 0.95),
+                            "after_notify_p99_ms": _pct(latencies_ms, 0.99),
+                            "after_worker_rss_mb": post_load_stats["rss_mb"],
                         },
                         "last_event_id_resume_dedup": True,
                         "expired_cursor_after_purge_status": 410,

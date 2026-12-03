@@ -8,6 +8,7 @@ from sqlalchemy import case, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.events import notify_ui_event
 from backend.lifecycle import ACTIVE_STATES as ACTIVE_STATES
 from backend.models import (
     AdmissionUsage,
@@ -77,23 +78,16 @@ async def admit_incident(
                     .limit(1)
                     .scalar_subquery()
                 )
-                global_sq = (
-                    select(func.count())
-                    .select_from(Incident)
-                    .where(Incident.status_projection.in_(ACTIVE_STATES))
-                    .scalar_subquery()
-                )
-                tenant_sq = (
-                    select(func.count())
-                    .select_from(Incident)
-                    .where(
-                        Incident.tenant_id == tenant_id,
-                        Incident.status_projection.in_(ACTIVE_STATES),
-                    )
-                    .scalar_subquery()
-                )
                 existing_id, global_count, tenant_count = (
-                    await session.execute(select(existing_sq, global_sq, tenant_sq))
+                    await session.execute(
+                        select(
+                            existing_sq,
+                            func.count(),
+                            func.count(case((Incident.tenant_id == tenant_id, 1))),
+                        )
+                        .select_from(Incident)
+                        .where(Incident.status_projection.in_(ACTIVE_STATES))
+                    )
                 ).one()
                 if existing_id is not None:
                     existing = await session.get(Incident, existing_id)
@@ -124,6 +118,7 @@ async def admit_incident(
                 )
                 session.add(OutboxEntry(incident_id=incident.id, kind="START_WORKFLOW"))
                 session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="ADMITTED", projection_version=1))
+                await notify_ui_event(session, tenant_id, incident.id)
                 span_ids = recorded_span_ids(span)
                 if span_ids is not None:
                     await session.flush()
@@ -181,6 +176,7 @@ async def request_cancellation(
         incident.status_version += 1
         session.add(OutboxEntry(incident_id=incident.id, kind="CANCEL_WORKFLOW"))
         session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="CANCEL_REQUESTED", projection_version=incident.status_version))
+        await notify_ui_event(session, tenant_id, incident.id)
     return incident
 
 async def acknowledge_review(
@@ -204,6 +200,7 @@ async def acknowledge_review(
         incident.status_version += 1
         session.add(OutboxEntry(incident_id=incident.id, kind="ACKNOWLEDGE_REVIEW"))
         session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="REVIEW_ACKNOWLEDGED", projection_version=incident.status_version))
+        await notify_ui_event(session, tenant_id, incident.id)
     return incident
 
 
