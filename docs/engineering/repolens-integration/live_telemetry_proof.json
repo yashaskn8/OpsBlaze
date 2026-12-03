@@ -1,0 +1,24 @@
+{
+  "canary_secret_leaked_to_collector": false,
+  "canary_secret_leaked_to_loki": 0,
+  "interruption_resilience": {
+    "loki_signal_after_recovery": "WITHIN_THRESHOLD",
+    "loki_signal_during_outage": "UNAVAILABLE",
+    "opsblaze_decision_during_outage": "REVIEW_FIRING",
+    "repolens_health_status_during_collector_loki_outage": 200
+  },
+  "opsblaze_admission_and_isolation": {
+    "admitted_id": "a20aae76-5f4a-45e7-8c99-aa5ba14f3f4f",
+    "cross_tenant_incident_count": 0,
+    "idempotency_conflict_enforced": true,
+    "idempotent_replay_same_id": true,
+    "own_tenant_incident_count": 1
+  },
+  "opsblaze_live_evidence_decision": "REVIEW_FIRING",
+  "opsblaze_prometheus_series_count": 7,
+  "repolens_404_probe_status": 404,
+  "repolens_health_status": "healthy",
+  "repolens_origin_main_sha": "8ec5170b9c5c7565257e3deababda015c68ece5d",
+  "repolens_readiness_status": 503,
+  "w3c_trace_id_verified": true
+}

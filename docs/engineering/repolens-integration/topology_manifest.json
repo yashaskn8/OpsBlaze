@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "generated_from": {
+    "repolens_repo": "https://github.com/yashaskn8/RepoLens",
+    "repolens_origin_main_sha": "8ec5170b9c5c7565257e3deababda015c68ece5d",
+    "opsblaze_repo": "https://github.com/yashaskn8/OpsBlaze",
+    "opsblaze_baseline_sha": "e88d9592d9cfaa18db0099dd81aa07a29a3e6625"
+  },
+  "nodes": {
+    "frontend": {
+      "kind": "web_ui",
+      "runtime": "Next.js/React SSR & client",
+      "replicas": 2,
+      "port": 3000,
+      "source_evidence": ["deploy/k3s/workloads/app.yaml:1-100"]
+    },
+    "backend": {
+      "kind": "api_service",
+      "runtime": "FastAPI/uvicorn",
+      "replicas": 1,
+      "port": 8000,
+      "labels": {"repolens.io/db-client": "true"},
+      "source_evidence": [
+        "deploy/k3s/workloads/app.yaml:101-220",
+        "backend/app/main.py:1-120"
+      ]
+    },
+    "postgres": {
+      "kind": "database",
+      "runtime": "pgvector/pgvector:0.8.6-pg16 StatefulSet",
+      "port": 5432,
+      "source_evidence": [
+        "deploy/k3s/private/database.yaml:1-90",
+        "deploy/k3s/private/network.yaml:1-120"
+      ]
+    },
+    "redis": {
+      "kind": "cache_store",
+      "runtime": "RedisManager (optional/fail-degraded cache)",
+      "source_evidence": [
+        "backend/app/core/redis.py:1-206",
+        "backend/app/api/routes/health.py:96-104"
+      ]
+    },
+    "worker_dispatcher": {
+      "kind": "scheduler",
+      "runtime": "DurableWorkDispatcher (PostgreSQL-backed work/lease queue)",
+      "source_evidence": ["backend/app/execution/dispatcher.py:1-100"]
+    },
+    "worker_admission_broker": {
+      "kind": "broker",
+      "runtime": "worker-admission-broker deployment",
+      "source_evidence": [
+        "backend/app/execution/worker_admission_service.py",
+        "deploy/k3s/private/admission.yaml:1-80"
+      ]
+    },
+    "acquisition_worker": {
+      "kind": "isolated_worker",
+      "runtime": "Git clone & commit rehydration worker (fail-closed in production without hard quota/egress)",
+      "source_evidence": [
+        "backend/app/ingestion/acquisition_boundary.py:1-37",
+        "backend/app/ingestion/clone.py"
+      ]
+    },
+    "github_egress_proxy": {
+      "kind": "egress_proxy",
+      "runtime": "Squid proxy allowlisting github.com:443",
+      "port": 3128,
+      "source_evidence": ["deploy/kubernetes/egress/proxy.yaml:1-90"]
+    },
+    "analysis_worker": {
+      "kind": "isolated_worker",
+      "runtime": "Repository analysis & LangGraph execution worker",
+      "source_evidence": [
+        "backend/app/execution/dispatcher.py:1-100",
+        "backend/app/observability/operations.py:1-120"
+      ]
+    },
+    "scanner_worker": {
+      "kind": "isolated_worker",
+      "runtime": "Isolated Semgrep/Trivy/OSV scanner jobs under deny-all egress",
+      "source_evidence": [
+        "deploy/kubernetes/staging/isolation.yaml:1-39",
+        "deploy/k3s/private/network.yaml:1-120"
+      ]
+    },
+    "llm_router": {
+      "kind": "ai_gateway",
+      "runtime": "LLMRouter + CapabilityAIGateway + ProviderHealthRegistry",
+      "source_evidence": ["backend/app/llm/router.py:1-100"]
+    },
+    "external_llm_providers": {
+      "kind": "external_dependency",
+      "runtime": "External cloud/local LLM endpoints (Gemini, Groq, OpenRouter, Ollama, etc.)",
+      "source_evidence": ["backend/app/llm/router.py:72-88"]
+    },
+    "prometheus": {
+      "kind": "observability_store",
+      "runtime": "Prometheus 3.16.0 with --web.enable-otlp-receiver",
+      "port": 9090,
+      "source_evidence": [
+        "deploy/k3s/monitoring/workloads.yaml:47",
+        "deploy/k3s/monitoring/config.yaml:1-90"
+      ]
+    },
+    "loki": {
+      "kind": "observability_store",
+      "runtime": "Loki structured log query store (single-tenant read-only)",
+      "source_evidence": ["docs/AGENT_OBSERVABILITY.md"]
+    },
+    "otel_collector": {
+      "kind": "telemetry_collector",
+      "runtime": "OpenTelemetry OTLP/HTTP trace & metric pipeline",
+      "source_evidence": [
+        "backend/app/observability/tracing.py:1-160",
+        "backend/app/observability/metrics.py:1-190"
+      ]
+    }
+  },
+  "edges": [
+    {
+      "caller": "frontend",
+      "dependency": "backend",
+      "edge_type": "direct",
+      "source_file": "deploy/k3s/workloads/app.yaml",
+      "lines": "1-220",
+      "runtime_signal": "HTTP requests & W3C traceparent",
+      "abstention_condition": "Abstain on SSR/edge errors if backend metrics and health probes are unavailable"
+    },
+    {
+      "caller": "backend",
+      "dependency": "postgres",
+      "edge_type": "direct",
+      "source_file": "deploy/k3s/private/database.yaml",
+      "lines": "1-90",
+      "runtime_signal": "SQLAlchemy session health /health/ready & DB latency",
+      "abstention_condition": "Do not blame postgres solely from 500s without readiness or DB latency signal"
+    },
+    {
+      "caller": "backend",
+      "dependency": "redis",
+      "edge_type": "optional",
+      "source_file": "backend/app/core/redis.py",
+      "lines": "1-206",
+      "runtime_signal": "Health cache status & redis_mgr.probe_health()",
+      "abstention_condition": "Remember /health cached status may be stale until active probe runs (RL-3)"
+    },
+    {
+      "caller": "backend",
+      "dependency": "worker_dispatcher",
+      "edge_type": "direct",
+      "source_file": "backend/app/execution/dispatcher.py",
+      "lines": "1-100",
+      "runtime_signal": "repolens.work.events / queue_wait / duration / sql_snapshot",
+      "abstention_condition": "Abstain if durable work snapshots are missing"
+    },
+    {
+      "caller": "backend",
+      "dependency": "llm_router",
+      "edge_type": "direct",
+      "source_file": "backend/app/llm/router.py",
+      "lines": "57-92",
+      "runtime_signal": "gen_ai.client.operation.duration & repolens.provider.attempts",
+      "abstention_condition": "Preserve uncertainty between provider fault vs prompt/schema rejection unless attempt error code is observed"
+    },
+    {
+      "caller": "llm_router",
+      "dependency": "external_llm_providers",
+      "edge_type": "external_boundary",
+      "source_file": "backend/app/llm/router.py",
+      "lines": "73-88",
+      "runtime_signal": "repolens.provider.attempts & ProviderHealthRegistry",
+      "abstention_condition": "Abstain on external provider outage classification if provider attempt metrics are absent"
+    },
+    {
+      "caller": "worker_dispatcher",
+      "dependency": "postgres",
+      "edge_type": "direct",
+      "source_file": "backend/app/execution/dispatcher.py",
+      "lines": "1-100",
+      "runtime_signal": "repolens.work.items.sql_snapshot & outbox_items.sql_snapshot",
+      "abstention_condition": "Abstain if SQL lease snapshot queries return UNAVAILABLE"
+    },
+    {
+      "caller": "worker_dispatcher",
+      "dependency": "worker_admission_broker",
+      "edge_type": "direct",
+      "source_file": "deploy/k3s/private/admission.yaml",
+      "lines": "1-80",
+      "runtime_signal": "Admission lease grants & work queue transitions",
+      "abstention_condition": "Preserve uncertainty when broker leases and worker pods restart concurrently"
+    },
+    {
+      "caller": "worker_admission_broker",
+      "dependency": "acquisition_worker",
+      "edge_type": "isolated_job",
+      "source_file": "backend/app/ingestion/acquisition_boundary.py",
+      "lines": "1-37",
+      "runtime_signal": "Acquisition failure codes & work outcome events",
+      "abstention_condition": "Offline production boundary (ACQUISITION_ENFORCEMENT_UNAVAILABLE) is expected fail-closed gating, not external GitHub outage"
+    },
+    {
+      "caller": "acquisition_worker",
+      "dependency": "github_egress_proxy",
+      "edge_type": "external_boundary",
+      "source_file": "deploy/kubernetes/egress/proxy.yaml",
+      "lines": "1-90",
+      "runtime_signal": "Proxy/clone egress failure & exact-commit checkout telemetry",
+      "abstention_condition": "Abstain between proxy block vs upstream Git error if acquisition stderr/metric is absent"
+    },
+    {
+      "caller": "worker_admission_broker",
+      "dependency": "analysis_worker",
+      "edge_type": "isolated_job",
+      "source_file": "backend/app/observability/operations.py",
+      "lines": "1-120",
+      "runtime_signal": "repolens.work.duration / queue_wait & W3C workflow spans",
+      "abstention_condition": "Abstain on pod eviction vs app panic if K8s pod status is unavailable"
+    },
+    {
+      "caller": "worker_admission_broker",
+      "dependency": "scanner_worker",
+      "edge_type": "isolated_job",
+      "source_file": "deploy/kubernetes/staging/isolation.yaml",
+      "lines": "1-39",
+      "runtime_signal": "Scanner job completion/timeout under deny-all-worker-traffic",
+      "abstention_condition": "Scanner runs under deny-all network policy; absent OTLP egress from sandbox requires collector/job-status evidence before concluding scanner fault (RL-4)"
+    },
+    {
+      "caller": "backend",
+      "dependency": "prometheus",
+      "edge_type": "telemetry",
+      "source_file": "backend/app/observability/metrics.py",
+      "lines": "155-183",
+      "runtime_signal": "OTLP HTTP metrics push to /api/v1/otlp/v1/metrics",
+      "abstention_condition": "Absence of metrics triggers BackendMetricsMissing; must abstain on app root cause while telemetry is missing"
+    },
+    {
+      "caller": "backend",
+      "dependency": "otel_collector",
+      "edge_type": "telemetry",
+      "source_file": "backend/app/observability/tracing.py",
+      "lines": "100-140",
+      "runtime_signal": "OTLP/HTTP trace spans to OTEL_EXPORTER_OTLP_ENDPOINT",
+      "abstention_condition": "Collector interruption causes span drop; OpsBlaze must report collector uncertainty without blaming workload services"
+    },
+    {
+      "caller": "backend",
+      "dependency": "loki",
+      "edge_type": "telemetry",
+      "source_file": "docs/AGENT_OBSERVABILITY.md",
+      "lines": "1-60",
+      "runtime_signal": "Redacted structured JSON application logs",
+      "abstention_condition": "Loki unavailability requires marking log evidence UNAVAILABLE"
+    }
+  ],
+  "uninstrumented_and_isolated_boundaries": [
+    {
+      "boundary": "scanner_worker -> external network",
+      "reason": "deploy/kubernetes/staging/isolation.yaml enforces deny-all-worker-traffic NetworkPolicy",
+      "opsblaze_behavior": "Preserve uncertainty; never hallucinate external OTLP traces from airgapped scanner jobs"
+    },
+    {
+      "boundary": "acquisition_worker in production",
+      "reason": "backend/app/ingestion/acquisition_boundary.py enforces ACQUISITION_ENFORCEMENT_UNAVAILABLE fail-closed gate until hard quota/egress exists",
+      "opsblaze_behavior": "Classify fail-closed policy blocks distinctly from transient Git failures and never recommend disabling the boundary"
+    },
+    {
+      "boundary": "external_llm_providers internals",
+      "reason": "Third-party provider internals are outside cluster telemetry",
+      "opsblaze_behavior": "Attribute only up to external_llm_providers boundary via ProviderHealthRegistry / attempt status codes"
+    }
+  ]
+}

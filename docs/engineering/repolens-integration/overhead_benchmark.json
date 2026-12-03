@@ -1,0 +1,32 @@
+{
+  "opsblaze_rca_processing_latency_ms": {
+    "evaluations": 160,
+    "p50": 1.089,
+    "p95": 1.444,
+    "p99": 1.573
+  },
+  "p50_latency_overhead_ms": 0.353,
+  "p50_latency_overhead_pct": 15.79,
+  "repolens_http_overhead": {
+    "observability_disabled": {
+      "latency_ms_p50": 2.235,
+      "latency_ms_p95": 3.722,
+      "latency_ms_p99": 4.991,
+      "mean_rss_mb": 4.13,
+      "mean_throughput_rps": 414.57,
+      "requests_per_trial": 120,
+      "trials": 3,
+      "warmup_requests_per_trial": 15
+    },
+    "observability_enabled": {
+      "latency_ms_p50": 2.588,
+      "latency_ms_p95": 3.843,
+      "latency_ms_p99": 5.919,
+      "mean_rss_mb": 4.13,
+      "mean_throughput_rps": 344.82,
+      "requests_per_trial": 120,
+      "trials": 3,
+      "warmup_requests_per_trial": 15
+    }
+  }
+}
