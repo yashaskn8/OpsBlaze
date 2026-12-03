@@ -55,3 +55,15 @@ All counts below come directly from executed runs on the local repository (`main
 - **V1 Community Candidate E2E (`scripts/verify_community_candidate.py --measure-restart`, PG `16.16` + Temporal + `frontend/dist`)**: **`PASS`** (`20.779 s`, `restart_to_drained_ms: 3,290 ms`, `unexpected_effects: 0`).
 - **Frontend**: `59 passed, 0 failed` Node unit tests; `depcruise` `0` violations; `node frontend/tests/packaged-accessibility.mjs` **`PASS`** across `9` viewports and `12` workspaces.
 - **Architectural & static checks**: `lint-imports` **`6 kept, 0 broken`**; `ruff check --select F,W,B023,ISC004` **`0` issues**; `check_secrets.py` **`0` findings across `498` paths**.
+
+
+## Campaign Steps 1–7 Final Verification Snapshot (`752d58cb`)
+
+- **Full Non-PG Backend Suite (`python -m pytest -q -o "addopts=" -m "not pg_e2e"`)**: **`1,624 passed, 7 skipped, 59 deselected in 320.90s`** (`0` failures; `7` skipped are documented POSIX `O_NOFOLLOW`/`O_DIRECTORY` tests on Windows `nt`, covered on Linux CI).
+- **Full Native PG16 Integration Suite (`-m pg_e2e`)**: **`59 passed, 1,631 deselected in 60.23s`** (`0` failures; `alembic upgrade head` + `alembic check` zero drift).
+- **Merged Coverage (`phase5-coverage.json`)**: **`91.85%` statements** (`12,617 / 13,737`), **`85.10%` branches** (`4,010 / 4,712`), **`90.12%` combined**.
+- **Mutation Testing (`phase5-mutations.json`)**: **`81 / 81` (`100.00%`) KILLED** across `25` backend files (`0` survived, `0` invalid, `0` timeouts).
+- **V1 Community Candidate (`752d58cb`, PG `16.16` + Temporal + `frontend/dist`)**: **`PASS`** (`20.411 s`, `restart_to_drained_ms: 3,475 ms`, `unexpected_effects: 0`).
+- **Frontend Gates**: `node --test frontend/tests/*.test.mjs` **`59 passed, 0 failed`**; `depcruise` **`0` violations** (`34` modules, `79` deps); `node frontend/tests/packaged-accessibility.mjs` **`PASS`** (`9` viewports, `12` workspaces, `0` serious/critical axe violations); Playwright Chromium median initial JS transfer **`121,821 B`** (`<= 300 KiB` budget).
+- **Static & Security Gates**: `check_migrations.py` (`61` migrations, head `0061_incident_coordination`), `check_secrets.py` (`0` findings across `511` tracked paths), `compileall -q backend` clean, `ruff check --select F,W,B023,ISC004 backend tests scripts` **`0` issues**, `bandit -q -ll -r backend` **`0` findings**, `lint-imports` **`6 kept, 0 broken`**.
+- **External Issue #1 Boundary**: `G1–G6`, `P2-08`, and `E4-07` remain **`OPEN` / `EXTERNALLY BLOCKED`**.

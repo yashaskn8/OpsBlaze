@@ -43,3 +43,13 @@ Added precomputed component lookup (`_COMPONENTS`) and `if span.is_recording():`
 
 - **Note on SQLite delta**: Recording spans triggers `trace_ref` persistence inside `admit_incident`, explaining the fixed `~1.63 ms` DB write delta at 100% sampling on in-process SQLite (`< 1.0%` against native PostgreSQL 16 healthy flow `164.4 ms`).
 - **W3C `traceparent` continuity**: Verified `admit_span_id == deliver.parent.span_id == inspect.parent.span_id` across outbox delivery and investigation spans (`opsblaze.incident.admit`, `opsblaze.outbox.deliver`, `opsblaze.incident.project`, `opsblaze.incident.route`, `opsblaze.incident.inspect`).
+
+
+## Step 4 Live Loopback OTLP Collector & Continuous Drift Monitoring (`be9b7fd`)
+
+- **Real Loopback HTTP/Protobuf OTLP Collector Benchmark (`phase4-otel-live.json`, PG16, `200` iterations/mode)**:
+  - `disabled`: `6.536 ms` mean (`p95 = 7.592 ms`); `disabled_tail`: `6.117 ms` (`p95 = 7.111 ms`).
+  - `live_otlp_10pct` (`TraceIdRatioBased(0.1)` + bounded `BatchSpanProcessor(max_queue_size=512)`): **`6.613 ms`** mean (`p95 = 9.096 ms`), **`+4.53%`** overhead (`<= 5%`), `38` spans (`3` trace HTTP posts) + `6` metrics (`3` metric HTTP posts).
+  - `live_otlp_100pct`: **`7.667 ms`** mean (`p95 = 9.276 ms`), `+21.19%` overhead, **`400` spans + `6` metrics** captured over real protobuf HTTP export.
+- **OTLP Collector Resilience & Drift Monitoring (`tests/test_otlp_collector_e2e.py`, `tests/test_shadow_drift_and_recovery.py`)**:
+  - Verified bounded queue drop under `>512` span bursts, `503`/refused collector resilience, secret canary absence, bounded counter exports, and `psi` / `jsd` / `max_total_variation` / `abstention_rate` drift alerts in `backend/evaluation/shadow_ml.py` (`promotion_eligible = false`).

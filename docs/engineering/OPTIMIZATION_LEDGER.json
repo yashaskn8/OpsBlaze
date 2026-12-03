@@ -1612,6 +1612,142 @@
         }
       },
       "production_gates_g1_to_g6": "EXTERNALLY BLOCKED (software gates VERIFIED; external cloud/IdP/custody/sign-off preserved un-bypassed)"
+    },
+    {
+      "id": "campaign-steps1-to-7-final",
+      "stage": "Aggressive Engineering, Adversarial Testing & Production Qualification Campaign (Steps 1-7)",
+      "head_code_commit": "752d58cb39b922f23973dbf8db26703b0ab701f5",
+      "commit_lineage": {
+        "step1_adversarial_invariants": "28b1ea9",
+        "step2_sql_temporal_throughput": "d61e5fe",
+        "step3_frozen_rca_eval": "e9f4006",
+        "step4_otlp_drift_recovery": "be9b7fd",
+        "step5_coverage_mutations": "06acb0b",
+        "step6_gzip_frontend_split": "752d58c"
+      },
+      "status": "ACCEPTED",
+      "step1_adversarial_safety": {
+        "suite": "tests/test_adversarial_invariants.py",
+        "failure_classes": 15,
+        "state_fuzzer_runs": 50,
+        "defect_fixed": "IntegrityError mapped to PlanConflict in backend/plans.py",
+        "result": "15 passed in 15.83s"
+      },
+      "step2_sql_and_throughput": {
+        "pg16_warm_sql_statements": 39,
+        "pg16_warm_sql_ms": 54.75,
+        "pg16_direct_conc8_throughput_per_min": 1605.76,
+        "pg16_direct_multi_tenant_4t_conc16_throughput_per_min": 1700.68,
+        "durable_wal_temporal_2w_w40_throughput_per_min": 1028.47,
+        "durable_wal_temporal_deadlines": 0,
+        "durable_wal_crash_recovery": {
+          "submitted": 15,
+          "completed": 15,
+          "disk_db_preserved": true,
+          "restart_recovery_ms": 16463.9,
+          "unexpected_effects": 0
+        }
+      },
+      "step3_rca_eval": {
+        "frozen_git_sha": "e9f40064a00945f761e3f2064afdfa86abcfa8a0",
+        "re2_ss_90_cases": {
+          "method": "dependency_sustained_shift",
+          "service_ac1": 0.9333,
+          "service_ac1_wilson_95ci": [0.8621, 0.9691],
+          "service_ac3": 0.9889,
+          "service_ac5": 1.0,
+          "service_avg5": 0.9756,
+          "wall_time_s": 16.519,
+          "unsupported_conclusions": 0
+        },
+        "unseen_synthetic_seed_20261202": {
+          "fault_cases": 50,
+          "benign_abstention_cases": 10,
+          "benign_unsupported_conclusions": 0,
+          "dependency_sustained_shift_top1": 1.0,
+          "dependency_sustained_shift_top3": 1.0,
+          "dependency_sustained_shift_mrr": 1.0,
+          "sustained_shift_top1": 0.48,
+          "baseline_top1": 0.12,
+          "temporal_top1": 0.04
+        }
+      },
+      "step4_otlp_and_drift": {
+        "live_otlp_10pct_overhead_pct": 4.53,
+        "live_otlp_100pct_overhead_pct": 21.19,
+        "live_otlp_100pct_mean_ms": 7.667,
+        "disabled_mean_ms": 6.536,
+        "collector_spans_100pct": 400,
+        "collector_metrics_100pct": 6,
+        "drift_metrics": ["psi", "jsd", "max_total_variation", "abstention_rate"],
+        "promotion_eligible": false
+      },
+      "step5_coverage_and_mutations": {
+        "statement_pct": 91.85,
+        "covered_statements": 12617,
+        "num_statements": 13737,
+        "branch_pct": 85.1,
+        "covered_branches": 4010,
+        "num_branches": 4712,
+        "combined_pct": 90.12,
+        "mutation_campaign_v3": {
+          "modules_covered": 25,
+          "total_mutants": 81,
+          "killed": 81,
+          "survived": 0,
+          "invalid": 0,
+          "timeout": 0,
+          "mutation_score": 1.0
+        }
+      },
+      "step6_frontend_and_compression": {
+        "middleware": "SSESafeGZipMiddleware(minimum_size=1024)",
+        "median_js_transfer_bytes": 121821,
+        "median_js_encoded_bytes": 120321,
+        "median_js_decoded_bytes": 404144,
+        "median_total_transfer_bytes": 134391,
+        "median_dom_content_loaded_ms": 77.3,
+        "median_load_ms": 77.4,
+        "target_max_js_transfer_bytes": 307200,
+        "passes_300kb_budget": true
+      },
+      "step7_staging_drill_and_gates": {
+        "staging_chaos_drill": {
+          "incidents_submitted": 25,
+          "incidents_recovered_needs_review": 25,
+          "lost_incidents": 0,
+          "undelivered_start_intents": 0,
+          "duplicate_or_unauthorized_effects": 0,
+          "cross_tenant_read_status": 404,
+          "unauthorized_mutation_status": 403,
+          "chaos_recovery_seconds": 16.078,
+          "total_drill_seconds": 21.773,
+          "pg_restore_parity": true,
+          "otlp_spans_captured": 245,
+          "otlp_metrics_captured": 75
+        },
+        "v1_community_candidate": {
+          "result": "PASS",
+          "elapsed_seconds": 20.411,
+          "restart_to_drained_ms": 3475,
+          "post_drain_admitted": true,
+          "post_drain_admission_ms": 12.972,
+          "unexpected_effects": 0
+        },
+        "non_pg_pytest": "1624 passed, 7 skipped, 59 deselected in 320.90s",
+        "pg16_pg_e2e_pytest": "59 passed, 1631 deselected in 60.23s",
+        "frontend_node_tests": "59 pass, 0 fail",
+        "packaged_accessibility": "PASS (9 viewports, 12 workspaces, 0 serious/critical axe violations)",
+        "lint_imports": "6 kept, 0 broken",
+        "depcruise": "0 violations (34 modules, 79 dependencies)",
+        "ruff_correctness": "0 errors (F,W,B023,ISC004)",
+        "bandit_medium_high": 0,
+        "secrets_scan": "0 findings across 511 tracked paths",
+        "migrations_verified": 61,
+        "head_revision": "0061_incident_coordination",
+        "issue_1_production_gates": "OPEN / EXTERNALLY BLOCKED (G1-G6, P2-08, E4-07)",
+        "promotion_eligible": false
+      }
     }
   ]
 }

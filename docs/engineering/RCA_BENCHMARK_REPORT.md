@@ -76,3 +76,16 @@ Verified official Zenodo MD5/SHA-256 archives before blinded `RCAEval.agent expo
 | `re1-tt` (Holdout) | Upstream `BARO` (`3c3e25f`) | `0.560` | `[0.4725, 0.6439]` | `0.808` | `0.904` | `0.7792` | `0.73` | `0.296` | `26.80 s` |
 
 - **Aggregate Across All 375 Cases (`re1-ob` + `re1-ss` + `re1-tt`)**: Candidate `sustained_shift` achieved **mean Service AC@1 `0.8853` (`332 / 375`)** vs upstream `BARO` **`0.7147` (`+17.1 pp`)** and legacy `temporal_60_30` **`0.5680` (`+31.7 pp`)**. Note: holdouts were executed locally under the blinded CLI harness; independent third-party custody (`G4`) remains externally blocked.
+
+
+## Step 3 Dependency-Aware `RE2-SS` & Unseen Synthetic Qualification (`e9f4006`)
+
+Executed single-shot frozen evaluation at `e9f40064a00945f761e3f2064afdfa86abcfa8a0` (`phase3-rca-report.json`):
+
+- **`re2-ss` (90 cases across `cpu`, `mem`, `disk`, `socket`, `delay`, `loss`, `15` each; archive SHA-256 `7aff9a3a0df7e2febbce4f75f0b7ba332da943aacadbffe6d5113a588ef6e295`)**:
+  - **`dependency_sustained_shift`**: **`AC@1 = 0.9333`** (`95%` Wilson CI `[0.8621, 0.9691]`), **`AC@3 = 0.9889`**, **`AC@5 = 1.0000`**, **`Avg@5 = 0.9756`**, `Lift@5 = 0.7033`, indicator `AC@1 = 0.5778` / `Avg@5 = 0.7822`, wall time `16.519 s` (`0.184 s/case`), `abstentions = 0`, `unsupported_conclusions = 0`.
+  - Per-fault `AC@1`: `cpu = 1.00`, `mem = 1.00`, `socket = 1.00`, `disk = 0.9333`, `loss = 0.9333`, `delay = 0.7333` (`Avg@5 = 0.9067`).
+  - Upstream `BARO` comparator on `re2-ss`: `AC@1 = 0.0667` (`[0.0309, 0.1379]`), `Avg@5 = 0.7422` (`6.981 s`).
+- **Unseen Synthetic Multi-Hop Topologies (`seed=20261202`, `50` fault + `10` benign abstention cases)**:
+  - **`dependency_sustained_shift`**: **`top_1 = 1.0000`** (Wilson CI `[0.9286, 1.0000]`), **`top_3 = 1.0000`**, **`mrr = 1.0000`**, **`benign_unsupported_conclusions = 0`** (vs `sustained_shift` `top_1 = 0.4800`, `baseline` `top_1 = 0.1200`, `temporal` `top_1 = 0.0400`).
+  - Local execution only; external third-party `G4` evaluation custody remains blocked.
