@@ -1,0 +1,37 @@
+{
+  "qualification_type": "G6_MULTIREPLICA_SSE_AND_BACKUP_PURGE_QUALIFICATION",
+  "g6_production_gate_status": "BLOCKED",
+  "captured_at_utc": "2026-12-03T09:20:53.971949+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "postgresql": "postgres (PostgreSQL) 16.16"
+  },
+  "multireplica_sse": {
+    "subscribers_on_replica_2": 24,
+    "writer_replica": "replica_1",
+    "cross_replica_delivery_latency_ms": {
+      "p50": 2090.54,
+      "p95": 2111.53,
+      "p99": 2112.31
+    },
+    "replica_2_rss_mb": {
+      "baseline": 4.25,
+      "under_24_streams": 4.25,
+      "delta_mb": 0.0
+    },
+    "last_event_id_resume_dedup": true,
+    "expired_cursor_after_purge_status": 410,
+    "stream_capacity_limit": 32,
+    "overflow_status": 503,
+    "overflow_retry_after": "3",
+    "slot_recovery_status": 200
+  },
+  "retention_and_backup_purge": {
+    "ui_events_purged": 1,
+    "capsules_expired": 1,
+    "capsules_revoked_by_tenant_consent": 1,
+    "evidence_payloads_scrubbed": 1,
+    "pg_dump_restore_verified_absent_or_scrubbed": true
+  }
+}

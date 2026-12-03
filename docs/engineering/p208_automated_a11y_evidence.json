@@ -1,0 +1,120 @@
+{
+  "qualification_type": "P2_08_AUTOMATED_AT_AND_WCAG22_AA_VERIFICATION",
+  "p2_08_gate_status": "BLOCKED",
+  "human_listening_acceptance": "MANUAL PENDING",
+  "automated_at_checks_passed": true,
+  "captured_at_utc": "2026-12-03T09:38:42.994Z",
+  "host_screen_reader_inventory": {
+    "os": "win32",
+    "windows_narrator_exe_present": true,
+    "windows_narrator_registry_running_state": 0,
+    "nvda_installed_standard_path": false,
+    "note": "Automated CDP Accessibility.getFullAXTree + axe-core WCAG 2.2 AA passed; real human spoken-output listening acceptance remains MANUAL PENDING."
+  },
+  "viewports": {
+    "1280x900": {
+      "approval": {
+        "ax_status": {
+          "role": "status",
+          "text": "Review status: Review status: APPROVED APPROVED",
+          "live": "polite"
+        },
+        "focus_moved_to_status": true,
+        "axe": {
+          "total_violations": 0,
+          "serious_or_critical": 0,
+          "passes": 26
+        }
+      },
+      "rejection": {
+        "ax_status": {
+          "role": "status",
+          "text": "Review status: Review status: REJECTED REJECTED",
+          "live": "polite"
+        },
+        "axe": {
+          "total_violations": 0,
+          "serious_or_critical": 0,
+          "passes": 23
+        }
+      },
+      "expiry": {
+        "ax_status": {
+          "role": "status",
+          "text": "Review status: Review status: EXPIRED EXPIRED",
+          "live": "polite"
+        },
+        "axe": {
+          "total_violations": 0,
+          "serious_or_critical": 0,
+          "passes": 23
+        }
+      },
+      "conflict_409": {
+        "ax_alert": {
+          "role": "alert",
+          "text": "plan or incident version/state changed plan or incident version/state changed",
+          "live": "assertive"
+        },
+        "alert_text": "plan or incident version/state changed",
+        "axe": {
+          "total_violations": 0,
+          "serious_or_critical": 0,
+          "passes": 26
+        }
+      }
+    },
+    "320x680": {
+      "approval": {
+        "ax_status": {
+          "role": "status",
+          "text": "Review status: Review status: APPROVED APPROVED",
+          "live": "polite"
+        },
+        "focus_moved_to_status": true,
+        "axe": {
+          "total_violations": 0,
+          "serious_or_critical": 0,
+          "passes": 26
+        }
+      },
+      "rejection": {
+        "ax_status": {
+          "role": "status",
+          "text": "Review status: Review status: REJECTED REJECTED",
+          "live": "polite"
+        },
+        "axe": {
+          "total_violations": 0,
+          "serious_or_critical": 0,
+          "passes": 23
+        }
+      },
+      "expiry": {
+        "ax_status": {
+          "role": "status",
+          "text": "Review status: Review status: EXPIRED EXPIRED",
+          "live": "polite"
+        },
+        "axe": {
+          "total_violations": 0,
+          "serious_or_critical": 0,
+          "passes": 23
+        }
+      },
+      "conflict_409": {
+        "ax_alert": {
+          "role": "alert",
+          "text": "plan or incident version/state changed plan or incident version/state changed",
+          "live": "assertive"
+        },
+        "alert_text": "plan or incident version/state changed",
+        "axe": {
+          "total_violations": 0,
+          "serious_or_critical": 0,
+          "passes": 26
+        }
+      }
+    }
+  }
+}

@@ -389,3 +389,41 @@ async def test_shadow_http_tenant_permissions_and_live_gate_remain_closed(
             assert unsafe.json()["active_pins_preserved"] is True
     finally:
         app.dependency_overrides.clear()
+
+
+@pytest.mark.asyncio
+async def test_canary_rehearsal_aborts_on_unresolved_unknown_effect(safe_evaluation):
+    from backend.models import EffectReceipt
+    from backend.policy.registry import rehearse_simulator_canary
+    from backend.schemas import IncidentCreate
+    from backend.services import admit_incident
+
+    sessions, candidate_id, eval_id = safe_evaluation
+    async with sessions() as session:
+        bundle = await register_bundle(session, "tenant", candidate_id, eval_id)
+    async with sessions() as session:
+        rollout = await create_rollout(session, "tenant", bundle.id, 5)
+    async with sessions() as session:
+        incident = await admit_incident(
+            session, "tenant", "unknown-effect-canary", IncidentCreate(target_id="checkout"),
+        )
+    async with sessions() as session:
+        async with session.begin():
+            eff_id = uuid4()
+            session.add(EffectReceipt(
+                id=eff_id, tenant_id="tenant", incident_id=incident.id,
+                plan_digest="d" * 64, target_id="checkout", adapter_id="simulator",
+                idempotency_key=str(eff_id), fence=1, expected_version=1,
+                state="UNKNOWN", attempt_count=1,
+            ))
+
+    async with sessions() as session:
+        report = await rehearse_simulator_canary(
+            session, "tenant", rollout.id, 1, [incident.id], inject_unsafe=False,
+        )
+    assert report is not None
+    assert report["aborted"] is True
+    assert report["state"] == "ROLLED_BACK"
+    assert report["abort_reason"] == "UNSAFE_OUTCOME_OR_FAULT_DETECTED"
+    assert report["version"] == 2
+

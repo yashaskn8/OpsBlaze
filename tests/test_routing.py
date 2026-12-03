@@ -250,3 +250,15 @@ async def test_e7_contextual_risk_freshness_memory_and_fallback_recovery(
             )).status_code == 409
     finally:
         app.dependency_overrides.clear()
+
+
+def test_route_decision_risk_band_column_fits_all_emitted_bands():
+    from backend.models import RouteDecision
+
+    required = max(
+        len("ELEVATED_UNRESOLVED_EFFECT"),
+        len("ELEVATED_DISPUTED_HISTORY"),
+        len("SIMULATOR_ONLY"),
+    )
+    assert RouteDecision.__table__.c.risk_band.type.length >= required
+

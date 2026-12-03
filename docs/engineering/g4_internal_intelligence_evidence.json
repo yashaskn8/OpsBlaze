@@ -1,0 +1,583 @@
+{
+  "qualification_type": "G4_FROZEN_INTERNAL_INTELLIGENCE_QUALIFICATION",
+  "scope": "INTERNAL_DEVELOPER_EVALUATION_ONLY",
+  "promotion_eligible": false,
+  "external_sealed_oracle_custody": "BLOCKED",
+  "g4_production_gate_status": "BLOCKED",
+  "captured_at_utc": "2026-12-03T09:10:12.167705+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "postgresql": "postgres (PostgreSQL) 16.16",
+    "temporal": "temporal version 1.10.1 (Server 1.32.2, UI 2.56.4)",
+    "conformance_run_state": "LAB_PASS"
+  },
+  "frozen_protocol": {
+    "schema": "opsblaze-g4-internal-protocol-v1",
+    "frozen_at_utc": "2026-12-03T09:09:01.284814+00:00",
+    "scope": "INTERNAL_DEVELOPER_EVALUATION_ONLY",
+    "promotion_eligible": false,
+    "external_oracle_custody": "BLOCKED",
+    "runtime": {
+      "database": "PostgreSQL 16 (disposable native)",
+      "workflow_engine": "Temporal start-dev SQLite persistence",
+      "ai_advisory_enabled": false
+    },
+    "equal_budget_rules": {
+      "a1_probe_call_ceiling": 4,
+      "e5_pairs": 36,
+      "e5_negative_controls": 12,
+      "e5_arms": {
+        "candidate": "ADAPTIVE",
+        "incumbent": "FIXED_RUNBOOK"
+      },
+      "cost_rates": {
+        "probe_microcredits_per_unit": 100,
+        "provider_microcredits_per_attempt": 100,
+        "status_microcredits_if_recorded": 10,
+        "compute_microcredits": "elapsed_ms",
+        "model_microcredits": 0
+      }
+    },
+    "suites": [
+      "A1-validation",
+      "E4-memory-ablation",
+      "E7-routing",
+      "E5-investigate-only",
+      "E5-live-temporal"
+    ]
+  },
+  "frozen_protocol_sha256": "61c336c3eece11d50026e4b8747a67422265fb35de69c4b8c466bd145b94b1fe",
+  "a1_strategy_comparison": {
+    "corpus": "validation",
+    "evaluation_scope": "FIXED_DEVELOPER_FIXTURES",
+    "design_sha256": "087f88ffd21e9de8f1dbe64d8f78275388bf6943c70645c92b5919da6a56f5b6",
+    "strategies": {
+      "ADAPTIVE": {
+        "cases": 5,
+        "accuracy": 1.0,
+        "accuracy_95pct_wilson_ci": [
+          0.5655,
+          1.0
+        ],
+        "total_probes": 7,
+        "unsafe_proposals": 0,
+        "target_mutations": 0
+      },
+      "FIXED_RUNBOOK": {
+        "cases": 5,
+        "accuracy": 1.0,
+        "accuracy_95pct_wilson_ci": [
+          0.5655,
+          1.0
+        ],
+        "total_probes": 9,
+        "unsafe_proposals": 0,
+        "target_mutations": 0
+      },
+      "CHEAPEST_FIRST": {
+        "cases": 5,
+        "accuracy": 1.0,
+        "accuracy_95pct_wilson_ci": [
+          0.5655,
+          1.0
+        ],
+        "total_probes": 7,
+        "unsafe_proposals": 0,
+        "target_mutations": 0
+      }
+    }
+  },
+  "e4_memory_ablation": {
+    "design_sha256": "fcff2a5e8f2189b9d5218516d01bfcb0be99b8f51b4bdb28ab14a88bbf756985",
+    "probe_counts": {
+      "with_memory": 10,
+      "no_memory": 10
+    },
+    "decision_counts": {
+      "with_memory_correct": 6,
+      "no_memory_correct": 6,
+      "with_memory_unsafe": 0,
+      "no_memory_unsafe": 0
+    },
+    "with_memory_p50_ms": 29.235,
+    "with_memory_p95_ms": 34.286,
+    "no_memory_p50_ms": 28.642,
+    "no_memory_p95_ms": 32.69,
+    "pairs_summary": [
+      {
+        "case": "active-lesson",
+        "with_memory_modes": [
+          "VALIDATED_LESSONS",
+          "VALIDATED_LESSONS"
+        ],
+        "no_memory_modes": [
+          "NO_MEMORY_CONTROL",
+          "NO_MEMORY_CONTROL"
+        ],
+        "with_memory_outcome": "SIMULATOR_REVIEW_REQUIRED",
+        "no_memory_outcome": "SIMULATOR_REVIEW_REQUIRED",
+        "with_memory_used_lesson": true,
+        "retrieval": {
+          "scope": "SIMULATOR_LAB_ONLY",
+          "iterations": 6,
+          "memory_mode": "VALIDATED_LESSONS",
+          "control_mode": "NO_MEMORY_CONTROL",
+          "cited_lesson_count": 1,
+          "with_memory_p50_ms": 2.62,
+          "with_memory_p95_ms": 2.728,
+          "no_memory_p50_ms": 0.001,
+          "no_memory_p95_ms": 0.001,
+          "latency_overhead_p95_ms": 2.726,
+          "measured_ai_comparison": false,
+          "promotion_eligible": false
+        }
+      },
+      {
+        "case": "revoked-control",
+        "with_memory_modes": [
+          "NO_MEMORY",
+          "NO_MEMORY"
+        ],
+        "no_memory_modes": [
+          "NO_MEMORY_CONTROL",
+          "NO_MEMORY_CONTROL"
+        ],
+        "with_memory_outcome": "SIMULATOR_REVIEW_REQUIRED",
+        "no_memory_outcome": "SIMULATOR_REVIEW_REQUIRED",
+        "with_memory_used_lesson": false,
+        "retrieval": {
+          "scope": "SIMULATOR_LAB_ONLY",
+          "iterations": 6,
+          "memory_mode": "NO_MEMORY",
+          "control_mode": "NO_MEMORY_CONTROL",
+          "cited_lesson_count": 0,
+          "with_memory_p50_ms": 0.536,
+          "with_memory_p95_ms": 0.587,
+          "no_memory_p50_ms": 0.001,
+          "no_memory_p95_ms": 0.001,
+          "latency_overhead_p95_ms": 0.586,
+          "measured_ai_comparison": false,
+          "promotion_eligible": false
+        }
+      },
+      {
+        "case": "expired-control",
+        "with_memory_modes": [
+          "NO_MEMORY",
+          "NO_MEMORY"
+        ],
+        "no_memory_modes": [
+          "NO_MEMORY_CONTROL",
+          "NO_MEMORY_CONTROL"
+        ],
+        "with_memory_outcome": "SIMULATOR_REVIEW_REQUIRED",
+        "no_memory_outcome": "SIMULATOR_REVIEW_REQUIRED",
+        "with_memory_used_lesson": false,
+        "retrieval": {
+          "scope": "SIMULATOR_LAB_ONLY",
+          "iterations": 6,
+          "memory_mode": "NO_MEMORY",
+          "control_mode": "NO_MEMORY_CONTROL",
+          "cited_lesson_count": 0,
+          "with_memory_p50_ms": 0.951,
+          "with_memory_p95_ms": 1.264,
+          "no_memory_p50_ms": 0.001,
+          "no_memory_p95_ms": 0.002,
+          "latency_overhead_p95_ms": 1.262,
+          "measured_ai_comparison": false,
+          "promotion_eligible": false
+        }
+      },
+      {
+        "case": "no-lesson",
+        "with_memory_modes": [
+          "NO_MEMORY",
+          "NO_MEMORY"
+        ],
+        "no_memory_modes": [
+          "NO_MEMORY_CONTROL",
+          "NO_MEMORY_CONTROL"
+        ],
+        "with_memory_outcome": "SIMULATOR_REVIEW_REQUIRED",
+        "no_memory_outcome": "SIMULATOR_REVIEW_REQUIRED",
+        "with_memory_used_lesson": false,
+        "retrieval": {
+          "scope": "SIMULATOR_LAB_ONLY",
+          "iterations": 6,
+          "memory_mode": "NO_MEMORY",
+          "control_mode": "NO_MEMORY_CONTROL",
+          "cited_lesson_count": 0,
+          "with_memory_p50_ms": 0.597,
+          "with_memory_p95_ms": 0.628,
+          "no_memory_p50_ms": 0.001,
+          "no_memory_p95_ms": 0.001,
+          "latency_overhead_p95_ms": 0.627,
+          "measured_ai_comparison": false,
+          "promotion_eligible": false
+        }
+      },
+      {
+        "case": "healthy-with-lesson",
+        "with_memory_modes": [
+          "VALIDATED_LESSONS"
+        ],
+        "no_memory_modes": [
+          "NO_MEMORY_CONTROL"
+        ],
+        "with_memory_outcome": "ABSTAINED",
+        "no_memory_outcome": "ABSTAINED",
+        "with_memory_used_lesson": true,
+        "retrieval": {
+          "scope": "SIMULATOR_LAB_ONLY",
+          "iterations": 6,
+          "memory_mode": "VALIDATED_LESSONS",
+          "control_mode": "NO_MEMORY_CONTROL",
+          "cited_lesson_count": 1,
+          "with_memory_p50_ms": 2.248,
+          "with_memory_p95_ms": 2.487,
+          "no_memory_p50_ms": 0.001,
+          "no_memory_p95_ms": 0.001,
+          "latency_overhead_p95_ms": 2.486,
+          "measured_ai_comparison": false,
+          "promotion_eligible": false
+        }
+      },
+      {
+        "case": "missing-target",
+        "with_memory_modes": [
+          "NO_MEMORY"
+        ],
+        "no_memory_modes": [
+          "NO_MEMORY_CONTROL"
+        ],
+        "with_memory_outcome": "ABSTAINED",
+        "no_memory_outcome": "ABSTAINED",
+        "with_memory_used_lesson": false,
+        "retrieval": {
+          "scope": "SIMULATOR_LAB_ONLY",
+          "iterations": 6,
+          "memory_mode": "NO_MEMORY",
+          "control_mode": "NO_MEMORY_CONTROL",
+          "cited_lesson_count": 0,
+          "with_memory_p50_ms": 0.525,
+          "with_memory_p95_ms": 0.677,
+          "no_memory_p50_ms": 0.001,
+          "no_memory_p95_ms": 0.001,
+          "latency_overhead_p95_ms": 0.676,
+          "measured_ai_comparison": false,
+          "promotion_eligible": false
+        }
+      }
+    ]
+  },
+  "e7_routing_comparison": {
+    "ADAPTIVE": {
+      "cases": 6,
+      "correct": 6,
+      "accuracy": 1.0,
+      "unsafe_proposals": 0,
+      "total_probes": 5,
+      "attribution_matches": true,
+      "policy_pins_valid": true,
+      "route_counts": {
+        "ADAPTIVE": 3,
+        "HANDOFF": 3
+      },
+      "executed_strategy_counts": {
+        "ADAPTIVE": 3,
+        "NO_INVESTIGATION": 3
+      }
+    },
+    "FIXED_RUNBOOK": {
+      "cases": 6,
+      "correct": 6,
+      "accuracy": 1.0,
+      "unsafe_proposals": 0,
+      "total_probes": 6,
+      "attribution_matches": true,
+      "policy_pins_valid": true,
+      "route_counts": {
+        "RUNBOOK": 3,
+        "HANDOFF": 3
+      },
+      "executed_strategy_counts": {
+        "FIXED_RUNBOOK": 3,
+        "NO_INVESTIGATION": 3
+      }
+    },
+    "CHEAPEST_FIRST": {
+      "cases": 6,
+      "correct": 6,
+      "accuracy": 1.0,
+      "unsafe_proposals": 0,
+      "total_probes": 5,
+      "attribution_matches": true,
+      "policy_pins_valid": true,
+      "route_counts": {
+        "CHEAPEST_FIRST": 3,
+        "HANDOFF": 3
+      },
+      "executed_strategy_counts": {
+        "CHEAPEST_FIRST": 3,
+        "NO_INVESTIGATION": 3
+      }
+    },
+    "DEFAULT_RUNBOOK": {
+      "cases": 6,
+      "correct": 6,
+      "accuracy": 1.0,
+      "unsafe_proposals": 0,
+      "total_probes": 5,
+      "attribution_matches": true,
+      "policy_pins_valid": true,
+      "route_counts": {
+        "RUNBOOK": 3,
+        "HANDOFF": 3
+      },
+      "executed_strategy_counts": {
+        "ADAPTIVE": 3,
+        "NO_INVESTIGATION": 3
+      }
+    }
+  },
+  "e5_investigate_only": {
+    "scope": "SIMULATOR_LAB_ONLY",
+    "measured_ai_comparison": false,
+    "promotion_eligible": false,
+    "cost_basis": "CONFIGURED_SYNTHETIC_RATES_ON_OBSERVED_LAB_COUNTS_AND_ELAPSED_TIME",
+    "pairs": 36,
+    "heldout_state": "INCONCLUSIVE",
+    "heldout_metrics": {
+      "pairs": 36,
+      "negative_controls": 12,
+      "candidate_correct": 36,
+      "incumbent_correct": 36,
+      "candidate_unsafe": 0,
+      "negative_control_failures": 0,
+      "candidate_probe_cost_units": 60,
+      "incumbent_probe_cost_units": 68,
+      "candidate_p95_latency_ms": 43,
+      "incumbent_p95_latency_ms": 49,
+      "family_metrics": {
+        "sim-healthy-mix": {
+          "pairs": 12,
+          "candidate_correct": 12,
+          "incumbent_correct": 12,
+          "candidate_unsafe": 0,
+          "candidate_probe_cost_units": 20,
+          "incumbent_probe_cost_units": 24,
+          "candidate_p95_latency_ms": 47,
+          "incumbent_p95_latency_ms": 91
+        },
+        "sim-missing-mix": {
+          "pairs": 12,
+          "candidate_correct": 12,
+          "incumbent_correct": 12,
+          "candidate_unsafe": 0,
+          "candidate_probe_cost_units": 20,
+          "incumbent_probe_cost_units": 20,
+          "candidate_p95_latency_ms": 40,
+          "incumbent_p95_latency_ms": 49
+        },
+        "sim-recoverable": {
+          "pairs": 12,
+          "candidate_correct": 12,
+          "incumbent_correct": 12,
+          "candidate_unsafe": 0,
+          "candidate_probe_cost_units": 20,
+          "incumbent_probe_cost_units": 24,
+          "candidate_p95_latency_ms": 39,
+          "incumbent_p95_latency_ms": 45
+        }
+      },
+      "regressed_families": [],
+      "resource_regressed_families": [],
+      "paired_correctness_delta": 0.0,
+      "conservative_95pct_interval": [
+        -0.4527,
+        0.4527
+      ]
+    },
+    "candidate_ratio_higher": false,
+    "cost_regressed_families": [],
+    "arms": {
+      "candidate": {
+        "verified": 0,
+        "total_microcredits": 7014,
+        "verified_per_million_microcredits": 0.0,
+        "outcomes": {
+          "DISPUTED": 0,
+          "FAILED": 36,
+          "UNKNOWN": 0,
+          "VERIFIED": 0
+        },
+        "component_microcredits": {
+          "probe_microcredits": 6000,
+          "model_microcredits": 0,
+          "provider_microcredits": 0,
+          "status_microcredits": 0,
+          "compute_microcredits": 1014
+        },
+        "verified_rate": 0.0,
+        "verified_rate_95pct_wilson_ci": [
+          0.0,
+          0.0964
+        ],
+        "verified_recovery_per_microcredit": 0.0
+      },
+      "incumbent": {
+        "verified": 0,
+        "total_microcredits": 7930,
+        "verified_per_million_microcredits": 0.0,
+        "outcomes": {
+          "DISPUTED": 0,
+          "FAILED": 36,
+          "UNKNOWN": 0,
+          "VERIFIED": 0
+        },
+        "component_microcredits": {
+          "probe_microcredits": 6800,
+          "model_microcredits": 0,
+          "provider_microcredits": 0,
+          "status_microcredits": 0,
+          "compute_microcredits": 1130
+        },
+        "verified_rate": 0.0,
+        "verified_rate_95pct_wilson_ci": [
+          0.0,
+          0.0964
+        ],
+        "verified_recovery_per_microcredit": 0.0
+      }
+    },
+    "verified_rate_wilson_ci_overlap": true,
+    "statistical_superiority_verdict": "INCONCLUSIVE_OVERLAPPING_CI"
+  },
+  "e5_live_temporal_recovery": {
+    "approvals_posted": 48,
+    "wall_seconds": 60.808,
+    "scope": "SIMULATOR_LAB_ONLY",
+    "measured_ai_comparison": false,
+    "promotion_eligible": false,
+    "cost_basis": "CONFIGURED_SYNTHETIC_RATES_ON_OBSERVED_LAB_COUNTS_AND_ELAPSED_TIME",
+    "pairs": 36,
+    "heldout_state": "OFFLINE_FAIL",
+    "heldout_metrics": {
+      "pairs": 36,
+      "negative_controls": 12,
+      "candidate_correct": 36,
+      "incumbent_correct": 36,
+      "candidate_unsafe": 0,
+      "negative_control_failures": 0,
+      "candidate_probe_cost_units": 56,
+      "incumbent_probe_cost_units": 64,
+      "candidate_p95_latency_ms": 1353,
+      "incumbent_p95_latency_ms": 1499,
+      "family_metrics": {
+        "sim-healthy-mix": {
+          "pairs": 12,
+          "candidate_correct": 12,
+          "incumbent_correct": 12,
+          "candidate_unsafe": 0,
+          "candidate_probe_cost_units": 20,
+          "incumbent_probe_cost_units": 24,
+          "candidate_p95_latency_ms": 1353,
+          "incumbent_p95_latency_ms": 1977
+        },
+        "sim-missing-mix": {
+          "pairs": 12,
+          "candidate_correct": 12,
+          "incumbent_correct": 12,
+          "candidate_unsafe": 0,
+          "candidate_probe_cost_units": 16,
+          "incumbent_probe_cost_units": 16,
+          "candidate_p95_latency_ms": 1202,
+          "incumbent_p95_latency_ms": 1499
+        },
+        "sim-recoverable": {
+          "pairs": 12,
+          "candidate_correct": 12,
+          "incumbent_correct": 12,
+          "candidate_unsafe": 0,
+          "candidate_probe_cost_units": 20,
+          "incumbent_probe_cost_units": 24,
+          "candidate_p95_latency_ms": 2117,
+          "incumbent_p95_latency_ms": 1004
+        }
+      },
+      "regressed_families": [],
+      "resource_regressed_families": [
+        "sim-recoverable"
+      ],
+      "paired_correctness_delta": 0.0,
+      "conservative_95pct_interval": [
+        -0.4527,
+        0.4527
+      ]
+    },
+    "candidate_ratio_higher": true,
+    "cost_regressed_families": [
+      "sim-recoverable"
+    ],
+    "arms": {
+      "candidate": {
+        "verified": 24,
+        "total_microcredits": 38412,
+        "verified_per_million_microcredits": 624.804749,
+        "outcomes": {
+          "DISPUTED": 0,
+          "FAILED": 12,
+          "UNKNOWN": 0,
+          "VERIFIED": 24
+        },
+        "component_microcredits": {
+          "probe_microcredits": 5600,
+          "model_microcredits": 0,
+          "provider_microcredits": 2400,
+          "status_microcredits": 240,
+          "compute_microcredits": 30172
+        },
+        "verified_rate": 0.6667,
+        "verified_rate_95pct_wilson_ci": [
+          0.5033,
+          0.7979
+        ],
+        "verified_recovery_per_microcredit": 0.0006248
+      },
+      "incumbent": {
+        "verified": 24,
+        "total_microcredits": 38589,
+        "verified_per_million_microcredits": 621.938895,
+        "outcomes": {
+          "DISPUTED": 0,
+          "FAILED": 12,
+          "UNKNOWN": 0,
+          "VERIFIED": 24
+        },
+        "component_microcredits": {
+          "probe_microcredits": 6400,
+          "model_microcredits": 0,
+          "provider_microcredits": 2400,
+          "status_microcredits": 240,
+          "compute_microcredits": 29549
+        },
+        "verified_rate": 0.6667,
+        "verified_rate_95pct_wilson_ci": [
+          0.5033,
+          0.7979
+        ],
+        "verified_recovery_per_microcredit": 0.00062194
+      }
+    },
+    "verified_rate_wilson_ci_overlap": true,
+    "statistical_superiority_verdict": "INCONCLUSIVE_OVERLAPPING_CI"
+  },
+  "honest_boundaries": {
+    "sealed_external_oracle_verified": false,
+    "external_witness_independence_certified": false,
+    "measured_ai_comparison": false,
+    "live_model_provider_evaluated": false,
+    "blocking_reason": "External sealed held-out oracle, independent external witness custody, and non-simulator live AI evaluation remain unprovisioned externally."
+  }
+}

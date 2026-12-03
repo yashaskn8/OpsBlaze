@@ -5,6 +5,10 @@
 - **Independent Owners Required**: Platform Owner + Independent Reliability Reviewer
 
 ## 1. Single-Host Engineering Evidence Verified (Does Not Establish Multi-Host HA)
+- **Native PG16 + Persistent Temporal Fault-Injection, Load & Restore Qualification** ([`g3_fault_and_load_qualification.py`](../../../scripts/g3_fault_and_load_qualification.py) -> [`g3_fault_and_load_evidence.json`](../g3_fault_and_load_evidence.json)):
+  - 4 OS-process & boundary fault drills (dispatcher kill after PG commit, lost ACK after `start_workflow`, worker kill mid-workflow + replacement failover, lost reply after `SENT` -> `UNKNOWN` -> independent reconcile): `1` applied effect and `0` duplicates per drill.
+  - 40-incident concurrent load (`4` tenants, `2` worker OS processes): `40/40` verified (`0.856` incidents/sec, `0` duplicate logical effects, admission latency `p50=593.0 ms` / `p95=719.0 ms`, E2E latency `p50=39000.0 ms` / `p95=43890.0 ms`), `recovery_audit` exit code `0`.
+  - Paired PG16 + Temporal SQLite restore into isolated DB: backup `344.0 ms`, RTO `2969.0 ms`, `0` lost verified records (`restored_recovery_audit_exit_code=0`). (`multi_host_certified=false`; single Windows host non-HA Temporal SQLite).
 - **Paired PG16 + Temporal Restore**: [`pg_restore_smoke.py`](../../../scripts/pg_restore_smoke.py) -> [`pg_temporal_restore_evidence.json`](../pg_temporal_restore_evidence.json) (`loss_of_verified_sentinels = 0`, revoked identities, IdP event replay fence, `UNKNOWN` effect receipt, pending `START_WORKFLOW` outbox, Temporal workflow history, RLS policies, and restricted `opsblaze_projector` grants all preserved).
 - **Read-Only G3 Recovery Audit**: [`backend/workers/recovery_audit.py`](../../../backend/workers/recovery_audit.py) + systemd unit contracts ([`scripts/check_native_services.py`](../../../scripts/check_native_services.py)).
 - **Explicit Limitation**: Two processes on one runner/host do NOT establish physically/virtually independent hosts or multi-host Temporal/PG HA.

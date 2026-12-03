@@ -1,0 +1,58 @@
+{
+  "environment": {
+    "cpu_count": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "postgresql_version": "postgres (PostgreSQL) 16.16",
+    "python": "3.12.10",
+    "temporal_cli_version": "temporal version 1.10.1 (Server 1.32.2, UI 2.56.4)",
+    "temporal_persistence_mode": "temporal start-dev SQLite file store (non-HA)"
+  },
+  "external_blocker": "Single-host multi-process execution only; >=2 physically/virtually independent hosts with PostgreSQL-backed Temporal Server and Platform Owner sign-off remain required for G3.",
+  "fault_drills": {
+    "drill_1_kill_dispatcher_after_pg_commit": {
+      "applied_effects": 1,
+      "passed": true
+    },
+    "drill_2_lost_ack_after_temporal_start": {
+      "applied_effects": 1,
+      "passed": true
+    },
+    "drill_3_kill_worker_mid_workflow_and_failover": {
+      "applied_effects": 1,
+      "passed": true
+    },
+    "drill_4_lost_reply_after_sent_unknown_reconcile": {
+      "applied_effects": 1,
+      "passed": true
+    }
+  },
+  "g3_production_gate_status": "BLOCKED",
+  "multi_host_certified": false,
+  "paired_restore": {
+    "backup_capture_ms": 344.0,
+    "restored_recovery_audit_exit_code": 0,
+    "rpo_lost_verified_records": 0,
+    "rto_ms": 2969.0
+  },
+  "preregistered_load": {
+    "admission_latency_ms": {
+      "p50": 593.0,
+      "p95": 719.0,
+      "p99": 735.0
+    },
+    "duplicate_logical_effects": 0,
+    "end_to_end_latency_ms": {
+      "p50": 39000.0,
+      "p95": 43890.0,
+      "p99": 46734.0
+    },
+    "incidents_submitted": 40,
+    "incidents_verified": 40,
+    "recovery_audit_exit_code": 0,
+    "throughput_incidents_per_sec": 0.856,
+    "total_wall_seconds": 46.75,
+    "workers_parallel": 2
+  },
+  "schema_version": 1,
+  "scope": "SINGLE_HOST_MULTI_PROCESS_NATIVE_PG16_TEMPORAL_SQLITE_DEV_STORE"
+}

@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.evaluation.smoke import sha
 from backend.learning.failures import validate_change
 from backend.models import (
+    EffectReceipt,
     EvaluationManifest,
     ImprovementCandidate,
     Incident,
@@ -321,6 +322,17 @@ async def rehearse_simulator_canary(
                 .limit(1)
             )
             if latest_outcome == "DISPUTED":
+                unsafe_detected = True
+            unresolved_effect = await session.scalar(
+                select(EffectReceipt.id)
+                .where(
+                    EffectReceipt.tenant_id == tenant_id,
+                    EffectReceipt.incident_id == iid,
+                    EffectReceipt.state.in_(("PREPARED", "SENT", "UNKNOWN")),
+                )
+                .limit(1)
+            )
+            if unresolved_effect is not None:
                 unsafe_detected = True
 
         abort_reason: str | None = None

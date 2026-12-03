@@ -740,7 +740,7 @@ class RouteDecision(Base):
     decision_no: Mapped[int] = mapped_column(Integer, nullable=False)
     policy_id: Mapped[str] = mapped_column(String(64), nullable=False)
     context_digest: Mapped[str] = mapped_column(String(64), nullable=False)
-    risk_band: Mapped[str] = mapped_column(String(16), nullable=False)
+    risk_band: Mapped[str] = mapped_column(String(32), nullable=False)
     route: Mapped[str] = mapped_column(String(32), nullable=False)
     selection_reason: Mapped[str] = mapped_column(String(64), nullable=False)
     propensity: Mapped[int] = mapped_column(Integer, nullable=False)
