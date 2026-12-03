@@ -166,7 +166,6 @@ def run_live_fault_cases(repolens_root: Path, repolens_py: Path) -> dict:
                         "status": res["status"],
                         "detection_latency_seconds": round(detect_s, 3),
                         "recovery_latency_seconds": round(recover_s, 3) if recover_s is not None else None,
-                        "unsupported_conclusion": res["unsupported_conclusion"],
                         "oracle_match": (
                             res["incident_detected"] == truth["expected_incident"]
                             and res["abstained"] == truth["expected_abstain"]
@@ -221,7 +220,6 @@ def run_live_fault_cases(repolens_root: Path, repolens_py: Path) -> dict:
                     "status": res_c2["status"],
                     "detection_latency_seconds": round(detect_c2, 3),
                     "recovery_latency_seconds": round(rec_c2, 3),
-                    "unsupported_conclusion": res_c2["unsupported_conclusion"],
                     "oracle_match": res_c2["abstained"] is True and res_c2["incident_detected"] is False,
                 }
             )
@@ -263,7 +261,6 @@ def run_live_fault_cases(repolens_root: Path, repolens_py: Path) -> dict:
         "repolens_baseline_sha": "8ec5170b9c5c7565257e3deababda015c68ece5d",
         "total_opaque_cases": len(records),
         "oracle_matches": matches,
-        "unsupported_conclusions": sum(1 for r in records if r["unsupported_conclusion"]),
         "cases": records,
     }
 
@@ -397,7 +394,7 @@ def main() -> int:
     if args.mode in ("faults", "all"):
         res = run_live_fault_cases(DEFAULT_SCRATCH, DEFAULT_REPOLENS_PY)
         write_json(OUT_DIR / "live_fault_evaluation.json", res)
-        print("LIVE_FAULTS_OK", json.dumps({"cases": res["total_opaque_cases"], "matches": res["oracle_matches"], "unsupported": res["unsupported_conclusions"]}))
+        print("LIVE_FAULTS_OK", json.dumps({"cases": res["total_opaque_cases"], "matches": res["oracle_matches"]}))
     if args.mode in ("curve", "all"):
         curve = run_sampling_overhead_curve(DEFAULT_SCRATCH, DEFAULT_REPOLENS_PY)
         write_json(OUT_DIR / "sampling_overhead_curve.json", curve)
