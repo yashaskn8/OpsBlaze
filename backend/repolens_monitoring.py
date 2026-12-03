@@ -4,13 +4,21 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Callable
 from statistics import median
-from typing import Any
+from typing import Any, Literal, TypedDict
 
 from backend.evaluation.telemetry_benchmark import (
     dependency_sustained_shift_scores,
     quantile_linear,
     sustained_shift_scores,
+)
+from backend.investigator.adaptive_diagnosis import (
+    PROBE_SPECS,
+    DiagnosticTrainingCase,
+    ProbeSpec,
+    StrategyName,
+    run_diagnostic_investigation,
 )
 from backend.operational_review import validate_config
 
@@ -79,13 +87,41 @@ _FORBIDDEN_GROUND_TRUTH_KEYS = frozenset(
     {"expected_incident", "expected_root_causes", "expected_abstain", "fault_category", "ground_truth"}
 )
 
+class RepoLensRuntimeEvidence(TypedDict, total=False):
+    """Direct checks and deployment edges supplied by the authorized local observer."""
+
+    dependencies: list[list[str]]
+    database_status: Literal["connected", "unhealthy", "migration_required"] | None
+    health_transport_failed: bool
+    backend_running: bool | None
+
+
+class RepoLensDiagnosis(TypedDict, total=False):
+    scenario_id: str
+    case_id: str
+    tenant_id: str
+    status: str
+    incident_detected: bool
+    abstained: bool
+    ranked_candidates: list[str]
+    root_cause_candidates: list[str]
+    causal_basis: dict[str, str]
+    reason: str
+    edge_provenance: list[dict[str, str]]
+    topology_complete: bool
+    ambiguous_service_identity: bool
+    abstention_reasons: list[str]
+    anomalous_services: list[str]
+    detection_latency_steps: int | None
+
+
 _RECOVERY_OBJECTIVES: dict[str, dict[str, str]] = {
     "backend": {
         "recovery_objective": "Restore RepoLens FastAPI backend availability and error rate below 1%",
         "required_authorization": "Human operator approval (role: operator/admin) within tenant scope",
-        "expected_impact": "Temporary rolling restart or concurrency adjustment on repolens backend pod(s)",
-        "rollback_considerations": "Revert recent config/deployment revision or restore prior replica spec",
-        "post_recovery_verification": "Verify GET /health/ready == 200, BackendServerErrors clears, 5m sustained p95 recovery",
+        "expected_impact": "Temporary interruption if the operator restarts the affected backend process",
+        "rollback_considerations": "Review the exit evidence and use the approved deployment restore procedure",
+        "post_recovery_verification": "Verify GET /health/ready == 200 and fresh authenticated requests succeed",
     },
     "postgres": {
         "recovery_objective": "Restore PostgreSQL connectivity and reduce query latency below SLO threshold",
@@ -93,6 +129,20 @@ _RECOVERY_OBJECTIVES: dict[str, dict[str, str]] = {
         "expected_impact": "Connection pool drain/rebalance or storage/vacuum contention inspection; write pause risk",
         "rollback_considerations": "Restore prior pool limits; avoid destructive failover or unverified primary promotion",
         "post_recovery_verification": "Verify /health/ready DB probe, active/idle connections, and dispatcher queue drain",
+    },
+    "sqlite_schema": {
+        "recovery_objective": "Restore the required schema on the configured RepoLens SQLite database",
+        "required_authorization": "Human operator approval to investigate and restore the configured database",
+        "expected_impact": "Schema restoration can temporarily block writes",
+        "rollback_considerations": "Verify database identity and backup before using the approved migration or restore procedure",
+        "post_recovery_verification": "Verify GET /health/ready == 200 and authenticated requests against the restored database",
+    },
+    "postgres_schema": {
+        "recovery_objective": "Restore the required schema on the configured RepoLens PostgreSQL database",
+        "required_authorization": "Human operator and database owner approval for schema restoration",
+        "expected_impact": "Schema restoration can temporarily block writes",
+        "rollback_considerations": "Verify database identity and backup before using the approved migration or restore procedure",
+        "post_recovery_verification": "Verify GET /health/ready == 200 and authenticated requests against the restored database",
     },
     "redis": {
         "recovery_objective": "Restore optional Redis cache connectivity and clear degraded /health status",
@@ -191,10 +241,14 @@ def classify_edge_provenance(
     *,
     observed_services: set[str] | frozenset[str] = frozenset(),
     unavailable_services: set[str] | frozenset[str] = frozenset(),
+    deployment_edges: list[list[str]] | None = None,
 ) -> list[dict[str, str]]:
     """Classify each source-bound edge as observed, unavailable, optional, or configured."""
+    edges = REPOLENS_SOURCE_EDGES if deployment_edges is None else tuple(
+        (caller, dependency, "direct", "runtime deployment") for caller, dependency in deployment_edges
+    )
     rows: list[dict[str, str]] = []
-    for caller, dependency, edge_type, source_ref in REPOLENS_SOURCE_EDGES:
+    for caller, dependency, edge_type, source_ref in edges:
         if dependency in unavailable_services or caller in unavailable_services:
             state = "unavailable"
         elif caller in observed_services and dependency in observed_services:
@@ -225,109 +279,187 @@ def evaluate_repolens_live_observation(
     evidence_age_seconds: float = 0.0,
     max_evidence_age_seconds: int = 300,
     tenant_id: str = "tenant-repolens-qual",
-) -> dict[str, Any]:
-    """Evaluate a live runtime observation using opaque case_id without synthetic series."""
-    if (
-        not collector_available
-        or observation is None
-        or not math.isfinite(evidence_age_seconds)
-        or evidence_age_seconds < 0
-        or evidence_age_seconds > max_evidence_age_seconds
-    ):
-        return {
-            "case_id": case_id,
-            "tenant_id": tenant_id,
-            "status": "ABSTAIN",
-            "abstained": True,
-            "incident_detected": False,
-            "root_cause_candidates": [],
-            "unsupported_conclusion": False,
-            "reason": "collector_or_evidence_unavailable",
-        }
-    services = observation.get("service_evidence", {}).get("services", {})
+    runtime_evidence: RepoLensRuntimeEvidence | None = None,
+) -> RepoLensDiagnosis:
+    """Separate observed degradation from a cause supported by direct deployment evidence."""
+    checks: RepoLensRuntimeEvidence = runtime_evidence or {}
+    deployment = validate_repolens_topology(
+        checks.get("dependencies", []), known_services=set(REPOLENS_SERVICES) | {"sqlite"},
+    )
+    deployed_services = {"backend"} | {service for edge in deployment for service in edge}
+    services = {
+        service: group for service, group in (observation or {}).get("service_evidence", {}).get("services", {}).items()
+        if service in deployed_services
+    }
     unavailable = {
-        svc
-        for svc, grp in services.items()
-        if any(sig.get("state") == "UNAVAILABLE" for sig in grp.get("signals", {}).values())
+        svc for svc, grp in services.items()
+        if any(sig.get("state") in {"UNAVAILABLE", "NO_DATA"} or sig.get("complete") is False
+               for sig in grp.get("signals", {}).values())
     }
     breached = {
-        svc
-        for svc, grp in services.items()
+        svc for svc, grp in services.items()
         if grp.get("firing", 0) > 0
         or any(sig.get("state") == "BREACHED" for sig in grp.get("signals", {}).values())
     }
-    provenance = classify_edge_provenance(
-        observed_services=set(services), unavailable_services=unavailable
+    readiness_failed = readiness_status_code is not None and readiness_status_code >= 500
+    health_failed = health_status_code is not None and health_status_code >= 500
+    transport_failed = checks.get("health_transport_failed") is True
+    process_stopped = checks.get("backend_running") is False
+    database_status = checks.get("database_status")
+    schema_missing = database_status == "migration_required"
+    databases = {dependency for caller, dependency in deployment
+                 if caller == "backend" and dependency in {"postgres", "sqlite"}}
+    stale = not math.isfinite(evidence_age_seconds) or not 0 <= evidence_age_seconds <= max_evidence_age_seconds
+    telemetry_missing = not collector_available or not services or bool(unavailable)
+    conflict = (
+        (process_stopped and (health_status_code is not None or readiness_status_code is not None))
+        or (schema_missing and readiness_status_code == 200)
+        or (transport_failed and health_status_code is not None)
     )
-    if health_status_code is None or health_status_code >= 500:
-        return {
-            "case_id": case_id,
-            "tenant_id": tenant_id,
-            "status": "INCIDENT_DETECTED",
-            "abstained": False,
-            "incident_detected": True,
-            "root_cause_candidates": ["backend"],
-            "unsupported_conclusion": False,
-            "edge_provenance": provenance,
-        }
-    if readiness_status_code is not None and readiness_status_code >= 500:
-        # Check if an upstream log/collector signal is simultaneously unavailable
-        if "backend" in unavailable and len(unavailable) >= 1:
-            return {
-                "case_id": case_id,
-                "tenant_id": tenant_id,
-                "status": "DEGRADED_UNCERTAIN",
-                "abstained": True,
-                "incident_detected": True,
-                "root_cause_candidates": ["postgres", "backend"],
-                "unsupported_conclusion": False,
-                "reason": "concurrent_readiness_and_telemetry_loss",
-                "edge_provenance": provenance,
-            }
-        return {
-            "case_id": case_id,
-            "tenant_id": tenant_id,
-            "status": "INCIDENT_DETECTED",
-            "abstained": False,
-            "incident_detected": True,
-            "root_cause_candidates": ["postgres", "backend"],
-            "unsupported_conclusion": False,
-            "edge_provenance": provenance,
-        }
-    if unavailable:
-        return {
-            "case_id": case_id,
-            "tenant_id": tenant_id,
-            "status": "ABSTAIN",
-            "abstained": True,
-            "incident_detected": False,
-            "root_cause_candidates": [],
-            "unsupported_conclusion": False,
-            "reason": "telemetry_signal_unavailable",
-            "edge_provenance": provenance,
-        }
-    if breached:
-        ordered = sorted(breached)
-        return {
-            "case_id": case_id,
-            "tenant_id": tenant_id,
-            "status": "INCIDENT_DETECTED",
-            "abstained": False,
-            "incident_detected": True,
-            "root_cause_candidates": ordered,
-            "unsupported_conclusion": False,
-            "edge_provenance": provenance,
-        }
-    return {
+    detected = readiness_failed or health_failed or (transport_failed and health_status_code is None) or (
+        bool(breached) and not stale and collector_available
+    )
+
+    causal_basis: dict[str, str] = {}
+    reason = None
+    if conflict:
+        reason = "contradictory_runtime_checks"
+    elif stale:
+        reason = "stale_observability_evidence"
+    elif telemetry_missing:
+        reason = "telemetry_signal_unavailable"
+    elif process_stopped and transport_failed and readiness_status_code is None:
+        causal_basis["backend"] = "backend_process_exited"
+    elif readiness_failed and health_status_code == 200 and schema_missing and len(databases) == 1:
+        causal_basis[f"{next(iter(databases))}_schema"] = "required_database_schema_missing"
+    elif detected:
+        reason = "degradation_without_supported_cause"
+    elif health_status_code != 200 or readiness_status_code != 200:
+        reason = "incomplete_health_checks"
+
+    observed = {"backend"} if health_status_code is not None else set()
+    if health_status_code == 200 and database_status is not None and len(databases) == 1:
+        observed.update(databases)
+    unavailable_endpoints = unavailable | ({"backend"} if process_stopped else set())
+    ranked = list(causal_basis)
+    status = ("DEGRADED_UNCERTAIN" if detected else "ABSTAIN") if reason else (
+        "INCIDENT_DETECTED" if detected else "NO_INCIDENT"
+    )
+    decision: RepoLensDiagnosis = {
         "case_id": case_id,
+        "scenario_id": case_id,
         "tenant_id": tenant_id,
-        "status": "NO_INCIDENT",
-        "abstained": False,
-        "incident_detected": False,
-        "root_cause_candidates": [],
-        "unsupported_conclusion": False,
-        "edge_provenance": provenance,
+        "status": status,
+        "abstained": reason is not None,
+        "incident_detected": detected,
+        "root_cause_candidates": ranked.copy(),
+        "ranked_candidates": ranked,
+        "causal_basis": causal_basis,
+        "topology_complete": len(databases) == 1,
+        "abstention_reasons": [reason] if reason else [],
+        "anomalous_services": sorted(breached | ({"backend"} if detected else set())),
+        "edge_provenance": classify_edge_provenance(
+            observed_services=observed, unavailable_services=unavailable_endpoints, deployment_edges=deployment,
+        ),
     }
+    if reason:
+        decision["reason"] = reason
+    return decision
+
+
+_LIVE_PROBES = {
+    "health": PROBE_SPECS["health"],
+    "telemetry_freshness": PROBE_SPECS["telemetry_freshness"],
+    "runtime_evidence": ProbeSpec("runtime_evidence", PROBE_SPECS["upstream_dep"].cost_units,
+                                  PROBE_SPECS["upstream_dep"].latency_ms,
+                                  ("RUNNING", "SCHEMA_CHECK_FAILED", "PROCESS_EXITED")),
+}
+
+# These signatures specify which evidence to collect. Only the live evaluator
+# can turn the selected evidence into a cause.
+_LIVE_CHECKS = tuple(
+    DiagnosticTrainingCase(
+        state, "runtime", {"health": health, "telemetry_freshness": "FRESH", "runtime_evidence": state},
+        hypothesis, decision, decision == "ABSTAIN",
+    )
+    for state, health, hypothesis, decision in (
+        ("RUNNING", "OK", "HEALTHY_NO_ACTION", "ABSTAIN"),
+        ("SCHEMA_CHECK_FAILED", "DEGRADED", "SCHEMA_REVIEW", "PROPOSE"),
+        ("PROCESS_EXITED", "DEGRADED", "PROCESS_REVIEW", "PROPOSE"),
+    )
+)
+
+
+def investigate_repolens_live_observation(
+    case_id: str,
+    *,
+    read_health: Callable[[], tuple[int | None, int | None] | None],
+    read_telemetry: Callable[[], tuple[dict[str, Any] | None, bool, float]],
+    read_runtime: Callable[[], RepoLensRuntimeEvidence | None],
+    strategy: StrategyName = "ADAPTIVE",
+    max_probes: int = 4,
+    max_cost_units: int = 8,
+    max_evidence_age_seconds: int = 300,
+    tenant_id: str = "tenant-repolens-qual",
+) -> tuple[RepoLensDiagnosis, dict]:
+    """Schedule direct live checks under the shared budget and evaluate only what was read."""
+    health_code, readiness_code = None, None
+    snapshot, collector_available, age = None, False, 0.0
+    runtime: RepoLensRuntimeEvidence | None = None
+
+    def observe(probe: str) -> str | None:
+        nonlocal health_code, readiness_code, snapshot, collector_available, age, runtime
+        if probe == "health":
+            checks = read_health()
+            if checks is None:
+                return None
+            health_code, readiness_code = checks
+            if checks == (200, 200):
+                return "OK"
+            if checks == (None, None) or any(code is not None and code >= 500 for code in checks):
+                return "DEGRADED"
+            return None
+        if probe == "telemetry_freshness":
+            snapshot, collector_available, age = read_telemetry()
+            backend = (snapshot or {}).get("service_evidence", {}).get("services", {}).get("backend", {})
+            signals = backend.get("signals", {})
+            if (
+                signals and collector_available and math.isfinite(age) and 0 <= age <= max_evidence_age_seconds
+                and all(signal.get("state") in {"WITHIN_THRESHOLD", "BREACHED"} and signal.get("complete") is not False
+                        for signal in signals.values())
+            ):
+                return "FRESH"
+            return None
+        runtime = read_runtime()
+        if runtime is None:
+            return None
+        if runtime.get("backend_running") is False and runtime.get("health_transport_failed") is True:
+            return "PROCESS_EXITED"
+        if runtime.get("database_status") == "migration_required":
+            return "SCHEMA_CHECK_FAILED"
+        if runtime.get("database_status") == "connected" and runtime.get("backend_running") is True:
+            return "RUNNING"
+        return None
+
+    plan = run_diagnostic_investigation(
+        _LIVE_CHECKS, observe, strategy=strategy, max_probes=max_probes, max_cost_units=max_cost_units,
+        probe_specs=_LIVE_PROBES, required_probes=tuple(_LIVE_PROBES),
+    )
+    observed = {step["probe"] for step in plan["trace"] if step["value"] is not None}
+
+    # A partially observed run can still detect degradation. It cannot clear
+    # the service or publish attribution without all three checks.
+    def evaluate(evidence):
+        return evaluate_repolens_live_observation(
+            case_id, evidence, health_status_code=health_code, readiness_status_code=readiness_code,
+            collector_available=collector_available, evidence_age_seconds=age,
+            max_evidence_age_seconds=max_evidence_age_seconds, tenant_id=tenant_id, runtime_evidence=runtime,
+        )
+
+    diagnosis = evaluate(snapshot)
+    if observed != _LIVE_PROBES.keys() and not diagnosis["abstained"]:
+        diagnosis = evaluate(None)
+    return diagnosis, {key: plan[key] for key in ("strategy", "probes_used", "probe_cost_units", "trace", "unavailable_probes")}
 
 
 def build_repolens_review_config(
@@ -647,7 +779,7 @@ def evaluate_repolens_scenario(
 
 
 def propose_repolens_remediation(
-    evaluation: dict[str, Any],
+    evaluation: RepoLensDiagnosis,
     *,
     actor_role: str,
     actor_tenant_id: str,
@@ -684,9 +816,10 @@ def propose_repolens_remediation(
     ):
         return {**base_guards, "status": "REFUSED", "refusal_reason": "AMBIGUOUS_OR_INSUFFICIENT_EVIDENCE"}
 
-    affected = str(evaluation["ranked_candidates"][0])
+    primary = evaluation["ranked_candidates"][0]
+    affected = primary.removesuffix("_schema") if primary in {"sqlite_schema", "postgres_schema"} else primary
     template = _RECOVERY_OBJECTIVES.get(
-        affected,
+        primary,
         {
             "recovery_objective": f"Stabilize {affected} safely under operator supervision",
             "required_authorization": "Human operator approval (role: operator/admin) within tenant scope",
@@ -706,6 +839,7 @@ def propose_repolens_remediation(
         "supporting_evidence": {
             "anomalous_services": list(evaluation.get("anomalous_services", [])),
             "ranked_candidates": list(evaluation.get("ranked_candidates", [])),
+            "causal_basis": dict(evaluation.get("causal_basis", {})),
             "detection_latency_steps": evaluation.get("detection_latency_steps"),
             "evidence_age_seconds": evidence_age_seconds,
         },

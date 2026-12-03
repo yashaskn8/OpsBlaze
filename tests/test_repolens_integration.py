@@ -20,6 +20,7 @@ from backend.operational_review import collect_evidence
 from backend.repolens_monitoring import (
     REPOLENS_DEPENDENCIES,
     build_repolens_review_config,
+    evaluate_repolens_live_observation,
     evaluate_repolens_scenario,
     propose_repolens_remediation,
     sanitize_and_check_secrets,
@@ -217,7 +218,7 @@ def test_remediation_proposals_never_auto_execute_and_refuse_unsafe_inputs() -> 
 
 
 def test_edge_provenance_and_live_observation_evaluation() -> None:
-    from backend.repolens_monitoring import classify_edge_provenance, evaluate_repolens_live_observation
+    from backend.repolens_monitoring import classify_edge_provenance
 
     edges = classify_edge_provenance(
         observed_services={"backend", "postgres"},
@@ -239,5 +240,137 @@ def test_edge_provenance_and_live_observation_evaluation() -> None:
     assert abstained["abstained"] is True
 
     degraded = evaluate_repolens_live_observation("CASE-DB-DOWN", healthy_obs, health_status_code=200, readiness_status_code=503)
-    assert degraded["status"] == "INCIDENT_DETECTED"
-    assert degraded["root_cause_candidates"] == ["postgres", "backend"]
+    assert degraded["status"] == "DEGRADED_UNCERTAIN"
+    assert degraded["incident_detected"] and degraded["abstained"]
+    assert degraded["root_cause_candidates"] == degraded["ranked_candidates"] == []
+
+
+def live_backend_evidence(state: str = "WITHIN_THRESHOLD") -> dict:
+    return {"service_evidence": {"services": {"backend": {
+        "firing": 0, "signals": {"loki_errors": {"state": state}},
+    }}}}
+
+
+@pytest.mark.parametrize(("dependency", "cause"), [("sqlite", "sqlite_schema"), ("postgres", "postgres_schema")])
+def test_live_schema_diagnosis_uses_deployed_database_and_can_propose(dependency, cause):
+    decision = evaluate_repolens_live_observation(
+        "opaque", live_backend_evidence(), health_status_code=200, readiness_status_code=503,
+        runtime_evidence={"dependencies": [["backend", dependency]], "database_status": "migration_required"},
+    )
+    assert decision["root_cause_candidates"] == decision["ranked_candidates"] == [cause]
+    assert decision["scenario_id"] == "opaque"
+    assert decision["causal_basis"][cause] == "required_database_schema_missing"
+    assert {(row["caller"], row["dependency"]) for row in decision["edge_provenance"]} == {("backend", dependency)}
+    proposal = propose_repolens_remediation(
+        decision, actor_role="operator", actor_tenant_id=decision["tenant_id"],
+        target_tenant_id=decision["tenant_id"], evidence_age_seconds=0,
+    )
+    assert proposal["status"] == "PROPOSED_PENDING_HUMAN_APPROVAL"
+    assert proposal["affected_service"] == dependency and proposal["scenario_id"] == "opaque"
+    assert proposal["supporting_evidence"]["ranked_candidates"] == [cause]
+    assert proposal["human_approval_required"] and not proposal["auto_execute"] and not proposal["promotion_eligible"]
+
+
+@pytest.mark.parametrize(("ready", "age", "state", "expected_incident"), [
+    (200, 0, "WITHIN_THRESHOLD", False),
+    (503, 301, "WITHIN_THRESHOLD", True),
+    (503, 0, "UNAVAILABLE", True),
+    (503, 0, "NO_DATA", True),
+])
+def test_live_conflicting_stale_and_missing_checks_cannot_support_attribution(ready, age, state, expected_incident):
+    decision = evaluate_repolens_live_observation(
+        "opaque", live_backend_evidence(state), health_status_code=200, readiness_status_code=ready,
+        evidence_age_seconds=age,
+        runtime_evidence={"dependencies": [["backend", "sqlite"]], "database_status": "migration_required"},
+    )
+    assert decision["incident_detected"] is expected_incident
+    assert decision["abstained"] and decision["ranked_candidates"] == []
+
+
+def test_unreachable_endpoint_needs_direct_process_evidence_to_attribute_outage():
+    opaque = evaluate_repolens_live_observation(
+        "opaque", live_backend_evidence(), health_status_code=None, readiness_status_code=None,
+        runtime_evidence={"health_transport_failed": True},
+    )
+    assert opaque["incident_detected"] and opaque["abstained"] and opaque["ranked_candidates"] == []
+    process = evaluate_repolens_live_observation(
+        "opaque", live_backend_evidence(), health_status_code=None, readiness_status_code=None,
+        runtime_evidence={"health_transport_failed": True, "backend_running": False},
+    )
+    assert process["causal_basis"] == {"backend": "backend_process_exited"}
+
+
+def test_live_ready_service_with_conflicting_process_state_needs_operator_review():
+    decision = evaluate_repolens_live_observation(
+        "opaque", live_backend_evidence(), health_status_code=200, readiness_status_code=200,
+        runtime_evidence={"dependencies": [["backend", "sqlite"]], "backend_running": False},
+    )
+    assert decision["abstained"] and not decision["incident_detected"]
+    assert decision["ranked_candidates"] == []
+
+
+def test_live_metrics_from_an_undeployed_service_do_not_open_incident():
+    observation = live_backend_evidence()
+    observation["service_evidence"]["services"]["postgres"] = {
+        "firing": 1, "signals": {"errors": {"state": "BREACHED"}},
+    }
+    decision = evaluate_repolens_live_observation(
+        "opaque", observation, health_status_code=200, readiness_status_code=200,
+        runtime_evidence={"dependencies": [["backend", "sqlite"]], "database_status": "connected"},
+    )
+    assert decision["status"] == "NO_INCIDENT"
+    assert decision["ranked_candidates"] == []
+
+
+@pytest.mark.parametrize("strategy", ["ADAPTIVE", "FIXED_RUNBOOK", "CHEAPEST_FIRST"])
+@pytest.mark.parametrize(("health", "runtime", "cause"), [
+    ((200, 503), {"database_status": "migration_required"}, "sqlite_schema"),
+    ((None, None), {"backend_running": False, "health_transport_failed": True}, "backend"),
+])
+def test_live_selectors_collect_direct_causal_evidence_and_share_the_evaluator(strategy, health, runtime, cause):
+    from backend.repolens_monitoring import investigate_repolens_live_observation
+
+    reads = []
+
+    def collect(name, value):
+        reads.append(name)
+        return value
+
+    decision, plan = investigate_repolens_live_observation(
+        "opaque", read_health=lambda: collect("health", health),
+        read_telemetry=lambda: collect("telemetry_freshness", (live_backend_evidence(), True, 0)),
+        read_runtime=lambda: collect("runtime_evidence", {
+            "dependencies": [["backend", "sqlite"]], **runtime,
+        }),
+        strategy=strategy, max_probes=4, max_cost_units=8,
+    )
+    assert [step["probe"] for step in plan["trace"]] == reads
+    assert set(reads) == {"health", "telemetry_freshness", "runtime_evidence"}
+    assert plan["probes_used"] == 3 and plan["probe_cost_units"] <= 8
+    assert decision["ranked_candidates"] == [cause]
+
+
+@pytest.mark.parametrize(("telemetry_age", "budget"), [(301, 8), (0, 2)])
+def test_live_selector_cannot_attribute_on_stale_or_unselected_evidence(telemetry_age, budget):
+    from backend.repolens_monitoring import investigate_repolens_live_observation
+
+    decision, plan = investigate_repolens_live_observation(
+        "opaque", read_health=lambda: (200, 503),
+        read_telemetry=lambda: (live_backend_evidence(), True, telemetry_age),
+        read_runtime=lambda: {"dependencies": [["backend", "sqlite"]], "database_status": "migration_required"},
+        max_probes=4, max_cost_units=budget,
+    )
+    assert plan["probe_cost_units"] <= budget
+    assert decision["abstained"] and decision["ranked_candidates"] == []
+
+
+def test_live_selector_requires_observed_signals_for_telemetry_validation():
+    from backend.repolens_monitoring import investigate_repolens_live_observation
+
+    unchanged_shape = {"service_evidence": {"services": {"backend": {"signals": {}}}}}
+    decision, plan = investigate_repolens_live_observation(
+        "opaque", read_health=lambda: (200, 503), read_telemetry=lambda: (unchanged_shape, True, 0),
+        read_runtime=lambda: {"dependencies": [["backend", "sqlite"]], "database_status": "migration_required"},
+    )
+    assert "telemetry_freshness" in plan["unavailable_probes"]
+    assert decision["incident_detected"] and decision["abstained"] and decision["ranked_candidates"] == []
