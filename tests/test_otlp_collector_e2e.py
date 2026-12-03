@@ -8,12 +8,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import (
-    ExportMetricsServiceRequest,
-)
-from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
-    ExportTraceServiceRequest,
-)
 
 from backend import telemetry
 from backend.schemas import IncidentCreate
@@ -33,6 +27,16 @@ class _LoopbackOtlpCollector:
         self.metric_requests: list[bytes] = []
         self.spans: list[dict] = []
         self.metrics: list[str] = []
+        metrics_pb2 = pytest.importorskip(
+            "opentelemetry.proto.collector.metrics.v1.metrics_service_pb2",
+            reason="requires opsblaze[observability]",
+        )
+        trace_pb2 = pytest.importorskip(
+            "opentelemetry.proto.collector.trace.v1.trace_service_pb2",
+            reason="requires opsblaze[observability]",
+        )
+        ExportMetricsServiceRequest = metrics_pb2.ExportMetricsServiceRequest
+        ExportTraceServiceRequest = trace_pb2.ExportTraceServiceRequest
         collector = self
 
         class Handler(BaseHTTPRequestHandler):
