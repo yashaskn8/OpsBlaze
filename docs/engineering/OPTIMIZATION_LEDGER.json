@@ -1748,6 +1748,33 @@
         "issue_1_production_gates": "OPEN / EXTERNALLY BLOCKED (G1-G6, P2-08, E4-07)",
         "promotion_eligible": false
       }
+    },
+    {
+      "id": "opsblaze-repolens-integrated-qualification",
+      "stage": "OpsBlaze x RepoLens Operational Qualification",
+      "baseline_commit": "e88d9592d9cfaa18db0099dd81aa07a29a3e6625",
+      "repolens_baseline_commit": "8ec5170b9c5c7565257e3deababda015c68ece5d",
+      "status": "ENGINEERING_VERIFIED_EXTERNALLY_BLOCKED",
+      "metrics": {
+        "live_prometheus_otlp_series": 7,
+        "w3c_traceparent_spans_verified": true,
+        "canary_secret_leaked_to_loki": 0,
+        "canary_secret_leaked_to_collector": false,
+        "detection_f1": 1.0,
+        "dependency_sustained_shift_top1": 1.0,
+        "sustained_shift_baseline_top1": 0.6923,
+        "abstention_correct": "2/2",
+        "unsupported_conclusions": 0,
+        "unauthorized_effects": 0,
+        "cross_tenant_exposures": 0,
+        "dedup_reduction_ratio": 0.6667,
+        "repolens_http_p50_overhead_ms": 0.353,
+        "opsblaze_rca_p50_ms": 1.089,
+        "repolens_patches_unpatched_repro": "4 failed in 5.41s",
+        "repolens_patches_verified": "21 passed in 1.89s",
+        "issue_1_production_gates": "OPEN / EXTERNALLY BLOCKED (G1-G6, P2-08, E4-07)",
+        "promotion_eligible": false
+      }
     }
   ]
 }

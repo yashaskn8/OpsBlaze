@@ -1,0 +1,40 @@
+{
+  "repolens_baseline_sha": "8ec5170b9c5c7565257e3deababda015c68ece5d",
+  "codex_checkout_status": "Untouched read-only boundary preserved; patch exported as handoff diff",
+  "fixes_verified": [
+    {
+      "id": "RL-1",
+      "file": "backend/app/observability/metrics.py",
+      "weakness": "Fallback OTLP endpoint forwarded /v1/traces or bare URL verbatim to OTLPMetricExporter without /v1/metrics normalization or bounded HTTP timeout",
+      "fix": "Added _resolve_metrics_endpoint(settings) normalizing /v1/traces or base URLs to /v1/metrics and bounded OTLPMetricExporter timeout=10.0"
+    },
+    {
+      "id": "RL-2",
+      "file": "backend/app/observability/tracing.py",
+      "weakness": "configure_tracing() fetched tracer via global trace.get_tracer() instead of provider.get_tracer(), breaking post-shutdown reconfigurations, and BatchSpanProcessor lacked bounded queue/timeout parameters",
+      "fix": "Bound _tracer = provider.get_tracer('repolens', '1') and configured BatchSpanProcessor(..., max_queue_size=512, schedule_delay_millis=2000, export_timeout_millis=10000) with timeout=10.0"
+    },
+    {
+      "id": "RL-3",
+      "file": "backend/app/api/routes/health.py",
+      "weakness": "GET /health read cached redis_mgr.is_available without actively calling await redis_mgr.probe_health() when configured and degraded",
+      "fix": "Added async check_health_endpoint() invoking await redis_mgr.probe_health() when redis_mgr.is_configured and not redis_mgr.is_available while preserving sync check_health(db)"
+    },
+    {
+      "id": "RL-4",
+      "file": "backend/app/observability/metrics.py",
+      "weakness": "METRIC_CATALOG lacked low-cardinality telemetry for dependency availability/latency, Git acquisition outcomes, and offline scanner execution outcomes",
+      "fix": "Added bounded-enum low-cardinality definitions repolens.dependency.health, repolens.dependency.duration, repolens.acquisition.events, and repolens.scanner.events"
+    }
+  ],
+  "unpatched_reproduction": {
+    "command": "pytest backend/tests/test_rl_repro.py -q --noconftest -o addopts=\"\"",
+    "result": "4 failed in 5.41s",
+    "exit_code": 1
+  },
+  "patched_verification": {
+    "command": "pytest tests/test_repolens_reliability_regressions.py tests/test_observability.py tests/test_health.py -q",
+    "result": "21 passed in 1.89s",
+    "exit_code": 0
+  }
+}

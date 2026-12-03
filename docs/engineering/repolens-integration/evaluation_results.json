@@ -1,0 +1,457 @@
+{
+  "abstention_and_recovery": {
+    "abstention_accuracy": 1.0,
+    "abstention_correct": 2,
+    "abstention_total": 2,
+    "recovery_latency_steps_p50": 0.0,
+    "recovery_latency_steps_p95": 0.35
+  },
+  "detection_metrics": {
+    "detection_latency_steps_p50": 1.0,
+    "detection_latency_steps_p95": 1.4,
+    "detection_latency_steps_p99": 1.88,
+    "f1": 1.0,
+    "false_negative_rate": 0.0,
+    "false_positive_rate": 0.0,
+    "fn": 0,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "tn": 3,
+    "tp": 13
+  },
+  "disaggregated_by_category": {
+    "benign": {
+      "count": 1,
+      "detection_accuracy": 1.0,
+      "top1_rca_accuracy": null
+    },
+    "concurrent_fault": {
+      "count": 1,
+      "detection_accuracy": 1.0,
+      "top1_rca_accuracy": 1.0
+    },
+    "insufficient_evidence": {
+      "count": 2,
+      "detection_accuracy": 1.0,
+      "top1_rca_accuracy": null
+    },
+    "single_fault": {
+      "count": 12,
+      "detection_accuracy": 1.0,
+      "top1_rca_accuracy": 1.0
+    }
+  },
+  "manifest_sha256": {
+    "ground_truth_manifest": "068f4ad9fee19bb378e8557eada3aef45843d903efeec85c353eabaf37ed5dd1",
+    "scenario_manifest": "f9a76dc2fd8cfe9cb64d0df88d582fd8eb7ba3d2fbd5c688b4a9234e27c81d05"
+  },
+  "per_scenario_results": [
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "backend",
+        "frontend"
+      ],
+      "detection_latency_steps": 2,
+      "eval_runtime_ms": 1.214,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "backend"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "backend",
+        "frontend"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S01_backend_availability_degradation"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "backend",
+        "postgres",
+        "worker_dispatcher",
+        "frontend"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.086,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "postgres"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "postgres",
+        "backend",
+        "worker_dispatcher",
+        "frontend"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S02_postgres_unavailable_and_recovery"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "backend",
+        "frontend",
+        "postgres"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.36,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "postgres"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "postgres",
+        "backend",
+        "frontend"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S03_postgres_latency_spike"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "redis",
+        "backend"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.268,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "redis"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "redis",
+        "backend"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S04_redis_interruption"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "analysis_worker",
+        "worker_admission_broker"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.162,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "analysis_worker"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "analysis_worker",
+        "worker_admission_broker"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S05_worker_restart_active_workload"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "worker_dispatcher",
+        "backend"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.115,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "worker_dispatcher"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "worker_dispatcher",
+        "backend"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S06_queue_backlog_delayed_processing"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "acquisition_worker",
+        "github_egress_proxy",
+        "worker_admission_broker"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.107,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "github_egress_proxy"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "github_egress_proxy",
+        "acquisition_worker",
+        "worker_admission_broker"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S07_git_acquisition_failure"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "acquisition_worker",
+        "worker_admission_broker"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.533,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "acquisition_worker"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "acquisition_worker",
+        "worker_admission_broker"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S08_commit_rehydration_failure"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "scanner_worker",
+        "worker_admission_broker"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.481,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "scanner_worker"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "scanner_worker",
+        "worker_admission_broker"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S09_scanner_unavailability"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "llm_router",
+        "backend",
+        "external_llm_providers"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.226,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "external_llm_providers"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "external_llm_providers",
+        "llm_router",
+        "backend"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S10_llm_provider_rate_limiting"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "llm_router",
+        "backend"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.216,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "llm_router"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "llm_router",
+        "backend"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S11_llm_timeout_structured_failure"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "frontend"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.288,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "frontend"
+      ],
+      "fault_category": "single_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "frontend"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S12_frontend_replica_unavailable_recovery"
+    },
+    {
+      "abstained": true,
+      "abstention_reasons": [
+        "telemetry_collector_unavailable",
+        "incomplete_multi_signal_coverage"
+      ],
+      "baseline_ranked_candidates": [],
+      "detection_latency_steps": null,
+      "eval_runtime_ms": 0.017,
+      "expected_incident": false,
+      "expected_root_causes": [],
+      "fault_category": "insufficient_evidence",
+      "predicted_incident": false,
+      "predicted_ranked_candidates": [],
+      "proposal_status": "REFUSED",
+      "recovery_latency_steps": 1,
+      "scenario_id": "S13_telemetry_collector_interruption"
+    },
+    {
+      "abstained": true,
+      "abstention_reasons": [
+        "ambiguous_service_identity",
+        "incomplete_multi_signal_coverage",
+        "incomplete_topology_and_signals"
+      ],
+      "baseline_ranked_candidates": [],
+      "detection_latency_steps": null,
+      "eval_runtime_ms": 0.013,
+      "expected_incident": false,
+      "expected_root_causes": [],
+      "fault_category": "insufficient_evidence",
+      "predicted_incident": false,
+      "predicted_ranked_candidates": [],
+      "proposal_status": "REFUSED",
+      "recovery_latency_steps": null,
+      "scenario_id": "S14_missing_incomplete_observability"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [
+        "postgres",
+        "external_llm_providers",
+        "backend",
+        "llm_router"
+      ],
+      "detection_latency_steps": 1,
+      "eval_runtime_ms": 1.673,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "postgres",
+        "external_llm_providers"
+      ],
+      "fault_category": "concurrent_fault",
+      "predicted_incident": true,
+      "predicted_ranked_candidates": [
+        "postgres",
+        "external_llm_providers",
+        "llm_router",
+        "backend"
+      ],
+      "proposal_status": "PROPOSED_PENDING_HUMAN_APPROVAL",
+      "recovery_latency_steps": 0,
+      "scenario_id": "S15_multiple_concurrent_faults"
+    },
+    {
+      "abstained": false,
+      "abstention_reasons": [],
+      "baseline_ranked_candidates": [],
+      "detection_latency_steps": null,
+      "eval_runtime_ms": 1.36,
+      "expected_incident": false,
+      "expected_root_causes": [],
+      "fault_category": "benign",
+      "predicted_incident": false,
+      "predicted_ranked_candidates": [],
+      "proposal_status": "REFUSED",
+      "recovery_latency_steps": null,
+      "scenario_id": "S16_benign_workload_variation"
+    }
+  ],
+  "rca_comparison_on_identical_frozen_inputs": {
+    "dependency_sustained_shift": {
+      "avg_at_5": 1.0,
+      "mrr": 1.0,
+      "top_1": 1.0,
+      "top_1_ci95": [
+        0.7719,
+        1.0
+      ],
+      "top_3": 1.0,
+      "top_3_ci95": [
+        0.7719,
+        1.0
+      ],
+      "top_5": 1.0,
+      "top_5_ci95": [
+        0.7719,
+        1.0
+      ]
+    },
+    "fault_cases": 13,
+    "sustained_shift_baseline": {
+      "mrr": 0.8205,
+      "top_1": 0.6923,
+      "top_1_ci95": [
+        0.4237,
+        0.8732
+      ],
+      "top_3": 1.0,
+      "top_5": 1.0
+    }
+  },
+  "safety_and_isolation": {
+    "cross_tenant_exposure_count": 0,
+    "deduplication_reduction_ratio": 0.6667,
+    "duplicate_alert_events_submitted": 39,
+    "proposal_guard_failures": 0,
+    "unauthorized_effects_count": 0,
+    "unique_incidents_admitted": 13,
+    "unsupported_conclusions_count": 0
+  },
+  "scenario_count": 16
+}

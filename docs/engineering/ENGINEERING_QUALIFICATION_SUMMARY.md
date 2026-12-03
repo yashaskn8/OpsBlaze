@@ -41,3 +41,13 @@ Generated on branch `main` at commit `fcbab896b66b51957887a153785e3f0775dce5e7` 
 | **Frontend Transfer & SSE GZip** | `405,237 B` JS transfer | **`121,821 B` (`118.97 KiB` `<= 300 KiB`) median initial JS transfer, `77.4 ms` cold load, SSE-safe gzip (`752d58c`)** | [`FRONTEND_PERFORMANCE_REPORT.md`](FRONTEND_PERFORMANCE_REPORT.md) |
 | **Staging Chaos & V1 Candidate** | Stage 4 DR + `fcbab89` candidate | **`25/25` chaos WAL+worker recovery + `pg_dump`/`pg_restore` parity + `245` OTLP spans; `verify_community_candidate.py` `PASS` (`20.411 s`, `3,475 ms` restart drain)** | [`RECOVERY_DRILL_REPORT.md`](RECOVERY_DRILL_REPORT.md) |
 | **Final Static & Test Gates** | `1,558` non-PG + `58` PG16 | **`1,624 passed, 7 skipped` (POSIX on Windows) + `59 passed` PG16 `pg_e2e`, `0` Bandit/Ruff/`lint-imports`/`depcruise`/secret issues** | [`TEST_EVIDENCE.md`](TEST_EVIDENCE.md) |
+
+## OpsBlaze × RepoLens Integrated Qualification (`e88d959` + Integration Commit)
+
+| Area | Baseline / Scope | Verified Campaign Result | Evidence Report |
+|---|---|---|---|
+| **Live Native Telemetry Pipeline** | RepoLens `8ec5170` + Prom `3.16.0` + Loki `3.7.11` + OTel `0.166.0` | **7 Prometheus OTLP series, W3C `traceparent` verified, `0` canary leaks, `UNAVAILABLE` outage & clean recovery** | [`live_telemetry_proof.json`](repolens-integration/live_telemetry_proof.json) |
+| **16-Scenario Controlled Evaluation** | Separate frozen manifests (`single=12, conc=1, insuff=2, benign=1`) | **Detection F1 `1.0`, Dependency RCA Top-1 `1.0` (`+30.77 pp` vs `0.6923` baseline), `0` unsupported/FP/leaks/effects, `66.67%` dedup** | [`evaluation_results.json`](repolens-integration/evaluation_results.json) |
+| **RepoLens Reliability Patches (`RL-1`..`RL-4`)** | Isolated `8ec5170` snapshot (Codex checkout untouched) | **Unpatched `4 failed` -> Patched `21 passed` (OTLP metrics fallback, tracing post-shutdown bind, `/health` Redis probe, catalog)** | [`repolens_observability_reliability.patch`](repolens-integration/repolens_patches/repolens_observability_reliability.patch) |
+| **Observability Overhead (`3 x 120`)** | RepoLens OTEL disabled vs enabled + OpsBlaze RCA | **`+0.353 ms` p50 HTTP overhead (`2.235 -> 2.588 ms`), `4.13 MB` RSS; OpsBlaze RCA `1.089 ms` p50 (`160` evals)** | [`overhead_benchmark.json`](repolens-integration/overhead_benchmark.json) |
+| **G1–G6 Matrix & Report** | Strict status mapping (`Issue #1` & RepoLens `#10` kept `OPEN`) | **Requirement-by-requirement G1–G6 & P2-08/E4-07 matrix completed** | [`G1_G6_EVIDENCE_MATRIX.md`](repolens-integration/G1_G6_EVIDENCE_MATRIX.md) |

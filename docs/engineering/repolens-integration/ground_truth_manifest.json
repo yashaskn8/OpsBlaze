@@ -1,0 +1,145 @@
+{
+  "ground_truth": {
+    "S01_backend_availability_degradation": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "backend"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 10
+    },
+    "S02_postgres_unavailable_and_recovery": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "postgres"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 10
+    },
+    "S03_postgres_latency_spike": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "postgres"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 12
+    },
+    "S04_redis_interruption": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "redis"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 9
+    },
+    "S05_worker_restart_active_workload": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "analysis_worker"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 8
+    },
+    "S06_queue_backlog_delayed_processing": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "worker_dispatcher"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 11
+    },
+    "S07_git_acquisition_failure": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "github_egress_proxy"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 10
+    },
+    "S08_commit_rehydration_failure": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "acquisition_worker"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 9
+    },
+    "S09_scanner_unavailability": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "scanner_worker"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 10
+    },
+    "S10_llm_provider_rate_limiting": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "external_llm_providers"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 10
+    },
+    "S11_llm_timeout_structured_failure": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "llm_router"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 11
+    },
+    "S12_frontend_replica_unavailable_recovery": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "frontend"
+      ],
+      "fault_category": "single_fault",
+      "recovery_onset_step": 8
+    },
+    "S13_telemetry_collector_interruption": {
+      "expected_abstain": true,
+      "expected_incident": false,
+      "expected_root_causes": [],
+      "fault_category": "insufficient_evidence",
+      "recovery_onset_step": null
+    },
+    "S14_missing_incomplete_observability": {
+      "expected_abstain": true,
+      "expected_incident": false,
+      "expected_root_causes": [],
+      "fault_category": "insufficient_evidence",
+      "recovery_onset_step": null
+    },
+    "S15_multiple_concurrent_faults": {
+      "expected_abstain": false,
+      "expected_incident": true,
+      "expected_root_causes": [
+        "postgres",
+        "external_llm_providers"
+      ],
+      "fault_category": "concurrent_fault",
+      "recovery_onset_step": 12
+    },
+    "S16_benign_workload_variation": {
+      "expected_abstain": false,
+      "expected_incident": false,
+      "expected_root_causes": [],
+      "fault_category": "benign",
+      "recovery_onset_step": null
+    }
+  },
+  "schema_version": 1,
+  "strictly_external_only": true
+}
