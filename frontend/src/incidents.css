@@ -172,7 +172,8 @@ html:has(.incident-drawer[open]) { overflow-y: hidden; }
   .incident-drawer { inset: 0; height: 100dvh; width: 100vw; max-width: none; border-radius: 0; }
   .incident-drawer-titlebar { padding: 10px; gap: 6px; }
   .incident-drawer-header h2 { font-size: 18px; }
-  .incident-drawer-header button[aria-pressed] { display: none; }
+  .incident-drawer-titlebar button[aria-pressed] { display: none; }
+  .incident-drawer-header .overview-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .incident-drawer-body { padding: 10px; }
   .incident-drawer .incident-insights { grid-template-columns: minmax(0, 1fr); }
   .incident-command .overview-incident small { max-width: 15ch; }

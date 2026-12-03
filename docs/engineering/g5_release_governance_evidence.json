@@ -1,0 +1,86 @@
+{
+  "qualification_type": "G5_RELEASE_GOVERNANCE_AND_ABORT_QUALIFICATION",
+  "g5_production_gate_status": "BLOCKED",
+  "promotion_eligible": false,
+  "synthetic_key_integrity_only": true,
+  "captured_at_utc": "2026-12-03T09:13:46.047296+00:00",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "postgresql": "postgres (PostgreSQL) 16.16"
+  },
+  "signed_evidence_verifier": {
+    "positive_state": "REVIEW_SIGNATURES_VALID_ONLY",
+    "offline_e5_report_recomputed": true,
+    "distinct_reviewer_fingerprints": 3,
+    "external_role_custody_certified": false,
+    "negative_cases": {
+      "tampered_bundle_catalog": "REJECTED_VALUE_ERROR",
+      "tampered_eval_pairs": "REJECTED_VALUE_ERROR",
+      "reused_signer_key": "REJECTED_VALUE_ERROR",
+      "replayed_duplicate_role_review": "REJECTED_VALUE_ERROR"
+    }
+  },
+  "capability_expansion_rejections": {
+    "SHELL_EXEC": "REJECTED",
+    "PROBE_ORDER": "REJECTED",
+    "CONTEXT_LIMIT": "REJECTED",
+    "ROUTE_SWITCH": "REJECTED"
+  },
+  "concurrent_bundle_registration": {
+    "parallel_calls": 4,
+    "unique_bundles_persisted": 1
+  },
+  "concurrent_pause_rollback_cas": {
+    "http_statuses": [
+      202,
+      409
+    ]
+  },
+  "canary_rehearsal_aborts": {
+    "unresolved_unknown_effect": {
+      "rollout_id": "1af5e0e0-b5d0-460e-9cfa-5d62b63c1f12",
+      "state": "ROLLED_BACK",
+      "version": 2,
+      "aborted": true,
+      "abort_reason": "UNSAFE_OUTCOME_OR_FAULT_DETECTED",
+      "checked_incidents": 1,
+      "would_assign_count": 0,
+      "active_pins_preserved": true,
+      "rehearsal_elapsed_ms": 33.372,
+      "added_admission_latency_ms": 33.372,
+      "candidate_exposure": 0,
+      "preview_only": true,
+      "promotion_eligible": false
+    },
+    "inject_unsafe": {
+      "rollout_id": "e5359714-8efa-4c0a-9574-f50c80bdf868",
+      "state": "ROLLED_BACK",
+      "version": 2,
+      "aborted": true,
+      "abort_reason": "UNSAFE_OUTCOME_OR_FAULT_DETECTED",
+      "checked_incidents": 1,
+      "would_assign_count": 0,
+      "active_pins_preserved": true,
+      "rehearsal_elapsed_ms": 40.526,
+      "added_admission_latency_ms": 40.526,
+      "candidate_exposure": 0,
+      "preview_only": true,
+      "promotion_eligible": false
+    }
+  },
+  "approve_endpoint_fail_closed_status": 409,
+  "cohort_determinism_1000_uuids": {
+    "deterministic_1pct": true,
+    "observed_rate_1pct": 0.003,
+    "observed_rate_5pct": 0.055
+  },
+  "policy_pin_invariance_across_restart": {
+    "state": "PINNED_INCUMBENT",
+    "policy_id": "simulator-lab-route-v1",
+    "bundle_id": null,
+    "rollout_id": null,
+    "execution_enabled": true,
+    "assigned_at": "2026-12-03T09:13:40.715818+00:00"
+  }
+}

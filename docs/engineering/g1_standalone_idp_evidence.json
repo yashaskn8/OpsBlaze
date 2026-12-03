@@ -1,0 +1,22 @@
+{
+  "browser_oidc_pkce_s256_operator_login": true,
+  "browser_url_code_scrubbed": true,
+  "conflicting_jti_event_status_replica2": 409,
+  "external_provider_disclaimer": "Loopback standalone staging IdP with synthetic credentials; awaiting organization-managed enterprise IdP and independent G1 human sign-off.",
+  "g1_production_gate_status": "BLOCKED",
+  "identity_provider_software": "node-oidc-provider@9.16.0 (standalone MIT open-source OpenID-certified HTTPS server; non-Docker)",
+  "jwks_live_rotation_kid": "kid-staging-2",
+  "provider_preflight_status": "PROVIDER_METADATA_VALID",
+  "replica1_admit_status": 202,
+  "replica2_cross_tenant_status": 403,
+  "replica2_rotated_kid2_status": 200,
+  "replica2_viewer_mutation_status": 403,
+  "revoked_identity_rejected_replica1": 403,
+  "revoked_identity_rejected_replica2": 403,
+  "revoked_sse_stream_closed_replica2": true,
+  "schema_version": 1,
+  "scope": "STANDALONE_OPEN_SOURCE_OIDC_BROWSER_PKCE_PG16_TWO_REPLICAS",
+  "signed_idp_revocation_status_replica1": 202,
+  "usable_rs256_signing_keys_initial": 1,
+  "wrong_audience_idp_event_status": 401
+}
