@@ -9,8 +9,10 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.models import MonitoringObservation, MonitoringSource
-from backend.monitoring_binding import require_binding
-from backend.monitoring_projection import MonitoringSummary, identifier, project
+from backend.monitoring_binding import DIGEST, require_binding
+from backend.monitoring_projection import IDENTIFIER, MonitoringSummary, identifier, project
+
+REPOLENS_MONITORING_WITNESS = "REPOLENS_MONITORING"
 
 
 class MonitoringView(BaseModel):
@@ -36,6 +38,8 @@ async def insert_cycle(session: AsyncSession, tenant, source, observation, cycle
     stamp, summary = project(observation, cycle)
     pin = cycle["snapshot_sha256"]
     data = summary.model_dump()
+    if data["repolens_http_success"] is None:
+        del data["repolens_http_success"]
     # Preserve the immutable legacy representation for non-opt-in sources.
     if data["dashboard"] is None:
         del data["dashboard"]
@@ -87,6 +91,41 @@ async def latest_summary(session: AsyncSession, tenant, source):
         MonitoringObservation.observed_at.desc(),
         MonitoringObservation.snapshot_sha256.desc()).limit(1))
     return None if row is None else _view(row)
+
+
+async def repolens_witness_pair(session, tenant, source, before_pin, after_pin, *, latest=False):
+    """Resolve approved, directly collected HTTP success observations by digest."""
+    if (not source.startswith("repolens-") or not IDENTIFIER.fullmatch(source) or before_pin == after_pin
+            or not all(isinstance(pin, str) and DIGEST.fullmatch(pin) for pin in (before_pin, after_pin))):
+        return None
+    scoped = _scoped_observations(tenant, source)
+    if latest:
+        # The immutable observation insert trigger locks the same source row.
+        binding = await session.scalar(select(MonitoringSource).where(
+            MonitoringSource.source_id == source, MonitoringSource.tenant_id == tenant,
+            MonitoringSource.enabled.is_(True),
+        ).with_for_update())
+        if binding is None:
+            return None
+    rows = (await session.scalars(scoped.where(
+        MonitoringObservation.snapshot_sha256.in_((before_pin, after_pin)),
+    ).execution_options(populate_existing=True))).all()
+    pinned = {row.snapshot_sha256: row for row in rows}
+    if len(pinned) != 2:
+        return None
+    before, after = _view(pinned[before_pin]), _view(pinned[after_pin])
+    if (before.observed_at >= after.observed_at or before.summary.repolens_http_success != 0
+            or after.summary.repolens_http_success != 1 or after.summary.decision != "NO_ACTIVE_ALERTS" or any(
+                v.summary.review_kind != "LOCAL_RULE_TRIAGE" or not v.summary.telemetry_complete
+                for v in (before, after)
+            )):
+        return None
+    if latest and await session.scalar(scoped.where(
+        MonitoringObservation.observed_at >= after.observed_at,
+        MonitoringObservation.snapshot_sha256 != after_pin,
+    ).limit(1)) is not None:
+        return None
+    return before, after
 
 
 class MonitoringHistory(BaseModel):

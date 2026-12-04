@@ -1,9 +1,10 @@
 from copy import deepcopy
+from hashlib import sha256
 
 import pytest
 
 from backend.monitoring_pipeline import snapshot_digest
-from backend.monitoring_projection import identifier, project
+from backend.monitoring_projection import REPOLENS_HTTP_SUCCESS_RULE, identifier, project
 
 
 def fixture():
@@ -31,6 +32,29 @@ def test_summary_is_anonymous():
     assert 'private-service' not in summary.model_dump_json()
     assert 'PRIVATE TRACE' not in summary.model_dump_json()
     assert 'query_sha256' not in summary.model_dump_json()
+
+
+@pytest.mark.parametrize("value,approved,expected", [
+    (0, True, 0), (1, True, 1), (0.8, True, None), (None, True, None), (1, False, None),
+])
+def test_repolens_witness_requires_observed_responses_from_pinned_query(value, approved, expected):
+    observation, cycle = fixture()
+    state = "NO_DATA" if value is None else "BREACHED" if value < 0.5 else "WITHIN_THRESHOLD"
+    decision = {"NO_DATA": "INSUFFICIENT_TELEMETRY", "BREACHED": "REVIEW_METRICS",
+                "WITHIN_THRESHOLD": "NO_ACTIVE_ALERTS"}[state]
+    rule = REPOLENS_HTTP_SUCCESS_RULE
+    query = rule["query"] if approved else "arbitrary_traffic"
+    observation["alerts"] = []
+    observation["service_evidence"]["services"] = {"backend": {
+        "firing": 0, "pending": 0, "signals": {"traffic": {
+            "source": "prometheus", "query_sha256": sha256(query.encode()).hexdigest(),
+            "state": state, "value": value, "threshold": rule["threshold"], "direction": rule["direction"],
+        }},
+    }}
+    cycle["telemetry_complete"] = value is not None
+    cycle["snapshot_sha256"] = cycle["triage"]["snapshot_sha256"] = snapshot_digest(observation)
+    cycle["triage"]["decision"] = decision
+    assert project(observation, cycle)[1].repolens_http_success == expected
 
 
 def test_dashboard_projects_configured_request_rate_and_saturation():

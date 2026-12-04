@@ -14,6 +14,17 @@ from backend.metric_evidence import validate_signal
 IDENTIFIER = re.compile(r"[A-Za-z0-9_.-]{1,64}\Z")
 DECISIONS = ("REVIEW_FIRING", "REVIEW_METRICS", "REVIEW_PENDING", "INSUFFICIENT_TELEMETRY", "NO_ACTIVE_ALERTS")
 
+# Require observed responses. A missing or quiet target cannot look recovered.
+_HTTP = 'http_server_request_duration_seconds_count{service_name="repolens-backend",http_response_status_class='
+_REQUESTS = f'sum(increase({_HTTP}~"2xx|5xx"}}[12s]))'
+_SUCCESSES = f'sum(increase({_HTTP}"2xx"}}[12s]))'
+REPOLENS_HTTP_SUCCESS_RULE = {
+    "query": f"(({_SUCCESSES}) or (0 * ({_REQUESTS}))) / (({_REQUESTS}) > 0)",
+    "threshold": 0.5,
+    "direction": "below",
+}
+_REPOLENS_QUERY_DIGEST = hashlib.sha256(REPOLENS_HTTP_SUCCESS_RULE["query"].encode()).hexdigest()
+
 
 class MonitoringSummary(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -28,6 +39,7 @@ class MonitoringSummary(BaseModel):
     review_kind: Literal["LOCAL_RULE_TRIAGE", "READ_ONLY_OPERATOR_TRIAGE"]
     promotion_eligible: Literal[False] = False
     dashboard: list[DashboardService] | None = Field(default=None, min_length=1, max_length=8)
+    repolens_http_success: Literal[0, 1] | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -101,8 +113,15 @@ def project(observation, cycle):
     observed_at = datetime.fromisoformat(observation["observed_at"].replace("Z", "+00:00"))
     if observed_at.tzinfo is None:
         raise ValueError("observation timezone required")
+    ratio = None
+    if set(groups) == {"backend"}:
+        signal = groups["backend"]["signals"].get("traffic", {})
+        if (signal.get("query_sha256") == _REPOLENS_QUERY_DIGEST
+                and signal.get("direction") == "below" and signal.get("threshold") == 0.5
+                and signal.get("value") in (0, 1)):
+            ratio = int(signal["value"])
     return observed_at.astimezone(UTC), MonitoringSummary(
         firing=firing, pending=pending, unmatched=evidence["unmatched_alerts"], breached=breached,
         incomplete=incomplete, telemetry_complete=incomplete == 0, decision=decision,
-        status=status, review_kind=kind, dashboard=project_dashboard(evidence),
+        status=status, review_kind=kind, dashboard=project_dashboard(evidence), repolens_http_success=ratio,
     )

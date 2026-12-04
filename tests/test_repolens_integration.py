@@ -374,3 +374,51 @@ def test_live_selector_requires_observed_signals_for_telemetry_validation():
     )
     assert "telemetry_freshness" in plan["unavailable_probes"]
     assert decision["incident_detected"] and decision["abstained"] and decision["ranked_candidates"] == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("age", [0, 301])
+async def test_live_memory_uses_scoped_context_and_preserves_fresh_evidence(age, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from backend.memory import lessons
+    from backend.repolens_monitoring import investigate_repolens_live_with_memory
+
+    session = object()
+    lookup = AsyncMock(return_value=(
+        [{"lesson_id": "eligible", "rule_id": "PROBE_HEALTH_FIRST"},
+         {"lesson_id": "irrelevant", "rule_id": "CHECK_VERSION"}],
+        "VALIDATED_LESSONS",
+    ))
+    monkeypatch.setattr(lessons, "retrieve_cited_memory_context", lookup)
+    evidence = {
+        "read_health": lambda: (200, 503),
+        "read_telemetry": lambda: (live_backend_evidence(), True, age),
+        "read_runtime": lambda: {
+            "dependencies": [["backend", "sqlite"]], "database_status": "migration_required",
+        },
+    }
+    decision, plan = await investigate_repolens_live_with_memory(
+        session, "new-case", tenant_id="tenant", target_id="target", **evidence,
+    )
+    lookup.assert_awaited_once_with(session, "tenant", "target", target_family="repolens")
+    control, control_plan = await investigate_repolens_live_with_memory(
+        session, "new-case", tenant_id="tenant", target_id="target", allow_memory=False, **evidence,
+    )
+    assert lookup.await_count == 1
+    assert plan["lesson_ids"] == ["eligible"]
+    assert plan["lesson_rules_considered"] == ["PROBE_HEALTH_FIRST"]
+    assert plan["memory_contradicted"]
+    assert control_plan["memory_mode"] == "NO_MEMORY_CONTROL"
+    assert control_plan["lesson_ids"] == []
+    assert decision == control
+    assert decision["abstained"] is bool(age)
+    assert decision["ranked_candidates"] == ([] if age else ["sqlite_schema"])
+
+    lookup.return_value = ([{"lesson_id": "irrelevant", "rule_id": "CHECK_VERSION"}], "VALIDATED_LESSONS")
+    unaffected, irrelevant_plan = await investigate_repolens_live_with_memory(
+        session, "new-case", tenant_id="tenant", target_id="target", **evidence,
+    )
+    assert unaffected == control
+    assert irrelevant_plan["trace"] == control_plan["trace"]
+    assert irrelevant_plan["memory_mode"] == "NO_APPLICABLE_LESSONS"

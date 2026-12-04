@@ -1,7 +1,7 @@
 
 """E4 typed operational lessons: source-backed, revocable, never instructions.
 
-The activation gate is closed until the offline evaluation subsystem is ready.
+Only independently witnessed RepoLens lessons can be activated in development.
 """
 
 import hashlib
@@ -21,7 +21,10 @@ from backend.models import (
     OperationalLesson,
     OutcomeRevision,
     TenantExperienceConsent,
+    UIEvent,
 )
+from backend.monitoring_store import REPOLENS_MONITORING_WITNESS, repolens_witness_pair
+from backend.settings import get_settings
 
 LESSON_RULES = {
     "PROBE_HEALTH_FIRST": "Observe simulator target health before proposing any action.",
@@ -32,6 +35,25 @@ LESSON_RULES = {
 
 class LessonConflict(Exception):
     pass
+
+
+def _lesson_text(rule_id, target_family):
+    if target_family == "repolens":
+        return "Observe RepoLens health before proposing any action." if rule_id == "PROBE_HEALTH_FIRST" else None
+    return LESSON_RULES.get(rule_id)
+
+
+async def _repolens_source_current(session, tenant_id, target_id, outcome):
+    if outcome is None or outcome.witness_source != REPOLENS_MONITORING_WITNESS:
+        return False
+    observations = outcome.source_observations
+    if (not isinstance(observations, list) or len(observations) != 2
+            or not all(isinstance(item, dict) and item.get("source_id") == target_id for item in observations)):
+        return False
+    before, after = observations
+    return await repolens_witness_pair(
+        session, tenant_id, target_id, before.get("snapshot_sha256"), after.get("snapshot_sha256"),
+    ) is not None
 
 
 async def valid_source(
@@ -100,16 +122,25 @@ async def create_draft(
             raise LessonConflict("source consent or outcome is not valid")
         # Serialize with E1 consent revocation and E2 adjudication, which
         # both lock the incident before invalidating derived artifacts.
-        incident = await session.scalar(
-            select(Incident.id).where(
+        target_id = await session.scalar(
+            select(Incident.target_id).where(
                 Incident.id == source_incident, Incident.tenant_id == tenant_id,
             ).with_for_update()
         )
-        if incident is None:
+        if target_id is None:
             raise LessonConflict("source incident missing")
         capsule = await valid_source(session, tenant_id, capsule_id)
         if capsule is None:
             raise LessonConflict("source consent or outcome is not valid")
+        outcome = await session.get(OutcomeRevision, capsule.outcome_revision_id)
+        family = "simulator"
+        if outcome.witness_source == REPOLENS_MONITORING_WITNESS:
+            if not await _repolens_source_current(session, tenant_id, target_id, outcome):
+                raise LessonConflict("RepoLens monitoring source no longer eligible")
+            family = "repolens"
+        summary = _lesson_text(rule_id, family)
+        if summary is None:
+            raise LessonConflict("rule is not allowed for the outcome family")
         existing = await session.scalar(
             select(OperationalLesson).where(
                 OperationalLesson.tenant_id == tenant_id,
@@ -124,7 +155,7 @@ async def create_draft(
             tenant_id=tenant_id, source_capsule_id=capsule_id,
             source_outcome_id=capsule.outcome_revision_id,
             target_digest=capsule.target_digest, rule_id=rule_id,
-            summary_redacted=LESSON_RULES[rule_id],
+            summary_redacted=summary, target_family=family,
             consent_epoch=capsule.consent_epoch, status="DRAFT",
             version=1, valid_from=datetime.now(UTC),
             valid_until=min(
@@ -134,7 +165,7 @@ async def create_draft(
         )
         session.add(lesson)
         await session.flush()
-        await replace_record_edges(session, tenant_id, incident, "lesson", lesson)
+        await replace_record_edges(session, tenant_id, source_incident, "lesson", lesson)
     return lesson
 
 
@@ -142,6 +173,20 @@ async def validate_draft(
     session: AsyncSession, tenant_id: str, lesson_id: UUID,
     expected_version: int,
 ) -> OperationalLesson | None:
+    return await _review_lesson(session, tenant_id, lesson_id, expected_version, reviewer_id=None)
+
+
+async def activate_repolens_lesson(
+    session: AsyncSession, tenant_id: str, lesson_id: UUID,
+    expected_version: int, *, reviewer_id: str,
+) -> OperationalLesson | None:
+    if get_settings().environment != "development" or not reviewer_id:
+        raise LessonConflict("lesson activation requires an independent development reviewer")
+    return await _review_lesson(session, tenant_id, lesson_id, expected_version, reviewer_id=reviewer_id)
+
+
+async def _review_lesson(session, tenant_id, lesson_id, expected_version, *, reviewer_id):
+    activating = reviewer_id is not None
     async with session.begin():
         # Read the source first but never lock the lesson ahead of Incident:
         # E1/E2 would otherwise lock Incident then wait for Lesson, deadlocking.
@@ -160,7 +205,7 @@ async def validate_draft(
         if source_incident is None:
             return None
         incident = await session.scalar(
-            select(Incident.id).where(
+            select(Incident).where(
                 Incident.id == source_incident, Incident.tenant_id == tenant_id,
             ).with_for_update()
         )
@@ -174,7 +219,8 @@ async def validate_draft(
         )
         if lesson is None:
             return None
-        if lesson.version != expected_version or lesson.status != "DRAFT":
+        expected_status = "VALIDATED" if activating else "DRAFT"
+        if lesson.version != expected_version or lesson.status != expected_status:
             raise LessonConflict("stale lesson version or state")
         source = await valid_source(session, tenant_id, lesson.source_capsule_id)
         if (
@@ -191,10 +237,17 @@ async def validate_draft(
             raise LessonConflict("lesson validity window is not source-bounded")
         if (
             lesson.rule_id not in LESSON_RULES
-            or lesson.summary_redacted != LESSON_RULES.get(lesson.rule_id)
+            or lesson.summary_redacted != _lesson_text(lesson.rule_id, lesson.target_family)
         ):
             raise LessonConflict("lesson text or rule was changed")
-        lesson.status = "VALIDATED"
+        if activating:
+            outcome = await session.get(OutcomeRevision, lesson.source_outcome_id)
+            if (lesson.target_family != "repolens" or reviewer_id == incident.created_by
+                    or not await _repolens_source_current(session, tenant_id, incident.target_id, outcome)):
+                raise LessonConflict("independent approval and a current RepoLens witness are required")
+            session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="LESSON_ACTIVATED",
+                                projection_version=incident.status_version))
+        lesson.status = "ACTIVE" if activating else "VALIDATED"
         lesson.version += 1
     return lesson
 
@@ -232,6 +285,8 @@ async def retrieve_active_lessons(
     """Fail closed on expiry, consent loss, target family/policy mismatch, or corrected outcome."""
     if limit < 1 or limit > 8:
         raise ValueError("lesson result limit must be 1–8")
+    if target_family == "repolens" and get_settings().environment != "development":
+        return []
     now = datetime.now(UTC)
     digest = hashlib.sha256(f"{tenant_id}:{target_id}".encode()).hexdigest()
     latest_outcome_id = (
@@ -246,7 +301,7 @@ async def retrieve_active_lessons(
         .scalar_subquery()
     )
     rows = (await session.execute(
-        select(OperationalLesson, ExperienceCapsule, Incident.target_id)
+        select(OperationalLesson, ExperienceCapsule, Incident.target_id, OutcomeRevision)
         .join(
             ExperienceCapsule,
             and_(
@@ -314,19 +369,23 @@ async def retrieve_active_lessons(
     from backend.experiences import capsule_evidence_intact
 
     allowed: list[OperationalLesson] = []
-    for lesson, capsule, resolved_target_id in rows:
+    for lesson, capsule, resolved_target_id, outcome in rows:
         if (
             capsule.target_digest
             != hashlib.sha256(f"{tenant_id}:{resolved_target_id}".encode()).hexdigest()
         ):
             continue
         if (
-            lesson.summary_redacted != LESSON_RULES.get(lesson.rule_id)
+            lesson.summary_redacted != _lesson_text(lesson.rule_id, lesson.target_family)
             or not utc(lesson.valid_from) <= now < utc(lesson.valid_until)
             or utc(lesson.valid_until) > utc(capsule.expires_at)
         ):
             continue
         if not await capsule_evidence_intact(session, capsule, resolved_target_id):
+            continue
+        if (outcome.witness_source == REPOLENS_MONITORING_WITNESS) != (target_family == "repolens"):
+            continue
+        if target_family == "repolens" and not await _repolens_source_current(session, tenant_id, resolved_target_id, outcome):
             continue
         allowed.append(lesson)
         if len(allowed) >= limit:
@@ -414,6 +473,7 @@ async def retrieve_cited_memory_context(
     *,
     limit: int = 4,
     allow_memory: bool = True,
+    target_family: str = "simulator",
 ) -> tuple[list[dict], str]:
     """E4-04: bounded cited lower-trust lesson context with explicit no-memory fallback.
 
@@ -423,7 +483,9 @@ async def retrieve_cited_memory_context(
     if not allow_memory:
         return [], "NO_MEMORY_CONTROL"
     try:
-        lessons = await retrieve_active_lessons(session, tenant_id, target_id, limit=limit)
+        lessons = await retrieve_active_lessons(
+            session, tenant_id, target_id, limit=limit, target_family=target_family,
+        )
     except SQLAlchemyError:
         return [], "MEMORY_FALLBACK_UNAVAILABLE"
     if not lessons:
