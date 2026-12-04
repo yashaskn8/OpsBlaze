@@ -8,12 +8,15 @@ import pytest
 from backend.experiences import capture_capsule, set_consent
 from backend.memory.lessons import (
     LessonConflict,
+    activate_repolens_lesson,
     create_draft,
     retrieve_active_lessons,
+    retrieve_cited_memory_context,
     revoke_lesson,
     validate_draft,
 )
-from backend.models import ExperienceCapsule, OperationalLesson, OutcomeRevision
+from backend.models import ExperienceCapsule, Incident, OperationalLesson, OutcomeRevision
+from backend.monitoring_store import REPOLENS_MONITORING_WITNESS
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 
@@ -51,6 +54,71 @@ async def test_lesson_draft_validation_stays_out_of_live_retrieval(lesson_source
     async with sessions() as session:
         assert await retrieve_active_lessons(session, "t", "checkout") == []
         assert await retrieve_active_lessons(session, "other", "checkout") == []
+    async with sessions() as session:
+        with pytest.raises(LessonConflict, match="current RepoLens witness"):
+            await activate_repolens_lesson(session, "t", lesson.id, 2, reviewer_id="reviewer")
+        assert (await session.get(OperationalLesson, lesson.id)).status == "VALIDATED"
+
+
+@pytest.mark.asyncio
+async def test_cited_memory_respects_target_family_and_activation(lesson_source):
+    sessions, _incident_id, capsule_id = lesson_source
+    async with sessions() as session:
+        lesson = await create_draft(session, "t", capsule_id, "PROBE_HEALTH_FIRST")
+    async with sessions() as session:
+        await validate_draft(session, "t", lesson.id, 1)
+    async with sessions() as session:
+        assert await retrieve_cited_memory_context(session, "t", "checkout") == ([], "NO_MEMORY")
+    async with sessions() as session, session.begin():
+        # Exercise the read-time policy with an isolated test-only active row.
+        active = await session.get(OperationalLesson, lesson.id)
+        active.status = "ACTIVE"
+    async with sessions() as session:
+        rows, mode = await retrieve_cited_memory_context(session, "t", "checkout")
+        assert mode == "VALIDATED_LESSONS"
+        assert [row["lesson_id"] for row in rows] == [str(lesson.id)]
+        assert await retrieve_cited_memory_context(
+            session, "t", "checkout", target_family="repolens",
+        ) == ([], "NO_MEMORY")
+        assert await retrieve_cited_memory_context(session, "other", "checkout") == ([], "NO_MEMORY")
+
+
+@pytest.mark.asyncio
+async def test_repolens_draft_keeps_incident_lineage_and_requires_independent_activation(
+    lesson_source, monkeypatch,
+):
+    sessions, incident_id, capsule_id = lesson_source
+    pins = ("a" * 64, "b" * 64)
+    async with sessions() as session, session.begin():
+        incident = await session.get(Incident, incident_id)
+        capsule = await session.get(ExperienceCapsule, capsule_id)
+        outcome = await session.get(OutcomeRevision, capsule.outcome_revision_id)
+        outcome.witness_source = REPOLENS_MONITORING_WITNESS
+        outcome.source_observations = [
+            {"source_id": incident.target_id, "snapshot_sha256": pin} for pin in pins
+        ]
+        operator = incident.created_by = "operator"
+
+    async def approved_pair(session, tenant, source, before, after):
+        assert (tenant, source, before, after) == ("t", "checkout", *pins)
+        return object()
+
+    monkeypatch.setattr("backend.memory.lessons.repolens_witness_pair", approved_pair)
+    async with sessions() as session:
+        draft = await create_draft(session, "t", capsule_id, "PROBE_HEALTH_FIRST")
+        assert draft.target_family == "repolens"
+    async with sessions() as session:
+        await validate_draft(session, "t", draft.id, 1)
+    async with sessions() as session:
+        with pytest.raises(LessonConflict, match="independent approval"):
+            await activate_repolens_lesson(session, "t", draft.id, 2, reviewer_id=operator)
+    async with sessions() as session:
+        active = await activate_repolens_lesson(session, "t", draft.id, 2, reviewer_id="reviewer")
+        assert (active.status, active.version) == ("ACTIVE", 3)
+    async with sessions() as session:
+        assert [row.id for row in await retrieve_active_lessons(
+            session, "t", "checkout", target_family="repolens",
+        )] == [draft.id]
 
 
 @pytest.mark.asyncio

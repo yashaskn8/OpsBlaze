@@ -6,7 +6,7 @@ import math
 import re
 from collections.abc import Callable
 from statistics import median
-from typing import Any, Literal, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, TypedDict
 
 from backend.evaluation.telemetry_benchmark import (
     dependency_sustained_shift_scores,
@@ -21,6 +21,9 @@ from backend.investigator.adaptive_diagnosis import (
     run_diagnostic_investigation,
 )
 from backend.operational_review import validate_config
+
+if TYPE_CHECKING:
+    from sqlalchemy.ext.asyncio import AsyncSession
 
 REPOLENS_SERVICES: tuple[str, ...] = (
     "frontend",
@@ -401,6 +404,7 @@ def investigate_repolens_live_observation(
     max_cost_units: int = 8,
     max_evidence_age_seconds: int = 300,
     tenant_id: str = "tenant-repolens-qual",
+    _lesson_rules: tuple[str, ...] = (),
 ) -> tuple[RepoLensDiagnosis, dict]:
     """Schedule direct live checks under the shared budget and evaluate only what was read."""
     health_code, readiness_code = None, None
@@ -443,7 +447,7 @@ def investigate_repolens_live_observation(
 
     plan = run_diagnostic_investigation(
         _LIVE_CHECKS, observe, strategy=strategy, max_probes=max_probes, max_cost_units=max_cost_units,
-        probe_specs=_LIVE_PROBES, required_probes=tuple(_LIVE_PROBES),
+        probe_specs=_LIVE_PROBES, required_probes=tuple(_LIVE_PROBES), lesson_rules=_lesson_rules,
     )
     observed = {step["probe"] for step in plan["trace"] if step["value"] is not None}
 
@@ -459,7 +463,48 @@ def investigate_repolens_live_observation(
     diagnosis = evaluate(snapshot)
     if observed != _LIVE_PROBES.keys() and not diagnosis["abstained"]:
         diagnosis = evaluate(None)
-    return diagnosis, {key: plan[key] for key in ("strategy", "probes_used", "probe_cost_units", "trace", "unavailable_probes")}
+    return diagnosis, {key: plan[key] for key in (
+        "strategy", "probes_used", "probe_cost_units", "trace", "unavailable_probes",
+        "lesson_rules_considered", "memory_contradicted",
+    )}
+
+
+async def investigate_repolens_live_with_memory(
+    session: AsyncSession,
+    case_id: str,
+    *,
+    tenant_id: str,
+    target_id: str,
+    read_health: Callable[[], tuple[int | None, int | None] | None],
+    read_telemetry: Callable[[], tuple[dict[str, Any] | None, bool, float]],
+    read_runtime: Callable[[], RepoLensRuntimeEvidence | None],
+    strategy: StrategyName = "ADAPTIVE",
+    max_probes: int = 4,
+    max_cost_units: int = 8,
+    max_evidence_age_seconds: int = 300,
+    allow_memory: bool = True,
+) -> tuple[RepoLensDiagnosis, dict]:
+    """For an authorized target, use eligible lessons only to schedule live probes."""
+    cited, mode = [], "NO_MEMORY_CONTROL"
+    if allow_memory and strategy == "ADAPTIVE":
+        from backend.memory.lessons import retrieve_cited_memory_context
+
+        cited, mode = await retrieve_cited_memory_context(
+            session, tenant_id, target_id, target_family="repolens",
+        )
+    # Of the lesson priors, only the health prior matches a live probe signature.
+    applicable = [lesson for lesson in cited if lesson["rule_id"] == "PROBE_HEALTH_FIRST"]
+    diagnosis, plan = investigate_repolens_live_observation(
+        case_id, read_health=read_health, read_telemetry=read_telemetry, read_runtime=read_runtime,
+        strategy=strategy, max_probes=max_probes, max_cost_units=max_cost_units,
+        max_evidence_age_seconds=max_evidence_age_seconds, tenant_id=tenant_id,
+        _lesson_rules=tuple(lesson["rule_id"] for lesson in applicable),
+    )
+    return diagnosis, {
+        **plan,
+        "memory_mode": "NO_APPLICABLE_LESSONS" if cited and not applicable else mode,
+        "lesson_ids": [lesson["lesson_id"] for lesson in applicable],
+    }
 
 
 def build_repolens_review_config(

@@ -1,7 +1,7 @@
 
-"""E2: append-only independent simulator witness and bounded operator disputes."""
+"""E2: append-only independent outcome witnesses and bounded operator disputes."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 from sqlalchemy import and_, select
@@ -48,6 +48,58 @@ async def latest_outcome(session: AsyncSession, tenant_id: str, incident_id: UUI
     )
 
 
+async def adjudicate_repolens(
+    session: AsyncSession, tenant_id: str, incident_id: UUID,
+    before_pin: str, after_pin: str, *, reviewer_id: str,
+) -> OutcomeRevision | None:
+    """Witness a read-only lab recovery from collector records, without granting effects."""
+    from backend.monitoring_store import REPOLENS_MONITORING_WITNESS, repolens_witness_pair
+
+    if get_settings().environment != "development" or session.get_bind().dialect.name != "postgresql":
+        raise OutcomeConflict("external outcome witnessing requires the native development lab")
+    async with session.begin():
+        incident = await session.scalar(select(Incident).where(
+            Incident.id == incident_id, Incident.tenant_id == tenant_id,
+        ).with_for_update())
+        if incident is None:
+            return None
+        if reviewer_id == incident.created_by:
+            raise OutcomeConflict("independent outcome reviewer required")
+        if await latest_outcome(session, tenant_id, incident_id) is not None:
+            raise OutcomeConflict("incident outcome is already recorded")
+        if await session.scalar(select(EffectReceipt.id).where(
+            EffectReceipt.tenant_id == tenant_id, EffectReceipt.incident_id == incident_id,
+        ).limit(1)) is not None:
+            raise OutcomeConflict("simulator effects require their own witness")
+        pair = await repolens_witness_pair(
+            session, tenant_id, incident.target_id, before_pin, after_pin, latest=True,
+        )
+        now = datetime.now(UTC)
+        if pair is None or not (
+            max(now - timedelta(minutes=5), utc(incident.created_at)) <= pair[0].observed_at
+            < pair[1].observed_at <= now
+        ):
+            raise OutcomeConflict("fresh approved degradation and recovery observations required")
+        row = OutcomeRevision(
+            id=uuid4(), tenant_id=tenant_id, incident_id=incident_id, revision=1,
+            label="VERIFIED", witness_source=REPOLENS_MONITORING_WITNESS, reviewer_id=reviewer_id,
+            reason="RepoLens HTTP success recovered within the approved monitoring scope",
+            rule_version="repolens-http-success-v1",
+            source_observations=[
+                {"source_id": item.source_id, "snapshot_sha256": item.snapshot_sha256,
+                 "observed_at": item.observed_at.isoformat(), "http_success": item.summary.repolens_http_success}
+                for item in pair
+            ],
+        )
+        session.add(row)
+        session.add(UIEvent(tenant_id=tenant_id, incident_id=incident_id,
+                            kind="OUTCOME_RECORDED", projection_version=incident.status_version))
+        await session.flush()
+        await replace_record_edges(session, tenant_id, incident_id, "outcome", row)
+        await notify_ui_event(session, tenant_id, incident_id)
+    return row
+
+
 async def recorded_recovery_timing(
     session: AsyncSession, tenant_id: str, incident_id: UUID,
     *, include_outcome_source: bool = False,
@@ -73,8 +125,10 @@ async def recorded_recovery_timing(
     if label == "VERIFIED" and witness == "SIMULATOR_WITNESS" and recorded is not None:
         # Database timestamps are UTC, including naive SQLite test timestamps.
         duration = schedule_to_start_ms(utc(admitted), utc(recorded))
+    from backend.monitoring_store import REPOLENS_MONITORING_WITNESS
+
     report = {
-        "scope": "SIMULATOR_LEDGER_ONLY",
+        "scope": "READ_ONLY_MONITORING_OUTCOME" if witness == REPOLENS_MONITORING_WITNESS else "SIMULATOR_LEDGER_ONLY",
         "latest_outcome_revision": revision,
         "latest_outcome_label": label,
         "admission_to_recorded_witness_ms": duration,

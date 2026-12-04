@@ -846,6 +846,34 @@ async def incident_recovery_timing(
     return report
 
 
+class RepoLensOutcomeWitnessRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    before_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    after_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+@app.post("/v1/incidents/{incident_id}/outcomes/repolens", status_code=201)
+async def witness_repolens_outcome(
+    incident_id: UUID,
+    payload: RepoLensOutcomeWitnessRequest,
+    tenant_id: str = Depends(local_tenant),
+    session: AsyncSession = Depends(get_session),
+    reviewer_identity: str = Depends(local_reviewer),
+) -> dict:
+    from backend.outcomes import OutcomeConflict, adjudicate_repolens
+
+    try:
+        row = await adjudicate_repolens(
+            session, tenant_id, incident_id, payload.before_sha256, payload.after_sha256,
+            reviewer_id=reviewer_identity,
+        )
+    except OutcomeConflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    if row is None:
+        raise HTTPException(404, "incident not found")
+    return {"id": str(row.id), "label": row.label, "witness_source": row.witness_source}
+
+
 @app.post("/v1/outcomes/{outcome_id}/feedback", status_code=202)
 async def report_outcome_dispute(
     outcome_id: UUID,
@@ -1317,6 +1345,30 @@ async def validate_lesson(
         raise HTTPException(404, "lesson not found")
     return {"id": str(lesson.id), "status": lesson.status,
             "version": lesson.version}
+
+
+@app.post("/v1/lessons/{lesson_id}/activate", status_code=202)
+async def approve_repolens_lesson(
+    lesson_id: UUID,
+    if_match: Annotated[str, Header()],
+    tenant_id: str = Depends(local_tenant),
+    session: AsyncSession = Depends(get_session),
+    reviewer_identity: str = Depends(local_reviewer),
+) -> dict:
+    from backend.memory.lessons import LessonConflict, activate_repolens_lesson
+
+    version = if_match.strip('"')
+    if not version.isdecimal():
+        raise HTTPException(400, "If-Match must be the lesson version")
+    try:
+        lesson = await activate_repolens_lesson(
+            session, tenant_id, lesson_id, int(version), reviewer_id=reviewer_identity,
+        )
+    except LessonConflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    if lesson is None:
+        raise HTTPException(404, "lesson not found")
+    return {"id": str(lesson.id), "status": lesson.status, "version": lesson.version}
 
 
 @app.post("/v1/lessons/{lesson_id}/revoke", status_code=202)
