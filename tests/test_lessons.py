@@ -403,3 +403,141 @@ async def test_lesson_applicability_conflict_evidence_and_latency_benchmark(
             conflict_evidence={"reason": "operator conflict check", "source_step": 1},
         )
         assert revoked.conflict_evidence["source_step"] == 1
+
+
+@pytest.mark.asyncio
+async def test_activate_repolens_lesson_guards_and_ui_event(sessions_fixture, monkeypatch):
+    from sqlalchemy import select
+
+    from backend.memory.lessons import activate_repolens_lesson
+    from backend.models import Evidence, MonitoringObservation, MonitoringSource, UIEvent
+    from backend.settings import Settings
+
+    now = datetime.now(UTC)
+    cfg_sha = "f" * 64
+    before_sha = "1" * 64
+    after_sha = "2" * 64
+    async with sessions_fixture() as session:
+        async with session.begin():
+            session.add(MonitoringSource(
+                tenant_id="t", source_id="repolens-local", config_sha256=cfg_sha, enabled=True,
+            ))
+            session.add_all([
+                MonitoringObservation(
+                    tenant_id="t", source_id="repolens-local", snapshot_sha256=before_sha,
+                    observed_at=now - timedelta(minutes=2), config_sha256=cfg_sha,
+                    summary={
+                        "firing": 1, "pending": 0, "unmatched": 1, "breached": 0, "incomplete": 0,
+                        "telemetry_complete": True, "decision": "REVIEW_FIRING",
+                        "status": "COMPLETED", "review_kind": "LOCAL_RULE_TRIAGE",
+                        "repolens_http_success": 0,
+                    },
+                ),
+                MonitoringObservation(
+                    tenant_id="t", source_id="repolens-local", snapshot_sha256=after_sha,
+                    observed_at=now - timedelta(minutes=1), config_sha256=cfg_sha,
+                    summary={
+                        "firing": 0, "pending": 0, "unmatched": 0, "breached": 0, "incomplete": 0,
+                        "telemetry_complete": True, "decision": "NO_ACTIVE_ALERTS",
+                        "status": "COMPLETED", "review_kind": "LOCAL_RULE_TRIAGE",
+                        "repolens_http_success": 1,
+                    },
+                ),
+            ])
+            inc = Incident(
+                id=uuid4(), tenant_id="t", client_key="repolens-lesson-act",
+                request_sha256="a" * 64, target_id="repolens-local",
+                created_by="operator-1", status_projection="AWAITING_APPROVAL",
+            )
+            session.add(inc)
+        await set_consent(session, "t", inc.id, 0, True)
+    ev_sha = hashlib.sha256(b"{}").hexdigest()
+    async with sessions_fixture() as session:
+        async with session.begin():
+            outcome = OutcomeRevision(
+                id=uuid4(), tenant_id="t", incident_id=inc.id, revision=1,
+                label="VERIFIED", witness_source=REPOLENS_MONITORING_WITNESS,
+                reviewer_id="reviewer-1", reason="recovered", rule_version="repolens-http-success-v1",
+                source_observations=[
+                    {"source_id": "repolens-local", "snapshot_sha256": before_sha},
+                    {"source_id": "repolens-local", "snapshot_sha256": after_sha},
+                ],
+            )
+            ev_id = uuid4()
+            capsule_id = uuid4()
+            session.add(outcome)
+            session.add(Evidence(
+                id=ev_id, tenant_id="t", incident_id=inc.id,
+                target_id="repolens-local", source="prometheus.health",
+                source_version="v1", target_version=1, observed_at=now,
+                sha256=ev_sha, redacted_excerpt="{}", classification="INTERNAL", validity="VALID",
+            ))
+            await session.flush()
+            session.add(ExperienceCapsule(
+                id=capsule_id, tenant_id="t", incident_id=inc.id,
+                outcome_revision_id=outcome.id, consent_epoch=1, tenant_consent_epoch=0,
+                target_digest=hashlib.sha256(b"t:repolens-local").hexdigest(),
+                evidence_ids=[str(ev_id)], status="VALID", expires_at=now + timedelta(days=5),
+            ))
+    async with sessions_fixture() as session:
+        lesson = await create_draft(session, "t", capsule_id, "PROBE_HEALTH_FIRST")
+        lesson = await validate_draft(session, "t", lesson.id, 1)
+
+    # Simulator-family lessons cannot be activated through the RepoLens endpoint helper.
+    async with sessions_fixture() as session:
+        sim_inc = await admit_incident(session, "t", "sim-no-activate", IncidentCreate(target_id="checkout"))
+    async with sessions_fixture() as session:
+        await set_consent(session, "t", sim_inc.id, 0, True)
+        async with session.begin():
+            sim_out = OutcomeRevision(
+                id=uuid4(), tenant_id="t", incident_id=sim_inc.id, revision=1,
+                label="VERIFIED", witness_source="SIMULATOR_WITNESS", reason="sim",
+            )
+            sim_ev_id = uuid4()
+            sim_cap_id = uuid4()
+            session.add(sim_out)
+            session.add(Evidence(
+                id=sim_ev_id, tenant_id="t", incident_id=sim_inc.id,
+                target_id="checkout", source="simulator.health",
+                source_version="v1", target_version=1, observed_at=now,
+                sha256=ev_sha, redacted_excerpt="{}", classification="INTERNAL", validity="VALID",
+            ))
+            await session.flush()
+            session.add(ExperienceCapsule(
+                id=sim_cap_id, tenant_id="t", incident_id=sim_inc.id,
+                outcome_revision_id=sim_out.id, consent_epoch=1, tenant_consent_epoch=0,
+                target_digest=hashlib.sha256(b"t:checkout").hexdigest(),
+                evidence_ids=[str(sim_ev_id)], status="VALID", expires_at=now + timedelta(days=5),
+            ))
+    async with sessions_fixture() as session:
+        sim_lesson = await create_draft(session, "t", sim_cap_id, "PROBE_HEALTH_FIRST")
+        sim_lesson = await validate_draft(session, "t", sim_lesson.id, 1)
+    async with sessions_fixture() as session:
+        with pytest.raises(LessonConflict, match="independent approval"):
+            await activate_repolens_lesson(session, "t", sim_lesson.id, 2, reviewer_id="reviewer-1")
+
+    # Production environment must refuse RepoLens lesson activation.
+    monkeypatch.setattr(
+        "backend.memory.lessons.get_settings",
+        lambda: Settings(
+            environment="production", oidc_issuer="https://idp.example.com",
+            oidc_audience="opsblaze-api", oidc_jwks_url="https://idp.example.com/.well-known/jwks.json",
+        ),
+    )
+    async with sessions_fixture() as session:
+        with pytest.raises(LessonConflict, match="development"):
+            await activate_repolens_lesson(session, "t", lesson.id, 2, reviewer_id="reviewer-1")
+
+    monkeypatch.setattr("backend.memory.lessons.get_settings", lambda: Settings(environment="development"))
+    # Creator self-approval must fail.
+    async with sessions_fixture() as session:
+        with pytest.raises(LessonConflict, match="independent approval"):
+            await activate_repolens_lesson(session, "t", lesson.id, 2, reviewer_id="operator-1")
+
+    # Separate reviewer in development succeeds and emits LESSON_ACTIVATED UIEvent.
+    async with sessions_fixture() as session:
+        active = await activate_repolens_lesson(session, "t", lesson.id, 2, reviewer_id="reviewer-1")
+        assert active.status == "ACTIVE" and active.version == 3
+    async with sessions_fixture() as session:
+        kinds = (await session.scalars(select(UIEvent.kind).where(UIEvent.incident_id == inc.id))).all()
+        assert "LESSON_ACTIVATED" in kinds

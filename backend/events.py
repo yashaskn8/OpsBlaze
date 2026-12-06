@@ -89,6 +89,14 @@ class _PGEventNotifier:
         for wake in list(self._subscribers.get(payload, ())):
             wake.set()
 
+    def _on_terminate(self, conn) -> None:
+        if self._conn is conn:
+            self._conn = None
+            self._dsn = None
+        for bucket in list(self._subscribers.values()):
+            for wake in list(bucket):
+                wake.set()
+
     @asynccontextmanager
     async def subscribe(self, dsn: str, key: str) -> AsyncIterator[asyncio.Event | None]:
         import asyncpg
@@ -107,8 +115,14 @@ class _PGEventNotifier:
                     self._conn = await asyncpg.connect(dsn)
                     self._dsn = dsn
                     await self._conn.add_listener(UI_EVENT_NOTIFY_CHANNEL, self._on_notify)
+                    if hasattr(self._conn, "add_termination_listener"):
+                        self._conn.add_termination_listener(self._on_terminate)
             except Exception:
-                self._subscribers.get(key, set()).discard(wake)
+                bucket = self._subscribers.get(key)
+                if bucket is not None:
+                    bucket.discard(wake)
+                    if not bucket:
+                        del self._subscribers[key]
                 self._total = max(0, self._total - 1)
                 wake = None
         try:

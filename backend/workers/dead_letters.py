@@ -6,6 +6,7 @@ their existing durable retry semantics. No raw exception is persisted.
 """
 
 from datetime import UTC, datetime, timedelta
+from typing import Any
 from uuid import UUID
 
 from sqlalchemy import select
@@ -26,6 +27,49 @@ from backend.settings import get_settings
 MAX_PROJECTOR_ATTEMPTS = 5
 DEAD_LETTER_CODES = frozenset({"INVALID_PAYLOAD", "RETRY_EXHAUSTED"})
 REDRIVE_REASONS = frozenset({"STORE_RESTORED", "TRANSIENT_FIX_VERIFIED"})
+_PROVENANCE_KEYS = frozenset({
+    "policy_id", "model_id", "tool_catalog", "effect_id", "classification",
+})
+
+
+def validate_projection_payload(payload: object) -> tuple[UUID, dict[str, Any]]:
+    """Validate and normalize an immutable experience projection outbox payload."""
+    if (
+        not isinstance(payload, dict)
+        or "outcome_id" not in payload
+        or not set(payload) <= {"outcome_id", "step_key", "provenance"}
+        or not isinstance(payload["outcome_id"], str)
+    ):
+        raise ValueError("experience projection intent has invalid payload")
+    try:
+        outcome_id = UUID(payload["outcome_id"])
+    except ValueError as exc:
+        raise ValueError("experience projection outcome_id must be a UUID") from exc
+    if str(outcome_id) != payload["outcome_id"]:
+        raise ValueError("experience projection outcome_id must be canonical")
+
+    normalized: dict[str, Any] = {"outcome_id": str(outcome_id)}
+    if "step_key" in payload:
+        step_key = payload["step_key"]
+        if not isinstance(step_key, str) or not 1 <= len(step_key) <= 128:
+            raise ValueError("experience projection step_key is invalid")
+        normalized["step_key"] = step_key
+    if "provenance" in payload:
+        provenance = payload["provenance"]
+        if provenance is None:
+            normalized["provenance"] = None
+        elif (
+            isinstance(provenance, dict)
+            and set(provenance) <= _PROVENANCE_KEYS
+            and all(
+                isinstance(v, str) and v and len(v) <= 128
+                for v in provenance.values()
+            )
+        ):
+            normalized["provenance"] = dict(provenance)
+        else:
+            raise ValueError("experience projection provenance is invalid")
+    return outcome_id, normalized
 
 
 class DeadLetterConflict(Exception):
@@ -214,19 +258,10 @@ async def redrive_projection_dead_letter(
         if duplicate is not None:
             raise DeadLetterConflict("projection already redriven")
 
-        payload = source.payload
-        if (
-            not isinstance(payload, dict)
-            or set(payload) != {"outcome_id"}
-            or not isinstance(payload["outcome_id"], str)
-        ):
-            raise DeadLetterConflict("original projection payload cannot be redriven")
         try:
-            outcome_id = UUID(payload["outcome_id"])
+            outcome_id, normalized_payload = validate_projection_payload(source.payload)
         except ValueError as exc:
-            raise DeadLetterConflict("original projection source is invalid") from exc
-        if str(outcome_id) != payload["outcome_id"]:
-            raise DeadLetterConflict("original projection source is not canonical")
+            raise DeadLetterConflict("original projection payload cannot be redriven") from exc
         latest = await session.scalar(
             select(OutcomeRevision).where(
                 OutcomeRevision.tenant_id == tenant_id,
@@ -263,7 +298,7 @@ async def redrive_projection_dead_letter(
 
         fresh = OutboxEntry(
             incident_id=incident.id, kind="PROJECT_EXPERIENCE",
-            payload={"outcome_id": str(outcome_id)},
+            payload=normalized_payload,
             redrive_source_id=source.id,
             redrive_authorized_by=administrator_id,
             redrive_reason=reason,

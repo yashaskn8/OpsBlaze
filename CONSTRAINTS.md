@@ -14,14 +14,14 @@ Last reviewed: 2026-11-27
 
 | Dimension | Rule | Checked by | Runs at |
 |---|---|---|---|
-| Migrations | Single linear head (`0061_incident_coordination`), zero schema drift | `.venv\Scripts\python.exe scripts/check_migrations.py` & `alembic check` | Every commit & CI |
+| Migrations | Single linear head (`0062_route_risk_band_width`), zero schema drift | `.venv\Scripts\python.exe scripts/check_migrations.py` & `alembic check` | Every commit & CI |
 | Tracked secrets | Zero matched key/token patterns or tracked `.env` files | `.venv\Scripts\python.exe scripts/check_secrets.py` | Every commit & CI |
 | Compile sanity | Zero Python bytecode syntax errors | `.venv\Scripts\python.exe -m compileall -q backend` | Every commit |
 | Lint correctness | Zero `F`, `W`, `B023`, `ISC004` violations | `.venv\Scripts\ruff.exe check backend tests --select F,W,B023,ISC004` | Every commit & CI |
 | Security static scan | Zero medium/high Bandit findings (`-ll`) | `.venv\Scripts\bandit.exe -q -ll -r backend` | Every commit & CI |
 | Python architecture | 6 forbidden import contracts kept, 0 circular imports | `.venv\Scripts\lint-imports.exe` & `codegraph cycles` | Every commit |
 | Frontend types & build | Zero TypeScript errors, clean Vite production bundle | `npm --prefix frontend run build` | Every commit & CI |
-| Frontend tests | All 17 Node contract & state tests pass | `node --test frontend/tests/*.test.mjs` | Every commit & CI |
+| Frontend tests | All 59 Node contract & state tests pass | `node --experimental-strip-types --test frontend/tests/*.test.mjs` | Every commit & CI |
 | Frontend architecture | Zero `depcruise` rule violations (cycles, orphans, layer boundaries) | `depcruise --config frontend/.dependency-cruiser.cjs frontend/src` | Every commit |
 | API auth & OpenAPI | Every `/v1/` route enforces tenant/role auth and security headers | `.venv\Scripts\python.exe -m pytest -q tests/test_api_authorization_matrix.py tests/test_openapi_contract.py` | Every commit & CI |
 | Ledger traceability | Bidirectional traceability across 20 capabilities & 176 items | `.venv\Scripts\python.exe -m pytest -q tests/test_requirements_ledger.py` | Every commit & CI |

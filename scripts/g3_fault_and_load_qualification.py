@@ -13,6 +13,7 @@ import subprocess
 import sys
 import time
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import UUID, uuid4
@@ -36,6 +37,7 @@ from backend.models import (  # noqa: E402
     Incident,
     IncidentPlan,
     ResourceEpoch,
+    RevokedIdentity,
     SimulatorAppliedEffect,
     SimulatorTarget,
 )
@@ -169,7 +171,6 @@ async def _run_drills() -> dict:
                 "OPSBLAZE_ADMISSION_LIMIT_PER_MINUTE": "500",
                 "OPSBLAZE_AI_ADVISORY_ENABLED": "false",
                 "OPSBLAZE_DISPATCHER_CONCURRENCY": "16",
-                "OPSBLAZE_DISPATCHER_BATCH_SIZE": "40",
                 "OPSBLAZE_WORKER_WORKFLOW_SLOTS": "16",
                 "OPSBLAZE_WORKER_ACTIVITY_SLOTS": "16",
                 "OPSBLAZE_WORKER_WORKFLOW_POLLS": "4",
@@ -374,7 +375,62 @@ async def _run_drills() -> dict:
                             audit_report = await audit_recovery_consistency(sessions, temporal_client, stale_seconds=1, limit=50)
                             assert audit_exit_code(audit_report) == 0, audit_report
 
-                            # DRILL 6: Paired PG16 + Temporal store restore & RPO/RTO measurement.
+                            # DRILL 6: Paired PG16 + Temporal store restore, in-flight resume, & RPO/RTO measurement.
+                            d6_tenant = f"g3-d6-{uuid4().hex[:8]}"
+                            await seed_unhealthy_target(d6_tenant, "tgt-d6-inflight")
+                            resp6 = await api_client.post(
+                                f"{api_url}/v1/incidents",
+                                headers={"X-Tenant-Id": d6_tenant, "X-OpsBlaze-Token": op_token, "Idempotency-Key": "d6-inflight-key"},
+                                json={"target_id": "tgt-d6-inflight"},
+                            )
+                            assert resp6.status_code == 202
+                            d6_inc = UUID(resp6.json()["id"])
+                            with managed_process([sys.executable, "-m", "backend.workers.dispatcher"], work, "disp_d6_pre", base_env), \
+                                 managed_process([sys.executable, "-m", "backend.workers.incident_worker"], work, "wrk_d6_pre", base_env):
+                                assert await _wait_incident_status(sessions, d6_tenant, d6_inc, {"AWAITING_APPROVAL"}) == "AWAITING_APPROVAL"
+
+                            d6_unknown_inc = uuid4()
+                            d6_receipt_id = uuid4()
+                            now_utc = datetime.now(UTC)
+                            async with sessions() as session:
+                                async with session.begin():
+                                    session.add(Incident(
+                                        id=d6_unknown_inc,
+                                        tenant_id=d6_tenant,
+                                        client_key="d6-unknown-sentinel",
+                                        request_sha256="d" * 64,
+                                        target_id="tgt-d6-unknown",
+                                        created_by="g3-sentinel",
+                                        status_projection="NEEDS_REVIEW",
+                                    ))
+                                    await session.flush()
+                                    session.add(EffectReceipt(
+                                        id=d6_receipt_id,
+                                        tenant_id=d6_tenant,
+                                        incident_id=d6_unknown_inc,
+                                        plan_digest="e" * 64,
+                                        target_id="tgt-d6-unknown",
+                                        adapter_id="simulator",
+                                        idempotency_key="d6-unknown-" + d6_receipt_id.hex,
+                                        permit_digest="f" * 64,
+                                        fence=2,
+                                        expected_version=4,
+                                        state="UNKNOWN",
+                                        attempt_count=1,
+                                        observed_version=None,
+                                    ))
+                                    session.add(RevokedIdentity(
+                                        tenant_id=d6_tenant,
+                                        actor_id="g3-revoked-actor",
+                                        revoked_at=now_utc,
+                                        revoked_by="g3-security",
+                                        reason="paired-restore-sentinel",
+                                    ))
+
+                            if t_proc.poll() is None:
+                                t_proc.terminate()
+                                t_proc.wait(timeout=10)
+
                             quiesced_ns = time.monotonic_ns()
                             dump_file = work / "g3-opsblaze.dump"
                             pg_env = {**os.environ, "PGPASSWORD": "opsblaze"}
@@ -401,6 +457,13 @@ async def _run_drills() -> dict:
                                 restore_engine = create_async_engine(restore_dsn, pool_pre_ping=True)
                                 restore_sessions = async_sessionmaker(restore_engine, expire_on_commit=False)
                                 temporal_restore_port = free_port()
+                                restore_api_port = free_port()
+                                restore_api_url = f"http://{HOST}:{restore_api_port}"
+                                restored_env = {
+                                    **base_env,
+                                    "OPSBLAZE_DATABASE_URL": restore_dsn,
+                                    "OPSBLAZE_TEMPORAL_ADDRESS": f"{HOST}:{temporal_restore_port}",
+                                }
                                 try:
                                     restored_tdb = work / "temporal-g3-restored.db"
                                     shutil.copy2(temporal_backup, restored_tdb)
@@ -412,7 +475,7 @@ async def _run_drills() -> dict:
                                         ],
                                         work,
                                         "temporal_restored",
-                                        base_env,
+                                        restored_env,
                                     ):
                                         restored_client = await _wait_for_temporal(f"{HOST}:{temporal_restore_port}")
                                         restored_audit = await audit_recovery_consistency(
@@ -426,7 +489,42 @@ async def _run_drills() -> dict:
                                                 )
                                             )
                                             assert restored_effects == load_count
-                                    recovery_end_ns = time.monotonic_ns()
+                                            restored_revoked = await rses.get(RevokedIdentity, (d6_tenant, "g3-revoked-actor"))
+                                            assert restored_revoked is not None and restored_revoked.revoked_by == "g3-security"
+                                            restored_unknown = await rses.get(EffectReceipt, d6_receipt_id)
+                                            assert restored_unknown is not None and restored_unknown.state == "UNKNOWN" and restored_unknown.attempt_count == 1
+                                        recovery_end_ns = time.monotonic_ns()
+                                        with managed_api_replica(restore_api_port, work, "api_restored", restored_env):
+                                            async with httpx.AsyncClient(timeout=15.0) as r_client:
+                                                wait_until(
+                                                    lambda: httpx.get(f"{restore_api_url}/healthz", timeout=2.0).is_success,
+                                                    "G3 restored API server",
+                                                )
+                                                with managed_process([sys.executable, "-m", "backend.workers.dispatcher"], work, "disp_restored", restored_env), \
+                                                     managed_process([sys.executable, "-m", "backend.workers.incident_worker"], work, "wrk_restored", restored_env):
+                                                    await _approve_via_api(
+                                                        r_client, restore_api_url, restore_sessions,
+                                                        d6_tenant, d6_inc, op_token, rev_token,
+                                                    )
+                                                    assert await _wait_incident_status(
+                                                        restore_sessions, d6_tenant, d6_inc, {"VERIFIED"}, timeout=45.0,
+                                                    ) == "VERIFIED"
+                                        async with restore_sessions() as rses:
+                                            resumed_receipts = (await rses.scalars(
+                                                select(EffectReceipt).where(
+                                                    EffectReceipt.tenant_id == d6_tenant,
+                                                    EffectReceipt.incident_id == d6_inc,
+                                                )
+                                            )).all()
+                                            assert len(resumed_receipts) == 1
+                                            assert resumed_receipts[0].state == "VERIFIED" and resumed_receipts[0].attempt_count == 1
+                                            resumed_applied = await rses.scalar(
+                                                select(func.count()).select_from(SimulatorAppliedEffect).where(
+                                                    SimulatorAppliedEffect.tenant_id == d6_tenant,
+                                                    SimulatorAppliedEffect.id == resumed_receipts[0].id,
+                                                )
+                                            )
+                                            assert resumed_applied == 1
                                 finally:
                                     await restore_engine.dispose()
                             finally:
@@ -487,6 +585,9 @@ async def _run_drills() -> dict:
                         "rto_ms": round((recovery_end_ns - recovery_start_ns) / 1_000_000.0, 2),
                         "rpo_lost_verified_records": 0,
                         "restored_recovery_audit_exit_code": 0,
+                        "inflight_workflow_resumed_and_verified": True,
+                        "unknown_effect_preserved_without_auto_promotion": True,
+                        "revoked_identity_preserved": True,
                     },
                 }
                 OUT_PATH.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
