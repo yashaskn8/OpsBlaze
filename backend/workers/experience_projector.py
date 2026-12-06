@@ -17,6 +17,7 @@ from backend.telemetry import initialize_tracing, trace_operation
 from backend.workers.dead_letters import (
     MAX_PROJECTOR_ATTEMPTS,
     mark_projection_dead_letter,
+    validate_projection_payload,
 )
 from backend.workers.heartbeat import heartbeat_loop
 from backend.workers.outbox import acknowledge_claim, claim_intent
@@ -33,30 +34,15 @@ async def project_experience_outbox(
     tenant_id: str, incident_id: str, payload: dict | None,
 ) -> str:
     """Capture eligible source revision only; never touch a real target."""
-    if (
-        not isinstance(payload, dict)
-        or "outcome_id" not in payload
-        or not set(payload) <= {"outcome_id", "step_key", "provenance"}
-        or not isinstance(payload["outcome_id"], str)
-    ):
-        raise InvalidProjectionIntent("experience projection intent has invalid payload")
-    step_key = payload.get("step_key", "outcome")
-    provenance = payload.get("provenance")
-    if not isinstance(step_key, str) or not 1 <= len(step_key) <= 128:
-        raise InvalidProjectionIntent("experience projection step_key is invalid")
-    if provenance is not None and (
-        not isinstance(provenance, dict)
-        or not set(provenance) <= {"policy_id", "model_id", "tool_catalog", "effect_id", "classification"}
-        or any(not isinstance(v, str) or not v or len(v) > 128 for v in provenance.values())
-    ):
-        raise InvalidProjectionIntent("experience projection provenance is invalid")
     try:
-        outcome_id = UUID(payload["outcome_id"])
+        outcome_id, normalized = validate_projection_payload(payload)
         source_id = UUID(incident_id)
     except ValueError as exc:
-        raise InvalidProjectionIntent("experience projection IDs must be UUIDs") from exc
-    if str(outcome_id) != payload["outcome_id"] or str(source_id) != incident_id:
+        raise InvalidProjectionIntent(str(exc)) from exc
+    if str(source_id) != incident_id:
         raise InvalidProjectionIntent("experience projection IDs must be canonical")
+    step_key = normalized.get("step_key", "outcome")
+    provenance = normalized.get("provenance")
     async with sessions() as session:
         latest = await session.scalar(
             select(OutcomeRevision)

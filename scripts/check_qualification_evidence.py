@@ -6,6 +6,9 @@ import json
 import sys
 from pathlib import Path
 
+from alembic.config import Config
+from alembic.script import ScriptDirectory
+
 ROOT = Path(__file__).resolve().parents[1]
 
 CANONICAL_GATES: dict[str, tuple[str, ...]] = {
@@ -20,27 +23,66 @@ CANONICAL_GATES: dict[str, tuple[str, ...]] = {
 }
 
 
-def check_evidence_consistency() -> list[str]:
+def check_evidence_consistency(root: Path = ROOT) -> list[str]:
     """Return a list of consistency violations across authoritative and generated docs."""
     errors: list[str] = []
 
-    gates_doc = (ROOT / "docs/production-acceptance-gates.md").read_text(encoding="utf-8")
-    matrix_doc = (ROOT / "docs/engineering/repolens-integration/G1_G6_EVIDENCE_MATRIX.md").read_text(
+    gates_doc = (root / "docs/production-acceptance-gates.md").read_text(encoding="utf-8")
+    constraints_doc = (root / "CONSTRAINTS.md").read_text(encoding="utf-8")
+    matrix_doc = (root / "docs/engineering/repolens-integration/G1_G6_EVIDENCE_MATRIX.md").read_text(
         encoding="utf-8"
     )
-    report_doc = (ROOT / "docs/engineering/repolens-integration/QUALIFICATION_REPORT.md").read_text(
+    v1_matrix_doc = (root / "docs/engineering/V1_COMMUNITY_ACCEPTANCE_MATRIX.md").read_text(
+        encoding="utf-8"
+    )
+    closure_doc = (root / "docs/engineering/G1_G6_CLOSURE_AND_HANDOFF.md").read_text(
+        encoding="utf-8"
+    )
+    report_doc = (root / "docs/engineering/repolens-integration/QUALIFICATION_REPORT.md").read_text(
         encoding="utf-8"
     )
     eval_results = json.loads(
-        (ROOT / "docs/engineering/repolens-integration/evaluation_results.json").read_text(
+        (root / "docs/engineering/repolens-integration/evaluation_results.json").read_text(
             encoding="utf-8"
         )
     )
     bench_results = json.loads(
-        (ROOT / "docs/engineering/repolens-integration/overhead_benchmark.json").read_text(
+        (root / "docs/engineering/repolens-integration/overhead_benchmark.json").read_text(
             encoding="utf-8"
         )
     )
+
+    script_dir = ScriptDirectory.from_config(Config(str(root / "alembic.ini")))
+    alembic_head = script_dir.get_current_head()
+    migration_count = len(list(script_dir.walk_revisions()))
+    if alembic_head and alembic_head not in constraints_doc:
+        errors.append(f"CONSTRAINTS.md does not cite current Alembic head {alembic_head!r}")
+    if alembic_head and alembic_head not in v1_matrix_doc:
+        errors.append(
+            f"V1_COMMUNITY_ACCEPTANCE_MATRIX.md does not cite current Alembic head {alembic_head!r}"
+        )
+    if f"`{migration_count}`" not in v1_matrix_doc:
+        errors.append(
+            f"V1_COMMUNITY_ACCEPTANCE_MATRIX.md does not cite current migration count `{migration_count}`"
+        )
+    if "formally accepted" in v1_matrix_doc.lower():
+        errors.append("V1_COMMUNITY_ACCEPTANCE_MATRIX.md must not claim formal acceptance")
+    if "gates remain **`blocked`**" not in v1_matrix_doc.lower() and "gates remain **blocked**" not in v1_matrix_doc.lower():
+        errors.append("V1_COMMUNITY_ACCEPTANCE_MATRIX.md must keep external G1-G6 gates BLOCKED")
+
+    for gate in ("G1", "G2", "G3", "G4 / E4-07", "G5", "G6"):
+        matching = [
+            ln for ln in closure_doc.splitlines()
+            if ln.strip().startswith("|") and f"**{gate}**" in ln
+        ]
+        if not matching or "| **`BLOCKED`** |" not in matching[0]:
+            errors.append(f"G1_G6_CLOSURE_AND_HANDOFF.md must keep {gate} BLOCKED")
+    p208_rows = [
+        ln for ln in closure_doc.splitlines()
+        if ln.strip().startswith("|") and "**P2-08**" in ln
+    ]
+    if not p208_rows or "| **`MANUAL PENDING`** |" not in p208_rows[0]:
+        errors.append("G1_G6_CLOSURE_AND_HANDOFF.md must keep P2-08 MANUAL PENDING")
 
     for line_marker in (
         "## G1 — Identity-provider integration and governance: BLOCKED",

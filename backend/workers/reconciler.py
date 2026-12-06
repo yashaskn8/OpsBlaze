@@ -65,7 +65,16 @@ async def compare_temporal_projection(
             description = await asyncio.wait_for(
                 client.get_workflow_handle(wid).describe(), timeout=3,
             )
-            state = getattr(description.status, "name", str(description.status))
+            state = getattr(getattr(description, "status", None), "name", getattr(description, "status", None))
+            observed_id = getattr(description, "id", None)
+            observed_type = getattr(description, "workflow_type", None)
+            if (
+                not isinstance(state, str)
+                or state not in FINAL_TEMPORAL | {"RUNNING"}
+                or observed_id != wid
+                or observed_type != "IncidentWorkflow"
+            ):
+                state = "UNKNOWN"
         except Exception:
             # Network errors and missing history are not conflated with
             # a confirmed terminal state; no recovery action is triggered.

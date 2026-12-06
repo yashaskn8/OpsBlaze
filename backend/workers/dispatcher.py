@@ -234,6 +234,7 @@ async def dispatch_batch(
                             record_outbox_delivered(intent[3], "ok")
                             delivered.append(intent)
                     except TimeoutError:
+                        record_outbox_delivered(intent[3], "deferred")
                         log.warning("Temporal outbox item deadline exceeded: intent_id=%s", entry_id)
                     except Exception as exc:
                         record_outbox_delivered(intent[3], "deferred")

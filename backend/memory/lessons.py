@@ -13,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.adapters.simulator import utc
+from backend.events import notify_ui_event
 from backend.lineage_projection import replace_record_edges
 from backend.models import (
     ExperienceCapsule,
@@ -247,6 +248,7 @@ async def _review_lesson(session, tenant_id, lesson_id, expected_version, *, rev
                 raise LessonConflict("independent approval and a current RepoLens witness are required")
             session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="LESSON_ACTIVATED",
                                 projection_version=incident.status_version))
+            await notify_ui_event(session, tenant_id, incident.id)
         lesson.status = "ACTIVE" if activating else "VALIDATED"
         lesson.version += 1
     return lesson

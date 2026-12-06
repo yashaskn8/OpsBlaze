@@ -27,23 +27,36 @@ from backend.workers.reconciler import (
 
 
 class FakeWorkflow:
-    def __init__(self, status=None, error=None):
+    def __init__(self, status=None, error=None, *, actual_id="wid", workflow_type="IncidentWorkflow"):
         self.status = status
         self.error = error
+        self.actual_id = actual_id
+        self.workflow_type = workflow_type
 
     async def describe(self):
         if self.error:
             raise self.error
-        return type("Description", (), {"status": self.status})()
+        return type(
+            "Description",
+            (),
+            {"status": self.status, "id": self.actual_id, "workflow_type": self.workflow_type},
+        )()
 
 
 class FakeTemporal:
-    def __init__(self, status=None, error=None):
+    def __init__(self, status=None, error=None, *, actual_id=None, workflow_type="IncidentWorkflow"):
         self.status = status
         self.error = error
+        self.actual_id = actual_id
+        self.workflow_type = workflow_type
 
     def get_workflow_handle(self, workflow_id):
-        return FakeWorkflow(self.status, self.error)
+        return FakeWorkflow(
+            self.status,
+            self.error,
+            actual_id=workflow_id if self.actual_id is None else self.actual_id,
+            workflow_type=self.workflow_type,
+        )
 
 
 @pytest.mark.asyncio
@@ -269,3 +282,39 @@ async def test_batch_outbox_claim_and_partial_dispatch_preserves_causal_order(se
         assert cancel_entry.delivered_at is not None
         assert start_3.delivered_at is None
         assert start_3.attempt == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kwargs", [
+    {"actual_id": "opsblaze/wrong/incident", "status": "COMPLETED"},
+    {"workflow_type": "OtherWorkflow", "status": "COMPLETED"},
+    {"status": "UNRECOGNIZED_STATUS"},
+])
+async def test_reconciler_fails_closed_on_mismatched_temporal_description(sessions_fixture, kwargs):
+    async with sessions_fixture() as session:
+        incident = await admit_incident(
+            session, "tenant", "mismatch", IncidentCreate(target_id="checkout"),
+        )
+    old = datetime.now(UTC) - timedelta(hours=1)
+    async with sessions_fixture() as session:
+        async with session.begin():
+            current = await session.get(Incident, incident.id)
+            current.status_projection = "EXECUTING"
+            current.phase_entered_at = old
+            start = await session.scalar(
+                select(OutboxEntry).where(
+                    OutboxEntry.incident_id == incident.id,
+                    OutboxEntry.kind == "START_WORKFLOW",
+                )
+            )
+            start.delivered_at = old
+
+    report = await compare_temporal_projection(
+        sessions_fixture,
+        FakeTemporal(**kwargs),
+        stale_seconds=30,
+    )
+    assert len(report) == 1
+    assert report[0]["temporal_status"] == "UNKNOWN"
+    assert report[0]["reason"] == "TEMPORAL_HISTORY_UNAVAILABLE_OR_UNKNOWN"
+    assert report[0]["safe_action"] == "INSPECT_ONLY"

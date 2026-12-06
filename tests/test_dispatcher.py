@@ -354,3 +354,78 @@ async def test_stalled_ack_does_not_block_remaining_batch(sessions_fixture, monk
         entries = {row.incident_id: row for row in await session.scalars(select(OutboxEntry))}
         assert entries[first.id].delivered_at is None
         assert entries[second.id].delivered_at is not None
+
+
+@pytest.mark.asyncio
+async def test_batch_ack_outage_retains_intents_and_redacts_secrets(sessions_fixture, monkeypatch, caplog):
+    from backend.schemas import IncidentCreate
+    from backend.services import admit_incident
+    from backend.workers import dispatcher
+
+    async with sessions_fixture() as session:
+        inc = await admit_incident(session, "tenant", "batch-ack-outage", IncidentCreate(target_id="checkout"))
+
+    calls = 0
+
+    class FailingAckSessions:
+        def __call__(self):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                return sessions_fixture()
+            raise ConnectionError("SECRET_PG_PASS=do-not-leak")
+
+    monkeypatch.setattr(dispatcher, "deliver_intent", AsyncMock())
+    with caplog.at_level("WARNING", logger="backend.workers.dispatcher"):
+        assert await dispatch_batch(AsyncMock(), FailingAckSessions(), limit=10) == 1
+    assert calls >= 2
+    assert "SECRET_PG_PASS" not in caplog.text
+    assert "do-not-leak" not in caplog.text
+    assert "Temporal outbox batch acknowledgment deferred" in caplog.text
+    async with sessions_fixture() as session:
+        row = await session.scalar(select(OutboxEntry).where(OutboxEntry.incident_id == inc.id))
+        assert row.delivered_at is None and row.attempt == 1
+
+
+@pytest.mark.asyncio
+async def test_batch_timeout_records_deferred_telemetry(sessions_fixture, monkeypatch):
+    from backend.schemas import IncidentCreate
+    from backend.services import admit_incident
+    from backend.workers import dispatcher
+
+    async with sessions_fixture() as session:
+        await admit_incident(session, "tenant", "batch-timeout-metric", IncidentCreate(target_id="checkout"))
+
+    class HangingClient:
+        async def start_workflow(self, *args, **kwargs):
+            await asyncio.Event().wait()
+
+    recorded = []
+    monkeypatch.setattr(dispatcher, "DELIVERY_TIMEOUT_SECONDS", 0.05)
+    monkeypatch.setattr(dispatcher, "record_outbox_delivered", lambda kind, status: recorded.append((kind, status)))
+    assert await asyncio.wait_for(dispatch_batch(HangingClient(), sessions_fixture, limit=10), timeout=2) == 1
+    assert recorded == [("START_WORKFLOW", "deferred")]
+
+
+@pytest.mark.asyncio
+async def test_acknowledge_claims_orders_by_id_and_ignores_stale_attempts(sessions_fixture):
+    from backend.schemas import IncidentCreate
+    from backend.services import admit_incident
+    from backend.workers.outbox import acknowledge_claims, claim_intent_batch
+
+    async with sessions_fixture() as session:
+        await admit_incident(session, "tenant", "ack-order-1", IncidentCreate(target_id="svc-a"))
+    async with sessions_fixture() as session:
+        await admit_incident(session, "tenant", "ack-order-2", IncidentCreate(target_id="svc-b"))
+
+    claims = await claim_intent_batch(sessions_fixture, limit=10)
+    assert len(claims) == 2
+    first_claim, second_claim = sorted(claims, key=lambda c: c[0])
+    stale_first = (*first_claim[:5], 99)
+    # Pass out-of-order with one stale attempt; only valid current attempt ACKs.
+    assert await acknowledge_claims(sessions_fixture, [second_claim, stale_first]) == 1
+    async with sessions_fixture() as session:
+        r1 = await session.get(OutboxEntry, first_claim[0])
+        r2 = await session.get(OutboxEntry, second_claim[0])
+        assert r1.delivered_at is None
+        assert r2.delivered_at is not None

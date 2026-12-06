@@ -251,3 +251,68 @@ async def test_redteam_redrive_child_cannot_form_unlimited_redrive_chain(
                 session, "alpha", child_id, 5, "oidc:another-admin",
                 "STORE_RESTORED",
             )
+
+
+@pytest.mark.asyncio
+async def test_redrive_preserves_adjudicate_simulator_step_key_and_provenance(sessions_fixture):
+    sessions = sessions_fixture
+    incident_id, outcome_id, source_id = await redrive_lab(sessions)
+    full_payload = {
+        "outcome_id": str(outcome_id),
+        "step_key": "outcome:1",
+        "provenance": {
+            "policy_id": "deterministic-v1",
+            "effect_id": str(uuid4()),
+            "model_id": "none",
+            "tool_catalog": "simulator-readonly-v1",
+            "classification": "VERIFIED",
+        },
+    }
+    async with sessions() as session:
+        async with session.begin():
+            (await session.get(OutboxEntry, source_id)).payload = full_payload
+
+    async with sessions() as session:
+        child = await redrive_projection_dead_letter(
+            session, "alpha", source_id, 5, "oidc:independent-admin", "STORE_RESTORED",
+        )
+        assert child.payload == full_payload
+
+    assert await run_projector_once(sessions)
+    async with sessions() as session:
+        capsule = await session.scalar(
+            select(ExperienceCapsule).where(
+                ExperienceCapsule.incident_id == incident_id,
+                ExperienceCapsule.outcome_revision_id == outcome_id,
+            )
+        )
+        assert capsule is not None and capsule.status == "VALID"
+        assert capsule.source_step_key == "outcome:1"
+        assert capsule.provenance["step_key"] == "outcome:1"
+        assert capsule.provenance["effect_id"] == full_payload["provenance"]["effect_id"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("bad_fields", [
+    {"step_key": ""},
+    {"step_key": "x" * 129},
+    {"step_key": 42},
+    {"provenance": {"unknown_key": "value"}},
+    {"provenance": {"policy_id": ""}},
+    {"provenance": {"policy_id": 123}},
+    {"provenance": {"policy_id": "y" * 129}},
+])
+async def test_redteam_redrive_rejects_invalid_step_key_or_provenance(sessions_fixture, bad_fields):
+    sessions = sessions_fixture
+    _, outcome_id, source_id = await redrive_lab(sessions)
+    async with sessions() as session:
+        async with session.begin():
+            (await session.get(OutboxEntry, source_id)).payload = {
+                "outcome_id": str(outcome_id),
+                **bad_fields,
+            }
+    async with sessions() as session:
+        with pytest.raises(DeadLetterConflict, match="payload"):
+            await redrive_projection_dead_letter(
+                session, "alpha", source_id, 5, "oidc:independent-admin", "STORE_RESTORED",
+            )

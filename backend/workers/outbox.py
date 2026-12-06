@@ -159,7 +159,7 @@ async def acknowledge_claims(
     acknowledged = 0
     async with sessions() as session:
         async with session.begin():
-            for claim in claims:
+            for claim in sorted(claims, key=lambda item: item[0]):
                 result = await session.execute(
                     update(OutboxEntry)
                     .where(

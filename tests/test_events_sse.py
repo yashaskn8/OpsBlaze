@@ -414,3 +414,55 @@ async def test_notify_ui_event_is_safe_noop_on_sqlite(sessions_fixture):
     async with sessions_fixture() as session:
         async with session.begin():
             await notify_ui_event(session, "alpha", uuid4())
+
+
+@pytest.mark.asyncio
+async def test_pg_event_notifier_cleans_up_on_error_and_wakes_subscribers_on_terminate(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from backend.events import _PGEventNotifier
+
+    notifier = _PGEventNotifier()
+    monkeypatch.setitem(
+        sys.modules,
+        "asyncpg",
+        SimpleNamespace(connect=AsyncMock(side_effect=ConnectionError("pg offline"))),
+    )
+    async with notifier.subscribe("postgresql://invalid", "alpha:1") as wake:
+        assert wake is None
+        assert notifier._subscribers == {}
+        assert notifier._total == 0
+
+    class FakeConn:
+        def __init__(self):
+            self.termination_callbacks = []
+
+        def is_closed(self):
+            return False
+
+        async def add_listener(self, _ch, _cb):
+            return None
+
+        async def remove_listener(self, _ch, _cb):
+            return None
+
+        def add_termination_listener(self, cb):
+            self.termination_callbacks.append(cb)
+
+        async def close(self):
+            return None
+
+    fake_conn = FakeConn()
+    monkeypatch.setitem(
+        sys.modules,
+        "asyncpg",
+        SimpleNamespace(connect=AsyncMock(return_value=fake_conn)),
+    )
+    async with notifier.subscribe("postgresql://valid", "alpha:2") as wake:
+        assert wake is not None and not wake.is_set()
+        assert len(fake_conn.termination_callbacks) == 1
+        fake_conn.termination_callbacks[0](fake_conn)
+        assert wake.is_set()
+        assert notifier._conn is None and notifier._dsn is None

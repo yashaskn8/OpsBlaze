@@ -1,7 +1,7 @@
 {
   "qualification_type": "G6_MULTIREPLICA_SSE_AND_BACKUP_PURGE_QUALIFICATION",
   "g6_production_gate_status": "BLOCKED",
-  "captured_at_utc": "2026-12-03T10:24:40.045514+00:00",
+  "captured_at_utc": "2026-12-05T06:45:47.700886+00:00",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10",
@@ -12,38 +12,38 @@
     "subscribers_on_replica_2": 24,
     "mutation_waves": 10,
     "delivered_events_total": 240,
-    "sustained_throughput_events_per_sec": 497.05,
+    "sustained_throughput_events_per_sec": 439.81,
     "writer_replica": "replica_1",
     "wave_1_http_delivery_latency_ms": {
-      "p50": 155.83,
-      "p95": 183.78,
-      "max": 188.21
+      "p50": 94.9,
+      "p95": 234.55,
+      "max": 238.36
     },
     "cross_replica_delivery_latency_ms": {
-      "p50": 144.22,
-      "p95": 185.2,
-      "p99": 267.92,
-      "max": 268.45
+      "p50": 159.4,
+      "p95": 239.97,
+      "p99": 291.38,
+      "max": 292.48
     },
     "replica_2_worker_telemetry": {
-      "worker_pid": 5836,
-      "launcher_pid": 5928,
-      "rss_baseline_mb": 92.52,
-      "rss_under_24_streams_mb": 105.53,
-      "rss_after_240_events_mb": 106.89,
-      "peak_rss_mb": 106.91,
-      "rss_delta_mb": 14.37,
-      "cpu_ms_delta_under_load": 890.63
+      "worker_pid": 8440,
+      "launcher_pid": 8612,
+      "rss_baseline_mb": 92.83,
+      "rss_under_24_streams_mb": 106.26,
+      "rss_after_240_events_mb": 107.8,
+      "peak_rss_mb": 107.81,
+      "rss_delta_mb": 14.97,
+      "cpu_ms_delta_under_load": 890.62
     },
     "before_vs_after_baseline_3fbc927d": {
       "before_poll_p50_ms": 2090.54,
       "before_poll_p95_ms": 2111.53,
       "before_poll_p99_ms": 2112.31,
       "before_launcher_stub_rss_mb": 4.25,
-      "after_notify_p50_ms": 144.22,
-      "after_notify_p95_ms": 185.2,
-      "after_notify_p99_ms": 267.92,
-      "after_worker_rss_mb": 106.89
+      "after_notify_p50_ms": 159.4,
+      "after_notify_p95_ms": 239.97,
+      "after_notify_p99_ms": 291.38,
+      "after_worker_rss_mb": 107.8
     },
     "last_event_id_resume_dedup": true,
     "expired_cursor_after_purge_status": 410,
