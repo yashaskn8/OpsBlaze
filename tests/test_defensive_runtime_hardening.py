@@ -151,10 +151,12 @@ async def test_r02_ambiguous_or_conflicting_health_never_confirms_no_fault(
         "/empty": (200, {}),
         "/unknown-word": (200, {"status": "mystery"}),
         "/conflict": (200, {"status": "ok", "healthy": False}),
-        "/valid-ok": (200, {"status": "ok", "healthy": True}),
+        "/ready-conflict": (200, {"status": "ready", "healthy": False}),
+        "/ready-non-200": (404, {"status": "ready"}),
+        "/ready": (200, {"status": "ready"}),
     })
     try:
-        for path in ("/empty", "/unknown-word", "/conflict"):
+        for path in ("/empty", "/unknown-word", "/conflict", "/ready-conflict", "/ready-non-200"):
             rec = await collect_http_health("svc", f"http://127.0.0.1:{port}{path}")
             assert rec.availability == "UNAVAILABLE"
             rep = analyze_operational_evidence([rec])
@@ -179,10 +181,10 @@ async def test_r02_ambiguous_or_conflicting_health_never_confirms_no_fault(
             assert any(h["status"] == "INSUFFICIENT_EVIDENCE" and h["role"] == "INSUFFICIENT_EVIDENCE" for h in hyps)
             assert not any(h["status"] == "REFUTED" for h in hyps)
 
-        # Explicit valid healthy payload preserves 1-probe early-stop!
+        # RepoLens readiness confirms health with one probe and no separate boolean.
         reg_ok = _write_reg(tmp_path, [{
             "tenant_id": "t-r02", "target_id": "ok-tgt",
-            "health_endpoints": {"svc": f"http://127.0.0.1:{port}/valid-ok"},
+            "health_endpoints": {"svc": f"http://127.0.0.1:{port}/ready"},
             "config_endpoint": f"http://127.0.0.1:{port}/empty",
         }], name="ok.json")
         monkeypatch.setenv("OPSBLAZE_OPERATIONAL_TARGETS_FILE", str(reg_ok))
