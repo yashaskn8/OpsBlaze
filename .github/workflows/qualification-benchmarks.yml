@@ -85,7 +85,7 @@ jobs:
           async def main():
               dest = Path(os.environ['RUNNER_TEMP']) / 'qualification-temporal'
               async with await WorkflowEnvironment.start_local(
-                  download_dest_dir=str(dest), dev_server_download_version='1.10.1',
+                  download_dest_dir=str(dest), dev_server_download_version='default',
               ):
                   pass
               binaries = [p for p in dest.rglob('temporal*') if p.is_file() and os.access(p, os.X_OK)]
