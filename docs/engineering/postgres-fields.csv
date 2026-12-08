@@ -1,4 +1,13 @@
 table,column,classification,lifecycle
+a2a_task,id,operational,database
+a2a_task,tenant_id,personal,database
+a2a_task,owner,personal,database
+a2a_task,message_id,personal,database
+a2a_task,skill,operational,database
+a2a_task,resource,operational,database
+a2a_task,binding,derived,database
+a2a_task,incident_id,operational,database
+a2a_task,created_at,operational,database
 alembic_version,version_num,operational,database
 adapter_conformance_run,id,operational,database
 adapter_conformance_run,adapter_id,operational,database

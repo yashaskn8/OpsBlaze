@@ -13,3 +13,5 @@ The field register covers the application tables and the Alembic revision table 
 | host_window | Maintenance prunes host-presence rows once they have been inactive for seven days. |
 
 Expiry and revocation of a grant or lease changes its authority before historical records are removed. Maintenance can lag its deadline while work is queued. Backups and external exports have their own retention and restore obligations. The native database test compares actual table and column names to the committed inventory and fails on a missing or obsolete entry.
+
+The optional A2A extension retains task identities, a pseudonymous peer digest, and resource references under the database lifecycle. It stores no bearer tokens or raw artifacts in task rows. Authorized reads resolve evidence through the existing visibility and freshness rules.
