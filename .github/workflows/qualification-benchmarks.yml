@@ -74,6 +74,20 @@ jobs:
             printf '#!/bin/sh\nexec "%s/%s" "$@"\n' "$pg_bin" "$tool" > "$compat/$tool.exe"
             chmod 0755 "$compat/$tool.exe"
           done
+          # All qualification clients connect via loopback TCP. The runner cannot
+          # write Ubuntu's system socket directory; disable Unix sockets only
+          # in disposable clusters initialized by this workflow.
+          cat > "$compat/initdb.exe" <<'SH'
+          #!/bin/sh
+          set -eu
+          if [ "$#" -lt 2 ] || [ "$1" != "-D" ]; then
+            echo "Disposable initdb requires an explicit -D data directory" >&2
+            exit 2
+          fi
+          data_dir="$2"
+          /usr/lib/postgresql/16/bin/initdb "$@"
+          printf "\nunix_socket_directories = ''\n" >> "$data_dir/postgresql.conf"
+          SH
           "$pg_bin/postgres" --version >> qualification-artifacts/environment.txt
       - name: Preflight disposable PostgreSQL with the benchmark executable aliases
         run: |
