@@ -232,6 +232,16 @@ def _evidence_rows_to_records(
                         "body_fields": body_fields,
                     },
                 ))
+        elif kind == "runtime_diagnostics" and row.source == "ops.runtime" and row.source_version == OPS_SOURCE_VERSION:
+            service = body.get("service")
+            if not isinstance(service, str) or not 1 <= len(service) <= 64:
+                corrupted_ids.append(ev_id)
+                continue
+            records.append(build_evidence_record(
+                evidence_id=ev_id, source_kind="runtime_diagnostics", target_service=service,
+                source_id=row.source, source_version=row.source_version, observed_at=obs_at, ingested_at=col_at,
+                payload={key: body.get(key) for key in ("process_running", "schema_present", "database_engine")},
+            ))
         elif kind == "service_dependencies" and isinstance(body.get("edges"), list):
             records.append(build_evidence_record(
                 evidence_id=ev_id,
@@ -438,6 +448,8 @@ def _select_adaptive_queue(
             if info.get("x") or info.get("s") == "X" or str(info.get("dep", "")).lower() in {"unavailable", "down", "error"}:
                 has_dep_hint = True
 
+    if target_cfg.runtime_diagnostics is not None:
+        queue.append("ops.runtime")
     if has_cfg_hint and target_cfg.config_endpoint:
         queue.append("ops.config")
     if has_db_hint and target_cfg.postgres_service:
@@ -458,7 +470,9 @@ def _select_adaptive_queue(
 
     available: list[str] = []
     for p in queue:
-        if p == "ops.dependencies" and target_cfg.dependencies:
+        if p == "ops.runtime" and target_cfg.runtime_diagnostics is not None:
+            available.append(p)
+        elif p == "ops.dependencies" and target_cfg.dependencies:
             available.append(p)
         elif p == "ops.postgres" and target_cfg.postgres_service:
             available.append(p)
@@ -633,7 +647,11 @@ async def inspect_operational_incident(
                 )).all()
             )
         recs, corrupted = _evidence_rows_to_records(ev_rows, expected_revision=target_cfg.revision)
-        rep = analyze_operational_evidence(recs, now=now_utc, onset_time=now_utc)
+        source = target_cfg.runtime_diagnostics
+        rep = analyze_operational_evidence(
+            recs, now=now_utc, onset_time=now_utc,
+            runtime_diagnostics_service=source.service if source is not None else None,
+        )
         return rep, corrupted
 
     if not probe_denied and not target_changed and health_res is not None and health_res.outcome == "OK":
@@ -658,7 +676,10 @@ async def inspect_operational_incident(
 
         if not healthy_early_stop and not stale_early_stop and not already_sufficient:
             if strategy == "FIXED_RUNBOOK":
-                next_probes = [p for p in FIXED_OPS_PROBE_ORDER if p not in already_probed]
+                order = FIXED_OPS_PROBE_ORDER[1:]
+                if target_cfg.runtime_diagnostics is not None:
+                    order = ("ops.runtime", *order)
+                next_probes = [p for p in order if p not in already_probed]
             else:
                 next_probes = [
                     p for p in _select_adaptive_queue(health_res.excerpt, target_cfg, lesson_rules)

@@ -21,6 +21,7 @@ EvidenceSourceKind = Literal[
     "service_dependencies",
     "postgresql_observation",
     "resource_queue_metrics",
+    "runtime_diagnostics",
 ]
 
 EVIDENCE_SOURCE_KINDS: frozenset[str] = frozenset({
@@ -32,6 +33,7 @@ EVIDENCE_SOURCE_KINDS: frozenset[str] = frozenset({
     "service_dependencies",
     "postgresql_observation",
     "resource_queue_metrics",
+    "runtime_diagnostics",
 })
 
 AvailabilityState = Literal["OBSERVED", "MISSING", "UNAVAILABLE"]

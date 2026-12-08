@@ -36,6 +36,9 @@ FaultClass = Literal[
     "configuration_mismatch",
     "resource_pressure",
     "database_contention",
+    "sqlite_schema",
+    "postgres_schema",
+    "service_process_stopped",
     "healthy_no_fault",
     "unknown_degradation",
 ]
@@ -55,6 +58,7 @@ PROBE_COSTS: dict[EvidenceSourceKind, int] = {
     "timeseries_metrics": 2,
     "postgresql_observation": 3,
     "distributed_traces": 3,
+    "runtime_diagnostics": 1,
 }
 
 FIXED_PROBE_ORDER: tuple[EvidenceSourceKind, ...] = (
@@ -114,7 +118,22 @@ RECOVERY_TEMPLATES: dict[str, dict[str, Any]] = {
             "Dependent service /health/ready == 200 and query latency normalizes across stability window",
         ],
     },
+    "service_process_stopped": {
+        "action_objective": "Review the supervisor exit record before proposing a controlled restart",
+        "required_authorization": "Human operator approval before changing service state",
+        "rollback_plan": "Use the existing service rollback procedure if restart fails",
+        "postcondition_checks": ["Independent supervisor and service readiness agree in a fresh observation"],
+    },
 }
+
+_SCHEMA_CAUSES: dict[str, FaultClass] = {"sqlite": "sqlite_schema", "postgres": "postgres_schema"}
+for _cause in _SCHEMA_CAUSES.values():
+    RECOVERY_TEMPLATES[_cause] = {
+        "action_objective": "Review required schema and migration history with the database owner",
+        "required_authorization": "Human operator and database owner approval before any schema change",
+        "rollback_plan": "Require a verified backup and a revision-specific rollback before migration",
+        "postcondition_checks": ["Required schema is present and independent service readiness recovers"],
+    }
 
 
 @dataclass(frozen=True)
@@ -212,12 +231,42 @@ def _reachable_downstream(edges: list[tuple[str, str]], start: str) -> set[str]:
     return visited
 
 
+def _corroborated_runtime_fault(
+    observations: list[OperationalEvidenceRecord],
+    health: list[OperationalEvidenceRecord],
+) -> tuple[FaultClass, list[str]] | None:
+    # The two observations must describe the same service and the same short incident window.
+    if len(observations) != 1 or not health:
+        return None
+    observation = observations[0]
+    if any(abs((item.observed_at - observation.observed_at).total_seconds()) > 10 for item in health):
+        return None
+    running = observation.payload.get("process_running")
+    schema = observation.payload.get("schema_present")
+    if running is False and schema is not False and all(
+        item.payload.get("status_code") is None and bool(item.payload.get("transport_error")) for item in health
+    ):
+        cause: FaultClass = "service_process_stopped"
+    elif running is True and schema is False and all(
+        isinstance(item.payload.get("status_code"), int) and item.payload["status_code"] >= 500 for item in health
+    ):
+        engine = observation.payload.get("database_engine")
+        schema_cause = _SCHEMA_CAUSES.get(engine) if isinstance(engine, str) else None
+        if schema_cause is None:
+            return None
+        cause = schema_cause
+    else:
+        return None
+    return cause, [observation.evidence_id, *(item.evidence_id for item in health)]
+
+
 def _infer_service_fault_signals(
     service: str,
     records: list[OperationalEvidenceRecord],
     *,
     now: datetime,
     onset_time: datetime | None,
+    needs_runtime_evidence: bool,
 ) -> dict[str, Any]:
     """Extract typed local fault support, local counter-evidence, and missing kinds per service."""
     by_kind: dict[str, list[OperationalEvidenceRecord]] = {}
@@ -230,6 +279,9 @@ def _infer_service_fault_signals(
         "configuration_mismatch": [],
         "resource_pressure": [],
         "database_contention": [],
+        "sqlite_schema": [],
+        "postgres_schema": [],
+        "service_process_stopped": [],
     }
     fault_counter: dict[FaultClass, list[str]] = {k: [] for k in fault_support}
     fault_strength: dict[FaultClass, float] = {k: 0.0 for k in fault_support}
@@ -252,8 +304,9 @@ def _infer_service_fault_signals(
         else:
             degraded_ids.append(rec.evidence_id)
             if p.get("transport_error") or p.get("status_code") is None:
-                fault_support["dependency_unavailable"].append(rec.evidence_id)
-                fault_strength["dependency_unavailable"] += 4.5
+                if not needs_runtime_evidence:
+                    fault_support["dependency_unavailable"].append(rec.evidence_id)
+                    fault_strength["dependency_unavailable"] += 4.5
             elif (p.get("status_code") or 0) >= 500 or p.get("healthy") is False:
                 body = p.get("body_fields") or {}
                 err_text = str(body.get("error", "")).lower()
@@ -268,9 +321,16 @@ def _infer_service_fault_signals(
                 elif dep_field in {"unavailable", "down", "error"}:
                     # Caller reporting downstream issue is corroborating symptom, not local app crash.
                     fault_strength["application_failure"] += 0.5
-                else:
+                elif not needs_runtime_evidence:
                     fault_support["application_failure"].append(rec.evidence_id)
                     fault_strength["application_failure"] += 3.5
+
+    if needs_runtime_evidence:
+        runtime = _corroborated_runtime_fault(by_kind.get("runtime_diagnostics", []), by_kind.get("service_health", []))
+        if runtime is not None:
+            fault, evidence_ids = runtime
+            fault_support[fault].extend(evidence_ids)
+            fault_strength[fault] = 6.0
 
     for rec in by_kind.get("application_logs", []):
         p = rec.payload
@@ -395,6 +455,7 @@ def analyze_operational_evidence(
     now: datetime | None = None,
     onset_time: datetime | None = None,
     calibrator: Callable[[float], float] | None = None,
+    runtime_diagnostics_service: str | None = None,
 ) -> InvestigationReport:
     """Perform dependency-aware, multi-hypothesis causal investigation over provenance-bearing records."""
     ref_now = (now or datetime.now(UTC)).astimezone(UTC)
@@ -461,7 +522,10 @@ def analyze_operational_evidence(
             by_service[rec.target_service].append(rec)
 
     signals = {
-        svc: _infer_service_fault_signals(svc, by_service[svc], now=ref_now, onset_time=onset_time)
+        svc: _infer_service_fault_signals(
+            svc, by_service[svc], now=ref_now, onset_time=onset_time,
+            needs_runtime_evidence=svc == runtime_diagnostics_service,
+        )
         for svc in services
     }
 

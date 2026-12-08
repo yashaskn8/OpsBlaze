@@ -22,3 +22,9 @@ Discover the interface at `/.well-known/agent-card.json`. Send `A2A-Version: 1.0
 | `service-health` | `{"skill":"service-health","sourceId":"monitor"}` | Approved monitoring snapshot digest, freshness, and aggregate review status |
 
 The extension supports one task per message. The Agent Card advertises the implemented JSON-RPC interface and its three skills. Streaming, webhooks, extended cards, outbound delegation, and production operation are outside the enabled capabilities. It issues no effect permits or approvals. Activity spans carry the configured source revision and the task's target configuration revision. [A2A 1.0 specification](https://a2a-protocol.org/v1.0.0/specification/)
+
+## Read-only diagnosis of schema and process faults
+
+The tenant-scoped target registry can include an optional `runtime_diagnostics` object. Set `service` to one of the target's health service names, `endpoint` to a trusted deployment observer's read-only JSON endpoint, and `database_engine` to `sqlite` or `postgres` if the observer checks required schema. The observer must remain reachable when the monitored process stops and have only read authority. The endpoint follows the operational registry's existing URL rules.
+
+The response includes the matching `service`, a timezone-aware `observed_at`, and at least one measured boolean, `process_running` from the process supervisor or `schema_present` from required schema metadata. Use `null` for an unmeasured value. The probe retains those observations and the registry's database engine. A schema or stopped-process attribution requires agreeing readiness and runtime observations within ten seconds. The extra probe uses one slot in the existing incident budget. Missing or contradictory evidence cannot establish either cause, and the investigation remains read-only.
