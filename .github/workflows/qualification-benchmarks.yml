@@ -69,9 +69,31 @@ jobs:
           mkdir -p "$compat"
           for tool in initdb pg_ctl createdb postgres pg_dump pg_restore dropdb; do
             test -x "$pg_bin/$tool"
-            ln -s "$pg_bin/$tool" "$compat/$tool.exe"
+            # pg_ctl locates its companion postgres executable relative to argv[0].
+            # Exec the native binary from its real installation path, not a renamed symlink.
+            printf '#!/bin/sh\nexec "%s/%s" "$@"\n' "$pg_bin" "$tool" > "$compat/$tool.exe"
+            chmod 0755 "$compat/$tool.exe"
           done
           "$pg_bin/postgres" --version >> qualification-artifacts/environment.txt
+      - name: Preflight disposable PostgreSQL with the benchmark executable aliases
+        run: |
+          set -euo pipefail
+          compat="$PWD/.venv/opsblaze-native/postgresql16/pgsql/bin"
+          work="$(mktemp -d "$RUNNER_TEMP/qualification-pg.XXXXXXXX")"
+          trap '"$compat/pg_ctl.exe" -D "$work/data" -m fast stop || true; rm -rf -- "$work"' EXIT
+          port="$(python -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1",0)); print(s.getsockname()[1]); s.close()')"
+          printf 'opsblaze\n' > "$work/pw"
+          chmod 0600 "$work/pw"
+          "$compat/initdb.exe" -D "$work/data" -U opsblaze -A scram-sha-256 --pwfile="$work/pw" -E UTF8
+          if ! "$compat/pg_ctl.exe" -D "$work/data" -l "$work/postgres.log" -o "-p $port -h 127.0.0.1" start; then
+            test ! -f "$work/postgres.log" || cat "$work/postgres.log"
+            exit 1
+          fi
+          PGPASSWORD=opsblaze "$compat/createdb.exe" -h 127.0.0.1 -p "$port" -U opsblaze opsblaze_oidc_qual
+          PGPASSWORD=opsblaze /usr/lib/postgresql/16/bin/psql -h 127.0.0.1 -p "$port" -U opsblaze -d opsblaze_oidc_qual -v ON_ERROR_STOP=1 -Atc 'SELECT 1'
+          "$compat/pg_ctl.exe" -D "$work/data" -m fast stop
+          trap - EXIT
+          rm -rf -- "$work"
       - name: Provision native disposable Temporal CLI via existing SDK
         run: |
           set -euo pipefail
