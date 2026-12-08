@@ -1,0 +1,59 @@
+{
+  "alembic_head": "0062_route_risk_band_width",
+  "base_commit": "42e63947ff8327066f81df7cd3a6ed7f8b5dd065",
+  "branch": "main",
+  "corpus_digests": {
+    "multimodal_corpus_case_index_sha256": "7cce94b7e42f4cc184f27ca76ca027f957a52c8190ed6c58ebd1cc9126b7f8b4",
+    "multimodal_oracle_sha256": "bc356573f727c1178dcca95be452cff95e6fb06f5516b472b00ed5630d4b3da4",
+    "rcaeval_manifests": {
+      "re1-ob": "d41f333ea9db1b48345adb42e47dea6e60b3913248438d11779772005a2e39a1",
+      "re1-ss": "1d34efdf531589d30ec71642e534b400034f69a2c1c0743eff078b0434a65aa8",
+      "re1-tt": "e0c0f40c739f6553c7abfb2f8107a11ec75773006704c6dfa0e87300656cd5da",
+      "re2-ss": "5fae833651adbd9ae2307a273524ed0969f57e42fb10c36a39778ee4f3d28656"
+    },
+    "rcaeval_policy_sha256": "6aade2d699d78fbefb94e8bc86e030004440f506f390189585a40b6647952e85"
+  },
+  "engine_and_harness_sha256": {
+    "CONSTRAINTS.md": "aa8ac9122a7991490b215d9adcf1e758926142679cf7bb52aa7ece33da94778a",
+    "backend/evaluation/ml_quality.py": "4462f3b99c127519002bfa552a54894223553507057c23d42bdba7f67a14168c",
+    "backend/evaluation/rcaeval_blind.py": "9bc268b16dd47d93c40a2fec3f6116c308546c75cc08107a61bbb9cf47646b97",
+    "backend/evaluation/telemetry_benchmark.py": "6833c58ffa49c0fe715fffc897226c62a6d31ba0ad9eda09f252acd828ee975d",
+    "backend/investigator/abstain.py": "0e29b8acfa4e159064a343d88f6c69627cd2283f032b7190d33b08ba16bd526a",
+    "backend/investigator/adaptive_diagnosis.py": "0cc5b0eb2b322dc30047b5220bbd028d943c831082cf11c0e38ab41041bfb1e4",
+    "backend/investigator/baseline.py": "5bb5692f2272c6f1320731a9f253317820890a3765e7792b36567f1a6af77a60",
+    "backend/investigator/causal_engine.py": "13e9f78729385e03ce14d7eb808507543457e3b3817281803469ea4c30cd0e70",
+    "backend/investigator/evidence_model.py": "584d0b34c8bc4085ff5a04a6e732867070f61d24f8b8e33fd552ff9f28eeeadf",
+    "backend/probes/gateway.py": "df6a848360802b5cf93518c6839a0447ecf33fc5d5df931fbf3f72d327a85684",
+    "backend/probes/read_only_collectors.py": "a16c03b07b45c80fbb5c7e0b0b9d857c7de3fa8899bcc663ad58989118f1fa13",
+    "backend/workers/incident_worker.py": "c43a9e73117decf9302f41173e32cca5d2b93a94c6cb3fb8e6dace1e8466590f",
+    "backend/workers/recovery_audit.py": "100356f5403972179d2ff5381e0a556c59a650b9bea8d5df3cd6b86742801dd8",
+    "backend/workflows/incident.py": "7882eaef45cb760ba63da049cccba033304f4c40585f78c5027083b05768727e",
+    "docs/V1-RELEASE-CONTRACT.md": "94790e319274da763d03f430e0f25811b0aee2f73cc40a3c590475d638daf77d",
+    "frontend/package-lock.json": "e63e376ff44db1bb769775abf66074597733106d141d502146383caf6ae479ef",
+    "requirements-build.lock": "a43ceef9ce5a0064f2cc05a6a6048060e800fd1c587783c19384aa2a304c53fe",
+    "requirements-runtime.lock": "7dcaa67eba396fed2104d1b5295279fe0cc2d43a62d43869b6f14bd8eae142ab",
+    "scripts/g3_fault_and_load_qualification.py": "8c6b2e305a1bd34ab266bf9e7bad4096bcc7c14ffe9111b9bd6efbed4deab5a5",
+    "scripts/g4_intelligence_qualification.py": "a3fda858161002d96fbd569d17d57e1380bdd8577602143aede10133e933f281",
+    "scripts/live_service_intelligence_qualification.py": "2282bfd68a8919205ebb35361320172b5ab478af2a9e901bdc33a5e7b6b9d851",
+    "scripts/native_live_benchmark.py": "980559fec52a16694f5b58dd87230bc7b23552b2c30cc8eb3a18d9be91049e2c"
+  },
+  "environment": {
+    "cpu_count": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "evaluation_rules": {
+    "ai_advisory_enabled": false,
+    "equal_budget_multimodal": {
+      "max_cost_units": 7,
+      "max_probes": 3
+    },
+    "evaluation_authority": "DEVELOPER_CONTROLLED_FROZEN_EVALUATION (independent third-party G4 custody remains BLOCKED)",
+    "holdout_tuning_performed": false
+  },
+  "external_effects_enabled": false,
+  "frozen_at_utc": "2026-12-08T10:04:46.718568+00:00",
+  "live_policy_promotion_enabled": false,
+  "release_profile": "community",
+  "schema_version": 1
+}

@@ -859,3 +859,62 @@ async def test_terminal_projection_timing_is_observed_and_identity_bound(
     assert summary["lagged_count"] == (1 if expected_lag is not None else 0)
     assert summary["max_projection_lag_ms"] == expected_lag
     assert summary["max_workflow_runtime_ms"] == expected_runtime
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "age_ms,grace_s,expected_state,expected_transitional,expected_reasons,expected_exit",
+    [
+        # Strict default (grace=0): even a 25ms-old terminal projection while RUNNING is flagged.
+        (25, 0, "PERSISTENT_COMPLETION_INCONSISTENCY", False, ["TERMINAL_PROJECTION_WHILE_TEMPORAL_RUNNING"], 1),
+        # Bounded grace window (grace=5s): freshly committed terminal projection is explicitly transitional.
+        (500, 5, "TRANSITIONAL_COMPLETION_PENDING", True, [], 0),
+        # Once past the bounded grace window, persistent inconsistency is flagged and never masked.
+        (6000, 5, "PERSISTENT_COMPLETION_INCONSISTENCY", False, ["TERMINAL_PROJECTION_WHILE_TEMPORAL_RUNNING"], 1),
+        # Future-skewed phase_entered_at yields null age and fails closed as persistent inconsistency.
+        (-1000, 5, "PERSISTENT_COMPLETION_INCONSISTENCY", False, ["TERMINAL_PROJECTION_WHILE_TEMPORAL_RUNNING"], 1),
+    ],
+)
+async def test_transitional_vs_persistent_terminal_projection_completion_boundary(
+    sessions_fixture,
+    age_ms,
+    grace_s,
+    expected_state,
+    expected_transitional,
+    expected_reasons,
+    expected_exit,
+):
+    iid, entry = await incident_start(sessions_fixture)
+    fixed = datetime.now(UTC)
+    async with sessions_fixture() as session:
+        async with session.begin():
+            incident = await session.get(Incident, iid)
+            incident.status_projection = "VERIFIED"
+            incident.phase_entered_at = fixed - timedelta(milliseconds=age_ms)
+            start = await session.get(OutboxEntry, entry)
+            start.delivered_at = fixed - timedelta(hours=1)
+    wid = workflow_id("audit-tenant", iid)
+    report = await audit_recovery_consistency(
+        sessions_fixture,
+        FakeTemporal({wid: description(wid, "RUNNING")}),
+        now=fixed,
+        completion_grace_seconds=grace_s,
+    )
+    finding = report["findings"][0]
+    assert finding["workflow_completion_state"] == expected_state
+    assert finding["transitional_completion_pending"] is expected_transitional
+    assert finding["reasons"] == expected_reasons
+    assert audit_exit_code(report) == expected_exit
+    assert finding["terminal_projection_age_ms"] == (age_ms if age_ms >= 0 else None)
+
+
+@pytest.mark.asyncio
+async def test_completion_grace_seconds_rejects_out_of_bounds(sessions_fixture):
+    with pytest.raises(ValueError, match="audit scan bounds out of range"):
+        await audit_recovery_consistency(
+            sessions_fixture, FakeTemporal({}), completion_grace_seconds=-1,
+        )
+    with pytest.raises(ValueError, match="audit scan bounds out of range"):
+        await audit_recovery_consistency(
+            sessions_fixture, FakeTemporal({}), completion_grace_seconds=31,
+        )

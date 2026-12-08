@@ -1,0 +1,241 @@
+"""Unit tests for normalized provenance evidence and causal operational intelligence engine."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+
+from backend.investigator.causal_engine import (
+    ValidatedExperiencePrior,
+    analyze_operational_evidence,
+    run_evidence_driven_investigation,
+)
+from backend.investigator.evidence_model import (
+    OperationalEvidenceRecord,
+    build_evidence_record,
+)
+from backend.probes.read_only_collectors import (
+    collect_change_evidence,
+    collect_dependency_evidence,
+    collect_log_evidence,
+    collect_metrics_evidence,
+    collect_resource_queue_evidence,
+    collect_trace_evidence,
+)
+
+
+def test_evidence_record_redacts_secrets_and_verifies_sha256():
+    now = datetime.now(UTC)
+    rec = build_evidence_record(
+        source_kind="application_logs",
+        target_service="orders",
+        source_id="log-1",
+        observed_at=now,
+        payload={"msg": "Authorization: Bearer supersecretvalue12345 api_key=sk-1234567890abcd"},
+    )
+    assert rec.verify_integrity() is True
+    assert rec.freshness(now) == "FRESH"
+    assert rec.redaction_count >= 2
+    assert "supersecretvalue12345" not in rec.payload["msg"]
+    assert "sk-1234567890abcd" not in rec.payload["msg"]
+
+    tampered = OperationalEvidenceRecord(
+        **{**rec.__dict__, "payload": {"msg": "tampered"}},
+    )
+    assert tampered.verify_integrity() is False
+    assert tampered.freshness(now) == "CORRUPTED"
+
+
+def test_missing_observations_never_become_negative_evidence():
+    now = datetime.now(UTC)
+    missing_db = build_evidence_record(
+        source_kind="postgresql_observation",
+        target_service="postgres",
+        source_id="pg-1",
+        observed_at=now,
+        availability="MISSING",
+        payload={},
+    )
+    degraded_app = build_evidence_record(
+        source_kind="service_health",
+        target_service="orders",
+        source_id="h-1",
+        observed_at=now,
+        payload={"status_code": 500, "healthy": False, "latency_ms": 120.0, "transport_error": None, "body_fields": {}},
+    )
+    report = analyze_operational_evidence([missing_db, degraded_app], now=now)
+    assert report.decision == "RECOMMEND_RECOVERY"
+    for hyp in report.hypotheses:
+        assert missing_db.evidence_id not in hyp.contradictory_evidence_ids
+    assert report.evidence_summary["missing"] == 1
+
+
+def test_stale_primary_telemetry_abstains_fail_closed():
+    now = datetime.now(UTC)
+    stale_health = build_evidence_record(
+        source_kind="service_health",
+        target_service="orders",
+        source_id="h-stale",
+        observed_at=now - timedelta(minutes=15),
+        freshness_window_seconds=300,
+        payload={"status_code": 500, "healthy": False, "latency_ms": 10.0, "transport_error": None, "body_fields": {}},
+    )
+    report = analyze_operational_evidence([stale_health], now=now)
+    assert report.decision == "ABSTAIN"
+    assert "ALL_EVIDENCE_STALE" in report.abstention_reasons
+    assert report.recommendations == ()
+    assert report.is_calibrated_probability is False
+
+
+def test_dependency_aware_causal_reasoning_separates_root_cause_from_symptom():
+    now = datetime.now(UTC)
+    deps = collect_dependency_evidence("gateway", [["gateway", "orders"], ["orders", "postgres"]], observed_at=now)
+    gw_health = build_evidence_record(
+        source_kind="service_health", target_service="gateway", source_id="h-gw", observed_at=now,
+        payload={"status_code": 503, "healthy": False, "latency_ms": 950.0, "transport_error": None, "body_fields": {}},
+    )
+    ord_health = build_evidence_record(
+        source_kind="service_health", target_service="orders", source_id="h-ord", observed_at=now,
+        payload={"status_code": 503, "healthy": False, "latency_ms": 920.0, "transport_error": None, "body_fields": {"database": "contended"}},
+    )
+    pg_obs = build_evidence_record(
+        source_kind="postgresql_observation", target_service="postgres", source_id="pg-1", observed_at=now,
+        payload={
+            "reachable": True, "total_connections": 42, "active_connections": 18, "max_connections": 100,
+            "connection_utilization": 0.42, "lock_waiting_queries": 9, "ungranted_locks": 9,
+            "max_lock_wait_seconds": 6.2, "contended": True,
+        },
+    )
+    traces = collect_trace_evidence(
+        "gateway",
+        [
+            {"caller": "gateway", "callee": "orders", "error": True, "latency_ms": 940.0},
+            {"caller": "orders", "callee": "postgres", "error": True, "latency_ms": 900.0},
+        ],
+        observed_at=now,
+    )
+    report = analyze_operational_evidence([deps, gw_health, ord_health, pg_obs, traces], now=now)
+    assert report.decision == "RECOMMEND_RECOVERY"
+    assert report.multi_fault_detected is False
+    assert [rc["service"] for rc in report.root_causes] == ["postgres"]
+    assert report.root_causes[0]["fault_class"] == "database_contention"
+    symptom_svcs = {s["service"] for s in report.symptoms}
+    assert "gateway" in symptom_svcs
+    assert report.recommendations[0].target_service == "postgres"
+    assert report.recommendations[0].auto_execute is False
+    assert pg_obs.evidence_id in report.recommendations[0].supporting_evidence_ids
+
+
+def test_simultaneous_multi_fault_detection_preserves_independent_causes():
+    now = datetime.now(UTC)
+    deps = collect_dependency_evidence("gateway", [["gateway", "orders"], ["gateway", "payments"]], observed_at=now)
+    cfg = collect_change_evidence(
+        "orders", change_detected=True, change_type="config",
+        from_version="v1", to_version="v2-bad", config_mismatch=True,
+        changed_at=now - timedelta(minutes=2), observed_at=now,
+    )
+    pay_down = build_evidence_record(
+        source_kind="service_health", target_service="payments", source_id="h-pay", observed_at=now,
+        payload={"status_code": None, "healthy": False, "latency_ms": 2000.0, "transport_error": "ConnectError", "body_fields": {}},
+    )
+    gw_503 = build_evidence_record(
+        source_kind="service_health", target_service="gateway", source_id="h-gw", observed_at=now,
+        payload={"status_code": 503, "healthy": False, "latency_ms": 1500.0, "transport_error": None, "body_fields": {}},
+    )
+    report = analyze_operational_evidence([deps, cfg, pay_down, gw_503], now=now, onset_time=now)
+    assert report.decision == "RECOMMEND_RECOVERY"
+    assert report.multi_fault_detected is True
+    found = {(rc["service"], rc["fault_class"]) for rc in report.root_causes}
+    assert found == {("orders", "configuration_mismatch"), ("payments", "dependency_unavailable")}
+    assert {s["service"] for s in report.symptoms} == {"gateway"}
+
+
+def test_contributing_factor_identified_alongside_primary_fault():
+    now = datetime.now(UTC)
+    pg_obs = build_evidence_record(
+        source_kind="postgresql_observation", target_service="postgres", source_id="pg-1", observed_at=now,
+        payload={"reachable": True, "lock_waiting_queries": 5, "ungranted_locks": 5, "max_lock_wait_seconds": 4.0, "contended": True},
+    )
+    res_q = collect_resource_queue_evidence(
+        "postgres", cpu_utilization=0.92, pool_utilization=0.90, queue_depth=80, queue_wait_ms=3500.0, observed_at=now,
+    )
+    report = analyze_operational_evidence([pg_obs, res_q], now=now)
+    assert report.decision == "RECOMMEND_RECOVERY"
+    assert report.root_causes[0]["fault_class"] == "database_contention"
+    assert any(cf["fault_class"] == "resource_pressure" for cf in report.contributing_factors)
+
+
+def test_memory_prior_helps_unseen_related_case_and_excludes_revoked_or_expired():
+    now = datetime.now(UTC)
+    available = {
+        "service_health": [
+            build_evidence_record(
+                source_kind="service_health", target_service="billing-v2", source_id="h-b", observed_at=now,
+                payload={"status_code": 500, "healthy": False, "latency_ms": 80.0, "transport_error": None, "body_fields": {}},
+            ),
+        ],
+        "service_dependencies": [collect_dependency_evidence("billing-v2", [["billing-v2", "ledger-db"]], observed_at=now)],
+        "application_logs": [collect_log_evidence("billing-v2", [{"level": "INFO", "msg": "ok"}], observed_at=now)],
+        "timeseries_metrics": [collect_metrics_evidence("billing-v2", {"latency": ([10.0] * 10, [11.0] * 5)}, observed_at=now)],
+        "resource_queue_metrics": [collect_resource_queue_evidence("billing-v2", cpu_utilization=0.3, observed_at=now)],
+        "deployment_config_change": [collect_change_evidence("billing-v2", change_detected=False, observed_at=now)],
+        "postgresql_observation": [
+            build_evidence_record(
+                source_kind="postgresql_observation", target_service="ledger-db", source_id="pg-l", observed_at=now,
+                payload={"reachable": True, "lock_waiting_queries": 6, "ungranted_locks": 6, "max_lock_wait_seconds": 3.5, "contended": True},
+            ),
+        ],
+    }
+
+    valid_prior = ValidatedExperiencePrior(
+        memory_id="mem-valid", tenant_id="t1", service_archetype="ledger-tier",
+        fault_class="database_contention", recommended_first_probes=("postgresql_observation", "service_dependencies"),
+        expires_at=now + timedelta(days=3),
+    )
+    expired_prior = ValidatedExperiencePrior(
+        memory_id="mem-exp", tenant_id="t1", service_archetype="ledger-tier",
+        fault_class="configuration_mismatch", recommended_first_probes=("deployment_config_change",),
+        expires_at=now - timedelta(minutes=1),
+    )
+    disputed_prior = ValidatedExperiencePrior(
+        memory_id="mem-disp", tenant_id="t1", service_archetype="ledger-tier",
+        fault_class="resource_pressure", recommended_first_probes=("resource_queue_metrics",),
+        disputed=True,
+    )
+    other_tenant_prior = ValidatedExperiencePrior(
+        memory_id="mem-other", tenant_id="t2", service_archetype="ledger-tier",
+        fault_class="database_contention", recommended_first_probes=("postgresql_observation",),
+    )
+
+    fixed = run_evidence_driven_investigation(
+        available_probes=available, strategy="FIXED_RUNBOOK", max_probes=3, max_cost_units=6,
+        tenant_id="t1", service_archetype="ledger-tier", now=now,
+    )
+    with_mem = run_evidence_driven_investigation(
+        available_probes=available, strategy="ADAPTIVE_WITH_MEMORY", max_probes=3, max_cost_units=6,
+        tenant_id="t1", service_archetype="ledger-tier",
+        memory_priors=[valid_prior, expired_prior, disputed_prior, other_tenant_prior],
+        now=now,
+    )
+    assert with_mem["eligible_memory_ids"] == ["mem-valid"]
+    assert set(with_mem["rejected_memory_ids"]) == {"mem-exp", "mem-disp", "mem-other"}
+    assert with_mem["report"].decision == "RECOMMEND_RECOVERY"
+    assert with_mem["report"].root_causes[0]["service"] == "ledger-db"
+    # Fixed runbook never reaches postgresql_observation under max_probes=3!
+    assert "postgresql_observation" not in fixed["probed_kinds"]
+
+
+def test_correlation_alone_without_corroboration_abstains():
+    now = datetime.now(UTC)
+    # A recent deployment occurred, but service_health is completely unavailable and no errors observed.
+    change_only = collect_change_evidence(
+        "checkout", change_detected=True, change_type="deploy",
+        from_version="v1", to_version="v2", config_mismatch=False,
+        changed_at=now - timedelta(seconds=60), observed_at=now,
+    )
+    unavail_health = build_evidence_record(
+        source_kind="service_health", target_service="checkout", source_id="h-c",
+        observed_at=now, availability="UNAVAILABLE", payload={},
+    )
+    report = analyze_operational_evidence([change_only, unavail_health], now=now, onset_time=now)
+    assert report.decision == "ABSTAIN"
+    assert report.recommendations == ()
