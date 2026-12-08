@@ -73,6 +73,10 @@ jobs:
         run: python -m backend.benchmarks.local_capacity --output ci-artifacts/local-capacity.json
       - name: Offline advisory SDK wire contract
         run: python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$GITHUB_SHA" --junitxml=ci-artifacts/advisory-sdk.xml tests/advisory_sdk_contract.py
+      - name: Optional A2A SDK wire contract
+        run: |
+          python -m pip install '.[a2a]'
+          python -m pytest -q -p scripts.required_tests -o "junit_suite_name=$GITHUB_SHA" --junitxml=ci-artifacts/a2a-sdk.xml tests/a2a_sdk_contract.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -120,7 +124,7 @@ jobs:
         run: |
           python -m pip install --upgrade "pip>=26.2,<27" "pip-audit>=2.9,<3"
           python -m pip_audit . --strict
-          python -m pip install ".[ai,ml,observability]"
+          python -m pip install ".[ai,ml,observability,a2a]"
           # The unpublished application has no PyPI advisory record. Keep all of its dependencies installed.
           python -m pip uninstall --yes opsblaze
           python -m pip_audit --strict

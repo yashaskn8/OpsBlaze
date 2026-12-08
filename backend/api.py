@@ -27,6 +27,7 @@ from backend.evidence_reporting import read_evidence_lifecycle, record_evidence_
 from backend.handoff import DEFAULT_HANDOFF_STEPS, HandoffReason
 from backend.release_profile import release_profile
 from backend.request_limits import RequestBodyLimit
+from backend.routers.a2a import register_a2a_routes
 from backend.routers.monitoring import register_monitoring_routes
 from backend.routers.operations import register_operations_routes
 from backend.schemas import IncidentCreate, IncidentView
@@ -70,6 +71,7 @@ app = FastAPI(
     docs_url=None, redoc_url=None,
 )
 register_docs(app)
+register_a2a_routes(app)
 app.add_middleware(RequestBodyLimit)
 app.add_middleware(SSESafeGZipMiddleware, minimum_size=1024)
 

@@ -21,6 +21,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+a2a = ["a2a-sdk[http-server]==1.4.0"]
 ai = ["openai>=2,<3"]
 ml = ["scikit-learn>=1.5,<2"]
 observability = [
