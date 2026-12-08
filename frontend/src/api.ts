@@ -19,7 +19,9 @@ export type Investigation = {
     hypotheses: string[];
     competing_hypotheses?: {
       cause: string;
-      status: "SUPPORTED" | "CANDIDATE" | "REFUTED";
+      service?: string;
+      role?: "ROOT_CAUSE" | "CONTRIBUTING_FACTOR" | "SYMPTOM" | "REFUTED" | "INSUFFICIENT_EVIDENCE";
+      status: "SUPPORTED" | "CANDIDATE" | "REFUTED" | "INSUFFICIENT_EVIDENCE";
       supporting_evidence_ids: string[];
       counter_evidence_ids: string[];
     }[];
@@ -31,6 +33,16 @@ export type Investigation = {
   operator_handoff?: { reason_code: HandoffReasonCode; next_steps: string[] } | null;
   advisory_fallback_reason: string | null;
   latest_effect_state: string | null;
+  recommendations?: {
+    target_service: string;
+    fault_class: string;
+    action_objective: string;
+    supporting_evidence_ids: string[];
+    required_authorization: string;
+    rollback_plan: string;
+    postcondition_checks: string[];
+    auto_execute: boolean;
+  }[];
   recovery: {
     latest_outcome_revision: number | null;
     latest_outcome_label: string | null;

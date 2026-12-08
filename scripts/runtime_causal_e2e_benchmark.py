@@ -206,12 +206,15 @@ async def main() -> int:
         target_template = {
             "target_id": target_id,
             "service_archetype": "transactional-api",
+            "services": ["orders"],
             "health_endpoints": {
                 "gateway": f"http://{HOST}:{svc_port}/health/gateway",
                 "payments": f"http://{HOST}:{svc_port}/health/payments",
             },
             "dependencies": [["gateway", "orders"], ["gateway", "payments"], ["orders", "postgres"]],
             "postgres_service": "postgres",
+            "postgres_database": "opsblaze",
+            "postgres_control_plane": True,
             "config_endpoint": f"http://{HOST}:{svc_port}/config",
             "resources_endpoint": f"http://{HOST}:{svc_port}/resources",
             "logs_endpoint": f"http://{HOST}:{svc_port}/logs",

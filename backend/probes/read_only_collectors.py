@@ -1,13 +1,11 @@
-"""Read-only local operational evidence collectors with redaction and provenance."""
+﻿"""Read-only local operational evidence collectors with redaction and provenance."""
 
 from __future__ import annotations
 
 import asyncio
-import json
 from datetime import UTC, datetime
 from typing import Any
 
-import httpx
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,8 +15,44 @@ from backend.investigator.evidence_model import (
     OperationalEvidenceRecord,
     build_evidence_record,
 )
+from backend.probes.bounded_http import (
+    MAX_HTTP_BYTES,  # noqa: F401  (re-exported)
+    fetch_bounded_json,
+    parse_source_timestamp,
+)
 
-MAX_HTTP_BYTES = 4096
+HEALTHY_STATUS_WORDS = frozenset({"ok", "healthy", "up", "pass"})
+DEGRADED_STATUS_WORDS = frozenset({"degraded", "unhealthy", "error", "down", "fail"})
+_BODY_TEXT_FIELDS = ("status", "version", "database", "dependency", "error", "config_version")
+
+
+def classify_health(status_code: int, body: dict[str, Any] | None) -> tuple[str, str | None]:
+    """Separate HTTP status from application health. Returns (HEALTHY|DEGRADED|UNKNOWN, reason).
+
+    A healthy conclusion needs HTTP 200 plus an explicit, schema-valid health signal. Missing,
+    ambiguous or conflicting signals are UNKNOWN, never healthy.
+    """
+    if status_code >= 500:
+        return "DEGRADED", None
+    if status_code != 200:
+        return "UNKNOWN", "UNEXPECTED_STATUS"
+    if body is None:
+        return "UNKNOWN", "NO_VALID_BODY"
+    signals: set[str] = set()
+    flag = body.get("healthy")
+    if isinstance(flag, bool):
+        signals.add("HEALTHY" if flag else "DEGRADED")
+    word = body.get("status")
+    if isinstance(word, str):
+        if word.lower() in HEALTHY_STATUS_WORDS:
+            signals.add("HEALTHY")
+        elif word.lower() in DEGRADED_STATUS_WORDS:
+            signals.add("DEGRADED")
+    if not signals:
+        return "UNKNOWN", "NO_EXPLICIT_HEALTH"
+    if len(signals) > 1:
+        return "UNKNOWN", "CONFLICTING_HEALTH"
+    return signals.pop(), None
 
 
 async def collect_http_health(
@@ -30,94 +64,86 @@ async def collect_http_health(
     now: datetime | None = None,
     freshness_window_seconds: int = DEFAULT_FRESHNESS_SECONDS,
 ) -> OperationalEvidenceRecord:
-    """Read-only HTTP health/readiness observation against loopback/authorized endpoint."""
-    observed = (now or datetime.now(UTC)).astimezone(UTC)
+    """Read-only, bounded HTTP health observation against an authorized endpoint."""
+    collected = (now or datetime.now(UTC)).astimezone(UTC)
     started = asyncio.get_running_loop().time()
-    try:
-        async with httpx.AsyncClient(follow_redirects=False, trust_env=False, timeout=timeout_seconds) as client:
-            resp = await client.get(url)
-        latency_ms = round((asyncio.get_running_loop().time() - started) * 1000.0, 2)
-        body_raw = resp.content[:MAX_HTTP_BYTES].decode("utf-8", errors="replace")
-        parsed_body: dict[str, Any] = {}
-        try:
-            parsed = json.loads(body_raw)
-            if isinstance(parsed, dict):
-                parsed_body = {
-                    k: parsed[k]
-                    for k in (
-                        "status",
-                        "healthy",
-                        "version",
-                        "database",
-                        "dependency",
-                        "error",
-                        "config_version",
-                        "observed_at",
-                    )
-                    if k in parsed
-                }
-        except ValueError:
-            parsed_body = {}
-        effective_observed = observed
-        if isinstance(parsed_body.get("observed_at"), str):
-            try:
-                server_ts = datetime.fromisoformat(parsed_body["observed_at"].replace("Z", "+00:00")).astimezone(UTC)
-                # Clamp to <= observed so a service cannot spoof freshness into the future.
-                effective_observed = min(observed, server_ts)
-            except ValueError:
-                pass
-        healthy = resp.status_code == 200 and parsed_body.get("status", "ok") not in {"degraded", "unhealthy", "error"}
-        if parsed_body.get("healthy") is False:
-            healthy = False
+    resp = await fetch_bounded_json(url, timeout_s=timeout_seconds)
+    latency_ms = round((asyncio.get_running_loop().time() - started) * 1000.0, 2)
+
+    def unavailable(reason: str) -> OperationalEvidenceRecord:
         return build_evidence_record(
-            source_kind="service_health",
-            target_service=service,
-            source_id=source_id,
-            observed_at=effective_observed,
+            source_kind="service_health", target_service=service, source_id=source_id,
+            observed_at=collected, ingested_at=collected, availability="UNAVAILABLE",
             freshness_window_seconds=freshness_window_seconds,
-            target_version=str(parsed_body["version"]) if "version" in parsed_body else None,
-            payload={
-                "status_code": resp.status_code,
-                "healthy": healthy,
-                "latency_ms": latency_ms,
-                "transport_error": None,
-                "body_fields": parsed_body,
-            },
+            payload={"reason": reason, "status_code": resp.status_code},
         )
-    except httpx.HTTPError as exc:
-        latency_ms = round((asyncio.get_running_loop().time() - started) * 1000.0, 2)
+
+    if resp.error in {"TRANSPORT", "TIMEOUT"} and resp.status_code is None:
         return build_evidence_record(
-            source_kind="service_health",
-            target_service=service,
-            source_id=source_id,
-            observed_at=observed,
+            source_kind="service_health", target_service=service, source_id=source_id,
+            observed_at=collected, ingested_at=collected,
             freshness_window_seconds=freshness_window_seconds,
             payload={
-                "status_code": None,
-                "healthy": False,
+                "status_code": None, "healthy": False, "health_state": "UNREACHABLE",
                 "latency_ms": latency_ms,
-                "transport_error": type(exc).__name__,
+                "transport_error": "Timeout" if resp.error == "TIMEOUT" else "Transport",
                 "body_fields": {},
             },
         )
+    if resp.status_code is None or resp.error in {"TRANSPORT", "TIMEOUT"}:
+        return unavailable("INCOMPLETE_RESPONSE")
+    state, reason = classify_health(resp.status_code, resp.body)
+    if resp.error is not None and state != "DEGRADED":
+        return unavailable(resp.error)
+    if state == "UNKNOWN":
+        return unavailable(reason or "AMBIGUOUS_HEALTH")
+    body_fields: dict[str, Any] = {}
+    observed = collected
+    if resp.body is not None:
+        for key in _BODY_TEXT_FIELDS:
+            value = resp.body.get(key)
+            if isinstance(value, str) and len(value) <= 64:
+                body_fields[key] = value
+        if isinstance(resp.body.get("healthy"), bool):
+            body_fields["healthy"] = resp.body["healthy"]
+        if "observed_at" in resp.body:
+            ts, ts_error = parse_source_timestamp(resp.body["observed_at"], collected_at=collected)
+            if ts is None:
+                return unavailable(ts_error or "INVALID_TIMESTAMP")
+            observed = ts
+    return build_evidence_record(
+        source_kind="service_health", target_service=service, source_id=source_id,
+        observed_at=observed, ingested_at=collected,
+        freshness_window_seconds=freshness_window_seconds,
+        payload={
+            "status_code": resp.status_code, "healthy": state == "HEALTHY", "health_state": state,
+            "latency_ms": latency_ms, "transport_error": None, "body_fields": body_fields,
+        },
+    )
 
 
 async def collect_postgres_observation(
     session: AsyncSession,
     service: str = "postgres",
     *,
+    expected_database: str | None = None,
     source_id: str = "pg-stat-collector",
     now: datetime | None = None,
     freshness_window_seconds: int = DEFAULT_FRESHNESS_SECONDS,
 ) -> OperationalEvidenceRecord:
-    """Strictly read-only PostgreSQL operational observation (pg_stat_activity & pg_locks)."""
-    observed = (now or datetime.now(UTC)).astimezone(UTC)
+    """Strictly read-only PostgreSQL operational observation (pg_stat_activity & pg_locks).
+
+    Binds observations to `current_database()`, verifies `expected_database` when provided, and
+    separates database-specific counts from cluster-wide connection limits.
+    """
+    collected = (now or datetime.now(UTC)).astimezone(UTC)
     if session.bind is None or session.bind.dialect.name != "postgresql":
         return build_evidence_record(
             source_kind="postgresql_observation",
             target_service=service,
             source_id=source_id,
-            observed_at=observed,
+            observed_at=collected,
+            ingested_at=collected,
             availability="UNAVAILABLE",
             freshness_window_seconds=freshness_window_seconds,
             payload={"reason": "non_postgresql_session"},
@@ -128,47 +154,73 @@ async def collect_postgres_observation(
                 await session.execute(
                     text(
                         "SELECT "
-                        "(SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()) AS total_conns, "
+                        "current_database() AS db_name, "
+                        "(SELECT count(*) FROM pg_stat_activity WHERE datname = current_database()) AS db_conns, "
+                        "(SELECT count(*) FROM pg_stat_activity) AS cluster_conns, "
                         "(SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND state = 'active') AS active_conns, "
                         "(SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock') AS lock_waiting, "
-                        "(SELECT count(*) FROM pg_locks WHERE NOT granted) AS ungranted_locks, "
+                        "(SELECT count(*) FROM pg_locks l JOIN pg_database d ON d.oid = l.database "
+                        " WHERE NOT l.granted AND d.datname = current_database()) AS db_ungranted_locks, "
+                        "(SELECT count(*) FROM pg_locks WHERE NOT granted AND database IS NULL) AS shared_ungranted_locks, "
                         "(SELECT COALESCE(MAX(EXTRACT(EPOCH FROM (clock_timestamp() - state_change))), 0) "
                         " FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock') AS max_lock_wait_s, "
                         "(SELECT setting::int FROM pg_settings WHERE name = 'max_connections') AS max_conns"
                     )
                 )
             ).one()
-        total_conns = int(row.total_conns or 0)
+        actual_db = str(row.db_name or "")
+        if expected_database is not None and actual_db != expected_database:
+            return build_evidence_record(
+                source_kind="postgresql_observation",
+                target_service=service,
+                source_id=source_id,
+                observed_at=collected,
+                ingested_at=collected,
+                availability="UNAVAILABLE",
+                freshness_window_seconds=freshness_window_seconds,
+                payload={"reason": "DATABASE_MISMATCH"},
+            )
+        db_conns = int(row.db_conns or 0)
+        cluster_conns = int(row.cluster_conns or db_conns)
         max_conns = max(1, int(row.max_conns or 100))
         lock_waiting = int(row.lock_waiting or 0)
-        ungranted_locks = int(row.ungranted_locks or 0)
+        db_ungranted = int(row.db_ungranted_locks or 0)
+        shared_ungranted = int(row.shared_ungranted_locks or 0)
         max_lock_wait_s = round(float(row.max_lock_wait_s or 0.0), 3)
-        conn_util = round(total_conns / max_conns, 4)
-        contended = lock_waiting > 0 or ungranted_locks > 0 or conn_util >= 0.85
+        db_conn_util = round(db_conns / max_conns, 4)
+        cluster_conn_util = round(cluster_conns / max_conns, 4)
+        contended = lock_waiting > 0 or db_ungranted > 0 or cluster_conn_util >= 0.85
         return build_evidence_record(
             source_kind="postgresql_observation",
             target_service=service,
             source_id=source_id,
-            observed_at=observed,
+            observed_at=collected,
+            ingested_at=collected,
             freshness_window_seconds=freshness_window_seconds,
             payload={
                 "reachable": True,
-                "total_connections": total_conns,
+                "database_name": actual_db,
+                "stats_scope": "database_bound_plus_cluster_capacity",
+                "total_connections": db_conns,
+                "cluster_connections": cluster_conns,
                 "active_connections": int(row.active_conns or 0),
                 "max_connections": max_conns,
-                "connection_utilization": conn_util,
+                "connection_utilization": db_conn_util,
+                "cluster_connection_utilization": cluster_conn_util,
                 "lock_waiting_queries": lock_waiting,
-                "ungranted_locks": ungranted_locks,
+                "ungranted_locks": db_ungranted,
+                "shared_ungranted_locks": shared_ungranted,
                 "max_lock_wait_seconds": max_lock_wait_s,
                 "contended": contended,
             },
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001 - never include credentials or DSNs
         return build_evidence_record(
             source_kind="postgresql_observation",
             target_service=service,
             source_id=source_id,
-            observed_at=observed,
+            observed_at=collected,
+            ingested_at=collected,
             availability="UNAVAILABLE",
             freshness_window_seconds=freshness_window_seconds,
             payload={"reachable": False, "error_class": type(exc).__name__},
@@ -181,36 +233,40 @@ def collect_log_evidence(
     *,
     source_id: str = "app-log-collector",
     observed_at: datetime | None = None,
+    ingested_at: datetime | None = None,
     freshness_window_seconds: int = DEFAULT_FRESHNESS_SECONDS,
 ) -> OperationalEvidenceRecord:
     """Normalize and redact bounded structured application log summaries."""
-    observed = (observed_at or datetime.now(UTC)).astimezone(UTC)
+    collected = (ingested_at or datetime.now(UTC)).astimezone(UTC)
+    observed = (observed_at or collected).astimezone(UTC)
     total = len(entries)
     error_count = 0
     categories: dict[str, int] = {}
-    first_error_ts: str | None = None
+    first_error_dt: datetime | None = None
     for entry in entries[:500]:
         level = str(entry.get("level", "")).upper()
         if level in {"ERROR", "CRITICAL", "FATAL"}:
             error_count += 1
             cat = str(entry.get("category") or entry.get("error_code") or "application_error")[:48]
             categories[cat] = categories.get(cat, 0) + 1
-            ts = entry.get("timestamp")
-            if isinstance(ts, str) and (first_error_ts is None or ts < first_error_ts):
-                first_error_ts = ts
+            if entry.get("timestamp") is not None:
+                parsed_ts, _ = parse_source_timestamp(entry["timestamp"], collected_at=collected)
+                if parsed_ts is not None and (first_error_dt is None or parsed_ts < first_error_dt):
+                    first_error_dt = parsed_ts
     error_ratio = round(error_count / total, 4) if total > 0 else 0.0
     return build_evidence_record(
         source_kind="application_logs",
         target_service=service,
         source_id=source_id,
         observed_at=observed,
+        ingested_at=collected,
         freshness_window_seconds=freshness_window_seconds,
         payload={
             "total_lines": total,
             "error_count": error_count,
             "error_ratio": error_ratio,
             "error_categories": dict(sorted(categories.items())),
-            "first_error_timestamp": first_error_ts,
+            "first_error_timestamp": first_error_dt.isoformat() if first_error_dt is not None else None,
         },
     )
 
@@ -297,23 +353,37 @@ def collect_trace_evidence(
 def collect_change_evidence(
     service: str,
     *,
-    change_detected: bool,
-    change_type: str = "none",
+    change_detected: bool | None,
+    change_type: str | None = "none",
     from_version: str | None = None,
     to_version: str | None = None,
-    config_mismatch: bool = False,
+    config_mismatch: bool | None = False,
     changed_at: datetime | None = None,
     source_id: str = "change-ledger-collector",
     observed_at: datetime | None = None,
+    ingested_at: datetime | None = None,
     freshness_window_seconds: int = DEFAULT_FRESHNESS_SECONDS,
 ) -> OperationalEvidenceRecord:
-    """Record deployment or configuration change provenance."""
-    observed = (observed_at or datetime.now(UTC)).astimezone(UTC)
+    """Record deployment or configuration change provenance without turning missing flags into False."""
+    collected = (ingested_at or datetime.now(UTC)).astimezone(UTC)
+    observed = (observed_at or collected).astimezone(UTC)
+    if change_detected is None and config_mismatch is None:
+        return build_evidence_record(
+            source_kind="deployment_config_change",
+            target_service=service,
+            source_id=source_id,
+            observed_at=observed,
+            ingested_at=collected,
+            availability="UNAVAILABLE",
+            freshness_window_seconds=freshness_window_seconds,
+            payload={"reason": "MISSING_CHANGE_FLAGS"},
+        )
     return build_evidence_record(
         source_kind="deployment_config_change",
         target_service=service,
         source_id=source_id,
         observed_at=observed,
+        ingested_at=collected,
         target_version=to_version,
         freshness_window_seconds=freshness_window_seconds,
         payload={
@@ -351,34 +421,58 @@ def collect_dependency_evidence(
 def collect_resource_queue_evidence(
     service: str,
     *,
-    cpu_utilization: float = 0.0,
-    memory_utilization: float = 0.0,
-    pool_utilization: float = 0.0,
-    queue_depth: int = 0,
-    queue_wait_ms: float = 0.0,
+    cpu_utilization: float | None = None,
+    memory_utilization: float | None = None,
+    pool_utilization: float | None = None,
+    queue_depth: int | None = None,
+    queue_wait_ms: float | None = None,
     saturated: bool | None = None,
     source_id: str = "resource-queue-collector",
     observed_at: datetime | None = None,
+    ingested_at: datetime | None = None,
     freshness_window_seconds: int = DEFAULT_FRESHNESS_SECONDS,
 ) -> OperationalEvidenceRecord:
-    """Record bounded CPU/memory/pool/queue resource measurements."""
-    observed = (observed_at or datetime.now(UTC)).astimezone(UTC)
-    is_saturated = saturated if saturated is not None else (
-        cpu_utilization >= 0.85 or memory_utilization >= 0.85
-        or pool_utilization >= 0.85 or queue_depth >= 50 or queue_wait_ms >= 2000.0
+    """Record bounded CPU/memory/pool/queue resource measurements without fabricating zeroes."""
+    collected = (ingested_at or datetime.now(UTC)).astimezone(UTC)
+    observed = (observed_at or collected).astimezone(UTC)
+    measured = any(
+        v is not None
+        for v in (cpu_utilization, memory_utilization, pool_utilization, queue_depth, queue_wait_ms, saturated)
     )
+    if not measured:
+        return build_evidence_record(
+            source_kind="resource_queue_metrics",
+            target_service=service,
+            source_id=source_id,
+            observed_at=observed,
+            ingested_at=collected,
+            availability="UNAVAILABLE",
+            freshness_window_seconds=freshness_window_seconds,
+            payload={"reason": "NO_MEASUREMENTS"},
+        )
+    if saturated is not None:
+        is_saturated: bool | None = bool(saturated)
+    else:
+        is_saturated = any((
+            cpu_utilization is not None and cpu_utilization >= 0.85,
+            memory_utilization is not None and memory_utilization >= 0.85,
+            pool_utilization is not None and pool_utilization >= 0.85,
+            queue_depth is not None and queue_depth >= 50,
+            queue_wait_ms is not None and queue_wait_ms >= 2000.0,
+        ))
     return build_evidence_record(
         source_kind="resource_queue_metrics",
         target_service=service,
         source_id=source_id,
         observed_at=observed,
+        ingested_at=collected,
         freshness_window_seconds=freshness_window_seconds,
         payload={
-            "cpu_utilization": round(float(cpu_utilization), 4),
-            "memory_utilization": round(float(memory_utilization), 4),
-            "pool_utilization": round(float(pool_utilization), 4),
-            "queue_depth": int(queue_depth),
-            "queue_wait_ms": round(float(queue_wait_ms), 2),
-            "saturated": bool(is_saturated),
+            "cpu_utilization": round(float(cpu_utilization), 4) if cpu_utilization is not None else None,
+            "memory_utilization": round(float(memory_utilization), 4) if memory_utilization is not None else None,
+            "pool_utilization": round(float(pool_utilization), 4) if pool_utilization is not None else None,
+            "queue_depth": int(queue_depth) if queue_depth is not None else None,
+            "queue_wait_ms": round(float(queue_wait_ms), 2) if queue_wait_ms is not None else None,
+            "saturated": is_saturated,
         },
     )

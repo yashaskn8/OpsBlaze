@@ -2,12 +2,18 @@
 
 Design guarantees:
 - Every observation goes through `invoke_operational_probe` (allowlisted, budgeted, capability-gated,
-  redacted, SHA-256 hashed, persisted to PostgreSQL `Evidence` + `ProbeCall`, and replay-safe).
+  concurrency-bounded, redacted, SHA-256 hashed with metadata binding, persisted to PostgreSQL
+  `Evidence` + `ProbeCall`, and replay-safe).
+- Abandoned RESERVED probe leases are deterministically terminalized before continuing (R07).
 - Validated experience memory is retrieved solely through `backend.memory.lessons.retrieve_active_lessons`
-  (preserving tenant/incident consent epoch, verified latest outcome, expiry, and revocation checks).
-- Every persisted `Evidence` row is re-verified from PostgreSQL before entering `analyze_operational_evidence`.
-- Never creates an `IncidentPlan` for external execution and never authorizes external effects;
-  returns `"ABSTAINED"` so `IncidentWorkflow` projects `NEEDS_REVIEW` for human operator inspection.
+  and re-checked against consent before publication.
+- Every persisted `Evidence` row is integrity- and metadata-verified from PostgreSQL before entering
+  `analyze_operational_evidence`, preserving measured values and explicit UNKNOWN/None (R03, R10).
+- Authority (incident state, target registration/revision) is revalidated before publication (R06).
+- All 5 causal hypothesis roles survive persistence without collapsing INSUFFICIENT_EVIDENCE to REFUTED (R08).
+- Recommendations are published only on consistent, valid, non-abstained assessments (R09).
+- Never creates an `IncidentPlan` for external execution or calls any effect adapter; always returns
+  `"ABSTAINED"` so `IncidentWorkflow` projects `NEEDS_REVIEW` for human operator inspection.
 """
 
 from __future__ import annotations
@@ -32,11 +38,15 @@ from backend.investigator.evidence_model import (
     OperationalEvidenceRecord,
     build_evidence_record,
 )
-from backend.models import DecisionAssessment, Evidence, Incident
+from backend.models import DecisionAssessment, Evidence, HypothesisStep, Incident, ProbeCall
 from backend.probes.gateway import ProbeDenied
 from backend.probes.operational_gateway import (
+    BLOCKED_INCIDENT_STATES,
+    OPS_KIND,
     OPS_SOURCE_VERSION,
+    _target_hash,
     invoke_operational_probe,
+    recover_abandoned_reservations,
 )
 from backend.probes.operational_targets import (
     OperationalTargetConfig,
@@ -57,7 +67,6 @@ FIXED_OPS_PROBE_ORDER: tuple[str, ...] = (
     "ops.postgres",
 )
 
-# Maps validated allowlisted lesson rules to adaptive probe priority hints.
 # Memory hints only guide probe ordering; fresh evidence always decides outcomes.
 _LESSON_PROBE_HINTS: dict[str, tuple[str, ...]] = {
     "CHECK_VERSION": ("ops.config", "ops.dependencies"),
@@ -65,13 +74,40 @@ _LESSON_PROBE_HINTS: dict[str, tuple[str, ...]] = {
     "ESCALATE_UNCERTAIN": ("ops.dependencies",),
 }
 
+_ROLE_TO_STATUS: dict[str, str] = {
+    "ROOT_CAUSE": "SUPPORTED",
+    "CONTRIBUTING_FACTOR": "SUPPORTED",
+    "SYMPTOM": "CANDIDATE",
+    "REFUTED": "REFUTED",
+    "INSUFFICIENT_EVIDENCE": "INSUFFICIENT_EVIDENCE",
+}
+
+_HEALTH_STATE_FROM_CODE = {
+    "H": "HEALTHY",
+    "D": "DEGRADED",
+    "X": "UNREACHABLE",
+}
+
+
+def _from_ms(ms: object) -> datetime | None:
+    if type(ms) is not int or ms < 0:
+        return None
+    try:
+        return datetime.fromtimestamp(ms / 1000.0, tz=UTC)
+    except (OverflowError, OSError, ValueError):
+        return None
+
 
 def _evidence_rows_to_records(
     rows: list[Evidence],
     *,
-    now: datetime,
+    expected_revision: str | None = None,
 ) -> tuple[list[OperationalEvidenceRecord], list[str]]:
-    """Convert persisted PostgreSQL Evidence rows into verified OperationalEvidenceRecords."""
+    """Convert persisted PostgreSQL Evidence rows into verified OperationalEvidenceRecords.
+
+    Verifies SHA-256 digest and embedded `_m` provenance metadata (target hash, timestamps,
+    target configuration revision) without fabricating unmeasured fields.
+    """
     records: list[OperationalEvidenceRecord] = []
     corrupted_ids: list[str] = []
 
@@ -80,7 +116,6 @@ def _evidence_rows_to_records(
         if hashlib.sha256(row.redacted_excerpt.encode("utf-8")).hexdigest() != row.sha256:
             corrupted_ids.append(ev_id)
             continue
-        obs_at = utc(row.observed_at)
         try:
             body = json.loads(row.redacted_excerpt)
         except ValueError:
@@ -90,16 +125,34 @@ def _evidence_rows_to_records(
             corrupted_ids.append(ev_id)
             continue
 
+        obs_at = utc(row.observed_at)
+        col_at = utc(row.captured_at) if row.captured_at is not None else obs_at
+
+        meta = body.get("_m")
+        if row.source_version == OPS_SOURCE_VERSION:
+            if not isinstance(meta, dict):
+                corrupted_ids.append(ev_id)
+                continue
+            if meta.get("t") != _target_hash(row.target_id):
+                corrupted_ids.append(ev_id)
+                continue
+            meta_obs = _from_ms(meta.get("o"))
+            meta_col = _from_ms(meta.get("c"))
+            if meta_obs is None or meta_col is None:
+                corrupted_ids.append(ev_id)
+                continue
+            if abs((obs_at - meta_obs).total_seconds()) > 2.0:
+                corrupted_ids.append(ev_id)
+                continue
+            obs_at, col_at = meta_obs, meta_col
+            rev = meta.get("r")
+            if expected_revision is not None and isinstance(rev, str) and rev not in {expected_revision, "abandoned"}:
+                # Observation was collected under a different target config revision.
+                corrupted_ids.append(ev_id)
+                continue
+
         if row.validity != "VALID":
-            kind_map = {
-                "ops.health": "service_health",
-                "ops.dependencies": "service_dependencies",
-                "ops.postgres": "postgresql_observation",
-                "ops.config": "deployment_config_change",
-                "ops.resources": "resource_queue_metrics",
-                "ops.logs": "application_logs",
-            }
-            sk = kind_map.get(row.source)
+            sk = OPS_KIND.get(row.source)
             if sk is not None:
                 records.append(build_evidence_record(
                     evidence_id=ev_id,
@@ -108,8 +161,9 @@ def _evidence_rows_to_records(
                     source_id=row.source,
                     source_version=row.source_version,
                     observed_at=obs_at,
+                    ingested_at=col_at,
                     availability="UNAVAILABLE",
-                    payload={"status": "UNAVAILABLE"},
+                    payload={"status": "UNAVAILABLE", "why": str(body.get("why", "UNAVAILABLE"))[:32]},
                 ))
             continue
 
@@ -118,6 +172,42 @@ def _evidence_rows_to_records(
             for svc, info in sorted(body["services"].items()):
                 if not isinstance(info, dict):
                     continue
+                svc_obs = _from_ms(info.get("o")) or obs_at
+                code_s = info.get("s")
+                if code_s == "U":
+                    records.append(build_evidence_record(
+                        evidence_id=ev_id,
+                        source_kind="service_health",
+                        target_service=str(svc),
+                        source_id=row.source,
+                        source_version=row.source_version,
+                        observed_at=svc_obs,
+                        ingested_at=col_at,
+                        availability="UNAVAILABLE",
+                        payload={"reason": str(info.get("r", "UNKNOWN")), "status_code": info.get("c")},
+                    ))
+                    continue
+                if code_s in _HEALTH_STATE_FROM_CODE:
+                    health_state = _HEALTH_STATE_FROM_CODE[code_s]
+                    healthy_flag = health_state == "HEALTHY"
+                    status_code = info.get("c")
+                    latency = info.get("l")
+                    transport_err = info.get("x")
+                else:
+                    # Backward compatibility with legacy v1 rows without fabricating UNKNOWN as healthy.
+                    if "ok" not in info:
+                        records.append(build_evidence_record(
+                            evidence_id=ev_id, source_kind="service_health", target_service=str(svc),
+                            source_id=row.source, source_version=row.source_version,
+                            observed_at=svc_obs, ingested_at=col_at, availability="UNAVAILABLE",
+                            payload={"reason": "MISSING_HEALTH_STATE"},
+                        ))
+                        continue
+                    healthy_flag = bool(info["ok"])
+                    health_state = "HEALTHY" if healthy_flag else "DEGRADED"
+                    status_code = info.get("code")
+                    latency = None
+                    transport_err = info.get("err")
                 body_fields: dict[str, Any] = {}
                 if info.get("db"):
                     body_fields["database"] = info["db"]
@@ -131,12 +221,14 @@ def _evidence_rows_to_records(
                     target_service=str(svc),
                     source_id=row.source,
                     source_version=row.source_version,
-                    observed_at=obs_at,
+                    observed_at=svc_obs,
+                    ingested_at=col_at,
                     payload={
-                        "status_code": info.get("code"),
-                        "healthy": bool(info.get("ok")),
-                        "latency_ms": 0.0,
-                        "transport_error": info.get("err"),
+                        "status_code": status_code,
+                        "healthy": healthy_flag,
+                        "health_state": health_state,
+                        "latency_ms": float(latency) if isinstance(latency, (int, float)) else None,
+                        "transport_error": transport_err,
                         "body_fields": body_fields,
                     },
                 ))
@@ -148,10 +240,19 @@ def _evidence_rows_to_records(
                 source_id=row.source,
                 source_version=row.source_version,
                 observed_at=obs_at,
-                payload={"edges": body["edges"]},
+                ingested_at=col_at,
+                payload={"edges": body["edges"], "provenance": body.get("prov", "registry")},
             ))
         elif kind == "postgresql_observation":
             svc = str(body.get("service") or "postgres")
+            ok_flag = body.get("ok")
+            if not isinstance(ok_flag, bool):
+                corrupted_ids.append(ev_id)
+                continue
+            lw = body.get("lw") if "lw" in body else body.get("lock_wait")
+            ug = body.get("ug") if "ug" in body else body.get("ungranted")
+            mw = body.get("mw") if "mw" in body else body.get("max_wait_s")
+            cu = body.get("cu") if "cu" in body else body.get("util")
             records.append(build_evidence_record(
                 evidence_id=ev_id,
                 source_kind="postgresql_observation",
@@ -159,17 +260,24 @@ def _evidence_rows_to_records(
                 source_id=row.source,
                 source_version=row.source_version,
                 observed_at=obs_at,
+                ingested_at=col_at,
                 payload={
                     "reachable": True,
-                    "contended": not bool(body.get("ok", True)),
-                    "lock_waiting_queries": int(body.get("lock_wait", 0)),
-                    "ungranted_locks": int(body.get("ungranted", 0)),
-                    "max_lock_wait_seconds": float(body.get("max_wait_s", 0.0)),
-                    "connection_utilization": float(body.get("util", 0.0)),
+                    "contended": not ok_flag,
+                    "lock_waiting_queries": int(lw) if isinstance(lw, int) else 0,
+                    "ungranted_locks": int(ug) if isinstance(ug, int) else 0,
+                    "max_lock_wait_seconds": float(mw) if isinstance(mw, (int, float)) else 0.0,
+                    "connection_utilization": float(cu) if isinstance(cu, (int, float)) else None,
+                    "stats_scope": body.get("sc"),
                 },
             ))
         elif kind == "deployment_config_change":
             svc = str(body.get("service") or row.target_id)
+            changed = body.get("changed")
+            mismatch = body.get("mismatch")
+            if not isinstance(changed, bool) or not isinstance(mismatch, bool):
+                corrupted_ids.append(ev_id)
+                continue
             records.append(build_evidence_record(
                 evidence_id=ev_id,
                 source_kind="deployment_config_change",
@@ -177,17 +285,24 @@ def _evidence_rows_to_records(
                 source_id=row.source,
                 source_version=row.source_version,
                 observed_at=obs_at,
+                ingested_at=col_at,
                 payload={
-                    "change_detected": bool(body.get("changed", False)),
-                    "change_type": "config",
+                    "change_detected": changed,
+                    "change_type": body.get("ct"),
                     "from_version": body.get("from"),
                     "to_version": body.get("to"),
-                    "config_mismatch": bool(body.get("mismatch", False)),
-                    "changed_at": obs_at.isoformat() if body.get("changed") else None,
+                    "config_mismatch": mismatch,
+                    "changed_at": body.get("ca"),
                 },
             ))
         elif kind == "resource_queue_metrics":
             svc = str(body.get("service") or row.target_id)
+            sat = body.get("sat")
+            if not isinstance(sat, bool):
+                corrupted_ids.append(ev_id)
+                continue
+            qd = body.get("qd") if "qd" in body else body.get("qdepth")
+            qw = body.get("qw") if "qw" in body else body.get("qwait_ms")
             records.append(build_evidence_record(
                 evidence_id=ev_id,
                 source_kind="resource_queue_metrics",
@@ -195,13 +310,14 @@ def _evidence_rows_to_records(
                 source_id=row.source,
                 source_version=row.source_version,
                 observed_at=obs_at,
+                ingested_at=col_at,
                 payload={
-                    "cpu_utilization": 0.0,
-                    "memory_utilization": 0.0,
-                    "pool_utilization": float(body.get("pool", 0.0)),
-                    "queue_depth": int(body.get("qdepth", 0)),
-                    "queue_wait_ms": float(body.get("qwait_ms", 0.0)),
-                    "saturated": bool(body.get("sat", False)),
+                    "cpu_utilization": float(body["cpu"]) if isinstance(body.get("cpu"), (int, float)) else None,
+                    "memory_utilization": float(body["mem"]) if isinstance(body.get("mem"), (int, float)) else None,
+                    "pool_utilization": float(body["pool"]) if isinstance(body.get("pool"), (int, float)) else None,
+                    "queue_depth": int(qd) if isinstance(qd, int) else None,
+                    "queue_wait_ms": float(qw) if isinstance(qw, (int, float)) else None,
+                    "saturated": sat,
                 },
             ))
         elif kind == "application_logs":
@@ -213,32 +329,46 @@ def _evidence_rows_to_records(
                 source_id=row.source,
                 source_version=row.source_version,
                 observed_at=obs_at,
+                ingested_at=col_at,
                 payload={
                     "total_lines": int(body.get("total", 0)),
                     "error_count": int(body.get("errors", 0)),
                     "error_ratio": float(body.get("ratio", 0.0)),
                     "error_categories": dict(body.get("cats") or {}),
-                    "first_error_timestamp": None,
+                    "first_error_timestamp": body.get("ft"),
                 },
             ))
     return records, corrupted_ids
 
 
-def _report_to_workbench_hypotheses(report: InvestigationReport) -> list[dict[str, Any]]:
-    """Translate InvestigationReport into bounded HypothesisStep.competing_hypotheses JSON."""
-    recs_by_key = {
-        (rec.target_service, rec.fault_class): {
-            "target_service": rec.target_service,
-            "fault_class": rec.fault_class,
-            "action_objective": rec.action_objective,
-            "supporting_evidence_ids": list(rec.supporting_evidence_ids),
-            "required_authorization": rec.required_authorization,
-            "rollback_plan": rec.rollback_plan,
-            "postcondition_checks": list(rec.postcondition_checks),
-            "auto_execute": False,
+def _report_to_workbench_hypotheses(
+    report: InvestigationReport,
+    *,
+    target_id: str,
+    allow_recommendations: bool,
+) -> list[dict[str, Any]]:
+    """Translate InvestigationReport into bounded HypothesisStep.competing_hypotheses JSON.
+
+    Preserves all 5 roles faithfully (never maps INSUFFICIENT_EVIDENCE to REFUTED) and only
+    attaches recommendations when `allow_recommendations` is True.
+    """
+    recs_by_key = (
+        {
+            (rec.target_service, rec.fault_class): {
+                "target_service": rec.target_service,
+                "fault_class": rec.fault_class,
+                "action_objective": rec.action_objective,
+                "supporting_evidence_ids": list(rec.supporting_evidence_ids),
+                "required_authorization": rec.required_authorization,
+                "rollback_plan": rec.rollback_plan,
+                "postcondition_checks": list(rec.postcondition_checks),
+                "auto_execute": False,
+            }
+            for rec in report.recommendations
         }
-        for rec in report.recommendations
-    }
+        if allow_recommendations
+        else {}
+    )
     out: list[dict[str, Any]] = []
     seen_causes: set[tuple[str, str]] = set()
     for hyp in report.hypotheses:
@@ -246,22 +376,35 @@ def _report_to_workbench_hypotheses(report: InvestigationReport) -> list[dict[st
         if key in seen_causes:
             continue
         seen_causes.add(key)
-        status = (
-            "SUPPORTED" if hyp.role in {"ROOT_CAUSE", "CONTRIBUTING_FACTOR"}
-            else ("CANDIDATE" if hyp.role == "SYMPTOM" else "REFUTED")
-        )
+        role = hyp.role
+        if not allow_recommendations and report.decision == "ABSTAIN" and role == "ROOT_CAUSE":
+            role = "INSUFFICIENT_EVIDENCE"
+        status = _ROLE_TO_STATUS.get(role, "INSUFFICIENT_EVIDENCE")
         entry: dict[str, Any] = {
             "cause": hyp.fault_class,
             "service": hyp.service,
-            "role": hyp.role,
+            "role": role,
             "status": status,
             "supporting_evidence_ids": list(hyp.supporting_evidence_ids),
             "counter_evidence_ids": list(hyp.contradictory_evidence_ids),
             "score": int(min(100, round(hyp.ordinal_score * 10))),
         }
-        if key in recs_by_key:
+        if key in recs_by_key and role == "ROOT_CAUSE":
             entry["recommendation"] = recs_by_key[key]
         out.append(entry)
+
+    if not allow_recommendations and report.decision == "ABSTAIN" and not any(
+        h["role"] == "INSUFFICIENT_EVIDENCE" for h in out
+    ):
+        out.append({
+            "cause": "unknown_degradation",
+            "service": target_id,
+            "role": "INSUFFICIENT_EVIDENCE",
+            "status": "INSUFFICIENT_EVIDENCE",
+            "supporting_evidence_ids": [],
+            "counter_evidence_ids": [],
+            "score": 0,
+        })
     return out
 
 
@@ -272,8 +415,6 @@ def _select_adaptive_queue(
 ) -> list[str]:
     """Choose highest-information read-only operational probes from health clues + validated memory."""
     queue: list[str] = []
-
-    # 1. Inspect fresh health clues first.
     try:
         parsed = json.loads(health_excerpt)
     except ValueError:
@@ -294,7 +435,7 @@ def _select_adaptive_queue(
                 has_cfg_hint = True
             if "queue" in err_s or "overload" in err_s or "pool" in err_s:
                 has_res_hint = True
-            if info.get("err") or str(info.get("dep", "")).lower() in {"unavailable", "down", "error"}:
+            if info.get("x") or info.get("s") == "X" or str(info.get("dep", "")).lower() in {"unavailable", "down", "error"}:
                 has_dep_hint = True
 
     if has_cfg_hint and target_cfg.config_endpoint:
@@ -306,18 +447,15 @@ def _select_adaptive_queue(
     if has_dep_hint and target_cfg.dependencies:
         queue.append("ops.dependencies")
 
-    # 2. Apply validated, consent-checked memory hints for probe prioritization (never overrides fresh evidence).
     for rule in lesson_rules:
         for probe_id in _LESSON_PROBE_HINTS.get(rule, ()):
             if probe_id not in queue:
                 queue.append(probe_id)
 
-    # 3. Structural fallback order (cheap dependency/config before heavier DB/resource/logs).
     for probe_id in ("ops.dependencies", "ops.postgres", "ops.config", "ops.resources", "ops.logs"):
         if probe_id not in queue:
             queue.append(probe_id)
 
-    # Filter to probes actually configured on this authorized target.
     available: list[str] = []
     for p in queue:
         if p == "ops.dependencies" and target_cfg.dependencies:
@@ -387,13 +525,26 @@ async def inspect_operational_incident(
     if strategy == "FIXED_RUNBOOK":
         allow_memory = False
 
+    # R07: Deterministic recovery of any abandoned RESERVED probe leases before continuing.
+    await recover_abandoned_reservations(sessions, tenant_id, incident_id)
+
     async with sessions() as session:
         incident = await session.scalar(
             select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
         )
         if incident is None:
             return "ABSTAINED"
+        # R06 / R07: If cancelled/closed OR already published a terminal investigation step,
+        # never issue new probes or publish duplicate authoritative results.
+        existing_step = await session.scalar(
+            select(HypothesisStep.id).where(HypothesisStep.incident_id == incident_id).limit(1)
+        )
+        if existing_step is not None or incident.status_projection in BLOCKED_INCIDENT_STATES:
+            return "ABSTAINED"
         target_id = incident.target_id
+        existing_calls = list((await session.scalars(
+            select(ProbeCall).where(ProbeCall.incident_id == incident_id).order_by(ProbeCall.step_no)
+        )).all())
         lesson_ids: list[str] = []
         lesson_rules: list[str] = []
         memory_mode = "NO_MEMORY_CONTROL"
@@ -409,33 +560,65 @@ async def inspect_operational_incident(
     if target_cfg is None:
         async with sessions() as session:
             async with session.begin():
-                await _record_operational_assessment(
-                    session, tenant_id, incident_id, 1, [], "TOOL_UNAVAILABLE",
+                inc_check = await session.scalar(
+                    select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
                 )
+                if inc_check is not None and inc_check.status_projection not in BLOCKED_INCIDENT_STATES:
+                    await _record_operational_assessment(
+                        session, tenant_id, incident_id, 1, [], "TOOL_UNAVAILABLE",
+                    )
         return "ABSTAINED"
 
-    # Build probe plan under durable budget.
     collected_evidence_ids: list[str] = []
     last_probe_id = "ops.health"
     step_no = 0
     probe_denied = False
+    target_changed = False
+    health_res = None
 
-    # Step 1: Always probe ops.health first through governed operational gateway.
-    try:
-        step_no = 1
-        health_res = await invoke_operational_probe(
-            sessions, tenant_id, incident_id, 1, "ops.health", target_cfg,
-        )
-    except ProbeDenied:
-        probe_denied = True
-        health_res = None
+    # Replay any already-recorded steps deterministically (R07) before issuing new probes.
+    already_probed: set[str] = set()
+    for call in existing_calls:
+        try:
+            res = await invoke_operational_probe(
+                sessions, tenant_id, incident_id, call.step_no, call.catalog_id, target_cfg,
+            )
+        except ProbeDenied as exc:
+            if "registration changed" in str(exc):
+                target_changed = True
+            else:
+                probe_denied = True
+            break
+        step_no = call.step_no
+        last_probe_id = call.catalog_id
+        already_probed.add(call.catalog_id)
+        if call.catalog_id == "ops.health":
+            health_res = res
+        if res.evidence_id is not None:
+            collected_evidence_ids.append(str(res.evidence_id))
+        if res.outcome == "DENIED":
+            probe_denied = True
+            break
 
-    if health_res is not None and health_res.evidence_id is not None:
-        collected_evidence_ids.append(str(health_res.evidence_id))
-    if health_res is not None and health_res.outcome == "DENIED":
-        probe_denied = True
+    # Step 1: Always probe ops.health first if not already recorded.
+    if not probe_denied and not target_changed and step_no == 0:
+        try:
+            step_no = 1
+            health_res = await invoke_operational_probe(
+                sessions, tenant_id, incident_id, 1, "ops.health", target_cfg,
+            )
+            already_probed.add("ops.health")
+        except ProbeDenied as exc:
+            if "registration changed" in str(exc):
+                target_changed = True
+            else:
+                probe_denied = True
+            health_res = None
+        if health_res is not None and health_res.evidence_id is not None:
+            collected_evidence_ids.append(str(health_res.evidence_id))
+        if health_res is not None and health_res.outcome == "DENIED":
+            probe_denied = True
 
-    # Evaluate interim health observation from persisted DB rows to decide adaptive early stop.
     async def _evaluate_persisted() -> tuple[InvestigationReport, list[str]]:
         now_utc = datetime.now(UTC)
         async with sessions() as session:
@@ -444,31 +627,42 @@ async def inspect_operational_incident(
                     select(Evidence).where(
                         Evidence.tenant_id == tenant_id,
                         Evidence.incident_id == incident_id,
-                        Evidence.source_version == OPS_SOURCE_VERSION,
+                        Evidence.source_version.in_((OPS_SOURCE_VERSION, "ops-collector-v1")),
                     ).order_by(Evidence.captured_at, Evidence.id)
                 )).all()
             )
-        recs, corrupted = _evidence_rows_to_records(ev_rows, now=now_utc)
+        recs, corrupted = _evidence_rows_to_records(ev_rows, expected_revision=target_cfg.revision)
         rep = analyze_operational_evidence(recs, now=now_utc, onset_time=now_utc)
         return rep, corrupted
 
-    if not probe_denied and health_res is not None and health_res.outcome == "OK":
+    if not probe_denied and not target_changed and health_res is not None and health_res.outcome == "OK":
         interim_report, _ = await _evaluate_persisted()
         healthy_early_stop = (
             strategy != "FIXED_RUNBOOK"
             and interim_report.decision == "NO_FAULT_CONFIRMED"
             and interim_report.evidence_summary["stale"] == 0
+            and interim_report.evidence_summary["unavailable"] == 0
         )
         stale_early_stop = (
             strategy != "FIXED_RUNBOOK"
             and "ALL_EVIDENCE_STALE" in interim_report.abstention_reasons
         )
+        already_sufficient = (
+            strategy != "FIXED_RUNBOOK"
+            and step_no >= 2
+            and interim_report.decision == "RECOMMEND_RECOVERY"
+            and (not target_cfg.dependencies or bool(interim_report.dependency_edges))
+            and all(rc["ordinal_score"] >= 4.5 for rc in interim_report.root_causes)
+        )
 
-        if not healthy_early_stop and not stale_early_stop:
+        if not healthy_early_stop and not stale_early_stop and not already_sufficient:
             if strategy == "FIXED_RUNBOOK":
-                next_probes = [p for p in FIXED_OPS_PROBE_ORDER if p != "ops.health"]
+                next_probes = [p for p in FIXED_OPS_PROBE_ORDER if p not in already_probed]
             else:
-                next_probes = _select_adaptive_queue(health_res.excerpt, target_cfg, lesson_rules)
+                next_probes = [
+                    p for p in _select_adaptive_queue(health_res.excerpt, target_cfg, lesson_rules)
+                    if p not in already_probed
+                ]
 
             for probe_id in next_probes:
                 if step_no >= max_probes:
@@ -478,10 +672,17 @@ async def inspect_operational_incident(
                     res = await invoke_operational_probe(
                         sessions, tenant_id, incident_id, next_step, probe_id, target_cfg,
                     )
-                except ProbeDenied:
+                except ProbeDenied as exc:
+                    if "registration changed" in str(exc):
+                        target_changed = True
+                    elif "no longer investigable" in str(exc):
+                        return "ABSTAINED"
+                    else:
+                        probe_denied = True
                     break
                 step_no = next_step
                 last_probe_id = probe_id
+                already_probed.add(probe_id)
                 if res.evidence_id is not None:
                     collected_evidence_ids.append(str(res.evidence_id))
                 if res.outcome == "DENIED":
@@ -491,7 +692,7 @@ async def inspect_operational_incident(
                     cur_report, _ = await _evaluate_persisted()
                     deps_done = (
                         not target_cfg.dependencies
-                        or any(p == "ops.dependencies" for p in (probe_id,))
+                        or probe_id == "ops.dependencies"
                         or bool(cur_report.dependency_edges)
                     )
                     if (
@@ -504,9 +705,16 @@ async def inspect_operational_incident(
 
     final_report, corrupted = await _evaluate_persisted()
     elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
-    hypotheses_json = _report_to_workbench_hypotheses(final_report)
 
-    if corrupted:
+    # R06: Re-verify target registration & consent right before publishing authoritative results.
+    current_target = get_operational_target(tenant_id, target_id)
+    if current_target is None or current_target.revision != target_cfg.revision:
+        target_changed = True
+
+    if target_changed:
+        assessment_reason = "TARGET_CONFIG_CHANGED"
+        step_decision = "ABSTAINED_TARGET_CHANGED"
+    elif corrupted:
         assessment_reason = "HASH_MISMATCH"
         step_decision = "ABSTAINED_CORRUPTED"
     elif probe_denied:
@@ -525,14 +733,38 @@ async def inspect_operational_incident(
         assessment_reason = "INSUFFICIENT_EVIDENCE"
         step_decision = "ABSTAINED_INSUFFICIENT_EVIDENCE"
 
-    cause_scores = {
-        rc["fault_class"]: int(min(100, round(rc["ordinal_score"] * 10)))
-        for rc in final_report.root_causes
-    }
+    # R09: Recommendations are strictly tied to a consistent, valid, non-abstained assessment.
+    allow_recommendations = assessment_reason == "READ_ONLY_RECOMMENDATION"
+    hypotheses_json = _report_to_workbench_hypotheses(
+        final_report, target_id=target_id, allow_recommendations=allow_recommendations,
+    )
+    cause_scores = (
+        {
+            rc["fault_class"]: int(min(100, round(rc["ordinal_score"] * 10)))
+            for rc in final_report.root_causes
+        }
+        if allow_recommendations
+        else {}
+    )
     final_step_no = max(1, step_no)
 
     async with sessions() as session:
         async with session.begin():
+            inc_row = await session.scalar(
+                select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
+            )
+            # R06: Cancelled or already-closed incidents cannot acquire new authoritative results.
+            if inc_row is None or inc_row.status_projection in BLOCKED_INCIDENT_STATES:
+                return "ABSTAINED"
+            # Re-verify lesson consent before recording ContextManifest.
+            if lesson_ids:
+                from backend.memory.lessons import retrieve_active_lessons
+
+                still_active = {str(item.id) for item in await retrieve_active_lessons(session, tenant_id, target_id, limit=4)}
+                lesson_ids = [lid for lid in lesson_ids if lid in still_active]
+                if not lesson_ids:
+                    memory_mode = "NO_MEMORY"
+
             assessment = await _record_operational_assessment(
                 session, tenant_id, incident_id, final_step_no, collected_evidence_ids, assessment_reason,
             )

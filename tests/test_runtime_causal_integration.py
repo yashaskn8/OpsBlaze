@@ -107,6 +107,7 @@ def _write_registry(tmp_path: Path, tenant_id: str, target_id: str, port: int) -
             "tenant_id": tenant_id,
             "target_id": target_id,
             "service_archetype": "edge-gateway",
+            "services": ["orders"],
             "health_endpoints": {
                 "gateway": f"http://127.0.0.1:{port}/health/gateway",
                 "payments": f"http://127.0.0.1:{port}/health/payments",

@@ -3,7 +3,7 @@
   "p2_08_gate_status": "BLOCKED",
   "human_listening_acceptance": "MANUAL PENDING",
   "automated_at_checks_passed": true,
-  "captured_at_utc": "2026-12-08T10:02:06.626Z",
+  "captured_at_utc": "2026-12-08T11:13:07.776Z",
   "host_screen_reader_inventory": {
     "os": "win32",
     "windows_narrator_exe_present": true,

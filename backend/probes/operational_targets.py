@@ -1,24 +1,43 @@
 """Server-owned registry of authorized read-only operational observation targets.
 
 Never accepts URLs or endpoints from HTTP incident payloads, models, or untrusted input.
-Loaded strictly from `OPSBLAZE_OPERATIONAL_TARGETS_FILE` (bounded <= 64 KiB JSON).
+Loaded strictly from `OPSBLAZE_OPERATIONAL_TARGETS_FILE` (<= 64 KiB JSON). The whole file is
+rejected (fail closed) on any schema violation; nothing is silently normalized or truncated.
+Each target carries a `revision` digest so evidence can be bound to the exact configuration
+that produced it.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import logging
 import os
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlparse
 
 from backend.settings import get_settings
 
 MAX_REGISTRY_BYTES = 64 * 1024
+MAX_TARGETS = 64
+MAX_HEALTH_SERVICES = 8
+MAX_DEPENDENCY_EDGES = 32
+MAX_DECLARED_SERVICES = 16
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+_SERVICE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+_DSN_ENV_RE = re.compile(r"^OPSBLAZE_OPS_PG_[A-Z0-9_]{1,40}$")
+_ENTRY_KEYS = frozenset({
+    "tenant_id", "target_id", "service_archetype", "services", "health_endpoints", "dependencies",
+    "postgres_service", "postgres_database", "postgres_dsn_env", "postgres_control_plane",
+    "config_endpoint", "resources_endpoint", "logs_endpoint",
+})
 
-_CACHE_KEY: tuple[str, int] | None = None
+_log = logging.getLogger(__name__)
+_CACHE_KEY: tuple[str, int, int] | None = None
 _CACHE_TARGETS: dict[tuple[str, str], OperationalTargetConfig] = {}
+_LAST_ERROR: str | None = None
 
 
 @dataclass(frozen=True)
@@ -29,12 +48,17 @@ class OperationalTargetConfig:
     health_endpoints: dict[str, str]
     dependencies: tuple[tuple[str, str], ...]
     postgres_service: str | None = None
+    postgres_database: str | None = None
+    postgres_dsn_env: str | None = None
+    postgres_control_plane: bool = False
     config_endpoint: str | None = None
     resources_endpoint: str | None = None
     logs_endpoint: str | None = None
+    services: tuple[str, ...] = field(default_factory=tuple)
+    revision: str = ""
 
 
-def _validate_endpoint_url(url: str, *, environment: str) -> str:
+def _validate_endpoint_url(url: object, *, environment: str) -> str:
     if not isinstance(url, str) or not 1 <= len(url) <= 512:
         raise ValueError("operational target endpoint URL out of bounds")
     parsed = urlparse(url)
@@ -51,57 +75,107 @@ def _validate_endpoint_url(url: str, *, environment: str) -> str:
     return url
 
 
+def _service_name(value: object) -> str:
+    if not isinstance(value, str) or not _SERVICE_RE.match(value):
+        raise ValueError("invalid service name in operational target registry")
+    return value
+
+
+def _optional_endpoint(entry: dict, key: str, environment: str) -> str | None:
+    if entry.get(key) is None:
+        return None
+    return _validate_endpoint_url(entry[key], environment=environment)
+
+
+def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
+    if not isinstance(entry, dict):
+        raise ValueError("invalid operational target entry")
+    unknown = set(entry) - _ENTRY_KEYS
+    if unknown:
+        raise ValueError(f"unknown operational target field(s): {sorted(unknown)}")
+    tenant_id, target_id = entry.get("tenant_id"), entry.get("target_id")
+    if (
+        not isinstance(tenant_id, str) or not 1 <= len(tenant_id) <= 64 or tenant_id != tenant_id.strip()
+        or not isinstance(target_id, str) or not 1 <= len(target_id) <= 256 or target_id != target_id.strip()
+    ):
+        raise ValueError("invalid tenant_id or target_id in operational target registry")
+    archetype = entry.get("service_archetype", "generic")
+    if not isinstance(archetype, str) or not 1 <= len(archetype) <= 64:
+        raise ValueError("invalid service_archetype")
+    raw_health = entry.get("health_endpoints")
+    if not isinstance(raw_health, dict) or not 1 <= len(raw_health) <= MAX_HEALTH_SERVICES:
+        raise ValueError(f"operational target requires 1..{MAX_HEALTH_SERVICES} health_endpoints")
+    health = {
+        _service_name(svc): _validate_endpoint_url(url, environment=environment)
+        for svc, url in raw_health.items()
+    }
+    declared = {_service_name(s) for s in entry.get("services", [])} if isinstance(entry.get("services", []), list) else None
+    if declared is None or len(declared) > MAX_DECLARED_SERVICES:
+        raise ValueError("services must be a bounded list")
+    pg_service = entry.get("postgres_service")
+    pg_db = entry.get("postgres_database")
+    pg_env = entry.get("postgres_dsn_env")
+    pg_control = entry.get("postgres_control_plane", False)
+    if not isinstance(pg_control, bool):
+        raise ValueError("postgres_control_plane must be boolean")
+    if pg_service is not None:
+        _service_name(pg_service)
+        if not isinstance(pg_db, str) or not 1 <= len(pg_db) <= 63:
+            raise ValueError("postgres_service requires postgres_database")
+        if (pg_env is None) == (not pg_control):
+            raise ValueError("postgres target requires exactly one of postgres_dsn_env or postgres_control_plane=true")
+        if pg_env is not None and not (isinstance(pg_env, str) and _DSN_ENV_RE.match(pg_env)):
+            raise ValueError("postgres_dsn_env must be an OPSBLAZE_OPS_PG_* variable name")
+        declared.add(pg_service)
+    elif pg_db is not None or pg_env is not None or pg_control:
+        raise ValueError("postgres settings require postgres_service")
+    declared |= set(health)
+    raw_deps = entry.get("dependencies", [])
+    if not isinstance(raw_deps, list) or len(raw_deps) > MAX_DEPENDENCY_EDGES:
+        raise ValueError("dependencies must be a bounded list")
+    deps: set[tuple[str, str]] = set()
+    for edge in raw_deps:
+        if not isinstance(edge, list) or len(edge) != 2:
+            raise ValueError("dependency edge must be [caller, dependency]")
+        a, b = _service_name(edge[0]), _service_name(edge[1])
+        if a == b or a not in declared or b not in declared:
+            raise ValueError("dependency edge must join two distinct declared services")
+        deps.add((a, b))
+    cfg_ep = _optional_endpoint(entry, "config_endpoint", environment)
+    res_ep = _optional_endpoint(entry, "resources_endpoint", environment)
+    log_ep = _optional_endpoint(entry, "logs_endpoint", environment)
+    canonical = json.dumps(entry, sort_keys=True, separators=(",", ":"))
+    return OperationalTargetConfig(
+        tenant_id=tenant_id, target_id=target_id, service_archetype=archetype,
+        health_endpoints=health, dependencies=tuple(sorted(deps)),
+        postgres_service=pg_service, postgres_database=pg_db, postgres_dsn_env=pg_env,
+        postgres_control_plane=pg_control, config_endpoint=cfg_ep, resources_endpoint=res_ep,
+        logs_endpoint=log_ep, services=tuple(sorted(declared)),
+        revision=hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12],
+    )
+
+
 def _parse_registry(raw: bytes, *, environment: str) -> dict[tuple[str, str], OperationalTargetConfig]:
     if len(raw) > MAX_REGISTRY_BYTES:
         raise ValueError("operational target registry exceeds 64 KiB")
     doc = json.loads(raw.decode("utf-8"))
-    if not isinstance(doc, dict) or not isinstance(doc.get("targets"), list):
-        raise ValueError("operational target registry must contain a targets list")
+    if not isinstance(doc, dict) or set(doc) - {"targets"} or not isinstance(doc.get("targets"), list):
+        raise ValueError("operational target registry must contain only a targets list")
+    if len(doc["targets"]) > MAX_TARGETS:
+        raise ValueError(f"operational target registry exceeds {MAX_TARGETS} targets")
     parsed: dict[tuple[str, str], OperationalTargetConfig] = {}
-    for entry in doc["targets"][:64]:
-        if not isinstance(entry, dict):
-            raise ValueError("invalid operational target entry")
-        tenant_id = str(entry.get("tenant_id", "")).strip()
-        target_id = str(entry.get("target_id", "")).strip()
-        archetype = str(entry.get("service_archetype", "generic")).strip()[:64] or "generic"
-        if not tenant_id or not target_id or len(tenant_id) > 64 or len(target_id) > 256:
-            raise ValueError("invalid tenant_id or target_id in operational target registry")
-        raw_health = entry.get("health_endpoints") or {}
-        if not isinstance(raw_health, dict) or not raw_health:
-            raise ValueError("operational target requires at least one health_endpoint")
-        health_endpoints = {
-            str(svc).strip()[:128]: _validate_endpoint_url(str(u), environment=environment)
-            for svc, u in raw_health.items()
-            if str(svc).strip()
-        }
-        raw_deps = entry.get("dependencies") or []
-        deps: list[tuple[str, str]] = []
-        for edge in raw_deps:
-            if isinstance(edge, (list, tuple)) and len(edge) == 2:
-                a, b = str(edge[0]).strip(), str(edge[1]).strip()
-                if a and b and a != b:
-                    deps.append((a, b))
-        pg_svc = str(entry["postgres_service"]).strip()[:128] if entry.get("postgres_service") else None
-        cfg_ep = _validate_endpoint_url(str(entry["config_endpoint"]), environment=environment) if entry.get("config_endpoint") else None
-        res_ep = _validate_endpoint_url(str(entry["resources_endpoint"]), environment=environment) if entry.get("resources_endpoint") else None
-        log_ep = _validate_endpoint_url(str(entry["logs_endpoint"]), environment=environment) if entry.get("logs_endpoint") else None
-        parsed[(tenant_id, target_id)] = OperationalTargetConfig(
-            tenant_id=tenant_id,
-            target_id=target_id,
-            service_archetype=archetype,
-            health_endpoints=health_endpoints,
-            dependencies=tuple(sorted(set(deps))),
-            postgres_service=pg_svc,
-            config_endpoint=cfg_ep,
-            resources_endpoint=res_ep,
-            logs_endpoint=log_ep,
-        )
+    for entry in doc["targets"]:
+        cfg = _parse_entry(entry, environment)
+        key = (cfg.tenant_id, cfg.target_id)
+        if key in parsed:
+            raise ValueError("duplicate operational target identity")
+        parsed[key] = cfg
     return parsed
 
 
 def get_operational_target(tenant_id: str, target_id: str) -> OperationalTargetConfig | None:
     """Return the server-configured read-only operational target for (tenant_id, target_id), or None."""
-    global _CACHE_KEY, _CACHE_TARGETS
+    global _CACHE_KEY, _CACHE_TARGETS, _LAST_ERROR
     reg_path_str = os.environ.get("OPSBLAZE_OPERATIONAL_TARGETS_FILE", "").strip()
     if not reg_path_str:
         return None
@@ -109,19 +183,30 @@ def get_operational_target(tenant_id: str, target_id: str) -> OperationalTargetC
     try:
         st = path.stat()
     except OSError:
+        _CACHE_KEY, _CACHE_TARGETS = None, {}
         return None
-    key = (str(path.resolve()), st.st_mtime_ns)
+    key = (str(path.resolve()), st.st_mtime_ns, st.st_size)
     if _CACHE_KEY != key:
         try:
-            raw = path.read_bytes()
-            _CACHE_TARGETS = _parse_registry(raw, environment=get_settings().environment)
-            _CACHE_KEY = key
-        except (OSError, ValueError, json.JSONDecodeError):
-            return None
+            if os.name == "posix" and st.st_mode & 0o022:
+                raise ValueError("operational target registry must not be group- or world-writable")
+            _CACHE_TARGETS = _parse_registry(path.read_bytes(), environment=get_settings().environment)
+            _LAST_ERROR = None
+        except (OSError, ValueError) as exc:
+            _CACHE_TARGETS = {}
+            _LAST_ERROR = f"{type(exc).__name__}: {exc}"[:200]
+            _log.warning("operational target registry rejected: %s", _LAST_ERROR)
+        _CACHE_KEY = key
     return _CACHE_TARGETS.get((tenant_id, target_id))
 
 
+def operational_registry_error() -> str | None:
+    """Last registry rejection reason (never contains endpoint URLs or credentials)."""
+    return _LAST_ERROR
+
+
 def clear_operational_target_cache() -> None:
-    global _CACHE_KEY, _CACHE_TARGETS
+    global _CACHE_KEY, _CACHE_TARGETS, _LAST_ERROR
     _CACHE_KEY = None
     _CACHE_TARGETS = {}
+    _LAST_ERROR = None

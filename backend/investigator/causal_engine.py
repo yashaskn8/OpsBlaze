@@ -241,7 +241,11 @@ def _infer_service_fault_signals(
 
     for rec in by_kind.get("service_health", []):
         p = rec.payload
-        if p.get("healthy") is True and p.get("status_code") == 200:
+        health_state = p.get("health_state")
+        if health_state == "UNKNOWN" or (p.get("healthy") is None and not p.get("transport_error")):
+            # Ambiguous health observation: never classify as healthy or fabricated failure.
+            continue
+        if p.get("healthy") is True and p.get("status_code") == 200 and health_state in (None, "HEALTHY"):
             healthy_ids.append(rec.evidence_id)
             fault_counter["dependency_unavailable"].append(rec.evidence_id)
             fault_counter["application_failure"].append(rec.evidence_id)
@@ -311,7 +315,7 @@ def _infer_service_fault_signals(
             fault_support["database_contention"].append(rec.evidence_id)
             wait_bonus = min(2.0, float(p.get("max_lock_wait_seconds", 0.0)) * 0.5)
             fault_strength["database_contention"] += 5.0 + wait_bonus
-        else:
+        elif p.get("reachable") is True and p.get("contended") is False:
             healthy_ids.append(rec.evidence_id)
             fault_counter["database_contention"].append(rec.evidence_id)
 
@@ -330,7 +334,7 @@ def _infer_service_fault_signals(
                 # Temporal precedence alone is NOT causation; it adds modest support only when corroborated.
                 fault_support["configuration_mismatch"].append(rec.evidence_id)
                 fault_strength["configuration_mismatch"] += 1.5
-        else:
+        elif p.get("config_mismatch") is False and p.get("change_detected") is False:
             fault_counter["configuration_mismatch"].append(rec.evidence_id)
 
     for rec in by_kind.get("resource_queue_metrics", []):
@@ -338,13 +342,14 @@ def _infer_service_fault_signals(
         if p.get("saturated") is True:
             degraded_ids.append(rec.evidence_id)
             fault_support["resource_pressure"].append(rec.evidence_id)
-            util = max(
-                float(p.get("cpu_utilization", 0.0)),
-                float(p.get("memory_utilization", 0.0)),
-                float(p.get("pool_utilization", 0.0)),
-            )
+            measured_utils = [
+                float(p[k])
+                for k in ("cpu_utilization", "memory_utilization", "pool_utilization")
+                if isinstance(p.get(k), (int, float))
+            ]
+            util = max(measured_utils) if measured_utils else 0.85
             fault_strength["resource_pressure"] += 4.0 + min(2.0, max(0.0, util - 0.8) * 5.0)
-        else:
+        elif p.get("saturated") is False:
             fault_counter["resource_pressure"].append(rec.evidence_id)
 
     for rec in by_kind.get("timeseries_metrics", []):
@@ -673,6 +678,19 @@ def analyze_operational_evidence(
                     missing_evidence_kinds=missing_kinds,
                     temporal_precedence="healthy_observation",
                     rationale=f"{svc} observed healthy with zero degraded signals.",
+                ))
+            elif sig["degraded_ids"] or missing_kinds:
+                hypotheses.append(CompetingHypothesis(
+                    hypothesis_id=f"hyp-{svc}-insufficient",
+                    service=svc,
+                    fault_class="unknown_degradation",
+                    role="INSUFFICIENT_EVIDENCE",
+                    ordinal_score=0.0,
+                    supporting_evidence_ids=tuple(sig["degraded_ids"]),
+                    contradictory_evidence_ids=(),
+                    missing_evidence_kinds=missing_kinds,
+                    temporal_precedence="insufficient_evidence",
+                    rationale=f"Available evidence for {svc} is insufficient to establish or refute a root cause.",
                 ))
 
     # Detect uncorroborated degradation or missing telemetry -> ABSTAIN safely.
