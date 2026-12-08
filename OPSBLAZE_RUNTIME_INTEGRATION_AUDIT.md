@@ -88,4 +88,9 @@ Enterprise G1-G6 remain `BLOCKED`. P2-08 manual accessibility remains `MANUAL PE
 
 ## 7. Candidate and CI
 
-Candidate SHA and CI conclusions: see section appended after the push.
+Candidate code SHA: `3c91d2880b0e139c380414d3a45295f92b364d01` (on `main`, parent `74632db`).
+
+- Main CI `OpsBlaze CI and release evidence`: run 48041120140, conclusion `success`. https://github.com/yashaskn8/OpsBlaze/actions/runs/48041120140
+- `Native G3 G4 qualification evidence`: run 48041119972, conclusion `success`. https://github.com/yashaskn8/OpsBlaze/actions/runs/48041119972
+
+Both runs were against the candidate SHA above. This report commit adds only documentation.
