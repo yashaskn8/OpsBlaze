@@ -25,6 +25,7 @@ from backend.models import (
 )
 from backend.policy.constants import INCUMBENT_POLICY_ID
 from backend.probes.gateway import classify_evidence_freshness
+from backend.probes.operational_targets import get_operational_target
 from backend.settings import get_settings
 
 ROUTER_POLICY_ID = INCUMBENT_POLICY_ID
@@ -157,6 +158,8 @@ async def select_route(
                 if unresolved_on_target > 0
                 else ("ELEVATED_DISPUTED_HISTORY" if disputed_on_target > 0 else "SIMULATOR_ONLY")
             )
+            op_target = None if target is not None else get_operational_target(tenant_id, incident.target_id)
+            target_kind = "operational" if op_target is not None else "simulator"
             if (
                 assignment is None
                 or assignment.policy_id != INCUMBENT_POLICY_ID
@@ -165,7 +168,7 @@ async def select_route(
             ):
                 route, reason = "HANDOFF", "POLICY_PIN_INVALID"
                 cost_cap = 0
-            elif target is None:
+            elif target is None and op_target is None:
                 route, reason = "HANDOFF", "SIMULATOR_TARGET_MISSING"
                 cost_cap = 0
             elif unresolved_on_target > 0:
@@ -174,6 +177,14 @@ async def select_route(
             elif budget < 2:
                 route, reason = "HANDOFF", "PROBE_BUDGET_INSUFFICIENT"
                 cost_cap = 0
+            elif op_target is not None:
+                route = "RUNBOOK"
+                reason = (
+                    "APPROVED_OPERATIONAL_FIXED_RUNBOOK"
+                    if strategy_mode == "FIXED_RUNBOOK"
+                    else "APPROVED_OPERATIONAL_CAUSAL"
+                )
+                cost_cap = budget
             elif 1 <= len(model) <= 64 and settings.ai_token_limit_per_minute >= MAX_RESERVE_TOKENS and strategy_mode in {"DEFAULT", "ADAPTIVE"}:
                 cost_cap = 2
                 if disputed_on_target > 0:
@@ -199,7 +210,9 @@ async def select_route(
                 cost_cap = 2
 
             selected_strategy = (
-                "FIXED_RUNBOOK" if route == "RUNBOOK" and strategy_mode == "FIXED_RUNBOOK" else route
+                "FIXED_RUNBOOK"
+                if route == "RUNBOOK" and strategy_mode == "FIXED_RUNBOOK"
+                else ("CAUSAL_OPERATIONAL" if op_target is not None and route == "RUNBOOK" else route)
             )
             context = {
                 "tenant": tenant_id,
@@ -238,8 +251,9 @@ async def select_route(
                 "eligible_memory_count": len(eligible_memory_ids),
                 "eligible_lesson_ids": eligible_memory_ids,
                 "probe_limit": budget,
-                "target_available": target is not None,
+                "target_available": target is not None or op_target is not None,
                 "selected_strategy": selected_strategy,
+                **({"target_kind": target_kind} if op_target is not None else {}),
             }
             selected = RouteDecision(
                 id=uuid5(NAMESPACE_URL, f"opsblaze/route/{tenant_id}/{incident_id}/1"),

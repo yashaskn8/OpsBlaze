@@ -26,12 +26,65 @@ from backend.services import find_incident
 
 STEP_LIMIT = 20
 LAB_CAUSES = ("simulated_target_unhealthy", "no_simulated_fault")
-HYPOTHESIS_CAUSES = (*LAB_CAUSES, "source_unavailable", "transient_or_version_drift")
+OPERATIONAL_CAUSES = (
+    "application_failure",
+    "dependency_unavailable",
+    "configuration_mismatch",
+    "resource_pressure",
+    "database_contention",
+    "healthy_no_fault",
+    "unknown_degradation",
+)
+HYPOTHESIS_CAUSES = (*LAB_CAUSES, "source_unavailable", "transient_or_version_drift", *OPERATIONAL_CAUSES)
 HYPOTHESIS_STATUSES = ("SUPPORTED", "CANDIDATE", "REFUTED")
+HYPOTHESIS_ROLES = ("ROOT_CAUSE", "CONTRIBUTING_FACTOR", "SYMPTOM", "REFUTED", "INSUFFICIENT_EVIDENCE")
 ADVISORY_FALLBACK_REASONS = {
     "FAILED": {"UNCONFIRMED", "PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT", "INVALID_RESPONSE", "BUDGET_EXCEEDED"},
     "SKIPPED": {"BUDGET_DENIED", "DISABLED", "CONTEXT_UNAVAILABLE"},
 }
+
+
+def _project_recommendations(values: object, scoped_ids: set[UUID]) -> list[dict]:
+    if not isinstance(values, list):
+        return []
+    out: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for value in values[:16]:
+        if not isinstance(value, dict):
+            continue
+        rec = value.get("recommendation")
+        if not isinstance(rec, dict):
+            continue
+        fault_class = rec.get("fault_class")
+        target_service = rec.get("target_service")
+        objective = rec.get("action_objective")
+        if (
+            fault_class not in OPERATIONAL_CAUSES
+            or not isinstance(target_service, str) or not 1 <= len(target_service) <= 128
+            or not isinstance(objective, str) or not 1 <= len(objective) <= 512
+        ):
+            continue
+        candidates, _, valid = bounded_evidence_refs(rec.get("supporting_evidence_ids"), MAX_EVIDENCE_REFS)
+        parsed = [reference_uuid(item) for item in candidates]
+        scoped = list(dict.fromkeys(str(item) for item in parsed if item in scoped_ids))
+        if not valid or not scoped:
+            continue
+        key = (target_service, fault_class)
+        if key in seen:
+            continue
+        seen.add(key)
+        checks = rec.get("postcondition_checks")
+        out.append({
+            "target_service": target_service,
+            "fault_class": fault_class,
+            "action_objective": objective,
+            "supporting_evidence_ids": scoped,
+            "required_authorization": str(rec.get("required_authorization", "Human operator approval"))[:256],
+            "rollback_plan": str(rec.get("rollback_plan", ""))[:512],
+            "postcondition_checks": [str(c)[:256] for c in (checks if isinstance(checks, list) else [])[:8]],
+            "auto_execute": False,
+        })
+    return out
 
 
 def project_hypotheses(values: object, scoped_ids: set[UUID]) -> tuple[list[dict], bool]:
@@ -43,15 +96,24 @@ def project_hypotheses(values: object, scoped_ids: set[UUID]) -> tuple[list[dict
         if not isinstance(value, dict):
             continue
         cause, status = value.get("cause"), value.get("status")
-        if cause not in HYPOTHESIS_CAUSES or status not in HYPOTHESIS_STATUSES or cause in hypotheses:
+        if cause not in HYPOTHESIS_CAUSES or status not in HYPOTHESIS_STATUSES:
             continue
-        hypothesis = {"cause": cause, "status": status}
+        service = value.get("service")
+        dedup_key = (cause, service if isinstance(service, str) and 1 <= len(service) <= 128 else None)
+        if dedup_key in hypotheses:
+            continue
+        hypothesis: dict = {"cause": cause, "status": status}
+        if isinstance(service, str) and 1 <= len(service) <= 128 and cause in OPERATIONAL_CAUSES:
+            hypothesis["service"] = service
+        role = value.get("role")
+        if role in HYPOTHESIS_ROLES and cause in OPERATIONAL_CAUSES:
+            hypothesis["role"] = role
         for field in ("supporting_evidence_ids", "counter_evidence_ids"):
             candidates, truncated, valid = bounded_evidence_refs(value.get(field), MAX_EVIDENCE_REFS)
             parsed = [reference_uuid(item) for item in candidates]
             hypothesis[field] = list(dict.fromkeys(str(item) for item in parsed if item in scoped_ids))
             incomplete |= truncated or not valid or any(item not in scoped_ids for item in parsed)
-        hypotheses[cause] = hypothesis
+        hypotheses[dedup_key] = hypothesis
     return list(hypotheses.values()), incomplete
 
 
@@ -96,12 +158,16 @@ async def read_investigation(
                      **evidence_display(row)}
             for row in evidence_rows
         }
+    recommendations: list[dict] = []
     for row, step in zip(visible_rows, steps, strict=True):
         refs = step.pop("evidence_ids")
         scoped = {item: evidence[item] for item in refs if item in evidence}
         step["evidence"] = list(scoped.values())
         step["competing_hypotheses"], incomplete = project_hypotheses(row.competing_hypotheses, set(scoped))
         step["incomplete_evidence"] |= incomplete or len(scoped) != len(refs)
+        step_recs = _project_recommendations(row.competing_hypotheses, set(scoped))
+        if step_recs:
+            recommendations = step_recs
 
     assessment = (await session.execute(select(
         DecisionAssessment.reason, DecisionAssessment.outcome, DecisionAssessment.step_no,
@@ -133,6 +199,7 @@ async def read_investigation(
         "advisory_fallback_reason": fallback,
         "latest_effect_state": latest_effect,
         "recovery": recovery,
+        "recommendations": recommendations,
     }
     if audit_actor is not None and evidence_rows:
         accessed = [(row.id, row.classification) for row in evidence_rows]

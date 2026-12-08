@@ -114,8 +114,17 @@ async def inspect_incident_read_only(
         revision = STRUCTURED_V1
         reuse_legacy_advice = False
         strategy = "ADAPTIVE"
+        target_kind = "simulator"
         if decision is not None:
-            if decision.policy_id != ROUTER_POLICY_ID or decision.cost_cap_probes != 2:
+            features = decision.context_features if isinstance(decision.context_features, dict) else {}
+            target_kind = str(features.get("target_kind") or "simulator")
+            max_cap = get_settings().max_probe_calls_per_incident
+            cap_valid = (
+                1 <= decision.cost_cap_probes <= max_cap
+                if target_kind == "operational"
+                else decision.cost_cap_probes == 2
+            )
+            if decision.policy_id != ROUTER_POLICY_ID or not cap_valid:
                 return "ABSTAINED"
             if decision.route == "AGENT_NO_MEMORY":
                 if (
@@ -124,7 +133,7 @@ async def inspect_incident_read_only(
                 ):
                     return "ABSTAINED"
                 model_id = decision.model_id
-                revision = (decision.context_features or {}).get("advisory_protocol", STRUCTURED_V1)
+                revision = features.get("advisory_protocol", STRUCTURED_V1)
                 if revision not in (STRUCTURED_V1, TOOLS_V2):
                     return "ABSTAINED"
             elif decision.route == "RUNBOOK":
@@ -133,6 +142,15 @@ async def inspect_incident_read_only(
             else:
                 return "ABSTAINED"
         allow_memory = decision is None or decision.route != "AGENT_NO_MEMORY"
+        if target_kind == "operational":
+            from backend.investigator.runtime_causal import inspect_operational_incident
+
+            op_strategy = "FIXED_RUNBOOK" if strategy == "FIXED_RUNBOOK" else "CAUSAL_OPERATIONAL"
+            return await inspect_operational_incident(
+                sessions, tenant_id, source_id,
+                strategy=op_strategy,
+                allow_memory=allow_memory,
+            )
         preloaded_lessons = None
         if (
             allow_memory

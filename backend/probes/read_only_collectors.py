@@ -44,11 +44,28 @@ async def collect_http_health(
             if isinstance(parsed, dict):
                 parsed_body = {
                     k: parsed[k]
-                    for k in ("status", "healthy", "version", "database", "dependency", "error", "config_version")
+                    for k in (
+                        "status",
+                        "healthy",
+                        "version",
+                        "database",
+                        "dependency",
+                        "error",
+                        "config_version",
+                        "observed_at",
+                    )
                     if k in parsed
                 }
         except ValueError:
             parsed_body = {}
+        effective_observed = observed
+        if isinstance(parsed_body.get("observed_at"), str):
+            try:
+                server_ts = datetime.fromisoformat(parsed_body["observed_at"].replace("Z", "+00:00")).astimezone(UTC)
+                # Clamp to <= observed so a service cannot spoof freshness into the future.
+                effective_observed = min(observed, server_ts)
+            except ValueError:
+                pass
         healthy = resp.status_code == 200 and parsed_body.get("status", "ok") not in {"degraded", "unhealthy", "error"}
         if parsed_body.get("healthy") is False:
             healthy = False
@@ -56,7 +73,7 @@ async def collect_http_health(
             source_kind="service_health",
             target_service=service,
             source_id=source_id,
-            observed_at=observed,
+            observed_at=effective_observed,
             freshness_window_seconds=freshness_window_seconds,
             target_version=str(parsed_body["version"]) if "version" in parsed_body else None,
             payload={

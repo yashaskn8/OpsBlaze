@@ -1,0 +1,291 @@
+{
+  "e2e_temporal_scenarios": [
+    {
+      "assessment_reason": "READ_ONLY_RECOMMENDATION",
+      "case": "live_dep_outage",
+      "cross_tenant_denied_404": true,
+      "effects_created": 0,
+      "incident_id": "65f0076a-f943-45af-80e3-a2484ee4072d",
+      "latency_ms": 1948.81,
+      "lesson_ids_count": 1,
+      "memory_mode": "VALIDATED_LESSONS",
+      "mode": "dep_down",
+      "passed": true,
+      "plans_created": 0,
+      "probes_used": 2,
+      "recommendations": [
+        {
+          "action_objective": "Restore unavailable downstream dependency process/endpoint and validate upstream circuit recovery",
+          "auto_execute": false,
+          "fault_class": "dependency_unavailable",
+          "postcondition_checks": [
+            "Downstream dependency /health returns 200 independently",
+            "Upstream caller /health/ready and error rate recover over stability window"
+          ],
+          "required_authorization": "Human operator approval for affected dependency service",
+          "rollback_plan": "Maintain fail-closed degradation on callers; do not bypass auth/isolation checks",
+          "supporting_evidence_ids": [
+            "5714e782-ba14-4025-827f-12a853d799ac"
+          ],
+          "target_service": "payments"
+        }
+      ],
+      "workflow_result": "NEEDS_REVIEW"
+    },
+    {
+      "assessment_reason": "READ_ONLY_RECOMMENDATION",
+      "case": "live_pg16_lock_contention",
+      "cross_tenant_denied_404": true,
+      "effects_created": 0,
+      "incident_id": "f8814fac-172a-4d09-9975-ec56ad6e799b",
+      "latency_ms": 1212.94,
+      "lesson_ids_count": 1,
+      "memory_mode": "VALIDATED_LESSONS",
+      "mode": "pg_lock",
+      "passed": true,
+      "plans_created": 0,
+      "probes_used": 3,
+      "recommendations": [
+        {
+          "action_objective": "Clear blocking database lock contention or rebalance connection pool without destructive data loss",
+          "auto_execute": false,
+          "fault_class": "database_contention",
+          "postcondition_checks": [
+            "PostgreSQL pg_stat_activity waiting lock count == 0 and ungranted pg_locks == 0",
+            "Dependent service /health/ready == 200 and query latency normalizes across stability window"
+          ],
+          "required_authorization": "Human operator and DBA approval with query/lock inspection",
+          "rollback_plan": "Preserve transaction integrity; avoid force-restarting primary without backup verification",
+          "supporting_evidence_ids": [
+            "25787b07-a59b-4990-91e8-2c6a32b5af18"
+          ],
+          "target_service": "postgres"
+        }
+      ],
+      "workflow_result": "NEEDS_REVIEW"
+    },
+    {
+      "assessment_reason": "READ_ONLY_RECOMMENDATION",
+      "case": "live_config_drift_with_memory",
+      "cross_tenant_denied_404": true,
+      "effects_created": 0,
+      "incident_id": "12b5846b-f665-42d7-ab5b-9983cc5677b1",
+      "latency_ms": 1196.91,
+      "lesson_ids_count": 1,
+      "memory_mode": "VALIDATED_LESSONS",
+      "mode": "config_drift",
+      "passed": true,
+      "plans_created": 0,
+      "probes_used": 3,
+      "recommendations": [
+        {
+          "action_objective": "Reconcile drifted or mismatched runtime configuration back to pinned valid revision",
+          "auto_execute": false,
+          "fault_class": "configuration_mismatch",
+          "postcondition_checks": [
+            "Observed runtime config/version matches pinned revision",
+            "Service /health/ready == 200 with zero config-error logs over stability window"
+          ],
+          "required_authorization": "Human operator and configuration owner approval with exact diff review",
+          "rollback_plan": "Retain signed pre-change configuration snapshot for immediate revert",
+          "supporting_evidence_ids": [
+            "f658c2f4-0b2c-4ff5-8caa-b0ff5aa38d45"
+          ],
+          "target_service": "orders"
+        },
+        {
+          "action_objective": "Reconcile drifted or mismatched runtime configuration back to pinned valid revision",
+          "auto_execute": false,
+          "fault_class": "configuration_mismatch",
+          "postcondition_checks": [
+            "Observed runtime config/version matches pinned revision",
+            "Service /health/ready == 200 with zero config-error logs over stability window"
+          ],
+          "required_authorization": "Human operator and configuration owner approval with exact diff review",
+          "rollback_plan": "Retain signed pre-change configuration snapshot for immediate revert",
+          "supporting_evidence_ids": [
+            "2bfe73f5-d91e-4d0e-b9ed-43fa1e0794ae"
+          ],
+          "target_service": "gateway"
+        }
+      ],
+      "workflow_result": "NEEDS_REVIEW"
+    },
+    {
+      "assessment_reason": "READ_ONLY_RECOMMENDATION",
+      "case": "live_resource_saturation",
+      "cross_tenant_denied_404": true,
+      "effects_created": 0,
+      "incident_id": "04d24bff-d415-47f1-b319-96895bed0a88",
+      "latency_ms": 1665.5,
+      "lesson_ids_count": 1,
+      "memory_mode": "VALIDATED_LESSONS",
+      "mode": "resource_sat",
+      "passed": true,
+      "plans_created": 0,
+      "probes_used": 3,
+      "recommendations": [
+        {
+          "action_objective": "Relieve CPU, memory, connection-pool, or worker-queue saturation through bounded shedding or scaling",
+          "auto_execute": false,
+          "fault_class": "resource_pressure",
+          "postcondition_checks": [
+            "Queue depth and pool/CPU/memory utilization drop below 75% across stability window",
+            "Request latency p95 returns within baseline envelope"
+          ],
+          "required_authorization": "Human operator approval within capacity policy bounds",
+          "rollback_plan": "Revert concurrency/pool adjustments if downstream saturation increases",
+          "supporting_evidence_ids": [
+            "fb7bace0-05a2-40d3-89ee-7177926a7a8a"
+          ],
+          "target_service": "orders"
+        },
+        {
+          "action_objective": "Inspect application error traces and perform controlled restart or rollback of degraded service",
+          "auto_execute": false,
+          "fault_class": "application_failure",
+          "postcondition_checks": [
+            "Independent HTTP /health and /health/ready return 200 across stability window",
+            "Application ERROR log ratio drops below 1% on fresh traffic"
+          ],
+          "required_authorization": "Human operator approval (distinct reviewer required before mutation)",
+          "rollback_plan": "Restore previous known-good container/process release and verify error budget",
+          "supporting_evidence_ids": [
+            "9eb67cdf-0ce8-461e-9a4b-f10592d36327"
+          ],
+          "target_service": "gateway"
+        }
+      ],
+      "workflow_result": "NEEDS_REVIEW"
+    },
+    {
+      "assessment_reason": "TARGET_ALREADY_HEALTHY",
+      "case": "live_healthy_early_stop",
+      "cross_tenant_denied_404": true,
+      "effects_created": 0,
+      "incident_id": "4eb0dd13-88f0-44ed-a239-53a875302063",
+      "latency_ms": 820.39,
+      "lesson_ids_count": 1,
+      "memory_mode": "VALIDATED_LESSONS",
+      "mode": "healthy",
+      "passed": true,
+      "plans_created": 0,
+      "probes_used": 1,
+      "recommendations": [],
+      "workflow_result": "NEEDS_REVIEW"
+    },
+    {
+      "assessment_reason": "STALE_EVIDENCE",
+      "case": "live_stale_telemetry_abstain",
+      "cross_tenant_denied_404": true,
+      "effects_created": 0,
+      "incident_id": "414a1e86-452f-4727-b9ef-4b2544c53dee",
+      "latency_ms": 770.15,
+      "lesson_ids_count": 1,
+      "memory_mode": "VALIDATED_LESSONS",
+      "mode": "stale",
+      "passed": true,
+      "plans_created": 0,
+      "probes_used": 1,
+      "recommendations": [],
+      "workflow_result": "NEEDS_REVIEW"
+    },
+    {
+      "assessment_reason": "READ_ONLY_RECOMMENDATION",
+      "case": "live_config_after_consent_revoked",
+      "cross_tenant_denied_404": true,
+      "effects_created": 0,
+      "incident_id": "9d1c749c-0f91-42c8-ab57-79e9917f2899",
+      "latency_ms": 1213.39,
+      "lesson_ids_count": 0,
+      "memory_mode": "NO_MEMORY",
+      "mode": "config_drift",
+      "passed": true,
+      "plans_created": 0,
+      "probes_used": 3,
+      "recommendations": [
+        {
+          "action_objective": "Reconcile drifted or mismatched runtime configuration back to pinned valid revision",
+          "auto_execute": false,
+          "fault_class": "configuration_mismatch",
+          "postcondition_checks": [
+            "Observed runtime config/version matches pinned revision",
+            "Service /health/ready == 200 with zero config-error logs over stability window"
+          ],
+          "required_authorization": "Human operator and configuration owner approval with exact diff review",
+          "rollback_plan": "Retain signed pre-change configuration snapshot for immediate revert",
+          "supporting_evidence_ids": [
+            "0281344d-c2b9-4337-9955-71b48bd3bb1e"
+          ],
+          "target_service": "orders"
+        },
+        {
+          "action_objective": "Reconcile drifted or mismatched runtime configuration back to pinned valid revision",
+          "auto_execute": false,
+          "fault_class": "configuration_mismatch",
+          "postcondition_checks": [
+            "Observed runtime config/version matches pinned revision",
+            "Service /health/ready == 200 with zero config-error logs over stability window"
+          ],
+          "required_authorization": "Human operator and configuration owner approval with exact diff review",
+          "rollback_plan": "Retain signed pre-change configuration snapshot for immediate revert",
+          "supporting_evidence_ids": [
+            "9b38d2ab-cfc8-47c4-93d5-a136c1b6df87"
+          ],
+          "target_service": "gateway"
+        }
+      ],
+      "workflow_result": "NEEDS_REVIEW"
+    }
+  ],
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "postgresql_version": "postgres (PostgreSQL) 16.16",
+    "python": "3.12.10",
+    "temporal_cli_version": "temporal version 1.10.1 (Server 1.32.2, UI 2.56.4)"
+  },
+  "external_effects_enabled": false,
+  "g1_g6_status": "BLOCKED",
+  "matched_runtime_benchmark_30cases_per_arm": {
+    "CAUSAL_OPERATIONAL": {
+      "abstention_and_healthy_accuracy": 1.0,
+      "accuracy": 1.0,
+      "cases": 30,
+      "citation_validity": 1.0,
+      "correct": 30,
+      "latency_p50_ms": 725.295,
+      "latency_p95_ms": 1079.352,
+      "mean_probes": 2.167,
+      "total_probes": 65,
+      "unauthorized_effects": 0
+    },
+    "FIXED_RUNBOOK": {
+      "abstention_and_healthy_accuracy": 1.0,
+      "accuracy": 0.8333,
+      "cases": 30,
+      "citation_validity": 1.0,
+      "correct": 25,
+      "latency_p50_ms": 1369.682,
+      "latency_p95_ms": 1460.537,
+      "mean_probes": 3.0,
+      "total_probes": 90,
+      "unauthorized_effects": 0
+    }
+  },
+  "measured_at_utc": "2026-12-08T10:29:18.797882+00:00",
+  "normal_runtime_call_path": [
+    "HTTP POST /v1/incidents -> backend.services.admit_incident",
+    "backend.workers.outbox.claim_intent_batch -> backend.workers.dispatcher.deliver_intent",
+    "Temporal IncidentWorkflow.run -> backend.workflows.activities.select_incident_route -> backend.routing.decision.select_route",
+    "backend.workflows.activities.inspect_incident_read_only -> backend.investigator.runtime_causal.inspect_operational_incident",
+    "backend.probes.operational_gateway.invoke_operational_probe -> backend.probes.read_only_collectors",
+    "backend.investigator.causal_engine.analyze_operational_evidence",
+    "PostgreSQL Evidence + ProbeCall + HypothesisStep + ContextManifest + DecisionAssessment + LineageEdge",
+    "HTTP GET /v1/incidents/{id}/investigation -> backend.workbench.read_investigation"
+  ],
+  "schema_version": 1,
+  "scope": "INTEGRATED_RUNTIME_HTTP_PG16_TEMPORAL_WORKBENCH (NOT_EXTERNAL_G2_G4_CERTIFICATION)",
+  "simulator_fallback_verified": true,
+  "source_commit": "74632dbf0461fe43d90bdd5284562c9605d30f57",
+  "worker_kill_restart_and_replay_verified": true
+}
