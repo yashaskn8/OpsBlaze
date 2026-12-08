@@ -1,0 +1,127 @@
+name: Native G3 G4 qualification evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/qualification-benchmarks.yml'
+      - 'scripts/g3_fault_and_load_qualification.py'
+      - 'scripts/g4_intelligence_qualification.py'
+      - 'scripts/staging_oidc_qualification.py'
+      - 'backend/benchmarks/**'
+      - 'backend/evaluation/**'
+      - 'backend/investigator/**'
+      - 'backend/routing/**'
+      - 'backend/workers/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qualification-benchmarks-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    name: Native ${{ matrix.suite }} simulator benchmark (not production acceptance)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [g3, g4]
+    env:
+      SUITE: ${{ matrix.suite }}
+      OPSBLAZE_AI_ADVISORY_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Record exact source and runner
+        run: |
+          set -euo pipefail
+          mkdir -p qualification-artifacts
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          {
+            printf 'commit=%s\nrun_id=%s\nsuite=%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$SUITE"
+            uname -a
+            python --version
+            nproc
+            sha256sum scripts/g3_fault_and_load_qualification.py scripts/g4_intelligence_qualification.py
+          } > qualification-artifacts/environment.txt
+      - name: Install native PostgreSQL 16 and Python dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql-16
+          python -m pip install -e '.[dev,ai,ml,observability]'
+          python -m pip freeze > qualification-artifacts/python-dependencies.txt
+          # The existing local qualification scripts use Windows binary names.
+          # Provide aliases to the native Linux binaries in the runner only.
+          pg_bin=/usr/lib/postgresql/16/bin
+          compat=.venv/opsblaze-native/postgresql16/pgsql/bin
+          mkdir -p "$compat"
+          for tool in initdb pg_ctl createdb postgres pg_dump pg_restore dropdb; do
+            test -x "$pg_bin/$tool"
+            ln -s "$pg_bin/$tool" "$compat/$tool.exe"
+          done
+          "$pg_bin/postgres" --version >> qualification-artifacts/environment.txt
+      - name: Provision native disposable Temporal CLI via existing SDK
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/qualification-temporal" .venv/opsblaze-native/temporal
+          python - <<'PY'
+          import asyncio
+          import os
+          from pathlib import Path
+          from temporalio.testing import WorkflowEnvironment
+
+          async def main():
+              dest = Path(os.environ['RUNNER_TEMP']) / 'qualification-temporal'
+              async with await WorkflowEnvironment.start_local(
+                  download_dest_dir=str(dest), dev_server_download_version='1.10.1',
+              ):
+                  pass
+              binaries = [p for p in dest.rglob('temporal*') if p.is_file() and os.access(p, os.X_OK)]
+              if len(binaries) != 1:
+                  raise RuntimeError(f'Expected one Temporal executable, found {len(binaries)}')
+              Path('.venv/opsblaze-native/temporal/temporal.exe').symlink_to(binaries[0].resolve())
+
+          asyncio.run(main())
+          PY
+          .venv/opsblaze-native/temporal/temporal.exe --version >> qualification-artifacts/environment.txt
+          sha256sum .venv/opsblaze-native/temporal/temporal.exe >> qualification-artifacts/environment.txt
+      - name: Measure frozen native benchmark without changing release gates
+        run: |
+          set -euo pipefail
+          case "$SUITE" in
+            g3)
+              script=scripts/g3_fault_and_load_qualification.py
+              evidence=docs/engineering/g3_fault_and_load_evidence.json
+              repeats=3 ;;
+            g4)
+              script=scripts/g4_intelligence_qualification.py
+              evidence=docs/engineering/g4_internal_intelligence_evidence.json
+              repeats=1 ;; # The frozen G4 script already performs three paired passes.
+            *) exit 2 ;;
+          esac
+          for ((i=1; i<=repeats; i++)); do
+            # Never archive a pre-existing tracked report as a new measurement.
+            rm -f "$evidence"
+            python "$script" 2>&1 | tee "qualification-artifacts/$SUITE-$i.log"
+            test -s "$evidence"
+            python -m json.tool "$evidence" > "qualification-artifacts/$SUITE-$i.json"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.suite }}-native-evidence-${{ github.sha }}
+          path: qualification-artifacts/
+          if-no-files-found: error
+          retention-days: 30
