@@ -18,6 +18,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
 from backend.investigator.evidence_model import (
+    RUNTIME_OBSERVATION_WINDOW_SECONDS,
     EvidenceSourceKind,
     OperationalEvidenceRecord,
 )
@@ -239,7 +240,10 @@ def _corroborated_runtime_fault(
     if len(observations) != 1 or not health:
         return None
     observation = observations[0]
-    if any(abs((item.observed_at - observation.observed_at).total_seconds()) > 10 for item in health):
+    if any(
+        abs((item.observed_at - observation.observed_at).total_seconds()) > RUNTIME_OBSERVATION_WINDOW_SECONDS
+        for item in health
+    ):
         return None
     running = observation.payload.get("process_running")
     schema = observation.payload.get("schema_present")

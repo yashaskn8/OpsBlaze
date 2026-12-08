@@ -24,6 +24,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from backend.adapters.simulator import utc
+from backend.investigator.evidence_model import RUNTIME_OBSERVATION_WINDOW_SECONDS
 from backend.models import Evidence, Incident, ProbeCall, ProbeCapability
 from backend.probes.bounded_http import fetch_bounded_json, parse_source_timestamp
 from backend.probes.gateway import (
@@ -260,6 +261,8 @@ async def _collect_operational_payload(
                 or (schema is not None and (not isinstance(schema, bool) or source.database_engine is None))
                 or (running is None and schema is None)):
             return bad
+        if (collected - observed).total_seconds() > RUNTIME_OBSERVATION_WINDOW_SECONDS:
+            return _unavailable(catalog_id, "STALE_RUNTIME_DIAGNOSTICS"), "INVALID", observed
         return {
             "kind": "runtime_diagnostics", "service": source.service, "process_running": running,
             "schema_present": schema, "database_engine": source.database_engine,

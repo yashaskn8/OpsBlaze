@@ -98,6 +98,13 @@ def _start_mock_service(state: dict) -> tuple[ThreadingHTTPServer, int]:
                     self._send(state["readiness_status"], {"status": "not_ready"})
                 return
             if self.path == "/runtime":
+                if state.get("runtime_drop_once"):
+                    state["runtime_drop_once"] = False
+                    self.connection.close()
+                    return
+                if state.get("runtime_first"):
+                    self._send(200, state.pop("runtime_first"))
+                    return
                 self._send(200, state["runtime"])
                 return
             self._send(404, {"error": "not_found"})
@@ -150,27 +157,39 @@ def test_operational_target_registry_rejects_unsafe_urls_and_enforces_tenant_sco
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(("status", "running", "schema", "age", "service", "expected"), [
-    (503, True, False, 0, "api", "sqlite_schema"),
-    (None, False, True, 0, "api", "service_process_stopped"),
-    (None, True, True, 0, "api", None),
-    (None, False, False, 0, "api", None),
-    (503, False, True, 0, "api", None),
-    (503, True, False, 60, "api", None),
-    (503, True, False, 0, "other", None),
+@pytest.mark.parametrize(("status", "running", "schema", "source", "budget", "calls", "expected"), [
+    (503, True, False, "fresh", 3, 2, "sqlite_schema"),
+    (None, False, True, "fresh", 3, 2, "service_process_stopped"),
+    (None, True, True, "fresh", 3, 2, None),
+    (None, False, False, "fresh", 3, 2, None),
+    (503, False, True, "fresh", 3, 2, None),
+    (503, True, False, "always-stale", 3, 3, None),
+    (503, True, False, "stale-first", 3, 3, "sqlite_schema"),
+    (503, True, False, "stale-resume", 3, 3, "sqlite_schema"),
+    (503, True, False, "transport-first", 3, 3, "sqlite_schema"),
+    (503, True, False, "stale-first", 2, 2, None),
+    (503, True, False, "wrong-service", 3, 2, None),
 ])
 async def test_runtime_diagnostics_require_scoped_corroboration(
-    sessions_fixture, tmp_path, monkeypatch, status, running, schema, age, service, expected,
+    sessions_fixture, tmp_path, monkeypatch, status, running, schema, source, budget, calls, expected,
 ):
+    now = datetime.now(UTC)
     state = {
         "readiness_status": status,
         "runtime": {
-            "service": service,
+            "service": "other" if source == "wrong-service" else "api",
             "process_running": running,
             "schema_present": schema,
-            "observed_at": (datetime.now(UTC) - timedelta(seconds=age)).isoformat(),
+            "observed_at": now.isoformat(),
         },
     }
+    stale = {**state["runtime"], "observed_at": (now - timedelta(seconds=60)).isoformat()}
+    if source == "always-stale":
+        state["runtime"] = stale
+    elif source in ("stale-first", "stale-resume"):
+        state["runtime_first"] = stale
+    elif source == "transport-first":
+        state["runtime_drop_once"] = True
     srv, port = _start_mock_service(state)
     url = f"http://127.0.0.1:{port}"
     reg = tmp_path / "runtime.json"
@@ -180,28 +199,41 @@ async def test_runtime_diagnostics_require_scoped_corroboration(
         "runtime_diagnostics": {"service": "api", "endpoint": url + "/runtime", "database_engine": "sqlite"},
     }]}), encoding="utf-8")
     monkeypatch.setenv("OPSBLAZE_OPERATIONAL_TARGETS_FILE", str(reg))
+    monkeypatch.setenv("OPSBLAZE_MAX_PROBE_CALLS_PER_INCIDENT", str(budget))
+    get_settings.cache_clear()
     clear_operational_target_cache()
     try:
         async with sessions_fixture() as session:
             incident = await admit_incident(session, "t-runtime", "runtime-case", IncidentCreate(target_id="service"))
+        if source == "stale-resume":
+            config = get_operational_target("t-runtime", "service")
+            assert config is not None
+            await invoke_operational_probe(sessions_fixture, "t-runtime", incident.id, 1, "ops.health", config)
+            stale_result = await invoke_operational_probe(
+                sessions_fixture, "t-runtime", incident.id, 2, "ops.runtime", config,
+            )
+            assert stale_result.outcome == "UNAVAILABLE"
         assert await inspect_operational_incident(sessions_fixture, "t-runtime", incident.id) == "ABSTAINED"
         async with sessions_fixture() as session:
-            report = await read_investigation(session, "t-runtime", incident.id, 3)
-            calls = (await session.scalars(select(ProbeCall).where(
+            report = await read_investigation(session, "t-runtime", incident.id, budget)
+            probe_calls = (await session.scalars(select(ProbeCall).where(
                 ProbeCall.incident_id == incident.id,
             ).order_by(ProbeCall.step_no))).all()
-        assert [call.catalog_id for call in calls] == ["ops.health", "ops.runtime"]
+        assert [call.catalog_id for call in probe_calls] == ["ops.health", *(["ops.runtime"] * (calls - 1))]
         root = [h for h in report["steps"][-1]["competing_hypotheses"] if h.get("role") == "ROOT_CAUSE"]
         if expected:
             assert report["latest_assessment"]["reason"] == "READ_ONLY_RECOMMENDATION"
             assert [h["cause"] for h in root] == [expected]
-            assert set(root[0]["supporting_evidence_ids"]) == {str(call.evidence_id) for call in calls}
+            assert set(root[0]["supporting_evidence_ids"]) == {
+                str(probe_calls[0].evidence_id), str(probe_calls[-1].evidence_id),
+            }
             assert all(not r["auto_execute"] for r in report["recommendations"])
         else:
             assert report["latest_assessment"]["reason"] == "INSUFFICIENT_EVIDENCE"
             assert not root and not report["recommendations"]
     finally:
         clear_operational_target_cache()
+        get_settings.cache_clear()
         srv.shutdown()
 
 

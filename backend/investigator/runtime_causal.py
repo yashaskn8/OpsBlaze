@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import time
+from collections import deque
 from datetime import UTC, datetime
 from typing import Any, Literal
 from uuid import UUID, uuid4
@@ -39,7 +40,7 @@ from backend.investigator.evidence_model import (
     build_evidence_record,
 )
 from backend.models import DecisionAssessment, Evidence, HypothesisStep, Incident, ProbeCall
-from backend.probes.gateway import ProbeDenied
+from backend.probes.gateway import ProbeDenied, ProbeResult
 from backend.probes.operational_gateway import (
     BLOCKED_INCIDENT_STATES,
     OPS_KIND,
@@ -87,6 +88,16 @@ _HEALTH_STATE_FROM_CODE = {
     "D": "DEGRADED",
     "X": "UNREACHABLE",
 }
+
+
+def _runtime_refreshable(result: ProbeResult) -> bool:
+    if result.outcome != "UNAVAILABLE" or not result.excerpt:
+        return False
+    try:
+        evidence = json.loads(result.excerpt)
+    except ValueError:
+        return False
+    return isinstance(evidence, dict) and evidence.get("why") in ("STALE_RUNTIME_DIAGNOSTICS", "TRANSPORT", "TIMEOUT")
 
 
 def _from_ms(ms: object) -> datetime | None:
@@ -590,6 +601,8 @@ async def inspect_operational_incident(
     probe_denied = False
     target_changed = False
     health_res = None
+    runtime_attempts = 0
+    refresh_runtime = False
 
     # Replay any already-recorded steps deterministically (R07) before issuing new probes.
     already_probed: set[str] = set()
@@ -609,6 +622,9 @@ async def inspect_operational_incident(
         already_probed.add(call.catalog_id)
         if call.catalog_id == "ops.health":
             health_res = res
+        elif call.catalog_id == "ops.runtime":
+            runtime_attempts += 1
+            refresh_runtime = runtime_attempts == 1 and _runtime_refreshable(res)
         if res.evidence_id is not None:
             collected_evidence_ids.append(str(res.evidence_id))
         if res.outcome == "DENIED":
@@ -686,9 +702,11 @@ async def inspect_operational_incident(
                     if p not in already_probed
                 ]
 
-            for probe_id in next_probes:
-                if step_no >= max_probes:
-                    break
+            pending = deque(next_probes)
+            if refresh_runtime:
+                pending.appendleft("ops.runtime")
+            while pending and step_no < max_probes:
+                probe_id = pending.popleft()
                 next_step = step_no + 1
                 try:
                     res = await invoke_operational_probe(
@@ -710,6 +728,10 @@ async def inspect_operational_incident(
                 if res.outcome == "DENIED":
                     probe_denied = True
                     break
+                if probe_id == "ops.runtime":
+                    runtime_attempts += 1
+                    if runtime_attempts == 1 and _runtime_refreshable(res):
+                        pending.appendleft(probe_id)
                 if strategy != "FIXED_RUNBOOK":
                     cur_report, _ = await _evaluate_persisted()
                     deps_done = (
