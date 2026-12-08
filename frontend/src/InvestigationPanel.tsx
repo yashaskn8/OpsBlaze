@@ -10,6 +10,20 @@ const causeLabels: Record<string, string> = {
   no_simulated_fault: "No simulator fault observed",
   source_unavailable: "Observation source unavailable",
   transient_or_version_drift: "Transient fault or version drift",
+  application_failure: "Application failure",
+  dependency_unavailable: "Dependency unavailable",
+  configuration_mismatch: "Configuration mismatch",
+  resource_pressure: "Resource pressure",
+  database_contention: "Database contention",
+  healthy_no_fault: "No operational fault observed",
+  unknown_degradation: "Unconfirmed degradation",
+};
+
+const statusLabels: Record<string, string> = {
+  SUPPORTED: "supported",
+  CANDIDATE: "candidate",
+  REFUTED: "refuted (contradicted by observation)",
+  INSUFFICIENT_EVIDENCE: "insufficient evidence (unconfirmed, not disproven)",
 };
 
 function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][number]; incidentId: string }) {
@@ -21,25 +35,31 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
     <strong>Step {step.step_no}</strong><span>{humanize(step.decision)}</span>
     <p>Probe: {step.probe_id}</p>
     {hypotheses.length > 0 ? <ul aria-label="Competing hypotheses">
-      {hypotheses.map(hypothesis => <li key={hypothesis.cause}>
-        <strong>{causeLabels[hypothesis.cause] ?? humanize(hypothesis.cause)}</strong> · {humanize(hypothesis.status)}
-        {[
-          { label: "Supporting evidence", ids: hypothesis.supporting_evidence_ids },
-          { label: "Counterevidence", ids: hypothesis.counter_evidence_ids },
-        ].map(({ label, ids }) => ids.length > 0 && <ul key={label} aria-label={label}>
-          {ids.map(id => <li key={id}>
-            <a href={`#${evidenceGroup}-${id}`} onClick={event => {
-              const destination = document.getElementById(`${evidenceGroup}-${id}`);
-              if (!destination) return;
-              event.preventDefault();
-              const group = document.getElementById(evidenceGroup);
-              if (group instanceof HTMLDetailsElement) group.open = true;
-              destination.focus({ preventScroll: true });
-              destination.scrollIntoView({ block: "nearest" });
-            }}>{label} {evidenceOrder.get(id)} for {causeLabels[hypothesis.cause]}</a>
-          </li>)}
-        </ul>)}
-      </li>)}
+      {hypotheses.map(hypothesis => {
+        const labelText = causeLabels[hypothesis.cause] ?? humanize(hypothesis.cause);
+        const key = `${hypothesis.service ?? ""}:${hypothesis.cause}`;
+        const statusText = statusLabels[hypothesis.status] ?? humanize(hypothesis.status);
+        return <li key={key}>
+          <strong>{hypothesis.service ? `${hypothesis.service}: ${labelText}` : labelText}</strong>
+          {hypothesis.role ? ` · ${humanize(hypothesis.role)}` : ""} · {statusText}
+          {[
+            { label: "Supporting evidence", ids: hypothesis.supporting_evidence_ids },
+            { label: "Counterevidence", ids: hypothesis.counter_evidence_ids },
+          ].map(({ label, ids }) => ids.length > 0 && <ul key={label} aria-label={label}>
+            {ids.map(id => <li key={id}>
+              <a href={`#${evidenceGroup}-${id}`} onClick={event => {
+                const destination = document.getElementById(`${evidenceGroup}-${id}`);
+                if (!destination) return;
+                event.preventDefault();
+                const group = document.getElementById(evidenceGroup);
+                if (group instanceof HTMLDetailsElement) group.open = true;
+                destination.focus({ preventScroll: true });
+                destination.scrollIntoView({ block: "nearest" });
+              }}>{label} {evidenceOrder.get(id)} for {labelText}</a>
+            </li>)}
+          </ul>)}
+        </li>;
+      })}
     </ul> : step.hypotheses.length > 0 && <ul aria-label="Recorded hypothesis labels">
       {step.hypotheses.map(cause => <li key={cause}>{causeLabels[cause] ?? humanize(cause)}</li>)}
     </ul>}
@@ -112,6 +132,15 @@ export function InvestigationPanel({ report, stale, submittedHandoff }: {
         {witnessTime != null && <><dt>Simulator witness</dt><dd>{(witnessTime / 1000).toFixed(2)} s after admission</dd></>}
       </dl>}
     </section>
+    {report.recommendations && report.recommendations.length > 0 && <section aria-label="Read-only recovery recommendations" className="audit-item">
+      <h4>Read-only recovery recommendations</h4>
+      <p className="muted">Advisory only. External execution is disabled and requires explicit human approval.</p>
+      <ul>
+        {report.recommendations.map(rec => <li key={`${rec.target_service}:${rec.fault_class}`}>
+          <strong>{rec.target_service} ({causeLabels[rec.fault_class] ?? humanize(rec.fault_class)})</strong>: {rec.action_objective}
+        </li>)}
+      </ul>
+    </section>}
     {report.steps.length === 0 && <p className="muted">No investigation steps recorded.</p>}
     {report.steps_truncated && <p className="muted">Showing the latest 20 steps.</p>}
     {report.steps.map(step => <InvestigationStep key={step.step_no} step={step} incidentId={report.incident.id} />)}

@@ -259,7 +259,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
                 <p>Customer impact and dependency direction are unavailable.</p>
               </section>
               <section><h3><OverviewIcon name="target" />Root cause hypotheses</h3>
-                {hypotheses.length ? <ul>{hypotheses.map(item => <li key={item.cause}>{label(item.cause)} · {label(item.status)} (investigation claim)</li>)}</ul>
+                {hypotheses.length ? <ul>{hypotheses.map(item => <li key={`${item.service ?? ""}:${item.cause}`}>{item.service ? `${item.service}: ` : ""}{label(item.cause)}{item.role ? ` · ${label(item.role)}` : ""} · {label(item.status)} (investigation claim)</li>)}</ul>
                   : <p>No current competing hypothesis recorded.</p>}
               </section>
             </div>

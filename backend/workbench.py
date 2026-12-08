@@ -36,7 +36,7 @@ OPERATIONAL_CAUSES = (
     "unknown_degradation",
 )
 HYPOTHESIS_CAUSES = (*LAB_CAUSES, "source_unavailable", "transient_or_version_drift", *OPERATIONAL_CAUSES)
-HYPOTHESIS_STATUSES = ("SUPPORTED", "CANDIDATE", "REFUTED")
+HYPOTHESIS_STATUSES = ("SUPPORTED", "CANDIDATE", "REFUTED", "INSUFFICIENT_EVIDENCE")
 HYPOTHESIS_ROLES = ("ROOT_CAUSE", "CONTRIBUTING_FACTOR", "SYMPTOM", "REFUTED", "INSUFFICIENT_EVIDENCE")
 ADVISORY_FALLBACK_REASONS = {
     "FAILED": {"UNCONFIRMED", "PROVIDER_UNAVAILABLE", "PROVIDER_TIMEOUT", "INVALID_RESPONSE", "BUDGET_EXCEEDED"},
@@ -158,6 +158,14 @@ async def read_investigation(
                      **evidence_display(row)}
             for row in evidence_rows
         }
+    valid_evidence_ids = {
+        row.id for row in evidence_rows if row.validity == "VALID"
+    }
+    assessment = (await session.execute(select(
+        DecisionAssessment.reason, DecisionAssessment.outcome, DecisionAssessment.step_no,
+    ).where(DecisionAssessment.incident_id == incident.id, DecisionAssessment.tenant_id == tenant_id)
+        .order_by(DecisionAssessment.step_no.desc()).limit(1))).one_or_none()
+    allow_recommendations = assessment is not None and assessment.reason == "READ_ONLY_RECOMMENDATION"
     recommendations: list[dict] = []
     for row, step in zip(visible_rows, steps, strict=True):
         refs = step.pop("evidence_ids")
@@ -165,14 +173,10 @@ async def read_investigation(
         step["evidence"] = list(scoped.values())
         step["competing_hypotheses"], incomplete = project_hypotheses(row.competing_hypotheses, set(scoped))
         step["incomplete_evidence"] |= incomplete or len(scoped) != len(refs)
-        step_recs = _project_recommendations(row.competing_hypotheses, set(scoped))
-        if step_recs:
-            recommendations = step_recs
-
-    assessment = (await session.execute(select(
-        DecisionAssessment.reason, DecisionAssessment.outcome, DecisionAssessment.step_no,
-    ).where(DecisionAssessment.incident_id == incident.id, DecisionAssessment.tenant_id == tenant_id)
-        .order_by(DecisionAssessment.step_no.desc()).limit(1))).one_or_none()
+        if allow_recommendations:
+            step_recs = _project_recommendations(row.competing_hypotheses, set(scoped) & valid_evidence_ids)
+            if step_recs:
+                recommendations = step_recs
     advisory = (await session.execute(select(ModelAdvisory.state, ModelAdvisory.reason_code).where(
         ModelAdvisory.incident_id == incident.id, ModelAdvisory.tenant_id == tenant_id,
         ModelAdvisory.state.in_(ADVISORY_FALLBACK_REASONS),

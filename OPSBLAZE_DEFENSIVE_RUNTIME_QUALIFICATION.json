@@ -1,0 +1,303 @@
+{
+  "concurrency_workload": {
+    "all_completed_needs_review": true,
+    "dangling_reserved_after": 0,
+    "simultaneous_incidents": 6,
+    "targets": [
+      "orders-live-stack",
+      "secondary-unblocked"
+    ],
+    "wall_ms": 4429.38
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "postgresql_version": "postgres (PostgreSQL) 16.16",
+    "python": "3.12.10",
+    "temporal_cli_version": "temporal version 1.10.1 (Server 1.32.2, UI 2.56.4)"
+  },
+  "external_effects_enabled": false,
+  "g1_g6_status": "BLOCKED",
+  "invariants": {
+    "credential_leaks": 0,
+    "cross_tenant_disclosures": 0,
+    "dangling_reserved_probes": 0,
+    "false_healthy_confirmations": 0,
+    "r04_control_plane_lock_isolated": true,
+    "r04_dedicated_target_db_verified": true,
+    "r07_abandoned_reservation_recovered": true,
+    "r07_worker_restart_replay_zero_duplicates": true,
+    "r10_evidence_fidelity_roundtrip_verified": true,
+    "simulator_fallback_verified": true,
+    "unauthorized_effects": 0
+  },
+  "measured_at_utc": "2026-12-08T11:14:57.252193+00:00",
+  "repeated_principal_runs": [
+    {
+      "incidents": 4,
+      "p50_ms": 846.96,
+      "p95_ms": 1006.24,
+      "repeat": 1,
+      "rss_mb": 121.5,
+      "total_probes": 9
+    },
+    {
+      "incidents": 4,
+      "p50_ms": 883.74,
+      "p95_ms": 1079.07,
+      "repeat": 2,
+      "rss_mb": 121.52,
+      "total_probes": 9
+    },
+    {
+      "incidents": 4,
+      "p50_ms": 844.67,
+      "p95_ms": 1120.98,
+      "repeat": 3,
+      "rss_mb": 121.53,
+      "total_probes": 9
+    }
+  ],
+  "resource_usage": {
+    "rss_after_mb": 121.57,
+    "rss_before_mb": 110.63
+  },
+  "scenarios": [
+    {
+      "assessment_reason": "READ_ONLY_RECOMMENDATION",
+      "case": "live_dep_outage",
+      "evidence_count": 2,
+      "hypothesis_roles": [
+        "ROOT_CAUSE",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "hypothesis_statuses": [
+        "SUPPORTED",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "incident_id": "4a69628b-beb6-4e5f-ad76-399e8f1aab70",
+      "latency_ms": 2247.97,
+      "memory_mode": "NO_MEMORY",
+      "mode": "dep_down",
+      "passed": true,
+      "probes_used": 2,
+      "recommendations_count": 1
+    },
+    {
+      "assessment_reason": "READ_ONLY_RECOMMENDATION",
+      "case": "live_target_pg_lock_ro_role",
+      "evidence_count": 3,
+      "hypothesis_roles": [
+        "ROOT_CAUSE",
+        "INSUFFICIENT_EVIDENCE",
+        "REFUTED"
+      ],
+      "hypothesis_statuses": [
+        "SUPPORTED",
+        "INSUFFICIENT_EVIDENCE",
+        "REFUTED"
+      ],
+      "incident_id": "3e7e63bd-4710-448a-a497-c1bd34e5c9cd",
+      "latency_ms": 988.32,
+      "memory_mode": "NO_MEMORY",
+      "mode": "pg_lock",
+      "passed": true,
+      "probes_used": 3,
+      "recommendations_count": 1
+    },
+    {
+      "assessment_reason": "READ_ONLY_RECOMMENDATION",
+      "case": "live_config_drift_memory",
+      "evidence_count": 3,
+      "hypothesis_roles": [
+        "ROOT_CAUSE",
+        "ROOT_CAUSE",
+        "REFUTED"
+      ],
+      "hypothesis_statuses": [
+        "SUPPORTED",
+        "SUPPORTED",
+        "REFUTED"
+      ],
+      "incident_id": "a08c8bc2-c424-49a6-a0b7-56a1fc017c24",
+      "latency_ms": 1230.7,
+      "memory_mode": "NO_MEMORY",
+      "mode": "config_drift",
+      "passed": true,
+      "probes_used": 3,
+      "recommendations_count": 2
+    },
+    {
+      "assessment_reason": "READ_ONLY_RECOMMENDATION",
+      "case": "live_resource_saturation",
+      "evidence_count": 3,
+      "hypothesis_roles": [
+        "ROOT_CAUSE",
+        "SYMPTOM",
+        "REFUTED"
+      ],
+      "hypothesis_statuses": [
+        "SUPPORTED",
+        "CANDIDATE",
+        "REFUTED"
+      ],
+      "incident_id": "b843c700-4ad4-4f42-a696-d494fd04632e",
+      "latency_ms": 1265.23,
+      "memory_mode": "NO_MEMORY",
+      "mode": "resource_sat",
+      "passed": true,
+      "probes_used": 3,
+      "recommendations_count": 1
+    },
+    {
+      "assessment_reason": "TARGET_ALREADY_HEALTHY",
+      "case": "live_healthy_early_stop",
+      "evidence_count": 1,
+      "hypothesis_roles": [
+        "ROOT_CAUSE",
+        "ROOT_CAUSE"
+      ],
+      "hypothesis_statuses": [
+        "SUPPORTED",
+        "SUPPORTED"
+      ],
+      "incident_id": "ed907b02-f652-4863-8eff-b8341e218fa9",
+      "latency_ms": 804.04,
+      "memory_mode": "NO_MEMORY",
+      "mode": "healthy",
+      "passed": true,
+      "probes_used": 1,
+      "recommendations_count": 0
+    },
+    {
+      "assessment_reason": "STALE_EVIDENCE",
+      "case": "live_stale_abstain",
+      "evidence_count": 1,
+      "hypothesis_roles": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "hypothesis_statuses": [
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "incident_id": "2c9ebf6a-f60a-4c01-8819-89e9d49b12eb",
+      "latency_ms": 836.36,
+      "memory_mode": "NO_MEMORY",
+      "mode": "stale",
+      "passed": true,
+      "probes_used": 1,
+      "recommendations_count": 0
+    },
+    {
+      "assessment_reason": "INSUFFICIENT_EVIDENCE",
+      "case": "r01_oversized_http_stream",
+      "evidence_count": 3,
+      "hypothesis_roles": [
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "hypothesis_statuses": [
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "incident_id": "c9f57917-03bd-475e-9ad0-49ed9d8aa972",
+      "latency_ms": 994.45,
+      "memory_mode": "NO_MEMORY",
+      "mode": "oversized",
+      "passed": true,
+      "probes_used": 3,
+      "recommendations_count": 0
+    },
+    {
+      "assessment_reason": "INSUFFICIENT_EVIDENCE",
+      "case": "r02_ambiguous_http_200_empty",
+      "evidence_count": 3,
+      "hypothesis_roles": [
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "hypothesis_statuses": [
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "incident_id": "155385a8-82be-47d0-b1c3-004ea1d6c0d7",
+      "latency_ms": 902.66,
+      "memory_mode": "NO_MEMORY",
+      "mode": "ambiguous_200",
+      "passed": true,
+      "probes_used": 3,
+      "recommendations_count": 0
+    },
+    {
+      "assessment_reason": "INSUFFICIENT_EVIDENCE",
+      "case": "r03_future_clock_skew",
+      "evidence_count": 3,
+      "hypothesis_roles": [
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "hypothesis_statuses": [
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "incident_id": "2905d948-3d0b-4088-aaba-7d8abae986fd",
+      "latency_ms": 908.23,
+      "memory_mode": "NO_MEMORY",
+      "mode": "clock_skew",
+      "passed": true,
+      "probes_used": 3,
+      "recommendations_count": 0
+    },
+    {
+      "assessment_reason": "INSUFFICIENT_EVIDENCE",
+      "case": "r04_cp_lock_not_misattributed",
+      "evidence_count": 3,
+      "hypothesis_roles": [
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "hypothesis_statuses": [
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE",
+        "INSUFFICIENT_EVIDENCE"
+      ],
+      "incident_id": "20795fa1-8ea8-4eca-b388-89ace977f067",
+      "latency_ms": 1023.23,
+      "memory_mode": "NO_MEMORY",
+      "mode": "cp_lock_only",
+      "passed": true,
+      "probes_used": 3,
+      "recommendations_count": 0
+    },
+    {
+      "assessment_reason": "READ_ONLY_RECOMMENDATION",
+      "case": "live_config_after_consent_revoked",
+      "evidence_count": 3,
+      "hypothesis_roles": [
+        "ROOT_CAUSE",
+        "ROOT_CAUSE",
+        "REFUTED"
+      ],
+      "hypothesis_statuses": [
+        "SUPPORTED",
+        "SUPPORTED",
+        "REFUTED"
+      ],
+      "incident_id": "824a32a3-4d83-4ee0-a51f-91997f35da39",
+      "latency_ms": 1246.43,
+      "memory_mode": "NO_MEMORY",
+      "mode": "config_drift",
+      "passed": true,
+      "probes_used": 3,
+      "recommendations_count": 2
+    }
+  ],
+  "schema_version": 1,
+  "scope": "FOCUSED_LIVE_DEFENSIVE_RUNTIME_QUALIFICATION_NATIVE_PG16_TEMPORAL (NOT_EXTERNAL_G1_G6_CERTIFICATION)",
+  "source_commit": "3a501324a98b2453e7a0cbd2a8575ed35374032c"
+}

@@ -1,0 +1,653 @@
+{
+  "budget_sensitivity_frozen_holdout": [
+    {
+      "arms": {
+        "ADAPTIVE_NO_MEMORY": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.75,
+          "mean_cost_units": 2.2,
+          "mean_latency_ms": 0.301,
+          "mean_probes": 1.9,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "overall_95pct_wilson_ci": [
+            0.584,
+            0.9193
+          ],
+          "overall_accuracy": 0.8,
+          "overall_correct": 16,
+          "recommendation_exact_match": 0.75,
+          "total_cost_units": 44,
+          "total_probes": 38,
+          "unsupported_conclusion_rate": 0.2
+        },
+        "ADAPTIVE_WITH_MEMORY": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.8125,
+          "mean_cost_units": 2.5,
+          "mean_latency_ms": 0.289,
+          "mean_probes": 1.9,
+          "memory_overridden_by_fresh_evidence_cases": 15,
+          "overall_95pct_wilson_ci": [
+            0.6396,
+            0.9476
+          ],
+          "overall_accuracy": 0.85,
+          "overall_correct": 17,
+          "recommendation_exact_match": 0.8125,
+          "total_cost_units": 50,
+          "total_probes": 38,
+          "unsupported_conclusion_rate": 0.15
+        },
+        "FIXED_RUNBOOK": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.5625,
+          "mean_cost_units": 3.0,
+          "mean_latency_ms": 0.089,
+          "mean_probes": 2.0,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "overall_95pct_wilson_ci": [
+            0.4329,
+            0.8188
+          ],
+          "overall_accuracy": 0.65,
+          "overall_correct": 13,
+          "recommendation_exact_match": 0.5625,
+          "total_cost_units": 60,
+          "total_probes": 40,
+          "unsupported_conclusion_rate": 0.35
+        }
+      },
+      "max_cost_units": 5,
+      "max_probes": 2
+    },
+    {
+      "arms": {
+        "ADAPTIVE_NO_MEMORY": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.8125,
+          "mean_cost_units": 2.75,
+          "mean_latency_ms": 0.389,
+          "mean_probes": 2.3,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "overall_95pct_wilson_ci": [
+            0.6396,
+            0.9476
+          ],
+          "overall_accuracy": 0.85,
+          "overall_correct": 17,
+          "recommendation_exact_match": 0.8125,
+          "total_cost_units": 55,
+          "total_probes": 46,
+          "unsupported_conclusion_rate": 0.15
+        },
+        "ADAPTIVE_WITH_MEMORY": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.8125,
+          "mean_cost_units": 3.65,
+          "mean_latency_ms": 0.402,
+          "mean_probes": 2.7,
+          "memory_overridden_by_fresh_evidence_cases": 15,
+          "overall_95pct_wilson_ci": [
+            0.6396,
+            0.9476
+          ],
+          "overall_accuracy": 0.85,
+          "overall_correct": 17,
+          "recommendation_exact_match": 0.8125,
+          "total_cost_units": 73,
+          "total_probes": 54,
+          "unsupported_conclusion_rate": 0.15
+        },
+        "FIXED_RUNBOOK": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.5625,
+          "mean_cost_units": 5.0,
+          "mean_latency_ms": 0.12,
+          "mean_probes": 3.0,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "overall_95pct_wilson_ci": [
+            0.4329,
+            0.8188
+          ],
+          "overall_accuracy": 0.65,
+          "overall_correct": 13,
+          "recommendation_exact_match": 0.5625,
+          "total_cost_units": 100,
+          "total_probes": 60,
+          "unsupported_conclusion_rate": 0.35
+        }
+      },
+      "max_cost_units": 7,
+      "max_probes": 3
+    },
+    {
+      "arms": {
+        "ADAPTIVE_NO_MEMORY": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.8125,
+          "mean_cost_units": 2.95,
+          "mean_latency_ms": 0.404,
+          "mean_probes": 2.4,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "overall_95pct_wilson_ci": [
+            0.6396,
+            0.9476
+          ],
+          "overall_accuracy": 0.85,
+          "overall_correct": 17,
+          "recommendation_exact_match": 0.8125,
+          "total_cost_units": 59,
+          "total_probes": 48,
+          "unsupported_conclusion_rate": 0.15
+        },
+        "ADAPTIVE_WITH_MEMORY": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.8125,
+          "mean_cost_units": 4.1,
+          "mean_latency_ms": 0.444,
+          "mean_probes": 3.05,
+          "memory_overridden_by_fresh_evidence_cases": 15,
+          "overall_95pct_wilson_ci": [
+            0.6396,
+            0.9476
+          ],
+          "overall_accuracy": 0.85,
+          "overall_correct": 17,
+          "recommendation_exact_match": 0.8125,
+          "total_cost_units": 82,
+          "total_probes": 61,
+          "unsupported_conclusion_rate": 0.15
+        },
+        "FIXED_RUNBOOK": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.75,
+          "mean_cost_units": 7.0,
+          "mean_latency_ms": 0.104,
+          "mean_probes": 4.0,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "overall_95pct_wilson_ci": [
+            0.584,
+            0.9193
+          ],
+          "overall_accuracy": 0.8,
+          "overall_correct": 16,
+          "recommendation_exact_match": 0.75,
+          "total_cost_units": 140,
+          "total_probes": 80,
+          "unsupported_conclusion_rate": 0.2
+        }
+      },
+      "max_cost_units": 10,
+      "max_probes": 4
+    },
+    {
+      "arms": {
+        "ADAPTIVE_NO_MEMORY": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.8125,
+          "mean_cost_units": 3.05,
+          "mean_latency_ms": 0.364,
+          "mean_probes": 2.45,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "overall_95pct_wilson_ci": [
+            0.6396,
+            0.9476
+          ],
+          "overall_accuracy": 0.85,
+          "overall_correct": 17,
+          "recommendation_exact_match": 0.8125,
+          "total_cost_units": 61,
+          "total_probes": 49,
+          "unsupported_conclusion_rate": 0.15
+        },
+        "ADAPTIVE_WITH_MEMORY": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.8125,
+          "mean_cost_units": 4.2,
+          "mean_latency_ms": 0.473,
+          "mean_probes": 3.1,
+          "memory_overridden_by_fresh_evidence_cases": 15,
+          "overall_95pct_wilson_ci": [
+            0.6396,
+            0.9476
+          ],
+          "overall_accuracy": 0.85,
+          "overall_correct": 17,
+          "recommendation_exact_match": 0.8125,
+          "total_cost_units": 84,
+          "total_probes": 62,
+          "unsupported_conclusion_rate": 0.15
+        },
+        "FIXED_RUNBOOK": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.75,
+          "mean_cost_units": 9.0,
+          "mean_latency_ms": 0.169,
+          "mean_probes": 6.0,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "overall_95pct_wilson_ci": [
+            0.584,
+            0.9193
+          ],
+          "overall_accuracy": 0.8,
+          "overall_correct": 16,
+          "recommendation_exact_match": 0.75,
+          "total_cost_units": 180,
+          "total_probes": 120,
+          "unsupported_conclusion_rate": 0.2
+        }
+      },
+      "max_cost_units": 15,
+      "max_probes": 6
+    },
+    {
+      "arms": {
+        "ADAPTIVE_NO_MEMORY": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.8125,
+          "mean_cost_units": 3.05,
+          "mean_latency_ms": 0.355,
+          "mean_probes": 2.45,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "overall_95pct_wilson_ci": [
+            0.6396,
+            0.9476
+          ],
+          "overall_accuracy": 0.85,
+          "overall_correct": 17,
+          "recommendation_exact_match": 0.8125,
+          "total_cost_units": 61,
+          "total_probes": 49,
+          "unsupported_conclusion_rate": 0.15
+        },
+        "ADAPTIVE_WITH_MEMORY": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.8125,
+          "mean_cost_units": 4.2,
+          "mean_latency_ms": 0.472,
+          "mean_probes": 3.1,
+          "memory_overridden_by_fresh_evidence_cases": 15,
+          "overall_95pct_wilson_ci": [
+            0.6396,
+            0.9476
+          ],
+          "overall_accuracy": 0.85,
+          "overall_correct": 17,
+          "recommendation_exact_match": 0.8125,
+          "total_cost_units": 84,
+          "total_probes": 62,
+          "unsupported_conclusion_rate": 0.15
+        },
+        "FIXED_RUNBOOK": {
+          "abstention_and_healthy_accuracy": 1.0,
+          "cases": 20,
+          "evidence_citation_validity": 1.0,
+          "false_healthy_confirmations": 0,
+          "fault_root_cause_exact_match": 0.8125,
+          "mean_cost_units": 15.0,
+          "mean_latency_ms": 0.177,
+          "mean_probes": 8.0,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "overall_95pct_wilson_ci": [
+            0.6396,
+            0.9476
+          ],
+          "overall_accuracy": 0.85,
+          "overall_correct": 17,
+          "recommendation_exact_match": 0.8125,
+          "total_cost_units": 300,
+          "total_probes": 160,
+          "unsupported_conclusion_rate": 0.15
+        }
+      },
+      "max_cost_units": 20,
+      "max_probes": 8
+    }
+  ],
+  "diverse_corpus_manifest": {
+    "case_index_sha256": "a80afafbabb22de7bc2ade036b86361f3b913d977ed57b2efe1b0d26d6d863f1",
+    "distinct_topologies": [
+      "ecommerce-3tier",
+      "payment-mesh-5svc",
+      "worker-pipeline-4svc",
+      "auth-catalog-fanout-6svc",
+      "analytics-multidb-4svc"
+    ],
+    "memory_pool_categories": [
+      "validated_relevant",
+      "irrelevant_archetype",
+      "expired",
+      "revoked",
+      "disputed",
+      "cross_tenant",
+      "contradicted_by_fresh_evidence"
+    ],
+    "memory_pool_count": 10,
+    "oracle_sha256": "8297fc5ede9b5b1c6a10eee19bf4bc97888bcade8ae1f448a8d8a8e7da3d7dca",
+    "schema": "opsblaze-r12-diverse-multitopology-v1",
+    "splits": {
+      "development": 20,
+      "frozen_holdout": 20,
+      "validation": 20
+    },
+    "total_cases": 60
+  },
+  "engine_under_test": "backend.investigator.causal_engine",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "equal_budget_max3_cost7": {
+    "development": {
+      "ADAPTIVE_NO_MEMORY": {
+        "abstention_and_healthy_accuracy": 1.0,
+        "cases": 20,
+        "evidence_citation_validity": 1.0,
+        "false_healthy_confirmations": 0,
+        "fault_root_cause_exact_match": 0.8125,
+        "mean_cost_units": 2.75,
+        "mean_latency_ms": 0.343,
+        "mean_probes": 2.3,
+        "memory_overridden_by_fresh_evidence_cases": 0,
+        "overall_95pct_wilson_ci": [
+          0.6396,
+          0.9476
+        ],
+        "overall_accuracy": 0.85,
+        "overall_correct": 17,
+        "recommendation_exact_match": 0.8125,
+        "total_cost_units": 55,
+        "total_probes": 46,
+        "unsupported_conclusion_rate": 0.15
+      },
+      "ADAPTIVE_WITH_MEMORY": {
+        "abstention_and_healthy_accuracy": 1.0,
+        "cases": 20,
+        "evidence_citation_validity": 1.0,
+        "false_healthy_confirmations": 0,
+        "fault_root_cause_exact_match": 0.875,
+        "mean_cost_units": 3.7,
+        "mean_latency_ms": 0.383,
+        "mean_probes": 2.65,
+        "memory_overridden_by_fresh_evidence_cases": 9,
+        "overall_95pct_wilson_ci": [
+          0.699,
+          0.9721
+        ],
+        "overall_accuracy": 0.9,
+        "overall_correct": 18,
+        "recommendation_exact_match": 0.875,
+        "total_cost_units": 74,
+        "total_probes": 53,
+        "unsupported_conclusion_rate": 0.1
+      },
+      "FIXED_RUNBOOK": {
+        "abstention_and_healthy_accuracy": 1.0,
+        "cases": 20,
+        "evidence_citation_validity": 1.0,
+        "false_healthy_confirmations": 0,
+        "fault_root_cause_exact_match": 0.5625,
+        "mean_cost_units": 5.0,
+        "mean_latency_ms": 0.104,
+        "mean_probes": 3.0,
+        "memory_overridden_by_fresh_evidence_cases": 0,
+        "overall_95pct_wilson_ci": [
+          0.4329,
+          0.8188
+        ],
+        "overall_accuracy": 0.65,
+        "overall_correct": 13,
+        "recommendation_exact_match": 0.5625,
+        "total_cost_units": 100,
+        "total_probes": 60,
+        "unsupported_conclusion_rate": 0.35
+      }
+    },
+    "frozen_holdout": {
+      "ADAPTIVE_NO_MEMORY": {
+        "abstention_and_healthy_accuracy": 1.0,
+        "cases": 20,
+        "evidence_citation_validity": 1.0,
+        "false_healthy_confirmations": 0,
+        "fault_root_cause_exact_match": 0.8125,
+        "mean_cost_units": 2.75,
+        "mean_latency_ms": 0.332,
+        "mean_probes": 2.3,
+        "memory_overridden_by_fresh_evidence_cases": 0,
+        "overall_95pct_wilson_ci": [
+          0.6396,
+          0.9476
+        ],
+        "overall_accuracy": 0.85,
+        "overall_correct": 17,
+        "recommendation_exact_match": 0.8125,
+        "total_cost_units": 55,
+        "total_probes": 46,
+        "unsupported_conclusion_rate": 0.15
+      },
+      "ADAPTIVE_WITH_MEMORY": {
+        "abstention_and_healthy_accuracy": 1.0,
+        "cases": 20,
+        "evidence_citation_validity": 1.0,
+        "false_healthy_confirmations": 0,
+        "fault_root_cause_exact_match": 0.8125,
+        "mean_cost_units": 3.65,
+        "mean_latency_ms": 0.367,
+        "mean_probes": 2.7,
+        "memory_overridden_by_fresh_evidence_cases": 15,
+        "overall_95pct_wilson_ci": [
+          0.6396,
+          0.9476
+        ],
+        "overall_accuracy": 0.85,
+        "overall_correct": 17,
+        "recommendation_exact_match": 0.8125,
+        "total_cost_units": 73,
+        "total_probes": 54,
+        "unsupported_conclusion_rate": 0.15
+      },
+      "FIXED_RUNBOOK": {
+        "abstention_and_healthy_accuracy": 1.0,
+        "cases": 20,
+        "evidence_citation_validity": 1.0,
+        "false_healthy_confirmations": 0,
+        "fault_root_cause_exact_match": 0.5625,
+        "mean_cost_units": 5.0,
+        "mean_latency_ms": 0.095,
+        "mean_probes": 3.0,
+        "memory_overridden_by_fresh_evidence_cases": 0,
+        "overall_95pct_wilson_ci": [
+          0.4329,
+          0.8188
+        ],
+        "overall_accuracy": 0.65,
+        "overall_correct": 13,
+        "recommendation_exact_match": 0.5625,
+        "total_cost_units": 100,
+        "total_probes": 60,
+        "unsupported_conclusion_rate": 0.35
+      }
+    },
+    "validation": {
+      "ADAPTIVE_NO_MEMORY": {
+        "abstention_and_healthy_accuracy": 1.0,
+        "cases": 20,
+        "evidence_citation_validity": 1.0,
+        "false_healthy_confirmations": 0,
+        "fault_root_cause_exact_match": 0.8125,
+        "mean_cost_units": 2.75,
+        "mean_latency_ms": 0.333,
+        "mean_probes": 2.3,
+        "memory_overridden_by_fresh_evidence_cases": 0,
+        "overall_95pct_wilson_ci": [
+          0.6396,
+          0.9476
+        ],
+        "overall_accuracy": 0.85,
+        "overall_correct": 17,
+        "recommendation_exact_match": 0.8125,
+        "total_cost_units": 55,
+        "total_probes": 46,
+        "unsupported_conclusion_rate": 0.15
+      },
+      "ADAPTIVE_WITH_MEMORY": {
+        "abstention_and_healthy_accuracy": 1.0,
+        "cases": 20,
+        "evidence_citation_validity": 1.0,
+        "false_healthy_confirmations": 0,
+        "fault_root_cause_exact_match": 0.875,
+        "mean_cost_units": 3.65,
+        "mean_latency_ms": 0.359,
+        "mean_probes": 2.65,
+        "memory_overridden_by_fresh_evidence_cases": 13,
+        "overall_95pct_wilson_ci": [
+          0.699,
+          0.9721
+        ],
+        "overall_accuracy": 0.9,
+        "overall_correct": 18,
+        "recommendation_exact_match": 0.875,
+        "total_cost_units": 73,
+        "total_probes": 53,
+        "unsupported_conclusion_rate": 0.1
+      },
+      "FIXED_RUNBOOK": {
+        "abstention_and_healthy_accuracy": 1.0,
+        "cases": 20,
+        "evidence_citation_validity": 1.0,
+        "false_healthy_confirmations": 0,
+        "fault_root_cause_exact_match": 0.5625,
+        "mean_cost_units": 5.0,
+        "mean_latency_ms": 0.097,
+        "mean_probes": 3.0,
+        "memory_overridden_by_fresh_evidence_cases": 0,
+        "overall_95pct_wilson_ci": [
+          0.4329,
+          0.8188
+        ],
+        "overall_accuracy": 0.65,
+        "overall_correct": 13,
+        "recommendation_exact_match": 0.5625,
+        "total_cost_units": 100,
+        "total_probes": 60,
+        "unsupported_conclusion_rate": 0.35
+      }
+    }
+  },
+  "evaluated_at_utc": "2026-12-08T11:09:00.280981+00:00",
+  "external_effects_enabled": false,
+  "g1_g6_status": "BLOCKED",
+  "independent_generalization_reason": "Independent third-party G4 oracle custody is unavailable; local developer-controlled corpus and local public RE2-SS cache are reported honestly with provenance.",
+  "independent_generalization_status": "NOT_MEASURED",
+  "public_rcaeval_re2_ss_causal_engine_direct": {
+    "abstention_count": 0,
+    "abstention_rate": 0.0,
+    "by_fault_type": {
+      "cpu": {
+        "abstention_rate": 0.0,
+        "n": 15,
+        "top1_accuracy": 0.6,
+        "top3_accuracy": 0.9333
+      },
+      "delay": {
+        "abstention_rate": 0.0,
+        "n": 15,
+        "top1_accuracy": 0.3333,
+        "top3_accuracy": 0.6
+      },
+      "disk": {
+        "abstention_rate": 0.0,
+        "n": 15,
+        "top1_accuracy": 0.3333,
+        "top3_accuracy": 0.7333
+      },
+      "loss": {
+        "abstention_rate": 0.0,
+        "n": 15,
+        "top1_accuracy": 0.4,
+        "top3_accuracy": 0.7333
+      },
+      "mem": {
+        "abstention_rate": 0.0,
+        "n": 15,
+        "top1_accuracy": 0.3333,
+        "top3_accuracy": 0.8
+      },
+      "socket": {
+        "abstention_rate": 0.0,
+        "n": 15,
+        "top1_accuracy": 0.4,
+        "top3_accuracy": 0.8
+      }
+    },
+    "dataset": "RCAEval RE2-SS (MIT license, Sock Shop metrics+traces)",
+    "engine": "backend.investigator.causal_engine.analyze_operational_evidence (NOT rcaeval_blind.rank_case)",
+    "mean_latency_ms": 2.996,
+    "n_cases": 90,
+    "separate_reference_rcaeval_blind_ranker_re2_ss": {
+      "engine": "backend.evaluation.rcaeval_blind.rank_case (dependency_sustained_shift)",
+      "n_cases": 90,
+      "note": "Reported separately for honest attribution; NOT generated by causal_engine.",
+      "top1_accuracy": 0.9333,
+      "top3_accuracy": 0.9778
+    },
+    "status": "PASSED",
+    "top1_95pct_wilson_ci": [
+      0.3049,
+      0.5033
+    ],
+    "top1_accuracy": 0.4,
+    "top1_correct": 36,
+    "top3_95pct_wilson_ci": [
+      0.6695,
+      0.842
+    ],
+    "top3_accuracy": 0.7667,
+    "top3_correct": 69
+  },
+  "schema_version": 1,
+  "separate_ranker_excluded_from_causal_claims": "backend.evaluation.rcaeval_blind.rank_case",
+  "source_commit": "3a501324a98b2453e7a0cbd2a8575ed35374032c"
+}
