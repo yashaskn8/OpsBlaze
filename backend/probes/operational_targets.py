@@ -31,13 +31,20 @@ _DSN_ENV_RE = re.compile(r"^OPSBLAZE_OPS_PG_[A-Z0-9_]{1,40}$")
 _ENTRY_KEYS = frozenset({
     "tenant_id", "target_id", "service_archetype", "services", "health_endpoints", "dependencies",
     "postgres_service", "postgres_database", "postgres_dsn_env", "postgres_control_plane",
-    "config_endpoint", "resources_endpoint", "logs_endpoint",
+    "config_endpoint", "resources_endpoint", "logs_endpoint", "runtime_diagnostics",
 })
 
 _log = logging.getLogger(__name__)
 _CACHE_KEY: tuple[str, int, int] | None = None
 _CACHE_TARGETS: dict[tuple[str, str], OperationalTargetConfig] = {}
 _LAST_ERROR: str | None = None
+
+
+@dataclass(frozen=True)
+class RuntimeDiagnosticsSource:
+    service: str
+    endpoint: str
+    database_engine: str | None
 
 
 @dataclass(frozen=True)
@@ -56,6 +63,7 @@ class OperationalTargetConfig:
     logs_endpoint: str | None = None
     services: tuple[str, ...] = field(default_factory=tuple)
     revision: str = ""
+    runtime_diagnostics: RuntimeDiagnosticsSource | None = None
 
 
 def _validate_endpoint_url(url: object, *, environment: str) -> str:
@@ -144,6 +152,19 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
     cfg_ep = _optional_endpoint(entry, "config_endpoint", environment)
     res_ep = _optional_endpoint(entry, "resources_endpoint", environment)
     log_ep = _optional_endpoint(entry, "logs_endpoint", environment)
+    runtime = None
+    if entry.get("runtime_diagnostics") is not None:
+        source = entry["runtime_diagnostics"]
+        if not isinstance(source, dict) or set(source) - {"service", "endpoint", "database_engine"}:
+            raise ValueError("invalid runtime diagnostics source")
+        service = _service_name(source.get("service"))
+        engine = source.get("database_engine")
+        if service not in health or engine not in (None, "sqlite", "postgres"):
+            raise ValueError("runtime diagnostics requires a health service and a supported database engine")
+        endpoint = _validate_endpoint_url(source.get("endpoint"), environment=environment)
+        if endpoint in health.values():
+            raise ValueError("runtime diagnostics requires a separate observation endpoint")
+        runtime = RuntimeDiagnosticsSource(service, endpoint, engine)
     canonical = json.dumps(entry, sort_keys=True, separators=(",", ":"))
     return OperationalTargetConfig(
         tenant_id=tenant_id, target_id=target_id, service_archetype=archetype,
@@ -152,6 +173,7 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
         postgres_control_plane=pg_control, config_endpoint=cfg_ep, resources_endpoint=res_ep,
         logs_endpoint=log_ep, services=tuple(sorted(declared)),
         revision=hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12],
+        runtime_diagnostics=runtime,
     )
 
 

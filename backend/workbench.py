@@ -32,6 +32,9 @@ OPERATIONAL_CAUSES = (
     "configuration_mismatch",
     "resource_pressure",
     "database_contention",
+    "sqlite_schema",
+    "postgres_schema",
+    "service_process_stopped",
     "healthy_no_fault",
     "unknown_degradation",
 )

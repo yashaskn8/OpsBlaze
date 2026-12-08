@@ -91,6 +91,15 @@ def _start_mock_service(state: dict) -> tuple[ThreadingHTTPServer, int]:
                 entries = [{"level": "ERROR", "category": "config_mismatch"}] * 4 if state.get("config_mismatch") else [{"level": "INFO", "msg": "ok"}]
                 self._send(200, {"service": "orders", "entries": entries})
                 return
+            if self.path == "/readiness":
+                if state.get("readiness_status") is None:
+                    self.connection.close()
+                else:
+                    self._send(state["readiness_status"], {"status": "not_ready"})
+                return
+            if self.path == "/runtime":
+                self._send(200, state["runtime"])
+                return
             self._send(404, {"error": "not_found"})
 
     srv = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
@@ -138,6 +147,62 @@ def test_operational_target_registry_rejects_unsafe_urls_and_enforces_tenant_sco
     assert get_operational_target("t1", "orders-stack") is not None
     assert get_operational_target("other-tenant", "orders-stack") is None
     clear_operational_target_cache()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(("status", "running", "schema", "age", "service", "expected"), [
+    (503, True, False, 0, "api", "sqlite_schema"),
+    (None, False, True, 0, "api", "service_process_stopped"),
+    (None, True, True, 0, "api", None),
+    (None, False, False, 0, "api", None),
+    (503, False, True, 0, "api", None),
+    (503, True, False, 60, "api", None),
+    (503, True, False, 0, "other", None),
+])
+async def test_runtime_diagnostics_require_scoped_corroboration(
+    sessions_fixture, tmp_path, monkeypatch, status, running, schema, age, service, expected,
+):
+    state = {
+        "readiness_status": status,
+        "runtime": {
+            "service": service,
+            "process_running": running,
+            "schema_present": schema,
+            "observed_at": (datetime.now(UTC) - timedelta(seconds=age)).isoformat(),
+        },
+    }
+    srv, port = _start_mock_service(state)
+    url = f"http://127.0.0.1:{port}"
+    reg = tmp_path / "runtime.json"
+    reg.write_text(json.dumps({"targets": [{
+        "tenant_id": "t-runtime", "target_id": "service",
+        "health_endpoints": {"api": url + "/readiness"},
+        "runtime_diagnostics": {"service": "api", "endpoint": url + "/runtime", "database_engine": "sqlite"},
+    }]}), encoding="utf-8")
+    monkeypatch.setenv("OPSBLAZE_OPERATIONAL_TARGETS_FILE", str(reg))
+    clear_operational_target_cache()
+    try:
+        async with sessions_fixture() as session:
+            incident = await admit_incident(session, "t-runtime", "runtime-case", IncidentCreate(target_id="service"))
+        assert await inspect_operational_incident(sessions_fixture, "t-runtime", incident.id) == "ABSTAINED"
+        async with sessions_fixture() as session:
+            report = await read_investigation(session, "t-runtime", incident.id, 3)
+            calls = (await session.scalars(select(ProbeCall).where(
+                ProbeCall.incident_id == incident.id,
+            ).order_by(ProbeCall.step_no))).all()
+        assert [call.catalog_id for call in calls] == ["ops.health", "ops.runtime"]
+        root = [h for h in report["steps"][-1]["competing_hypotheses"] if h.get("role") == "ROOT_CAUSE"]
+        if expected:
+            assert report["latest_assessment"]["reason"] == "READ_ONLY_RECOMMENDATION"
+            assert [h["cause"] for h in root] == [expected]
+            assert set(root[0]["supporting_evidence_ids"]) == {str(call.evidence_id) for call in calls}
+            assert all(not r["auto_execute"] for r in report["recommendations"])
+        else:
+            assert report["latest_assessment"]["reason"] == "INSUFFICIENT_EVIDENCE"
+            assert not root and not report["recommendations"]
+    finally:
+        clear_operational_target_cache()
+        srv.shutdown()
 
 
 @pytest.mark.asyncio

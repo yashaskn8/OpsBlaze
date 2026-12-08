@@ -57,6 +57,7 @@ OPS_KIND = {
     "ops.config": "deployment_config_change",
     "ops.resources": "resource_queue_metrics",
     "ops.logs": "application_logs",
+    "ops.runtime": "runtime_diagnostics",
 }
 
 
@@ -75,6 +76,7 @@ OPERATIONAL_PROBE_CATALOG: dict[str, dict[str, Any]] = {
     "ops.resources": _entry("ops.resources", 2000, 2),
     "ops.logs": _entry("ops.logs", 2000, 2),
     "ops.postgres": _entry("ops.postgres", 2000, 3),
+    "ops.runtime": _entry("ops.runtime", 2000, 1),
 }
 OPERATIONAL_PROBES: frozenset[str] = frozenset(OPERATIONAL_PROBE_CATALOG)
 
@@ -240,6 +242,28 @@ async def _collect_operational_payload(
 
     if catalog_id == "ops.postgres":
         return await _collect_postgres(sessions, catalog_id, cfg, collected)
+
+    if catalog_id == "ops.runtime":
+        source = cfg.runtime_diagnostics
+        if source is None:
+            return _unavailable(catalog_id, "NOT_CONFIGURED"), "INVALID", collected
+        data, err = await _fetch_object(source.endpoint, timeout_s)
+        if data is None:
+            return _unavailable(catalog_id, err), "INVALID", collected
+        if data.get("service") != source.service:
+            return _unavailable(catalog_id, "SERVICE_NOT_AUTHORIZED"), "INVALID", collected
+        observed, ts_err = parse_source_timestamp(data.get("observed_at"), collected_at=collected, max_skew_seconds=5)
+        if observed is None:
+            return _unavailable(catalog_id, ts_err or "INVALID_TIMESTAMP"), "INVALID", collected
+        running, schema = data.get("process_running"), data.get("schema_present")
+        if ((running is not None and not isinstance(running, bool))
+                or (schema is not None and (not isinstance(schema, bool) or source.database_engine is None))
+                or (running is None and schema is None)):
+            return bad
+        return {
+            "kind": "runtime_diagnostics", "service": source.service, "process_running": running,
+            "schema_present": schema, "database_engine": source.database_engine,
+        }, "VALID", observed
 
     endpoint = {"ops.config": cfg.config_endpoint, "ops.resources": cfg.resources_endpoint, "ops.logs": cfg.logs_endpoint}
     data, err = await _fetch_object(endpoint.get(catalog_id), timeout_s)
