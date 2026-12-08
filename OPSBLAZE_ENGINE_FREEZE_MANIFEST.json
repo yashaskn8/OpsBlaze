@@ -2,6 +2,17 @@
   "alembic_head": "0062_route_risk_band_width",
   "base_commit": "42e63947ff8327066f81df7cd3a6ed7f8b5dd065",
   "branch": "main",
+  "candidate_code_commit": "9bb67ce35a5f4618aab1b3dec6577e82df8dd281",
+  "ci_verification": {
+    "main_ci_run_id": 48036008928,
+    "main_ci_url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/48036008928",
+    "main_ci_status": "PASSED (11/11 jobs)",
+    "native_g3_g4_run_id": 48036008871,
+    "native_g3_g4_url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/48036008871",
+    "native_g3_job_url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/48036008871/job/147372837736",
+    "native_g4_job_url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/48036008871/job/147372838315",
+    "native_g3_g4_status": "PASSED (2/2 jobs; G3 3/3 repeats + G4)"
+  },
   "corpus_digests": {
     "multimodal_corpus_case_index_sha256": "7cce94b7e42f4cc184f27ca76ca027f957a52c8190ed6c58ebd1cc9126b7f8b4",
     "multimodal_oracle_sha256": "bc356573f727c1178dcca95be452cff95e6fb06f5516b472b00ed5630d4b3da4",
