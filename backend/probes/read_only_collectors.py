@@ -1,4 +1,4 @@
-﻿"""Read-only local operational evidence collectors with redaction and provenance."""
+"""Read-only local operational evidence collectors with redaction and provenance."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ from backend.probes.bounded_http import (
     parse_source_timestamp,
 )
 
-HEALTHY_STATUS_WORDS = frozenset({"ok", "healthy", "up", "pass"})
+HEALTHY_STATUS_WORDS = frozenset({"ok", "healthy", "up", "pass", "ready"})
 DEGRADED_STATUS_WORDS = frozenset({"degraded", "unhealthy", "error", "down", "fail"})
 _BODY_TEXT_FIELDS = ("status", "version", "database", "dependency", "error", "config_version")
 
