@@ -120,6 +120,27 @@ async def _wait_incident_status(
     raise RuntimeError(f"Incident {incident_id} stayed at {state}, expected {target_states}")
 
 
+async def _wait_verified_and_completed(
+    sessions: async_sessionmaker,
+    temporal_client: Client,
+    tenant: str,
+    incident_id: UUID,
+    *,
+    projection_timeout: float = 40.0,
+    workflow_timeout: float = 30.0,
+) -> None:
+    """Await both PostgreSQL VERIFIED recovery projection and Temporal COMPLETED execution."""
+    state = await _wait_incident_status(
+        sessions, tenant, incident_id, {"VERIFIED"}, timeout=projection_timeout,
+    )
+    assert state == "VERIFIED"
+    wf_result = await asyncio.wait_for(
+        temporal_client.get_workflow_handle(workflow_id(tenant, incident_id)).result(),
+        timeout=workflow_timeout,
+    )
+    assert wf_result == "VERIFIED", f"expected VERIFIED workflow result, got {wf_result!r}"
+
+
 async def _approve_via_api(
     client: httpx.AsyncClient, api_url: str, sessions: async_sessionmaker, tenant: str,
     incident_id: UUID, op_token: str, rev_token: str,
@@ -238,7 +259,7 @@ async def _run_drills() -> dict:
                                 st = await _wait_incident_status(sessions, d1_tenant, d1_inc, {"AWAITING_APPROVAL"})
                                 assert st == "AWAITING_APPROVAL"
                                 await _approve_via_api(api_client, api_url, sessions, d1_tenant, d1_inc, op_token, rev_token)
-                                assert await _wait_incident_status(sessions, d1_tenant, d1_inc, {"VERIFIED"}) == "VERIFIED"
+                                await _wait_verified_and_completed(sessions, temporal_client, d1_tenant, d1_inc)
 
                             # DRILL 2: Lost ACK after Temporal start_workflow -> dispatcher catches duplicate and ACKs.
                             d2_tenant = f"g3-d2-{uuid4().hex[:8]}"
@@ -261,7 +282,7 @@ async def _run_drills() -> dict:
                                  managed_process([sys.executable, "-m", "backend.workers.incident_worker"], work, "wrk_d2", base_env):
                                 assert await _wait_incident_status(sessions, d2_tenant, d2_inc, {"AWAITING_APPROVAL"}) == "AWAITING_APPROVAL"
                                 await _approve_via_api(api_client, api_url, sessions, d2_tenant, d2_inc, op_token, rev_token)
-                                assert await _wait_incident_status(sessions, d2_tenant, d2_inc, {"VERIFIED"}) == "VERIFIED"
+                                await _wait_verified_and_completed(sessions, temporal_client, d2_tenant, d2_inc)
 
                             # DRILL 3: Kill Temporal worker OS process mid-workflow -> replacement worker resumes & finishes once.
                             d3_tenant = f"g3-d3-{uuid4().hex[:8]}"
@@ -280,7 +301,13 @@ async def _run_drills() -> dict:
                                     wproc.wait(timeout=5)
                                 await _approve_via_api(api_client, api_url, sessions, d3_tenant, d3_inc, op_token, rev_token)
                                 with managed_process([sys.executable, "-m", "backend.workers.incident_worker"], work, "wrk_d3_b", base_env):
-                                    assert await _wait_incident_status(sessions, d3_tenant, d3_inc, {"VERIFIED"}) == "VERIFIED"
+                                    await _wait_verified_and_completed(sessions, temporal_client, d3_tenant, d3_inc)
+
+                            # Verify Drills 1-3 independently completed both PG projection and Temporal history.
+                            await asyncio.sleep(1.1)
+                            pre_load_audit = await audit_recovery_consistency(sessions, temporal_client, stale_seconds=1, limit=50)
+                            assert audit_exit_code(pre_load_audit) == 0, pre_load_audit
+                            assert pre_load_audit["scanned"] == 3, pre_load_audit
 
                             # DRILL 4: Lost reply after remote simulator commit -> UNKNOWN -> independent reconcile without retry.
                             d4_tenant = f"g3-d4-{uuid4().hex[:8]}"
@@ -353,7 +380,7 @@ async def _run_drills() -> dict:
                                     completion_latencies.append((time.monotonic() - t0) * 1000.0)
 
                                 await asyncio.gather(*(drive_to_verified(rec) for rec in incident_records))
-                                await asyncio.wait_for(
+                                wf_results = await asyncio.wait_for(
                                     asyncio.gather(
                                         *(
                                             temporal_client.get_workflow_handle(workflow_id(t, inc_id)).result()
@@ -362,6 +389,13 @@ async def _run_drills() -> dict:
                                     ),
                                     timeout=30.0,
                                 )
+                                assert all(res == "VERIFIED" for res in wf_results), wf_results
+                                # Ensure Drill 4's queued START_WORKFLOW (healthy target) also finishes cleanly.
+                                d4_wf_result = await asyncio.wait_for(
+                                    temporal_client.get_workflow_handle(workflow_id(d4_tenant, d4_inc)).result(),
+                                    timeout=30.0,
+                                )
+                                assert d4_wf_result == "NEEDS_REVIEW", d4_wf_result
 
                             load_elapsed = time.monotonic() - load_start
                             async with sessions() as session:
@@ -506,9 +540,14 @@ async def _run_drills() -> dict:
                                                         r_client, restore_api_url, restore_sessions,
                                                         d6_tenant, d6_inc, op_token, rev_token,
                                                     )
-                                                    assert await _wait_incident_status(
-                                                        restore_sessions, d6_tenant, d6_inc, {"VERIFIED"}, timeout=45.0,
-                                                    ) == "VERIFIED"
+                                                    await _wait_verified_and_completed(
+                                                        restore_sessions, restored_client,
+                                                        d6_tenant, d6_inc, projection_timeout=45.0,
+                                                    )
+                                        post_resume_audit = await audit_recovery_consistency(
+                                            restore_sessions, restored_client, stale_seconds=1, limit=50,
+                                        )
+                                        assert audit_exit_code(post_resume_audit) == 0, post_resume_audit
                                         async with restore_sessions() as rses:
                                             resumed_receipts = (await rses.scalars(
                                                 select(EffectReceipt).where(

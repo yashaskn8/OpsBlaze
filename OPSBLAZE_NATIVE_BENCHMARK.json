@@ -1,0 +1,3149 @@
+{
+  "docker_used": false,
+  "environment": {
+    "cpu_count": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "postgresql_version": "postgres (PostgreSQL) 16.16",
+    "python": "3.12.10",
+    "temporal_cli_version": "temporal version 1.10.1 (Server 1.32.2, UI 2.56.4)"
+  },
+  "in_memory_temporal_counted": false,
+  "measured_at_utc": "2026-12-08T09:59:27.186407+00:00",
+  "runs": [
+    {
+      "admission_latency": {
+        "mean_ms": 84.883,
+        "p50_ms": 12.041,
+        "p95_ms": 518.27,
+        "p99_ms": 592.583,
+        "samples": 100
+      },
+      "admitted_per_min": 129.2,
+      "completed_investigations_per_min": 129.2,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 7233.127,
+        "p50_ms": 6812.65,
+        "p95_ms": 9895.99,
+        "p99_ms": 18059.6,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 7233.127,
+        "p50_ms": 6812.65,
+        "p95_ms": 9895.99,
+        "p99_ms": 18059.6,
+        "samples": 100
+      },
+      "label": "baseline_default_sqlite_rep1",
+      "memory_rss_mib": {
+        "app_after": 481.05,
+        "app_before": 427.61,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 228.47,
+        "temporal_before": 152.68
+      },
+      "postgresql": {
+        "db_growth_mib": 1.133,
+        "max_connections_observed": 22,
+        "max_lock_waiters_observed": 8,
+        "mean_lock_waiters_observed": 0.045,
+        "query_profile": {
+          "db_size_mib": 11.163,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 18
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.054,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.071,
+              "shared_hit_blocks": 11,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.049,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.056,
+              "shared_hit_blocks": 78,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.032,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.104,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 6.908,
+          "p50_ms": 5.228,
+          "p95_ms": 13.394,
+          "p99_ms": 16.328,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 20.265,
+          "p50_ms": 10.205,
+          "p95_ms": 41.0,
+          "p99_ms": 53.226,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 3.577,
+          "p50_ms": 3.288,
+          "p95_ms": 4.658,
+          "p99_ms": 7.394,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 61.994,
+          "p50_ms": 61.994,
+          "p95_ms": 61.994,
+          "p99_ms": 61.994,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.059
+      },
+      "temporal_persistence": "disk_sqlite_default",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 46.441,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 88.575,
+        "p50_ms": 14.977,
+        "p95_ms": 527.317,
+        "p99_ms": 622.294,
+        "samples": 100
+      },
+      "admitted_per_min": 116.83,
+      "completed_investigations_per_min": 116.83,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 8031.5,
+        "p50_ms": 7121.841,
+        "p95_ms": 16776.572,
+        "p99_ms": 19890.22,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 8031.5,
+        "p50_ms": 7121.841,
+        "p95_ms": 16776.572,
+        "p99_ms": 19890.22,
+        "samples": 100
+      },
+      "label": "baseline_default_sqlite_rep2",
+      "memory_rss_mib": {
+        "app_after": 480.96,
+        "app_before": 426.65,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 231.33,
+        "temporal_before": 154.79
+      },
+      "postgresql": {
+        "db_growth_mib": 1.078,
+        "max_connections_observed": 22,
+        "max_lock_waiters_observed": 9,
+        "mean_lock_waiters_observed": 0.056,
+        "query_profile": {
+          "db_size_mib": 11.108,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 17
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.055,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.069,
+              "shared_hit_blocks": 9,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.049,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.052,
+              "shared_hit_blocks": 78,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.036,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.113,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 8.844,
+          "p50_ms": 6.318,
+          "p95_ms": 10.516,
+          "p99_ms": 56.716,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 19.95,
+          "p50_ms": 10.931,
+          "p95_ms": 38.56,
+          "p99_ms": 56.94,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.24,
+          "p50_ms": 3.599,
+          "p95_ms": 6.618,
+          "p99_ms": 15.204,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 65.113,
+          "p50_ms": 65.113,
+          "p95_ms": 65.113,
+          "p99_ms": 65.113,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.051
+      },
+      "temporal_persistence": "disk_sqlite_default",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 51.355,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 91.807,
+        "p50_ms": 12.085,
+        "p95_ms": 565.917,
+        "p99_ms": 671.081,
+        "samples": 100
+      },
+      "admitted_per_min": 102.64,
+      "completed_investigations_per_min": 102.64,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 7839.22,
+        "p50_ms": 6982.769,
+        "p95_ms": 17421.331,
+        "p99_ms": 20447.056,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 7839.22,
+        "p50_ms": 6982.769,
+        "p95_ms": 17421.331,
+        "p99_ms": 20447.056,
+        "samples": 100
+      },
+      "label": "baseline_default_sqlite_rep3",
+      "memory_rss_mib": {
+        "app_after": 481.58,
+        "app_before": 428.02,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 233.44,
+        "temporal_before": 150.21
+      },
+      "postgresql": {
+        "db_growth_mib": 1.102,
+        "max_connections_observed": 22,
+        "max_lock_waiters_observed": 10,
+        "mean_lock_waiters_observed": 0.057,
+        "query_profile": {
+          "db_size_mib": 11.132,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 17
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.062,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.072,
+              "shared_hit_blocks": 11,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.059,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.057,
+              "shared_hit_blocks": 83,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.037,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.121,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 7.676,
+          "p50_ms": 7.431,
+          "p95_ms": 11.073,
+          "p99_ms": 13.231,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 20.703,
+          "p50_ms": 14.9,
+          "p95_ms": 44.626,
+          "p99_ms": 47.633,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.123,
+          "p50_ms": 3.854,
+          "p95_ms": 6.042,
+          "p99_ms": 6.944,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 79.704,
+          "p50_ms": 79.704,
+          "p95_ms": 79.704,
+          "p99_ms": 79.704,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.109
+      },
+      "temporal_persistence": "disk_sqlite_default",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 58.456,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 97.163,
+        "p50_ms": 27.518,
+        "p95_ms": 523.179,
+        "p99_ms": 613.259,
+        "samples": 100
+      },
+      "admitted_per_min": 1171.57,
+      "completed_investigations_per_min": 1171.57,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 791.761,
+        "p50_ms": 690.833,
+        "p95_ms": 1459.668,
+        "p99_ms": 1570.392,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 791.761,
+        "p50_ms": 690.833,
+        "p95_ms": 1459.668,
+        "p99_ms": 1570.392,
+        "samples": 100
+      },
+      "label": "durable_wal_2w_c16_rep1",
+      "memory_rss_mib": {
+        "app_after": 486.99,
+        "app_before": 428.39,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 226.88,
+        "temporal_before": 152.32
+      },
+      "postgresql": {
+        "db_growth_mib": 1.695,
+        "max_connections_observed": 36,
+        "max_lock_waiters_observed": 8,
+        "mean_lock_waiters_observed": 1,
+        "query_profile": {
+          "db_size_mib": 11.726,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 35
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.058,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.065,
+              "shared_hit_blocks": 14,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.048,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.051,
+              "shared_hit_blocks": 80,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.05,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.231,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 9.271,
+          "p50_ms": 7.938,
+          "p95_ms": 14.67,
+          "p99_ms": 15.259,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 32.169,
+          "p50_ms": 32.765,
+          "p95_ms": 71.133,
+          "p99_ms": 93.421,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.514,
+          "p50_ms": 4.138,
+          "p95_ms": 6.332,
+          "p99_ms": 6.984,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 62.492,
+          "p50_ms": 62.492,
+          "p95_ms": 62.492,
+          "p99_ms": 62.492,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.312
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 5.121,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 97.668,
+        "p50_ms": 32.484,
+        "p95_ms": 512.635,
+        "p99_ms": 633.278,
+        "samples": 100
+      },
+      "admitted_per_min": 1189.7,
+      "completed_investigations_per_min": 1189.7,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 782.4,
+        "p50_ms": 665.008,
+        "p95_ms": 1579.369,
+        "p99_ms": 1698.004,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 782.4,
+        "p50_ms": 665.008,
+        "p95_ms": 1579.369,
+        "p99_ms": 1698.004,
+        "samples": 100
+      },
+      "label": "durable_wal_2w_c16_rep2",
+      "memory_rss_mib": {
+        "app_after": 487.34,
+        "app_before": 427.06,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 225.95,
+        "temporal_before": 153.79
+      },
+      "postgresql": {
+        "db_growth_mib": 1.703,
+        "max_connections_observed": 36,
+        "max_lock_waiters_observed": 9,
+        "mean_lock_waiters_observed": 1.038,
+        "query_profile": {
+          "db_size_mib": 11.733,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 35
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.054,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.064,
+              "shared_hit_blocks": 13,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.047,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.053,
+              "shared_hit_blocks": 81,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.038,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.11,
+              "shared_hit_blocks": 7,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 9.294,
+          "p50_ms": 8.566,
+          "p95_ms": 13.204,
+          "p99_ms": 16.606,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 30.65,
+          "p50_ms": 34.977,
+          "p95_ms": 56.58,
+          "p99_ms": 90.012,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.576,
+          "p50_ms": 4.305,
+          "p95_ms": 6.708,
+          "p99_ms": 6.935,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 61.204,
+          "p50_ms": 61.204,
+          "p95_ms": 61.204,
+          "p99_ms": 61.204,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.305
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 5.043,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 105.564,
+        "p50_ms": 35.505,
+        "p95_ms": 541.131,
+        "p99_ms": 644.109,
+        "samples": 100
+      },
+      "admitted_per_min": 1015.42,
+      "completed_investigations_per_min": 1015.42,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 908.13,
+        "p50_ms": 791.167,
+        "p95_ms": 1811.33,
+        "p99_ms": 1871.42,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 908.13,
+        "p50_ms": 791.167,
+        "p95_ms": 1811.33,
+        "p99_ms": 1871.42,
+        "samples": 100
+      },
+      "label": "durable_wal_2w_c16_rep3",
+      "memory_rss_mib": {
+        "app_after": 485.62,
+        "app_before": 426.73,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 222.62,
+        "temporal_before": 158.4
+      },
+      "postgresql": {
+        "db_growth_mib": 1.711,
+        "max_connections_observed": 36,
+        "max_lock_waiters_observed": 9,
+        "mean_lock_waiters_observed": 1.033,
+        "query_profile": {
+          "db_size_mib": 11.741,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 36
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.064,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.082,
+              "shared_hit_blocks": 15,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.06,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.059,
+              "shared_hit_blocks": 83,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.039,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.121,
+              "shared_hit_blocks": 7,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 11.258,
+          "p50_ms": 9.486,
+          "p95_ms": 16.987,
+          "p99_ms": 56.806,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 30.038,
+          "p50_ms": 35.283,
+          "p95_ms": 44.868,
+          "p99_ms": 60.762,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.582,
+          "p50_ms": 4.397,
+          "p95_ms": 5.403,
+          "p99_ms": 7.851,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 69.136,
+          "p50_ms": 69.136,
+          "p95_ms": 69.136,
+          "p99_ms": 69.136,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.285
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 5.909,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 11.907,
+        "p50_ms": 10.028,
+        "p95_ms": 14.975,
+        "p99_ms": 20.538,
+        "samples": 100
+      },
+      "admitted_per_min": 213.55,
+      "completed_investigations_per_min": 213.55,
+      "concurrency": 1,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 280.853,
+        "p50_ms": 292.749,
+        "p95_ms": 321.807,
+        "p99_ms": 491.322,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 280.853,
+        "p50_ms": 292.749,
+        "p95_ms": 321.807,
+        "p99_ms": 491.322,
+        "samples": 100
+      },
+      "label": "healthy_conc_1",
+      "memory_rss_mib": {
+        "app_after": 472.31,
+        "app_before": 427.49,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 210.16,
+        "temporal_before": 151.44
+      },
+      "postgresql": {
+        "db_growth_mib": 0.805,
+        "max_connections_observed": 9,
+        "max_lock_waiters_observed": 0,
+        "mean_lock_waiters_observed": 0,
+        "query_profile": {
+          "db_size_mib": 10.835,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 8
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.052,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.088,
+              "shared_hit_blocks": 4,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.042,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.066,
+              "shared_hit_blocks": 17,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.036,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.117,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 6.574,
+          "p50_ms": 5.728,
+          "p95_ms": 10.934,
+          "p99_ms": 15.0,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 12.895,
+          "p50_ms": 10.045,
+          "p95_ms": 16.414,
+          "p99_ms": 65.416,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.306,
+          "p50_ms": 3.963,
+          "p95_ms": 7.288,
+          "p99_ms": 7.365,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 66.254,
+          "p50_ms": 66.254,
+          "p95_ms": 66.254,
+          "p99_ms": 66.254,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.078
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 28.097,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 17.46,
+        "p50_ms": 12.628,
+        "p95_ms": 19.882,
+        "p99_ms": 210.052,
+        "samples": 100
+      },
+      "admitted_per_min": 418.96,
+      "completed_investigations_per_min": 418.96,
+      "concurrency": 2,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 285.79,
+        "p50_ms": 284.817,
+        "p95_ms": 326.738,
+        "p99_ms": 705.51,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 285.79,
+        "p50_ms": 284.817,
+        "p95_ms": 326.738,
+        "p99_ms": 705.51,
+        "samples": 100
+      },
+      "label": "healthy_conc_2",
+      "memory_rss_mib": {
+        "app_after": 472.0,
+        "app_before": 426.41,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 216.12,
+        "temporal_before": 157.52
+      },
+      "postgresql": {
+        "db_growth_mib": 0.812,
+        "max_connections_observed": 8,
+        "max_lock_waiters_observed": 0,
+        "mean_lock_waiters_observed": 0,
+        "query_profile": {
+          "db_size_mib": 10.843,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 7
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.049,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.063,
+              "shared_hit_blocks": 5,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.047,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.055,
+              "shared_hit_blocks": 69,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.037,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.112,
+              "shared_hit_blocks": 7,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 6.006,
+          "p50_ms": 4.847,
+          "p95_ms": 7.763,
+          "p99_ms": 26.925,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 12.157,
+          "p50_ms": 9.351,
+          "p95_ms": 30.578,
+          "p99_ms": 49.889,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.348,
+          "p50_ms": 3.402,
+          "p95_ms": 5.531,
+          "p99_ms": 24.168,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 66.264,
+          "p50_ms": 66.264,
+          "p95_ms": 66.264,
+          "p99_ms": 66.264,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.227
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 14.321,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 25.377,
+        "p50_ms": 15.991,
+        "p95_ms": 33.796,
+        "p99_ms": 229.413,
+        "samples": 100
+      },
+      "admitted_per_min": 656.61,
+      "completed_investigations_per_min": 656.61,
+      "concurrency": 4,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 358.474,
+        "p50_ms": 343.944,
+        "p95_ms": 431.163,
+        "p99_ms": 901.006,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 358.474,
+        "p50_ms": 343.944,
+        "p95_ms": 431.163,
+        "p99_ms": 901.006,
+        "samples": 100
+      },
+      "label": "healthy_conc_4",
+      "memory_rss_mib": {
+        "app_after": 475.34,
+        "app_before": 427.82,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 213.09,
+        "temporal_before": 152.48
+      },
+      "postgresql": {
+        "db_growth_mib": 0.938,
+        "max_connections_observed": 12,
+        "max_lock_waiters_observed": 2,
+        "mean_lock_waiters_observed": 0.152,
+        "query_profile": {
+          "db_size_mib": 10.968,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 11
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.048,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.062,
+              "shared_hit_blocks": 5,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.048,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.054,
+              "shared_hit_blocks": 76,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.036,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.103,
+              "shared_hit_blocks": 7,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 6.338,
+          "p50_ms": 5.202,
+          "p95_ms": 9.76,
+          "p99_ms": 17.234,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 16.079,
+          "p50_ms": 9.995,
+          "p95_ms": 46.537,
+          "p99_ms": 57.902,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 3.843,
+          "p50_ms": 3.502,
+          "p95_ms": 5.243,
+          "p99_ms": 6.206,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 65.668,
+          "p50_ms": 65.668,
+          "p95_ms": 65.668,
+          "p99_ms": 65.668,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.254
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 9.138,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 46.652,
+        "p50_ms": 25.381,
+        "p95_ms": 256.481,
+        "p99_ms": 362.388,
+        "samples": 100
+      },
+      "admitted_per_min": 946.51,
+      "completed_investigations_per_min": 946.51,
+      "concurrency": 8,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 497.179,
+        "p50_ms": 449.085,
+        "p95_ms": 961.038,
+        "p99_ms": 1195.894,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 497.179,
+        "p50_ms": 449.085,
+        "p95_ms": 961.038,
+        "p99_ms": 1195.894,
+        "samples": 100
+      },
+      "label": "healthy_conc_8",
+      "memory_rss_mib": {
+        "app_after": 477.83,
+        "app_before": 420.39,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 219.79,
+        "temporal_before": 155.25
+      },
+      "postgresql": {
+        "db_growth_mib": 1.164,
+        "max_connections_observed": 22,
+        "max_lock_waiters_observed": 6,
+        "mean_lock_waiters_observed": 0.25,
+        "query_profile": {
+          "db_size_mib": 11.194,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 21
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.062,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.077,
+              "shared_hit_blocks": 10,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.059,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.065,
+              "shared_hit_blocks": 76,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.037,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.13,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 7.474,
+          "p50_ms": 6.592,
+          "p95_ms": 11.9,
+          "p99_ms": 15.458,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 22.31,
+          "p50_ms": 11.618,
+          "p95_ms": 57.247,
+          "p99_ms": 79.598,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.376,
+          "p50_ms": 4.222,
+          "p95_ms": 5.296,
+          "p99_ms": 7.507,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 60.169,
+          "p50_ms": 60.169,
+          "p95_ms": 60.169,
+          "p99_ms": 60.169,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.266
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 6.339,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 326.943,
+        "p50_ms": 36.879,
+        "p95_ms": 1251.178,
+        "p99_ms": 1399.34,
+        "samples": 100
+      },
+      "admitted_per_min": 1091.52,
+      "completed_investigations_per_min": 1091.52,
+      "concurrency": 32,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 1662.847,
+        "p50_ms": 1276.659,
+        "p95_ms": 3163.657,
+        "p99_ms": 3313.74,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 1662.847,
+        "p50_ms": 1276.659,
+        "p95_ms": 3163.657,
+        "p99_ms": 3313.74,
+        "samples": 100
+      },
+      "label": "healthy_conc_32",
+      "memory_rss_mib": {
+        "app_after": 492.13,
+        "app_before": 427.23,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 236.7,
+        "temporal_before": 155.23
+      },
+      "postgresql": {
+        "db_growth_mib": 2.031,
+        "max_connections_observed": 56,
+        "max_lock_waiters_observed": 25,
+        "mean_lock_waiters_observed": 5.429,
+        "query_profile": {
+          "db_size_mib": 12.062,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 55
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.065,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.085,
+              "shared_hit_blocks": 16,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.072,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.075,
+              "shared_hit_blocks": 85,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.056,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.126,
+              "shared_hit_blocks": 7,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 9.101,
+          "p50_ms": 8.579,
+          "p95_ms": 13.575,
+          "p99_ms": 15.84,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 34.584,
+          "p50_ms": 35.627,
+          "p95_ms": 43.991,
+          "p99_ms": 103.321,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.64,
+          "p50_ms": 4.345,
+          "p95_ms": 5.613,
+          "p99_ms": 8.473,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 62.056,
+          "p50_ms": 62.056,
+          "p95_ms": 62.056,
+          "p99_ms": 62.056,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.328
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 5.497,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 138.038,
+        "p50_ms": 27.448,
+        "p95_ms": 616.234,
+        "p99_ms": 732.432,
+        "samples": 100
+      },
+      "admitted_per_min": 351.03,
+      "completed_investigations_per_min": 351.03,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 1585.287,
+        "p50_ms": 1131.06,
+        "p95_ms": 2765.514,
+        "p99_ms": 2965.114,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 1585.287,
+        "p50_ms": 1131.06,
+        "p95_ms": 2765.514,
+        "p99_ms": 2965.114,
+        "samples": 100
+      },
+      "label": "healthy_workers_1",
+      "memory_rss_mib": {
+        "app_after": 361.71,
+        "app_before": 318.23,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 229.82,
+        "temporal_before": 152.05
+      },
+      "postgresql": {
+        "db_growth_mib": 1.734,
+        "max_connections_observed": 36,
+        "max_lock_waiters_observed": 12,
+        "mean_lock_waiters_observed": 1.012,
+        "query_profile": {
+          "db_size_mib": 11.765,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 35
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.064,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.103,
+              "shared_hit_blocks": 16,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.057,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.062,
+              "shared_hit_blocks": 80,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.046,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.141,
+              "shared_hit_blocks": 7,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 13.689,
+          "p50_ms": 11.408,
+          "p95_ms": 25.59,
+          "p99_ms": 26.27,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 30.786,
+          "p50_ms": 33.51,
+          "p95_ms": 51.707,
+          "p99_ms": 86.988,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.667,
+          "p50_ms": 4.295,
+          "p95_ms": 7.096,
+          "p99_ms": 8.6,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 68.308,
+          "p50_ms": 68.308,
+          "p95_ms": 68.308,
+          "p99_ms": 68.308,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.285
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 17.093,
+      "workers": 1,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 136.771,
+        "p50_ms": 40.949,
+        "p95_ms": 731.425,
+        "p99_ms": 881.324,
+        "samples": 100
+      },
+      "admitted_per_min": 989.36,
+      "completed_investigations_per_min": 989.36,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 931.479,
+        "p50_ms": 730.076,
+        "p95_ms": 2133.084,
+        "p99_ms": 2238.137,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 931.479,
+        "p50_ms": 730.076,
+        "p95_ms": 2133.084,
+        "p99_ms": 2238.137,
+        "samples": 100
+      },
+      "label": "healthy_workers_4",
+      "memory_rss_mib": {
+        "app_after": 731.35,
+        "app_before": 617.15,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 231.97,
+        "temporal_before": 161.83
+      },
+      "postgresql": {
+        "db_growth_mib": 1.625,
+        "max_connections_observed": 37,
+        "max_lock_waiters_observed": 11,
+        "mean_lock_waiters_observed": 1.516,
+        "query_profile": {
+          "db_size_mib": 11.655,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 37
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.062,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.071,
+              "shared_hit_blocks": 15,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.059,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.066,
+              "shared_hit_blocks": 79,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.055,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.148,
+              "shared_hit_blocks": 7,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 17.843,
+          "p50_ms": 18.445,
+          "p95_ms": 29.336,
+          "p99_ms": 30.145,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 31.198,
+          "p50_ms": 34.641,
+          "p95_ms": 43.589,
+          "p99_ms": 110.495,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.782,
+          "p50_ms": 4.561,
+          "p95_ms": 6.343,
+          "p99_ms": 7.769,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 59.76,
+          "p50_ms": 59.76,
+          "p95_ms": 59.76,
+          "p99_ms": 59.76,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.281
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 1,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 6.065,
+      "workers": 4,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 127.701,
+        "p50_ms": 47.238,
+        "p95_ms": 620.267,
+        "p99_ms": 754.645,
+        "samples": 100
+      },
+      "admitted_per_min": 785.34,
+      "completed_investigations_per_min": 785.34,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 1201.29,
+        "p50_ms": 865.395,
+        "p95_ms": 2318.983,
+        "p99_ms": 2399.797,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 1201.29,
+        "p50_ms": 865.395,
+        "p95_ms": 2318.983,
+        "p99_ms": 2399.797,
+        "samples": 100
+      },
+      "label": "multitenant_4t_rep1",
+      "memory_rss_mib": {
+        "app_after": 484.06,
+        "app_before": 409.79,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 231.48,
+        "temporal_before": 153.86
+      },
+      "postgresql": {
+        "db_growth_mib": 2.094,
+        "max_connections_observed": 36,
+        "max_lock_waiters_observed": 10,
+        "mean_lock_waiters_observed": 0.921,
+        "query_profile": {
+          "db_size_mib": 12.124,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 35
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.06,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.071,
+              "shared_hit_blocks": 16,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.04,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.053,
+              "shared_hit_blocks": 22,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.051,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.107,
+              "shared_hit_blocks": 11,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 13.054,
+          "p50_ms": 12.126,
+          "p95_ms": 21.92,
+          "p99_ms": 23.554,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 32.088,
+          "p50_ms": 36.414,
+          "p95_ms": 42.704,
+          "p99_ms": 114.699,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.517,
+          "p50_ms": 4.387,
+          "p95_ms": 5.623,
+          "p99_ms": 7.163,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 64.27,
+          "p50_ms": 64.27,
+          "p95_ms": 64.27,
+          "p99_ms": 64.27,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.309
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 7.64,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 116.676,
+        "p50_ms": 45.438,
+        "p95_ms": 581.443,
+        "p99_ms": 676.919,
+        "samples": 100
+      },
+      "admitted_per_min": 1105.76,
+      "completed_investigations_per_min": 1105.76,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 834.343,
+        "p50_ms": 750.534,
+        "p95_ms": 1477.305,
+        "p99_ms": 1572.42,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 834.343,
+        "p50_ms": 750.534,
+        "p95_ms": 1477.305,
+        "p99_ms": 1572.42,
+        "samples": 100
+      },
+      "label": "multitenant_4t_rep2",
+      "memory_rss_mib": {
+        "app_after": 484.53,
+        "app_before": 426.62,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 228.96,
+        "temporal_before": 154.0
+      },
+      "postgresql": {
+        "db_growth_mib": 1.852,
+        "max_connections_observed": 36,
+        "max_lock_waiters_observed": 10,
+        "mean_lock_waiters_observed": 1.25,
+        "query_profile": {
+          "db_size_mib": 11.882,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 35
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.093,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.09,
+              "shared_hit_blocks": 15,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.051,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.118,
+              "shared_hit_blocks": 20,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.035,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.112,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 9.736,
+          "p50_ms": 8.021,
+          "p95_ms": 13.538,
+          "p99_ms": 39.682,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 29.528,
+          "p50_ms": 34.778,
+          "p95_ms": 40.899,
+          "p99_ms": 99.031,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.162,
+          "p50_ms": 3.97,
+          "p95_ms": 5.213,
+          "p99_ms": 6.264,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 60.831,
+          "p50_ms": 60.831,
+          "p95_ms": 60.831,
+          "p99_ms": 60.831,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.289
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 5.426,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 109.821,
+        "p50_ms": 40.311,
+        "p95_ms": 535.33,
+        "p99_ms": 629.707,
+        "samples": 100
+      },
+      "admitted_per_min": 1169.78,
+      "completed_investigations_per_min": 1169.78,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 788.941,
+        "p50_ms": 695.22,
+        "p95_ms": 1492.657,
+        "p99_ms": 1503.919,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 788.941,
+        "p50_ms": 695.22,
+        "p95_ms": 1492.657,
+        "p99_ms": 1503.919,
+        "samples": 100
+      },
+      "label": "multitenant_4t_rep3",
+      "memory_rss_mib": {
+        "app_after": 484.84,
+        "app_before": 427.6,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 226.52,
+        "temporal_before": 159.44
+      },
+      "postgresql": {
+        "db_growth_mib": 1.805,
+        "max_connections_observed": 36,
+        "max_lock_waiters_observed": 10,
+        "mean_lock_waiters_observed": 1.192,
+        "query_profile": {
+          "db_size_mib": 11.835,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 36
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.046,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.06,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.036,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.049,
+              "shared_hit_blocks": 17,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.036,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.099,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 8.699,
+          "p50_ms": 7.938,
+          "p95_ms": 11.402,
+          "p99_ms": 20.012,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 28.059,
+          "p50_ms": 32.559,
+          "p95_ms": 53.58,
+          "p99_ms": 81.792,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.194,
+          "p50_ms": 3.972,
+          "p95_ms": 5.166,
+          "p99_ms": 6.627,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 61.362,
+          "p50_ms": 61.362,
+          "p95_ms": 61.362,
+          "p99_ms": 61.362,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.312
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 5.129,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 112.744,
+        "p50_ms": 34.199,
+        "p95_ms": 570.562,
+        "p99_ms": 682.907,
+        "samples": 100
+      },
+      "admitted_per_min": 1093.38,
+      "completed_investigations_per_min": 1093.38,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 852.222,
+        "p50_ms": 719.852,
+        "p95_ms": 1746.058,
+        "p99_ms": 1823.863,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 852.221,
+        "p50_ms": 719.851,
+        "p95_ms": 1746.057,
+        "p99_ms": 1823.862,
+        "samples": 100
+      },
+      "label": "multistep_investigation_n100_rep1",
+      "memory_rss_mib": {
+        "app_after": 490.85,
+        "app_before": 427.48,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 215.67,
+        "temporal_before": 153.02
+      },
+      "postgresql": {
+        "db_growth_mib": 2.609,
+        "max_connections_observed": 52,
+        "max_lock_waiters_observed": 7,
+        "mean_lock_waiters_observed": 0.864,
+        "query_profile": {
+          "db_size_mib": 12.64,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 51
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.055,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.202,
+              "shared_hit_blocks": 12,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.033,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.055,
+              "shared_hit_blocks": 24,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.045,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 4.019,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 8.983,
+          "p50_ms": 8.459,
+          "p95_ms": 13.781,
+          "p99_ms": 16.802,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 30.385,
+          "p50_ms": 35.49,
+          "p95_ms": 57.168,
+          "p99_ms": 87.526,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.283,
+          "p50_ms": 4.042,
+          "p95_ms": 6.661,
+          "p99_ms": 7.182,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 58.561,
+          "p50_ms": 58.561,
+          "p95_ms": 58.561,
+          "p99_ms": 58.561,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.012
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 5.488,
+      "workers": 2,
+      "workload_class": "multistep_investigation"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 118.355,
+        "p50_ms": 46.037,
+        "p95_ms": 550.61,
+        "p99_ms": 682.046,
+        "samples": 100
+      },
+      "admitted_per_min": 1096.94,
+      "completed_investigations_per_min": 1096.94,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 844.81,
+        "p50_ms": 741.419,
+        "p95_ms": 1825.21,
+        "p99_ms": 1830.188,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 844.809,
+        "p50_ms": 741.418,
+        "p95_ms": 1825.209,
+        "p99_ms": 1830.187,
+        "samples": 100
+      },
+      "label": "multistep_investigation_n100_rep2",
+      "memory_rss_mib": {
+        "app_after": 491.46,
+        "app_before": 426.68,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 217.06,
+        "temporal_before": 155.14
+      },
+      "postgresql": {
+        "db_growth_mib": 2.633,
+        "max_connections_observed": 52,
+        "max_lock_waiters_observed": 9,
+        "mean_lock_waiters_observed": 0.68,
+        "query_profile": {
+          "db_size_mib": 12.663,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 50
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.063,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.174,
+              "shared_hit_blocks": 17,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.033,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.056,
+              "shared_hit_blocks": 24,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.039,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 3.591,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 10.32,
+          "p50_ms": 8.223,
+          "p95_ms": 14.761,
+          "p99_ms": 54.06,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 28.461,
+          "p50_ms": 35.206,
+          "p95_ms": 40.87,
+          "p99_ms": 54.769,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.317,
+          "p50_ms": 4.143,
+          "p95_ms": 6.728,
+          "p99_ms": 7.095,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 66.287,
+          "p50_ms": 66.287,
+          "p95_ms": 66.287,
+          "p99_ms": 66.287,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 3.004
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 5.47,
+      "workers": 2,
+      "workload_class": "multistep_investigation"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 119.401,
+        "p50_ms": 48.11,
+        "p95_ms": 545.59,
+        "p99_ms": 675.719,
+        "samples": 100
+      },
+      "admitted_per_min": 1053.97,
+      "completed_investigations_per_min": 1053.97,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 885.471,
+        "p50_ms": 749.226,
+        "p95_ms": 1760.457,
+        "p99_ms": 1770.485,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 885.47,
+        "p50_ms": 749.226,
+        "p95_ms": 1760.454,
+        "p99_ms": 1770.484,
+        "samples": 100
+      },
+      "label": "multistep_investigation_n100_rep3",
+      "memory_rss_mib": {
+        "app_after": 492.1,
+        "app_before": 426.89,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 223.25,
+        "temporal_before": 155.87
+      },
+      "postgresql": {
+        "db_growth_mib": 2.641,
+        "max_connections_observed": 53,
+        "max_lock_waiters_observed": 9,
+        "mean_lock_waiters_observed": 0.88,
+        "query_profile": {
+          "db_size_mib": 12.671,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 52
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.064,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.251,
+              "shared_hit_blocks": 14,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.037,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.055,
+              "shared_hit_blocks": 24,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.05,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 3.412,
+              "shared_hit_blocks": 8,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 9.411,
+          "p50_ms": 8.558,
+          "p95_ms": 16.56,
+          "p99_ms": 25.908,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 30.112,
+          "p50_ms": 35.471,
+          "p95_ms": 58.732,
+          "p99_ms": 85.572,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.204,
+          "p50_ms": 3.998,
+          "p95_ms": 5.566,
+          "p99_ms": 7.801,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 59.16,
+          "p50_ms": 59.16,
+          "p95_ms": 59.16,
+          "p99_ms": 59.16,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 2.965
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 5.693,
+      "workers": 2,
+      "workload_class": "multistep_investigation"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 109.966,
+        "p50_ms": 29.933,
+        "p95_ms": 614.192,
+        "p99_ms": 739.608,
+        "samples": 100
+      },
+      "admitted_per_min": 567.5,
+      "completed_investigations_per_min": 567.5,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 1654.647,
+        "p50_ms": 1397.63,
+        "p95_ms": 3158.65,
+        "p99_ms": 3200.718,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 845.224,
+        "p50_ms": 667.329,
+        "p95_ms": 1922.996,
+        "p99_ms": 1964.816,
+        "samples": 100
+      },
+      "label": "approval_verified_recovery_n100_rep1",
+      "memory_rss_mib": {
+        "app_after": 499.58,
+        "app_before": 426.99,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 227.5,
+        "temporal_before": 156.11
+      },
+      "postgresql": {
+        "db_growth_mib": 3.82,
+        "max_connections_observed": 53,
+        "max_lock_waiters_observed": 11,
+        "mean_lock_waiters_observed": 0.392,
+        "query_profile": {
+          "db_size_mib": 13.851,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 54
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.058,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.178,
+              "shared_hit_blocks": 14,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.032,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.053,
+              "shared_hit_blocks": 24,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.116,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 3.593,
+              "shared_hit_blocks": 83,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 7.426,
+          "p50_ms": 7.554,
+          "p95_ms": 8.802,
+          "p99_ms": 13.003,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 23.57,
+          "p50_ms": 28.059,
+          "p95_ms": 34.811,
+          "p99_ms": 41.122,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 3.911,
+          "p50_ms": 3.773,
+          "p95_ms": 5.637,
+          "p99_ms": 5.794,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 62.728,
+          "p50_ms": 62.728,
+          "p95_ms": 62.728,
+          "p99_ms": 62.728,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 100,
+        "effect_receipts": 100,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 4.176
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 567.5,
+      "wall_seconds": 10.573,
+      "workers": 2,
+      "workload_class": "approval_verified_recovery"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 99.763,
+        "p50_ms": 23.039,
+        "p95_ms": 559.431,
+        "p99_ms": 665.328,
+        "samples": 100
+      },
+      "admitted_per_min": 583.45,
+      "completed_investigations_per_min": 583.45,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 1583.922,
+        "p50_ms": 1371.195,
+        "p95_ms": 2840.646,
+        "p99_ms": 2886.847,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 800.172,
+        "p50_ms": 645.471,
+        "p95_ms": 1730.802,
+        "p99_ms": 1736.956,
+        "samples": 100
+      },
+      "label": "approval_verified_recovery_n100_rep2",
+      "memory_rss_mib": {
+        "app_after": 499.22,
+        "app_before": 426.93,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 231.66,
+        "temporal_before": 154.42
+      },
+      "postgresql": {
+        "db_growth_mib": 3.805,
+        "max_connections_observed": 52,
+        "max_lock_waiters_observed": 6,
+        "mean_lock_waiters_observed": 0.245,
+        "query_profile": {
+          "db_size_mib": 13.835,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 52
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.057,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.169,
+              "shared_hit_blocks": 14,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.032,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.055,
+              "shared_hit_blocks": 23,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.116,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 4.782,
+              "shared_hit_blocks": 84,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 7.688,
+          "p50_ms": 7.527,
+          "p95_ms": 9.802,
+          "p99_ms": 13.579,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 24.381,
+          "p50_ms": 28.678,
+          "p95_ms": 39.891,
+          "p99_ms": 44.693,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.152,
+          "p50_ms": 3.928,
+          "p95_ms": 6.116,
+          "p99_ms": 6.261,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 59.424,
+          "p50_ms": 59.424,
+          "p95_ms": 59.424,
+          "p99_ms": 59.424,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 100,
+        "effect_receipts": 100,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 4.129
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 583.45,
+      "wall_seconds": 10.284,
+      "workers": 2,
+      "workload_class": "approval_verified_recovery"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 100.674,
+        "p50_ms": 23.647,
+        "p95_ms": 573.738,
+        "p99_ms": 686.991,
+        "samples": 100
+      },
+      "admitted_per_min": 584.41,
+      "completed_investigations_per_min": 584.41,
+      "concurrency": 16,
+      "count": 100,
+      "end_to_end_latency": {
+        "mean_ms": 1573.709,
+        "p50_ms": 1386.774,
+        "p95_ms": 2836.361,
+        "p99_ms": 2936.925,
+        "samples": 100
+      },
+      "investigation_latency": {
+        "mean_ms": 803.602,
+        "p50_ms": 655.795,
+        "p95_ms": 1755.069,
+        "p99_ms": 1771.755,
+        "samples": 100
+      },
+      "label": "approval_verified_recovery_n100_rep3",
+      "memory_rss_mib": {
+        "app_after": 498.54,
+        "app_before": 427.59,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 227.15,
+        "temporal_before": 153.27
+      },
+      "postgresql": {
+        "db_growth_mib": 3.727,
+        "max_connections_observed": 52,
+        "max_lock_waiters_observed": 9,
+        "mean_lock_waiters_observed": 0.36,
+        "query_profile": {
+          "db_size_mib": 13.757,
+          "incident_table_rows": 100,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 52
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.087,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.273,
+              "shared_hit_blocks": 10,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.031,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.064,
+              "shared_hit_blocks": 23,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.124,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 3.949,
+              "shared_hit_blocks": 85,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 7.51,
+          "p50_ms": 7.453,
+          "p95_ms": 9.259,
+          "p99_ms": 12.152,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 23.81,
+          "p50_ms": 28.436,
+          "p95_ms": 31.386,
+          "p99_ms": 43.167,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.047,
+          "p50_ms": 3.812,
+          "p95_ms": 4.777,
+          "p99_ms": 7.241,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 69.408,
+          "p50_ms": 69.408,
+          "p95_ms": 69.408,
+          "p99_ms": 69.408,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 100,
+        "effect_receipts": 100,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 4.156
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 584.41,
+      "wall_seconds": 10.267,
+      "workers": 2,
+      "workload_class": "approval_verified_recovery"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 42.647,
+        "p50_ms": 23.593,
+        "p95_ms": 84.755,
+        "p99_ms": 508.947,
+        "samples": 500
+      },
+      "admitted_per_min": 1311.77,
+      "completed_investigations_per_min": 1311.77,
+      "concurrency": 16,
+      "count": 500,
+      "end_to_end_latency": {
+        "mean_ms": 726.111,
+        "p50_ms": 702.507,
+        "p95_ms": 945.696,
+        "p99_ms": 1480.251,
+        "samples": 500
+      },
+      "investigation_latency": {
+        "mean_ms": 726.111,
+        "p50_ms": 702.507,
+        "p95_ms": 945.696,
+        "p99_ms": 1480.251,
+        "samples": 500
+      },
+      "label": "sustained_scale_n500",
+      "memory_rss_mib": {
+        "app_after": 499.71,
+        "app_before": 426.77,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 267.58,
+        "temporal_before": 154.84
+      },
+      "postgresql": {
+        "db_growth_mib": 3.508,
+        "max_connections_observed": 36,
+        "max_lock_waiters_observed": 7,
+        "mean_lock_waiters_observed": 0.233,
+        "query_profile": {
+          "db_size_mib": 13.663,
+          "incident_table_rows": 500,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 35
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.163,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.066,
+              "shared_hit_blocks": 31,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.069,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.049,
+              "shared_hit_blocks": 126,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.052,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.104,
+              "shared_hit_blocks": 10,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 8.256,
+          "p50_ms": 7.116,
+          "p95_ms": 12.156,
+          "p99_ms": 19.33,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 24.935,
+          "p50_ms": 30.232,
+          "p95_ms": 39.91,
+          "p99_ms": 54.158,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 3.783,
+          "p50_ms": 3.653,
+          "p95_ms": 4.797,
+          "p99_ms": 6.295,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 62.076,
+          "p50_ms": 62.076,
+          "p95_ms": 62.076,
+          "p99_ms": 62.076,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 15.043
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 22.87,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    },
+    {
+      "admission_latency": {
+        "mean_ms": 33.255,
+        "p50_ms": 21.675,
+        "p95_ms": 62.079,
+        "p99_ms": 425.191,
+        "samples": 1000
+      },
+      "admitted_per_min": 1282.31,
+      "completed_investigations_per_min": 1282.31,
+      "concurrency": 16,
+      "count": 1000,
+      "end_to_end_latency": {
+        "mean_ms": 746.448,
+        "p50_ms": 713.774,
+        "p95_ms": 1034.533,
+        "p99_ms": 1332.766,
+        "samples": 1000
+      },
+      "investigation_latency": {
+        "mean_ms": 746.448,
+        "p50_ms": 713.774,
+        "p95_ms": 1034.533,
+        "p99_ms": 1332.766,
+        "samples": 1000
+      },
+      "label": "sustained_scale_n1000",
+      "memory_rss_mib": {
+        "app_after": 502.71,
+        "app_before": 427.36,
+        "pg_after": 0.0,
+        "pg_before": 0.0,
+        "temporal_after": 298.23,
+        "temporal_before": 155.15
+      },
+      "postgresql": {
+        "db_growth_mib": 5.492,
+        "max_connections_observed": 37,
+        "max_lock_waiters_observed": 9,
+        "mean_lock_waiters_observed": 0.176,
+        "query_profile": {
+          "db_size_mib": 15.765,
+          "incident_table_rows": 1000,
+          "pg_connections": {
+            "active": 1,
+            "lock_waiters": 0,
+            "total": 37
+          },
+          "plans": {
+            "admission_active_capacity_count": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.253,
+              "index_name": null,
+              "node_type": "Aggregate",
+              "planning_time_ms": 0.062,
+              "shared_hit_blocks": 38,
+              "shared_read_blocks": 0
+            },
+            "incident_snapshot_by_pk": {
+              "actual_rows": 1,
+              "execution_time_ms": 0.188,
+              "index_name": "ix_incident_tenant_target_status",
+              "node_type": "Index Scan",
+              "planning_time_ms": 0.089,
+              "shared_hit_blocks": 253,
+              "shared_read_blocks": 0
+            },
+            "outbox_pending_claim": {
+              "actual_rows": 0,
+              "execution_time_ms": 0.048,
+              "index_name": null,
+              "node_type": "Limit",
+              "planning_time_ms": 0.105,
+              "shared_hit_blocks": 6,
+              "shared_read_blocks": 0
+            }
+          }
+        }
+      },
+      "read_and_sse": {
+        "cross_tenant_disclosure_blocked": true,
+        "evidence_latency": {
+          "mean_ms": 9.111,
+          "p50_ms": 8.13,
+          "p95_ms": 10.698,
+          "p99_ms": 41.766,
+          "samples": 25
+        },
+        "lineage_latency": {
+          "mean_ms": 24.258,
+          "p50_ms": 30.047,
+          "p95_ms": 32.442,
+          "p99_ms": 54.744,
+          "samples": 25
+        },
+        "snapshot_latency": {
+          "mean_ms": 4.231,
+          "p50_ms": 3.893,
+          "p95_ms": 6.068,
+          "p99_ms": 9.237,
+          "samples": 25
+        },
+        "sse_delivery_latency": {
+          "mean_ms": 110.409,
+          "p50_ms": 110.409,
+          "p95_ms": 110.409,
+          "p99_ms": 110.409,
+          "samples": 1
+        },
+        "sse_reconnect_cursor_consistent": false
+      },
+      "safety": {
+        "applied_effects": 0,
+        "effect_receipts": 0,
+        "failures": 0,
+        "rejections_429": 0,
+        "unexpected_effects": 0
+      },
+      "temporal_diagnostics": {
+        "deadline_exceeded_log_lines": 0,
+        "retry_log_lines": 0,
+        "temporal_db_size_mib": 27.734
+      },
+      "temporal_persistence": "disk_sqlite_wal",
+      "tenants": 4,
+      "verified_recoveries_per_min": 0.0,
+      "wall_seconds": 46.79,
+      "workers": 2,
+      "workload_class": "healthy_handoff"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "NATIVE_SINGLE_HOST_PG16_DISK_TEMPORAL_HTTP_PROCESSES (NOT_MULTI_HOST_PRODUCTION_SLO)",
+  "source_commit": "42e63947ff8327066f81df7cd3a6ed7f8b5dd065",
+  "summary": {
+    "baseline_default_sqlite_mean_inc_per_min": 116.22,
+    "durable_wal_tuned_mean_inc_per_min": 1125.56,
+    "multistep_investigation_mean_per_min": 1081.43,
+    "multitenant_4t_mean_inc_per_min": 1020.29,
+    "scale_5000_status": "NOT_EXECUTED_HARDWARE_TIME_BUDGET (100, 500, and 1,000 durable incidents executed end-to-end; single-host ceiling documented)",
+    "snapshot_p95_below_250ms_all_runs": true,
+    "throughput_improvement_pct": 868.47,
+    "verified_recovery_mean_per_min": 578.45,
+    "zero_cross_tenant_disclosure_all_runs": true,
+    "zero_unexpected_effects_all_runs": true
+  }
+}

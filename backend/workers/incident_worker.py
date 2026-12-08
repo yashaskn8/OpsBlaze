@@ -2,7 +2,9 @@
 
 import asyncio
 import logging
+import signal
 from contextlib import suppress
+from datetime import timedelta
 
 from temporalio.exceptions import ApplicationError, CancelledError
 from temporalio.worker import (
@@ -62,11 +64,27 @@ async def main() -> None:
         max_concurrent_activities=settings.worker_activity_slots,
         max_concurrent_workflow_task_polls=settings.worker_workflow_polls,
         max_concurrent_activity_task_polls=settings.worker_activity_polls,
+        graceful_shutdown_timeout=timedelta(seconds=5),
     )
+    loop = asyncio.get_running_loop()
+    shutdown_task: asyncio.Task[None] | None = None
+
+    def _request_graceful_shutdown() -> None:
+        nonlocal shutdown_task
+        if shutdown_task is None:
+            shutdown_task = asyncio.create_task(worker.shutdown())
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        with suppress(NotImplementedError, RuntimeError):
+            loop.add_signal_handler(sig, _request_graceful_shutdown)
+
     heartbeat = asyncio.create_task(heartbeat_loop("incident_worker"))
     try:
         await worker.run()
     finally:
+        if shutdown_task is not None:
+            with suppress(asyncio.CancelledError):
+                await shutdown_task
         heartbeat.cancel()
         with suppress(asyncio.CancelledError):
             await heartbeat

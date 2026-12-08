@@ -134,16 +134,27 @@ async def audit_recovery_consistency(
     after_id: int = 0,
     through_id: int | None = None,
     now: datetime | None = None,
+    completion_grace_seconds: int = 0,
 ) -> dict:
     """Bounded scan with no remote mutations and no database write sessions.
 
     Only durable starts attempted, malformed, ACKed or dead-lettered are considered;
     a fresh never-attempted START is not a Temporal failure.
+
+    Verified target recovery (`VERIFIED` in PostgreSQL) is committed before
+    `IncidentWorkflow.run` returns `COMPLETED` to Temporal. By default
+    (`completion_grace_seconds=0`), any `RUNNING` workflow with a terminal
+    projection is flagged immediately. Setting a bounded `completion_grace_seconds`
+    (1..30) explicitly distinguishes a freshly entered terminal projection
+    (`TRANSITIONAL_COMPLETION_PENDING`) from a persistent workflow completion
+    defect (`TERMINAL_PROJECTION_WHILE_TEMPORAL_RUNNING`) without masking stale,
+    missing, or skewed timestamps.
     """
     if (
         type(stale_seconds) is not int or not 1 <= stale_seconds <= 86400
         or type(limit) is not int or not 1 <= limit <= 50
         or type(after_id) is not int or after_id < 0
+        or type(completion_grace_seconds) is not int or not 0 <= completion_grace_seconds <= 30
         or (through_id is not None and (
             type(through_id) is not int or through_id < 0
             or after_id > through_id
@@ -168,6 +179,7 @@ async def audit_recovery_consistency(
                 Incident.tenant_id, Incident.id, Incident.status_projection,
                 OutboxEntry.id, OutboxEntry.attempt,
                 OutboxEntry.delivered_at, OutboxEntry.dead_lettered_at,
+                Incident.phase_entered_at,
             ).join(OutboxEntry, OutboxEntry.incident_id == Incident.id)
             .where(
                 OutboxEntry.kind == "START_WORKFLOW",
@@ -229,12 +241,24 @@ async def audit_recovery_consistency(
     semaphore = asyncio.Semaphore(4)
 
     async def inspect(row) -> dict:
-        tenant, incident_id, projection, entry_id, attempts, delivered, dead = row
+        tenant, incident_id, projection, entry_id, attempts, delivered, dead, phase_entered_at = row
         wid = workflow_id(tenant, incident_id)
         async with semaphore:
             status, identity_ok, started_at, closed_at = await _temporal_description(client, wid)
         reasons = set()
         projection_known = projection in KNOWN_PROJECTIONS
+        phase_ts = (
+            phase_entered_at.replace(tzinfo=UTC)
+            if isinstance(phase_entered_at, datetime) and phase_entered_at.tzinfo is None
+            else phase_entered_at
+        )
+        terminal_projection_age_ms = (
+            schedule_to_start_ms(phase_ts, observed)
+            if projection in TERMINAL_PROJECTIONS
+            else None
+        )
+        transitional_completion = False
+        workflow_completion_state = "UNKNOWN"
         if not projection_known:
             reasons.add("INVALID_INCIDENT_PROJECTION")
         if start_counts.get(incident_id, 0) > 1:
@@ -255,8 +279,22 @@ async def audit_recovery_consistency(
             reasons.add("TEMPORAL_START_UNACKNOWLEDGED_AFTER_REMOTE_COMMIT")
         elif status in TERMINAL_WORKFLOWS and projection in ACTIVE_PROJECTIONS:
             reasons.add("PROJECTION_LAGS_TERMINAL_HISTORY")
+            workflow_completion_state = "PROJECTION_LAGGING"
         elif status == "RUNNING" and projection in TERMINAL_PROJECTIONS:
-            reasons.add("TERMINAL_PROJECTION_WHILE_TEMPORAL_RUNNING")
+            if (
+                completion_grace_seconds > 0
+                and terminal_projection_age_ms is not None
+                and terminal_projection_age_ms <= completion_grace_seconds * 1000
+            ):
+                transitional_completion = True
+                workflow_completion_state = "TRANSITIONAL_COMPLETION_PENDING"
+            else:
+                reasons.add("TERMINAL_PROJECTION_WHILE_TEMPORAL_RUNNING")
+                workflow_completion_state = "PERSISTENT_COMPLETION_INCONSISTENCY"
+        elif status in TERMINAL_WORKFLOWS and projection in TERMINAL_PROJECTIONS:
+            workflow_completion_state = "COMPLETED"
+        elif status == "RUNNING" and projection in ACTIVE_PROJECTIONS:
+            workflow_completion_state = "ACTIVE"
 
         if delivered is None and status == "UNKNOWN":
             reasons.add("UNACKNOWLEDGED_START_CANNOT_BE_SAFELY_REPLAYED_FROM_AUDIT")
@@ -296,6 +334,9 @@ async def audit_recovery_consistency(
             "projection": projection if projection_known else "UNKNOWN",
             "temporal_status": status,
             "temporal_identity_verified": identity_ok,
+            "workflow_completion_state": workflow_completion_state,
+            "transitional_completion_pending": transitional_completion,
+            "terminal_projection_age_ms": terminal_projection_age_ms,
             "terminal_workflow_runtime_ms": runtime_ms,
             "terminal_projection_lag_ms": projection_lag_ms,
             "start_acknowledged": delivered is not None,

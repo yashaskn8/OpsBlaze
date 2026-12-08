@@ -1,0 +1,309 @@
+{
+  "community_overload_restart_drain_evidence": {
+    "artifact_sha256": "f710ffeeb91229a825ac5dac58e45f89b3d05f4ed242cd57f35b0489c43ca2a8",
+    "bounded_restart_profile": {
+      "accepted_202": 4,
+      "admission_p95_ms": 242.776,
+      "background_experience_intents": 1,
+      "durable_backlog_before_restart": 4,
+      "post_drain_admission_ms": 18.126,
+      "post_drain_admitted": true,
+      "requests": 12,
+      "restart_to_drained_ms": 3717,
+      "scope": "LOOPBACK_SIMULATOR_BURST",
+      "shed_429": 8,
+      "tenant_active_cap": 4,
+      "unexpected_effects": 0
+    },
+    "checks": [
+      "migrations",
+      "schema_drift",
+      "simulator_conformance",
+      "liveness",
+      "readiness",
+      "built_ui",
+      "anonymous_refusal",
+      "reviewer_separation",
+      "durable_simulator_recovery",
+      "verified_postcondition"
+    ],
+    "elapsed_seconds": 22.947,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "postgresql": "16.16",
+    "python": "3.12.10",
+    "result": "PASS",
+    "single_host_workload": null,
+    "source_commit": "9847edf02a30671561b4495eaa64a610d9e35ea8"
+  },
+  "external_blocker": "Single-host multi-process native PG16 + Temporal SQLite dev store only; >=2 independently administered physical/virtual hosts, PostgreSQL-backed Temporal Server HA, and independent Platform Owner sign-off remain required for external G3 production certification.",
+  "g3_production_gate_status": "BLOCKED",
+  "g3_repeated_native_campaigns": {
+    "data_loss_boundary": "Quiesced cold backup/restore achieved 0 lost committed verified records (RPO=0 for committed state before quiesce); unquiesced sudden host power loss RPO is bounded by PostgreSQL WAL flush and Temporal SQLite journal commit intervals and is NOT claimed as universal zero-RPO.",
+    "duplicate_logical_effects_all_runs": 0,
+    "mean_admission_p95_ms": 1286.67,
+    "mean_e2e_p95_ms": 34541.67,
+    "mean_throughput_incidents_per_sec": 1.081,
+    "paired_restore_rto_ms": {
+      "max_ms": 2703.0,
+      "mean_ms": 2609.33,
+      "min_ms": 2531.0,
+      "samples": [
+        2531.0,
+        2703.0,
+        2594.0
+      ]
+    },
+    "repetitions": 3,
+    "rpo_lost_verified_records_all_runs": 0,
+    "runs": [
+      {
+        "environment": {
+          "cpu_count": 16,
+          "os": "Windows-11-10.0.26300-SP0",
+          "postgresql_version": "postgres (PostgreSQL) 16.16",
+          "python": "3.12.10",
+          "temporal_cli_version": "temporal version 1.10.1 (Server 1.32.2, UI 2.56.4)",
+          "temporal_persistence_mode": "temporal start-dev SQLite file store (non-HA)"
+        },
+        "external_blocker": "Single-host multi-process execution only; >=2 physically/virtually independent hosts with PostgreSQL-backed Temporal Server and Platform Owner sign-off remain required for G3.",
+        "fault_drills": {
+          "drill_1_kill_dispatcher_after_pg_commit": {
+            "applied_effects": 1,
+            "passed": true
+          },
+          "drill_2_lost_ack_after_temporal_start": {
+            "applied_effects": 1,
+            "passed": true
+          },
+          "drill_3_kill_worker_mid_workflow_and_failover": {
+            "applied_effects": 1,
+            "passed": true
+          },
+          "drill_4_lost_reply_after_sent_unknown_reconcile": {
+            "applied_effects": 1,
+            "passed": true
+          }
+        },
+        "g3_production_gate_status": "BLOCKED",
+        "multi_host_certified": false,
+        "paired_restore": {
+          "backup_capture_ms": 312.0,
+          "inflight_workflow_resumed_and_verified": true,
+          "restored_recovery_audit_exit_code": 0,
+          "revoked_identity_preserved": true,
+          "rpo_lost_verified_records": 0,
+          "rto_ms": 2531.0,
+          "unknown_effect_preserved_without_auto_promotion": true
+        },
+        "preregistered_load": {
+          "admission_latency_ms": {
+            "p50": 875.0,
+            "p95": 1235.0,
+            "p99": 1250.0
+          },
+          "before_vs_after_baseline_3fbc927d": {
+            "after_admission_p95_ms": 1235.0,
+            "after_end_to_end_p95_ms": 34813.0,
+            "after_throughput_incidents_per_sec": 0.983,
+            "before_admission_p95_ms": 719.0,
+            "before_end_to_end_p95_ms": 43890.0,
+            "before_throughput_incidents_per_sec": 0.856
+          },
+          "duplicate_logical_effects": 0,
+          "end_to_end_latency_ms": {
+            "p50": 28469.0,
+            "p95": 34813.0,
+            "p99": 40563.0
+          },
+          "incidents_submitted": 40,
+          "incidents_verified": 40,
+          "recovery_audit_exit_code": 0,
+          "throughput_incidents_per_sec": 0.983,
+          "total_wall_seconds": 40.672,
+          "workers_parallel": 2
+        },
+        "schema_version": 1,
+        "scope": "SINGLE_HOST_MULTI_PROCESS_NATIVE_PG16_TEMPORAL_SQLITE_DEV_STORE"
+      },
+      {
+        "environment": {
+          "cpu_count": 16,
+          "os": "Windows-11-10.0.26300-SP0",
+          "postgresql_version": "postgres (PostgreSQL) 16.16",
+          "python": "3.12.10",
+          "temporal_cli_version": "temporal version 1.10.1 (Server 1.32.2, UI 2.56.4)",
+          "temporal_persistence_mode": "temporal start-dev SQLite file store (non-HA)"
+        },
+        "external_blocker": "Single-host multi-process execution only; >=2 physically/virtually independent hosts with PostgreSQL-backed Temporal Server and Platform Owner sign-off remain required for G3.",
+        "fault_drills": {
+          "drill_1_kill_dispatcher_after_pg_commit": {
+            "applied_effects": 1,
+            "passed": true
+          },
+          "drill_2_lost_ack_after_temporal_start": {
+            "applied_effects": 1,
+            "passed": true
+          },
+          "drill_3_kill_worker_mid_workflow_and_failover": {
+            "applied_effects": 1,
+            "passed": true
+          },
+          "drill_4_lost_reply_after_sent_unknown_reconcile": {
+            "applied_effects": 1,
+            "passed": true
+          }
+        },
+        "g3_production_gate_status": "BLOCKED",
+        "multi_host_certified": false,
+        "paired_restore": {
+          "backup_capture_ms": 438.0,
+          "inflight_workflow_resumed_and_verified": true,
+          "restored_recovery_audit_exit_code": 0,
+          "revoked_identity_preserved": true,
+          "rpo_lost_verified_records": 0,
+          "rto_ms": 2703.0,
+          "unknown_effect_preserved_without_auto_promotion": true
+        },
+        "preregistered_load": {
+          "admission_latency_ms": {
+            "p50": 1000.0,
+            "p95": 1375.0,
+            "p99": 1406.0
+          },
+          "before_vs_after_baseline_3fbc927d": {
+            "after_admission_p95_ms": 1375.0,
+            "after_end_to_end_p95_ms": 34640.0,
+            "after_throughput_incidents_per_sec": 1.125,
+            "before_admission_p95_ms": 719.0,
+            "before_end_to_end_p95_ms": 43890.0,
+            "before_throughput_incidents_per_sec": 0.856
+          },
+          "duplicate_logical_effects": 0,
+          "end_to_end_latency_ms": {
+            "p50": 27797.0,
+            "p95": 34640.0,
+            "p99": 34906.0
+          },
+          "incidents_submitted": 40,
+          "incidents_verified": 40,
+          "recovery_audit_exit_code": 0,
+          "throughput_incidents_per_sec": 1.125,
+          "total_wall_seconds": 35.563,
+          "workers_parallel": 2
+        },
+        "schema_version": 1,
+        "scope": "SINGLE_HOST_MULTI_PROCESS_NATIVE_PG16_TEMPORAL_SQLITE_DEV_STORE"
+      },
+      {
+        "environment": {
+          "cpu_count": 16,
+          "os": "Windows-11-10.0.26300-SP0",
+          "postgresql_version": "postgres (PostgreSQL) 16.16",
+          "python": "3.12.10",
+          "temporal_cli_version": "temporal version 1.10.1 (Server 1.32.2, UI 2.56.4)",
+          "temporal_persistence_mode": "temporal start-dev SQLite file store (non-HA)"
+        },
+        "external_blocker": "Single-host multi-process execution only; >=2 physically/virtually independent hosts with PostgreSQL-backed Temporal Server and Platform Owner sign-off remain required for G3.",
+        "fault_drills": {
+          "drill_1_kill_dispatcher_after_pg_commit": {
+            "applied_effects": 1,
+            "passed": true
+          },
+          "drill_2_lost_ack_after_temporal_start": {
+            "applied_effects": 1,
+            "passed": true
+          },
+          "drill_3_kill_worker_mid_workflow_and_failover": {
+            "applied_effects": 1,
+            "passed": true
+          },
+          "drill_4_lost_reply_after_sent_unknown_reconcile": {
+            "applied_effects": 1,
+            "passed": true
+          }
+        },
+        "g3_production_gate_status": "BLOCKED",
+        "multi_host_certified": false,
+        "paired_restore": {
+          "backup_capture_ms": 344.0,
+          "inflight_workflow_resumed_and_verified": true,
+          "restored_recovery_audit_exit_code": 0,
+          "revoked_identity_preserved": true,
+          "rpo_lost_verified_records": 0,
+          "rto_ms": 2594.0,
+          "unknown_effect_preserved_without_auto_promotion": true
+        },
+        "preregistered_load": {
+          "admission_latency_ms": {
+            "p50": 891.0,
+            "p95": 1250.0,
+            "p99": 1266.0
+          },
+          "before_vs_after_baseline_3fbc927d": {
+            "after_admission_p95_ms": 1250.0,
+            "after_end_to_end_p95_ms": 34172.0,
+            "after_throughput_incidents_per_sec": 1.135,
+            "before_admission_p95_ms": 719.0,
+            "before_end_to_end_p95_ms": 43890.0,
+            "before_throughput_incidents_per_sec": 0.856
+          },
+          "duplicate_logical_effects": 0,
+          "end_to_end_latency_ms": {
+            "p50": 28313.0,
+            "p95": 34172.0,
+            "p99": 34469.0
+          },
+          "incidents_submitted": 40,
+          "incidents_verified": 40,
+          "recovery_audit_exit_code": 0,
+          "throughput_incidents_per_sec": 1.135,
+          "total_wall_seconds": 35.234,
+          "workers_parallel": 2
+        },
+        "schema_version": 1,
+        "scope": "SINGLE_HOST_MULTI_PROCESS_NATIVE_PG16_TEMPORAL_SQLITE_DEV_STORE"
+      }
+    ]
+  },
+  "g6_multireplica_sse_and_backup_purge_evidence": {
+    "backup_purge_restore_verified": true,
+    "scope": null,
+    "sse_p95_ms": null
+  },
+  "multi_host_ha_certified": false,
+  "o01_o02_failed_ci_resolution": {
+    "all_pre_load_post_load_and_post_restore_audits_exit_code_0": true,
+    "confirmed_root_causes": [
+      "Benchmark synchronization bug: Drills 1, 2, 3, and 6 terminated incident_worker immediately on observing PG status_projection == VERIFIED without awaiting Temporal workflow handle.result(). On faster Linux CI runners, Drill 5 completed in ~4.9s (<10s Temporal WorkflowTaskTimeout), leaving Drill 3 (outbox_id=8) stranded RUNNING.",
+      "Worker graceful shutdown gap: backend/workers/incident_worker.py did not handle SIGTERM/SIGINT with graceful_shutdown_timeout + worker.shutdown() to drain in-flight WorkflowTaskCompleted handshakes.",
+      "Audit observability gap: backend/workers/recovery_audit.py did not surface terminal_projection_age_ms or workflow_completion_state to distinguish bounded transitional closing from persistent workflow completion defects (strict default completion_grace_seconds=0 preserved)."
+    ],
+    "consecutive_local_g3_passes_after_fix": 3,
+    "consecutive_local_g3_runs_total": 3,
+    "failed_assertion": "scripts/g3_fault_and_load_qualification.py:376 assert audit_exit_code(audit_report) == 0",
+    "failed_ci_run": "https://github.com/yashaskn8/OpsBlaze/actions/runs/48007631358",
+    "failed_job": "https://github.com/yashaskn8/OpsBlaze/actions/runs/48007631358/job/147277565434",
+    "reproduced_finding": "TERMINAL_PROJECTION_WHILE_TEMPORAL_RUNNING (PG VERIFIED while Temporal RUNNING)",
+    "reproduced_locally_pre_fix": true
+  },
+  "o14_checklist": {
+    "bounded_overload_rejection_and_queue_drain": "PASSED",
+    "concurrent_admission_and_capacity_bounds": "PASSED",
+    "database_connectivity_interruption_and_recovery": "PASSED",
+    "durable_outbox_ordering_and_ack": "PASSED",
+    "exact_once_logical_simulator_effects": "PASSED",
+    "independent_postconditions_after_restoration": "PASSED",
+    "interrupted_workflow_and_dispatcher_recovery": "PASSED",
+    "multi_host_independent_ha_failover": "BLOCKED",
+    "paired_pg_and_temporal_backup_restore": "PASSED",
+    "reservation_expiry_and_fencing": "PASSED",
+    "restoration_of_approval_revocation_and_consent_state": "PASSED",
+    "stable_workflow_identity_and_replay": "PASSED",
+    "unknown_outcome_reconciliation_without_blind_retry": "PASSED",
+    "workflow_history_compatibility": "PASSED"
+  },
+  "qualified_at_utc": "2026-12-08T10:02:52.408011+00:00",
+  "schema_version": 1,
+  "scope": "SINGLE_HOST_MULTI_PROCESS_NATIVE_PG16_TEMPORAL_SQLITE_DEV_STORE",
+  "source_commit_pre_final_commit": "42e63947ff8327066f81df7cd3a6ed7f8b5dd065"
+}

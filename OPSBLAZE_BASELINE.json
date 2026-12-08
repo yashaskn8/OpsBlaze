@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "captured_at_utc": "2026-12-08T09:30:00+00:00",
+  "baseline_commit": "42e63947ff8327066f81df7cd3a6ed7f8b5dd065",
+  "repository": "https://github.com/yashaskn8/OpsBlaze",
+  "branch": "main",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "cpu_count": 16,
+    "postgresql": "postgres (PostgreSQL) 16.16",
+    "temporal_cli": "temporal version 1.10.1 (Server 1.32.2, UI 2.56.4)"
+  },
+  "github_actions_baseline": {
+    "main_ci": {
+      "run_id": 48007631287,
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/48007631287",
+      "status": "PASSED",
+      "jobs_passed": 11,
+      "jobs_total": 11
+    },
+    "native_g3_g4_qualification": {
+      "run_id": 48007631358,
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/48007631358",
+      "g4_job": {
+        "job_id": 147277565217,
+        "status": "PASSED"
+      },
+      "g3_job": {
+        "job_id": 147277565434,
+        "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/48007631358/job/147277565434",
+        "status": "FAILED",
+        "failure_location": "scripts/g3_fault_and_load_qualification.py:376",
+        "scanned_records": 44,
+        "failed_record": {
+          "outbox_id": 8,
+          "drill": "drill_3_kill_worker_mid_workflow_and_failover",
+          "projection": "VERIFIED",
+          "temporal_status": "RUNNING",
+          "reasons": ["TERMINAL_PROJECTION_WHILE_TEMPORAL_RUNNING"]
+        },
+        "secondary_symptom": {
+          "outbox_id": 5,
+          "drill": "drill_2_lost_ack_after_temporal_start",
+          "terminal_workflow_runtime_ms": 11006,
+          "explanation": "Worker terminated on VERIFIED projection before WorkflowTaskCompleted; workflow task stalled until 10s Temporal WorkflowTaskTimeout expired."
+        }
+      }
+    }
+  },
+  "local_reproduction_of_g3_failure": {
+    "reproduced": true,
+    "audit_exit_code": 1,
+    "projection": "VERIFIED",
+    "temporal_status": "RUNNING",
+    "reasons": ["TERMINAL_PROJECTION_WHILE_TEMPORAL_RUNNING"],
+    "confirmed_root_causes": [
+      "Incomplete benchmark synchronization in scripts/g3_fault_and_load_qualification.py: Drills 1, 2, 3, and 6 terminated incident_worker immediately after observing PostgreSQL status_projection == VERIFIED without awaiting Temporal handle.result() workflow completion.",
+      "Missing graceful shutdown handling in backend/workers/incident_worker.py: SIGTERM terminated in-flight WorkflowTaskCompleted handshakes without draining.",
+      "Absence of explicit transitional workflow-closing metadata (terminal_projection_age_ms, workflow_completion_state) in backend/workers/recovery_audit.py to separate freshly committed terminal projections from persistently stalled workflows."
+    ]
+  },
+  "static_and_contract_baseline": {
+    "codegraph_circular_imports": 0,
+    "import_linter_contracts_kept": 6,
+    "import_linter_contracts_broken": 0,
+    "import_linter_files": 152,
+    "import_linter_dependencies": 460,
+    "alembic_migrations": 62,
+    "alembic_head": "0062_route_risk_band_width",
+    "tracked_secrets_scanned_paths": 559,
+    "tracked_secrets_findings": 0,
+    "ruff_correctness_violations": 0,
+    "bandit_medium_high_findings": 0,
+    "frontend_contract_tests_passed": 59,
+    "frontend_contract_tests_total": 59,
+    "frontend_depcruise_violations": 0,
+    "qualification_evidence_contradictions": 0,
+    "requirements_audit_counts": {
+      "VERIFIED_WORKING": 154,
+      "PARTIALLY_IMPLEMENTED": 2,
+      "EXTERNALLY_BLOCKED": 20
+    }
+  },
+  "performance_baseline_pre_change": {
+    "sqlite_asgi_local_capacity": {
+      "admission": {"samples": 12, "p50_ms": 23.454, "p95_ms": 90.499, "p99_ms": 90.499},
+      "snapshot": {"samples": 36, "p50_ms": 8.231, "p95_ms": 28.299, "p99_ms": 28.35},
+      "notifications": {"samples": 36, "p50_ms": 13.653, "p95_ms": 23.832, "p99_ms": 31.439}
+    },
+    "native_pg16_temporal_g3_pre_change_windows": {
+      "incidents_submitted": 40,
+      "incidents_verified": 40,
+      "workers_parallel": 2,
+      "total_wall_seconds": 38.703,
+      "throughput_incidents_per_sec": 1.034,
+      "throughput_incidents_per_min": 62.011,
+      "admission_latency_ms": {"p50": 984.0, "p95": 1375.0, "p99": 1391.0},
+      "end_to_end_latency_ms": {"p50": 33171.0, "p95": 37953.0, "p99": 38593.0},
+      "paired_restore_rto_ms": 2969.0,
+      "paired_restore_rpo_lost_verified_records": 0
+    },
+    "prior_documented_reference_baselines": {
+      "v2_community_1000_healthy_waves_50x20_at_740d753": {
+        "throughput_incidents_per_min": 52.37,
+        "admission_p95_ms": 755.51,
+        "snapshot_p95_ms": 160.27,
+        "temporal_deadline_log_lines": 332
+      },
+      "wal_temporal_120_healthy_at_d61e5fe": {
+        "wal_2w_w40_throughput_per_min": 1028.47,
+        "snapshot_p95_ms": 179.167,
+        "deadlines": 0
+      },
+      "g3_tracked_json_at_0b1b7fa": {
+        "incidents_verified": 40,
+        "throughput_incidents_per_sec": 0.901,
+        "admission_p95_ms": 1297.0,
+        "end_to_end_p95_ms": 32375.0
+      }
+    }
+  },
+  "intelligence_baseline_pre_change": {
+    "simulator_advisory_comparison": {"advisory_correct": 12, "advisory_total": 15, "runbook_correct": 15, "runbook_total": 15},
+    "simulator_e4_memory_ablation": {"with_memory_correct": 6, "no_memory_correct": 6, "with_memory_probes": 10, "no_memory_probes": 10},
+    "simulator_a1_validation": {"cases": 5, "adaptive_probes": 7, "fixed_runbook_probes": 9, "cheapest_first_probes": 7, "accuracy": 1.0},
+    "rcaeval_prior_frozen": {
+      "re1_ob_dev_n125": {"service_ac1": 0.928, "service_ac3": 0.952, "service_avg5": 0.9648},
+      "re1_ss_holdout_n125": {"service_ac1": 0.944, "service_ac3": 0.992, "service_avg5": 0.9824},
+      "re1_tt_holdout_n125": {"service_ac1": 0.784, "service_ac3": 0.968, "service_avg5": 0.928},
+      "re2_ss_holdout_n90": {"service_ac1": 0.9333, "service_ac3": 0.9889, "service_avg5": 0.9756}
+    }
+  }
+}

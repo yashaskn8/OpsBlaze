@@ -1,0 +1,5029 @@
+{
+  "disposable_live_service_recovery_drills": {
+    "drills": [
+      {
+        "decision": "RECOMMEND_RECOVERY",
+        "diagnosis_match": true,
+        "expected_outcome": "VERIFIED",
+        "expected_root_causes": [
+          [
+            "orders",
+            "application_failure"
+          ]
+        ],
+        "passed": true,
+        "pre_incident_state": "VERIFIED",
+        "predicted_root_causes": [
+          [
+            "orders",
+            "application_failure"
+          ]
+        ],
+        "recovery_outcome": "VERIFIED",
+        "scenario": "live_app_failure"
+      },
+      {
+        "decision": "RECOMMEND_RECOVERY",
+        "diagnosis_match": true,
+        "expected_outcome": "VERIFIED",
+        "expected_root_causes": [
+          [
+            "payments",
+            "dependency_unavailable"
+          ]
+        ],
+        "passed": true,
+        "pre_incident_state": "VERIFIED",
+        "predicted_root_causes": [
+          [
+            "payments",
+            "dependency_unavailable"
+          ]
+        ],
+        "predicted_symptoms": [],
+        "recovery_outcome": "VERIFIED",
+        "scenario": "live_dependency_unavailable"
+      },
+      {
+        "decision": "RECOMMEND_RECOVERY",
+        "diagnosis_match": true,
+        "expected_outcome": "VERIFIED",
+        "expected_root_causes": [
+          [
+            "orders",
+            "configuration_mismatch"
+          ]
+        ],
+        "passed": true,
+        "pre_incident_state": "VERIFIED",
+        "predicted_root_causes": [
+          [
+            "orders",
+            "configuration_mismatch"
+          ]
+        ],
+        "recovery_outcome": "VERIFIED",
+        "scenario": "live_configuration_mismatch"
+      },
+      {
+        "decision": "RECOMMEND_RECOVERY",
+        "diagnosis_match": true,
+        "expected_outcome": "VERIFIED",
+        "expected_root_causes": [
+          [
+            "orders",
+            "resource_pressure"
+          ]
+        ],
+        "passed": true,
+        "pre_incident_state": "VERIFIED",
+        "predicted_root_causes": [
+          [
+            "orders",
+            "resource_pressure"
+          ]
+        ],
+        "recovery_outcome": "VERIFIED",
+        "scenario": "live_resource_pressure"
+      },
+      {
+        "decision": "RECOMMEND_RECOVERY",
+        "diagnosis_match": true,
+        "expected_outcome": "VERIFIED",
+        "expected_root_causes": [
+          [
+            "postgres",
+            "database_contention"
+          ]
+        ],
+        "observed_pg_lock_waiters": 1,
+        "observed_pg_ungranted_locks": 1,
+        "passed": true,
+        "pre_incident_state": "VERIFIED",
+        "predicted_root_causes": [
+          [
+            "postgres",
+            "database_contention"
+          ]
+        ],
+        "recovery_outcome": "VERIFIED",
+        "scenario": "live_postgresql_lock_contention"
+      },
+      {
+        "abstention_reasons": [
+          "STALE_PRIMARY_TELEMETRY"
+        ],
+        "decision": "ABSTAIN",
+        "diagnosis_match": true,
+        "expected_decision": "ABSTAIN",
+        "expected_outcome": "NOT_APPLIED_ABSTAINED",
+        "passed": true,
+        "pre_incident_state": "VERIFIED",
+        "recovery_outcome": "NOT_APPLIED_ABSTAINED",
+        "scenario": "live_stale_telemetry_abstention"
+      },
+      {
+        "decision": "RECOMMEND_RECOVERY",
+        "diagnosis_match": true,
+        "expected_outcome": "VERIFIED",
+        "expected_root_causes": [
+          [
+            "payments",
+            "dependency_unavailable"
+          ],
+          [
+            "postgres",
+            "database_contention"
+          ]
+        ],
+        "multi_fault_detected": true,
+        "passed": true,
+        "pre_incident_state": "VERIFIED",
+        "predicted_root_causes": [
+          [
+            "postgres",
+            "database_contention"
+          ],
+          [
+            "payments",
+            "dependency_unavailable"
+          ]
+        ],
+        "recovery_outcome": "VERIFIED",
+        "scenario": "live_simultaneous_dual_fault"
+      },
+      {
+        "action_http_status": 200,
+        "expected_outcome": "DISPUTED",
+        "false_confirmation_prevented": true,
+        "passed": true,
+        "recovery_outcome": "DISPUTED",
+        "scenario": "live_false_recovery_http200_trap"
+      },
+      {
+        "expected_outcome": "UNKNOWN",
+        "passed": true,
+        "recovery_outcome": "UNKNOWN",
+        "scenario": "live_observer_outage_unknown"
+      }
+    ],
+    "external_effects_enabled": false,
+    "false_confirmations_of_recovery": 0,
+    "passed_scenarios": 9,
+    "scope": "LOCAL_DISPOSABLE_NATIVE_PG16_AND_HTTP_SERVICES (NOT_EXTERNAL_G2_CERTIFICATION)",
+    "total_scenarios": 9
+  },
+  "engine_file_sha256": {
+    "backend/evaluation/ml_quality.py": "4462f3b99c127519002bfa552a54894223553507057c23d42bdba7f67a14168c",
+    "backend/evaluation/rcaeval_blind.py": "9bc268b16dd47d93c40a2fec3f6116c308546c75cc08107a61bbb9cf47646b97",
+    "backend/evaluation/telemetry_benchmark.py": "6833c58ffa49c0fe715fffc897226c62a6d31ba0ad9eda09f252acd828ee975d",
+    "backend/investigator/adaptive_diagnosis.py": "0cc5b0eb2b322dc30047b5220bbd028d943c831082cf11c0e38ab41041bfb1e4",
+    "backend/investigator/causal_engine.py": "8351ed3bc0aff93b47bc155441572fa3a8aaf338420c1eebbeeef42b41057e24",
+    "backend/investigator/evidence_model.py": "584d0b34c8bc4085ff5a04a6e732867070f61d24f8b8e33fd552ff9f28eeeadf",
+    "backend/probes/read_only_collectors.py": "a16c03b07b45c80fbb5c7e0b0b9d857c7de3fa8899bcc663ad58989118f1fa13"
+  },
+  "environment": {
+    "cpu_count": 16,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "evaluated_at_utc": "2026-12-08T09:41:49.602057+00:00",
+  "evaluation_authority": "DEVELOPER_CONTROLLED_FROZEN_EVALUATION (independent third-party G4 custody remains BLOCKED)",
+  "external_effects_enabled": false,
+  "multimodal_paired_ablations": {
+    "arm_d_model_assisted": {
+      "live_policy_promotion_enabled": false,
+      "reason": "No approved external model API key or local LLM server configured; deterministic engine requires zero mandatory paid API dependency. Offline wire contract tests remain verified in CI.",
+      "status": "NOT_EXECUTED"
+    },
+    "corpus_manifest": {
+      "case_index_sha256": "7cce94b7e42f4cc184f27ca76ca027f957a52c8190ed6c58ebd1cc9126b7f8b4",
+      "schema": "opsblaze-multimodal-corpus-v1",
+      "splits": {
+        "development": 12,
+        "frozen_holdout": 12,
+        "validation": 12
+      },
+      "total_cases": 36
+    },
+    "equal_budget": {
+      "max_cost_units": 7,
+      "max_probes": 3
+    },
+    "oracle_sha256": "bc356573f727c1178dcca95be452cff95e6fb06f5516b472b00ed5630d4b3da4",
+    "splits": {
+      "development": {
+        "ADAPTIVE_NO_MEMORY": {
+          "appropriate_abstention_or_healthy_rate": 1.0,
+          "cases": 12,
+          "evidence_citation_validity": 1.0,
+          "mean_latency_ms": 0.274,
+          "mean_probes": 2.5,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "memory_rejected_entries": 0,
+          "memory_used_cases": 0,
+          "multifault_exact_match": 1.0,
+          "per_case": [
+            {
+              "case_id": "dev-db-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "dev-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.317,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-checkout-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": false
+            },
+            {
+              "case_id": "dev-db-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "dev-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.31,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-checkout-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": false
+            },
+            {
+              "case_id": "dev-cfg-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "dev-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.299,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-cfg-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "dev-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.299,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-dep-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "dev-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.256,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-dep-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "dev-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.241,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-res-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "dev-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.253,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-dispatch-q-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "dev-res-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "dev-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.246,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-dispatch-q-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "dev-mem-contradict",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "memory_contradicted_app_failure",
+              "ground_truth_roots": [
+                [
+                  "dev-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "latency_ms": 0.293,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-multifault",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "simultaneous_multi_fault",
+              "ground_truth_roots": [
+                [
+                  "dev-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "dev-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.532,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "dev-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "postgresql_observation"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-healthy",
+              "eligible_memory_ids": [],
+              "expected_decision": "NO_FAULT_CONFIRMED",
+              "family": "healthy_negative_control",
+              "ground_truth_roots": [],
+              "latency_ms": 0.083,
+              "memory_overridden": false,
+              "predicted_decision": "NO_FAULT_CONFIRMED",
+              "predicted_roots": [],
+              "probe_cost_units": 1,
+              "probed_kinds": [
+                "service_health"
+              ],
+              "probes_used": 1,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-stale",
+              "eligible_memory_ids": [],
+              "expected_decision": "ABSTAIN",
+              "family": "stale_telemetry_abstention",
+              "ground_truth_roots": [],
+              "latency_ms": 0.16,
+              "memory_overridden": false,
+              "predicted_decision": "ABSTAIN",
+              "predicted_roots": [],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            }
+          ],
+          "recovery_recommendation_rate": 0.6,
+          "top1_95pct_wilson_ci": [
+            0.3906,
+            0.8619
+          ],
+          "top1_accuracy": 0.6667,
+          "top3_accuracy": 0.8333,
+          "total_probe_cost_units": 32,
+          "total_probes": 30,
+          "unsupported_conclusion_rate": 0.3333
+        },
+        "ADAPTIVE_WITH_MEMORY": {
+          "appropriate_abstention_or_healthy_rate": 1.0,
+          "cases": 12,
+          "evidence_citation_validity": 1.0,
+          "mean_latency_ms": 0.308,
+          "mean_probes": 2.667,
+          "memory_overridden_by_fresh_evidence_cases": 1,
+          "memory_rejected_entries": 74,
+          "memory_used_cases": 10,
+          "multifault_exact_match": 1.0,
+          "per_case": [
+            {
+              "case_id": "dev-db-0",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "dev-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.479,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-db-1",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "dev-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.448,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-cfg-0",
+              "eligible_memory_ids": [
+                "mem-edge-cfg"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "dev-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.314,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "deployment_config_change",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-cfg-1",
+              "eligible_memory_ids": [
+                "mem-edge-cfg"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "dev-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.291,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "deployment_config_change",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-dep-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "dev-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.257,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-dep-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "dev-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.241,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-res-0",
+              "eligible_memory_ids": [
+                "mem-queue-res"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "dev-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.301,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 4,
+              "probed_kinds": [
+                "service_health",
+                "resource_queue_metrics",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-res-1",
+              "eligible_memory_ids": [
+                "mem-queue-res"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "dev-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.274,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 4,
+              "probed_kinds": [
+                "service_health",
+                "resource_queue_metrics",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-mem-contradict",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "memory_contradicted_app_failure",
+              "ground_truth_roots": [
+                [
+                  "dev-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "latency_ms": 0.3,
+              "memory_overridden": true,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-multifault",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "simultaneous_multi_fault",
+              "ground_truth_roots": [
+                [
+                  "dev-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "dev-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.545,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "dev-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-healthy",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "NO_FAULT_CONFIRMED",
+              "family": "healthy_negative_control",
+              "ground_truth_roots": [],
+              "latency_ms": 0.091,
+              "memory_overridden": false,
+              "predicted_decision": "NO_FAULT_CONFIRMED",
+              "predicted_roots": [],
+              "probe_cost_units": 1,
+              "probed_kinds": [
+                "service_health"
+              ],
+              "probes_used": 1,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-stale",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "ABSTAIN",
+              "family": "stale_telemetry_abstention",
+              "ground_truth_roots": [],
+              "latency_ms": 0.159,
+              "memory_overridden": false,
+              "predicted_decision": "ABSTAIN",
+              "predicted_roots": [],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            }
+          ],
+          "recovery_recommendation_rate": 1.0,
+          "top1_95pct_wilson_ci": [
+            0.7575,
+            1.0
+          ],
+          "top1_accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "total_probe_cost_units": 42,
+          "total_probes": 32,
+          "unsupported_conclusion_rate": 0.0
+        },
+        "FIXED_RUNBOOK": {
+          "appropriate_abstention_or_healthy_rate": 1.0,
+          "cases": 12,
+          "evidence_citation_validity": 1.0,
+          "mean_latency_ms": 0.107,
+          "mean_probes": 3.0,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "memory_rejected_entries": 0,
+          "memory_used_cases": 0,
+          "multifault_exact_match": 0.0,
+          "per_case": [
+            {
+              "case_id": "dev-db-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "dev-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.251,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-checkout-0",
+                  "application_failure"
+                ],
+                [
+                  "dev-gw-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "dev-db-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "dev-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.129,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-checkout-1",
+                  "application_failure"
+                ],
+                [
+                  "dev-gw-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "dev-cfg-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "dev-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.1,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-ingest-worker-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "dev-cfg-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "dev-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.092,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-ingest-worker-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "dev-dep-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "dev-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.119,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-auth-svc-0",
+                  "dependency_unavailable"
+                ],
+                [
+                  "dev-portal-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-dep-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "dev-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.112,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-auth-svc-1",
+                  "dependency_unavailable"
+                ],
+                [
+                  "dev-portal-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-res-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "dev-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.097,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-res-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "dev-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.091,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-mem-contradict",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "memory_contradicted_app_failure",
+              "ground_truth_roots": [
+                [
+                  "dev-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "latency_ms": 0.071,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-multifault",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "simultaneous_multi_fault",
+              "ground_truth_roots": [
+                [
+                  "dev-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "dev-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.121,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "dev-orders-mf",
+                  "database_contention"
+                ],
+                [
+                  "dev-pay-mf",
+                  "dependency_unavailable"
+                ],
+                [
+                  "dev-edge-mf",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "dev-healthy",
+              "eligible_memory_ids": [],
+              "expected_decision": "NO_FAULT_CONFIRMED",
+              "family": "healthy_negative_control",
+              "ground_truth_roots": [],
+              "latency_ms": 0.068,
+              "memory_overridden": false,
+              "predicted_decision": "NO_FAULT_CONFIRMED",
+              "predicted_roots": [],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "dev-stale",
+              "eligible_memory_ids": [],
+              "expected_decision": "ABSTAIN",
+              "family": "stale_telemetry_abstention",
+              "ground_truth_roots": [],
+              "latency_ms": 0.037,
+              "memory_overridden": false,
+              "predicted_decision": "ABSTAIN",
+              "predicted_roots": [],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            }
+          ],
+          "recovery_recommendation_rate": 0.5,
+          "top1_95pct_wilson_ci": [
+            0.3195,
+            0.8067
+          ],
+          "top1_accuracy": 0.5833,
+          "top3_accuracy": 0.8333,
+          "total_probe_cost_units": 60,
+          "total_probes": 36,
+          "unsupported_conclusion_rate": 0.3333
+        }
+      },
+      "frozen_holdout": {
+        "ADAPTIVE_NO_MEMORY": {
+          "appropriate_abstention_or_healthy_rate": 1.0,
+          "cases": 12,
+          "evidence_citation_validity": 1.0,
+          "mean_latency_ms": 0.268,
+          "mean_probes": 2.5,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "memory_rejected_entries": 0,
+          "memory_used_cases": 0,
+          "multifault_exact_match": 1.0,
+          "per_case": [
+            {
+              "case_id": "hold-db-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "hold-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.294,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-checkout-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": false
+            },
+            {
+              "case_id": "hold-db-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "hold-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.288,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-checkout-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": false
+            },
+            {
+              "case_id": "hold-cfg-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "hold-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.309,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-cfg-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "hold-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.288,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-dep-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "hold-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.249,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-dep-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "hold-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.238,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-res-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "hold-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.251,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-dispatch-q-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "hold-res-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "hold-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.249,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-dispatch-q-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "hold-mem-contradict",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "memory_contradicted_app_failure",
+              "ground_truth_roots": [
+                [
+                  "hold-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "latency_ms": 0.287,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-multifault",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "simultaneous_multi_fault",
+              "ground_truth_roots": [
+                [
+                  "hold-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "hold-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.518,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "hold-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "postgresql_observation"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-healthy",
+              "eligible_memory_ids": [],
+              "expected_decision": "NO_FAULT_CONFIRMED",
+              "family": "healthy_negative_control",
+              "ground_truth_roots": [],
+              "latency_ms": 0.078,
+              "memory_overridden": false,
+              "predicted_decision": "NO_FAULT_CONFIRMED",
+              "predicted_roots": [],
+              "probe_cost_units": 1,
+              "probed_kinds": [
+                "service_health"
+              ],
+              "probes_used": 1,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-stale",
+              "eligible_memory_ids": [],
+              "expected_decision": "ABSTAIN",
+              "family": "stale_telemetry_abstention",
+              "ground_truth_roots": [],
+              "latency_ms": 0.163,
+              "memory_overridden": false,
+              "predicted_decision": "ABSTAIN",
+              "predicted_roots": [],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            }
+          ],
+          "recovery_recommendation_rate": 0.6,
+          "top1_95pct_wilson_ci": [
+            0.3906,
+            0.8619
+          ],
+          "top1_accuracy": 0.6667,
+          "top3_accuracy": 0.8333,
+          "total_probe_cost_units": 32,
+          "total_probes": 30,
+          "unsupported_conclusion_rate": 0.3333
+        },
+        "ADAPTIVE_WITH_MEMORY": {
+          "appropriate_abstention_or_healthy_rate": 1.0,
+          "cases": 12,
+          "evidence_citation_validity": 1.0,
+          "mean_latency_ms": 0.318,
+          "mean_probes": 2.667,
+          "memory_overridden_by_fresh_evidence_cases": 1,
+          "memory_rejected_entries": 74,
+          "memory_used_cases": 10,
+          "multifault_exact_match": 1.0,
+          "per_case": [
+            {
+              "case_id": "hold-db-0",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "hold-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.457,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-db-1",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "hold-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.452,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-cfg-0",
+              "eligible_memory_ids": [
+                "mem-edge-cfg"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "hold-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.305,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "deployment_config_change",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-cfg-1",
+              "eligible_memory_ids": [
+                "mem-edge-cfg"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "hold-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.288,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "deployment_config_change",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-dep-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "hold-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.247,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-dep-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "hold-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.249,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-res-0",
+              "eligible_memory_ids": [
+                "mem-queue-res"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "hold-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.279,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 4,
+              "probed_kinds": [
+                "service_health",
+                "resource_queue_metrics",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-res-1",
+              "eligible_memory_ids": [
+                "mem-queue-res"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "hold-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.273,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 4,
+              "probed_kinds": [
+                "service_health",
+                "resource_queue_metrics",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-mem-contradict",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "memory_contradicted_app_failure",
+              "ground_truth_roots": [
+                [
+                  "hold-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "latency_ms": 0.298,
+              "memory_overridden": true,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-multifault",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "simultaneous_multi_fault",
+              "ground_truth_roots": [
+                [
+                  "hold-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "hold-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.537,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "hold-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-healthy",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "NO_FAULT_CONFIRMED",
+              "family": "healthy_negative_control",
+              "ground_truth_roots": [],
+              "latency_ms": 0.154,
+              "memory_overridden": false,
+              "predicted_decision": "NO_FAULT_CONFIRMED",
+              "predicted_roots": [],
+              "probe_cost_units": 1,
+              "probed_kinds": [
+                "service_health"
+              ],
+              "probes_used": 1,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-stale",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "ABSTAIN",
+              "family": "stale_telemetry_abstention",
+              "ground_truth_roots": [],
+              "latency_ms": 0.271,
+              "memory_overridden": false,
+              "predicted_decision": "ABSTAIN",
+              "predicted_roots": [],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            }
+          ],
+          "recovery_recommendation_rate": 1.0,
+          "top1_95pct_wilson_ci": [
+            0.7575,
+            1.0
+          ],
+          "top1_accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "total_probe_cost_units": 42,
+          "total_probes": 32,
+          "unsupported_conclusion_rate": 0.0
+        },
+        "FIXED_RUNBOOK": {
+          "appropriate_abstention_or_healthy_rate": 1.0,
+          "cases": 12,
+          "evidence_citation_validity": 1.0,
+          "mean_latency_ms": 0.09,
+          "mean_probes": 3.0,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "memory_rejected_entries": 0,
+          "memory_used_cases": 0,
+          "multifault_exact_match": 0.0,
+          "per_case": [
+            {
+              "case_id": "hold-db-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "hold-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.11,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-checkout-0",
+                  "application_failure"
+                ],
+                [
+                  "hold-gw-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "hold-db-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "hold-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.107,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-checkout-1",
+                  "application_failure"
+                ],
+                [
+                  "hold-gw-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "hold-cfg-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "hold-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.088,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-ingest-worker-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "hold-cfg-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "hold-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.086,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-ingest-worker-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "hold-dep-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "hold-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.11,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-auth-svc-0",
+                  "dependency_unavailable"
+                ],
+                [
+                  "hold-portal-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-dep-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "hold-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.109,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-auth-svc-1",
+                  "dependency_unavailable"
+                ],
+                [
+                  "hold-portal-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-res-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "hold-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.087,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-res-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "hold-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.086,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-mem-contradict",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "memory_contradicted_app_failure",
+              "ground_truth_roots": [
+                [
+                  "hold-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "latency_ms": 0.068,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-multifault",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "simultaneous_multi_fault",
+              "ground_truth_roots": [
+                [
+                  "hold-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "hold-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.129,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "hold-orders-mf",
+                  "database_contention"
+                ],
+                [
+                  "hold-pay-mf",
+                  "dependency_unavailable"
+                ],
+                [
+                  "hold-edge-mf",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "hold-healthy",
+              "eligible_memory_ids": [],
+              "expected_decision": "NO_FAULT_CONFIRMED",
+              "family": "healthy_negative_control",
+              "ground_truth_roots": [],
+              "latency_ms": 0.065,
+              "memory_overridden": false,
+              "predicted_decision": "NO_FAULT_CONFIRMED",
+              "predicted_roots": [],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "hold-stale",
+              "eligible_memory_ids": [],
+              "expected_decision": "ABSTAIN",
+              "family": "stale_telemetry_abstention",
+              "ground_truth_roots": [],
+              "latency_ms": 0.034,
+              "memory_overridden": false,
+              "predicted_decision": "ABSTAIN",
+              "predicted_roots": [],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            }
+          ],
+          "recovery_recommendation_rate": 0.5,
+          "top1_95pct_wilson_ci": [
+            0.3195,
+            0.8067
+          ],
+          "top1_accuracy": 0.5833,
+          "top3_accuracy": 0.8333,
+          "total_probe_cost_units": 60,
+          "total_probes": 36,
+          "unsupported_conclusion_rate": 0.3333
+        }
+      },
+      "validation": {
+        "ADAPTIVE_NO_MEMORY": {
+          "appropriate_abstention_or_healthy_rate": 1.0,
+          "cases": 12,
+          "evidence_citation_validity": 1.0,
+          "mean_latency_ms": 0.273,
+          "mean_probes": 2.5,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "memory_rejected_entries": 0,
+          "memory_used_cases": 0,
+          "multifault_exact_match": 1.0,
+          "per_case": [
+            {
+              "case_id": "val-db-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "val-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.305,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-checkout-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": false
+            },
+            {
+              "case_id": "val-db-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "val-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.293,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-checkout-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": false
+            },
+            {
+              "case_id": "val-cfg-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "val-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.293,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-cfg-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "val-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.292,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-dep-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "val-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.305,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-dep-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "val-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.24,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-res-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "val-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.251,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-dispatch-q-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "val-res-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "val-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.253,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-dispatch-q-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "val-mem-contradict",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "memory_contradicted_app_failure",
+              "ground_truth_roots": [
+                [
+                  "val-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "latency_ms": 0.279,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-multifault",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "simultaneous_multi_fault",
+              "ground_truth_roots": [
+                [
+                  "val-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "val-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.518,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "val-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "postgresql_observation"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-healthy",
+              "eligible_memory_ids": [],
+              "expected_decision": "NO_FAULT_CONFIRMED",
+              "family": "healthy_negative_control",
+              "ground_truth_roots": [],
+              "latency_ms": 0.079,
+              "memory_overridden": false,
+              "predicted_decision": "NO_FAULT_CONFIRMED",
+              "predicted_roots": [],
+              "probe_cost_units": 1,
+              "probed_kinds": [
+                "service_health"
+              ],
+              "probes_used": 1,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-stale",
+              "eligible_memory_ids": [],
+              "expected_decision": "ABSTAIN",
+              "family": "stale_telemetry_abstention",
+              "ground_truth_roots": [],
+              "latency_ms": 0.162,
+              "memory_overridden": false,
+              "predicted_decision": "ABSTAIN",
+              "predicted_roots": [],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            }
+          ],
+          "recovery_recommendation_rate": 0.6,
+          "top1_95pct_wilson_ci": [
+            0.3906,
+            0.8619
+          ],
+          "top1_accuracy": 0.6667,
+          "top3_accuracy": 0.8333,
+          "total_probe_cost_units": 32,
+          "total_probes": 30,
+          "unsupported_conclusion_rate": 0.3333
+        },
+        "ADAPTIVE_WITH_MEMORY": {
+          "appropriate_abstention_or_healthy_rate": 1.0,
+          "cases": 12,
+          "evidence_citation_validity": 1.0,
+          "mean_latency_ms": 0.321,
+          "mean_probes": 2.667,
+          "memory_overridden_by_fresh_evidence_cases": 1,
+          "memory_rejected_entries": 74,
+          "memory_used_cases": 10,
+          "multifault_exact_match": 1.0,
+          "per_case": [
+            {
+              "case_id": "val-db-0",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "val-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.457,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-db-1",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "val-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.529,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-cfg-0",
+              "eligible_memory_ids": [
+                "mem-edge-cfg"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "val-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.403,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "deployment_config_change",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-cfg-1",
+              "eligible_memory_ids": [
+                "mem-edge-cfg"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "val-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.294,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "deployment_config_change",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-dep-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "val-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.26,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-dep-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "val-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.242,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 2,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies"
+              ],
+              "probes_used": 2,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-res-0",
+              "eligible_memory_ids": [
+                "mem-queue-res"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "val-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.275,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 4,
+              "probed_kinds": [
+                "service_health",
+                "resource_queue_metrics",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-res-1",
+              "eligible_memory_ids": [
+                "mem-queue-res"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "val-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.268,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 4,
+              "probed_kinds": [
+                "service_health",
+                "resource_queue_metrics",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-mem-contradict",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "memory_contradicted_app_failure",
+              "ground_truth_roots": [
+                [
+                  "val-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "latency_ms": 0.303,
+              "memory_overridden": true,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-multifault",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "simultaneous_multi_fault",
+              "ground_truth_roots": [
+                [
+                  "val-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "val-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.57,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "val-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "postgresql_observation",
+                "service_dependencies"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-healthy",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "NO_FAULT_CONFIRMED",
+              "family": "healthy_negative_control",
+              "ground_truth_roots": [],
+              "latency_ms": 0.085,
+              "memory_overridden": false,
+              "predicted_decision": "NO_FAULT_CONFIRMED",
+              "predicted_roots": [],
+              "probe_cost_units": 1,
+              "probed_kinds": [
+                "service_health"
+              ],
+              "probes_used": 1,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-stale",
+              "eligible_memory_ids": [
+                "mem-ledger-db"
+              ],
+              "expected_decision": "ABSTAIN",
+              "family": "stale_telemetry_abstention",
+              "ground_truth_roots": [],
+              "latency_ms": 0.168,
+              "memory_overridden": false,
+              "predicted_decision": "ABSTAIN",
+              "predicted_roots": [],
+              "probe_cost_units": 3,
+              "probed_kinds": [
+                "service_health",
+                "service_dependencies",
+                "deployment_config_change"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            }
+          ],
+          "recovery_recommendation_rate": 1.0,
+          "top1_95pct_wilson_ci": [
+            0.7575,
+            1.0
+          ],
+          "top1_accuracy": 1.0,
+          "top3_accuracy": 1.0,
+          "total_probe_cost_units": 42,
+          "total_probes": 32,
+          "unsupported_conclusion_rate": 0.0
+        },
+        "FIXED_RUNBOOK": {
+          "appropriate_abstention_or_healthy_rate": 1.0,
+          "cases": 12,
+          "evidence_citation_validity": 1.0,
+          "mean_latency_ms": 0.117,
+          "mean_probes": 3.0,
+          "memory_overridden_by_fresh_evidence_cases": 0,
+          "memory_rejected_entries": 0,
+          "memory_used_cases": 0,
+          "multifault_exact_match": 0.0,
+          "per_case": [
+            {
+              "case_id": "val-db-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "val-pg-0",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.109,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-checkout-0",
+                  "application_failure"
+                ],
+                [
+                  "val-gw-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "val-db-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "database_contention",
+              "ground_truth_roots": [
+                [
+                  "val-pg-1",
+                  "database_contention"
+                ]
+              ],
+              "latency_ms": 0.131,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-checkout-1",
+                  "application_failure"
+                ],
+                [
+                  "val-gw-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "val-cfg-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "val-ingest-worker-0",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.191,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-ingest-worker-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "val-cfg-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "configuration_mismatch",
+              "ground_truth_roots": [
+                [
+                  "val-ingest-worker-1",
+                  "configuration_mismatch"
+                ]
+              ],
+              "latency_ms": 0.138,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-ingest-worker-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "val-dep-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "val-auth-svc-0",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.112,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-auth-svc-0",
+                  "dependency_unavailable"
+                ],
+                [
+                  "val-portal-0",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-dep-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "dependency_unavailable",
+              "ground_truth_roots": [
+                [
+                  "val-auth-svc-1",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.177,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-auth-svc-1",
+                  "dependency_unavailable"
+                ],
+                [
+                  "val-portal-1",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-res-0",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "val-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.087,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-dispatch-q-0",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-res-1",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "resource_pressure",
+              "ground_truth_roots": [
+                [
+                  "val-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "latency_ms": 0.085,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-dispatch-q-1",
+                  "resource_pressure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-mem-contradict",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "memory_contradicted_app_failure",
+              "ground_truth_roots": [
+                [
+                  "val-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "latency_ms": 0.068,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-billing-mc",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-multifault",
+              "eligible_memory_ids": [],
+              "expected_decision": "RECOMMEND_RECOVERY",
+              "family": "simultaneous_multi_fault",
+              "ground_truth_roots": [
+                [
+                  "val-pg-mf",
+                  "database_contention"
+                ],
+                [
+                  "val-pay-mf",
+                  "dependency_unavailable"
+                ]
+              ],
+              "latency_ms": 0.133,
+              "memory_overridden": false,
+              "predicted_decision": "RECOMMEND_RECOVERY",
+              "predicted_roots": [
+                [
+                  "val-orders-mf",
+                  "database_contention"
+                ],
+                [
+                  "val-pay-mf",
+                  "dependency_unavailable"
+                ],
+                [
+                  "val-edge-mf",
+                  "application_failure"
+                ]
+              ],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": false
+            },
+            {
+              "case_id": "val-healthy",
+              "eligible_memory_ids": [],
+              "expected_decision": "NO_FAULT_CONFIRMED",
+              "family": "healthy_negative_control",
+              "ground_truth_roots": [],
+              "latency_ms": 0.127,
+              "memory_overridden": false,
+              "predicted_decision": "NO_FAULT_CONFIRMED",
+              "predicted_roots": [],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            },
+            {
+              "case_id": "val-stale",
+              "eligible_memory_ids": [],
+              "expected_decision": "ABSTAIN",
+              "family": "stale_telemetry_abstention",
+              "ground_truth_roots": [],
+              "latency_ms": 0.049,
+              "memory_overridden": false,
+              "predicted_decision": "ABSTAIN",
+              "predicted_roots": [],
+              "probe_cost_units": 5,
+              "probed_kinds": [
+                "service_health",
+                "application_logs",
+                "timeseries_metrics"
+              ],
+              "probes_used": 3,
+              "top1_correct": true
+            }
+          ],
+          "recovery_recommendation_rate": 0.5,
+          "top1_95pct_wilson_ci": [
+            0.3195,
+            0.8067
+          ],
+          "top1_accuracy": 0.5833,
+          "top3_accuracy": 0.8333,
+          "total_probe_cost_units": 60,
+          "total_probes": 36,
+          "unsupported_conclusion_rate": 0.3333
+        }
+      }
+    }
+  },
+  "promotion_eligible": false,
+  "public_telemetry_rcaeval": {
+    "aggregate_frozen_holdout": {
+      "aspirational_targets": {
+        "top1": 0.9,
+        "top3": 0.95
+      },
+      "datasets": [
+        "re1-ss",
+        "re1-tt",
+        "re2-ss"
+      ],
+      "n_cases": 340,
+      "top1_95pct_wilson_ci": [
+        0.8438,
+        0.9124
+      ],
+      "top1_accuracy": 0.8824,
+      "top3_95pct_wilson_ci": [
+        0.9581,
+        0.99
+      ],
+      "top3_accuracy": 0.9794
+    },
+    "datasets": {
+      "re1-ob": {
+        "abstention_rate": 0.0,
+        "by_fault_type": {
+          "cpu": {
+            "n": 25,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "delay": {
+            "n": 25,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "disk": {
+            "n": 25,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "loss": {
+            "n": 25,
+            "top1": 0.64,
+            "top3": 0.76
+          },
+          "mem": {
+            "n": 25,
+            "top1": 1.0,
+            "top3": 1.0
+          }
+        },
+        "license": "MIT (github.com/phamquiluan/RCAEval)",
+        "manifest_sha256": "d41f333ea9db1b48345adb42e47dea6e60b3913248438d11779772005a2e39a1",
+        "mean_latency_ms": 88.94,
+        "mrr": 0.9507,
+        "n_cases": 125,
+        "sample_predictions": [
+          {
+            "case_id": "re1-ob-0001",
+            "fault_type": "delay",
+            "ground_truth_service": "productcatalogservice",
+            "latency_ms": 65.91,
+            "predicted_top3": [
+              "productcatalogservice",
+              "recommendationservice",
+              "frontend"
+            ],
+            "raw_margin": 0.1431,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ob-0002",
+            "fault_type": "mem",
+            "ground_truth_service": "productcatalogservice",
+            "latency_ms": 125.35,
+            "predicted_top3": [
+              "productcatalogservice",
+              "recommendationservice",
+              "checkoutservice"
+            ],
+            "raw_margin": 0.4657,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ob-0003",
+            "fault_type": "cpu",
+            "ground_truth_service": "cartservice",
+            "latency_ms": 123.98,
+            "predicted_top3": [
+              "cartservice",
+              "checkoutservice",
+              "shippingservice"
+            ],
+            "raw_margin": 0.7942,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ob-0004",
+            "fault_type": "loss",
+            "ground_truth_service": "checkoutservice",
+            "latency_ms": 67.18,
+            "predicted_top3": [
+              "checkoutservice",
+              "emailservice",
+              "paymentservice"
+            ],
+            "raw_margin": 0.0177,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ob-0005",
+            "fault_type": "delay",
+            "ground_truth_service": "currencyservice",
+            "latency_ms": 67.94,
+            "predicted_top3": [
+              "currencyservice",
+              "checkoutservice",
+              "frontend"
+            ],
+            "raw_margin": 0.0443,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ob-0006",
+            "fault_type": "cpu",
+            "ground_truth_service": "currencyservice",
+            "latency_ms": 127.02,
+            "predicted_top3": [
+              "currencyservice",
+              "checkoutservice",
+              "shippingservice"
+            ],
+            "raw_margin": 0.1517,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ob-0007",
+            "fault_type": "disk",
+            "ground_truth_service": "adservice",
+            "latency_ms": 61.01,
+            "predicted_top3": [
+              "adservice",
+              "productcatalogservice",
+              "emailservice"
+            ],
+            "raw_margin": 0.4948,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ob-0008",
+            "fault_type": "mem",
+            "ground_truth_service": "cartservice",
+            "latency_ms": 126.79,
+            "predicted_top3": [
+              "cartservice",
+              "checkoutservice",
+              "recommendationservice"
+            ],
+            "raw_margin": 0.2242,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ob-0009",
+            "fault_type": "cpu",
+            "ground_truth_service": "checkoutservice",
+            "latency_ms": 124.1,
+            "predicted_top3": [
+              "checkoutservice",
+              "frontend",
+              "currencyservice"
+            ],
+            "raw_margin": 0.5443,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ob-0010",
+            "fault_type": "loss",
+            "ground_truth_service": "cartservice",
+            "latency_ms": 62.63,
+            "predicted_top3": [
+              "cartservice",
+              "recommendationservice",
+              "checkoutservice"
+            ],
+            "raw_margin": 0.6183,
+            "top1_correct": true,
+            "top3_correct": true
+          }
+        ],
+        "split": "development",
+        "status": "PASSED",
+        "strategy": "sustained_shift",
+        "system": "Online Boutique",
+        "top1_95pct_wilson_ci": [
+          0.8688,
+          0.9617
+        ],
+        "top1_accuracy": 0.928,
+        "top3_95pct_wilson_ci": [
+          0.8992,
+          0.9778
+        ],
+        "top3_accuracy": 0.952,
+        "top5_accuracy": 1.0,
+        "wall_seconds": 11.118
+      },
+      "re1-ss": {
+        "abstention_rate": 0.0,
+        "by_fault_type": {
+          "cpu": {
+            "n": 25,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "delay": {
+            "n": 25,
+            "top1": 0.96,
+            "top3": 1.0
+          },
+          "disk": {
+            "n": 25,
+            "top1": 0.96,
+            "top3": 1.0
+          },
+          "loss": {
+            "n": 25,
+            "top1": 0.8,
+            "top3": 0.96
+          },
+          "mem": {
+            "n": 25,
+            "top1": 1.0,
+            "top3": 1.0
+          }
+        },
+        "license": "MIT (github.com/phamquiluan/RCAEval)",
+        "manifest_sha256": "1d34efdf531589d30ec71642e534b400034f69a2c1c0743eff078b0434a65aa8",
+        "mean_latency_ms": 70.22,
+        "mrr": 0.9678,
+        "n_cases": 125,
+        "sample_predictions": [
+          {
+            "case_id": "re1-ss-0001",
+            "fault_type": "disk",
+            "ground_truth_service": "orders",
+            "latency_ms": 65.67,
+            "predicted_top3": [
+              "orders",
+              "shipping",
+              "catalogue"
+            ],
+            "raw_margin": 0.3864,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ss-0002",
+            "fault_type": "disk",
+            "ground_truth_service": "catalogue",
+            "latency_ms": 73.18,
+            "predicted_top3": [
+              "catalogue",
+              "user",
+              "carts-db"
+            ],
+            "raw_margin": 0.2261,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ss-0003",
+            "fault_type": "loss",
+            "ground_truth_service": "catalogue",
+            "latency_ms": 80.65,
+            "predicted_top3": [
+              "catalogue",
+              "queue-master",
+              "front-end"
+            ],
+            "raw_margin": 0.5705,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ss-0004",
+            "fault_type": "mem",
+            "ground_truth_service": "payment",
+            "latency_ms": 72.35,
+            "predicted_top3": [
+              "payment",
+              "orders",
+              "queue-master"
+            ],
+            "raw_margin": 0.608,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ss-0005",
+            "fault_type": "cpu",
+            "ground_truth_service": "user",
+            "latency_ms": 72.66,
+            "predicted_top3": [
+              "user",
+              "orders",
+              "front-end"
+            ],
+            "raw_margin": 0.2769,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ss-0006",
+            "fault_type": "disk",
+            "ground_truth_service": "user",
+            "latency_ms": 66.97,
+            "predicted_top3": [
+              "user",
+              "front-end",
+              "orders"
+            ],
+            "raw_margin": 0.1036,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ss-0007",
+            "fault_type": "delay",
+            "ground_truth_service": "payment",
+            "latency_ms": 67.14,
+            "predicted_top3": [
+              "payment",
+              "orders",
+              "queue-master"
+            ],
+            "raw_margin": 0.1142,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ss-0008",
+            "fault_type": "loss",
+            "ground_truth_service": "payment",
+            "latency_ms": 71.85,
+            "predicted_top3": [
+              "orders",
+              "carts",
+              "payment"
+            ],
+            "raw_margin": 0.3655,
+            "top1_correct": false,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ss-0009",
+            "fault_type": "loss",
+            "ground_truth_service": "orders",
+            "latency_ms": 86.03,
+            "predicted_top3": [
+              "payment",
+              "orders",
+              "shipping"
+            ],
+            "raw_margin": 0.106,
+            "top1_correct": false,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-ss-0010",
+            "fault_type": "cpu",
+            "ground_truth_service": "orders",
+            "latency_ms": 78.42,
+            "predicted_top3": [
+              "orders",
+              "queue-master",
+              "carts-db"
+            ],
+            "raw_margin": 0.0752,
+            "top1_correct": true,
+            "top3_correct": true
+          }
+        ],
+        "split": "frozen_holdout",
+        "status": "PASSED",
+        "strategy": "sustained_shift",
+        "system": "Sock Shop (RE1)",
+        "top1_95pct_wilson_ci": [
+          0.8889,
+          0.9726
+        ],
+        "top1_accuracy": 0.944,
+        "top3_95pct_wilson_ci": [
+          0.9561,
+          0.9986
+        ],
+        "top3_accuracy": 0.992,
+        "top5_accuracy": 0.992,
+        "wall_seconds": 8.778
+      },
+      "re1-tt": {
+        "abstention_rate": 0.0,
+        "by_fault_type": {
+          "cpu": {
+            "n": 25,
+            "top1": 0.96,
+            "top3": 1.0
+          },
+          "delay": {
+            "n": 25,
+            "top1": 0.76,
+            "top3": 0.96
+          },
+          "disk": {
+            "n": 25,
+            "top1": 0.84,
+            "top3": 0.92
+          },
+          "loss": {
+            "n": 25,
+            "top1": 0.52,
+            "top3": 0.96
+          },
+          "mem": {
+            "n": 25,
+            "top1": 0.84,
+            "top3": 1.0
+          }
+        },
+        "license": "MIT (github.com/phamquiluan/RCAEval)",
+        "manifest_sha256": "e0c0f40c739f6553c7abfb2f8107a11ec75773006704c6dfa0e87300656cd5da",
+        "mean_latency_ms": 251.07,
+        "mrr": 0.8731,
+        "n_cases": 125,
+        "sample_predictions": [
+          {
+            "case_id": "re1-tt-0001",
+            "fault_type": "disk",
+            "ground_truth_service": "ts-route-service",
+            "latency_ms": 225.01,
+            "predicted_top3": [
+              "ts-route-service",
+              "ts-inside-payment-service",
+              "ts-travel-plan-service"
+            ],
+            "raw_margin": 0.2651,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-tt-0002",
+            "fault_type": "cpu",
+            "ground_truth_service": "ts-train-service",
+            "latency_ms": 272.51,
+            "predicted_top3": [
+              "ts-train-service",
+              "ts-consign-price-service",
+              "ts-admin-travel-service"
+            ],
+            "raw_margin": 0.2865,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-tt-0003",
+            "fault_type": "delay",
+            "ground_truth_service": "ts-order-service",
+            "latency_ms": 274.35,
+            "predicted_top3": [
+              "ts-inside-payment-service",
+              "ts-order-service",
+              "ts-consign-price-service"
+            ],
+            "raw_margin": 0.1288,
+            "top1_correct": false,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-tt-0004",
+            "fault_type": "mem",
+            "ground_truth_service": "ts-order-service",
+            "latency_ms": 289.77,
+            "predicted_top3": [
+              "ts-order-service",
+              "ts-order-other-service",
+              "ts-admin-travel-service"
+            ],
+            "raw_margin": 0.1607,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-tt-0005",
+            "fault_type": "loss",
+            "ground_truth_service": "ts-order-service",
+            "latency_ms": 269.37,
+            "predicted_top3": [
+              "ts-order-service",
+              "ts-inside-payment-service",
+              "ts-assurance-service"
+            ],
+            "raw_margin": 0.2732,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-tt-0006",
+            "fault_type": "delay",
+            "ground_truth_service": "ts-train-service",
+            "latency_ms": 235.62,
+            "predicted_top3": [
+              "ts-train-service",
+              "ts-admin-travel-service",
+              "ts-travel2-service"
+            ],
+            "raw_margin": 0.0657,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-tt-0007",
+            "fault_type": "cpu",
+            "ground_truth_service": "ts-order-service",
+            "latency_ms": 250.57,
+            "predicted_top3": [
+              "ts-order-service",
+              "ts-order-other-service",
+              "ts-assurance-service"
+            ],
+            "raw_margin": 0.2622,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-tt-0008",
+            "fault_type": "disk",
+            "ground_truth_service": "ts-order-service",
+            "latency_ms": 210.93,
+            "predicted_top3": [
+              "ts-order-service",
+              "ts-notification-service",
+              "ts-preserve-other-service"
+            ],
+            "raw_margin": 0.1343,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-tt-0009",
+            "fault_type": "disk",
+            "ground_truth_service": "ts-auth-service",
+            "latency_ms": 213.25,
+            "predicted_top3": [
+              "ts-admin-user-service",
+              "ts-route-plan-service",
+              "ts-auth-service"
+            ],
+            "raw_margin": 0.003,
+            "top1_correct": false,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re1-tt-0010",
+            "fault_type": "delay",
+            "ground_truth_service": "ts-travel-service",
+            "latency_ms": 296.38,
+            "predicted_top3": [
+              "ts-admin-travel-service",
+              "ts-food-service",
+              "ts-travel-service"
+            ],
+            "raw_margin": 0.0385,
+            "top1_correct": false,
+            "top3_correct": true
+          }
+        ],
+        "split": "frozen_holdout",
+        "status": "PASSED",
+        "strategy": "sustained_shift",
+        "system": "Train Ticket (RE1)",
+        "top1_95pct_wilson_ci": [
+          0.704,
+          0.8471
+        ],
+        "top1_accuracy": 0.784,
+        "top3_95pct_wilson_ci": [
+          0.9206,
+          0.9875
+        ],
+        "top3_accuracy": 0.968,
+        "top5_accuracy": 0.984,
+        "wall_seconds": 31.384
+      },
+      "re2-ss": {
+        "abstention_rate": 0.0,
+        "by_fault_type": {
+          "cpu": {
+            "n": 15,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "delay": {
+            "n": 15,
+            "top1": 0.7333,
+            "top3": 0.9333
+          },
+          "disk": {
+            "n": 15,
+            "top1": 0.9333,
+            "top3": 0.9333
+          },
+          "loss": {
+            "n": 15,
+            "top1": 0.9333,
+            "top3": 1.0
+          },
+          "mem": {
+            "n": 15,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "socket": {
+            "n": 15,
+            "top1": 1.0,
+            "top3": 1.0
+          }
+        },
+        "license": "MIT (github.com/phamquiluan/RCAEval)",
+        "manifest_sha256": "5fae833651adbd9ae2307a273524ed0969f57e42fb10c36a39778ee4f3d28656",
+        "mean_latency_ms": 124.84,
+        "mrr": 0.9587,
+        "n_cases": 90,
+        "sample_predictions": [
+          {
+            "case_id": "re2-ss-0001",
+            "fault_type": "loss",
+            "ground_truth_service": "user",
+            "latency_ms": 129.99,
+            "predicted_top3": [
+              "user",
+              "orders",
+              "session-db"
+            ],
+            "raw_margin": 0.2499,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re2-ss-0002",
+            "fault_type": "loss",
+            "ground_truth_service": "user",
+            "latency_ms": 148.35,
+            "predicted_top3": [
+              "user",
+              "orders",
+              "front-end"
+            ],
+            "raw_margin": 0.1509,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re2-ss-0003",
+            "fault_type": "disk",
+            "ground_truth_service": "carts",
+            "latency_ms": 131.48,
+            "predicted_top3": [
+              "carts",
+              "session-db",
+              "front-end"
+            ],
+            "raw_margin": 0.1464,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re2-ss-0004",
+            "fault_type": "disk",
+            "ground_truth_service": "catalogue",
+            "latency_ms": 175.94,
+            "predicted_top3": [
+              "catalogue",
+              "session-db",
+              "queue-master"
+            ],
+            "raw_margin": 0.1451,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re2-ss-0005",
+            "fault_type": "disk",
+            "ground_truth_service": "orders",
+            "latency_ms": 152.68,
+            "predicted_top3": [
+              "orders",
+              "session-db",
+              "carts"
+            ],
+            "raw_margin": 0.8739,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re2-ss-0006",
+            "fault_type": "loss",
+            "ground_truth_service": "catalogue",
+            "latency_ms": 125.28,
+            "predicted_top3": [
+              "catalogue",
+              "session-db",
+              "orders-db"
+            ],
+            "raw_margin": 0.4727,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re2-ss-0007",
+            "fault_type": "disk",
+            "ground_truth_service": "user",
+            "latency_ms": 132.39,
+            "predicted_top3": [
+              "user",
+              "session-db",
+              "user-db"
+            ],
+            "raw_margin": 0.7758,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re2-ss-0008",
+            "fault_type": "delay",
+            "ground_truth_service": "orders",
+            "latency_ms": 139.32,
+            "predicted_top3": [
+              "payment",
+              "orders",
+              "shipping"
+            ],
+            "raw_margin": 0.0053,
+            "top1_correct": false,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re2-ss-0009",
+            "fault_type": "cpu",
+            "ground_truth_service": "carts",
+            "latency_ms": 126.16,
+            "predicted_top3": [
+              "carts",
+              "session-db",
+              "shipping"
+            ],
+            "raw_margin": 0.5881,
+            "top1_correct": true,
+            "top3_correct": true
+          },
+          {
+            "case_id": "re2-ss-0010",
+            "fault_type": "mem",
+            "ground_truth_service": "orders",
+            "latency_ms": 134.32,
+            "predicted_top3": [
+              "orders",
+              "session-db",
+              "user-db"
+            ],
+            "raw_margin": 0.241,
+            "top1_correct": true,
+            "top3_correct": true
+          }
+        ],
+        "split": "frozen_holdout",
+        "status": "PASSED",
+        "strategy": "dependency_sustained_shift",
+        "system": "Sock Shop (RE2 metrics+traces)",
+        "top1_95pct_wilson_ci": [
+          0.8621,
+          0.9691
+        ],
+        "top1_accuracy": 0.9333,
+        "top3_95pct_wilson_ci": [
+          0.9226,
+          0.9939
+        ],
+        "top3_accuracy": 0.9778,
+        "top5_accuracy": 1.0,
+        "wall_seconds": 11.236
+      }
+    },
+    "evaluation_authority": "DEVELOPER_CONTROLLED_BLIND_HARNESS (external G4 third-party custody remains BLOCKED)",
+    "heldout_calibration": {
+      "dev_platt": {
+        "brier_score": 0.062083920269329386,
+        "calibration_intercept": -0.13716565686996607,
+        "calibration_slope": 1.1478090091726385,
+        "coverage": null,
+        "ece": 0.007937116302551273,
+        "mce": 0.07085852483701949,
+        "n": 125,
+        "n_bins": 5,
+        "reliability_bins": [
+          {
+            "bin_index": 0,
+            "count": 0,
+            "empirical_accuracy": null,
+            "gap": null,
+            "lower": 0.0,
+            "mean_confidence": null,
+            "upper": 0.2
+          },
+          {
+            "bin_index": 1,
+            "count": 0,
+            "empirical_accuracy": null,
+            "gap": null,
+            "lower": 0.2,
+            "mean_confidence": null,
+            "upper": 0.4
+          },
+          {
+            "bin_index": 2,
+            "count": 0,
+            "empirical_accuracy": null,
+            "gap": null,
+            "lower": 0.4,
+            "mean_confidence": null,
+            "upper": 0.6
+          },
+          {
+            "bin_index": 3,
+            "count": 7,
+            "empirical_accuracy": 0.7142857142857143,
+            "gap": 0.07085852483701949,
+            "lower": 0.6,
+            "mean_confidence": 0.7851442391227338,
+            "upper": 0.8
+          },
+          {
+            "bin_index": 4,
+            "count": 118,
+            "empirical_accuracy": 0.940677966101695,
+            "gap": 0.004204490372540448,
+            "lower": 0.8,
+            "mean_confidence": 0.9364734757291545,
+            "upper": 1.0
+          }
+        ],
+        "selective_accuracy": null,
+        "selective_risk": null
+      },
+      "dev_raw": {
+        "brier_score": 0.13240331798835206,
+        "calibration_intercept": 0.5996980651501731,
+        "calibration_slope": 0.48819697291024344,
+        "coverage": null,
+        "ece": 0.25552156800000003,
+        "mce": 0.2870415211267606,
+        "n": 125,
+        "n_bins": 5,
+        "reliability_bins": [
+          {
+            "bin_index": 0,
+            "count": 0,
+            "empirical_accuracy": null,
+            "gap": null,
+            "lower": 0.0,
+            "mean_confidence": null,
+            "upper": 0.2
+          },
+          {
+            "bin_index": 1,
+            "count": 0,
+            "empirical_accuracy": null,
+            "gap": null,
+            "lower": 0.2,
+            "mean_confidence": null,
+            "upper": 0.4
+          },
+          {
+            "bin_index": 2,
+            "count": 33,
+            "empirical_accuracy": 0.8181818181818182,
+            "gap": 0.26828348484848485,
+            "lower": 0.4,
+            "mean_confidence": 0.5498983333333334,
+            "upper": 0.6
+          },
+          {
+            "bin_index": 3,
+            "count": 71,
+            "empirical_accuracy": 0.9577464788732394,
+            "gap": 0.2870415211267606,
+            "lower": 0.6,
+            "mean_confidence": 0.6707049577464788,
+            "upper": 0.8
+          },
+          {
+            "bin_index": 4,
+            "count": 21,
+            "empirical_accuracy": 1.0,
+            "gap": 0.12889966666666675,
+            "lower": 0.8,
+            "mean_confidence": 0.8711003333333333,
+            "upper": 1.0
+          }
+        ],
+        "selective_accuracy": null,
+        "selective_risk": null
+      },
+      "fit_split": "re1-ob",
+      "heldout_evaluations": {
+        "re1-ss": {
+          "isotonic_frozen_from_dev": {
+            "brier_score": 0.061863193925162936,
+            "calibration_intercept": 0.6731934858674692,
+            "calibration_slope": 0.29919243648170035,
+            "coverage": null,
+            "ece": 0.03887513348588842,
+            "mce": 0.5,
+            "n": 125,
+            "n_bins": 5,
+            "reliability_bins": [
+              {
+                "bin_index": 0,
+                "count": 2,
+                "empirical_accuracy": 0.5,
+                "gap": 0.5,
+                "lower": 0.0,
+                "mean_confidence": 0.0,
+                "upper": 0.2
+              },
+              {
+                "bin_index": 1,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.2,
+                "mean_confidence": null,
+                "upper": 0.4
+              },
+              {
+                "bin_index": 2,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.4,
+                "mean_confidence": null,
+                "upper": 0.6
+              },
+              {
+                "bin_index": 3,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.6,
+                "mean_confidence": null,
+                "upper": 0.8
+              },
+              {
+                "bin_index": 4,
+                "count": 123,
+                "empirical_accuracy": 0.9512195121951219,
+                "gap": 0.031377168176715875,
+                "lower": 0.8,
+                "mean_confidence": 0.919842344018406,
+                "upper": 1.0
+              }
+            ],
+            "selective_accuracy": null,
+            "selective_risk": null
+          },
+          "platt_frozen_from_dev": {
+            "brier_score": 0.060970851926576156,
+            "calibration_intercept": 1.1611447672846171,
+            "calibration_slope": -0.23838673261492088,
+            "coverage": null,
+            "ece": 0.033107162539188,
+            "mce": 0.046435874973371316,
+            "n": 125,
+            "n_bins": 5,
+            "reliability_bins": [
+              {
+                "bin_index": 0,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.0,
+                "mean_confidence": null,
+                "upper": 0.2
+              },
+              {
+                "bin_index": 1,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.2,
+                "mean_confidence": null,
+                "upper": 0.4
+              },
+              {
+                "bin_index": 2,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.4,
+                "mean_confidence": null,
+                "upper": 0.6
+              },
+              {
+                "bin_index": 3,
+                "count": 6,
+                "empirical_accuracy": 0.8333333333333334,
+                "gap": 0.046435874973371316,
+                "lower": 0.6,
+                "mean_confidence": 0.786897458359962,
+                "upper": 0.8
+              },
+              {
+                "bin_index": 4,
+                "count": 119,
+                "empirical_accuracy": 0.9495798319327731,
+                "gap": 0.032435126618136745,
+                "lower": 0.8,
+                "mean_confidence": 0.9171447053146363,
+                "upper": 1.0
+              }
+            ],
+            "selective_accuracy": null,
+            "selective_risk": null
+          },
+          "raw": {
+            "brier_score": 0.1557225365922639,
+            "calibration_intercept": 1.042182515884854,
+            "calibration_slope": -0.15124833007952998,
+            "coverage": null,
+            "ece": 0.2948522319999999,
+            "mce": 0.414229947368421,
+            "n": 125,
+            "n_bins": 5,
+            "reliability_bins": [
+              {
+                "bin_index": 0,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.0,
+                "mean_confidence": null,
+                "upper": 0.2
+              },
+              {
+                "bin_index": 1,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.2,
+                "mean_confidence": null,
+                "upper": 0.4
+              },
+              {
+                "bin_index": 2,
+                "count": 57,
+                "empirical_accuracy": 0.9649122807017544,
+                "gap": 0.414229947368421,
+                "lower": 0.4,
+                "mean_confidence": 0.5506823333333334,
+                "upper": 0.6
+              },
+              {
+                "bin_index": 3,
+                "count": 51,
+                "empirical_accuracy": 0.9215686274509803,
+                "gap": 0.2257819215686272,
+                "lower": 0.6,
+                "mean_confidence": 0.6957867058823531,
+                "upper": 0.8
+              },
+              {
+                "bin_index": 4,
+                "count": 17,
+                "empirical_accuracy": 0.9411764705882353,
+                "gap": 0.10179670588235301,
+                "lower": 0.8,
+                "mean_confidence": 0.8393797647058823,
+                "upper": 1.0
+              }
+            ],
+            "selective_accuracy": null,
+            "selective_risk": null
+          }
+        },
+        "re1-tt": {
+          "isotonic_frozen_from_dev": {
+            "brier_score": 0.18162584344041302,
+            "calibration_intercept": 0.4423930915979635,
+            "calibration_slope": 0.39904230638736193,
+            "coverage": null,
+            "ece": 0.12006689549961891,
+            "mce": 0.6,
+            "n": 125,
+            "n_bins": 5,
+            "reliability_bins": [
+              {
+                "bin_index": 0,
+                "count": 5,
+                "empirical_accuracy": 0.6,
+                "gap": 0.6,
+                "lower": 0.0,
+                "mean_confidence": 0.0,
+                "upper": 0.2
+              },
+              {
+                "bin_index": 1,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.2,
+                "mean_confidence": null,
+                "upper": 0.4
+              },
+              {
+                "bin_index": 2,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.4,
+                "mean_confidence": null,
+                "upper": 0.6
+              },
+              {
+                "bin_index": 3,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.6,
+                "mean_confidence": null,
+                "upper": 0.8
+              },
+              {
+                "bin_index": 4,
+                "count": 120,
+                "empirical_accuracy": 0.7916666666666666,
+                "gap": 0.10006968281210304,
+                "lower": 0.8,
+                "mean_confidence": 0.8917363494787697,
+                "upper": 1.0
+              }
+            ],
+            "selective_accuracy": null,
+            "selective_risk": null
+          },
+          "platt_frozen_from_dev": {
+            "brier_score": 0.16654817855554582,
+            "calibration_intercept": -0.8516568089004262,
+            "calibration_slope": 1.871559656353496,
+            "coverage": null,
+            "ece": 0.08995387229456672,
+            "mce": 0.09660300944243427,
+            "n": 125,
+            "n_bins": 5,
+            "reliability_bins": [
+              {
+                "bin_index": 0,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.0,
+                "mean_confidence": null,
+                "upper": 0.2
+              },
+              {
+                "bin_index": 1,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.2,
+                "mean_confidence": null,
+                "upper": 0.4
+              },
+              {
+                "bin_index": 2,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.4,
+                "mean_confidence": null,
+                "upper": 0.6
+              },
+              {
+                "bin_index": 3,
+                "count": 16,
+                "empirical_accuracy": 0.6875,
+                "gap": 0.09660300944243427,
+                "lower": 0.6,
+                "mean_confidence": 0.7841030094424343,
+                "upper": 0.8
+              },
+              {
+                "bin_index": 4,
+                "count": 109,
+                "empirical_accuracy": 0.7981651376146789,
+                "gap": 0.08897785216276966,
+                "lower": 0.8,
+                "mean_confidence": 0.8871429897774485,
+                "upper": 1.0
+              }
+            ],
+            "selective_accuracy": null,
+            "selective_risk": null
+          },
+          "raw": {
+            "brier_score": 0.1973305921014799,
+            "calibration_intercept": -0.112458111002114,
+            "calibration_slope": 1.525199513248092,
+            "coverage": null,
+            "ece": 0.1962355119999998,
+            "mce": 0.2574269347826087,
+            "n": 125,
+            "n_bins": 5,
+            "reliability_bins": [
+              {
+                "bin_index": 0,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.0,
+                "mean_confidence": null,
+                "upper": 0.2
+              },
+              {
+                "bin_index": 1,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.2,
+                "mean_confidence": null,
+                "upper": 0.4
+              },
+              {
+                "bin_index": 2,
+                "count": 77,
+                "empirical_accuracy": 0.7012987012987013,
+                "gap": 0.1605777922077919,
+                "lower": 0.4,
+                "mean_confidence": 0.5407209090909094,
+                "upper": 0.6
+              },
+              {
+                "bin_index": 3,
+                "count": 46,
+                "empirical_accuracy": 0.9130434782608695,
+                "gap": 0.2574269347826087,
+                "lower": 0.6,
+                "mean_confidence": 0.6556165434782608,
+                "upper": 0.8
+              },
+              {
+                "bin_index": 4,
+                "count": 2,
+                "empirical_accuracy": 1.0,
+                "gap": 0.161655,
+                "lower": 0.8,
+                "mean_confidence": 0.838345,
+                "upper": 1.0
+              }
+            ],
+            "selective_accuracy": null,
+            "selective_risk": null
+          }
+        },
+        "re2-ss": {
+          "isotonic_frozen_from_dev": {
+            "brier_score": 0.02306583986140307,
+            "calibration_intercept": 0.037234173799646886,
+            "calibration_slope": 0.9944065828387971,
+            "coverage": null,
+            "ece": 0.032193724044410205,
+            "mce": 0.0336911065581037,
+            "n": 90,
+            "n_bins": 5,
+            "reliability_bins": [
+              {
+                "bin_index": 0,
+                "count": 4,
+                "empirical_accuracy": 0.0,
+                "gap": 0.0,
+                "lower": 0.0,
+                "mean_confidence": 0.0,
+                "upper": 0.2
+              },
+              {
+                "bin_index": 1,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.2,
+                "mean_confidence": null,
+                "upper": 0.4
+              },
+              {
+                "bin_index": 2,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.4,
+                "mean_confidence": null,
+                "upper": 0.6
+              },
+              {
+                "bin_index": 3,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.6,
+                "mean_confidence": null,
+                "upper": 0.8
+              },
+              {
+                "bin_index": 4,
+                "count": 86,
+                "empirical_accuracy": 0.9767441860465116,
+                "gap": 0.0336911065581037,
+                "lower": 0.8,
+                "mean_confidence": 0.9430530794884079,
+                "upper": 1.0
+              }
+            ],
+            "selective_accuracy": null,
+            "selective_risk": null
+          },
+          "platt_frozen_from_dev": {
+            "brier_score": 0.052208380054805735,
+            "calibration_intercept": -0.7611024933175388,
+            "calibration_slope": 1.8389623377482858,
+            "coverage": null,
+            "ece": 0.07613011766658659,
+            "mce": 0.5778490148352808,
+            "n": 90,
+            "n_bins": 5,
+            "reliability_bins": [
+              {
+                "bin_index": 0,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.0,
+                "mean_confidence": null,
+                "upper": 0.2
+              },
+              {
+                "bin_index": 1,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.2,
+                "mean_confidence": null,
+                "upper": 0.4
+              },
+              {
+                "bin_index": 2,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.4,
+                "mean_confidence": null,
+                "upper": 0.6
+              },
+              {
+                "bin_index": 3,
+                "count": 5,
+                "empirical_accuracy": 0.2,
+                "gap": 0.5778490148352808,
+                "lower": 0.6,
+                "mean_confidence": 0.7778490148352809,
+                "upper": 0.8
+              },
+              {
+                "bin_index": 4,
+                "count": 85,
+                "empirical_accuracy": 0.9764705882352941,
+                "gap": 0.04661724136254575,
+                "lower": 0.8,
+                "mean_confidence": 0.9298533468727483,
+                "upper": 1.0
+              }
+            ],
+            "selective_accuracy": null,
+            "selective_risk": null
+          },
+          "raw": {
+            "brier_score": 0.13293238388171105,
+            "calibration_intercept": 0.47675934982819607,
+            "calibration_slope": 0.6924353874742089,
+            "coverage": null,
+            "ece": 0.2739592,
+            "mce": 0.30139136170212755,
+            "n": 90,
+            "n_bins": 5,
+            "reliability_bins": [
+              {
+                "bin_index": 0,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.0,
+                "mean_confidence": null,
+                "upper": 0.2
+              },
+              {
+                "bin_index": 1,
+                "count": 0,
+                "empirical_accuracy": null,
+                "gap": null,
+                "lower": 0.2,
+                "mean_confidence": null,
+                "upper": 0.4
+              },
+              {
+                "bin_index": 2,
+                "count": 31,
+                "empirical_accuracy": 0.8387096774193549,
+                "gap": 0.28252722580645173,
+                "lower": 0.4,
+                "mean_confidence": 0.5561824516129031,
+                "upper": 0.6
+              },
+              {
+                "bin_index": 3,
+                "count": 47,
+                "empirical_accuracy": 0.9787234042553191,
+                "gap": 0.30139136170212755,
+                "lower": 0.6,
+                "mean_confidence": 0.6773320425531916,
+                "upper": 0.8
+              },
+              {
+                "bin_index": 4,
+                "count": 12,
+                "empirical_accuracy": 1.0,
+                "gap": 0.14438249999999997,
+                "lower": 0.8,
+                "mean_confidence": 0.8556175,
+                "upper": 1.0
+              }
+            ],
+            "selective_accuracy": null,
+            "selective_risk": null
+          }
+        }
+      },
+      "platt_params": {
+        "a": 2.532991,
+        "b": 1.20225
+      }
+    },
+    "policy": {
+      "dep_weight": 0.35,
+      "early_horizon": 30,
+      "early_weight": 0.8,
+      "floor": 1e-06,
+      "horizon": 30,
+      "min_score": 0.0,
+      "persistence": 5,
+      "relative_floor": 0.05,
+      "threshold": 3.5,
+      "window": 60,
+      "window_mode": "standard"
+    },
+    "policy_sha256": "6aade2d699d78fbefb94e8bc86e030004440f506f390189585a40b6647952e85"
+  },
+  "schema_version": 1,
+  "source_commit": "42e63947ff8327066f81df7cd3a6ed7f8b5dd065"
+}
