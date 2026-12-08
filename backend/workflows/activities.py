@@ -109,6 +109,11 @@ async def inspect_incident_read_only(
         sessions = get_session_maker()
         source_id = UUID(incident_id)
         async with sessions() as session:
+            incident = await session.get(Incident, source_id)
+            if incident is not None and incident.tenant_id == tenant_id and (incident.created_by or "").startswith("a2a:"):
+                from backend.a2a_tasks import run_admitted_investigation
+
+                return await run_admitted_investigation(sessions, session, incident)
             decision = await read_route(session, tenant_id, source_id)
         model_id = None
         revision = STRUCTURED_V1

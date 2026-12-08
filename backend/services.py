@@ -1,5 +1,6 @@
 import hashlib
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -44,6 +45,7 @@ async def admit_incident(
     session: AsyncSession, tenant_id: str, client_key: str, payload: IncidentCreate,
     created_by: str | None = None,
     *, settings: Settings | None = None,
+    stage_admission: Callable[[Incident], None] | None = None,
 ) -> Incident:
     """Atomically persist the incident and a pending workflow-start intent."""
     settings = get_settings() if settings is None else settings
@@ -117,6 +119,9 @@ async def admit_incident(
                     )
                 )
                 session.add(OutboxEntry(incident_id=incident.id, kind="START_WORKFLOW"))
+                if stage_admission is not None:
+                    await session.flush()
+                    stage_admission(incident)
                 session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="ADMITTED", projection_version=1))
                 await notify_ui_event(session, tenant_id, incident.id)
                 span_ids = recorded_span_ids(span)

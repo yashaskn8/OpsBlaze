@@ -18,6 +18,8 @@ METER = metrics.get_meter("opsblaze", schema_url="https://opentelemetry.io/schem
 _COUNTERS: dict[tuple[int, str], object] = {}
 
 OPERATIONS = frozenset({
+    "opsblaze.a2a.rpc",
+    "opsblaze.a2a.investigate",
     "opsblaze.incident.admit",
     "opsblaze.outbox.deliver",
     "opsblaze.experience.capture",

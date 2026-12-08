@@ -62,6 +62,25 @@ class Incident(Base):
     operator_handoff_reason: Mapped[str | None] = mapped_column(String(32))
 
 
+class A2ATask(Base):
+    """Durable peer-owned A2A admission tied to the existing incident outbox."""
+    __tablename__ = "a2a_task"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "owner", "message_id", name="uq_a2a_message"),
+        Index("ix_a2a_owner_created", "tenant_id", "owner", "created_at", "id"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    owner: Mapped[str] = mapped_column(String(64), nullable=False)
+    message_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    skill: Mapped[str] = mapped_column(String(32), nullable=False)
+    resource: Mapped[str] = mapped_column(String(256), nullable=False)
+    binding: Mapped[str | None] = mapped_column(String(64))
+    incident_id: Mapped[UUID | None] = mapped_column(ForeignKey("incident.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
 class IncidentCoordination(Base):
     """Operator metadata revisions; never part of recovery authorization."""
     __tablename__ = "incident_coordination"

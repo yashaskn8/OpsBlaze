@@ -513,6 +513,7 @@ async def inspect_operational_incident(
     *,
     strategy: Literal["CAUSAL_OPERATIONAL", "ADAPTIVE", "FIXED_RUNBOOK"] = "CAUSAL_OPERATIONAL",
     allow_memory: bool = True,
+    expected_target_revision: str | None = None,
 ) -> str:
     """Governed read-only operational investigation through probe gateway + causal engine.
 
@@ -557,7 +558,7 @@ async def inspect_operational_incident(
             memory_mode = "VALIDATED_LESSONS" if lesson_ids else "NO_MEMORY"
 
     target_cfg = get_operational_target(tenant_id, target_id)
-    if target_cfg is None:
+    if target_cfg is None or (expected_target_revision is not None and target_cfg.revision != expected_target_revision):
         async with sessions() as session:
             async with session.begin():
                 inc_check = await session.scalar(
