@@ -190,3 +190,66 @@ test("evidence requests use the selected incident's cancellation signal", async 
   controller.abort();
   await assert.rejects(response, { name: "AbortError" });
 });
+
+test("a frame at the size limit survives a split line ending", async () => {
+  const frame = "data: " + "x".repeat(16_384 - 6);
+  const encoder = new TextEncoder();
+  for (const delimiter of ["\n\n", "\r\n\r\n", "\n\r\n", "\r\n\n"]) {
+    for (let split = 1; split < delimiter.length; split++) {
+      const frames = [];
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(encoder.encode(frame + delimiter.slice(0, split)));
+          controller.enqueue(encoder.encode(delimiter.slice(split)));
+          controller.close();
+        },
+      });
+      await consumeIncidentStream(stream, new AbortController().signal, {
+        onOpen: async () => {},
+        onFrame: async lines => frames.push(lines),
+        onClose: () => {},
+      });
+      assert.deepEqual(frames, [[frame]]);
+      assert.equal(stream.locked, false);
+    }
+  }
+});
+
+test("aborting an idle incident stream cancels its pending read", { timeout: 1000 }, async () => {
+  const controller = new AbortController();
+  let startedReading;
+  const reading = new Promise(resolve => { startedReading = resolve; });
+  let cancellations = 0;
+  const stream = new ReadableStream({
+    pull() { startedReading(); },
+    cancel() { cancellations++; },
+  }, { highWaterMark: 0 });
+  const consuming = consumeIncidentStream(stream, controller.signal, {
+    onOpen: async () => {},
+    onFrame: async () => assert.fail("an idle connection has no frames"),
+    onClose: () => assert.fail("intentional cancellation isn't a disconnect"),
+  });
+  await reading;
+  controller.abort();
+  await consuming;
+  assert.equal(cancellations, 1);
+  assert.equal(stream.locked, false);
+});
+
+test("a split delimiter does not allow an over-limit incident frame", async () => {
+  const encoder = new TextEncoder();
+  let reads = 0;
+  const stream = new ReadableStream({
+    pull(controller) {
+      reads++;
+      controller.enqueue(encoder.encode("data: " + "x".repeat(16_385 - 6) + "\r\n\r"));
+    },
+  }, { highWaterMark: 0 });
+  await assert.rejects(consumeIncidentStream(stream, new AbortController().signal, {
+    onOpen: async () => {},
+    onFrame: async () => assert.fail("oversized notification was delivered"),
+    onClose: () => {},
+  }), /invalid event stream/);
+  assert.equal(reads, 1);
+  assert.equal(stream.locked, false);
+});

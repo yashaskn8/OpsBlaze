@@ -12,7 +12,12 @@ export async function consumeIncidentStream(
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let pending = "";
+  let cancellation: Promise<void> | undefined;
+  const cancel = () => cancellation ??= reader.cancel().catch(() => undefined);
+  const abort = () => { void cancel(); };
+  signal.addEventListener("abort", abort, { once: true });
   try {
+    if (signal.aborted) return;
     await handlers.onOpen();
     while (!signal.aborted) {
       const { done, value } = await reader.read();
@@ -26,12 +31,19 @@ export async function consumeIncidentStream(
         await handlers.onFrame(frame.split(/\r?\n/));
         boundary = /\r?\n\r?\n/.exec(pending);
       }
-      if (pending.length > maxFrameLength) throw new Error("invalid event stream");
+      // Up to three trailing characters may belong to a split CRLF delimiter.
+      if (pending.length > maxFrameLength && pending.replace(/\r?\n\r?$|\r$/u, "").length > maxFrameLength) {
+        throw new Error("invalid event stream");
+      }
     }
   } finally {
-    if (!signal.aborted) handlers.onClose();
-    // Closing the reader also releases the HTTP stream if snapshot or frame handling failed.
-    await reader.cancel().catch(() => undefined);
-    reader.releaseLock();
+    signal.removeEventListener("abort", abort);
+    try {
+      if (!signal.aborted) handlers.onClose();
+    } finally {
+      // Release the HTTP stream even if snapshot, frame, or close handling failed.
+      await cancel();
+      reader.releaseLock();
+    }
   }
 }
