@@ -217,7 +217,7 @@ def _parse_iso(ts: str | None) -> datetime | None:
 
 
 def _reachable_downstream(edges: list[tuple[str, str]], start: str) -> set[str]:
-    visited: set[str] = set()
+    visited = {start}
     frontier = [start]
     adj: dict[str, set[str]] = {}
     for caller, dep in edges:
@@ -228,6 +228,7 @@ def _reachable_downstream(edges: list[tuple[str, str]], start: str) -> set[str]:
             if nxt not in visited:
                 visited.add(nxt)
                 frontier.append(nxt)
+    visited.remove(start)
     return visited
 
 
@@ -585,38 +586,40 @@ def analyze_operational_evidence(
     for svc in services:
         if svc not in primary_local:
             continue
-        fault_cls, local_score, _, _ = primary_local[svc]
+        fault_cls = primary_local[svc][0]
         failing_deps = [d for d in sorted(downstream_map.get(svc, set())) if d in primary_local]
-        # A service with an independent config mismatch or direct resource saturation alongside a DB/dep fault
-        # is an independent simultaneous fault (or contributing factor), NOT merely a propagated symptom.
-        independent_mechanism = fault_cls in {"configuration_mismatch", "database_contention"}
         explained_by_dep = False
+        ambiguous_cycle = False
         for dep in failing_deps:
             svc_off = signals[svc]["earliest_onset_offset"]
             dep_off = signals[dep]["earliest_onset_offset"]
-            dep_precedes_or_concurrent = (
-                svc_off is None or dep_off is None or dep_off <= svc_off + 2.0
-            )
-            if dep_precedes_or_concurrent:
-                temporal_relations.append({
-                    "relation": "DEPENDENCY_PROPAGATION",
-                    "root_candidate": dep,
-                    "affected_caller": svc,
-                    "dep_onset_offset": dep_off,
-                    "caller_onset_offset": svc_off,
-                })
-                if not independent_mechanism and fault_cls in {"application_failure", "dependency_unavailable"}:
-                    # Only classify caller as symptom if it doesn't have an independent crash (process down)
-                    # while dependency is merely slow, OR if caller is returning 5xx/degraded while dep is down/contended.
-                    if fault_cls == "application_failure" or any(
-                        (svc, dep) in trace_error_edges or dep in downstream_map[svc]
-                        for _ in (0,)
-                    ):
-                        if fault_cls != "dependency_unavailable":
-                            explained_by_dep = True
+            if svc in downstream_map[dep]:
+                # A feedback cycle provides no direction by itself. Require
+                # measured onset separation beyond the usual two-second tolerance.
+                if svc_off is None or dep_off is None or abs(svc_off - dep_off) <= 2.0:
+                    if fault_cls == primary_local[dep][0] == "application_failure":
+                        ambiguous_cycle = True
+                    continue
+                if dep_off > svc_off:
+                    continue
+            elif svc_off is not None and dep_off is not None and dep_off > svc_off + 2.0:
+                continue
+            temporal_relations.append({
+                "relation": "DEPENDENCY_PROPAGATION",
+                "root_candidate": dep,
+                "affected_caller": svc,
+                "dep_onset_offset": dep_off,
+                "caller_onset_offset": svc_off,
+            })
+            # Preserve typed local failures; generic application degradation
+            # can instead be explained by the earlier downstream failure.
+            if fault_cls == "application_failure":
+                explained_by_dep = True
         if explained_by_dep:
             service_roles[svc] = "SYMPTOM"
             symptom_services.add(svc)
+        elif ambiguous_cycle:
+            service_roles[svc] = "INSUFFICIENT_EVIDENCE"
         else:
             service_roles[svc] = "ROOT_CAUSE"
             root_services.add(svc)
@@ -654,6 +657,8 @@ def analyze_operational_evidence(
                 precedence = "downstream_onset_corroborated_by_callers"
             elif role == "SYMPTOM":
                 precedence = "explained_by_downstream_dependency"
+            elif role == "INSUFFICIENT_EVIDENCE":
+                precedence = "unresolved_dependency_cycle"
             else:
                 precedence = "local_primary_observation"
 
@@ -669,7 +674,9 @@ def analyze_operational_evidence(
                 missing_evidence_kinds=missing_kinds,
                 temporal_precedence=precedence,
                 rationale=(
-                    f"{svc} exhibits corroborated {primary_fault} ({len(sup_ids)} fresh evidence records"
+                    f"Failing dependencies form a cycle around {svc} without a clear onset order."
+                    if role == "INSUFFICIENT_EVIDENCE"
+                    else f"{svc} exhibits corroborated {primary_fault} ({len(sup_ids)} fresh evidence records"
                     + (f", corroborated by callers {corroborating_callers}" if corroborating_callers and role == "ROOT_CAUSE" else "")
                     + ")."
                 ),

@@ -285,3 +285,53 @@ def test_unrelated_latency_cannot_amplify_weak_resource_evidence():
     report = analyze_operational_evidence([metrics], now=now)
     assert report.decision == "ABSTAIN"
     assert not report.recommendations
+
+
+def _cyclic_application_evidence(now, *, other_down=False, offsets=None):
+    evidence = [collect_dependency_evidence(
+        "orders", [["orders", "gateway"], ["gateway", "orders"]], observed_at=now,
+    )]
+    for service, degraded in [("orders", True), ("gateway", other_down)]:
+        evidence.append(build_evidence_record(
+            source_kind="service_health", target_service=service, source_id=f"health-{service}",
+            observed_at=now, payload={"status_code": 503 if degraded else 200, "healthy": not degraded},
+        ))
+        if offsets is not None:
+            evidence.append(build_evidence_record(
+                source_kind="timeseries_metrics", target_service=service, source_id=f"metrics-{service}",
+                observed_at=now, payload={"anomalous": True, "max_shift_score": 3.0,
+                                          "earliest_onset_offset": offsets[service]},
+            ))
+    return evidence
+
+
+def test_dependency_cycle_cannot_make_a_service_its_own_symptom():
+    now = datetime.now(UTC)
+    report = analyze_operational_evidence(_cyclic_application_evidence(now), now=now)
+    assert [row["service"] for row in report.root_causes] == ["orders"]
+    assert report.symptoms == ()
+    assert all(row["root_candidate"] != row["affected_caller"]
+               for row in report.temporal_relations if row["relation"] == "DEPENDENCY_PROPAGATION")
+
+
+def test_dependency_cycle_uses_clear_observed_order_without_reverse_propagation():
+    now = datetime.now(UTC)
+    report = analyze_operational_evidence(_cyclic_application_evidence(
+        now, other_down=True, offsets={"orders": 1, "gateway": 12},
+    ), now=now)
+    assert [row["service"] for row in report.root_causes] == ["orders"]
+    assert [row["service"] for row in report.symptoms] == ["gateway"]
+    assert [(row["root_candidate"], row["affected_caller"]) for row in report.temporal_relations
+            if row["relation"] == "DEPENDENCY_PROPAGATION"] == [("orders", "gateway")]
+
+
+def test_dependency_cycle_does_not_recommend_recovery_without_directional_evidence():
+    now = datetime.now(UTC)
+    for offsets in (None, {"orders": 1, "gateway": 3}):
+        report = analyze_operational_evidence(_cyclic_application_evidence(
+            now, other_down=True, offsets=offsets,
+        ), now=now)
+        assert report.decision == "ABSTAIN"
+        assert report.recommendations == ()
+        assert not report.temporal_relations
+        assert {hyp.role for hyp in report.hypotheses} == {"INSUFFICIENT_EVIDENCE"}

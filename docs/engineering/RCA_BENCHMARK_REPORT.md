@@ -149,3 +149,19 @@ Both arms run without labels, case-specific hints, or network access. The
 scorer checks every case and matches the input hashes between arms. These
 250 cases are development data; a gain there would not qualify the candidate
 for default use without a separate held-out measurement.
+
+Verified result: [paired run 50346812380](https://github.com/yashaskn8/OpsBlaze/actions/runs/50346812380)
+compared baseline `158bb42` with candidate `68fadb1`. All 250 cases were
+ranked in each arm. Top-1 was 216/250 (86.4%) in both: Train Ticket 98/125
+and Sock Shop 118/125. Packet-loss top-1 stayed at 33/50 (13/25 and 20/25).
+Top-3 stayed 245/250; top-5 fell from 248/250 to 247/250 due to one Sock
+Shop case. NO VERIFIED ACCURACY IMPROVEMENT; default remains unchanged.
+
+### Runtime dependency-cycle regression
+
+The runtime causal investigator no longer treats a service as reachable from
+itself. For mutually reachable services, it emits directional propagation
+only when measured onsets are separated by more than the existing two-second
+tolerance. Generic application failures with missing or indistinguishable
+onsets in a cycle are reported as unresolved instead of actionable roots.
+This is a runtime graph fix, not a change to the offline RCAEval candidate.
