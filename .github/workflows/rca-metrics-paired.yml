@@ -28,7 +28,7 @@ jobs:
       DATASET: ${{ matrix.dataset }}
       ARCHIVE: ${{ matrix.directory }}
       ARCHIVE_SHA: ${{ matrix.sha256 }}
-      BASELINE_SHA: 8ec45c818749fafbd265c8bcc597da2c6c6f378b
+      BASELINE_SHA: 158bb42ac0373acdf8988b731e152aeaf0d8c435
       UPSTREAM_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -83,10 +83,10 @@ jobs:
           pin="$(sha256sum evidence/manifest.json | cut -d' ' -f1)"
           for arm in baseline candidate; do
             revision="$BASELINE_SHA"
-            extra=()
+            extra=(--respect-sample-gaps)
             if [[ "$arm" == candidate ]]; then
               revision="$GITHUB_SHA"
-              extra+=(--respect-sample-gaps)
+              extra+=(--directional-shift)
             fi
             mkdir "$stage/$arm" "$stage/$arm-output"
             git archive "$revision" backend | tar -xf - -C "$stage/$arm"
@@ -110,7 +110,7 @@ jobs:
             "$py" -m RCAEval.agent evaluate \
               --tasks "$BLIND_STAGE/tasks" --answers "$RUNNER_TEMP/rca-oracle/export/$DATASET.answers.jsonl" \
               --predictions "evidence/$arm-predictions.jsonl" --report-chance \
-              --per-case-out "evidence/$arm-cases.jsonl" --json-out "evidence/$arm-summary.json"
+              --json-out "evidence/$arm-summary.json"
           done
           python - <<'PY'
           import json
@@ -121,6 +121,7 @@ jobs:
           manifest = json.loads((evidence / "manifest.json").read_text())
           expected = set(manifest["case_ids"])
           report = {}
+          frozen_inputs = {}
           for arm in ("baseline", "candidate"):
               score = json.loads((evidence / f"{arm}-summary.json").read_text())
               rows = [json.loads(line) for line in
@@ -128,9 +129,18 @@ jobs:
               if score["n_cases"] != 125 or len(rows) != 125 or len(expected) != 125 or {
                       row["case_id"] for row in rows} != expected:
                   raise SystemExit(f"Invalid case coverage: {arm}")
+              reasoning = {row["case_id"]: json.loads(row["reasoning"]) for row in rows}
+              if any(row.get("state") == "UNUSABLE_CASE" or not row.get("metrics_sha256")
+                     for row in reasoning.values()):
+                  raise SystemExit(f"Unusable case in {arm}")
+              frozen_inputs[arm] = {cid: row["metrics_sha256"] for cid, row in reasoning.items()}
               report[arm] = {"ranked": sum(bool(row["ranks"]) for row in rows),
                              "top_1": score["service"]["AC@1"],
+                             "top_3": score["service"]["AC@3"],
+                             "top_5": score["service"]["AC@5"],
                              "top_1_by_fault": {k: v["AC@1"] for k, v in score["service_by_fault"].items()}}
+          if frozen_inputs["baseline"] != frozen_inputs["candidate"]:
+              raise SystemExit("Baseline and candidate read different input bytes")
           (evidence / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
               print(f"### {manifest['dataset']}: exposed development data, no promotion claim", file=summary)

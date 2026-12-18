@@ -213,3 +213,21 @@ def test_sparse_symptoms_are_not_mistaken_for_a_sustained_origin():
     raw = ("\n".join(rows) + "\n").encode()
     assert rank_case(task, raw, policy)[0][0] == "caller_latency"
     assert rank_case(task, raw, {**policy, "respect_sample_gaps": True})[0] == ["origin_latency"]
+
+
+def test_directional_shift_keeps_oscillating_symptom_from_outranking_origin():
+    # Both metrics are sampled regularly. The symptom changes sharply but never
+    # stays on either side of its original level for the persistence period.
+    task = {
+        "candidate_indicators": ["symptom_latency", "origin_throughput"],
+        "inject_time": 6,
+        "standard_window": {"start": 0, "end": 13},
+    }
+    raw = ("time,symptom_latency,origin_throughput\n" + "".join(
+        f"{i},{(100 if i < 6 else (400 if i % 2 == 0 else 35))},"
+        f"{(100 if i < 6 else 72)}\n" for i in range(14)
+    )).encode()
+    policy = {**POLICY, "strategy": "sustained_shift", "window_mode": "standard",
+              "persistence": 3, "respect_sample_gaps": True}
+    assert rank_case(task, raw, policy)[0][0] == "symptom_latency"
+    assert rank_case(task, raw, {**policy, "directional_shift": True})[0] == ["origin_throughput"]

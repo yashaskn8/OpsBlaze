@@ -133,3 +133,19 @@ Executed single-shot frozen evaluation at `e9f40064a00945f761e3f2064afdfa86abcfa
 - **Unseen Synthetic Multi-Hop Topologies (`seed=20261202`, `50` fault + `10` benign abstention cases)**:
   - **`dependency_sustained_shift`**: **`top_1 = 1.0000`** (Wilson CI `[0.9286, 1.0000]`), **`top_3 = 1.0000`**, **`mrr = 1.0000`**, **`benign_unsupported_conclusions = 0`** (vs `sustained_shift` `top_1 = 0.4800`, `baseline` `top_1 = 0.1200`, `temporal` `top_1 = 0.0400`).
   - Local execution only; external third-party `G4` evaluation custody remains blocked.
+
+### Direction-consistent metrics-only candidate
+
+The absolute-deviation detector counted alternating high and low excursions
+as one sustained shift. Those symptoms could outrank a smaller, genuinely
+persistent change. An opt-in `--directional-shift` policy scores sustained
+increases and decreases separately and requires contiguous one-second
+observations. It keeps the stronger direction without combining opposite-side
+excursions. This does not detect variance-only faults by itself.
+
+The paired workflow compares the gap-aware baseline at `158bb42` to the
+directional candidate with identical Train Ticket and Sock Shop inputs.
+Both arms run without labels, case-specific hints, or network access. The
+scorer checks every case and matches the input hashes between arms. These
+250 cases are development data; a gain there would not qualify the candidate
+for default use without a separate held-out measurement.
