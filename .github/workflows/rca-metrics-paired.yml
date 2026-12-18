@@ -28,7 +28,7 @@ jobs:
       DATASET: ${{ matrix.dataset }}
       ARCHIVE: ${{ matrix.directory }}
       ARCHIVE_SHA: ${{ matrix.sha256 }}
-      BASELINE_SHA: 158bb42ac0373acdf8988b731e152aeaf0d8c435
+      BASELINE_SHA: 4965c6beb3bc76ee46c8ce527f8c90c312918eee
       UPSTREAM_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -69,6 +69,40 @@ jobs:
           python -m zipfile -e "$private/input.zip" "$private/raw"
           "$RUNNER_TEMP/evaluator/bin/python" -m RCAEval.agent export \
             --dataset "$DATASET" --out "$private/export" --data-root "$private/raw/$ARCHIVE" --copy
+      - name: Audit telemetry headers without reading labels or samples
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          root = Path(os.environ["RUNNER_TEMP"]) / "rca-oracle"
+          input_root = root / "raw" / os.environ["ARCHIVE"]
+          blind_root = root / "export" / os.environ["DATASET"] / "cases"
+          matchers = {
+              "drop_or_loss": re.compile(r"(?i)(packet|network|net_|tcp_).*?(drop|loss)|(drop|loss).*?packet"),
+              "retransmission": re.compile(r"(?i)retrans"),
+              "interface_error": re.compile(r"(?i)(network|packet|interface).*?err"),
+              "traffic_volume": re.compile(r"(?i)(network|net_|tcp_).*?(byte|packet|send|recv|transmit|receive)"),
+          }
+          audit = {}
+          for source, paths in (
+              ("official_blind_view", sorted(blind_root.glob("*/metrics.csv"))),
+              ("raw_counter_archive", sorted(input_root.rglob("data.csv"))),
+          ):
+              coverage = {family: 0 for family in matchers}
+              for path in paths:
+                  with path.open(encoding="utf-8-sig", newline="") as handle:
+                      header = next(csv.reader(handle))
+                  for family, pattern in matchers.items():
+                      coverage[family] += any(pattern.search(metric) for metric in header)
+              audit[source] = {"files": len(paths), "files_with_metric_family": coverage}
+          if audit["official_blind_view"]["files"] != 125:
+              raise SystemExit("Missing blind telemetry headers")
+          Path("evidence/telemetry-schema.json").write_text(json.dumps(audit, indent=2) + "\n")
+          PY
       - name: Freeze inputs; run unassisted OpsBlaze without network or oracle access
         run: |
           private="$RUNNER_TEMP/rca-oracle"
@@ -86,7 +120,7 @@ jobs:
             extra=(--respect-sample-gaps)
             if [[ "$arm" == candidate ]]; then
               revision="$GITHUB_SHA"
-              extra+=(--directional-shift)
+              extra+=(--onset-window)
             fi
             mkdir "$stage/$arm" "$stage/$arm-output"
             git archive "$revision" backend | tar -xf - -C "$stage/$arm"
@@ -138,6 +172,8 @@ jobs:
                              "top_1": score["service"]["AC@1"],
                              "top_3": score["service"]["AC@3"],
                              "top_5": score["service"]["AC@5"],
+                             "cases_with_onset_window_evidence": sum(
+                                 row.get("onset_window_indicators", 0) > 0 for row in reasoning.values()),
                              "top_1_by_fault": {k: v["AC@1"] for k, v in score["service_by_fault"].items()}}
           if frozen_inputs["baseline"] != frozen_inputs["candidate"]:
               raise SystemExit("Baseline and candidate read different input bytes")
