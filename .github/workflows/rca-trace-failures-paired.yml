@@ -144,6 +144,11 @@ jobs:
                   "request_input_states": dict(Counter(
                       row.get("trace_request_input_state", "disabled") for row in reasons.values()
                   )),
+                  "request_signal_cases": {
+                      key: sum(row.get("trace_request_diagnostics", {}).get(key, 0) > 0
+                               for row in reasons.values())
+                      for key in ("linked_spans", "known_status_spans", "in_window_spans", "usable_spans")
+                  },
                   "comparable_request_cases": sum(row.get("trace_request_edges", 0) > 0 for row in reasons.values()),
                   "cases_with_applied_support": sum(
                       row.get("trace_request_supported_services", 0) > 0 for row in reasons.values()),

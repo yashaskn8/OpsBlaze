@@ -127,7 +127,7 @@ def trace_request_summary(raw, services, *, request_window, max_rows=200000):
     return edges, covered, support
 
 
-def _read_request_rows(reader, services, request_window, max_rows):
+def _read_request_rows(reader, services, request_window, max_rows, diagnostics=None):
     header = next(reader, [])
     fields = ("traceID", "spanID", "serviceName", "parentSpanID", "statusCode")
     clock = next((name for name in REQUEST_CLOCKS if name in header), None)
@@ -153,6 +153,7 @@ def _read_request_rows(reader, services, request_window, max_rows):
     start, onset, end = request_window
     totals = defaultdict(lambda: [[0, 0], [0, 0]])
     edges = set()
+    linked_count = status_count = in_window_count = usable_count = 0
     for (trace, span), child in spans.items():
         if child is None:
             continue
@@ -165,12 +166,22 @@ def _read_request_rows(reader, services, request_window, max_rows):
             continue
         edge = (caller, callee)
         edges.add(edge)
+        linked_count += 1
         try:
-            stamp, status = float(raw_time) / scale, int(raw_status)
+            stamp = float(raw_time) / scale
         except ValueError:
+            stamp = math.nan
+        try:
+            status = int(raw_status)
+        except ValueError:
+            status = -1
+        known_status = 0 <= status <= 16 or 400 <= status <= 599
+        in_window = start <= stamp <= end
+        status_count += known_status
+        in_window_count += in_window
+        if not (known_status and in_window):
             continue
-        if not start <= stamp <= end or not (0 <= status <= 16 or 400 <= status <= 599):
-            continue
+        usable_count += 1
         counts = totals[edge][stamp >= onset]
         counts[0] += 1
         counts[1] += status != 0
@@ -183,16 +194,23 @@ def _read_request_rows(reader, services, request_window, max_rows):
         before, after = pre_failed / pre_n, post_failed / post_n
         if post_failed >= 3 and after >= 2 * before and after - before >= 0.15:
             support.add(callee)
+    if diagnostics is not None:
+        diagnostics.update(
+            linked_spans=linked_count, known_status_spans=status_count,
+            in_window_spans=in_window_count, usable_spans=usable_count,
+        )
     return "complete", [list(edge) for edge in sorted(edges)], covered, support
 
 
-def _read_full_request_trace(path, services, window):
+def _read_full_request_trace(path, services, window, diagnostics):
     """Read the full export without changing the legacy prefix dependency graph."""
     try:
         if path.stat().st_size > MAX_REQUEST_TRACE_BYTES:
             return "over_budget", [], 0, set()
         with path.open(encoding="utf-8-sig", newline="") as stream:
-            return _read_request_rows(csv.reader(stream, strict=True), services, window, MAX_REQUEST_TRACE_ROWS)
+            return _read_request_rows(
+                csv.reader(stream, strict=True), services, window, MAX_REQUEST_TRACE_ROWS, diagnostics,
+            )
     except (UnicodeError, csv.Error):
         return "invalid_csv", [], 0, set()
     except OSError:
@@ -385,20 +403,21 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
     request_edges = 0
     applied_request_support = set()
     request_state = "missing"
+    request_diagnostics = {}
     if policy.get("trace_failures"):
         candidate_services = task.get("candidate_services", [])
         request_support = set()
         request_window = (win_start, onset, win_end)
         if request_trace_path is not None:
             request_state, _, request_edges, request_support = _read_full_request_trace(
-                request_trace_path, candidate_services, request_window,
+                request_trace_path, candidate_services, request_window, request_diagnostics,
             )
         elif traces_raw is not None:
             request_state = "over_budget"
             if trace_complete:
                 reader = csv.reader(io.StringIO(traces_raw.decode("utf-8-sig", errors="replace")))
                 request_state, _, request_edges, request_support = _read_request_rows(
-                    reader, candidate_services, request_window, MAX_REQUEST_TRACE_ROWS,
+                    reader, candidate_services, request_window, MAX_REQUEST_TRACE_ROWS, request_diagnostics,
                 )
         for name, (score, first) in scores.items():
             service = _indicator_service(name, candidate_services)
@@ -431,6 +450,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
         meta["onset_window_indicators"] = len(onset_scores)
     if policy.get("trace_failures"):
         meta["trace_request_input_state"] = request_state
+        meta["trace_request_diagnostics"] = request_diagnostics
         meta["trace_request_edges"] = request_edges
         meta["trace_request_supported_services"] = len(applied_request_support)
     if policy.get("packet_counters"):
