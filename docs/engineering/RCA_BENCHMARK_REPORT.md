@@ -165,3 +165,22 @@ only when measured onsets are separated by more than the existing two-second
 tolerance. Generic application failures with missing or indistinguishable
 onsets in a cycle are reported as unresolved instead of actionable roots.
 This is a runtime graph fix, not a change to the offline RCAEval candidate.
+
+### Bottleneck experiment: early origin evidence vs. later symptoms
+
+Packet loss accounted for 17 of the 34 missed top-1 diagnoses in the last
+250-case paired replay (Train Ticket 12/25 missed, Sock Shop 5/25 missed).
+The standard-window ranker used up to ten minutes of post-onset observations;
+the CLI horizon by itself did not limit the observations that could dominate
+ranking. In a regression fixture, this lets a large late symptom outrank a
+smaller sustained early signal. The opt-in onset-window policy gives sustained
+changes within the existing declared horizon priority, then retains later
+candidates and falls back to the full ranking when early evidence is absent.
+It uses actual timestamps and does not stitch samples across gaps.
+
+The paired workflow holds input and ranking parameters fixed and audits
+aggregate network-counter header coverage in the archive and official blind
+view. The audit never reads or emits labels and supplies no features to the
+ranker. It distinguishes a potential input-signal gap from a ranking failure;
+a header match alone does not establish useful measurements. No default
+ranking changes are made.

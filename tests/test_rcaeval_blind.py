@@ -231,3 +231,38 @@ def test_directional_shift_keeps_oscillating_symptom_from_outranking_origin():
               "persistence": 3, "respect_sample_gaps": True}
     assert rank_case(task, raw, policy)[0][0] == "symptom_latency"
     assert rank_case(task, raw, {**policy, "directional_shift": True})[0] == ["origin_throughput"]
+
+
+def test_onset_window_does_not_confuse_large_late_symptoms_with_initial_change():
+    task = {
+        "candidate_indicators": ["origin_latency", "symptom_latency"],
+        "inject_time": 6,
+        "standard_window": {"start": 0, "end": 35},
+    }
+    raw = ("time,origin_latency,symptom_latency\n" + "".join(
+        f"{i},{145 if 6 <= i < 12 else 100},{900 if i >= 17 else 100}\n"
+        for i in range(36)
+    )).encode()
+    policy = {**POLICY, "strategy": "sustained_shift", "window_mode": "standard",
+              "horizon": 6, "persistence": 3, "respect_sample_gaps": True}
+    assert rank_case(task, raw, policy)[0][0] == "symptom_latency"
+    rank, coverage = rank_case(task, raw, {**policy, "onset_window": True})
+    assert rank[0] == "origin_latency"
+    assert rank == ["origin_latency", "symptom_latency"]
+    assert coverage["onset_window_indicators"] == 1
+
+
+def test_onset_window_falls_back_to_full_window_if_early_samples_give_no_evidence():
+    task = {
+        "candidate_indicators": ["origin_latency"],
+        "inject_time": 6,
+        "standard_window": {"start": 0, "end": 23},
+    }
+    raw = ("time,origin_latency\n" + "".join(
+        f"{i},{100 if i < 16 else 200}\n" for i in range(24)
+    )).encode()
+    policy = {**POLICY, "strategy": "sustained_shift", "window_mode": "standard",
+              "horizon": 6, "persistence": 3, "respect_sample_gaps": True, "onset_window": True}
+    rank, coverage = rank_case(task, raw, policy)
+    assert rank == ["origin_latency"]
+    assert coverage["onset_window_indicators"] == 0

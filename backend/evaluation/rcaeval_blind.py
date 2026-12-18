@@ -170,6 +170,8 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
             rows[int(stamp)] = row
 
     scores = {}
+    onset_scores = {}
+    onset_window = policy.get("onset_window", False)
     missing = 0
     if strategy == "temporal" and window_mode == "fixed":
         window, horizon = policy["window"], policy["horizon"]
@@ -233,6 +235,14 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
         score = sustained_shift_indicator_score(pre, post, post_offsets=offsets, **shift_policy)
         if score[0] > 0.0:
             scores[name] = score
+        if onset_window:
+            early_count = sum(offset < policy["horizon"] for offset in post_offsets)
+            if early_count >= shift_policy["persistence"]:
+                early_score = sustained_shift_indicator_score(
+                    pre, post[:early_count], post_offsets=post_offsets[:early_count], **shift_policy,
+                )
+                if early_score[0] > 0.0:
+                    onset_scores[name] = early_score
 
     edge_count = 0
     if strategy == "dependency_sustained_shift" and scores:
@@ -274,13 +284,19 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
             scores = boosted
 
     min_score = float(policy.get("min_score", 0.0))
-    if scores and min_score > 0.0 and max(sc for sc, _ in scores.values()) < min_score:
+    preferred = onset_scores or scores
+    if preferred and min_score > 0.0 and max(sc for sc, _ in preferred.values()) < min_score:
         ranks = []
     else:
-        ranks = sorted(scores, key=lambda name: (-scores[name][0], scores[name][1], name))
+        ranks = sorted(onset_scores, key=lambda name: (-onset_scores[name][0], onset_scores[name][1], name))
+        ranks.extend(sorted(
+            scores.keys() - onset_scores.keys(),
+            key=lambda name: (-scores[name][0], scores[name][1], name),
+        ))
     top_margin = None
-    if len(ranks) >= 2 and scores[ranks[0]][0] > 0:
-        top_margin = round((scores[ranks[0]][0] - scores[ranks[1]][0]) / scores[ranks[0]][0], 4)
+    if len(ranks) >= 2 and ranks[0] in preferred and ranks[1] in preferred:
+        first, second = preferred[ranks[0]][0], preferred[ranks[1]][0]
+        top_margin = round((first - second) / first, 4)
     meta = {
         "unusable_indicators": missing,
         "candidate_indicators": len(indicators),
@@ -288,6 +304,8 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
     }
     if strategy == "dependency_sustained_shift":
         meta["trace_edges"] = edge_count
+    if onset_window:
+        meta["onset_window_indicators"] = len(onset_scores)
     return ranks, meta
 
 
@@ -300,6 +318,12 @@ def run(root, output, manifest_sha256, policy):
             or type(policy["window"]) is not int or not 3 <= policy["window"] <= 256
             or type(policy["horizon"]) is not int or not 1 <= policy["horizon"] <= 256):
         raise ValueError("invalid ranking window or horizon")
+    onset_window = policy.get("onset_window", False)
+    if type(onset_window) is not bool or (onset_window and (
+            strategy != "sustained_shift" or window_mode != "standard"
+            or not policy.get("respect_sample_gaps") or policy.get("directional_shift")
+            or not 1 <= policy["persistence"] <= policy["horizon"])):
+        raise ValueError("onset window requires gap-aware standard sustained-shift scoring")
     dep_weight = policy.get("dep_weight", 0.35)
     min_score = policy.get("min_score", 0.0)
     if not finite(dep_weight) or not 0.0 <= dep_weight <= 2.0 or not finite(min_score) or min_score < 0.0:
@@ -334,6 +358,8 @@ def run(root, output, manifest_sha256, policy):
     )
     if policy.get("directional_shift"):
         model_name += "-directional"
+    if onset_window:
+        model_name += "-onset-window"
     with Path(output).open("x", encoding="utf-8", newline="\n") as stream:
         for cid in ids:
             started = time.perf_counter()
@@ -382,6 +408,8 @@ def main():
                         help="candidate: require consecutive one-second observations for sustained shifts")
     parser.add_argument("--directional-shift", action="store_true",
                         help="require consecutive deviations on one side of the baseline")
+    parser.add_argument("--onset-window", action="store_true",
+                        help="rank sustained evidence in the declared onset horizon before later changes")
     parser.add_argument("--early-weight", type=float, default=0.45)
     parser.add_argument("--early-horizon", type=int, default=60)
     parser.add_argument("--dep-weight", type=float, default=0.35)
@@ -402,6 +430,8 @@ def main():
         if args.strategy == "temporal":
             parser.error("--directional-shift requires a sustained-shift strategy")
         policy["directional_shift"] = True
+    if args.onset_window:
+        policy["onset_window"] = True
     if args.strategy == "dependency_sustained_shift" or args.min_score > 0.0:
         policy.update(dep_weight=args.dep_weight, min_score=args.min_score)
     run(args.tasks, args.output, args.manifest_sha256, policy)
