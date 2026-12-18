@@ -169,9 +169,40 @@ def quantile_linear(values, q):
     return float(ordered[lo] + (ordered[hi] - ordered[lo]) * (pos - lo))
 
 
+def _directional_shift_score(deltas, offsets, *, persistence, threshold, scale,
+                             base_mag, early_weight, early_horizon):
+    windows = [
+        i for i in range(len(deltas) - persistence + 1)
+        if offsets[i + persistence - 1] - offsets[i] == persistence - 1
+    ]
+    best = (0.0, offsets[-1] + 1)
+    for direction in (1, -1):
+        shift = [max(0.0, direction * delta) for delta in deltas]
+        devs = [delta / scale for delta in shift]
+        roll = [(offsets[i], min(devs[i:i + persistence])) for i in windows]
+        sustained = max((value for _, value in roll), default=0.0)
+        if sustained < threshold:
+            continue
+        start = next(t for t, value in roll if value >= max(threshold, 0.35 * sustained))
+        typical = median(shift)
+        magnitude = (
+            math.log1p(typical / scale)
+            + 0.6 * math.log1p(quantile_linear(devs, 0.75))
+            + 0.4 * math.log1p(sustained)
+            + 1.5 * math.log1p((typical / base_mag) * 10.0)
+        )
+        score = magnitude / (1.0 + early_weight * min(start, early_horizon) / early_horizon)
+        if not finite(score):
+            raise ValueError("nonfinite directional-shift score")
+        if (score, -start) > (best[0], -best[1]):
+            best = (score, start)
+    return best
+
+
 def sustained_shift_indicator_score(
     pre, post, *, persistence=5, threshold=3.5, relative_floor=0.05,
     floor=1e-6, early_weight=0.45, early_horizon=60, post_offsets=None,
+    directional_shift=False,
 ):
     """Score one pre/post pair using robust scale, sustained shift and onset earliness.
 
@@ -179,6 +210,7 @@ def sustained_shift_indicator_score(
     (max of IQR/1.349, 1.4826*MAD, and a relative baseline floor), rewards sustained
     post-onset magnitude over isolated spikes, and applies bounded earliness precedence.
     Optional second offsets require genuinely consecutive samples and measure onset in time.
+    Directional scoring requires sustained deviation on one side of the baseline.
     """
     if (not isinstance(pre, list) or not isinstance(post, list)
             or len(pre) < 3 or len(post) < 1
@@ -190,7 +222,8 @@ def sustained_shift_indicator_score(
             or not finite(relative_floor) or not 0 <= relative_floor <= 1
             or not finite(floor) or floor <= 0
             or not finite(early_weight) or early_weight < 0
-            or type(early_horizon) is not int or early_horizon < 1):
+            or type(early_horizon) is not int or early_horizon < 1
+            or type(directional_shift) is not bool):
         raise ValueError("invalid sustained-shift policy")
 
     center = median(pre)
@@ -200,15 +233,22 @@ def sustained_shift_indicator_score(
     base_mag = max(median(abs_pre), abs(center), iqr, mad, quantile_linear(abs_pre, 0.75), floor)
     scale = max(iqr, mad, relative_floor * base_mag, floor)
 
+    if post_offsets is not None and (
+            not isinstance(post_offsets, list) or len(post_offsets) != len(post)
+            or any(type(t) is not int or not 0 <= t < MAX_SAMPLES for t in post_offsets)
+            or any(b <= a for a, b in zip(post_offsets, post_offsets[1:]))):
+        raise ValueError("invalid post-sample offsets")
+    if directional_shift:
+        return _directional_shift_score(
+            [v - center for v in post], range(len(post)) if post_offsets is None else post_offsets,
+            persistence=persistence, threshold=threshold, scale=scale, base_mag=base_mag,
+            early_weight=early_weight, early_horizon=early_horizon,
+        )
     devs = [abs(v - center) / scale for v in post]
     med_post = median(post)
     med_shift = abs(med_post - center) / scale
     q75_dev = quantile_linear(devs, 0.75)
     if post_offsets is not None:
-        if (not isinstance(post_offsets, list) or len(post_offsets) != len(post)
-                or any(type(t) is not int or not 0 <= t < MAX_SAMPLES for t in post_offsets)
-                or any(b <= a for a, b in zip(post_offsets, post_offsets[1:]))):
-            raise ValueError("invalid post-sample offsets")
         k = persistence
         roll = [(post_offsets[i], min(devs[i:i + k])) for i in range(len(devs) - k + 1)
                 if post_offsets[i + k - 1] - post_offsets[i] == k - 1]

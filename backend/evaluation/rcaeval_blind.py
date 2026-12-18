@@ -206,6 +206,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
         "floor": policy.get("floor", 1e-6),
         "early_weight": policy.get("early_weight", 0.45),
         "early_horizon": policy.get("early_horizon", 60),
+        "directional_shift": policy.get("directional_shift", False),
     }
     for name in indicators:
         col = columns[name]
@@ -228,7 +229,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
         if len(pre) < min_pre or len(post) < min_post:
             missing += 1
             continue
-        offsets = post_offsets if policy.get("respect_sample_gaps", False) else None
+        offsets = post_offsets if (policy.get("respect_sample_gaps") or shift_policy["directional_shift"]) else None
         score = sustained_shift_indicator_score(pre, post, post_offsets=offsets, **shift_policy)
         if score[0] > 0.0:
             scores[name] = score
@@ -305,8 +306,8 @@ def run(root, output, manifest_sha256, policy):
         raise ValueError("invalid dependency or abstention policy")
     # Validate the complete policy before any case is scored or output created.
     if strategy == "temporal":
-        if window_mode != "fixed":
-            raise ValueError("temporal strategy requires fixed window mode")
+        if window_mode != "fixed" or policy.get("directional_shift"):
+            raise ValueError("temporal strategy requires fixed window mode without directional shift")
         temporal_policy = {k: policy[k] for k in ("window", "horizon", "persistence", "threshold", "relative_floor", "floor")}
         temporal_scores({"validation": [1.] * (policy["window"] + policy["horizon"])},
                         onset=policy["window"], **temporal_policy)
@@ -317,6 +318,7 @@ def run(root, output, manifest_sha256, policy):
             relative_floor=policy["relative_floor"], floor=policy["floor"],
             early_weight=policy.get("early_weight", 0.45),
             early_horizon=policy.get("early_horizon", 60),
+            directional_shift=policy.get("directional_shift", False),
         )
     root = Path(root).resolve()
     manifest = parse_json(read_pinned(confined_file(root, "manifest.json"), manifest_sha256))
@@ -330,6 +332,8 @@ def run(root, output, manifest_sha256, policy):
         "opsblaze-temporal" if strategy == "temporal"
         else ("opsblaze-dep-sustained-shift" if strategy == "dependency_sustained_shift" else "opsblaze-sustained-shift")
     )
+    if policy.get("directional_shift"):
+        model_name += "-directional"
     with Path(output).open("x", encoding="utf-8", newline="\n") as stream:
         for cid in ids:
             started = time.perf_counter()
@@ -376,6 +380,8 @@ def main():
         parser.add_argument("--" + name, type=float, required=True)
     parser.add_argument("--respect-sample-gaps", action="store_true",
                         help="candidate: require consecutive one-second observations for sustained shifts")
+    parser.add_argument("--directional-shift", action="store_true",
+                        help="require consecutive deviations on one side of the baseline")
     parser.add_argument("--early-weight", type=float, default=0.45)
     parser.add_argument("--early-horizon", type=int, default=60)
     parser.add_argument("--dep-weight", type=float, default=0.35)
@@ -392,6 +398,10 @@ def main():
         if args.strategy == "temporal":
             parser.error("--respect-sample-gaps requires a sustained-shift strategy")
         policy["respect_sample_gaps"] = True
+    if args.directional_shift:
+        if args.strategy == "temporal":
+            parser.error("--directional-shift requires a sustained-shift strategy")
+        policy["directional_shift"] = True
     if args.strategy == "dependency_sustained_shift" or args.min_score > 0.0:
         policy.update(dep_weight=args.dep_weight, min_score=args.min_score)
     run(args.tasks, args.output, args.manifest_sha256, policy)

@@ -107,3 +107,29 @@ def test_timestamped_sustained_shift_uses_elapsed_time_and_not_sample_index():
     assert sustained_shift_indicator_score(pre, post, post_offsets=[0, 2, 4, 6, 8, 10], **options)[0] == 0
     with pytest.raises(ValueError, match="offset"):
         sustained_shift_indicator_score(pre, post, post_offsets=[0, 1, 1, 3, 4, 5], **options)
+
+
+def test_directional_shift_can_rank_increase_or_decrease_without_crossing_gaps():
+    from backend.evaluation.telemetry_benchmark import sustained_shift_indicator_score
+
+    pre = [100.0] * 8
+    options = {"persistence": 3, "directional_shift": True}
+    ups = sustained_shift_indicator_score(pre, [140.0] * 5, **options)
+    downs = sustained_shift_indicator_score(pre, [60.0] * 5, **options)
+    assert ups == downs
+    assert ups[0] > 0 and ups[1] == 0
+    assert sustained_shift_indicator_score(
+        pre, [140.0] * 5, post_offsets=[0, 1, 5, 6, 10], **options
+    )[0] == 0
+
+
+def test_directional_shift_does_not_pool_opposing_excursions_into_magnitude():
+    from backend.evaluation.telemetry_benchmark import sustained_shift_indicator_score
+
+    pre = [100.0] * 8
+    options = {"persistence": 3, "directional_shift": True}
+    opposite_noise = [10.0, 100.0] * 5
+    agreement = [130.0] * 10
+    clean = sustained_shift_indicator_score(pre, agreement + [100.0] * 10, **options)
+    noisy = sustained_shift_indicator_score(pre, agreement + opposite_noise, **options)
+    assert clean == noisy
