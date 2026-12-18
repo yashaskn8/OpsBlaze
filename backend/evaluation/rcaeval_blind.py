@@ -5,13 +5,13 @@ answer-bearing dataset paths. Reports indicator ranks for official scoring.
 """
 import argparse
 import csv
-from collections import defaultdict
 import hashlib
 import io
 import json
 import math
 import re
 import time
+from collections import defaultdict
 from pathlib import Path
 
 from backend.evaluation.benchmark_runner import (
@@ -29,6 +29,10 @@ from backend.evaluation.telemetry_benchmark import (
 )
 
 MAX_INDICATORS = 2048
+MAX_REQUEST_TRACE_BYTES = 256 * 1024 * 1024
+MAX_REQUEST_TRACE_ROWS = 1_000_000
+# RCAEval uses Jaeger microseconds (or milliseconds) alongside legacy seconds.
+REQUEST_CLOCKS = {"startTime": 1_000_000, "startTimeMillis": 1_000, "time": 1}
 CASE_ID = re.compile(r"[a-z0-9-]{1,80}")
 
 
@@ -118,23 +122,26 @@ def extract_service_dependencies_from_traces(
 
 def trace_request_summary(raw, services, *, request_window, max_rows=200000):
     """Compare failure fractions on the same validated caller/callee edge."""
-    if not raw or not services:
-        return [], 0, set()
     reader = csv.reader(io.StringIO(raw.decode("utf-8-sig", errors="replace")))
+    _, edges, covered, support = _read_request_rows(reader, services, request_window, max_rows)
+    return edges, covered, support
+
+
+def _read_request_rows(reader, services, request_window, max_rows):
     header = next(reader, [])
-    fields = ("traceID", "spanID", "serviceName", "parentSpanID", "time", "statusCode")
-    if any(header.count(field) != 1 for field in fields):
-        return [], 0, set()
-    indices = [header.index(field) for field in fields]
-    width = max(indices) + 1
+    fields = ("traceID", "spanID", "serviceName", "parentSpanID", "statusCode")
+    clock = next((name for name in REQUEST_CLOCKS if name in header), None)
+    if not services or clock is None or any(header.count(field) != 1 for field in (*fields, clock)):
+        return "unsupported_schema", [], 0, set()
+    indices = [header.index(field) for field in (*fields[:4], clock, fields[4])]
+    scale = REQUEST_CLOCKS[clock]
+    allowed = set(services)
     spans = {}
-    complete = True
     for n, row in enumerate(reader):
         if n >= max_rows:
-            complete = False
-            break
-        if len(row) < width:
-            continue
+            return "over_budget", [], 0, set()
+        if len(row) != len(header):
+            return "invalid_csv", [], 0, set()
         trace, span, service, parent, stamp, status = (row[i].strip() for i in indices)
         if trace and span and service:
             key = (trace, span)
@@ -143,7 +150,6 @@ def trace_request_summary(raw, services, *, request_window, max_rows=200000):
                 spans[key] = value
             elif spans[key] != value:
                 spans[key] = None
-    allowed = set(services)
     start, onset, end = request_window
     totals = defaultdict(lambda: [[0, 0], [0, 0]])
     edges = set()
@@ -160,7 +166,7 @@ def trace_request_summary(raw, services, *, request_window, max_rows=200000):
         edge = (caller, callee)
         edges.add(edge)
         try:
-            stamp, status = float(raw_time), int(raw_status)
+            stamp, status = float(raw_time) / scale, int(raw_status)
         except ValueError:
             continue
         if not start <= stamp <= end or not (0 <= status <= 16 or 400 <= status <= 599):
@@ -170,15 +176,27 @@ def trace_request_summary(raw, services, *, request_window, max_rows=200000):
         counts[1] += status != 0
     covered = 0
     support = set()
-    if complete:
-        for (_, callee), ((pre_n, pre_failed), (post_n, post_failed)) in totals.items():
-            if min(pre_n, post_n) < 10:
-                continue
-            covered += 1
-            before, after = pre_failed / pre_n, post_failed / post_n
-            if post_failed >= 3 and after >= 2 * before and after - before >= 0.15:
-                support.add(callee)
-    return [list(edge) for edge in sorted(edges)], covered, support
+    for (_, callee), ((pre_n, pre_failed), (post_n, post_failed)) in totals.items():
+        if min(pre_n, post_n) < 10:
+            continue
+        covered += 1
+        before, after = pre_failed / pre_n, post_failed / post_n
+        if post_failed >= 3 and after >= 2 * before and after - before >= 0.15:
+            support.add(callee)
+    return "complete", [list(edge) for edge in sorted(edges)], covered, support
+
+
+def _read_full_request_trace(path, services, window):
+    """Read the full export without changing the legacy prefix dependency graph."""
+    try:
+        if path.stat().st_size > MAX_REQUEST_TRACE_BYTES:
+            return "over_budget", [], 0, set()
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            return _read_request_rows(csv.reader(stream, strict=True), services, window, MAX_REQUEST_TRACE_ROWS)
+    except (UnicodeError, csv.Error):
+        return "invalid_csv", [], 0, set()
+    except OSError:
+        return "unreadable", [], 0, set()
 
 
 def _indicator_service(name: str, candidate_services: list[str] | None = None) -> str:
@@ -189,7 +207,8 @@ def _indicator_service(name: str, candidate_services: list[str] | None = None) -
     return name.rsplit("_", 1)[0] if "_" in name else name
 
 
-def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_view=None, trace_complete=True):
+def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_view=None, trace_complete=True,
+              request_trace_path=None):
     indicators = task["candidate_indicators"]
     if (not isinstance(indicators, list) or not 1 <= len(indicators) <= MAX_INDICATORS
             or any(not isinstance(name, str) or not name for name in indicators)
@@ -333,7 +352,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
             boosted: dict[str, tuple[float, int]] = {}
             for name, (sc, fi) in scores.items():
                 svc = _indicator_service(name, cand_svcs)
-                svc_score, svc_first = svc_best[svc]
+                _, svc_first = svc_best[svc]
                 corroborations = [
                     (svc_best[c][0] / peak_svc) * (1.0 if svc_first <= svc_best[c][1] + 2 else 0.75)
                     for c in callers.get(svc, ())
@@ -365,11 +384,22 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
 
     request_edges = 0
     applied_request_support = set()
-    if policy.get("trace_failures") and trace_complete:
+    request_state = "missing"
+    if policy.get("trace_failures"):
         candidate_services = task.get("candidate_services", [])
-        _, request_edges, request_support = trace_request_summary(
-            traces_raw or b"", candidate_services, request_window=(win_start, onset, win_end),
-        )
+        request_support = set()
+        request_window = (win_start, onset, win_end)
+        if request_trace_path is not None:
+            request_state, _, request_edges, request_support = _read_full_request_trace(
+                request_trace_path, candidate_services, request_window,
+            )
+        elif traces_raw is not None:
+            request_state = "over_budget"
+            if trace_complete:
+                reader = csv.reader(io.StringIO(traces_raw.decode("utf-8-sig", errors="replace")))
+                request_state, _, request_edges, request_support = _read_request_rows(
+                    reader, candidate_services, request_window, MAX_REQUEST_TRACE_ROWS,
+                )
         for name, (score, first) in scores.items():
             service = _indicator_service(name, candidate_services)
             if service in request_support:
@@ -400,6 +430,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
     if onset_window:
         meta["onset_window_indicators"] = len(onset_scores)
     if policy.get("trace_failures"):
+        meta["trace_request_input_state"] = request_state
         meta["trace_request_edges"] = request_edges
         meta["trace_request_supported_services"] = len(applied_request_support)
     if policy.get("packet_counters"):
@@ -485,6 +516,7 @@ def run(root, output, manifest_sha256, policy):
                 evidence["metrics_sha256"] = hashlib.sha256(raw).hexdigest()
                 traces_raw = None
                 trace_complete = True
+                traces_path = None
                 traces_rel = task["files"].get("traces")
                 if strategy == "dependency_sustained_shift" and isinstance(traces_rel, str):
                     traces_path = confined_file(root, f"cases/{cid}/{traces_rel}")
@@ -505,7 +537,7 @@ def run(root, output, manifest_sha256, policy):
                         counter_view = parse_json(counter_raw)
                 ranks, coverage = rank_case(
                     task, raw, policy, traces_raw=traces_raw, counter_view=counter_view,
-                    trace_complete=trace_complete,
+                    trace_complete=trace_complete, request_trace_path=traces_path,
                 )
                 evidence.update(coverage)
             except (OSError, ValueError, TypeError, KeyError, IndexError, StopIteration, OverflowError, csv.Error):
