@@ -73,33 +73,43 @@ def extract_service_dependencies_from_traces(
     if not header:
         return []
     try:
+        trace_idx = header.index("traceID")
         span_idx = header.index("spanID")
         parent_idx = header.index("parentSpanID")
         svc_idx = header.index("serviceName")
     except ValueError:
         return []
     allowed = set(candidate_services) if candidate_services else None
-    span_service: dict[str, str] = {}
-    parent_links: list[tuple[str, str]] = []
-    width = max(span_idx, parent_idx, svc_idx) + 1
+    spans: dict[tuple[str, str], tuple[str, str] | None] = {}
+    width = max(trace_idx, span_idx, parent_idx, svc_idx) + 1
     for count, row in enumerate(reader):
         if count >= max_rows:
             break
         if len(row) < width:
             continue
-        span_id = row[span_idx].strip()
-        svc = row[svc_idx].strip()
-        if span_id and svc:
-            span_service[span_id] = svc
-            parent_id = row[parent_idx].strip()
-            if parent_id and parent_id != span_id:
-                parent_links.append((parent_id, svc))
+        trace, span, service, parent = (row[i].strip() for i in (trace_idx, span_idx, svc_idx, parent_idx))
+        if not trace or not span or not service:
+            continue
+        key = (trace, span)
+        observation = (service, parent)
+        if key not in spans:
+            spans[key] = observation
+        elif spans[key] != observation:
+            # Conflicting copies cannot corroborate either endpoint of an edge.
+            spans[key] = None
     edges: set[tuple[str, str]] = set()
-    for parent_id, callee in parent_links:
-        caller = span_service.get(parent_id)
-        if caller and caller != callee:
-            if allowed is not None and (caller not in allowed or callee not in allowed):
-                continue
+    for (trace, span), child in spans.items():
+        if child is None:
+            continue
+        callee, parent_id = child
+        if not parent_id or parent_id == span:
+            continue
+        # Never stitch a missing parent to another trace with the same span ID.
+        parent = spans.get((trace, parent_id))
+        if parent is None:
+            continue
+        caller, _ = parent
+        if caller != callee and (allowed is None or (caller in allowed and callee in allowed)):
             edges.add((caller, callee))
     return [[caller, callee] for caller, callee in sorted(edges)]
 

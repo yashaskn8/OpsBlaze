@@ -149,3 +149,48 @@ def test_dependency_sustained_shift_uses_source_bound_traces_and_abstains(tmp_pa
     pred = json.loads(out.read_text().strip())
     assert pred["model"] == "opsblaze-dep-sustained-shift"
     assert pred["ranks"][0] == "carts-db_cpu"
+
+
+def test_partial_traces_cannot_invent_a_dependency_or_demote_fault_origin():
+    task = {
+        **TASK,
+        "inject_time": 6,
+        "standard_window": {"start": 0, "end": 11},
+        "candidate_services": ["caller", "origin"],
+        "candidate_indicators": ["caller_latency", "origin_latency"],
+    }
+    policy = {
+        **POLICY,
+        "strategy": "dependency_sustained_shift",
+        "window_mode": "standard",
+        "window": 6,
+        "horizon": 6,
+        "persistence": 3,
+    }
+    raw = "time,caller_latency,origin_latency\n" + "".join(
+        f"{t},{10 if t < 6 else 24},{10 if t < 6 else 25}\n" for t in range(12)
+    )
+    # The parent in trace t2 was not sampled. Its ID happens to occur in t1.
+    traces = (b"traceID,spanID,parentSpanID,serviceName\n"
+              b"t1,p,,origin\n"
+              b"t2,c,p,caller\n")
+    ranks, metadata = rank_case(task, raw.encode(), policy, traces_raw=traces)
+    assert (ranks[0], metadata["trace_edges"]) == ("origin_latency", 0)
+
+
+def test_trace_local_identity_and_conflicting_span_observations():
+    header = b"traceID,spanID,parentSpanID,serviceName\n"
+    rows = (b"one,p,,caller\n", b"one,c,p,origin\n",
+            b"two,p,,different\n", b"two,c,p,other\n")
+    expected = [["caller", "origin"], ["different", "other"]]
+    assert extract_service_dependencies_from_traces(header + b"".join(rows)) == expected
+    assert extract_service_dependencies_from_traces(header + b"".join(reversed(rows))) == expected
+    assert extract_service_dependencies_from_traces(
+        header + b"".join(rows) + b"one,p,,different\n"
+    ) == [["different", "other"]]
+    assert extract_service_dependencies_from_traces(
+        header + b"".join(rows) + b"one,c,p,different\n"
+    ) == [["different", "other"]]
+    assert extract_service_dependencies_from_traces(
+        b"spanID,parentSpanID,serviceName\np,,caller\nc,p,origin\n"
+    ) == []
