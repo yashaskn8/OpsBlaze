@@ -25,12 +25,12 @@ def test_rcaeval_blind_and_telemetry_benchmark_validation_branches(tmp_path):
     assert rcaeval_blind.extract_service_dependencies_from_traces(b"") == []
     assert rcaeval_blind.extract_service_dependencies_from_traces(b"bad,header\n1,2\n") == []
     assert rcaeval_blind.extract_service_dependencies_from_traces(
-        b"spanID,parentSpanID,serviceName\ns1,,frontend\ns2,s1,db\ns3,s2,external\n",
+        b"traceID,spanID,parentSpanID,serviceName\nt,s1,,frontend\nt,s2,s1,db\nt,s3,s2,external\n",
         candidate_services=["frontend", "db"],
         max_rows=10,
     ) == [["frontend", "db"]]
     assert rcaeval_blind.extract_service_dependencies_from_traces(
-        b"spanID,parentSpanID,serviceName\ns1,,a\ns2,s1,b\n", max_rows=1,
+        b"traceID,spanID,parentSpanID,serviceName\nt,s1,,a\nt,s2,s1,b\n", max_rows=1,
     ) == []
     assert rcaeval_blind._indicator_service("db_cpu", ["frontend", "db"]) == "db"
     assert rcaeval_blind._indicator_service("singleton", ["other"]) == "singleton"
@@ -721,7 +721,7 @@ def test_alert_triage_prometheus_benchmark_qualification_and_ml_branches(tmp_pat
     ranks, info = rcaeval_blind.rank_case(
         task, csv_raw,
         {"strategy": "dependency_sustained_shift", "window_mode": "standard", "window": 9, "horizon": 8, "persistence": 3, "threshold": 3.0},
-        traces_raw=b"spanID,parentSpanID,serviceName\ns1,,api\ns2,s1,db\n",
+        traces_raw=b"traceID,spanID,parentSpanID,serviceName\nt,s1,,api\nt,s2,s1,db\n",
     )
     assert ranks and info["candidate_indicators"] == 2
     with pytest.raises(ValueError):
