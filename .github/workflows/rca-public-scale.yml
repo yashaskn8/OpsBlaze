@@ -20,7 +20,7 @@ jobs:
         include:
           - dataset: re1-tt
             directory: train-ticket
-            sha256: f06f8bb81a2e1ddfc57439a89e0c989a87844d83f1345a1e44ea6ba04506f4a
+            md5: d585407d184e8da50bf9d01cd0fc928b
           - dataset: re1-ss
             directory: sock-shop-2
             sha256: 1dd8b65e652e796f383070a32588e221a2cdc53dcd98120c8603cd128bd3024f
@@ -28,6 +28,7 @@ jobs:
       DATASET: ${{ matrix.dataset }}
       ARCHIVE: ${{ matrix.directory }}
       ARCHIVE_SHA: ${{ matrix.sha256 }}
+      ARCHIVE_MD5: ${{ matrix.md5 }}
       UPSTREAM_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -55,12 +56,21 @@ jobs:
           "$py" -m pip freeze > evidence/dependencies.txt
           printf 'commit=%s\nrun=%s\nupstream=%s\ndataset=%s\narchive_sha256=%s\n' \
             "$GITHUB_SHA" "$GITHUB_RUN_ID" "$UPSTREAM_SHA" "$DATASET" "$ARCHIVE_SHA" > evidence/input.txt
+          printf 'published_archive_md5=%s\n' "$ARCHIVE_MD5" >> evidence/input.txt
       - name: Validate and export publisher telemetry
         run: |
           private="$RUNNER_TEMP/rca-oracle"
           curl --fail --location --retry 2 --max-time 240 --max-filesize 320000000 \
             --output "$private/input.zip" "https://zenodo.org/records/13305663/files/$ARCHIVE.zip?download=1"
-          printf '%s  %s\n' "$ARCHIVE_SHA" "$private/input.zip" | sha256sum --check --strict
+          if [[ "$DATASET" == re1-tt && "$ARCHIVE_MD5" =~ ^[a-f0-9]{32}$ && -z "$ARCHIVE_SHA" ]]; then
+            printf '%s  %s\n' "$ARCHIVE_MD5" "$private/input.zip" | md5sum --check --strict
+          elif [[ "$DATASET" == re1-ss && "$ARCHIVE_SHA" =~ ^[a-f0-9]{64}$ && -z "$ARCHIVE_MD5" ]]; then
+            printf '%s  %s\n' "$ARCHIVE_SHA" "$private/input.zip" | sha256sum --check --strict
+          else
+            echo "Malformed pinned archive digest" >&2
+            exit 1
+          fi
+          printf 'downloaded_archive_sha256=%s\n' "$(sha256sum "$private/input.zip" | cut -d' ' -f1)" >> evidence/input.txt
           python -m zipfile -e "$private/input.zip" "$private/raw"
           "$RUNNER_TEMP/evaluator/bin/python" -m RCAEval.agent export \
             --dataset "$DATASET" --out "$private/export" --data-root "$private/raw/$ARCHIVE" --copy
