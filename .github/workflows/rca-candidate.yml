@@ -110,6 +110,36 @@ jobs:
           "$py" -m RCAEval.agent evaluate --tasks "$tasks" --predictions public-evidence/sustained-shift.jsonl --report-chance --per-case-out public-evidence/sustained-shift-cases.jsonl --json-out public-evidence/sustained-shift-summary.json
           "$py" -m RCAEval.agent evaluate --tasks "$tasks" --predictions public-evidence/baro.jsonl --report-chance --per-case-out public-evidence/baro-cases.jsonl --json-out public-evidence/baro-summary.json
           printf '%s\n' "DEVELOPMENT ONLY; sustained_shift and upstream BARO both use standard windows; temporal baseline uses 60/30 seconds; no promotion eligibility." > public-evidence/scope.txt
+      - name: Verify RCA coverage and publish accuracy
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+
+          evidence = Path("public-evidence")
+          manifest = json.loads((evidence / "manifest.json").read_text())
+          cases = [json.loads(line) for line in
+                   (evidence / "sustained-shift-cases.jsonl").read_text().splitlines()]
+          expected_faults = dict.fromkeys(("cpu", "mem", "disk", "delay", "loss"), 25)
+          if (manifest["dataset"] != "re1-ob" or manifest["n_cases"] != 125
+                  or len(set(manifest["case_ids"])) != 125
+                  or Counter(row["case_id"] for row in cases) != Counter(manifest["case_ids"])
+                  or Counter(row["fault"] for row in cases) != expected_faults):
+              raise SystemExit("Incomplete or changed RCAEval development corpus")
+
+          ranked = sum(row["predicted"] is True and bool(row["top5"]) for row in cases)
+          top1 = sum(row["service_rank"] == 1 for row in cases)
+          loss_top1 = sum(row["fault"] == "loss" and row["service_rank"] == 1 for row in cases)
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
+              print("### RCAEval re1-ob (public development telemetry; not production)", file=summary)
+              print(f"- Ranked: {ranked}/125", file=summary)
+              print(f"- Service top-1: {top1}/125 ({top1 / 125:.1%})", file=summary)
+              print(f"- Packet-loss service top-1: {loss_top1}/25 ({loss_top1 / 25:.1%})", file=summary)
+          if ranked != 125 or top1 < 116 or loss_top1 < 16:
+              raise SystemExit("RCA coverage or top-1 accuracy regressed against the frozen development baseline")
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:

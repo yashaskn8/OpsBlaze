@@ -1,5 +1,19 @@
 # RCAEval Benchmark Report (`re1-ob`)
 
+## December 18, 2026 reproducibility check
+
+GitHub Actions [run 50312533022](https://github.com/yashaskn8/OpsBlaze/actions/runs/50312533022)
+reproduced the frozen `sustained_shift` result at `d2687fc0` using all 125 published
+`re1-ob` development cases. Service top-1 was **116/125 (92.8%)**, top-3
+**119/125 (95.2%)**, top-5 **125/125 (100%)**, and indicator top-1
+**103/125 (82.4%)**. All nine first-choice misses were packet-loss cases
+(**16/25** top-1); checkout or recommendation latency led in each miss.
+No ranking improvement is claimed. The workflow now checks complete case
+coverage and guards the frozen overall and packet-loss development scores.
+Next: verify whether dependency traces resolve this ambiguity on a separate
+trace-bearing dataset with a frozen candidate. Do not tune on previously
+reported holdouts or treat this result as production or independent G4/E5 evidence.
+
 ## Scope & Protocol Integrity
 
 - **Dataset evaluated**: Published `RCAEval` `re1-ob` (`online-boutique.zip`, 125 cases: 25 each of `cpu`, `mem`, `disk`, `delay`, `loss`), pinned upstream revision [`3c3e25f3f50a511beb777117b63ead4acb8fdf5a`](https://github.com/phamquiluan/RCAEval).
