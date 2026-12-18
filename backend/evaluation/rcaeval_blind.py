@@ -31,6 +31,7 @@ from backend.evaluation.telemetry_benchmark import (
 MAX_INDICATORS = 2048
 MAX_REQUEST_TRACE_BYTES = 256 * 1024 * 1024
 MAX_REQUEST_TRACE_ROWS = 1_000_000
+REQUEST_STATUS = re.compile(r"([0-9]{1,3})(?:\.0+)?")
 # RCAEval uses Jaeger microseconds (or milliseconds) alongside legacy seconds.
 REQUEST_CLOCKS = {"startTime": 1_000_000, "startTimeMillis": 1_000, "time": 1}
 CASE_ID = re.compile(r"[a-z0-9-]{1,80}")
@@ -127,6 +128,19 @@ def trace_request_summary(raw, services, *, request_window, max_rows=200000):
     return edges, covered, support
 
 
+def _request_failed(raw_status: str) -> bool | None:
+    # Integral CSV values are exact, not rounded; blanks are not successes.
+    match = REQUEST_STATUS.fullmatch(raw_status)
+    if match is None:
+        return None
+    code = int(match[1])
+    if code == 0 or 200 <= code <= 299:
+        return False
+    if 1 <= code <= 16 or 400 <= code <= 599:
+        return True
+    return None
+
+
 def _read_request_rows(reader, services, request_window, max_rows, diagnostics=None):
     header = next(reader, [])
     fields = ("traceID", "spanID", "serviceName", "parentSpanID", "statusCode")
@@ -154,6 +168,7 @@ def _read_request_rows(reader, services, request_window, max_rows, diagnostics=N
     totals = defaultdict(lambda: [[0, 0], [0, 0]])
     edges = set()
     linked_count = status_count = in_window_count = usable_count = 0
+    blank_count = unsupported_count = 0
     for (trace, span), child in spans.items():
         if child is None:
             continue
@@ -171,20 +186,18 @@ def _read_request_rows(reader, services, request_window, max_rows, diagnostics=N
             stamp = float(raw_time) / scale
         except ValueError:
             stamp = math.nan
-        try:
-            status = int(raw_status)
-        except ValueError:
-            status = -1
-        known_status = 0 <= status <= 16 or 400 <= status <= 599
+        failed = _request_failed(raw_status)
         in_window = start <= stamp <= end
-        status_count += known_status
+        status_count += failed is not None
+        blank_count += not raw_status
+        unsupported_count += bool(raw_status) and failed is None
         in_window_count += in_window
-        if not (known_status and in_window):
+        if failed is None or not in_window:
             continue
         usable_count += 1
         counts = totals[edge][stamp >= onset]
         counts[0] += 1
-        counts[1] += status != 0
+        counts[1] += failed
     covered = 0
     support = set()
     for (_, callee), ((pre_n, pre_failed), (post_n, post_failed)) in totals.items():
@@ -198,6 +211,7 @@ def _read_request_rows(reader, services, request_window, max_rows, diagnostics=N
         diagnostics.update(
             linked_spans=linked_count, known_status_spans=status_count,
             in_window_spans=in_window_count, usable_spans=usable_count,
+            blank_status_spans=blank_count, unsupported_status_spans=unsupported_count,
         )
     return "complete", [list(edge) for edge in sorted(edges)], covered, support
 
