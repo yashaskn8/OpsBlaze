@@ -14,6 +14,24 @@ Next: verify whether dependency traces resolve this ambiguity on a separate
 trace-bearing dataset with a frozen candidate. Do not tune on previously
 reported holdouts or treat this result as production or independent G4/E5 evidence.
 
+## Blind larger-system rerun (December 18, 2026)
+
+GitHub Actions [run 50314588246](https://github.com/yashaskn8/OpsBlaze/actions/runs/50314588246)
+scored the unchanged ranker at `213d9a20`, using recorded telemetry from the public
+systems, not their source code or production incidents. Inference ran offline as
+an unprivileged user without access to answer keys. All 250 cases were ranked.
+
+| Dataset | Service top-1 | Service top-3 | Service top-5 | Indicator top-1 | Packet-loss service top-1 |
+|---|---:|---:|---:|---:|---:|
+| Train Ticket | 98/125 (78.4%) | 121/125 (96.8%) | 123/125 (98.4%) | 62/125 (49.6%) | 13/25 |
+| Sock Shop | 118/125 (94.4%) | 124/125 (99.2%) | 125/125 (100%) | 67/125 (53.6%) | 20/25 |
+
+The scores matched the earlier runs. The Train Ticket SHA-256 below was
+corrected using the value computed from the archive after its publisher MD5
+matched. This is a reproducibility check, not an unseen holdout or a ranking
+improvement. Next: test automatic dependency-trace corroboration on separate
+telemetry; do not tune against the miss list from these cases.
+
 ## Scope & Protocol Integrity
 
 - **Dataset evaluated**: Published `RCAEval` `re1-ob` (`online-boutique.zip`, 125 cases: 25 each of `cpu`, `mem`, `disk`, `delay`, `loss`), pinned upstream revision [`3c3e25f3f50a511beb777117b63ead4acb8fdf5a`](https://github.com/phamquiluan/RCAEval).
@@ -77,7 +95,7 @@ All variants used the pinned SHA-256 blind task manifest and identical CSV parsi
 Verified official Zenodo MD5/SHA-256 archives before blinded `RCAEval.agent export` and single-shot `RCAEval.agent evaluate --report-chance` evaluation (zero post-hoc parameter tuning):
 
 - **`re1-ss` (`sock-shop-2.zip`, `n = 125`)**: MD5 `75c8c577be9671692330eb9dc220a1b3`, SHA-256 `1dd8b65e652e796f383070a32588e221a2cdc53dcd98120c8603cd128bd3024f`.
-- **`re1-tt` (`train-ticket.zip`, `n = 125`)**: MD5 `d585407d184e8da50bf9d01cd0fc928b`, SHA-256 `f06f8bb81a2e1ddfc57439a89e0c989a87844d83f1345a1e44ea6ba04506f4a`.
+- **`re1-tt` (`train-ticket.zip`, `n = 125`)**: MD5 `d585407d184e8da50bf9d01cd0fc928b`, SHA-256 `f06f8bb81a2e1ddfc57439a89e0c989a87844d83f1345a1e44ea6ba04506f4a0`.
 
 | Dataset (`n = 125`) | Method | Service AC@1 | 95% Wilson CI (AC@1) | Service AC@3 | Service AC@5 | Service Avg@5 | Lift@5 | Ind. AC@1 | Wall Time |
 |---|---|---:|---|---:|---:|---:|---:|---:|---:|
