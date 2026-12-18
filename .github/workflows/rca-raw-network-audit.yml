@@ -35,13 +35,13 @@ jobs:
       - name: Verify archive and aggregate anonymous telemetry
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          archive="$RUNNER_TEMP/input.zip"
+          input_zip="$RUNNER_TEMP/input.zip"
           curl --fail --location --retry 2 --max-time 240 --max-filesize 320000000 \
-            --output "$archive" "https://zenodo.org/records/13305663/files/$ARCHIVE.zip?download=1"
+            --output "$input_zip" "https://zenodo.org/records/13305663/files/$ARCHIVE.zip?download=1"
           [[ "$ARCHIVE_SHA" =~ ^[a-f0-9]{64}$ ]]
-          printf '%s  %s\n' "$ARCHIVE_SHA" "$archive" | sha256sum --check --strict
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$input_zip" | sha256sum --check --strict
           mkdir evidence
-          python scripts/audit_rca_network_schema.py "$archive" > evidence/schema.json
+          python scripts/audit_rca_network_schema.py "$input_zip" > evidence/schema.json
           cat evidence/schema.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
