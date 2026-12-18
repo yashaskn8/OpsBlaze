@@ -1,4 +1,4 @@
-name: Blind trace request-failure evidence
+name: Blind trace request evidence
 
 on:
   push:
@@ -6,6 +6,14 @@ on:
     paths:
       - '.github/workflows/rca-trace-failures-paired.yml'
   workflow_dispatch:
+    inputs:
+      trace_signal:
+        description: Candidate request signal
+        type: choice
+        default: latency
+        options:
+          - latency
+          - failures
 
 permissions:
   contents: read
@@ -15,6 +23,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
+      TRACE_SIGNAL: ${{ inputs.trace_signal || 'latency' }}
       EVALUATOR_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -36,8 +45,8 @@ jobs:
           test "$(git -C rcaeval-upstream rev-parse HEAD)" = "$EVALUATOR_SHA"
           mkdir -m 700 "$RUNNER_TEMP/rca-private"
           mkdir -p evidence
-          printf 'baseline=%s\ncandidate=%s\nevaluator=%s\nrun=%s\n' \
-            "$GITHUB_SHA" "$GITHUB_SHA" "$EVALUATOR_SHA" "$GITHUB_RUN_ID" > evidence/revisions.txt
+          printf 'baseline=%s\ncandidate=%s\nevaluator=%s\nrun=%s\nsignal=%s\n' \
+            "$GITHUB_SHA" "$GITHUB_SHA" "$EVALUATOR_SHA" "$GITHUB_RUN_ID" "$TRACE_SIGNAL" > evidence/revisions.txt
           archive="$RUNNER_TEMP/rca-private/re2-ob.zip"
           curl --fail --location --retry 2 --max-time 1000 --max-filesize 1400000000 \
             --output "$archive" 'https://zenodo.org/records/14590730/files/RE2-OB.zip?download=1'
@@ -87,7 +96,13 @@ jobs:
           pin="$(cut -d' ' -f1 evidence/manifest-sha256.txt)"
           for arm in baseline candidate; do
             extra=()
-            if [[ "$arm" == candidate ]]; then extra+=(--trace-failures); fi
+            if [[ "$arm" == candidate ]]; then
+              case "$TRACE_SIGNAL" in
+                latency) extra+=(--trace-latency) ;;
+                failures) extra+=(--trace-failures) ;;
+                *) exit 1 ;;
+              esac
+            fi
             mkdir "$stage/$arm" "$stage/$arm-output"
             git archive "$GITHUB_SHA" backend | tar -xf - -C "$stage/$arm"
             chmod -R a+rX,a-w "$stage/$arm"

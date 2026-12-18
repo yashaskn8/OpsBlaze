@@ -13,6 +13,7 @@ import re
 import time
 from collections import defaultdict
 from pathlib import Path
+from statistics import median
 
 from backend.evaluation.benchmark_runner import (
     MAX_BYTES,
@@ -141,13 +142,14 @@ def _request_failed(raw_status: str) -> bool | None:
     return None
 
 
-def _read_request_rows(reader, services, request_window, max_rows, diagnostics=None):
+def _read_request_rows(reader, services, request_window, max_rows, diagnostics=None, *, latency=False):
     header = next(reader, [])
-    fields = ("traceID", "spanID", "serviceName", "parentSpanID", "statusCode")
+    base_fields = ("traceID", "spanID", "serviceName", "parentSpanID")
+    signal_fields = ("duration", "operationName") if latency else ("statusCode",)
     clock = next((name for name in REQUEST_CLOCKS if name in header), None)
-    if not services or clock is None or any(header.count(field) != 1 for field in (*fields, clock)):
+    if not services or clock is None or any(header.count(field) != 1 for field in (*base_fields, clock, *signal_fields)):
         return "unsupported_schema", [], 0, set()
-    indices = [header.index(field) for field in (*fields[:4], clock, fields[4])]
+    indices = [header.index(field) for field in (*base_fields, clock, *signal_fields)]
     scale = REQUEST_CLOCKS[clock]
     allowed = set(services)
     spans = {}
@@ -156,23 +158,24 @@ def _read_request_rows(reader, services, request_window, max_rows, diagnostics=N
             return "over_budget", [], 0, set()
         if len(row) != len(header):
             return "invalid_csv", [], 0, set()
-        trace, span, service, parent, stamp, status = (row[i].strip() for i in indices)
-        if trace and span and service:
+        trace, span, *value = (row[i].strip() for i in indices)
+        if trace and span and value[0]:
             key = (trace, span)
-            value = (service, parent, stamp, status)
+            value = tuple(value)
             if key not in spans:
                 spans[key] = value
             elif spans[key] != value:
                 spans[key] = None
     start, onset, end = request_window
     totals = defaultdict(lambda: [[0, 0], [0, 0]])
+    durations = defaultdict(lambda: ([], []))
     edges = set()
     linked_count = status_count = in_window_count = usable_count = 0
     blank_count = unsupported_count = 0
     for (trace, span), child in spans.items():
         if child is None:
             continue
-        callee, parent_id, raw_time, raw_status = child
+        callee, parent_id, raw_time, raw_signal, *operation = child
         parent = spans.get((trace, parent_id))
         if parent_id == span or parent is None:
             continue
@@ -186,12 +189,27 @@ def _read_request_rows(reader, services, request_window, max_rows, diagnostics=N
             stamp = float(raw_time) / scale
         except ValueError:
             stamp = math.nan
-        failed = _request_failed(raw_status)
         in_window = start <= stamp <= end
-        status_count += failed is not None
-        blank_count += not raw_status
-        unsupported_count += bool(raw_status) and failed is None
         in_window_count += in_window
+        if latency:
+            if not in_window or not operation[0]:
+                continue
+            try:
+                milliseconds = float(raw_signal) / 1000.0  # Jaeger exports microseconds.
+            except ValueError:
+                continue
+            if not math.isfinite(milliseconds) or milliseconds <= 0:
+                continue
+            boundary = onset if stamp < onset else end
+            if milliseconds / 1000.0 > boundary - stamp:
+                continue
+            durations[(*edge, operation[0])][stamp >= onset].append(milliseconds)
+            usable_count += 1
+            continue
+        failed = _request_failed(raw_signal)
+        status_count += failed is not None
+        blank_count += not raw_signal
+        unsupported_count += bool(raw_signal) and failed is None
         if failed is None or not in_window:
             continue
         usable_count += 1
@@ -207,6 +225,14 @@ def _read_request_rows(reader, services, request_window, max_rows, diagnostics=N
         before, after = pre_failed / pre_n, post_failed / post_n
         if post_failed >= 3 and after >= 2 * before and after - before >= 0.15:
             support.add(callee)
+    for (_, callee, _), (pre, post) in durations.items():
+        if min(len(pre), len(post)) < 10:
+            continue
+        covered += 1
+        before, after = median(pre), median(post)
+        noise = median(abs(value - before) for value in pre)
+        if after - before >= max(5.0, 0.5 * before, 6.0 * noise):
+            support.add(callee)
     if diagnostics is not None:
         diagnostics.update(
             linked_spans=linked_count, known_status_spans=status_count,
@@ -216,14 +242,14 @@ def _read_request_rows(reader, services, request_window, max_rows, diagnostics=N
     return "complete", [list(edge) for edge in sorted(edges)], covered, support
 
 
-def _read_full_request_trace(path, services, window, diagnostics):
+def _read_full_request_trace(path, services, window, diagnostics, *, latency=False):
     """Read the full export without changing the legacy prefix dependency graph."""
     try:
         if path.stat().st_size > MAX_REQUEST_TRACE_BYTES:
             return "over_budget", [], 0, set()
         with path.open(encoding="utf-8-sig", newline="") as stream:
             return _read_request_rows(
-                csv.reader(stream, strict=True), services, window, MAX_REQUEST_TRACE_ROWS, diagnostics,
+                csv.reader(stream, strict=True), services, window, MAX_REQUEST_TRACE_ROWS, diagnostics, latency=latency,
             )
     except (UnicodeError, csv.Error):
         return "invalid_csv", [], 0, set()
@@ -418,13 +444,14 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
     applied_request_support = set()
     request_state = "missing"
     request_diagnostics = {}
-    if policy.get("trace_failures"):
+    latency = policy.get("trace_latency", False)
+    if policy.get("trace_failures") or latency:
         candidate_services = task.get("candidate_services", [])
         request_support = set()
         request_window = (win_start, onset, win_end)
         if request_trace_path is not None:
             request_state, _, request_edges, request_support = _read_full_request_trace(
-                request_trace_path, candidate_services, request_window, request_diagnostics,
+                request_trace_path, candidate_services, request_window, request_diagnostics, latency=latency,
             )
         elif traces_raw is not None:
             request_state = "over_budget"
@@ -432,6 +459,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
                 reader = csv.reader(io.StringIO(traces_raw.decode("utf-8-sig", errors="replace")))
                 request_state, _, request_edges, request_support = _read_request_rows(
                     reader, candidate_services, request_window, MAX_REQUEST_TRACE_ROWS, request_diagnostics,
+                    latency=latency,
                 )
         for name, (score, first) in scores.items():
             service = _indicator_service(name, candidate_services)
@@ -462,7 +490,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
         meta["trace_edges"] = edge_count
     if onset_window:
         meta["onset_window_indicators"] = len(onset_scores)
-    if policy.get("trace_failures"):
+    if policy.get("trace_failures") or latency:
         meta["trace_request_input_state"] = request_state
         meta["trace_request_diagnostics"] = request_diagnostics
         meta["trace_request_edges"] = request_edges
@@ -494,9 +522,12 @@ def run(root, output, manifest_sha256, policy):
             or policy.get("directional_shift") or not policy.get("respect_sample_gaps"))):
         raise ValueError("packet counters require gap-aware standard sustained-shift scoring")
     trace_failures = policy.get("trace_failures", False)
-    if type(trace_failures) is not bool or (trace_failures and (
-            strategy != "dependency_sustained_shift" or window_mode != "standard")):
-        raise ValueError("trace failures require standard dependency-based scoring")
+    trace_latency = policy.get("trace_latency", False)
+    if (type(trace_failures) is not bool or type(trace_latency) is not bool
+            or (trace_failures and trace_latency)
+            or ((trace_failures or trace_latency)
+                and (strategy != "dependency_sustained_shift" or window_mode != "standard"))):
+        raise ValueError("select one trace signal with standard dependency-based scoring")
     dep_weight = policy.get("dep_weight", 0.35)
     min_score = policy.get("min_score", 0.0)
     if not finite(dep_weight) or not 0.0 <= dep_weight <= 2.0 or not finite(min_score) or min_score < 0.0:
@@ -537,6 +568,8 @@ def run(root, output, manifest_sha256, policy):
         model_name += "-packet-counters"
     if trace_failures:
         model_name += "-trace-failures"
+    if trace_latency:
+        model_name += "-trace-latency"
     with Path(output).open("x", encoding="utf-8", newline="\n") as stream:
         for cid in ids:
             started = time.perf_counter()
@@ -605,7 +638,9 @@ def main():
                         help="rank sustained evidence in the declared onset horizon before later changes")
     parser.add_argument("--packet-counters", action="store_true",
                         help="corroborate anomalous services with measured packet-drop fractions")
-    parser.add_argument("--trace-failures", action="store_true")
+    trace_group = parser.add_mutually_exclusive_group()
+    trace_group.add_argument("--trace-failures", action="store_true")
+    trace_group.add_argument("--trace-latency", action="store_true")
     parser.add_argument("--early-weight", type=float, default=0.45)
     parser.add_argument("--early-horizon", type=int, default=60)
     parser.add_argument("--dep-weight", type=float, default=0.35)
@@ -632,6 +667,8 @@ def main():
         policy["packet_counters"] = True
     if args.trace_failures:
         policy["trace_failures"] = True
+    if args.trace_latency:
+        policy["trace_latency"] = True
     if args.strategy == "dependency_sustained_shift" or args.min_score > 0.0:
         policy.update(dep_weight=args.dep_weight, min_score=args.min_score)
     run(args.tasks, args.output, args.manifest_sha256, policy)

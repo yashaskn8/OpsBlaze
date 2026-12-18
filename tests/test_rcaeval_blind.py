@@ -450,3 +450,33 @@ def test_request_evidence_does_not_guess_unknown_status(unknown):
         rows.extend([f"{i},t{i},p,frontend,,", f"{i},t{i},c,orders,p,{status}"])
     raw = ("\n".join(rows) + "\n").encode()
     assert trace_request_summary(raw, ["frontend", "orders"], request_window=(0, 12, 23))[1:] == (0, set())
+
+
+@pytest.mark.parametrize(("scenario", "comparable", "winner"), [
+    ("persistent_shift", 1, "orders_latency"),
+    ("operation_mix", 0, "cache_latency"),
+    ("singleton_spike", 1, "cache_latency"),
+    ("outside_window", 0, "cache_latency"),
+])
+def test_trace_latency_requires_same_operation_and_completed_observations(scenario, comparable, winner):
+    task = {"candidate_indicators": ["orders_latency", "cache_latency"],
+            "candidate_services": ["frontend", "orders", "cache"],
+            "inject_time": 12, "standard_window": {"start": 0, "end": 23}}
+    metrics = ("time,orders_latency,cache_latency\n" + "".join(
+        f"{i},{150 if i >= 12 else 100},{154 if i >= 12 else 100}\n" for i in range(24)
+    )).encode()
+    rows = ["time,traceID,spanID,serviceName,parentSpanID,duration,operationName"]
+    for i in range(24):
+        operation = "checkout" if i < 12 or scenario != "operation_mix" else "refund"
+        duration = 10_000 if i < 12 else {
+            "persistent_shift": 30_000, "operation_mix": 30_000,
+            "singleton_spike": 90_000 if i == 12 else 10_000,
+            "outside_window": 24_000_000,
+        }[scenario]
+        rows.extend([f"{i},t{i},p,frontend,,1,root", f"{i},t{i},c,orders,p,{duration},{operation}"])
+    raw = ("\n".join(rows) + "\n").encode()
+    policy = {**POLICY, "strategy": "dependency_sustained_shift", "window_mode": "standard"}
+    assert rank_case(task, metrics, policy, traces_raw=raw)[0][0] == "cache_latency"
+    ranks, meta = rank_case(task, metrics, {**policy, "trace_latency": True}, traces_raw=raw)
+    assert ranks[0] == winner
+    assert meta["trace_request_edges"] == comparable
