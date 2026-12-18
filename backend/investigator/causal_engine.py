@@ -414,26 +414,40 @@ def _infer_service_fault_signals(
 
     for rec in by_kind.get("timeseries_metrics", []):
         p = rec.payload
-        shift = float(p.get("max_shift_score", 0.0))
+        shift = p.get("max_shift_score", 0.0)
         offset = p.get("earliest_onset_offset")
-        if isinstance(offset, (int, float)) and math.isfinite(offset):
+        if type(offset) in (int, float) and math.isfinite(offset):
             if earliest_onset_offset is None or offset < earliest_onset_offset:
                 earliest_onset_offset = float(offset)
-        if p.get("anomalous") is True and shift >= 2.5:
-            degraded_ids.append(rec.evidence_id)
-            # Metrics anomaly supports whichever local fault mechanisms are corroborated,
-            # or general application_failure if no narrower mechanism is contradicted.
-            ind_scores = p.get("indicator_scores") or {}
-            ind_names = " ".join(k.lower() for k in ind_scores)
-            if any(tok in ind_names for tok in ("cpu", "mem", "queue", "pool")):
-                fault_support["resource_pressure"].append(rec.evidence_id)
-                fault_strength["resource_pressure"] += min(3.5, shift * 0.4)
-            elif any(tok in ind_names for tok in ("lock", "db", "query")):
-                fault_support["database_contention"].append(rec.evidence_id)
-                fault_strength["database_contention"] += min(3.5, shift * 0.4)
+        if (p.get("anomalous") is not True or type(shift) not in (int, float)
+                or not math.isfinite(shift) or shift < 2.5):
+            continue
+        degraded_ids.append(rec.evidence_id)
+        # The collector includes healthy indicators as well as anomalous ones.
+        # Only an indicator's own score can support a specific mechanism.
+        scores = p.get("indicator_scores")
+        mechanisms: dict[FaultClass, float] = {}
+        for indicator, detail in scores.items() if isinstance(scores, dict) else ():
+            value = detail.get("score") if isinstance(detail, dict) else None
+            if (not isinstance(indicator, str) or type(value) not in (int, float)
+                    or not math.isfinite(value) or value < 2.5):
+                continue
+            name = indicator.lower()
+            if any(token in name for token in ("cpu", "mem", "queue", "pool")):
+                cause: FaultClass = "resource_pressure"
+            elif any(token in name for token in ("lock", "db", "query")):
+                cause = "database_contention"
             else:
-                fault_support["application_failure"].append(rec.evidence_id)
-                fault_strength["application_failure"] += min(2.5, shift * 0.3)
+                continue
+            mechanisms[cause] = max(mechanisms.get(cause, 0.0), min(value, shift))
+        if mechanisms:
+            for cause, value in mechanisms.items():
+                fault_support[cause].append(rec.evidence_id)
+                fault_strength[cause] += min(3.5, value * 0.4)
+        else:
+            # Unexplained degradation cannot justify a typed recovery.
+            fault_support["application_failure"].append(rec.evidence_id)
+            fault_strength["application_failure"] += min(2.5, shift * 0.3)
 
     return {
         "service": service,

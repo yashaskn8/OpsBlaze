@@ -239,3 +239,49 @@ def test_correlation_alone_without_corroboration_abstains():
     report = analyze_operational_evidence([change_only, unavail_health], now=now, onset_time=now)
     assert report.decision == "ABSTAIN"
     assert report.recommendations == ()
+
+
+def test_healthy_cpu_and_database_metrics_do_not_explain_latency_spike():
+    now = datetime.now(UTC)
+    metrics = collect_metrics_evidence(
+        "orders",
+        {"cpu_utilization": ([0.30] * 10, [0.30] * 5),
+         "db_query_time": ([10.0] * 10, [10.0] * 5),
+         "request_latency": ([10.0] * 10, [400.0] * 5)},
+        observed_at=now,
+    )
+    report = analyze_operational_evidence([metrics], now=now)
+    assert metrics.payload["anomalous"] is True
+    assert report.decision == "ABSTAIN"
+    assert not report.recommendations
+    assert all(h.fault_class not in {"resource_pressure", "database_contention"}
+               for h in report.hypotheses)
+
+
+def test_anomalous_cpu_is_preserved_as_positive_resource_evidence():
+    now = datetime.now(UTC)
+    metrics = collect_metrics_evidence(
+        "orders",
+        {"cpu_utilization": ([0.15] * 10, [0.95] * 5),
+         "db_query_time": ([10.0] * 10, [10.0] * 5)},
+        observed_at=now,
+    )
+    report = analyze_operational_evidence([metrics], now=now)
+    assert any(h.fault_class == "resource_pressure" and metrics.evidence_id in h.supporting_evidence_ids
+               for h in report.hypotheses)
+    assert all(h.fault_class != "database_contention" for h in report.hypotheses)
+
+
+def test_unrelated_latency_cannot_amplify_weak_resource_evidence():
+    now = datetime.now(UTC)
+    metrics = build_evidence_record(
+        source_kind="timeseries_metrics", target_service="orders", source_id="metrics",
+        observed_at=now,
+        payload={"anomalous": True, "max_shift_score": 25.0, "indicator_scores": {
+            "request_latency": {"score": 25.0},
+            "cpu_utilization": {"score": 3.0},
+        }},
+    )
+    report = analyze_operational_evidence([metrics], now=now)
+    assert report.decision == "ABSTAIN"
+    assert not report.recommendations
