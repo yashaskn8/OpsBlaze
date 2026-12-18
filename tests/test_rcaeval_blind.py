@@ -400,3 +400,25 @@ def test_full_trace_request_ingestion_preserves_baseline_prefix_and_handles_jaeg
     fallback, fallback_meta = replay("over-budget", trace_failures=True)
     assert fallback == baseline
     assert fallback_meta["trace_request_input_state"] == "over_budget"
+
+
+@pytest.mark.parametrize(
+    ("parent", "offset", "status", "expected"),
+    [("other", 0, "14", [0, 0, 0, 0]), ("p", 50, "14", [1, 1, 0, 0]),
+     ("p", 0, "", [1, 0, 1, 0]), ("p", 0, "14", [1, 1, 1, 1])],
+)
+def test_request_coverage_distinguishes_link_clock_and_status(parent, offset, status, expected):
+    task = {"candidate_indicators": ["orders_latency"],
+            "candidate_services": ["frontend", "orders"],
+            "inject_time": 3, "standard_window": {"start": 0, "end": 6}}
+    metrics = b"time,orders_latency\n0,1\n1,1\n2,1\n3,5\n4,5\n5,5\n"
+    trace = ("time,traceID,spanID,serviceName,parentSpanID,statusCode\n"
+             f"{2+offset},t,p,frontend,,0\n{3+offset},t,c,orders,{parent},{status}\n").encode()
+    policy = {**POLICY, "strategy": "dependency_sustained_shift", "window_mode": "standard"}
+    baseline = rank_case(task, metrics, policy, traces_raw=trace)[0]
+    ranks, meta = rank_case(task, metrics, {**policy, "trace_failures": True}, traces_raw=trace)
+    assert ranks == baseline
+    assert meta["trace_request_edges"] == 0
+    assert meta["trace_request_diagnostics"] == dict(zip(
+        ("linked_spans", "known_status_spans", "in_window_spans", "usable_spans"), expected, strict=True,
+    ))
