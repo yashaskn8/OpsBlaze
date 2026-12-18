@@ -1,0 +1,155 @@
+name: Blind trace request-failure evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rca-trace-failures-paired.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      EVALUATOR_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: phamquiluan/RCAEval
+          ref: ${{ env.EVALUATOR_SHA }}
+          path: rcaeval-upstream
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Freeze revisions and verify publisher archive
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C rcaeval-upstream rev-parse HEAD)" = "$EVALUATOR_SHA"
+          mkdir -m 700 "$RUNNER_TEMP/rca-private"
+          mkdir -p evidence
+          printf 'baseline=%s\ncandidate=%s\nevaluator=%s\nrun=%s\n' \
+            "$GITHUB_SHA" "$GITHUB_SHA" "$EVALUATOR_SHA" "$GITHUB_RUN_ID" > evidence/revisions.txt
+          archive="$RUNNER_TEMP/rca-private/re2-ob.zip"
+          curl --fail --location --retry 2 --max-time 1000 --max-filesize 1400000000 \
+            --output "$archive" 'https://zenodo.org/records/14590730/files/RE2-OB.zip?download=1'
+          printf '%s  %s\n' b9e23f8842c404b396ffd2becff15de4 "$archive" | md5sum --check --strict
+          sha256sum "$archive" > evidence/archive-sha256.txt
+      - name: Export the locked blind task view
+        run: |
+          private="$RUNNER_TEMP/rca-private"
+          python -m venv "$RUNNER_TEMP/rca-evaluator"
+          py="$RUNNER_TEMP/rca-evaluator/bin/python"
+          "$py" -m pip install --no-deps ./rcaeval-upstream
+          "$py" -m pip install 'numpy>=2.3.3,<3' 'pandas>=2.3.3,<4' 'scipy>=1.16.1,<2' 'scikit-learn>=1.7.2,<2' 'networkx>=3.4,<4' 'requests>=2.32,<3' 'tqdm>=4.66,<5'
+          "$py" -m pip freeze > evidence/dependencies.txt
+          "$py" - "$private" <<'PY'
+          import sys
+          import zipfile
+          from pathlib import Path, PurePosixPath
+          root = Path(sys.argv[1])
+          archive = root / "re2-ob.zip"
+          with zipfile.ZipFile(archive) as source:
+              members = [entry for entry in source.infolist() if PurePosixPath(entry.filename).name in {
+                  "simple_metrics.csv", "simple_data.csv", "data.csv", "traces.csv", "inject_time.txt"
+              }]
+              source.extractall(root / "raw", members)
+          archive.unlink()
+          PY
+          "$py" -m RCAEval.agent export --dataset re2-ob --out "$private/export" --data-root "$private/raw"
+          cp "$private/export/re2-ob/manifest.json" evidence/manifest.json
+          sha256sum evidence/manifest.json > evidence/manifest-sha256.txt
+          python -c 'import json; assert json.load(open("evidence/manifest.json"))["n_cases"] == 90'
+      - name: Run both rankers without network or answer keys
+        run: |
+          private="$RUNNER_TEMP/rca-private"
+          stage="$(mktemp -d /tmp/opsblaze-pair.XXXXXXXX)"
+          chmod 755 "$stage"
+          printf 'PAIR_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
+          mv "$private/export/re2-ob" "$stage/tasks"
+          chmod -R a+rX,a-w "$stage/tasks"
+          sudo -u nobody test ! -r "$private/export/re2-ob.answers.jsonl"
+          pin="$(cut -d' ' -f1 evidence/manifest-sha256.txt)"
+          for arm in baseline candidate; do
+            extra=()
+            if [[ "$arm" == candidate ]]; then extra+=(--trace-failures); fi
+            mkdir "$stage/$arm" "$stage/$arm-output"
+            git archive "$GITHUB_SHA" backend | tar -xf - -C "$stage/$arm"
+            chmod -R a+rX,a-w "$stage/$arm"
+            sudo chown nobody "$stage/$arm-output"
+            (
+              cd "$stage"
+              sudo unshare --net -- runuser -u nobody -- env -i PATH=/usr/bin:/bin \
+                PYTHONPATH="$stage/$arm" "$(command -v python)" -B -m backend.evaluation.rcaeval_blind \
+                --tasks "$stage/tasks" --manifest-sha256 "$pin" --output "$stage/$arm-output/predictions.jsonl" \
+                --strategy dependency_sustained_shift --window-mode standard --window 60 --horizon 30 \
+                --persistence 5 --threshold 3.5 --relative-floor 0.05 --floor 0.000001 \
+                --early-weight 0.80 --early-horizon 30 --dep-weight 0.35 "${extra[@]}"
+            )
+            cp "$stage/$arm-output/predictions.jsonl" "evidence/$arm-predictions.jsonl"
+          done
+      - name: Score unmodified predictions with the external evaluator
+        run: |
+          py="$RUNNER_TEMP/rca-evaluator/bin/python"
+          for arm in baseline candidate; do
+            "$py" -m RCAEval.agent evaluate --tasks "$PAIR_STAGE/tasks" \
+              --answers "$RUNNER_TEMP/rca-private/export/re2-ob.answers.jsonl" \
+              --predictions "evidence/$arm-predictions.jsonl" --report-chance \
+              --json-out "evidence/$arm-summary.json"
+          done
+          "$py" - <<'PY'
+          from pathlib import Path
+          import json
+          import os
+          data = Path("evidence")
+          arms = [json.loads((data / f"{arm}-summary.json").read_text())
+                  for arm in ("baseline", "candidate")]
+          ids = set(json.loads((data / "manifest.json").read_text())["case_ids"])
+          if len(ids) != 90 or any(arm["n_cases"] != 90 for arm in arms):
+              raise SystemExit("Expected the locked 90-case corpus")
+          coverage = {}
+          inputs = {}
+          evidence_coverage = {}
+          for arm in ("baseline", "candidate"):
+              predictions = [json.loads(line) for line in
+                             (data / f"{arm}-predictions.jsonl").read_text().splitlines()]
+              if len(predictions) != 90 or {row["case_id"] for row in predictions} != ids:
+                  raise SystemExit(f"Missing, duplicate, or unrelated predictions: {arm}")
+              coverage[arm] = sum(bool(row["ranks"]) for row in predictions)
+              reasons = {row["case_id"]: json.loads(row["reasoning"]) for row in predictions}
+              inputs[arm] = {cid: (row.get("metrics_sha256"), row.get("trace_input_sha256"))
+                             for cid, row in reasons.items()}
+              if any(not pair[0] for pair in inputs[arm].values()):
+                  raise SystemExit("Unusable frozen primary input")
+              evidence_coverage[arm] = {
+                  "complete_trace_cases": sum(row.get("trace_input_complete", False) for row in reasons.values()),
+                  "comparable_request_cases": sum(row.get("trace_request_edges", 0) > 0 for row in reasons.values()),
+                  "cases_with_applied_support": sum(
+                      row.get("trace_request_supported_services", 0) > 0 for row in reasons.values()),
+              }
+          if inputs["baseline"] != inputs["candidate"]:
+              raise SystemExit("Arms did not read the same metrics and trace bytes")
+          (data / "request-evidence-coverage.json").write_text(json.dumps(evidence_coverage) + "\n")
+          (data / "coverage.json").write_text(json.dumps(coverage) + "\n")
+          base, candidate = arms
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
+              print("### RE2-OB: paired public trace-telemetry replay", file=summary)
+              print(f"Ranked cases: {coverage['baseline']}/90 → {coverage['candidate']}/90", file=summary)
+              print(f"Service top-1: {base['service']['AC@1']:.1%} → {candidate['service']['AC@1']:.1%}", file=summary)
+              for fault, result in candidate["service_by_fault"].items():
+                  print(f"- {fault}: {base['service_by_fault'][fault]['AC@1']:.1%} → {result['AC@1']:.1%}", file=summary)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: rca-re2-ob-request-failures-evidence
+          path: evidence/
+          if-no-files-found: error

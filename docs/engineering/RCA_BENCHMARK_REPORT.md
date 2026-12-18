@@ -204,3 +204,16 @@ most 25% to an already anomalous service, never create a candidate. The
 workflow reports header, sample, usable-pair and applied-support coverage
 even if no usable measurements are recovered. This opt-in experiment does
 not change official-benchmark or production defaults.
+
+### Recorded request-failure evidence ablation (RE2-OB)
+
+The opt-in `--trace-failures` policy compares explicit span failure fractions
+before and after onset on the same caller/callee edge. It requires observed
+parents in the same trace and adequate status coverage in both windows.
+Incomplete traces, missing statuses, conflicting spans, and unknown status
+values cannot add corroboration. A qualifying edge adds at most 20% to an
+already ranked callee; it does not create a candidate or change the default.
+
+The paired workflow uses the same commit and blind inputs in both arms and
+checks their metrics and trace hashes. RE2-OB is a separate public
+development dataset, not directly comparable with the RE1 results above.
