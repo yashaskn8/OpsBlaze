@@ -404,8 +404,9 @@ def test_full_trace_request_ingestion_preserves_baseline_prefix_and_handles_jaeg
 
 @pytest.mark.parametrize(
     ("parent", "offset", "status", "expected"),
-    [("other", 0, "14", [0, 0, 0, 0]), ("p", 50, "14", [1, 1, 0, 0]),
-     ("p", 0, "", [1, 0, 1, 0]), ("p", 0, "14", [1, 1, 1, 1])],
+    [("other", 0, "14", [0, 0, 0, 0, 0, 0]), ("p", 50, "14", [1, 1, 0, 0, 0, 0]),
+     ("p", 0, "", [1, 0, 1, 0, 1, 0]), ("p", 0, "14", [1, 1, 1, 1, 0, 0]),
+     ("p", 0, "NaN", [1, 0, 1, 0, 0, 1])],
 )
 def test_request_coverage_distinguishes_link_clock_and_status(parent, offset, status, expected):
     task = {"candidate_indicators": ["orders_latency"],
@@ -420,5 +421,32 @@ def test_request_coverage_distinguishes_link_clock_and_status(parent, offset, st
     assert ranks == baseline
     assert meta["trace_request_edges"] == 0
     assert meta["trace_request_diagnostics"] == dict(zip(
-        ("linked_spans", "known_status_spans", "in_window_spans", "usable_spans"), expected, strict=True,
+        ("linked_spans", "known_status_spans", "in_window_spans", "usable_spans",
+         "blank_status_spans", "unsupported_status_spans"), expected, strict=True,
     ))
+
+
+@pytest.mark.parametrize(("healthy", "failed"), [("200", "503"), ("0.0", "14.0"), ("204.00", "502.0")])
+def test_request_evidence_preserves_explicit_http_success_and_integral_csv_codes(healthy, failed):
+    from backend.evaluation.rcaeval_blind import trace_request_summary
+
+    rows = ["time,traceID,spanID,serviceName,parentSpanID,statusCode"]
+    for i in range(24):
+        status = failed if i >= 12 else healthy
+        rows.extend([f"{i},t{i},p,frontend,,", f"{i},t{i},c,orders,p,{status}"])
+    raw = ("\n".join(rows) + "\n").encode()
+    assert trace_request_summary(raw, ["frontend", "orders"], request_window=(0, 12, 23))[1:] == (
+        1, {"orders"},
+    )
+
+
+@pytest.mark.parametrize("unknown", ["", "-1", "200.1", "200.00000000000000001", "2e2", "NaN", "302"])
+def test_request_evidence_does_not_guess_unknown_status(unknown):
+    from backend.evaluation.rcaeval_blind import trace_request_summary
+
+    rows = ["time,traceID,spanID,serviceName,parentSpanID,statusCode"]
+    for i in range(24):
+        status = "503" if i >= 12 else unknown
+        rows.extend([f"{i},t{i},p,frontend,,", f"{i},t{i},c,orders,p,{status}"])
+    raw = ("\n".join(rows) + "\n").encode()
+    assert trace_request_summary(raw, ["frontend", "orders"], request_window=(0, 12, 23))[1:] == (0, set())
