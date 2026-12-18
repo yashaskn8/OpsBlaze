@@ -19,6 +19,7 @@ from backend.evaluation.benchmark_runner import (
     parse_json,
     read_pinned,
 )
+from backend.evaluation.rca_network_counters import network_evidence
 from backend.evaluation.telemetry_benchmark import (
     MAX_SAMPLES,
     finite,
@@ -122,7 +123,7 @@ def _indicator_service(name: str, candidate_services: list[str] | None = None) -
     return name.rsplit("_", 1)[0] if "_" in name else name
 
 
-def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
+def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_view=None):
     indicators = task["candidate_indicators"]
     if (not isinstance(indicators, list) or not 1 <= len(indicators) <= MAX_INDICATORS
             or any(not isinstance(name, str) or not name for name in indicators)
@@ -283,6 +284,19 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
                 boosted[name] = (adj, fi)
             scores = boosted
 
+    usable_counter_pairs = 0
+    counter_supported_services = set()
+    if counter_view is not None and policy.get("packet_counters"):
+        candidate_services = task.get("candidate_services", [])
+        usable_counter_pairs, supported = network_evidence(
+            counter_view, candidate_services, onset=onset, start=win_start, end=win_end,
+        )
+        for name, (score, first) in scores.items():
+            service = _indicator_service(name, candidate_services)
+            if service in supported:
+                counter_supported_services.add(service)
+                scores[name] = (score * 1.25, first)
+
     min_score = float(policy.get("min_score", 0.0))
     preferred = onset_scores or scores
     if preferred and min_score > 0.0 and max(sc for sc, _ in preferred.values()) < min_score:
@@ -306,6 +320,9 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
         meta["trace_edges"] = edge_count
     if onset_window:
         meta["onset_window_indicators"] = len(onset_scores)
+    if policy.get("packet_counters"):
+        meta["usable_counter_pairs"] = usable_counter_pairs
+        meta["counter_supported_services"] = len(counter_supported_services)
     return ranks, meta
 
 
@@ -324,6 +341,11 @@ def run(root, output, manifest_sha256, policy):
             or not policy.get("respect_sample_gaps") or policy.get("directional_shift")
             or not 1 <= policy["persistence"] <= policy["horizon"])):
         raise ValueError("onset window requires gap-aware standard sustained-shift scoring")
+    packet_counters = policy.get("packet_counters", False)
+    if type(packet_counters) is not bool or (packet_counters and (
+            strategy != "sustained_shift" or window_mode != "standard" or onset_window
+            or policy.get("directional_shift") or not policy.get("respect_sample_gaps"))):
+        raise ValueError("packet counters require gap-aware standard sustained-shift scoring")
     dep_weight = policy.get("dep_weight", 0.35)
     min_score = policy.get("min_score", 0.0)
     if not finite(dep_weight) or not 0.0 <= dep_weight <= 2.0 or not finite(min_score) or min_score < 0.0:
@@ -360,6 +382,8 @@ def run(root, output, manifest_sha256, policy):
         model_name += "-directional"
     if onset_window:
         model_name += "-onset-window"
+    if packet_counters:
+        model_name += "-packet-counters"
     with Path(output).open("x", encoding="utf-8", newline="\n") as stream:
         for cid in ids:
             started = time.perf_counter()
@@ -379,7 +403,15 @@ def run(root, output, manifest_sha256, policy):
                         traces_raw = tf.read(MAX_BYTES + 1)
                     if len(traces_raw) > MAX_BYTES:
                         traces_raw = traces_raw[:MAX_BYTES]
-                ranks, coverage = rank_case(task, raw, policy, traces_raw=traces_raw)
+                counter_view = None
+                if "network_counters" in task["files"]:
+                    if task["files"]["network_counters"] != "network_counters.json":
+                        raise ValueError("invalid packet-counter source")
+                    counter_raw = read_bounded(confined_file(root, f"cases/{cid}/network_counters.json"))
+                    evidence["network_counters_sha256"] = hashlib.sha256(counter_raw).hexdigest()
+                    if packet_counters:
+                        counter_view = parse_json(counter_raw)
+                ranks, coverage = rank_case(task, raw, policy, traces_raw=traces_raw, counter_view=counter_view)
                 evidence.update(coverage)
             except (OSError, ValueError, TypeError, KeyError, IndexError, StopIteration, OverflowError, csv.Error):
                 ranks = []
@@ -410,6 +442,8 @@ def main():
                         help="require consecutive deviations on one side of the baseline")
     parser.add_argument("--onset-window", action="store_true",
                         help="rank sustained evidence in the declared onset horizon before later changes")
+    parser.add_argument("--packet-counters", action="store_true",
+                        help="corroborate anomalous services with measured packet-drop fractions")
     parser.add_argument("--early-weight", type=float, default=0.45)
     parser.add_argument("--early-horizon", type=int, default=60)
     parser.add_argument("--dep-weight", type=float, default=0.35)
@@ -432,6 +466,8 @@ def main():
         policy["directional_shift"] = True
     if args.onset_window:
         policy["onset_window"] = True
+    if args.packet_counters:
+        policy["packet_counters"] = True
     if args.strategy == "dependency_sustained_shift" or args.min_score > 0.0:
         policy.update(dep_weight=args.dep_weight, min_score=args.min_score)
     run(args.tasks, args.output, args.manifest_sha256, policy)

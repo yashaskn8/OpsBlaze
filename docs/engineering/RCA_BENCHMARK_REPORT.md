@@ -184,3 +184,23 @@ view. The audit never reads or emits labels and supplies no features to the
 ranker. It distinguishes a potential input-signal gap from a ranking failure;
 a header match alone does not establish useful measurements. No default
 ranking changes are made.
+
+The onset-window experiment [regressed on the real development replay](https://github.com/yashaskn8/OpsBlaze/actions/runs/50350639986):
+top-1 216/250 → 138/250; packet-loss top-1 33/50 → 21/50. The same run
+found drop/loss-like headers in 250/250 raw files and 0/250 official blind metric
+files. It did not establish usable values or counter ownership.
+
+### Supplemental packet-counter ablation
+
+The paired control and candidate run the same OpsBlaze commit on identical
+frozen input bytes, with only `--packet-counters` toggled. An isolated
+exporter projects only numeric timestamped pairs of explicit cumulative
+packet and dropped-packet counters for known service names; the raw CSV and
+answer files are not visible to either arm. Candidate support requires
+traffic in both windows and repeated incident drop-fraction increases above
+baseline. Resets, gaps, a single jump, mismatched or missing series, and flat
+or merely busier traffic cannot add support. A confirmed signal can add at
+most 25% to an already anomalous service, never create a candidate. The
+workflow reports header, sample, usable-pair and applied-support coverage
+even if no usable measurements are recovered. This opt-in experiment does
+not change official-benchmark or production defaults.

@@ -1,0 +1,207 @@
+name: Paired packet-counter RCA evidence
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rca-packet-counters-paired.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - dataset: re1-tt
+            directory: train-ticket
+            sha256: f06f8bb81a2e1ddfc57439a89e0c989a87844d83f1345a1e44ea6ba04506f4a0
+          - dataset: re1-ss
+            directory: sock-shop-2
+            sha256: 1dd8b65e652e796f383070a32588e221a2cdc53dcd98120c8603cd128bd3024f
+    env:
+      DATASET: ${{ matrix.dataset }}
+      ARCHIVE: ${{ matrix.directory }}
+      ARCHIVE_SHA: ${{ matrix.sha256 }}
+      UPSTREAM_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          repository: phamquiluan/RCAEval
+          ref: ${{ env.UPSTREAM_SHA }}
+          path: rcaeval-upstream
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Verify revisions and prepare isolated evaluator
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C rcaeval-upstream rev-parse HEAD)" = "$UPSTREAM_SHA"
+          python -m venv "$RUNNER_TEMP/evaluator"
+          py="$RUNNER_TEMP/evaluator/bin/python"
+          "$py" -m pip install --no-deps ./rcaeval-upstream
+          "$py" -m pip install 'numpy>=2.3.3,<3' 'pandas>=2.3.3,<4' 'scipy>=1.16.1,<2' 'scikit-learn>=1.7.2,<2' 'networkx>=3.4,<4' 'requests>=2.32,<3' 'tqdm>=4.66,<5'
+          mkdir -m 700 "$RUNNER_TEMP/rca-oracle"
+          mkdir -p evidence
+          "$py" -m pip freeze > evidence/dependencies.txt
+          printf 'commit=%s\nrun=%s\nupstream=%s\ndataset=%s\narchive_sha256=%s\n' \
+            "$GITHUB_SHA" "$GITHUB_RUN_ID" "$UPSTREAM_SHA" "$DATASET" "$ARCHIVE_SHA" > evidence/input.txt
+          printf 'control_policy=same_source_without_packet_counters\n' >> evidence/input.txt
+      - name: Validate and export publisher telemetry
+        run: |
+          private="$RUNNER_TEMP/rca-oracle"
+          curl --fail --location --retry 2 --max-time 240 --max-filesize 320000000 \
+            --output "$private/input.zip" "https://zenodo.org/records/13305663/files/$ARCHIVE.zip?download=1"
+          [[ "$ARCHIVE_SHA" =~ ^[a-f0-9]{64}$ ]]
+          printf '%s  %s\n' "$ARCHIVE_SHA" "$private/input.zip" | sha256sum --check --strict
+          python -m zipfile -e "$private/input.zip" "$private/raw"
+          "$RUNNER_TEMP/evaluator/bin/python" - <<'PY'
+          import csv
+          import importlib
+          import json
+          import os
+          from collections import Counter
+          from pathlib import Path
+
+          from backend.evaluation.rca_network_counters import project_counters
+
+          oracle = Path(os.environ["RUNNER_TEMP"]) / "rca-oracle"
+          dataset = os.environ["DATASET"]
+          exporter = importlib.import_module("RCAEval.agent.export")
+          exporter.EXTRA_FILES["network_raw.csv"] = "data.csv"
+          exporter.export(dataset, str(oracle / "export"), copy=True, download=False,
+                          data_root=str(oracle / "raw" / os.environ["ARCHIVE"]))
+          coverage = Counter()
+          for case in (oracle / "export" / dataset / "cases").iterdir():
+              metadata = case / "task.json"
+              task = json.loads(metadata.read_text())
+              raw = case / "network_raw.csv"
+              bounded = b""
+              if raw.exists():
+                  coverage["cases_with_raw_file"] += 1
+                  with raw.open("rb") as stream:
+                      bounded = stream.read(32 * 1024 * 1024 + 1)
+                  raw.unlink()
+              window = task["standard_window"]
+              projected = {"pairs": []}
+              if len(bounded) <= 32 * 1024 * 1024:
+                  try:
+                      projected = project_counters(bounded, task["candidate_services"], window["start"], window["end"])
+                  except (UnicodeError, csv.Error):
+                      coverage["cases_with_unparseable_raw_file"] += 1
+              else:
+                  coverage["cases_with_oversized_raw_file"] += 1
+              (case / "network_counters.json").write_text(json.dumps(projected, separators=(",", ":")) + "\n")
+              task["files"].pop("network_raw", None)
+              task["files"]["network_counters"] = "network_counters.json"
+              metadata.write_text(json.dumps(task, sort_keys=True) + "\n")
+              coverage["cases"] += 1
+              coverage["cases_with_paired_headers"] += bool(projected["pairs"])
+              coverage["cases_with_paired_samples"] += any(pair["samples"] for pair in projected["pairs"])
+          if coverage["cases"] != 125:
+              raise SystemExit("Invalid projection case count")
+          Path("evidence/counter-coverage.json").write_text(json.dumps(coverage, indent=2) + "\n")
+          PY
+      - name: Freeze inputs; run unassisted OpsBlaze without network or oracle access
+        run: |
+          private="$RUNNER_TEMP/rca-oracle"
+          stage="$(mktemp -d /tmp/opsblaze-blind.XXXXXXXX)"
+          chmod 755 "$stage"
+          printf 'BLIND_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
+          mv "$private/export/$DATASET" "$stage/tasks"
+          test -z "$(find "$stage/tasks" \( -name network_raw.csv -o -name '*.answers.jsonl' -o -type l \) -print -quit)"
+          find "$stage/tasks" -type f -name network_counters.json -print0 | sort -z | xargs -0 sha256sum > "$private/counter-inputs.sha256"
+          chmod -R a+rX,a-w "$stage/tasks"
+          sudo -u nobody test ! -r "$private/export/$DATASET.answers.jsonl"
+          sudo -u nobody test ! -x "$private/raw"
+          cp "$stage/tasks/manifest.json" evidence/manifest.json
+          pin="$(sha256sum evidence/manifest.json | cut -d' ' -f1)"
+          for arm in baseline candidate; do
+            extra=(--respect-sample-gaps)
+            if [[ "$arm" == candidate ]]; then
+              extra+=(--packet-counters)
+            fi
+            mkdir "$stage/$arm" "$stage/$arm-output"
+            git archive "$GITHUB_SHA" backend | tar -xf - -C "$stage/$arm"
+            chmod -R a+rX,a-w "$stage/$arm"
+            sudo chown nobody "$stage/$arm-output"
+            (
+              cd "$stage"
+              sudo unshare --net -- runuser -u nobody -- env -i PATH=/usr/bin:/bin \
+                PYTHONPATH="$stage/$arm" "$(command -v python)" -B -m backend.evaluation.rcaeval_blind \
+                --tasks "$stage/tasks" --manifest-sha256 "$pin" --output "$stage/$arm-output/predictions.jsonl" \
+                --strategy sustained_shift --window-mode standard --window 60 --horizon 30 --persistence 5 \
+                --threshold 3.5 --relative-floor 0.05 --floor 0.000001 --early-weight 0.80 --early-horizon 30 \
+                "${extra[@]}"
+            )
+            cp "$stage/$arm-output/predictions.jsonl" "evidence/$arm-predictions.jsonl"
+          done
+          sha256sum --check --status "$private/counter-inputs.sha256"
+      - name: Score unmodified outputs; keep every case in the denominator
+        run: |
+          py="$RUNNER_TEMP/evaluator/bin/python"
+          for arm in baseline candidate; do
+            "$py" -m RCAEval.agent evaluate \
+              --tasks "$BLIND_STAGE/tasks" --answers "$RUNNER_TEMP/rca-oracle/export/$DATASET.answers.jsonl" \
+              --predictions "evidence/$arm-predictions.jsonl" --report-chance \
+              --json-out "evidence/$arm-summary.json"
+          done
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          evidence = Path("evidence")
+          manifest = json.loads((evidence / "manifest.json").read_text())
+          expected = set(manifest["case_ids"])
+          report = {}
+          frozen_inputs = {}
+          for arm in ("baseline", "candidate"):
+              score = json.loads((evidence / f"{arm}-summary.json").read_text())
+              rows = [json.loads(line) for line in
+                      (evidence / f"{arm}-predictions.jsonl").read_text().splitlines()]
+              if score["n_cases"] != 125 or len(rows) != 125 or len(expected) != 125 or {
+                      row["case_id"] for row in rows} != expected:
+                  raise SystemExit(f"Invalid case coverage: {arm}")
+              reasoning = {row["case_id"]: json.loads(row["reasoning"]) for row in rows}
+              if any(row.get("state") == "UNUSABLE_CASE" or not row.get("metrics_sha256")
+                     for row in reasoning.values()):
+                  raise SystemExit(f"Unusable case in {arm}")
+              frozen_inputs[arm] = {cid: (row["metrics_sha256"], row["network_counters_sha256"])
+                                    for cid, row in reasoning.items()}
+              report[arm] = {"ranked": sum(bool(row["ranks"]) for row in rows),
+                             "top_1": score["service"]["AC@1"],
+                             "top_3": score["service"]["AC@3"],
+                             "top_5": score["service"]["AC@5"],
+                             "cases_with_usable_counter_pairs": sum(
+                                 row.get("usable_counter_pairs", 0) > 0 for row in reasoning.values()),
+                             "cases_with_counter_corroboration": sum(
+                                 row.get("counter_supported_services", 0) > 0 for row in reasoning.values()),
+                             "top_1_by_fault": {k: v["AC@1"] for k, v in score["service_by_fault"].items()}}
+          if frozen_inputs["baseline"] != frozen_inputs["candidate"]:
+              raise SystemExit("Baseline and candidate read different input bytes")
+          if report["baseline"]["ranked"] != 125:
+              raise SystemExit("Unexpected control ranking coverage")
+          (evidence / "comparison.json").write_text(json.dumps(report, indent=2) + "\n")
+          with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
+              print(f"### {manifest['dataset']}: exposed development data, no promotion claim", file=summary)
+              for arm, result in report.items():
+                  print(f"- {arm}: {result['top_1']:.1%} top-1, {result['ranked']}/125 ranked; "
+                        f"packet-loss top-1 {result['top_1_by_fault']['loss']:.1%}", file=summary)
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: packet-counters-paired-${{ matrix.dataset }}-evidence
+          path: evidence/
+          if-no-files-found: error

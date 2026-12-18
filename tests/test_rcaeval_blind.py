@@ -266,3 +266,31 @@ def test_onset_window_falls_back_to_full_window_if_early_samples_give_no_evidenc
     rank, coverage = rank_case(task, raw, policy)
     assert rank == ["origin_latency"]
     assert coverage["onset_window_indicators"] == 0
+
+
+def test_packet_loss_counters_corroborate_only_the_bound_anomalous_service():
+    task = {
+        "candidate_indicators": ["origin_latency", "symptom_latency"],
+        "candidate_services": ["origin", "symptom", "quiet"],
+        "inject_time": 6,
+        "standard_window": {"start": 0, "end": 17},
+    }
+    raw = ("time,origin_latency,symptom_latency\n" + "".join(
+        f"{i},{145 if i >= 6 else 100},{150 if i >= 6 else 100}\n"
+        for i in range(18)
+    )).encode()
+    policy = {**POLICY, "strategy": "sustained_shift", "window_mode": "standard",
+              "persistence": 3, "respect_sample_gaps": True}
+    view = {"pairs": [
+        {"service": service, "direction": "receive",
+         "samples": [[i, i * 100, max(0, i - 6) * 20] for i in range(18)]}
+        for service in ("origin", "quiet")
+    ]}
+    assert rank_case(task, raw, policy)[0] == ["symptom_latency", "origin_latency"]
+    ranked, meta = rank_case(task, raw, {**policy, "packet_counters": True}, counter_view=view)
+    assert ranked == ["origin_latency", "symptom_latency"]
+    assert meta["usable_counter_pairs"] == 2
+    assert meta["counter_supported_services"] == 1
+    assert rank_case(task, raw, {**policy, "packet_counters": True})[0] == [
+        "symptom_latency", "origin_latency",
+    ]
