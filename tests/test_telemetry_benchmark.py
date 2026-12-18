@@ -93,3 +93,17 @@ def test_sustained_shift_indicator_earliness_and_bounds():
         sustained_shift_indicator_score([1.0, 1.0], [5.0])
     with pytest.raises(ValueError):
         sustained_shift_indicator_score(pre, post_early, early_horizon=0)
+
+
+def test_timestamped_sustained_shift_uses_elapsed_time_and_not_sample_index():
+    from backend.evaluation.telemetry_benchmark import sustained_shift_indicator_score
+
+    options = {"persistence": 3, "early_horizon": 10}
+    pre, post = [10.0] * 6, [20.0] * 6
+    dense = sustained_shift_indicator_score(pre, post, **options)
+    assert sustained_shift_indicator_score(pre, post, post_offsets=list(range(6)), **options) == dense
+    late = sustained_shift_indicator_score(pre, post, post_offsets=list(range(9, 15)), **options)
+    assert late[1] == 9 and late[0] < dense[0]
+    assert sustained_shift_indicator_score(pre, post, post_offsets=[0, 2, 4, 6, 8, 10], **options)[0] == 0
+    with pytest.raises(ValueError, match="offset"):
+        sustained_shift_indicator_score(pre, post, post_offsets=[0, 1, 1, 3, 4, 5], **options)

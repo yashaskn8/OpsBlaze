@@ -194,3 +194,22 @@ def test_trace_local_identity_and_conflicting_span_observations():
     assert extract_service_dependencies_from_traces(
         b"spanID,parentSpanID,serviceName\np,,caller\nc,p,origin\n"
     ) == []
+
+
+def test_sparse_symptoms_are_not_mistaken_for_a_sustained_origin():
+    task = {
+        **TASK,
+        "inject_time": 6,
+        "standard_window": {"start": 0, "end": 23},
+        "candidate_indicators": ["caller_latency", "origin_latency"],
+    }
+    policy = {**POLICY, "strategy": "sustained_shift", "window_mode": "standard",
+              "window": 6, "horizon": 18, "persistence": 3, "early_horizon": 6}
+    rows = ["time,caller_latency,origin_latency"]
+    for t in range(24):
+        caller = 10 if t < 6 else (900 if t in (9, 13, 17, 21) else "")
+        origin = 10 if t < 6 else 14
+        rows.append(f"{t},{caller},{origin}")
+    raw = ("\n".join(rows) + "\n").encode()
+    assert rank_case(task, raw, policy)[0][0] == "caller_latency"
+    assert rank_case(task, raw, {**policy, "respect_sample_gaps": True})[0] == ["origin_latency"]
