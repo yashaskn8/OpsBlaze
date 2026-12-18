@@ -32,6 +32,18 @@ matched. This is a reproducibility check, not an unseen holdout or a ranking
 improvement. Next: test automatic dependency-trace corroboration on separate
 telemetry; do not tune against the miss list from these cases.
 
+## Metrics-only missing-sample comparison (December 18, 2026)
+
+[Paired run 50319921850](https://github.com/yashaskn8/OpsBlaze/actions/runs/50319921850)
+tested the opt-in timestamp-aware variant at `6ed3d43` against `8ec45c8` on the
+same 250 previously exposed Train Ticket and Sock Shop cases. All 250 cases
+were ranked by both arms. Service top-1 was unchanged at **216/250 (86.4%)**:
+Train Ticket **98/125**, Sock Shop **118/125**, and Train Ticket packet loss
+**13/25**. No case changed from a correct to incorrect first choice or vice
+versa. The regression fixtures establish correct handling of sample gaps;
+the paired run does not justify promoting this strategy or claiming improved
+diagnosis on new telemetry.
+
 ## Scope & Protocol Integrity
 
 - **Dataset evaluated**: Published `RCAEval` `re1-ob` (`online-boutique.zip`, 125 cases: 25 each of `cpu`, `mem`, `disk`, `delay`, `loss`), pinned upstream revision [`3c3e25f3f50a511beb777117b63ead4acb8fdf5a`](https://github.com/phamquiluan/RCAEval).
