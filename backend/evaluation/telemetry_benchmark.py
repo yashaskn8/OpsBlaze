@@ -171,13 +171,14 @@ def quantile_linear(values, q):
 
 def sustained_shift_indicator_score(
     pre, post, *, persistence=5, threshold=3.5, relative_floor=0.05,
-    floor=1e-6, early_weight=0.45, early_horizon=60,
+    floor=1e-6, early_weight=0.45, early_horizon=60, post_offsets=None,
 ):
     """Score one pre/post pair using robust scale, sustained shift and onset earliness.
 
     Never zero-fills missing points, uses future-blind baseline dispersion
     (max of IQR/1.349, 1.4826*MAD, and a relative baseline floor), rewards sustained
     post-onset magnitude over isolated spikes, and applies bounded earliness precedence.
+    Optional second offsets require genuinely consecutive samples and measure onset in time.
     """
     if (not isinstance(pre, list) or not isinstance(post, list)
             or len(pre) < 3 or len(post) < 1
@@ -203,12 +204,23 @@ def sustained_shift_indicator_score(
     med_post = median(post)
     med_shift = abs(med_post - center) / scale
     q75_dev = quantile_linear(devs, 0.75)
-    k = min(persistence, len(devs))
-    roll = [min(devs[i:i + k]) for i in range(len(devs) - k + 1)]
-    sustained = max(roll)
+    if post_offsets is not None:
+        if (not isinstance(post_offsets, list) or len(post_offsets) != len(post)
+                or any(type(t) is not int or not 0 <= t < MAX_SAMPLES for t in post_offsets)
+                or any(b <= a for a, b in zip(post_offsets, post_offsets[1:]))):
+            raise ValueError("invalid post-sample offsets")
+        k = persistence
+        roll = [(post_offsets[i], min(devs[i:i + k])) for i in range(len(devs) - k + 1)
+                if post_offsets[i + k - 1] - post_offsets[i] == k - 1]
+        if not roll or max(v for _, v in roll) < threshold:
+            return (0.0, post_offsets[-1] + 1)
+    else:
+        k = min(persistence, len(devs))
+        roll = [(i, min(devs[i:i + k])) for i in range(len(devs) - k + 1)]
+    sustained = max(v for _, v in roll)
     rel_shift = abs(med_post - center) / base_mag
     onset_thresh = max(threshold, 0.35 * sustained)
-    first_idx = next((i for i, val in enumerate(roll) if val >= onset_thresh), len(roll))
+    first_idx = next((i for i, val in roll if val >= onset_thresh), len(roll))
     earliness = 1.0 / (1.0 + early_weight * (min(first_idx, early_horizon) / early_horizon))
     magnitude = (
         math.log1p(med_shift)

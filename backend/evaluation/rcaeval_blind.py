@@ -209,7 +209,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
     }
     for name in indicators:
         col = columns[name]
-        pre, post = [], []
+        pre, post, post_offsets = [], [], []
         for stamp in ordered_stamps:
             raw_cell = rows[stamp][col]
             if not raw_cell:
@@ -220,11 +220,16 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None):
                 continue
             if not finite(value):
                 continue
-            (pre if stamp < onset else post).append(value)
+            if stamp < onset:
+                pre.append(value)
+            else:
+                post.append(value)
+                post_offsets.append(stamp - onset)
         if len(pre) < min_pre or len(post) < min_post:
             missing += 1
             continue
-        score = sustained_shift_indicator_score(pre, post, **shift_policy)
+        offsets = post_offsets if policy.get("respect_sample_gaps", False) else None
+        score = sustained_shift_indicator_score(pre, post, post_offsets=offsets, **shift_policy)
         if score[0] > 0.0:
             scores[name] = score
 
@@ -369,6 +374,8 @@ def main():
         parser.add_argument("--" + name, type=int, required=True)
     for name in ("threshold", "relative-floor", "floor"):
         parser.add_argument("--" + name, type=float, required=True)
+    parser.add_argument("--respect-sample-gaps", action="store_true",
+                        help="candidate: require consecutive one-second observations for sustained shifts")
     parser.add_argument("--early-weight", type=float, default=0.45)
     parser.add_argument("--early-horizon", type=int, default=60)
     parser.add_argument("--dep-weight", type=float, default=0.35)
@@ -381,6 +388,10 @@ def main():
             strategy=args.strategy, window_mode=args.window_mode,
             early_weight=args.early_weight, early_horizon=args.early_horizon,
         )
+    if args.respect_sample_gaps:
+        if args.strategy == "temporal":
+            parser.error("--respect-sample-gaps requires a sustained-shift strategy")
+        policy["respect_sample_gaps"] = True
     if args.strategy == "dependency_sustained_shift" or args.min_score > 0.0:
         policy.update(dep_weight=args.dep_weight, min_score=args.min_score)
     run(args.tasks, args.output, args.manifest_sha256, policy)
