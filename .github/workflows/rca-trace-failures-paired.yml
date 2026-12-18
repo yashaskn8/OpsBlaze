@@ -76,6 +76,13 @@ jobs:
           printf 'PAIR_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
           mv "$private/export/re2-ob" "$stage/tasks"
           chmod -R a+rX,a-w "$stage/tasks"
+          trace_hashes="$private/full-traces.sha256"
+          (
+            cd "$stage/tasks"
+            find cases -name traces.csv -type f -print0 | sort -z | xargs -0 -r sha256sum > "$trace_hashes"
+          )
+          test "$(wc -l < "$trace_hashes")" -eq 90
+          sha256sum "$trace_hashes" | cut -d' ' -f1 > evidence/full-traces-sha256.txt
           sudo -u nobody test ! -r "$private/export/re2-ob.answers.jsonl"
           pin="$(cut -d' ' -f1 evidence/manifest-sha256.txt)"
           for arm in baseline candidate; do
@@ -94,6 +101,7 @@ jobs:
                 --persistence 5 --threshold 3.5 --relative-floor 0.05 --floor 0.000001 \
                 --early-weight 0.80 --early-horizon 30 --dep-weight 0.35 "${extra[@]}"
             )
+            (cd "$stage/tasks" && sha256sum --check --strict --status "$trace_hashes")
             cp "$stage/$arm-output/predictions.jsonl" "evidence/$arm-predictions.jsonl"
           done
       - name: Score unmodified predictions with the external evaluator
@@ -106,6 +114,7 @@ jobs:
               --json-out "evidence/$arm-summary.json"
           done
           "$py" - <<'PY'
+          from collections import Counter
           from pathlib import Path
           import json
           import os
@@ -130,7 +139,11 @@ jobs:
               if any(not pair[0] for pair in inputs[arm].values()):
                   raise SystemExit("Unusable frozen primary input")
               evidence_coverage[arm] = {
-                  "complete_trace_cases": sum(row.get("trace_input_complete", False) for row in reasons.values()),
+                  "complete_legacy_prefix_cases": sum(
+                      row.get("trace_input_complete", False) for row in reasons.values()),
+                  "request_input_states": dict(Counter(
+                      row.get("trace_request_input_state", "disabled") for row in reasons.values()
+                  )),
                   "comparable_request_cases": sum(row.get("trace_request_edges", 0) > 0 for row in reasons.values()),
                   "cases_with_applied_support": sum(
                       row.get("trace_request_supported_services", 0) > 0 for row in reasons.values()),
@@ -144,6 +157,7 @@ jobs:
               print("### RE2-OB: paired public trace-telemetry replay", file=summary)
               print(f"Ranked cases: {coverage['baseline']}/90 → {coverage['candidate']}/90", file=summary)
               print(f"Service top-1: {base['service']['AC@1']:.1%} → {candidate['service']['AC@1']:.1%}", file=summary)
+              print(f"Candidate request coverage: {evidence_coverage['candidate']}", file=summary)
               for fault, result in candidate["service_by_fault"].items():
                   print(f"- {fault}: {base['service_by_fault'][fault]['AC@1']:.1%} → {result['AC@1']:.1%}", file=summary)
           PY

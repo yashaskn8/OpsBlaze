@@ -349,3 +349,54 @@ def test_request_failure_support_is_opt_in_and_ignored_for_truncated_trace():
     assert ranks == ["orders_latency", "cache_latency"]
     assert coverage["trace_request_supported_services"] == 1
     assert rank_case(task, raw, options, traces_raw=trace_raw, trace_complete=False)[0] == baseline
+
+
+def test_full_trace_request_ingestion_preserves_baseline_prefix_and_handles_jaeger_time(tmp_path, monkeypatch):
+    import backend.evaluation.rcaeval_blind as blind
+
+    root = tmp_path / "tasks"
+    case = root / "cases" / TASK["case_id"]
+    case.mkdir(parents=True)
+    epoch = 1_700_000_000
+    task = {
+        **TASK, "inject_time": epoch + 12, "standard_window": {"start": epoch, "end": epoch + 23},
+        "candidate_indicators": ["orders_latency", "cache_latency"],
+        "candidate_services": ["frontend", "orders", "cache"],
+        "files": {"metrics": "metrics.csv", "traces": "traces.csv"},
+    }
+    (case / "task.json").write_text(json.dumps(task))
+    (case / "metrics.csv").write_text("time,orders_latency,cache_latency\n" + "".join(
+        f"{epoch+i},{150 if i >= 12 else 100},{154 if i >= 12 else 100}\n" for i in range(24)
+    ))
+    rows = ["time,traceID,spanID,serviceName,parentSpanID,startTime,statusCode"]
+    for i in range(24):
+        # The non-authoritative 'time' is not aligned with the metrics clock.
+        stamp = (epoch+i)*1_000_000
+        rows.extend([f"{i},t{i},p,frontend,,{stamp},0", f"{i},t{i},c,orders,p,{stamp},{14 if i >= 12 else 0}"])
+    trace = ("\n".join(rows) + "\n").encode()
+    (case / "traces.csv").write_bytes(trace)
+    manifest = json.dumps({"schema_version": 1, "dataset": "fixture", "n_cases": 1,
+                           "case_ids": [TASK["case_id"]]}).encode()
+    (root / "manifest.json").write_bytes(manifest)
+    monkeypatch.setattr(blind, "MAX_BYTES", 1024)
+    assert len(trace) > blind.MAX_BYTES
+    policy = {**POLICY, "strategy": "dependency_sustained_shift", "window_mode": "standard"}
+
+    def replay(name, **kwargs):
+        out = tmp_path / name
+        blind.run(root, out, hashlib.sha256(manifest).hexdigest(), {**policy, **kwargs})
+        row = json.loads(out.read_text())
+        return row["ranks"], json.loads(row["reasoning"])
+
+    baseline, base_meta = replay("baseline")
+    after, after_meta = replay("candidate", trace_failures=True)
+    assert baseline[0] == "cache_latency"
+    assert after[0] == "orders_latency"
+    assert after_meta["trace_request_input_state"] == "complete"
+    assert after_meta["trace_request_edges"] == 1
+    assert after_meta["trace_input_sha256"] == base_meta["trace_input_sha256"]
+    assert after_meta["trace_input_complete"] is False
+    monkeypatch.setattr(blind, "MAX_REQUEST_TRACE_BYTES", 1024)
+    fallback, fallback_meta = replay("over-budget", trace_failures=True)
+    assert fallback == baseline
+    assert fallback_meta["trace_request_input_state"] == "over_budget"
