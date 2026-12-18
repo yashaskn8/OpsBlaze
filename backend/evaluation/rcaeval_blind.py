@@ -5,6 +5,7 @@ answer-bearing dataset paths. Reports indicator ranks for official scoring.
 """
 import argparse
 import csv
+from collections import defaultdict
 import hashlib
 import io
 import json
@@ -115,6 +116,71 @@ def extract_service_dependencies_from_traces(
     return [[caller, callee] for caller, callee in sorted(edges)]
 
 
+def trace_request_summary(raw, services, *, request_window, max_rows=200000):
+    """Compare failure fractions on the same validated caller/callee edge."""
+    if not raw or not services:
+        return [], 0, set()
+    reader = csv.reader(io.StringIO(raw.decode("utf-8-sig", errors="replace")))
+    header = next(reader, [])
+    fields = ("traceID", "spanID", "serviceName", "parentSpanID", "time", "statusCode")
+    if any(header.count(field) != 1 for field in fields):
+        return [], 0, set()
+    indices = [header.index(field) for field in fields]
+    width = max(indices) + 1
+    spans = {}
+    complete = True
+    for n, row in enumerate(reader):
+        if n >= max_rows:
+            complete = False
+            break
+        if len(row) < width:
+            continue
+        trace, span, service, parent, stamp, status = (row[i].strip() for i in indices)
+        if trace and span and service:
+            key = (trace, span)
+            value = (service, parent, stamp, status)
+            if key not in spans:
+                spans[key] = value
+            elif spans[key] != value:
+                spans[key] = None
+    allowed = set(services)
+    start, onset, end = request_window
+    totals = defaultdict(lambda: [[0, 0], [0, 0]])
+    edges = set()
+    for (trace, span), child in spans.items():
+        if child is None:
+            continue
+        callee, parent_id, raw_time, raw_status = child
+        parent = spans.get((trace, parent_id))
+        if parent_id == span or parent is None:
+            continue
+        caller = parent[0]
+        if caller == callee or caller not in allowed or callee not in allowed:
+            continue
+        edge = (caller, callee)
+        edges.add(edge)
+        try:
+            stamp, status = float(raw_time), int(raw_status)
+        except ValueError:
+            continue
+        if not start <= stamp <= end or not (0 <= status <= 16 or 400 <= status <= 599):
+            continue
+        counts = totals[edge][stamp >= onset]
+        counts[0] += 1
+        counts[1] += status != 0
+    covered = 0
+    support = set()
+    if complete:
+        for (_, callee), ((pre_n, pre_failed), (post_n, post_failed)) in totals.items():
+            if min(pre_n, post_n) < 10:
+                continue
+            covered += 1
+            before, after = pre_failed / pre_n, post_failed / post_n
+            if post_failed >= 3 and after >= 2 * before and after - before >= 0.15:
+                support.add(callee)
+    return [list(edge) for edge in sorted(edges)], covered, support
+
+
 def _indicator_service(name: str, candidate_services: list[str] | None = None) -> str:
     if candidate_services:
         for svc in sorted(candidate_services, key=len, reverse=True):
@@ -123,7 +189,7 @@ def _indicator_service(name: str, candidate_services: list[str] | None = None) -
     return name.rsplit("_", 1)[0] if "_" in name else name
 
 
-def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_view=None):
+def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_view=None, trace_complete=True):
     indicators = task["candidate_indicators"]
     if (not isinstance(indicators, list) or not 1 <= len(indicators) <= MAX_INDICATORS
             or any(not isinstance(name, str) or not name for name in indicators)
@@ -297,6 +363,19 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
                 counter_supported_services.add(service)
                 scores[name] = (score * 1.25, first)
 
+    request_edges = 0
+    applied_request_support = set()
+    if policy.get("trace_failures") and trace_complete:
+        candidate_services = task.get("candidate_services", [])
+        _, request_edges, request_support = trace_request_summary(
+            traces_raw or b"", candidate_services, request_window=(win_start, onset, win_end),
+        )
+        for name, (score, first) in scores.items():
+            service = _indicator_service(name, candidate_services)
+            if service in request_support:
+                applied_request_support.add(service)
+                scores[name] = (score * 1.20, first)
+
     min_score = float(policy.get("min_score", 0.0))
     preferred = onset_scores or scores
     if preferred and min_score > 0.0 and max(sc for sc, _ in preferred.values()) < min_score:
@@ -320,6 +399,9 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
         meta["trace_edges"] = edge_count
     if onset_window:
         meta["onset_window_indicators"] = len(onset_scores)
+    if policy.get("trace_failures"):
+        meta["trace_request_edges"] = request_edges
+        meta["trace_request_supported_services"] = len(applied_request_support)
     if policy.get("packet_counters"):
         meta["usable_counter_pairs"] = usable_counter_pairs
         meta["counter_supported_services"] = len(counter_supported_services)
@@ -346,6 +428,10 @@ def run(root, output, manifest_sha256, policy):
             strategy != "sustained_shift" or window_mode != "standard" or onset_window
             or policy.get("directional_shift") or not policy.get("respect_sample_gaps"))):
         raise ValueError("packet counters require gap-aware standard sustained-shift scoring")
+    trace_failures = policy.get("trace_failures", False)
+    if type(trace_failures) is not bool or (trace_failures and (
+            strategy != "dependency_sustained_shift" or window_mode != "standard")):
+        raise ValueError("trace failures require standard dependency-based scoring")
     dep_weight = policy.get("dep_weight", 0.35)
     min_score = policy.get("min_score", 0.0)
     if not finite(dep_weight) or not 0.0 <= dep_weight <= 2.0 or not finite(min_score) or min_score < 0.0:
@@ -384,6 +470,8 @@ def run(root, output, manifest_sha256, policy):
         model_name += "-onset-window"
     if packet_counters:
         model_name += "-packet-counters"
+    if trace_failures:
+        model_name += "-trace-failures"
     with Path(output).open("x", encoding="utf-8", newline="\n") as stream:
         for cid in ids:
             started = time.perf_counter()
@@ -396,13 +484,17 @@ def run(root, output, manifest_sha256, policy):
                 raw = read_bounded(confined_file(root, f"cases/{cid}/metrics.csv"))
                 evidence["metrics_sha256"] = hashlib.sha256(raw).hexdigest()
                 traces_raw = None
+                trace_complete = True
                 traces_rel = task["files"].get("traces")
                 if strategy == "dependency_sustained_shift" and isinstance(traces_rel, str):
                     traces_path = confined_file(root, f"cases/{cid}/{traces_rel}")
                     with traces_path.open("rb") as tf:
                         traces_raw = tf.read(MAX_BYTES + 1)
                     if len(traces_raw) > MAX_BYTES:
+                        trace_complete = False
                         traces_raw = traces_raw[:MAX_BYTES]
+                    evidence["trace_input_sha256"] = hashlib.sha256(traces_raw).hexdigest()
+                    evidence["trace_input_complete"] = trace_complete
                 counter_view = None
                 if "network_counters" in task["files"]:
                     if task["files"]["network_counters"] != "network_counters.json":
@@ -411,7 +503,10 @@ def run(root, output, manifest_sha256, policy):
                     evidence["network_counters_sha256"] = hashlib.sha256(counter_raw).hexdigest()
                     if packet_counters:
                         counter_view = parse_json(counter_raw)
-                ranks, coverage = rank_case(task, raw, policy, traces_raw=traces_raw, counter_view=counter_view)
+                ranks, coverage = rank_case(
+                    task, raw, policy, traces_raw=traces_raw, counter_view=counter_view,
+                    trace_complete=trace_complete,
+                )
                 evidence.update(coverage)
             except (OSError, ValueError, TypeError, KeyError, IndexError, StopIteration, OverflowError, csv.Error):
                 ranks = []
@@ -444,6 +539,7 @@ def main():
                         help="rank sustained evidence in the declared onset horizon before later changes")
     parser.add_argument("--packet-counters", action="store_true",
                         help="corroborate anomalous services with measured packet-drop fractions")
+    parser.add_argument("--trace-failures", action="store_true")
     parser.add_argument("--early-weight", type=float, default=0.45)
     parser.add_argument("--early-horizon", type=int, default=60)
     parser.add_argument("--dep-weight", type=float, default=0.35)
@@ -468,6 +564,8 @@ def main():
         policy["onset_window"] = True
     if args.packet_counters:
         policy["packet_counters"] = True
+    if args.trace_failures:
+        policy["trace_failures"] = True
     if args.strategy == "dependency_sustained_shift" or args.min_score > 0.0:
         policy.update(dep_weight=args.dep_weight, min_score=args.min_score)
     run(args.tasks, args.output, args.manifest_sha256, policy)

@@ -294,3 +294,58 @@ def test_packet_loss_counters_corroborate_only_the_bound_anomalous_service():
     assert rank_case(task, raw, {**policy, "packet_counters": True})[0] == [
         "symptom_latency", "origin_latency",
     ]
+
+
+def test_request_failures_need_a_matched_edge_and_pre_post_denominators():
+    from backend.evaluation.rcaeval_blind import trace_request_summary
+
+    rows = ["time,traceID,spanID,serviceName,parentSpanID,statusCode"]
+    for i in range(24):
+        rows += [
+            f"{i},t{i},p,frontend,,0",
+            f"{i},t{i},c,orders,p,{14 if i >= 12 else 0}",
+            f"{i},t{i},orphan,unrelated,missing,14",
+        ]
+    raw = ("\n".join(rows) + "\n").encode()
+    edges, covered, support = trace_request_summary(
+        raw, ["frontend", "orders", "unrelated"], request_window=(0, 12, 23),
+    )
+    assert edges == [["frontend", "orders"]]
+    assert covered == 1
+    assert support == {"orders"}
+    assert trace_request_summary(
+        raw, ["frontend", "orders"], request_window=(0, 12, 23), max_rows=65,
+    )[1:] == (0, set())
+
+
+def test_request_failures_do_not_treat_unknown_status_or_conflicting_duplicates_as_success():
+    from backend.evaluation.rcaeval_blind import trace_request_summary
+
+    rows = ["time,traceID,spanID,serviceName,parentSpanID,statusCode"]
+    for i in range(24):
+        rows += [f"{i},t{i},p,frontend,,0", f"{i},t{i},c,orders,p,{14 if i >= 12 else ''}"]
+        if i >= 12:
+            rows.append(f"{i},t{i},c,orders,p,0")
+    raw = ("\n".join(rows) + "\n").encode()
+    assert trace_request_summary(raw, ["frontend", "orders"], request_window=(0, 12, 23))[1:] == (0, set())
+
+
+def test_request_failure_support_is_opt_in_and_ignored_for_truncated_trace():
+    task = {"candidate_indicators": ["orders_latency", "cache_latency"],
+            "candidate_services": ["frontend", "orders", "cache"],
+            "inject_time": 12, "standard_window": {"start": 0, "end": 23}}
+    raw = ("time,orders_latency,cache_latency\n" + "".join(
+        f"{i},{150 if i >= 12 else 100},{154 if i >= 12 else 100}\n" for i in range(24)
+    )).encode()
+    traces = ["time,traceID,spanID,serviceName,parentSpanID,statusCode"]
+    for i in range(24):
+        traces.extend([f"{i},t{i},p,frontend,,0", f"{i},t{i},c,orders,p,{14 if i >= 12 else 0}"])
+    trace_raw = ("\n".join(traces) + "\n").encode()
+    policy = {**POLICY, "strategy": "dependency_sustained_shift", "window_mode": "standard"}
+    baseline = rank_case(task, raw, policy, traces_raw=trace_raw)[0]
+    assert baseline == ["cache_latency", "orders_latency"]
+    options = {**policy, "trace_failures": True}
+    ranks, coverage = rank_case(task, raw, options, traces_raw=trace_raw)
+    assert ranks == ["orders_latency", "cache_latency"]
+    assert coverage["trace_request_supported_services"] == 1
+    assert rank_case(task, raw, options, traces_raw=trace_raw, trace_complete=False)[0] == baseline
