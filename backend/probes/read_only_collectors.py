@@ -283,19 +283,23 @@ def collect_metrics_evidence(
     observed = (observed_at or datetime.now(UTC)).astimezone(UTC)
     scored: dict[str, dict[str, Any]] = {}
     max_score = 0.0
+    anomaly_score = 2.5
     earliest_onset: int | None = None
     for ind_name, (pre, post) in sorted(indicators.items()):
         if len(pre) < 3 or len(post) < 1:
             continue
+        persistence = min(5, len(post))
         score, first_idx = sustained_shift_indicator_score(
-            pre, post, persistence=min(5, len(post)), threshold=3.5,
+            pre, post, persistence=persistence, threshold=3.5,
             relative_floor=0.05, floor=1e-6, early_weight=0.80, early_horizon=30,
         )
-        scored[ind_name] = {"score": round(score, 4), "onset_offset_steps": first_idx}
-        if score > max_score:
-            max_score = score
-        if score >= 2.0 and (earliest_onset is None or first_idx < earliest_onset):
-            earliest_onset = first_idx
+        # The scorer returns the number of possible windows when none qualify.
+        # Such a series can have a large aggregate shift without an observed onset.
+        offset = first_idx if score >= anomaly_score and 0 <= first_idx <= len(post) - persistence else None
+        scored[ind_name] = {"score": round(score, 4), "onset_offset_steps": offset}
+        max_score = max(max_score, score)
+        if offset is not None and (earliest_onset is None or offset < earliest_onset):
+            earliest_onset = offset
     return build_evidence_record(
         source_kind="timeseries_metrics",
         target_service=service,
@@ -306,7 +310,7 @@ def collect_metrics_evidence(
             "indicator_scores": scored,
             "max_shift_score": round(max_score, 4),
             "earliest_onset_offset": earliest_onset,
-            "anomalous": max_score >= 2.5,
+            "anomalous": max_score >= anomaly_score,
         },
     )
 

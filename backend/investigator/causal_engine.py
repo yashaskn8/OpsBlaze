@@ -416,13 +416,13 @@ def _infer_service_fault_signals(
     for rec in by_kind.get("timeseries_metrics", []):
         p = rec.payload
         shift = p.get("max_shift_score", 0.0)
-        offset = p.get("earliest_onset_offset")
-        if type(offset) in (int, float) and math.isfinite(offset):
-            if earliest_onset_offset is None or offset < earliest_onset_offset:
-                earliest_onset_offset = float(offset)
         if (p.get("anomalous") is not True or type(shift) not in (int, float)
                 or not math.isfinite(shift) or shift < 2.5):
             continue
+        offset = p.get("earliest_onset_offset")
+        if type(offset) in (int, float) and math.isfinite(offset) and offset >= 0:
+            if earliest_onset_offset is None or offset < earliest_onset_offset:
+                earliest_onset_offset = float(offset)
         degraded_ids.append(rec.evidence_id)
         # The collector includes healthy indicators as well as anomalous ones.
         # Only an indicator's own score can support a specific mechanism.

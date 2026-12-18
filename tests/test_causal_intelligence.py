@@ -335,3 +335,36 @@ def test_dependency_cycle_does_not_recommend_recovery_without_directional_eviden
         assert report.recommendations == ()
         assert not report.temporal_relations
         assert {hyp.role for hyp in report.hypotheses} == {"INSUFFICIENT_EVIDENCE"}
+
+
+def test_metrics_collector_does_not_report_exhausted_search_as_an_observed_onset():
+    rec = collect_metrics_evidence("shop", {"latency": ([100.0] * 10, [116.0] * 10)})
+    assert rec.payload["anomalous"] is True
+    assert rec.payload["indicator_scores"]["latency"]["onset_offset_steps"] is None
+    assert rec.payload["earliest_onset_offset"] is None
+
+
+def test_metrics_collector_uses_the_earliest_supported_shift_not_a_weaker_series():
+    rec = collect_metrics_evidence("shop", {
+        "weak": ([100.0] * 10, [108.0] * 8),
+        "strong": ([100.0] * 10, [100.0] * 12 + [150.0] * 12),
+    })
+    assert rec.payload["earliest_onset_offset"] == 12
+
+
+def test_non_anomalous_metrics_cannot_choose_a_root_in_a_dependency_cycle():
+    now = datetime.now(UTC)
+    evidence = _cyclic_application_evidence(now, other_down=True)
+    for service, shift, flag, offset in [
+        ("orders", 2.4, False, 1),
+        ("gateway", 6.0, True, 12),
+    ]:
+        evidence.append(build_evidence_record(
+            source_kind="timeseries_metrics", target_service=service,
+            source_id=f"metrics-{service}", observed_at=now,
+            payload={"max_shift_score": shift, "anomalous": flag, "earliest_onset_offset": offset},
+        ))
+    report = analyze_operational_evidence(evidence, now=now)
+    assert report.decision == "ABSTAIN"
+    assert report.recommendations == ()
+    assert report.temporal_relations == ()
