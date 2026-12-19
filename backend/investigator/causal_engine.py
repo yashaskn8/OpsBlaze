@@ -12,6 +12,7 @@ Design invariants:
 from __future__ import annotations
 
 import math
+from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -20,6 +21,7 @@ from typing import Any, Literal
 from backend.investigator.evidence_model import (
     EvidenceSourceKind,
     OperationalEvidenceRecord,
+    named_dependency_edges,
 )
 
 HypothesisRole = Literal[
@@ -545,23 +547,31 @@ def analyze_operational_evidence(
     edge_set: set[tuple[str, str]] = set()
     trace_error_edges: dict[tuple[str, str], tuple[int, str]] = {}
     for rec in valid_records:
-        if rec.source_kind in {"service_dependencies", "distributed_traces"}:
-            for pair in rec.payload.get("edges", []):
-                if isinstance(pair, (list, tuple)) and len(pair) == 2:
-                    a, b = str(pair[0]), str(pair[1])
-                    if a and b and a != b:
-                        edge_set.add((a, b))
-        if rec.source_kind == "distributed_traces":
-            for key, stats in (rec.payload.get("edge_stats") or {}).items():
-                if "->" in key and isinstance(stats, dict) and int(stats.get("errors", 0)) > 0:
-                    caller, callee = key.split("->", 1)
-                    edge = (caller, callee)
-                    observation = (int(stats["errors"]), rec.evidence_id)
-                    current = trace_error_edges.get(edge)
-                    # Snapshots can overlap. Keep one bounded corroboration per edge,
-                    # not a sum or whichever snapshot happened to arrive last.
-                    if current is None or observation > current:
-                        trace_error_edges[edge] = observation
+        if rec.source_kind not in {"service_dependencies", "distributed_traces"}:
+            continue
+        record_edges = named_dependency_edges(rec.payload.get("edges"))
+        edge_set.update(record_edges)
+        if rec.source_kind != "distributed_traces":
+            continue
+        edge_stats = rec.payload.get("edge_stats")
+        if not isinstance(edge_stats, dict):
+            continue
+        keyed_edges = {edge: f"{edge[0]}->{edge[1]}" for edge in record_edges}
+        key_counts = Counter(keyed_edges.values())
+        for edge, key in keyed_edges.items():
+            # Old summary keys are concatenated strings. Never attribute a
+            # shared bucket to either edge, or borrow an edge from another snapshot.
+            stats = edge_stats.get(key)
+            if key_counts[key] != 1 or not isinstance(stats, dict):
+                continue
+            errors, calls = stats.get("errors"), stats.get("calls")
+            if type(errors) is not int or type(calls) is not int or not 0 < errors <= calls:
+                continue
+            observation = (errors, rec.evidence_id)
+            current = trace_error_edges.get(edge)
+            # Snapshots can overlap. Keep one bounded corroboration per edge.
+            if current is None or observation > current:
+                trace_error_edges[edge] = observation
 
     edges = sorted(edge_set)
     services = sorted(
@@ -588,13 +598,13 @@ def analyze_operational_evidence(
         if callee in signals:
             if signals[callee]["fault_strength"]["dependency_unavailable"] > 0:
                 signals[callee]["fault_support"]["dependency_unavailable"].append(trace_ev_id)
-                signals[callee]["fault_strength"]["dependency_unavailable"] += min(2.0, err_cnt * 0.5)
+                signals[callee]["fault_strength"]["dependency_unavailable"] += min(4, err_cnt) * 0.5
             elif signals[callee]["fault_strength"]["database_contention"] > 0:
                 signals[callee]["fault_support"]["database_contention"].append(trace_ev_id)
-                signals[callee]["fault_strength"]["database_contention"] += min(2.0, err_cnt * 0.5)
+                signals[callee]["fault_strength"]["database_contention"] += min(4, err_cnt) * 0.5
             elif signals[callee]["degraded_ids"]:
                 signals[callee]["fault_support"]["application_failure"].append(trace_ev_id)
-                signals[callee]["fault_strength"]["application_failure"] += min(1.5, err_cnt * 0.4)
+                signals[callee]["fault_strength"]["application_failure"] += min(1.5, min(4, err_cnt) * 0.4)
 
     # Identify each service's strongest local fault signal.
     primary_local: dict[str, tuple[FaultClass, float, list[str], list[str]]] = {}

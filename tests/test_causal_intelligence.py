@@ -542,3 +542,68 @@ def test_runtime_trace_requires_named_service_endpoints():
     assert traces.payload["edge_stats"] == {
         "gateway->orders": {"calls": 1, "errors": 1, "max_latency_ms": 3.0},
     }
+
+
+def test_imported_trace_statistics_require_the_same_record_to_observe_the_edge():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    health = build_evidence_record(
+        source_kind="service_health", target_service="orders", source_id="health",
+        observed_at=now, payload={"status_code": 500, "healthy": False},
+    )
+    deps = collect_dependency_evidence("gateway", [["gateway", "orders"]], observed_at=now)
+    baseline = analyze_operational_evidence([health, deps], now=now)
+
+    for edges, stats in (
+        ([["gateway", "inventory"]], {"errors": 4, "calls": 4}),
+        ([["gateway", "orders"]], {"errors": True, "calls": 4}),
+        ([["gateway", "orders"]], {"errors": "4", "calls": 4}),
+        ([["gateway", "orders"]], {"errors": 5, "calls": 4}),
+        ([["gateway", "orders"]], {"errors": None, "calls": 4}),
+    ):
+        trace = build_evidence_record(
+            source_kind="distributed_traces", target_service="gateway", source_id="trace-import",
+            observed_at=now, payload={"edges": edges, "edge_stats": {"gateway->orders": stats}},
+        )
+        report = analyze_operational_evidence([health, deps, trace], now=now)
+        assert report.root_causes == baseline.root_causes
+
+    valid = collect_trace_evidence(
+        "gateway", [{"caller": "gateway", "callee": "orders", "error": True}] * 4,
+        observed_at=now,
+    )
+    report = analyze_operational_evidence([health, deps, valid], now=now)
+    assert valid.evidence_id in report.root_causes[0]["supporting_evidence_ids"]
+    assert report.root_causes[0]["ordinal_score"] > baseline.root_causes[0]["ordinal_score"]
+
+
+def test_dependency_graph_does_not_coerce_unnamed_endpoints():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    pairs = [[25, "orders"], ["gateway", None], ["  ", "cache"], ["gateway", "orders"]]
+    legacy = build_evidence_record(
+        source_kind="service_dependencies", target_service="gateway", source_id="old-catalog",
+        observed_at=now, payload={"edges": pairs},
+    )
+    collected = collect_dependency_evidence("gateway", pairs, observed_at=now)
+    for record in (legacy, collected):
+        report = analyze_operational_evidence([record], now=now)
+        assert report.dependency_edges == (["gateway", "orders"],)
+    assert collected.payload["edges"] == [["gateway", "orders"]]
+
+
+def test_trace_summary_with_ambiguous_edge_key_keeps_topology_but_not_corroboration():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    health = build_evidence_record(
+        source_kind="service_health", target_service="cache->primary", source_id="health",
+        observed_at=now, payload={"status_code": 500, "healthy": False},
+    )
+    trace = collect_trace_evidence(
+        "gateway",
+        [
+            {"caller": "gateway", "callee": "cache->primary", "error": False},
+            {"caller": "gateway->cache", "callee": "primary", "error": True},
+        ],
+        observed_at=now,
+    )
+    report = analyze_operational_evidence([health, trace], now=now)
+    assert len(report.dependency_edges) == 2
+    assert trace.evidence_id not in report.root_causes[0]["supporting_evidence_ids"]

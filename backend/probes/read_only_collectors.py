@@ -15,6 +15,7 @@ from backend.investigator.evidence_model import (
     DEFAULT_FRESHNESS_SECONDS,
     OperationalEvidenceRecord,
     build_evidence_record,
+    named_dependency_edges,
 )
 from backend.probes.bounded_http import (
     MAX_HTTP_BYTES,  # noqa: F401  (re-exported)
@@ -456,7 +457,7 @@ def collect_dependency_evidence(
 ) -> OperationalEvidenceRecord:
     """Record validated directed [caller, dependency] edges."""
     observed = (observed_at or datetime.now(UTC)).astimezone(UTC)
-    clean_edges = sorted({(str(a), str(b)) for a, b in dependencies if a and b and a != b})
+    clean_edges = sorted(named_dependency_edges(dependencies))
     return build_evidence_record(
         source_kind="service_dependencies",
         target_service=service,
