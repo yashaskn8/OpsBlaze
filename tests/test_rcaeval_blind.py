@@ -638,3 +638,33 @@ def test_request_failure_evidence_compares_like_operations(post_operation, expec
     ranks, evidence = rank_case(task, metrics, {**policy, "trace_failures": True}, traces_raw=raw)
     assert ranks[0] == expected
     assert evidence["trace_request_edges"] == comparable
+
+
+def test_truncated_trace_service_name_does_not_change_the_primary_rank():
+    task = {"candidate_indicators": ["orders_latency", "cache_latency"],
+            "candidate_services": ["frontend", "orders", "cache"],
+            "inject_time": 12, "standard_window": {"start": 0, "end": 23}}
+    metrics = ("time,orders_latency,cache_latency\n" + "".join(
+        f"{i},{150 if i >= 12 else 100},{154 if i >= 12 else 100}\n" for i in range(24)
+    )).encode()
+    policy = {**POLICY, "strategy": "dependency_sustained_shift", "window_mode": "standard"}
+    trace_prefix = b"traceID,spanID,parentSpanID,serviceName\nt1,p,,cache\nt1,c,p,orders"
+
+    # The prefix cuts through the service token orders-worker.
+    whole = trace_prefix + b"-worker\n"
+    baseline, _ = rank_case(task, metrics, policy, traces_raw=whole)
+    assert baseline[0] == "cache_latency"
+    prefix_ranks, meta = rank_case(task, metrics, policy, traces_raw=trace_prefix, trace_complete=False)
+    assert prefix_ranks == baseline
+    assert meta["trace_edges"] == 0
+
+    # A complete CSV may legally omit the final newline.
+    complete_ranks, meta = rank_case(task, metrics, policy, traces_raw=trace_prefix)
+    assert complete_ranks[0] == "orders_latency"
+    assert meta["trace_edges"] == 1
+
+
+def test_trace_prefix_keeps_earlier_records_but_omits_unfinished_multiline_record():
+    header = b"traceID,spanID,parentSpanID,serviceName\r\n"
+    raw = header + b't1,p,,frontend\r\nt1,c,p,cache\r\nt1,d,p,"orders\r\n'
+    assert extract_service_dependencies_from_traces(raw, trace_complete=False) == [["frontend", "cache"]]
