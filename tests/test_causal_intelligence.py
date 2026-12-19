@@ -368,3 +368,27 @@ def test_non_anomalous_metrics_cannot_choose_a_root_in_a_dependency_cycle():
     assert report.decision == "ABSTAIN"
     assert report.recommendations == ()
     assert report.temporal_relations == ()
+
+
+def test_missing_primary_observation_blocks_all_clear_until_replaced():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    health = {"status_code": 200, "healthy": True}
+    gateway = build_evidence_record(
+        source_kind="service_health", target_service="gateway", source_id="h-gw",
+        observed_at=now, payload=health,
+    )
+    missing_orders = build_evidence_record(
+        source_kind="service_health", target_service="orders", source_id="h-orders",
+        observed_at=now, availability="MISSING", payload={},
+    )
+    report = analyze_operational_evidence([gateway, missing_orders], now=now)
+    assert report.decision == "ABSTAIN"
+    assert "MISSING_PRIMARY_TELEMETRY" in report.abstention_reasons
+    assert report.recommendations == ()
+    assert report.evidence_summary["missing"] == 1
+
+    fresh_orders = build_evidence_record(
+        source_kind="service_health", target_service="orders", source_id="h-orders",
+        observed_at=now, payload=health,
+    )
+    assert analyze_operational_evidence([gateway, missing_orders, fresh_orders], now=now).decision == "NO_FAULT_CONFIRMED"
