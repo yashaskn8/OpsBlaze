@@ -235,29 +235,48 @@ def _corroborated_runtime_fault(
     observations: list[OperationalEvidenceRecord],
     health: list[OperationalEvidenceRecord],
 ) -> tuple[FaultClass, list[str]] | None:
-    # The two observations must describe the same service and the same short incident window.
-    if len(observations) != 1 or not health:
+    # Only compare source observations within the latest shared incident window.
+    # A healthy observation from before this window must not veto a current fault.
+    if not observations or not health:
         return None
-    observation = observations[0]
-    if any(abs((item.observed_at - observation.observed_at).total_seconds()) > 10 for item in health):
+    anchor = max(max(r.observed_at for r in observations), max(r.observed_at for r in health))
+    cutoff = anchor - timedelta(seconds=10)
+    runtime_window = [r for r in observations if r.observed_at >= cutoff]
+    health_window = [r for r in health if r.observed_at >= cutoff]
+    if not runtime_window or not health_window:
         return None
-    running = observation.payload.get("process_running")
-    schema = observation.payload.get("schema_present")
-    if running is False and schema is not False and all(
-        item.payload.get("status_code") is None and bool(item.payload.get("transport_error")) for item in health
+
+    if all(
+        r.payload.get("process_running") is False and r.payload.get("schema_present") is not False
+        for r in runtime_window
+    ) and all(
+        r.payload.get("status_code") is None and bool(r.payload.get("transport_error"))
+        for r in health_window
     ):
         cause: FaultClass = "service_process_stopped"
-    elif running is True and schema is False and all(
-        isinstance(item.payload.get("status_code"), int) and item.payload["status_code"] >= 500 for item in health
+    elif all(
+        r.payload.get("process_running") is True and r.payload.get("schema_present") is False
+        for r in runtime_window
+    ) and all(
+        type(r.payload.get("status_code")) is int and r.payload["status_code"] >= 500
+        for r in health_window
     ):
-        engine = observation.payload.get("database_engine")
-        schema_cause = _SCHEMA_CAUSES.get(engine) if isinstance(engine, str) else None
+        engines = [r.payload.get("database_engine") for r in runtime_window]
+        causes = {_SCHEMA_CAUSES.get(engine) if isinstance(engine, str) else None for engine in engines}
+        if len(causes) != 1:
+            return None
+        schema_cause = next(iter(causes))
         if schema_cause is None:
             return None
         cause = schema_cause
     else:
         return None
-    return cause, [observation.evidence_id, *(item.evidence_id for item in health)]
+
+    # Publish one precise pair, not a larger vote from repeated copies. Ties
+    # are resolved deterministically and every observation remains auditable.
+    runtime = max(runtime_window, key=lambda rec: (rec.observed_at, rec.evidence_id))
+    current_health = max(health_window, key=lambda rec: (rec.observed_at, rec.evidence_id))
+    return cause, [runtime.evidence_id, current_health.evidence_id]
 
 
 def _infer_service_fault_signals(
