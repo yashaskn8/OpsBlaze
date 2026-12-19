@@ -25,3 +25,17 @@ Source reviewed: [`1be507bbb9c8742487737c1c47f20b90cfb3989d`](https://github.com
 2. Expand deterministic telemetry provenance and healthy/unknown/fault controls with separate development and sealed evaluation datasets. Correlate a stack frame to an exact deployment revision before presenting a source hypothesis; do not equate correlation with causation.
 3. Qualify start/rollback/recovery and evidence retention with an independent reviewer and approved test infrastructure. The [release boundary](../../OPSBLAZE_FINAL_RELEASE_BOUNDARY.md) keeps G1–G6 and manual accessibility sign-off separate from CI.
 4. The proposed 1,000-scenario independent suite, production SLOs, banking compliance, distributed traffic defense and cross-host recovery remain unverified. Do not promote or enable external effects on this evidence.
+
+## Bounded body intake
+
+The API admits up to 32 concurrent request-body reads per worker, subject to
+the existing byte, frame, and deadline limits. An excess body-bearing write
+receives HTTP 503 with `Retry-After: 1` without application dispatch. Read
+requests do not consume these slots, and receiving a complete body, timeout,
+disconnect, or task cancellation releases the slot. The existing tenant
+incident quota remains separate and still returns HTTP 429 when applicable.
+
+This is a process-local limit on reading request bodies, not a distributed
+quota, a cap on downstream handler concurrency, or an internet-edge control.
+Use the native capacity qualification to establish an operational limit for
+the deployment; the default is not a production capacity claim.
