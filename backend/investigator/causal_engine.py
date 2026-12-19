@@ -494,18 +494,23 @@ def analyze_operational_evidence(
             valid_records.append(rec)
 
     abstention_reasons: list[str] = []
+    primary_kinds = {"service_health", "timeseries_metrics", "postgresql_observation"}
+    fresh_pairs = {(r.target_service, r.source_kind) for r in valid_records}
+    missing_primary = any(
+        kind in primary_kinds and (service, kind) not in fresh_pairs
+        for service, kind in missing_records
+    )
     if corrupted_ids:
         abstention_reasons.append("CORRUPTED_EVIDENCE_DIGEST")
     if stale_ids and not valid_records:
         abstention_reasons.append("ALL_EVIDENCE_STALE")
     elif stale_ids:
         # Stale records on a primary health/metric signal force fail-closed uncertainty if no fresh replacement exists.
-        fresh_pairs = {(r.target_service, r.source_kind) for r in valid_records}
         unreplaced_stale = [
             r for r in records
             if r.evidence_id in stale_ids and (r.target_service, r.source_kind) not in fresh_pairs
         ]
-        if any(r.source_kind in {"service_health", "timeseries_metrics", "postgresql_observation"} for r in unreplaced_stale):
+        if any(r.source_kind in primary_kinds for r in unreplaced_stale):
             abstention_reasons.append("STALE_PRIMARY_TELEMETRY")
 
     # Build validated directed dependency edges from dependency & trace records.
@@ -835,7 +840,11 @@ def analyze_operational_evidence(
                 ))
         recommendations = tuple(recs)
     elif not any_degraded and any(sig["healthy_ids"] for sig in signals.values()) and not unavailable_records:
-        decision = "NO_FAULT_CONFIRMED"
+        if missing_primary:
+            decision = "ABSTAIN"
+            abstention_reasons.append("MISSING_PRIMARY_TELEMETRY")
+        else:
+            decision = "NO_FAULT_CONFIRMED"
         root_out = ()
         recommendations = ()
     else:
