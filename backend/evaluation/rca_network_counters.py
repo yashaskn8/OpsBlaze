@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import csv
 import io
-import math
 import re
+from decimal import Decimal, InvalidOperation
+from itertools import pairwise
 
 from backend.evaluation.telemetry_benchmark import MAX_SAMPLES
 
@@ -15,14 +16,22 @@ COUNTER = re.compile(
 DIRECTIONS = {"receive", "transmit"}
 MAX_COUNTER = 2 ** 53
 MAX_COLUMNS = 4096
+DECIMAL_COUNTER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
 
 
 def _integer(cell):
-    try:
-        number = float(cell)
-    except (ValueError, TypeError, OverflowError):
+    # Check integrality in the CSV's decimal representation, before rounding.
+    token = cell.strip()
+    if len(token) > 64 or DECIMAL_COUNTER.fullmatch(token) is None:
         return None
-    return int(number) if math.isfinite(number) and number.is_integer() and 0 <= number < MAX_COUNTER else None
+    try:
+        number = Decimal(token)
+        if 0 <= number < MAX_COUNTER and number == number.to_integral_value():
+            return int(number)
+    except InvalidOperation:
+        # Even a short exponent lexeme can exceed the Decimal exponent range.
+        return None
+    return None
 
 
 def project_counters(raw, services, start, end):
@@ -91,7 +100,7 @@ def network_evidence(view, services, *, onset, start, end):
             raise ValueError("invalid packet-counter sample")
         pre_drops = pre_traffic = post_drops = post_traffic = post_increases = 0
         intervals_pre = intervals_post = 0
-        for (left_t, left_packets, left_drops), (right_t, right_packets, right_drops) in zip(rows, rows[1:]):
+        for (left_t, left_packets, left_drops), (right_t, right_packets, right_drops) in pairwise(rows):
             elapsed = right_t - left_t
             if elapsed <= 0:
                 raise ValueError("non-increasing counter times")
