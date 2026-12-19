@@ -71,3 +71,11 @@ snapshot identifies the edge, its key identifies exactly one edge, and its
 integer error count is positive and no greater than its call count. Invalid
 statistics do not erase a valid topology edge or independent health evidence.
 Topology does not establish confirmed downstream impact or authorize recovery.
+
+The investigation workbench can list potential dependents of a recommended
+target. It uses the latest assessment step's fresh dependency registry receipt
+only when it matches the current target configuration. The API includes the
+receipt ID and independently verified health observation IDs where available.
+The operator view keeps healthy, degraded, unreachable, and unverified
+dependents distinct. It does not predict failure propagation, confirm that
+observed degradation was caused by the target, or authorize any action.

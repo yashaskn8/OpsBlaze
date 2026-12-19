@@ -70,6 +70,9 @@ def _start_mock_service(state: dict) -> tuple[ThreadingHTTPServer, int]:
                     return
                 self._send(200, {"status": "ok", "healthy": True})
                 return
+            if self.path == "/health/storefront":
+                self._send(200, {"status": "ok", "healthy": True})
+                return
             if self.path == "/health/payments":
                 if not state.get("payments_up", True):
                     self.connection.close()
@@ -109,19 +112,22 @@ def _start_mock_service(state: dict) -> tuple[ThreadingHTTPServer, int]:
     return srv, port
 
 
-def _write_registry(tmp_path: Path, tenant_id: str, target_id: str, port: int) -> Path:
+def _write_registry(tmp_path: Path, tenant_id: str, target_id: str, port: int, *, impact=False) -> Path:
     reg = tmp_path / "ops-targets.json"
     reg.write_text(json.dumps({
         "targets": [{
             "tenant_id": tenant_id,
             "target_id": target_id,
             "service_archetype": "edge-gateway",
-            "services": ["orders"],
+            "services": ["orders", "reports"] if impact else ["orders"],
             "health_endpoints": {
                 "gateway": f"http://127.0.0.1:{port}/health/gateway",
                 "payments": f"http://127.0.0.1:{port}/health/payments",
+                **({"storefront": f"http://127.0.0.1:{port}/health/storefront"} if impact else {}),
             },
-            "dependencies": [["gateway", "payments"]],
+            "dependencies": [["gateway", "payments"]] + (
+                [["reports", "gateway"], ["storefront", "payments"]] if impact else []
+            ),
             "config_endpoint": f"http://127.0.0.1:{port}/config",
             "logs_endpoint": f"http://127.0.0.1:{port}/logs",
         }],
@@ -211,7 +217,7 @@ async def test_governed_causal_runtime_persists_hypotheses_recommendations_and_r
 ):
     state = {"payments_up": False, "config_mismatch": False}
     srv, port = _start_mock_service(state)
-    reg = _write_registry(tmp_path, "t-ops", "orders-stack", port)
+    reg = _write_registry(tmp_path, "t-ops", "orders-stack", port, impact=True)
     monkeypatch.setenv("OPSBLAZE_OPERATIONAL_TARGETS_FILE", str(reg))
     clear_operational_target_cache()
     try:
@@ -278,6 +284,27 @@ async def test_governed_causal_runtime_persists_hypotheses_recommendations_and_r
         assert r_ok.status_code == 200
         assert r_ok.json()["recommendations"][0]["target_service"] == "payments"
         assert r_cross.status_code == 404
+        report = r_ok.json()
+        impact = report["dependency_impact"]
+        assert len(impact) == 1 and impact[0]["target_service"] == "payments"
+        assert {row["service"]: row["health"] for row in impact[0]["dependents"]} == {
+            "gateway": "DEGRADED", "reports": "UNVERIFIED", "storefront": "HEALTHY",
+        }
+        evidence = {row["id"]: row for row in report["steps"][-1]["evidence"]}
+        assert evidence[impact[0]["dependency_evidence_id"]]["source"] == "ops.dependencies"
+        for row in impact[0]["dependents"]:
+            if row["health"] == "UNVERIFIED":
+                assert row["health_evidence_id"] is None
+            else:
+                assert evidence[row["health_evidence_id"]]["source"] == "ops.health"
+
+        revised = json.loads(reg.read_text())
+        revised["targets"][0]["dependencies"] = [["gateway", "payments"]]
+        reg.write_text(json.dumps(revised), encoding="utf-8")
+        clear_operational_target_cache()
+        async with sessions_fixture() as session:
+            current = await read_investigation(session, "t-ops", inc.id, 3)
+            assert current["dependency_impact"] == []
     finally:
         srv.shutdown()
         clear_operational_target_cache()
