@@ -480,3 +480,18 @@ def test_trace_latency_requires_same_operation_and_completed_observations(scenar
     ranks, meta = rank_case(task, metrics, {**policy, "trace_latency": True}, traces_raw=raw)
     assert ranks[0] == winner
     assert meta["trace_request_edges"] == comparable
+
+
+def test_persistence_mask_prevents_isolated_spikes_from_inflating_weak_run():
+    task = {"candidate_indicators": ["weak_latency", "steady_latency"], "inject_time": 10,
+            "standard_window": {"start": 0, "end": 49}}
+    lines = ["time,weak_latency,steady_latency"]
+    for t in range(50):
+        weak = 12 if 10 <= t < 15 else (10_000 if t >= 16 and t % 2 == 0 else 10)
+        steady = 15 if t >= 10 else 10
+        lines.append(f"{t},{weak},{steady}")
+    metrics = ("\n".join(lines) + "\n").encode()
+    policy = {**POLICY, "persistence": 5, "strategy": "sustained_shift", "window_mode": "standard",
+              "respect_sample_gaps": True}
+    assert rank_case(task, metrics, policy)[0][0] == "weak_latency"
+    assert rank_case(task, metrics, {**policy, "persistence_mask": True})[0][0] == "steady_latency"
