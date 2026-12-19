@@ -125,8 +125,7 @@ def extract_service_dependencies_from_traces(
 
 def trace_request_summary(raw, services, *, request_window, max_rows=200000):
     """Compare failure fractions on the same validated caller/callee edge."""
-    reader = csv.reader(io.StringIO(raw.decode("utf-8-sig", errors="replace")))
-    _, edges, covered, support = _read_request_rows(reader, services, request_window, max_rows)
+    _, edges, covered, support = _read_request_bytes(raw, services, request_window, max_rows)
     return edges, covered, support
 
 
@@ -250,6 +249,15 @@ def _read_request_rows(reader, services, request_window, max_rows, diagnostics=N
             blank_status_spans=blank_count, unsupported_status_spans=unsupported_count,
         )
     return "complete", [list(edge) for edge in sorted(edges)], covered, support
+
+
+def _read_request_bytes(raw, services, window, max_rows, diagnostics=None, *, latency=False):
+    """Apply the same CSV validation to complete in-memory and file exports."""
+    try:
+        reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
+        return _read_request_rows(reader, services, window, max_rows, diagnostics, latency=latency)
+    except (UnicodeError, csv.Error):
+        return "invalid_csv", [], 0, set()
 
 
 def _read_full_request_trace(path, services, window, diagnostics, *, latency=False):
@@ -493,9 +501,8 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
         elif traces_raw is not None:
             request_state = "over_budget"
             if trace_complete:
-                reader = csv.reader(io.StringIO(traces_raw.decode("utf-8-sig", errors="replace")))
-                request_state, _, request_edges, request_support = _read_request_rows(
-                    reader, candidate_services, request_window, MAX_REQUEST_TRACE_ROWS, request_diagnostics,
+                request_state, _, request_edges, request_support = _read_request_bytes(
+                    traces_raw, candidate_services, request_window, MAX_REQUEST_TRACE_ROWS, request_diagnostics,
                     latency=latency,
                 )
         for name, (score, first) in scores.items():

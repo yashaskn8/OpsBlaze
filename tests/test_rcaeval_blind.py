@@ -463,6 +463,8 @@ def test_request_evidence_does_not_guess_unknown_status(unknown):
     ("operation_mix", 0, "cache_latency"),
     ("singleton_spike", 1, "cache_latency"),
     ("outside_window", 0, "cache_latency"),
+    ("truncated_quote", 0, "cache_latency"),
+    ("invalid_utf8", 0, "cache_latency"),
 ])
 def test_trace_latency_requires_same_operation_and_completed_observations(scenario, comparable, winner):
     task = {"candidate_indicators": ["orders_latency", "cache_latency"],
@@ -477,14 +479,23 @@ def test_trace_latency_requires_same_operation_and_completed_observations(scenar
         duration = 10_000 if i < 12 else {
             "persistent_shift": 30_000, "operation_mix": 30_000,
             "singleton_spike": 90_000 if i == 12 else 10_000,
-            "outside_window": 24_000_000,
+            "outside_window": 24_000_000, "truncated_quote": 30_000, "invalid_utf8": 30_000,
         }[scenario]
         rows.extend([f"{i},t{i},p,frontend,,1,root", f"{i},t{i},c,orders,p,{duration},{operation}"])
     raw = ("\n".join(rows) + "\n").encode()
     policy = {**POLICY, "strategy": "dependency_sustained_shift", "window_mode": "standard"}
     assert rank_case(task, metrics, policy, traces_raw=raw)[0][0] == "cache_latency"
+    invalid_tail = {
+        "truncated_quote": b'55,last,p,frontend,,1,"unfinished',
+        "invalid_utf8": b"55,last,p,frontend,,1,\xff\n",
+    }.get(scenario)
+    if invalid_tail:
+        raw += invalid_tail
     ranks, meta = rank_case(task, metrics, {**policy, "trace_latency": True}, traces_raw=raw)
     assert ranks[0] == winner
+    if invalid_tail:
+        assert meta["trace_request_input_state"] == "invalid_csv"
+        assert meta["trace_request_supported_services"] == 0
     assert meta["trace_request_edges"] == comparable
 
 
