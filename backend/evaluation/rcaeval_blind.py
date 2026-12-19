@@ -146,7 +146,12 @@ def _request_failed(raw_status: str) -> bool | None:
 def _read_request_rows(reader, services, request_window, max_rows, diagnostics=None, *, latency=False):
     header = next(reader, [])
     base_fields = ("traceID", "spanID", "serviceName", "parentSpanID")
-    signal_fields = ("duration", "operationName") if latency else ("statusCode",)
+    # Without an operation column, older exports only support edge-level
+    # comparison. When supplied, do not mix distinct request populations.
+    by_operation = latency or "operationName" in header
+    signal_fields = ("duration" if latency else "statusCode",)
+    if by_operation:
+        signal_fields += ("operationName",)
     clock = next((name for name in REQUEST_CLOCKS if name in header), None)
     if not services or clock is None or any(header.count(field) != 1 for field in (*base_fields, clock, *signal_fields)):
         return "unsupported_schema", [], 0, set()
@@ -213,21 +218,23 @@ def _read_request_rows(reader, services, request_window, max_rows, diagnostics=N
         status_count += failed is not None
         blank_count += not raw_signal
         unsupported_count += bool(raw_signal) and failed is None
-        if failed is None or not in_window:
+        if failed is None or not in_window or (by_operation and not operation[0]):
             continue
         usable_count += 1
-        counts = totals[edge][stamp >= onset]
+        operation_name = operation[0] if by_operation else None
+        counts = totals[(*edge, operation_name)][stamp >= onset]
         counts[0] += 1
         counts[1] += failed
-    covered = 0
+    covered_failure_edges = set()
     support = set()
-    for (_, callee), ((pre_n, pre_failed), (post_n, post_failed)) in totals.items():
+    for (caller, callee, _), ((pre_n, pre_failed), (post_n, post_failed)) in totals.items():
         if min(pre_n, post_n) < 10:
             continue
-        covered += 1
+        covered_failure_edges.add((caller, callee))
         before, after = pre_failed / pre_n, post_failed / post_n
         if post_failed >= 3 and after >= 2 * before and after - before >= 0.15:
             support.add(callee)
+    covered = len(covered_failure_edges)
     for (_, callee, _), (pre, post) in durations.items():
         if min(len(pre), len(post)) < 10:
             continue
@@ -336,7 +343,10 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
             if not all(finite(value) for value in values):
                 missing += 1
                 continue
-            scores.update(temporal_scores({name: values}, onset=window, **temporal_policy))
+            try:
+                scores.update(temporal_scores({name: values}, onset=window, **temporal_policy))
+            except MetricScoreOverflow:
+                missing += 1
         ranks = sorted(scores, key=lambda name: (-scores[name][0], scores[name][1], name))
         return ranks, {"unusable_indicators": missing, "candidate_indicators": len(indicators)}
 

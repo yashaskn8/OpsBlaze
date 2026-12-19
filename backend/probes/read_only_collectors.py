@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import asyncio
+import math
 from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.evaluation.telemetry_benchmark import sustained_shift_indicator_score
+from backend.evaluation.telemetry_benchmark import MetricScoreOverflow, sustained_shift_indicator_score
 from backend.investigator.evidence_model import (
     DEFAULT_FRESHNESS_SECONDS,
     OperationalEvidenceRecord,
@@ -284,15 +285,20 @@ def collect_metrics_evidence(
     scored: dict[str, dict[str, Any]] = {}
     max_score = 0.0
     anomaly_score = 2.5
+    out_of_range = 0
     earliest_onset: int | None = None
     for ind_name, (pre, post) in sorted(indicators.items()):
         if len(pre) < 3 or len(post) < 1:
             continue
         persistence = min(5, len(post))
-        score, first_idx = sustained_shift_indicator_score(
-            pre, post, persistence=persistence, threshold=3.5,
-            relative_floor=0.05, floor=1e-6, early_weight=0.80, early_horizon=30,
-        )
+        try:
+            score, first_idx = sustained_shift_indicator_score(
+                pre, post, persistence=persistence, threshold=3.5,
+                relative_floor=0.05, floor=1e-6, early_weight=0.80, early_horizon=30,
+            )
+        except MetricScoreOverflow:
+            out_of_range += 1
+            continue
         # The scorer returns the number of possible windows when none qualify.
         # Such a series can have a large aggregate shift without an observed onset.
         offset = first_idx if score >= anomaly_score and 0 <= first_idx <= len(post) - persistence else None
@@ -300,6 +306,32 @@ def collect_metrics_evidence(
         max_score = max(max_score, score)
         if offset is not None and (earliest_onset is None or offset < earliest_onset):
             earliest_onset = offset
+    if out_of_range and max_score < anomaly_score:
+        # An unscorable series is neither normal nor negative evidence. Retain
+        # usable scores for inspection but do not clear an incomplete probe.
+        return build_evidence_record(
+            source_kind="timeseries_metrics",
+            target_service=service,
+            source_id=source_id,
+            observed_at=observed,
+            freshness_window_seconds=freshness_window_seconds,
+            availability="UNAVAILABLE",
+            payload={
+                "reason": "METRIC_SCORE_OUT_OF_RANGE",
+                "indicator_scores": scored,
+                "out_of_range_indicator_count": out_of_range,
+            },
+        )
+    if not scored:
+        return build_evidence_record(
+            source_kind="timeseries_metrics",
+            target_service=service,
+            source_id=source_id,
+            observed_at=observed,
+            freshness_window_seconds=freshness_window_seconds,
+            availability="MISSING",
+            payload={"reason": "NO_SCORABLE_METRIC_SERIES"},
+        )
     return build_evidence_record(
         source_kind="timeseries_metrics",
         target_service=service,
@@ -311,6 +343,7 @@ def collect_metrics_evidence(
             "max_shift_score": round(max_score, 4),
             "earliest_onset_offset": earliest_onset,
             "anomalous": max_score >= anomaly_score,
+            **({"out_of_range_indicator_count": out_of_range} if out_of_range else {}),
         },
     )
 
@@ -328,18 +361,30 @@ def collect_trace_evidence(
     edge_stats: dict[str, dict[str, Any]] = {}
     edges: set[tuple[str, str]] = set()
     for span in spans[:2000]:
-        caller = str(span.get("caller", "")).strip()
-        callee = str(span.get("callee", "")).strip()
+        caller, callee = span.get("caller"), span.get("callee")
+        if not isinstance(caller, str) or not isinstance(callee, str):
+            continue
+        caller, callee = caller.strip(), callee.strip()
         if not caller or not callee or caller == callee:
             continue
         edges.add((caller, callee))
         key = f"{caller}->{callee}"
-        bucket = edge_stats.setdefault(key, {"calls": 0, "errors": 0, "max_latency_ms": 0.0})
+        bucket = edge_stats.setdefault(key, {"calls": 0, "errors": 0, "max_latency_ms": None})
         bucket["calls"] += 1
-        if span.get("error"):
+        # Only an explicitly observed boolean failure can corroborate a cause.
+        if span.get("error") is True:
             bucket["errors"] += 1
-        lat = float(span.get("latency_ms", 0.0))
-        if lat > bucket["max_latency_ms"]:
+        # Missing duration does not invalidate an observed call or failure.
+        raw_latency = span.get("latency_ms")
+        if raw_latency is None or isinstance(raw_latency, bool):
+            continue
+        try:
+            lat = float(raw_latency)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if math.isfinite(lat) and lat >= 0 and (
+            bucket["max_latency_ms"] is None or lat > bucket["max_latency_ms"]
+        ):
             bucket["max_latency_ms"] = round(lat, 2)
     return build_evidence_record(
         source_kind="distributed_traces",

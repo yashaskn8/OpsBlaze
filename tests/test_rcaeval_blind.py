@@ -584,3 +584,46 @@ def test_unusable_optional_traces_preserve_valid_metrics(tmp_path, mode, problem
     invalid_row = json.loads(rejected.read_text())
     assert invalid_row["ranks"] == []
     assert json.loads(invalid_row["reasoning"])["state"] == "UNUSABLE_CASE"
+
+
+@pytest.mark.parametrize("base", ["0", "-1e308"])
+def test_temporal_overflow_isolated_to_one_metric(base):
+    raw = b"time,api_latency-90,db_cpu,db_mem\n" + "".join(
+        f"{t},1,{5 if t >= 3 else 1},{'1e308' if t >= 3 else base}\n" for t in range(6)
+    ).encode()
+    assert rank_case(TASK, raw, POLICY) == (
+        ["db_cpu"], {"unusable_indicators": 1, "candidate_indicators": 3},
+    )
+
+
+def test_temporal_relative_floor_avoids_irrelevant_peak_baseline_overflow():
+    raw = b"time,api_latency-90,db_cpu,db_mem\n" + "".join(
+        f"{t},1,{5 if t >= 3 else 1},{'1e308' if t >= 3 else '1e307'}\n" for t in range(6)
+    ).encode()
+    assert rank_case(TASK, raw, POLICY) == (
+        ["db_mem", "db_cpu"], {"unusable_indicators": 0, "candidate_indicators": 3},
+    )
+
+
+@pytest.mark.parametrize(("post_operation", "expected", "comparable"), [
+    ("checkout", "orders_latency", 1),
+    ("refund", "cache_latency", 0),
+    ("", "cache_latency", 0),
+])
+def test_request_failure_evidence_compares_like_operations(post_operation, expected, comparable):
+    task = {"candidate_indicators": ["orders_latency", "cache_latency"],
+            "candidate_services": ["frontend", "orders", "cache"],
+            "inject_time": 12, "standard_window": {"start": 0, "end": 23}}
+    metrics = ("time,orders_latency,cache_latency\n" + "".join(
+        f"{i},{150 if i >= 12 else 100},{154 if i >= 12 else 100}\n" for i in range(24)
+    )).encode()
+    rows = ["time,traceID,spanID,serviceName,parentSpanID,statusCode,operationName"]
+    for i in range(24):
+        status, operation = ("0", "checkout") if i < 12 else ("14", post_operation)
+        rows.extend([f"{i},t{i},p,frontend,,0,root", f"{i},t{i},c,orders,p,{status},{operation}"])
+    raw = ("\n".join(rows) + "\n").encode()
+    policy = {**POLICY, "strategy": "dependency_sustained_shift", "window_mode": "standard"}
+    assert rank_case(task, metrics, policy, traces_raw=raw)[0][0] == "cache_latency"
+    ranks, evidence = rank_case(task, metrics, {**policy, "trace_failures": True}, traces_raw=raw)
+    assert ranks[0] == expected
+    assert evidence["trace_request_edges"] == comparable
