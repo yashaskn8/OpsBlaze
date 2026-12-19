@@ -426,3 +426,119 @@ def test_overlapping_trace_snapshots_do_not_change_root_order_when_reordered():
     assert left.root_causes[0]["ordinal_score"] == expected.root_causes[0]["ordinal_score"]
     snapshots = {orders_large.evidence_id, orders_tied.evidence_id}
     assert len(snapshots.intersection(left.root_causes[0]["supporting_evidence_ids"])) == 1
+
+
+def test_metric_collector_distinguishes_no_measurement_from_measured_normal():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    healthy_gateway = build_evidence_record(
+        source_kind="service_health", target_service="gateway", source_id="h-gateway",
+        observed_at=now, payload={"status_code": 200, "healthy": True},
+    )
+    for data in ({}, {"latency": ([10.0, 10.0], [10.0])}, {"latency": ([10.0] * 5, [])}):
+        empty = collect_metrics_evidence("orders", data, observed_at=now)
+        report = analyze_operational_evidence([healthy_gateway, empty], now=now)
+        assert report.decision == "ABSTAIN"
+        assert "MISSING_PRIMARY_TELEMETRY" in report.abstention_reasons
+        assert empty.availability == "MISSING"
+        assert "anomalous" not in empty.payload
+
+    measured = collect_metrics_evidence("orders", {
+        "latency": ([10.0] * 5, [10.0] * 5),
+        "insufficient": ([10.0], []),
+    }, observed_at=now)
+    assert measured.availability == "OBSERVED"
+    assert measured.payload["anomalous"] is False
+    assert set(measured.payload["indicator_scores"]) == {"latency"}
+    assert analyze_operational_evidence([healthy_gateway, measured], now=now).decision == "NO_FAULT_CONFIRMED"
+
+
+def test_runtime_metric_overflow_preserves_valid_anomalous_evidence():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    overflow = ([-1e308] * 5, [1e308] * 5)
+    latency = ([10.0] * 5, [50.0] * 5)
+    expected = collect_metrics_evidence("orders", {"latency": latency}, observed_at=now)
+    result = collect_metrics_evidence("orders", {"big_counter": overflow, "latency": latency}, observed_at=now)
+    assert result.availability == "OBSERVED"
+    assert result.payload["indicator_scores"] == expected.payload["indicator_scores"]
+    assert result.payload["anomalous"] is True
+    assert result.payload["out_of_range_indicator_count"] == 1
+
+
+def test_runtime_metric_overflow_cannot_clear_incident_using_partial_normal_data():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    healthy = build_evidence_record(
+        source_kind="service_health", target_service="orders", source_id="h-orders",
+        observed_at=now, payload={"status_code": 200, "healthy": True},
+    )
+    overflow = ([-1e308] * 5, [1e308] * 5)
+    for data in ({"big_counter": overflow}, {"big_counter": overflow, "latency": ([10.0] * 5, [10.0] * 5)}):
+        result = collect_metrics_evidence("orders", data, observed_at=now)
+        assert result.availability == "UNAVAILABLE"
+        assert result.payload["out_of_range_indicator_count"] == 1
+        assert "anomalous" not in result.payload
+        report = analyze_operational_evidence([healthy, result], now=now)
+        assert report.decision == "ABSTAIN"
+
+
+def test_trace_collector_does_not_turn_ambiguous_flags_into_positive_error_evidence():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    health = [
+        build_evidence_record(
+            source_kind="service_health", target_service=service, source_id=f"h-{service}",
+            observed_at=now, payload={"status_code": 500, "healthy": False},
+        )
+        for service in ("orders", "payments")
+    ]
+    traces = collect_trace_evidence(
+        "gateway",
+        [
+            {"caller": "gateway", "callee": "orders", "error": flag}
+            for flag in ("false", "unknown", "true", 1, False, None)
+        ] + [{"caller": "gateway", "callee": "payments", "error": True}],
+        observed_at=now,
+    )
+    report = analyze_operational_evidence([*health, traces], now=now)
+    assert report.root_causes[0]["service"] == "payments"
+    assert traces.evidence_id in report.root_causes[0]["supporting_evidence_ids"]
+    assert traces.evidence_id not in report.root_causes[1]["supporting_evidence_ids"]
+    assert traces.payload["edge_stats"]["gateway->orders"]["errors"] == 0
+    assert traces.payload["edge_stats"]["gateway->orders"]["calls"] == 6
+
+
+def test_trace_collector_retains_failure_evidence_with_unavailable_latency():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    for unavailable in (None, "", "n/a", float("inf"), float("nan"), -2, True):
+        result = collect_trace_evidence(
+            "gateway",
+            [
+                {"caller": "gateway", "callee": "orders", "error": True, "latency_ms": unavailable},
+                {"caller": "gateway", "callee": "orders", "latency_ms": 0},
+                {"caller": "gateway", "callee": "orders", "latency_ms": "5.25"},
+                {"caller": "gateway", "callee": "payments", "error": True, "latency_ms": unavailable},
+            ],
+            observed_at=now,
+        )
+        assert result.verify_integrity()
+        assert result.payload["edge_stats"] == {
+            "gateway->orders": {"calls": 3, "errors": 1, "max_latency_ms": 5.25},
+            "gateway->payments": {"calls": 1, "errors": 1, "max_latency_ms": None},
+        }
+
+
+def test_runtime_trace_requires_named_service_endpoints():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    traces = collect_trace_evidence(
+        "gateway",
+        [
+            {"caller": None, "callee": "orders", "error": True},
+            {"caller": "gateway", "callee": 23, "error": True},
+            {"caller": False, "callee": "payments", "error": True},
+            {"caller": "gateway", "callee": " ", "error": True},
+            {"caller": " gateway ", "callee": "orders", "error": True, "latency_ms": 3},
+        ],
+        observed_at=now,
+    )
+    assert traces.payload["edges"] == [["gateway", "orders"]]
+    assert traces.payload["edge_stats"] == {
+        "gateway->orders": {"calls": 1, "errors": 1, "max_latency_ms": 3.0},
+    }

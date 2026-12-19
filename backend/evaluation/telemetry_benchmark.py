@@ -60,19 +60,24 @@ def anomaly_metrics(values, labels, *, window=60, threshold=6.0, floor=1e-6):
             "f1": 2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None}
 
 
-def service_scores(series, *, onset, window=60, horizon=30, floor=1e-6):
-    """Rank by maximum fixed-pre-onset robust deviation; association, not causality."""
+def _validate_ranking_series(series, *, onset, window, horizon, floor):
     if (not isinstance(series, dict) or not 1 <= len(series) <= MAX_SERVICES
             or type(onset) is not int or type(window) is not int or not 3 <= window <= 256
             or not window <= onset <= MAX_SAMPLES or type(horizon) is not int or not 1 <= horizon <= 256
             or not finite(floor) or floor <= 0):
         raise ValueError("invalid ranking configuration")
-    scores = {}
     for name, values in series.items():
         if (not isinstance(name, str) or not 1 <= len(name) <= 128 or not name.isprintable()
                 or not isinstance(values, list) or not onset + horizon <= len(values) <= MAX_SAMPLES
                 or any(not finite(v) for v in values)):
             raise ValueError("invalid candidate series")
+
+
+def service_scores(series, *, onset, window=60, horizon=30, floor=1e-6):
+    """Rank by maximum fixed-pre-onset robust deviation; association, not causality."""
+    _validate_ranking_series(series, onset=onset, window=window, horizon=horizon, floor=floor)
+    scores = {}
+    for name, values in series.items():
         baseline = values[onset - window:onset]
         center = median(baseline)
         scale = max(1.4826 * median(abs(v - center) for v in baseline), floor)
@@ -129,7 +134,7 @@ def temporal_scores(series, *, onset, persistence, threshold, relative_floor,
     These experimental parameters must be frozen before scoring. Earlier
     sustained changes receive a bounded preference within the same horizon.
     """
-    service_scores(series, onset=onset, window=window, horizon=horizon, floor=floor)
+    _validate_ranking_series(series, onset=onset, window=window, horizon=horizon, floor=floor)
     if (type(persistence) is not int or not 1 <= persistence <= horizon
             or not finite(threshold) or threshold <= 0
             or not finite(relative_floor) or not 0 <= relative_floor <= 1):
@@ -142,9 +147,11 @@ def temporal_scores(series, *, onset, persistence, threshold, relative_floor,
         center = median(baseline)
         scale = max(1.4826 * median(abs(v - center) for v in baseline),
                     relative_floor * median(abs(v) for v in baseline), floor)
+        if not finite(center) or not finite(scale):
+            raise MetricScoreOverflow("nonfinite temporal baseline")
         deviations = [abs(v - center) / scale for v in values[onset:onset + horizon]]
         if any(not finite(value) for value in deviations):
-            raise ValueError("nonfinite temporal score")
+            raise MetricScoreOverflow("nonfinite temporal score")
         sustained = [(i, min(deviations[i:i + persistence]))
                      for i in range(horizon - persistence + 1)
                      if min(deviations[i:i + persistence]) >= threshold]
