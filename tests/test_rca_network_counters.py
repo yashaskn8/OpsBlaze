@@ -80,3 +80,20 @@ def test_counter_sidecar_is_fingerprinted_in_both_arms(tmp_path):
         assert evidence["network_counters_sha256"] == hashlib.sha256(view).hexdigest()
         assert row["ranks"] == ["shop_latency"]
         assert evidence.get("counter_supported_services") == (1 if enabled else None)
+
+
+def test_projection_requires_exact_integer_counters_and_timestamps():
+    raw = (
+        b"time,shop_network_receive_packets_total,shop_network_receive_packets_dropped_total\n"
+        b"120.00000000000000000001,900,3\n"
+        b"121,4503599627370495.9,3\n"
+        b"122,900,2.9999999999999999\n"
+        b"123.0,9.01e2,3.0\n"
+        b"124,9_000,4\n"
+        b"125,9e999999999999999999999,4\n"
+        b"126,9007199254740991,4\n"
+        b"127,9007199254740992,4\n"
+    )
+    assert project_counters(raw, ["shop"], 120, 140)["pairs"] == [
+        {"service": "shop", "direction": "receive", "samples": [[123, 901, 3], [126, 9007199254740991, 4]]}
+    ]
