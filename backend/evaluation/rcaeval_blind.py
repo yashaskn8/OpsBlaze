@@ -68,16 +68,38 @@ def metric_columns(header):
     return columns
 
 
+def _trace_prefix_rows(raw_traces):
+    # A byte limit can cut a service ID in half. Only pass fully terminated
+    # physical lines to the CSV parser; a quoted record can span several.
+    boundary = max(raw_traces.rfind(b"\n"), raw_traces.rfind(b"\r"))
+    stream = io.StringIO(raw_traces[:boundary + 1].decode("utf-8-sig", errors="replace"), newline="")
+    reached_end = False
+
+    def lines():
+        nonlocal reached_end
+        yield from stream
+        reached_end = True
+
+    try:
+        yield from csv.reader(lines(), strict=True)
+    except csv.Error:
+        if not reached_end:
+            raise
+        # The cut fell inside a quoted record. Earlier records were complete.
+
+
 def extract_service_dependencies_from_traces(
     raw_traces: bytes,
     candidate_services: list[str] | None = None,
     *,
     max_rows: int = 200000,
+    trace_complete: bool = True,
 ) -> list[list[str]]:
     """Extract unique directed [caller, dependency] service edges from traces.csv."""
     if not raw_traces:
         return []
-    reader = csv.reader(io.StringIO(raw_traces.decode("utf-8-sig", errors="replace")))
+    reader = (csv.reader(io.StringIO(raw_traces.decode("utf-8-sig", errors="replace")))
+              if trace_complete else _trace_prefix_rows(raw_traces))
     header = next(reader, None)
     if not header:
         return []
@@ -424,7 +446,9 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
     if strategy == "dependency_sustained_shift" and scores:
         cand_svcs = task.get("candidate_services")
         try:
-            edges = extract_service_dependencies_from_traces(traces_raw or b"", cand_svcs)
+            edges = extract_service_dependencies_from_traces(
+                traces_raw or b"", cand_svcs, trace_complete=trace_complete,
+            )
         except csv.Error:
             # A failed optional parse cannot corroborate any dependency.
             edges = []
