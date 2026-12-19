@@ -146,6 +146,18 @@ export function InvestigationPanel({ report, stale, submittedHandoff }: {
         </li>)}
       </ul>
     </section>}
+    {report.dependency_impact && report.dependency_impact.length > 0 && <section aria-label="Potential dependency impact" className="audit-item">
+      <h4>Potential dependency impact</h4>
+      <p className="muted">These services depend on a recommended target. Health is shown separately; a dependency does not prove an outage or its cause.</p>
+      {report.dependency_impact.map(group => <div key={group.target_service}>
+        <strong>If {group.target_service} is interrupted</strong>
+        <ul>
+          {group.dependents.map(dependent => <li key={dependent.service}>{dependent.service}: {dependent.health === "UNVERIFIED"
+            ? "no verified current health observation"
+            : `observed ${humanize(dependent.health)}`}</li>)}
+        </ul>
+      </div>)}
+    </section>}
     {report.steps.length === 0 && <p className="muted">No investigation steps recorded.</p>}
     {report.steps_truncated && <p className="muted">Showing the latest 20 steps.</p>}
     {report.steps.map(step => <InvestigationStep key={step.step_no} step={step} incidentId={report.incident.id} />)}

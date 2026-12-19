@@ -37,6 +37,7 @@ from backend.investigator.causal_engine import (
 from backend.investigator.evidence_model import (
     OperationalEvidenceRecord,
     build_evidence_record,
+    named_dependency_edges,
 )
 from backend.models import DecisionAssessment, Evidence, HypothesisStep, Incident, ProbeCall
 from backend.probes.gateway import ProbeDenied
@@ -358,6 +359,76 @@ def _evidence_rows_to_records(
                 },
             ))
     return records, corrupted_ids
+
+
+def project_operational_dependency_impact(
+    rows: list[Evidence], target: OperationalTargetConfig, targets: set[str], *, now: datetime,
+) -> list[dict[str, Any]]:
+    """Read-only dependent topology with separately observed health, not a causal claim."""
+    if not target.dependencies or not targets:
+        return []
+    current = [
+        row for row in rows
+        if row.source in {"ops.dependencies", "ops.health"}
+        and row.target_id == target.target_id and row.tenant_id == target.tenant_id
+    ]
+    records, corrupted = _evidence_rows_to_records(current, expected_revision=target.revision)
+    if corrupted:
+        return []
+
+    topologies = [
+        record for record in records
+        if record.source_id == "ops.dependencies" and record.source_kind == "service_dependencies"
+    ]
+    if not topologies:
+        return []
+    topology = max(topologies, key=lambda rec: (rec.observed_at, rec.ingested_at, rec.evidence_id))
+    edges = named_dependency_edges(topology.payload.get("edges"))
+    if topology.freshness(now) != "FRESH" or edges != set(target.dependencies):
+        return []
+
+    callers: dict[str, set[str]] = {}
+    for caller, dependency in edges:
+        callers.setdefault(dependency, set()).add(caller)
+
+    health: dict[str, list[OperationalEvidenceRecord]] = {}
+    for record in records:
+        if record.source_id == "ops.health" and record.source_kind == "service_health":
+            health.setdefault(record.target_service, []).append(record)
+
+    def dependent(service: str) -> dict[str, Any]:
+        observations = health.get(service, [])
+        result = {"service": service, "health": "UNVERIFIED", "health_evidence_id": None}
+        if not observations:
+            return result
+        timestamp = max(rec.observed_at for rec in observations)
+        latest = [rec for rec in observations if rec.observed_at == timestamp]
+        states = {
+            rec.payload.get("health_state") if rec.freshness(now) == "FRESH" else None
+            for rec in latest
+        }
+        if len(states) == 1 and next(iter(states)) in {"HEALTHY", "DEGRADED", "UNREACHABLE"}:
+            result["health"] = next(iter(states))
+            result["health_evidence_id"] = min(rec.evidence_id for rec in latest)
+        return result
+
+    out = []
+    for service in sorted(targets):
+        reachable = {service}
+        todo = [service]
+        while todo:
+            for caller in callers.get(todo.pop(), set()):
+                if caller not in reachable:
+                    reachable.add(caller)
+                    todo.append(caller)
+        reachable.remove(service)
+        if reachable:
+            out.append({
+                "target_service": service,
+                "dependency_evidence_id": topology.evidence_id,
+                "dependents": [dependent(caller) for caller in sorted(reachable)],
+            })
+    return out
 
 
 def _report_to_workbench_hypotheses(

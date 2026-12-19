@@ -2,15 +2,19 @@
 
 import hashlib
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
 
 from backend.investigator.causal_engine import analyze_operational_evidence
-from backend.investigator.runtime_causal import _evidence_rows_to_records
+from backend.investigator.runtime_causal import (
+    _evidence_rows_to_records,
+    project_operational_dependency_impact,
+)
 from backend.models import Evidence
-from backend.probes.operational_gateway import OPS_SOURCE_VERSION, _target_hash
+from backend.probes.operational_gateway import OPS_SOURCE_VERSION, _build_excerpt, _target_hash
+from backend.probes.operational_targets import OperationalTargetConfig
 
 NOW = datetime(2026, 12, 19, 12, tzinfo=UTC)
 REV = "5d508cb14f99"
@@ -82,3 +86,46 @@ def test_historical_record_is_still_readable_without_claiming_current_scope():
     assert len(observations) == 1
     assert observations[0].evidence_id == str(row.id)
     assert not rejected
+
+def test_dependency_impact_keeps_cycles_bounded_and_health_uncertain():
+    target = OperationalTargetConfig(
+        tenant_id="fixture", target_id="checkout", service_archetype="edge-gateway",
+        health_endpoints={}, dependencies=(("reports", "checkout"), ("checkout", "reports"),
+                                            ("portal", "checkout"), ("stale", "checkout")), revision=REV,
+    )
+    topology = record()
+    topology.source = "ops.dependencies"
+    topology.redacted_excerpt, ok = _build_excerpt(
+        {"kind": "service_dependencies", "edges": [list(edge) for edge in target.dependencies]},
+        catalog_id=topology.source, target_id=target.target_id, revision=REV,
+        observed=NOW, collected=NOW, max_bytes=2000,
+    )
+    assert ok
+    topology.sha256 = hashlib.sha256(topology.redacted_excerpt.encode()).hexdigest()
+
+    def health(service, observed, status):
+        row = record()
+        row.observed_at = observed
+        row.redacted_excerpt, ok = _build_excerpt(
+            {"kind": "service_health", "services": {service: {"s": status}}},
+            catalog_id=row.source, target_id=target.target_id, revision=REV,
+            observed=observed, collected=NOW, max_bytes=2000,
+        )
+        assert ok
+        row.sha256 = hashlib.sha256(row.redacted_excerpt.encode()).hexdigest()
+        return row
+
+    rows = [
+        topology, health("reports", NOW, "H"), health("reports", NOW, "D"),
+        health("portal", NOW, "X"), health("stale", NOW - timedelta(minutes=10), "D"),
+    ]
+    result = project_operational_dependency_impact(rows, target, {"checkout"}, now=NOW)
+    assert result == [{
+        "target_service": "checkout", "dependency_evidence_id": str(topology.id),
+        "dependents": [
+            {"service": "portal", "health": "UNREACHABLE", "health_evidence_id": str(rows[3].id)},
+            {"service": "reports", "health": "UNVERIFIED", "health_evidence_id": None},
+            {"service": "stale", "health": "UNVERIFIED", "health_evidence_id": None},
+        ],
+    }]
+    assert project_operational_dependency_impact(rows, target, {"checkout"}, now=NOW + timedelta(minutes=6)) == []

@@ -1,5 +1,6 @@
 """P1 bounded operator view over authoritative incident records."""
 
+from datetime import UTC, datetime
 from uuid import UUID
 
 from sqlalchemy import select, text
@@ -7,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.evidence_reporting import record_evidence_access
 from backend.handoff import DEFAULT_HANDOFF_STEPS
+from backend.investigator.runtime_causal import project_operational_dependency_impact
 from backend.lineage_refs import (
     MAX_EVIDENCE_REFS,
     bounded_evidence_refs,
@@ -22,6 +24,7 @@ from backend.models import (
 from backend.outcomes import recorded_recovery_timing
 from backend.probes.gateway import evidence_display
 from backend.probes.operational_gateway import project_runtime_source_location
+from backend.probes.operational_targets import get_operational_target
 from backend.schemas import IncidentView
 from backend.services import find_incident
 
@@ -173,6 +176,8 @@ async def read_investigation(
         .order_by(DecisionAssessment.step_no.desc()).limit(1))).one_or_none()
     allow_recommendations = assessment is not None and assessment.reason == "READ_ONLY_RECOMMENDATION"
     recommendations: list[dict] = []
+    dependency_impact: list[dict] = []
+    stored_by_id = {row.id: row for row in evidence_rows}
     for row, step in zip(visible_rows, steps, strict=True):
         refs = step.pop("evidence_ids")
         scoped = {item: evidence[item] for item in refs if item in evidence}
@@ -183,6 +188,13 @@ async def read_investigation(
             step_recs = _project_recommendations(row.competing_hypotheses, set(scoped) & valid_evidence_ids)
             if step_recs:
                 recommendations = step_recs
+                if assessment is not None and row.step_no == assessment.step_no:
+                    target = get_operational_target(tenant_id, incident.target_id)
+                    if target is not None:
+                        dependency_impact = project_operational_dependency_impact(
+                            [stored_by_id[ref] for ref in scoped],
+                            target, {rec["target_service"] for rec in step_recs}, now=datetime.now(UTC),
+                        )
     advisory = (await session.execute(select(ModelAdvisory.state, ModelAdvisory.reason_code).where(
         ModelAdvisory.incident_id == incident.id, ModelAdvisory.tenant_id == tenant_id,
         ModelAdvisory.state.in_(ADVISORY_FALLBACK_REASONS),
@@ -210,6 +222,7 @@ async def read_investigation(
         "latest_effect_state": latest_effect,
         "recovery": recovery,
         "recommendations": recommendations,
+        "dependency_impact": dependency_impact,
     }
     if audit_actor is not None and evidence_rows:
         accessed = [(row.id, row.classification) for row in evidence_rows]

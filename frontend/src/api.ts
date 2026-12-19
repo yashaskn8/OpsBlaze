@@ -36,6 +36,15 @@ export type Investigation = {
   operator_handoff?: { reason_code: HandoffReasonCode; next_steps: string[] } | null;
   advisory_fallback_reason: string | null;
   latest_effect_state: string | null;
+  dependency_impact?: {
+    target_service: string;
+    dependency_evidence_id: string;
+    dependents: {
+      service: string;
+      health: "HEALTHY" | "DEGRADED" | "UNREACHABLE" | "UNVERIFIED";
+      health_evidence_id: string | null;
+    }[];
+  }[];
   recommendations?: {
     target_service: string;
     fault_class: string;
