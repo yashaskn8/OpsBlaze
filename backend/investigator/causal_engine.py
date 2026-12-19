@@ -527,7 +527,13 @@ def analyze_operational_evidence(
             for key, stats in (rec.payload.get("edge_stats") or {}).items():
                 if "->" in key and isinstance(stats, dict) and int(stats.get("errors", 0)) > 0:
                     caller, callee = key.split("->", 1)
-                    trace_error_edges[(caller, callee)] = (int(stats["errors"]), rec.evidence_id)
+                    edge = (caller, callee)
+                    observation = (int(stats["errors"]), rec.evidence_id)
+                    current = trace_error_edges.get(edge)
+                    # Snapshots can overlap. Keep one bounded corroboration per edge,
+                    # not a sum or whichever snapshot happened to arrive last.
+                    if current is None or observation > current:
+                        trace_error_edges[edge] = observation
 
     edges = sorted(edge_set)
     services = sorted(
@@ -550,7 +556,7 @@ def analyze_operational_evidence(
     }
 
     # Add trace error corroboration to callee (downstream) when caller->callee spans error.
-    for (caller, callee), (err_cnt, trace_ev_id) in trace_error_edges.items():
+    for (_, callee), (err_cnt, trace_ev_id) in sorted(trace_error_edges.items()):
         if callee in signals:
             if signals[callee]["fault_strength"]["dependency_unavailable"] > 0:
                 signals[callee]["fault_support"]["dependency_unavailable"].append(trace_ev_id)
