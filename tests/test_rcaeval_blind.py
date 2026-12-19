@@ -396,10 +396,16 @@ def test_full_trace_request_ingestion_preserves_baseline_prefix_and_handles_jaeg
     assert after_meta["trace_request_edges"] == 1
     assert after_meta["trace_input_sha256"] == base_meta["trace_input_sha256"]
     assert after_meta["trace_input_complete"] is False
-    monkeypatch.setattr(blind, "MAX_REQUEST_TRACE_BYTES", 1024)
-    fallback, fallback_meta = replay("over-budget", trace_failures=True)
-    assert fallback == baseline
-    assert fallback_meta["trace_request_input_state"] == "over_budget"
+    for limit, setting, cutoff in (
+        ("bytes", "MAX_REQUEST_TRACE_BYTES", 1024),
+        ("rows", "MAX_REQUEST_TRACE_ROWS", len(rows) - 2),
+    ):
+        with monkeypatch.context() as limits:
+            limits.setattr(blind, setting, cutoff)
+            fallback, fallback_meta = replay(f"over-budget-{limit}", trace_failures=True)
+        assert fallback == baseline
+        assert fallback_meta["trace_request_input_state"] == "over_budget"
+        assert fallback_meta["trace_request_diagnostics"] == {"budget_limit": limit}
 
 
 @pytest.mark.parametrize(

@@ -147,17 +147,20 @@ jobs:
       - name: Score unmodified predictions with the external evaluator
         run: |
           py="$RUNNER_TEMP/rca-evaluator/bin/python"
+          private="$RUNNER_TEMP/rca-private"
           for arm in baseline candidate; do
             "$py" -m RCAEval.agent evaluate --tasks "$PAIR_STAGE/tasks" \
               --answers "$RUNNER_TEMP/rca-private/export/$RCA_DATASET.answers.jsonl" \
               --predictions "evidence/$arm-predictions.jsonl" --report-chance \
+              --per-case-out "$private/$arm-scores.jsonl" \
               --json-out "evidence/$arm-summary.json"
           done
-          "$py" - <<'PY'
-          from collections import Counter
+          "$py" - "$private" <<'PY'
+          from collections import Counter, defaultdict
           from pathlib import Path
           import json
           import os
+          import sys
           data = Path("evidence")
           arms = [json.loads((data / f"{arm}-summary.json").read_text())
                   for arm in ("baseline", "candidate")]
@@ -167,6 +170,7 @@ jobs:
           coverage = {}
           inputs = {}
           evidence_coverage = {}
+          candidates = {}
           for arm in ("baseline", "candidate"):
               predictions = [json.loads(line) for line in
                              (data / f"{arm}-predictions.jsonl").read_text().splitlines()]
@@ -174,6 +178,8 @@ jobs:
                   raise SystemExit(f"Missing, duplicate, or unrelated predictions: {arm}")
               coverage[arm] = sum(bool(row["ranks"]) for row in predictions)
               reasons = {row["case_id"]: json.loads(row["reasoning"]) for row in predictions}
+              if arm == "candidate":
+                  candidates = reasons
               inputs[arm] = {cid: (row.get("metrics_sha256"), row.get("trace_input_sha256"))
                              for cid, row in reasons.items()}
               if any(not pair[0] for pair in inputs[arm].values()):
@@ -183,6 +189,10 @@ jobs:
                       row.get("trace_input_complete", False) for row in reasons.values()),
                   "request_input_states": dict(Counter(
                       row.get("trace_request_input_state", "disabled") for row in reasons.values()
+                  )),
+                  "budget_limits": dict(Counter(
+                      row.get("trace_request_diagnostics", {}).get("budget_limit", "unknown")
+                      for row in reasons.values() if row.get("trace_request_input_state") == "over_budget"
                   )),
                   "request_signal_cases": {
                       key: sum(row.get("trace_request_diagnostics", {}).get(key, 0) > 0
@@ -198,6 +208,32 @@ jobs:
               raise SystemExit("Arms did not read the same metrics and trace bytes")
           (data / "request-evidence-coverage.json").write_text(json.dumps(evidence_coverage) + "\n")
           (data / "coverage.json").write_text(json.dumps(coverage) + "\n")
+          # Join expected answers only after both arms have produced their final predictions.
+          # The scorer's per-case label-bearing files never enter the published artifact.
+          scoring = {}
+          for arm in ("baseline", "candidate"):
+              rows = [json.loads(line) for line in
+                      (Path(sys.argv[1]) / f"{arm}-scores.jsonl").read_text().splitlines()]
+              by_id = {row["case_id"]: row for row in rows}
+              if len(rows) != 90 or set(by_id) != ids:
+                  raise SystemExit(f"Invalid scorer case IDs for {arm}")
+              scoring[arm] = by_id
+          groups = defaultdict(lambda: defaultdict(Counter))
+          for cid in sorted(ids):
+              before, after = (scoring[arm][cid] for arm in ("baseline", "candidate"))
+              if before["fault"] != after["fault"]:
+                  raise SystemExit("Scorer fault classifications disagree")
+              state = candidates[cid].get("trace_request_input_state", "unknown")
+              baseline_hit = before["service_rank"] == 1
+              candidate_hit = after["service_rank"] == 1
+              for key in ("all", f"fault:{after['fault']}"):
+                  cell = groups[key][state]
+                  cell["cases"] += 1
+                  cell["baseline_top1"] += baseline_hit
+                  cell["candidate_top1"] += candidate_hit
+                  cell["rescued"] += (not baseline_hit) and candidate_hit
+                  cell["regressed"] += baseline_hit and (not candidate_hit)
+          (data / "top1-by-trace-state.json").write_text(json.dumps(groups, sort_keys=True) + "\n")
           base, candidate = arms
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
               print(f"### {os.environ['RCA_DATASET'].upper()}: paired public trace-telemetry replay", file=summary)

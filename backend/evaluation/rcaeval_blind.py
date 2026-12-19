@@ -156,6 +156,8 @@ def _read_request_rows(reader, services, request_window, max_rows, diagnostics=N
     spans = {}
     for n, row in enumerate(reader):
         if n >= max_rows:
+            if diagnostics is not None:
+                diagnostics["budget_limit"] = "rows"
             return "over_budget", [], 0, set()
         if len(row) != len(header):
             return "invalid_csv", [], 0, set()
@@ -247,6 +249,7 @@ def _read_full_request_trace(path, services, window, diagnostics, *, latency=Fal
     """Read the full export without changing the legacy prefix dependency graph."""
     try:
         if path.stat().st_size > MAX_REQUEST_TRACE_BYTES:
+            diagnostics["budget_limit"] = "bytes"
             return "over_budget", [], 0, set()
         with path.open(encoding="utf-8-sig", newline="") as stream:
             return _read_request_rows(
