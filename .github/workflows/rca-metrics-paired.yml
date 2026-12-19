@@ -28,6 +28,7 @@ jobs:
       DATASET: ${{ matrix.dataset }}
       ARCHIVE: ${{ matrix.directory }}
       ARCHIVE_SHA: ${{ matrix.sha256 }}
+      BASELINE_SHA: 3e01ac405e6a952052db1365ce7c2f03cadeeca7
       UPSTREAM_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -56,8 +57,9 @@ jobs:
           "$py" -m pip freeze > evidence/dependencies.txt
           printf 'commit=%s\nrun=%s\nupstream=%s\ndataset=%s\narchive_sha256=%s\n' \
             "$GITHUB_SHA" "$GITHUB_RUN_ID" "$UPSTREAM_SHA" "$DATASET" "$ARCHIVE_SHA" > evidence/input.txt
-          printf 'baseline=%s\ncandidate=%s\nexperiment=persistence-mask\n' \
-            "$GITHUB_SHA" "$GITHUB_SHA" >> evidence/input.txt
+          printf 'baseline=%s\ncandidate=%s\nexperiment=per-indicator-numeric-isolation\n' \
+            "$BASELINE_SHA" "$GITHUB_SHA" >> evidence/input.txt
+          test "$(git rev-parse "$BASELINE_SHA")" = "$BASELINE_SHA"
       - name: Validate and export publisher telemetry
         run: |
           private="$RUNNER_TEMP/rca-oracle"
@@ -115,12 +117,12 @@ jobs:
           cp "$stage/tasks/manifest.json" evidence/manifest.json
           pin="$(sha256sum evidence/manifest.json | cut -d' ' -f1)"
           for arm in baseline candidate; do
-            extra=(--respect-sample-gaps)
+            revision="$BASELINE_SHA"
             if [[ "$arm" == candidate ]]; then
-              extra+=(--persistence-mask)
+              revision="$GITHUB_SHA"
             fi
             mkdir "$stage/$arm" "$stage/$arm-output"
-            git archive "$GITHUB_SHA" backend | tar -xf - -C "$stage/$arm"
+            git archive "$revision" backend | tar -xf - -C "$stage/$arm"
             chmod -R a+rX,a-w "$stage/$arm"
             sudo chown nobody "$stage/$arm-output"
             (
@@ -130,7 +132,7 @@ jobs:
                 --tasks "$stage/tasks" --manifest-sha256 "$pin" --output "$stage/$arm-output/predictions.jsonl" \
                 --strategy sustained_shift --window-mode standard --window 60 --horizon 30 --persistence 5 \
                 --threshold 3.5 --relative-floor 0.05 --floor 0.000001 --early-weight 0.80 --early-horizon 30 \
-                "${extra[@]}"
+                --respect-sample-gaps
             )
             cp "$stage/$arm-output/predictions.jsonl" "evidence/$arm-predictions.jsonl"
           done

@@ -8,6 +8,10 @@ MAX_SAMPLES = 10000
 MAX_SERVICES = 128
 
 
+class MetricScoreOverflow(ValueError):
+    """A finite series exceeded the scorer's numeric range."""
+
+
 def finite(value):
     try:
         return type(value) in (int, float) and math.isfinite(value)
@@ -194,7 +198,7 @@ def _directional_shift_score(deltas, offsets, *, persistence, threshold, scale,
         )
         score = magnitude / (1.0 + early_weight * min(start, early_horizon) / early_horizon)
         if not finite(score):
-            raise ValueError("nonfinite directional-shift score")
+            raise MetricScoreOverflow("nonfinite directional-shift score")
         if (score, -start) > (best[0], -best[1]):
             best = (score, start)
     return best
@@ -236,6 +240,9 @@ def sustained_shift_indicator_score(
     abs_pre = [abs(v) for v in pre]
     base_mag = max(median(abs_pre), abs(center), iqr, mad, quantile_linear(abs_pre, 0.75), floor)
     scale = max(iqr, mad, relative_floor * base_mag, floor)
+    deltas = [v - center for v in post]
+    if not all(finite(x) for x in (center, scale, base_mag, *deltas)):
+        raise MetricScoreOverflow("nonfinite sustained-shift intermediates")
 
     if post_offsets is not None and (
             not isinstance(post_offsets, list) or len(post_offsets) != len(post)
@@ -244,11 +251,13 @@ def sustained_shift_indicator_score(
         raise ValueError("invalid post-sample offsets")
     if directional_shift:
         return _directional_shift_score(
-            [v - center for v in post], range(len(post)) if post_offsets is None else post_offsets,
+            deltas, range(len(post)) if post_offsets is None else post_offsets,
             persistence=persistence, threshold=threshold, scale=scale, base_mag=base_mag,
             early_weight=early_weight, early_horizon=early_horizon,
         )
-    devs = [abs(v - center) / scale for v in post]
+    devs = [abs(v) / scale for v in deltas]
+    if any(not finite(v) for v in devs):
+        raise MetricScoreOverflow("nonfinite sustained-shift deviations")
     if post_offsets is not None:
         k = persistence
         roll = [(post_offsets[i], min(devs[i:i + k])) for i in range(len(devs) - k + 1)
@@ -290,7 +299,7 @@ def sustained_shift_indicator_score(
     )
     score = magnitude * earliness
     if not finite(score):
-        raise ValueError("nonfinite sustained-shift score")
+        raise MetricScoreOverflow("nonfinite sustained-shift score")
     return (score, first_idx)
 
 

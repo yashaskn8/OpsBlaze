@@ -495,3 +495,16 @@ def test_persistence_mask_prevents_isolated_spikes_from_inflating_weak_run():
               "respect_sample_gaps": True}
     assert rank_case(task, metrics, policy)[0][0] == "weak_latency"
     assert rank_case(task, metrics, {**policy, "persistence_mask": True})[0][0] == "steady_latency"
+
+
+def test_finite_overflow_on_one_metric_does_not_discard_other_evidence():
+    task = {"candidate_indicators": ["bad_latency", "orders_latency"], "inject_time": 6,
+            "standard_window": {"start": 0, "end": 12}}
+    metrics = ("time,bad_latency,orders_latency\n" + "".join(
+        f"{i},{'1e308' if i >= 6 else '0'},{'30' if i >= 6 else '10'}\n" for i in range(13)
+    )).encode()
+    policy = {**POLICY, "strategy": "sustained_shift", "window_mode": "standard",
+              "respect_sample_gaps": True, "floor": 1e-6}
+    ranks, coverage = rank_case(task, metrics, policy)
+    assert ranks == ["orders_latency"]
+    assert coverage["unusable_indicators"] == 1
