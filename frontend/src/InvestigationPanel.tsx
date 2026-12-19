@@ -67,6 +67,11 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
       <summary>Evidence for step {step.step_no}</summary>
       {step.evidence.map(item => <div id={`${evidenceGroup}-${item.id}`} tabIndex={-1} key={item.id}>
         <p>Evidence {evidenceOrder.get(item.id)} · {item.source} · {item.freshness === "EXPIRED" ? item.freshness : item.validity}</p>
+        {item.source_location?.status === "RUNTIME_LOCATION_ONLY" && <p>
+          <a href={item.source_location.href} target="_blank" rel="noreferrer">
+            {item.source_location.path}:{item.source_location.line} ({item.source_location.function})
+          </a> · Observed runtime location, not a confirmed code defect.
+        </p>}
         <code>{item.redacted_excerpt}</code>
       </div>)}
     </details>}

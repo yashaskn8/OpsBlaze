@@ -41,10 +41,35 @@ _LAST_ERROR: str | None = None
 
 
 @dataclass(frozen=True)
+class RuntimeSourceLocation:
+    repository: str
+    commit: str
+    path: str
+    line: int
+    function: str
+
+
+def parse_runtime_source_location(value: object) -> RuntimeSourceLocation | None:
+    """Accept one bounded repository-relative location, never a telemetry URL."""
+    if not isinstance(value, dict) or set(value) != {"repository", "commit", "path", "line", "function"}:
+        return None
+    repo, commit, path, line, function = (value[k] for k in ("repository", "commit", "path", "line", "function"))
+    if (not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9][A-Za-z0-9._-]{0,63}", repo)
+            or not isinstance(commit, str) or not re.fullmatch(r"[a-f0-9]{40}", commit)
+            or not isinstance(path, str) or not 1 <= len(path) <= 128
+            or any(not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9._-]*", part) for part in path.split("/"))
+            or type(line) is not int or not 1 <= line <= 1_000_000
+            or not isinstance(function, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]{0,63}", function)):
+        return None
+    return RuntimeSourceLocation(repo, commit, path, line, function)
+
+
+@dataclass(frozen=True)
 class RuntimeDiagnosticsSource:
     service: str
     endpoint: str
     database_engine: str | None
+    source_location: RuntimeSourceLocation | None = None
 
 
 @dataclass(frozen=True)
@@ -155,7 +180,7 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
     runtime = None
     if entry.get("runtime_diagnostics") is not None:
         source = entry["runtime_diagnostics"]
-        if not isinstance(source, dict) or set(source) - {"service", "endpoint", "database_engine"}:
+        if not isinstance(source, dict) or set(source) - {"service", "endpoint", "database_engine", "source_location"}:
             raise ValueError("invalid runtime diagnostics source")
         service = _service_name(source.get("service"))
         engine = source.get("database_engine")
@@ -164,7 +189,10 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
         endpoint = _validate_endpoint_url(source.get("endpoint"), environment=environment)
         if endpoint in health.values():
             raise ValueError("runtime diagnostics requires a separate observation endpoint")
-        runtime = RuntimeDiagnosticsSource(service, endpoint, engine)
+        location = parse_runtime_source_location(source.get("source_location"))
+        if "source_location" in source and location is None:
+            raise ValueError("invalid runtime diagnostics source location")
+        runtime = RuntimeDiagnosticsSource(service, endpoint, engine, location)
     canonical = json.dumps(entry, sort_keys=True, separators=(",", ":"))
     return OperationalTargetConfig(
         tenant_id=tenant_id, target_id=target_id, service_archetype=archetype,

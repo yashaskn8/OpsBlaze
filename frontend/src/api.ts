@@ -26,7 +26,10 @@ export type Investigation = {
       counter_evidence_ids: string[];
     }[];
     incomplete_evidence: boolean;
-    evidence: { id: string; source: string; validity: string; freshness?: string; redacted_excerpt: string }[];
+    evidence: {
+      id: string; source: string; validity: string; freshness?: string; redacted_excerpt: string;
+      source_location?: { path: string; line: number; function: string; href: string; status: "RUNTIME_LOCATION_ONLY" };
+    }[];
   }[];
   steps_truncated: boolean;
   latest_assessment: { reason: string; outcome: string; step_no: number } | null;

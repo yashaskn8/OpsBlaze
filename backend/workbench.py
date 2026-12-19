@@ -21,6 +21,7 @@ from backend.models import (
 )
 from backend.outcomes import recorded_recovery_timing
 from backend.probes.gateway import evidence_display
+from backend.probes.operational_gateway import project_runtime_source_location
 from backend.schemas import IncidentView
 from backend.services import find_incident
 
@@ -157,11 +158,12 @@ async def read_investigation(
             Evidence.incident_id == incident.id, Evidence.tenant_id == tenant_id,
             Evidence.id.in_(evidence_ids),
         ))).all()
-        evidence = {
-            row.id: {"id": str(row.id), "source": row.source, "validity": row.validity,
-                     **evidence_display(row)}
-            for row in evidence_rows
-        }
+        for row in evidence_rows:
+            item = {"id": str(row.id), "source": row.source, "validity": row.validity, **evidence_display(row)}
+            source_location = project_runtime_source_location(row)
+            if source_location is not None:
+                item["source_location"] = source_location
+            evidence[row.id] = item
     valid_evidence_ids = {
         row.id for row in evidence_rows if row.validity == "VALID"
     }
