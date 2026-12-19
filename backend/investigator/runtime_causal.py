@@ -112,6 +112,10 @@ def _evidence_rows_to_records(
     corrupted_ids: list[str] = []
 
     for row in rows:
+        # Historical formats stay readable by unscoped consumers, but cannot
+        # establish a diagnosis for the currently registered configuration.
+        if expected_revision is not None and row.source_version != OPS_SOURCE_VERSION:
+            continue
         ev_id = str(row.id)
         if hashlib.sha256(row.redacted_excerpt.encode("utf-8")).hexdigest() != row.sha256:
             corrupted_ids.append(ev_id)
@@ -146,8 +150,13 @@ def _evidence_rows_to_records(
                 continue
             obs_at, col_at = meta_obs, meta_col
             rev = meta.get("r")
-            if expected_revision is not None and isinstance(rev, str) and rev not in {expected_revision, "abandoned"}:
-                # Observation was collected under a different target config revision.
+            if rev == "abandoned":
+                # The gateway uses this marker only for an unavailable receipt.
+                if row.validity == "VALID":
+                    corrupted_ids.append(ev_id)
+                    continue
+            elif (not isinstance(rev, str) or not rev
+                    or (expected_revision is not None and rev != expected_revision)):
                 corrupted_ids.append(ev_id)
                 continue
 
@@ -642,7 +651,7 @@ async def inspect_operational_incident(
                     select(Evidence).where(
                         Evidence.tenant_id == tenant_id,
                         Evidence.incident_id == incident_id,
-                        Evidence.source_version.in_((OPS_SOURCE_VERSION, "ops-collector-v1")),
+                        Evidence.source_version == OPS_SOURCE_VERSION,
                     ).order_by(Evidence.captured_at, Evidence.id)
                 )).all()
             )
