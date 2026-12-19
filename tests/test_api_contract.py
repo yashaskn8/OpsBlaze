@@ -1,5 +1,6 @@
 """HTTP-level contract checks for tenant isolation and fail-closed controls."""
 
+import asyncio
 from collections.abc import AsyncIterator
 from datetime import UTC
 from uuid import uuid4
@@ -401,24 +402,47 @@ async def test_review_actions_require_separate_local_reviewer(api_client):
 
 
 @pytest.mark.asyncio
-async def test_sse_overload_returns_retryable_status(api_client, monkeypatch):
+async def test_capacity_preserves_incident_reads_and_replays(api_client, monkeypatch):
     from backend.events import StreamCapacity
 
-    created = await api_client.post(
-        "/v1/incidents", json={"target_id": "checkout"},
-        headers=headers("alpha", **{"Idempotency-Key": "capacity-sse"}),
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        local_token=TOKEN, environment="development", max_active_incidents_per_tenant=1,
     )
+    request_headers = headers("alpha", **{"Idempotency-Key": "capacity-sse"})
+    payload = {"target_id": "checkout"}
+    created = await api_client.post("/v1/incidents", json=payload, headers=request_headers)
     assert created.status_code == 202
+    current = created.json()
+    path = f"/v1/incidents/{current['id']}"
+
     limit = StreamCapacity(maximum=1)
     assert limit.claim()
     monkeypatch.setattr("backend.events.STREAM_CAPACITY", limit)
-    result = await api_client.get(
-        f"/v1/incidents/{created.json()['id']}/stream",
-        headers=headers("alpha"),
-    )
-    assert result.status_code == 503
-    assert result.headers["retry-after"] == "3"
-    limit.release()
+    try:
+        stream, snapshot, events = await asyncio.gather(
+            api_client.get(path + "/stream", headers=headers("alpha")),
+            api_client.get(path, headers=headers("alpha")),
+            api_client.get(path + "/events", headers=headers("alpha")),
+        )
+        assert stream.status_code == 503
+        assert stream.headers["retry-after"] == "3"
+        assert snapshot.status_code == events.status_code == 200
+        assert snapshot.json() == current
+        assert len(events.json()["events"]) == 1
+        assert events.json()["events"][0]["kind"] == "ADMITTED"
+
+        overflow = await api_client.post(
+            "/v1/incidents", json=payload, headers=headers("alpha", **{"Idempotency-Key": "new"}),
+        )
+        assert overflow.status_code == 429
+        assert overflow.headers["retry-after"] == "60"
+        replay = await api_client.post("/v1/incidents", json=payload, headers=request_headers)
+        assert replay.status_code == 202
+        assert replay.json() == current
+        final_events = await api_client.get(path + "/events", headers=headers("alpha"))
+        assert final_events.json() == events.json()
+    finally:
+        limit.release()
 
 
 @pytest.mark.asyncio

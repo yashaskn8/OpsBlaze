@@ -47,3 +47,37 @@ export async function consumeIncidentStream(
     }
   }
 }
+
+const maxRetryDelayMs = 300_000;
+
+function incidentRetryAfterMs(response: Response): number {
+  if (response.status !== 429 && response.status !== 503) return 0;
+  const value = response.headers.get("Retry-After")?.trim();
+  if (!value) return 0;
+  if (/^\d+$/u.test(value)) return Math.min(maxRetryDelayMs, Number(value) * 1000);
+  const retryAt = Date.parse(value);
+  if (!Number.isFinite(retryAt) || new Date(retryAt).toUTCString() !== value) return 0;
+  return Math.min(maxRetryDelayMs, Math.max(0, retryAt - Date.now()));
+}
+
+export function createIncidentReconnect(signal: AbortSignal) {
+  let retryAfterMs = 0;
+  return {
+    observe(response: Response) {
+      retryAfterMs = Math.max(retryAfterMs, incidentRetryAfterMs(response));
+    },
+    wait(): Promise<void> {
+      if (signal.aborted) return Promise.resolve();
+      return new Promise(resolve => {
+        const done = () => {
+          clearTimeout(timer);
+          signal.removeEventListener("abort", done);
+          resolve();
+        };
+        // Jitter happens after the server's minimum, not inside it.
+        const timer = setTimeout(done, Math.max(1500, retryAfterMs) + Math.floor(Math.random() * 1500));
+        signal.addEventListener("abort", done, { once: true });
+      });
+    },
+  };
+}
