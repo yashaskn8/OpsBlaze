@@ -196,6 +196,8 @@ async def test_r02_ambiguous_or_conflicting_health_never_confirms_no_fault(
             wb_ok = await read_investigation(s, "t-r02", inc_ok.id, 3)
             assert wb_ok["latest_assessment"]["reason"] == "TARGET_ALREADY_HEALTHY"
             assert wb_ok["probe_budget"]["used"] == 1
+            assert wb_ok["steps"][-1]["competing_hypotheses"] == []
+            assert wb_ok["steps"][-1]["evidence"]
     finally:
         srv.shutdown()
         clear_operational_target_cache()

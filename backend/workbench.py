@@ -62,7 +62,7 @@ def _project_recommendations(values: object, scoped_ids: set[UUID]) -> list[dict
         target_service = rec.get("target_service")
         objective = rec.get("action_objective")
         if (
-            fault_class not in OPERATIONAL_CAUSES
+            fault_class not in OPERATIONAL_CAUSES or fault_class == "healthy_no_fault"
             or not isinstance(target_service, str) or not 1 <= len(target_service) <= 128
             or not isinstance(objective, str) or not 1 <= len(objective) <= 512
         ):
@@ -99,7 +99,8 @@ def project_hypotheses(values: object, scoped_ids: set[UUID]) -> tuple[list[dict
         if not isinstance(value, dict):
             continue
         cause, status = value.get("cause"), value.get("status")
-        if cause not in HYPOTHESIS_CAUSES or status not in HYPOTHESIS_STATUSES:
+        # Historical rows labeled healthy evidence as a cause; keep their evidence, not that label.
+        if cause == "healthy_no_fault" or cause not in HYPOTHESIS_CAUSES or status not in HYPOTHESIS_STATUSES:
             continue
         service = value.get("service")
         dedup_key = (cause, service if isinstance(service, str) and 1 <= len(service) <= 128 else None)

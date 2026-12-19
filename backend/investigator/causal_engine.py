@@ -39,7 +39,6 @@ FaultClass = Literal[
     "sqlite_schema",
     "postgres_schema",
     "service_process_stopped",
-    "healthy_no_fault",
     "unknown_degradation",
 ]
 
@@ -287,6 +286,8 @@ def _infer_service_fault_signals(
     fault_counter: dict[FaultClass, list[str]] = {k: [] for k in fault_support}
     fault_strength: dict[FaultClass, float] = {k: 0.0 for k in fault_support}
     healthy_ids: list[str] = []
+    ambiguous_health: list[tuple[datetime, str]] = []
+    latest_http_health: datetime | None = None
     degraded_ids: list[str] = []
     earliest_onset_offset: float | None = None
     change_precedes_onset = False
@@ -296,9 +297,12 @@ def _infer_service_fault_signals(
         p = rec.payload
         health_state = p.get("health_state")
         if health_state == "UNKNOWN" or (p.get("healthy") is None and not p.get("transport_error")):
-            # Ambiguous health observation: never classify as healthy or fabricated failure.
+            # Preserve the unknown result so a healthy peer cannot clear it.
+            ambiguous_health.append((rec.observed_at, rec.evidence_id))
             continue
         if p.get("healthy") is True and p.get("status_code") == 200 and health_state in (None, "HEALTHY"):
+            if latest_http_health is None or rec.observed_at > latest_http_health:
+                latest_http_health = rec.observed_at
             healthy_ids.append(rec.evidence_id)
             fault_counter["dependency_unavailable"].append(rec.evidence_id)
             fault_counter["application_failure"].append(rec.evidence_id)
@@ -457,6 +461,8 @@ def _infer_service_fault_signals(
         "fault_counter": fault_counter,
         "fault_strength": fault_strength,
         "healthy_ids": healthy_ids,
+        "ambiguous_health_ids": [evidence_id for observed_at, evidence_id in ambiguous_health
+                                 if latest_http_health is None or observed_at >= latest_http_health],
         "degraded_ids": degraded_ids,
         "earliest_onset_offset": earliest_onset_offset,
         "change_precedes_onset": change_precedes_onset,
@@ -762,27 +768,15 @@ def analyze_operational_evidence(
                         temporal_precedence="co_occurring_secondary_factor",
                         rationale=f"{svc} shows {cf_fault} as a secondary contributing factor.",
                     ))
-            if sig["healthy_ids"] and not sig["degraded_ids"]:
-                hypotheses.append(CompetingHypothesis(
-                    hypothesis_id=f"hyp-{svc}-healthy",
-                    service=svc,
-                    fault_class="healthy_no_fault",
-                    role="REFUTED" if root_services else "ROOT_CAUSE",
-                    ordinal_score=0.0 if root_services else 5.0,
-                    supporting_evidence_ids=tuple(sig["healthy_ids"]),
-                    contradictory_evidence_ids=(),
-                    missing_evidence_kinds=missing_kinds,
-                    temporal_precedence="healthy_observation",
-                    rationale=f"{svc} observed healthy with zero degraded signals.",
-                ))
-            elif sig["degraded_ids"] or missing_kinds:
+            # Health observations remain in evidence, not the competing cause list.
+            if sig["degraded_ids"] or sig["ambiguous_health_ids"] or missing_kinds:
                 hypotheses.append(CompetingHypothesis(
                     hypothesis_id=f"hyp-{svc}-insufficient",
                     service=svc,
                     fault_class="unknown_degradation",
                     role="INSUFFICIENT_EVIDENCE",
                     ordinal_score=0.0,
-                    supporting_evidence_ids=tuple(sig["degraded_ids"]),
+                    supporting_evidence_ids=tuple(sig["degraded_ids"] + sig["ambiguous_health_ids"]),
                     contradictory_evidence_ids=(),
                     missing_evidence_kinds=missing_kinds,
                     temporal_precedence="insufficient_evidence",
@@ -811,7 +805,7 @@ def analyze_operational_evidence(
         )
     )
 
-    root_hyps = [h for h in hypotheses_sorted if h.role == "ROOT_CAUSE" and h.fault_class != "healthy_no_fault"]
+    root_hyps = [h for h in hypotheses_sorted if h.role == "ROOT_CAUSE"]
     symptom_hyps = [h for h in hypotheses_sorted if h.role == "SYMPTOM"]
 
     if abstention_reasons:
@@ -849,6 +843,9 @@ def analyze_operational_evidence(
         if missing_primary:
             decision = "ABSTAIN"
             abstention_reasons.append("MISSING_PRIMARY_TELEMETRY")
+        elif any(sig["ambiguous_health_ids"] for sig in signals.values()):
+            decision = "ABSTAIN"
+            abstention_reasons.append("AMBIGUOUS_PRIMARY_HEALTH")
         else:
             decision = "NO_FAULT_CONFIRMED"
         root_out = ()
