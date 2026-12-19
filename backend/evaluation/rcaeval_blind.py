@@ -439,16 +439,22 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
 
     usable_counter_pairs = 0
     counter_supported_services = set()
+    counter_input_state = "missing"
     if counter_view is not None and policy.get("packet_counters"):
         candidate_services = task.get("candidate_services", [])
-        usable_counter_pairs, supported = network_evidence(
-            counter_view, candidate_services, onset=onset, start=win_start, end=win_end,
-        )
-        for name, (score, first) in scores.items():
-            service = _indicator_service(name, candidate_services)
-            if service in supported:
-                counter_supported_services.add(service)
-                scores[name] = (score * 1.25, first)
+        try:
+            usable_counter_pairs, supported = network_evidence(
+                counter_view, candidate_services, onset=onset, start=win_start, end=win_end,
+            )
+        except ValueError:
+            counter_input_state = "unusable"
+        else:
+            counter_input_state = "complete"
+            for name, (score, first) in scores.items():
+                service = _indicator_service(name, candidate_services)
+                if service in supported:
+                    counter_supported_services.add(service)
+                    scores[name] = (score * 1.25, first)
 
     request_edges = 0
     applied_request_support = set()
@@ -506,6 +512,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
         meta["trace_request_edges"] = request_edges
         meta["trace_request_supported_services"] = len(applied_request_support)
     if policy.get("packet_counters"):
+        meta["counter_input_state"] = counter_input_state
         meta["usable_counter_pairs"] = usable_counter_pairs
         meta["counter_supported_services"] = len(counter_supported_services)
     return ranks, meta
@@ -613,18 +620,26 @@ def run(root, output, manifest_sha256, policy):
                     evidence["trace_input_sha256"] = hashlib.sha256(traces_raw).hexdigest()
                     evidence["trace_input_complete"] = trace_complete
                 counter_view = None
+                counter_unreadable = False
                 if "network_counters" in task["files"]:
-                    if task["files"]["network_counters"] != "network_counters.json":
-                        raise ValueError("invalid packet-counter source")
-                    counter_raw = read_bounded(confined_file(root, f"cases/{cid}/network_counters.json"))
-                    evidence["network_counters_sha256"] = hashlib.sha256(counter_raw).hexdigest()
-                    if packet_counters:
-                        counter_view = parse_json(counter_raw)
+                    try:
+                        if task["files"]["network_counters"] != "network_counters.json":
+                            raise ValueError("invalid packet-counter source")
+                        counter_raw = read_bounded(confined_file(root, f"cases/{cid}/network_counters.json"))
+                        evidence["network_counters_sha256"] = hashlib.sha256(counter_raw).hexdigest()
+                        if packet_counters:
+                            counter_view = parse_json(counter_raw)
+                            if counter_view is None:
+                                counter_unreadable = True
+                    except (OSError, ValueError, RecursionError):
+                        counter_unreadable = True
                 ranks, coverage = rank_case(
                     task, raw, policy, traces_raw=traces_raw, counter_view=counter_view,
                     trace_complete=trace_complete, request_trace_path=traces_path,
                 )
                 evidence.update(coverage)
+                if packet_counters and counter_unreadable:
+                    evidence["counter_input_state"] = "unusable"
             except (OSError, ValueError, TypeError, KeyError, IndexError, StopIteration, OverflowError, csv.Error):
                 ranks = []
                 evidence["state"] = "UNUSABLE_CASE"

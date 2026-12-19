@@ -508,3 +508,31 @@ def test_finite_overflow_on_one_metric_does_not_discard_other_evidence():
     ranks, coverage = rank_case(task, metrics, policy)
     assert ranks == ["orders_latency"]
     assert coverage["unusable_indicators"] == 1
+
+
+@pytest.mark.parametrize("sidecar", [None, b"{invalid", b"null", b'{"pairs":[null]}'])
+@pytest.mark.parametrize("enabled", [False, True])
+def test_invalid_optional_packet_evidence_does_not_discard_primary_metrics(tmp_path, sidecar, enabled):
+    root = tmp_path / "tasks"
+    case = root / "cases" / TASK["case_id"]
+    case.mkdir(parents=True)
+    task = {**TASK, "candidate_services": ["api", "db"],
+            "files": {"metrics": "metrics.csv", "network_counters": "network_counters.json"}}
+    (case / "task.json").write_text(json.dumps(task))
+    (case / "metrics.csv").write_bytes(RAW)
+    if sidecar is not None:
+        (case / "network_counters.json").write_bytes(sidecar)
+    manifest = json.dumps({"schema_version": 1, "dataset": "fixture", "n_cases": 1,
+                           "case_ids": [TASK["case_id"]]}).encode()
+    (root / "manifest.json").write_bytes(manifest)
+    output = tmp_path / "predictions.jsonl"
+    policy = {**POLICY, "strategy": "sustained_shift", "window_mode": "standard",
+              "respect_sample_gaps": True, "packet_counters": enabled}
+    run(root, output, hashlib.sha256(manifest).hexdigest(), policy)
+    row = json.loads(output.read_text())
+    assert row["ranks"] == ["db_cpu"]
+    evidence = json.loads(row["reasoning"])
+    assert evidence["state"] == "RANKED"
+    if enabled:
+        assert evidence["counter_input_state"] == "unusable"
+        assert evidence["usable_counter_pairs"] == 0
