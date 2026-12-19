@@ -24,6 +24,7 @@ from backend.evaluation.benchmark_runner import (
 from backend.evaluation.rca_network_counters import network_evidence
 from backend.evaluation.telemetry_benchmark import (
     MAX_SAMPLES,
+    MetricScoreOverflow,
     finite,
     sustained_shift_indicator_score,
     temporal_scores,
@@ -377,15 +378,23 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
             missing += 1
             continue
         offsets = post_offsets if (policy.get("respect_sample_gaps") or shift_policy["directional_shift"]) else None
-        score = sustained_shift_indicator_score(pre, post, post_offsets=offsets, **shift_policy)
+        try:
+            score = sustained_shift_indicator_score(pre, post, post_offsets=offsets, **shift_policy)
+        except MetricScoreOverflow:
+            # Unrepresentable values in one indicator must not discard other evidence.
+            missing += 1
+            continue
         if score[0] > 0.0:
             scores[name] = score
         if onset_window:
             early_count = sum(offset < policy["horizon"] for offset in post_offsets)
             if early_count >= shift_policy["persistence"]:
-                early_score = sustained_shift_indicator_score(
-                    pre, post[:early_count], post_offsets=post_offsets[:early_count], **shift_policy,
-                )
+                try:
+                    early_score = sustained_shift_indicator_score(
+                        pre, post[:early_count], post_offsets=post_offsets[:early_count], **shift_policy,
+                    )
+                except MetricScoreOverflow:
+                    continue
                 if early_score[0] > 0.0:
                     onset_scores[name] = early_score
 
