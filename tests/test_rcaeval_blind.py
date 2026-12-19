@@ -536,3 +536,45 @@ def test_invalid_optional_packet_evidence_does_not_discard_primary_metrics(tmp_p
     if enabled:
         assert evidence["counter_input_state"] == "unusable"
         assert evidence["usable_counter_pairs"] == 0
+
+
+@pytest.mark.parametrize("mode", [None, "trace_failures", "trace_latency"])
+@pytest.mark.parametrize("problem", ["missing", "wrong_type", "oversized_field"])
+def test_unusable_optional_traces_preserve_valid_metrics(tmp_path, mode, problem):
+    root = tmp_path / "tasks"
+    case = root / "cases" / TASK["case_id"]
+    case.mkdir(parents=True)
+    task = {**TASK, "candidate_services": ["api", "db"],
+            "files": {"metrics": "metrics.csv", "traces": 42 if problem == "wrong_type" else "traces.csv"}}
+    (case / "task.json").write_text(json.dumps(task))
+    (case / "metrics.csv").write_bytes(RAW)
+    if problem == "oversized_field":
+        (case / "traces.csv").write_bytes(
+            b"traceID,spanID,parentSpanID,serviceName\nt1,s1,," + b"x" * 200_000 + b"\n"
+        )
+    manifest = json.dumps({"schema_version": 1, "dataset": "fixture", "n_cases": 1,
+                           "case_ids": [TASK["case_id"]]}).encode()
+    (root / "manifest.json").write_bytes(manifest)
+    output = tmp_path / "predictions.jsonl"
+    policy = {**POLICY, "strategy": "dependency_sustained_shift", "window_mode": "standard"}
+    if mode:
+        policy[mode] = True
+    run(root, output, hashlib.sha256(manifest).hexdigest(), policy)
+    row = json.loads(output.read_text())
+    assert row["ranks"] == ["db_cpu"]
+    evidence = json.loads(row["reasoning"])
+    assert evidence["state"] == "RANKED"
+    assert evidence["trace_edges"] == 0
+    expected = "invalid_csv" if problem == "oversized_field" else "unusable"
+    assert evidence["trace_input_state"] == expected
+    if mode:
+        assert evidence["trace_request_input_state"] == expected
+        assert evidence["trace_request_edges"] == 0
+        assert evidence["trace_request_supported_services"] == 0
+
+    (case / "metrics.csv").unlink()
+    rejected = tmp_path / "missing-metrics.jsonl"
+    run(root, rejected, hashlib.sha256(manifest).hexdigest(), policy)
+    invalid_row = json.loads(rejected.read_text())
+    assert invalid_row["ranks"] == []
+    assert json.loads(invalid_row["reasoning"])["state"] == "UNUSABLE_CASE"
