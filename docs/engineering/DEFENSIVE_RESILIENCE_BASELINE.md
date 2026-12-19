@@ -61,3 +61,13 @@ details. It is not a source-code finding or recovery authorization. A
 mismatched, missing, or oversized frame produces no link. Changing the
 registration hides an older link without rewriting its evidence receipt. OpsBlaze does not
 fetch the repository or prove that the reported source line caused the fault.
+
+## Dependency and trace evidence
+
+The causal engine accepts directed edges only between distinct, nonempty
+normalized service names. Numeric or missing endpoints do not become services.
+A trace's error count can strengthen a local diagnosis only when the same
+snapshot identifies the edge, its key identifies exactly one edge, and its
+integer error count is positive and no greater than its call count. Invalid
+statistics do not erase a valid topology edge or independent health evidence.
+Topology does not establish confirmed downstream impact or authorize recovery.

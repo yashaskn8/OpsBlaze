@@ -43,6 +43,24 @@ DEFAULT_FRESHNESS_SECONDS = 300
 MAX_PAYLOAD_BYTES = 8192
 
 
+def named_dependency_edges(value: object) -> set[tuple[str, str]]:
+    """Read already-normalized edges without inventing service identities."""
+    if not isinstance(value, (list, tuple)):
+        return set()
+    edges: set[tuple[str, str]] = set()
+    for pair in value:
+        if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            continue
+        caller, callee = pair
+        if (
+            isinstance(caller, str) and isinstance(callee, str)
+            and caller and callee and caller != callee
+            and caller == caller.strip() and callee == callee.strip()
+        ):
+            edges.add((caller, callee))
+    return edges
+
+
 def _ensure_utc(ts: datetime) -> datetime:
     if not isinstance(ts, datetime) or ts.tzinfo is None or ts.utcoffset() is None:
         raise ValueError("evidence timestamps must be timezone-aware UTC datetimes")
