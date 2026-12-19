@@ -9,6 +9,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 MAX_REQUEST_BYTES = 64 * 1024
 BODY_TIMEOUT_SECONDS = 10
 MAX_BODY_FRAMES = 1024
+MAX_CONCURRENT_BODY_READS = 32
 IDENTITY_HEADER_LIMITS = {
     "authorization": 8200,
     "x-opsblaze-token": 8192,
@@ -34,6 +35,7 @@ def valid_identity_headers(headers: Headers) -> bool:
 class RequestBodyLimit:
     def __init__(self, app: ASGIApp):
         self.app = app
+        self._active_body_reads = 0
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -61,34 +63,21 @@ class RequestBodyLimit:
                 await too_large(scope, receive, send)
                 return
             declared = int(digits)
-        body = bytearray()
-        try:
-            async with asyncio.timeout(BODY_TIMEOUT_SECONDS):
-                for _ in range(MAX_BODY_FRAMES):
-                    message = await receive()
-                    if message["type"] == "http.disconnect":
-                        return
-                    if message["type"] != "http.request":
-                        await invalid(scope, receive, send)
-                        return
-                    chunk = message.get("body", b"")
-                    if len(body) + len(chunk) > MAX_REQUEST_BYTES:
-                        await too_large(scope, receive, send)
-                        return
-                    body.extend(chunk)
-                    if declared is not None and len(body) > declared:
-                        await invalid(scope, receive, send)
-                        return
-                    if not message.get("more_body", False):
-                        break
-                else:
-                    await invalid(scope, receive, send)
-                    return
-        except TimeoutError:
-            await JSONResponse({"detail": "Request body deadline exceeded", "code": "BODY_TIMEOUT"}, 408)(scope, receive, send)
+        # No await between the check and reservation. ASGI requests on this
+        # worker share an event loop; excess intake does not wait for a slot.
+        if self._active_body_reads >= MAX_CONCURRENT_BODY_READS:
+            await JSONResponse(
+                {"detail": "Request intake is busy", "code": "REQUEST_INTAKE_BUSY"},
+                503,
+                headers={"Retry-After": "1"},
+            )(scope, receive, send)
             return
-        if declared is not None and len(body) != declared:
-            await invalid(scope, receive, send)
+        self._active_body_reads += 1
+        try:
+            body = await self._read_body(scope, receive, send, declared, invalid, too_large)
+        finally:
+            self._active_body_reads -= 1
+        if body is None:
             return
 
         delivered = False
@@ -98,6 +87,41 @@ class RequestBodyLimit:
             if delivered:
                 return await receive()
             delivered = True
-            return {"type": "http.request", "body": bytes(body), "more_body": False}
+            return {"type": "http.request", "body": body, "more_body": False}
 
         await self.app(scope, bounded_receive, send)
+
+    async def _read_body(
+        self, scope: Scope, receive: Receive, send: Send, declared: int | None,
+        invalid: JSONResponse, too_large: JSONResponse,
+    ) -> bytes | None:
+        body = bytearray()
+        try:
+            async with asyncio.timeout(BODY_TIMEOUT_SECONDS):
+                for _ in range(MAX_BODY_FRAMES):
+                    message = await receive()
+                    if message["type"] == "http.disconnect":
+                        return None
+                    if message["type"] != "http.request":
+                        await invalid(scope, receive, send)
+                        return None
+                    chunk = message.get("body", b"")
+                    if len(body) + len(chunk) > MAX_REQUEST_BYTES:
+                        await too_large(scope, receive, send)
+                        return None
+                    body.extend(chunk)
+                    if declared is not None and len(body) > declared:
+                        await invalid(scope, receive, send)
+                        return None
+                    if not message.get("more_body", False):
+                        break
+                else:
+                    await invalid(scope, receive, send)
+                    return None
+        except TimeoutError:
+            await JSONResponse({"detail": "Request body deadline exceeded", "code": "BODY_TIMEOUT"}, 408)(scope, receive, send)
+            return None
+        if declared is not None and len(body) != declared:
+            await invalid(scope, receive, send)
+            return None
+        return bytes(body)

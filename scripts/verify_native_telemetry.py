@@ -27,10 +27,15 @@ ROOT = Path(__file__).resolve().parents[1]
 HOST = "127.0.0.1"
 
 
-def port():
-    with socket.socket() as probe:
-        probe.bind((HOST, 0))
-        return probe.getsockname()[1]
+def allocate_ports(count: int) -> tuple[int, ...]:
+    """Reserve the whole set together so the OS cannot recycle an earlier port."""
+    with ExitStack() as reservations:
+        selected = []
+        for _ in range(count):
+            probe = reservations.enter_context(socket.socket())
+            probe.bind((HOST, 0))
+            selected.append(probe.getsockname()[1])
+        return tuple(selected)
 
 
 def url(number):
@@ -141,17 +146,15 @@ def run(args, work):
     tenant = "native-telemetry-" + uuid4().hex[:12]
     credential = uuid4().hex + uuid4().hex
     source = tenant
-    prometheus, loki, grpc, collector, collector_metrics, api = [port() for _ in range(6)]
-    if len({prometheus, loki, grpc, collector, collector_metrics, api}) != 6:
-        raise RuntimeError("Disposable port allocation collided")
-    env = {key: value for key, value in os.environ.items() if key not in {
-        "OPSBLAZE_CREDENTIALS_FILE", "OPSBLAZE_PROMETHEUS_TOKEN", "OPSBLAZE_LOKI_TOKEN", "OPENAI_API_KEY"}}
-    env.update(OPSBLAZE_DATABASE_URL=database, OPSBLAZE_ENVIRONMENT="development", OPSBLAZE_LOCAL_TOKEN=credential,
-               OPSBLAZE_AI_ADVISORY_ENABLED="false", OPSBLAZE_OTEL_SAMPLE_RATIO="1",
-               OPSBLAZE_OTEL_TRACES_ENDPOINT=url(collector) + "/v1/traces", PYTHONPATH=str(ROOT))
     headers = {"X-Tenant-Id": tenant, "X-OpsBlaze-Token": credential}
     with httpx.Client(trust_env=False, timeout=6) as client, ExitStack() as stack:
         instrument = stack.enter_context(instrumented_service())
+        prometheus, loki, grpc, collector, collector_metrics, api = allocate_ports(6)
+        env = {key: value for key, value in os.environ.items() if key not in {
+            "OPSBLAZE_CREDENTIALS_FILE", "OPSBLAZE_PROMETHEUS_TOKEN", "OPSBLAZE_LOKI_TOKEN", "OPENAI_API_KEY"}}
+        env.update(OPSBLAZE_DATABASE_URL=database, OPSBLAZE_ENVIRONMENT="development", OPSBLAZE_LOCAL_TOKEN=credential,
+                   OPSBLAZE_AI_ADVISORY_ENABLED="false", OPSBLAZE_OTEL_SAMPLE_RATIO="1",
+                   OPSBLAZE_OTEL_TRACES_ENDPOINT=url(collector) + "/v1/traces", PYTHONPATH=str(ROOT))
         rules = write_json(work / "rules.yml", {"groups": [{"name": "native-fixture", "rules": [
             {"alert": "LabIncident", "expr": "lab_errors_total > 0", "labels": {"service": "fixture"}},
             {"alert": "LabUnmatched", "expr": "lab_errors_total > 0", "labels": {"service": "unbound"}},
