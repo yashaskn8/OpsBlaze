@@ -396,6 +396,19 @@ def test_full_trace_request_ingestion_preserves_baseline_prefix_and_handles_jaeg
     assert after_meta["trace_request_edges"] == 1
     assert after_meta["trace_input_sha256"] == base_meta["trace_input_sha256"]
     assert after_meta["trace_input_complete"] is False
+
+    # The baseline prefix is unchanged, but request scoring consumes the
+    # rest of the export too. Its evidence receipt must identify those bytes.
+    boundary = trace.index(b"\n", blind.MAX_BYTES) + 1
+    modified = trace[:boundary] + trace[boundary:].replace(b",14\n", b",0\n")
+    (case / "traces.csv").write_bytes(modified)
+    tail_ranks, tail_meta = replay("different-tail", trace_failures=True)
+    assert tail_ranks == baseline
+    assert tail_meta["trace_input_sha256"] == after_meta["trace_input_sha256"]
+    assert after_meta["trace_request_diagnostics"]["input_sha256"] == hashlib.sha256(trace).hexdigest()
+    assert tail_meta["trace_request_diagnostics"]["input_sha256"] == hashlib.sha256(modified).hexdigest()
+    (case / "traces.csv").write_bytes(trace)
+
     for limit, setting, cutoff in (
         ("bytes", "MAX_REQUEST_TRACE_BYTES", 1024),
         ("rows", "MAX_REQUEST_TRACE_ROWS", len(rows) - 2),
@@ -668,3 +681,20 @@ def test_trace_prefix_keeps_earlier_records_but_omits_unfinished_multiline_recor
     header = b"traceID,spanID,parentSpanID,serviceName\r\n"
     raw = header + b't1,p,,frontend\r\nt1,c,p,cache\r\nt1,d,p,"orders\r\n'
     assert extract_service_dependencies_from_traces(raw, trace_complete=False) == [["frontend", "cache"]]
+
+
+def test_request_stream_enforces_byte_budget_beyond_initial_size(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    import backend.evaluation.rcaeval_blind as blind
+
+    source = tmp_path / "traces.csv"
+    source.write_bytes(b"time,traceID,spanID,serviceName,parentSpanID,statusCode\nt1,a,b,api,,0\n")
+    # Model a file whose contents outgrew the earlier size observation.
+    observed = SimpleNamespace(stat=lambda: SimpleNamespace(st_size=64), open=source.open)
+    monkeypatch.setattr(blind, "MAX_REQUEST_TRACE_BYTES", 64)
+    diagnostics = {}
+    assert blind._read_full_request_trace(observed, ["api"], (0, 1, 2), diagnostics) == (
+        "over_budget", [], 0, set(),
+    )
+    assert diagnostics == {"budget_limit": "bytes"}
