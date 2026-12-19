@@ -5,7 +5,7 @@ import { apiFetch } from "./transport.ts";
 import { type MonitoringWindow } from "./monitoring.ts";
 import { evidenceProjectionWarning, replaceLineagePage, type EvidenceProjectionStatus } from "./lineagePages";
 import { hasOidcConfig, loadAuthManager, oidcConfigError, usingOidc } from "./auth";
-import { consumeIncidentStream } from "./incidentStream";
+import { consumeIncidentStream, createIncidentReconnect } from "./incidentStream";
 import { useWorkspace } from "./WorkbenchNavigation";
 import { incidentHref, incidentWorkspaces } from "./workspacePaths";
 import { OperationsOverview } from "./OperationsOverview";
@@ -856,10 +856,11 @@ function App() {
       return true;
     }
 
-    async function pollFallback() {
+    async function pollFallback(observeRetry: (response: Response) => void) {
       const response = await apiFetch(url + "/events?after_id=" + cursor, {
         headers: auth, signal: controller.signal
       });
+      observeRetry(response);
       if (await resyncAfterGap(response)) return;
       const body: unknown = await response.json();
       if (!response.ok) throw new Error(detail(body));
@@ -878,11 +879,13 @@ function App() {
         activeStream = new AbortController();
         const streamSignal = AbortSignal.any([controller.signal, activeStream.signal]);
         let closeRecorded = false;
+        const retry = createIncidentReconnect(controller.signal);
         try {
           const response = await apiFetch(url + "/stream?after_id=" + cursor, {
             headers: { ...auth, "Accept": "text/event-stream" },
             signal: streamSignal
           });
+          retry.observe(response);
           if (await resyncAfterGap(response)) continue;
           if (!response.ok || !response.body) throw new Error("stream unavailable");
           await consumeIncidentStream(response.body, streamSignal, {
@@ -928,19 +931,14 @@ function App() {
           }
           setConnection("STALE");
           try {
-            if (navigator.onLine) await pollFallback();
+            if (navigator.onLine) await pollFallback(retry.observe);
           } catch {
             if (controller.signal.aborted) break;
             setClientDiag(prev => ({ ...prev, clientErrors: prev.clientErrors + 1 }));
             setConnection("STALE");
           }
         }
-        if (!controller.signal.aborted) {
-          // Jitter prevents multiple operator tabs reconnecting in lockstep.
-          await new Promise(resolve => window.setTimeout(
-            resolve, 1500 + Math.floor(Math.random() * 1500),
-          ));
-        }
+        await retry.wait();
       }
     }
 
