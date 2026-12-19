@@ -39,3 +39,25 @@ This is a process-local limit on reading request bodies, not a distributed
 quota, a cap on downstream handler concurrency, or an internet-edge control.
 Use the native capacity qualification to establish an operational limit for
 the deployment; the default is not a production capacity claim.
+
+## Optional runtime source location
+
+For an authorized `runtime_diagnostics` source, operators can pin one known
+frame with `source_location` in the target registry:
+
+```json
+{
+  "repository": "example-org/checkout",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "path": "checkout/db.py",
+  "line": 42,
+  "function": "check_schema"
+}
+```
+
+The diagnostic payload can report the same fields as `source_frame`. A
+matching receipt gets an advisory source link in the incident's evidence
+details. It is not a source-code finding or recovery authorization. A
+mismatched, missing, or oversized frame produces no link. Changing the
+registration hides an older link without rewriting its evidence receipt. OpsBlaze does not
+fetch the repository or prove that the reported source line caused the fault.

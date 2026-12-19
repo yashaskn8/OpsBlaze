@@ -16,6 +16,7 @@ import asyncio
 import hashlib
 import json
 import os
+from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4, uuid5
@@ -33,7 +34,11 @@ from backend.probes.gateway import (
     classify_evidence_freshness,
     redact_evidence_excerpt,
 )
-from backend.probes.operational_targets import OperationalTargetConfig, get_operational_target
+from backend.probes.operational_targets import (
+    OperationalTargetConfig,
+    get_operational_target,
+    parse_runtime_source_location,
+)
 from backend.probes.read_only_collectors import (
     collect_http_health,
     collect_postgres_observation,
@@ -118,6 +123,9 @@ def _build_excerpt(
         return json.dumps({"_m": meta, **body}, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
     raw = dump(payload)
+    if len(raw.encode("utf-8")) > max_bytes and catalog_id == "ops.runtime" and "source_location" in payload:
+        # An optional breadcrumb must not invalidate the runtime measurement.
+        raw = dump({key: value for key, value in payload.items() if key != "source_location"})
     ok = len(raw.encode("utf-8")) <= max_bytes
     if not ok:
         raw = dump({"kind": OPS_KIND[catalog_id], "status": "TRUNCATED"})
@@ -126,6 +134,33 @@ def _build_excerpt(
     except ProbeDenied:
         excerpt, ok = dump({"kind": OPS_KIND[catalog_id], "status": "DENIED_OVERSIZED"}), False
     return excerpt, ok
+
+
+def project_runtime_source_location(row: Evidence) -> dict[str, Any] | None:
+    """Project an advisory source link from a scoped current runtime receipt."""
+    if (row.source != "ops.runtime" or row.source_version != OPS_SOURCE_VERSION or row.validity != "VALID"
+            or hashlib.sha256(row.redacted_excerpt.encode("utf-8")).hexdigest() != row.sha256):
+        return None
+    try:
+        body = json.loads(row.redacted_excerpt)
+    except ValueError:
+        return None
+    if not isinstance(body, dict) or body.get("kind") != OPS_KIND["ops.runtime"]:
+        return None
+    location = parse_runtime_source_location(body.get("source_location"))
+    if location is None:
+        return None
+    target = get_operational_target(row.tenant_id, row.target_id)
+    source = target.runtime_diagnostics if target is not None else None
+    meta = body.get("_m")
+    if (target is None or source is None or not isinstance(meta, dict)
+            or meta.get("t") != _target_hash(row.target_id) or meta.get("r") != target.revision
+            or body.get("service") != source.service or location != source.source_location):
+        return None
+    return {
+        **asdict(location), "status": "RUNTIME_LOCATION_ONLY",
+        "href": f"https://github.com/{location.repository}/blob/{location.commit}/{location.path}#L{location.line}",
+    }
 
 
 def _number(data: dict[str, Any], key: str, *, lo: float, hi: float | None) -> float | None:
@@ -260,10 +295,14 @@ async def _collect_operational_payload(
                 or (schema is not None and (not isinstance(schema, bool) or source.database_engine is None))
                 or (running is None and schema is None)):
             return bad
-        return {
+        payload: dict[str, Any] = {
             "kind": "runtime_diagnostics", "service": source.service, "process_running": running,
             "schema_present": schema, "database_engine": source.database_engine,
-        }, "VALID", observed
+        }
+        if (source.source_location is not None
+                and parse_runtime_source_location(data.get("source_frame")) == source.source_location):
+            payload["source_location"] = asdict(source.source_location)
+        return payload, "VALID", observed
 
     endpoint = {"ops.config": cfg.config_endpoint, "ops.resources": cfg.resources_endpoint, "ops.logs": cfg.logs_endpoint}
     data, err = await _fetch_object(endpoint.get(catalog_id), timeout_s)

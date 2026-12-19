@@ -402,3 +402,94 @@ async def test_simulator_baseline_fallback_and_probe_budget_enforcement(sessions
     finally:
         srv.shutdown()
         clear_operational_target_cache()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("case", ["matching", "different_revision", "different_line", "not_configured"])
+async def test_workbench_links_only_registered_runtime_source_frame(
+    sessions_fixture, tmp_path, monkeypatch, case,
+):
+    frame = {
+        "repository": "example-org/checkout",
+        "commit": "a" * 40,
+        "path": "checkout/db.py",
+        "line": 42,
+        "function": "check_schema",
+    }
+    reported = dict(frame)
+    if case == "different_revision":
+        reported["commit"] = "b" * 40
+    elif case == "different_line":
+        reported["line"] = 43
+    state = {
+        "readiness_status": 503,
+        "runtime": {
+            "service": "api", "process_running": True, "schema_present": False,
+            "observed_at": datetime.now(UTC).isoformat(), "source_frame": reported,
+        },
+    }
+    server, port = _start_mock_service(state)
+    url = f"http://127.0.0.1:{port}"
+    registry = tmp_path / "runtime-source.json"
+    runtime = {"service": "api", "endpoint": url + "/runtime", "database_engine": "sqlite"}
+    if case != "not_configured":
+        runtime["source_location"] = frame
+    entry = {
+        "tenant_id": "t-source", "target_id": "checkout", "health_endpoints": {"api": url + "/readiness"},
+        "runtime_diagnostics": runtime,
+    }
+    registry.write_text(json.dumps({"targets": [entry]}), encoding="utf-8")
+    monkeypatch.setenv("OPSBLAZE_OPERATIONAL_TARGETS_FILE", str(registry))
+    clear_operational_target_cache()
+    try:
+        assert get_operational_target("t-source", "checkout") is not None
+        async with sessions_fixture() as session:
+            incident = await admit_incident(session, "t-source", "source-case", IncidentCreate(target_id="checkout"))
+        assert await inspect_operational_incident(sessions_fixture, "t-source", incident.id) == "ABSTAINED"
+        async with sessions_fixture() as session:
+            report = await read_investigation(session, "t-source", incident.id, 3)
+        step = report["steps"][-1]
+        root = [h for h in step["competing_hypotheses"] if h.get("role") == "ROOT_CAUSE"]
+        assert [h["cause"] for h in root] == ["sqlite_schema"]
+        assert all(not rec["auto_execute"] for rec in report["recommendations"])
+        receipt = next(item for item in step["evidence"] if item["source"] == "ops.runtime")
+        hint = receipt.get("source_location")
+        if case == "matching":
+            assert hint == {
+                **frame, "status": "RUNTIME_LOCATION_ONLY",
+                "href": f"https://github.com/{frame['repository']}/blob/{frame['commit']}/{frame['path']}#L42",
+            }
+            frame["line"] = 99
+            registry.write_text(json.dumps({"targets": [entry]}), encoding="utf-8")
+            clear_operational_target_cache()
+            async with sessions_fixture() as session:
+                reconfigured = await read_investigation(session, "t-source", incident.id, 3)
+            assert all("source_location" not in item for item in reconfigured["steps"][-1]["evidence"])
+        else:
+            assert hint is None
+    finally:
+        clear_operational_target_cache()
+        server.shutdown()
+
+
+def test_source_location_does_not_consume_primary_runtime_evidence_budget():
+    from backend.probes.operational_gateway import _build_excerpt
+
+    now = datetime.now(UTC)
+    scope = {
+        "catalog_id": "ops.runtime", "target_id": "checkout", "revision": "ad491e8433eb",
+        "observed": now, "collected": now,
+    }
+    core = {
+        "kind": "runtime_diagnostics", "service": "api", "process_running": True,
+        "schema_present": False, "database_engine": "sqlite",
+    }
+    baseline, valid = _build_excerpt(core, **scope, max_bytes=512)
+    assert valid
+    encoded, valid = _build_excerpt(
+        {**core, "source_location": {"repository": "example-org/checkout", "commit": "a"*40,
+                                    "path": "checkout/db.py", "line": 42, "function": "check_schema"}},
+        **scope, max_bytes=len(baseline.encode("utf-8")),
+    )
+    assert valid
+    assert encoded == baseline
