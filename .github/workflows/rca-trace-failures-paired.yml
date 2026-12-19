@@ -144,6 +144,9 @@ jobs:
             (cd "$stage/tasks" && sha256sum --check --strict --status "$trace_hashes")
             cp "$stage/$arm-output/predictions.jsonl" "evidence/$arm-predictions.jsonl"
           done
+          python scripts/check_rca_trace_receipts.py evidence/manifest.json "$trace_hashes" \
+            evidence/candidate-predictions.jsonl > "$private/verified-trace-receipts.json"
+          cp "$private/verified-trace-receipts.json" evidence/verified-trace-receipts.json
       - name: Score unmodified predictions with the external evaluator
         run: |
           py="$RUNNER_TEMP/rca-evaluator/bin/python"
