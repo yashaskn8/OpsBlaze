@@ -7,6 +7,13 @@ on:
       - '.github/workflows/rca-trace-failures-paired.yml'
   workflow_dispatch:
     inputs:
+      dataset:
+        description: Published trace corpus
+        type: choice
+        default: re2-ob
+        options:
+          - re2-ob
+          - re2-tt
       trace_signal:
         description: Candidate request signal
         type: choice
@@ -21,8 +28,9 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 55
     env:
+      RCA_DATASET: ${{ inputs.dataset || 're2-tt' }}
       TRACE_SIGNAL: ${{ inputs.trace_signal || 'latency' }}
       EVALUATOR_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
     steps:
@@ -45,12 +53,25 @@ jobs:
           test "$(git -C rcaeval-upstream rev-parse HEAD)" = "$EVALUATOR_SHA"
           mkdir -m 700 "$RUNNER_TEMP/rca-private"
           mkdir -p evidence
-          printf 'baseline=%s\ncandidate=%s\nevaluator=%s\nrun=%s\nsignal=%s\n' \
-            "$GITHUB_SHA" "$GITHUB_SHA" "$EVALUATOR_SHA" "$GITHUB_RUN_ID" "$TRACE_SIGNAL" > evidence/revisions.txt
-          archive="$RUNNER_TEMP/rca-private/re2-ob.zip"
-          curl --fail --location --retry 2 --max-time 1000 --max-filesize 1400000000 \
-            --output "$archive" 'https://zenodo.org/records/14590730/files/RE2-OB.zip?download=1'
-          printf '%s  %s\n' b9e23f8842c404b396ffd2becff15de4 "$archive" | md5sum --check --strict
+          printf 'baseline=%s\ncandidate=%s\nevaluator=%s\nrun=%s\nsignal=%s\ndataset=%s\n' \
+            "$GITHUB_SHA" "$GITHUB_SHA" "$EVALUATOR_SHA" "$GITHUB_RUN_ID" "$TRACE_SIGNAL" "$RCA_DATASET" > evidence/revisions.txt
+          case "$RCA_DATASET" in
+            re2-ob)
+              name=RE2-OB.zip
+              checksum=b9e23f8842c404b396ffd2becff15de4
+              max_bytes=1400000000
+              ;;
+            re2-tt)
+              name=RE2-TT.zip
+              checksum=a7fbcd1ada406067dcc50771ae398408
+              max_bytes=3100000000
+              ;;
+            *) exit 1 ;;
+          esac
+          archive="$RUNNER_TEMP/rca-private/input.zip"
+          curl --fail --location --retry 2 --max-time 1300 --max-filesize "$max_bytes" \
+            --output "$archive" "https://zenodo.org/records/14590730/files/$name?download=1"
+          printf '%s  %s\n' "$checksum" "$archive" | md5sum --check --strict
           sha256sum "$archive" > evidence/archive-sha256.txt
       - name: Export the locked blind task view
         run: |
@@ -61,29 +82,33 @@ jobs:
           "$py" -m pip install 'numpy>=2.3.3,<3' 'pandas>=2.3.3,<4' 'scipy>=1.16.1,<2' 'scikit-learn>=1.7.2,<2' 'networkx>=3.4,<4' 'requests>=2.32,<3' 'tqdm>=4.66,<5'
           "$py" -m pip freeze > evidence/dependencies.txt
           "$py" - "$private" <<'PY'
+          import shutil
           import sys
           import zipfile
           from pathlib import Path, PurePosixPath
           root = Path(sys.argv[1])
-          archive = root / "re2-ob.zip"
+          archive = root / "input.zip"
           with zipfile.ZipFile(archive) as source:
               members = [entry for entry in source.infolist() if PurePosixPath(entry.filename).name in {
                   "simple_metrics.csv", "simple_data.csv", "data.csv", "traces.csv", "inject_time.txt"
               }]
+              expanded = sum(entry.file_size for entry in members)
+              if expanded + (1 << 30) > shutil.disk_usage(root).free:
+                  raise SystemExit(f"Insufficient free disk for {expanded} bytes of trace inputs")
               source.extractall(root / "raw", members)
           archive.unlink()
           PY
-          "$py" -m RCAEval.agent export --dataset re2-ob --out "$private/export" --data-root "$private/raw"
-          cp "$private/export/re2-ob/manifest.json" evidence/manifest.json
+          "$py" -m RCAEval.agent export --dataset "$RCA_DATASET" --out "$private/export" --data-root "$private/raw"
+          cp "$private/export/$RCA_DATASET/manifest.json" evidence/manifest.json
           sha256sum evidence/manifest.json > evidence/manifest-sha256.txt
-          python -c 'import json; assert json.load(open("evidence/manifest.json"))["n_cases"] == 90'
+          python -c 'import json, os; m = json.load(open("evidence/manifest.json")); assert m["n_cases"] == 90 and m["dataset"] == os.environ["RCA_DATASET"]'
       - name: Run both rankers without network or answer keys
         run: |
           private="$RUNNER_TEMP/rca-private"
           stage="$(mktemp -d /tmp/opsblaze-pair.XXXXXXXX)"
           chmod 755 "$stage"
           printf 'PAIR_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
-          mv "$private/export/re2-ob" "$stage/tasks"
+          mv "$private/export/$RCA_DATASET" "$stage/tasks"
           chmod -R a+rX,a-w "$stage/tasks"
           trace_hashes="$private/full-traces.sha256"
           (
@@ -92,7 +117,7 @@ jobs:
           )
           test "$(wc -l < "$trace_hashes")" -eq 90
           sha256sum "$trace_hashes" | cut -d' ' -f1 > evidence/full-traces-sha256.txt
-          sudo -u nobody test ! -r "$private/export/re2-ob.answers.jsonl"
+          sudo -u nobody test ! -r "$private/export/$RCA_DATASET.answers.jsonl"
           pin="$(cut -d' ' -f1 evidence/manifest-sha256.txt)"
           for arm in baseline candidate; do
             extra=()
@@ -124,7 +149,7 @@ jobs:
           py="$RUNNER_TEMP/rca-evaluator/bin/python"
           for arm in baseline candidate; do
             "$py" -m RCAEval.agent evaluate --tasks "$PAIR_STAGE/tasks" \
-              --answers "$RUNNER_TEMP/rca-private/export/re2-ob.answers.jsonl" \
+              --answers "$RUNNER_TEMP/rca-private/export/$RCA_DATASET.answers.jsonl" \
               --predictions "evidence/$arm-predictions.jsonl" --report-chance \
               --json-out "evidence/$arm-summary.json"
           done
@@ -175,9 +200,11 @@ jobs:
           (data / "coverage.json").write_text(json.dumps(coverage) + "\n")
           base, candidate = arms
           with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a") as summary:
-              print("### RE2-OB: paired public trace-telemetry replay", file=summary)
+              print(f"### {os.environ['RCA_DATASET'].upper()}: paired public trace-telemetry replay", file=summary)
               print(f"Ranked cases: {coverage['baseline']}/90 → {coverage['candidate']}/90", file=summary)
-              print(f"Service top-1: {base['service']['AC@1']:.1%} → {candidate['service']['AC@1']:.1%}", file=summary)
+              for k in (1, 3, 5):
+                  key = f"AC@{k}"
+                  print(f"Service top-{k}: {base['service'][key]:.1%} → {candidate['service'][key]:.1%}", file=summary)
               print(f"Candidate request coverage: {evidence_coverage['candidate']}", file=summary)
               for fault, result in candidate["service_by_fault"].items():
                   print(f"- {fault}: {base['service_by_fault'][fault]['AC@1']:.1%} → {result['AC@1']:.1%}", file=summary)
@@ -185,6 +212,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
-          name: rca-re2-ob-request-failures-evidence
+          name: rca-${{ env.RCA_DATASET }}-request-${{ env.TRACE_SIGNAL }}-evidence
           path: evidence/
           if-no-files-found: error
