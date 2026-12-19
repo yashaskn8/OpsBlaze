@@ -399,9 +399,15 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
                     onset_scores[name] = early_score
 
     edge_count = 0
+    trace_csv_invalid = False
     if strategy == "dependency_sustained_shift" and scores:
         cand_svcs = task.get("candidate_services")
-        edges = extract_service_dependencies_from_traces(traces_raw or b"", cand_svcs)
+        try:
+            edges = extract_service_dependencies_from_traces(traces_raw or b"", cand_svcs)
+        except csv.Error:
+            # A failed optional parse cannot corroborate any dependency.
+            edges = []
+            trace_csv_invalid = True
         edge_count = len(edges)
         if edges:
             svc_best: dict[str, tuple[float, int]] = {}
@@ -465,7 +471,9 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
         candidate_services = task.get("candidate_services", [])
         request_support = set()
         request_window = (win_start, onset, win_end)
-        if request_trace_path is not None:
+        if trace_csv_invalid:
+            request_state = "invalid_csv"
+        elif request_trace_path is not None:
             request_state, _, request_edges, request_support = _read_full_request_trace(
                 request_trace_path, candidate_services, request_window, request_diagnostics, latency=latency,
             )
@@ -504,6 +512,8 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
     }
     if strategy == "dependency_sustained_shift":
         meta["trace_edges"] = edge_count
+        if trace_csv_invalid:
+            meta["trace_input_state"] = "invalid_csv"
     if onset_window:
         meta["onset_window_indicators"] = len(onset_scores)
     if policy.get("trace_failures") or latency:
@@ -609,16 +619,23 @@ def run(root, output, manifest_sha256, policy):
                 traces_raw = None
                 trace_complete = True
                 traces_path = None
-                traces_rel = task["files"].get("traces")
-                if strategy == "dependency_sustained_shift" and isinstance(traces_rel, str):
-                    traces_path = confined_file(root, f"cases/{cid}/{traces_rel}")
-                    with traces_path.open("rb") as tf:
-                        traces_raw = tf.read(MAX_BYTES + 1)
-                    if len(traces_raw) > MAX_BYTES:
-                        trace_complete = False
-                        traces_raw = traces_raw[:MAX_BYTES]
-                    evidence["trace_input_sha256"] = hashlib.sha256(traces_raw).hexdigest()
-                    evidence["trace_input_complete"] = trace_complete
+                trace_unusable = False
+                if strategy == "dependency_sustained_shift" and "traces" in task["files"]:
+                    try:
+                        traces_rel = task["files"]["traces"]
+                        if not isinstance(traces_rel, str):
+                            raise TypeError("invalid trace source")
+                        path = confined_file(root, f"cases/{cid}/{traces_rel}")
+                        with path.open("rb") as tf:
+                            prefix = tf.read(MAX_BYTES + 1)
+                    except (OSError, ValueError, TypeError):
+                        trace_unusable = True
+                    else:
+                        traces_path = path
+                        trace_complete = len(prefix) <= MAX_BYTES
+                        traces_raw = prefix[:MAX_BYTES]
+                        evidence["trace_input_sha256"] = hashlib.sha256(traces_raw).hexdigest()
+                        evidence["trace_input_complete"] = trace_complete
                 counter_view = None
                 counter_unreadable = False
                 if "network_counters" in task["files"]:
@@ -638,6 +655,10 @@ def run(root, output, manifest_sha256, policy):
                     trace_complete=trace_complete, request_trace_path=traces_path,
                 )
                 evidence.update(coverage)
+                if trace_unusable:
+                    evidence["trace_input_state"] = "unusable"
+                    if trace_failures or trace_latency:
+                        evidence["trace_request_input_state"] = "unusable"
                 if packet_counters and counter_unreadable:
                     evidence["counter_input_state"] = "unusable"
             except (OSError, ValueError, TypeError, KeyError, IndexError, StopIteration, OverflowError, csv.Error):
