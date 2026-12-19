@@ -392,3 +392,37 @@ def test_missing_primary_observation_blocks_all_clear_until_replaced():
         observed_at=now, payload=health,
     )
     assert analyze_operational_evidence([gateway, missing_orders, fresh_orders], now=now).decision == "NO_FAULT_CONFIRMED"
+
+
+def test_overlapping_trace_snapshots_do_not_change_root_order_when_reordered():
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    health = [
+        build_evidence_record(
+            source_kind="service_health", target_service=service, source_id=f"h-{service}",
+            observed_at=now, payload={"status_code": 500, "healthy": False},
+        )
+        for service in ("orders", "payments")
+    ]
+
+    def traces(callee, errors):
+        return collect_trace_evidence(
+            "gateway", [{"caller": "gateway", "callee": callee, "error": True}] * errors,
+            observed_at=now,
+        )
+
+    orders_small = traces("orders", 1)
+    orders_large = traces("orders", 4)
+    payments = traces("payments", 2)
+    expected = analyze_operational_evidence([*health, orders_large, payments], now=now)
+    assert [root["service"] for root in expected.root_causes] == ["orders", "payments"]
+    for snapshots in ([orders_small, orders_large], [orders_large, orders_small]):
+        report = analyze_operational_evidence([*health, *snapshots, payments], now=now)
+        assert report.root_causes == expected.root_causes
+
+    orders_tied = traces("orders", 4)
+    left = analyze_operational_evidence([*health, orders_large, orders_tied, payments], now=now)
+    right = analyze_operational_evidence([*health, orders_tied, orders_large, payments], now=now)
+    assert left.root_causes == right.root_causes
+    assert left.root_causes[0]["ordinal_score"] == expected.root_causes[0]["ordinal_score"]
+    snapshots = {orders_large.evidence_id, orders_tied.evidence_id}
+    assert len(snapshots.intersection(left.root_causes[0]["supporting_evidence_ids"])) == 1
