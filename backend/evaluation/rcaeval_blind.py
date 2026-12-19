@@ -282,16 +282,50 @@ def _read_request_bytes(raw, services, window, max_rows, diagnostics=None, *, la
         return "invalid_csv", [], 0, set()
 
 
+class _TraceByteLimit(Exception):
+    pass
+
+
+class _RequestTraceStream(io.RawIOBase):
+    """Hash and cap the actual stream consumed by the request CSV reader."""
+
+    def __init__(self, stream, max_bytes):
+        super().__init__()
+        self.stream = stream
+        self.remaining = max_bytes
+        self.digest = hashlib.sha256()
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        view = memoryview(buffer)[:self.remaining + 1]
+        size = self.stream.readinto(view)
+        if size > self.remaining:
+            raise _TraceByteLimit
+        self.remaining -= size
+        self.digest.update(view[:size])
+        return size
+
+
 def _read_full_request_trace(path, services, window, diagnostics, *, latency=False):
     """Read the full export without changing the legacy prefix dependency graph."""
     try:
         if path.stat().st_size > MAX_REQUEST_TRACE_BYTES:
-            diagnostics["budget_limit"] = "bytes"
-            return "over_budget", [], 0, set()
-        with path.open(encoding="utf-8-sig", newline="") as stream:
-            return _read_request_rows(
-                csv.reader(stream, strict=True), services, window, MAX_REQUEST_TRACE_ROWS, diagnostics, latency=latency,
-            )
+            raise _TraceByteLimit
+        with path.open("rb", buffering=0) as source:
+            tracked = _RequestTraceStream(source, MAX_REQUEST_TRACE_BYTES)
+            with io.TextIOWrapper(io.BufferedReader(tracked), encoding="utf-8-sig", newline="") as stream:
+                result = _read_request_rows(
+                    csv.reader(stream, strict=True), services, window, MAX_REQUEST_TRACE_ROWS,
+                    diagnostics, latency=latency,
+                )
+            if result[0] == "complete":
+                diagnostics["input_sha256"] = tracked.digest.hexdigest()
+            return result
+    except _TraceByteLimit:
+        diagnostics["budget_limit"] = "bytes"
+        return "over_budget", [], 0, set()
     except (UnicodeError, csv.Error):
         return "invalid_csv", [], 0, set()
     except OSError:
