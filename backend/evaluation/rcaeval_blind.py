@@ -353,6 +353,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
         "early_weight": policy.get("early_weight", 0.45),
         "early_horizon": policy.get("early_horizon", 60),
         "directional_shift": policy.get("directional_shift", False),
+        "persistence_mask": policy.get("persistence_mask", False),
     }
     for name in indicators:
         col = columns[name]
@@ -516,6 +517,12 @@ def run(root, output, manifest_sha256, policy):
             or not policy.get("respect_sample_gaps") or policy.get("directional_shift")
             or not 1 <= policy["persistence"] <= policy["horizon"])):
         raise ValueError("onset window requires gap-aware standard sustained-shift scoring")
+    persistence_mask = policy.get("persistence_mask", False)
+    if type(persistence_mask) is not bool or (persistence_mask and (
+            strategy != "sustained_shift" or window_mode != "standard"
+            or not policy.get("respect_sample_gaps") or policy.get("directional_shift")
+            or onset_window or policy.get("packet_counters"))):
+        raise ValueError("persistence mask requires gap-aware standard sustained-shift scoring")
     packet_counters = policy.get("packet_counters", False)
     if type(packet_counters) is not bool or (packet_counters and (
             strategy != "sustained_shift" or window_mode != "standard" or onset_window
@@ -564,6 +571,8 @@ def run(root, output, manifest_sha256, policy):
         model_name += "-directional"
     if onset_window:
         model_name += "-onset-window"
+    if persistence_mask:
+        model_name += "-persistence-mask"
     if packet_counters:
         model_name += "-packet-counters"
     if trace_failures:
@@ -636,6 +645,7 @@ def main():
                         help="require consecutive deviations on one side of the baseline")
     parser.add_argument("--onset-window", action="store_true",
                         help="rank sustained evidence in the declared onset horizon before later changes")
+    parser.add_argument("--persistence-mask", action="store_true")
     parser.add_argument("--packet-counters", action="store_true",
                         help="corroborate anomalous services with measured packet-drop fractions")
     trace_group = parser.add_mutually_exclusive_group()
@@ -663,6 +673,8 @@ def main():
         policy["directional_shift"] = True
     if args.onset_window:
         policy["onset_window"] = True
+    if args.persistence_mask:
+        policy["persistence_mask"] = True
     if args.packet_counters:
         policy["packet_counters"] = True
     if args.trace_failures:

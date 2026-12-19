@@ -1,6 +1,7 @@
 """Causal anomaly baseline and offline service-ranking benchmark (no effects)."""
 
 import math
+from itertools import pairwise
 from statistics import median
 
 MAX_SAMPLES = 10000
@@ -202,7 +203,7 @@ def _directional_shift_score(deltas, offsets, *, persistence, threshold, scale,
 def sustained_shift_indicator_score(
     pre, post, *, persistence=5, threshold=3.5, relative_floor=0.05,
     floor=1e-6, early_weight=0.45, early_horizon=60, post_offsets=None,
-    directional_shift=False,
+    directional_shift=False, persistence_mask=False,
 ):
     """Score one pre/post pair using robust scale, sustained shift and onset earliness.
 
@@ -211,6 +212,7 @@ def sustained_shift_indicator_score(
     post-onset magnitude over isolated spikes, and applies bounded earliness precedence.
     Optional second offsets require genuinely consecutive samples and measure onset in time.
     Directional scoring requires sustained deviation on one side of the baseline.
+    Persistence masking excludes isolated deviations from magnitude, not from the input grid.
     """
     if (not isinstance(pre, list) or not isinstance(post, list)
             or len(pre) < 3 or len(post) < 1
@@ -223,7 +225,9 @@ def sustained_shift_indicator_score(
             or not finite(floor) or floor <= 0
             or not finite(early_weight) or early_weight < 0
             or type(early_horizon) is not int or early_horizon < 1
-            or type(directional_shift) is not bool):
+            or type(directional_shift) is not bool
+            or type(persistence_mask) is not bool
+            or (persistence_mask and (post_offsets is None or directional_shift))):
         raise ValueError("invalid sustained-shift policy")
 
     center = median(pre)
@@ -236,7 +240,7 @@ def sustained_shift_indicator_score(
     if post_offsets is not None and (
             not isinstance(post_offsets, list) or len(post_offsets) != len(post)
             or any(type(t) is not int or not 0 <= t < MAX_SAMPLES for t in post_offsets)
-            or any(b <= a for a, b in zip(post_offsets, post_offsets[1:]))):
+            or any(b <= a for a, b in pairwise(post_offsets))):
         raise ValueError("invalid post-sample offsets")
     if directional_shift:
         return _directional_shift_score(
@@ -245,9 +249,6 @@ def sustained_shift_indicator_score(
             early_weight=early_weight, early_horizon=early_horizon,
         )
     devs = [abs(v - center) / scale for v in post]
-    med_post = median(post)
-    med_shift = abs(med_post - center) / scale
-    q75_dev = quantile_linear(devs, 0.75)
     if post_offsets is not None:
         k = persistence
         roll = [(post_offsets[i], min(devs[i:i + k])) for i in range(len(devs) - k + 1)
@@ -258,6 +259,25 @@ def sustained_shift_indicator_score(
         k = min(persistence, len(devs))
         roll = [(i, min(devs[i:i + k])) for i in range(len(devs) - k + 1)]
     sustained = max(v for _, v in roll)
+    if persistence_mask:
+        indices = {stamp: i for i, stamp in enumerate(post_offsets)}
+        boundaries = [0] * (len(post) + 1)
+        for stamp, deviation in roll:
+            if deviation >= threshold:
+                i = indices[stamp]
+                boundaries[i] += 1
+                boundaries[i + persistence] -= 1
+        depth = 0
+        retained = []
+        for i, value in enumerate(post):
+            depth += boundaries[i]
+            if depth:
+                retained.append(value)
+        post = retained
+        devs = [abs(v - center) / scale for v in post]
+    med_post = median(post)
+    med_shift = abs(med_post - center) / scale
+    q75_dev = quantile_linear(devs, 0.75)
     rel_shift = abs(med_post - center) / base_mag
     onset_thresh = max(threshold, 0.35 * sustained)
     first_idx = next((i for i, val in roll if val >= onset_thresh), len(roll))

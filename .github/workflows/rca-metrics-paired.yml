@@ -28,7 +28,6 @@ jobs:
       DATASET: ${{ matrix.dataset }}
       ARCHIVE: ${{ matrix.directory }}
       ARCHIVE_SHA: ${{ matrix.sha256 }}
-      BASELINE_SHA: 4965c6beb3bc76ee46c8ce527f8c90c312918eee
       UPSTREAM_SHA: 3c3e25f3f50a511beb777117b63ead4acb8fdf5a
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
@@ -57,8 +56,8 @@ jobs:
           "$py" -m pip freeze > evidence/dependencies.txt
           printf 'commit=%s\nrun=%s\nupstream=%s\ndataset=%s\narchive_sha256=%s\n' \
             "$GITHUB_SHA" "$GITHUB_RUN_ID" "$UPSTREAM_SHA" "$DATASET" "$ARCHIVE_SHA" > evidence/input.txt
-          printf 'baseline=%s\n' "$BASELINE_SHA" >> evidence/input.txt
-          test "$(git rev-parse "$BASELINE_SHA")" = "$BASELINE_SHA"
+          printf 'baseline=%s\ncandidate=%s\nexperiment=persistence-mask\n' \
+            "$GITHUB_SHA" "$GITHUB_SHA" >> evidence/input.txt
       - name: Validate and export publisher telemetry
         run: |
           private="$RUNNER_TEMP/rca-oracle"
@@ -116,14 +115,12 @@ jobs:
           cp "$stage/tasks/manifest.json" evidence/manifest.json
           pin="$(sha256sum evidence/manifest.json | cut -d' ' -f1)"
           for arm in baseline candidate; do
-            revision="$BASELINE_SHA"
             extra=(--respect-sample-gaps)
             if [[ "$arm" == candidate ]]; then
-              revision="$GITHUB_SHA"
-              extra+=(--onset-window)
+              extra+=(--persistence-mask)
             fi
             mkdir "$stage/$arm" "$stage/$arm-output"
-            git archive "$revision" backend | tar -xf - -C "$stage/$arm"
+            git archive "$GITHUB_SHA" backend | tar -xf - -C "$stage/$arm"
             chmod -R a+rX,a-w "$stage/$arm"
             sudo chown nobody "$stage/$arm-output"
             (
@@ -172,8 +169,6 @@ jobs:
                              "top_1": score["service"]["AC@1"],
                              "top_3": score["service"]["AC@3"],
                              "top_5": score["service"]["AC@5"],
-                             "cases_with_onset_window_evidence": sum(
-                                 row.get("onset_window_indicators", 0) > 0 for row in reasoning.values()),
                              "top_1_by_fault": {k: v["AC@1"] for k, v in score["service_by_fault"].items()}}
           if frozen_inputs["baseline"] != frozen_inputs["candidate"]:
               raise SystemExit("Baseline and candidate read different input bytes")
