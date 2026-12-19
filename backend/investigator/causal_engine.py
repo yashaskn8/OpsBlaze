@@ -293,6 +293,9 @@ def _infer_service_fault_signals(
     change_precedes_onset = False
     change_ts: datetime | None = None
 
+    # Repeated health polls can observe the same signal, not independent
+    # corroboration. Retain the receipts and use the strongest health signal
+    # per mechanism; other evidence kinds can still corroborate separately.
     for rec in by_kind.get("service_health", []):
         p = rec.payload
         health_state = p.get("health_state")
@@ -311,7 +314,7 @@ def _infer_service_fault_signals(
             if p.get("transport_error") or p.get("status_code") is None:
                 if not needs_runtime_evidence:
                     fault_support["dependency_unavailable"].append(rec.evidence_id)
-                    fault_strength["dependency_unavailable"] += 4.5
+                    fault_strength["dependency_unavailable"] = 4.5
             elif (p.get("status_code") or 0) >= 500 or p.get("healthy") is False:
                 body = p.get("body_fields") or {}
                 err_text = str(body.get("error", "")).lower()
@@ -319,16 +322,16 @@ def _infer_service_fault_signals(
                 dep_field = str(body.get("dependency", "")).lower()
                 if "config" in err_text or "mismatch" in err_text:
                     fault_support["configuration_mismatch"].append(rec.evidence_id)
-                    fault_strength["configuration_mismatch"] += 3.5
+                    fault_strength["configuration_mismatch"] = 3.5
                 elif db_field in {"unhealthy", "contended", "timeout", "migration_required"}:
                     fault_support["database_contention"].append(rec.evidence_id)
-                    fault_strength["database_contention"] += 2.0
+                    fault_strength["database_contention"] = 2.0
                 elif dep_field in {"unavailable", "down", "error"}:
                     # Caller reporting downstream issue is corroborating symptom, not local app crash.
-                    fault_strength["application_failure"] += 0.5
+                    fault_strength["application_failure"] = max(fault_strength["application_failure"], 0.5)
                 elif not needs_runtime_evidence:
                     fault_support["application_failure"].append(rec.evidence_id)
-                    fault_strength["application_failure"] += 3.5
+                    fault_strength["application_failure"] = 3.5
 
     if needs_runtime_evidence:
         runtime = _corroborated_runtime_fault(by_kind.get("runtime_diagnostics", []), by_kind.get("service_health", []))
