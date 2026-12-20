@@ -13,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from backend.monitoring_binding import config_pin, require_observation_config
 from backend.monitoring_projection import identifier, snapshot_digest
+from backend.settings import require_external_inference
 
 
 async def execute_cycle(config, journal, output, *, collect, record, review, publish, persist=None, authorize=None):
@@ -70,6 +71,8 @@ async def run_cycle(args):
     from backend.operational_review import collect_evidence, read_config
     from backend.prometheus_alerts import record_snapshot
 
+    if args.allow_provider:
+        require_external_inference()
     config = read_config(args.config)
     tenant = identifier(args.postgres_tenant) if args.postgres_tenant is not None else None
     approved_pin = config_pin(config) if tenant is not None else None

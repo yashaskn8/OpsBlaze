@@ -85,6 +85,8 @@ async def advise_after_unhealthy(
     deadline_at: float | None = None,
 ) -> AdvisoryResult | None:
     settings = get_settings()
+    if settings.inference_mode == "local_only":
+        return None
     if revision not in (STRUCTURED_V1, TOOLS_V2) or settings.environment != "development" or (
         not settings.ai_advisory_enabled and model_id is None and not cache_only
     ):
