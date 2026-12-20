@@ -20,7 +20,7 @@ from backend.auth import (
     local_security_admin,
     local_tenant,
 )
-from backend.database import get_session
+from backend.database import close_database, get_session
 from backend.docs_ui import CONTENT_POLICY, browser_content_policy, register_docs
 from backend.events import notify_ui_event
 from backend.evidence_reporting import read_evidence_lifecycle, record_evidence_access
@@ -46,7 +46,10 @@ async def app_lifespan(_app: FastAPI):
     settings = get_settings()
     initialize_tracing(settings)
     initialize_metrics(settings)
-    yield
+    try:
+        yield
+    finally:
+        await close_database()
 
 
 class SSESafeGZipMiddleware:

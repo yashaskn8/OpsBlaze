@@ -182,3 +182,14 @@ every disputed-outcome count from zero to one reduced guarded proposals from
 12 to zero relative to 1ef9931. Unchanged inputs retained 12 proposals and a
 Brier score of 0.001860 (rounded). The comparison exercises the guard only.
 It supplies no new RCA, production detection or field calibration evidence.
+
+### Worker lifecycle and Temporal transport
+
+At the 60e242d baseline, a native worker handoff reused a cached asyncpg
+connection after its event loop had closed. The database lifecycle now drains
+the cached pool on exit and invalidates its session factory. Local native
+PostgreSQL checks passed 59 cases with no cancellation against a closed loop.
+The SDK passed native health through a disposable mTLS terminator. The wrong
+SAN, wrong CA and missing client certificate failed. See tests/test_temporal_mtls.py
+and docs/runbooks/titan-local-runtime.md. G1 and G3 remain blocked pending
+independent service identity, revocation, failover and restore evidence.

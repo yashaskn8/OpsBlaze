@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     db_pool_size: int | None = Field(default=None, ge=5, le=100)
     db_max_overflow: int | None = Field(default=None, ge=0, le=100)
     temporal_tls_enabled: bool = False
+    temporal_ca_file: Path | None = None
+    temporal_server_name: str | None = None
+    temporal_client_cert_file: Path | None = None
+    temporal_client_key_file: Path | None = Field(default=None, repr=False)
+    temporal_mtls_required: bool = False
     temporal_api_key: str | None = Field(default=None, repr=False)
     admission_limit_per_minute: int = 30
     max_active_incidents_per_tenant: int = 20

@@ -25,3 +25,20 @@ async def native_sessions_fixture() -> AsyncIterator[async_sessionmaker]:
         yield async_sessionmaker(engine, expire_on_commit=False)
     finally:
         await engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def isolate_worker_pool(request):
+    if request.node.get_closest_marker("pg_e2e"):
+        request.getfixturevalue("worker_database_lifetime")
+
+
+@pytest.fixture
+async def worker_database_lifetime():
+    # Native activities can open the process pool alongside the test's own engine.
+    from backend.database import close_database
+
+    try:
+        yield
+    finally:
+        await close_database()
