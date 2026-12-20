@@ -82,3 +82,27 @@ unexpected roles, a production environment, and a database containing existing
 monitoring or effect rows. It never deploys a service. Passing does not qualify
 a real telemetry provider, systemd on a host, multi-host availability, upstream
 traffic protection, independent network egress, or live recovery.
+
+## Loopback-only systemd staging gate
+
+`python -m scripts.titan_systemd opsblaze-api.service --loopback-only` adds
+systemd's cgroup-level IPv4/IPv6 filtering to the opt-in drop-in. All
+non-loopback IPv4/IPv6 addresses are denied, including private network peers;
+this option is for staging with local dependencies, not a distributed host
+allowlist. Ordinary mode rendering is unchanged. Parent slice policies
+also apply. A loopback proxy or another service can still have its own
+egress; the restriction is not host-wide or a substitute for infrastructure policy.
+
+The [systemd resource control documentation](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html#IPAddressAllow=ADDRESS[/PREFIXLENGTH%E2%80%A6])
+notes that support depends on the kernel and cgroup environment. The hosted
+runner gate requires successful unrestricted controls before and after the
+restricted run for both address families, plus successful loopback connections
+and failed non-loopback connections under the rendered rules. All four listeners
+are bound to the same disposable VM; the test sends nothing to an outside host.
+The gate also starts the installed API as its dedicated service user and
+verifies effective local-only mode, no inherited inference key, HTTP
+liveness and the unchanged simulator-only release profile. The harness
+refuses an existing OpsBlaze host and runs only on a GitHub-hosted runner.
+
+This is isolated systemd/TCP qualification. It is not production service
+readiness, multi-host policy verification, or authorization for live recovery.

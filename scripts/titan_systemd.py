@@ -9,7 +9,7 @@ PYTHON = "/srv/opsblaze/.venv/bin/python -I -B -u"
 PREFIX = "/usr/bin/env OPSBLAZE_INFERENCE_MODE=local_only"
 
 
-def render_dropin(name: str) -> str:
+def render_dropin(name: str, *, loopback_only: bool = False) -> str:
     if name not in TITAN_ROLES:
         raise ValueError("not a TITAN Python service")
     community = SERVICE_COMMANDS[name][2]
@@ -20,19 +20,25 @@ def render_dropin(name: str) -> str:
         if python != "/srv/opsblaze/.venv/bin/python" or not sep or not module:
             raise ValueError("unexpected base service command")
         command = f"{PYTHON} -m {module}"
-    return ("[Service]\n"
+    dropin = ("[Service]\n"
             "ExecStart=\n"
             f"ExecStart={PREFIX} {command}\n"
             "UnsetEnvironment=OPENAI_API_KEY OPENAI_BASE_URL OPENAI_ORG_ID OPENAI_PROJECT_ID\n")
+
+    if loopback_only:
+        # Reset unit-level allows before adding the isolated staging policy.
+        dropin += "IPAddressAllow=\nIPAddressAllow=localhost\nIPAddressDeny=any\n"
+    return dropin
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("role", choices=TITAN_ROLES)
+    parser.add_argument("--loopback-only", action="store_true", help="deny non-loopback IPv4/IPv6 for isolated staging")
     args = parser.parse_args()
     if failures := check_native_services():
         parser.exit(1, "\n".join(failures) + "\n")
-    print(render_dropin(args.role), end="")
+    print(render_dropin(args.role, loopback_only=args.loopback_only), end="")
 
 
 if __name__ == "__main__":

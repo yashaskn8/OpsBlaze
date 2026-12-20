@@ -122,3 +122,17 @@ effect receipts. Host services, real collectors and live effects are not part
 of this gate. Native execution results must be read from this commit's CI, not
 inferred from the earlier wheel-only pass. Next: independent egress and
 systemd staging after the combined gate is green.
+
+### Independent loopback-only staging
+
+The previous inserted native worker gate passed 50572308418 on 74d9422.
+This commit adds opt-in independent systemd IPv4/IPv6 filtering and a disposable
+hosted proof. Positive controls require both test-local address families to
+connect normally; the restricted probe must still reach loopback but not the
+non-loopback listeners. The installed API must start under its actual systemd
+unit with local-only mode forced and the release scope unchanged.
+30 local tests, selected Ruff correctness checks and shell parsing passed.
+The hosted kernel/service result is pending until observed for this revision.
+No existing host is changed. Next: stage an operator-approved distributed
+destination allowlist and qualify with real service identities (not a live
+recovery release).
