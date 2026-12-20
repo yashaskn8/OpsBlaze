@@ -16,6 +16,7 @@ import httpx
 from backend.evidence_consistency import validate_service_counts
 from backend.metric_evidence import validate_signal
 from backend.prometheus_alerts import MAX_ALERTS, latest_snapshot, strict_json_loads
+from backend.settings import require_external_inference
 
 MAX_TURNS = 4
 METRIC_STATES = ("BREACHED", "WITHIN_THRESHOLD", "NO_DATA", "UNAVAILABLE")
@@ -210,6 +211,7 @@ async def investigate(report, model, ask):
 
 
 async def provider_request(client, payload):
+    require_external_inference()
     async with client.stream("POST", "https://api.openai.com/v1/responses", json=payload) as response:
         response.raise_for_status()
         body = bytearray()
@@ -223,6 +225,7 @@ async def provider_request(client, payload):
 
 
 async def run(report, model, key):
+    require_external_inference()
     async with httpx.AsyncClient(headers={"Authorization": f"Bearer {key}", "Accept-Encoding": "identity"},
                                  timeout=10, trust_env=False, follow_redirects=False) as client:
         return await investigate(report, model, lambda payload: provider_request(client, payload))

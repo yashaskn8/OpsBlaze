@@ -77,3 +77,24 @@ PR is #2; prior exact-commit CI runs were 50570293094 (first change) and
 50570469157 (compatibility follow-up). Do not use earlier runs as current
 candidate evidence. Next: production dependency boundary and local-only
 model-free qualification, without changing the existing release/effects gates.
+
+### Parallel local-only package candidate
+
+The prior telemetry commit `fea1560` passed full PR CI in run
+50570631378. This change adds a separate 56-dependency Linux Python 3.12 lock
+without the OpenAI SDK, native wheel smoke verification, a local-only API
+factory and fail-closed legacy HTTP/SDK advisory boundaries. Installed wheel:
+package consistency, in-process liveness/profile, and local sklearn fit
+verified with zero network calls attempted in the smoke. The Community lock,
+release profile, and production gates are unchanged. This is not a security
+detection or end-to-end production pass.
+
+See [the candidate package runbook](runbooks/titan-local-runtime.md). Next:
+verify exact-commit hosted CI, enforce the mode consistently in production
+service configuration, and qualify authorized native PostgreSQL/Temporal
+with local-only workers, independent egress and no live effects enabled.
+
+Local verification also passed 94 focused Python tests. The installed wheel's
+offline ranker reproduced all 32 frozen Astronomy Shop gauge-only rank lists
+exactly in an isolated replay without loading any answer labels, so this
+packaging change does not establish an accuracy improvement.

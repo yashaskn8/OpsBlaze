@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from backend.settings import require_external_inference
+
 STRUCTURED_V1 = "advisory-readonly-v1"
 TOOLS_V2 = "advisory-tools-v2"
 MAX_OUTPUT_TOKENS = 128
@@ -63,6 +65,7 @@ def advisory_request_digest(revision: str) -> str:
 
 
 async def request_advice(client, model: str, revision: str):
+    require_external_inference()
     options = _request_options(revision)
     if revision == STRUCTURED_V1:
         options["text_format"] = ReadOnlyAdvice

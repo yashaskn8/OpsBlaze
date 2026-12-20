@@ -1,0 +1,44 @@
+name: TITAN local-only runtime
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'tests/test_local_only_inference.py'
+      - 'pyproject.toml'
+      - 'requirements-build.lock'
+      - 'requirements-titan-linux.lock'
+      - 'scripts/verify_titan_package.py'
+      - '.github/workflows/titan-local-runtime.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-linux-wheel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Build wheel and install only locked TITAN dependencies
+        run: |
+          python -m venv .titan-build
+          .titan-build/bin/python -m pip install --require-hashes --only-binary=:all: -r requirements-build.lock
+          .titan-build/bin/python -m build --no-isolation --wheel --outdir dist
+          python -m venv .titan-runtime
+          .titan-runtime/bin/python -m pip install --require-hashes --only-binary=:all: -r requirements-titan-linux.lock
+          .titan-runtime/bin/python -m pip install --no-deps dist/*.whl
+          .titan-runtime/bin/python -m pip check
+      - name: Exercise installed runtime, local ML and Community effect boundary
+        env:
+          OPSBLAZE_INFERENCE_MODE: local_only
+          OPENAI_API_KEY: fixture-not-a-credential
+          OPENBLAS_NUM_THREADS: "1"
+        run: .titan-runtime/bin/python -I scripts/verify_titan_package.py requirements-titan-linux.lock

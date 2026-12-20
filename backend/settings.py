@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from backend.release_profile import COMMUNITY_PROFILE, ReleaseProfile
@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     budget_counter_retention_days: int = 7
     max_probe_calls_per_incident: int = 3
     experience_retention_days: int = 7
+    inference_mode: Literal["community", "local_only"] = "community"
     ai_advisory_enabled: bool = False
     ai_advisory_model: str = "gpt-6.2-sol"
     ai_token_limit_per_minute: int = 2048
@@ -68,6 +69,12 @@ class Settings(BaseSettings):
     a2a_url: str = ""
     a2a_peer_sha256: dict[str, str] = Field(default_factory=dict, repr=False)
     a2a_revision: str = ""
+
+    @model_validator(mode="after")
+    def require_local_policy_consistency(self):
+        if self.inference_mode == "local_only" and self.ai_advisory_enabled:
+            raise ValueError("AI advisory is incompatible with local-only inference")
+        return self
 
     @field_validator("local_token", "review_token")
     @classmethod
@@ -102,3 +109,8 @@ def get_settings() -> Settings:
     if os.name == "posix" and (info.st_uid != os.geteuid() or info.st_mode & 0o077):
         raise ValueError("credentials file must be owned by the process user and private")
     return Settings(_env_file=(".env", path))
+
+
+def require_external_inference() -> None:
+    if get_settings().inference_mode == "local_only":
+        raise ValueError("external inference is disabled in local-only mode")
