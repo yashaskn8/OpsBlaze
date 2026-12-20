@@ -64,3 +64,21 @@ The drop-in does not change users, credentials files, listeners, resource limits
 or capabilities. Check the effective units independently for other drop-ins
 and environment files before authorizing any host startup. Rendering and source
 checks are not native PostgreSQL/Temporal, egress, or production evidence.
+
+## Disposable CI integration
+
+The TITAN workflow also migrates a new loopback PostgreSQL database and runs
+the installed monitoring activities against a native Temporal development
+server. The worker uses a dedicated source-bound PostgreSQL login, not the
+database owner. Only the Prometheus observation and one lost-reply event are
+fixtures. The workflow, retry, transactional writes, and authenticated read
+route use the installed runtime. The scenario requires two observations and
+two runs, no duplicate collection after a lost reply, explicit insufficient
+telemetry when samples are absent, a denied cross-tenant read, and zero
+effect receipts. Older values are not treated as a live health guarantee.
+
+The runner refuses non-disposable database names, non-loopback DSNs,
+unexpected roles, a production environment, and a database containing existing
+monitoring or effect rows. It never deploys a service. Passing does not qualify
+a real telemetry provider, systemd on a host, multi-host availability, upstream
+traffic protection, independent network egress, or live recovery.

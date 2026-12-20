@@ -110,3 +110,15 @@ inference and service hardening checks passed locally. No service was installed
 or started. Package CI for the previous commit passed in run 50571902815; its result
 does not verify this revision. Next: qualify effective systemd units, native
 PostgreSQL/Temporal and independent egress in authorized staging.
+
+### Native PostgreSQL and Temporal monitoring gate
+
+The installed-wheel CI now includes a disposable native PostgreSQL migration
+and native Temporal scenario for the actual local-only monitoring worker.
+Only collector data and a lost reply after commit are fixtures. The gate
+requires non-authorizing results, idempotent retry without a second collection,
+explicit insufficient telemetry on missing data, API tenant scoping, and zero
+effect receipts. Host services, real collectors and live effects are not part
+of this gate. Native execution results must be read from this commit's CI, not
+inferred from the earlier wheel-only pass. Next: independent egress and
+systemd staging after the combined gate is green.
