@@ -42,9 +42,12 @@ STREAM_CAPACITY = StreamCapacity()
 
 
 from sqlalchemy import and_, func, select, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.models import RevokedIdentity, UIEvent, UIEventWatermark
+
+from backend.postgres_transport import postgres_tls_options
 
 UI_EVENT_NOTIFY_CHANNEL = "opsblaze_ui_events"
 
@@ -112,7 +115,11 @@ class _PGEventNotifier:
                             await self._conn.close()
                         except Exception:
                             pass
-                    self._conn = await asyncpg.connect(dsn)
+                    # Normalize the dialect only after validating the original
+                    # URL before this direct TCP connection.
+                    url = make_url(dsn)
+                    tls = postgres_tls_options(url)
+                    self._conn = await asyncpg.connect(_asyncpg_dsn(dsn), **tls)
                     self._dsn = dsn
                     await self._conn.add_listener(UI_EVENT_NOTIFY_CHANNEL, self._on_notify)
                     if hasattr(self._conn, "add_termination_listener"):
@@ -279,7 +286,7 @@ async def stream_incident_events(
     bind = sessions.kw.get("bind")
     pg_dsn: str | None = None
     if poll_seconds > 0 and bind is not None and bind.dialect.name == "postgresql":
-        pg_dsn = _asyncpg_dsn(bind.url.render_as_string(hide_password=False))
+        pg_dsn = bind.url.render_as_string(hide_password=False)
 
     @asynccontextmanager
     async def _maybe_listen() -> AsyncIterator[asyncio.Event | None]:

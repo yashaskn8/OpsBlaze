@@ -156,3 +156,38 @@ approved peers and still deny both unapproved fixture addresses. These are
 TCP reachability tests, not cross-host PostgreSQL, Temporal, OTLP or IdP
 qualification. Do not install the profile on a shared or production host
 without separately approving and testing the actual service endpoints.
+
+## PostgreSQL server identity in TITAN staging
+
+The private-peer filter cannot authenticate PostgreSQL. For an approved
+staging endpoint, additionally set both values in the applicable service
+environment files and the migration job:
+
+```text
+OPSBLAZE_TITAN_POSTGRES_TLS=verify-full
+OPSBLAZE_TITAN_POSTGRES_CA_FILE=/etc/opsblaze/trust/postgresql-ca.pem
+```
+
+Use a root-owned, operator-reviewed CA bundle readable by the actual service
+user. Use one explicit `postgresql+asyncpg` TCP authority (login, host, port and
+database, no DSN query parameters) per applicable URL. The host must match a
+DNS or IP subject alternative name on the server certificate. DNS names
+require separately approved resolution and kernel reachability. A cert
+common name alone is not accepted, and the app will not fall back to the
+system trust store or a plaintext connection. If either TLS variable is
+configured, a missing or invalid counterpart is an error. Leave both unset
+only for compatibility with the isolated fixture or existing Community
+profile. Restart affected services after rotating the CA bundle so new
+connections use the new configuration.
+
+The policy covers the main runtime pool, monitoring ingest pool, experience
+projector, Alembic online and the direct PostgreSQL notification listener.
+A listener failure uses the existing database polling path, not a weaker
+transport. This is server authentication only, not client-certificate auth.
+Do not use API liveness as database readiness. Review PostgreSQL role grants,
+destination ports and network policies separately. The disposable native
+gate uses a real loopback PostgreSQL server. It checks encrypted API/ingest
+and notification connections, incorrect identity and CA rejections, and
+rejection when a working server has TLS disabled. Neither this option nor
+the hosted test verifies real distributed endpoints, Temporal identity,
+OTLP, IdP, or live effects.

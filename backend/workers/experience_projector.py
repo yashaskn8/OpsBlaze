@@ -12,6 +12,7 @@ from sqlalchemy.orm import load_only
 
 from backend.experiences import ConsentConflict, capture_capsule
 from backend.models import OutcomeRevision
+from backend.postgres_transport import postgres_tls_options
 from backend.settings import Settings, get_settings
 from backend.telemetry import initialize_tracing, trace_operation
 from backend.workers.dead_letters import (
@@ -153,7 +154,10 @@ async def main() -> None:
     settings = get_settings()
     database_url = projector_database_url(settings)
     initialize_tracing(settings)
-    engine = create_async_engine(database_url, pool_pre_ping=True)
+    engine = create_async_engine(
+        database_url, pool_pre_ping=True,
+        connect_args=postgres_tls_options(make_url(database_url)),
+    )
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     try:
         # PG identity is verified at runtime, not merely trusted from an env var.

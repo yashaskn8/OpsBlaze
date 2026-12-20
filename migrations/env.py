@@ -3,9 +3,11 @@ from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import pool
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from backend.models import Base
+from backend.postgres_transport import postgres_tls_options
 from backend.settings import get_settings
 
 config = context.config
@@ -40,6 +42,7 @@ async def run_migrations_online() -> None:
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
+        connect_args=postgres_tls_options(make_url(get_settings().database_url)),
     )
     async with engine.connect() as connection:
         await connection.run_sync(do_run_migrations)

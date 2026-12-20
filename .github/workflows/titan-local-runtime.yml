@@ -18,6 +18,9 @@ on:
       - 'requirements-titan-linux.lock'
       - 'scripts/verify_titan_package.py'
       - 'scripts/verify_titan_native.py'
+      - 'tests/test_titan_postgres_transport.py'
+      - 'scripts/verify_titan_postgres_tls.py'
+      - 'scripts/verify_titan_postgres_tls_ci.sh'
       - 'migrations/**'
       - 'alembic.ini'
       - '.github/workflows/titan-local-runtime.yml'
@@ -78,6 +81,10 @@ jobs:
         run: |
           set -euo pipefail
           .titan-runtime/bin/python -I scripts/verify_titan_native.py | tee titan-native-evidence.json
+      - name: Verify installed PostgreSQL server identity and no plaintext fallback
+        run: |
+          set -euo pipefail
+          bash scripts/verify_titan_postgres_tls_ci.sh | tee titan-postgres-tls-evidence.jsonl
       - name: Verify systemd startup and both bounded kernel filters
         run: |
           set -euo pipefail
@@ -88,5 +95,6 @@ jobs:
           path: |
             titan-native-evidence.json
             titan-systemd-evidence.jsonl
+            titan-postgres-tls-evidence.jsonl
           if-no-files-found: error
           retention-days: 30

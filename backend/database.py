@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
+from backend.postgres_transport import postgres_tls_options
 from backend.settings import get_settings
 
 
@@ -17,9 +18,10 @@ def get_engine() -> AsyncEngine:
     settings = get_settings()
     url = make_url(settings.database_url)
     options: dict = {"pool_pre_ping": True, "hide_parameters": True}
+    tls = postgres_tls_options(url)
     if url.drivername == "postgresql+asyncpg":
         # Bound new connections and pool acquisition, not application transactions.
-        options.update(pool_timeout=10, connect_args={"timeout": 10})
+        options.update(pool_timeout=10, connect_args={"timeout": 10, **tls})
         if hasattr(settings, "db_pool_size"):
             options["pool_size"] = 20 if settings.db_pool_size is None else settings.db_pool_size
         if hasattr(settings, "db_max_overflow"):
