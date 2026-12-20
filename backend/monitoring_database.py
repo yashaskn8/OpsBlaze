@@ -7,6 +7,9 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 
+from backend.postgres_transport import postgres_tls_options
+
+
 def monitoring_engine():
     raw = os.environ.get("OPSBLAZE_MONITORING_DATABASE_URL")
     if not raw:
@@ -16,7 +19,8 @@ def monitoring_engine():
         raise ValueError("dedicated PostgreSQL login required")
     return create_async_engine(url, pool_pre_ping=True, hide_parameters=True,
                                pool_timeout=10, pool_size=2, max_overflow=0,
-                               connect_args={"timeout": 10, "server_settings": {"statement_timeout": "10000"}})
+                               connect_args={"timeout": 10, "server_settings": {"statement_timeout": "10000"},
+                                             **postgres_tls_options(url)})
 
 
 async def verify_ingest_role(engine, request):

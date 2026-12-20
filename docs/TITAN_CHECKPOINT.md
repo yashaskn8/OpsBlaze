@@ -155,3 +155,14 @@ checks but rejected a mixed `localhost` keyword and literal-address value
 while creating the transient distributed filter. The distributed renderer
 now uses explicit loopback CIDRs next to the private host prefixes; the
 standalone loopback mode is unchanged. Require a new green hosted result.
+
+### PostgreSQL server identity (opt-in native staging)
+
+The distributed filter and full CI passed b86b44f (runs 50574128613 and
+50574128610). This pass adds a separate fail-closed private CA and SAN policy
+for the runtime, monitoring, projector, notification and migration paths.
+Existing Community mode is preserved when both options are unset. Native
+qualification distinguishes certificate identity, CA trust and plaintext
+fallback from simple reachability. No real endpoint is assumed. Next:
+qualify Temporal transport identity and the operator-elected required ports
+and endpoints in authorized staging.
