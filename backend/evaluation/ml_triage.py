@@ -8,7 +8,7 @@ import json
 import math
 from pathlib import Path
 
-from backend.evaluation.ml_quality import eligible, family_metrics, feature_diagnostics
+from backend.evaluation.ml_quality import calibration_metrics, eligible, family_metrics, feature_diagnostics
 
 SPLITS = ("train", "validation", "test")
 FEATURES = ("target_available", "unresolved_effects_on_target",
@@ -117,14 +117,32 @@ def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
     candidate.fit(x_train, y_train)
     baseline.fit(x_train, y_train)
 
+    # Fit marginal support on training rows only. DictVectorizer otherwise
+    # silently encodes an unseen freshness category as all zeroes.
+    categories = {key: {row[key] for row in x_train}
+                  for key in ("source_freshness", "target_available")}
+    bounds = {key: (min(row[key] for row in x_train), max(row[key] for row in x_train))
+              for key in FEATURES[1:4]}
+
+    def supported(features):
+        return (all(features[key] in values for key, values in categories.items())
+                and all(low <= features[key] <= high for key, (low, high) in bounds.items()))
+
     def metrics(split, y, p, threshold, *, guarded=False):
         allowed = [eligible(row["features"]) for row in splits[split]]
-        pred = [int(threshold is not None and v >= threshold and (permit or not guarded))
-                for v, permit in zip(p, allowed, strict=True)]
+        support = [supported(row["features"]) for row in splits[split]]
+        pred = [int(threshold is not None and v >= threshold and (not guarded or (permit and seen)))
+                for v, permit, seen in zip(p, allowed, support, strict=True)]
+        calibration = calibration_metrics(y, p.tolist(), pred)
         tn, fp, fn, tp = (int(v) for v in confusion_matrix(y, pred, labels=[0, 1]).ravel())
         return {
             "count": len(y), "threshold": threshold,
             "guarded": guarded,
+            "outside_training_support": support.count(False),
+            "ece": calibration["ece"],
+            "selective_risk": calibration["selective_risk"],
+            "f1": 2 * tp / (2 * tp + fp + fn),
+            "false_positive_rate": fp / (fp + tn),
             "ineligible_rows": sum(not permit for permit in allowed),
             "proposals_on_ineligible_rows": sum(predict and not permit for predict, permit in zip(pred, allowed, strict=True)),
             "family_metrics": family_metrics(splits[split], y, pred),
@@ -152,7 +170,7 @@ def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
         }
         if name == "logistic_regression":
             eligible_pairs = [(label, probability) for label, probability, features in zip(y_val, vp, x_val, strict=True)
-                              if eligible(features)]
+                              if eligible(features) and supported(features)]
             guarded_threshold = choose_threshold([label for label, _ in eligible_pairs],
                                                  [probability for _, probability in eligible_pairs],
                                                  minimum_precision=minimum_precision, minimum_support=minimum_support)

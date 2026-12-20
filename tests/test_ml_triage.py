@@ -127,3 +127,42 @@ def test_guarded_threshold_is_frozen_and_feature_overlap_is_reported():
     changed = evaluate(data)
     assert changed["feature_diagnostics"]["vectors_with_conflicting_labels"] == 2
     assert changed["results"]["guarded_logistic_regression"]["test"]["threshold"] == result["results"]["guarded_logistic_regression"]["test"]["threshold"]
+
+
+@pytest.mark.parametrize("feature,value", [
+    ("source_freshness", "UNAVAILABLE"),
+    ("probe_limit", 1_000_000),
+    ("disputed_outcomes_on_target", 1),
+])
+def test_guarded_triage_rejects_training_support_shift(feature, value):
+    data = rows()
+    for row in data:
+        if row["split"] == "test":
+            row["features"][feature] = value
+    result = evaluate(data)["results"]["guarded_logistic_regression"]
+    assert result["test"]["coverage"] == 0
+    assert result["test"]["outside_training_support"] == 24
+    assert result["test"]["selective_risk"] is None
+    assert result["validation"]["coverage"] == 0.5
+
+
+def test_guarded_threshold_excludes_unseen_validation_categories():
+    data = rows()
+    for row in data:
+        if row["split"] == "validation":
+            row["features"]["source_freshness"] = "STALE"
+    result = evaluate(data)["results"]["guarded_logistic_regression"]
+    assert result["validation"]["threshold"] is None
+    assert result["test"]["coverage"] == 0
+
+
+def test_triage_reports_probability_and_decision_metrics_separately():
+    results = evaluate(rows())["results"]
+    prior = results["class_prior"]["test"]
+    assert prior["ece"] == 0
+    assert prior["selective_risk"] is None
+    assert prior["f1"] == prior["false_positive_rate"] == 0
+    guarded = results["guarded_logistic_regression"]["test"]
+    assert guarded["f1"] == 1
+    assert guarded["false_positive_rate"] == guarded["selective_risk"] == 0
+    assert guarded["ece"] == results["logistic_regression"]["test"]["ece"]

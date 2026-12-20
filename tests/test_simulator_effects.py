@@ -758,3 +758,21 @@ async def test_redteam_reservation_status_read_view_lifecycle_and_contention(lab
         assert released["latest_fence"] == second.fence
         listed = await list_reservations(session, "a")
         assert listed["reservations"][0]["effective_state"] == "RELEASED"
+
+
+@pytest.mark.asyncio
+async def test_receipt_rejects_different_id_for_same_tenant_key(lab):
+    sessions, incident_id, _ = lab
+    permit = await reserve_simulator_target(sessions, "a", "checkout", incident_id, "a" * 64)
+    original = await prepare_receipt(sessions, permit)
+    different = uuid4()
+    async with sessions.begin() as session:
+        receipt = await session.get(EffectReceipt, original)
+        receipt.id = different
+    with pytest.raises(EffectConflict):
+        await prepare_receipt(sessions, permit)
+    async with sessions() as session:
+        assert await session.get(EffectReceipt, original) is None
+        retained = await session.get(EffectReceipt, different)
+        assert retained.state == "PREPARED"
+        assert retained.attempt_count == 0

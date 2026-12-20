@@ -74,3 +74,18 @@ generalization, or recovery improvement.
 References: [scikit-learn leakage guidance](https://scikit-learn.org/stable/common_pitfalls.html),
 [grouped validation](https://scikit-learn.org/stable/modules/cross_validation.html),
 [baseline estimators and metrics](https://scikit-learn.org/stable/modules/model_evaluation.html).
+
+### Guarded triage and unsupported inputs
+
+The guarded comparator learns the observed availability and freshness categories
+and the inclusive ranges of the three integer features from training rows alone.
+It excludes unsupported rows from validation threshold selection and abstains on
+them at prediction time. All rows remain in evaluation. The
+`outside_training_support` count can overlap with `ineligible_rows`. A familiar
+combination of marginal values can still represent a distribution shift.
+
+Expected calibration error (`ece`, ten equal-width bins) describes raw PROPOSE
+scores across the split, including abstentions. F1 and false-positive rate use
+the final decisions. Selective risk is the fraction of incorrect proposals
+among proposals and is null when the model makes none. These diagnostics do
+not establish independent calibration or permit model promotion.
