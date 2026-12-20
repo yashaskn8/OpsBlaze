@@ -20,6 +20,8 @@ fixture_pid=
 api_created=
 v4_created=
 v6_created=
+private_v4_created=
+private_v6_created=
 cleanup() {
   if [[ -n "$api_created" ]]; then
     sudo systemctl stop opsblaze-api.service || true
@@ -30,11 +32,18 @@ cleanup() {
   fi
   if [[ -n "$v4_created" ]]; then sudo ip address del 192.0.2.2/32 dev lo || true; fi
   if [[ -n "$v6_created" ]]; then sudo ip -6 address del 2001:db8::2/128 dev lo || true; fi
+  if [[ -n "$private_v4_created" ]]; then sudo ip address del 10.249.253.2/32 dev lo || true; fi
+  if [[ -n "$private_v6_created" ]]; then sudo ip -6 address del fd42:676f:7245::2/128 dev lo || true; fi
   rm -rf -- "$work"
 }
 trap cleanup EXIT
 
-.titan-runtime/bin/python -m scripts.titan_systemd opsblaze-api.service --loopback-only >"$work/90-titan.conf"
+.titan-runtime/bin/python -m scripts.titan_systemd opsblaze-api.service --loopback-only >"$work/loopback.conf"
+cat >"$work/distributed.json" <<'JSON'
+{"version":1,"roles":{"opsblaze-api.service":{"postgresql":["10.249.253.2"],"temporal":["fd42:676f:7245::2"]}}}
+JSON
+.titan-runtime/bin/python -m scripts.titan_systemd opsblaze-api.service \
+  --distributed-policy "$work/distributed.json" >"$work/90-titan.conf"
 sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin opsblaze
 sudo install -d -m 0755 /srv/opsblaze /etc/systemd/system/opsblaze-api.service.d
 sudo install -d -m 0750 /etc/opsblaze
@@ -51,6 +60,10 @@ sudo ip address add 192.0.2.2/32 dev lo
 v4_created=yes
 sudo ip -6 address add 2001:db8::2/128 dev lo nodad
 v6_created=yes
+sudo ip address add 10.249.253.2/32 dev lo
+private_v4_created=yes
+sudo ip -6 address add fd42:676f:7245::2/128 dev lo nodad
+private_v6_created=yes
 .titan-runtime/bin/python -I scripts/titan_egress_fixture.py serve >"$work/fixture.json" &
 fixture_pid=$!
 for _ in {1..30}; do
@@ -64,13 +77,19 @@ sudo install -m 0644 "$work/fixture.json" /srv/opsblaze/titan_egress_fixture.jso
 probe=(/srv/opsblaze/.venv/bin/python -I /srv/opsblaze/titan_egress_fixture.py)
 endpoints=(--endpoints /srv/opsblaze/titan_egress_fixture.json)
 sudo -u opsblaze "${probe[@]}" control "${endpoints[@]}"
-# The comparison process gets its policy from the rendered API drop-in.
-mapfile -t ip_policy < <(grep -E '^IPAddress(Allow|Deny)=.+' "$work/90-titan.conf")
-test "${#ip_policy[@]}" -eq 2
-sudo systemd-run --wait --pipe --quiet --collect --property=User=opsblaze \
-  --property=NoNewPrivileges=yes --property=RuntimeMaxSec=12 \
-  --property="${ip_policy[0]}" --property="${ip_policy[1]}" \
-  "${probe[@]}" restricted "${endpoints[@]}"
+# Derive both measured filters from actual renderer output.
+probe_policy() {
+  local file="$1" mode="$2"
+  local -a ip_policy
+  mapfile -t ip_policy < <(grep -E '^IPAddress(Allow|Deny)=.+' "$file")
+  test "${#ip_policy[@]}" -eq 2
+  sudo systemd-run --wait --pipe --quiet --collect --property=User=opsblaze \
+    --property=NoNewPrivileges=yes --property=RuntimeMaxSec=12 \
+    --property="${ip_policy[0]}" --property="${ip_policy[1]}" \
+    "${probe[@]}" "$mode" "${endpoints[@]}"
+}
+probe_policy "$work/loopback.conf" restricted
+probe_policy "$work/90-titan.conf" distributed
 sudo -u opsblaze "${probe[@]}" control "${endpoints[@]}"
 
 sudo systemd-analyze verify /etc/systemd/system/opsblaze-api.service
@@ -103,6 +122,6 @@ if (health != {"status": "ok"} or profile["effect_scope"] != "simulator_only"
     raise RuntimeError("unhealthy service or unexpected effect authority")
 print(json.dumps({"scope": "DISPOSABLE_SYSTEMD_STAGING", "api_healthy": True,
                   "forced_local_only_mode": True, "provider_environment_removed": True,
-                  "loopback_tcp_families": 2, "non_loopback_tcp_blocked_families": 2,
+                  "loopback_tcp_families": 2, "non_loopback_tcp_blocked_families": 2, "approved_peer_tcp_families": 2,
                   "live_effects_qualified": False}))
 PY

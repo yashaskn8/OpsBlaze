@@ -10,7 +10,8 @@ from pathlib import Path
 
 LOOPBACK = ("127.0.0.1", "::1")
 NON_LOOPBACK = ("192.0.2.2", "2001:db8::2")
-ADDRESSES = (*LOOPBACK, *NON_LOOPBACK)
+APPROVED = ("10.249.253.2", "fd42:676f:7245::2")
+ADDRESSES = (*LOOPBACK, *APPROVED, *NON_LOOPBACK)
 
 
 def serve():
@@ -33,13 +34,15 @@ def validate_endpoints(endpoints):
         raise ValueError("only the fixed test endpoint pairs are accepted")
 
 
-def check(endpoints, *, restricted):
+def check(endpoints, *, restricted, allow_approved=False):
     validate_endpoints(endpoints)
+    if allow_approved and not restricted:
+        raise ValueError("approved peers require a restricted test")
     for host in ADDRESSES:
-        expect_block = restricted and host in NON_LOOPBACK
+        expect_block = restricted and (host in NON_LOOPBACK or host in APPROVED and not allow_approved)
         try:
-            # No name resolution, redirects or outside destination. The four
-            # literal addresses are bound by the fixture on the same host.
+            # No name resolution, redirects or outside destination. The
+            # literal fixture addresses are bound by the fixture on the same host.
             family = socket.AF_INET6 if ":" in host else socket.AF_INET
             with socket.socket(family, socket.SOCK_STREAM) as client:
                 client.settimeout(1.5)
@@ -50,12 +53,15 @@ def check(endpoints, *, restricted):
         else:
             if expect_block:
                 raise RuntimeError("systemd policy permitted a non-loopback connection")
-    return {"loopback_tcp_families": 2, "non_loopback_tcp_blocked_families": 2 if restricted else 0}
+    report = {"loopback_tcp_families": 2, "non_loopback_tcp_blocked_families": 2 if restricted else 0}
+    if allow_approved:
+        report["approved_peer_tcp_families"] = 2
+    return report
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("serve", "control", "restricted"))
+    parser.add_argument("mode", choices=("serve", "control", "restricted", "distributed"))
     parser.add_argument("--endpoints", type=Path)
     args = parser.parse_args()
     if args.mode == "serve":
@@ -63,7 +69,8 @@ def main():
     elif args.endpoints is None:
         parser.error("--endpoints is required for the disposable fixture check")
     else:
-        print(json.dumps(check(json.loads(args.endpoints.read_text()), restricted=args.mode == "restricted")))
+        print(json.dumps(check(json.loads(args.endpoints.read_text()), restricted=args.mode != "control",
+                               allow_approved=args.mode == "distributed")))
 
 
 if __name__ == "__main__":

@@ -136,3 +136,16 @@ The hosted kernel/service result is pending until observed for this revision.
 No existing host is changed. Next: stage an operator-approved distributed
 destination allowlist and qualify with real service identities (not a live
 recovery release).
+
+### Distributed private-peer staging
+
+The loopback-only hosted systemd gate passed at def9024 (run 50572996066).
+This revision adds explicit per-role private address policy rendering:
+default deny in distributed mode, IPv4 /32 and IPv6 /128 entries, no network
+ranges or public access, and no carryover from sibling roles. It keeps the
+isolated loopback option and the native local-only launch restrictions.
+50 focused local checks passed. Hosted evidence must show the same kernel
+accepts both approved peer families and denies both unapproved ones, with
+unrestricted controls before and after. No external infrastructure was used.
+Next: verify the effective policy against specifically approved multi-host
+staging addresses, TLS identity, required ports and service paths.
