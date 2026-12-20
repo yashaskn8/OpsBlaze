@@ -32,7 +32,8 @@ def render_dropin(name: str, *, loopback_only: bool = False, distributed_policy:
     if loopback_only or distributed_policy is not None:
         # Reset unit-level allows before adding the isolated staging policy.
         peers = read_policy(distributed_policy, name) if distributed_policy is not None else ()
-        allow = " ".join(("localhost", *peers))
+        # The transient systemd parser accepts the localhost keyword only alone.
+        allow = " ".join(("127.0.0.0/8", "::1/128", *peers)) if peers else "localhost"
         dropin += f"IPAddressAllow=\nIPAddressAllow={allow}\nIPAddressDeny=any\n"
     return dropin
 

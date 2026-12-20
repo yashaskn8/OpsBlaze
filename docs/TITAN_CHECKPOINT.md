@@ -149,3 +149,9 @@ accepts both approved peer families and denies both unapproved ones, with
 unrestricted controls before and after. No external infrastructure was used.
 Next: verify the effective policy against specifically approved multi-host
 staging addresses, TLS identity, required ports and service paths.
+
+Hosted run 50573782985 passed the installed/native monitoring and loopback
+checks but rejected a mixed `localhost` keyword and literal-address value
+while creating the transient distributed filter. The distributed renderer
+now uses explicit loopback CIDRs next to the private host prefixes; the
+standalone loopback mode is unchanged. Require a new green hosted result.

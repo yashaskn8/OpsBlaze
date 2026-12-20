@@ -22,8 +22,8 @@ def test_distributed_keeps_each_role_to_its_exact_private_hosts(tmp_path):
     path = policy(tmp_path / "policy.json")
     api = render_dropin(API, distributed_policy=path)
     worker = render_dropin(WORKER, distributed_policy=path)
-    assert "IPAddressAllow=localhost 10.1.2.3/32 fd42::2/128\nIPAddressDeny=any" in api
-    assert "IPAddressAllow=localhost 172.16.2.3/32\nIPAddressDeny=any" in worker
+    assert "IPAddressAllow=127.0.0.0/8 ::1/128 10.1.2.3/32 fd42::2/128\nIPAddressDeny=any" in api
+    assert "IPAddressAllow=127.0.0.0/8 ::1/128 172.16.2.3/32\nIPAddressDeny=any" in worker
     assert "172.16.2.3" not in api and "10.1.2.3" not in worker
     assert set(TITAN_ROLES) >= {API, WORKER, PROJECTOR}
 
