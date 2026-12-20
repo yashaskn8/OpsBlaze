@@ -98,3 +98,14 @@ test("history uses bounded same-origin request and propagates authorization and 
   await assert.rejects(fetchMonitoringHistory("../invalid", "1h", {}, signal));
   assert.equal(fetch.mock.calls.length, 1);
 });
+
+test("rejects contradictory partial latency percentiles without rejecting consistent gaps", () => {
+  const body = observation();
+  const slot = { slot: 1, region: "Other", state: "ATTENTION", firing: 1, pending: 0,
+    p50_ms: 20, p95_ms: null, p99_ms: 90, error_ratio_1h: null, availability_7d: null,
+    slo_objective: null, slo_state: null, slo_burn_1h: null, slo_burn_6h: null };
+  body.summary.dashboard = [slot];
+  assert.equal(parseMonitoring(body, "monitor").summary.dashboard[0].p95_ms, null);
+  slot.p50_ms = 91;
+  assert.throws(() => parseMonitoring(body, "monitor"), /Inconsistent dashboard service/);
+});
