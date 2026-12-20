@@ -166,3 +166,15 @@ def test_triage_reports_probability_and_decision_metrics_separately():
     assert guarded["f1"] == 1
     assert guarded["false_positive_rate"] == guarded["selective_risk"] == 0
     assert guarded["ece"] == results["logistic_regression"]["test"]["ece"]
+
+
+def test_interaction_shift_preserves_marginals_but_loses_support():
+    data = rows()
+    for row in data:
+        if row["split"] == "test":
+            row["features"]["unresolved_effects_on_target"] ^= 1
+    metrics = evaluate(data)["results"]["guarded_logistic_regression"]
+    assert metrics["validation"]["joint_total_variation"] == 0
+    assert metrics["test"]["joint_total_variation"] == 1
+    assert metrics["test"]["outside_training_support"] == 24
+    assert metrics["test"]["coverage"] == 0

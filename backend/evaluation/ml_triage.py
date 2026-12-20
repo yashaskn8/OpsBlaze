@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 from backend.evaluation.ml_quality import calibration_metrics, eligible, family_metrics, feature_diagnostics
@@ -124,8 +125,22 @@ def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
     bounds = {key: (min(row[key] for row in x_train), max(row[key] for row in x_train))
               for key in FEATURES[1:4]}
 
+    # Preserve interactions between source state and workload. Consecutive
+    # powers of two share bins, while zero and one remain distinct.
+    def cell(features):
+        return (features["source_freshness"], features["target_available"],
+                *(features[k].bit_length() for k in FEATURES[1:4]))
+
+    joint = Counter(map(cell, x_train))
+
+    def shift(rows):
+        observed = Counter(cell(row["features"]) for row in rows)
+        return .5 * sum(abs(observed[k] / len(rows) - joint[k] / len(x_train))
+                        for k in joint.keys() | observed.keys())
+
     def supported(features):
-        return (all(features[key] in values for key, values in categories.items())
+        return (cell(features) in joint
+                and all(features[key] in values for key, values in categories.items())
                 and all(low <= features[key] <= high for key, (low, high) in bounds.items()))
 
     def metrics(split, y, p, threshold, *, guarded=False):
@@ -139,6 +154,7 @@ def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
             "count": len(y), "threshold": threshold,
             "guarded": guarded,
             "outside_training_support": support.count(False),
+            "joint_total_variation": shifts[split],
             "ece": calibration["ece"],
             "selective_risk": calibration["selective_risk"],
             "f1": 2 * tp / (2 * tp + fp + fn),
@@ -158,6 +174,7 @@ def evaluate(rows, *, minimum_precision=0.9, minimum_support=5):
             "roc_auc": float(roc_auc_score(y, p)),
         }
 
+    shifts = {name: shift(rows) for name, rows in splits.items()}
     results = {}
     for name, model in (("logistic_regression", candidate), ("class_prior", baseline)):
         vp = model.predict_proba(x_val)[:, 1]

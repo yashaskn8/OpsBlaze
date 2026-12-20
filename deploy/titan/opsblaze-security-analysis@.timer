@@ -1,0 +1,10 @@
+[Unit]
+Description=Review completed five-minute security windows for %i
+
+[Timer]
+OnCalendar=*-*-* *:00/5:20
+AccuracySec=1s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

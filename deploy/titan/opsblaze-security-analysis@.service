@@ -1,0 +1,31 @@
+[Unit]
+Description=Read-only security evidence review for tenant %i
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=opsblaze-review-%i
+EnvironmentFile=/etc/opsblaze/review/%i.env
+ExecStart=/srv/opsblaze/.venv/bin/python -I -B -m backend.security_analytics %i
+TimeoutStartSec=45
+MemoryMax=512M
+TasksMax=16
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+PrivateTmp=yes
+PrivateDevices=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+CapabilityBoundingSet=
+StandardOutput=append:/var/log/opsblaze-review/%i.jsonl
+StandardError=journal
