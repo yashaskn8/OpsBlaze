@@ -1,0 +1,51 @@
+# TITAN production development checkpoint
+
+This branch develops the next production profile. It does not alter the supported
+Community release profile, authorize live effects, or waive G1–G6, V1 acceptance,
+or the proposed production G01–G15 gates. No deployment or promotion is authorized.
+
+- Branch: `titan-production`. Baseline: `cadb4f84f5324c39cb006786d31c7da1d3e70caa`.
+  The commit containing this file identifies the exact candidate.
+- Scope discipline: retain V1 behavior and frozen UI; no new runtime inference or
+  model dependencies. The published baseline still contains optional external
+  advisory code and an AI extra. That is an open gap, not zero-LLM certification.
+- Current independent development measurement: Astronomy Shop gauge-only
+  11/32 top-1, 13/32 top-3/top-5. This is an offline benchmark, not production,
+  security-detection or healthy-system evidence. The benchmark was not rerun
+  for the dashboard-only evidence fix in this change.
+
+## M01 mapping (baseline presence, not production acceptance)
+
+| Plane and capabilities | Existing code or evidence | Open qualification or implementation |
+| --- | --- | --- |
+| P1 C01 traffic, C02 identity, C03 endpoint/data | Queue limits, native readiness, `backend/auth.py` and governance, tenant-scoped data | Qualified upstream protection, live IdP/workload enforcement, endpoint/data provider integrations |
+| P2 C04 ingestion, C05 provenance, C06 inventory | `backend/prometheus_alerts.py`, `operational_review.py`, `monitoring_store.py`, `kubernetes_inventory.py` | Multi-source production telemetry enrollment, freshness and asset provenance across providers |
+| P3 C07 anomaly, C08 classification, C09 forecasts, C10 RCA, C11 correlation, C12 abstention | Local threshold triage, `backend/investigator/`, offline evaluations and local ML groundwork | Local security classifier, forecasts and multi-incident correlation unqualified; calibration, healthy controls and transfer evidence incomplete |
+| P4 C13 authorization, C14 enforcement, C15 budgets/approval | `backend/auth.py`, `policy/`, `budgets.py`, durable approvals and restricted perspectives | Independent Guardian deployment/custody and external qualification |
+| P5 C16 containment, C17 continuity, C18 recovery | `backend/adapters/` simulator/contract, PostgreSQL admission and Temporal paths | No live containment, graceful-degradation adapter or live recovery qualification |
+| P6 C19 postconditions, C20 rollback/reconciliation | `backend/outcomes.py`, `workers/reconciler.py`, independent simulator checks | Independent live oracle and provider-qualified rollback |
+| P7 C21 learning, C22 defensive assurance, C23 audit | `backend/learning/`, `policy/release_evidence.py`, consent, audit and offline qualification | Held-out campaign, production model governance and independent assessment |
+| P8 C24 HA/DR | Native systemd and migration/restore smoke tooling; durable PostgreSQL/Temporal intents | Independent multi-host and backup/restore campaign with measured RPO/RTO |
+
+See `docs/implementation-status.md`, `docs/V1-RELEASE-CONTRACT.md`,
+and `docs/production-acceptance-gates.md` for detailed current gates.
+No release requirement is marked passed by this inventory.
+
+## M02 first change
+
+Project only ordered observed latency percentiles, including when one percentile
+is missing or unusable. Conflicting latency readings become unavailable; preserve
+unrelated metrics and leave alert decisions and recovery authorization untouched.
+The independent dashboard model rejects the same inconsistent input.
+
+Verification on native Linux Python 3.12 in an isolated development environment:
+five new regression cases failed against the baseline and one control passed.
+After the fix, all 151 focused monitoring/evidence tests and selected Ruff
+correctness rules passed. This is not full CI or staging qualification. Hosted
+CI evidence must be attached only after checking the exact branch commit.
+
+Next: audit how collector absence and stale data become UNKNOWN at the bounded
+ingestion/projection boundary; add a red/green check if ordinary input is
+misclassified. Develop an explicit production dependency boundary before
+removing or disabling legacy optional advisory code, and preserve offline RCA
+and real-effect gates.

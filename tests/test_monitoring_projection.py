@@ -147,3 +147,45 @@ def test_stored_partial_breach_and_model_abstention_remain_valid():
     assert MonitoringSummary.model_validate(data).decision == "REVIEW_METRICS"
     assert MonitoringSummary.model_validate({**data, "review_kind": "READ_ONLY_OPERATOR_TRIAGE",
                                               "decision": "ABSTAIN"}).decision == "ABSTAIN"
+
+
+@pytest.mark.parametrize("measurements", [
+    {"p50_ms": 90, "p95_ms": 20},
+    {"p50_ms": 90, "p99_ms": 20},
+    {"p95_ms": 90, "p99_ms": 20},
+    {"p50_ms": 90, "p95_ms": -1, "p99_ms": 20},
+])
+def test_dashboard_drops_conflicting_partial_latency_percentiles(measurements):
+    observation, cycle = fixture()
+    observation["service_evidence"]["dashboard"] = {
+        "private-service": {"region": "Other", "measurements": {
+            **measurements, "requests_per_second": 12,
+        }},
+    }
+    cycle["snapshot_sha256"] = cycle["triage"]["snapshot_sha256"] = snapshot_digest(observation)
+    row = project(observation, cycle)[1].dashboard[0]
+    assert (row.p50_ms, row.p95_ms, row.p99_ms) == (None, None, None)
+    assert row.requests_per_second == 12
+
+
+def test_dashboard_preserves_consistent_partial_latency_percentiles():
+    observation, cycle = fixture()
+    observation["service_evidence"]["dashboard"] = {
+        "private-service": {"region": "Other", "measurements": {"p50_ms": 20, "p99_ms": 90}},
+    }
+    cycle["snapshot_sha256"] = cycle["triage"]["snapshot_sha256"] = snapshot_digest(observation)
+    row = project(observation, cycle)[1].dashboard[0]
+    assert (row.p50_ms, row.p95_ms, row.p99_ms) == (20, None, 90)
+
+
+def test_dashboard_model_rejects_conflicting_partial_latency_percentiles():
+    from backend.dashboard_projection import DashboardService
+
+    observation, cycle = fixture()
+    observation["service_evidence"]["dashboard"] = {
+        "private-service": {"region": "Other", "measurements": {}},
+    }
+    cycle["snapshot_sha256"] = cycle["triage"]["snapshot_sha256"] = snapshot_digest(observation)
+    row = project(observation, cycle)[1].dashboard[0].model_dump()
+    with pytest.raises(ValueError, match="inconsistent latency percentiles"):
+        DashboardService.model_validate({**row, "p50_ms": 90, "p99_ms": 20})
