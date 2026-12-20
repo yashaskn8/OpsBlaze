@@ -98,3 +98,15 @@ Local verification also passed 94 focused Python tests. The installed wheel's
 offline ranker reproduced all 32 frozen Astronomy Shop gauge-only rank lists
 exactly in an isolated replay without loading any answer labels, so this
 packaging change does not establish an accuracy improvement.
+
+### Native launcher composition
+
+The opt-in source-checked systemd renderer emits drop-ins for exactly six Python
+roles. Each forces local-only mode, uses the installed isolated interpreter,
+and removes inherited provider credentials. The API retains loopback binding
+and uses its validating factory. The existing unit roles, resource limits,
+isolation and credential file boundaries are unchanged. 29 focused startup,
+inference and service hardening checks passed locally. No service was installed
+or started. Package CI for the previous commit passed in run 50571902815; its result
+does not verify this revision. Next: qualify effective systemd units, native
+PostgreSQL/Temporal and independent egress in authorized staging.

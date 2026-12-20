@@ -39,3 +39,28 @@ statistical calibration evidence, a full service startup, or a production test.
 Existing simulator-only recovery and promotion restrictions are unchanged.
 A production installer/service configuration, independent network egress
 policies and native integration qualification remain open.
+
+## Opt-in native systemd launch configuration
+
+For authorized staging, the existing native hardening files can be paired with
+a role-specific drop-in rendered from the repository root:
+
+```sh
+python -m scripts.titan_systemd opsblaze-api.service
+python -m scripts.titan_systemd opsblaze-worker.service
+```
+
+The renderer only prints. It checks the tracked base units first and refuses
+unknown roles. An operator may review and install each output as a drop-in for
+the named service after arranging the locked environment at the existing venv
+path. Apply it to every Python role present on a host: API, dispatcher,
+incident worker, restricted projector, state-age monitor and maintenance.
+The Temporal binary and retention timer are not Python roles and stay unchanged.
+Manually started CLIs still require the local-only mode.
+
+The replacement commands set local-only mode at process launch and remove
+model credentials inherited from systemd. The API uses the validating factory.
+The drop-in does not change users, credentials files, listeners, resource limits,
+or capabilities. Check the effective units independently for other drop-ins
+and environment files before authorizing any host startup. Rendering and source
+checks are not native PostgreSQL/Temporal, egress, or production evidence.
