@@ -10,6 +10,9 @@ on:
       - 'requirements-build.lock'
       - 'requirements-titan-linux.lock'
       - 'scripts/verify_titan_package.py'
+      - 'scripts/verify_titan_native.py'
+      - 'migrations/**'
+      - 'alembic.ini'
       - '.github/workflows/titan-local-runtime.yml'
   workflow_dispatch:
 
@@ -19,7 +22,7 @@ permissions:
 jobs:
   native-linux-wheel:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -42,3 +45,35 @@ jobs:
           OPENAI_API_KEY: fixture-not-a-credential
           OPENBLAS_NUM_THREADS: "1"
         run: .titan-runtime/bin/python -I scripts/verify_titan_package.py requirements-titan-linux.lock
+      - name: Start disposable native PostgreSQL and migrate
+        env:
+          OPSBLAZE_DATABASE_URL: postgresql+asyncpg://titan_native_owner:ci-only-owner@127.0.0.1:5432/opsblaze_titan_disposable
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          sudo service postgresql start
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE titan_native_owner LOGIN PASSWORD 'ci-only-owner';"
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE titan_native_ingest LOGIN NOINHERIT PASSWORD 'ci-only-ingest';"
+          sudo -u postgres createdb -O titan_native_owner opsblaze_titan_disposable
+          .titan-runtime/bin/python -m alembic upgrade head
+          .titan-runtime/bin/python -m alembic check
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -d opsblaze_titan_disposable -c "GRANT USAGE ON SCHEMA public TO titan_native_ingest; GRANT SELECT ON public.monitoring_source TO titan_native_ingest; GRANT SELECT, INSERT ON public.monitoring_observation, public.monitoring_run TO titan_native_ingest;"
+      - name: Verify installed native monitoring and retry without effects
+        env:
+          TITAN_DISPOSABLE_NATIVE_E2E: "1"
+          OPSBLAZE_ENVIRONMENT: development
+          OPSBLAZE_INFERENCE_MODE: local_only
+          OPSBLAZE_LOCAL_TOKEN: ci-only-titan-local-token
+          OPSBLAZE_DATABASE_URL: postgresql+asyncpg://titan_native_owner:ci-only-owner@127.0.0.1:5432/opsblaze_titan_disposable
+          OPSBLAZE_MONITORING_DATABASE_URL: postgresql+asyncpg://titan_native_ingest:ci-only-ingest@127.0.0.1:5432/opsblaze_titan_disposable
+          OPENBLAS_NUM_THREADS: "1"
+        run: |
+          set -euo pipefail
+          .titan-runtime/bin/python -I scripts/verify_titan_native.py | tee titan-native-evidence.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: titan-native-evidence
+          path: titan-native-evidence.json
+          if-no-files-found: error
+          retention-days: 30
