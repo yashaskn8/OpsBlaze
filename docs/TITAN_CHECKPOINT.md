@@ -49,3 +49,17 @@ ingestion/projection boundary; add a red/green check if ordinary input is
 misclassified. Develop an explicit production dependency boundary before
 removing or disabling legacy optional advisory code, and preserve offline RCA
 and real-effect gates.
+
+### Compatibility follow-up
+
+A second red/green pass found that strict partial percentile validation alone
+would fail to read a pre-upgrade contradictory record, and reject exact replay
+of the original pinned snapshot. Old rows now render the affected values as
+unavailable without rewriting durable data. The retry accepts only the exact
+legacy projection reconstructed from the same input; differing old values still
+fail. Browser-side validation rejects contradictory partial values if they
+arrive. No schema or layout change.
+
+Follow-up verification: 196 focused Python tests and all 67 Node contracts
+passed, plus the selected Ruff rules. These local tests do not represent
+a native PostgreSQL integration run or full deployment qualification.

@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.dashboard_projection import PERCENTILES, bounded_measurement, ordered_latency
 from backend.models import MonitoringObservation, MonitoringSource
 from backend.monitoring_binding import DIGEST, require_binding
 from backend.monitoring_projection import IDENTIFIER, MonitoringSummary, identifier, project
@@ -28,6 +29,38 @@ async def check_source(session: AsyncSession, tenant, source, pin, *, lock=False
         statement = statement.with_for_update()
     binding = await session.scalar(statement)
     require_binding(binding, tenant, source, pin)
+
+
+def _legacy_latency_data(data, evidence):
+    """Reconstruct only the exact pre-upgrade representation of the pinned input."""
+    if "dashboard" not in data:
+        return data
+    dashboard = []
+    for service, name in zip(data["dashboard"], sorted(evidence["services"]), strict=True):
+        measured = evidence["dashboard"].get(name, {}).get("measurements", {})
+        latency = {key: bounded_measurement(key, measured.get(key)) for key in PERCENTILES}
+        values = tuple(latency.values())
+        if None in values and not ordered_latency(values):
+            service = {**service, **latency}
+        dashboard.append(service)
+    return {**data, "dashboard": dashboard}
+
+
+def _read_summary(data):
+    """Drop only legacy contradictory partial percentiles; keep immutable rows untouched."""
+    dashboard = data.get("dashboard") if isinstance(data, dict) else None
+    if isinstance(dashboard, list) and 1 <= len(dashboard) <= 8:
+        clean = []
+        for service in dashboard:
+            if isinstance(service, dict) and all(key in service for key in PERCENTILES):
+                values = tuple(service[key] for key in PERCENTILES)
+                if (None in values and all(value is None or bounded_measurement(key, value) is not None
+                                           for key, value in zip(PERCENTILES, values, strict=True))
+                        and not ordered_latency(values)):
+                    service = {**service, **dict.fromkeys(PERCENTILES)}
+            clean.append(service)
+        data = {**data, "dashboard": clean}
+    return MonitoringSummary.model_validate(data)
 
 
 async def insert_cycle(session: AsyncSession, tenant, source, observation, cycle):
@@ -58,8 +91,8 @@ async def insert_cycle(session: AsyncSession, tenant, source, observation, cycle
         observed_at=stamp, summary=data, config_sha256=config_pin,
     ).on_conflict_do_nothing(index_elements=["tenant_id", "source_id", "snapshot_sha256"]))
     stored = await session.get(MonitoringObservation, (tenant, source, pin))
-    if (stored is None or stored.observed_at != stamp or stored.summary != data
-            or stored.config_sha256 != config_pin):
+    if (stored is None or stored.observed_at != stamp or stored.config_sha256 != config_pin
+            or (stored.summary != data and stored.summary != _legacy_latency_data(data, observation["service_evidence"]))):
         raise ValueError("conflicting immutable monitoring summary")
 
 
@@ -83,7 +116,7 @@ def _scoped_observations(tenant, source):
 
 def _view(row):
     return MonitoringView(source_id=row.source_id, snapshot_sha256=row.snapshot_sha256,
-                          observed_at=row.observed_at, summary=MonitoringSummary.model_validate(row.summary))
+                          observed_at=row.observed_at, summary=_read_summary(row.summary))
 
 
 async def latest_summary(session: AsyncSession, tenant, source):

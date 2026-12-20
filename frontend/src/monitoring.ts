@@ -53,7 +53,8 @@ export function parseDashboard(value: unknown, firing: number, pending: number, 
     const objective = metric("slo_objective", 1);
     const burn1 = metric("slo_burn_1h", Number.MAX_VALUE), burn6 = metric("slo_burn_6h", Number.MAX_VALUE);
     const slo = entry.slo_state;
-    if ((p50 !== null && p95 !== null && p99 !== null && !(p50 <= p95 && p95 <= p99))
+    const observedLatency = [p50, p95, p99].filter(n => n !== null);
+    if (observedLatency.some((n, i) => i > 0 && observedLatency[i - 1] > n)
         || (objective !== null && (objective === 0 || objective === 1))
         || (objective === null ? slo !== null || burn1 !== null || burn6 !== null
           : !["BREACHED", "WITHIN_THRESHOLD", "UNAVAILABLE"].some(state => state === slo))
