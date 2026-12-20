@@ -85,7 +85,10 @@ export function affectedTargets(items: Incident[]) {
 }
 export function monitoringFreshness(report: MonitoringView, now: number): "recent" | "stale" | "clock mismatch" {
   const age = now - Date.parse(report.observed_at);
-  return age < -30000 ? "clock mismatch" : age > 300000 ? "stale" : "recent";
+  return !Number.isFinite(age) || age < -30000 ? "clock mismatch" : age > 300000 ? "stale" : "recent";
+}
+export function currentMonitoring(report: MonitoringView | null | undefined, now: number): MonitoringView | null {
+  return report && monitoringFreshness(report, now) === "recent" ? report : null;
 }
 async function read(path: string, headers: Record<string, string>, signal: AbortSignal): Promise<unknown> {
   const response = await apiFetch(path, { headers, signal });

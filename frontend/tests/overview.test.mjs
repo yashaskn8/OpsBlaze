@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { activeIncidents, affectedTargets, fetchScopedIncident, loadOverview, monitoringFreshness, parseIncidents, parseQueue, queueKeys, snapshotState } from "../src/overview.ts";
+import { activeIncidents, affectedTargets, currentMonitoring, fetchScopedIncident, loadOverview, monitoringFreshness, parseIncidents, parseQueue, queueKeys, snapshotState } from "../src/overview.ts";
 import { workspaceLocation } from "../src/workspacePaths.ts";
 
 const id = n => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
@@ -99,4 +99,22 @@ test("deep-link lookup does not publish records after cancellation",async t=>{
   t.mock.method(globalThis,"fetch",async()=>{controller.abort();return Response.json(incident(1));});
   await assert.rejects(fetchScopedIncident(id(1),{},controller.signal),/mismatch/);
   await assert.rejects(fetchScopedIncident(id(1),{},controller.signal),/Invalid incident request/);
+});
+
+test("invalid observation or browser clocks cannot be classified as recent", () => {
+  const report = monitor();
+  const now = Date.parse(report.observed_at);
+  assert.equal(monitoringFreshness({ ...report, observed_at: "bad" }, now), "clock mismatch");
+  assert.equal(monitoringFreshness(report, Number.NaN), "clock mismatch");
+});
+
+
+test("current health uses only recent monitoring and keeps the recorded observation intact", () => {
+  const report = monitor();
+  const now = Date.parse(report.observed_at);
+  assert.equal(currentMonitoring(report, now + 300000), report);
+  assert.equal(currentMonitoring(report, now + 300001), null);
+  assert.equal(currentMonitoring(report, now - 30001), null);
+  assert.equal(currentMonitoring(null, now), null);
+  assert.equal(report.summary.firing, 1);
 });
