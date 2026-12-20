@@ -28,3 +28,11 @@ def test_api_uses_the_factory_and_retains_loopback_binding():
 def test_non_python_or_unknown_roles_are_refused(name):
     with pytest.raises(ValueError, match="not a TITAN Python service"):
         render_dropin(name)
+
+
+def test_loopback_only_policy_is_explicit_for_every_titan_role():
+    for name in TITAN_ROLES:
+        base = render_dropin(name)
+        assert "IPAddress" not in base
+        assert render_dropin(name, loopback_only=True) == (
+            base + "IPAddressAllow=\nIPAddressAllow=localhost\nIPAddressDeny=any\n")
