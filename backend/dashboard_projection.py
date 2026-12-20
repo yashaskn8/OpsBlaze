@@ -1,4 +1,5 @@
 """Opt-in, bounded dashboard projection. Never a recovery authority."""
+from itertools import pairwise
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -42,6 +43,11 @@ def bounded_measurement(name, value):
     return value if finite(value) and 0 <= value <= maximum else None
 
 
+def ordered_latency(values):
+    measured = (value for value in values if value is not None)
+    return all(low <= high for low, high in pairwise(measured))
+
+
 class DashboardService(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
     slot: int = Field(ge=1, le=8)
@@ -64,7 +70,7 @@ class DashboardService(BaseModel):
     @model_validator(mode="after")
     def consistency(self):
         values = (self.p50_ms, self.p95_ms, self.p99_ms)
-        if all(value is not None for value in values) and not values[0] <= values[1] <= values[2]:
+        if not ordered_latency(values):
             raise ValueError("inconsistent latency percentiles")
         if self.firing + self.pending > 5000 or ((self.firing or self.pending) and self.state != "ATTENTION"):
             raise ValueError("inconsistent service alert state")
@@ -92,10 +98,9 @@ def project_dashboard(evidence):
         if not isinstance(measured, dict) or not set(measured) <= set(METRICS):
             raise ValueError("invalid dashboard measurement keys")
         values = {key: bounded_measurement(key, measured.get(key)) for key in METRICS}
-        if all(values[key] is not None for key in PERCENTILES):
-            if not values["p50_ms"] <= values["p95_ms"] <= values["p99_ms"]:
-                for key in PERCENTILES:
-                    values[key] = None
+        if not ordered_latency(values[key] for key in PERCENTILES):
+            for key in PERCENTILES:
+                values[key] = None
         signals = group["signals"]
         incomplete = any(signal["state"] in ("NO_DATA", "UNAVAILABLE") or signal.get("complete") is False
                          for signal in signals.values())
