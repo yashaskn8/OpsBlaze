@@ -1,0 +1,177 @@
+"""Bounded local evidence analysis. Never authorizes response or changes a model."""
+
+import argparse
+import asyncio
+import json
+import math
+import os
+import sys
+import time
+from collections import Counter, defaultdict
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from statistics import median
+
+import asyncpg
+
+from backend.evaluation.security_model import load_release, shadow_score
+from backend.security_rca import rank
+from backend.security_review import confirmed
+from backend.security_ingest import SecurityEvent, connect, read_events
+
+WINDOW = timedelta(minutes=5)
+HISTORY = 48
+FEATURES = ("records", "failures", "denials", "peers", "connections", "bytes_sent",
+            "latency_ms", "loss_ratio", "severity")
+FLOORS = (1, 1, 1, 1, 1, 1024, 1, .01, 1)
+
+
+def features(rows):
+    """Absent windows are unknown. Incomplete optional metrics stay absent."""
+    result = {"records": len(rows), "failures": sum(e.outcome == "failure" for e in rows),
+              "denials": sum(e.action == "deny" for e in rows)}
+    if all(e.peer is not None for e in rows):
+        result["peers"] = len({e.peer for e in rows})
+    for field in FEATURES[4:]:
+        values = [getattr(e, field) for e in rows]
+        if None not in values:
+            result[field] = (sum if field in ("connections", "bytes_sent") else max)(values)
+    return result
+
+
+def forecast(values):
+    """One-step persistence forecast with empirical absolute backtest error."""
+    if len(values) < 24:
+        return {"state": "insufficient_data"}
+    errors = sorted(abs(b - a) for a, b in zip(values, values[1:]))
+    radius = errors[math.ceil(.9 * len(errors)) - 1]
+    return {"state": "empirical", "horizon_seconds": 300, "estimate": values[-1],
+            "lower": max(0, values[-1] - radius), "upper": values[-1] + radius,
+            "backtest_mae": sum(errors) / len(errors), "errors": len(errors)}
+
+
+def novelty(history, current):
+    """Robust marginal deviations and three-nearest-neighbor joint distance."""
+    fields = [k for k in FEATURES if k in current and all(k in row for row in history)]
+    scales, deviations, drift = {}, {}, []
+    for field in fields:
+        values = [row[field] for row in history]
+        center = median(values)
+        scale = max(FLOORS[FEATURES.index(field)], 1.4826 * median(abs(x - center) for x in values))
+        scales[field] = scale
+        deviations[field] = (current[field] - center) / scale
+        if abs(median(values[-8:]) - median(values[:-8])) >= 3 * scale:
+            drift.append(field)
+    distances = sorted(math.sqrt(sum(((row[k] - current[k]) / scales[k]) ** 2 for k in fields))
+                       for row in history)
+    return {"deviation": deviations, "neighbor_distance": distances[2], "drift": drift,
+            "forecast": {k: forecast([row[k] for row in history] + [current[k]]) for k in fields}}
+
+
+def analyze(events: list[SecurityEvent], tenant: str, until: datetime, *, shadow=None, graph=None, review=None):
+    """Analyze complete right-open windows per source and asset. No online fitting persists."""
+    if until.tzinfo is None or until.timestamp() % 300 or len(events) > 10000:
+        raise ValueError("require bounded input and aligned UTC end")
+    buckets = defaultdict(lambda: defaultdict(list))
+    seen = set()
+    for e in events:
+        key = (e.source, e.event_id)
+        if e.tenant != tenant or key in seen or not until - HISTORY * WINDOW <= e.observed < until:
+            raise ValueError("invalid evidence window")
+        seen.add(key)
+        index = (e.observed - (until - HISTORY * WINDOW)) // WINDOW
+        buckets[e.asset, e.source, e.kind][index].append(e)
+    decision = confirmed(events, tenant=tenant, until=until, **review) if review else None
+    reports, correlated = [], defaultdict(list)
+    for (asset, source, kind), series in sorted(buckets.items()):
+        latest = series.get(HISTORY - 1, [])
+        result = {"asset": asset, "source": source, "kind": kind, "windows": len(series),
+                  "classification": "insufficient_evidence", "signals": []}
+        reports.append(result)
+        if not latest:
+            result["signals"].append("monitoring_gap")
+            continue
+        current = features(latest)
+        result["current"] = current
+        if current.get("severity", 0) >= 8:
+            result["signals"].append("endpoint_alert")
+        if current.get("loss_ratio", 0) >= .1:
+            result["signals"].append("packet_loss")
+        if kind == "identity" and any(e.action == "privilege" for e in latest):
+            result["signals"].append("privilege_change")
+        if len(series) == HISTORY:
+            history = [features(series[i]) for i in range(HISTORY - 1)]
+            result.update(novelty(history, current))
+            for key, cap in (("loss_ratio", 1), ("severity", 10), ("latency_ms", 3600000)):
+                if key in result["forecast"]:
+                    interval = result["forecast"][key]
+                    interval["upper"] = min(interval["upper"], cap)
+            if shadow is not None:
+                result["shadow_score"] = shadow_score(result["deviation"], now=int(time.time()), **shadow)
+            for field, value in result["deviation"].items():
+                if value >= 6:
+                    result["signals"].append(field)
+            if result["neighbor_distance"] >= 8:
+                result["signals"].append("joint_anomaly")
+            if set(current) != set(result["deviation"]) or result["drift"]:
+                result["classification"] = "unknown"
+            elif all(e.outcome == "success" for e in latest) and not current["denials"]:
+                result["classification"] = "benign"
+            else:
+                result["classification"] = "unknown"
+        if result["signals"]:
+            result["classification"] = "suspicious"
+            correlated[asset].append(source)
+        if decision and decision[0] in latest:
+            result.update(classification="confirmed", reviewer=decision[1], reviewed_event=decision[0].event_id)
+            correlated[asset].append(source)
+    return {"tenant": tenant, "until": until.isoformat(), "reports": reports,
+            "state": "observed" if reports else "insufficient_evidence",
+            "correlations": [{"asset": k, "sources": sorted(set(v))} for k, v in correlated.items()
+                             if len(set(v)) >= 2],
+            "class_counts": dict(Counter(r["classification"] for r in reports)),
+            "rca": rank([e for e in events if e.observed >= until - WINDOW],
+                        tenant=tenant, until=until, **graph) if graph else None,
+            "promotion_eligible": False}
+
+
+async def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tenant")
+    parser.add_argument("--graph", type=Path)
+    parser.add_argument("--graph-pin")
+    args = parser.parse_args()
+    tenant = args.tenant
+    graph = None
+    if args.graph or args.graph_pin:
+        if not (args.graph and args.graph_pin):
+            parser.error("both graph and independent pin are required")
+        with args.graph.open("rb") as stream:
+            data = stream.read(1048577)
+        if len(data) > 1048576:
+            raise ValueError("oversized graph")
+        graph = dict(edges=json.loads(data), expected_pin=args.graph_pin)
+    end = datetime.fromtimestamp(int(datetime.now(UTC).timestamp()) // 300 * 300, UTC)
+    conn = await connect()
+    try:
+        rows = await read_events(conn, tenant, end - HISTORY * WINDOW, end, limit=10000)
+    finally:
+        await conn.close(timeout=3)
+    shadow = None
+    if os.getenv("OPSBLAZE_SHADOW_DIRECTORY"):
+        try:
+            shadow = load_release(Path(os.environ["OPSBLAZE_SHADOW_DIRECTORY"]), tenant=tenant,
+                                  authority_pin=os.environ["OPSBLAZE_SHADOW_AUTHORITY_PIN"],
+                                  revision=int(os.environ["OPSBLAZE_SHADOW_REVISION"]), now=int(time.time()))
+        except (ValueError, KeyError):
+            shadow = None
+    result = analyze(rows, tenant, end, graph=graph, shadow=shadow)
+    result["shadow_scores"] = sum(row.get("shadow_score") is not None for row in result["reports"])
+    print(json.dumps(result, allow_nan=False))
+
+
+if __name__ == "__main__":
+    try:
+        asyncio.run(main())
+    except (ValueError, PermissionError, KeyError, OverflowError, RecursionError, asyncpg.PostgresError, OSError):
+        sys.exit("security analysis unavailable")

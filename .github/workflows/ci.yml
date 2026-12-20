@@ -286,6 +286,8 @@ jobs:
         run: |
           sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE ROLE opsblaze_monitor_ci LOGIN NOINHERIT PASSWORD 'ci-only-monitor';"
           sudo -u postgres psql -v ON_ERROR_STOP=1 -d opsblaze -c "GRANT USAGE ON SCHEMA public TO opsblaze_monitor_ci; GRANT SELECT ON public.monitoring_source TO opsblaze_monitor_ci; GRANT SELECT, INSERT ON public.monitoring_observation, public.monitoring_run TO opsblaze_monitor_ci;"
+      - name: Signed enrollment, tenant isolation and batch replay on a private socket
+        run: PATH="$(pg_config --bindir):$PATH" python -m scripts.qualify_security_ingest
       - name: Disposable adapter conformance
         run: python -m backend.adapters.conformance
       - name: Native PG and Temporal integration

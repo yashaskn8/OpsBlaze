@@ -193,3 +193,19 @@ The SDK passed native health through a disposable mTLS terminator. The wrong
 SAN, wrong CA and missing client certificate failed. See tests/test_temporal_mtls.py
 and docs/runbooks/titan-local-runtime.md. G1 and G3 remain blocked pending
 independent service identity, revocation, failover and restore evidence.
+
+### Security ingestion and read-only analysis
+
+The worker and mTLS checkpoint cbf35a9 passed main CI run 50623209392.
+See [security evidence](runbooks/titan-security-evidence.md) for installation
+and trust boundaries. The following evidence is local and synthetic.
+
+| Scope | Evidence | Remaining prerequisite |
+| --- | --- | --- |
+| P2 C04–C06 | scripts/qualify_security_ingest.py verifies enrollment, isolation, revocation, signature checks, replay and atomic conflict rejection. A 20-batch run including signing processed 10,000 records in 1.98 s. | Authenticated provider exports, measured sustained capacity, retention and outage drills |
+| P3 C07–C12 | tests/test_security_pipeline.py covers sparse telemetry, novelty, signed review, uncertainty, correlation, chronology and competing causes. | Independent per-system labels, healthy controls, drift and packet-loss ablations |
+| P7 C21–C23 | tests/test_ml_triage.py detects a synthetic joint shift with unchanged marginals. Signed shadow controls bind two identities and require an externally pinned release revision. | Independent dataset custody, calibration, protected key management and human approval |
+
+No release is activated. G1–G6, V1 acceptance and proposed G01–G15 retain
+their prior status. Public RCA baselines remain historical. No independent
+accuracy improvement or production capacity is inferred from these fixtures.
