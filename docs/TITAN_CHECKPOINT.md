@@ -63,3 +63,17 @@ arrive. No schema or layout change.
 Follow-up verification: 196 focused Python tests and all 67 Node contracts
 passed, plus the selected Ruff rules. These local tests do not represent
 a native PostgreSQL integration run or full deployment qualification.
+
+### Stale observation follow-up
+
+The overview no longer uses stale or clock-mismatched monitoring results to show
+current service-health totals or the Service Health chart. Recorded evidence and
+history remain available with freshness labels. Invalid time values fail closed
+rather than being treated as recent. No layout or state-changing API changes.
+
+Verification: 69 Node contract tests and the TypeScript/Vite production build
+passed locally. This is not packaged browser or full CI qualification. The draft
+PR is #2; prior exact-commit CI runs were 50570293094 (first change) and
+50570469157 (compatibility follow-up). Do not use earlier runs as current
+candidate evidence. Next: production dependency boundary and local-only
+model-free qualification, without changing the existing release/effects gates.

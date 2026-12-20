@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type R
 import type { Incident, Investigation } from "./api";
 import { fetchMonitoringHistory, monitoringWindows, validSource, type MonitoringHistory, type MonitoringWindow } from "./monitoring.ts";
 import { MetricHistory, RegionStatus, ServiceInventory, SloSummary } from "./DashboardTelemetry";
-import { activeIncidents, affectedTargets, loadOverview, monitoringFreshness, snapshotState, incidentWindows, type IncidentWindow, type OverviewData } from "./overview.ts";
+import { activeIncidents, affectedTargets, currentMonitoring, loadOverview, monitoringFreshness, snapshotState, incidentWindows, type IncidentWindow, type OverviewData } from "./overview.ts";
 import { OverviewFlame, OverviewIcon, OverviewLighting, type OverviewIconName } from "./overviewArt";
 import { OverviewMetric } from "./OverviewMetric";
 import { WorkspaceLinks } from "./WorkbenchNavigation";
@@ -163,7 +163,9 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
   const incidents = data?.incidents;
   const monitoring = data?.monitoring;
   const freshness = monitoring && monitoringFreshness(monitoring, now);
-  const services = monitoring?.summary.dashboard;
+  const currentObservation = currentMonitoring(monitoring, now);
+  const services = currentObservation?.summary.dashboard;
+  const recordedServices = monitoring?.summary.dashboard;
   const serviceHealthy = services?.filter(item => item.state === "WITHIN_CONFIGURED_THRESHOLDS").length ?? 0;
   const serviceAttention = services?.filter(item => item.state === "ATTENTION").length ?? 0;
   const serviceUnknown = (services?.length ?? 0) - serviceHealthy - serviceAttention;
@@ -259,7 +261,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
       <div className="ov-kpis" aria-label="Operations indicators">
         <OverviewMetric tone="red" icon="alert" title="Active Incidents" value={queue?.active_incidents} samples={current?.samples.map(s => s.active)}>Tenant queue</OverviewMetric>
         <OverviewMetric tone="green" icon="check" title="Healthy Services" value={services?.length ? serviceHealthy + " / " + services.length : undefined}>
-          {services?.length ? "Within configured thresholds · " + freshness : "Inventory unavailable"}
+          {services?.length ? "Within configured thresholds · " + freshness : monitoring && !currentObservation ? "Observation " + freshness : "Inventory unavailable"}
         </OverviewMetric>
         <OverviewMetric tone="blue" icon="spark" title="Investigating" value={data ? investigatingCount(data) : undefined} samples={current?.samples.map(s => s.investigating)}>Latest 50 records</OverviewMetric>
         <OverviewMetric tone="gold" icon="timer" title="Pending Approvals" value={queue?.pending_approvals} samples={current?.samples.map(s => s.approvals)}>
@@ -281,16 +283,16 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
             <div className="ov-donut" data-measured={healthStops !== null} style={healthStops ? {
               "--ov-healthy-stop": healthStops[0] + "%", "--ov-attention-stop": healthStops[1] + "%",
             } as CSSProperties : undefined}>
-              <strong>{healthPercent === null ? "—" : healthPercent + "%"}</strong><span>{healthPercent === null ? "Health inventory" : "Within thresholds"}</span>
+              <strong>{healthPercent === null ? "—" : healthPercent + "%"}</strong><span>{healthPercent === null ? monitoring && !currentObservation ? "Observation " + freshness : "Health inventory" : "Within thresholds"}</span>
             </div>
             {services?.length ? <dl className="ov-lines ov-legend ov-health-legend">
               <div><dt><i />Within limits</dt><dd>{number(serviceHealthy)}</dd></div>
               <div><dt><i />Attention</dt><dd>{number(serviceAttention)}</dd></div>
               <div><dt><i />Unknown</dt><dd>{number(serviceUnknown)}</dd></div>
             </dl> : <dl className="ov-lines ov-legend">
-              <div><dt><i />Firing alerts</dt><dd>{number(monitoring?.summary.firing)}</dd></div>
-              <div><dt><i />Pending alerts</dt><dd>{number(monitoring?.summary.pending)}</dd></div>
-              <div><dt><i />Unmatched</dt><dd>{number(monitoring?.summary.unmatched)}</dd></div>
+              <div><dt><i />Firing alerts</dt><dd>{number(currentObservation?.summary.firing)}</dd></div>
+              <div><dt><i />Pending alerts</dt><dd>{number(currentObservation?.summary.pending)}</dd></div>
+              <div><dt><i />Unmatched</dt><dd>{number(currentObservation?.summary.unmatched)}</dd></div>
             </dl>}
           </div>
         </article>
@@ -394,9 +396,9 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
           : history?.data ? <><p>Window ended {new Date(history.data.end_at).toLocaleString()}{now - Date.parse(history.data.end_at) > 90000 || Date.parse(history.data.end_at) - now > 30000 ? " · stale or clock mismatch" : ""}.</p>
             <RecordedHistory history={history.data} /><h3>Error ratio</h3><MetricHistory history={history.data} kind="error" /></>
             : <p role="status">Loading recorded history…</p>}
-        {services?.length ? <><h3>Configured service inventory</h3><ServiceInventory services={services} />
-          <h3>Regional service status</h3><RegionStatus services={services} />
-          <h3>Service SLO and error budget</h3><SloSummary services={services} /></> : <p>No configured service inventory or SLO observation.</p>}
+        {recordedServices?.length ? <><h3>Configured service inventory</h3><ServiceInventory services={recordedServices} />
+          <h3>Regional service status</h3><RegionStatus services={recordedServices} />
+          <h3>Service SLO and error budget</h3><SloSummary services={recordedServices} /></> : <p>No configured service inventory or SLO observation.</p>}
       </details>}
       </> : null}
       {children}
