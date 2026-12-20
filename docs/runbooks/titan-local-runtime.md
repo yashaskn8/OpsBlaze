@@ -106,3 +106,53 @@ refuses an existing OpsBlaze host and runs only on a GitHub-hosted runner.
 
 This is isolated systemd/TCP qualification. It is not production service
 readiness, multi-host policy verification, or authorization for live recovery.
+
+## Distributed private-peer staging
+
+For a host with non-loopback dependencies, review an operator-owned file with
+exact private addresses, one service role at a time:
+
+```json
+{
+  "version": 1,
+  "roles": {
+    "opsblaze-api.service": {
+      "postgresql": ["10.20.1.11"],
+      "temporal": ["fd42:20::12"],
+      "telemetry": ["10.20.1.13"]
+    },
+    "opsblaze-projector.service": {
+      "postgresql": ["10.20.1.11"]
+    }
+  }
+}
+```
+
+```sh
+python -m scripts.titan_systemd opsblaze-api.service --distributed-policy /path/to/reviewed-peers.json
+```
+
+The sample addresses are illustrative, not approved destinations. The renderer
+prints only; it does not install a service or contact any peer. With the
+distributed option, the filter denies everything except loopback and the
+selected role's explicitly listed RFC1918 IPv4 and locally assigned IPv6 ULA
+hosts. It rejects names, networks/CIDRs, public addresses, duplicate entries,
+unknown roles and invalid service categories. Every role entry is validated;
+the selected role must be present. A service can have up to eight addresses.
+Other roles' entries do not expand the selected role's filter. Existing
+loopback-only and unfiltered local-only modes remain separate and unchanged.
+
+systemd's IP policy applies in both directions and does not restrict ports or
+authenticate peers. Keep the API loopback listener and authenticated proxy
+boundary. Independently enforce destination ports in the network firewall,
+verify effective parent slice and unit policies, and keep application TLS and
+credentials in force. Plan controlled address resolution separately; ambient
+DNS does not expand this list. Pinning a host IP does not pin its service
+certificate or identity.
+
+Hosted fixture tests use both loopback and assigned private IPv4/IPv6 peer
+addresses on the disposable runner. The distributed filter must allow those
+approved peers and still deny both unapproved fixture addresses. These are
+TCP reachability tests, not cross-host PostgreSQL, Temporal, OTLP or IdP
+qualification. Do not install the profile on a shared or production host
+without separately approving and testing the actual service endpoints.

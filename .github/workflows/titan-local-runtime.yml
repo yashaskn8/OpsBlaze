@@ -9,6 +9,8 @@ on:
       - 'tests/test_titan_native_service.py'
       - 'deploy/systemd/**'
       - 'scripts/titan_systemd.py'
+      - 'scripts/titan_network_policy.py'
+      - 'tests/test_titan_network_policy.py'
       - 'scripts/titan_egress_fixture.py'
       - 'scripts/verify_titan_systemd_ci.sh'
       - 'pyproject.toml'
@@ -76,7 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           .titan-runtime/bin/python -I scripts/verify_titan_native.py | tee titan-native-evidence.json
-      - name: Verify systemd API startup and loopback-only kernel filtering
+      - name: Verify systemd startup and both bounded kernel filters
         run: |
           set -euo pipefail
           bash scripts/verify_titan_systemd_ci.sh | tee titan-systemd-evidence.jsonl
