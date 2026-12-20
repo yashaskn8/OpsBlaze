@@ -49,7 +49,7 @@ async def prepare_receipt(
 
             # SELECT FOR UPDATE cannot lock a row that does not exist.
             # Insert once and compare the original immutable intent under
-            # the unique primary key; retries never create another receipt.
+            # both unique indexes. Concurrent inserts can collide on either.
             await session.execute(
                 insert(EffectReceipt).values(
                     id=effect_id,
@@ -64,7 +64,7 @@ async def prepare_receipt(
                     expected_version=permit.expected_version,
                     state="PREPARED",
                     attempt_count=0,
-                ).on_conflict_do_nothing(index_elements=["id"])
+                ).on_conflict_do_nothing()
             )
             receipt = await session.scalar(
                 select(EffectReceipt)
@@ -75,7 +75,8 @@ async def prepare_receipt(
                 .with_for_update()
             )
             if receipt is None or (
-                receipt.adapter_id != "simulator"
+                receipt.id != effect_id
+                or receipt.adapter_id != "simulator"
                 or receipt.incident_id != permit.incident_id
                 or receipt.target_id != permit.target_id
                 or receipt.plan_digest != permit.action_digest

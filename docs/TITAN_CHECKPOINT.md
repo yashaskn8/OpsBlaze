@@ -166,3 +166,19 @@ qualification distinguishes certificate identity, CA trust and plaintext
 fallback from simple reachability. No real endpoint is assumed. Next:
 qualify Temporal transport identity and the operator-elected required ports
 and endpoints in authorized staging.
+
+### Main integration and local regression evidence
+
+Main incorporated the ten TITAN commits through 1ef9931. The following checks
+use local synthetic data. All production acceptance gates remain open.
+
+| Scope | Finding and correction | Regression evidence | Outstanding |
+| --- | --- | --- | --- |
+| P5 / B3 / OB-B3-01 | Concurrent inserts could raise a PostgreSQL tenant-key uniqueness error even when workers proposed the same receipt. Handle either unique index and check the deterministic ID and immutable intent under lock. | `tests/test_pg_temporal_e2e.py::test_parallel_effect_preparation_creates_one_immutable_receipt` and `tests/test_simulator_effects.py::test_receipt_rejects_different_id_for_same_tenant_key` | G2 still needs independent provider evidence for uncertain outcomes and retention. |
+| P3 / C08 / OB-A4-06b | Guarded simulator triage could propose on features outside training ranges. Fit bounds and categories on training rows only. | `tests/test_ml_triage.py` covers shifted validation and test inputs, abstention and score diagnostics. | G4 still needs independently adjudicated labels. No model is promoted. |
+
+On the synthetic 24-row test split in `tests/test_ml_triage.py::rows`, changing
+every disputed-outcome count from zero to one reduced guarded proposals from
+12 to zero relative to 1ef9931. Unchanged inputs retained 12 proposals and a
+Brier score of 0.001860 (rounded). The comparison exercises the guard only.
+It supplies no new RCA, production detection or field calibration evidence.
