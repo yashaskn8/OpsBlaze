@@ -37,3 +37,19 @@ def get_session_maker() -> async_sessionmaker[AsyncSession]:
 async def get_session() -> AsyncIterator[AsyncSession]:
     async with get_session_maker()() as session:
         yield session
+
+
+async def close_database() -> None:
+    """Release the process pool on its owning loop, after clients have drained."""
+    get_session_maker.cache_clear()
+    if get_engine.cache_info().currsize:
+        engine = get_engine()
+        get_engine.cache_clear()
+        await engine.dispose()
+
+
+async def run_worker(main) -> None:
+    try:
+        await main()
+    finally:
+        await close_database()

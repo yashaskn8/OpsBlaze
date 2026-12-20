@@ -191,3 +191,24 @@ and notification connections, incorrect identity and CA rejections, and
 rejection when a working server has TLS disabled. Neither this option nor
 the hosted test verifies real distributed endpoints, Temporal identity,
 OTLP, IdP, or live effects.
+
+### Temporal service identity
+
+Set OPSBLAZE_TEMPORAL_TLS_ENABLED and OPSBLAZE_TEMPORAL_MTLS_REQUIRED to true
+for a private mTLS deployment. Supply OPSBLAZE_TEMPORAL_ADDRESS (host and port),
+OPSBLAZE_TEMPORAL_NAMESPACE, OPSBLAZE_TEMPORAL_SERVER_NAME (the DNS SAN),
+OPSBLAZE_TEMPORAL_CA_FILE, OPSBLAZE_TEMPORAL_CLIENT_CERT_FILE and
+OPSBLAZE_TEMPORAL_CLIENT_KEY_FILE. Use absolute regular PEM files and a
+service-owned private key with mode 0600. Use a distinct principal for each
+role. The server must enforce the client CA and namespace permissions.
+
+For rotation, distribute overlapping CA trust first. Stage matching certificate
+and key files, switch paths together and restart one drained worker at a time.
+A running connection retains its identity. Check Temporal health and the server
+audit identity before withdrawing old trust. Verify that expired, revoked and
+cross-namespace identities are denied by the intended deployment. Retain its
+logs and independent review for G1 and G3. The disposable SDK test exercises
+a loopback mTLS terminator and native development server only.
+
+Run the local transport check with
+`python -m pytest -q -o addopts= tests/test_temporal_mtls.py`.

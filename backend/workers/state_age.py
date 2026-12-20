@@ -126,4 +126,5 @@ async def main() -> None:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    asyncio.run(main())
+    from backend.database import run_worker
+    asyncio.run(run_worker(main))
