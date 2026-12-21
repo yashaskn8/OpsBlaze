@@ -237,7 +237,7 @@ def main() -> dict:
         db = str(Path(host) / "pg")
         init_cmd = [initdb, "-D", db, "-U", "lab", "-A", "trust", "--locale=C", "-E", "UTF8"]
         if os.name == "posix":
-            init_cmd.insert(6, "--auth-host=reject")
+            init_cmd.extend(["--auth-host=reject"])
         subprocess.run(init_cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if os.name == "posix":
             pg_opts = f"-k {host} -h ''"
