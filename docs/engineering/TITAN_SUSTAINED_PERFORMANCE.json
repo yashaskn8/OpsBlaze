@@ -1,0 +1,104 @@
+{
+  "schema_version": "titan-sustained-performance/v1",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "cpu_count": 16,
+    "database": "Native PostgreSQL 16 (disposable local cluster)"
+  },
+  "storage": {
+    "total_events_stored": 7300,
+    "pg_bytes_before": 8608791,
+    "pg_bytes_after": 14089239,
+    "pg_growth_mb": 5.227,
+    "bytes_per_event_with_indexes": 750.7
+  },
+  "python_peak_traced_ram_mb": 4.88,
+  "workloads": {
+    "sustained_100_eps": {
+      "target_eps": 100,
+      "duration_s": 3.105,
+      "achieved_eps": 96.6,
+      "total_accepted": 300,
+      "duplicates_sent": 50,
+      "duplicates_safely_replayed": 50,
+      "per_tenant_accepted": {
+        "t-alpha": 75,
+        "t-beta": 75,
+        "t-gamma": 75,
+        "t-delta": 75
+      },
+      "batch_latency_ms": {
+        "p50": 19.711,
+        "p95": 58.941,
+        "p99": 58.941
+      },
+      "cpu_seconds": 0.328,
+      "checkpoint_recovery_verified": true,
+      "analytics_and_rca_ms": 96.54,
+      "analytics_reports": 2,
+      "incident_correlation_count": 1,
+      "active_pg_connections": 6
+    },
+    "sustained_1000_eps": {
+      "target_eps": 1000,
+      "duration_s": 4.084,
+      "achieved_eps": 734.6,
+      "total_accepted": 3000,
+      "duplicates_sent": 300,
+      "duplicates_safely_replayed": 300,
+      "per_tenant_accepted": {
+        "t-alpha": 800,
+        "t-beta": 800,
+        "t-gamma": 700,
+        "t-delta": 700
+      },
+      "batch_latency_ms": {
+        "p50": 57.386,
+        "p95": 64.662,
+        "p99": 71.211
+      },
+      "cpu_seconds": 2.781,
+      "checkpoint_recovery_verified": true,
+      "analytics_and_rca_ms": 1071.23,
+      "analytics_reports": 2,
+      "incident_correlation_count": 1,
+      "active_pg_connections": 6
+    },
+    "peak_burst_4000_events": {
+      "target_eps": "unpaced",
+      "duration_s": 1.967,
+      "achieved_eps": 2033.1,
+      "total_accepted": 4000,
+      "batch_latency_ms": {
+        "p50": 96.794,
+        "p95": 109.255,
+        "p99": 109.255
+      }
+    }
+  },
+  "cprofile_top10_cumulative": [
+    "         725630 function calls (718329 primitive calls) in 8.165 seconds",
+    "",
+    "   Ordered by: cumulative time",
+    "   List reduced from 266 to 10 due to restriction <10>",
+    "",
+    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
+    "1438/1437    0.060    0.000    7.232    0.005 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\base_events.py:1922(_run_once)",
+    "     2254    0.008    0.000    4.726    0.002 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\events.py:86(_run)",
+    "     2254    0.008    0.000    4.717    0.002 {method 'run' of '_contextvars.Context' objects}",
+    "      572    0.013    0.000    3.013    0.005 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\scripts\\run_titan_sustained_benchmark.py:75(_run_workload)",
+    "     9050    0.133    0.000    2.895    0.000 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:180(verify)",
+    "       53    0.233    0.004    2.586    0.049 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:205(decode)",
+    "     1437    0.003    0.000    2.438    0.002 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\windows_events.py:443(select)",
+    "     1437    0.029    0.000    2.434    0.002 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\windows_events.py:761(_poll)",
+    "       50    0.348    0.007    2.102    0.042 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\scripts\\run_titan_sustained_benchmark.py:107(make_signed_batch)",
+    "    16050    0.085    0.000    1.992    0.000 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:160(canonical)",
+    "",
+    ""
+  ],
+  "limitations": [
+    "Single-node local disposable PostgreSQL 16 measurement; does not prove multi-host horizontal scalability.",
+    "Pre-signed batches isolate server verification + persistence + analytics cost from exporter signing."
+  ]
+}

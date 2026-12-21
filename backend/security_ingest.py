@@ -1,11 +1,16 @@
 """Read signed security records from enrolled exporters, without effect authority."""
 
+from __future__ import annotations
+
 import argparse
 import asyncio
 import hashlib
 import json
 import os
 import sys
+import time
+from collections import deque
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Annotated, Literal
 
@@ -19,11 +24,37 @@ from backend.postgres_transport import postgres_tls_options
 
 Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$")]
 Count = Annotated[int, Field(ge=0, le=2**53 - 1)]
+Ratio = Annotated[float, Field(ge=0.0, le=1.0)]
 DOMAIN = b"opsblaze-security-event-v1\x00"
+DOMAIN_V2 = b"opsblaze-security-event-v2\x00"
 MAX_BYTES = 1024 * 1024
-ACTIONS = {"network": {"flow"}, "dns": {"query"}, "firewall": {"allow", "deny"},
-           "identity": {"login", "privilege"}, "endpoint": {"alert"}, "metric": {"degradation"},
-           "log": {"error"}, "trace": {"request"}}
+DEFAULT_LATE_THRESHOLD_SECONDS = 300
+ACTIONS = {
+    "network": {"flow"},
+    "dns": {"query"},
+    "firewall": {"allow", "deny"},
+    "identity": {"login", "privilege"},
+    "endpoint": {"alert"},
+    "metric": {"degradation"},
+    "log": {"error"},
+    "trace": {"request"},
+}
+ACTIONS_V2 = {
+    "network": {"flow", "alert", "ddos_signal"},
+    "dns": {"query", "nxdomain", "tunnel_signal"},
+    "firewall": {"allow", "deny", "rate_limit"},
+    "identity": {"login", "privilege", "token_revoke", "mfa_challenge"},
+    "endpoint": {"alert", "process_anomaly", "file_integrity"},
+    "metric": {"degradation", "saturation", "recovery"},
+    "log": {"error", "audit", "config_change"},
+    "trace": {"request", "dependency_timeout"},
+    "cloud": {"audit", "iam_change", "config_change", "policy_violation"},
+    "kubernetes": {"audit", "pod_exec", "rbac_change", "deployment_change"},
+}
+
+
+class BackpressureError(RuntimeError):
+    """Raised fail-closed when tenant storage or rate quotas are exceeded."""
 
 
 class SecurityEvent(BaseModel):
@@ -65,19 +96,105 @@ class SecurityEvent(BaseModel):
         return self
 
 
-def canonical(event: SecurityEvent) -> bytes:
+class SecurityEventV2(BaseModel):
+    """Version 2 normalized pseudonymous event with cloud, K8s, change and capacity telemetry."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True, allow_inf_nan=False)
+    version: Literal[2]
+    tenant: Identifier
+    source: Identifier
+    event_id: Identifier
+    asset: Identifier
+    kind: Literal[
+        "network", "dns", "firewall", "identity", "endpoint",
+        "metric", "log", "trace", "cloud", "kubernetes",
+    ]
+    observed: datetime
+    action: Identifier
+    outcome: Literal["success", "failure", "unknown"]
+    peer: Identifier | None = None
+    bytes_sent: Count | None = None
+    connections: Count | None = None
+    latency_ms: float | None = Field(default=None, ge=0, le=3600000)
+    loss_ratio: Ratio | None = None
+    severity: int | None = Field(default=None, ge=0, le=10)
+    protocol: Identifier | None = None
+    status_code: int | None = Field(default=None, ge=0, le=999)
+    change_id: Identifier | None = None
+    principal_hash: Identifier | None = None
+    cluster: Identifier | None = None
+    namespace: Identifier | None = None
+    cpu_ratio: Ratio | None = None
+    memory_ratio: Ratio | None = None
+    disk_ratio: Ratio | None = None
+    queue_depth: Count | None = None
+    error_rate: Ratio | None = None
+
+    @model_validator(mode="after")
+    def consistent(self):
+        if self.observed.tzinfo is None or self.observed.utcoffset() != timedelta(0):
+            raise ValueError("UTC timestamp required")
+        if self.action not in ACTIONS_V2[self.kind]:
+            raise ValueError("action outside source scope")
+        if self.kind == "network" and (not self.peer or all(v is None for v in (
+                self.bytes_sent, self.connections, self.latency_ms, self.loss_ratio))):
+            raise ValueError("incomplete flow")
+        if self.kind == "trace" and not self.peer:
+            raise ValueError("trace requires dependency identity")
+        if self.kind == "endpoint" and self.severity is None:
+            raise ValueError("missing endpoint severity")
+        return self
+
+
+AnySecurityEvent = SecurityEvent | SecurityEventV2
+
+
+def event_domain(version: int) -> bytes:
+    if version == 1:
+        return DOMAIN
+    if version == 2:
+        return DOMAIN_V2
+    raise ValueError("unsupported event version")
+
+
+def canonical(event: AnySecurityEvent) -> bytes:
     return json.dumps(event.model_dump(mode="json", exclude_none=True),
                       sort_keys=True, separators=(",", ":")).encode()
 
 
-def verify(payload, signature, enrollment):
+def _detect_version(payload: bytes) -> int:
+    # Fast-path for canonical payloads (sorted keys, no whitespace); fall back to json.loads
+    if payload.endswith(b'"version":1}'):
+        return 1
+    if payload.endswith(b'"version":2}'):
+        return 2
+    try:
+        parsed = json.loads(payload)
+    except (ValueError, UnicodeDecodeError):
+        raise ValueError("malformed json payload") from None
+    if not isinstance(parsed, dict) or parsed.get("version") not in (1, 2):
+        raise ValueError("unsupported event version")
+    return int(parsed["version"])
+
+
+def verify(
+    payload: bytes,
+    signature: bytes,
+    enrollment,
+    *,
+    public_key: Ed25519PublicKey | None = None,
+) -> AnySecurityEvent:
     if not 0 < len(payload) <= 2048 or len(signature) != 64:
         raise ValueError("invalid record size")
+    version = _detect_version(payload)
+    domain = event_domain(version)
+    key = public_key or Ed25519PublicKey.from_public_bytes(enrollment["public_key"])
     try:
-        Ed25519PublicKey.from_public_bytes(enrollment["public_key"]).verify(signature, DOMAIN + payload)
+        key.verify(signature, domain + payload)
     except InvalidSignature:
         raise ValueError("untrusted event") from None
-    event = SecurityEvent.model_validate_json(payload)
+    model_cls = SecurityEvent if version == 1 else SecurityEventV2
+    event = model_cls.model_validate_json(payload)
     if (canonical(event) != payload or event.tenant != enrollment["tenant"]
             or event.source != enrollment["source"] or event.kind != enrollment["kind"]
             or event.asset not in enrollment["assets"]):
@@ -85,19 +202,21 @@ def verify(payload, signature, enrollment):
     return event
 
 
-def decode(raw: bytes, enrollment, now):
+def decode(raw: bytes, enrollment, now: datetime):
     if not 0 < len(raw) <= MAX_BYTES or raw.count(b"\n") > 500:
         raise ValueError("invalid batch size")
     lines = raw.removesuffix(b"\n").split(b"\n")
     if len(lines) > 500:
         raise ValueError("batch count exceeded")
+    key = Ed25519PublicKey.from_public_bytes(enrollment["public_key"])
+    min_observed = now - timedelta(hours=24)
     events = {}
     for line in lines:
         if len(line) > 2177 or line[128:129] != b" ":
             raise ValueError("invalid record")
         signature, payload = bytes.fromhex(line[:128].decode("ascii")), line[129:]
-        event = verify(payload, signature, enrollment)
-        if event.event_id in events or not now - timedelta(hours=24) <= event.observed <= now:
+        event = verify(payload, signature, enrollment, public_key=key)
+        if event.event_id in events or not min_observed <= event.observed <= now:
             raise ValueError("duplicate, stale or future event")
         events[event.event_id] = (event.observed, payload, signature)
     return events
@@ -106,16 +225,169 @@ def decode(raw: bytes, enrollment, now):
 class _Replay(Exception):
     """Signal a complete replay to the transaction boundary."""
 
+    def __init__(self, receipt: dict):
+        super().__init__("replay")
+        self.receipt = receipt
 
-async def ingest(conn, tenant, source, raw):
+
+@dataclass
+class IngestMetrics:
+    """Bounded in-memory operational telemetry for ingestion and processing."""
+
+    accepted_events: int = 0
+    replayed_events: int = 0
+    late_events: int = 0
+    rejected_batches: int = 0
+    backpressured_batches: int = 0
+    _latencies_ms: deque[float] = field(default_factory=lambda: deque(maxlen=2048))
+
+    def record(self, *, accepted: int, replayed: int, late: int, elapsed_ms: float) -> None:
+        self.accepted_events += accepted
+        self.replayed_events += replayed
+        self.late_events += late
+        self._latencies_ms.append(float(elapsed_ms))
+
+    def snapshot(self) -> dict:
+        lats = sorted(self._latencies_ms)
+        n = len(lats)
+
+        def pct(q: float) -> float | None:
+            if not n:
+                return None
+            return round(lats[min(n - 1, max(0, int(q * n) - 1))], 3)
+
+        return {
+            "accepted_events": self.accepted_events,
+            "replayed_events": self.replayed_events,
+            "late_events": self.late_events,
+            "rejected_batches": self.rejected_batches,
+            "backpressured_batches": self.backpressured_batches,
+            "samples": n,
+            "p50_ms": pct(0.50),
+            "p95_ms": pct(0.95),
+            "p99_ms": pct(0.99),
+        }
+
+
+class FairTenantScheduler:
+    """Deficit round-robin scheduler preventing noisy tenants from starving peers."""
+
+    def __init__(self, *, max_queue_per_tenant: int = 256, max_total_queued: int = 4096, quantum: int = 1):
+        if max_queue_per_tenant < 1 or max_total_queued < max_queue_per_tenant or quantum < 1:
+            raise ValueError("invalid scheduler bounds")
+        self.max_queue_per_tenant = max_queue_per_tenant
+        self.max_total_queued = max_total_queued
+        self.quantum = quantum
+        self._queues: dict[str, deque] = {}
+        self._order: deque[str] = deque()
+        self._total = 0
+
+    def enqueue(self, tenant: str, item) -> None:
+        if self._total >= self.max_total_queued:
+            raise BackpressureError("global scheduler queue full")
+        q = self._queues.get(tenant)
+        if q is None:
+            q = deque()
+            self._queues[tenant] = q
+            self._order.append(tenant)
+        if len(q) >= self.max_queue_per_tenant:
+            raise BackpressureError(f"tenant queue full: {tenant}")
+        q.append(item)
+        self._total += 1
+
+    def dequeue(self) -> tuple[str, object] | None:
+        while self._order:
+            tenant = self._order.popleft()
+            q = self._queues.get(tenant)
+            if not q:
+                self._queues.pop(tenant, None)
+                continue
+            item = q.popleft()
+            self._total -= 1
+            if q:
+                self._order.append(tenant)
+            else:
+                self._queues.pop(tenant, None)
+            return tenant, item
+        return None
+
+    def depth(self, tenant: str | None = None) -> int:
+        if tenant is None:
+            return self._total
+        return len(self._queues.get(tenant, ()))
+
+
+async def ingest(conn, tenant, source, raw) -> int:
+    receipt = await ingest_with_receipt(conn, tenant, source, raw)
+    return int(receipt["accepted"])
+
+
+async def ingest_with_receipt(
+    conn,
+    tenant: str,
+    source: str,
+    raw: bytes,
+    *,
+    late_threshold_seconds: int = DEFAULT_LATE_THRESHOLD_SECONDS,
+    metrics: IngestMetrics | None = None,
+) -> dict:
+    """Ingest signed events atomically and return a durable acknowledgment receipt."""
+    started = time.perf_counter()
     try:
-        return await _ingest(conn, tenant, source, raw)
-    except _Replay:
-        return 0
+        receipt = await _ingest(conn, tenant, source, raw, late_threshold_seconds=late_threshold_seconds)
+    except _Replay as replay:
+        elapsed_ms = (time.perf_counter() - started) * 1000.0
+        if metrics is not None:
+            metrics.record(accepted=0, replayed=replay.receipt["replayed"], late=0, elapsed_ms=elapsed_ms)
+        return replay.receipt
+    except BackpressureError:
+        if metrics is not None:
+            metrics.backpressured_batches += 1
+        raise
+    except Exception:
+        if metrics is not None:
+            metrics.rejected_batches += 1
+        raise
+    elapsed_ms = (time.perf_counter() - started) * 1000.0
+    if metrics is not None:
+        metrics.record(
+            accepted=receipt["accepted"],
+            replayed=receipt["replayed"],
+            late=receipt["late_arriving"],
+            elapsed_ms=elapsed_ms,
+        )
+    return receipt
 
 
-async def _ingest(conn, tenant, source, raw):
-    """Return newly inserted count. Replaying identical signed events is safe."""
+async def _check_quotas(conn, tenant: str, incoming_count: int, incoming_bytes: int, now: datetime) -> None:
+    try:
+        quota = await conn.fetchrow(
+            "SELECT max_events, max_bytes, max_events_per_minute FROM titan_ingest.quota WHERE tenant=$1",
+            tenant,
+        )
+    except asyncpg.UndefinedTableError:
+        return
+    if quota is None:
+        return
+    totals = await conn.fetchrow(
+        "SELECT count(*) AS cnt, coalesce(sum(octet_length(payload)), 0) AS sz "
+        "FROM titan_ingest.event WHERE tenant=$1",
+        tenant,
+    )
+    if totals["cnt"] + incoming_count > quota["max_events"]:
+        raise BackpressureError("tenant event storage quota exceeded")
+    if totals["sz"] + incoming_bytes > quota["max_bytes"]:
+        raise BackpressureError("tenant byte storage quota exceeded")
+    recent = await conn.fetchval(
+        "SELECT count(*) FROM titan_ingest.event WHERE tenant=$1 AND received >= $2",
+        tenant, now - timedelta(minutes=1),
+    )
+    if recent + incoming_count > quota["max_events_per_minute"]:
+        raise BackpressureError("tenant ingestion rate quota exceeded")
+
+
+async def _ingest(conn, tenant, source, raw, *, late_threshold_seconds: int = DEFAULT_LATE_THRESHOLD_SECONDS):
+    """Return durable receipt. Replaying identical signed events is safe."""
     async with asyncio.timeout(12), conn.transaction():
         enrollment = await conn.fetchrow("""
             SELECT *, clock_timestamp() AS now FROM titan_ingest.source
@@ -123,58 +395,370 @@ async def _ingest(conn, tenant, source, raw):
         """, tenant, source)
         if enrollment is None:
             raise PermissionError("source unavailable")
+        now: datetime = enrollment["now"]
         scope = dict(enrollment)
         scope["assets"] = frozenset(scope["assets"])
-        events = await asyncio.to_thread(decode, raw, scope, enrollment["now"])
+        events = await asyncio.to_thread(decode, raw, scope, now)
         ids = sorted(events)
-        digest = hashlib.sha256(b"".join(hashlib.sha256(events[i][1]).digest() for i in ids)).digest()
-        await conn.execute("""INSERT INTO titan_ingest.batch(tenant,source,digest,key_pin)
-            VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING""", tenant, source, digest,
-                           hashlib.sha256(enrollment["public_key"]).digest())
         times, bodies, signatures = zip(*(events[i] for i in ids))
+        incoming_bytes = sum(len(b) for b in bodies)
+        await _check_quotas(conn, tenant, len(ids), incoming_bytes, now)
+
+        late_flags = [
+            (now - obs).total_seconds() > late_threshold_seconds
+            for obs in times
+        ]
+        max_lag = max(max(0.0, (now - obs).total_seconds()) for obs in times)
+        digest = hashlib.sha256(b"".join(hashlib.sha256(events[i][1]).digest() for i in ids)).digest()
+        key_pin = hashlib.sha256(enrollment["public_key"]).digest()
+        await conn.execute("""INSERT INTO titan_ingest.batch(tenant,source,digest,key_pin)
+            VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING""", tenant, source, digest, key_pin)
         inserted = await conn.fetch("""
-            INSERT INTO titan_ingest.event(tenant,source,digest,event_id,observed,payload,signature)
-            SELECT $1,$2,$3,* FROM unnest($4::text[], $5::timestamptz[], $6::bytea[], $7::bytea[])
-            ON CONFLICT DO NOTHING RETURNING event_id
-        """, tenant, source, digest, ids, times, bodies, signatures)
+            INSERT INTO titan_ingest.event(tenant,source,digest,event_id,observed,payload,signature,received,late_arrival)
+            SELECT $1,$2,$3,id,obs,body,sig,$9,late
+            FROM unnest($4::text[], $5::timestamptz[], $6::bytea[], $7::bytea[], $8::boolean[])
+                 AS t(id,obs,body,sig,late)
+            ON CONFLICT DO NOTHING RETURNING event_id, late_arrival
+        """, tenant, source, digest, ids, times, bodies, signatures, late_flags, now)
         if len(inserted) != len(ids):
             stored = await conn.fetch("""SELECT event_id, payload FROM titan_ingest.event
                 WHERE tenant=$1 AND source=$2 AND event_id=ANY($3::text[])""", tenant, source, ids)
             if len(stored) != len(ids) or any(events[row["event_id"]][1] != row["payload"] for row in stored):
                 raise ValueError("conflicting event identity")
+        accepted = len(inserted)
+        replayed = len(ids) - accepted
+        late_inserted = sum(1 for row in inserted if row["late_arrival"])
+        receipt = {
+            "tenant": tenant,
+            "source": source,
+            "batch_digest": digest.hex(),
+            "key_pin": key_pin.hex(),
+            "accepted": accepted,
+            "replayed": replayed,
+            "late_arriving": late_inserted,
+            "received_at": now.isoformat(),
+            "min_observed": min(times).isoformat(),
+            "max_observed": max(times).isoformat(),
+            "max_lag_seconds": round(max_lag, 3),
+            "status": "accepted" if accepted else "replayed",
+        }
         if not inserted:
             # The same identities may arrive regrouped in many different batches.
             # Roll back unused metadata without requiring DELETE privileges.
-            raise _Replay()
-        return len(inserted)
+            raise _Replay(receipt)
+        # Update source health if writer has privileges on source_health.
+        try:
+            async with conn.transaction():
+                await conn.execute("""
+                    INSERT INTO titan_ingest.source_health
+                        (tenant,source,last_received,last_observed,max_lag_seconds,
+                         accepted_events,replayed_events,late_events,updated_at)
+                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$3)
+                    ON CONFLICT (tenant,source) DO UPDATE SET
+                        last_received = EXCLUDED.last_received,
+                        last_observed = GREATEST(COALESCE(titan_ingest.source_health.last_observed, EXCLUDED.last_observed),
+                                                 EXCLUDED.last_observed),
+                        max_lag_seconds = GREATEST(titan_ingest.source_health.max_lag_seconds, EXCLUDED.max_lag_seconds),
+                        accepted_events = titan_ingest.source_health.accepted_events + EXCLUDED.accepted_events,
+                        replayed_events = titan_ingest.source_health.replayed_events + EXCLUDED.replayed_events,
+                        late_events = titan_ingest.source_health.late_events + EXCLUDED.late_events,
+                        updated_at = EXCLUDED.updated_at
+                """, tenant, source, now, max(times), max_lag, accepted, replayed, late_inserted)
+        except (asyncpg.InsufficientPrivilegeError, asyncpg.UndefinedTableError):
+            pass
+        return receipt
+
+
+async def _load_reader_keys(conn, tenant: str) -> dict[str, dict]:
+    sources = await conn.fetch("""SELECT * FROM titan_ingest.source
+        WHERE tenant=$1 AND enabled AND reader=session_user LIMIT 101""", tenant)
+    if not sources or len(sources) > 100:
+        raise PermissionError("missing or excessive enrollment")
+    keys = {r["source"]: dict(r) for r in sources}
+    for enrollment in keys.values():
+        enrollment["assets"] = frozenset(enrollment["assets"])
+    return keys
+
+
+def _verify_rows(rows, keys: dict[str, dict]) -> list[AnySecurityEvent]:
+    result = []
+    for row in rows:
+        event = verify(row["payload"], row["signature"], keys[row["source"]])
+        if (event.event_id, event.observed) != (row["event_id"], row["observed"]):
+            raise ValueError("invalid event index")
+        result.append(event)
+    return result
 
 
 async def read_events(conn, tenant, since, until, limit=5000):
     if not 1 <= limit <= 10000 or not timedelta(0) < until - since <= timedelta(days=1):
         raise ValueError("invalid window")
     async with asyncio.timeout(12), conn.transaction(readonly=True, isolation="repeatable_read"):
-        sources = await conn.fetch("""SELECT * FROM titan_ingest.source
-            WHERE tenant=$1 AND enabled AND reader=session_user LIMIT 101""", tenant)
-        if not sources or len(sources) > 100:
-            raise PermissionError("missing or excessive enrollment")
-        keys = {r["source"]: dict(r) for r in sources}
-        for enrollment in keys.values():
-            enrollment["assets"] = frozenset(enrollment["assets"])
+        keys = await _load_reader_keys(conn, tenant)
         rows = await conn.fetch("""SELECT source,event_id,observed,payload,signature FROM titan_ingest.event
             WHERE tenant=$1 AND observed >= $2 AND observed < $3 AND source=ANY($4::text[])
             ORDER BY observed,source,event_id LIMIT $5""", tenant, since, until, list(keys), limit + 1)
         if len(rows) > limit:
             raise OverflowError("incomplete window")
+    return await asyncio.to_thread(_verify_rows, rows, keys)
 
-    def recheck():
-        result = []
-        for row in rows:
-            event = verify(row["payload"], row["signature"], keys[row["source"]])
-            if (event.event_id, event.observed) != (row["event_id"], row["observed"]):
-                raise ValueError("invalid event index")
-            result.append(event)
-        return result
-    return await asyncio.to_thread(recheck)
+
+async def read_events_from_checkpoint(
+    conn,
+    tenant: str,
+    consumer: str,
+    *,
+    until: datetime | None = None,
+    limit: int = 5000,
+    max_span: timedelta = timedelta(days=1),
+) -> tuple[list[AnySecurityEvent], dict | None]:
+    """Bounded checkpoint replay strictly after the committed (observed, source, event_id) cursor."""
+    if not 1 <= limit <= 10000 or not timedelta(0) < max_span <= timedelta(days=7):
+        raise ValueError("invalid replay bounds")
+    async with asyncio.timeout(12), conn.transaction(readonly=True, isolation="repeatable_read"):
+        keys = await _load_reader_keys(conn, tenant)
+        now = until or await conn.fetchval("SELECT clock_timestamp()")
+        cp = await conn.fetchrow(
+            "SELECT last_observed, last_source, last_event_id, events_processed "
+            "FROM titan_ingest.checkpoint WHERE tenant=$1 AND consumer=$2",
+            tenant, consumer,
+        )
+        if cp is None:
+            since = now - max_span
+            rows = await conn.fetch("""
+                SELECT source,event_id,observed,received,payload,signature FROM titan_ingest.event
+                WHERE tenant=$1 AND observed >= $2 AND observed < $3 AND source=ANY($4::text[])
+                ORDER BY observed,source,event_id LIMIT $5
+            """, tenant, since, now, list(keys), limit + 1)
+        else:
+            rows = await conn.fetch("""
+                SELECT source,event_id,observed,received,payload,signature FROM titan_ingest.event
+                WHERE tenant=$1 AND observed < $2 AND source=ANY($3::text[])
+                  AND (observed, source, event_id) > ($4, $5, $6)
+                ORDER BY observed,source,event_id LIMIT $7
+            """, tenant, now, list(keys), cp["last_observed"], cp["last_source"], cp["last_event_id"], limit + 1)
+    has_more = len(rows) > limit
+    page = rows[:limit]
+    events = await asyncio.to_thread(_verify_rows, page, keys)
+    if not page:
+        return [], None
+    last = page[-1]
+    cursor = {
+        "tenant": tenant,
+        "consumer": consumer,
+        "last_observed": last["observed"],
+        "last_source": last["source"],
+        "last_event_id": last["event_id"],
+        "last_received": last["received"],
+        "watermark": now,
+        "batch_count": len(page),
+        "has_more": has_more,
+    }
+    return events, cursor
+
+
+async def commit_checkpoint(conn, tenant: str, consumer: str, cursor: dict) -> dict:
+    """Persist monotonic consumer progress after processing completes."""
+    if cursor["tenant"] != tenant or cursor["consumer"] != consumer:
+        raise ValueError("checkpoint tenant/consumer mismatch")
+    async with asyncio.timeout(10), conn.transaction():
+        row = await conn.fetchrow("""
+            INSERT INTO titan_ingest.checkpoint
+                (tenant,consumer,last_observed,last_source,last_event_id,
+                 last_received,watermark,events_processed,updated_at)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,clock_timestamp())
+            ON CONFLICT (tenant,consumer) DO UPDATE SET
+                last_observed = EXCLUDED.last_observed,
+                last_source = EXCLUDED.last_source,
+                last_event_id = EXCLUDED.last_event_id,
+                last_received = EXCLUDED.last_received,
+                watermark = GREATEST(titan_ingest.checkpoint.watermark, EXCLUDED.watermark),
+                events_processed = titan_ingest.checkpoint.events_processed + EXCLUDED.events_processed,
+                updated_at = clock_timestamp()
+            WHERE (EXCLUDED.last_observed, EXCLUDED.last_source, EXCLUDED.last_event_id)
+                  >= (titan_ingest.checkpoint.last_observed, titan_ingest.checkpoint.last_source, titan_ingest.checkpoint.last_event_id)
+            RETURNING last_observed, last_source, last_event_id, events_processed, watermark
+        """, tenant, consumer, cursor["last_observed"], cursor["last_source"],
+            cursor["last_event_id"], cursor["last_received"], cursor["watermark"], cursor["batch_count"])
+        if row is None:
+            raise ValueError("non-monotonic checkpoint regression rejected")
+        return {
+            "tenant": tenant,
+            "consumer": consumer,
+            "last_observed": row["last_observed"].isoformat(),
+            "last_source": row["last_source"],
+            "last_event_id": row["last_event_id"],
+            "events_processed": int(row["events_processed"]),
+            "watermark": row["watermark"].isoformat(),
+        }
+
+
+async def read_late_events(conn, tenant: str, *, received_since: datetime, received_until: datetime, limit: int = 5000):
+    """Query late-arriving observations by processing time so watermark advances never drop them."""
+    if not 1 <= limit <= 10000 or not timedelta(0) < received_until - received_since <= timedelta(days=1):
+        raise ValueError("invalid late-arrival window")
+    async with asyncio.timeout(12), conn.transaction(readonly=True, isolation="repeatable_read"):
+        keys = await _load_reader_keys(conn, tenant)
+        rows = await conn.fetch("""
+            SELECT source,event_id,observed,payload,signature FROM titan_ingest.event
+            WHERE tenant=$1 AND late_arrival AND received >= $2 AND received < $3 AND source=ANY($4::text[])
+            ORDER BY received,source,event_id LIMIT $5
+        """, tenant, received_since, received_until, list(keys), limit + 1)
+        if len(rows) > limit:
+            raise OverflowError("incomplete late-arrival window")
+    return await asyncio.to_thread(_verify_rows, rows, keys)
+
+
+async def source_health_summary(conn, tenant: str, *, stale_after_seconds: int = 900) -> list[dict]:
+    """Return read-only source health and freshness posture for enrolled sources."""
+    async with asyncio.timeout(10), conn.transaction(readonly=True):
+        rows = await conn.fetch("""
+            SELECT s.source, s.kind, s.enabled,
+                   h.trust_tier, h.last_received, h.last_observed, h.max_lag_seconds,
+                   COALESCE(h.accepted_events, 0) AS accepted_events,
+                   COALESCE(h.replayed_events, 0) AS replayed_events,
+                   COALESCE(h.late_events, 0) AS late_events,
+                   COALESCE(h.quarantined_batches, 0) AS quarantined_batches,
+                   clock_timestamp() AS now
+            FROM titan_ingest.source s
+            LEFT JOIN titan_ingest.source_health h
+              ON (h.tenant, h.source) = (s.tenant, s.source)
+            WHERE s.tenant=$1
+            ORDER BY s.source
+        """, tenant)
+    summary = []
+    for r in rows:
+        now = r["now"]
+        last_rx = r["last_received"]
+        silence = None if last_rx is None else max(0.0, (now - last_rx).total_seconds())
+        if not r["enabled"]:
+            status = "DISABLED"
+        elif last_rx is None:
+            status = "NEVER_SEEN"
+        elif silence is not None and silence > stale_after_seconds:
+            status = "STALE"
+        elif (r["max_lag_seconds"] or 0.0) > DEFAULT_LATE_THRESHOLD_SECONDS:
+            status = "LAGGING"
+        else:
+            status = "HEALTHY"
+        summary.append({
+            "source": r["source"],
+            "kind": r["kind"],
+            "trust_tier": r["trust_tier"] or "verified",
+            "status": status,
+            "silence_seconds": None if silence is None else round(silence, 2),
+            "max_lag_seconds": round(float(r["max_lag_seconds"] or 0.0), 3),
+            "accepted_events": int(r["accepted_events"]),
+            "replayed_events": int(r["replayed_events"]),
+            "late_events": int(r["late_events"]),
+            "quarantined_batches": int(r["quarantined_batches"]),
+        })
+    return summary
+
+
+async def enforce_retention(
+    conn,
+    tenant: str,
+    *,
+    now: datetime | None = None,
+    retention_days: int | None = None,
+    archive_id: str | None = None,
+) -> dict:
+    """Archive digest and prune expired events while strictly preserving legally held records.
+
+    Must run under the schema owner / retention principal (not exporter or analyst roles).
+    """
+    async with asyncio.timeout(30), conn.transaction():
+        ref_now = now or await conn.fetchval("SELECT clock_timestamp()")
+        if retention_days is None:
+            q_days = await conn.fetchval("SELECT retention_days FROM titan_ingest.quota WHERE tenant=$1", tenant)
+            retention_days = int(q_days) if q_days is not None else 90
+        if not 1 <= retention_days <= 3650:
+            raise ValueError("invalid retention days")
+        cutoff = ref_now - timedelta(days=retention_days)
+        holds = await conn.fetch(
+            "SELECT hold_id, source, asset, since, until FROM titan_ingest.legal_hold "
+            "WHERE tenant=$1 AND active",
+            tenant,
+        )
+        expired = await conn.fetch("""
+            SELECT source, event_id, observed, received, payload, digest
+            FROM titan_ingest.event
+            WHERE tenant=$1 AND received < $2
+            ORDER BY observed, source, event_id
+        """, tenant, cutoff)
+
+        def is_held(row) -> bool:
+            if not holds:
+                return False
+            parsed_asset = None
+            for h in holds:
+                if h["source"] is not None and h["source"] != row["source"]:
+                    continue
+                if h["since"] is not None and row["observed"] < h["since"]:
+                    continue
+                if h["until"] is not None and row["observed"] >= h["until"]:
+                    continue
+                if h["asset"] is not None:
+                    if parsed_asset is None:
+                        try:
+                            parsed_asset = json.loads(row["payload"]).get("asset")
+                        except ValueError:
+                            parsed_asset = None
+                    if parsed_asset != h["asset"]:
+                        continue
+                return True
+            return False
+
+        purge_rows = []
+        held_skipped = 0
+        for row in expired:
+            if is_held(row):
+                held_skipped += 1
+            else:
+                purge_rows.append(row)
+
+        hasher = hashlib.sha256()
+        total_bytes = 0
+        for row in purge_rows:
+            hasher.update(hashlib.sha256(row["payload"]).digest())
+            total_bytes += len(row["payload"])
+        archive_sha = hasher.digest()
+        aid = archive_id or f"arch-{int(ref_now.timestamp())}-{archive_sha.hex()[:12]}"
+
+        if purge_rows:
+            win_start = min(r["observed"] for r in purge_rows)
+            win_end = max(r["observed"] for r in purge_rows)
+            await conn.execute("""
+                INSERT INTO titan_ingest.archive_receipt
+                    (tenant,archive_id,window_start,window_end,event_count,payload_bytes,held_skipped,archive_sha256)
+                VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+            """, tenant, aid, win_start, win_end, len(purge_rows), total_bytes, held_skipped, archive_sha)
+            await conn.executemany(
+                "DELETE FROM titan_ingest.event WHERE tenant=$1 AND source=$2 AND event_id=$3",
+                [(tenant, r["source"], r["event_id"]) for r in purge_rows],
+            )
+            # Prune orphaned batches that no longer have any referencing events.
+            await conn.execute("""
+                DELETE FROM titan_ingest.batch b
+                WHERE b.tenant=$1 AND b.received < $2
+                  AND NOT EXISTS (
+                      SELECT 1 FROM titan_ingest.event e
+                      WHERE (e.tenant, e.source, e.digest) = (b.tenant, b.source, b.digest)
+                  )
+            """, tenant, cutoff)
+
+        return {
+            "tenant": tenant,
+            "cutoff": cutoff.isoformat(),
+            "retention_days": retention_days,
+            "expired_examined": len(expired),
+            "purged": len(purge_rows),
+            "held_skipped": held_skipped,
+            "payload_bytes_archived": total_bytes,
+            "archive_id": aid if purge_rows else None,
+            "archive_sha256": archive_sha.hex() if purge_rows else None,
+        }
 
 
 async def connect():
@@ -190,11 +774,15 @@ async def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("tenant")
     parser.add_argument("source")
+    parser.add_argument("--receipt", action="store_true", help="emit full durable acknowledgment JSON")
     args = parser.parse_args()
     raw = sys.stdin.buffer.read(MAX_BYTES + 1)
     conn = await connect()
     try:
-        print(json.dumps({"inserted": await ingest(conn, args.tenant, args.source, raw)}))
+        if args.receipt:
+            print(json.dumps(await ingest_with_receipt(conn, args.tenant, args.source, raw)))
+        else:
+            print(json.dumps({"inserted": await ingest(conn, args.tenant, args.source, raw)}))
     finally:
         await conn.close(timeout=3)
 
@@ -202,5 +790,5 @@ async def main():
 if __name__ == "__main__":
     try:
         asyncio.run(main())
-    except (ValueError, PermissionError, KeyError, asyncpg.PostgresError, OSError):
+    except (ValueError, PermissionError, BackpressureError, KeyError, asyncpg.PostgresError, OSError):
         sys.exit("security batch rejected")
