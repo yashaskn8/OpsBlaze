@@ -30,6 +30,7 @@ from backend.request_limits import RequestBodyLimit
 from backend.routers.a2a import register_a2a_routes
 from backend.routers.monitoring import register_monitoring_routes
 from backend.routers.operations import register_operations_routes
+from backend.routers.security import register_security_routes
 from backend.schemas import IncidentCreate, IncidentView
 from backend.services import (
     IdempotencyConflict,
@@ -261,6 +262,7 @@ async def acknowledge_incident_review(
 
 register_operations_routes(app)
 register_monitoring_routes(app)
+register_security_routes(app)
 
 
 @app.get("/v1/incidents/{incident_id}/investigation")

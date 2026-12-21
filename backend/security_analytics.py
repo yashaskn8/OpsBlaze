@@ -1,5 +1,7 @@
 """Bounded local evidence analysis. Never authorizes response or changes a model."""
 
+from __future__ import annotations
+
 import argparse
 import asyncio
 import json
@@ -15,9 +17,11 @@ from statistics import median
 import asyncpg
 
 from backend.evaluation.security_model import load_release, shadow_score
-from backend.security_rca import rank
+from backend.security_correlation import correlate_incidents
+from backend.security_forecasting import forecast_series
+from backend.security_ingest import AnySecurityEvent, connect, read_events
+from backend.security_rca import graph_pin, rank
 from backend.security_review import confirmed
-from backend.security_ingest import SecurityEvent, connect, read_events
 
 WINDOW = timedelta(minutes=5)
 HISTORY = 48
@@ -25,15 +29,44 @@ FEATURES = ("records", "failures", "denials", "peers", "connections", "bytes_sen
             "latency_ms", "loss_ratio", "severity")
 FLOORS = (1, 1, 1, 1, 1, 1024, 1, .01, 1)
 
+_SECURITY_SIGNALS = frozenset({
+    "endpoint_alert",
+    "suspicious_endpoint",
+    "privilege_change",
+    "authentication_anomaly",
+    "ddos_indication",
+    "unexpected_service_communication",
+    "unusual_config_change",
+    "cloud_security_anomaly",
+    "dns_tunnel_signal",
+    "denials",
+    "joint_anomaly",
+})
+_OPERATIONAL_SIGNALS = frozenset({
+    "packet_loss",
+    "network_degradation",
+    "abnormal_traffic_volume",
+    "monitoring_gap",
+    "resource_saturation",
+    "latency_ms",
+    "loss_ratio",
+    "bytes_sent",
+    "connections",
+    "records",
+    "failures",
+    "peers",
+    "severity",
+})
+
 
 def features(rows):
     """Absent windows are unknown. Incomplete optional metrics stay absent."""
     result = {"records": len(rows), "failures": sum(e.outcome == "failure" for e in rows),
-              "denials": sum(e.action == "deny" for e in rows)}
+              "denials": sum(e.action in ("deny", "rate_limit") for e in rows)}
     if all(e.peer is not None for e in rows):
         result["peers"] = len({e.peer for e in rows})
     for field in FEATURES[4:]:
-        values = [getattr(e, field) for e in rows]
+        values = [getattr(e, field, None) for e in rows]
         if None not in values:
             result[field] = (sum if field in ("connections", "bytes_sent") else max)(values)
     return result
@@ -65,13 +98,128 @@ def novelty(history, current):
     distances = sorted(math.sqrt(sum(((row[k] - current[k]) / scales[k]) ** 2 for k in fields))
                        for row in history)
     return {"deviation": deviations, "neighbor_distance": distances[2], "drift": drift,
-            "forecast": {k: forecast([row[k] for row in history] + [current[k]]) for k in fields}}
+            "forecast": {k: forecast([row[k] for row in history] + [current[k]]) for k in fields},
+            "validated_forecast": {
+                k: forecast_series(
+                    [row[k] for row in history] + [current[k]],
+                    horizons=(1, 3, 6),
+                    upper_bound=1.0 if k == "loss_ratio" else (10.0 if k == "severity" else (3600000.0 if k == "latency_ms" else None)),
+                )
+                for k in fields
+            }}
 
 
-def analyze(events: list[SecurityEvent], tenant: str, until: datetime, *, shadow=None, graph=None, review=None):
+def _approved_edges(tenant: str, graph: dict | None) -> set[tuple[str, str]] | None:
+    if not graph:
+        return None
+    edges = graph.get("edges")
+    expected_pin = graph.get("expected_pin")
+    if not isinstance(edges, list) or not isinstance(expected_pin, str):
+        raise ValueError("invalid dependency graph")
+    normalized = {tuple(edge) for edge in edges}
+    if len(normalized) != len(edges) or graph_pin(tenant, normalized) != expected_pin:
+        raise ValueError("unverified dependencies")
+    return normalized
+
+
+def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current: dict,
+                              deviations: dict[str, float], approved_edges: set[tuple[str, str]] | None) -> list[str]:
+    """Derive deterministic, evidence-backed defensive analytics signals."""
+    signals: list[str] = []
+
+    def add(sig: str) -> None:
+        if sig not in signals:
+            signals.append(sig)
+
+    # 1. Endpoint alerts & suspicious endpoint observations
+    if current.get("severity", 0) >= 8:
+        add("endpoint_alert")
+    if kind == "endpoint" and any(e.action in ("process_anomaly", "file_integrity") for e in latest):
+        add("suspicious_endpoint")
+
+    # 2. Packet loss & network degradation
+    if current.get("loss_ratio", 0) >= .1:
+        add("packet_loss")
+    if current.get("latency_ms", 0) >= 1000.0 or deviations.get("latency_ms", 0.0) >= 6.0:
+        add("network_degradation")
+
+    # 3. Abnormal traffic volume & DDoS indications
+    if deviations.get("bytes_sent", 0.0) >= 6.0 or deviations.get("connections", 0.0) >= 6.0:
+        add("abnormal_traffic_volume")
+    if (any(e.action in ("ddos_signal", "rate_limit") for e in latest)
+            or (deviations.get("connections", 0.0) >= 6.0 and deviations.get("bytes_sent", 0.0) >= 6.0)
+            or (kind == "firewall" and current.get("denials", 0) >= 20 and current.get("peers", 0) >= 10)):
+        add("ddos_indication")
+
+    # 4. Authentication anomalies & privilege changes
+    if kind == "identity":
+        if any(e.action == "privilege" for e in latest):
+            add("privilege_change")
+        auth_failures = sum(e.action in ("login", "mfa_challenge") and e.outcome == "failure" for e in latest)
+        if auth_failures >= 5 or (len(latest) >= 4 and auth_failures / len(latest) >= 0.5):
+            add("authentication_anomaly")
+
+    # 5. DNS tunneling / NXDOMAIN storm
+    if kind == "dns":
+        if any(e.action == "tunnel_signal" for e in latest):
+            add("dns_tunnel_signal")
+        nx_count = sum(e.action == "nxdomain" for e in latest)
+        if nx_count >= 10:
+            add("abnormal_traffic_volume")
+
+    # 6. Unexpected service communication outside approved topology
+    if approved_edges is not None and kind in ("network", "trace"):
+        for ev in latest:
+            if ev.peer is not None and (ev.asset, ev.peer) not in approved_edges:
+                add("unexpected_service_communication")
+                break
+
+    # 7. Unusual configuration / deployment changes
+    if any(e.action in ("config_change", "deployment_change", "iam_change", "rbac_change")
+           or getattr(e, "change_id", None) is not None for e in latest):
+        add("unusual_config_change")
+
+    # 8. Cloud & Kubernetes security anomalies
+    if kind in ("cloud", "kubernetes") and any(
+        e.action in ("policy_violation", "pod_exec")
+        or (e.action in ("iam_change", "rbac_change") and e.outcome == "failure")
+        for e in latest
+    ):
+        add("cloud_security_anomaly")
+
+    # 9. Metric/resource saturation
+    if kind == "metric" and any(
+        e.action == "saturation"
+        or (getattr(e, "cpu_ratio", None) or 0.0) >= 0.85
+        or (getattr(e, "memory_ratio", None) or 0.0) >= 0.85
+        or (getattr(e, "disk_ratio", None) or 0.0) >= 0.85
+        for e in latest
+    ):
+        add("resource_saturation")
+
+    return signals
+
+
+def _classify_category(classification: str, signals: list[str]) -> str:
+    """Explicitly separate operational failures, suspicious observations, and confirmed security incidents."""
+    if classification == "confirmed":
+        return "confirmed_security_incident"
+    if classification == "benign":
+        return "benign"
+    if classification in ("insufficient_evidence", "unknown") and not signals:
+        return classification
+    if any(s in _SECURITY_SIGNALS for s in signals):
+        return "suspicious_observation"
+    if any(s in _OPERATIONAL_SIGNALS for s in signals):
+        return "operational_failure"
+    return "unknown"
+
+
+def analyze(events: list[AnySecurityEvent], tenant: str, until: datetime, *, shadow=None, graph=None, review=None):
     """Analyze complete right-open windows per source and asset. No online fitting persists."""
     if until.tzinfo is None or until.timestamp() % 300 or len(events) > 10000:
         raise ValueError("require bounded input and aligned UTC end")
+    approved = _approved_edges(tenant, graph)
     buckets = defaultdict(lambda: defaultdict(list))
     seen = set()
     for e in events:
@@ -86,22 +234,19 @@ def analyze(events: list[SecurityEvent], tenant: str, until: datetime, *, shadow
     for (asset, source, kind), series in sorted(buckets.items()):
         latest = series.get(HISTORY - 1, [])
         result = {"asset": asset, "source": source, "kind": kind, "windows": len(series),
-                  "classification": "insufficient_evidence", "signals": []}
+                  "classification": "insufficient_evidence", "category": "insufficient_evidence", "signals": []}
         reports.append(result)
         if not latest:
             result["signals"].append("monitoring_gap")
+            result["category"] = "operational_failure"
             continue
         current = features(latest)
         result["current"] = current
-        if current.get("severity", 0) >= 8:
-            result["signals"].append("endpoint_alert")
-        if current.get("loss_ratio", 0) >= .1:
-            result["signals"].append("packet_loss")
-        if kind == "identity" and any(e.action == "privilege" for e in latest):
-            result["signals"].append("privilege_change")
+        deviations: dict[str, float] = {}
         if len(series) == HISTORY:
             history = [features(series[i]) for i in range(HISTORY - 1)]
             result.update(novelty(history, current))
+            deviations = result["deviation"]
             for key, cap in (("loss_ratio", 1), ("severity", 10), ("latency_ms", 3600000)):
                 if key in result["forecast"]:
                     interval = result["forecast"][key]
@@ -119,19 +264,28 @@ def analyze(events: list[SecurityEvent], tenant: str, until: datetime, *, shadow
                 result["classification"] = "benign"
             else:
                 result["classification"] = "unknown"
+
+        for sig in _detect_defensive_signals(kind, latest, current, deviations, approved):
+            if sig not in result["signals"]:
+                result["signals"].append(sig)
+
         if result["signals"]:
             result["classification"] = "suspicious"
             correlated[asset].append(source)
         if decision and decision[0] in latest:
             result.update(classification="confirmed", reviewer=decision[1], reviewed_event=decision[0].event_id)
             correlated[asset].append(source)
+        result["category"] = _classify_category(result["classification"], result["signals"])
+
+    window_events = [e for e in events if e.observed >= until - WINDOW]
     return {"tenant": tenant, "until": until.isoformat(), "reports": reports,
             "state": "observed" if reports else "insufficient_evidence",
             "correlations": [{"asset": k, "sources": sorted(set(v))} for k, v in correlated.items()
                              if len(set(v)) >= 2],
+            "incident_correlation": correlate_incidents(window_events, tenant=tenant, graph=graph),
             "class_counts": dict(Counter(r["classification"] for r in reports)),
-            "rca": rank([e for e in events if e.observed >= until - WINDOW],
-                        tenant=tenant, until=until, **graph) if graph else None,
+            "category_counts": dict(Counter(r["category"] for r in reports)),
+            "rca": rank(window_events, tenant=tenant, until=until, **graph) if graph else None,
             "promotion_eligible": False}
 
 

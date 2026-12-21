@@ -1,0 +1,2588 @@
+{
+  "schema_version": "titan-security-benchmarks/v1",
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "benchmarks": {
+    "loghub_bgl": {
+      "dataset": "LogHub BGL (BlueGene/L Supercomputer Logs)",
+      "provenance": "Zenodo 8196385 / Oliner & Stearley DSN 2007 (4,747,963 lines -> 5,948 5-min windows)",
+      "data_age_and_limitations": "2005 HPC hardware/OS logs; does NOT represent 2026 cloud-native threats; evaluates chronological log-window anomaly transfer only.",
+      "result": {
+        "scope": "OFFLINE_REPRODUCIBLE_TRAINING_AND_EVALUATION",
+        "promotion_eligible": false,
+        "effect_authorized": false,
+        "dataset_sha256": "393dd70fdc4f5ebe18410fd04a47aa3125354b98eab6e10fc11897171861adce",
+        "feature_spec_sha256": "da781b54e15ab5ccbff2e6c5ae702549b13afe0e2f9fa6654f1debfb3e767c46",
+        "feature_names": [
+          "lines",
+          "distinct_nodes",
+          "distinct_templates",
+          "template_ratio",
+          "fatal_or_error_ratio",
+          "warn_ratio",
+          "kernel_ratio",
+          "app_ratio",
+          "top_template_share"
+        ],
+        "split_counts": {
+          "train": 2999,
+          "validation": 1159,
+          "test": 1790
+        },
+        "drift_validation": {
+          "state": "DRIFT_DETECTED",
+          "samples": 1159,
+          "max_psi": 11.9875,
+          "ood_fraction": 0.0017,
+          "fallback_required": true,
+          "per_feature": {
+            "lines": {
+              "psi": 0.3712,
+              "status": "DRIFT_DETECTED"
+            },
+            "distinct_nodes": {
+              "psi": 2.1959,
+              "status": "DRIFT_DETECTED"
+            },
+            "distinct_templates": {
+              "psi": 0.9302,
+              "status": "DRIFT_DETECTED"
+            },
+            "template_ratio": {
+              "psi": 0.3543,
+              "status": "DRIFT_DETECTED"
+            },
+            "fatal_or_error_ratio": {
+              "psi": 8.9299,
+              "status": "DRIFT_DETECTED"
+            },
+            "warn_ratio": {
+              "psi": 11.9875,
+              "status": "DRIFT_DETECTED"
+            },
+            "kernel_ratio": {
+              "psi": 9.8292,
+              "status": "DRIFT_DETECTED"
+            },
+            "app_ratio": {
+              "psi": 0.0679,
+              "status": "OK"
+            },
+            "top_template_share": {
+              "psi": 1.6956,
+              "status": "DRIFT_DETECTED"
+            }
+          }
+        },
+        "drift_test": {
+          "state": "DRIFT_DETECTED",
+          "samples": 1790,
+          "max_psi": 12.7724,
+          "ood_fraction": 0.0045,
+          "fallback_required": true,
+          "per_feature": {
+            "lines": {
+              "psi": 0.1408,
+              "status": "WARNING"
+            },
+            "distinct_nodes": {
+              "psi": 2.3837,
+              "status": "DRIFT_DETECTED"
+            },
+            "distinct_templates": {
+              "psi": 2.1446,
+              "status": "DRIFT_DETECTED"
+            },
+            "template_ratio": {
+              "psi": 0.2402,
+              "status": "WARNING"
+            },
+            "fatal_or_error_ratio": {
+              "psi": 10.2933,
+              "status": "DRIFT_DETECTED"
+            },
+            "warn_ratio": {
+              "psi": 12.7724,
+              "status": "DRIFT_DETECTED"
+            },
+            "kernel_ratio": {
+              "psi": 9.6741,
+              "status": "DRIFT_DETECTED"
+            },
+            "app_ratio": {
+              "psi": 0.0606,
+              "status": "OK"
+            },
+            "top_template_share": {
+              "psi": 2.0642,
+              "status": "DRIFT_DETECTED"
+            }
+          }
+        },
+        "selected_by_validation": "gradient_boosting",
+        "models": {
+          "robust_statistical": {
+            "hyperparameters": {
+              "method": "mad_l2"
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 0.114565,
+              "b": -2.316229,
+              "validation_ece": 0.126998,
+              "validation_brier": 0.112221,
+              "decision_threshold": 0.15,
+              "abstain_low": 0.1,
+              "abstain_high": 0.2
+            },
+            "validation": {
+              "count": 1159,
+              "tp": 57,
+              "fp": 190,
+              "tn": 814,
+              "fn": 98,
+              "precision": 0.2308,
+              "recall": 0.3677,
+              "f1": 0.2836,
+              "f1_ci95": [
+                0.2234,
+                0.3342
+              ],
+              "macro_f1": 0.5666,
+              "macro_f1_ci95": [
+                0.534,
+                0.5971
+              ],
+              "per_class_f1": {
+                "benign": 0.8497,
+                "anomaly_or_incident": 0.2836
+              },
+              "pr_auc": 0.3127,
+              "roc_auc": 0.8286,
+              "false_positive_rate": 0.1892,
+              "false_alerts_per_asset_day": 190.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 1,
+              "abstain_rate": 0.1372,
+              "coverage": 0.8628,
+              "selective_risk": 0.198,
+              "ece": 0.126998,
+              "brier": 0.112221,
+              "worst_family": {
+                "name": "bgl_supercomputer_5m",
+                "f1": 0.5666
+              },
+              "family_metrics": {
+                "bgl_supercomputer_5m": {
+                  "count": 1159,
+                  "positives": 155,
+                  "f1": 0.5666,
+                  "recall": 0.3677,
+                  "fpr": 0.1892
+                }
+              }
+            },
+            "test": {
+              "count": 1790,
+              "tp": 165,
+              "fp": 228,
+              "tn": 1340,
+              "fn": 57,
+              "precision": 0.4198,
+              "recall": 0.7432,
+              "f1": 0.5366,
+              "f1_ci95": [
+                0.4888,
+                0.5854
+              ],
+              "macro_f1": 0.7202,
+              "macro_f1_ci95": [
+                0.6915,
+                0.7477
+              ],
+              "per_class_f1": {
+                "benign": 0.9039,
+                "anomaly_or_incident": 0.5366
+              },
+              "pr_auc": 0.5213,
+              "roc_auc": 0.9025,
+              "false_positive_rate": 0.1454,
+              "false_alerts_per_asset_day": 36.6838,
+              "mean_detection_latency": null,
+              "outside_support_count": 3,
+              "abstain_rate": 0.1134,
+              "coverage": 0.8866,
+              "selective_risk": 0.1437,
+              "ece": 0.108355,
+              "brier": 0.089446,
+              "worst_family": {
+                "name": "bgl_supercomputer_5m",
+                "f1": 0.7202
+              },
+              "family_metrics": {
+                "bgl_supercomputer_5m": {
+                  "count": 1790,
+                  "positives": 222,
+                  "f1": 0.7202,
+                  "recall": 0.7432,
+                  "fpr": 0.1454
+                }
+              }
+            },
+            "json_artifact_bytes": null,
+            "json_parity_max_error": null,
+            "train_eval_ms": 0.38,
+            "peak_ram_kb": 388.38
+          },
+          "logistic_regression": {
+            "hyperparameters": {
+              "C": 10.0
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 0.973736,
+              "b": -1.260247,
+              "validation_ece": 0.029893,
+              "validation_brier": 0.063174,
+              "decision_threshold": 0.375,
+              "abstain_low": 0.325,
+              "abstain_high": 0.425
+            },
+            "validation": {
+              "count": 1159,
+              "tp": 94,
+              "fp": 49,
+              "tn": 955,
+              "fn": 61,
+              "precision": 0.6573,
+              "recall": 0.6065,
+              "f1": 0.6309,
+              "f1_ci95": [
+                0.5555,
+                0.6908
+              ],
+              "macro_f1": 0.7882,
+              "macro_f1_ci95": [
+                0.7485,
+                0.8221
+              ],
+              "per_class_f1": {
+                "benign": 0.9455,
+                "anomaly_or_incident": 0.6309
+              },
+              "pr_auc": 0.7527,
+              "roc_auc": 0.9296,
+              "false_positive_rate": 0.0488,
+              "false_alerts_per_asset_day": 49.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 1,
+              "abstain_rate": 0.0155,
+              "coverage": 0.9845,
+              "selective_risk": 0.0911,
+              "ece": 0.029893,
+              "brier": 0.063174,
+              "worst_family": {
+                "name": "bgl_supercomputer_5m",
+                "f1": 0.7882
+              },
+              "family_metrics": {
+                "bgl_supercomputer_5m": {
+                  "count": 1159,
+                  "positives": 155,
+                  "f1": 0.7882,
+                  "recall": 0.6065,
+                  "fpr": 0.0488
+                }
+              }
+            },
+            "test": {
+              "count": 1790,
+              "tp": 135,
+              "fp": 33,
+              "tn": 1535,
+              "fn": 87,
+              "precision": 0.8036,
+              "recall": 0.6081,
+              "f1": 0.6923,
+              "f1_ci95": [
+                0.6336,
+                0.7455
+              ],
+              "macro_f1": 0.8273,
+              "macro_f1_ci95": [
+                0.7951,
+                0.8569
+              ],
+              "per_class_f1": {
+                "benign": 0.9624,
+                "anomaly_or_incident": 0.6923
+              },
+              "pr_auc": 0.8011,
+              "roc_auc": 0.938,
+              "false_positive_rate": 0.021,
+              "false_alerts_per_asset_day": 5.3095,
+              "mean_detection_latency": null,
+              "outside_support_count": 3,
+              "abstain_rate": 0.0201,
+              "coverage": 0.9799,
+              "selective_risk": 0.0599,
+              "ece": 0.014837,
+              "brier": 0.050329,
+              "worst_family": {
+                "name": "bgl_supercomputer_5m",
+                "f1": 0.8273
+              },
+              "family_metrics": {
+                "bgl_supercomputer_5m": {
+                  "count": 1790,
+                  "positives": 222,
+                  "f1": 0.8273,
+                  "recall": 0.6081,
+                  "fpr": 0.021
+                }
+              }
+            },
+            "json_artifact_bytes": null,
+            "json_parity_max_error": null,
+            "train_eval_ms": 83.47,
+            "peak_ram_kb": 598.37
+          },
+          "random_forest": {
+            "hyperparameters": {
+              "n_estimators": 24,
+              "max_depth": 4
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 2.040262,
+              "b": -2.26986,
+              "validation_ece": 0.016333,
+              "validation_brier": 0.028475,
+              "decision_threshold": 0.45,
+              "abstain_low": 0.4,
+              "abstain_high": 0.5
+            },
+            "validation": {
+              "count": 1159,
+              "tp": 133,
+              "fp": 18,
+              "tn": 986,
+              "fn": 22,
+              "precision": 0.8808,
+              "recall": 0.8581,
+              "f1": 0.8693,
+              "f1_ci95": [
+                0.8299,
+                0.9067
+              ],
+              "macro_f1": 0.9247,
+              "macro_f1_ci95": [
+                0.9026,
+                0.9466
+              ],
+              "per_class_f1": {
+                "benign": 0.9801,
+                "anomaly_or_incident": 0.8693
+              },
+              "pr_auc": 0.9331,
+              "roc_auc": 0.9881,
+              "false_positive_rate": 0.0179,
+              "false_alerts_per_asset_day": 18.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 1,
+              "abstain_rate": 0.0086,
+              "coverage": 0.9914,
+              "selective_risk": 0.0348,
+              "ece": 0.016333,
+              "brier": 0.028475,
+              "worst_family": {
+                "name": "bgl_supercomputer_5m",
+                "f1": 0.9247
+              },
+              "family_metrics": {
+                "bgl_supercomputer_5m": {
+                  "count": 1159,
+                  "positives": 155,
+                  "f1": 0.9247,
+                  "recall": 0.8581,
+                  "fpr": 0.0179
+                }
+              }
+            },
+            "test": {
+              "count": 1790,
+              "tp": 162,
+              "fp": 11,
+              "tn": 1557,
+              "fn": 60,
+              "precision": 0.9364,
+              "recall": 0.7297,
+              "f1": 0.8203,
+              "f1_ci95": [
+                0.7809,
+                0.8632
+              ],
+              "macro_f1": 0.899,
+              "macro_f1_ci95": [
+                0.8772,
+                0.9234
+              ],
+              "per_class_f1": {
+                "benign": 0.9777,
+                "anomaly_or_incident": 0.8203
+              },
+              "pr_auc": 0.932,
+              "roc_auc": 0.9904,
+              "false_positive_rate": 0.007,
+              "false_alerts_per_asset_day": 1.7698,
+              "mean_detection_latency": null,
+              "outside_support_count": 3,
+              "abstain_rate": 0.0039,
+              "coverage": 0.9961,
+              "selective_risk": 0.0387,
+              "ece": 0.023284,
+              "brier": 0.028907,
+              "worst_family": {
+                "name": "bgl_supercomputer_5m",
+                "f1": 0.899
+              },
+              "family_metrics": {
+                "bgl_supercomputer_5m": {
+                  "count": 1790,
+                  "positives": 222,
+                  "f1": 0.899,
+                  "recall": 0.7297,
+                  "fpr": 0.007
+                }
+              }
+            },
+            "json_artifact_bytes": 21928,
+            "json_parity_max_error": 4.4e-07,
+            "train_eval_ms": 487.15,
+            "peak_ram_kb": 496.4
+          },
+          "gradient_boosting": {
+            "hyperparameters": {
+              "n_estimators": 32,
+              "max_depth": 3,
+              "learning_rate": 0.1
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 1.221339,
+              "b": -0.142727,
+              "validation_ece": 0.02165,
+              "validation_brier": 0.027168,
+              "decision_threshold": 0.275,
+              "abstain_low": 0.225,
+              "abstain_high": 0.325
+            },
+            "validation": {
+              "count": 1159,
+              "tp": 142,
+              "fp": 27,
+              "tn": 977,
+              "fn": 13,
+              "precision": 0.8402,
+              "recall": 0.9161,
+              "f1": 0.8765,
+              "f1_ci95": [
+                0.8384,
+                0.9121
+              ],
+              "macro_f1": 0.9282,
+              "macro_f1_ci95": [
+                0.9076,
+                0.9491
+              ],
+              "per_class_f1": {
+                "benign": 0.9799,
+                "anomaly_or_incident": 0.8765
+              },
+              "pr_auc": 0.945,
+              "roc_auc": 0.9899,
+              "false_positive_rate": 0.0269,
+              "false_alerts_per_asset_day": 27.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 1,
+              "abstain_rate": 0.0078,
+              "coverage": 0.9922,
+              "selective_risk": 0.0339,
+              "ece": 0.02165,
+              "brier": 0.027168,
+              "worst_family": {
+                "name": "bgl_supercomputer_5m",
+                "f1": 0.9282
+              },
+              "family_metrics": {
+                "bgl_supercomputer_5m": {
+                  "count": 1159,
+                  "positives": 155,
+                  "f1": 0.9282,
+                  "recall": 0.9161,
+                  "fpr": 0.0269
+                }
+              }
+            },
+            "test": {
+              "count": 1790,
+              "tp": 148,
+              "fp": 15,
+              "tn": 1553,
+              "fn": 74,
+              "precision": 0.908,
+              "recall": 0.6667,
+              "f1": 0.7688,
+              "f1_ci95": [
+                0.7235,
+                0.8161
+              ],
+              "macro_f1": 0.8705,
+              "macro_f1_ci95": [
+                0.8445,
+                0.8972
+              ],
+              "per_class_f1": {
+                "benign": 0.9721,
+                "anomaly_or_incident": 0.7688
+              },
+              "pr_auc": 0.9205,
+              "roc_auc": 0.9883,
+              "false_positive_rate": 0.0096,
+              "false_alerts_per_asset_day": 2.4134,
+              "mean_detection_latency": null,
+              "outside_support_count": 3,
+              "abstain_rate": 0.0145,
+              "coverage": 0.9855,
+              "selective_risk": 0.0465,
+              "ece": 0.037956,
+              "brier": 0.039703,
+              "worst_family": {
+                "name": "bgl_supercomputer_5m",
+                "f1": 0.8705
+              },
+              "family_metrics": {
+                "bgl_supercomputer_5m": {
+                  "count": 1790,
+                  "positives": 222,
+                  "f1": 0.8705,
+                  "recall": 0.6667,
+                  "fpr": 0.0096
+                }
+              }
+            },
+            "json_artifact_bytes": 22329,
+            "json_parity_max_error": 5e-07,
+            "train_eval_ms": 303.88,
+            "peak_ram_kb": 454.95
+          },
+          "isolation_forest_unsupervised": {
+            "hyperparameters": {
+              "n_estimators": 40,
+              "benign_train_rows": 2532
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 9.033579,
+              "b": -1.700917,
+              "validation_ece": 0.078903,
+              "validation_brier": 0.083244,
+              "decision_threshold": 0.15,
+              "abstain_low": 0.1,
+              "abstain_high": 0.2
+            },
+            "validation": {
+              "count": 1159,
+              "tp": 149,
+              "fp": 152,
+              "tn": 852,
+              "fn": 6,
+              "precision": 0.495,
+              "recall": 0.9613,
+              "f1": 0.6535,
+              "f1_ci95": [
+                0.6029,
+                0.7004
+              ],
+              "macro_f1": 0.7843,
+              "macro_f1_ci95": [
+                0.7548,
+                0.8105
+              ],
+              "per_class_f1": {
+                "benign": 0.9151,
+                "anomaly_or_incident": 0.6535
+              },
+              "pr_auc": 0.5771,
+              "roc_auc": 0.9209,
+              "false_positive_rate": 0.1514,
+              "false_alerts_per_asset_day": 152.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 1,
+              "abstain_rate": 0.1562,
+              "coverage": 0.8438,
+              "selective_risk": 0.1258,
+              "ece": 0.078903,
+              "brier": 0.083244,
+              "worst_family": {
+                "name": "bgl_supercomputer_5m",
+                "f1": 0.7843
+              },
+              "family_metrics": {
+                "bgl_supercomputer_5m": {
+                  "count": 1159,
+                  "positives": 155,
+                  "f1": 0.7843,
+                  "recall": 0.9613,
+                  "fpr": 0.1514
+                }
+              }
+            },
+            "test": {
+              "count": 1790,
+              "tp": 210,
+              "fp": 202,
+              "tn": 1366,
+              "fn": 12,
+              "precision": 0.5097,
+              "recall": 0.9459,
+              "f1": 0.6625,
+              "f1_ci95": [
+                0.6195,
+                0.7006
+              ],
+              "macro_f1": 0.7949,
+              "macro_f1_ci95": [
+                0.7707,
+                0.8189
+              ],
+              "per_class_f1": {
+                "benign": 0.9274,
+                "anomaly_or_incident": 0.6625
+              },
+              "pr_auc": 0.7638,
+              "roc_auc": 0.9579,
+              "false_positive_rate": 0.1288,
+              "false_alerts_per_asset_day": 32.5006,
+              "mean_detection_latency": null,
+              "outside_support_count": 3,
+              "abstain_rate": 0.1464,
+              "coverage": 0.8536,
+              "selective_risk": 0.1008,
+              "ece": 0.086126,
+              "brier": 0.068285,
+              "worst_family": {
+                "name": "bgl_supercomputer_5m",
+                "f1": 0.7949
+              },
+              "family_metrics": {
+                "bgl_supercomputer_5m": {
+                  "count": 1790,
+                  "positives": 222,
+                  "f1": 0.7949,
+                  "recall": 0.9459,
+                  "fpr": 0.1288
+                }
+              }
+            },
+            "json_artifact_bytes": null,
+            "json_parity_max_error": null,
+            "train_eval_ms": 414.15,
+            "peak_ram_kb": 541.92
+          }
+        },
+        "exported_artifacts": {
+          "random_forest": "aca6d3a064d2efa365424609f2afeac0b10a4cdb173b788838051292f30eaeec",
+          "gradient_boosting": "e7a4909ecc0df1d8a8331c22e554fde45a89677bedfab0687a5d035b0ae65a78"
+        }
+      }
+    },
+    "numenta_nab": {
+      "dataset": "Numenta Anomaly Benchmark (NAB)",
+      "provenance": "github.com/numenta/NAB (58 real & synthetic telemetry streams -> 338 disjoint segments)",
+      "data_age_and_limitations": "2014-2016 CloudWatch/traffic/tweet/ad-exchange streams; measures real seasonal/drift time-series anomaly transfer across unseen domains.",
+      "result": {
+        "scope": "OFFLINE_REPRODUCIBLE_TRAINING_AND_EVALUATION",
+        "promotion_eligible": false,
+        "effect_authorized": false,
+        "dataset_sha256": "9716f6d807813bef4d7b6c4162692dd310d43e74ddb96991ea25618bf9e70f33",
+        "feature_spec_sha256": "1005e8fa730fce97937830997249e8cdd68eefce85cae223087edb31fd2d2b03",
+        "feature_names": [
+          "sustained_shift_score",
+          "onset_offset",
+          "mean_shift_z",
+          "max_abs_z",
+          "variance_ratio",
+          "trend_slope_z",
+          "iqr_shift_z"
+        ],
+        "split_counts": {
+          "train": 122,
+          "validation": 55,
+          "test": 161
+        },
+        "drift_validation": {
+          "state": "DRIFT_DETECTED",
+          "samples": 55,
+          "max_psi": 4.4689,
+          "ood_fraction": 0.1636,
+          "fallback_required": true,
+          "per_feature": {
+            "sustained_shift_score": {
+              "psi": 2.1806,
+              "status": "DRIFT_DETECTED"
+            },
+            "onset_offset": {
+              "psi": 4.4689,
+              "status": "DRIFT_DETECTED"
+            },
+            "mean_shift_z": {
+              "psi": 0.4925,
+              "status": "DRIFT_DETECTED"
+            },
+            "max_abs_z": {
+              "psi": 0.4096,
+              "status": "DRIFT_DETECTED"
+            },
+            "variance_ratio": {
+              "psi": 0.5187,
+              "status": "DRIFT_DETECTED"
+            },
+            "trend_slope_z": {
+              "psi": 2.5207,
+              "status": "DRIFT_DETECTED"
+            },
+            "iqr_shift_z": {
+              "psi": 2.1582,
+              "status": "DRIFT_DETECTED"
+            }
+          }
+        },
+        "drift_test": {
+          "state": "DRIFT_DETECTED",
+          "samples": 161,
+          "max_psi": 5.1674,
+          "ood_fraction": 0.0745,
+          "fallback_required": true,
+          "per_feature": {
+            "sustained_shift_score": {
+              "psi": 0.7777,
+              "status": "DRIFT_DETECTED"
+            },
+            "onset_offset": {
+              "psi": 5.1674,
+              "status": "DRIFT_DETECTED"
+            },
+            "mean_shift_z": {
+              "psi": 0.2292,
+              "status": "WARNING"
+            },
+            "max_abs_z": {
+              "psi": 0.2089,
+              "status": "WARNING"
+            },
+            "variance_ratio": {
+              "psi": 0.5687,
+              "status": "DRIFT_DETECTED"
+            },
+            "trend_slope_z": {
+              "psi": 1.5104,
+              "status": "DRIFT_DETECTED"
+            },
+            "iqr_shift_z": {
+              "psi": 1.148,
+              "status": "DRIFT_DETECTED"
+            }
+          }
+        },
+        "selected_by_validation": "gradient_boosting",
+        "models": {
+          "robust_statistical": {
+            "hyperparameters": {
+              "method": "mad_l2"
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 0.260836,
+              "b": -3.12875,
+              "validation_ece": 0.205301,
+              "validation_brier": 0.136815,
+              "decision_threshold": 0.15,
+              "abstain_low": 0.1,
+              "abstain_high": 0.2
+            },
+            "validation": {
+              "count": 55,
+              "tp": 15,
+              "fp": 10,
+              "tn": 30,
+              "fn": 0,
+              "precision": 0.6,
+              "recall": 1.0,
+              "f1": 0.75,
+              "f1_ci95": [
+                0.6054,
+                0.8751
+              ],
+              "macro_f1": 0.8036,
+              "macro_f1_ci95": [
+                0.708,
+                0.8984
+              ],
+              "per_class_f1": {
+                "benign": 0.8571,
+                "anomaly_or_incident": 0.75
+              },
+              "pr_auc": 0.6691,
+              "roc_auc": 0.8417,
+              "false_positive_rate": 0.25,
+              "false_alerts_per_asset_day": 10.0,
+              "mean_detection_latency": 98.2,
+              "outside_support_count": 9,
+              "abstain_rate": 0.2182,
+              "coverage": 0.7818,
+              "selective_risk": 0.1395,
+              "ece": 0.205301,
+              "brier": 0.136815,
+              "worst_family": {
+                "name": "realAWSCloudwatch",
+                "f1": 0.8036
+              },
+              "family_metrics": {
+                "realAWSCloudwatch": {
+                  "count": 55,
+                  "positives": 15,
+                  "f1": 0.8036,
+                  "recall": 1.0,
+                  "fpr": 0.25
+                }
+              }
+            },
+            "test": {
+              "count": 161,
+              "tp": 64,
+              "fp": 13,
+              "tn": 83,
+              "fn": 1,
+              "precision": 0.8312,
+              "recall": 0.9846,
+              "f1": 0.9014,
+              "f1_ci95": [
+                0.8503,
+                0.9474
+              ],
+              "macro_f1": 0.9118,
+              "macro_f1_ci95": [
+                0.8688,
+                0.9502
+              ],
+              "per_class_f1": {
+                "benign": 0.9222,
+                "anomaly_or_incident": 0.9014
+              },
+              "pr_auc": 0.793,
+              "roc_auc": 0.9119,
+              "false_positive_rate": 0.1354,
+              "false_alerts_per_asset_day": 0.5417,
+              "mean_detection_latency": 101.9062,
+              "outside_support_count": 10,
+              "abstain_rate": 0.0745,
+              "coverage": 0.9255,
+              "selective_risk": 0.047,
+              "ece": 0.236937,
+              "brier": 0.164217,
+              "worst_family": {
+                "name": "realAWSCloudwatch",
+                "f1": 0.8462
+              },
+              "family_metrics": {
+                "realAWSCloudwatch": {
+                  "count": 41,
+                  "positives": 13,
+                  "f1": 0.8462,
+                  "recall": 1.0,
+                  "fpr": 0.2143
+                },
+                "realKnownCause": {
+                  "count": 47,
+                  "positives": 19,
+                  "f1": 0.8928,
+                  "recall": 1.0,
+                  "fpr": 0.1786
+                },
+                "realTweets": {
+                  "count": 73,
+                  "positives": 33,
+                  "f1": 0.9586,
+                  "recall": 0.9697,
+                  "fpr": 0.05
+                }
+              }
+            },
+            "json_artifact_bytes": null,
+            "json_parity_max_error": null,
+            "train_eval_ms": 0.17,
+            "peak_ram_kb": 28.65
+          },
+          "logistic_regression": {
+            "hyperparameters": {
+              "C": 0.1
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 0.142732,
+              "b": -1.447777,
+              "validation_ece": 0.255413,
+              "validation_brier": 0.157529,
+              "decision_threshold": 0.2,
+              "abstain_low": 0.15,
+              "abstain_high": 0.25
+            },
+            "validation": {
+              "count": 55,
+              "tp": 15,
+              "fp": 8,
+              "tn": 32,
+              "fn": 0,
+              "precision": 0.6522,
+              "recall": 1.0,
+              "f1": 0.7895,
+              "f1_ci95": [
+                0.6362,
+                0.9049
+              ],
+              "macro_f1": 0.8392,
+              "macro_f1_ci95": [
+                0.7347,
+                0.9298
+              ],
+              "per_class_f1": {
+                "benign": 0.8889,
+                "anomaly_or_incident": 0.7895
+              },
+              "pr_auc": 0.7839,
+              "roc_auc": 0.93,
+              "false_positive_rate": 0.2,
+              "false_alerts_per_asset_day": 8.0,
+              "mean_detection_latency": 98.2,
+              "outside_support_count": 9,
+              "abstain_rate": 0.9636,
+              "coverage": 0.0364,
+              "selective_risk": 0.5,
+              "ece": 0.255413,
+              "brier": 0.157529,
+              "worst_family": {
+                "name": "realAWSCloudwatch",
+                "f1": 0.8392
+              },
+              "family_metrics": {
+                "realAWSCloudwatch": {
+                  "count": 55,
+                  "positives": 15,
+                  "f1": 0.8392,
+                  "recall": 1.0,
+                  "fpr": 0.2
+                }
+              }
+            },
+            "test": {
+              "count": 161,
+              "tp": 61,
+              "fp": 8,
+              "tn": 88,
+              "fn": 4,
+              "precision": 0.8841,
+              "recall": 0.9385,
+              "f1": 0.9104,
+              "f1_ci95": [
+                0.8618,
+                0.9532
+              ],
+              "macro_f1": 0.9233,
+              "macro_f1_ci95": [
+                0.8839,
+                0.9611
+              ],
+              "per_class_f1": {
+                "benign": 0.9362,
+                "anomaly_or_incident": 0.9104
+              },
+              "pr_auc": 0.7783,
+              "roc_auc": 0.908,
+              "false_positive_rate": 0.0833,
+              "false_alerts_per_asset_day": 0.3333,
+              "mean_detection_latency": 106.3115,
+              "outside_support_count": 10,
+              "abstain_rate": 0.9317,
+              "coverage": 0.0683,
+              "selective_risk": 0.0,
+              "ece": 0.367672,
+              "brier": 0.261036,
+              "worst_family": {
+                "name": "realAWSCloudwatch",
+                "f1": 0.8423
+              },
+              "family_metrics": {
+                "realAWSCloudwatch": {
+                  "count": 41,
+                  "positives": 13,
+                  "f1": 0.8423,
+                  "recall": 0.9231,
+                  "fpr": 0.1786
+                },
+                "realKnownCause": {
+                  "count": 47,
+                  "positives": 19,
+                  "f1": 0.913,
+                  "recall": 0.9474,
+                  "fpr": 0.1071
+                },
+                "realTweets": {
+                  "count": 73,
+                  "positives": 33,
+                  "f1": 0.9722,
+                  "recall": 0.9394,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "json_artifact_bytes": null,
+            "json_parity_max_error": null,
+            "train_eval_ms": 55.23,
+            "peak_ram_kb": 57.29
+          },
+          "random_forest": {
+            "hyperparameters": {
+              "n_estimators": 24,
+              "max_depth": 4
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 1.612407,
+              "b": -1.208798,
+              "validation_ece": 0.074958,
+              "validation_brier": 0.068264,
+              "decision_threshold": 0.425,
+              "abstain_low": 0.375,
+              "abstain_high": 0.475
+            },
+            "validation": {
+              "count": 55,
+              "tp": 14,
+              "fp": 3,
+              "tn": 37,
+              "fn": 1,
+              "precision": 0.8235,
+              "recall": 0.9333,
+              "f1": 0.875,
+              "f1_ci95": [
+                0.7273,
+                0.9656
+              ],
+              "macro_f1": 0.9119,
+              "macro_f1_ci95": [
+                0.8113,
+                0.9766
+              ],
+              "per_class_f1": {
+                "benign": 0.9487,
+                "anomaly_or_incident": 0.875
+              },
+              "pr_auc": 0.9088,
+              "roc_auc": 0.9633,
+              "false_positive_rate": 0.075,
+              "false_alerts_per_asset_day": 3.0,
+              "mean_detection_latency": 96.9286,
+              "outside_support_count": 9,
+              "abstain_rate": 0.1818,
+              "coverage": 0.8182,
+              "selective_risk": 0.0889,
+              "ece": 0.074958,
+              "brier": 0.068264,
+              "worst_family": {
+                "name": "realAWSCloudwatch",
+                "f1": 0.9119
+              },
+              "family_metrics": {
+                "realAWSCloudwatch": {
+                  "count": 55,
+                  "positives": 15,
+                  "f1": 0.9119,
+                  "recall": 0.9333,
+                  "fpr": 0.075
+                }
+              }
+            },
+            "test": {
+              "count": 161,
+              "tp": 43,
+              "fp": 2,
+              "tn": 94,
+              "fn": 22,
+              "precision": 0.9556,
+              "recall": 0.6615,
+              "f1": 0.7818,
+              "f1_ci95": [
+                0.6902,
+                0.8572
+              ],
+              "macro_f1": 0.8343,
+              "macro_f1_ci95": [
+                0.7679,
+                0.8882
+              ],
+              "per_class_f1": {
+                "benign": 0.8868,
+                "anomaly_or_incident": 0.7818
+              },
+              "pr_auc": 0.9482,
+              "roc_auc": 0.9625,
+              "false_positive_rate": 0.0208,
+              "false_alerts_per_asset_day": 0.0833,
+              "mean_detection_latency": 100.5814,
+              "outside_support_count": 10,
+              "abstain_rate": 0.087,
+              "coverage": 0.913,
+              "selective_risk": 0.1361,
+              "ece": 0.116801,
+              "brier": 0.108243,
+              "worst_family": {
+                "name": "realKnownCause",
+                "f1": 0.7552
+              },
+              "family_metrics": {
+                "realAWSCloudwatch": {
+                  "count": 41,
+                  "positives": 13,
+                  "f1": 0.9437,
+                  "recall": 0.9231,
+                  "fpr": 0.0357
+                },
+                "realKnownCause": {
+                  "count": 47,
+                  "positives": 19,
+                  "f1": 0.7552,
+                  "recall": 0.5263,
+                  "fpr": 0.0357
+                },
+                "realTweets": {
+                  "count": 73,
+                  "positives": 33,
+                  "f1": 0.8237,
+                  "recall": 0.6364,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "json_artifact_bytes": 15605,
+            "json_parity_max_error": 4.9e-07,
+            "train_eval_ms": 404.92,
+            "peak_ram_kb": 128.83
+          },
+          "gradient_boosting": {
+            "hyperparameters": {
+              "n_estimators": 32,
+              "max_depth": 2,
+              "learning_rate": 0.1
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 1.3892,
+              "b": -2.165815,
+              "validation_ece": 0.059157,
+              "validation_brier": 0.024382,
+              "decision_threshold": 0.35,
+              "abstain_low": 0.3,
+              "abstain_high": 0.4
+            },
+            "validation": {
+              "count": 55,
+              "tp": 15,
+              "fp": 1,
+              "tn": 39,
+              "fn": 0,
+              "precision": 0.9375,
+              "recall": 1.0,
+              "f1": 0.9677,
+              "f1_ci95": [
+                0.8946,
+                1.0
+              ],
+              "macro_f1": 0.9775,
+              "macro_f1_ci95": [
+                0.9263,
+                1.0
+              ],
+              "per_class_f1": {
+                "benign": 0.9873,
+                "anomaly_or_incident": 0.9677
+              },
+              "pr_auc": 0.9914,
+              "roc_auc": 0.9967,
+              "false_positive_rate": 0.025,
+              "false_alerts_per_asset_day": 1.0,
+              "mean_detection_latency": 98.2,
+              "outside_support_count": 9,
+              "abstain_rate": 0.1818,
+              "coverage": 0.8182,
+              "selective_risk": 0.0222,
+              "ece": 0.059157,
+              "brier": 0.024382,
+              "worst_family": {
+                "name": "realAWSCloudwatch",
+                "f1": 0.9775
+              },
+              "family_metrics": {
+                "realAWSCloudwatch": {
+                  "count": 55,
+                  "positives": 15,
+                  "f1": 0.9775,
+                  "recall": 1.0,
+                  "fpr": 0.025
+                }
+              }
+            },
+            "test": {
+              "count": 161,
+              "tp": 62,
+              "fp": 1,
+              "tn": 95,
+              "fn": 3,
+              "precision": 0.9841,
+              "recall": 0.9538,
+              "f1": 0.9688,
+              "f1_ci95": [
+                0.9371,
+                0.992
+              ],
+              "macro_f1": 0.9741,
+              "macro_f1_ci95": [
+                0.9481,
+                0.9935
+              ],
+              "per_class_f1": {
+                "benign": 0.9794,
+                "anomaly_or_incident": 0.9688
+              },
+              "pr_auc": 0.9854,
+              "roc_auc": 0.9867,
+              "false_positive_rate": 0.0104,
+              "false_alerts_per_asset_day": 0.0417,
+              "mean_detection_latency": 104.7097,
+              "outside_support_count": 10,
+              "abstain_rate": 0.0621,
+              "coverage": 0.9379,
+              "selective_risk": 0.0265,
+              "ece": 0.046307,
+              "brier": 0.026346,
+              "worst_family": {
+                "name": "realAWSCloudwatch",
+                "f1": 0.9712
+              },
+              "family_metrics": {
+                "realAWSCloudwatch": {
+                  "count": 41,
+                  "positives": 13,
+                  "f1": 0.9712,
+                  "recall": 0.9231,
+                  "fpr": 0.0
+                },
+                "realKnownCause": {
+                  "count": 47,
+                  "positives": 19,
+                  "f1": 0.9781,
+                  "recall": 1.0,
+                  "fpr": 0.0357
+                },
+                "realTweets": {
+                  "count": 73,
+                  "positives": 33,
+                  "f1": 0.9722,
+                  "recall": 0.9394,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "json_artifact_bytes": 11993,
+            "json_parity_max_error": 5e-07,
+            "train_eval_ms": 173.07,
+            "peak_ram_kb": 72.34
+          },
+          "isolation_forest_unsupervised": {
+            "hyperparameters": {
+              "n_estimators": 40,
+              "benign_train_rows": 91
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 0.475036,
+              "b": -0.990968,
+              "validation_ece": 9.1e-05,
+              "validation_brier": 0.196503,
+              "decision_threshold": 0.15,
+              "abstain_low": 0.1,
+              "abstain_high": 0.2
+            },
+            "validation": {
+              "count": 55,
+              "tp": 15,
+              "fp": 40,
+              "tn": 0,
+              "fn": 0,
+              "precision": 0.2727,
+              "recall": 1.0,
+              "f1": 0.4286,
+              "f1_ci95": [
+                0.2812,
+                0.5714
+              ],
+              "macro_f1": 0.2143,
+              "macro_f1_ci95": [
+                0.1406,
+                0.2857
+              ],
+              "per_class_f1": {
+                "benign": 0.0,
+                "anomaly_or_incident": 0.4286
+              },
+              "pr_auc": 0.5147,
+              "roc_auc": 0.5775,
+              "false_positive_rate": 1.0,
+              "false_alerts_per_asset_day": 40.0,
+              "mean_detection_latency": 98.2,
+              "outside_support_count": 9,
+              "abstain_rate": 0.1636,
+              "coverage": 0.8364,
+              "selective_risk": 0.7826,
+              "ece": 9.1e-05,
+              "brier": 0.196503,
+              "worst_family": {
+                "name": "realAWSCloudwatch",
+                "f1": 0.2143
+              },
+              "family_metrics": {
+                "realAWSCloudwatch": {
+                  "count": 55,
+                  "positives": 15,
+                  "f1": 0.2143,
+                  "recall": 1.0,
+                  "fpr": 1.0
+                }
+              }
+            },
+            "test": {
+              "count": 161,
+              "tp": 65,
+              "fp": 96,
+              "tn": 0,
+              "fn": 0,
+              "precision": 0.4037,
+              "recall": 1.0,
+              "f1": 0.5752,
+              "f1_ci95": [
+                0.5022,
+                0.6527
+              ],
+              "macro_f1": 0.2876,
+              "macro_f1_ci95": [
+                0.2511,
+                0.3264
+              ],
+              "per_class_f1": {
+                "benign": 0.0,
+                "anomaly_or_incident": 0.5752
+              },
+              "pr_auc": 0.5984,
+              "roc_auc": 0.6573,
+              "false_positive_rate": 1.0,
+              "false_alerts_per_asset_day": 4.0,
+              "mean_detection_latency": 101.0154,
+              "outside_support_count": 10,
+              "abstain_rate": 0.0621,
+              "coverage": 0.9379,
+              "selective_risk": 0.596,
+              "ece": 0.134151,
+              "brier": 0.255669,
+              "worst_family": {
+                "name": "realAWSCloudwatch",
+                "f1": 0.2407
+              },
+              "family_metrics": {
+                "realAWSCloudwatch": {
+                  "count": 41,
+                  "positives": 13,
+                  "f1": 0.2407,
+                  "recall": 1.0,
+                  "fpr": 1.0
+                },
+                "realKnownCause": {
+                  "count": 47,
+                  "positives": 19,
+                  "f1": 0.2879,
+                  "recall": 1.0,
+                  "fpr": 1.0
+                },
+                "realTweets": {
+                  "count": 73,
+                  "positives": 33,
+                  "f1": 0.3113,
+                  "recall": 1.0,
+                  "fpr": 1.0
+                }
+              }
+            },
+            "json_artifact_bytes": null,
+            "json_parity_max_error": null,
+            "train_eval_ms": 492.06,
+            "peak_ram_kb": 173.19
+          }
+        },
+        "exported_artifacts": {
+          "random_forest": "151a1fe3c82df8c65b8cd3b697e1f764d1e7c684e5bf3b124d45ce75daaff21a",
+          "gradient_boosting": "a44f9847f4022ce53437ecb89962f03cd137a2a79976643303d406b3619b9e9c"
+        }
+      }
+    },
+    "multi_source_defensive_synthetic": {
+      "dataset": "OpsBlaze Multi-Source Defensive Security Suite (Synthetic Cross-Environment Transfer)",
+      "provenance": "Deterministic synthetic benchmark separating operational latency vs 5 security families + healthy controls + missing telemetry across unseen clusters",
+      "data_age_and_limitations": "Synthetic multi-source benchmark ONLY; must never be cited as real production threat accuracy.",
+      "result": {
+        "scope": "OFFLINE_REPRODUCIBLE_TRAINING_AND_EVALUATION",
+        "promotion_eligible": false,
+        "effect_authorized": false,
+        "dataset_sha256": "2e6564287fefe0682e3cdb54e099869ade1fd4fa3adbea3ddc01cd62aa6773e1",
+        "feature_spec_sha256": "75a157e5380ac020ef48d2f49460abe4e06f13f0c4ec5467643640c5531cd434",
+        "feature_names": [
+          "records",
+          "failure_ratio",
+          "denial_ratio",
+          "peer_fanin",
+          "bytes_log1p",
+          "latency_log1p",
+          "loss_ratio",
+          "max_severity",
+          "auth_failure_count",
+          "config_change_flag",
+          "unexpected_peer_flag",
+          "missing_source_count"
+        ],
+        "split_counts": {
+          "train": 420,
+          "validation": 180,
+          "test": 350
+        },
+        "drift_validation": {
+          "state": "DRIFT_DETECTED",
+          "samples": 180,
+          "max_psi": 3.5118,
+          "ood_fraction": 0.0611,
+          "fallback_required": true,
+          "per_feature": {
+            "records": {
+              "psi": 0.0921,
+              "status": "OK"
+            },
+            "failure_ratio": {
+              "psi": 0.0537,
+              "status": "OK"
+            },
+            "denial_ratio": {
+              "psi": 0.0456,
+              "status": "OK"
+            },
+            "peer_fanin": {
+              "psi": 0.0955,
+              "status": "OK"
+            },
+            "bytes_log1p": {
+              "psi": 0.0453,
+              "status": "OK"
+            },
+            "latency_log1p": {
+              "psi": 0.0828,
+              "status": "OK"
+            },
+            "loss_ratio": {
+              "psi": 0.0508,
+              "status": "OK"
+            },
+            "max_severity": {
+              "psi": 3.5118,
+              "status": "DRIFT_DETECTED"
+            },
+            "auth_failure_count": {
+              "psi": 2.7302,
+              "status": "DRIFT_DETECTED"
+            },
+            "config_change_flag": {
+              "psi": 0.0067,
+              "status": "OK"
+            },
+            "unexpected_peer_flag": {
+              "psi": 0.0001,
+              "status": "OK"
+            },
+            "missing_source_count": {
+              "psi": 0.0,
+              "status": "OK"
+            }
+          }
+        },
+        "drift_test": {
+          "state": "DRIFT_DETECTED",
+          "samples": 350,
+          "max_psi": 3.4653,
+          "ood_fraction": 0.06,
+          "fallback_required": true,
+          "per_feature": {
+            "records": {
+              "psi": 0.2063,
+              "status": "WARNING"
+            },
+            "failure_ratio": {
+              "psi": 0.026,
+              "status": "OK"
+            },
+            "denial_ratio": {
+              "psi": 0.0406,
+              "status": "OK"
+            },
+            "peer_fanin": {
+              "psi": 0.1659,
+              "status": "WARNING"
+            },
+            "bytes_log1p": {
+              "psi": 0.0602,
+              "status": "OK"
+            },
+            "latency_log1p": {
+              "psi": 0.0285,
+              "status": "OK"
+            },
+            "loss_ratio": {
+              "psi": 0.0452,
+              "status": "OK"
+            },
+            "max_severity": {
+              "psi": 3.4653,
+              "status": "DRIFT_DETECTED"
+            },
+            "auth_failure_count": {
+              "psi": 3.2563,
+              "status": "DRIFT_DETECTED"
+            },
+            "config_change_flag": {
+              "psi": 0.0001,
+              "status": "OK"
+            },
+            "unexpected_peer_flag": {
+              "psi": 0.0,
+              "status": "OK"
+            },
+            "missing_source_count": {
+              "psi": 0.0,
+              "status": "OK"
+            }
+          }
+        },
+        "selected_by_validation": "logistic_regression",
+        "models": {
+          "robust_statistical": {
+            "hyperparameters": {
+              "method": "mad_l2"
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 0.448403,
+              "b": -0.287761,
+              "validation_ece": 0.173382,
+              "validation_brier": 0.162221,
+              "decision_threshold": 0.5,
+              "abstain_low": 0.45,
+              "abstain_high": 0.55
+            },
+            "validation": {
+              "count": 180,
+              "tp": 124,
+              "fp": 29,
+              "tn": 23,
+              "fn": 4,
+              "precision": 0.8105,
+              "recall": 0.9688,
+              "f1": 0.8826,
+              "f1_ci95": [
+                0.8449,
+                0.9188
+              ],
+              "macro_f1": 0.7324,
+              "macro_f1_ci95": [
+                0.6578,
+                0.8075
+              ],
+              "per_class_f1": {
+                "benign": 0.5823,
+                "anomaly_or_incident": 0.8826
+              },
+              "pr_auc": 0.8784,
+              "roc_auc": 0.7569,
+              "false_positive_rate": 0.5577,
+              "false_alerts_per_asset_day": 29.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 0,
+              "abstain_rate": 0.4,
+              "coverage": 0.6,
+              "selective_risk": 0.2593,
+              "ece": 0.173382,
+              "brier": 0.162221,
+              "worst_family": {
+                "name": "edr_endpoint_suspicious",
+                "f1": 0.9388
+              },
+              "family_metrics": {
+                "auth_bruteforce_priv": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "cloud_k8s_policy_abuse": {
+                  "count": 25,
+                  "positives": 25,
+                  "f1": 0.9796,
+                  "recall": 0.96,
+                  "fpr": 0.0
+                },
+                "ddos_volumetric": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "edr_endpoint_suspicious": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 0.9388,
+                  "recall": 0.8846,
+                  "fpr": 0.0
+                },
+                "healthy_baseline": {
+                  "count": 26,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.1154
+                },
+                "operational_latency_only": {
+                  "count": 26,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 1.0
+                },
+                "unexpected_lateral_comm": {
+                  "count": 25,
+                  "positives": 25,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "test": {
+              "count": 350,
+              "tp": 235,
+              "fp": 59,
+              "tn": 41,
+              "fn": 15,
+              "precision": 0.7993,
+              "recall": 0.94,
+              "f1": 0.864,
+              "f1_ci95": [
+                0.8374,
+                0.8929
+              ],
+              "macro_f1": 0.6948,
+              "macro_f1_ci95": [
+                0.6394,
+                0.754
+              ],
+              "per_class_f1": {
+                "benign": 0.5256,
+                "anomaly_or_incident": 0.864
+              },
+              "pr_auc": 0.8884,
+              "roc_auc": 0.7652,
+              "false_positive_rate": 0.59,
+              "false_alerts_per_asset_day": 1.6857,
+              "mean_detection_latency": null,
+              "outside_support_count": 0,
+              "abstain_rate": 0.3971,
+              "coverage": 0.6029,
+              "selective_risk": 0.2464,
+              "ece": 0.123742,
+              "brier": 0.160151,
+              "worst_family": {
+                "name": "edr_endpoint_suspicious",
+                "f1": 0.8235
+              },
+              "family_metrics": {
+                "auth_bruteforce_priv": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "cloud_k8s_policy_abuse": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "ddos_volumetric": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "edr_endpoint_suspicious": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 0.8235,
+                  "recall": 0.7,
+                  "fpr": 0.0
+                },
+                "healthy_baseline": {
+                  "count": 50,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.18
+                },
+                "operational_latency_only": {
+                  "count": 50,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 1.0
+                },
+                "unexpected_lateral_comm": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "json_artifact_bytes": null,
+            "json_parity_max_error": null,
+            "train_eval_ms": 0.25,
+            "peak_ram_kb": 101.89
+          },
+          "logistic_regression": {
+            "hyperparameters": {
+              "C": 0.1
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 2.318232,
+              "b": 0.708684,
+              "validation_ece": 0.012706,
+              "validation_brier": 0.002258,
+              "decision_threshold": 0.4,
+              "abstain_low": 0.35,
+              "abstain_high": 0.45
+            },
+            "validation": {
+              "count": 180,
+              "tp": 128,
+              "fp": 0,
+              "tn": 52,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "f1_ci95": [
+                1.0,
+                1.0
+              ],
+              "macro_f1": 1.0,
+              "macro_f1_ci95": [
+                1.0,
+                1.0
+              ],
+              "per_class_f1": {
+                "benign": 1.0,
+                "anomaly_or_incident": 1.0
+              },
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "false_positive_rate": 0.0,
+              "false_alerts_per_asset_day": 0.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 0,
+              "abstain_rate": 0.0056,
+              "coverage": 0.9944,
+              "selective_risk": 0.0,
+              "ece": 0.012706,
+              "brier": 0.002258,
+              "worst_family": {
+                "name": "auth_bruteforce_priv",
+                "f1": 1.0
+              },
+              "family_metrics": {
+                "auth_bruteforce_priv": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "cloud_k8s_policy_abuse": {
+                  "count": 25,
+                  "positives": 25,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "ddos_volumetric": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "edr_endpoint_suspicious": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "healthy_baseline": {
+                  "count": 26,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.0
+                },
+                "operational_latency_only": {
+                  "count": 26,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.0
+                },
+                "unexpected_lateral_comm": {
+                  "count": 25,
+                  "positives": 25,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "test": {
+              "count": 350,
+              "tp": 250,
+              "fp": 1,
+              "tn": 99,
+              "fn": 0,
+              "precision": 0.996,
+              "recall": 1.0,
+              "f1": 0.998,
+              "f1_ci95": [
+                0.9922,
+                1.0
+              ],
+              "macro_f1": 0.9965,
+              "macro_f1_ci95": [
+                0.9863,
+                1.0
+              ],
+              "per_class_f1": {
+                "benign": 0.995,
+                "anomaly_or_incident": 0.998
+              },
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "false_positive_rate": 0.01,
+              "false_alerts_per_asset_day": 0.0286,
+              "mean_detection_latency": null,
+              "outside_support_count": 0,
+              "abstain_rate": 0.0057,
+              "coverage": 0.9943,
+              "selective_risk": 0.0,
+              "ece": 0.01197,
+              "brier": 0.001836,
+              "worst_family": {
+                "name": "auth_bruteforce_priv",
+                "f1": 1.0
+              },
+              "family_metrics": {
+                "auth_bruteforce_priv": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "cloud_k8s_policy_abuse": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "ddos_volumetric": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "edr_endpoint_suspicious": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "healthy_baseline": {
+                  "count": 50,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.02
+                },
+                "operational_latency_only": {
+                  "count": 50,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.0
+                },
+                "unexpected_lateral_comm": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "json_artifact_bytes": null,
+            "json_parity_max_error": null,
+            "train_eval_ms": 61.77,
+            "peak_ram_kb": 143.09
+          },
+          "random_forest": {
+            "hyperparameters": {
+              "n_estimators": 24,
+              "max_depth": 4
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 2.269768,
+              "b": 0.341662,
+              "validation_ece": 0.008985,
+              "validation_brier": 0.000478,
+              "decision_threshold": 0.15,
+              "abstain_low": 0.1,
+              "abstain_high": 0.2
+            },
+            "validation": {
+              "count": 180,
+              "tp": 128,
+              "fp": 0,
+              "tn": 52,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "f1_ci95": [
+                1.0,
+                1.0
+              ],
+              "macro_f1": 1.0,
+              "macro_f1_ci95": [
+                1.0,
+                1.0
+              ],
+              "per_class_f1": {
+                "benign": 1.0,
+                "anomaly_or_incident": 1.0
+              },
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "false_positive_rate": 0.0,
+              "false_alerts_per_asset_day": 0.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 0,
+              "abstain_rate": 0.0056,
+              "coverage": 0.9944,
+              "selective_risk": 0.0,
+              "ece": 0.008985,
+              "brier": 0.000478,
+              "worst_family": {
+                "name": "auth_bruteforce_priv",
+                "f1": 1.0
+              },
+              "family_metrics": {
+                "auth_bruteforce_priv": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "cloud_k8s_policy_abuse": {
+                  "count": 25,
+                  "positives": 25,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "ddos_volumetric": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "edr_endpoint_suspicious": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "healthy_baseline": {
+                  "count": 26,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.0
+                },
+                "operational_latency_only": {
+                  "count": 26,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.0
+                },
+                "unexpected_lateral_comm": {
+                  "count": 25,
+                  "positives": 25,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "test": {
+              "count": 350,
+              "tp": 250,
+              "fp": 3,
+              "tn": 97,
+              "fn": 0,
+              "precision": 0.9881,
+              "recall": 1.0,
+              "f1": 0.994,
+              "f1_ci95": [
+                0.9866,
+                1.0
+              ],
+              "macro_f1": 0.9894,
+              "macro_f1_ci95": [
+                0.9758,
+                1.0
+              ],
+              "per_class_f1": {
+                "benign": 0.9848,
+                "anomaly_or_incident": 0.994
+              },
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "false_positive_rate": 0.03,
+              "false_alerts_per_asset_day": 0.0857,
+              "mean_detection_latency": null,
+              "outside_support_count": 0,
+              "abstain_rate": 0.0143,
+              "coverage": 0.9857,
+              "selective_risk": 0.0058,
+              "ece": 0.010907,
+              "brier": 0.001031,
+              "worst_family": {
+                "name": "auth_bruteforce_priv",
+                "f1": 1.0
+              },
+              "family_metrics": {
+                "auth_bruteforce_priv": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "cloud_k8s_policy_abuse": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "ddos_volumetric": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "edr_endpoint_suspicious": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "healthy_baseline": {
+                  "count": 50,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.04
+                },
+                "operational_latency_only": {
+                  "count": 50,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.02
+                },
+                "unexpected_lateral_comm": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "json_artifact_bytes": 11797,
+            "json_parity_max_error": 4.8e-07,
+            "train_eval_ms": 455.95,
+            "peak_ram_kb": 165.13
+          },
+          "gradient_boosting": {
+            "hyperparameters": {
+              "n_estimators": 32,
+              "max_depth": 2,
+              "learning_rate": 0.1
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 1.511441,
+              "b": -0.213128,
+              "validation_ece": 0.002069,
+              "validation_brier": 5e-06,
+              "decision_threshold": 0.15,
+              "abstain_low": 0.1,
+              "abstain_high": 0.2
+            },
+            "validation": {
+              "count": 180,
+              "tp": 128,
+              "fp": 0,
+              "tn": 52,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "f1_ci95": [
+                1.0,
+                1.0
+              ],
+              "macro_f1": 1.0,
+              "macro_f1_ci95": [
+                1.0,
+                1.0
+              ],
+              "per_class_f1": {
+                "benign": 1.0,
+                "anomaly_or_incident": 1.0
+              },
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "false_positive_rate": 0.0,
+              "false_alerts_per_asset_day": 0.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 0,
+              "abstain_rate": 0.0,
+              "coverage": 1.0,
+              "selective_risk": 0.0,
+              "ece": 0.002069,
+              "brier": 5e-06,
+              "worst_family": {
+                "name": "auth_bruteforce_priv",
+                "f1": 1.0
+              },
+              "family_metrics": {
+                "auth_bruteforce_priv": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "cloud_k8s_policy_abuse": {
+                  "count": 25,
+                  "positives": 25,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "ddos_volumetric": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "edr_endpoint_suspicious": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "healthy_baseline": {
+                  "count": 26,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.0
+                },
+                "operational_latency_only": {
+                  "count": 26,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.0
+                },
+                "unexpected_lateral_comm": {
+                  "count": 25,
+                  "positives": 25,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "test": {
+              "count": 350,
+              "tp": 250,
+              "fp": 0,
+              "tn": 100,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "f1_ci95": [
+                1.0,
+                1.0
+              ],
+              "macro_f1": 1.0,
+              "macro_f1_ci95": [
+                1.0,
+                1.0
+              ],
+              "per_class_f1": {
+                "benign": 1.0,
+                "anomaly_or_incident": 1.0
+              },
+              "pr_auc": 1.0,
+              "roc_auc": 1.0,
+              "false_positive_rate": 0.0,
+              "false_alerts_per_asset_day": 0.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 0,
+              "abstain_rate": 0.0,
+              "coverage": 1.0,
+              "selective_risk": 0.0,
+              "ece": 0.00228,
+              "brier": 1.5e-05,
+              "worst_family": {
+                "name": "auth_bruteforce_priv",
+                "f1": 1.0
+              },
+              "family_metrics": {
+                "auth_bruteforce_priv": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "cloud_k8s_policy_abuse": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "ddos_volumetric": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "edr_endpoint_suspicious": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "healthy_baseline": {
+                  "count": 50,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.0
+                },
+                "operational_latency_only": {
+                  "count": 50,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.0
+                },
+                "unexpected_lateral_comm": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "json_artifact_bytes": 10296,
+            "json_parity_max_error": 3.7e-07,
+            "train_eval_ms": 229.3,
+            "peak_ram_kb": 108.08
+          },
+          "isolation_forest_unsupervised": {
+            "hyperparameters": {
+              "n_estimators": 40,
+              "benign_train_rows": 120
+            },
+            "calibration": {
+              "method": "platt",
+              "a": 2.011319,
+              "b": 0.7952,
+              "validation_ece": 0.206777,
+              "validation_brier": 0.195576,
+              "decision_threshold": 0.7,
+              "abstain_low": 0.65,
+              "abstain_high": 0.75
+            },
+            "validation": {
+              "count": 180,
+              "tp": 111,
+              "fp": 17,
+              "tn": 35,
+              "fn": 17,
+              "precision": 0.8672,
+              "recall": 0.8672,
+              "f1": 0.8672,
+              "f1_ci95": [
+                0.8225,
+                0.9118
+              ],
+              "macro_f1": 0.7701,
+              "macro_f1_ci95": [
+                0.6915,
+                0.8376
+              ],
+              "per_class_f1": {
+                "benign": 0.6731,
+                "anomaly_or_incident": 0.8672
+              },
+              "pr_auc": 0.8976,
+              "roc_auc": 0.8353,
+              "false_positive_rate": 0.3269,
+              "false_alerts_per_asset_day": 17.0,
+              "mean_detection_latency": null,
+              "outside_support_count": 0,
+              "abstain_rate": 0.95,
+              "coverage": 0.05,
+              "selective_risk": 0.1111,
+              "ece": 0.206777,
+              "brier": 0.195576,
+              "worst_family": {
+                "name": "unexpected_lateral_comm",
+                "f1": 0.6486
+              },
+              "family_metrics": {
+                "auth_bruteforce_priv": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 0.96,
+                  "recall": 0.9231,
+                  "fpr": 0.0
+                },
+                "cloud_k8s_policy_abuse": {
+                  "count": 25,
+                  "positives": 25,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "ddos_volumetric": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "edr_endpoint_suspicious": {
+                  "count": 26,
+                  "positives": 26,
+                  "f1": 0.96,
+                  "recall": 0.9231,
+                  "fpr": 0.0
+                },
+                "healthy_baseline": {
+                  "count": 26,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.2308
+                },
+                "operational_latency_only": {
+                  "count": 26,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.4231
+                },
+                "unexpected_lateral_comm": {
+                  "count": 25,
+                  "positives": 25,
+                  "f1": 0.6486,
+                  "recall": 0.48,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "test": {
+              "count": 350,
+              "tp": 201,
+              "fp": 31,
+              "tn": 69,
+              "fn": 49,
+              "precision": 0.8664,
+              "recall": 0.804,
+              "f1": 0.834,
+              "f1_ci95": [
+                0.8,
+                0.8656
+              ],
+              "macro_f1": 0.7335,
+              "macro_f1_ci95": [
+                0.6891,
+                0.7769
+              ],
+              "per_class_f1": {
+                "benign": 0.633,
+                "anomaly_or_incident": 0.834
+              },
+              "pr_auc": 0.87,
+              "roc_auc": 0.801,
+              "false_positive_rate": 0.31,
+              "false_alerts_per_asset_day": 0.8857,
+              "mean_detection_latency": null,
+              "outside_support_count": 0,
+              "abstain_rate": 0.9486,
+              "coverage": 0.0514,
+              "selective_risk": 0.1111,
+              "ece": 0.185962,
+              "brier": 0.194923,
+              "worst_family": {
+                "name": "unexpected_lateral_comm",
+                "f1": 0.5714
+              },
+              "family_metrics": {
+                "auth_bruteforce_priv": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 0.8889,
+                  "recall": 0.8,
+                  "fpr": 0.0
+                },
+                "cloud_k8s_policy_abuse": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 1.0,
+                  "recall": 1.0,
+                  "fpr": 0.0
+                },
+                "ddos_volumetric": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 0.9899,
+                  "recall": 0.98,
+                  "fpr": 0.0
+                },
+                "edr_endpoint_suspicious": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 0.913,
+                  "recall": 0.84,
+                  "fpr": 0.0
+                },
+                "healthy_baseline": {
+                  "count": 50,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.24
+                },
+                "operational_latency_only": {
+                  "count": 50,
+                  "positives": 0,
+                  "f1": 0.0,
+                  "recall": null,
+                  "fpr": 0.38
+                },
+                "unexpected_lateral_comm": {
+                  "count": 50,
+                  "positives": 50,
+                  "f1": 0.5714,
+                  "recall": 0.4,
+                  "fpr": 0.0
+                }
+              }
+            },
+            "json_artifact_bytes": null,
+            "json_parity_max_error": null,
+            "train_eval_ms": 484.97,
+            "peak_ram_kb": 226.75
+          }
+        },
+        "exported_artifacts": {
+          "random_forest": "bebc65d720936fda418d6f97e1f6212ac1662c692b086d6f7a0de6a8651ec75d",
+          "gradient_boosting": "8388551baab7142e4e5707f268aad1651896d280d0edfd4cfd59c023e4fc1465"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "schema_version": "titan-omega-blocker-ledger/v1",
+  "base_verified_commit": "8b85e731cc0a172456ec29811acbeb86ffd6ce76",
+  "production_acceptance": "BLOCKED",
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "evidence_artifacts": {
+    "security_ml_benchmarks": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+    "rca_and_forecasting_benchmarks": "docs/engineering/TITAN_RCA_AND_FORECAST_BENCHMARKS.json",
+    "sustained_pg16_performance": "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
+    "dr_backup_restore_rehearsal": "docs/engineering/TITAN_DR_REHEARSAL.json"
+  },
+  "capabilities": [
+    {
+      "id": "P1-C01",
+      "plane": "P1",
+      "capability": "Traffic protection and ingress bounding",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Production upstream DDoS/WAF protection and real edge telemetry feed qualification",
+      "implementation": [
+        "backend/security_ingest.py",
+        "backend/security_analytics.py",
+        "backend/request_limits.py",
+        "backend/routers/security.py"
+      ],
+      "verification_method": "pytest tests/test_security_pipeline.py tests/test_titan_adversarial_assurance.py tests/test_security_router.py + scripts/qualify_security_ingest.py",
+      "evidence_reference": "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
+      "remaining_dependency": "Authorized upstream WAF/DDoS provider integration and multi-host load campaign (G1, G3, G6)"
+    },
+    {
+      "id": "P1-C02",
+      "plane": "P1",
+      "capability": "Identity, revocation and authorization",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Live IdP OIDC/PKCE issuance, signed revocation webhook delivery, and independent pen-test",
+      "implementation": [
+        "backend/auth.py",
+        "backend/security/revocation.py",
+        "backend/security_connectors.py",
+        "backend/routers/security.py"
+      ],
+      "verification_method": "pytest tests/test_api_authorization_matrix.py tests/test_oidc_auth.py tests/test_idp_events.py tests/test_security_router.py",
+      "evidence_reference": "docs/production-acceptance-gates.md#G1",
+      "remaining_dependency": "Real OIDC IdP registration and independent security reviewer attestation (G1)"
+    },
+    {
+      "id": "P1-C03",
+      "plane": "P1",
+      "capability": "Endpoint and data protection",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Authorized live EDR feed enrollment and external KMS/HSM custody for signing keys",
+      "implementation": [
+        "backend/security_connectors.py",
+        "backend/security_ingest.py",
+        "scripts/security_ingest.sql"
+      ],
+      "verification_method": "pytest tests/test_security_connectors.py tests/test_titan_adversarial_assurance.py",
+      "evidence_reference": "docs/engineering/TITAN_DR_REHEARSAL.json",
+      "remaining_dependency": "Authorized EDR provider feed, external KMS/HSM key custody and legal/privacy audit (G1, G2, G6)"
+    },
+    {
+      "id": "P2-C04",
+      "plane": "P2",
+      "capability": "Continuous signed security telemetry ingestion",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Live production collector feeds across multi-host network topology",
+      "implementation": [
+        "backend/security_ingest.py",
+        "scripts/security_ingest.sql",
+        "scripts/qualify_security_ingest.py"
+      ],
+      "verification_method": "scripts/qualify_security_ingest.py + scripts/run_titan_sustained_benchmark.py (native PostgreSQL 16)",
+      "evidence_reference": "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
+      "remaining_dependency": "Authorized live collector enrollment and production multi-host capacity certification (G3, G6)"
+    },
+    {
+      "id": "P2-C05",
+      "plane": "P2",
+      "capability": "Source provenance, trust metadata and freshness",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "External CA/mTLS PKI lifecycle and live collector certificate rotation evidence",
+      "implementation": [
+        "backend/security_ingest.py",
+        "backend/security_connectors.py",
+        "scripts/security_ingest.sql"
+      ],
+      "verification_method": "pytest tests/test_security_pipeline.py tests/test_titan_adversarial_assurance.py tests/test_security_connectors.py",
+      "evidence_reference": "docs/engineering/TITAN_DR_REHEARSAL.json",
+      "remaining_dependency": "External PKI/CA operator enrollment and live key-rotation audit (G1, G3)"
+    },
+    {
+      "id": "P2-C06",
+      "plane": "P2",
+      "capability": "Explicit asset inventory, quotas, retention and legal hold",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Production CMDB/asset-registry sync and external backup-purge verification",
+      "implementation": [
+        "scripts/security_ingest.sql",
+        "backend/security_ingest.py",
+        "backend/kubernetes_inventory.py"
+      ],
+      "verification_method": "scripts/qualify_security_ingest.py + scripts/run_titan_dr_rehearsal.py",
+      "evidence_reference": "docs/engineering/TITAN_DR_REHEARSAL.json",
+      "remaining_dependency": "Live production asset-inventory authority and verified cold-backup purge drill (G6)"
+    },
+    {
+      "id": "P3-C07",
+      "plane": "P3",
+      "capability": "Statistical and ML anomaly detection",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Independently adjudicated 2026 production telemetry benchmark and field FPR validation",
+      "implementation": [
+        "backend/security_analytics.py",
+        "backend/evaluation/ml_engine.py",
+        "backend/evaluation/security_model.py"
+      ],
+      "verification_method": "scripts/run_titan_security_benchmarks.py + pytest tests/test_ml_engine_and_governance.py",
+      "evidence_reference": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+      "remaining_dependency": "Independent held-out 2026 production telemetry evaluation by non-author owner (G4)"
+    },
+    {
+      "id": "P3-C08",
+      "plane": "P3",
+      "capability": "Multi-source defensive security classification",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Independent production threat-class adjudication and human release approval",
+      "implementation": [
+        "backend/security_analytics.py",
+        "backend/evaluation/ml_engine.py",
+        "backend/evaluation/security_model.py"
+      ],
+      "verification_method": "scripts/run_titan_security_benchmarks.py + pytest tests/test_security_connectors.py tests/test_ml_engine_and_governance.py",
+      "evidence_reference": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+      "remaining_dependency": "Sealed external oracle adjudication and independent E5/E6 sign-off (G4, G5)"
+    },
+    {
+      "id": "P3-C09",
+      "plane": "P3",
+      "capability": "Validated forecasting with persistence benchmark and intervals",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Long-horizon production capacity series calibration on live infrastructure",
+      "implementation": [
+        "backend/security_forecasting.py",
+        "backend/security_analytics.py",
+        "backend/routers/security.py"
+      ],
+      "verification_method": "scripts/run_titan_rca_forecast_benchmarks.py + pytest tests/test_rca_correlation_forecasting.py tests/test_security_router.py",
+      "evidence_reference": "docs/engineering/TITAN_RCA_AND_FORECAST_BENCHMARKS.json",
+      "remaining_dependency": "Live production metric series validation and operator capacity SLO sign-off (G4)"
+    },
+    {
+      "id": "P3-C10",
+      "plane": "P3",
+      "capability": "Multi-modal, multi-hop topology-aware Root Cause Analysis",
+      "status": "PARTIAL_OPEN_GENERALIZATION_GAP",
+      "missing_behavior": "RE3-TT application-fault generalization (0.00 top-1 on unseen RE3-TT without deeper span-level error attribution) and incomplete-telemetry degradation (-9.5 pp top-1 at 30% missing metrics)",
+      "implementation": [
+        "backend/security_rca.py",
+        "backend/evaluation/telemetry_benchmark.py",
+        "scripts/run_titan_rca_forecast_benchmarks.py"
+      ],
+      "verification_method": "scripts/run_titan_rca_forecast_benchmarks.py + pytest tests/test_rca_correlation_forecasting.py tests/test_rcaeval_blind.py",
+      "evidence_reference": "docs/engineering/TITAN_RCA_AND_FORECAST_BENCHMARKS.json",
+      "remaining_dependency": "Deeper trace/log causal feature extraction on novel application-level faults (RE3-TT) plus independent G4 evaluation"
+    },
+    {
+      "id": "P3-C11",
+      "plane": "P3",
+      "capability": "Cross-source incident correlation and alert deduplication",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Independently adjudicated production incident-grouping ground truth",
+      "implementation": [
+        "backend/security_correlation.py",
+        "backend/security_analytics.py"
+      ],
+      "verification_method": "pytest tests/test_rca_correlation_forecasting.py",
+      "evidence_reference": "tests/test_rca_correlation_forecasting.py",
+      "remaining_dependency": "Independent SOC analyst incident-correlation ground truth dataset (G4)"
+    },
+    {
+      "id": "P3-C12",
+      "plane": "P3",
+      "capability": "Uncertainty, calibration, drift detection and abstention",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Production field calibration audit across live tenant traffic shifts",
+      "implementation": [
+        "backend/evaluation/security_model.py",
+        "backend/evaluation/ml_engine.py",
+        "backend/security_analytics.py"
+      ],
+      "verification_method": "pytest tests/test_ml_engine_and_governance.py tests/test_ml_triage.py + scripts/run_titan_security_benchmarks.py",
+      "evidence_reference": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+      "remaining_dependency": "Independent calibration and selective-risk review on sealed production traffic (G4)"
+    },
+    {
+      "id": "P4-C13_C15",
+      "plane": "P4",
+      "capability": "Authorization, enforcement, budgets and independent human approval",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "Independent Guardian deployment custody and live multi-reviewer governance",
+      "implementation": [
+        "backend/auth.py",
+        "backend/budgets.py",
+        "backend/policy/",
+        "backend/routers/security.py"
+      ],
+      "verification_method": "pytest tests/test_api_authorization_matrix.py tests/test_security_router.py tests/test_qualification_evidence_consistency.py",
+      "evidence_reference": "docs/production-acceptance-gates.md#G1",
+      "remaining_dependency": "Independent security reviewer and release owner key custody (G1, G5)"
+    },
+    {
+      "id": "P5-C16_C18",
+      "plane": "P5",
+      "capability": "Controlled containment, continuity and recovery",
+      "status": "BLOCKED_EXTERNAL_PROVIDER",
+      "missing_behavior": "No live external containment or mutation adapter qualified; simulator-only safety boundary preserved",
+      "implementation": [
+        "backend/adapters/simulator.py",
+        "backend/adapters/qualification.py",
+        "backend/effects/gateway.py"
+      ],
+      "verification_method": "pytest tests/test_simulator_effects.py tests/test_qualification_evidence_consistency.py",
+      "evidence_reference": "docs/production-acceptance-gates.md#G2",
+      "remaining_dependency": "Authorized external provider disposable qualification environment and 3-party signed G2 evidence (G2)"
+    },
+    {
+      "id": "P6-C19_C20",
+      "plane": "P6",
+      "capability": "Independent postconditions, rollback and reconciliation",
+      "status": "BLOCKED_EXTERNAL_PROVIDER",
+      "missing_behavior": "Independent live external outcome oracle and provider rollback certification",
+      "implementation": [
+        "backend/outcomes.py",
+        "backend/workers/reconciler.py",
+        "backend/effects/gateway.py"
+      ],
+      "verification_method": "pytest tests/test_simulator_effects.py",
+      "evidence_reference": "docs/production-acceptance-gates.md#G2",
+      "remaining_dependency": "Real read-only external provider status/postcondition observer (G2)"
+    },
+    {
+      "id": "P7-C21_C23",
+      "plane": "P7",
+      "capability": "Governed ML lifecycle, defensive assurance and audit",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "External independent evaluation custody, hardware-backed signing keys and human release approval",
+      "implementation": [
+        "backend/evaluation/ml_engine.py",
+        "backend/evaluation/security_model.py",
+        "tests/test_titan_adversarial_assurance.py"
+      ],
+      "verification_method": "pytest tests/test_ml_engine_and_governance.py tests/test_titan_adversarial_assurance.py + scripts/run_titan_security_benchmarks.py",
+      "evidence_reference": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+      "remaining_dependency": "Non-author evaluation custody, protected signing keys and signed E5/E6 promotion review (G4, G5)"
+    },
+    {
+      "id": "P8-C24",
+      "plane": "P8",
+      "capability": "HA, DR, backup/restore and operational reliability",
+      "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
+      "missing_behavior": "True multi-host deployment across >=2 physical/virtual hosts and Temporal persistence restore campaign",
+      "implementation": [
+        "scripts/run_titan_dr_rehearsal.py",
+        "scripts/run_titan_sustained_benchmark.py",
+        "scripts/security_ingest.sql"
+      ],
+      "verification_method": "scripts/run_titan_dr_rehearsal.py (RPO=0, RTO=10.654s on disposable PG16) + scripts/run_titan_sustained_benchmark.py",
+      "evidence_reference": "docs/engineering/TITAN_DR_REHEARSAL.json",
+      "remaining_dependency": "Multi-host native PG + persistent Temporal failover/restore campaign on separate physical/virtual hosts (G3)"
+    }
+  ],
+  "gates": {
+    "G1": {"status": "BLOCKED", "reason": "Requires live OIDC IdP registration, browser PKCE callback, signed revocation webhook delivery and external pen-test."},
+    "G2": {"status": "BLOCKED", "reason": "Requires authorized external target provider adapter, monotonic fencing proof and 3-party signed G2 traces."},
+    "G3": {"status": "BLOCKED", "reason": "Local single-host PG16 DR drill passed (RPO=0, RTO=10.654s), but production HA requires >=2 independent physical/virtual hosts and Temporal persistence restore."},
+    "G4": {"status": "BLOCKED", "reason": "Offline public/synthetic benchmarks completed, but requires non-author sealed oracle and independently adjudicated production labels."},
+    "G5": {"status": "BLOCKED", "reason": "Dual-signed non-executable model artifacts and rollback implemented, but requires 3 distinct human release-authority keys and verified E5 input."},
+    "G6": {"status": "BLOCKED", "reason": "Requires external security pen-test, privacy/backup-purge audit, assistive-tech accessibility audit and multi-replica production load validation."},
+    "G01_to_G15": {"status": "BLOCKED", "reason": "Proposed TITAN production gates remain closed pending external qualification across G1-G6; no live promotion or external effect is authorized."}
+  }
+}
