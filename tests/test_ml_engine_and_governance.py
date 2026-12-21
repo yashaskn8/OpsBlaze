@@ -9,15 +9,7 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-pytest.importorskip("sklearn")
-
-from backend.evaluation.ml_engine import (  # noqa: E402
-    build_feature_spec,
-    split_grouped_temporal,
-    train_and_evaluate_suite,
-    validate_dataset,
-)
-from backend.evaluation.security_model import (  # noqa: E402
+from backend.evaluation.security_model import (
     Provenance,
     TreeEnsembleModel,
     evaluate_drift,
@@ -86,6 +78,8 @@ def _synthetic_grouped_dataset(seed: int = 7) -> list[dict]:
 
 
 def test_ml_engine_rejects_contaminated_labels_and_group_temporal_leakage():
+    from backend.evaluation.ml_engine import split_grouped_temporal, validate_dataset
+
     rows = _synthetic_grouped_dataset()
     # Contamination check: unverified model outputs cannot enter training.
     contaminated = [dict(rows[0], label_source="unverified_model"), *rows[1:]]
@@ -104,6 +98,8 @@ def test_ml_engine_rejects_contaminated_labels_and_group_temporal_leakage():
 
 
 def test_full_ml_lifecycle_json_serialization_signed_release_drift_and_rollback(tmp_path: Path):
+    from backend.evaluation.ml_engine import build_feature_spec, train_and_evaluate_suite
+
     rows = _synthetic_grouped_dataset()
     prov_hash = hashlib.sha256(b"independent-adjudicated-provenance").hexdigest()
     result = train_and_evaluate_suite(
