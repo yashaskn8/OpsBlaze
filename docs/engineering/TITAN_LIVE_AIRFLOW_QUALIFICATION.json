@@ -1,0 +1,588 @@
+{
+  "schema_version": "titan-live-airflow-qualification/v1",
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "deployment_manifest": {
+    "repository": "apache/airflow",
+    "release_tag": "2.10.5",
+    "commit_sha": "b93c3db6b1641b0840bd15ac7d05bc58ff2cccbf",
+    "constraints_url": "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt",
+    "executor": "LocalExecutor",
+    "metadata_db": "Native PostgreSQL 16",
+    "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "initial_airflow_health": {
+      "dag_processor": {
+        "latest_dag_processor_heartbeat": null,
+        "status": null
+      },
+      "metadatabase": {
+        "status": "healthy"
+      },
+      "scheduler": {
+        "latest_scheduler_heartbeat": "2026-12-22T04:59:13.064908+00:00",
+        "status": "healthy"
+      },
+      "triggerer": {
+        "latest_triggerer_heartbeat": null,
+        "status": null
+      }
+    },
+    "otel_metrics_batches_received": 917,
+    "otel_metric_names_sample": [],
+    "active_components": [
+      "airflow-webserver-api",
+      "airflow-scheduler",
+      "airflow-dag-processor",
+      "airflow-local-executor-tasks",
+      "native-postgresql-16-metadata-db",
+      "native-postgresql-16-opsblaze-titan-ingest",
+      "application-logs",
+      "opentelemetry-otlp-receiver"
+    ]
+  },
+  "summary": {
+    "total_scenarios": 13,
+    "passed_scenarios": 11,
+    "pass_rate": 0.8462,
+    "false_alarms_on_normal": 1,
+    "false_cyberattack_misclassifications": 0,
+    "ingest_metrics": {
+      "accepted_events": 110,
+      "replayed_events": 0,
+      "late_events": 0,
+      "rejected_batches": 0,
+      "backpressured_batches": 0,
+      "samples": 54,
+      "p50_ms": 1.408,
+      "p95_ms": 2.598,
+      "p99_ms": 3.208
+    },
+    "live_api_latency_samples": 39
+  },
+  "live_airflow_forecasting": {
+    "airflow_api_latency_ms": {
+      "state": "empirical",
+      "observed_points": 39,
+      "missing_ratio": 0.0,
+      "detected_seasonal_period": null,
+      "selected_method": "persistence",
+      "concept_drift": true,
+      "candidate_h1_mae": {
+        "persistence": 0.93,
+        "holt_damped": 1.021952
+      },
+      "horizons": {
+        "5s": {
+          "steps": 1,
+          "horizon_seconds": 5,
+          "estimate": 6.57,
+          "lower_90": 3.8,
+          "upper_90": 9.34,
+          "backtest_mae": 0.93,
+          "backtest_rmse": 1.321592,
+          "persistence_mae": 0.93,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 1.0,
+          "concept_drift": false
+        },
+        "15s": {
+          "steps": 3,
+          "horizon_seconds": 15,
+          "estimate": 6.57,
+          "lower_90": 3.7575,
+          "upper_90": 9.3825,
+          "backtest_mae": 0.951429,
+          "backtest_rmse": 1.213472,
+          "persistence_mae": 0.951429,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 1.0,
+          "concept_drift": true
+        }
+      }
+    },
+    "airflow_queue_depth": {
+      "state": "empirical",
+      "observed_points": 39,
+      "missing_ratio": 0.0,
+      "detected_seasonal_period": null,
+      "selected_method": "persistence",
+      "concept_drift": false,
+      "candidate_h1_mae": {
+        "persistence": 0.0,
+        "holt_damped": 0.0
+      },
+      "horizons": {
+        "5s": {
+          "steps": 1,
+          "horizon_seconds": 5,
+          "estimate": 0.0,
+          "lower_90": 0.0,
+          "upper_90": 0.0,
+          "backtest_mae": 0.0,
+          "backtest_rmse": 0.0,
+          "persistence_mae": 0.0,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 1.0,
+          "concept_drift": false
+        },
+        "15s": {
+          "steps": 3,
+          "horizon_seconds": 15,
+          "estimate": 0.0,
+          "lower_90": 0.0,
+          "upper_90": 0.0,
+          "backtest_mae": 0.0,
+          "backtest_rmse": 0.0,
+          "persistence_mae": 0.0,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 1.0,
+          "concept_drift": false
+        }
+      }
+    },
+    "airflow_task_duration_s": {
+      "state": "empirical",
+      "observed_points": 80,
+      "missing_ratio": 0.0,
+      "detected_seasonal_period": null,
+      "selected_method": "holt_damped",
+      "concept_drift": false,
+      "candidate_h1_mae": {
+        "persistence": 0.605875,
+        "holt_damped": 0.557525
+      },
+      "horizons": {
+        "5s": {
+          "steps": 1,
+          "horizon_seconds": 5,
+          "estimate": 1.928242,
+          "lower_90": 0.0,
+          "upper_90": 4.590946,
+          "backtest_mae": 0.557525,
+          "backtest_rmse": 0.987554,
+          "persistence_mae": 0.605875,
+          "mae_improvement_vs_persistence": 0.0798,
+          "empirical_coverage_90": 0.9167,
+          "concept_drift": false
+        },
+        "15s": {
+          "steps": 3,
+          "horizon_seconds": 15,
+          "estimate": 1.818339,
+          "lower_90": 0.0,
+          "upper_90": 4.144199,
+          "backtest_mae": 0.689107,
+          "backtest_rmse": 1.056812,
+          "persistence_mae": 0.668348,
+          "mae_improvement_vs_persistence": -0.0311,
+          "empirical_coverage_90": 0.913,
+          "concept_drift": false
+        }
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "S01_healthy_steady_state",
+      "expected": {
+        "id": "S01_healthy_steady_state",
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      "events_ingested": 12,
+      "events_analyzed": 12,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 6.43,
+      "pg_reachable": true,
+      "detection_latency_ms": 1198.77,
+      "processing_latency_ms": 197.13,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "suspicious_observation": 2
+      },
+      "incident_count": 2,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S02_successful_workflow",
+      "expected": {
+        "id": "S02_successful_workflow",
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      "events_ingested": 7,
+      "events_analyzed": 7,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 5.3,
+      "pg_reachable": true,
+      "detection_latency_ms": 3556.6,
+      "processing_latency_ms": 173.32,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "incident_count": 0,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S03_concurrent_benign_workflows",
+      "expected": {
+        "id": "S03_concurrent_benign_workflows",
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      "events_ingested": 9,
+      "events_analyzed": 9,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 4.99,
+      "pg_reachable": true,
+      "detection_latency_ms": 3682.12,
+      "processing_latency_ms": 176.1,
+      "adjudication": "false_alarm",
+      "passed": false,
+      "ranked_roots": [
+        "airflow-scheduler"
+      ],
+      "category_counts": {
+        "insufficient_evidence": 4,
+        "operational_failure": 1
+      },
+      "incident_count": 1,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S04_ordinary_task_failure",
+      "expected": {
+        "id": "S04_ordinary_task_failure",
+        "expected_class": "operational_failure",
+        "expected_root": "airflow-worker",
+        "allow_cyberattack": false
+      },
+      "events_ingested": 8,
+      "events_analyzed": 8,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 5.65,
+      "pg_reachable": true,
+      "detection_latency_ms": 2463.34,
+      "processing_latency_ms": 175.4,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [
+        "airflow-worker",
+        "airflow-scheduler"
+      ],
+      "category_counts": {
+        "insufficient_evidence": 4,
+        "operational_failure": 2
+      },
+      "incident_count": 1,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S05_expected_task_retry",
+      "expected": {
+        "id": "S05_expected_task_retry",
+        "expected_class": "operational_retry_or_recovery",
+        "expected_root": "airflow-worker",
+        "allow_cyberattack": false
+      },
+      "events_ingested": 8,
+      "events_analyzed": 8,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 5.66,
+      "pg_reachable": true,
+      "detection_latency_ms": 4628.72,
+      "processing_latency_ms": 180.8,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [],
+      "category_counts": {
+        "insufficient_evidence": 6
+      },
+      "incident_count": 0,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S06_scheduler_restart",
+      "expected": {
+        "id": "S06_scheduler_restart",
+        "expected_class": "operational_failure",
+        "expected_root": "airflow-scheduler",
+        "allow_cyberattack": false
+      },
+      "events_ingested": 6,
+      "events_analyzed": 6,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 6.24,
+      "pg_reachable": true,
+      "detection_latency_ms": 8177.68,
+      "processing_latency_ms": 175.45,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [
+        "airflow-scheduler"
+      ],
+      "category_counts": {
+        "insufficient_evidence": 4,
+        "operational_failure": 1
+      },
+      "incident_count": 1,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S07_db_maintenance_interruption",
+      "expected": {
+        "id": "S07_db_maintenance_interruption",
+        "expected_class": "operational_failure",
+        "expected_root": "airflow-postgres",
+        "allow_cyberattack": false
+      },
+      "events_ingested": 22,
+      "events_analyzed": 22,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 4.67,
+      "pg_reachable": false,
+      "detection_latency_ms": 2159.02,
+      "processing_latency_ms": 55.05,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [
+        "airflow-postgres",
+        "airflow-api",
+        "airflow-scheduler"
+      ],
+      "category_counts": {
+        "operational_failure": 4,
+        "suspicious_observation": 2,
+        "insufficient_evidence": 1
+      },
+      "incident_count": 1,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S08_recovery_after_planned_restart",
+      "expected": {
+        "id": "S08_recovery_after_planned_restart",
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      "events_ingested": 9,
+      "events_analyzed": 9,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 6.17,
+      "pg_reachable": true,
+      "detection_latency_ms": 3702.16,
+      "processing_latency_ms": 179.23,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "suspicious_observation": 1
+      },
+      "incident_count": 1,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S09_collector_unavailability",
+      "expected": {
+        "id": "S09_collector_unavailability",
+        "expected_class": "monitoring_gap_and_recovery",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      "events_ingested": 2,
+      "events_analyzed": 0,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 7.6,
+      "pg_reachable": true,
+      "detection_latency_ms": 175.17,
+      "processing_latency_ms": 174.83,
+      "adjudication": "missed_monitoring_gap",
+      "passed": false,
+      "ranked_roots": [],
+      "category_counts": {},
+      "incident_count": 0,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S10_missing_telemetry",
+      "expected": {
+        "id": "S10_missing_telemetry",
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      "events_ingested": 2,
+      "events_analyzed": 0,
+      "telemetry_completeness": {
+        "all_fresh": false,
+        "missing_or_stale_sources": [
+          "af-pg",
+          "af-logs"
+        ]
+      },
+      "api_reachable": true,
+      "api_latency_ms": 5.41,
+      "pg_reachable": null,
+      "detection_latency_ms": 161.03,
+      "processing_latency_ms": 161.01,
+      "adjudication": "correct_abstention",
+      "passed": true,
+      "ranked_roots": [],
+      "category_counts": {},
+      "incident_count": 0,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S11_normal_workload_growth",
+      "expected": {
+        "id": "S11_normal_workload_growth",
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      "events_ingested": 11,
+      "events_analyzed": 11,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 5.71,
+      "pg_reachable": true,
+      "detection_latency_ms": 2771.6,
+      "processing_latency_ms": 183.36,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "incident_count": 0,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S12_config_or_dag_version_change",
+      "expected": {
+        "id": "S12_config_or_dag_version_change",
+        "expected_class": "config_change",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      "events_ingested": 6,
+      "events_analyzed": 6,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 6.15,
+      "pg_reachable": true,
+      "detection_latency_ms": 1179.56,
+      "processing_latency_ms": 178.15,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [],
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "incident_count": 0,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "S13_multiple_unrelated_incidents",
+      "expected": {
+        "id": "S13_multiple_unrelated_incidents",
+        "expected_class": "multi_incident",
+        "expected_root": "airflow-scheduler",
+        "allow_cyberattack": false
+      },
+      "events_ingested": 8,
+      "events_analyzed": 8,
+      "telemetry_completeness": {
+        "all_fresh": true,
+        "missing_or_stale_sources": []
+      },
+      "api_reachable": true,
+      "api_latency_ms": 6.57,
+      "pg_reachable": true,
+      "detection_latency_ms": 10477.47,
+      "processing_latency_ms": 183.55,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [
+        "airflow-worker",
+        "airflow-scheduler"
+      ],
+      "category_counts": {
+        "insufficient_evidence": 3,
+        "operational_failure": 3
+      },
+      "incident_count": 1,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    }
+  ],
+  "limitations": [
+    "Operational reliability qualification on isolated disposable Apache Airflow 2.10.5; does NOT constitute cyberattack-detection certification or multi-host production HA (G1-G6 remain BLOCKED)."
+  ]
+}
