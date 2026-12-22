@@ -23,9 +23,9 @@ concurrency:
 
 jobs:
   live-airflow-qualification:
-    name: Live Apache Airflow 2.10.5 + Native PostgreSQL 16 qualification
+    name: Live Apache Airflow 2.10.5 + Native PostgreSQL 16 qualification (101 scenarios)
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -95,7 +95,7 @@ jobs:
           export AIRFLOW__WEBSERVER__WEB_SERVER_PORT="18080"
           export AIRFLOW__WEBSERVER__WORKERS="2"
           export AIRFLOW__SCHEDULER__JOB_HEARTBEAT_SEC="1"
-          export AIRFLOW__SCHEDULER__SCHEDULER_HEALTH_CHECK_THRESHOLD="4"
+          export AIRFLOW__SCHEDULER__SCHEDULER_HEALTH_CHECK_THRESHOLD="6"
           export AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL="2"
           export AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL="3"
           export AIRFLOW__METRICS__OTEL_ON="True"

@@ -34,9 +34,13 @@ from backend.security_ingest import (
     ingest_with_receipt,
 )
 
-_LOG_ERROR_RE = re.compile(r"\b(ERROR|CRITICAL|FATAL|Traceback|OperationalError|Exception)\b")
+# Match genuine structured error levels or unhandled Python/SQLAlchemy tracebacks,
+# NOT benign INFO lines that happen to mention the word "exception" or "error".
+_LOG_ERROR_RE = re.compile(
+    r"(?:(?:^|[\s}\]])(?:ERROR|CRITICAL|FATAL)(?:[\s:-]|$)|^Traceback \(most recent call last\):|\bOperationalError:)"
+)
 _LOG_RETRY_RE = re.compile(r"\b(up_for_retry|Marking task as UP_FOR_RETRY|retrying)\b", re.IGNORECASE)
-_LOG_CONFIG_RE = re.compile(r"\b(config|AirflowConfig|reload|DAG file|version)\b", re.IGNORECASE)
+_LOG_CONFIG_RE = re.compile(r"\b(AirflowConfig|reload|DAG file version|config_change)\b", re.IGNORECASE)
 
 
 @dataclass
@@ -47,6 +51,7 @@ class CollectorState:
     seen_event_ids: list[str] = field(default_factory=list)
     last_success_by_source: dict[str, str] = field(default_factory=dict)
     consecutive_failures: dict[str, int] = field(default_factory=dict)
+    consecutive_high_load: int = 0
     max_seen_cache: int = 8192
 
     def remember(self, event_id: str) -> bool:
@@ -66,6 +71,7 @@ class CollectorState:
             "seen_event_ids": self.seen_event_ids[-self.max_seen_cache :],
             "last_success_by_source": self.last_success_by_source,
             "consecutive_failures": self.consecutive_failures,
+            "consecutive_high_load": self.consecutive_high_load,
         }
         tmp.write_text(json.dumps(payload, sort_keys=True, indent=2) + "\n", encoding="utf-8")
         os.replace(tmp, path)
@@ -80,6 +86,7 @@ class CollectorState:
             seen_event_ids=[str(x) for x in (raw.get("seen_event_ids") or [])],
             last_success_by_source={str(k): str(v) for k, v in (raw.get("last_success_by_source") or {}).items()},
             consecutive_failures={str(k): int(v) for k, v in (raw.get("consecutive_failures") or {}).items()},
+            consecutive_high_load=int(raw.get("consecutive_high_load") or 0),
         )
 
 
@@ -315,6 +322,24 @@ async def collect_airflow_api_observations(
                                 latency_ms=round(durations[-1] * 1000.0, 2) if durations else None,
                                 error_rate=1.0 if dr_state == "failed" else 0.0,
                             ))
+                            # Inspect task instances for newly completed runs to observe genuine retries (try_number > 1)
+                            try:
+                                r_ti = await client.get(f"/api/v1/dags/{dag_id}/dagRuns/{run_id}/taskInstances")
+                                if r_ti.status_code == 200:
+                                    for ti in r_ti.json().get("task_instances") or []:
+                                        if int(ti.get("try_number") or 1) > 1:
+                                            snapshot["retried_tasks"] = int(snapshot.get("retried_tasks", 0)) + 1
+                                            retry_id = _stable_id("af-retry", dag_id, run_id, ti.get("task_id"), ti.get("try_number"))
+                                            if state.remember(retry_id):
+                                                events.append(SecurityEventV2(
+                                                    version=2, tenant=tenant, source=source, event_id=retry_id,
+                                                    asset="airflow-worker", kind="metric", observed=ts,
+                                                    action="recovery" if str(ti.get("state")) == "success" else "degradation",
+                                                    outcome="success" if str(ti.get("state")) == "success" else "failure",
+                                                    queue_depth=int(ti.get("try_number") or 1),
+                                                ))
+                            except Exception:  # noqa: BLE001
+                                pass
                 snapshot["task_durations_s"] = durations
         except Exception:  # noqa: BLE001
             pass
@@ -476,12 +501,20 @@ def collect_host_and_network_observations(
     m_events: list[SecurityEventV2] = []
     n_events: list[SecurityEventV2] = []
 
-    m_id = _stable_id("host-m", ts.isoformat(), proc["cpu_ratio"], proc["memory_ratio"])
+    # Require sustained high CPU load across >=2 consecutive polls (or critical memory >= 0.92)
+    # so transient single-sample loadavg spikes during benign concurrent task bursts do not false-alarm.
+    if proc["cpu_ratio"] >= 0.95:
+        state.consecutive_high_load += 1
+    else:
+        state.consecutive_high_load = 0
+    is_saturated = state.consecutive_high_load >= 2 or proc["memory_ratio"] >= 0.92
+
+    m_id = _stable_id("host-m", ts.isoformat(), proc["cpu_ratio"], proc["memory_ratio"], is_saturated)
     if state.remember(m_id):
         m_events.append(SecurityEventV2(
             version=2, tenant=tenant, source=metric_source, event_id=m_id,
             asset="airflow-scheduler", kind="metric", observed=ts,
-            action="saturation" if proc["cpu_ratio"] >= 0.95 or proc["memory_ratio"] >= 0.90 else "recovery",
+            action="saturation" if is_saturated else "recovery",
             outcome="success",
             cpu_ratio=proc["cpu_ratio"],
             memory_ratio=proc["memory_ratio"],

@@ -128,25 +128,36 @@ def _rolling_origin_backtest(
         abs_errors.append(abs(err))
         sq_errors.append(err * err)
     if not abs_errors:
-        return {"n_origins": 0, "mae": float("inf"), "rmse": float("inf"), "q90_radius": 0.0, "coverage_90": 0.0, "drift": False}
+        return {
+            "n_origins": 0, "mae": float("inf"), "rmse": float("inf"),
+            "q90_radius": 0.0, "coverage_90": 0.0, "mean_width_90": 0.0,
+            "winkler_score_90": float("inf"), "drift": False,
+        }
     drift = _detect_concept_drift(residuals)
     q90 = _conformal_quantile(abs_errors, 0.90)
     if drift:
         # Adaptive conformal tail: use max of full-window and recent-half finite-sample quantile under drift
         recent = abs_errors[len(abs_errors) // 2 :]
         q90 = max(q90, _conformal_quantile(recent, 0.90))
-    # Strict causal sequential conformal coverage over the second half of rolling origins:
-    # each test origin is scored against the finite-sample conformal radius of strictly earlier residuals!
+    # Strict causal sequential conformal coverage & proper Winkler 90% interval score (alpha=0.10)
     half = max(6, len(abs_errors) // 2)
     covered = 0
     evaluated = 0
+    widths: list[float] = []
+    winklers: list[float] = []
+    alpha = 0.10
     for idx in range(half, len(abs_errors)):
         prior_res = residuals[:idx]
         prior_abs = abs_errors[:idx]
         rad = _conformal_quantile(prior_abs, 0.90)
         if _detect_concept_drift(prior_res):
             rad = max(rad, _conformal_quantile(prior_abs[len(prior_abs) // 2 :], 0.90))
-        if abs_errors[idx] <= rad:
+        width = 2.0 * rad
+        widths.append(width)
+        ae = abs_errors[idx]
+        penalty = (2.0 / alpha) * max(0.0, ae - rad)
+        winklers.append(width + penalty)
+        if ae <= rad:
             covered += 1
         evaluated += 1
     cov90 = covered / max(1, evaluated)
@@ -156,6 +167,8 @@ def _rolling_origin_backtest(
         "rmse": math.sqrt(sum(sq_errors) / len(sq_errors)),
         "q90_radius": q90,
         "coverage_90": round(cov90, 4),
+        "mean_width_90": round(sum(widths) / max(1, len(widths)), 6),
+        "winkler_score_90": round(sum(winklers) / max(1, len(winklers)), 6),
         "drift": drift,
     }
 
@@ -226,6 +239,17 @@ def forecast_series(
             "estimate": round(est, 6),
             "lower_90": round(lo, 6),
             "upper_90": round(hi, 6),
+            "interval_width_90": round(hi - lo, 6),
+            "mean_backtest_width_90": bt["mean_width_90"],
+            "persistence_mean_width_90": bt_pers["mean_width_90"],
+            "width_ratio_vs_persistence": round(
+                bt["mean_width_90"] / max(bt_pers["mean_width_90"], 1e-9), 4
+            ) if bt_pers["mean_width_90"] > 0 else 1.0,
+            "winkler_score_90": bt["winkler_score_90"],
+            "persistence_winkler_score_90": bt_pers["winkler_score_90"],
+            "winkler_improvement_vs_persistence": round(
+                (bt_pers["winkler_score_90"] - bt["winkler_score_90"]) / max(bt_pers["winkler_score_90"], 1e-9), 4
+            ) if bt_pers["winkler_score_90"] > 0 else 0.0,
             "backtest_mae": round(bt["mae"], 6),
             "backtest_rmse": round(bt["rmse"], 6),
             "persistence_mae": round(bt_pers["mae"], 6),
@@ -233,6 +257,7 @@ def forecast_series(
                 (bt_pers["mae"] - bt["mae"]) / max(bt_pers["mae"], 1e-9), 4
             ) if bt_pers["mae"] > 0 else 0.0,
             "empirical_coverage_90": bt["coverage_90"],
+            "persistence_coverage_90": bt_pers["coverage_90"],
             "concept_drift": bt["drift"],
         }
 

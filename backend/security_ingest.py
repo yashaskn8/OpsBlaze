@@ -555,32 +555,61 @@ async def read_events_from_checkpoint(
     until: datetime | None = None,
     limit: int = 5000,
     max_span: timedelta = timedelta(days=1),
+    safe_lag_ms: int = 0,
 ) -> tuple[list[AnySecurityEvent], dict | None]:
-    """Bounded checkpoint replay strictly after the committed (observed, source, event_id) cursor."""
-    if not 1 <= limit <= 10000 or not timedelta(0) < max_span <= timedelta(days=7):
+    """Bounded checkpoint replay strictly ordered by monotonic ingestion sequence (seq).
+
+    Ordering by ingestion-assigned ``seq`` guarantees zero skipped events even when
+    events arrive out-of-order, late, or within the same timestamp second across sources.
+    When ``safe_lag_ms > 0`` during concurrent multi-writer streaming, rows newer than
+    ``clock_timestamp() - safe_lag_ms`` are deferred to the next poll so in-flight
+    transactions with lower sequence numbers commit before advancing the watermark.
+    """
+    if not 1 <= limit <= 10000 or not timedelta(0) < max_span <= timedelta(days=7) or safe_lag_ms < 0:
         raise ValueError("invalid replay bounds")
     async with asyncio.timeout(12), conn.transaction(readonly=True, isolation="repeatable_read"):
         keys = await _load_reader_keys(conn, tenant)
         now = until or await conn.fetchval("SELECT clock_timestamp()")
+        received_cutoff = (
+            await conn.fetchval("SELECT clock_timestamp()") - timedelta(milliseconds=safe_lag_ms)
+            if safe_lag_ms > 0
+            else None
+        )
         cp = await conn.fetchrow(
-            "SELECT last_observed, last_source, last_event_id, events_processed "
+            "SELECT last_observed, last_source, last_event_id, last_seq, events_processed "
             "FROM titan_ingest.checkpoint WHERE tenant=$1 AND consumer=$2",
             tenant, consumer,
         )
+        last_seq = int(cp["last_seq"]) if cp is not None else 0
         if cp is None:
             since = now - max_span
-            rows = await conn.fetch("""
-                SELECT source,event_id,observed,received,payload,signature FROM titan_ingest.event
-                WHERE tenant=$1 AND observed >= $2 AND observed < $3 AND source=ANY($4::text[])
-                ORDER BY observed,source,event_id LIMIT $5
-            """, tenant, since, now, list(keys), limit + 1)
+            if received_cutoff is not None:
+                rows = await conn.fetch("""
+                    SELECT seq,source,event_id,observed,received,payload,signature FROM titan_ingest.event
+                    WHERE tenant=$1 AND observed >= $2 AND observed < $3
+                      AND received <= $4 AND source=ANY($5::text[])
+                    ORDER BY seq ASC LIMIT $6
+                """, tenant, since, now, received_cutoff, list(keys), limit + 1)
+            else:
+                rows = await conn.fetch("""
+                    SELECT seq,source,event_id,observed,received,payload,signature FROM titan_ingest.event
+                    WHERE tenant=$1 AND observed >= $2 AND observed < $3 AND source=ANY($4::text[])
+                    ORDER BY seq ASC LIMIT $5
+                """, tenant, since, now, list(keys), limit + 1)
         else:
-            rows = await conn.fetch("""
-                SELECT source,event_id,observed,received,payload,signature FROM titan_ingest.event
-                WHERE tenant=$1 AND observed < $2 AND source=ANY($3::text[])
-                  AND (observed, source, event_id) > ($4, $5, $6)
-                ORDER BY observed,source,event_id LIMIT $7
-            """, tenant, now, list(keys), cp["last_observed"], cp["last_source"], cp["last_event_id"], limit + 1)
+            if received_cutoff is not None:
+                rows = await conn.fetch("""
+                    SELECT seq,source,event_id,observed,received,payload,signature FROM titan_ingest.event
+                    WHERE tenant=$1 AND seq > $2 AND observed < $3
+                      AND received <= $4 AND source=ANY($5::text[])
+                    ORDER BY seq ASC LIMIT $6
+                """, tenant, last_seq, now, received_cutoff, list(keys), limit + 1)
+            else:
+                rows = await conn.fetch("""
+                    SELECT seq,source,event_id,observed,received,payload,signature FROM titan_ingest.event
+                    WHERE tenant=$1 AND seq > $2 AND observed < $3 AND source=ANY($4::text[])
+                    ORDER BY seq ASC LIMIT $5
+                """, tenant, last_seq, now, list(keys), limit + 1)
     has_more = len(rows) > limit
     page = rows[:limit]
     events = await asyncio.to_thread(_verify_rows, page, keys)
@@ -590,10 +619,12 @@ async def read_events_from_checkpoint(
     cursor = {
         "tenant": tenant,
         "consumer": consumer,
+        "last_seq": int(last["seq"]),
         "last_observed": last["observed"],
         "last_source": last["source"],
         "last_event_id": last["event_id"],
         "last_received": last["received"],
+        "first_received": page[0]["received"],
         "watermark": now,
         "batch_count": len(page),
         "has_more": has_more,
@@ -609,32 +640,54 @@ async def commit_checkpoint(conn, tenant: str, consumer: str, cursor: dict) -> d
         row = await conn.fetchrow("""
             INSERT INTO titan_ingest.checkpoint
                 (tenant,consumer,last_observed,last_source,last_event_id,
-                 last_received,watermark,events_processed,updated_at)
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,clock_timestamp())
+                 last_received,last_seq,watermark,events_processed,updated_at)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,clock_timestamp())
             ON CONFLICT (tenant,consumer) DO UPDATE SET
                 last_observed = EXCLUDED.last_observed,
                 last_source = EXCLUDED.last_source,
                 last_event_id = EXCLUDED.last_event_id,
                 last_received = EXCLUDED.last_received,
+                last_seq = EXCLUDED.last_seq,
                 watermark = GREATEST(titan_ingest.checkpoint.watermark, EXCLUDED.watermark),
                 events_processed = titan_ingest.checkpoint.events_processed + EXCLUDED.events_processed,
                 updated_at = clock_timestamp()
-            WHERE (EXCLUDED.last_observed, EXCLUDED.last_source, EXCLUDED.last_event_id)
-                  >= (titan_ingest.checkpoint.last_observed, titan_ingest.checkpoint.last_source, titan_ingest.checkpoint.last_event_id)
-            RETURNING last_observed, last_source, last_event_id, events_processed, watermark
+            WHERE EXCLUDED.last_seq >= titan_ingest.checkpoint.last_seq
+            RETURNING last_observed, last_source, last_event_id, last_seq, events_processed, watermark
         """, tenant, consumer, cursor["last_observed"], cursor["last_source"],
-            cursor["last_event_id"], cursor["last_received"], cursor["watermark"], cursor["batch_count"])
+            cursor["last_event_id"], cursor["last_received"], int(cursor.get("last_seq", 0)),
+            cursor["watermark"], cursor["batch_count"])
         if row is None:
             raise ValueError("non-monotonic checkpoint regression rejected")
         return {
             "tenant": tenant,
             "consumer": consumer,
+            "last_seq": int(row["last_seq"]),
             "last_observed": row["last_observed"].isoformat(),
             "last_source": row["last_source"],
             "last_event_id": row["last_event_id"],
             "events_processed": int(row["events_processed"]),
             "watermark": row["watermark"].isoformat(),
         }
+
+
+async def checkpoint_backlog(conn, tenant: str, consumer: str) -> dict:
+    """Measure exact uncheckpointed backlog count and oldest pending event age."""
+    row = await conn.fetchrow("""
+        WITH cp AS (
+            SELECT COALESCE((
+                SELECT last_seq FROM titan_ingest.checkpoint WHERE tenant=$1 AND consumer=$2
+            ), 0) AS last_seq
+        )
+        SELECT
+            count(*) AS pending_events,
+            EXTRACT(EPOCH FROM (clock_timestamp() - min(e.received))) * 1000.0 AS oldest_pending_age_ms
+        FROM titan_ingest.event e, cp
+        WHERE e.tenant=$1 AND e.seq > cp.last_seq
+    """, tenant, consumer)
+    return {
+        "pending_events": int(row["pending_events"] or 0),
+        "oldest_pending_age_ms": round(max(0.0, float(row["oldest_pending_age_ms"] or 0.0)), 3),
+    }
 
 
 async def read_late_events(conn, tenant: str, *, received_since: datetime, received_until: datetime, limit: int = 5000):

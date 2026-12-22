@@ -89,6 +89,7 @@ async def _seed_primary(host: str, port: int, key_active: Ed25519PrivateKey, key
         GRANT USAGE ON SCHEMA titan_ingest TO exporter,analyst,outsider;
         GRANT SELECT ON ALL TABLES IN SCHEMA titan_ingest TO exporter,analyst,outsider;
         GRANT INSERT ON titan_ingest.event,titan_ingest.batch,titan_ingest.source_health TO exporter;
+        GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA titan_ingest TO exporter;
         GRANT UPDATE ON titan_ingest.source_health TO exporter;
         GRANT INSERT, UPDATE ON titan_ingest.checkpoint TO analyst;
     """)
@@ -208,6 +209,7 @@ def main() -> None:
                 GRANT USAGE ON SCHEMA titan_ingest TO exporter,analyst,outsider;
                 GRANT SELECT ON ALL TABLES IN SCHEMA titan_ingest TO exporter,analyst,outsider;
                 GRANT INSERT ON titan_ingest.event,titan_ingest.batch,titan_ingest.source_health TO exporter;
+                GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA titan_ingest TO exporter;
                 GRANT UPDATE ON titan_ingest.source_health TO exporter;
                 GRANT INSERT, UPDATE ON titan_ingest.checkpoint TO analyst;
             """
