@@ -243,7 +243,7 @@ def test_prometheus_reload_log_and_strict_adjudication(tmp_path: Path) -> None:
     assert adjudicate_prometheus_scenario({"expected_class": "config_change"}, cfg_an, fresh_ok)["passed"] is True
     assert adjudicate_prometheus_scenario(
         {"expected_class": "operational_failure", "expected_root": "prom-app-target"},
-        {**empty, "category_counts": {"operational_failure": 1}, "rca": {"ranked": [{"asset": "prom-app-target"}]}},
+        {**empty, "category_counts": {"operational_failure": 1}, "rca": {"ranked": [{"service": "prom-app-target"}]}},
         fresh_ok,
     )["passed"] is True
 

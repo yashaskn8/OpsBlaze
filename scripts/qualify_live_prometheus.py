@@ -211,7 +211,7 @@ def adjudicate_prometheus_scenario(
     reports = analysis.get("reports") or []
     all_signals = {sig for r in reports for sig in (r.get("signals") or [])}
     rca = analysis.get("rca") or {}
-    ranked = [item["asset"] for item in (rca.get("ranked") or [])]
+    ranked = [item.get("service") or item.get("asset") for item in (rca.get("ranked") or [])]
     incidents = (analysis.get("incident_correlation") or {}).get("incidents") or []
     exp_cls = spec["expected_class"]
     exp_root = spec.get("expected_root")
@@ -385,7 +385,8 @@ async def run_prometheus_qualification() -> dict[str, Any]:
                 receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="prom-logs", events=levs, private_key=src_keys["prom-logs"], metrics=metrics))
         m_evs, n_evs, _ = collect_host_and_network_observations(
             tenant=tenant, metric_source="prom-api", net_source="prom-net", state=state,
-            ports={19090, app_port, aux_port}, peer_asset="prom-app-target", now=now,
+            ports={19090, app_port, aux_port}, peer_asset="prom-app-target",
+            metric_asset="prometheus-server", net_asset="prometheus-server", now=now,
         )
         if "prom-api" not in drop and m_evs:
             receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="prom-api", events=m_evs, private_key=src_keys["prom-api"], metrics=metrics))
