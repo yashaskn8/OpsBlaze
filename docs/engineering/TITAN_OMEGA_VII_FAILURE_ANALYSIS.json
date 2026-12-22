@@ -1,0 +1,86 @@
+{
+  "schema_version": "titan-omega-vii-failure-analysis/v1",
+  "generated_at": "2026-12-22T11:36:24.752881+00:00",
+  "campaign": "TITAN OMEGA VII",
+  "total_defects_discovered_and_resolved": 5,
+  "unresolved_software_defects": 0,
+  "external_production_blockers_preserved": true,
+  "defects": [
+    {
+      "id": "OMEGA7-F01",
+      "severity": "P1",
+      "discovered_during": "App 1/5 \u2014 Gitea v28.5.0 initial_baseline (run 51038244422 on 21fef7c, 14/30)",
+      "preserved_failure_artifact": "docs/engineering/TITAN_LIVE_GITEA_BASELINE_INITIAL.json",
+      "component": "backend/live_collector.py::collect_host_and_network_observations",
+      "symptom": "All 14 normal scenarios and both collector-gap recovery scenarios failed freshness checks because source 'gitea-host' permanently reported MISSING.",
+      "root_cause": "collect_host_and_network_observations updated state.last_success_by_source[net_source] = ts.isoformat() but omitted state.last_success_by_source[metric_source] = ts.isoformat(). Previous Airflow/Prometheus harnesses hid this because they shared metric_source with the API collector source.",
+      "general_fix": "Update state.last_success_by_source[metric_source] = ts.isoformat() alongside net_source when metric observations succeed.",
+      "fix_commit": "22b55d222d3bcd6e22ffe9c4904fbf4b7c25a3e0",
+      "regression_test": "tests/test_live_collector.py::test_host_and_network_collector_updates_both_metric_and_net_freshness",
+      "verification_outcome": "Gitea jumped immediately from 14/30 (46.67%) to 29/30 (96.67%) in Retry-1 (run 51039189767).",
+      "status": "RESOLVED_AND_VERIFIED"
+    },
+    {
+      "id": "OMEGA7-F02",
+      "severity": "P1",
+      "discovered_during": "App 1/5 \u2014 Gitea v28.5.0 Retry-1 (run 51039189767 on 22b55d2, 29/30)",
+      "preserved_failure_artifact": "docs/engineering/TITAN_LIVE_GITEA_RETRY1_29_OF_30.json",
+      "component": "backend/live_collector.py::CollectorState + all live poll collectors",
+      "symptom": "GT28_webhook_second_http500 missed a real HTTP 500 failure (events_analyzed=1 instead of 5) whenever two consecutive polls occurred within the same 1-second UTC tick.",
+      "root_cause": "Live collectors normalized timestamps to whole seconds (microsecond=0) and built deterministic event IDs without a per-poll sequence counter, causing state.seen_event_ids to silently drop genuine distinct sub-second observations while preserving log-tail byte-offset dedup.",
+      "general_fix": "Added persisted monotonic poll_seq + next_poll_seq() to CollectorState and included pseq in live poll event IDs across PostgreSQL, host/network, Gitea, Grafana, Keycloak, OpenSearch, and Dapr collectors without weakening log-tail offset deduplication or PG16 duplicate-batch idempotency.",
+      "fix_commit": "5982a95",
+      "regression_test": "tests/test_live_collector.py::test_subsecond_consecutive_polls_never_drop_observations",
+      "verification_outcome": "Gitea Retry-2 (run 51040089746 on 5982a95) achieved 30/30 (100.0%).",
+      "status": "RESOLVED_AND_VERIFIED"
+    },
+    {
+      "id": "OMEGA7-F03",
+      "severity": "P1",
+      "discovered_during": "App 2/5 \u2014 Grafana OSS v13.4.0 initial_baseline (run 51040478168 on a951e99, 28/30) and Retry-1 (run 51041135207 on afa4fcc, 28/30)",
+      "preserved_failure_artifacts": [
+        "docs/engineering/TITAN_LIVE_GRAFANA_BASELINE_INITIAL.json",
+        "docs/engineering/TITAN_LIVE_GRAFANA_RETRY1_28_OF_30.json"
+      ],
+      "component": "backend/live_collector.py::collect_grafana_observations & collect_dapr_observations",
+      "symptom": "GF13_grafana_postgres_maintenance_stop and GF24_second_postgres_outage ranked healthy 'grafana-aux-ds' above failing 'grafana-postgres' (Top-1 miss, Top-3 hit).",
+      "root_cause": "Two coupled real-world behaviors: (a) Grafana v13.4.0 unauthenticated GET /api/health returned cached database='ok' after PostgreSQL stopped; (b) the collector then probed proxied /api/datasources/uid/{uid}/health through the broken Grafana server, receiving HTTP 500s caused by Grafana's own dead DB and falsely blaming both healthy datasources. The same proxy-attribution pattern also applied to Dapr state_probe when the hosting sidecar was down.",
+      "general_fix": "Added lightweight read-only authenticated DB-backed GET /api/org liveness check in collect_grafana_observations (verified via Context7 /grafana/grafana docs), marked grafana-server degraded alongside grafana-postgres when DB fails, and guarded proxied downstream probes in both Grafana and Dapr collectors so a broken control plane/sidecar never blames healthy downstream dependencies.",
+      "fix_commits": [
+        "afa4fcc",
+        "509ce9e"
+      ],
+      "regression_test": "tests/test_live_collector.py::test_proxy_collectors_skip_downstream_blame_when_control_plane_db_unhealthy",
+      "verification_outcome": "Grafana Retry-2 (run 51041740593 on 509ce9e) achieved 30/30 (100.0%) and lifted Grafana RCA Top-1 from 0.7778 to 1.0000.",
+      "status": "RESOLVED_AND_VERIFIED"
+    },
+    {
+      "id": "OMEGA7-F04",
+      "severity": "P1",
+      "discovered_during": "App 5/5 \u2014 Dapr v1.18.12 initial_baseline (run 51043185617 on f9471f4, 0/30 crash)",
+      "preserved_failure_reference": "GitHub Actions run 51043185617 (commit f9471f4)",
+      "component": "backend/live_collector.py::collect_dapr_observations",
+      "symptom": "Pydantic ValidationError on first service-invocation probe: 'Value error, action outside source scope' for kind='trace', action='span'.",
+      "root_cause": "SecurityEventV2 ACTIONS_V2['trace'] strictly permits {'request', 'dependency_timeout'}, whereas collect_dapr_observations emitted action='span'.",
+      "general_fix": "Emit action='request' (and action='dependency_timeout' on httpx.TimeoutException) for Dapr invocation traces.",
+      "fix_commit": "f6e898b",
+      "regression_test": "tests/test_live_collector.py::test_dapr_collector_emits_schema_valid_trace_and_skips_state_probe_when_sidecar_down",
+      "verification_outcome": "Dapr Retry-1 (run 51043686345 on f6e898b) achieved 30/30 (100.0%) and 1.0000 RCA Top-1 (vs 0.7500 metrics-only and 0.8750 fixed-rule).",
+      "status": "RESOLVED_AND_VERIFIED"
+    },
+    {
+      "id": "OMEGA7-F05",
+      "severity": "P1",
+      "discovered_during": "Regression verification \u2014 Live Prometheus v2.55.1 (run 51043970362 on 02ba43a, 19/20, failed_abstention=1)",
+      "preserved_failure_reference": "GitHub Actions run 51043970362 (commit 02ba43a)",
+      "component": "scripts/qualify_live_prometheus.py & scripts/qualify_live_airflow.py",
+      "symptom": "Prometheus missing-telemetry abstention scenario saw only 1 missing source instead of >=2 after OMEGA7-F01 fixed metric_source freshness tracking.",
+      "root_cause": "Both legacy harnesses invoked collect_host_and_network_observations(..., metric_source='prom-api'/'af-api', net_source='prom-net'/'af-net') unconditionally during drop_sources scenarios and only cleared net_source freshness afterward; OMEGA7-F01 exposed this latent omission.",
+      "general_fix": "Clear dropped metric_source ('prom-api' / 'af-api') freshness alongside net_source when excluded by drop_sources.",
+      "fix_commit": "9a6d198",
+      "regression_test": "Live Prometheus regression run 51045579353 (20/20) + Live Airflow regression run 51045585921 (101/101) on exact commit 9a6d198.",
+      "verification_outcome": "Restored Prometheus to 20/20 (100.0%) and Airflow to 101/101 (100.0%) with zero regressions.",
+      "status": "RESOLVED_AND_VERIFIED"
+    }
+  ]
+}

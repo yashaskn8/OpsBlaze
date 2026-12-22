@@ -1,0 +1,237 @@
+{
+  "schema_version": "titan-omega-vii-baseline-comparison/v1",
+  "generated_at": "2026-12-22T11:28:17.952780+00:00",
+  "scope": "Five unfamiliar real-world OSS applications (150 live scenarios, zero Docker, native PG16)",
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "pooled_summary": {
+    "detection": {
+      "opsblaze_tp": 62,
+      "opsblaze_fp": 0,
+      "opsblaze_tn": 68,
+      "opsblaze_fn": 0,
+      "opsblaze_binary_f1": 1.0,
+      "simple_threshold_tp": 52,
+      "simple_threshold_fp": 0,
+      "simple_threshold_tn": 68,
+      "simple_threshold_fn": 10,
+      "simple_threshold_binary_f1": 0.9123,
+      "pooled_f1_lift_vs_simple_threshold": 0.0877
+    },
+    "root_cause_analysis": {
+      "total_fault_cases": 42,
+      "opsblaze_topology_top1_hits": 42,
+      "opsblaze_topology_top1": 1.0,
+      "metrics_only_incumbent_top1_hits": 34,
+      "metrics_only_incumbent_top1": 0.8095,
+      "fixed_rule_top1_hits": 41,
+      "fixed_rule_top1": 0.9762,
+      "pooled_lift_vs_metrics_only": 0.1905,
+      "pooled_lift_vs_fixed_rule": 0.0238
+    },
+    "forecasting": {
+      "streams_evaluated": 10,
+      "streams_beating_or_matching_persistence_h1": 10,
+      "mean_empirical_coverage_90": 0.9515,
+      "persistence_mean_coverage_90": 0.9515,
+      "honest_note": "On low-variance short live latency streams (29-64 points), OpsBlaze automatically preserves persistence fallback whenever Holt-damped does not reduce h=1 MAE on rolling-origin backtesting, preventing negative transfer."
+    }
+  },
+  "per_application": {
+    "gitea": {
+      "ci_run_id": 51040089746,
+      "verified_commit": "5982a95",
+      "artifact": "docs/engineering/TITAN_LIVE_GITEA_QUALIFICATION.json",
+      "detection": {
+        "opsblaze_macro_f1": 1.0,
+        "opsblaze_fpr": 0.0,
+        "simple_threshold_binary_f1": 0.9091,
+        "simple_threshold_recall": 0.8333,
+        "simple_threshold_fn": 2,
+        "opsblaze_f1_lift_vs_simple_threshold": 0.0909
+      },
+      "root_cause_analysis": {
+        "cases": 8,
+        "opsblaze_topology_top1": 1.0,
+        "metrics_only_incumbent_top1": 0.875,
+        "fixed_rule_top1": 1.0,
+        "opsblaze_lift_vs_metrics_only": 0.125,
+        "opsblaze_lift_vs_fixed_rule": 0.0
+      },
+      "forecasting_vs_persistence": {
+        "gitea_api_latency_ms": {
+          "selected_method": "persistence",
+          "observed_points": 64,
+          "h5s_mae": 1.689375,
+          "h5s_persistence_mae": 1.689375,
+          "h5s_coverage_90": 0.875,
+          "h5s_winkler_90": 25.295
+        },
+        "gitea_pg_latency_ms": {
+          "selected_method": "persistence",
+          "observed_points": 29,
+          "h5s_mae": 0.192308,
+          "h5s_persistence_mae": 0.192308,
+          "h5s_coverage_90": 1.0,
+          "h5s_winkler_90": 1.2
+        }
+      }
+    },
+    "grafana": {
+      "ci_run_id": 51041740593,
+      "verified_commit": "509ce9e",
+      "artifact": "docs/engineering/TITAN_LIVE_GRAFANA_QUALIFICATION.json",
+      "detection": {
+        "opsblaze_macro_f1": 1.0,
+        "opsblaze_fpr": 0.0,
+        "simple_threshold_binary_f1": 0.9167,
+        "simple_threshold_recall": 0.8462,
+        "simple_threshold_fn": 2,
+        "opsblaze_f1_lift_vs_simple_threshold": 0.0833
+      },
+      "root_cause_analysis": {
+        "cases": 9,
+        "opsblaze_topology_top1": 1.0,
+        "metrics_only_incumbent_top1": 0.8889,
+        "fixed_rule_top1": 1.0,
+        "opsblaze_lift_vs_metrics_only": 0.1111,
+        "opsblaze_lift_vs_fixed_rule": 0.0
+      },
+      "forecasting_vs_persistence": {
+        "grafana_api_latency_ms": {
+          "selected_method": "persistence",
+          "observed_points": 64,
+          "h5s_mae": 1.260208,
+          "h5s_persistence_mae": 1.260208,
+          "h5s_coverage_90": 0.875,
+          "h5s_winkler_90": 20.13
+        },
+        "grafana_pg_latency_ms": {
+          "selected_method": "holt_damped",
+          "observed_points": 29,
+          "h5s_mae": 0.364934,
+          "h5s_persistence_mae": 0.383077,
+          "h5s_coverage_90": 1.0,
+          "h5s_winkler_90": 3.685144
+        }
+      }
+    },
+    "keycloak": {
+      "ci_run_id": 51042118669,
+      "verified_commit": "42c2983",
+      "artifact": "docs/engineering/TITAN_LIVE_KEYCLOAK_QUALIFICATION.json",
+      "detection": {
+        "opsblaze_macro_f1": 1.0,
+        "opsblaze_fpr": 0.0,
+        "simple_threshold_binary_f1": 0.9091,
+        "simple_threshold_recall": 0.8333,
+        "simple_threshold_fn": 2,
+        "opsblaze_f1_lift_vs_simple_threshold": 0.0909
+      },
+      "root_cause_analysis": {
+        "cases": 8,
+        "opsblaze_topology_top1": 1.0,
+        "metrics_only_incumbent_top1": 0.875,
+        "fixed_rule_top1": 1.0,
+        "opsblaze_lift_vs_metrics_only": 0.125,
+        "opsblaze_lift_vs_fixed_rule": 0.0
+      },
+      "forecasting_vs_persistence": {
+        "keycloak_oidc_latency_ms": {
+          "selected_method": "persistence",
+          "observed_points": 64,
+          "h5s_mae": 1.109583,
+          "h5s_persistence_mae": 1.109583,
+          "h5s_coverage_90": 0.9167,
+          "h5s_winkler_90": 5.480833
+        },
+        "keycloak_pg_latency_ms": {
+          "selected_method": "persistence",
+          "observed_points": 29,
+          "h5s_mae": 0.896154,
+          "h5s_persistence_mae": 0.896154,
+          "h5s_coverage_90": 1.0,
+          "h5s_winkler_90": 9.96
+        }
+      }
+    },
+    "opensearch": {
+      "ci_run_id": 51042700576,
+      "verified_commit": "ce16029",
+      "artifact": "docs/engineering/TITAN_LIVE_OPENSEARCH_QUALIFICATION.json",
+      "detection": {
+        "opsblaze_macro_f1": 1.0,
+        "opsblaze_fpr": 0.0,
+        "simple_threshold_binary_f1": 0.9167,
+        "simple_threshold_recall": 0.8462,
+        "simple_threshold_fn": 2,
+        "opsblaze_f1_lift_vs_simple_threshold": 0.0833
+      },
+      "root_cause_analysis": {
+        "cases": 9,
+        "opsblaze_topology_top1": 1.0,
+        "metrics_only_incumbent_top1": 0.6667,
+        "fixed_rule_top1": 1.0,
+        "opsblaze_lift_vs_metrics_only": 0.3333,
+        "opsblaze_lift_vs_fixed_rule": 0.0
+      },
+      "forecasting_vs_persistence": {
+        "opensearch_api_latency_ms": {
+          "selected_method": "persistence",
+          "observed_points": 64,
+          "h5s_mae": 2.441458,
+          "h5s_persistence_mae": 2.441458,
+          "h5s_coverage_90": 0.9583,
+          "h5s_winkler_90": 42.339667
+        },
+        "opensearch_jvm_heap_pct": {
+          "selected_method": "persistence",
+          "observed_points": 28,
+          "h5s_mae": 4.416667,
+          "h5s_persistence_mae": 4.416667,
+          "h5s_coverage_90": 1.0,
+          "h5s_winkler_90": 56.0
+        }
+      }
+    },
+    "dapr": {
+      "ci_run_id": 51043686345,
+      "verified_commit": "f6e898b",
+      "artifact": "docs/engineering/TITAN_LIVE_DAPR_QUALIFICATION.json",
+      "detection": {
+        "opsblaze_macro_f1": 1.0,
+        "opsblaze_fpr": 0.0,
+        "simple_threshold_binary_f1": 0.9091,
+        "simple_threshold_recall": 0.8333,
+        "simple_threshold_fn": 2,
+        "opsblaze_f1_lift_vs_simple_threshold": 0.0909
+      },
+      "root_cause_analysis": {
+        "cases": 8,
+        "opsblaze_topology_top1": 1.0,
+        "metrics_only_incumbent_top1": 0.75,
+        "fixed_rule_top1": 0.875,
+        "opsblaze_lift_vs_metrics_only": 0.25,
+        "opsblaze_lift_vs_fixed_rule": 0.125
+      },
+      "forecasting_vs_persistence": {
+        "dapr_invoke_latency_ms": {
+          "selected_method": "persistence",
+          "observed_points": 64,
+          "h5s_mae": 125.222083,
+          "h5s_persistence_mae": 125.222083,
+          "h5s_coverage_90": 0.9583,
+          "h5s_winkler_90": 501.116167
+        },
+        "dapr_pg_latency_ms": {
+          "selected_method": "persistence",
+          "observed_points": 29,
+          "h5s_mae": 0.184615,
+          "h5s_persistence_mae": 0.184615,
+          "h5s_coverage_90": 0.7143,
+          "h5s_winkler_90": 1.28
+        }
+      }
+    }
+  }
+}
