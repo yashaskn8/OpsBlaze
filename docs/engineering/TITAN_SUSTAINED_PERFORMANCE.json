@@ -1,107 +1,71 @@
 {
-  "schema_version": "titan-sustained-performance/v2",
+  "schema_version": "titan-sustained-performance/v3",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10",
     "cpu_count": 16,
-    "database": "Native PostgreSQL 16 (disposable local cluster, asyncpg pool max_size=6)",
-    "warmup_events_excluded": 400
+    "database": "Native PostgreSQL 16 (disposable local cluster, writer pool=8, reader pool=6)",
+    "warmup_events_excluded": 400,
+    "target_eps": 1000,
+    "target_steady_seconds": 300
   },
-  "storage": {
-    "total_events_stored": 14700,
-    "pg_bytes_before": 8608791,
-    "pg_bytes_after": 21470231,
-    "pg_growth_mb": 12.266,
-    "bytes_per_event_with_indexes": 874.9
-  },
-  "python_peak_traced_ram_mb": 5.68,
-  "workloads": {
-    "sustained_100_eps_3s": {
-      "target_eps": 100,
-      "measurement_window_s": 3.001,
-      "achieved_eps": 100.0,
-      "total_accepted": 300,
-      "silently_dropped_events": 0,
-      "duplicates_sent": 50,
-      "duplicates_safely_replayed": 50,
-      "per_tenant_accepted": {
-        "t-alpha": 75,
-        "t-beta": 75,
-        "t-gamma": 75,
-        "t-delta": 75
-      },
-      "batch_latency_ms": {
-        "p50": 12.911,
-        "p95": 18.365,
-        "p99": 18.365
-      },
-      "cpu_seconds": 0.25,
-      "concurrent_analytics_cycles": 1,
-      "analytics_events_checkpointed": 100,
-      "analytics_cycle_p50_ms": 69.023,
-      "checkpoint_recovery_verified": true,
-      "active_pg_connections": 6
+  "end_to_end_accounting": {
+    "events_received": 300000,
+    "events_acknowledged": 300000,
+    "events_persisted": 300000,
+    "events_eligible_for_analysis": 300000,
+    "events_analyzed": 300000,
+    "events_checkpointed": 300000,
+    "silently_dropped_events": 0,
+    "skipped_downstream_events": 0,
+    "duplicates_sent": 15000,
+    "duplicates_safely_replayed": 15000,
+    "per_tenant_ingested": {
+      "t-alpha": 75000,
+      "t-beta": 75000,
+      "t-gamma": 75000,
+      "t-delta": 75000
     },
-    "sustained_1000_eps_10s_steady_state": {
-      "target_eps": 1000,
-      "measurement_window_s": 10.044,
-      "achieved_eps": 995.6,
-      "total_accepted": 10000,
-      "silently_dropped_events": 0,
-      "duplicates_sent": 1000,
-      "duplicates_safely_replayed": 1000,
-      "per_tenant_accepted": {
-        "t-alpha": 2500,
-        "t-beta": 2500,
-        "t-gamma": 2500,
-        "t-delta": 2500
-      },
-      "batch_latency_ms": {
-        "p50": 51.243,
-        "p95": 88.226,
-        "p99": 170.719
-      },
-      "cpu_seconds": 5.578,
-      "concurrent_analytics_cycles": 1,
-      "analytics_events_checkpointed": 175,
-      "analytics_cycle_p50_ms": 188.61,
-      "checkpoint_recovery_verified": true,
-      "active_pg_connections": 6
+    "per_tenant_checkpointed": {
+      "t-alpha": 75000,
+      "t-beta": 75000,
+      "t-gamma": 75000,
+      "t-delta": 75000
     },
-    "peak_burst_4000_events": {
-      "target_eps": "unpaced_concurrent",
-      "measurement_window_s": 1.726,
-      "achieved_eps": 2317.6,
-      "total_accepted": 4000,
-      "batch_latency_ms": {
-        "p50": 477.298,
-        "p95": 578.062,
-        "p99": 578.062
-      }
-    }
+    "zero_loss_invariant_passed": true
   },
-  "cprofile_top10_cumulative": [
-    "         1872836 function calls (1848424 primitive calls) in 15.184 seconds",
-    "",
-    "   Ordered by: cumulative time",
-    "   List reduced from 516 to 10 due to restriction <10>",
-    "",
-    "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
-    "4280/4278    0.164    0.000   18.845    0.004 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\base_events.py:1922(_run_once)",
-    "7775/7774    0.026    0.000    9.184    0.001 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\events.py:86(_run)",
-    "7775/7774    0.023    0.000    8.998    0.001 {method 'run' of '_contextvars.Context' objects}",
-    "4279/4278    0.043    0.000    8.871    0.002 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\windows_events.py:443(select)",
-    "4279/4278    0.083    0.000    7.853    0.002 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\windows_events.py:761(_poll)",
-    "     7491    4.715    0.001    4.715    0.001 {built-in method _overlapped.GetQueuedCompletionStatus}",
-    "15177/10638    0.269    0.000    3.754    0.000 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:189(verify)",
-    "      120    0.535    0.004    3.227    0.027 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\scripts\\run_titan_sustained_benchmark.py:109(make_signed_batch)",
-    "  132/109    0.397    0.003    3.192    0.029 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:214(decode)",
-    "    29175    0.382    0.000    3.163    0.000 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:164(canonical)",
-    "",
-    ""
-  ],
+  "throughput_and_latency": {
+    "ingest_window_s": 300.011,
+    "achieved_ingest_eps": 1000.0,
+    "end_to_end_window_s": 300.72,
+    "achieved_end_to_end_eps": 997.6,
+    "backlog_drain_seconds": 0.709,
+    "ingest_batch_latency_ms": {
+      "p50": 236.303,
+      "p95": 1095.136,
+      "p99": 1486.646
+    },
+    "end_to_end_processing_latency_ms": {
+      "p50": 413.774,
+      "p95": 3543.219,
+      "p99": 8091.413
+    },
+    "analytics_cycles": 1298,
+    "queue_backlog_max": 8000,
+    "queue_backlog_after_drain": 0,
+    "oldest_pending_age_ms_max": 11512.73
+  },
+  "resources": {
+    "cpu_seconds": 353.891,
+    "python_peak_traced_ram_mb": 22.73,
+    "active_pg_connections": 13,
+    "total_events_stored_incl_warmup": 300400,
+    "pg_bytes_before": 8641559,
+    "pg_bytes_after": 244530199,
+    "pg_growth_mb": 224.961,
+    "bytes_per_event_with_indexes": 785.2
+  },
   "limitations": [
-    "Single-node local disposable PostgreSQL 16 measurement; does not certify multi-host horizontal scalability (G3 remains BLOCKED).",
-    "Pre-signed batches isolate server Ed25519 verification, PostgreSQL persistence, and concurrent checkpointed analytics from external exporter signing."
+    "Single-node local disposable PostgreSQL 16 measurement; does not certify multi-host horizontal scalability (G3 remains BLOCKED)."
   ]
 }

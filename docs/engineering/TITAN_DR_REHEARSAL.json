@@ -1,22 +1,22 @@
 {
   "schema_version": "titan-dr-rehearsal/v1",
-  "backup_seconds": 0.209,
-  "backup_bytes": 55889,
-  "backup_sha256": "c545d5ebeef447e72096b1b0625cbb79633f2c045d1ff533aa51895b1fa2788d",
-  "measured_rto_seconds": 10.654,
+  "backup_seconds": 0.185,
+  "backup_bytes": 57061,
+  "backup_sha256": "7f26a16891603cabe7ab70eeb87c75b726af53fe575d490e6052731e08ab9066",
+  "measured_rto_seconds": 8.942,
   "measured_rpo_events_lost": 0,
   "primary_seed": {
     "primary_total_events": 60,
     "checkpointed_before_dr": 20,
-    "active_fw_read_before_dr": 10
+    "active_fw_read_before_dr": 20
   },
   "standby_verification": {
     "restored_total_events": 60,
     "rpo_committed_events_lost": 0,
     "outsider_rls_visible": 0,
     "reader_visible_after_revocation": 50,
-    "replacement_worker_resumed_events": 40,
-    "replacement_worker_total_processed": 60,
+    "replacement_worker_resumed_events": 30,
+    "replacement_worker_total_processed": 50,
     "legal_hold_protected_events_after_restore": 10,
     "retention_purged_unheld_events": 50,
     "all_invariants_passed": true

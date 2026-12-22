@@ -31,6 +31,7 @@ import signal
 import subprocess
 import sys
 import time
+import uuid
 from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -346,6 +347,9 @@ async def _unpause_dags(base_url: str, auth: tuple[str, str], dag_ids: list[str]
             raise RuntimeError(f"DAGs not parsed by Airflow scheduler: {sorted(pending)}")
 
 
+_DAG_TRIGGER_SEQ = 0
+
+
 async def _trigger_and_wait_dag(
     base_url: str,
     auth: tuple[str, str],
@@ -354,10 +358,34 @@ async def _trigger_and_wait_dag(
     wait_terminal: bool = True,
     timeout_s: float = 45.0,
 ) -> dict[str, Any]:
-    async with httpx.AsyncClient(base_url=base_url, auth=auth, timeout=5.0) as client:
-        r = await client.post(f"/api/v1/dags/{dag_id}/dagRuns", json={})
-        r.raise_for_status()
-        run = r.json()
+    global _DAG_TRIGGER_SEQ
+    async with httpx.AsyncClient(base_url=base_url, auth=auth, timeout=10.0) as client:
+        run: dict[str, Any] | None = None
+        last_exc: Exception | None = None
+        for attempt in range(4):
+            _DAG_TRIGGER_SEQ += 1
+            seq = _DAG_TRIGGER_SEQ
+            logical_dt = datetime.now(UTC) - timedelta(seconds=3600) + timedelta(milliseconds=seq * 50)
+            payload = {
+                "dag_run_id": f"opsblaze_{dag_id}_{seq}_{uuid.uuid4().hex[:8]}",
+                "logical_date": logical_dt.isoformat(),
+            }
+            try:
+                r = await client.post(f"/api/v1/dags/{dag_id}/dagRuns", json=payload)
+                if r.status_code in (409, 500, 502, 503) and attempt < 3:
+                    await asyncio.sleep(0.5 * (attempt + 1))
+                    continue
+                r.raise_for_status()
+                run = r.json()
+                break
+            except httpx.HTTPError as exc:
+                last_exc = exc
+                if attempt < 3:
+                    await asyncio.sleep(0.5 * (attempt + 1))
+                    continue
+                raise
+        if run is None:
+            raise RuntimeError(f"Failed to trigger DAG {dag_id}: {last_exc}")
         run_id = run["dag_run_id"]
         if not wait_terminal:
             return run
