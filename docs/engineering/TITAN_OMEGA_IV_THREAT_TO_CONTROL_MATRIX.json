@@ -1,0 +1,211 @@
+{
+  "schema_version": "titan-omega-iv-threat-matrix/v1",
+  "base_commit": "491c3bbb78cef84a817d773b3db5c04015fad915",
+  "authoritative_references": [
+    {
+      "id": "REF-MS-AOF-2026-12-21",
+      "source": "Microsoft Security Blog (Dec 21, 2026)",
+      "title": "Beyond ARTEX: What CyberStrikeAI teaches defenders about agentic offensive frameworks",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/21/beyond-artex-what-cyberstrikeai-teaches-defenders-about-agentic-offensive-frameworks/",
+      "key_defensive_takeaways": [
+        "Machine-speed intrusions compress initial access -> credential harvesting -> lateral movement into 7-13 minutes",
+        "Continuous east-west internal network monitoring required to detect rapid multi-host fan-out and internal relays",
+        "Plaintext credential exposure in app configs and weak admin auth amplify automated lateral movement"
+      ]
+    },
+    {
+      "id": "REF-MS-SC-2026-12-14",
+      "source": "Microsoft Security Blog (Dec 14, 2026)",
+      "title": "Agentic offensive framework used in software supply chain attack affecting hundreds",
+      "url": "https://www.microsoft.com/en-us/security/blog/2026/12/14/agentic-offensive-framework-used-software-supply-chain-attack-affecting-hundreds/",
+      "key_defensive_takeaways": [
+        "Compromised software update channels can emit rapidly mutated payloads (7 revisions in <2 hours)",
+        "Requires artifact provenance verification, SBOM/dependency inventory, and rapid change-churn anomaly detection"
+      ]
+    },
+    {
+      "id": "REF-MS-MDDR-2026",
+      "source": "Microsoft Digital Defense Report 2026",
+      "title": "Decoding Emergence (MDDR 2026)",
+      "url": "https://www.microsoft.com/en-us/security/security-insider/threat-landscape/2026-digital-defense-report",
+      "key_defensive_takeaways": [
+        "Identity is the primary attack surface: 52.2% of valid-account intrusions involve follow-on credential theft",
+        "Interconnected identity, cloud, and software supply-chain risks cascade across services in minutes"
+      ]
+    },
+    {
+      "id": "REF-GOOGLE-AI-2026",
+      "source": "Google Mandiant AI Risk and Resilience 2026",
+      "title": "AI Risk and Resilience 2026",
+      "url": "https://cloud.google.com/security/resources/ai-risk-and-resilience-2026",
+      "key_defensive_takeaways": [
+        "Enterprise AI 'Lethal Trifecta': private data access + untrusted content ingestion + external communication enables indirect prompt injection and exfiltration",
+        "Shift from static IOCs to behavioral Indicators of Activity (IOAs) including illogical tool sequences and anomalous data movement"
+      ]
+    },
+    {
+      "id": "REF-GOOGLE-MTRENDS-2026",
+      "source": "Google Mandiant M-Trends 2026",
+      "title": "M-Trends 2026",
+      "url": "https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026",
+      "key_defensive_takeaways": [
+        "Global median dwell time increased to 14 days, driven by telemetry blind spots on edge devices",
+        "Rapid exploit hand-offs require monitoring-impairment detection and strict source-freshness accountability"
+      ]
+    },
+    {
+      "id": "REF-CF-DDOS-2026Q3",
+      "source": "Cloudflare Q3 2026 DDoS Threat Report",
+      "title": "More Swarms, Fewer Giants",
+      "url": "https://blog.cloudflare.com/ddos-threat-report-2026-q3/",
+      "key_defensive_takeaways": [
+        "96% of L3/L4 DDoS attacks last <10 minutes and 98% stay <1 Gbps; DNS amplification rose 215%",
+        "Requires low-latency (<1s p99) continuous processing and correlation of WAF, LB, DNS, and DDoS mitigation feeds to separate short swarms from benign growth"
+      ]
+    },
+    {
+      "id": "REF-OWASP-ASI-2026",
+      "source": "OWASP GenAI Security Project (2026)",
+      "title": "OWASP Top 10 for Agentic Applications (ASI01-ASI10)",
+      "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
+      "key_defensive_takeaways": [
+        "ASI01 Goal Hijack, ASI02 Tool Misuse, ASI03 Identity/Privilege Abuse, ASI04 Supply Chain, ASI05 Unexpected RCE, ASI06 Memory/Context Poisoning, ASI07 Insecure Inter-Agent Comm, ASI08 Cascading Failures, ASI09 Human-Agent Trust Exploitation, ASI10 Rogue Agents"
+      ]
+    },
+    {
+      "id": "REF-MITRE-NIST-IR",
+      "source": "MITRE ATT&CK & NIST SP 800-61 Rev. 3",
+      "title": "MITRE ATT&CK Framework & NIST CSF 2.0 Incident Response Profile",
+      "url": "https://csrc.nist.gov/Projects/incident-response",
+      "key_defensive_takeaways": [
+        "Continuous Govern-Identify-Protect-Detect-Respond-Recover loop linking incident telemetry back to exposure management and independent outcome verification"
+      ]
+    }
+  ],
+  "threat_to_control_matrix": [
+    {
+      "threat_id": "T01_AI_ASSISTED_INTRUSION_LATERAL_MOVEMENT",
+      "references": ["REF-MS-AOF-2026-12-21", "REF-GOOGLE-AI-2026"],
+      "mitre_tactics": ["TA0008", "TA0007", "TA0006"],
+      "nist_csf": ["DE.CM", "DE.AE", "RS.AN"],
+      "telemetry_categories": ["network", "identity", "endpoint", "log", "trace"],
+      "controls": [
+        "backend/security_analytics.py (rapid east-west fan-out, unexpected_service_communication, ai_assisted_intrusion_pattern IOA)",
+        "backend/agentic_defense.py (network_intelligence + identity_intelligence + rca_investigation bounded correlation)",
+        "backend/security_ingest.py (sub-second p99 monotonic seq processing)"
+      ],
+      "status": "VERIFIED_LOCAL_EXTERNALLY_UNQUALIFIED",
+      "remaining_limitations": "Requires real enterprise east-west telemetry and independently adjudicated intrusion labels (G4)"
+    },
+    {
+      "threat_id": "T02_CREDENTIAL_SESSION_PRIVILEGE_ABUSE",
+      "references": ["REF-MS-MDDR-2026", "REF-OWASP-ASI-2026"],
+      "mitre_tactics": ["TA0006", "TA0004", "TA0001"],
+      "nist_csf": ["PR.AA", "DE.CM", "RS.MI"],
+      "telemetry_categories": ["identity", "cloud", "kubernetes"],
+      "controls": [
+        "backend/security_connectors.py (idp_audit, k8s_cloud_audit)",
+        "backend/security_analytics.py (authentication_anomaly, privilege_change, credential_compromise_pattern)",
+        "backend/supply_chain_intel.py (IdentityAssetGraph, service-account inventory & privilege-change tracking)",
+        "backend/agentic_defense.py (identity_intelligence + response_recommendation session revocation proposal)"
+      ],
+      "status": "VERIFIED_LOCAL_EXTERNALLY_UNQUALIFIED",
+      "remaining_limitations": "Live OIDC IdP integration and signed revocation delivery remain G1 BLOCKED"
+    },
+    {
+      "threat_id": "T03_RANSOMWARE_DEFENSIVE_OBSERVATIONS",
+      "references": ["REF-MS-MDDR-2026", "REF-GOOGLE-MTRENDS-2026"],
+      "mitre_tactics": ["TA0040", "TA0005", "TA0002"],
+      "nist_csf": ["DE.CM", "RS.MI", "RC.RP"],
+      "telemetry_categories": ["endpoint", "metric", "cloud", "log"],
+      "controls": [
+        "backend/security_analytics.py (ransomware_ioa requiring corroborated endpoint FIM/process_anomaly + disk/backup signals; never auto-confirmed)",
+        "backend/agentic_defense.py (endpoint_intelligence + backup protection & endpoint isolation recommendations)",
+        "scripts/run_titan_dr_rehearsal.py (verified PG16 backup/restore RPO=0)"
+      ],
+      "status": "VERIFIED_LOCAL_EXTERNALLY_UNQUALIFIED",
+      "remaining_limitations": "Authorized live EDR feed and external containment adapter remain G2/G4 BLOCKED"
+    },
+    {
+      "threat_id": "T04_DATA_THEFT_ABNORMAL_EXFILTRATION",
+      "references": ["REF-MS-AOF-2026-12-21", "REF-GOOGLE-AI-2026"],
+      "mitre_tactics": ["TA0010", "TA0009"],
+      "nist_csf": ["PR.DS", "DE.CM", "RS.AN"],
+      "telemetry_categories": ["network", "dns", "firewall", "identity"],
+      "controls": [
+        "backend/security_analytics.py (abnormal_data_movement, dns_tunnel_signal, unexpected_service_communication)",
+        "backend/security_connectors.py (zeek_conn, zeek_dns, netflow, firewall, waf_event)"
+      ],
+      "status": "VERIFIED_LOCAL_EXTERNALLY_UNQUALIFIED",
+      "remaining_limitations": "Requires real production egress baselines and sealed exfiltration labels (G4)"
+    },
+    {
+      "threat_id": "T05_CLOUD_ACCOUNT_CONFIG_COMPROMISE",
+      "references": ["REF-MS-MDDR-2026", "REF-GOOGLE-MTRENDS-2026"],
+      "mitre_tactics": ["TA0003", "TA0004", "TA0005"],
+      "nist_csf": ["ID.AM", "PR.PS", "DE.CM"],
+      "telemetry_categories": ["cloud", "kubernetes", "identity"],
+      "controls": [
+        "backend/security_connectors.py (k8s_cloud_audit)",
+        "backend/supply_chain_intel.py (CloudConfigObservation, drift/public-exposure checks)",
+        "backend/security_analytics.py (cloud_security_anomaly, unusual_config_change)"
+      ],
+      "status": "VERIFIED_LOCAL_EXTERNALLY_UNQUALIFIED",
+      "remaining_limitations": "Live cloud audit trail enrollment remains G1/G4 BLOCKED"
+    },
+    {
+      "threat_id": "T06_SOFTWARE_SUPPLY_CHAIN_DEPENDENCY_COMPROMISE",
+      "references": ["REF-MS-SC-2026-12-14", "REF-OWASP-ASI-2026"],
+      "mitre_tactics": ["TA0001", "TA0002"],
+      "nist_csf": ["GV.SC", "ID.RA", "PR.PS"],
+      "telemetry_categories": ["cloud", "kubernetes", "log"],
+      "controls": [
+        "backend/supply_chain_intel.py (SBOM inventory, artifact provenance SHA-256 verification, untrusted CISA KEV/OSV advisory validation, rapid release churn detection, patch prioritization)",
+        "backend/security_connectors.py (sbom_advisory connector)",
+        "backend/agentic_defense.py (threat_intelligence + exposure_management + ASI04 plugin manifest verification)"
+      ],
+      "status": "VERIFIED_LOCAL_EXTERNALLY_UNQUALIFIED",
+      "remaining_limitations": "Live upstream CISA KEV/OSV sync & production CMDB authority remain externally gated (G4/G6)"
+    },
+    {
+      "threat_id": "T07_SHORT_SWARM_DDOS_AND_AVAILABILITY_DEGRADATION",
+      "references": ["REF-CF-DDOS-2026Q3"],
+      "mitre_tactics": ["TA0040"],
+      "nist_csf": ["PR.IR", "DE.CM", "RS.MI"],
+      "telemetry_categories": ["network", "dns", "firewall", "metric"],
+      "controls": [
+        "backend/security_connectors.py (waf_event, load_balancer, ddos_mitigation, zeek_conn, suricata_eve, netflow, dns, firewall, prometheus, otel_span)",
+        "backend/security_analytics.py (ddos_indication, short_swarm_ddos_pattern, dns_amplification_signal, network_degradation)",
+        "backend/security_forecasting.py (multi-horizon volatility-adaptive capacity & queue forecasting)"
+      ],
+      "status": "VERIFIED_LOCAL_EXTERNALLY_UNQUALIFIED",
+      "remaining_limitations": "Upstream DDoS scrubbing enforcement remains delegated to external providers (G1/G2/G3)"
+    },
+    {
+      "threat_id": "T08_AGENTIC_AI_RISKS_OWASP_ASI01_TO_ASI10",
+      "references": ["REF-OWASP-ASI-2026", "REF-GOOGLE-AI-2026"],
+      "mitre_tactics": ["TA0002", "TA0004", "TA0005", "TA0010"],
+      "nist_csf": ["GV.RM", "PR.AA", "DE.CM", "RS.CO"],
+      "telemetry_categories": ["log", "identity", "cloud"],
+      "controls": [
+        "backend/agentic_defense.py (UntrustedContentEnvelope ASI01, typed ToolRegistry + per-agent allowlists ASI02, scoped ServiceIdentity & non-mutating invariant ASI03, signed plugin/policy verification ASI04/ASI10, zero-eval declarative tools ASI05, tenant-scoped provenance-checked memory ASI06, signed bounded handoffs ASI07, budgets/cancellation/kill-switch ASI08, explicit corroboration & non-authorizing recommendations ASI09, hash-chained audit trail & unauthorized_tool_use halt ASI10)"
+      ],
+      "status": "VERIFIED_LOCAL_REGRESSION",
+      "remaining_limitations": "Independent external red-team assessment of live multi-host deployment remains G1/G6 BLOCKED"
+    },
+    {
+      "threat_id": "T09_MONITORING_IMPAIRMENT_AND_MODEL_INTEGRITY",
+      "references": ["REF-GOOGLE-MTRENDS-2026", "REF-OWASP-ASI-2026"],
+      "mitre_tactics": ["TA0005"],
+      "nist_csf": ["DE.CM", "PR.IR", "GV.OV"],
+      "telemetry_categories": ["metric", "log"],
+      "controls": [
+        "backend/live_collector.py (collector_freshness_report, durable byte offsets, O_APPEND log tailing)",
+        "backend/evaluation/ml_engine.py & backend/evaluation/security_model.py (contamination checks, PSI/OOD drift gating, non-executable JSON model artifacts, dual Ed25519 signatures, rollback)",
+        "backend/agentic_defense.py (telemetry_integrity + independent_verification agents)"
+      ],
+      "status": "VERIFIED_LIVE_DISPOSABLE_EXTERNALLY_BLOCKED",
+      "remaining_limitations": "Hardware KMS/HSM key custody and 3-party human release sign-off remain G5 BLOCKED"
+    }
+  ]
+}

@@ -413,6 +413,85 @@ def normalize_k8s_cloud_audit(record: dict[str, Any], *, tenant: str, source: st
     )
 
 
+def normalize_waf_event(record: dict[str, Any], *, tenant: str, source: str, salt: bytes) -> SecurityEventV2:
+    """Normalize WAF block/challenge/rate-limit telemetry without raw HTTP request payloads."""
+    obs = _parse_utc(record.get("timestamp"))
+    asset = _clean_id(record.get("service") or record.get("host") or "edge-waf", salt=salt, prefix="svc", allow_raw=True)
+    raw_act = str(record.get("action", "deny")).lower()
+    if raw_act in {"rate_limit", "throttle", "challenge"}:
+        action = "rate_limit"
+    elif raw_act in {"allow", "pass"}:
+        action = "allow"
+    else:
+        action = "deny"
+    outcome = "success" if action == "allow" else "failure"
+    peer = record.get("client_ip") or record.get("src_ip")
+    return SecurityEventV2(
+        version=2, tenant=tenant, source=source,
+        event_id=_event_id(record, "ray_id", "event_id", salt=salt, prefix="waf"),
+        asset=asset, kind="firewall", observed=obs, action=action, outcome=outcome,
+        peer=pseudonymize(str(peer), salt, prefix="ip") if peer else None,
+        status_code=_opt_int(record.get("status_code"), minimum=0, maximum=999),
+        connections=_opt_int(record.get("requests"), minimum=0),
+        severity=_opt_int(record.get("severity"), minimum=0, maximum=10),
+    )
+
+
+def normalize_load_balancer(record: dict[str, Any], *, tenant: str, source: str, salt: bytes) -> SecurityEventV2:
+    """Normalize load-balancer / reverse-proxy availability and latency telemetry."""
+    obs = _parse_utc(record.get("timestamp"))
+    asset = _clean_id(record.get("backend") or record.get("service") or "edge-lb", salt=salt, prefix="svc", allow_raw=True)
+    code = _opt_int(record.get("status_code"), minimum=0, maximum=999)
+    err_rate = _opt_float(record.get("error_rate"), minimum=0.0, maximum=1.0)
+    lat = _opt_float(record.get("latency_ms"), minimum=0.0, maximum=3600000.0)
+    degraded = (code is not None and code >= 500) or (err_rate is not None and err_rate >= 0.5)
+    return SecurityEventV2(
+        version=2, tenant=tenant, source=source,
+        event_id=_event_id(record, "request_id", "event_id", salt=salt, prefix="lb"),
+        asset=asset, kind="metric", observed=obs,
+        action="degradation" if degraded else "recovery",
+        outcome="failure" if degraded else "success",
+        status_code=code, latency_ms=lat,
+        connections=_opt_int(record.get("connections"), minimum=0),
+        error_rate=err_rate,
+    )
+
+
+def normalize_ddos_mitigation(record: dict[str, Any], *, tenant: str, source: str, salt: bytes) -> SecurityEventV2:
+    """Normalize upstream DDoS mitigation provider telemetry (short swarms, UDP/DNS floods)."""
+    obs = _parse_utc(record.get("timestamp"))
+    asset = _clean_id(record.get("target_service") or record.get("asset") or "edge-ingress", salt=salt, prefix="svc", allow_raw=True)
+    peer = record.get("attack_vector") or record.get("asn") or "external-swarm"
+    return SecurityEventV2(
+        version=2, tenant=tenant, source=source,
+        event_id=_event_id(record, "mitigation_id", "event_id", salt=salt, prefix="ddos"),
+        asset=asset, kind="network", observed=obs,
+        action="ddos_signal", outcome="failure" if str(record.get("state", "active")).lower() == "active" else "success",
+        peer=pseudonymize(str(peer), salt, prefix="vec"),
+        bytes_sent=_opt_int(record.get("bytes_dropped") or record.get("bytes_sent"), minimum=0) or 0,
+        connections=_opt_int(record.get("packets_per_sec") or record.get("connections"), minimum=0) or 1,
+        loss_ratio=_opt_float(record.get("drop_ratio"), minimum=0.0, maximum=1.0),
+        protocol=str(record.get("protocol", "udp")).lower()[:32],
+    )
+
+
+def normalize_sbom_advisory(record: dict[str, Any], *, tenant: str, source: str, salt: bytes) -> SecurityEventV2:
+    """Normalize dependency/SBOM change or advisory-correlation record as cloud/config observation."""
+    obs = _parse_utc(record.get("timestamp"))
+    asset = _clean_id(record.get("asset") or record.get("service") or "supply-chain", salt=salt, prefix="svc", allow_raw=True)
+    sev = _opt_int(record.get("severity"), minimum=0, maximum=10)
+    kev = bool(record.get("known_exploited", False))
+    return SecurityEventV2(
+        version=2, tenant=tenant, source=source,
+        event_id=_event_id(record, "advisory_id", "event_id", salt=salt, prefix="sbom"),
+        asset=asset, kind="cloud", observed=obs,
+        action="policy_violation" if kev or (sev is not None and sev >= 8) else "config_change",
+        outcome="failure" if kev else "unknown",
+        severity=sev,
+        change_id=_clean_id(record.get("package_digest") or record.get("advisory_id") or "sbom-chg", salt=salt, prefix="chg"),
+    )
+
+
 CONNECTORS = {
     "zeek_conn": normalize_zeek_conn,
     "zeek_dns": normalize_zeek_dns,
@@ -425,6 +504,10 @@ CONNECTORS = {
     "idp_audit": normalize_idp_audit,
     "edr_alert": normalize_edr_alert,
     "k8s_cloud_audit": normalize_k8s_cloud_audit,
+    "waf_event": normalize_waf_event,
+    "load_balancer": normalize_load_balancer,
+    "ddos_mitigation": normalize_ddos_mitigation,
+    "sbom_advisory": normalize_sbom_advisory,
 }
 
 
