@@ -324,3 +324,49 @@ def test_subsecond_consecutive_polls_never_drop_observations(tmp_path: Path) -> 
     reloaded = CollectorState.load(st_file)
     assert reloaded.poll_seq == 2
 
+
+def test_proxy_collectors_skip_downstream_blame_when_control_plane_db_unhealthy() -> None:
+    """Regression for OMEGA7-Grafana F03: server DB outage must not blame healthy proxied datasources."""
+    import asyncio
+    from backend.live_collector import collect_grafana_observations
+    from backend.security_rca import graph_pin, rank
+
+    async def _run() -> None:
+        async def _handler(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            raw = await reader.read(2048)
+            line = raw.decode("utf-8", errors="ignore").splitlines()[0] if raw else ""
+            path = line.split(" ")[1] if len(line.split(" ")) > 1 else "/"
+            if path == "/api/health":
+                body = b'{"database":"failing","version":"13.4.0"}'
+                writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + body)
+            else:
+                body = b'{"message":"db lookup failed"}'
+                writer.write(b"HTTP/1.1 500 Internal Server Error\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + body)
+            await writer.drain()
+            writer.close()
+
+        srv = await asyncio.start_server(_handler, "127.0.0.1", 0)
+        port = srv.sockets[0].getsockname()[1]
+        try:
+            now = datetime(2026, 12, 22, 11, 10, 0, tzinfo=UTC)
+            st = CollectorState()
+            evs, snap = await collect_grafana_observations(
+                f"http://127.0.0.1:{port}",
+                tenant="t-gf",
+                source="grafana-api",
+                state=st,
+                datasource_uids={"grafana-primary-ds": "u1", "grafana-aux-ds": "u2"},
+                now=now,
+            )
+            assert snap.get("datasources_skipped_reason") == "server_or_database_unhealthy"
+            assert {e.asset for e in evs} == {"grafana-postgres", "grafana-server"}
+            edges = [("grafana-server", "grafana-postgres"), ("grafana-server", "grafana-primary-ds"), ("grafana-server", "grafana-aux-ds")]
+            rca = rank(evs, tenant="t-gf", until=now + timedelta(seconds=1), edges=edges, expected_pin=graph_pin("t-gf", edges))
+            assert rca["ranked"][0]["service"] == "grafana-postgres"
+        finally:
+            srv.close()
+            await srv.wait_closed()
+
+    asyncio.run(_run())
+
+
