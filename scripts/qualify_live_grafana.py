@@ -342,7 +342,7 @@ async def main() -> None:
                 if kind == "healthy":
                     await api_client.get("/api/health")
                 elif kind == "dashboard_ops":
-                    for _ in range(int(spec["count"])):
+                    for _ in range(int(spec.get("count", 2))):
                         dash_counter += 1
                         rd = await api_client.post("/api/dashboards/db", json={
                             "dashboard": {"title": f"Qual Dashboard {dash_counter}", "panels": [], "schemaVersion": 39},
