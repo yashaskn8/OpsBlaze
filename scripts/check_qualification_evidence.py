@@ -140,6 +140,42 @@ def check_evidence_consistency(root: Path = ROOT) -> list[str]:
     if abs(bench_results["p50_latency_overhead_ms"] - expected_delta) > 1e-3:
         errors.append(f"overhead_benchmark.json p50 delta mismatch: {bench_results['p50_latency_overhead_ms']} != {expected_delta}")
 
+    # OMEGA VI cross-artifact gate registry & anti-placeholder integrity checks
+    reg_path = root / "docs/engineering/TITAN_RELEASE_GATE_REGISTRY.json"
+    if reg_path.is_file():
+        reg = json.loads(reg_path.read_text(encoding="utf-8"))
+        allowed = set(reg.get("allowed_dispositions") or [])
+        t_gates = reg.get("titan_gates_g01_g15") or []
+        e_gates = reg.get("enterprise_gates_g1_g6") or []
+        if [g.get("gate_id") for g in t_gates] != [f"G{i:02d}" for i in range(1, 16)]:
+            errors.append("TITAN_RELEASE_GATE_REGISTRY.json must define exact G01-G15 namespace")
+        if [g.get("gate_id") for g in e_gates] != [f"G{i}" for i in range(1, 7)]:
+            errors.append("TITAN_RELEASE_GATE_REGISTRY.json must define exact G1-G6 namespace")
+        for g in [*t_gates, *e_gates]:
+            if g.get("disposition") not in allowed:
+                errors.append(f"Invalid disposition for {g.get('gate_id')} in TITAN_RELEASE_GATE_REGISTRY.json")
+            if g.get("disposition") == "INDEPENDENTLY_ACCEPTED" and not reg.get("promotion_eligible"):
+                errors.append(f"Gate {g.get('gate_id')} cannot be INDEPENDENTLY_ACCEPTED while promotion_eligible=false")
+
+    sec_qual_path = root / "docs/engineering/TITAN_SECURITY_INTELLIGENCE_QUALIFICATION.json"
+    if sec_qual_path.is_file():
+        sq = json.loads(sec_qual_path.read_text(encoding="utf-8"))
+        refs = sq.get("recorded_public_benchmarks_reference") or {}
+        if refs.get("loghub_bgl_macro_f1") is None or refs.get("nab_real_macro_f1") is None:
+            errors.append("TITAN_SECURITY_INTELLIGENCE_QUALIFICATION.json has null public benchmark references")
+        suite = sq.get("modern_2026_defensive_suite_120_cases") or {}
+        if "binary_f1" not in suite or "macro_f1" not in suite:
+            errors.append("TITAN_SECURITY_INTELLIGENCE_QUALIFICATION.json must report both binary_f1 and macro_f1")
+
+    perf_path = root / "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json"
+    if perf_path.is_file():
+        pf = json.loads(perf_path.read_text(encoding="utf-8"))
+        res = pf.get("resources") or {}
+        for k in ("process_rss_before_mib", "process_rss_after_mib"):
+            val = res.get(k)
+            if val is not None and float(val) <= 0.0:
+                errors.append(f"TITAN_SUSTAINED_PERFORMANCE.json masks unavailable {k} as {val}")
+
     return errors
 
 

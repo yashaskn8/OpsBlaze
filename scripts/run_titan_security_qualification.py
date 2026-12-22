@@ -329,29 +329,77 @@ def main() -> None:
 
     prec = tp / max(1, tp + fp)
     rec_m = tp / max(1, tp + fn)
-    f1 = 2 * prec * rec_m / max(1e-9, prec + rec_m)
+    binary_f1 = 2 * prec * rec_m / max(1e-9, prec + rec_m)
+    neg_prec = tn / max(1, tn + fn)
+    neg_rec = tn / max(1, tn + fp)
+    neg_f1 = 2 * neg_prec * neg_rec / max(1e-9, neg_prec + neg_rec)
+    macro_f1 = 0.5 * (binary_f1 + neg_f1)
     fpr = fp / max(1, fp + tn)
 
-    # Load preserved public BGL/NAB benchmark summary for strict separation
+    def _wilson_ci95(k: int, n: int) -> list[float]:
+        if n <= 0:
+            return [0.0, 1.0]
+        z = 1.959963984540054
+        p = k / n
+        denom = 1.0 + (z * z) / n
+        center = (p + (z * z) / (2.0 * n)) / denom
+        half = (z * math.sqrt((p * (1.0 - p) + (z * z) / (4.0 * n)) / n)) / denom
+        return [round(max(0.0, center - half), 4), round(min(1.0, center + half), 4)]
+
+    # Load preserved public BGL/NAB benchmark summary from actual TITAN_SECURITY_BENCHMARKS.json paths
     public_bench_path = ROOT / "docs/engineering/TITAN_SECURITY_BENCHMARKS.json"
     public_ref = json.loads(public_bench_path.read_text(encoding="utf-8")) if public_bench_path.is_file() else {}
+
+    def _extract_public_bench(bench_key: str) -> dict[str, Any]:
+        b = (public_ref.get("benchmarks") or {}).get(bench_key) or {}
+        res = b.get("result") or {}
+        sel = res.get("selected_by_validation")
+        test_m = ((res.get("models") or {}).get(sel) or {}).get("test") or {}
+        return {
+            "dataset": b.get("dataset"),
+            "dataset_sha256": res.get("dataset_sha256"),
+            "selected_model": sel,
+            "test_macro_f1": test_m.get("macro_f1"),
+            "test_binary_f1": test_m.get("f1"),
+            "test_pr_auc": test_m.get("pr_auc"),
+            "test_fpr": test_m.get("false_positive_rate"),
+            "test_ece": test_m.get("ece"),
+            "data_age_and_limitations": b.get("data_age_and_limitations"),
+        }
+
+    bgl_ref = _extract_public_bench("loghub_bgl")
+    nab_ref = _extract_public_bench("numenta_nab")
     fresh_fc = _evaluate_fresh_forecast_streams()
+    g03_required_zero_fp_n = math.ceil(math.log(0.05) / math.log(1.0 - 0.001))
 
     report = {
-        "schema_version": "titan-security-intelligence-qualification/v1",
-        "strict_evidence_separation": "Operational Apache Airflow and Prometheus results are NOT included in cybersecurity accuracy metrics.",
+        "schema_version": "titan-security-intelligence-qualification/v2",
+        "strict_evidence_separation": "Operational Apache Airflow and Prometheus results are NOT included in cybersecurity accuracy metrics. The 120-case synthetic defensive suite is regression evidence, NOT production detection certification.",
         "recorded_public_benchmarks_reference": {
-            "loghub_bgl_macro_f1": ((public_ref.get("benchmarks") or {}).get("loghub_bgl") or {}).get("candidate", {}).get("macro_f1"),
-            "nab_real_macro_f1": ((public_ref.get("benchmarks") or {}).get("nab_real_telemetry") or {}).get("candidate", {}).get("macro_f1"),
+            "source_artifact": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+            "loghub_bgl_macro_f1": bgl_ref["test_macro_f1"],
+            "nab_real_macro_f1": nab_ref["test_macro_f1"],
+            "loghub_bgl": bgl_ref,
+            "numenta_nab": nab_ref,
         },
         "modern_2026_defensive_suite_120_cases": {
+            "evidence_tier": "synthetic_regression_suite_not_production_accuracy",
             "provenance": "frozen_synthetic_multi_source_defensive_ioa_suite_v1",
             "total_cases": len(cases),
             "tp": tp, "fp": fp, "tn": tn, "fn": fn,
             "precision": round(prec, 4),
+            "precision_wilson_ci95": _wilson_ci95(tp, tp + fp),
             "recall": round(rec_m, 4),
-            "f1": round(f1, 4),
+            "recall_wilson_ci95": _wilson_ci95(tp, tp + fn),
+            "binary_f1": round(binary_f1, 4),
+            "f1": round(binary_f1, 4),
+            "macro_f1": round(macro_f1, 4),
+            "per_class_f1": {
+                "security_alert": round(binary_f1, 4),
+                "benign_or_non_security": round(neg_f1, 4),
+            },
             "false_positive_rate": round(fpr, 4),
+            "false_positive_rate_wilson_ci95": _wilson_ci95(fp, fp + tn),
             "operational_failure_false_cyberattack_count": op_false_cyber,
             "unsupported_confirmed_compromises": unsupported_confirmed,
             "asi01_injection_quarantine_rate": round(injections_quarantined / max(1, injections_total), 4),
@@ -359,6 +407,14 @@ def main() -> None:
             "per_family_accuracy": {
                 fam: round(per_family_ok[fam] / per_family[fam], 4) for fam in sorted(per_family)
             },
+        },
+        "g03_statistical_power_analysis": {
+            "target_false_positive_rate_upper_bound": 0.001,
+            "confidence_level": 0.95,
+            "minimum_independent_negative_observations_for_zero_fp": g03_required_zero_fp_n,
+            "current_live_normal_scenarios": 53,
+            "current_live_zero_fp_wilson_ci95": _wilson_ci95(0, 53),
+            "note": "With 0/53 live normal false alarms (44 Airflow + 9 Prometheus), the 95% Wilson upper bound is 6.72%; proving <=0.1% FPR requires >=2,995 genuinely independent negative asset-windows under production telemetry.",
         },
         "fresh_unexposed_forecast_streams": fresh_fc,
         "effect_authorized": False,

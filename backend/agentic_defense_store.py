@@ -17,6 +17,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.agentic_defense import (
@@ -255,8 +256,34 @@ async def run_durable_investigation(
             created_at=now,
             updated_at=now,
         )
-        session.add(inv)
-        await session.flush()
+        try:
+            async with session.begin_nested():
+                session.add(inv)
+                await session.flush()
+        except IntegrityError:
+            raced = await session.scalar(
+                select(AgenticInvestigation).where(
+                    AgenticInvestigation.tenant_id == tenant_id,
+                    AgenticInvestigation.idempotency_key == idempotency_key,
+                )
+            )
+            if raced is None:
+                raise
+            if raced.status == "CANCELLED":
+                raise AgentSuspendedError("ASI08: durable investigation was previously cancelled") from None
+            if raced.status == "COMPLETED" and raced.result_payload is not None:
+                return {
+                    "investigation_id": str(raced.id),
+                    "idempotency_key": raced.idempotency_key,
+                    "status": raced.status,
+                    "replayed_idempotent": True,
+                    "audit_head_hash": raced.audit_head_hash,
+                    "steps_used": raced.steps_used,
+                    "result": raced.result_payload,
+                    "effect_authorized": False,
+                    "promotion_eligible": False,
+                }
+            raise AgentSuspendedError("ASI08: concurrent investigation already in progress for idempotency_key") from None
     else:
         inv = existing
         inv.status = "RUNNING"
@@ -269,36 +296,28 @@ async def run_durable_investigation(
         deadline_seconds=deadline_seconds,
     )
     plane = AgenticDefenseControlPlane()
+    audit_trail = AgentAuditTrail()
     try:
-        # Capture exact audit entries by running the deterministic control plane
-        # and persisting a verifiable hash chain into PostgreSQL.
-        audit_entries: list[dict[str, Any]] = []
-        orig_record = AgentAuditTrail.record
-
-        def _tap_record(self_audit, *, tenant: str, agent_role: str, action: str, status: str, detail: dict[str, Any]):
-            entry = orig_record(self_audit, tenant=tenant, agent_role=agent_role, action=action, status=status, detail=detail)
-            audit_entries.append(entry)
-            return entry
-
-        AgentAuditTrail.record = _tap_record  # type: ignore[method-assign]
-        try:
-            result = plane.investigate(
-                tenant=tenant_id,
-                events=events,
-                until=until,
-                graph=graph,
-                freshness_report=freshness_report,
-                untrusted_notes=untrusted_notes,
-                budget=budget,
-            )
-        finally:
-            AgentAuditTrail.record = orig_record  # type: ignore[method-assign]
+        # Use an instance-local AgentAuditTrail (zero global class monkey-patching)
+        # so concurrent multi-tenant async investigations never cross-contaminate audit chains.
+        result = plane.investigate(
+            tenant=tenant_id,
+            events=events,
+            until=until,
+            graph=graph,
+            freshness_report=freshness_report,
+            untrusted_notes=untrusted_notes,
+            budget=budget,
+            audit_trail=audit_trail,
+        )
     except (AgentBudgetExceeded, AgentSuspendedError, AgentTrustViolation):
         inv.status = "FAILED"
         inv.steps_used = budget.steps_used
         inv.updated_at = datetime.now(UTC)
         await session.flush()
         raise
+
+    audit_entries = list(audit_trail.entries)
 
     # Persist each hash-chained audit entry cleanly (idempotent if recovering from prior partial run)
     existing_seqs = set(

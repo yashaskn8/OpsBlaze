@@ -485,11 +485,12 @@ class AgenticDefenseControlPlane:
         policy: SignedPolicyVersion | None = None,
         policy_public_key: Ed25519PublicKey | None = None,
         budget: ExecutionBudget | None = None,
+        audit_trail: AgentAuditTrail | None = None,
     ) -> dict[str, Any]:
         """Execute bounded read-only multi-agent defensive investigation."""
         self.kill_switch.assert_active(tenant)
         exec_budget = budget or ExecutionBudget()
-        audit = AgentAuditTrail()
+        audit = audit_trail if audit_trail is not None else AgentAuditTrail()
 
         if len(events) > exec_budget.max_events:
             raise AgentBudgetExceeded(f"ASI08: event count {len(events)} exceeds budget {exec_budget.max_events}")

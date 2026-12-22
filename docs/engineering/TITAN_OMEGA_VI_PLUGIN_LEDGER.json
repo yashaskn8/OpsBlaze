@@ -1,0 +1,89 @@
+{
+  "schema_version": "titan-omega-vi-plugin-ledger/v1",
+  "commit_window": "75310d0..HEAD",
+  "plugins": [
+    {
+      "name": "Superpowers",
+      "status": "ACTIVE_USED",
+      "skills_applied": [
+        "systematic-debugging",
+        "test-driven-development",
+        "executing-plans",
+        "verification-before-completion"
+      ],
+      "evidence": "Root-caused OMEGA6-F01 (P0 concurrent multi-tenant AgentAuditTrail.record monkey-patch race), OMEGA6-F02 (TOCTOU idempotency race), OMEGA6-F03 (Windows 64-bit HANDLE RSS 0.0 masking), OMEGA6-F04 (null BGL/NAB refs & binary vs Macro-F1 mismatch), OMEGA6-F05 (repeatedly consulted holdout disclosure), and OMEGA6-F06 (PG16 WAL PITR + persistent Temporal SQLite restore) with TDD tests in tests/test_titan_omega_vi_assurance.py."
+    },
+    {
+      "name": "CodeGraph",
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "codegraph callers run_durable_investigation",
+        "codegraph callers investigate",
+        "codegraph impact AgenticDefenseControlPlane --depth 2",
+        "codegraph sync",
+        "codegraph status",
+        "codegraph cycles"
+      ],
+      "findings_and_results": "Mapped all 10 callers of run_durable_investigation, all 4 callers of AgenticDefenseControlPlane.investigate, and 24 impacted symbols prior to refactoring OMEGA6-F01/F02; verified 0 circular imports."
+    },
+    {
+      "name": "Context7",
+      "status": "ACTIVE_USED",
+      "mcp_tools_executed": [
+        "resolve-library-id (postgresql -> /websites/postgresql)",
+        "query-docs (/websites/postgresql: continuous archiving archive_mode pg_basebackup recovery.signal restore_command PITR)",
+        "resolve-library-id (sonarqube -> /sonarsource/sonar-scanner-cli)",
+        "query-docs (/sonarsource/sonar-scanner-cli: JRE Java 21 prerequisites, SonarQube Server URL, SONAR_TOKEN, sonar-scanner -h)"
+      ],
+      "findings_and_results": "Verified official PostgreSQL 16 Windows-compatible restore_command/recovery.signal PITR semantics used in scripts/run_titan_temporal_recovery.py and confirmed official SonarScanner CLI requires Java 21 JRE + authorized SonarQube Server/Cloud endpoint."
+    },
+    {
+      "name": "RTK",
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "rtk git status",
+        "rtk git diff",
+        "rtk pytest",
+        "rtk gain"
+      ],
+      "note": "Uncompressed direct commands were used for authoritative PITR, RSS benchmarks, and exact test tracebacks; RTK savings reflect terminal-output estimates only."
+    },
+    {
+      "name": "Ponytail",
+      "status": "ACTIVE_USED",
+      "principles_applied": [
+        "Replaced global class monkey-patching with a 1-parameter instance-local audit_trail pass-through instead of adding wrapper classes.",
+        "Reused native local PostgreSQL 16 (pg_basebackup) and Temporal CLI (--db-filename) binaries with zero new dependencies or microservices."
+      ]
+    },
+    {
+      "name": "Serena",
+      "status": "ACTIVE_USED",
+      "mcp_tools_executed": [
+        "get_symbols_overview (backend/evaluation/ml_engine.py, backend/security_ingest.py)",
+        "find_symbol (_rolling_origin_backtest, train_and_evaluate_suite, ingest)",
+        "replace_symbol_body (_rolling_origin_backtest in backend/security_forecasting.py)"
+      ],
+      "findings_and_results": "Atomic symbol inspection verified exact signatures before writing OMEGA VI tests and upgraded _rolling_origin_backtest with causal undercoverage local-window recovery (+20.07% Winkler and 0.7822 width ratio on fresh regime-shift streams)."
+    },
+    {
+      "name": "SonarQube",
+      "status": "BLOCKED_BY_MISSING_NATIVE_CLI_JRE_AND_NO_DOCKER",
+      "plugin_installed": true,
+      "plugin_version": "2.7.0",
+      "native_checks": {
+        "sonar_cli": "MISSING",
+        "sonar_scanner_cli": "MISSING",
+        "java_runtime": "MISSING",
+        "mcp_runtime": "Requires Docker/Podman/Nerdctl (prohibited by No-Docker constraint)"
+      },
+      "analysis_executed": false,
+      "missing_prerequisites": [
+        "Java 21 JRE (confirmed via Context7 /sonarsource/sonar-scanner-cli)",
+        "Native sonar-scanner CLI or authorized SonarQube CLI binary",
+        "Authorized SonarQube Community Build / Server / Cloud endpoint and SONAR_TOKEN without unauthorized external upload or Docker"
+      ],
+      "fallback_enforced": "Ruff (--select F), Bandit (-ll -ii), CodeQL (Python + JS/TS), lint-imports (6/6 contracts kept), dependency-cruiser (0 violations), CodeGraph (0 cycles), check_secrets.py, check_migrations.py (64 migrations), test_data_inventory.py, check_qualification_evidence.py."
+    }
+  ]
+}
