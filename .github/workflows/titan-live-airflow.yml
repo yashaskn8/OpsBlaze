@@ -59,7 +59,7 @@ jobs:
           .airflow-venv/bin/python -m pip freeze > ci-artifacts/airflow-2.10.5-manifest.txt
           .airflow-venv/bin/airflow version
 
-      - name: Boot native PostgreSQL 16 clusters, live Apache Airflow 2.10.5, and run 13-scenario qualification
+      - name: Boot native PostgreSQL 16 clusters, live Apache Airflow 2.10.5, and run 101-scenario qualification
         env:
           AIRFLOW_HOME: /tmp/opsblaze-live-airflow
           AIRFLOW_PG_DATA: /tmp/opsblaze-live-airflow-pg
@@ -116,10 +116,10 @@ jobs:
             --firstname OpsBlaze --lastname Qualification \
             --role Admin --email qualification@opsblaze.local
 
-          # Launch real Airflow webserver & scheduler
-          .airflow-venv/bin/airflow webserver >"${AIRFLOW_HOME}/logs/webserver.log" 2>&1 &
+          # Launch real Airflow webserver & scheduler with O_APPEND (>>) so concurrent log appends are never overwritten
+          .airflow-venv/bin/airflow webserver >>"${AIRFLOW_HOME}/logs/webserver.log" 2>&1 &
           WEB_PID=$!
-          .airflow-venv/bin/airflow scheduler >"${AIRFLOW_HOME}/logs/scheduler.log" 2>&1 &
+          .airflow-venv/bin/airflow scheduler >>"${AIRFLOW_HOME}/logs/scheduler.log" 2>&1 &
           SCHED_PID=$!
           echo "${SCHED_PID}" > "${AIRFLOW_HOME}/scheduler.pid"
 
