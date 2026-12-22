@@ -1,0 +1,6 @@
+prometheus, version 2.55.1 (branch: HEAD, revision: 6d7569113f1ca814f1e149f74176656540043b8d)
+  build user:       root@194e0f5dd5e8
+  build date:       20241106-10:08:33
+  go version:       go1.23.2
+  platform:         linux/amd64
+  tags:             netgo,builtinassets,stringlabels
