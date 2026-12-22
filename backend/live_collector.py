@@ -441,7 +441,7 @@ def collect_log_file_observations(
             offset = 0
         with path.open("rb") as fh:
             fh.seek(offset)
-            chunk = fh.read(256 * 1024)
+            chunk = fh.read(1024 * 1024)
             new_offset = fh.tell()
         state.log_offsets[key] = new_offset
         if not chunk:
