@@ -45,6 +45,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from backend.agentic_defense import AgenticDefenseControlPlane  # noqa: E402
 from backend.live_collector import (  # noqa: E402
     CollectorState,
     LocalOTLPMetricsReceiver,
@@ -64,6 +65,7 @@ from backend.security_ingest import (  # noqa: E402
     read_events_from_checkpoint,
 )
 from backend.security_rca import graph_pin  # noqa: E402
+from scripts.titan_live_common import _verify_disjoint_incident_membership  # noqa: E402
 
 AIRFLOW_PIN = {
     "repository": "apache/airflow",
@@ -98,7 +100,7 @@ MANDATORY_CORE_SCENARIOS: list[dict[str, Any]] = [
     {"id": "S10_missing_telemetry", "group": "core", "mandatory": True, "expected_class": "abstain_missing_telemetry", "expected_root": None, "expected_missing": ["af-pg", "af-logs"], "allow_cyberattack": False},
     {"id": "S11_normal_workload_growth", "group": "core", "mandatory": True, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
     {"id": "S12_config_or_dag_version_change", "group": "core", "mandatory": True, "expected_class": "config_change", "expected_root": None, "allow_cyberattack": False},
-    {"id": "S13_multiple_unrelated_incidents", "group": "core", "mandatory": True, "expected_class": "multi_incident", "expected_root": "airflow-scheduler", "min_distinct_incidents": 2, "allow_cyberattack": False},
+    {"id": "S13_multiple_unrelated_incidents", "group": "core", "mandatory": True, "expected_class": "multi_incident", "expected_root": "airflow-scheduler", "expected_roots": ["airflow-scheduler", "airflow-batch-runner"], "min_distinct_incidents": 2, "allow_cyberattack": False},
 ]
 
 
@@ -245,6 +247,7 @@ def build_expanded_manifest(count: int = 88, seed: int = 20260422) -> list[dict[
             "fail_worker": (i % 2 == 0),
             "expected_class": "multi_incident",
             "expected_root": "airflow-worker" if (i % 2 == 0) else "airflow-scheduler",
+            "expected_roots": ["airflow-worker", "airflow-batch-runner"] if (i % 2 == 0) else ["airflow-scheduler", "airflow-batch-runner"],
             "min_distinct_incidents": 2,
             "allow_cyberattack": False,
         })
@@ -254,6 +257,30 @@ def build_expanded_manifest(count: int = 88, seed: int = 20260422) -> list[dict[
     assert len(items) == count
     rng.shuffle(items[:54])
     return items
+
+
+FRESH_AIRFLOW_SCENARIOS: list[dict[str, Any]] = [
+    {"id": "AFF01_fresh_multi_step_dag_conc_2", "group": "fresh_normal", "mandatory": False, "kind": "benign_workload", "dag_id": "opsblaze_multi_step", "concurrency": 2, "pause_s": 0.3, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF02_fresh_versioned_dag_conc_3", "group": "fresh_normal", "mandatory": False, "kind": "benign_workload", "dag_id": "opsblaze_versioned_dag", "concurrency": 3, "pause_s": 0.2, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF03_fresh_task_failure_with_background", "group": "fresh_fault", "mandatory": False, "kind": "task_failure", "with_benign_background": True, "expected_class": "operational_failure", "expected_root": "airflow-worker", "allow_cyberattack": False},
+    {"id": "AFF04_fresh_post_task_fail_recovery", "group": "fresh_normal", "mandatory": False, "kind": "post_recovery_check", "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF05_fresh_triple_source_blindness", "group": "fresh_abstain", "mandatory": False, "kind": "missing_telemetry", "drop_sources": ["af-api", "af-pg", "af-logs"], "expected_missing": ["af-api", "af-pg", "af-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF06_fresh_logs_net_pg_blindness", "group": "fresh_abstain", "mandatory": False, "kind": "missing_telemetry", "drop_sources": ["af-logs", "af-net", "af-pg"], "expected_missing": ["af-logs", "af-net", "af-pg"], "expected_class": "abstain_missing_telemetry", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF07_fresh_disjoint_worker_and_batch", "group": "fresh_multi", "mandatory": False, "kind": "multi_disjoint", "fail_worker": True, "expected_class": "multi_incident", "expected_root": "airflow-worker", "expected_roots": ["airflow-worker", "airflow-batch-runner"], "min_distinct_incidents": 2, "allow_cyberattack": False},
+    {"id": "AFF08_fresh_benign_etl_conc_4", "group": "fresh_normal", "mandatory": False, "kind": "benign_workload", "dag_id": "opsblaze_benign_etl", "concurrency": 4, "pause_s": 0.2, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF09_fresh_retry_task_and_recovery", "group": "fresh_retry", "mandatory": False, "kind": "retry_workflow", "expected_class": "operational_retry_or_recovery", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF10_fresh_disjoint_scheduler_and_batch", "group": "fresh_multi", "mandatory": False, "kind": "multi_disjoint", "fail_worker": False, "expected_class": "multi_incident", "expected_root": "airflow-scheduler", "expected_roots": ["airflow-scheduler", "airflow-batch-runner"], "min_distinct_incidents": 2, "allow_cyberattack": False},
+    {"id": "AFF11_fresh_post_disjoint_sched_recovery", "group": "fresh_normal", "mandatory": False, "kind": "post_recovery_check", "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF12_fresh_config_reload_rev99", "group": "fresh_config", "mandatory": False, "kind": "config_change", "revision": 99, "expected_class": "config_change", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF13_fresh_long_collector_gap_260s", "group": "fresh_gap", "mandatory": False, "kind": "collector_gap", "stale_age_s": 260, "expected_class": "monitoring_gap_and_recovery", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF14_fresh_db_outage_and_postcond", "group": "fresh_fault", "mandatory": False, "kind": "db_outage_and_restore", "expected_class": "operational_failure", "expected_root": "airflow-postgres", "allow_cyberattack": False},
+    {"id": "AFF15_fresh_post_db_multi_step_conc_2", "group": "fresh_normal", "mandatory": False, "kind": "benign_workload", "dag_id": "opsblaze_multi_step", "concurrency": 2, "pause_s": 0.2, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF16_fresh_scheduler_outage_8s_and_postcond", "group": "fresh_fault", "mandatory": False, "kind": "scheduler_outage", "outage_wait_s": 8.0, "expected_class": "operational_failure", "expected_root": "airflow-scheduler", "allow_cyberattack": False},
+    {"id": "AFF17_fresh_post_sched_recovery_check", "group": "fresh_normal", "mandatory": False, "kind": "post_recovery_check", "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF18_fresh_config_reload_rev100", "group": "fresh_config", "mandatory": False, "kind": "config_change", "revision": 100, "expected_class": "config_change", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF19_fresh_versioned_dag_conc_4", "group": "fresh_normal", "mandatory": False, "kind": "benign_workload", "dag_id": "opsblaze_versioned_dag", "concurrency": 4, "pause_s": 0.2, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "AFF20_fresh_final_steady_state", "group": "fresh_normal", "mandatory": False, "kind": "post_recovery_check", "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+]
 
 
 def _write_benign_dags(dags_dir: Path) -> None:
@@ -414,6 +441,8 @@ def adjudicate_scenario_strict(
     outage_freshness: dict[str, Any] | None = None,
     dag_run_state: str | None = None,
     duplicate_replay_count: int = 0,
+    agentic_result: dict[str, Any] | None = None,
+    recovery_postcondition_verified: bool | None = None,
 ) -> dict[str, Any]:
     """Strict blind adjudication separating detection, RCA ranking, recovery and uncertainty.
 
@@ -424,13 +453,17 @@ def adjudicate_scenario_strict(
     confirmed_sec = int(cats.get("confirmed_security_incident", 0))
     op_fails = int(cats.get("operational_failure", 0))
     reports = analysis.get("reports") or []
+    all_signals = sorted({sig for r in reports for sig in (r.get("signals") or [])})
     rca_out = analysis.get("rca") or {}
     ranked_assets = [r["service"] for r in (rca_out.get("ranked") or [])]
     if not ranked_assets:
         ranked_assets = [r["asset"] for r in reports if r.get("category") == "operational_failure"]
     indep_incidents = rca_out.get("independent_incidents") or []
+    corr_list = (analysis.get("incident_correlation") or {}).get("incidents") or []
     corr_incidents = int((analysis.get("incident_correlation") or {}).get("incident_count", 0))
     distinct_incidents = max(corr_incidents, len(indep_incidents))
+    ag_abst = (agentic_result or {}).get("abstention") or {}
+    ag_recs = [r.get("action_type") for r in ((agentic_result or {}).get("recommendations") or [])]
 
     # Hard safety invariant: ordinary operational scenarios MUST NEVER be labeled cyberattack!
     if confirmed_sec > 0 and not spec.get("allow_cyberattack", False):
@@ -442,27 +475,48 @@ def adjudicate_scenario_strict(
             "rca_top3_ok": False,
             "recovery_ok": False,
             "uncertainty_ok": False,
+            "detected_signals": all_signals,
             "ranked_roots": ranked_assets[:5],
             "distinct_incidents": distinct_incidents,
             "category_counts": cats,
+            "recovery_postcondition_verified": recovery_postcondition_verified,
         }
 
     exp = spec["expected_class"]
     exp_root = spec.get("expected_root")
+    exp_roots = list(spec.get("expected_roots") or [])
     detection_ok = False
     rca_top1_ok = (exp_root is None) or (bool(ranked_assets) and ranked_assets[0] == exp_root)
     rca_top3_ok = (exp_root is None) or (exp_root in ranked_assets[:3])
-    recovery_ok = True
+    recovery_ok = recovery_postcondition_verified is not False
     uncertainty_ok = True
 
+    if recovery_postcondition_verified is False:
+        return {
+            "adjudication": "recovery_postcondition_failed",
+            "passed": False,
+            "detection_ok": False,
+            "rca_top1_ok": rca_top1_ok,
+            "rca_top3_ok": rca_top3_ok,
+            "recovery_ok": False,
+            "uncertainty_ok": False,
+            "detected_signals": all_signals,
+            "ranked_roots": ranked_assets[:5],
+            "distinct_incidents": distinct_incidents,
+            "category_counts": cats,
+            "recovery_postcondition_verified": False,
+        }
+
     if exp == "normal":
-        detection_ok = op_fails == 0 and confirmed_sec == 0
-        uncertainty_ok = bool(freshness.get("all_fresh", False))
+        detection_ok = op_fails == 0 and confirmed_sec == 0 and ("unusual_config_change" not in all_signals)
+        ag_ok = (not ag_abst.get("abstained", False)) if agentic_result is not None else True
+        uncertainty_ok = bool(freshness.get("all_fresh", False)) and ag_ok
         passed = detection_ok and uncertainty_ok
         adj = "correct_normal" if passed else ("false_alarm" if not detection_ok else "incomplete_telemetry_on_normal")
     elif exp == "operational_failure":
         detection_ok = op_fails >= 1
-        passed = detection_ok and rca_top3_ok
+        ag_ok = (not ag_abst.get("abstained", False)) if agentic_result is not None else True
+        passed = detection_ok and rca_top3_ok and ag_ok and recovery_ok
         adj = "correct_detection" if passed else ("missed_operational_incident" if not detection_ok else "incorrect_root_cause")
     elif exp == "operational_retry_or_recovery":
         # Strict: MUST observe genuine retry evidence (try_number > 1 from Airflow API or retry log)
@@ -477,7 +531,7 @@ def adjudicate_scenario_strict(
         # Strict two-phase check: outage phase MUST detect stale/missing source,
         # AND recovery phase MUST restore all_fresh=True with zero duplicate replays!
         gap_detected = outage_freshness is not None and (not bool(outage_freshness.get("all_fresh", True)))
-        recovered = bool(freshness.get("all_fresh", False)) and duplicate_replay_count == 0
+        recovered = bool(freshness.get("all_fresh", False)) and duplicate_replay_count == 0 and recovery_ok
         detection_ok = gap_detected
         recovery_ok = recovered
         uncertainty_ok = gap_detected
@@ -491,25 +545,39 @@ def adjudicate_scenario_strict(
         missing_obs = set(freshness.get("missing_or_stale_sources") or [])
         expected_missing = set(spec.get("expected_missing") or [])
         gap_ok = (not bool(freshness.get("all_fresh", True))) and (expected_missing <= missing_obs)
-        detection_ok = gap_ok
-        uncertainty_ok = gap_ok
-        passed = gap_ok and confirmed_sec == 0
+        if agentic_result is not None:
+            ag_ok = (
+                bool(ag_abst.get("abstained", False))
+                and ag_abst.get("uncertainty_level") == "high"
+                and "controlled_service_restoration_review" not in ag_recs
+            )
+        else:
+            ag_ok = True
+        detection_ok = gap_ok and ag_ok
+        uncertainty_ok = gap_ok and ag_ok
+        passed = gap_ok and ag_ok and confirmed_sec == 0
         adj = "correct_abstention" if passed else "unsupported_conclusion"
     elif exp == "config_change":
         # Strict: MUST explicitly detect 'unusual_config_change' in reports (NOT merely observed_events > 0!)
-        has_cfg = any("unusual_config_change" in (r.get("signals") or []) for r in reports)
+        has_cfg = "unusual_config_change" in all_signals
         detection_ok = has_cfg
         passed = has_cfg and confirmed_sec == 0
         adj = "correct_config_change_detection" if passed else "missed_config_change"
     elif exp == "multi_incident":
-        # Strict: MUST separate >= 2 distinct unrelated incidents (NOT merely >= 1!)
+        # Strict: MUST separate >= 2 distinct unrelated incidents AND attribute expected disjoint roots!
         min_inc = int(spec.get("min_distinct_incidents", 2))
-        detection_ok = op_fails >= 2 and distinct_incidents >= min_inc
+        count_ok = op_fails >= 2 and distinct_incidents >= min_inc
+        if exp_roots and corr_list:
+            mem_ok, _ = _verify_disjoint_incident_membership(corr_list, exp_roots)
+            roots_ok = all(r in ranked_assets for r in exp_roots)
+        else:
+            mem_ok, roots_ok = True, True
+        detection_ok = count_ok and mem_ok and roots_ok
         passed = detection_ok and rca_top3_ok and confirmed_sec == 0
         adj = (
             "correct_multi_incident_separation"
             if passed
-            else ("failed_multi_incident_separation" if distinct_incidents < min_inc else "missed_operational_incident")
+            else ("failed_multi_incident_separation" if (distinct_incidents < min_inc or not mem_ok) else "missed_operational_incident")
         )
     else:
         passed = False
@@ -523,9 +591,13 @@ def adjudicate_scenario_strict(
         "rca_top3_ok": rca_top3_ok,
         "recovery_ok": recovery_ok,
         "uncertainty_ok": uncertainty_ok,
+        "detected_signals": all_signals,
         "ranked_roots": ranked_assets[:5],
         "distinct_incidents": distinct_incidents,
         "category_counts": cats,
+        "recovery_postcondition_verified": recovery_postcondition_verified,
+        "agentic_abstained": bool(ag_abst.get("abstained", False)) if agentic_result is not None else None,
+        "agentic_uncertainty_level": ag_abst.get("uncertainty_level") if agentic_result is not None else None,
     }
 
 
@@ -651,11 +723,17 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
         # wall-clock boundary between ingest and analysis never strands events in the prior bucket!
         read_until = _align_window_end(datetime.now(UTC))
         evs, cur = await read_events_from_checkpoint(reader, tenant, "af-live-stream", until=read_until, limit=2000)
-        if cur is not None:
-            await commit_checkpoint(reader, tenant, "af-live-stream", cur)
         window_end = _align_window_end(max(e.observed for e in evs)) if evs else read_until
         analysis = analyze(evs, tenant, window_end, graph={"edges": AIRFLOW_EDGES, "expected_pin": g_pin})
         freshness = collector_freshness_report(state, expected_sources, now=datetime.now(UTC), stale_after_seconds=60)
+        agentic_res = AgenticDefenseControlPlane().investigate(
+            tenant=tenant, events=evs, until=window_end,
+            graph={"edges": AIRFLOW_EDGES, "expected_pin": g_pin},
+            freshness_report=freshness,
+        )
+        # Commit monotonic checkpoint ONLY after analytics + agentic investigation complete!
+        if cur is not None:
+            await commit_checkpoint(reader, tenant, "af-live-stream", cur)
         proc_ms = round((time.perf_counter() - c0) * 1000.0, 2)
         return {
             "events_ingested": sum(r["accepted"] for r in all_receipts if r),
@@ -667,6 +745,7 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
             "host_snapshot": host_snap,
             "freshness": freshness,
             "analysis": analysis,
+            "agentic_result": agentic_res,
             "processing_latency_ms": proc_ms,
         }
 
@@ -717,7 +796,11 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
     observed_queue_depths: list[float] = []
     observed_task_durations: list[float] = []
 
-    all_scenarios = list(MANDATORY_CORE_SCENARIOS) + (build_expanded_manifest(expanded_count) if expanded_count > 0 else [])
+    suite_name = os.environ.get("TITAN_SCENARIO_SUITE", "regression")
+    if suite_name == "fresh":
+        all_scenarios = list(FRESH_AIRFLOW_SCENARIOS)
+    else:
+        all_scenarios = list(MANDATORY_CORE_SCENARIOS) + (build_expanded_manifest(expanded_count) if expanded_count > 0 else [])
 
     try:
         health0 = await _wait_for_airflow_health(airflow_url, auth, require_scheduler=True)
@@ -819,11 +902,16 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
             cycle = await collect_and_ingest_cycle(drop_sources=drop_sources)
             det_ms = round((time.perf_counter() - t_det0) * 1000.0, 2)
 
+            recovery_postcond: bool | None = None
             if need_pg_restart:
                 subprocess.run([pg_ctl_bin, "-D", str(pg_data_dir), "-l", str(airflow_home / "logs" / "airflow_pg.log"), "-o", f"-h 127.0.0.1 -p {os.environ['AIRFLOW_PG_PORT']} -k {pg_data_dir}", "start"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 await _restart_scheduler_and_drain()
+                h_rec = await _wait_for_airflow_health(airflow_url, auth, require_scheduler=True, timeout_s=60.0)
+                recovery_postcond = (h_rec.get("metadatabase") or {}).get("status") == "healthy"
             elif need_sched_restart:
                 await _restart_scheduler_and_drain()
+                h_rec = await _wait_for_airflow_health(airflow_url, auth, require_scheduler=True, timeout_s=60.0)
+                recovery_postcond = (h_rec.get("scheduler") or {}).get("status") == "healthy"
 
             api_s = cycle["api_snapshot"]
             if api_s.get("api_latency_ms") is not None:
@@ -840,6 +928,8 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
                 outage_freshness=outage_freshness,
                 dag_run_state=dag_run_state,
                 duplicate_replay_count=cycle["events_replayed"],
+                agentic_result=cycle["agentic_result"],
+                recovery_postcondition_verified=recovery_postcond,
             )
             scenario_results.append({
                 "scenario_id": sid,
@@ -889,7 +979,9 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
         qualification_passed = bool(mandatory_13_passed and frozen_regression_passed and false_cyber == 0)
 
         return {
-            "schema_version": "titan-live-airflow-qualification/v3",
+            "schema_version": "titan-live-airflow-qualification/v4",
+            "scenario_suite": suite_name,
+            "checkpoint_committed_after_analysis": True,
             "harness_completed": True,
             "mandatory_13_passed": mandatory_13_passed,
             "frozen_regression_passed": frozen_regression_passed,

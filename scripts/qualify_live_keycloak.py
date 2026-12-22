@@ -71,7 +71,7 @@ FROZEN_SCENARIOS: list[dict[str, Any]] = [
     {"id": "KC14_realm_config_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
     {"id": "KC15_collector_unavailability_and_reload", "kind": "collector_gap", "stale_age_s": 145, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
     {"id": "KC16_missing_telemetry_abstention", "kind": "missing_telemetry", "drop_sources": ["kc-api", "kc-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
-    {"id": "KC17_multi_disjoint_fed_and_audit_exporter", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None},
+    {"id": "KC17_multi_disjoint_fed_and_audit_exporter", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["keycloak-federation-proxy", "keycloak-audit-exporter"]},
     {"id": "KC18_normal_token_workload_growth", "kind": "token_issue", "count": 8, "expected_class": "normal", "expected_root": None},
     {"id": "KC19_second_keycloak_restart_outage", "kind": "kc_outage", "expected_class": "operational_failure", "expected_root": "keycloak-server"},
     {"id": "KC20_second_post_keycloak_recovery", "kind": "healthy", "expected_class": "normal", "expected_root": None},
@@ -81,10 +81,33 @@ FROZEN_SCENARIOS: list[dict[str, Any]] = [
     {"id": "KC24_second_realm_config_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
     {"id": "KC25_second_collector_gap_recovery", "kind": "collector_gap", "stale_age_s": 160, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
     {"id": "KC26_second_missing_telemetry_abstention", "kind": "missing_telemetry", "drop_sources": ["kc-pg", "kc-api"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
-    {"id": "KC27_second_multi_disjoint_incidents", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None},
+    {"id": "KC27_second_multi_disjoint_incidents", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["keycloak-federation-proxy", "keycloak-audit-exporter"]},
     {"id": "KC28_concurrent_oidc_discovery_18", "kind": "concurrent_oidc", "requests": 18, "expected_class": "normal", "expected_root": None},
     {"id": "KC29_forecastable_oidc_workload_ramp", "kind": "workload_ramp", "steps": 36, "expected_class": "normal", "expected_root": None},
     {"id": "KC30_final_healthy_steady_state", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+]
+
+FRESH_SCENARIOS: list[dict[str, Any]] = [
+    {"id": "KCF01_fresh_oidc_burst_7", "kind": "concurrent_oidc", "requests": 7, "expected_class": "normal", "expected_root": None},
+    {"id": "KCF02_fresh_token_issue_batch_6", "kind": "token_issue", "count": 6, "expected_class": "normal", "expected_root": None},
+    {"id": "KCF03_fresh_cascading_kc_and_pg_root_is_pg", "kind": "cascade_pg_and_server", "expected_class": "operational_failure", "expected_root": "keycloak-postgres"},
+    {"id": "KCF04_fresh_post_cascade_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "KCF05_fresh_triple_source_blindness_abstention", "kind": "missing_telemetry", "drop_sources": ["kc-api", "kc-pg", "kc-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
+    {"id": "KCF06_fresh_host_net_blindness_abstention", "kind": "missing_telemetry", "drop_sources": ["kc-host", "kc-net", "kc-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
+    {"id": "KCF07_fresh_disjoint_pg_and_audit_exporter", "kind": "multi_disjoint_pg_audit", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["keycloak-postgres", "keycloak-audit-exporter"]},
+    {"id": "KCF08_fresh_post_disjoint_pg_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "KCF09_fresh_high_concurrency_oidc_24", "kind": "concurrent_oidc", "requests": 24, "expected_class": "normal", "expected_root": None},
+    {"id": "KCF10_fresh_disjoint_server_log_and_audit_exporter", "kind": "multi_disjoint_server_audit", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["keycloak-server", "keycloak-audit-exporter"]},
+    {"id": "KCF11_fresh_realm_config_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
+    {"id": "KCF12_fresh_post_config_token_issue_5", "kind": "token_issue", "count": 5, "expected_class": "normal", "expected_root": None},
+    {"id": "KCF13_fresh_long_collector_gap_240s", "kind": "collector_gap", "stale_age_s": 240, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
+    {"id": "KCF14_fresh_federation_down_and_postcond", "kind": "fed_down", "expected_class": "operational_failure", "expected_root": "keycloak-federation-proxy"},
+    {"id": "KCF15_fresh_post_fed_oidc_check", "kind": "oidc_check", "expected_class": "normal", "expected_root": None},
+    {"id": "KCF16_fresh_server_restart_and_postcond", "kind": "kc_outage", "expected_class": "operational_failure", "expected_root": "keycloak-server"},
+    {"id": "KCF17_fresh_token_issue_after_restart_4", "kind": "token_issue", "count": 4, "expected_class": "normal", "expected_root": None},
+    {"id": "KCF18_fresh_federation_500_fault", "kind": "fed_500", "expected_class": "operational_failure", "expected_root": "keycloak-federation-proxy"},
+    {"id": "KCF19_fresh_extended_oidc_ramp_44", "kind": "workload_ramp", "steps": 44, "expected_class": "normal", "expected_root": None},
+    {"id": "KCF20_fresh_final_steady_state", "kind": "healthy", "expected_class": "normal", "expected_root": None},
 ]
 
 
@@ -326,15 +349,19 @@ async def main() -> None:
         state.save(state_file)
         return by_src, snaps
 
+    suite_name = os.environ.get("TITAN_SCENARIO_SUITE", "regression")
+    active_scenarios = FRESH_SCENARIOS if suite_name == "fresh" else FROZEN_SCENARIOS
     records: list[dict[str, Any]] = []
     try:
         async with httpx.AsyncClient(base_url=kc_url, timeout=10.0) as client:
-            for spec in FROZEN_SCENARIOS:
+            for spec in active_scenarios:
                 sid = spec["id"]
                 kind = spec["kind"]
+                incident_t0 = time.perf_counter()
                 outage_freshness = None
                 dup_replays = 0
                 skip_sources: set[str] = set()
+                recovery_postcond: bool | None = None
                 scenario_now = datetime.now(UTC).replace(microsecond=0)
 
                 if kind == "healthy":
@@ -373,24 +400,37 @@ async def main() -> None:
                     await pipeline.ingest_by_source(by_src)
                     kc_proc = _start_keycloak(kc_home, kc_pg_port, kc_admin_pass, kc_log)
                     await _wait_kc_ready(kc_mgmt, kc_url)
+                    r_rec = await client.get("/realms/master/.well-known/openid-configuration")
+                    recovery_postcond = r_rec.status_code == 200
                     collect_log_file_observations({"keycloak-server": kc_log}, tenant=tenant, source="kc-logs", state=state)
-                elif kind == "pg_outage":
+                elif kind in ("pg_outage", "cascade_pg_and_server"):
                     _pg_ctl_cmd(pg_bin, kc_pg_data, kc_pg_port, kc_work / "kc_pg.log", "stop")
+                    if kind == "cascade_pg_and_server":
+                        with kc_log.open("a", encoding="utf-8") as lf:
+                            lf.write(f"{scenario_now.isoformat()} ERROR [keycloak-server] JDBC connection to postgres failed\n")
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     _pg_ctl_cmd(pg_bin, kc_pg_data, kc_pg_port, kc_work / "kc_pg.log", "start")
                     await _wait_kc_ready(kc_mgmt, kc_url)
+                    r_rec = await client.get("/realms/master/.well-known/openid-configuration")
+                    recovery_postcond = r_rec.status_code == 200
                     collect_log_file_observations({"keycloak-server": kc_log}, tenant=tenant, source="kc-logs", state=state)
                 elif kind == "fed_down":
                     await fed_proxy.stop()
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     await fed_proxy.start()
+                    async with httpx.AsyncClient(timeout=3.0) as fc:
+                        rf = await fc.get(f"http://127.0.0.1:{fed_port}/health")
+                        recovery_postcond = rf.status_code == 200
                 elif kind == "fed_500":
                     fed_proxy.fail_500 = True
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     fed_proxy.fail_500 = False
+                    async with httpx.AsyncClient(timeout=3.0) as fc:
+                        rf = await fc.get(f"http://127.0.0.1:{fed_port}/health")
+                        recovery_postcond = rf.status_code == 200
                 elif kind == "app_error_log":
                     with kc_log.open("a", encoding="utf-8") as lf:
                         lf.write(f"{scenario_now.isoformat()} ERROR [keycloak-server] token signing provider exception\n")
@@ -413,6 +453,8 @@ async def main() -> None:
                     dup_replays = re_acc
                     if re_acc == 0:
                         pipeline.duplicate_replays_verified += 1
+                    r_rec = await client.get("/realms/master/.well-known/openid-configuration")
+                    recovery_postcond = r_rec.status_code == 200
                 elif kind == "missing_telemetry":
                     drop = set(spec["drop_sources"])
                     skip_sources = drop
@@ -427,6 +469,24 @@ async def main() -> None:
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     fed_proxy.fail_500 = False
+                elif kind == "multi_disjoint_pg_audit":
+                    _pg_ctl_cmd(pg_bin, kc_pg_data, kc_pg_port, kc_work / "kc_pg.log", "stop")
+                    with audit_log.open("a", encoding="utf-8") as af:
+                        af.write(f"{scenario_now.isoformat()} ERROR [keycloak-audit-exporter] audit export queue error\n")
+                    by_src, _ = await _collect_cycle(now=scenario_now)
+                    await pipeline.ingest_by_source(by_src)
+                    _pg_ctl_cmd(pg_bin, kc_pg_data, kc_pg_port, kc_work / "kc_pg.log", "start")
+                    await _wait_kc_ready(kc_mgmt, kc_url)
+                    r_rec = await client.get("/realms/master/.well-known/openid-configuration")
+                    recovery_postcond = r_rec.status_code == 200
+                    collect_log_file_observations({"keycloak-server": kc_log}, tenant=tenant, source="kc-logs", state=state)
+                elif kind == "multi_disjoint_server_audit":
+                    with kc_log.open("a", encoding="utf-8") as lf:
+                        lf.write(f"{scenario_now.isoformat()} ERROR [keycloak-server] session store eviction failure\n")
+                    with audit_log.open("a", encoding="utf-8") as af:
+                        af.write(f"{scenario_now.isoformat()} ERROR [keycloak-audit-exporter] audit destination unreachable\n")
+                    by_src, _ = await _collect_cycle(now=scenario_now)
+                    await pipeline.ingest_by_source(by_src)
 
                 if kind in ("healthy", "oidc_check", "token_issue", "concurrent_oidc", "workload_ramp"):
                     by_src, _ = await _collect_cycle(now=scenario_now)
@@ -435,18 +495,23 @@ async def main() -> None:
                 freshness = collector_freshness_report(state, expected_sources, now=scenario_now)
                 pipe_out = await pipeline.run_scenario_pipeline(
                     scenario_id=sid, consumer="kc-qual-consumer", freshness=freshness,
+                    incident_started_monotonic=incident_t0,
                 )
                 adj = adjudicate_live_scenario(
                     spec, pipe_out, freshness,
                     outage_freshness=outage_freshness, duplicate_replay_count=dup_replays,
+                    recovery_postcondition_verified=recovery_postcond,
                 )
                 records.append({
                     "scenario_id": sid, "kind": kind,
                     "expected_class": spec["expected_class"], "expected_root": spec.get("expected_root"),
+                    "expected_roots": spec.get("expected_roots"),
                     "events_analyzed": pipe_out["events_analyzed"],
                     "simple_threshold_alarm": pipe_out["simple_threshold_alarm"],
                     "fixed_rule_top1": pipe_out["fixed_rule_top1"],
                     "durable_agentic": pipe_out["durable_agentic"],
+                    "internal_analysis_latency_ms": pipe_out["internal_analysis_latency_ms"],
+                    "incident_to_alert_latency_ms": pipe_out["incident_to_alert_latency_ms"],
                     "detection_latency_ms": pipe_out["detection_latency_ms"],
                     **adj,
                 })
@@ -478,6 +543,8 @@ async def main() -> None:
         extra_metadata={
             "os": platform.platform(), "python": platform.python_version(),
             "kc_sh_sha256": dist_sha, "oidc_disposable_staging_check": oidc_staging_check,
+            "scenario_suite": suite_name,
+            "min_scenarios_required": 20 if suite_name == "fresh" else 30,
         },
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)

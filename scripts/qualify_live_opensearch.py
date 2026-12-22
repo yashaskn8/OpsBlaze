@@ -68,7 +68,7 @@ FROZEN_SCENARIOS: list[dict[str, Any]] = [
     {"id": "OS12_cluster_settings_config_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
     {"id": "OS13_collector_unavailability_and_reload", "kind": "collector_gap", "stale_age_s": 145, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
     {"id": "OS14_missing_telemetry_abstention", "kind": "missing_telemetry", "drop_sources": ["os-api", "os-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
-    {"id": "OS15_multi_disjoint_relay_and_snapshot_worker", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None},
+    {"id": "OS15_multi_disjoint_relay_and_snapshot_worker", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["opensearch-ingest-relay", "opensearch-snapshot-worker"]},
     {"id": "OS16_storage_pressure_log_error", "kind": "storage_error", "expected_class": "operational_failure", "expected_root": "opensearch-storage"},
     {"id": "OS17_post_storage_check_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
     {"id": "OS18_concurrent_search_burst_15", "kind": "search_burst", "requests": 15, "expected_class": "normal", "expected_root": None},
@@ -79,11 +79,34 @@ FROZEN_SCENARIOS: list[dict[str, Any]] = [
     {"id": "OS23_second_cluster_settings_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
     {"id": "OS24_second_collector_gap_recovery", "kind": "collector_gap", "stale_age_s": 160, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
     {"id": "OS25_second_missing_telemetry_abstention", "kind": "missing_telemetry", "drop_sources": ["os-api", "os-host"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
-    {"id": "OS26_second_multi_disjoint_incidents", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None},
+    {"id": "OS26_second_multi_disjoint_incidents", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["opensearch-ingest-relay", "opensearch-snapshot-worker"]},
     {"id": "OS27_second_storage_error", "kind": "storage_error", "expected_class": "operational_failure", "expected_root": "opensearch-storage"},
     {"id": "OS28_second_ingest_relay_http500", "kind": "relay_500", "expected_class": "operational_failure", "expected_root": "opensearch-ingest-relay"},
     {"id": "OS29_forecastable_search_workload_ramp", "kind": "workload_ramp", "steps": 36, "expected_class": "normal", "expected_root": None},
     {"id": "OS30_final_healthy_steady_state", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+]
+
+FRESH_SCENARIOS: list[dict[str, Any]] = [
+    {"id": "OSF01_fresh_index_batch_12_docs", "kind": "index_docs", "count": 12, "expected_class": "normal", "expected_root": None},
+    {"id": "OSF02_fresh_search_burst_11", "kind": "search_burst", "requests": 11, "expected_class": "normal", "expected_root": None},
+    {"id": "OSF03_fresh_cascading_node_and_storage_root_is_storage", "kind": "cascade_storage_and_node", "expected_class": "operational_failure", "expected_root": "opensearch-storage"},
+    {"id": "OSF04_fresh_post_cascade_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "OSF05_fresh_triple_source_blindness_abstention", "kind": "missing_telemetry", "drop_sources": ["os-api", "os-logs", "os-host"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
+    {"id": "OSF06_fresh_host_net_logs_blindness_abstention", "kind": "missing_telemetry", "drop_sources": ["os-host", "os-net", "os-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
+    {"id": "OSF07_fresh_disjoint_storage_and_snapshot_worker", "kind": "multi_disjoint_storage_snap", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["opensearch-storage", "opensearch-snapshot-worker"]},
+    {"id": "OSF08_fresh_post_disjoint_storage_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "OSF09_fresh_high_concurrency_search_28", "kind": "search_burst", "requests": 28, "expected_class": "normal", "expected_root": None},
+    {"id": "OSF10_fresh_disjoint_node_and_snapshot_worker", "kind": "multi_disjoint_node_snap", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["opensearch-node", "opensearch-snapshot-worker"]},
+    {"id": "OSF11_fresh_cluster_settings_config_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
+    {"id": "OSF12_fresh_post_config_index_15_docs", "kind": "index_docs", "count": 15, "expected_class": "normal", "expected_root": None},
+    {"id": "OSF13_fresh_long_collector_gap_240s", "kind": "collector_gap", "stale_age_s": 240, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
+    {"id": "OSF14_fresh_relay_down_and_postcond", "kind": "relay_down", "expected_class": "operational_failure", "expected_root": "opensearch-ingest-relay"},
+    {"id": "OSF15_fresh_post_relay_search_burst_9", "kind": "search_burst", "requests": 9, "expected_class": "normal", "expected_root": None},
+    {"id": "OSF16_fresh_node_restart_and_postcond", "kind": "os_outage", "expected_class": "operational_failure", "expected_root": "opensearch-node"},
+    {"id": "OSF17_fresh_index_after_restart_10_docs", "kind": "index_docs", "count": 10, "expected_class": "normal", "expected_root": None},
+    {"id": "OSF18_fresh_relay_http500_fault", "kind": "relay_500", "expected_class": "operational_failure", "expected_root": "opensearch-ingest-relay"},
+    {"id": "OSF19_fresh_extended_search_ramp_44", "kind": "workload_ramp", "steps": 44, "expected_class": "normal", "expected_root": None},
+    {"id": "OSF20_fresh_final_steady_state", "kind": "healthy", "expected_class": "normal", "expected_root": None},
 ]
 
 
@@ -291,12 +314,16 @@ async def main() -> None:
             # Create single-shard 0-replica disposable index so single-node cluster stays green!
             await client.put("/qual-docs", json={"settings": {"number_of_shards": 1, "number_of_replicas": 0}})
 
-            for spec in FROZEN_SCENARIOS:
+            suite_name = os.environ.get("TITAN_SCENARIO_SUITE", "regression")
+            active_scenarios = FRESH_SCENARIOS if suite_name == "fresh" else FROZEN_SCENARIOS
+            for spec in active_scenarios:
                 sid = spec["id"]
                 kind = spec["kind"]
+                incident_t0 = time.perf_counter()
                 outage_freshness = None
                 dup_replays = 0
                 skip_sources: set[str] = set()
+                recovery_postcond: bool | None = None
                 scenario_now = datetime.now(UTC).replace(microsecond=0)
 
                 if kind == "healthy":
@@ -324,25 +351,36 @@ async def main() -> None:
                     await pipeline.ingest_by_source(by_src)
                     os_proc = _start_opensearch(os_home, os_log)
                     await _wait_opensearch_ready(os_url)
+                    r_rec = await client.get("/_cluster/health")
+                    recovery_postcond = r_rec.status_code == 200
                     collect_log_file_observations({"opensearch-node": os_log}, tenant=tenant, source="os-logs", state=state)
                 elif kind == "relay_down":
                     await relay.stop()
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     await relay.start()
+                    async with httpx.AsyncClient(timeout=3.0) as rc_cli:
+                        rr = await rc_cli.get(f"http://127.0.0.1:{relay_port}/health")
+                        recovery_postcond = rr.status_code == 200
                 elif kind == "relay_500":
                     relay.fail_500 = True
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     relay.fail_500 = False
+                    async with httpx.AsyncClient(timeout=3.0) as rc_cli:
+                        rr = await rc_cli.get(f"http://127.0.0.1:{relay_port}/health")
+                        recovery_postcond = rr.status_code == 200
                 elif kind == "app_error_log":
                     with os_log.open("a", encoding="utf-8") as lf:
                         lf.write(f"{scenario_now.isoformat()} ERROR [opensearch-node] search thread pool rejected execution\n")
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
-                elif kind == "storage_error":
+                elif kind in ("storage_error", "cascade_storage_and_node"):
                     with stor_log.open("a", encoding="utf-8") as sf:
                         sf.write(f"{scenario_now.isoformat()} ERROR [opensearch-storage] lucene segment fsync I/O timeout\n")
+                    if kind == "cascade_storage_and_node":
+                        with os_log.open("a", encoding="utf-8") as lf:
+                            lf.write(f"{scenario_now.isoformat()} ERROR [opensearch-node] shard write failed due to storage I/O error\n")
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                 elif kind == "config_change":
@@ -363,6 +401,8 @@ async def main() -> None:
                     dup_replays = re_acc
                     if re_acc == 0:
                         pipeline.duplicate_replays_verified += 1
+                    r_rec = await client.get("/_cluster/health")
+                    recovery_postcond = r_rec.status_code == 200
                 elif kind == "missing_telemetry":
                     drop = set(spec["drop_sources"])
                     skip_sources = drop
@@ -377,6 +417,20 @@ async def main() -> None:
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     relay.fail_500 = False
+                elif kind == "multi_disjoint_storage_snap":
+                    with stor_log.open("a", encoding="utf-8") as stf:
+                        stf.write(f"{scenario_now.isoformat()} ERROR [opensearch-storage] translog disk flush failed\n")
+                    with snap_log.open("a", encoding="utf-8") as sf:
+                        sf.write(f"{scenario_now.isoformat()} ERROR [opensearch-snapshot-worker] snapshot manifest checksum error\n")
+                    by_src, _ = await _collect_cycle(now=scenario_now)
+                    await pipeline.ingest_by_source(by_src)
+                elif kind == "multi_disjoint_node_snap":
+                    with os_log.open("a", encoding="utf-8") as lf:
+                        lf.write(f"{scenario_now.isoformat()} ERROR [opensearch-node] circuit breaker data limit exceeded\n")
+                    with snap_log.open("a", encoding="utf-8") as sf:
+                        sf.write(f"{scenario_now.isoformat()} ERROR [opensearch-snapshot-worker] snapshot repository timeout\n")
+                    by_src, _ = await _collect_cycle(now=scenario_now)
+                    await pipeline.ingest_by_source(by_src)
 
                 if kind in ("healthy", "index_docs", "search_burst", "workload_ramp"):
                     by_src, _ = await _collect_cycle(now=scenario_now)
@@ -385,18 +439,23 @@ async def main() -> None:
                 freshness = collector_freshness_report(state, expected_sources, now=scenario_now)
                 pipe_out = await pipeline.run_scenario_pipeline(
                     scenario_id=sid, consumer="os-qual-consumer", freshness=freshness,
+                    incident_started_monotonic=incident_t0,
                 )
                 adj = adjudicate_live_scenario(
                     spec, pipe_out, freshness,
                     outage_freshness=outage_freshness, duplicate_replay_count=dup_replays,
+                    recovery_postcondition_verified=recovery_postcond,
                 )
                 records.append({
                     "scenario_id": sid, "kind": kind,
                     "expected_class": spec["expected_class"], "expected_root": spec.get("expected_root"),
+                    "expected_roots": spec.get("expected_roots"),
                     "events_analyzed": pipe_out["events_analyzed"],
                     "simple_threshold_alarm": pipe_out["simple_threshold_alarm"],
                     "fixed_rule_top1": pipe_out["fixed_rule_top1"],
                     "durable_agentic": pipe_out["durable_agentic"],
+                    "internal_analysis_latency_ms": pipe_out["internal_analysis_latency_ms"],
+                    "incident_to_alert_latency_ms": pipe_out["incident_to_alert_latency_ms"],
                     "detection_latency_ms": pipe_out["detection_latency_ms"],
                     **adj,
                 })
@@ -424,7 +483,11 @@ async def main() -> None:
             "opsblaze-durable-pg16-agentic-control-plane",
         ],
         run_phase=run_phase,
-        extra_metadata={"os": platform.platform(), "python": platform.python_version(), "launcher_sha256": bin_sha},
+        extra_metadata={
+            "os": platform.platform(), "python": platform.python_version(),
+            "launcher_sha256": bin_sha, "scenario_suite": suite_name,
+            "min_scenarios_required": 20 if suite_name == "fresh" else 30,
+        },
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
