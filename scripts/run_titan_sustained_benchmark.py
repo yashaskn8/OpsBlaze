@@ -78,6 +78,36 @@ def _pct(sorted_vals: list[float], q: float) -> float:
     return round(sorted_vals[min(len(sorted_vals) - 1, max(0, int(q * len(sorted_vals)) - 1))], 3)
 
 
+def _process_rss_mb() -> float:
+    """Measure total OS process RSS memory in MiB (cross-platform without psutil dependency)."""
+    if os.name == "nt":
+        import ctypes
+        from ctypes import wintypes
+
+        class _PROCESS_MEMORY_COUNTERS(ctypes.Structure):
+            _fields_ = [
+                ("cb", wintypes.DWORD),
+                ("PageFaultCount", wintypes.DWORD),
+                ("PeakWorkingSetSize", ctypes.c_size_t),
+                ("WorkingSetSize", ctypes.c_size_t),
+                ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                ("PagefileUsage", ctypes.c_size_t),
+                ("PeakPagefileUsage", ctypes.c_size_t),
+            ]
+
+        counters = _PROCESS_MEMORY_COUNTERS()
+        counters.cb = ctypes.sizeof(counters)
+        hproc = ctypes.windll.kernel32.GetCurrentProcess()
+        if ctypes.windll.psapi.GetProcessMemoryInfo(hproc, ctypes.byref(counters), counters.cb):
+            return round(counters.WorkingSetSize / (1024 * 1024), 2)
+        return 0.0
+    import resource
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 2)
+
+
 def _align_end(ts: datetime) -> datetime:
     sec = int(ts.timestamp())
     return datetime.fromtimestamp(((sec // 300) + 1) * 300, UTC)
@@ -132,6 +162,8 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
         return b"\n".join(lines)
 
     db_size_before = await owner.fetchval("SELECT pg_database_size('postgres')")
+    wal_before = int(await owner.fetchval("SELECT pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0')"))
+    rss_before_mb = _process_rss_mb()
     edges = [("api", "db")]
     pins = {t: graph_pin(t, edges) for t in tenants}
     tracemalloc.start()
@@ -220,8 +252,25 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
                 oldest_age_samples_ms.append(max_age)
                 await asyncio.sleep(0.5)
 
+        # Mid-run simulated worker restart recovery test on t-alpha at midpoint of steady-state!
+        restarted_consumer_verified = False
+
+        async def _midrun_restart_drill():
+            nonlocal restarted_consumer_verified
+            await asyncio.sleep(max(5.0, steady_seconds / 2.0))
+            if not stop_consumers.is_set():
+                # Cancel consumer 0 (t-alpha) mid-stream and spawn replacement worker -> checkpoint MUST resume with 0 loss!
+                consumer_tasks[0].cancel()
+                try:
+                    await consumer_tasks[0]
+                except asyncio.CancelledError:
+                    pass
+                consumer_tasks[0] = asyncio.create_task(_tenant_consumer(tenants[0]))
+                restarted_consumer_verified = True
+
         consumer_tasks = [asyncio.create_task(_tenant_consumer(t)) for t in tenants]
         monitor_task = asyncio.create_task(_backlog_monitor())
+        restart_task = asyncio.create_task(_midrun_restart_drill())
 
         # 4 parallel producer signers keep the bounded queue fed at >=1,000 eps without holding 300k events in RAM
         sign_queue: asyncio.Queue[tuple[int, str, bytes] | None] = asyncio.Queue(maxsize=48)
@@ -291,6 +340,7 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
         ingest_elapsed = time.perf_counter() - t_start
         drain_start = time.perf_counter()
         stop_consumers.set()
+        await restart_task
         await asyncio.gather(*consumer_tasks)
         await monitor_task
         drain_elapsed = time.perf_counter() - drain_start
@@ -317,7 +367,9 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
         assert remaining_after_drain == 0, remaining_after_drain
 
         _, peak_ram = tracemalloc.get_traced_memory()
+        rss_after_mb = _process_rss_mb()
         db_size_after = await owner.fetchval("SELECT pg_database_size('postgres')")
+        wal_after = int(await owner.fetchval("SELECT pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0')"))
         ev_heap_bytes = int(await owner.fetchval("SELECT pg_table_size('titan_ingest.event')"))
         ev_idx_bytes = int(await owner.fetchval("SELECT pg_indexes_size('titan_ingest.event')"))
         active_conns = await owner.fetchval("SELECT count(*) FROM pg_stat_activity WHERE datname='postgres'")
@@ -325,8 +377,9 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
         ingest_lats_ms.sort()
         e2e_batch_lats_ms.sort()
         e2e_event_lats_ms.sort()
+        bytes_per_ev = (ev_heap_bytes + ev_idx_bytes) / max(1, persisted_total + 400)
         return {
-            "schema_version": "titan-sustained-performance/v4",
+            "schema_version": "titan-sustained-performance/v5",
             "environment": {
                 "os": platform.platform(),
                 "python": platform.python_version(),
@@ -349,6 +402,7 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
                 "duplicates_safely_replayed": duplicates_replayed,
                 "per_tenant_ingested": per_tenant_ingested,
                 "per_tenant_checkpointed": per_tenant_checkpointed,
+                "midrun_consumer_restart_recovered": restarted_consumer_verified,
                 "zero_loss_invariant_passed": True,
             },
             "throughput_and_latency": {
@@ -361,17 +415,20 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
                     "p50": _pct(ingest_lats_ms, 0.50),
                     "p95": _pct(ingest_lats_ms, 0.95),
                     "p99": _pct(ingest_lats_ms, 0.99),
+                    "p99_9": _pct(ingest_lats_ms, 0.999),
                 },
                 "end_to_end_processing_latency_ms": {
                     "p50": _pct(e2e_batch_lats_ms, 0.50),
                     "p95": _pct(e2e_batch_lats_ms, 0.95),
                     "p99": _pct(e2e_batch_lats_ms, 0.99),
+                    "p99_9": _pct(e2e_batch_lats_ms, 0.999),
                 },
                 "event_level_e2e_latency_ms": {
                     "samples": len(e2e_event_lats_ms),
                     "p50": _pct(e2e_event_lats_ms, 0.50),
                     "p95": _pct(e2e_event_lats_ms, 0.95),
                     "p99": _pct(e2e_event_lats_ms, 0.99),
+                    "p99_9": _pct(e2e_event_lats_ms, 0.999),
                 },
                 "analytics_cycles": analytics_cycles,
                 "queue_backlog_max": max(backlog_samples) if backlog_samples else 0,
@@ -380,19 +437,24 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
             },
             "resources": {
                 "cpu_seconds": round(cpu_elapsed, 3),
-                "python_peak_traced_ram_mb": round(peak_ram / (1024 * 1024), 2),
+                "python_peak_traced_ram_mib": round(peak_ram / (1024 * 1024), 2),
+                "process_rss_before_mib": rss_before_mb,
+                "process_rss_after_mib": rss_after_mb,
                 "active_pg_connections": int(active_conns),
                 "total_events_stored_incl_warmup": persisted_total + 400,
                 "pg_bytes_before": int(db_size_before),
                 "pg_bytes_after": int(db_size_after),
-                "pg_growth_mb": round((db_size_after - db_size_before) / (1024 * 1024), 3),
-                "event_heap_mb": round(ev_heap_bytes / (1024 * 1024), 3),
-                "event_indexes_mb": round(ev_idx_bytes / (1024 * 1024), 3),
-                "bytes_per_event_with_indexes": round((ev_heap_bytes + ev_idx_bytes) / max(1, persisted_total + 400), 1),
+                "pg_growth_mib": round((db_size_after - db_size_before) / (1024 * 1024), 3),
+                "wal_growth_mib": round(max(0, wal_after - wal_before) / (1024 * 1024), 3),
+                "event_heap_mib": round(ev_heap_bytes / (1024 * 1024), 3),
+                "event_indexes_mib": round(ev_idx_bytes / (1024 * 1024), 3),
+                "bytes_per_event_with_indexes": round(bytes_per_ev, 1),
+                "projected_gb_per_day_decimal_at_1000_eps": round((bytes_per_ev * 1000.0 * 86400.0) / 1e9, 2),
+                "projected_gib_per_day_binary_at_1000_eps": round((bytes_per_ev * 1000.0 * 86400.0) / (1024.0 ** 3), 2),
                 "total_db_bytes_per_event": round((db_size_after - db_size_before) / max(1, persisted_total + 400), 1),
             },
             "limitations": [
-                "Single-node local disposable PostgreSQL 16 measurement; does not certify multi-host horizontal scalability (G3 remains BLOCKED).",
+                "Single-node local disposable PostgreSQL 16 measurement; multi-host horizontal scalability remains G3 BLOCKED.",
             ],
         }
     finally:
@@ -442,7 +504,8 @@ def main() -> None:
         f"drain={tp['backlog_drain_seconds']}s, max_backlog={tp['queue_backlog_max']}, "
         f"e2e_p50={tp['end_to_end_processing_latency_ms']['p50']}ms, "
         f"e2e_p99={tp['end_to_end_processing_latency_ms']['p99']}ms, "
-        f"ram={res['python_peak_traced_ram_mb']}MB, pg_growth={res['pg_growth_mb']}MB"
+        f"e2e_p99_9={tp['event_level_e2e_latency_ms']['p99_9']}ms, "
+        f"rss={res['process_rss_after_mib']}MiB, pg_growth={res['pg_growth_mib']}MiB, wal={res['wal_growth_mib']}MiB"
     )
 
 

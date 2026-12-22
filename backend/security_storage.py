@@ -249,7 +249,9 @@ async def measure_storage_pressure(conn, *, table_name: str = "titan_ingest.even
     rows = max(1, int(row["row_count"]))
     total_b = int(row["total_bytes"])
     b_per_row = total_b / rows
-    projected_gb_day_1k_eps = (b_per_row * 1000.0 * 86400.0) / (1024.0 ** 3)
+    daily_bytes_1k_eps = b_per_row * 1000.0 * 86400.0
+    projected_gb_decimal = daily_bytes_1k_eps / 1e9
+    projected_gib_binary = daily_bytes_1k_eps / (1024.0 ** 3)
     return {
         "table": table_name,
         "row_count": int(row["row_count"]),
@@ -257,6 +259,7 @@ async def measure_storage_pressure(conn, *, table_name: str = "titan_ingest.even
         "index_bytes": int(row["index_bytes"]),
         "total_bytes": total_b,
         "bytes_per_event": round(b_per_row, 1),
-        "projected_gb_per_day_at_1000_eps": round(projected_gb_day_1k_eps, 2),
+        "projected_gb_per_day_decimal_at_1000_eps": round(projected_gb_decimal, 2),
+        "projected_gib_per_day_binary_at_1000_eps": round(projected_gib_binary, 2),
         "wal_lsn_bytes": int(row["wal_lsn_bytes"]),
     }

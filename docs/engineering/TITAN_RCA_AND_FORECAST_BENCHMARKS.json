@@ -120,7 +120,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 16.27
+        "elapsed_s": 16.7
       },
       "multimodal_topology_rca": {
         "split": "dev",
@@ -234,7 +234,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 14.18
+        "elapsed_s": 14.54
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "dev",
@@ -348,7 +348,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 9.93
+        "elapsed_s": 10.06
       }
     },
     "val": {
@@ -452,7 +452,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 9.53
+        "elapsed_s": 9.21
       },
       "multimodal_topology_rca": {
         "split": "val",
@@ -554,7 +554,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 8.25
+        "elapsed_s": 8.32
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "val",
@@ -656,7 +656,7 @@
             "mrr": 0.8722
           }
         },
-        "elapsed_s": 5.53
+        "elapsed_s": 5.56
       }
     },
     "heldout": {
@@ -772,7 +772,7 @@
             "mrr": 0.9667
           }
         },
-        "elapsed_s": 67.51
+        "elapsed_s": 70.49
       },
       "multimodal_topology_rca": {
         "split": "heldout",
@@ -886,7 +886,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 63.81
+        "elapsed_s": 66.1
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "heldout",
@@ -1000,7 +1000,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 44.92
+        "elapsed_s": 48.28
       }
     }
   },
@@ -1174,37 +1174,37 @@
     "advanced_beat_persistence_count": 23,
     "mean_h1_mae_improvement_vs_persistence": 0.0664,
     "mean_empirical_coverage_90": 0.9203,
-    "mean_h1_width_ratio_vs_persistence": 0.9463,
-    "mean_h1_winkler_improvement_vs_persistence": 0.0574,
+    "mean_h1_width_ratio_vs_persistence": 0.9459,
+    "mean_h1_winkler_improvement_vs_persistence": 0.0491,
     "wilcoxon_mae_improvement_p_value": 1.192e-07,
     "statistically_significant_alpha_001": true,
     "by_horizon": {
       "300s": {
         "streams": 58,
         "mean_empirical_coverage_90": 0.9203,
-        "persistence_mean_coverage_90": 0.9188,
-        "mean_width_ratio_vs_persistence": 0.9463,
-        "mean_winkler_improvement_vs_persistence": 0.0574,
+        "persistence_mean_coverage_90": 0.921,
+        "mean_width_ratio_vs_persistence": 0.9459,
+        "mean_winkler_improvement_vs_persistence": 0.0491,
         "mean_mae_improvement_vs_persistence": 0.0664,
         "wilcoxon_mae_improvement_p_value": 1.192e-07,
         "statistically_significant_alpha_001": true
       },
       "900s": {
         "streams": 58,
-        "mean_empirical_coverage_90": 0.9198,
-        "persistence_mean_coverage_90": 0.9198,
-        "mean_width_ratio_vs_persistence": 0.9491,
-        "mean_winkler_improvement_vs_persistence": 0.0446,
+        "mean_empirical_coverage_90": 0.9205,
+        "persistence_mean_coverage_90": 0.9205,
+        "mean_width_ratio_vs_persistence": 0.9486,
+        "mean_winkler_improvement_vs_persistence": 0.0433,
         "mean_mae_improvement_vs_persistence": 0.0588,
         "wilcoxon_mae_improvement_p_value": 0.0078125,
         "statistically_significant_alpha_001": true
       },
       "1800s": {
         "streams": 58,
-        "mean_empirical_coverage_90": 0.9232,
-        "persistence_mean_coverage_90": 0.924,
-        "mean_width_ratio_vs_persistence": 0.9523,
-        "mean_winkler_improvement_vs_persistence": 0.0475,
+        "mean_empirical_coverage_90": 0.9216,
+        "persistence_mean_coverage_90": 0.9224,
+        "mean_width_ratio_vs_persistence": 0.9442,
+        "mean_winkler_improvement_vs_persistence": 0.0483,
         "mean_mae_improvement_vs_persistence": 0.0489,
         "wilcoxon_mae_improvement_p_value": 0.00390625,
         "statistically_significant_alpha_001": true
@@ -1213,7 +1213,7 @@
     "worst_stream_by_h1_coverage": {
       "series_id": "artificialWithAnomaly/art_daily_jumpsup.csv",
       "selected_method": "persistence",
-      "h1_coverage_90": 0.75,
+      "h1_coverage_90": 0.7917,
       "h1_width_ratio_vs_persistence": 1.0,
       "h1_mae_improvement": 0.0,
       "h1_winkler_improvement": 0.0

@@ -95,6 +95,8 @@ async def _run_storage_campaign(host: str, port: int | None) -> dict:
 
     writer = await asyncpg.connect(user="exporter", **kw)
     try:
+        # Record WAL LSN before seeding so we measure exact WAL delta bytes
+        wal_before = int(await owner.fetchval("SELECT pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0')"))
         # Ingest 10,000 realistic events across 2 sources (8,000 net + 2,000 fw)
         total_events = 10_000
         for b in range(total_events // 200):
@@ -129,9 +131,34 @@ async def _run_storage_campaign(host: str, port: int | None) -> dict:
         await owner.execute("VACUUM ANALYZE titan_ingest.event")
         await owner.execute("VACUUM ANALYZE titan_ingest.event_partitioned")
 
-        # Measure exact storage pressure (table, index, WAL, projected GB/day)
+        # Measure exact storage pressure (table, index, WAL delta, decimal GB & binary GiB)
         ev_pressure = await measure_storage_pressure(owner, table_name="titan_ingest.event")
         part_pressure = await measure_storage_pressure(owner, table_name="titan_ingest.event_partitioned")
+        wal_delta_bytes = max(0, ev_pressure["wal_lsn_bytes"] - wal_before)
+
+        # Verify concurrent ingestion + hourly rollup computation without deadlocks or loss
+        concurrent_extra = 200
+        extra_lines = []
+        for i in range(total_events, total_events + concurrent_extra):
+            ev = SecurityEvent(
+                version=1, tenant=tenant, source="net", event_id=f"conc-{i}",
+                asset="api", kind="network", observed=now, action="flow", outcome="success",
+                peer="db", bytes_sent=2048, connections=10, latency_ms=12.0, loss_ratio=0.0,
+            )
+            body = canonical(ev)
+            extra_lines.append(key_net.sign(DOMAIN + body).hex().encode("ascii") + b" " + body)
+        rec_conc, rollup = await asyncio.gather(
+            ingest_with_receipt(writer, tenant, "net", b"\n".join(extra_lines)),
+            compute_hourly_rollups(
+                owner, tenant=tenant, window_start=now - timedelta(hours=2), window_end=now + timedelta(hours=1)
+            ),
+        )
+        assert rec_conc["accepted"] == concurrent_extra, rec_conc
+        # Finalize rollup including concurrent extra rows
+        rollup = await compute_hourly_rollups(
+            owner, tenant=tenant, window_start=now - timedelta(hours=2), window_end=now + timedelta(hours=1)
+        )
+        rollup_pressure = await measure_storage_pressure(owner, table_name="titan_ingest.hourly_rollup")
 
         # Measure indexed query latency on both tables
         t0 = time.perf_counter()
@@ -147,11 +174,13 @@ async def _run_storage_campaign(host: str, port: int | None) -> dict:
         )
         part_query_ms = round((time.perf_counter() - t1) * 1000.0, 3)
 
-        # Compute bounded hourly rollups before archival
-        rollup = await compute_hourly_rollups(
-            owner, tenant=tenant, window_start=now - timedelta(hours=2), window_end=now + timedelta(hours=1)
-        )
-        rollup_pressure = await measure_storage_pressure(owner, table_name="titan_ingest.hourly_rollup")
+        # Capture pg_dump backup size before retention purge for full storage + backup accounting
+        pg_dump = _pg_bin("pg_dump")
+        dump_args = [pg_dump, "-h", host, "-U", "lab", "-d", "postgres"]
+        if port is not None:
+            dump_args.extend(["-p", str(port)])
+        dump_out = subprocess.run(dump_args, check=True, capture_output=True).stdout
+        backup_dump_bytes = len(dump_out)
 
         # Place active legal hold on `fw` source (2,000 events) and run retention archival+purge!
         await owner.execute(
@@ -162,25 +191,32 @@ async def _run_storage_campaign(host: str, port: int | None) -> dict:
         archive = await archive_and_purge_respecting_legal_holds(
             owner, tenant=tenant, archive_id="arch-2026-12-22-01", cutoff=now + timedelta(hours=1)
         )
-        await owner.execute("VACUUM FULL titan_ingest.event;")
+        await owner.execute("VACUUM FULL titan_ingest.event")
         post_purge_pressure = await measure_storage_pressure(owner, table_name="titan_ingest.event")
 
-        assert q_cnt == 5000, q_cnt
+        assert q_cnt == 5000 + concurrent_extra, q_cnt
         assert qp_cnt == total_events, qp_cnt
-        assert rollup["events_summarized"] == total_events, rollup
-        assert archive["archived_and_purged_events"] == 8000, archive
+        assert rollup["events_summarized"] == total_events + concurrent_extra, rollup
+        assert archive["archived_and_purged_events"] == 8000 + concurrent_extra, archive
         assert archive["held_events_preserved"] == 2000, archive
         assert post_purge_pressure["row_count"] == 2000, post_purge_pressure
 
         return {
-            "schema_version": "titan-storage-lifecycle/v1",
+            "schema_version": "titan-storage-lifecycle/v2",
             "partitions_created": partitions,
-            "events_seeded": total_events,
+            "events_seeded": total_events + concurrent_extra,
+            "concurrent_ingest_and_rollup_verified": True,
             "event_table_optimized_indexes": ev_pressure,
             "partitioned_table_daily_range": part_pressure,
+            "wal_and_backup_overhead": {
+                "wal_bytes_generated_for_seed": wal_delta_bytes,
+                "wal_bytes_per_event": round(wal_delta_bytes / total_events, 1),
+                "pg_dump_backup_bytes": backup_dump_bytes,
+                "pg_dump_bytes_per_event": round(backup_dump_bytes / (total_events + concurrent_extra), 1),
+            },
             "hourly_rollup_summary": {**rollup, "storage": rollup_pressure},
             "query_latency_ms": {
-                "seq_indexed_scan_5000_rows": seq_query_ms,
+                "seq_indexed_scan": seq_query_ms,
                 "partition_pruned_brin_10000_rows": part_query_ms,
             },
             "retention_and_legal_hold": archive,
@@ -220,10 +256,11 @@ def main() -> None:
     pt = report["partitioned_table_daily_range"]
     ar = report["retention_and_legal_hold"]
     print(
-        f"Storage Lifecycle PASSED: event={ev['bytes_per_event']} B/ev ({ev['projected_gb_per_day_at_1000_eps']} GB/day @1k eps), "
-        f"partitioned={pt['bytes_per_event']} B/ev ({pt['projected_gb_per_day_at_1000_eps']} GB/day), "
+        f"Storage Lifecycle PASSED: event={ev['bytes_per_event']} B/ev "
+        f"({ev['projected_gb_per_day_decimal_at_1000_eps']} GB dec / {ev['projected_gib_per_day_binary_at_1000_eps']} GiB bin @1k eps), "
+        f"partitioned={pt['bytes_per_event']} B/ev ({pt['projected_gb_per_day_decimal_at_1000_eps']} GB / {pt['projected_gib_per_day_binary_at_1000_eps']} GiB), "
         f"purged={ar['archived_and_purged_events']}, legal_hold_preserved={ar['held_events_preserved']}, "
-        f"reclaimed={round(report['reclaimed_bytes_after_vacuum'] / (1024 * 1024), 2)}MB"
+        f"reclaimed={round(report['reclaimed_bytes_after_vacuum'] / (1024 * 1024), 2)}MiB"
     )
 
 

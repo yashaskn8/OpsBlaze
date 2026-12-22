@@ -1,5 +1,5 @@
 {
-  "schema_version": "titan-storage-lifecycle/v1",
+  "schema_version": "titan-storage-lifecycle/v2",
   "partitions_created": [
     "titan_ingest.event_p_20261221",
     "titan_ingest.event_p_20261222",
@@ -7,7 +7,8 @@
     "titan_ingest.event_p_20261224",
     "titan_ingest.event_p_20261225"
   ],
-  "events_seeded": 10000,
+  "events_seeded": 10200,
+  "concurrent_ingest_and_rollup_verified": true,
   "event_table_optimized_indexes": {
     "table": "titan_ingest.event",
     "row_count": 10000,
@@ -15,7 +16,8 @@
     "index_bytes": 1138688,
     "total_bytes": 5816320,
     "bytes_per_event": 581.6,
-    "projected_gb_per_day_at_1000_eps": 46.8,
+    "projected_gb_per_day_decimal_at_1000_eps": 50.25,
+    "projected_gib_per_day_binary_at_1000_eps": 46.8,
     "wal_lsn_bytes": 38240256
   },
   "partitioned_table_daily_range": {
@@ -25,13 +27,20 @@
     "index_bytes": 1400832,
     "total_bytes": 6111232,
     "bytes_per_event": 611.1,
-    "projected_gb_per_day_at_1000_eps": 49.17,
+    "projected_gb_per_day_decimal_at_1000_eps": 52.8,
+    "projected_gib_per_day_binary_at_1000_eps": 49.17,
     "wal_lsn_bytes": 38240256
+  },
+  "wal_and_backup_overhead": {
+    "wal_bytes_generated_for_seed": 14843088,
+    "wal_bytes_per_event": 1484.3,
+    "pg_dump_backup_bytes": 15873036,
+    "pg_dump_bytes_per_event": 1556.2
   },
   "hourly_rollup_summary": {
     "tenant": "tenant-storage",
     "rollup_buckets": 2,
-    "events_summarized": 10000,
+    "events_summarized": 10200,
     "storage": {
       "table": "titan_ingest.hourly_rollup",
       "row_count": 2,
@@ -39,21 +48,22 @@
       "index_bytes": 16384,
       "total_bytes": 32768,
       "bytes_per_event": 16384.0,
-      "projected_gb_per_day_at_1000_eps": 1318.36,
-      "wal_lsn_bytes": 38243384
+      "projected_gb_per_day_decimal_at_1000_eps": 1415.58,
+      "projected_gib_per_day_binary_at_1000_eps": 1318.36,
+      "wal_lsn_bytes": 38414272
     }
   },
   "query_latency_ms": {
-    "seq_indexed_scan_5000_rows": 1.295,
-    "partition_pruned_brin_10000_rows": 1.899
+    "seq_indexed_scan": 1.535,
+    "partition_pruned_brin_10000_rows": 2.853
   },
   "retention_and_legal_hold": {
     "tenant": "tenant-storage",
     "archive_id": "arch-2026-12-22-01",
-    "archived_and_purged_events": 8000,
+    "archived_and_purged_events": 8200,
     "held_events_preserved": 2000,
-    "payload_bytes_archived": 2072000,
-    "archive_sha256": "2ed1fb22ed12510c5e30e9095e20bce32d8f2aef33397c21164ca136e5fc21cc"
+    "payload_bytes_archived": 2124200,
+    "archive_sha256": "e050b1e30325cc901c246fb13dbf3b8b31d1e634bc8b31f45f57d3e29e65a1a1"
   },
   "post_purge_event_table": {
     "table": "titan_ingest.event",
@@ -62,8 +72,9 @@
     "index_bytes": 311296,
     "total_bytes": 1097728,
     "bytes_per_event": 548.9,
-    "projected_gb_per_day_at_1000_eps": 44.17,
-    "wal_lsn_bytes": 39668984
+    "projected_gb_per_day_decimal_at_1000_eps": 47.42,
+    "projected_gib_per_day_binary_at_1000_eps": 44.17,
+    "wal_lsn_bytes": 39851104
   },
   "reclaimed_bytes_after_vacuum": 4718592,
   "all_invariants_passed": true

@@ -247,3 +247,37 @@ def test_prometheus_reload_log_and_strict_adjudication(tmp_path: Path) -> None:
         fresh_ok,
     )["passed"] is True
 
+
+def test_five_minute_boundary_event_alignment_preserves_disjoint_multi_incident() -> None:
+    """Regression for V084_multi_disjoint_var3: crossing a 5-min UTC boundary must not strand events."""
+    from backend.security_analytics import analyze
+    from backend.security_ingest import SecurityEventV2
+    from backend.security_rca import graph_pin
+    from scripts.qualify_live_airflow import AIRFLOW_EDGES, _align_window_end, adjudicate_scenario_strict
+
+    obs = datetime(2026, 12, 22, 7, 34, 59, tzinfo=UTC)
+    tenant = "t-boundary"
+    evs = [
+        SecurityEventV2(
+            version=2, tenant=tenant, source="af-logs", event_id="b-err-1",
+            asset="airflow-batch-runner", kind="log", observed=obs,
+            action="error", outcome="failure",
+        ),
+        SecurityEventV2(
+            version=2, tenant=tenant, source="af-api", event_id="s-err-1",
+            asset="airflow-scheduler", kind="metric", observed=obs,
+            action="degradation", outcome="failure", error_rate=1.0,
+        ),
+    ]
+    g_pin = graph_pin(tenant, AIRFLOW_EDGES)
+    win_end = _align_window_end(max(e.observed for e in evs))
+    assert win_end == datetime(2026, 12, 22, 7, 35, 0, tzinfo=UTC)
+    analysis = analyze(evs, tenant, win_end, graph={"edges": AIRFLOW_EDGES, "expected_pin": g_pin})
+    verdict = adjudicate_scenario_strict(
+        {"expected_class": "multi_incident", "expected_root": "airflow-scheduler", "min_distinct_incidents": 2},
+        analysis,
+        {"all_fresh": True, "missing_or_stale_sources": []},
+    )
+    assert verdict["passed"] is True
+    assert verdict["distinct_incidents"] == 2
+

@@ -135,7 +135,7 @@ def _rolling_origin_backtest(
         }
     drift = _detect_concept_drift(residuals)
     # Strict causal sequential Adaptive Conformal Inference (ACI, Gibbs & Candes 2021)
-    # with volatility-clustering guard and proper Winkler 90% interval score (alpha=0.10).
+    # with jump/volatility-clustering guard and proper Winkler 90% interval score (alpha=0.10).
     half = max(6, len(abs_errors) // 2)
     covered = 0
     evaluated = 0
@@ -143,19 +143,24 @@ def _rolling_origin_backtest(
     winklers: list[float] = []
     alpha = 0.10
     alpha_t = alpha
-    gamma = 0.05
+    gamma = 0.08
     for idx in range(half, len(abs_errors)):
         prior_res = residuals[:idx]
         prior_abs = abs_errors[:idx]
-        q_level = min(0.99, max(0.50, 1.0 - alpha_t))
+        q_level = min(0.995, max(0.50, 1.0 - alpha_t))
         rad = _conformal_quantile(prior_abs, q_level)
         recent_n = max(4, min(8, len(prior_abs) // 2))
         recent_abs = prior_abs[-recent_n:]
         hist_mae = sum(prior_abs) / len(prior_abs)
         recent_mae = sum(recent_abs) / len(recent_abs)
-        vol_shift = hist_mae > 1e-9 and (recent_mae / hist_mae) >= 1.5
-        if _detect_concept_drift(prior_res) or vol_shift:
+        vol_shift = hist_mae > 1e-9 and (recent_mae / hist_mae) >= 1.25
+        jump_tail = prior_abs[-min(4, len(prior_abs)) :]
+        jump_spike = max(jump_tail) > 1.35 * max(rad, 1e-9)
+        if _detect_concept_drift(prior_res) or vol_shift or jump_spike:
             rad = max(rad, _conformal_quantile(recent_abs, q_level))
+            if jump_spike:
+                # Step/jump resilience: scale interval smoothly toward recent regime amplitude
+                rad = max(rad, 1.15 * max(jump_tail))
         width = 2.0 * rad
         widths.append(width)
         ae = abs_errors[idx]
@@ -164,12 +169,12 @@ def _rolling_origin_backtest(
         miss = 1.0 if ae > rad else 0.0
         if miss == 0.0:
             covered += 1
-        alpha_t = min(0.25, max(0.005, alpha_t + gamma * (alpha - miss)))
+        alpha_t = min(0.25, max(0.002, alpha_t + gamma * (alpha - miss)))
         evaluated += 1
-    final_q = min(0.99, max(0.50, 1.0 - alpha_t))
+    final_q = min(0.995, max(0.50, 1.0 - alpha_t))
     q90 = _conformal_quantile(abs_errors, final_q)
     recent_tail = abs_errors[-max(4, min(8, len(abs_errors) // 2)) :]
-    if drift or (sum(abs_errors) > 1e-9 and (sum(recent_tail) / len(recent_tail)) >= 1.5 * (sum(abs_errors) / len(abs_errors))):
+    if drift or (sum(abs_errors) > 1e-9 and (sum(recent_tail) / len(recent_tail)) >= 1.25 * (sum(abs_errors) / len(abs_errors))):
         q90 = max(q90, _conformal_quantile(recent_tail, final_q))
     cov90 = covered / max(1, evaluated)
     return {
