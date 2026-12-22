@@ -1,0 +1,96 @@
+{
+  "schema_version": "titan-omega-vii-plugin-ledger/v1",
+  "campaign": "OPSBLAZE TITAN OMEGA VII — Neon Live Benchmark, Immediate Defect Resolution and Continuous Retry",
+  "execution_mode": "single_primary_agent_no_subagents_no_parallel_workers",
+  "base_verified_checkpoint": "05ff0bc43cddf1da351975478f8435aa6b274016",
+  "plugins": {
+    "superpowers": {
+      "status": "ACTIVE_USED",
+      "skills_applied": [
+        "using-superpowers",
+        "systematic-debugging",
+        "test-driven-development",
+        "executing-plans",
+        "requesting-code-review",
+        "verification-before-completion"
+      ],
+      "subagents_used": false,
+      "evidence": [
+        "Systematic root-cause debugging before edits for all five real live defects exposed during OMEGA VII (OMEGA7-F01 metric_source freshness omission, OMEGA7-F02 subsecond dedup collision, OMEGA7-F03/F03b Grafana v13 cached /api/health proxy blame, OMEGA7-F04 Dapr trace action='span' schema mismatch, OMEGA7-F05 Prometheus/Airflow dropped metric_source harness regression).",
+        "TDD regression tests added in tests/test_live_collector.py (test_host_and_network_collector_updates_both_metric_and_net_freshness, test_subsecond_consecutive_polls_never_drop_observations, test_proxy_collectors_skip_downstream_blame_when_control_plane_db_unhealthy, test_dapr_collector_emits_schema_valid_trace_and_skips_state_probe_when_sidecar_down) — 10/10 passing."
+      ]
+    },
+    "codegraph": {
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "codegraph status",
+        "codegraph sync",
+        "codegraph cycles",
+        "codegraph_explore (MCP)"
+      ],
+      "verified_metrics": {
+        "indexed_files": 558,
+        "nodes": 10131,
+        "edges": 28982,
+        "circular_imports": 0,
+        "index_up_to_date": true
+      },
+      "evidence": [
+        "Synchronized CodeGraph after every defect fix (OMEGA7-F01 through OMEGA7-F05) and confirmed zero circular imports across all 558 indexed files."
+      ]
+    },
+    "context7": {
+      "status": "ACTIVE_USED",
+      "tools_invoked": [
+        "resolve-library-id",
+        "query-docs"
+      ],
+      "libraries_queried": [
+        "/grafana/grafana (verified GET /api/health unauthenticated cached response vs authenticated DB-backed GET /api/org for OMEGA7-F03b)",
+        "/go-gitea/gitea",
+        "/keycloak/keycloak",
+        "/opensearch-project/opensearch",
+        "/dapr/dapr"
+      ],
+      "privacy_compliance": "Zero credentials, private telemetry, or proprietary code sent to Context7."
+    },
+    "rtk": {
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "rtk git status",
+        "rtk git diff",
+        "rtk gain"
+      ],
+      "measured_global_savings": {
+        "total_commands": 1886,
+        "input_tokens": "693.7K",
+        "output_tokens": "530.6K",
+        "estimated_tokens_saved": "164.2K",
+        "estimated_savings_pct": 23.7,
+        "note": "Estimated terminal-output token savings reported by rtk gain; not claimed as guaranteed billing savings. Full uncompressed outputs preserved for all authoritative CI logs and live benchmark artifacts."
+      }
+    },
+    "ponytail": {
+      "status": "ACTIVE_USED",
+      "principles_applied": [
+        "Shared scripts/titan_live_common.py pipeline runner across all five unfamiliar live apps instead of duplicating PG16 ingest/durable-agentic/adjudication boilerplate.",
+        "Minimal, general fixes in backend/live_collector.py (zero app-scenario special-casing, zero new runtime dependencies, zero microservices, zero Docker)."
+      ]
+    },
+    "serena": {
+      "status": "ACTIVE_AVAILABLE",
+      "note": "Registered symbol-aware MCP server available; .serena/ local cache kept strictly untracked and excluded from commits."
+    },
+    "sonarqube": {
+      "status": "UNAVAILABLE_NO_DOCKER_CONSTRAINT",
+      "plugin_installed": true,
+      "plugin_version": "2.7.0",
+      "cli_installed": false,
+      "java_installed": false,
+      "analysis_executed": false,
+      "honest_limitation": "Neither sonar nor sonar-scanner CLI nor a local Java runtime is installed, and the SonarQube MCP server requires Docker/Podman/Nerdctl which is explicitly prohibited by repository constraints (No Docker). No SonarQube scan is claimed. Independent static and architectural verification remained enforced via Ruff (--select F, 0 issues), scripts/check_secrets.py (721 paths clean), scripts/check_migrations.py (64 migrations clean), lint-imports (6/6 contracts kept), CodeGraph (0 circular imports), and GitHub Actions CI."
+    }
+  },
+  "promotion_eligible": false,
+  "effect_authorized": false
+}
