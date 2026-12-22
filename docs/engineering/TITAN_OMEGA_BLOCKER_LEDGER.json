@@ -1,14 +1,25 @@
 {
-  "schema_version": "titan-omega-blocker-ledger/v1",
-  "base_verified_commit": "8b85e731cc0a172456ec29811acbeb86ffd6ce76",
+  "schema_version": "titan-omega-blocker-ledger/v2",
+  "base_verified_commit": "f62e701062271a4aff940081371387dce3dc34e5",
+  "live_airflow_verified_commit": "a36c2cd71049b990c3e0d10862dd95c8e985c746",
+  "live_airflow_ci_run_id": 50976624869,
   "production_acceptance": "BLOCKED",
   "promotion_eligible": false,
   "effect_authorized": false,
   "evidence_artifacts": {
+    "live_airflow_qualification_json": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
+    "live_airflow_qualification_md": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.md",
+    "live_airflow_manifest": "docs/engineering/AIRFLOW_2_10_5_MANIFEST.txt",
     "security_ml_benchmarks": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
     "rca_and_forecasting_benchmarks": "docs/engineering/TITAN_RCA_AND_FORECAST_BENCHMARKS.json",
     "sustained_pg16_performance": "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
     "dr_backup_restore_rehearsal": "docs/engineering/TITAN_DR_REHEARSAL.json"
+  },
+  "sonarqube_status": {
+    "plugin_installed": true,
+    "plugin_version": "2.7.0",
+    "cli_installed": false,
+    "mcp_container_runtime_blocked": "SonarQube MCP server requires Docker/Podman/Nerdctl, which is prohibited by repository constraints (No Docker). Local Ruff, Bandit (-ll -ii), CodeQL (Python + JS/TS), lint-imports (6/6), dependency-cruiser (0 violations), and CodeGraph (0 cycles) remain enforced."
   },
   "capabilities": [
     {
@@ -61,17 +72,20 @@
     {
       "id": "P2-C04",
       "plane": "P2",
-      "capability": "Continuous signed security telemetry ingestion",
+      "capability": "Continuous signed security telemetry ingestion and live collection",
       "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
-      "missing_behavior": "Live production collector feeds across multi-host network topology",
+      "missing_behavior": "Multi-host production collector feeds; live Apache Airflow 2.10.5 qualification verified on disposable Ubuntu 24.04 (11/13 scenarios passed, 917 OTLP batches, 110 signed PG16 events p50=1.41ms; S03 transient false alarm and S09 collector-gap timing remain open)",
       "implementation": [
         "backend/security_ingest.py",
+        "backend/live_collector.py",
         "scripts/security_ingest.sql",
-        "scripts/qualify_security_ingest.py"
+        "scripts/qualify_security_ingest.py",
+        "scripts/qualify_live_airflow.py",
+        ".github/workflows/titan-live-airflow.yml"
       ],
-      "verification_method": "scripts/qualify_security_ingest.py + scripts/run_titan_sustained_benchmark.py (native PostgreSQL 16)",
-      "evidence_reference": "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
-      "remaining_dependency": "Authorized live collector enrollment and production multi-host capacity certification (G3, G6)"
+      "verification_method": "scripts/qualify_security_ingest.py + scripts/run_titan_sustained_benchmark.py (995.6 eps 10s steady-state, 0 dropped, 2317.6 eps burst) + live Airflow 2.10.5 CI run 50976624869",
+      "evidence_reference": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
+      "remaining_dependency": "Authorized multi-host production collector enrollment and capacity certification (G3, G6)"
     },
     {
       "id": "P2-C05",
@@ -153,15 +167,16 @@
       "plane": "P3",
       "capability": "Multi-modal, multi-hop topology-aware Root Cause Analysis",
       "status": "PARTIAL_OPEN_GENERALIZATION_GAP",
-      "missing_behavior": "RE3-TT application-fault generalization (0.00 top-1 on unseen RE3-TT without deeper span-level error attribution) and incomplete-telemetry degradation (-9.5 pp top-1 at 30% missing metrics)",
+      "missing_behavior": "Live Airflow 2.10.5 Top-1 RCA achieved 3/3 (100%: worker, scheduler, postgres) and RCAEval dev/val improved (RE3-OB 0.400->0.667, RE3-SS 0.567->0.800), with held-out selective_top1_accuracy=0.8731 at 87.3% coverage; however, untouched heldout RE3-TT still exhibits negative transfer (metrics_only 0.8216 > multimodal_v2 0.8135), so metrics_only remains the preserved incumbent default",
       "implementation": [
         "backend/security_rca.py",
+        "backend/evaluation/multimodal_rca.py",
         "backend/evaluation/telemetry_benchmark.py",
         "scripts/run_titan_rca_forecast_benchmarks.py"
       ],
-      "verification_method": "scripts/run_titan_rca_forecast_benchmarks.py + pytest tests/test_rca_correlation_forecasting.py tests/test_rcaeval_blind.py",
+      "verification_method": "scripts/run_titan_rca_forecast_benchmarks.py + live Airflow 2.10.5 run 50976624869 + pytest tests/test_rca_correlation_forecasting.py",
       "evidence_reference": "docs/engineering/TITAN_RCA_AND_FORECAST_BENCHMARKS.json",
-      "remaining_dependency": "Deeper trace/log causal feature extraction on novel application-level faults (RE3-TT) plus independent G4 evaluation"
+      "remaining_dependency": "New independently held-out large-mesh application-fault dataset for cross-mesh multimodal validation without tuning on exposed RE3-TT labels (G4)"
     },
     {
       "id": "P3-C11",
