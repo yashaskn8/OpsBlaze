@@ -148,18 +148,20 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
                     await commit_checkpoint(rconn, t, "e2e-proc", w_cur)
 
         # 2. Steady-state end-to-end workload: target_eps over steady_seconds across ALL 4 tenants
-        batch_sz = 200
+        batch_sz = 100
         total_target = target_eps * steady_seconds
         n_batches = total_target // batch_sz
         metrics = IngestMetrics()
 
         ingest_lats_ms: list[float] = []
-        e2e_lats_ms: list[float] = []
+        e2e_batch_lats_ms: list[float] = []
+        e2e_event_lats_ms: list[float] = []
         backlog_samples: list[int] = []
         oldest_age_samples_ms: list[float] = []
         per_tenant_ingested = {t: 0 for t in tenants}
         per_tenant_analyzed = {t: 0 for t in tenants}
         per_tenant_checkpointed = {t: 0 for t in tenants}
+        tenant_write_locks = {t: asyncio.Lock() for t in tenants}
         duplicates_sent = 0
         duplicates_replayed = 0
         analytics_cycles = 0
@@ -170,39 +172,40 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
             while True:
                 draining = stop_consumers.is_set()
                 progressed = False
+                # Acquire DB connection strictly for short read, release BEFORE CPU analytics
                 async with reader_pool.acquire() as rconn:
-                    # During live multi-writer streaming, use safe_lag_ms=80 so lower-seq concurrent
-                    # writer commits land before advancing the watermark; on final drain use 0.
                     evs, cur = await read_events_from_checkpoint(
                         rconn,
                         tenant,
                         "e2e-proc",
                         until=_align_end(datetime.now(UTC)),
-                        limit=2000,
-                        safe_lag_ms=0 if draining else 80,
+                        limit=200,
+                        safe_lag_ms=0 if draining else 20,
                     )
-                    if evs and cur is not None:
-                        progressed = True
-                        win_end = _align_end(max(e.observed for e in evs))
-                        # Run real OpsBlaze analyze + incident_correlation + RCA on the checkpointed batch!
-                        await asyncio.to_thread(
-                            analyze,
-                            evs,
-                            tenant,
-                            win_end,
-                            graph={"edges": edges, "expected_pin": pins[tenant]},
-                        )
+                if evs and cur is not None:
+                    progressed = True
+                    win_end = _align_end(max(e.observed for e in evs))
+                    await asyncio.to_thread(
+                        analyze,
+                        evs,
+                        tenant,
+                        win_end,
+                        graph={"edges": edges, "expected_pin": pins[tenant]},
+                    )
+                    async with reader_pool.acquire() as rconn:
                         await commit_checkpoint(rconn, tenant, "e2e-proc", cur)
-                        now_utc = datetime.now(UTC)
-                        e2e_ms = max(0.0, (now_utc - cur["first_received"]).total_seconds() * 1000.0)
-                        e2e_lats_ms.append(e2e_ms)
-                        per_tenant_analyzed[tenant] += len(evs)
-                        per_tenant_checkpointed[tenant] += cur["batch_count"]
-                        analytics_cycles += 1
+                    now_utc = datetime.now(UTC)
+                    batch_e2e_ms = max(0.0, (now_utc - cur["first_received"]).total_seconds() * 1000.0)
+                    e2e_batch_lats_ms.append(batch_e2e_ms)
+                    for r_ts in cur.get("received_times") or ():
+                        e2e_event_lats_ms.append(max(0.0, (now_utc - r_ts).total_seconds() * 1000.0))
+                    per_tenant_analyzed[tenant] += len(evs)
+                    per_tenant_checkpointed[tenant] += cur["batch_count"]
+                    analytics_cycles += 1
                 if draining and not progressed:
                     break
                 if not progressed:
-                    await asyncio.sleep(0.04)
+                    await asyncio.sleep(0.015)
 
         async def _backlog_monitor():
             while not stop_consumers.is_set():
@@ -251,7 +254,8 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
 
         async def _write_batch(idx: int, tenant: str, raw: bytes):
             nonlocal duplicates_sent, duplicates_replayed
-            async with sem, writer_pool.acquire() as conn:
+            # Serialize per-(tenant,source) writes to eliminate source_health row-lock contention
+            async with tenant_write_locks[tenant], sem, writer_pool.acquire() as conn:
                 b0 = time.perf_counter()
                 rec = await ingest_with_receipt(conn, tenant, "net", raw, metrics=metrics)
                 ingest_lats_ms.append((time.perf_counter() - b0) * 1000.0)
@@ -314,17 +318,20 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
 
         _, peak_ram = tracemalloc.get_traced_memory()
         db_size_after = await owner.fetchval("SELECT pg_database_size('postgres')")
+        ev_heap_bytes = int(await owner.fetchval("SELECT pg_table_size('titan_ingest.event')"))
+        ev_idx_bytes = int(await owner.fetchval("SELECT pg_indexes_size('titan_ingest.event')"))
         active_conns = await owner.fetchval("SELECT count(*) FROM pg_stat_activity WHERE datname='postgres'")
 
         ingest_lats_ms.sort()
-        e2e_lats_ms.sort()
+        e2e_batch_lats_ms.sort()
+        e2e_event_lats_ms.sort()
         return {
-            "schema_version": "titan-sustained-performance/v3",
+            "schema_version": "titan-sustained-performance/v4",
             "environment": {
                 "os": platform.platform(),
                 "python": platform.python_version(),
                 "cpu_count": os.cpu_count(),
-                "database": "Native PostgreSQL 16 (disposable local cluster, writer pool=8, reader pool=6)",
+                "database": "Native PostgreSQL 16 (disposable local cluster, synchronous_commit=on, writer pool=10, reader pool=6, micro-batch=100)",
                 "warmup_events_excluded": 400,
                 "target_eps": target_eps,
                 "target_steady_seconds": steady_seconds,
@@ -356,9 +363,15 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
                     "p99": _pct(ingest_lats_ms, 0.99),
                 },
                 "end_to_end_processing_latency_ms": {
-                    "p50": _pct(e2e_lats_ms, 0.50),
-                    "p95": _pct(e2e_lats_ms, 0.95),
-                    "p99": _pct(e2e_lats_ms, 0.99),
+                    "p50": _pct(e2e_batch_lats_ms, 0.50),
+                    "p95": _pct(e2e_batch_lats_ms, 0.95),
+                    "p99": _pct(e2e_batch_lats_ms, 0.99),
+                },
+                "event_level_e2e_latency_ms": {
+                    "samples": len(e2e_event_lats_ms),
+                    "p50": _pct(e2e_event_lats_ms, 0.50),
+                    "p95": _pct(e2e_event_lats_ms, 0.95),
+                    "p99": _pct(e2e_event_lats_ms, 0.99),
                 },
                 "analytics_cycles": analytics_cycles,
                 "queue_backlog_max": max(backlog_samples) if backlog_samples else 0,
@@ -373,7 +386,10 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
                 "pg_bytes_before": int(db_size_before),
                 "pg_bytes_after": int(db_size_after),
                 "pg_growth_mb": round((db_size_after - db_size_before) / (1024 * 1024), 3),
-                "bytes_per_event_with_indexes": round((db_size_after - db_size_before) / max(1, persisted_total + 400), 1),
+                "event_heap_mb": round(ev_heap_bytes / (1024 * 1024), 3),
+                "event_indexes_mb": round(ev_idx_bytes / (1024 * 1024), 3),
+                "bytes_per_event_with_indexes": round((ev_heap_bytes + ev_idx_bytes) / max(1, persisted_total + 400), 1),
+                "total_db_bytes_per_event": round((db_size_after - db_size_before) / max(1, persisted_total + 400), 1),
             },
             "limitations": [
                 "Single-node local disposable PostgreSQL 16 measurement; does not certify multi-host horizontal scalability (G3 remains BLOCKED).",
@@ -401,10 +417,10 @@ def main() -> None:
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if os.name == "posix":
             target_host, target_port = host, None
-            pg_opts = f"-k {host} -h ''"
+            pg_opts = f"-k {host} -h '' -c shared_buffers=256MB -c max_wal_size=2GB -c checkpoint_timeout=15min"
         else:
             target_host, target_port = "127.0.0.1", _free_port()
-            pg_opts = f"-h 127.0.0.1 -p {target_port}"
+            pg_opts = f"-h 127.0.0.1 -p {target_port} -c shared_buffers=256MB -c max_wal_size=2GB -c checkpoint_timeout=15min"
         subprocess.run([pg_ctl, "-D", db, "-l", str(Path(host) / "log"), "-o", pg_opts, "start"],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:

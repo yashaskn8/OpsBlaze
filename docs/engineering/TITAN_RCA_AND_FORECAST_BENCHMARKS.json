@@ -120,7 +120,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 16.94
+        "elapsed_s": 16.27
       },
       "multimodal_topology_rca": {
         "split": "dev",
@@ -234,7 +234,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 14.23
+        "elapsed_s": 14.18
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "dev",
@@ -244,13 +244,13 @@
           0.698,
           0.8041
         ],
-        "top3": 0.8571,
+        "top3": 0.8612,
         "top5": 0.9184,
-        "mrr": 0.8195,
+        "mrr": 0.8193,
         "coverage": 0.902,
         "selective_top1_accuracy": 0.8009,
         "selective_risk": 0.1991,
-        "selective_top1_at_80pct_coverage": 0.8673,
+        "selective_top1_at_80pct_coverage": 0.8622,
         "selective_top1_at_90pct_coverage": 0.8091,
         "worst_application": "RE3-OB",
         "worst_fault_family": "f1",
@@ -276,8 +276,8 @@
           "RE3-OB": {
             "cases": 30,
             "top1": 0.6333,
-            "top3": 0.8333,
-            "mrr": 0.7508
+            "top3": 0.8667,
+            "mrr": 0.7497
           }
         },
         "by_fault": {
@@ -302,8 +302,8 @@
           "f1": {
             "cases": 9,
             "top1": 0.3333,
-            "top3": 0.4444,
-            "mrr": 0.5028
+            "top3": 0.5556,
+            "mrr": 0.4991
           },
           "f2": {
             "cases": 3,
@@ -348,7 +348,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 10.17
+        "elapsed_s": 9.93
       }
     },
     "val": {
@@ -452,7 +452,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 10.32
+        "elapsed_s": 9.53
       },
       "multimodal_topology_rca": {
         "split": "val",
@@ -554,7 +554,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 8.42
+        "elapsed_s": 8.25
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "val",
@@ -566,10 +566,10 @@
         ],
         "top3": 0.9417,
         "top5": 0.9833,
-        "mrr": 0.8358,
-        "coverage": 0.9167,
-        "selective_top1_accuracy": 0.7273,
-        "selective_risk": 0.2727,
+        "mrr": 0.8372,
+        "coverage": 0.925,
+        "selective_top1_accuracy": 0.7297,
+        "selective_risk": 0.2703,
         "selective_top1_at_80pct_coverage": 0.7604,
         "selective_top1_at_90pct_coverage": 0.75,
         "worst_application": "RE3-SS",
@@ -585,7 +585,7 @@
             "cases": 90,
             "top1": 0.7333,
             "top3": 0.9556,
-            "mrr": 0.8433
+            "mrr": 0.8451
           },
           "RE3-SS": {
             "cases": 30,
@@ -647,7 +647,7 @@
             "cases": 15,
             "top1": 0.6667,
             "top3": 1.0,
-            "mrr": 0.8222
+            "mrr": 0.8333
           },
           "socket": {
             "cases": 15,
@@ -656,7 +656,7 @@
             "mrr": 0.8722
           }
         },
-        "elapsed_s": 5.57
+        "elapsed_s": 5.53
       }
     },
     "heldout": {
@@ -772,7 +772,7 @@
             "mrr": 0.9667
           }
         },
-        "elapsed_s": 73.7
+        "elapsed_s": 67.51
       },
       "multimodal_topology_rca": {
         "split": "heldout",
@@ -784,7 +784,7 @@
         ],
         "top3": 0.8946,
         "top5": 0.9054,
-        "mrr": 0.8625,
+        "mrr": 0.8626,
         "coverage": 0.8757,
         "selective_top1_accuracy": 0.8735,
         "selective_risk": 0.1265,
@@ -821,7 +821,7 @@
             "cases": 30,
             "top1": 0.0,
             "top3": 0.1,
-            "mrr": 0.1121
+            "mrr": 0.1126
           }
         },
         "by_fault": {
@@ -853,7 +853,7 @@
             "cases": 7,
             "top1": 0.0,
             "top3": 0.0,
-            "mrr": 0.071
+            "mrr": 0.073
           },
           "f3": {
             "cases": 10,
@@ -886,7 +886,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 73.9
+        "elapsed_s": 63.81
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "heldout",
@@ -898,7 +898,7 @@
         ],
         "top3": 0.8324,
         "top5": 0.8514,
-        "mrr": 0.7948,
+        "mrr": 0.7949,
         "coverage": 0.8432,
         "selective_top1_accuracy": 0.7885,
         "selective_risk": 0.2115,
@@ -935,7 +935,7 @@
             "cases": 30,
             "top1": 0.0,
             "top3": 0.1,
-            "mrr": 0.1298
+            "mrr": 0.1307
           }
         },
         "by_fault": {
@@ -967,7 +967,7 @@
             "cases": 7,
             "top1": 0.0,
             "top3": 0.0,
-            "mrr": 0.0959
+            "mrr": 0.0997
           },
           "f3": {
             "cases": 10,
@@ -1000,7 +1000,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 51.49
+        "elapsed_s": 44.92
       }
     }
   },
@@ -1083,7 +1083,7 @@
           "mrr": 1.0
         }
       },
-      "elapsed_s": 0.3
+      "elapsed_s": 0.23
     },
     "multimodal_v3_storm_specific": {
       "split": "multimodal_v3_storm_specific",
@@ -1161,7 +1161,7 @@
           "mrr": 1.0
         }
       },
-      "elapsed_s": 0.31
+      "elapsed_s": 0.24
     }
   },
   "nab_forecasting_vs_persistence": {
@@ -1173,47 +1173,47 @@
     },
     "advanced_beat_persistence_count": 23,
     "mean_h1_mae_improvement_vs_persistence": 0.0664,
-    "mean_empirical_coverage_90": 0.9159,
-    "mean_h1_width_ratio_vs_persistence": 0.929,
-    "mean_h1_winkler_improvement_vs_persistence": 0.0578,
+    "mean_empirical_coverage_90": 0.9203,
+    "mean_h1_width_ratio_vs_persistence": 0.9463,
+    "mean_h1_winkler_improvement_vs_persistence": 0.0574,
     "wilcoxon_mae_improvement_p_value": 1.192e-07,
     "statistically_significant_alpha_001": true,
     "by_horizon": {
       "300s": {
         "streams": 58,
-        "mean_empirical_coverage_90": 0.9159,
-        "persistence_mean_coverage_90": 0.9152,
-        "mean_width_ratio_vs_persistence": 0.929,
-        "mean_winkler_improvement_vs_persistence": 0.0578,
+        "mean_empirical_coverage_90": 0.9203,
+        "persistence_mean_coverage_90": 0.9188,
+        "mean_width_ratio_vs_persistence": 0.9463,
+        "mean_winkler_improvement_vs_persistence": 0.0574,
         "mean_mae_improvement_vs_persistence": 0.0664,
         "wilcoxon_mae_improvement_p_value": 1.192e-07,
         "statistically_significant_alpha_001": true
       },
       "900s": {
         "streams": 58,
-        "mean_empirical_coverage_90": 0.9048,
-        "persistence_mean_coverage_90": 0.9055,
-        "mean_width_ratio_vs_persistence": 0.9375,
-        "mean_winkler_improvement_vs_persistence": 0.0467,
+        "mean_empirical_coverage_90": 0.9198,
+        "persistence_mean_coverage_90": 0.9198,
+        "mean_width_ratio_vs_persistence": 0.9491,
+        "mean_winkler_improvement_vs_persistence": 0.0446,
         "mean_mae_improvement_vs_persistence": 0.0588,
         "wilcoxon_mae_improvement_p_value": 0.0078125,
         "statistically_significant_alpha_001": true
       },
       "1800s": {
         "streams": 58,
-        "mean_empirical_coverage_90": 0.9083,
-        "persistence_mean_coverage_90": 0.913,
-        "mean_width_ratio_vs_persistence": 0.9383,
-        "mean_winkler_improvement_vs_persistence": 0.0518,
+        "mean_empirical_coverage_90": 0.9232,
+        "persistence_mean_coverage_90": 0.924,
+        "mean_width_ratio_vs_persistence": 0.9523,
+        "mean_winkler_improvement_vs_persistence": 0.0475,
         "mean_mae_improvement_vs_persistence": 0.0489,
         "wilcoxon_mae_improvement_p_value": 0.00390625,
         "statistically_significant_alpha_001": true
       }
     },
     "worst_stream_by_h1_coverage": {
-      "series_id": "realTraffic/TravelTime_387.csv",
+      "series_id": "artificialWithAnomaly/art_daily_jumpsup.csv",
       "selected_method": "persistence",
-      "h1_coverage_90": 0.5417,
+      "h1_coverage_90": 0.75,
       "h1_width_ratio_vs_persistence": 1.0,
       "h1_mae_improvement": 0.0,
       "h1_winkler_improvement": 0.0
@@ -1221,7 +1221,7 @@
     "worst_stream_by_h1_mae_improvement": {
       "series_id": "artificialNoAnomaly/art_daily_no_noise.csv",
       "selected_method": "persistence",
-      "h1_coverage_90": 1.0,
+      "h1_coverage_90": 0.9583,
       "h1_width_ratio_vs_persistence": 1.0,
       "h1_mae_improvement": 0.0,
       "h1_winkler_improvement": 0.0

@@ -40,7 +40,10 @@ _LOG_ERROR_RE = re.compile(
     r"(?:(?:^|[\s}\]])(?:ERROR|CRITICAL|FATAL)(?:[\s:-]|$)|^Traceback \(most recent call last\):|\bOperationalError:)"
 )
 _LOG_RETRY_RE = re.compile(r"\b(up_for_retry|Marking task as UP_FOR_RETRY|retrying)\b", re.IGNORECASE)
-_LOG_CONFIG_RE = re.compile(r"\b(AirflowConfig|reload|DAG file version|config_change)\b", re.IGNORECASE)
+_LOG_CONFIG_RE = re.compile(
+    r"\b(AirflowConfig|reload|DAG file version|config_change|Completed loading of configuration file)\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass
@@ -341,6 +344,111 @@ async def collect_airflow_api_observations(
                             except Exception:  # noqa: BLE001
                                 pass
                 snapshot["task_durations_s"] = durations
+        except Exception:  # noqa: BLE001
+            pass
+
+    return events, snapshot
+
+
+async def collect_prometheus_server_observations(
+    base_url: str,
+    *,
+    tenant: str,
+    source: str,
+    state: CollectorState,
+    server_asset: str = "prometheus-server",
+    now: datetime | None = None,
+    timeout_s: float = 5.0,
+) -> tuple[list[SecurityEventV2], dict[str, Any]]:
+    """Poll real Prometheus HTTP API (/-/healthy, /api/v1/targets, /api/v1/query) read-only."""
+    ts = (now or datetime.now(UTC)).replace(microsecond=0)
+    events: list[SecurityEventV2] = []
+    snapshot: dict[str, Any] = {
+        "reachable": False,
+        "api_latency_ms": None,
+        "targets_up": 0,
+        "targets_down": 0,
+        "down_jobs": [],
+        "tsdb_head_series": None,
+        "query_latency_ms": None,
+    }
+    async with httpx.AsyncClient(base_url=base_url, timeout=timeout_s) as client:
+        t0 = time.perf_counter()
+        try:
+            r_health = await client.get("/-/healthy")
+            health_ms = (time.perf_counter() - t0) * 1000.0
+            snapshot["api_latency_ms"] = round(health_ms, 2)
+            if r_health.status_code != 200:
+                raise httpx.HTTPStatusError("unhealthy", request=r_health.request, response=r_health)
+            snapshot["reachable"] = True
+            state.consecutive_failures[source] = 0
+            state.last_success_by_source[source] = ts.isoformat()
+        except Exception as exc:  # noqa: BLE001
+            state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
+            snapshot["error"] = type(exc).__name__
+            ev_id = _stable_id("prom-srv-down", ts.isoformat(), snapshot["error"])
+            if state.remember(ev_id):
+                events.append(SecurityEventV2(
+                    version=2, tenant=tenant, source=source, event_id=ev_id,
+                    asset=server_asset, kind="metric", observed=ts,
+                    action="degradation", outcome="failure", error_rate=1.0,
+                ))
+            return events, snapshot
+
+        # Server health metric
+        srv_ev_id = _stable_id("prom-srv-ok", ts.isoformat(), round(health_ms, 1))
+        if state.remember(srv_ev_id):
+            events.append(SecurityEventV2(
+                version=2, tenant=tenant, source=source, event_id=srv_ev_id,
+                asset=server_asset, kind="metric", observed=ts,
+                action="degradation" if health_ms > 1500.0 else "recovery",
+                outcome="failure" if health_ms > 1500.0 else "success",
+                latency_ms=round(health_ms, 2),
+                error_rate=0.0,
+            ))
+
+        # Active scrape targets -> real target availability per job asset
+        try:
+            r_t = await client.get("/api/v1/targets")
+            if r_t.status_code == 200:
+                active = ((r_t.json().get("data") or {}).get("activeTargets") or [])
+                down_jobs: list[str] = []
+                up_cnt = 0
+                for tgt in active:
+                    labels = tgt.get("labels") or {}
+                    job = str(labels.get("job") or "unknown-target").replace("_", "-")
+                    health = str(tgt.get("health") or "unknown").lower()
+                    if job == "prometheus":
+                        continue
+                    is_up = health == "up"
+                    if is_up:
+                        up_cnt += 1
+                    else:
+                        down_jobs.append(job)
+                    t_ev_id = _stable_id("prom-tgt", ts.isoformat(), job, health, tgt.get("lastError", "")[:40])
+                    if state.remember(t_ev_id):
+                        events.append(SecurityEventV2(
+                            version=2, tenant=tenant, source=source, event_id=t_ev_id,
+                            asset=job, kind="metric", observed=ts,
+                            action="recovery" if is_up else "degradation",
+                            outcome="success" if is_up else "failure",
+                            error_rate=0.0 if is_up else 1.0,
+                        ))
+                snapshot["targets_up"] = up_cnt
+                snapshot["targets_down"] = len(down_jobs)
+                snapshot["down_jobs"] = sorted(set(down_jobs))
+        except Exception:  # noqa: BLE001
+            pass
+
+        # Real PromQL query for TSDB head series & query latency
+        try:
+            q0 = time.perf_counter()
+            r_q = await client.get("/api/v1/query", params={"query": "prometheus_tsdb_head_series"})
+            snapshot["query_latency_ms"] = round((time.perf_counter() - q0) * 1000.0, 2)
+            if r_q.status_code == 200:
+                res_list = ((r_q.json().get("data") or {}).get("result") or [])
+                if res_list and len(res_list[0].get("value") or []) >= 2:
+                    snapshot["tsdb_head_series"] = float(res_list[0]["value"][1])
         except Exception:  # noqa: BLE001
             pass
 

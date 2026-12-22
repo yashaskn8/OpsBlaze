@@ -235,13 +235,29 @@ def rank_multimodal_case(
         trace_specificity = 1.0 / (1.0 + 0.75 * max(0, k_trace_err - 2))
 
     # If neither logs nor traces carry localized high-specificity evidence AND no traffic collapse exists,
-    # avoid distorting strong metric-shift rankings (prevents negative transfer on noisy large meshes!).
+    # OR if one service already exhibits an unambiguous high-SNR metric shift (>=15 and >=1.8x runner-up)
+    # with no competing traffic collapse, preserve the strong metric-shift ranking to prevent negative transfer.
     has_localized_collapse = any(
         bool((log_map.get(s) or {}).get("anomalous_traffic_drop"))
         and float((log_map.get(s) or {}).get("log_drop_ratio") or 0.0) >= 0.70
         for s in candidates
     )
-    use_rich_fusion = (log_surge_specificity > 0.0 and k_log_surge > 0) or (trace_specificity > 0.0 and k_trace_err > 0) or has_localized_collapse
+    sorted_m_vals = sorted((v[0] for v in metric_best.values() if v[0] > 0.0), reverse=True)
+    m_top1 = sorted_m_vals[0] if sorted_m_vals else 0.0
+    m_top2 = sorted_m_vals[1] if len(sorted_m_vals) > 1 else 0.0
+    clear_metric_dominance = (
+        m_top1 >= 15.0
+        and (m_top2 <= 1e-6 or m_top1 / m_top2 >= 1.8)
+        and not has_localized_collapse
+    )
+    use_rich_fusion = (
+        not clear_metric_dominance
+        and (
+            (log_surge_specificity > 0.0 and k_log_surge > 0)
+            or (trace_specificity > 0.0 and k_trace_err > 0)
+            or has_localized_collapse
+        )
+    )
 
     if not use_rich_fusion:
         # Fall back cleanly to incumbent metric ranking with calibrated confidence & abstention

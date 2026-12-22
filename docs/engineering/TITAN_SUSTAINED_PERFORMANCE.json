@@ -1,10 +1,10 @@
 {
-  "schema_version": "titan-sustained-performance/v3",
+  "schema_version": "titan-sustained-performance/v4",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10",
     "cpu_count": 16,
-    "database": "Native PostgreSQL 16 (disposable local cluster, writer pool=8, reader pool=6)",
+    "database": "Native PostgreSQL 16 (disposable local cluster, synchronous_commit=on, writer pool=10, reader pool=6, micro-batch=100)",
     "warmup_events_excluded": 400,
     "target_eps": 1000,
     "target_steady_seconds": 300
@@ -35,35 +35,44 @@
     "zero_loss_invariant_passed": true
   },
   "throughput_and_latency": {
-    "ingest_window_s": 300.011,
+    "ingest_window_s": 299.996,
     "achieved_ingest_eps": 1000.0,
-    "end_to_end_window_s": 300.72,
-    "achieved_end_to_end_eps": 997.6,
-    "backlog_drain_seconds": 0.709,
+    "end_to_end_window_s": 300.062,
+    "achieved_end_to_end_eps": 999.8,
+    "backlog_drain_seconds": 0.066,
     "ingest_batch_latency_ms": {
-      "p50": 236.303,
-      "p95": 1095.136,
-      "p99": 1486.646
+      "p50": 146.42,
+      "p95": 319.594,
+      "p99": 385.4
     },
     "end_to_end_processing_latency_ms": {
-      "p50": 413.774,
-      "p95": 3543.219,
-      "p99": 8091.413
+      "p50": 306.094,
+      "p95": 734.567,
+      "p99": 893.819
     },
-    "analytics_cycles": 1298,
-    "queue_backlog_max": 8000,
+    "event_level_e2e_latency_ms": {
+      "samples": 300000,
+      "p50": 306.188,
+      "p95": 736.8,
+      "p99": 893.819
+    },
+    "analytics_cycles": 2999,
+    "queue_backlog_max": 700,
     "queue_backlog_after_drain": 0,
-    "oldest_pending_age_ms_max": 11512.73
+    "oldest_pending_age_ms_max": 1034.47
   },
   "resources": {
-    "cpu_seconds": 353.891,
-    "python_peak_traced_ram_mb": 22.73,
+    "cpu_seconds": 373.688,
+    "python_peak_traced_ram_mb": 15.02,
     "active_pg_connections": 13,
     "total_events_stored_incl_warmup": 300400,
-    "pg_bytes_before": 8641559,
-    "pg_bytes_after": 244530199,
-    "pg_growth_mb": 224.961,
-    "bytes_per_event_with_indexes": 785.2
+    "pg_bytes_before": 8723479,
+    "pg_bytes_after": 191274007,
+    "pg_growth_mb": 174.094,
+    "event_heap_mb": 137.867,
+    "event_indexes_mb": 35.391,
+    "bytes_per_event_with_indexes": 604.8,
+    "total_db_bytes_per_event": 607.7
   },
   "limitations": [
     "Single-node local disposable PostgreSQL 16 measurement; does not certify multi-host horizontal scalability (G3 remains BLOCKED)."
