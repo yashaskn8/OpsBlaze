@@ -220,9 +220,19 @@ def forecast_series(
     for h in horizons:
         if h < 1 or len(clean) - h < 16:
             continue
-        bt = _rolling_origin_backtest(clean, chosen_fn, horizon=h)
         bt_pers = _rolling_origin_backtest(clean, _persistence_predict, horizon=h)
-        est = float(chosen_fn(clean, h))
+        h_method = selected
+        h_fn = chosen_fn
+        bt = bt_pers if selected == "persistence" else _rolling_origin_backtest(clean, chosen_fn, horizon=h)
+        # Preserve persistence as per-horizon fallback whenever the advanced method does not
+        # independently improve rolling-origin MAE by >= 2% at this horizon!
+        if h_method != "persistence" and not (
+            bt["mae"] < bt_pers["mae"] and (bt_pers["mae"] == 0 or (bt_pers["mae"] - bt["mae"]) / bt_pers["mae"] >= 0.02)
+        ):
+            h_method = "persistence"
+            h_fn = _persistence_predict
+            bt = bt_pers
+        est = float(h_fn(clean, h))
         radius = bt["q90_radius"] * (1.25 if bt["drift"] else 1.0)
         any_drift = any_drift or bt["drift"]
         lo = est - radius
@@ -236,6 +246,7 @@ def forecast_series(
         horizon_reports[f"{h * step_seconds}s"] = {
             "steps": h,
             "horizon_seconds": h * step_seconds,
+            "method_used": h_method,
             "estimate": round(est, 6),
             "lower_90": round(lo, 6),
             "upper_90": round(hi, 6),

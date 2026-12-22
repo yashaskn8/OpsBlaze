@@ -441,14 +441,19 @@ def collect_log_file_observations(
             offset = 0
         with path.open("rb") as fh:
             fh.seek(offset)
-            chunk = fh.read(128 * 1024)
+            chunk = fh.read(256 * 1024)
             new_offset = fh.tell()
         state.log_offsets[key] = new_offset
         if not chunk:
             continue
-        lines = chunk.decode("utf-8", errors="replace").splitlines()[:max_lines_per_file]
+        # Scan all lines in the bounded 256 KiB chunk so busy HTTP access logs never hide
+        # genuine errors or config changes at the tail of the chunk; cap emitted events per poll.
+        lines = chunk.decode("utf-8", errors="replace").splitlines()
         counts["lines_scanned"] += len(lines)
+        emitted_for_file = 0
         for idx, line in enumerate(lines):
+            if emitted_for_file >= max_lines_per_file:
+                break
             if _LOG_RETRY_RE.search(line):
                 counts["retries"] += 1
                 ev_id = _stable_id("log-retry", key, offset, idx, line[:80])
@@ -458,6 +463,7 @@ def collect_log_file_observations(
                         asset=asset, kind="log", observed=ts,
                         action="audit", outcome="unknown",
                     ))
+                    emitted_for_file += 1
             elif _LOG_ERROR_RE.search(line):
                 counts["errors"] += 1
                 ev_id = _stable_id("log-err", key, offset, idx, line[:80])
@@ -467,6 +473,7 @@ def collect_log_file_observations(
                         asset=asset, kind="log", observed=ts,
                         action="error", outcome="failure",
                     ))
+                    emitted_for_file += 1
             elif _LOG_CONFIG_RE.search(line):
                 counts["config_changes"] += 1
                 ev_id = _stable_id("log-cfg", key, offset, idx, line[:80])
@@ -477,6 +484,7 @@ def collect_log_file_observations(
                         action="config_change", outcome="success",
                         change_id=_stable_id("chg", key, offset, idx),
                     ))
+                    emitted_for_file += 1
     if polled_any:
         state.last_success_by_source[source] = ts.isoformat()
     return events, counts

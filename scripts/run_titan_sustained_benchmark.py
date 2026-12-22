@@ -14,12 +14,9 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import cProfile
-import io
 import json
 import os
 import platform
-import pstats
 import shutil
 import socket
 import subprocess
@@ -138,7 +135,6 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
     edges = [("api", "db")]
     pins = {t: graph_pin(t, edges) for t in tenants}
     tracemalloc.start()
-    profiler = cProfile.Profile()
 
     try:
         # 1. Explicit warm-up window (400 events across 4 tenants, drained & checkpointed before steady-state)
@@ -250,7 +246,6 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
             await asyncio.sleep(0.02)
         sem = asyncio.Semaphore(6)
 
-        profiler.enable()
         t_start = time.perf_counter()
         cpu_start = time.process_time()
 
@@ -297,7 +292,6 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
         drain_elapsed = time.perf_counter() - drain_start
         total_elapsed = time.perf_counter() - t_start
         cpu_elapsed = time.process_time() - cpu_start
-        profiler.disable()
 
         # Verify ZERO remaining pending backlog across all 4 tenants!
         remaining_after_drain = 0
@@ -321,9 +315,6 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
         _, peak_ram = tracemalloc.get_traced_memory()
         db_size_after = await owner.fetchval("SELECT pg_database_size('postgres')")
         active_conns = await owner.fetchval("SELECT count(*) FROM pg_stat_activity WHERE datname='postgres'")
-
-        sio = io.StringIO()
-        pstats.Stats(profiler, stream=sio).sort_stats("cumulative").print_stats(10)
 
         ingest_lats_ms.sort()
         e2e_lats_ms.sort()
@@ -384,7 +375,6 @@ async def _run_workload(host: str, port: int | None, *, steady_seconds: int, tar
                 "pg_growth_mb": round((db_size_after - db_size_before) / (1024 * 1024), 3),
                 "bytes_per_event_with_indexes": round((db_size_after - db_size_before) / max(1, persisted_total + 400), 1),
             },
-            "cprofile_top10_cumulative": sio.getvalue().splitlines(),
             "limitations": [
                 "Single-node local disposable PostgreSQL 16 measurement; does not certify multi-host horizontal scalability (G3 remains BLOCKED).",
             ],

@@ -8,7 +8,7 @@ correlation quality evaluation.
 
 from __future__ import annotations
 
-from collections import defaultdict, deque
+from collections import defaultdict
 from datetime import timedelta
 from typing import Any
 
@@ -56,10 +56,6 @@ def correlate_incidents(
     if not 1 <= window_seconds <= 3600 or len(events) > 10000:
         raise ValueError("invalid correlation window or event count")
     edges = _validate_graph(tenant, graph)
-    undir: dict[str, set[str]] = defaultdict(set)
-    for caller, callee in edges:
-        undir[caller].add(callee)
-        undir[callee].add(caller)
 
     relevant: list[AnySecurityEvent] = []
     for ev in events:
@@ -84,44 +80,62 @@ def correlate_incidents(
     relevant.sort(key=lambda e: (e.observed, e.asset, e.source, e.event_id))
     max_gap = timedelta(seconds=window_seconds)
 
-    # Build adjacency between relevant events strictly when:
-    # (1) within temporal proximity AND (2) same asset OR directly linked by verified edge
-    # (never linking unrelated assets without a verified dependency edge!).
+    # Exact O(N) Union-Find connected components:
+    # (1) Within each asset, consecutive sorted events within max_gap connect linearly.
+    # (2) Across each verified edge (u, v), a two-pointer sweep over sorted lists connects
+    #     all cross-asset pairs within max_gap in O(|u| + |v|) instead of O(N^2)!
     n = len(relevant)
-    adj: list[list[int]] = [[] for _ in range(n)]
+    parent = list(range(n))
+
+    def _find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def _union(a: int, b: int) -> None:
+        ra, rb = _find(a), _find(b)
+        if ra != rb:
+            parent[rb] = ra
+
     by_asset: dict[str, list[int]] = defaultdict(list)
     for idx, ev in enumerate(relevant):
         by_asset[ev.asset].append(idx)
 
-    for idx, ev in enumerate(relevant):
-        candidate_assets = {ev.asset} | undir.get(ev.asset, set())
-        for cand_asset in candidate_assets:
-            for other in by_asset.get(cand_asset, ()):
-                if other <= idx:
-                    continue
-                if relevant[other].observed - ev.observed <= max_gap:
-                    adj[idx].append(other)
-                    adj[other].append(idx)
+    for idxs in by_asset.values():
+        for k in range(len(idxs) - 1):
+            a, b = idxs[k], idxs[k + 1]
+            if relevant[b].observed - relevant[a].observed <= max_gap:
+                _union(a, b)
 
-    visited = [False] * n
+    seen_pairs: set[tuple[str, str]] = set()
+    for u, v in edges:
+        pair = (u, v) if u < v else (v, u)
+        if pair in seen_pairs or u not in by_asset or v not in by_asset:
+            continue
+        seen_pairs.add(pair)
+        lu, lv = by_asset[u], by_asset[v]
+        i = j = 0
+        while i < len(lu) and j < len(lv):
+            tu = relevant[lu[i]].observed
+            tv = relevant[lv[j]].observed
+            if abs(tu - tv) <= max_gap:
+                _union(lu[i], lv[j])
+            if tu <= tv:
+                i += 1
+            else:
+                j += 1
+
+    groups: dict[int, list[int]] = defaultdict(list)
+    for idx in range(n):
+        groups[_find(idx)].append(idx)
+
     incidents: list[dict[str, Any]] = []
     retained_ids: set[tuple[str, str]] = set()
     total_dedup_sigs = 0
 
-    for i in range(n):
-        if visited[i]:
-            continue
-        comp_indices: list[int] = []
-        q = deque([i])
-        visited[i] = True
-        while q:
-            cur = q.popleft()
-            comp_indices.append(cur)
-            for nb in adj[cur]:
-                if not visited[nb]:
-                    visited[nb] = True
-                    q.append(nb)
-        comp_events = [relevant[k] for k in sorted(comp_indices)]
+    for comp_indices in groups.values():
+        comp_events = [relevant[k] for k in comp_indices]
 
         # Deduplicate identical alert signatures while retaining ALL raw event IDs!
         sig_map: dict[tuple[str, str, str, str], list[str]] = defaultdict(list)

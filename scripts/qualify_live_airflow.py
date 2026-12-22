@@ -643,8 +643,29 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
             try:
                 os.kill(pid, signal.SIGTERM)
             except ProcessLookupError:
-                pass
-            time.sleep(2.0)
+                return
+            deadline = time.monotonic() + 6.0
+            while time.monotonic() < deadline:
+                try:
+                    waited, _ = os.waitpid(pid, os.WNOHANG)
+                    if waited == pid:
+                        break
+                except ChildProcessError:
+                    pass
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    break
+                time.sleep(0.25)
+            else:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                    os.waitpid(pid, 0)
+                except (ProcessLookupError, ChildProcessError):
+                    pass
+            # Ensure no orphaned scheduler worker process continues emitting heartbeats
+            subprocess.run(["pkill", "-TERM", "-f", "airflow scheduler"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            time.sleep(1.0)
 
     def _start_scheduler() -> int:
         sched_log = (airflow_home / "logs" / "scheduler.log").open("ab")
