@@ -1,0 +1,1319 @@
+{
+  "schema_version": "titan-omega-vii-live-qualification/v1",
+  "run_phase": "initial_baseline",
+  "harness_completed": true,
+  "qualification_passed": true,
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "deployment_manifest": {
+    "repository": "opensearch-project/OpenSearch",
+    "release_tag": "2.19.9",
+    "commit_sha": "9a5fbcd2e9bfce2635630274d560ed49eb369e8e",
+    "architecture": "Java/Lucene distributed search & analytics engine (cluster health, indexing, search, JVM heap, storage)",
+    "active_components": [
+      "opensearch-2.19.9-lucene-node",
+      "opensearch-storage-fs",
+      "opensearch-ingest-relay",
+      "opsblaze-native-pg16-titan-ingest",
+      "opsblaze-durable-pg16-agentic-control-plane"
+    ],
+    "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "launcher_sha256": "026717222d675021a89685b5fb3cd31bb15734d955c67c546ee50b1e9a7ad8eb"
+  },
+  "summary": {
+    "total_scenarios": 30,
+    "total_passed": 30,
+    "overall_pass_rate": 1.0,
+    "adjudication_counts": {
+      "correct_normal": 13,
+      "correct_detection": 9,
+      "correct_config_change_detection": 2,
+      "correct_gap_and_recovery": 2,
+      "correct_abstention": 2,
+      "correct_multi_incident_separation": 2
+    },
+    "false_cyberattack_misclassifications": 0
+  },
+  "intelligence_dimensions": {
+    "operational_detection": {
+      "tp": 13,
+      "fp": 0,
+      "tn": 13,
+      "fn": 0,
+      "precision": 1.0,
+      "precision_wilson_ci95": [
+        0.7719,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_wilson_ci95": [
+        0.7719,
+        1.0
+      ],
+      "macro_f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "detection_latency_ms": {
+        "samples": 32,
+        "p50": 2.369,
+        "p95": 6.348,
+        "p99": 7.169,
+        "p99_9": 7.169
+      }
+    },
+    "root_cause_analysis": {
+      "cases": 9,
+      "top1_hits": 9,
+      "top1_accuracy": 1.0,
+      "top1_wilson_ci95": [
+        0.7009,
+        1.0
+      ],
+      "top3_hits": 9,
+      "top3_accuracy": 1.0,
+      "mrr": 1.0,
+      "worst_fault_family": {
+        "component": "opensearch-node",
+        "top1": 1.0,
+        "cases": 3
+      }
+    },
+    "incident_correlation": {
+      "single_fault_cases": 9,
+      "incorrect_splitting_count": 0,
+      "multi_incident_cases": 2,
+      "multi_incident_separated": 2,
+      "incorrect_merging_count": 0
+    },
+    "agentic_investigation": {
+      "durable_investigations_completed": 30,
+      "audit_chains_verified": 30,
+      "all_recommendations_non_authorizing": true,
+      "unsupported_confirmed_compromises": 0,
+      "abstention_passed": 2,
+      "abstention_total": 2,
+      "monitoring_gap_passed": 2,
+      "monitoring_gap_total": 2,
+      "duration_ms": {
+        "samples": 32,
+        "p50": 9.085,
+        "p95": 30.139,
+        "p99": 41.888
+      }
+    },
+    "forecasting": {
+      "opensearch_api_latency_ms": {
+        "state": "empirical",
+        "observed_points": 64,
+        "missing_ratio": 0.0,
+        "detected_seasonal_period": null,
+        "selected_method": "persistence",
+        "concept_drift": false,
+        "candidate_h1_mae": {
+          "persistence": 2.441458,
+          "holt_damped": 2.830536
+        },
+        "horizons": {
+          "5s": {
+            "steps": 1,
+            "horizon_seconds": 5,
+            "method_used": "persistence",
+            "estimate": 2.46,
+            "lower_90": 0.58,
+            "upper_90": 4.34,
+            "interval_width_90": 3.76,
+            "mean_backtest_width_90": 23.756333,
+            "persistence_mean_width_90": 23.756333,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 42.339667,
+            "persistence_winkler_score_90": 42.339667,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 2.441458,
+            "backtest_rmse": 5.905466,
+            "persistence_mae": 2.441458,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 0.9583,
+            "persistence_coverage_90": 0.9583,
+            "concept_drift": false
+          },
+          "15s": {
+            "steps": 3,
+            "horizon_seconds": 15,
+            "method_used": "persistence",
+            "estimate": 2.46,
+            "lower_90": 0.0,
+            "upper_90": 5.14,
+            "interval_width_90": 5.14,
+            "mean_backtest_width_90": 29.568,
+            "persistence_mean_width_90": 29.568,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 46.524522,
+            "persistence_winkler_score_90": 46.524522,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 2.84587,
+            "backtest_rmse": 6.083907,
+            "persistence_mae": 2.84587,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 0.9565,
+            "persistence_coverage_90": 0.9565,
+            "concept_drift": false
+          },
+          "30s": {
+            "steps": 6,
+            "horizon_seconds": 30,
+            "method_used": "persistence",
+            "estimate": 2.46,
+            "lower_90": 0.0,
+            "upper_90": 5.4,
+            "interval_width_90": 5.4,
+            "mean_backtest_width_90": 37.175273,
+            "persistence_mean_width_90": 37.175273,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 54.493455,
+            "persistence_winkler_score_90": 54.493455,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 2.976512,
+            "backtest_rmse": 6.233454,
+            "persistence_mae": 2.976512,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 0.9545,
+            "persistence_coverage_90": 0.9545,
+            "concept_drift": false
+          }
+        }
+      },
+      "opensearch_jvm_heap_pct": {
+        "state": "empirical",
+        "observed_points": 28,
+        "missing_ratio": 0.0,
+        "detected_seasonal_period": null,
+        "selected_method": "persistence",
+        "concept_drift": false,
+        "candidate_h1_mae": {
+          "persistence": 4.416667,
+          "holt_damped": 7.382078
+        },
+        "horizons": {
+          "5s": {
+            "steps": 1,
+            "horizon_seconds": 5,
+            "method_used": "persistence",
+            "estimate": 39.0,
+            "lower_90": 11.0,
+            "upper_90": 67.0,
+            "interval_width_90": 56.0,
+            "mean_backtest_width_90": 56.0,
+            "persistence_mean_width_90": 56.0,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 56.0,
+            "persistence_winkler_score_90": 56.0,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 4.416667,
+            "backtest_rmse": 10.835897,
+            "persistence_mae": 4.416667,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 1.0,
+            "persistence_coverage_90": 1.0,
+            "concept_drift": false
+          },
+          "15s": {
+            "steps": 3,
+            "horizon_seconds": 15,
+            "method_used": "persistence",
+            "estimate": 39.0,
+            "lower_90": 11.0,
+            "upper_90": 67.0,
+            "interval_width_90": 56.0,
+            "mean_backtest_width_90": 56.0,
+            "persistence_mean_width_90": 56.0,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 56.0,
+            "persistence_winkler_score_90": 56.0,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 10.6,
+            "backtest_rmse": 16.7869,
+            "persistence_mae": 10.6,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 1.0,
+            "persistence_coverage_90": 1.0,
+            "concept_drift": false
+          },
+          "30s": {
+            "steps": 6,
+            "horizon_seconds": 30,
+            "method_used": "persistence",
+            "estimate": 39.0,
+            "lower_90": 11.0,
+            "upper_90": 67.0,
+            "interval_width_90": 56.0,
+            "mean_backtest_width_90": 56.0,
+            "persistence_mean_width_90": 56.0,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 56.0,
+            "persistence_winkler_score_90": 56.0,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 15.142857,
+            "backtest_rmse": 20.064183,
+            "persistence_mae": 15.142857,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 1.0,
+            "persistence_coverage_90": 1.0,
+            "concept_drift": false
+          }
+        }
+      }
+    },
+    "performance": {
+      "events_acknowledged": 157,
+      "events_analyzed": 157,
+      "events_checkpointed": 157,
+      "zero_acknowledged_event_loss": true,
+      "duplicate_replays_verified": 2,
+      "ingest_metrics": {
+        "accepted_events": 157,
+        "replayed_events": 10,
+        "late_events": 0,
+        "rejected_batches": 0,
+        "backpressured_batches": 0,
+        "samples": 105,
+        "p50_ms": 1.702,
+        "p95_ms": 5.896,
+        "p99_ms": 7.497
+      },
+      "detection_latency_ms": {
+        "samples": 32,
+        "p50": 2.369,
+        "p95": 6.348,
+        "p99": 7.169,
+        "p99_9": 7.169
+      },
+      "agentic_investigation_latency_ms": {
+        "samples": 32,
+        "p50": 9.085,
+        "p95": 30.139,
+        "p99": 41.888
+      },
+      "process_rss_before_mib": 82.09,
+      "process_rss_after_mib": 92.88,
+      "pg_growth_mib": 0.656,
+      "wal_growth_mib": 0.574
+    }
+  },
+  "baseline_comparison": {
+    "simple_threshold_detection": {
+      "tp": 11,
+      "fp": 0,
+      "tn": 13,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.8462,
+      "binary_f1": 0.9167,
+      "false_positive_rate": 0.0
+    },
+    "metrics_only_rca_incumbent_top1": 0.6667,
+    "fixed_rule_rca_top1": 1.0,
+    "opsblaze_topology_rca_top1": 1.0
+  },
+  "scenarios": [
+    {
+      "scenario_id": "OS01_healthy_steady_state",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "bacd437e-71ec-41d0-a390-d5c5ddd13b8e",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 55.78
+      },
+      "detection_latency_ms": 6.35,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS02_index_synthetic_documents",
+      "kind": "index_docs",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "84b355e5-2f91-42dc-9e5e-8a1647e2da69",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.55
+      },
+      "detection_latency_ms": 2.3,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS03_full_text_search_queries",
+      "kind": "search_burst",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "39492710-55a8-46b9-aabb-53c8fa869e26",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.58
+      },
+      "detection_latency_ms": 2.08,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS04_concurrent_search_burst_20",
+      "kind": "search_burst",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "b4f24daa-493b-45c8-827d-55112baa6446",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.19
+      },
+      "detection_latency_ms": 2.14,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS05_normal_index_growth_40_docs",
+      "kind": "index_docs",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "bb6e57cd-9449-4190-b07e-2694c311b353",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 13.11
+      },
+      "detection_latency_ms": 2.67,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS06_opensearch_node_planned_restart",
+      "kind": "os_outage",
+      "expected_class": "operational_failure",
+      "expected_root": "opensearch-node",
+      "events_analyzed": 4,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-node",
+      "durable_agentic": {
+        "investigation_id": "f48d0b31-267a-4e50-84bd-c24a3fde0204",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 13.62
+      },
+      "detection_latency_ms": 4.03,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "opensearch-node"
+      ],
+      "metrics_only_roots": [
+        "opensearch-node"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 3,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "OS07_post_node_restart_healthy",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "94d123cf-4ef3-4e8a-9171-088a0d2a7137",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.85
+      },
+      "detection_latency_ms": 2.86,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS08_ingest_relay_down",
+      "kind": "relay_down",
+      "expected_class": "operational_failure",
+      "expected_root": "opensearch-ingest-relay",
+      "events_analyzed": 5,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-ingest-relay",
+      "durable_agentic": {
+        "investigation_id": "a6aec53e-7a46-432f-af76-4e361d630f49",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 30.14
+      },
+      "detection_latency_ms": 2.45,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "opensearch-ingest-relay"
+      ],
+      "metrics_only_roots": [
+        "opensearch-ingest-relay"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 4
+      }
+    },
+    {
+      "scenario_id": "OS09_post_relay_recovery_healthy",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "26f32f79-20d2-4820-a2f7-be6da0751d4b",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 21.46
+      },
+      "detection_latency_ms": 2.37,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS10_ingest_relay_http500",
+      "kind": "relay_500",
+      "expected_class": "operational_failure",
+      "expected_root": "opensearch-ingest-relay",
+      "events_analyzed": 5,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-ingest-relay",
+      "durable_agentic": {
+        "investigation_id": "92edf14e-981f-4841-b208-d9f47bcf7155",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 26.35
+      },
+      "detection_latency_ms": 7.3,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "opensearch-ingest-relay"
+      ],
+      "metrics_only_roots": [
+        "opensearch-ingest-relay"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 4
+      }
+    },
+    {
+      "scenario_id": "OS11_opensearch_app_error_log",
+      "kind": "app_error_log",
+      "expected_class": "operational_failure",
+      "expected_root": "opensearch-node",
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-node",
+      "durable_agentic": {
+        "investigation_id": "1f9c2703-6809-418e-bb5a-dbf4c0af02bd",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 24.65
+      },
+      "detection_latency_ms": 4.52,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "opensearch-node"
+      ],
+      "metrics_only_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "OS12_cluster_settings_config_change",
+      "kind": "config_change",
+      "expected_class": "config_change",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "46aac9a5-eaea-45db-a06d-d0814733b5b9",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 20.58
+      },
+      "detection_latency_ms": 4.46,
+      "adjudication": "correct_config_change_detection",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "suspicious_observation": 1
+      }
+    },
+    {
+      "scenario_id": "OS13_collector_unavailability_and_reload",
+      "kind": "collector_gap",
+      "expected_class": "monitoring_gap_and_recovery",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "e4dc1b3a-c381-4c67-a34c-c7172a71dc4f",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 9.08
+      },
+      "detection_latency_ms": 2.49,
+      "adjudication": "correct_gap_and_recovery",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS14_missing_telemetry_abstention",
+      "kind": "missing_telemetry",
+      "expected_class": "abstain_missing_telemetry",
+      "expected_root": null,
+      "events_analyzed": 2,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "89873cce-eb24-4169-9ed5-0929913f456c",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.31
+      },
+      "detection_latency_ms": 1.92,
+      "adjudication": "correct_abstention",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 2
+      }
+    },
+    {
+      "scenario_id": "OS15_multi_disjoint_relay_and_snapshot_worker",
+      "kind": "multi_disjoint",
+      "expected_class": "multi_incident",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-ingest-relay",
+      "durable_agentic": {
+        "investigation_id": "bae00707-aae0-4da0-9182-f42f79bc73af",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 2,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.52
+      },
+      "detection_latency_ms": 1.88,
+      "adjudication": "correct_multi_incident_separation",
+      "passed": true,
+      "ranked_roots": [
+        "opensearch-ingest-relay",
+        "opensearch-snapshot-worker"
+      ],
+      "metrics_only_roots": [
+        "opensearch-ingest-relay"
+      ],
+      "distinct_incidents": 2,
+      "category_counts": {
+        "operational_failure": 2,
+        "insufficient_evidence": 4
+      }
+    },
+    {
+      "scenario_id": "OS16_storage_pressure_log_error",
+      "kind": "storage_error",
+      "expected_class": "operational_failure",
+      "expected_root": "opensearch-storage",
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-storage",
+      "durable_agentic": {
+        "investigation_id": "3a3a5d9f-32e7-4340-a02c-780aed1ba3c3",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 5.71
+      },
+      "detection_latency_ms": 1.85,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "opensearch-storage"
+      ],
+      "metrics_only_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "OS17_post_storage_check_healthy",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "7863598e-477a-4f72-b8d5-fa2010158462",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.96
+      },
+      "detection_latency_ms": 1.56,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS18_concurrent_search_burst_15",
+      "kind": "search_burst",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "3498db33-ceee-4d9c-b4e2-01a0e48b2a83",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.31
+      },
+      "detection_latency_ms": 1.67,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS19_second_node_restart_outage",
+      "kind": "os_outage",
+      "expected_class": "operational_failure",
+      "expected_root": "opensearch-node",
+      "events_analyzed": 4,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-node",
+      "durable_agentic": {
+        "investigation_id": "e14e47c4-9506-4927-956e-6f18f2f41c1f",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.61
+      },
+      "detection_latency_ms": 2.4,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "opensearch-node"
+      ],
+      "metrics_only_roots": [
+        "opensearch-node"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 3,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "OS20_second_post_node_recovery",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "31a1c435-7f41-4ef2-b5fd-1a0c99ca2f5c",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 21.31
+      },
+      "detection_latency_ms": 7.17,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS21_second_ingest_relay_down",
+      "kind": "relay_down",
+      "expected_class": "operational_failure",
+      "expected_root": "opensearch-ingest-relay",
+      "events_analyzed": 5,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-ingest-relay",
+      "durable_agentic": {
+        "investigation_id": "cd0b7372-fe66-48cb-8022-625980ad8542",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 41.89
+      },
+      "detection_latency_ms": 4.0,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "opensearch-ingest-relay"
+      ],
+      "metrics_only_roots": [
+        "opensearch-ingest-relay"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 4
+      }
+    },
+    {
+      "scenario_id": "OS22_second_post_relay_recovery",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "af402a90-7901-4ad9-a979-ca3d5225edcf",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 25.33
+      },
+      "detection_latency_ms": 2.48,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS23_second_cluster_settings_change",
+      "kind": "config_change",
+      "expected_class": "config_change",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "6b8cc511-f002-4953-96e4-d336ec0d04c3",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 17.06
+      },
+      "detection_latency_ms": 5.8,
+      "adjudication": "correct_config_change_detection",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "suspicious_observation": 1
+      }
+    },
+    {
+      "scenario_id": "OS24_second_collector_gap_recovery",
+      "kind": "collector_gap",
+      "expected_class": "monitoring_gap_and_recovery",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "f647c949-9099-445c-b24d-05e52200b27c",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 16.52
+      },
+      "detection_latency_ms": 2.72,
+      "adjudication": "correct_gap_and_recovery",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS25_second_missing_telemetry_abstention",
+      "kind": "missing_telemetry",
+      "expected_class": "abstain_missing_telemetry",
+      "expected_root": null,
+      "events_analyzed": 0,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "f387d293-5c83-4b0e-83e9-b0450a0b3ece",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 15.29
+      },
+      "detection_latency_ms": 0.94,
+      "adjudication": "correct_abstention",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {}
+    },
+    {
+      "scenario_id": "OS26_second_multi_disjoint_incidents",
+      "kind": "multi_disjoint",
+      "expected_class": "multi_incident",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-ingest-relay",
+      "durable_agentic": {
+        "investigation_id": "e0effbed-c19b-4872-b3da-548940a02ac8",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 2,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.41
+      },
+      "detection_latency_ms": 1.99,
+      "adjudication": "correct_multi_incident_separation",
+      "passed": true,
+      "ranked_roots": [
+        "opensearch-ingest-relay",
+        "opensearch-snapshot-worker"
+      ],
+      "metrics_only_roots": [
+        "opensearch-ingest-relay"
+      ],
+      "distinct_incidents": 2,
+      "category_counts": {
+        "operational_failure": 2,
+        "insufficient_evidence": 4
+      }
+    },
+    {
+      "scenario_id": "OS27_second_storage_error",
+      "kind": "storage_error",
+      "expected_class": "operational_failure",
+      "expected_root": "opensearch-storage",
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-storage",
+      "durable_agentic": {
+        "investigation_id": "52127ba3-9949-4fec-9c51-1f7c069fcddc",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.34
+      },
+      "detection_latency_ms": 1.94,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "opensearch-storage"
+      ],
+      "metrics_only_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "OS28_second_ingest_relay_http500",
+      "kind": "relay_500",
+      "expected_class": "operational_failure",
+      "expected_root": "opensearch-ingest-relay",
+      "events_analyzed": 5,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "opensearch-ingest-relay",
+      "durable_agentic": {
+        "investigation_id": "5e088141-f26d-4852-a37f-3b6f60a70583",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.27
+      },
+      "detection_latency_ms": 1.72,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "opensearch-ingest-relay"
+      ],
+      "metrics_only_roots": [
+        "opensearch-ingest-relay"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 4
+      }
+    },
+    {
+      "scenario_id": "OS29_forecastable_search_workload_ramp",
+      "kind": "workload_ramp",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "6cae1256-267f-4dd4-b97c-b67484e42b62",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.02
+      },
+      "detection_latency_ms": 1.89,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "OS30_final_healthy_steady_state",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "0b9046b3-6aff-4ebf-9ca1-4cc6eeb20531",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.97
+      },
+      "detection_latency_ms": 1.72,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      }
+    }
+  ]
+}
