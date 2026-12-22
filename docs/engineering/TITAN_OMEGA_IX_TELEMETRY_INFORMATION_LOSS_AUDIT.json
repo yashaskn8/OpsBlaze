@@ -1,0 +1,80 @@
+{
+  "schema_version": "titan-omega-ix-telemetry-information-loss-audit/v1",
+  "generated_at": "2026-12-22T13:37:49.253206+00:00",
+  "v1_preserved_untouched": true,
+  "v2_provenance_path": ".venv\\opsblaze-native\\eval-datasets\\frozen\\rcaeval_v2\\provenance_v2.json",
+  "discarded_signals_in_v1": [
+    "Individual normalized log templates and cross-service template document frequency (df) needed to separate service-local origin errors (df=1) from mesh-wide propagated exceptions (df>=3).",
+    "Log timestamps and per-service onset timing of first novel/surging templates.",
+    "Distinction between remote downstream client errors (HTTP 502/503/504, RestClientException, UNAVAILABLE) and local internal exceptions.",
+    "Cardinality-guarded non-error behavioral/deployment log template novelty.",
+    "OpenTelemetry trace statusCode missingness indicator (statusCode is 100% null across all 30 RE3-TT cases).",
+    "Request-level parent-child leaf error localization (failing spans without failing direct children).",
+    "Request-level span self-time (span duration minus direct children durations) separating local slowness from downstream wait.",
+    "Per-operation (operationName) structural novelty, latency jump, and error-rate delta.",
+    "Weighted call-graph edge call counts, error counts, drop ratios, and latency shifts."
+  ],
+  "quantitative_comparison_by_dataset": {
+    "RE3-OB": {
+      "cases": 30,
+      "v1_nonzero_trace_err_cases": 30,
+      "v2_status_code_coverage_mean": 0.9488,
+      "v2_root_has_novel_err_template": 18,
+      "v2_root_has_unique_err_template_df1": 18,
+      "v2_root_has_novel_behav_template": 18,
+      "v2_root_has_novel_trace_op": 2,
+      "v2_root_has_local_leaf_trace_err": 0,
+      "v1_root_log_surge_flagged": 19,
+      "v1_starved_drop_services_mean": 0.77
+    },
+    "RE2-OB": {
+      "cases": 90,
+      "v1_nonzero_trace_err_cases": 20,
+      "v2_status_code_coverage_mean": 0.9527,
+      "v2_root_has_novel_err_template": 8,
+      "v2_root_has_unique_err_template_df1": 8,
+      "v2_root_has_novel_behav_template": 11,
+      "v2_root_has_novel_trace_op": 0,
+      "v2_root_has_local_leaf_trace_err": 3,
+      "v1_root_log_surge_flagged": 7,
+      "v1_starved_drop_services_mean": 0.0
+    },
+    "RE3-SS": {
+      "cases": 30,
+      "v1_nonzero_trace_err_cases": 0,
+      "v2_status_code_coverage_mean": 0.0,
+      "v2_root_has_novel_err_template": 25,
+      "v2_root_has_unique_err_template_df1": 25,
+      "v2_root_has_novel_behav_template": 30,
+      "v2_root_has_novel_trace_op": 0,
+      "v2_root_has_local_leaf_trace_err": 0,
+      "v1_root_log_surge_flagged": 4,
+      "v1_starved_drop_services_mean": 1.53
+    },
+    "RE2-TT": {
+      "cases": 89,
+      "v1_nonzero_trace_err_cases": 0,
+      "v2_status_code_coverage_mean": 0.0,
+      "v2_root_has_novel_err_template": 22,
+      "v2_root_has_unique_err_template_df1": 20,
+      "v2_root_has_novel_behav_template": 22,
+      "v2_root_has_novel_trace_op": 0,
+      "v2_root_has_local_leaf_trace_err": 0,
+      "v1_root_log_surge_flagged": 6,
+      "v1_starved_drop_services_mean": 0.16
+    },
+    "RE3-TT": {
+      "cases": 30,
+      "v1_nonzero_trace_err_cases": 0,
+      "v2_status_code_coverage_mean": 0.0,
+      "v2_root_has_novel_err_template": 27,
+      "v2_root_has_unique_err_template_df1": 27,
+      "v2_root_has_novel_behav_template": 30,
+      "v2_root_has_novel_trace_op": 30,
+      "v2_root_has_local_leaf_trace_err": 0,
+      "v1_root_log_surge_flagged": 6,
+      "v1_starved_drop_services_mean": 6.3
+    }
+  },
+  "elapsed_s": 2828.01
+}

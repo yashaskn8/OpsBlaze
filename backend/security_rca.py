@@ -12,6 +12,7 @@ from collections import defaultdict, deque
 from datetime import datetime, timedelta
 from typing import Any
 
+from backend.evaluation.causal_rca_engine import tarjan_scc
 from backend.security_ingest import AnySecurityEvent
 
 
@@ -161,6 +162,18 @@ def rank(
 
     missing_sources = sorted(expected_sources - observed_sources) if expected_sources else []
 
+    # Condense directed topology into Strongly Connected Components (Tarjan O(|V|+|E|))
+    # so cyclic service dependencies never distort transitive attribution or explanation.
+    all_graph_nodes = sorted({u for u, _ in graph} | {v for _, v in graph} | set(evidence))
+    sccs = tarjan_scc(all_graph_nodes, fwd_adj)
+    node_to_scc: dict[str, int] = {}
+    scc_members: dict[int, list[str]] = {}
+    for sid, comp in enumerate(sccs):
+        scc_members[sid] = comp
+        for n in comp:
+            node_to_scc[n] = sid
+
+    total_anomalous = max(1, len(evidence))
     results: list[dict[str, Any]] = []
     for service, signals in evidence.items():
         kinds = sorted(signals)
@@ -172,6 +185,7 @@ def rank(
         explained_by = sorted(
             dep for dep in fwd_adj.get(service, ())
             if dep in starts
+            and node_to_scc.get(dep) != node_to_scc.get(service)
             and (service, dep) not in healthy_edges
             and (
                 ((service, dep) in valid_failed_edges and starts[dep] <= starts[service])
@@ -181,6 +195,7 @@ def rank(
         cofailing_callers = sorted(
             c for c in rev_adj.get(service, ())
             if c in starts
+            and node_to_scc.get(c) != node_to_scc.get(service)
             and (c, service) not in healthy_edges
             and not valid_failed_edges
             and starts[service] <= starts[c] + timedelta(seconds=5)
@@ -214,12 +229,48 @@ def rank(
             {(e.source, e.event_id) for e in signals.values()}
             | {(c.source, c.event_id) for c in corroborating_changes}
         )
+        all_aff_callers = sorted(set(callers[service]) | set(cofailing_callers))
+        supporting_obs = [f"{k}:{signals[k].action}" for k in kinds] + [
+            f"caller_corroboration:{c}" for c in all_aff_callers
+        ] + [f"change:{c.action}" for c in corroborating_changes]
+        contradicting_obs: list[str] = []
+        if explained_by:
+            contradicting_obs.append(f"downstream_explained_by:{','.join(explained_by)}")
+        if service in mixed:
+            contradicting_obs.append("mixed_healthy_and_failing_traces")
+        svc_scc = scc_members.get(node_to_scc.get(service, -1), [service])
+        if len(svc_scc) > 1:
+            dep_consistency = f"condensed_scc_cycle({','.join(svc_scc)})"
+        elif explained_by:
+            dep_consistency = f"partially_explained_by_downstream({','.join(explained_by)})"
+        elif all_aff_callers or indirect_callers:
+            dep_consistency = f"corroborated_by_callers(direct={len(all_aff_callers)},indirect={len(indirect_callers)})"
+        elif not rev_adj.get(service) and not fwd_adj.get(service):
+            dep_consistency = "call_graph_blind_spot_isolated_node"
+        else:
+            dep_consistency = "topology_consistent"
+
+        earliest_global = min(starts.values()) if starts else starts[service]
+        temp_consistency = (
+            "earliest_or_concurrent_onset"
+            if starts[service] <= earliest_global + timedelta(seconds=5)
+            else f"delayed_onset(+{(starts[service] - earliest_global).total_seconds():.1f}s)"
+        )
+        expl_cov = round(min(1.0, (1 + len(all_aff_callers) + len(indirect_callers)) / total_anomalous), 4)
+        conf_lims: list[str] = []
+        if missing_sources:
+            conf_lims.append(f"missing_sources:{','.join(missing_sources)}")
+        if base_support < 2:
+            conf_lims.append("single_modality_low_corroboration")
+        if service in mixed:
+            conf_lims.append("contradictory_healthy_trace_edges")
+
         results.append({
             "service": service,
             "observed": kinds,
             "onset": starts[service].isoformat(),
             "citations": citations,
-            "affected_callers": sorted(set(callers[service]) | set(cofailing_callers)),
+            "affected_callers": all_aff_callers,
             "indirect_callers": sorted(indirect_callers),
             "downstream_explained_by": explained_by,
             "change_correlated": bool(corroborating_changes),
@@ -227,9 +278,20 @@ def rank(
             "hypothesis": hypothesis,
             "support": base_support,
             "quality_score": round(quality_score, 4),
+            "supporting_observations": supporting_obs,
+            "contradicting_observations": contradicting_obs,
+            "modalities_available": kinds,
+            "missing_evidence": missing_sources,
+            "dependency_consistency": dep_consistency,
+            "temporal_consistency": temp_consistency,
+            "explanation_coverage": expl_cov,
+            "confidence_limitations": conf_lims,
         })
 
     results.sort(key=lambda row: (-row["quality_score"], -row["support"], row["onset"], row["service"]))
+    top_names = [row["service"] for row in results[:3]]
+    for row in results:
+        row["alternative_causes"] = [s for s in top_names if s != row["service"]]
 
     # Multi-incident separation across disjoint subgraphs in approved topology
     by_svc = {row["service"]: row for row in results}

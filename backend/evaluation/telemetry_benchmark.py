@@ -168,17 +168,20 @@ def rank_temporal_services(series, **options):
     return sorted(ranked, key=lambda name: (-ranked[name][0], ranked[name][1], name))
 
 
-def quantile_linear(values, q):
-    """Deterministic linear-interpolated empirical quantile over finite values."""
-    if not values or not 0.0 <= q <= 1.0:
-        raise ValueError("quantile requires nonempty values and q in [0, 1]")
-    ordered = sorted(values)
+def _sorted_quantile(ordered: list[float], q: float) -> float:
     pos = q * (len(ordered) - 1)
     lo = math.floor(pos)
     hi = math.ceil(pos)
     if lo == hi:
         return float(ordered[lo])
     return float(ordered[lo] + (ordered[hi] - ordered[lo]) * (pos - lo))
+
+
+def quantile_linear(values, q):
+    """Deterministic linear-interpolated empirical quantile over finite values."""
+    if not values or not 0.0 <= q <= 1.0:
+        raise ValueError("quantile requires nonempty values and q in [0, 1]")
+    return _sorted_quantile(sorted(values), q)
 
 
 def _directional_shift_score(deltas, offsets, *, persistence, threshold, scale,
@@ -241,11 +244,21 @@ def sustained_shift_indicator_score(
             or (persistence_mask and (post_offsets is None or directional_shift))):
         raise ValueError("invalid sustained-shift policy")
 
-    center = median(pre)
-    mad = 1.4826 * median(abs(v - center) for v in pre)
-    iqr = (quantile_linear(pre, 0.75) - quantile_linear(pre, 0.25)) / 1.349
-    abs_pre = [abs(v) for v in pre]
-    base_mag = max(median(abs_pre), abs(center), iqr, mad, quantile_linear(abs_pre, 0.75), floor)
+    sorted_pre = sorted(pre)
+    n_pre = len(sorted_pre)
+    mid_pre = n_pre // 2
+    center = float(sorted_pre[mid_pre]) if (n_pre & 1) else 0.5 * (sorted_pre[mid_pre - 1] + sorted_pre[mid_pre])
+    mad = 1.4826 * _sorted_quantile(sorted(abs(v - center) for v in pre), 0.5)
+    iqr = (_sorted_quantile(sorted_pre, 0.75) - _sorted_quantile(sorted_pre, 0.25)) / 1.349
+    sorted_abs = sorted(abs(v) for v in pre)
+    base_mag = max(
+        _sorted_quantile(sorted_abs, 0.5),
+        abs(center),
+        iqr,
+        mad,
+        _sorted_quantile(sorted_abs, 0.75),
+        floor,
+    )
     scale = max(iqr, mad, relative_floor * base_mag, floor)
     deltas = [v - center for v in post]
     if not all(finite(x) for x in (center, scale, base_mag, *deltas)):

@@ -1,0 +1,173 @@
+{
+  "schema_version": "titan-omega-ix-negative-transfer-report/v1",
+  "generated_at": "2026-12-22T14:54:55.129959+00:00",
+  "commit": "ee824aa836ad8341cbc4ee1483eae7cf5bbf8988",
+  "total_cases_audited": 735,
+  "total_incumbent_top1": 608,
+  "total_candidate_top1": 659,
+  "total_improvements": 60,
+  "total_regressions": 9,
+  "by_fault_family": {
+    "cpu": {
+      "cases": 120,
+      "inc_t1": 117,
+      "cand_t1": 116,
+      "improvements": 1,
+      "regressions": 2
+    },
+    "delay": {
+      "cases": 120,
+      "inc_t1": 103,
+      "cand_t1": 104,
+      "improvements": 4,
+      "regressions": 3
+    },
+    "disk": {
+      "cases": 120,
+      "inc_t1": 114,
+      "cand_t1": 115,
+      "improvements": 1,
+      "regressions": 0
+    },
+    "f1": {
+      "cases": 26,
+      "inc_t1": 11,
+      "cand_t1": 20,
+      "improvements": 9,
+      "regressions": 0
+    },
+    "f2": {
+      "cases": 13,
+      "inc_t1": 7,
+      "cand_t1": 13,
+      "improvements": 6,
+      "regressions": 0
+    },
+    "f3": {
+      "cases": 26,
+      "inc_t1": 6,
+      "cand_t1": 25,
+      "improvements": 19,
+      "regressions": 0
+    },
+    "f4": {
+      "cases": 19,
+      "inc_t1": 3,
+      "cand_t1": 14,
+      "improvements": 11,
+      "regressions": 0
+    },
+    "f5": {
+      "cases": 6,
+      "inc_t1": 6,
+      "cand_t1": 6,
+      "improvements": 0,
+      "regressions": 0
+    },
+    "loss": {
+      "cases": 120,
+      "inc_t1": 86,
+      "cand_t1": 89,
+      "improvements": 4,
+      "regressions": 1
+    },
+    "mem": {
+      "cases": 120,
+      "inc_t1": 111,
+      "cand_t1": 114,
+      "improvements": 4,
+      "regressions": 1
+    },
+    "socket": {
+      "cases": 45,
+      "inc_t1": 44,
+      "cand_t1": 43,
+      "improvements": 1,
+      "regressions": 2
+    }
+  },
+  "regressed_cases": [
+    {
+      "case_id": "re2ss_carts_delay_1",
+      "dataset": "RE2-SS",
+      "fault": "delay",
+      "root": "carts",
+      "inc_rank": 1,
+      "cand_rank": 2,
+      "cand_predicted": "orders"
+    },
+    {
+      "case_id": "re2ob_checkoutservice_socket_2",
+      "dataset": "RE2-OB",
+      "fault": "socket",
+      "root": "checkoutservice",
+      "inc_rank": 1,
+      "cand_rank": 2,
+      "cand_predicted": "redis"
+    },
+    {
+      "case_id": "re2ob_currencyservice_delay_2",
+      "dataset": "RE2-OB",
+      "fault": "delay",
+      "root": "currencyservice",
+      "inc_rank": 1,
+      "cand_rank": 2,
+      "cand_predicted": "checkoutservice"
+    },
+    {
+      "case_id": "re2ob_currencyservice_delay_3",
+      "dataset": "RE2-OB",
+      "fault": "delay",
+      "root": "currencyservice",
+      "inc_rank": 1,
+      "cand_rank": 2,
+      "cand_predicted": "checkoutservice"
+    },
+    {
+      "case_id": "re2tt_ts-auth-service_cpu_2",
+      "dataset": "RE2-TT",
+      "fault": "cpu",
+      "root": "ts-auth-service",
+      "inc_rank": 1,
+      "cand_rank": 2,
+      "cand_predicted": "ts-travel-service"
+    },
+    {
+      "case_id": "re2tt_ts-train-service_loss_2",
+      "dataset": "RE2-TT",
+      "fault": "loss",
+      "root": "ts-train-service",
+      "inc_rank": 1,
+      "cand_rank": 2,
+      "cand_predicted": "ts-travel-service"
+    },
+    {
+      "case_id": "re2tt_ts-train-service_socket_1",
+      "dataset": "RE2-TT",
+      "fault": "socket",
+      "root": "ts-train-service",
+      "inc_rank": 1,
+      "cand_rank": 7,
+      "cand_predicted": "ts-basic-service"
+    },
+    {
+      "case_id": "re2tt_ts-travel-service_cpu_1",
+      "dataset": "RE2-TT",
+      "fault": "cpu",
+      "root": "ts-travel-service",
+      "inc_rank": 1,
+      "cand_rank": 2,
+      "cand_predicted": "ts-order-service"
+    },
+    {
+      "case_id": "re2tt_ts-travel-service_mem_1",
+      "dataset": "RE2-TT",
+      "fault": "mem",
+      "root": "ts-travel-service",
+      "inc_rank": 1,
+      "cand_rank": 2,
+      "cand_predicted": "ts-order-service"
+    }
+  ],
+  "improved_cases_count": 60
+}

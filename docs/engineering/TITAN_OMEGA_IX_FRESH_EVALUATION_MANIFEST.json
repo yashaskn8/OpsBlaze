@@ -1,0 +1,40 @@
+{
+  "schema_version": "titan-omega-ix-fresh-evaluation-manifest/v1",
+  "preregistered_at": "2026-12-22T13:35:00+00:00",
+  "frozen_before_label_inspection": true,
+  "evidence_tier": "TIER_4_NEWLY_FROZEN_PUBLIC_ENTERPRISE_EVALUATION",
+  "honest_disclosure": "Public enterprise datasets (OpenRCA Bank & Telecom, MIT License via cdreetz/OpenRCA HuggingFace mirror of microsoft/OpenRCA). Chronologically preregistered prior to opening any outcome labels or running inference. Distinct from Tier 5 non-author sealed external custody required by G4/G5.",
+  "source_repository": "https://github.com/microsoft/OpenRCA",
+  "acquisition_mirror": "https://huggingface.co/datasets/cdreetz/OpenRCA",
+  "license": "MIT",
+  "selection_rule": "Unbiased chronological prefix selection: first 2 dates of OpenRCA/Bank (2021_03_04, 2021_03_06) and first 3 dates of OpenRCA/Telecom (2020_04_11, 2020_05_22, 2020_05_23), totaling 43 real enterprise software failures. Zero difficulty or outcome filtering.",
+  "evaluation_window_protocol": {
+    "pre_onset_minutes": 15,
+    "post_onset_minutes": 10,
+    "bin_seconds": 60,
+    "candidate_population_rule": "All cmdb_id entities observed in telemetry within [inject_time - 900s, inject_time + 600s] (oracle-independent)."
+  },
+  "storage_budget_protocol": "Process strictly one date directory at a time; delete raw multi-hundred-MB CSV downloads immediately after extracting compact frozen evaluation windows; preserve at least 1.5 GB free storage reserve at all times.",
+  "preregistered_partitions": [
+    {
+      "system": "Bank",
+      "dates": ["2021_03_04", "2021_03_06"],
+      "expected_cases": 27,
+      "modalities": ["metric_container.csv", "log_service.csv", "trace_span.csv"]
+    },
+    {
+      "system": "Telecom",
+      "dates": ["2020_04_11", "2020_05_22", "2020_05_23"],
+      "expected_cases": 16,
+      "modalities": ["metric_container.csv", "metric_middleware.csv", "metric_node.csv", "metric_service.csv", "trace_span.csv"]
+    }
+  ],
+  "total_preregistered_cases": 43,
+  "algorithms_to_compare": [
+    "opsblaze_metrics_only_incumbent",
+    "opsblaze_causal_v2_frozen_candidate",
+    "baro_repro",
+    "torai_repro"
+  ],
+  "zero_tuning_policy": "Candidate code, feature extraction, hyperparameters, and Platt calibration parameters MUST be frozen prior to evaluating these 43 cases. All misses, low ranks, and failures will be reported verbatim without post-hoc tuning."
+}

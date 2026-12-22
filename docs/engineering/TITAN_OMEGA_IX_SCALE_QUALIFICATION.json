@@ -1,0 +1,87 @@
+{
+  "schema_version": "titan-omega-ix-scale-qualification/v1",
+  "generated_at": "2026-12-22T13:00:47.244195+00:00",
+  "commit": "ee824aa836ad8341cbc4ee1483eae7cf5bbf8988",
+  "provenance_disclosure": "SYNTHETIC_ENGINEERING_SCALABILITY_FIXTURES_NOT_REAL_PRODUCTION_ACCURACY",
+  "complexity_bound": "O(|V| + |E|) iterative Tarjan SCC condensation + depth-3 bounded DAG traversal (zero recursion limit risk, zero quadratic memory expansion).",
+  "results": [
+    {
+      "services": 10,
+      "edges_full": 23,
+      "edges_50pct_missing": 6,
+      "nontrivial_sccs_condensed": 1,
+      "tarjan_scc_latency_ms": 0.031,
+      "causal_ranking_latency_ms": 18.513,
+      "peak_memory_mib": 0.032,
+      "deterministic": true,
+      "candidate_recall": true,
+      "full_edges_top1_hit": true,
+      "missing_50pct_edges_top1_hit": true
+    },
+    {
+      "services": 40,
+      "edges_full": 114,
+      "edges_50pct_missing": 57,
+      "nontrivial_sccs_condensed": 2,
+      "tarjan_scc_latency_ms": 0.08,
+      "causal_ranking_latency_ms": 54.366,
+      "peak_memory_mib": 0.1,
+      "deterministic": true,
+      "candidate_recall": true,
+      "full_edges_top1_hit": true,
+      "missing_50pct_edges_top1_hit": true
+    },
+    {
+      "services": 100,
+      "edges_full": 296,
+      "edges_50pct_missing": 138,
+      "nontrivial_sccs_condensed": 4,
+      "tarjan_scc_latency_ms": 0.19,
+      "causal_ranking_latency_ms": 125.496,
+      "peak_memory_mib": 0.271,
+      "deterministic": true,
+      "candidate_recall": true,
+      "full_edges_top1_hit": true,
+      "missing_50pct_edges_top1_hit": true
+    },
+    {
+      "services": 250,
+      "edges_full": 752,
+      "edges_50pct_missing": 374,
+      "nontrivial_sccs_condensed": 10,
+      "tarjan_scc_latency_ms": 0.506,
+      "causal_ranking_latency_ms": 300.167,
+      "peak_memory_mib": 0.62,
+      "deterministic": true,
+      "candidate_recall": true,
+      "full_edges_top1_hit": true,
+      "missing_50pct_edges_top1_hit": true
+    },
+    {
+      "services": 500,
+      "edges_full": 1512,
+      "edges_50pct_missing": 751,
+      "nontrivial_sccs_condensed": 20,
+      "tarjan_scc_latency_ms": 0.848,
+      "causal_ranking_latency_ms": 690.629,
+      "peak_memory_mib": 1.267,
+      "deterministic": true,
+      "candidate_recall": true,
+      "full_edges_top1_hit": true,
+      "missing_50pct_edges_top1_hit": true
+    },
+    {
+      "services": 1000,
+      "edges_full": 3032,
+      "edges_50pct_missing": 1501,
+      "nontrivial_sccs_condensed": 40,
+      "tarjan_scc_latency_ms": 2.694,
+      "causal_ranking_latency_ms": 1528.639,
+      "peak_memory_mib": 2.522,
+      "deterministic": true,
+      "candidate_recall": true,
+      "full_edges_top1_hit": true,
+      "missing_50pct_edges_top1_hit": true
+    }
+  ]
+}
