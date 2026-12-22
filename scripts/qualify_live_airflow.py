@@ -434,8 +434,21 @@ async def run_qualification() -> dict[str, Any]:
             elif sid == "S08_recovery_after_planned_restart":
                 subprocess.run([pg_ctl_bin, "-D", str(pg_data_dir), "-l", str(airflow_home / "logs" / "airflow_pg.log"), "-o", f"-h 127.0.0.1 -p {os.environ['AIRFLOW_PG_PORT']} -k {pg_data_dir}", "start"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 _start_scheduler()
-                await _wait_for_airflow_api(airflow_url, auth, timeout_s=60.0)
-                await asyncio.sleep(3.0)
+                # Wait until BOTH metadatabase AND scheduler recover healthy after planned maintenance
+                deadline_rec = time.monotonic() + 60.0
+                async with httpx.AsyncClient(base_url=airflow_url, auth=auth, timeout=4.0) as c_rec:
+                    while time.monotonic() < deadline_rec:
+                        try:
+                            rh = await c_rec.get("/health")
+                            if rh.status_code == 200:
+                                hd = rh.json()
+                                if (hd.get("metadatabase") or {}).get("status") == "healthy" and (hd.get("scheduler") or {}).get("status") == "healthy":
+                                    break
+                        except Exception:  # noqa: BLE001
+                            pass
+                        await asyncio.sleep(1.0)
+                # Advance log cursor past planned-maintenance restart tail before measuring post-recovery window
+                collect_log_file_observations(log_files, tenant=tenant, source="af-logs", state=state)
                 await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_benign_etl")
             elif sid == "S09_collector_unavailability":
                 # Simulate collector crash & restart from persisted CollectorState file

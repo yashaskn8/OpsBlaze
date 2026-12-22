@@ -168,9 +168,22 @@ def rank(
         # Ensure direct callers match temporal check
         direct_callers &= callers[service]
         # Check whether this service is downstream-explained by a failing dependency
+        # (either via failed trace edge or verified pinned-graph co-failure not contradicted by healthy traces)
         explained_by = sorted(
             dep for dep in fwd_adj.get(service, ())
-            if dep in starts and starts[dep] <= starts[service] and (service, dep) in valid_failed_edges
+            if dep in starts
+            and (service, dep) not in healthy_edges
+            and (
+                ((service, dep) in valid_failed_edges and starts[dep] <= starts[service])
+                or (not valid_failed_edges and starts[dep] <= starts[service] + timedelta(seconds=5))
+            )
+        )
+        cofailing_callers = sorted(
+            c for c in rev_adj.get(service, ())
+            if c in starts
+            and (c, service) not in healthy_edges
+            and not valid_failed_edges
+            and starts[service] <= starts[c] + timedelta(seconds=5)
         )
         # Check change/deployment precedence (within observation window up to onset)
         corroborating_changes = [
@@ -191,9 +204,10 @@ def rank(
         quality_score = (
             float(len(kinds))
             + 1.0 * len(direct_callers)
+            + 0.85 * len(cofailing_callers)
             + 0.4 * len(indirect_callers)
             + (0.6 if corroborating_changes else 0.0)
-            - (0.75 if explained_by and "network" not in signals and not corroborating_changes else 0.0)
+            - (1.1 if explained_by and "network" not in signals and not corroborating_changes else 0.0)
             - (0.5 if service in mixed else 0.0)
         )
         citations = sorted(
@@ -205,7 +219,7 @@ def rank(
             "observed": kinds,
             "onset": starts[service].isoformat(),
             "citations": citations,
-            "affected_callers": sorted(callers[service]),
+            "affected_callers": sorted(set(callers[service]) | set(cofailing_callers)),
             "indirect_callers": sorted(indirect_callers),
             "downstream_explained_by": explained_by,
             "change_correlated": bool(corroborating_changes),
@@ -215,7 +229,7 @@ def rank(
             "quality_score": round(quality_score, 4),
         })
 
-    results.sort(key=lambda row: (-row["support"], -row["quality_score"], row["onset"], row["service"]))
+    results.sort(key=lambda row: (-row["quality_score"], -row["support"], row["onset"], row["service"]))
 
     # Multi-incident separation across disjoint subgraphs in approved topology
     by_svc = {row["service"]: row for row in results}
