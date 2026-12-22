@@ -302,3 +302,25 @@ def test_host_and_network_collector_updates_both_metric_and_net_freshness() -> N
     assert fresh["all_fresh"] is True
     assert fresh["missing_or_stale_sources"] == []
 
+
+def test_subsecond_consecutive_polls_never_drop_observations(tmp_path: Path) -> None:
+    """Regression for OMEGA7-Gitea F02: two consecutive live polls in the same UTC second keep distinct IDs."""
+    now = datetime(2026, 12, 22, 11, 5, 0, tzinfo=UTC)
+    state = CollectorState()
+    m1, n1, _ = collect_host_and_network_observations(
+        tenant="t-seq", metric_source="app-host", net_source="app-net",
+        state=state, metric_asset="app-server", net_asset="app-server",
+        peer_asset="app-postgres", now=now,
+    )
+    m2, n2, _ = collect_host_and_network_observations(
+        tenant="t-seq", metric_source="app-host", net_source="app-net",
+        state=state, metric_asset="app-server", net_asset="app-server",
+        peer_asset="app-postgres", now=now,
+    )
+    assert len(m1) == 1 and len(m2) == 1 and m1[0].event_id != m2[0].event_id
+    assert len(n1) == 1 and len(n2) == 1 and n1[0].event_id != n2[0].event_id
+    st_file = tmp_path / "state.json"
+    state.save(st_file)
+    reloaded = CollectorState.load(st_file)
+    assert reloaded.poll_seq == 2
+
