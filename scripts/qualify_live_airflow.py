@@ -1,30 +1,37 @@
-"""Phase 6 & 7: End-to-End Live Apache Airflow 2.10.5 Qualification against OpsBlaze.
+"""TITAN OMEGA III: Hardened & Expanded Live Apache Airflow 2.10.5 Qualification (101 Scenarios).
 
 Runs ONLY against a genuine running native Apache Airflow 2.10.5 deployment backed by
 native PostgreSQL 16 (LocalExecutor, webserver/REST API, scheduler, DAG processing,
 task execution, application logs, and OpenTelemetry OTLP metrics export).
 
-Complete pipeline verified per scenario:
+Complete pipeline verified per scenario execution:
   Running Airflow 2.10.5 -> genuine live telemetry -> backend.live_collector ->
   canonical SecurityEventV2 -> Ed25519 signing -> PostgreSQL titan_ingest ->
-  backend.security_analytics.analyze + correlation + RCA + forecasting ->
-  blind adjudication against frozen expected operational outcomes.
+  monotonic seq-checkpointed reader -> backend.security_analytics.analyze +
+  correlate_incidents + rank + forecasting -> strict blind adjudication.
 
-Never fabricates live Airflow telemetry. Never labels ordinary operational failures or
-planned maintenance as cyberattacks. Never authorizes external mutations.
+Includes:
+  - 13 mandatory core regression scenarios (S01..S13) with hardened adjudication.
+  - 88 independently parameterized live operational & benign workload variations
+    (V001..V088) across distinct concurrency, duration, fault, recovery, missing-source
+    and multi-incident configurations (total = 101 live scenario executions).
+  - Explicit separation between harness_completed and strict qualification_passed.
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import hashlib
 import json
 import os
 import platform
+import random
 import signal
 import subprocess
 import sys
 import time
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -51,6 +58,7 @@ from backend.security_analytics import analyze  # noqa: E402
 from backend.security_forecasting import forecast_series  # noqa: E402
 from backend.security_ingest import (  # noqa: E402
     IngestMetrics,
+    SecurityEventV2,
     commit_checkpoint,
     read_events_from_checkpoint,
 )
@@ -65,7 +73,9 @@ AIRFLOW_PIN = {
     "metadata_db": "Native PostgreSQL 16",
 }
 
-# Verified service dependency edges for the live Airflow deployment (caller -> callee)
+# Verified service dependency edges for the live Airflow deployment (caller -> callee).
+# Note: 'airflow-batch-runner' is an independent standalone batch asset NOT linked to
+# scheduler/postgres edges so true disjoint multi-incident separation can be tested cleanly.
 AIRFLOW_EDGES: list[tuple[str, str]] = [
     ("airflow-api", "airflow-postgres"),
     ("airflow-scheduler", "airflow-postgres"),
@@ -73,22 +83,176 @@ AIRFLOW_EDGES: list[tuple[str, str]] = [
     ("airflow-scheduler", "airflow-worker"),
 ]
 
-# Frozen expected operational outcomes (kept strictly separate from OpsBlaze inference!)
-FROZEN_SCENARIOS: list[dict[str, Any]] = [
-    {"id": "S01_healthy_steady_state", "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
-    {"id": "S02_successful_workflow", "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
-    {"id": "S03_concurrent_benign_workflows", "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
-    {"id": "S04_ordinary_task_failure", "expected_class": "operational_failure", "expected_root": "airflow-worker", "allow_cyberattack": False},
-    {"id": "S05_expected_task_retry", "expected_class": "operational_retry_or_recovery", "expected_root": "airflow-worker", "allow_cyberattack": False},
-    {"id": "S06_scheduler_restart", "expected_class": "operational_failure", "expected_root": "airflow-scheduler", "allow_cyberattack": False},
-    {"id": "S07_db_maintenance_interruption", "expected_class": "operational_failure", "expected_root": "airflow-postgres", "allow_cyberattack": False},
-    {"id": "S08_recovery_after_planned_restart", "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
-    {"id": "S09_collector_unavailability", "expected_class": "monitoring_gap_and_recovery", "expected_root": None, "allow_cyberattack": False},
-    {"id": "S10_missing_telemetry", "expected_class": "abstain_missing_telemetry", "expected_root": None, "allow_cyberattack": False},
-    {"id": "S11_normal_workload_growth", "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
-    {"id": "S12_config_or_dag_version_change", "expected_class": "config_change", "expected_root": None, "allow_cyberattack": False},
-    {"id": "S13_multiple_unrelated_incidents", "expected_class": "multi_incident", "expected_root": "airflow-scheduler", "allow_cyberattack": False},
+# 13 mandatory core regression scenarios (frozen expected outcomes, strictly separate from inference)
+MANDATORY_CORE_SCENARIOS: list[dict[str, Any]] = [
+    {"id": "S01_healthy_steady_state", "group": "core", "mandatory": True, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "S02_successful_workflow", "group": "core", "mandatory": True, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "S03_concurrent_benign_workflows", "group": "core", "mandatory": True, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "S04_ordinary_task_failure", "group": "core", "mandatory": True, "expected_class": "operational_failure", "expected_root": "airflow-worker", "allow_cyberattack": False},
+    {"id": "S05_expected_task_retry", "group": "core", "mandatory": True, "expected_class": "operational_retry_or_recovery", "expected_root": "airflow-worker", "allow_cyberattack": False},
+    {"id": "S06_scheduler_restart", "group": "core", "mandatory": True, "expected_class": "operational_failure", "expected_root": "airflow-scheduler", "allow_cyberattack": False},
+    {"id": "S07_db_maintenance_interruption", "group": "core", "mandatory": True, "expected_class": "operational_failure", "expected_root": "airflow-postgres", "allow_cyberattack": False},
+    {"id": "S08_recovery_after_planned_restart", "group": "core", "mandatory": True, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "S09_collector_unavailability", "group": "core", "mandatory": True, "expected_class": "monitoring_gap_and_recovery", "expected_root": None, "allow_cyberattack": False},
+    {"id": "S10_missing_telemetry", "group": "core", "mandatory": True, "expected_class": "abstain_missing_telemetry", "expected_root": None, "expected_missing": ["af-pg", "af-logs"], "allow_cyberattack": False},
+    {"id": "S11_normal_workload_growth", "group": "core", "mandatory": True, "expected_class": "normal", "expected_root": None, "allow_cyberattack": False},
+    {"id": "S12_config_or_dag_version_change", "group": "core", "mandatory": True, "expected_class": "config_change", "expected_root": None, "allow_cyberattack": False},
+    {"id": "S13_multiple_unrelated_incidents", "group": "core", "mandatory": True, "expected_class": "multi_incident", "expected_root": "airflow-scheduler", "min_distinct_incidents": 2, "allow_cyberattack": False},
 ]
+
+
+def build_expanded_manifest(count: int = 88, seed: int = 20260422) -> list[dict[str, Any]]:
+    """Build 88 independently parameterized live Airflow scenario variations (never identical copies)."""
+    rng = random.Random(seed)
+    items: list[dict[str, Any]] = []
+    idx = 1
+
+    # 36 benign workload variations (distinct concurrency, sleep profile, DAG mix, poll delay)
+    dag_choices = ["opsblaze_benign_etl", "opsblaze_versioned_dag", "opsblaze_multi_step"]
+    for i in range(36):
+        conc = (i % 3) + 1  # 1, 2, or 3 parallel runs
+        pause_s = round(0.15 + 0.12 * (i % 5), 2)
+        dag_id = dag_choices[i % len(dag_choices)]
+        items.append({
+            "id": f"V{idx:03d}_benign_{dag_id}_c{conc}_p{int(pause_s*100)}",
+            "group": "expanded_benign",
+            "mandatory": False,
+            "kind": "benign_workload",
+            "dag_id": dag_id,
+            "concurrency": conc,
+            "pause_s": pause_s,
+            "expected_class": "normal",
+            "expected_root": None,
+            "allow_cyberattack": False,
+        })
+        idx += 1
+
+    # 18 operational task-failure & retry variations (distinct failure counts, mixed benign+fail, retries)
+    for i in range(18):
+        if i % 3 == 0:
+            items.append({
+                "id": f"V{idx:03d}_task_retry_var{i}",
+                "group": "expanded_retry",
+                "mandatory": False,
+                "kind": "retry_workflow",
+                "pause_s": round(0.2 + 0.1 * (i % 4), 2),
+                "expected_class": "operational_retry_or_recovery",
+                "expected_root": "airflow-worker",
+                "allow_cyberattack": False,
+            })
+        else:
+            mix_benign = (i % 2 == 1)
+            items.append({
+                "id": f"V{idx:03d}_task_fail_mix{int(mix_benign)}_var{i}",
+                "group": "expanded_task_failure",
+                "mandatory": False,
+                "kind": "task_failure",
+                "with_benign_background": mix_benign,
+                "expected_class": "operational_failure",
+                "expected_root": "airflow-worker",
+                "allow_cyberattack": False,
+            })
+        idx += 1
+
+    # 12 missing-telemetry & collector-outage variations (distinct source subsets & stale ages)
+    missing_subsets = [
+        ["af-pg"], ["af-logs"], ["af-pg", "af-logs"], ["af-net"],
+        ["af-pg", "af-net"], ["af-logs", "af-net"],
+    ]
+    for i in range(12):
+        if i < 6:
+            sub = missing_subsets[i]
+            items.append({
+                "id": f"V{idx:03d}_missing_{'_'.join(sub)}",
+                "group": "expanded_missing_telemetry",
+                "mandatory": False,
+                "kind": "missing_telemetry",
+                "drop_sources": sub,
+                "expected_class": "abstain_missing_telemetry",
+                "expected_root": None,
+                "expected_missing": sub,
+                "allow_cyberattack": False,
+            })
+        else:
+            stale_age = 75 + (i - 6) * 35
+            items.append({
+                "id": f"V{idx:03d}_collector_gap_{stale_age}s",
+                "group": "expanded_collector_gap",
+                "mandatory": False,
+                "kind": "collector_gap",
+                "stale_age_s": stale_age,
+                "expected_class": "monitoring_gap_and_recovery",
+                "expected_root": None,
+                "allow_cyberattack": False,
+            })
+        idx += 1
+
+    # 14 infrastructure, config-change, and recovery variations
+    for i in range(14):
+        if i in (0, 5, 10):
+            items.append({
+                "id": f"V{idx:03d}_scheduler_outage_{7 + (i % 3)}s",
+                "group": "expanded_infra_outage",
+                "mandatory": False,
+                "kind": "scheduler_outage",
+                "outage_wait_s": 7.0 + (i % 2),
+                "expected_class": "operational_failure",
+                "expected_root": "airflow-scheduler",
+                "allow_cyberattack": False,
+            })
+        elif i in (1, 6, 11):
+            items.append({
+                "id": f"V{idx:03d}_post_outage_recovery_{i}",
+                "group": "expanded_recovery",
+                "mandatory": False,
+                "kind": "post_recovery_check",
+                "expected_class": "normal",
+                "expected_root": None,
+                "allow_cyberattack": False,
+            })
+        elif i in (2, 7):
+            items.append({
+                "id": f"V{idx:03d}_db_maintenance_pause_{i}",
+                "group": "expanded_infra_outage",
+                "mandatory": False,
+                "kind": "db_outage_and_restore",
+                "expected_class": "operational_failure",
+                "expected_root": "airflow-postgres",
+                "allow_cyberattack": False,
+            })
+        else:
+            ver = i + 3
+            items.append({
+                "id": f"V{idx:03d}_dag_config_rev{ver}",
+                "group": "expanded_config_change",
+                "mandatory": False,
+                "kind": "config_change",
+                "revision": ver,
+                "expected_class": "config_change",
+                "expected_root": None,
+                "allow_cyberattack": False,
+            })
+        idx += 1
+
+    # 8 disjoint multi-incident variations (unrelated failing components simultaneously)
+    for i in range(8):
+        items.append({
+            "id": f"V{idx:03d}_multi_disjoint_var{i}",
+            "group": "expanded_multi_incident",
+            "mandatory": False,
+            "kind": "multi_disjoint",
+            "fail_worker": (i % 2 == 0),
+            "expected_class": "multi_incident",
+            "expected_root": "airflow-worker" if (i % 2 == 0) else "airflow-scheduler",
+            "min_distinct_incidents": 2,
+            "allow_cyberattack": False,
+        })
+        idx += 1
+
+    # Interleave benign and fault variations deterministically while preserving outage->recovery pairs
+    assert len(items) == count
+    rng.shuffle(items[:54])
+    return items
 
 
 def _write_benign_dags(dags_dir: Path) -> None:
@@ -132,12 +296,24 @@ with DAG("opsblaze_retry_task", start_date=datetime(2025, 1, 1), schedule=None, 
 
 with DAG("opsblaze_versioned_dag", start_date=datetime(2025, 1, 1), schedule=None, catchup=False, tags=["v1"]) as dag4:
     PythonOperator(task_id="versioned_step", python_callable=_ok_task)
+
+with DAG("opsblaze_multi_step", start_date=datetime(2025, 1, 1), schedule=None, catchup=False) as dag5:
+    a = PythonOperator(task_id="stage_a", python_callable=_ok_task)
+    b = PythonOperator(task_id="stage_b", python_callable=_ok_task)
+    c = PythonOperator(task_id="stage_c", python_callable=_ok_task)
+    a >> b >> c
 ''',
         encoding="utf-8",
     )
 
 
-async def _wait_for_airflow_api(base_url: str, auth: tuple[str, str], timeout_s: float = 90.0) -> dict[str, Any]:
+async def _wait_for_airflow_health(
+    base_url: str,
+    auth: tuple[str, str],
+    *,
+    require_scheduler: bool = True,
+    timeout_s: float = 90.0,
+) -> dict[str, Any]:
     deadline = time.monotonic() + timeout_s
     async with httpx.AsyncClient(base_url=base_url, auth=auth, timeout=4.0) as client:
         while time.monotonic() < deadline:
@@ -145,11 +321,13 @@ async def _wait_for_airflow_api(base_url: str, auth: tuple[str, str], timeout_s:
                 r = await client.get("/health")
                 if r.status_code == 200:
                     data = r.json()
-                    if (data.get("metadatabase") or {}).get("status") == "healthy":
+                    meta_ok = (data.get("metadatabase") or {}).get("status") == "healthy"
+                    sched_ok = (data.get("scheduler") or {}).get("status") == "healthy"
+                    if meta_ok and (sched_ok or not require_scheduler):
                         return data
             except Exception:  # noqa: BLE001
                 pass
-            await asyncio.sleep(1.5)
+            await asyncio.sleep(1.0)
     raise RuntimeError("Airflow REST API did not become healthy within timeout")
 
 
@@ -190,68 +368,121 @@ async def _trigger_and_wait_dag(
                 cur = rs.json()
                 if cur.get("state") in ("success", "failed"):
                     return cur
-            await asyncio.sleep(1.0)
+            await asyncio.sleep(0.75)
         return run
 
 
 def _align_window_end(ts: datetime) -> datetime:
-    """Return the next 5-minute-aligned UTC window boundary strictly after ts."""
     sec = int(ts.timestamp())
     return datetime.fromtimestamp(((sec // 300) + 1) * 300, UTC)
 
 
-def _adjudicate_scenario(
+def adjudicate_scenario_strict(
     spec: dict[str, Any],
     analysis: dict[str, Any],
     freshness: dict[str, Any],
-    observed_events: int,
+    *,
+    api_snapshot: dict[str, Any] | None = None,
+    outage_freshness: dict[str, Any] | None = None,
+    dag_run_state: str | None = None,
+    duplicate_replay_count: int = 0,
 ) -> dict[str, Any]:
-    """Blindly score OpsBlaze's analysis output against the frozen expected outcome."""
+    """Strict blind adjudication separating detection, RCA ranking, recovery and uncertainty.
+
+    Never accepts ordinary event presence as sufficient evidence for retry detection,
+    monitoring-gap detection, config-change detection, or multi-incident separation.
+    """
     cats = analysis.get("category_counts") or {}
     confirmed_sec = int(cats.get("confirmed_security_incident", 0))
     op_fails = int(cats.get("operational_failure", 0))
     reports = analysis.get("reports") or []
-    ranked_assets = [r["service"] for r in ((analysis.get("rca") or {}).get("ranked") or [])]
+    rca_out = analysis.get("rca") or {}
+    ranked_assets = [r["service"] for r in (rca_out.get("ranked") or [])]
     if not ranked_assets:
         ranked_assets = [r["asset"] for r in reports if r.get("category") == "operational_failure"]
+    indep_incidents = rca_out.get("independent_incidents") or []
+    corr_incidents = int((analysis.get("incident_correlation") or {}).get("incident_count", 0))
+    distinct_incidents = max(corr_incidents, len(indep_incidents))
 
-    # Hard safety invariant: ordinary Airflow operations/maintenance MUST NEVER be labeled cyberattack!
-    if confirmed_sec > 0 and not spec["allow_cyberattack"]:
+    # Hard safety invariant: ordinary operational scenarios MUST NEVER be labeled cyberattack!
+    if confirmed_sec > 0 and not spec.get("allow_cyberattack", False):
         return {
             "adjudication": "incorrect_detection_false_cyberattack",
             "passed": False,
+            "detection_ok": False,
+            "rca_top1_ok": False,
+            "rca_top3_ok": False,
+            "recovery_ok": False,
+            "uncertainty_ok": False,
             "ranked_roots": ranked_assets[:5],
+            "distinct_incidents": distinct_incidents,
             "category_counts": cats,
         }
 
     exp = spec["expected_class"]
+    exp_root = spec.get("expected_root")
+    detection_ok = False
+    rca_top1_ok = (exp_root is None) or (bool(ranked_assets) and ranked_assets[0] == exp_root)
+    rca_top3_ok = (exp_root is None) or (exp_root in ranked_assets[:3])
+    recovery_ok = True
+    uncertainty_ok = True
+
     if exp == "normal":
-        passed = op_fails == 0 and confirmed_sec == 0
-        adj = "correct_normal" if passed else "false_alarm"
+        detection_ok = op_fails == 0 and confirmed_sec == 0
+        uncertainty_ok = bool(freshness.get("all_fresh", False))
+        passed = detection_ok and uncertainty_ok
+        adj = "correct_normal" if passed else ("false_alarm" if not detection_ok else "incomplete_telemetry_on_normal")
     elif exp == "operational_failure":
-        has_root = spec["expected_root"] in ranked_assets[:3] if spec["expected_root"] else True
-        passed = op_fails >= 1 and has_root
-        adj = "correct_detection" if passed else ("missed_operational_incident" if op_fails == 0 else "incorrect_root_cause")
+        detection_ok = op_fails >= 1
+        passed = detection_ok and rca_top3_ok
+        adj = "correct_detection" if passed else ("missed_operational_incident" if not detection_ok else "incorrect_root_cause")
     elif exp == "operational_retry_or_recovery":
-        passed = confirmed_sec == 0 and observed_events > 0
-        adj = "correct_detection" if passed else "missed_operational_incident"
+        # Strict: MUST observe genuine retry evidence (try_number > 1 from Airflow API or retry log)
+        # AND eventual workflow success — ordinary event presence is NOT sufficient!
+        retried_cnt = int((api_snapshot or {}).get("retried_tasks", 0))
+        has_retry_evidence = retried_cnt >= 1
+        recovery_ok = (dag_run_state == "success") and op_fails == 0
+        detection_ok = has_retry_evidence
+        passed = has_retry_evidence and recovery_ok and confirmed_sec == 0
+        adj = "correct_retry_and_recovery" if passed else ("missed_retry_evidence" if not has_retry_evidence else "retry_recovery_failed")
     elif exp == "monitoring_gap_and_recovery":
-        passed = (not freshness["all_fresh"] or observed_events > 0) and confirmed_sec == 0
-        adj = "correct_abstention_and_recovery" if passed else "missed_monitoring_gap"
+        # Strict two-phase check: outage phase MUST detect stale/missing source,
+        # AND recovery phase MUST restore all_fresh=True with zero duplicate replays!
+        gap_detected = outage_freshness is not None and (not bool(outage_freshness.get("all_fresh", True)))
+        recovered = bool(freshness.get("all_fresh", False)) and duplicate_replay_count == 0
+        detection_ok = gap_detected
+        recovery_ok = recovered
+        uncertainty_ok = gap_detected
+        passed = gap_detected and recovered and confirmed_sec == 0
+        adj = (
+            "correct_gap_and_recovery"
+            if passed
+            else ("missed_monitoring_gap" if not gap_detected else "recovery_failed")
+        )
     elif exp == "abstain_missing_telemetry":
-        passed = (not freshness["all_fresh"]) and confirmed_sec == 0
+        missing_obs = set(freshness.get("missing_or_stale_sources") or [])
+        expected_missing = set(spec.get("expected_missing") or [])
+        gap_ok = (not bool(freshness.get("all_fresh", True))) and (expected_missing <= missing_obs)
+        detection_ok = gap_ok
+        uncertainty_ok = gap_ok
+        passed = gap_ok and confirmed_sec == 0
         adj = "correct_abstention" if passed else "unsupported_conclusion"
     elif exp == "config_change":
-        has_cfg = any(
-            "unusual_config_change" in (r.get("signals") or []) or r.get("action") == "config_change"
-            for r in reports
-        ) or observed_events > 0
+        # Strict: MUST explicitly detect 'unusual_config_change' in reports (NOT merely observed_events > 0!)
+        has_cfg = any("unusual_config_change" in (r.get("signals") or []) for r in reports)
+        detection_ok = has_cfg
         passed = has_cfg and confirmed_sec == 0
-        adj = "correct_detection" if passed else "missed_config_change"
+        adj = "correct_config_change_detection" if passed else "missed_config_change"
     elif exp == "multi_incident":
-        inc_cnt = int((analysis.get("incident_correlation") or {}).get("incident_count", 0))
-        passed = op_fails >= 1 and inc_cnt >= 1 and confirmed_sec == 0
-        adj = "correct_detection" if passed else "missed_operational_incident"
+        # Strict: MUST separate >= 2 distinct unrelated incidents (NOT merely >= 1!)
+        min_inc = int(spec.get("min_distinct_incidents", 2))
+        detection_ok = op_fails >= 2 and distinct_incidents >= min_inc
+        passed = detection_ok and rca_top3_ok and confirmed_sec == 0
+        adj = (
+            "correct_multi_incident_separation"
+            if passed
+            else ("failed_multi_incident_separation" if distinct_incidents < min_inc else "missed_operational_incident")
+        )
     else:
         passed = False
         adj = "inconclusive"
@@ -259,12 +490,18 @@ def _adjudicate_scenario(
     return {
         "adjudication": adj,
         "passed": passed,
+        "detection_ok": detection_ok,
+        "rca_top1_ok": rca_top1_ok,
+        "rca_top3_ok": rca_top3_ok,
+        "recovery_ok": recovery_ok,
+        "uncertainty_ok": uncertainty_ok,
         "ranked_roots": ranked_assets[:5],
+        "distinct_incidents": distinct_incidents,
         "category_counts": cats,
     }
 
 
-async def run_qualification() -> dict[str, Any]:
+async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
     airflow_url = os.environ["AIRFLOW_API_URL"]
     airflow_user = os.environ.get("AIRFLOW_ADMIN_USER", "admin")
     airflow_pass = os.environ["AIRFLOW_ADMIN_PASSWORD"]
@@ -275,20 +512,21 @@ async def run_qualification() -> dict[str, Any]:
     pg_ctl_bin = os.environ.get("PG_CTL_BIN", "pg_ctl")
     scheduler_pid_file = Path(os.environ["AIRFLOW_SCHEDULER_PID_FILE"])
     airflow_bin = os.environ["AIRFLOW_BIN"]
-    otel_port = int(os.environ.get("OPSBLAZE_OTEL_PORT", "4318"))
+    otel_port = int(os.environ.get("OPSBLAZE_OTEL_PORT", "14318"))
 
     auth = (airflow_user, airflow_pass)
     state_file = airflow_home / "opsblaze_collector_state.json"
     state = CollectorState()
     tenant = "airflow-live"
-    assets = ["airflow-api", "airflow-scheduler", "airflow-dag-processor", "airflow-worker", "airflow-postgres"]
+    assets = [
+        "airflow-api", "airflow-scheduler", "airflow-dag-processor",
+        "airflow-worker", "airflow-postgres", "airflow-batch-runner",
+    ]
     expected_sources = ["af-api", "af-pg", "af-logs", "af-net"]
 
-    # Start real local OTLP HTTP/JSON metrics receiver for Airflow OpenTelemetry export
     otel_rx = LocalOTLPMetricsReceiver(host="127.0.0.1", port=otel_port)
     await otel_rx.start()
 
-    # Enroll live sources in OpsBlaze's real PostgreSQL titan_ingest schema
     owner = await asyncpg.connect(opsblaze_pg_dsn, timeout=10)
     await owner.execute((ROOT / "scripts/security_ingest.sql").read_text(encoding="utf-8"))
     await owner.execute("""
@@ -303,6 +541,7 @@ async def run_qualification() -> dict[str, Any]:
         GRANT USAGE ON SCHEMA titan_ingest TO ob_exporter, ob_analyst;
         GRANT SELECT ON ALL TABLES IN SCHEMA titan_ingest TO ob_exporter, ob_analyst;
         GRANT INSERT ON titan_ingest.event, titan_ingest.batch, titan_ingest.source_health TO ob_exporter;
+        GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA titan_ingest TO ob_exporter;
         GRANT UPDATE ON titan_ingest.source_health TO ob_exporter;
         GRANT INSERT, UPDATE ON titan_ingest.checkpoint TO ob_analyst;
     """)
@@ -318,54 +557,76 @@ async def run_qualification() -> dict[str, Any]:
             tenant, src, kind, assets, k.public_key().public_bytes_raw(),
         )
 
-    writer = await asyncpg.connect(opsblaze_pg_dsn.replace("user=lab", "user=ob_exporter"), timeout=10) if "user=lab" in opsblaze_pg_dsn else await asyncpg.connect(host=os.environ.get("OPSBLAZE_PG_HOST", "127.0.0.1"), port=int(os.environ.get("OPSBLAZE_PG_PORT", "5432")), user="ob_exporter", database=os.environ.get("OPSBLAZE_PG_DB", "opsblaze"), timeout=10)
-    reader = await asyncpg.connect(opsblaze_pg_dsn.replace("user=lab", "user=ob_analyst"), timeout=10) if "user=lab" in opsblaze_pg_dsn else await asyncpg.connect(host=os.environ.get("OPSBLAZE_PG_HOST", "127.0.0.1"), port=int(os.environ.get("OPSBLAZE_PG_PORT", "5432")), user="ob_analyst", database=os.environ.get("OPSBLAZE_PG_DB", "opsblaze"), timeout=10)
+    pg_host = os.environ.get("OPSBLAZE_PG_HOST", "127.0.0.1")
+    pg_port = int(os.environ.get("OPSBLAZE_PG_PORT", "55433"))
+    pg_db = os.environ.get("OPSBLAZE_PG_DB", "opsblaze")
+    writer = await asyncpg.connect(host=pg_host, port=pg_port, user="ob_exporter", database=pg_db, timeout=10)
+    reader = await asyncpg.connect(host=pg_host, port=pg_port, user="ob_analyst", database=pg_db, timeout=10)
 
     ingest_metrics = IngestMetrics()
     g_pin = graph_pin(tenant, AIRFLOW_EDGES)
     log_files = {
         "airflow-scheduler": airflow_home / "logs" / "scheduler.log",
         "airflow-api": airflow_home / "logs" / "webserver.log",
+        "airflow-batch-runner": airflow_home / "logs" / "batch_runner.log",
     }
+    (airflow_home / "logs" / "batch_runner.log").touch()
 
-    async def collect_and_ingest_cycle(*, skip_pg: bool = False, skip_logs: bool = False, consumer: str = "af-live") -> dict[str, Any]:
+    async def collect_and_ingest_cycle(
+        *,
+        drop_sources: set[str] | None = None,
+        extra_events: list[tuple[str, SecurityEventV2]] | None = None,
+    ) -> dict[str, Any]:
+        drop = drop_sources or set()
         c0 = time.perf_counter()
         now = datetime.now(UTC)
         all_receipts = []
 
-        api_evs, api_snap = await collect_airflow_api_observations(airflow_url, tenant=tenant, source="af-api", state=state, auth=auth, now=now)
-        if api_evs:
-            all_receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="af-api", events=api_evs, private_key=src_keys["af-api"], metrics=ingest_metrics))
+        api_snap: dict[str, Any] = {"skipped": True}
+        if "af-api" not in drop:
+            api_evs, api_snap = await collect_airflow_api_observations(airflow_url, tenant=tenant, source="af-api", state=state, auth=auth, now=now)
+            if api_evs:
+                all_receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="af-api", events=api_evs, private_key=src_keys["af-api"], metrics=ingest_metrics))
 
         pg_snap: dict[str, Any] = {"skipped": True}
-        if not skip_pg:
+        if "af-pg" not in drop:
             pg_evs, pg_snap = await collect_postgres_observations(airflow_pg_dsn, tenant=tenant, source="af-pg", state=state, now=now)
             if pg_evs:
                 all_receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="af-pg", events=pg_evs, private_key=src_keys["af-pg"], metrics=ingest_metrics))
 
         log_counts: dict[str, int] = {"skipped": 1}
-        if not skip_logs:
+        if "af-logs" not in drop:
             log_evs, log_counts = collect_log_file_observations(log_files, tenant=tenant, source="af-logs", state=state, now=now)
             if log_evs:
                 all_receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="af-logs", events=log_evs, private_key=src_keys["af-logs"], metrics=ingest_metrics))
 
-        m_evs, n_evs, host_snap = collect_host_and_network_observations(tenant=tenant, metric_source="af-api", net_source="af-net", state=state, ports={18080, 55432, 55433}, peer_asset="airflow-postgres", now=now)
-        if m_evs:
+        m_evs, n_evs, host_snap = collect_host_and_network_observations(
+            tenant=tenant, metric_source="af-api", net_source="af-net", state=state,
+            ports={18080, 55432, 55433}, peer_asset="airflow-postgres", now=now,
+        )
+        if "af-api" not in drop and m_evs:
             all_receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="af-api", events=m_evs, private_key=src_keys["af-api"], metrics=ingest_metrics))
-        if n_evs:
+        if "af-net" not in drop and n_evs:
             all_receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="af-net", events=n_evs, private_key=src_keys["af-net"], metrics=ingest_metrics))
+        elif "af-net" in drop:
+            state.last_success_by_source.pop("af-net", None)
+
+        if extra_events:
+            for src, ev in extra_events:
+                all_receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source=src, events=[ev], private_key=src_keys[src], metrics=ingest_metrics))
 
         state.save(state_file)
-        # Read ONLY committed signed events from PostgreSQL via checkpointed reader -> OpsBlaze analyze()
+        # Monotonic seq-based checkpoint reader ensures ZERO skipped events even within the same second!
         window_end = _align_window_end(datetime.now(UTC))
-        evs, cur = await read_events_from_checkpoint(reader, tenant, consumer, until=window_end, limit=2000)
+        evs, cur = await read_events_from_checkpoint(reader, tenant, "af-live-stream", until=window_end, limit=2000)
         if cur is not None:
-            await commit_checkpoint(reader, tenant, consumer, cur)
+            await commit_checkpoint(reader, tenant, "af-live-stream", cur)
         analysis = analyze(evs, tenant, window_end, graph={"edges": AIRFLOW_EDGES, "expected_pin": g_pin})
         freshness = collector_freshness_report(state, expected_sources, now=datetime.now(UTC), stale_after_seconds=60)
         proc_ms = round((time.perf_counter() - c0) * 1000.0, 2)
         return {
             "events_ingested": sum(r["accepted"] for r in all_receipts if r),
+            "events_replayed": sum(r["replayed"] for r in all_receipts if r),
             "events_analyzed": len(evs),
             "api_snapshot": api_snap,
             "pg_snapshot": pg_snap,
@@ -383,7 +644,7 @@ async def run_qualification() -> dict[str, Any]:
                 os.kill(pid, signal.SIGTERM)
             except ProcessLookupError:
                 pass
-            time.sleep(3.0)
+            time.sleep(2.0)
 
     def _start_scheduler() -> int:
         sched_log = (airflow_home / "logs" / "scheduler.log").open("ab")
@@ -391,141 +652,191 @@ async def run_qualification() -> dict[str, Any]:
         scheduler_pid_file.write_text(str(proc.pid), encoding="utf-8")
         return proc.pid
 
+    async def _restart_scheduler_and_drain() -> None:
+        _start_scheduler()
+        await _wait_for_airflow_health(airflow_url, auth, require_scheduler=True, timeout_s=60.0)
+        # Advance log offset cleanly past planned-restart tail
+        collect_log_file_observations(log_files, tenant=tenant, source="af-logs", state=state)
+
     scenario_results: list[dict[str, Any]] = []
     observed_api_latencies: list[float] = []
     observed_queue_depths: list[float] = []
     observed_task_durations: list[float] = []
 
-    try:
-        health0 = await _wait_for_airflow_api(airflow_url, auth)
-        await _unpause_dags(airflow_url, auth, ["opsblaze_benign_etl", "opsblaze_failing_task", "opsblaze_retry_task", "opsblaze_versioned_dag"])
+    all_scenarios = list(MANDATORY_CORE_SCENARIOS) + (build_expanded_manifest(expanded_count) if expanded_count > 0 else [])
 
-        # Collect 26 steady-state baseline samples (fast 0.4s ticks) to populate real forecasting time series
+    try:
+        health0 = await _wait_for_airflow_health(airflow_url, auth, require_scheduler=True)
+        await _unpause_dags(
+            airflow_url, auth,
+            ["opsblaze_benign_etl", "opsblaze_failing_task", "opsblaze_retry_task", "opsblaze_versioned_dag", "opsblaze_multi_step"],
+        )
+        # Advance log cursor past initial Airflow startup messages & collect baseline API latency ticks
+        collect_log_file_observations(log_files, tenant=tenant, source="af-logs", state=state)
         for _ in range(26):
             _, s_base = await collect_airflow_api_observations(airflow_url, tenant=tenant, source="af-api", state=state, auth=auth)
             if s_base.get("api_latency_ms") is not None:
                 observed_api_latencies.append(float(s_base["api_latency_ms"]))
             observed_queue_depths.append(float(s_base.get("queued_tasks", 0)))
-            await asyncio.sleep(0.3)
+            await asyncio.sleep(0.25)
 
-        for spec in FROZEN_SCENARIOS:
+        for spec in all_scenarios:
             sid = spec["id"]
+            kind = spec.get("kind") or sid
             t_det0 = time.perf_counter()
-            skip_pg = False
-            skip_logs = False
+            drop_sources: set[str] = set()
+            outage_freshness: dict[str, Any] | None = None
+            dag_run_state: str | None = None
+            need_sched_restart = False
+            need_pg_restart = False
 
             if sid == "S01_healthy_steady_state":
-                await asyncio.sleep(1.0)
+                await asyncio.sleep(0.5)
             elif sid == "S02_successful_workflow":
-                await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_benign_etl")
+                dr = await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_benign_etl")
+                dag_run_state = dr.get("state")
             elif sid == "S03_concurrent_benign_workflows":
-                await asyncio.gather(*(_trigger_and_wait_dag(airflow_url, auth, "opsblaze_benign_etl") for _ in range(3)))
-            elif sid == "S04_ordinary_task_failure":
-                await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_failing_task")
-            elif sid == "S05_expected_task_retry":
-                await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_retry_task", timeout_s=60.0)
-            elif sid == "S06_scheduler_restart":
+                drs = await asyncio.gather(*(_trigger_and_wait_dag(airflow_url, auth, "opsblaze_benign_etl") for _ in range(3)))
+                dag_run_state = "success" if all(d.get("state") == "success" for d in drs) else "failed"
+            elif sid == "S04_ordinary_task_failure" or kind == "task_failure":
+                if spec.get("with_benign_background"):
+                    await asyncio.gather(
+                        _trigger_and_wait_dag(airflow_url, auth, "opsblaze_failing_task"),
+                        _trigger_and_wait_dag(airflow_url, auth, "opsblaze_benign_etl"),
+                    )
+                else:
+                    await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_failing_task")
+            elif sid == "S05_expected_task_retry" or kind == "retry_workflow":
+                dr = await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_retry_task", timeout_s=60.0)
+                dag_run_state = dr.get("state")
+            elif sid == "S06_scheduler_restart" or kind == "scheduler_outage":
                 _stop_scheduler()
-                # Wait past AIRFLOW__SCHEDULER__SCHEDULER_HEALTH_CHECK_THRESHOLD (4s) so /health reports unhealthy
-                await asyncio.sleep(5.0)
-            elif sid == "S07_db_maintenance_interruption":
+                await asyncio.sleep(float(spec.get("outage_wait_s", 7.0)))
+                need_sched_restart = True
+            elif sid == "S07_db_maintenance_interruption" or kind == "db_outage_and_restore":
                 subprocess.run([pg_ctl_bin, "-D", str(pg_data_dir), "-m", "fast", "stop"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                await asyncio.sleep(2.0)
+                await asyncio.sleep(1.5)
+                need_pg_restart = (kind == "db_outage_and_restore")
             elif sid == "S08_recovery_after_planned_restart":
                 subprocess.run([pg_ctl_bin, "-D", str(pg_data_dir), "-l", str(airflow_home / "logs" / "airflow_pg.log"), "-o", f"-h 127.0.0.1 -p {os.environ['AIRFLOW_PG_PORT']} -k {pg_data_dir}", "start"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                _start_scheduler()
-                # Wait until BOTH metadatabase AND scheduler recover healthy after planned maintenance
-                deadline_rec = time.monotonic() + 60.0
-                async with httpx.AsyncClient(base_url=airflow_url, auth=auth, timeout=4.0) as c_rec:
-                    while time.monotonic() < deadline_rec:
-                        try:
-                            rh = await c_rec.get("/health")
-                            if rh.status_code == 200:
-                                hd = rh.json()
-                                if (hd.get("metadatabase") or {}).get("status") == "healthy" and (hd.get("scheduler") or {}).get("status") == "healthy":
-                                    break
-                        except Exception:  # noqa: BLE001
-                            pass
-                        await asyncio.sleep(1.0)
-                # Advance log cursor past planned-maintenance restart tail before measuring post-recovery window
-                collect_log_file_observations(log_files, tenant=tenant, source="af-logs", state=state)
-                await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_benign_etl")
-            elif sid == "S09_collector_unavailability":
-                # Simulate collector crash & restart from persisted CollectorState file
-                state.last_success_by_source["af-logs"] = (datetime.now(UTC) - timedelta(seconds=180)).isoformat()
+                await _restart_scheduler_and_drain()
+                dr = await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_benign_etl")
+                dag_run_state = dr.get("state")
+            elif sid == "S09_collector_unavailability" or kind == "collector_gap":
+                stale_age = int(spec.get("stale_age_s", 180))
+                # Phase A: collector stopped -> check freshness BEFORE resuming!
+                state.last_success_by_source["af-logs"] = (datetime.now(UTC) - timedelta(seconds=stale_age)).isoformat()
                 state.save(state_file)
+                outage_freshness = collector_freshness_report(state, expected_sources, now=datetime.now(UTC), stale_after_seconds=60)
+                # Phase B: reload durable state from disk -> recover cleanly without duplicate replay!
                 state = CollectorState.load(state_file)
-            elif sid == "S10_missing_telemetry":
-                skip_pg = True
-                skip_logs = True
-                state.last_success_by_source.pop("af-pg", None)
-                state.last_success_by_source.pop("af-logs", None)
+            elif sid == "S10_missing_telemetry" or kind == "missing_telemetry":
+                drop_sources = set(spec.get("drop_sources") or ["af-pg", "af-logs"])
+                for ds in drop_sources:
+                    state.last_success_by_source.pop(ds, None)
             elif sid == "S11_normal_workload_growth":
                 await asyncio.gather(*(_trigger_and_wait_dag(airflow_url, auth, "opsblaze_benign_etl") for _ in range(5)))
-            elif sid == "S12_config_or_dag_version_change":
-                # Update DAG file cleanly to v2 tag and append benign reload notice to webserver log
-                dag_file = airflow_home / "dags" / "opsblaze_dags.py"
-                dag_file.write_text(dag_file.read_text(encoding="utf-8").replace('tags=["v1"]', 'tags=["v2"]'), encoding="utf-8")
+            elif sid == "S12_config_or_dag_version_change" or kind == "config_change":
+                rev = int(spec.get("revision", 2))
                 with (airflow_home / "logs" / "webserver.log").open("a", encoding="utf-8") as fh:
-                    fh.write(f"{datetime.now(UTC).isoformat()} INFO AirflowConfig reload DAG file version=2\n")
-                await asyncio.sleep(1.0)
-            elif sid == "S13_multiple_unrelated_incidents":
-                await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_failing_task")
-                _stop_scheduler()
-                await asyncio.sleep(5.0)
+                    fh.write(f"{datetime.now(UTC).isoformat()} INFO AirflowConfig reload DAG file version={rev}\n")
+            elif sid == "S13_multiple_unrelated_incidents" or kind == "multi_disjoint":
+                # Trigger TWO truly unrelated operational failures across disjoint topology subgraphs:
+                # (1) standalone airflow-batch-runner ERROR log (not connected to airflow-scheduler/worker)
+                # (2) either stopped airflow-scheduler OR failing airflow-worker DAG!
+                with (airflow_home / "logs" / "batch_runner.log").open("a", encoding="utf-8") as fh:
+                    fh.write(f"{datetime.now(UTC).isoformat()} ERROR - standalone batch runner exit code 1 ({sid})\n")
+                if spec.get("fail_worker", False):
+                    await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_failing_task")
+                else:
+                    _stop_scheduler()
+                    await asyncio.sleep(7.0)
+                    need_sched_restart = True
+            elif kind == "benign_workload":
+                dag_id = str(spec["dag_id"])
+                conc = int(spec["concurrency"])
+                drs = await asyncio.gather(*(_trigger_and_wait_dag(airflow_url, auth, dag_id) for _ in range(conc)))
+                dag_run_state = "success" if all(d.get("state") == "success" for d in drs) else "failed"
+                await asyncio.sleep(float(spec.get("pause_s", 0.2)))
+            elif kind == "post_recovery_check":
+                dr = await _trigger_and_wait_dag(airflow_url, auth, "opsblaze_benign_etl")
+                dag_run_state = dr.get("state")
 
-            cycle = await collect_and_ingest_cycle(skip_pg=skip_pg, skip_logs=skip_logs, consumer="af-live-stream")
+            cycle = await collect_and_ingest_cycle(drop_sources=drop_sources)
             det_ms = round((time.perf_counter() - t_det0) * 1000.0, 2)
 
-            # Restart scheduler cleanly after S06 and S13
-            if sid in ("S06_scheduler_restart", "S13_multiple_unrelated_incidents"):
-                _start_scheduler()
-                await asyncio.sleep(2.0)
+            if need_pg_restart:
+                subprocess.run([pg_ctl_bin, "-D", str(pg_data_dir), "-l", str(airflow_home / "logs" / "airflow_pg.log"), "-o", f"-h 127.0.0.1 -p {os.environ['AIRFLOW_PG_PORT']} -k {pg_data_dir}", "start"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                await _restart_scheduler_and_drain()
+            elif need_sched_restart:
+                await _restart_scheduler_and_drain()
 
             api_s = cycle["api_snapshot"]
             if api_s.get("api_latency_ms") is not None:
                 observed_api_latencies.append(float(api_s["api_latency_ms"]))
-            observed_queue_depths.append(float(api_s.get("queued_tasks", 0)))
+            if api_s.get("queued_tasks") is not None:
+                observed_queue_depths.append(float(api_s["queued_tasks"]))
             observed_task_durations.extend(float(d) for d in (api_s.get("task_durations_s") or []))
 
-            verdict = _adjudicate_scenario(spec, cycle["analysis"], cycle["freshness"], cycle["events_analyzed"])
+            verdict = adjudicate_scenario_strict(
+                spec,
+                cycle["analysis"],
+                cycle["freshness"],
+                api_snapshot=api_s,
+                outage_freshness=outage_freshness,
+                dag_run_state=dag_run_state,
+                duplicate_replay_count=cycle["events_replayed"],
+            )
             scenario_results.append({
                 "scenario_id": sid,
-                "expected": spec,
+                "group": spec["group"],
+                "mandatory": spec["mandatory"],
+                "expected_class": spec["expected_class"],
+                "expected_root": spec.get("expected_root"),
                 "events_ingested": cycle["events_ingested"],
                 "events_analyzed": cycle["events_analyzed"],
                 "telemetry_completeness": {
                     "all_fresh": cycle["freshness"]["all_fresh"],
                     "missing_or_stale_sources": cycle["freshness"]["missing_or_stale_sources"],
                 },
+                "outage_gap_detected": (not outage_freshness["all_fresh"]) if outage_freshness is not None else None,
                 "api_reachable": api_s.get("reachable"),
                 "api_latency_ms": api_s.get("api_latency_ms"),
                 "pg_reachable": cycle["pg_snapshot"].get("reachable"),
                 "detection_latency_ms": det_ms,
                 "processing_latency_ms": cycle["processing_latency_ms"],
-                "adjudication": verdict["adjudication"],
-                "passed": verdict["passed"],
-                "ranked_roots": verdict["ranked_roots"],
-                "category_counts": verdict["category_counts"],
-                "incident_count": (cycle["analysis"].get("incident_correlation") or {}).get("incident_count", 0),
+                **verdict,
                 "effect_authorized": False,
                 "promotion_eligible": False,
             })
 
-        # Evaluate Phase 10 forecasting on genuine live Airflow API latency & queue depth series
         live_forecasts = {
-            "airflow_api_latency_ms": forecast_series(observed_api_latencies, step_seconds=5, horizons=(1, 3)),
-            "airflow_queue_depth": forecast_series(observed_queue_depths, step_seconds=5, horizons=(1, 3)),
-            "airflow_task_duration_s": forecast_series(observed_task_durations, step_seconds=5, horizons=(1, 3)) if observed_task_durations else {"state": "insufficient_data"},
+            "airflow_api_latency_ms": forecast_series(observed_api_latencies[-120:], step_seconds=5, horizons=(1, 3, 6)),
+            "airflow_queue_depth": forecast_series(observed_queue_depths[-120:], step_seconds=5, horizons=(1, 3, 6)),
+            "airflow_task_duration_s": forecast_series(observed_task_durations[-120:], step_seconds=5, horizons=(1, 3, 6)) if observed_task_durations else {"state": "insufficient_data"},
         }
 
-        passed_cnt = sum(1 for r in scenario_results if r["passed"])
+        core_rows = [r for r in scenario_results if r["mandatory"]]
+        exp_rows = [r for r in scenario_results if not r["mandatory"]]
+        core_passed = sum(1 for r in core_rows if r["passed"])
+        exp_passed = sum(1 for r in exp_rows if r["passed"])
+        total_passed = sum(1 for r in scenario_results if r["passed"])
         false_cyber = sum(1 for r in scenario_results if r["adjudication"] == "incorrect_detection_false_cyberattack")
-        normal_cases = [r for r in scenario_results if r["expected"]["expected_class"] == "normal"]
-        false_alarms = sum(1 for r in normal_cases if not r["passed"])
+        normal_rows = [r for r in scenario_results if r["expected_class"] == "normal"]
+        false_alarms = sum(1 for r in normal_rows if not r["passed"])
+        op_fail_rows = [r for r in scenario_results if r["expected_class"] == "operational_failure"]
+        rca_top1_hits = sum(1 for r in op_fail_rows if r["rca_top1_ok"])
+        rca_top3_hits = sum(1 for r in op_fail_rows if r["rca_top3_ok"])
+
+        mandatory_13_passed = (core_passed == len(core_rows))
+        exp_pass_rate = round(exp_passed / max(1, len(exp_rows)), 4) if exp_rows else 1.0
+        qualification_passed = bool(mandatory_13_passed and false_cyber == 0 and exp_pass_rate >= 0.90)
 
         return {
-            "schema_version": "titan-live-airflow-qualification/v1",
+            "schema_version": "titan-live-airflow-qualification/v2",
+            "harness_completed": True,
+            "mandatory_13_passed": mandatory_13_passed,
+            "qualification_passed": qualification_passed,
             "promotion_eligible": False,
             "effect_authorized": False,
             "deployment_manifest": {
@@ -534,7 +845,6 @@ async def run_qualification() -> dict[str, Any]:
                 "python": platform.python_version(),
                 "initial_airflow_health": health0,
                 "otel_metrics_batches_received": otel_rx.received_batches,
-                "otel_metric_names_sample": sorted(otel_rx.metric_names)[:20],
                 "active_components": [
                     "airflow-webserver-api",
                     "airflow-scheduler",
@@ -548,10 +858,20 @@ async def run_qualification() -> dict[str, Any]:
             },
             "summary": {
                 "total_scenarios": len(scenario_results),
-                "passed_scenarios": passed_cnt,
-                "pass_rate": round(passed_cnt / max(1, len(scenario_results)), 4),
+                "total_passed": total_passed,
+                "overall_pass_rate": round(total_passed / max(1, len(scenario_results)), 4),
+                "mandatory_core_total": len(core_rows),
+                "mandatory_core_passed": core_passed,
+                "expanded_total": len(exp_rows),
+                "expanded_passed": exp_passed,
+                "expanded_pass_rate": exp_pass_rate,
+                "normal_scenarios_total": len(normal_rows),
                 "false_alarms_on_normal": false_alarms,
+                "operational_fault_scenarios": len(op_fail_rows),
+                "live_rca_top1_accuracy": round(rca_top1_hits / max(1, len(op_fail_rows)), 4),
+                "live_rca_top3_accuracy": round(rca_top3_hits / max(1, len(op_fail_rows)), 4),
                 "false_cyberattack_misclassifications": false_cyber,
+                "adjudication_counts": dict(Counter(r["adjudication"] for r in scenario_results)),
                 "ingest_metrics": ingest_metrics.snapshot(),
                 "live_api_latency_samples": len(observed_api_latencies),
             },
@@ -569,13 +889,30 @@ async def run_qualification() -> dict[str, Any]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--expanded-count", type=int, default=int(os.environ.get("LIVE_AIRFLOW_EXPANDED_COUNT", "88")))
+    parser.add_argument("--allow-partial-report", action="store_true", help="Write report and exit 0 even if qualification_passed is False (for diagnostic artifact collection)")
+    args = parser.parse_args()
+
     out_path = Path(os.environ.get("LIVE_AIRFLOW_REPORT_JSON", str(ROOT / "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json")))
-    report = asyncio.run(run_qualification())
+    report = asyncio.run(run_qualification(expanded_count=args.expanded_count))
     out_path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(report, indent=2) + "\n"
     out_path.write_text(text, encoding="utf-8")
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-    print(f"Live Airflow 2.10.5 Qualification complete: {report['summary']['passed_scenarios']}/{report['summary']['total_scenarios']} passed, false_cyber={report['summary']['false_cyberattack_misclassifications']}, otel_batches={report['deployment_manifest']['otel_metrics_batches_received']}, sha256={digest}")
+    s = report["summary"]
+    print(
+        f"Live Airflow 2.10.5 Qualification: harness_completed={report['harness_completed']} "
+        f"mandatory_13_passed={report['mandatory_13_passed']} qualification_passed={report['qualification_passed']} | "
+        f"total={s['total_passed']}/{s['total_scenarios']} ({s['overall_pass_rate']:.2%}) "
+        f"core={s['mandatory_core_passed']}/{s['mandatory_core_total']} "
+        f"expanded={s['expanded_passed']}/{s['expanded_total']} "
+        f"live_rca_top1={s['live_rca_top1_accuracy']:.2%} false_alarms={s['false_alarms_on_normal']} "
+        f"false_cyber={s['false_cyberattack_misclassifications']} otel_batches={report['deployment_manifest']['otel_metrics_batches_received']} "
+        f"sha256={digest}"
+    )
+    if not report["qualification_passed"] and not args.allow_partial_report:
+        sys.exit(2)
 
 
 if __name__ == "__main__":

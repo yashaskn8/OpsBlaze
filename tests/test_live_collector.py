@@ -142,3 +142,81 @@ async def test_otlp_receiver_and_live_airflow_api_collection_roundtrip() -> None
     assert len(m_evs) == 1 and len(n_evs) == 1
     assert "127.0.0.1" not in n_evs[0].peer
     assert "proc" in h_snap and "tcp" in h_snap
+
+
+def test_benign_info_logs_and_single_transient_load_spike_do_not_false_alarm(tmp_path: Path, monkeypatch) -> None:
+    # Benign INFO log mentioning 'Exception' or 'error' MUST NOT trigger an operational error!
+    log_path = tmp_path / "scheduler.log"
+    log_path.write_text(
+        "2026-04-01T12:00:00Z INFO - Task finished with Exception=None and 0 errors\n"
+        "2026-04-01T12:00:01Z INFO - DAG file processed successfully\n",
+        encoding="utf-8",
+    )
+    state = CollectorState()
+    now = datetime(2026, 4, 1, 12, 1, 0, tzinfo=UTC)
+    evs, cnt = collect_log_file_observations(
+        {"airflow-scheduler": log_path}, tenant="t-af", source="af-logs", state=state, now=now,
+    )
+    assert cnt["errors"] == 0 and len(evs) == 0
+    # Idle healthy log file MUST still mark source fresh!
+    assert "af-logs" in state.last_success_by_source
+
+    # Single-poll high loadavg spike (benign concurrent task burst) MUST NOT emit saturation;
+    # two consecutive high-load polls MUST emit saturation!
+    monkeypatch.setattr(
+        "backend.live_collector._read_proc_metrics",
+        lambda _pids=None: {"cpu_ratio": 0.98, "memory_ratio": 0.25, "rss_bytes": 1000.0, "procs": 2.0},
+    )
+    m1, _, _ = collect_host_and_network_observations(
+        tenant="t-af", metric_source="af-api", net_source="af-net", state=state, now=now,
+    )
+    assert m1[0].action == "recovery"
+    m2, _, _ = collect_host_and_network_observations(
+        tenant="t-af", metric_source="af-api", net_source="af-net", state=state, now=now + timedelta(seconds=5),
+    )
+    assert m2[0].action == "saturation"
+
+
+def test_strict_airflow_adjudication_rejects_weak_evidence() -> None:
+    from scripts.qualify_live_airflow import adjudicate_scenario_strict
+
+    empty_analysis = {"category_counts": {}, "reports": [], "rca": {"ranked": [], "independent_incidents": []}, "incident_correlation": {"incident_count": 0}}
+    fresh_ok = {"all_fresh": True, "missing_or_stale_sources": []}
+    fresh_gap = {"all_fresh": False, "missing_or_stale_sources": ["af-logs"]}
+
+    # Retry scenario MUST fail without genuine retried_tasks >= 1
+    v_retry = adjudicate_scenario_strict(
+        {"expected_class": "operational_retry_or_recovery", "expected_root": "airflow-worker"},
+        empty_analysis, fresh_ok, api_snapshot={"retried_tasks": 0}, dag_run_state="success",
+    )
+    assert v_retry["passed"] is False and v_retry["adjudication"] == "missed_retry_evidence"
+
+    # Config-change scenario MUST fail without explicit 'unusual_config_change' signal
+    v_cfg = adjudicate_scenario_strict(
+        {"expected_class": "config_change"}, empty_analysis, fresh_ok,
+    )
+    assert v_cfg["passed"] is False and v_cfg["adjudication"] == "missed_config_change"
+
+    # Monitoring-gap scenario MUST verify BOTH outage gap AND recovery
+    v_gap_fail = adjudicate_scenario_strict(
+        {"expected_class": "monitoring_gap_and_recovery"}, empty_analysis, fresh_ok, outage_freshness=fresh_ok,
+    )
+    assert v_gap_fail["passed"] is False
+    v_gap_ok = adjudicate_scenario_strict(
+        {"expected_class": "monitoring_gap_and_recovery"}, empty_analysis, fresh_ok, outage_freshness=fresh_gap,
+    )
+    assert v_gap_ok["passed"] is True
+
+    # Multi-incident scenario MUST reject a single merged incident!
+    single_inc = {
+        "category_counts": {"operational_failure": 2},
+        "reports": [],
+        "rca": {"ranked": [{"service": "airflow-scheduler"}], "independent_incidents": [{"incident_index": 1}]},
+        "incident_correlation": {"incident_count": 1},
+    }
+    v_multi_fail = adjudicate_scenario_strict(
+        {"expected_class": "multi_incident", "expected_root": "airflow-scheduler", "min_distinct_incidents": 2},
+        single_inc, fresh_ok,
+    )
+    assert v_multi_fail["passed"] is False and v_multi_fail["adjudication"] == "failed_multi_incident_separation"
+

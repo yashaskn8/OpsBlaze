@@ -208,7 +208,81 @@ def rank_multimodal_case(
     # being the root cause, unless they exhibit an internal resource/latency collapse.
     ingress_nodes = {s for s in candidates if callees[s] and not callers[s]}
 
-    # 4. Fuse metric, log, trace, and change evidence on a bounded commensurate scale
+    # 4. Compute cross-mesh storm specificity (IDF) before fusing logs/traces:
+    # When a large fraction of services emit simultaneous log or trace error storms,
+    # those errors reflect downstream cascade propagation rather than localized root causes.
+    n_cands = max(1, len(candidates))
+    log_raw_by_svc = {svc: _log_anomaly_evidence(log_map[svc]) for svc in candidates if svc in log_map}
+    trace_raw_by_svc = {svc: _trace_anomaly_evidence(tr_stats[svc]) for svc in candidates if svc in tr_stats}
+
+    k_log_surge = sum(
+        1 for svc in candidates
+        if svc in log_map and (bool(log_map[svc].get("anomalous_error_surge")) or float(log_map[svc].get("err_surge_ratio") or 0.0) >= 2.5)
+    )
+    k_trace_err = sum(
+        1 for svc in candidates
+        if svc in tr_stats and trace_raw_by_svc[svc][0] > 0.0
+    )
+    # Suppress mesh-wide cascade storms (>=25% of mesh & >=4 services); smoothly decay above 2 services
+    if k_log_surge >= max(4, int(0.25 * n_cands)):
+        log_surge_specificity = 0.0
+    else:
+        log_surge_specificity = 1.0 / (1.0 + 0.75 * max(0, k_log_surge - 2))
+
+    if k_trace_err >= max(4, int(0.25 * n_cands)):
+        trace_specificity = 0.0
+    else:
+        trace_specificity = 1.0 / (1.0 + 0.75 * max(0, k_trace_err - 2))
+
+    # If neither logs nor traces carry localized high-specificity evidence AND no traffic collapse exists,
+    # avoid distorting strong metric-shift rankings (prevents negative transfer on noisy large meshes!).
+    has_localized_collapse = any(
+        bool((log_map.get(s) or {}).get("anomalous_traffic_drop"))
+        and float((log_map.get(s) or {}).get("log_drop_ratio") or 0.0) >= 0.70
+        for s in candidates
+    )
+    use_rich_fusion = (log_surge_specificity > 0.0 and k_log_surge > 0) or (trace_specificity > 0.0 and k_trace_err > 0) or has_localized_collapse
+
+    if not use_rich_fusion:
+        # Fall back cleanly to incumbent metric ranking with calibrated confidence & abstention
+        ranked = sorted(
+            candidates,
+            key=lambda s: (
+                -(metric_best[s][0] if s in metric_best else 0.0),
+                metric_best[s][1] if s in metric_best else 10**9,
+                s,
+            ),
+        )
+        top1_s = metric_best[ranked[0]][0] if ranked[0] in metric_best else 0.0
+        top2_s = metric_best[ranked[1]][0] if len(ranked) > 1 and ranked[1] in metric_best else 0.0
+        margin = (top1_s - top2_s) / max(top1_s, 1e-6) if top1_s > 0 else 0.0
+        coverage_ratio = len(metric_best) / max(1, len(candidates))
+        conf = round(min(0.95, max(0.0, (1.0 - math.exp(-top1_s / 8.0)) * (0.45 + 0.55 * margin))), 4)
+        abstain = top1_s < 3.5 or margin < abstain_margin_threshold
+        return {
+            "ranking": ranked,
+            "hypotheses": [
+                {
+                    "service": s,
+                    "score": round(metric_best[s][0], 4) if s in metric_best else 0.0,
+                    "metric_score": round(metric_best[s][0], 4) if s in metric_best else 0.0,
+                    "log_score": 0.0,
+                    "trace_score": 0.0,
+                    "onset": metric_best[s][1] if s in metric_best else None,
+                    "evidence": [f"metric:{metric_best[s][2]}"] if s in metric_best else [],
+                }
+                for s in ranked[:5]
+            ],
+            "confidence": conf,
+            "abstain": abstain,
+            "abstain_reason": (
+                "no_significant_anomaly" if top1_s < 3.5 else ("ambiguous_competing_hypotheses" if abstain else None)
+            ),
+            "evidence_quality": round(coverage_ratio, 4),
+            "fusion_mode": "incumbent_metric_fallback_high_entropy_storm",
+        }
+
+    # Fuse metric, specificity-weighted log, trace, and change evidence on a bounded commensurate scale
     direct_scores: dict[str, float] = {}
     per_svc_details: dict[str, dict[str, Any]] = {}
     metric_values = [v[0] for v in metric_best.values() if v[0] > 0]
@@ -218,15 +292,32 @@ def rank_multimodal_case(
     for svc in candidates:
         m_raw, m_onset, m_chan = metric_best.get(svc, (0.0, 10**9, "none"))
         # Log-compressed metric score preserves ordering while preventing single-column
-        # near-zero-variance z-score explosions from drowning log/trace/topology evidence.
+        # near-zero-variance z-score explosions from drowning localized log/trace evidence.
         m_comp = 5.0 * math.log1p(max(0.0, m_raw)) if m_raw > 0 else 0.0
-        # Multi-channel metric corroboration (e.g. both latency & error or cpu & latency shifted)
         if anomalous_cols_per_svc[svc] >= 2:
             m_comp += min(2.0, 0.75 * (anomalous_cols_per_svc[svc] - 1))
 
-        # Log and trace independent evidence
-        l_pts, l_reasons = _log_anomaly_evidence(log_map[svc]) if svc in log_map else (0.0, [])
-        t_pts, t_reasons = _trace_anomaly_evidence(tr_stats[svc]) if svc in tr_stats else (0.0, [])
+        # Specificity-weighted log and trace evidence (traffic collapse stays full weight)
+        l_pts = 0.0
+        l_reasons: list[str] = []
+        if svc in log_map:
+            ls = log_map[svc]
+            raw_l, raw_lr = log_raw_by_svc[svc]
+            drop_ratio = float(ls.get("log_drop_ratio") or 0.0)
+            has_drop = bool(ls.get("anomalous_traffic_drop")) and drop_ratio >= 0.65
+            drop_pts = 8.5 * min(1.0, drop_ratio) if has_drop else 0.0
+            surge_pts = max(0.0, raw_l - drop_pts) * log_surge_specificity
+            l_pts = drop_pts + surge_pts
+            if l_pts > 0.0:
+                l_reasons = list(raw_lr)
+
+        t_pts = 0.0
+        t_reasons: list[str] = []
+        if svc in trace_raw_by_svc and trace_specificity > 0.0:
+            raw_t, raw_tr = trace_raw_by_svc[svc]
+            t_pts = raw_t * trace_specificity
+            if t_pts > 0.0:
+                t_reasons = list(raw_tr)
 
         # Discount isolated late-onset background disk-I/O spikes that have zero log/trace corroboration
         # when another service already failed much earlier.

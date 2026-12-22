@@ -26,6 +26,7 @@ CREATE TABLE titan_ingest.event (
     signature bytea NOT NULL CHECK (octet_length(signature)=64),
     received timestamptz NOT NULL DEFAULT clock_timestamp(),
     late_arrival boolean NOT NULL DEFAULT false,
+    seq bigserial NOT NULL,
     PRIMARY KEY(tenant,source,event_id),
     FOREIGN KEY (tenant,source,digest) REFERENCES titan_ingest.batch
 );
@@ -62,6 +63,7 @@ CREATE TABLE titan_ingest.checkpoint (
     last_source text NOT NULL DEFAULT '',
     last_event_id text NOT NULL DEFAULT '',
     last_received timestamptz NOT NULL DEFAULT clock_timestamp(),
+    last_seq bigint NOT NULL DEFAULT 0 CHECK (last_seq >= 0),
     watermark timestamptz NOT NULL DEFAULT clock_timestamp(),
     events_processed bigint NOT NULL DEFAULT 0 CHECK (events_processed >= 0),
     updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
@@ -101,6 +103,7 @@ CREATE TABLE titan_ingest.archive_receipt (
 );
 CREATE INDEX event_window ON titan_ingest.event (tenant,observed,source,event_id);
 CREATE INDEX event_received ON titan_ingest.event (tenant,received,source,event_id);
+CREATE INDEX event_seq ON titan_ingest.event (tenant,seq);
 CREATE INDEX event_late ON titan_ingest.event (tenant,late_arrival,received) WHERE late_arrival;
 CREATE INDEX batch_retention ON titan_ingest.batch(received);
 ALTER TABLE titan_ingest.source ENABLE ROW LEVEL SECURITY;
