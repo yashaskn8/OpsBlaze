@@ -1,0 +1,536 @@
+{
+  "schema_version": "titan-omega-viii-frozen-regression-summary/v1",
+  "generated_at": "2026-12-22T12:17:55.820393+00:00",
+  "campaign": "TITAN OMEGA VIII \u2014 Single-Frozen-Revision 7-Application Requalification (271 Scenarios)",
+  "frozen_revision": "31eaf5c31090090554263cb3c876cbea148825d1",
+  "primary_ci_run_id": 51052257614,
+  "primary_ci_jobs_passed": "11/11",
+  "preserved_historical_evidence": {
+    "gitea": {
+      "initial": "14/30 (run 51039660521)",
+      "intermediate": "29/30 (run 51039909248)",
+      "omega_vii_corrected": "30/30 (run 51040089746)",
+      "omega_viii_frozen_31eaf5c": "30/30 (run 51052258566)"
+    },
+    "grafana": {
+      "initial": "28/30 (run 51040962728)",
+      "intermediate": "28/30 (run 51041249030)",
+      "omega_vii_corrected": "30/30 (run 51041740593)",
+      "omega_viii_frozen_31eaf5c": "30/30 (run 51052258566)"
+    },
+    "keycloak": {
+      "initial": "30/30 (run 51042118669)",
+      "omega_viii_frozen_31eaf5c": "30/30 (run 51052258566)"
+    },
+    "opensearch": {
+      "initial": "30/30 (run 51042700576)",
+      "omega_viii_frozen_31eaf5c": "30/30 (run 51052258566)"
+    },
+    "dapr": {
+      "initial_execution_failure": "EXECUTION_CRASH_0_COMPLETED_NOT_0PCT_INFERENCE_ACCURACY (run 51043185617: SecurityEvent action='span' rejected before scoring; 0/30 completed, inference accuracy N/A)",
+      "omega_vii_corrected": "30/30 (run 51043686345)",
+      "omega_viii_frozen_31eaf5c": "30/30 (run 51052258566)"
+    },
+    "prometheus": {
+      "omega_iv_initial": "20/20 (run 51000362636)",
+      "omega_vii_regression": "20/20 (run 51045579353)",
+      "omega_viii_frozen_31eaf5c": "20/20 (run 51052257581)"
+    },
+    "airflow": {
+      "omega_ii_initial": "11/13",
+      "omega_iv_regression": "100/101 (run 51000362610, V084 failure)",
+      "omega_v_restored": "101/101 (run 51006792029)",
+      "omega_vii_regression": "101/101 (run 51045585921)",
+      "omega_viii_frozen_31eaf5c": "101/101 (run 51052257852)"
+    }
+  },
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "per_application": {
+    "gitea": {
+      "total_scenarios": 30,
+      "execution_completed_scenarios": 30,
+      "execution_completion_rate": 1.0,
+      "total_passed": 30,
+      "scenario_pass_rate": 1.0,
+      "classification_macro_f1": 1.0,
+      "rca_operational_cases": 8,
+      "rca_top1_hits": 8,
+      "rca_top1_accuracy": 1.0,
+      "agentic_investigation_accuracy": 1.0,
+      "false_cyberattack_misclassifications": 0,
+      "adjudication_counts": {
+        "correct_normal": 14,
+        "correct_detection": 8,
+        "correct_config_change_detection": 2,
+        "correct_gap_and_recovery": 2,
+        "correct_abstention": 2,
+        "correct_multi_incident_separation": 2
+      },
+      "events_acknowledged": 162,
+      "events_checkpointed": 162,
+      "checkpoint_committed_after_analysis": true,
+      "rss_peak_mib": null,
+      "internal_analysis_latency_mean_ms": 15.421,
+      "incident_to_alert_latency_mean_ms": 422.636,
+      "baseline_comparison": {
+        "simple_threshold_detection": {
+          "tp": 10,
+          "fp": 0,
+          "tn": 14,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8333,
+          "binary_f1": 0.9091,
+          "false_positive_rate": 0.0
+        },
+        "metrics_only_telemetry_ablation_top1": 0.875,
+        "metrics_only_telemetry_ablation_note": "In-app metric-kind telemetry ablation on identical live batch; strictly distinct from the historical 82.16% RCAEval metrics-only incumbent.",
+        "fixed_rule_rca_top1": 1.0,
+        "opsblaze_topology_rca_top1": 1.0
+      },
+      "causal_forecasting": {
+        "gitea_api_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 46,
+          "selection_samples": 23,
+          "causal_eval_samples": 23,
+          "empirical_coverage": null,
+          "backtest_mae": 3.858261
+        },
+        "gitea_pg_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 11,
+          "selection_samples": 6,
+          "causal_eval_samples": 5,
+          "empirical_coverage": null,
+          "backtest_mae": 0.292
+        }
+      },
+      "failed_scenarios": [],
+      "application": "Gitea",
+      "version": "v28.5.0",
+      "ci_run_id": 51052258566,
+      "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "artifact_path": "docs/engineering/TITAN_LIVE_GITEA_QUALIFICATION.json"
+    },
+    "grafana": {
+      "total_scenarios": 30,
+      "execution_completed_scenarios": 30,
+      "execution_completion_rate": 1.0,
+      "total_passed": 30,
+      "scenario_pass_rate": 1.0,
+      "classification_macro_f1": 1.0,
+      "rca_operational_cases": 9,
+      "rca_top1_hits": 9,
+      "rca_top1_accuracy": 1.0,
+      "agentic_investigation_accuracy": 1.0,
+      "false_cyberattack_misclassifications": 0,
+      "adjudication_counts": {
+        "correct_normal": 13,
+        "correct_detection": 9,
+        "correct_config_change_detection": 2,
+        "correct_gap_and_recovery": 2,
+        "correct_abstention": 2,
+        "correct_multi_incident_separation": 2
+      },
+      "events_acknowledged": 184,
+      "events_checkpointed": 184,
+      "checkpoint_committed_after_analysis": true,
+      "rss_peak_mib": null,
+      "internal_analysis_latency_mean_ms": 11.191,
+      "incident_to_alert_latency_mean_ms": 401.421,
+      "baseline_comparison": {
+        "simple_threshold_detection": {
+          "tp": 11,
+          "fp": 0,
+          "tn": 13,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8462,
+          "binary_f1": 0.9167,
+          "false_positive_rate": 0.0
+        },
+        "metrics_only_telemetry_ablation_top1": 0.8889,
+        "metrics_only_telemetry_ablation_note": "In-app metric-kind telemetry ablation on identical live batch; strictly distinct from the historical 82.16% RCAEval metrics-only incumbent.",
+        "fixed_rule_rca_top1": 1.0,
+        "opsblaze_topology_rca_top1": 1.0
+      },
+      "causal_forecasting": {
+        "grafana_api_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 46,
+          "selection_samples": 23,
+          "causal_eval_samples": 23,
+          "empirical_coverage": null,
+          "backtest_mae": 1.385652
+        },
+        "grafana_pg_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 11,
+          "selection_samples": 6,
+          "causal_eval_samples": 5,
+          "empirical_coverage": null,
+          "backtest_mae": 0.44
+        }
+      },
+      "failed_scenarios": [],
+      "application": "Grafana OSS",
+      "version": "v13.4.0",
+      "ci_run_id": 51052258566,
+      "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "artifact_path": "docs/engineering/TITAN_LIVE_GRAFANA_QUALIFICATION.json"
+    },
+    "keycloak": {
+      "total_scenarios": 30,
+      "execution_completed_scenarios": 30,
+      "execution_completion_rate": 1.0,
+      "total_passed": 30,
+      "scenario_pass_rate": 1.0,
+      "classification_macro_f1": 1.0,
+      "rca_operational_cases": 8,
+      "rca_top1_hits": 8,
+      "rca_top1_accuracy": 1.0,
+      "agentic_investigation_accuracy": 1.0,
+      "false_cyberattack_misclassifications": 0,
+      "adjudication_counts": {
+        "correct_normal": 14,
+        "correct_detection": 8,
+        "correct_config_change_detection": 2,
+        "correct_gap_and_recovery": 2,
+        "correct_abstention": 2,
+        "correct_multi_incident_separation": 2
+      },
+      "events_acknowledged": 162,
+      "events_checkpointed": 162,
+      "checkpoint_committed_after_analysis": true,
+      "rss_peak_mib": null,
+      "internal_analysis_latency_mean_ms": 15.72,
+      "incident_to_alert_latency_mean_ms": 965.237,
+      "baseline_comparison": {
+        "simple_threshold_detection": {
+          "tp": 10,
+          "fp": 0,
+          "tn": 14,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8333,
+          "binary_f1": 0.9091,
+          "false_positive_rate": 0.0
+        },
+        "metrics_only_telemetry_ablation_top1": 0.875,
+        "metrics_only_telemetry_ablation_note": "In-app metric-kind telemetry ablation on identical live batch; strictly distinct from the historical 82.16% RCAEval metrics-only incumbent.",
+        "fixed_rule_rca_top1": 1.0,
+        "opsblaze_topology_rca_top1": 1.0
+      },
+      "causal_forecasting": {
+        "keycloak_oidc_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 46,
+          "selection_samples": 23,
+          "causal_eval_samples": 23,
+          "empirical_coverage": null,
+          "backtest_mae": 0.77
+        },
+        "keycloak_pg_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 11,
+          "selection_samples": 6,
+          "causal_eval_samples": 5,
+          "empirical_coverage": null,
+          "backtest_mae": 0.756
+        }
+      },
+      "failed_scenarios": [],
+      "application": "Keycloak",
+      "version": "26.8.4",
+      "ci_run_id": 51052258566,
+      "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "artifact_path": "docs/engineering/TITAN_LIVE_KEYCLOAK_QUALIFICATION.json"
+    },
+    "opensearch": {
+      "total_scenarios": 30,
+      "execution_completed_scenarios": 30,
+      "execution_completion_rate": 1.0,
+      "total_passed": 30,
+      "scenario_pass_rate": 1.0,
+      "classification_macro_f1": 1.0,
+      "rca_operational_cases": 9,
+      "rca_top1_hits": 9,
+      "rca_top1_accuracy": 1.0,
+      "agentic_investigation_accuracy": 1.0,
+      "false_cyberattack_misclassifications": 0,
+      "adjudication_counts": {
+        "correct_normal": 13,
+        "correct_detection": 9,
+        "correct_config_change_detection": 2,
+        "correct_gap_and_recovery": 2,
+        "correct_abstention": 2,
+        "correct_multi_incident_separation": 2
+      },
+      "events_acknowledged": 157,
+      "events_checkpointed": 157,
+      "checkpoint_committed_after_analysis": true,
+      "rss_peak_mib": null,
+      "internal_analysis_latency_mean_ms": 15.473,
+      "incident_to_alert_latency_mean_ms": 782.541,
+      "baseline_comparison": {
+        "simple_threshold_detection": {
+          "tp": 11,
+          "fp": 0,
+          "tn": 13,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8462,
+          "binary_f1": 0.9167,
+          "false_positive_rate": 0.0
+        },
+        "metrics_only_telemetry_ablation_top1": 0.6667,
+        "metrics_only_telemetry_ablation_note": "In-app metric-kind telemetry ablation on identical live batch; strictly distinct from the historical 82.16% RCAEval metrics-only incumbent.",
+        "fixed_rule_rca_top1": 1.0,
+        "opsblaze_topology_rca_top1": 1.0
+      },
+      "causal_forecasting": {
+        "opensearch_api_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 46,
+          "selection_samples": 23,
+          "causal_eval_samples": 23,
+          "empirical_coverage": null,
+          "backtest_mae": 3.216522
+        },
+        "opensearch_jvm_heap_pct": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 10,
+          "selection_samples": 6,
+          "causal_eval_samples": 4,
+          "empirical_coverage": null,
+          "backtest_mae": 0.0
+        }
+      },
+      "failed_scenarios": [],
+      "application": "OpenSearch",
+      "version": "2.19.9",
+      "ci_run_id": 51052258566,
+      "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "artifact_path": "docs/engineering/TITAN_LIVE_OPENSEARCH_QUALIFICATION.json"
+    },
+    "dapr": {
+      "total_scenarios": 30,
+      "execution_completed_scenarios": 30,
+      "execution_completion_rate": 1.0,
+      "total_passed": 30,
+      "scenario_pass_rate": 1.0,
+      "classification_macro_f1": 1.0,
+      "rca_operational_cases": 8,
+      "rca_top1_hits": 8,
+      "rca_top1_accuracy": 1.0,
+      "agentic_investigation_accuracy": 1.0,
+      "false_cyberattack_misclassifications": 0,
+      "adjudication_counts": {
+        "correct_normal": 14,
+        "correct_detection": 8,
+        "correct_config_change_detection": 2,
+        "correct_gap_and_recovery": 2,
+        "correct_abstention": 2,
+        "correct_multi_incident_separation": 2
+      },
+      "events_acknowledged": 223,
+      "events_checkpointed": 223,
+      "checkpoint_committed_after_analysis": true,
+      "rss_peak_mib": null,
+      "internal_analysis_latency_mean_ms": 11.626,
+      "incident_to_alert_latency_mean_ms": 410.407,
+      "baseline_comparison": {
+        "simple_threshold_detection": {
+          "tp": 10,
+          "fp": 0,
+          "tn": 14,
+          "fn": 2,
+          "precision": 1.0,
+          "recall": 0.8333,
+          "binary_f1": 0.9091,
+          "false_positive_rate": 0.0
+        },
+        "metrics_only_telemetry_ablation_top1": 0.75,
+        "metrics_only_telemetry_ablation_note": "In-app metric-kind telemetry ablation on identical live batch; strictly distinct from the historical 82.16% RCAEval metrics-only incumbent.",
+        "fixed_rule_rca_top1": 0.875,
+        "opsblaze_topology_rca_top1": 1.0
+      },
+      "causal_forecasting": {
+        "dapr_invoke_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 46,
+          "selection_samples": 23,
+          "causal_eval_samples": 23,
+          "empirical_coverage": null,
+          "backtest_mae": 0.126522
+        },
+        "dapr_pg_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 11,
+          "selection_samples": 6,
+          "causal_eval_samples": 5,
+          "empirical_coverage": null,
+          "backtest_mae": 0.224
+        }
+      },
+      "failed_scenarios": [],
+      "application": "Dapr (slim dual sidecars)",
+      "version": "v1.18.12",
+      "ci_run_id": 51052258566,
+      "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "artifact_path": "docs/engineering/TITAN_LIVE_DAPR_QUALIFICATION.json"
+    },
+    "prometheus": {
+      "total_scenarios": 20,
+      "execution_completed_scenarios": 20,
+      "execution_completion_rate": 1.0,
+      "total_passed": 20,
+      "scenario_pass_rate": 1.0,
+      "classification_macro_f1": 1.0,
+      "rca_operational_cases": 6,
+      "rca_top1_hits": 6,
+      "rca_top1_accuracy": 1.0,
+      "agentic_investigation_accuracy": null,
+      "false_cyberattack_misclassifications": 0,
+      "adjudication_counts": {
+        "correct_normal": 9,
+        "correct_detection": 6,
+        "correct_config_change_detection": 2,
+        "correct_gap_and_recovery": 1,
+        "correct_abstention": 1,
+        "correct_multi_incident_separation": 1
+      },
+      "events_acknowledged": 95,
+      "events_checkpointed": 95,
+      "checkpoint_committed_after_analysis": true,
+      "rss_peak_mib": null,
+      "internal_analysis_latency_mean_ms": 66.939,
+      "incident_to_alert_latency_mean_ms": 494.643,
+      "baseline_comparison": null,
+      "causal_forecasting": {
+        "prometheus_query_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 46,
+          "selection_samples": 23,
+          "causal_eval_samples": 23,
+          "empirical_coverage": null,
+          "backtest_mae": 5.238261
+        },
+        "prometheus_tsdb_head_series": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 35,
+          "selection_samples": 17,
+          "causal_eval_samples": 18,
+          "empirical_coverage": null,
+          "backtest_mae": 17.833333
+        }
+      },
+      "failed_scenarios": [],
+      "application": "Prometheus",
+      "version": "v2.55.1",
+      "ci_run_id": 51052257581,
+      "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "artifact_path": "docs/engineering/TITAN_LIVE_PROMETHEUS_QUALIFICATION.json"
+    },
+    "airflow": {
+      "total_scenarios": 101,
+      "execution_completed_scenarios": 101,
+      "execution_completion_rate": 1.0,
+      "total_passed": 101,
+      "scenario_pass_rate": 1.0,
+      "classification_macro_f1": 1.0,
+      "rca_operational_cases": 20,
+      "rca_top1_hits": 20,
+      "rca_top1_accuracy": 1.0,
+      "agentic_investigation_accuracy": null,
+      "false_cyberattack_misclassifications": 0,
+      "adjudication_counts": {
+        "correct_normal": 44,
+        "correct_detection": 20,
+        "correct_retry_and_recovery": 7,
+        "correct_gap_and_recovery": 7,
+        "correct_abstention": 7,
+        "correct_config_change_detection": 7,
+        "correct_multi_incident_separation": 9
+      },
+      "events_acknowledged": 800,
+      "events_checkpointed": 800,
+      "checkpoint_committed_after_analysis": true,
+      "rss_peak_mib": null,
+      "internal_analysis_latency_mean_ms": 373.687,
+      "incident_to_alert_latency_mean_ms": 3660.425,
+      "baseline_comparison": null,
+      "causal_forecasting": {
+        "airflow_api_latency_ms": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 46,
+          "selection_samples": 23,
+          "causal_eval_samples": 23,
+          "empirical_coverage": null,
+          "backtest_mae": 1.51
+        },
+        "airflow_queue_depth": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 46,
+          "selection_samples": 23,
+          "causal_eval_samples": 23,
+          "empirical_coverage": null,
+          "backtest_mae": 0.0
+        },
+        "airflow_task_duration_s": {
+          "selected_model": null,
+          "causal_evaluation": true,
+          "backtest_origins_total": 46,
+          "selection_samples": 23,
+          "causal_eval_samples": 23,
+          "empirical_coverage": null,
+          "backtest_mae": 1.307783
+        }
+      },
+      "failed_scenarios": [],
+      "application": "Apache Airflow",
+      "version": "2.10.5",
+      "ci_run_id": 51052257852,
+      "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
+      "artifact_path": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json"
+    }
+  },
+  "pooled_totals": {
+    "total_applications": 7,
+    "total_scenarios": 271,
+    "execution_completed_scenarios": 271,
+    "execution_completion_rate": 1.0,
+    "total_passed": 271,
+    "scenario_pass_rate": 1.0,
+    "rca_operational_cases": 68,
+    "rca_top1_hits": 68,
+    "rca_top1_accuracy": 1.0,
+    "false_cyberattack_misclassifications": 0,
+    "events_acknowledged": 1783,
+    "events_checkpointed": 1783,
+    "acknowledged_event_loss": 0
+  }
+}

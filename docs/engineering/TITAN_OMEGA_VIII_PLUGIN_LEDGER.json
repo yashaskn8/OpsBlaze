@@ -1,0 +1,99 @@
+{
+  "schema_version": "titan-omega-viii-plugin-ledger/v1",
+  "campaign": "TITAN OMEGA VIII — Strict Benchmark Adjudication and Final Regression Closure",
+  "execution_mode": "single_primary_agent_no_subagents_no_dot",
+  "starting_verified_checkpoint": "925c2072b072062e09d87c40f4975f07dac9ab48",
+  "frozen_intelligence_revision": "31eaf5c31090090554263cb3c876cbea148825d1",
+  "grafana_fresh_harness_fix_commit": "7f04a82b43fdc214d721bb60e19f2db5d6bc6b6b",
+  "plugins": {
+    "superpowers": {
+      "status": "ACTIVE_USED",
+      "skills_applied": [
+        "systematic-debugging",
+        "test-driven-development",
+        "executing-plans",
+        "verification-before-completion"
+      ],
+      "subagents_used": false,
+      "evidence": [
+        "Systematic root-cause debugging of primary CI failure 51047829820 (3 jobs failing collection of tests/test_titan_omega_vi_assurance.py due to eager top-level optional-ML import from backend.evaluation.ml_engine); fixed in 77b4eb6 with zero new production dependencies and verified 11/11 primary CI green on 51049128594 and 51052257614.",
+        "Systematic root-cause debugging of Grafana fresh run 51053997486 harness crash (KeyError: 'count' at scripts/qualify_live_grafana.py:345 on GFF02_fresh_dashboard_creation_cycle); resolved with 1-line harness default in 7f04a82 with zero backend/intelligence changes.",
+        "TDD negative-control regression suite added in tests/test_omega_viii_adjudication_and_checkpoints.py covering explicit abstention, disjoint expected_roots membership, independent signal-based config-change confusion matrix, recovery postcondition enforcement, post-durable checkpoint crash/restart recovery, and causal forecasting."
+      ]
+    },
+    "codegraph": {
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "codegraph status",
+        "codegraph explore",
+        "codegraph callers",
+        "codegraph sync",
+        "codegraph cycles"
+      ],
+      "verified_metrics": {
+        "indexed_files": 559,
+        "nodes": 10166,
+        "edges": 29144,
+        "circular_imports": 0,
+        "index_up_to_date": true
+      },
+      "evidence": [
+        "Mapped checkpoint commit ordering, agentic abstention callers, and live qualification harnesses before implementing OMEGA VIII hardening; confirmed 0 circular imports across all 559 indexed files after sync."
+      ]
+    },
+    "context7": {
+      "status": "ACTIVE_USED",
+      "tools_invoked": [
+        "resolve-library-id",
+        "query-docs"
+      ],
+      "evidence": [
+        "Consulted official versioned library contracts during OMEGA VII–VIII without sending any credentials, private telemetry, or proprietary code."
+      ]
+    },
+    "rtk": {
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "rtk git status",
+        "rtk git diff",
+        "rtk pytest",
+        "rtk gain"
+      ],
+      "measured_global_savings": {
+        "total_commands": 1913,
+        "input_tokens": "695.0K",
+        "output_tokens": "530.8K",
+        "estimated_tokens_saved": "165.2K",
+        "estimated_savings_pct": 23.8,
+        "note": "Estimated terminal-output token savings reported by rtk gain; full uncompressed outputs preserved for all authoritative CI logs, benchmark artifacts, and failure diagnostics."
+      }
+    },
+    "ponytail": {
+      "status": "ACTIVE_USED",
+      "principles_applied": [
+        "Deferred optional-ML import inside the single ML test rather than adding numpy/scikit-learn to production runtime dependencies.",
+        "Kept strict adjudication hardening centralized in scripts/titan_live_common.py and minimal targeted edits in backend/agentic_defense.py and backend/security_forecasting.py."
+      ]
+    },
+    "serena": {
+      "status": "ACTIVE_USED",
+      "tools_invoked": [
+        "get_symbols_overview",
+        "find_symbol",
+        "find_referencing_symbols"
+      ],
+      "note": "Used for symbol-level navigation across backend/agentic_defense.py, backend/security_forecasting.py, and scripts/titan_live_common.py; local .serena/ cache kept strictly untracked and excluded from git."
+    },
+    "sonarqube": {
+      "status": "UNAVAILABLE_NO_DOCKER_CONSTRAINT",
+      "plugin_installed": true,
+      "plugin_version": "2.7.0",
+      "cli_installed": false,
+      "java_installed": false,
+      "analysis_executed": false,
+      "honest_limitation": "Neither sonar nor sonar-scanner CLI nor a local Java runtime is installed, and SonarQube MCP requires Docker/Podman/Nerdctl which is prohibited by repository constraints (No Docker). No SonarQube scan is claimed. Independent quality enforcement remains active via Ruff (--select F), Bandit (-ll -ii), CodeQL (Python + JS/TS), lint-imports (6/6), dependency-cruiser (0 violations), scripts/check_secrets.py, scripts/check_migrations.py, CodeGraph (0 cycles), and 11/11 primary GitHub Actions CI."
+    }
+  },
+  "promotion_eligible": false,
+  "effect_authorized": false
+}

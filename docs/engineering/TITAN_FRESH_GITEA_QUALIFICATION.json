@@ -1,0 +1,1413 @@
+{
+  "schema_version": "titan-omega-viii-live-qualification/v2",
+  "run_phase": "fresh_unseen",
+  "harness_completed": true,
+  "qualification_passed": true,
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "deployment_manifest": {
+    "repository": "go-gitea/gitea",
+    "release_tag": "v28.5.0",
+    "commit_sha": "e8593fc0200c32cf9a6511de73fe87d93f8fceb2",
+    "architecture": "Go monolithic Git hosting server + REST API + Git HTTP + native PostgreSQL 16",
+    "active_components": [
+      "gitea-v28.5.0-go-server",
+      "gitea-native-postgresql-16",
+      "gitea-git-http-cli",
+      "gitea-webhook-relay",
+      "opsblaze-native-pg16-titan-ingest",
+      "opsblaze-durable-pg16-agentic-control-plane"
+    ],
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "binary_sha256": "0f42727ad4b1ead8183b4dc73e6c5163a8c95ecb4317e766e6548cd81dc2c78b",
+    "scenario_suite": "fresh",
+    "min_scenarios_required": 20
+  },
+  "summary": {
+    "execution_completed_scenarios": 20,
+    "execution_completion_rate": 1.0,
+    "total_scenarios": 20,
+    "total_passed": 20,
+    "scenario_pass_rate": 1.0,
+    "overall_pass_rate": 1.0,
+    "classification_macro_f1": 1.0,
+    "rca_top1_accuracy": 1.0,
+    "agentic_investigation_accuracy": 1.0,
+    "adjudication_counts": {
+      "correct_normal": 10,
+      "correct_detection": 4,
+      "correct_abstention": 2,
+      "correct_multi_incident_separation": 2,
+      "correct_config_change_detection": 1,
+      "correct_gap_and_recovery": 1
+    },
+    "false_cyberattack_misclassifications": 0
+  },
+  "intelligence_dimensions": {
+    "operational_detection": {
+      "tp": 7,
+      "fp": 0,
+      "tn": 10,
+      "fn": 0,
+      "precision": 1.0,
+      "precision_wilson_ci95": [
+        0.6457,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_wilson_ci95": [
+        0.6457,
+        1.0
+      ],
+      "macro_f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "internal_analysis_latency_ms": {
+        "samples": 22,
+        "p50": 9.632,
+        "p95": 15.044,
+        "p99": 42.142,
+        "p99_9": 42.142
+      },
+      "incident_to_alert_latency_ms": {
+        "samples": 20,
+        "p50": 129.101,
+        "p95": 932.77,
+        "p99": 932.77,
+        "p99_9": 932.77
+      },
+      "detection_latency_ms": {
+        "samples": 22,
+        "p50": 9.632,
+        "p95": 15.044,
+        "p99": 42.142,
+        "p99_9": 42.142
+      }
+    },
+    "root_cause_analysis": {
+      "cases": 4,
+      "top1_hits": 4,
+      "top1_accuracy": 1.0,
+      "top1_wilson_ci95": [
+        0.5101,
+        1.0
+      ],
+      "top3_hits": 4,
+      "top3_accuracy": 1.0,
+      "mrr": 1.0,
+      "worst_fault_family": {
+        "component": "gitea-postgres",
+        "top1": 1.0,
+        "cases": 1
+      }
+    },
+    "incident_correlation": {
+      "single_fault_cases": 4,
+      "incorrect_splitting_count": 0,
+      "multi_incident_cases": 2,
+      "multi_incident_separated": 2,
+      "incorrect_merging_count": 0
+    },
+    "agentic_investigation": {
+      "durable_investigations_completed": 20,
+      "agentic_investigations_correct": 20,
+      "agentic_investigation_accuracy": 1.0,
+      "audit_chains_verified": 20,
+      "all_recommendations_non_authorizing": true,
+      "unsupported_confirmed_compromises": 0,
+      "abstention_passed": 2,
+      "abstention_total": 2,
+      "monitoring_gap_passed": 1,
+      "monitoring_gap_total": 1,
+      "duration_ms": {
+        "samples": 22,
+        "p50": 7.644,
+        "p95": 13.256,
+        "p99": 37.154
+      }
+    },
+    "forecasting": {
+      "gitea_api_latency_ms": {
+        "state": "empirical",
+        "observed_points": 64,
+        "missing_ratio": 0.0,
+        "detected_seasonal_period": null,
+        "selected_method": "persistence",
+        "concept_drift": false,
+        "candidate_h1_mae": {
+          "persistence": 1.045,
+          "holt_damped": 1.181032
+        },
+        "horizons": {
+          "5s": {
+            "steps": 1,
+            "horizon_seconds": 5,
+            "method_used": "persistence",
+            "estimate": 1.85,
+            "lower_90": 0.0,
+            "upper_90": 20.06,
+            "interval_width_90": 20.06,
+            "mean_backtest_width_90": 4.096833,
+            "persistence_mean_width_90": 4.096833,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 18.7635,
+            "persistence_winkler_score_90": 18.7635,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 1.045,
+            "backtest_rmse": 3.738015,
+            "persistence_mae": 1.045,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 0.9583,
+            "persistence_coverage_90": 0.9583,
+            "backtest_origins_total": 48,
+            "selection_samples": 24,
+            "causal_eval_samples": 24,
+            "causal_evaluation": true,
+            "concept_drift": false
+          },
+          "15s": {
+            "steps": 3,
+            "horizon_seconds": 15,
+            "method_used": "persistence",
+            "estimate": 1.85,
+            "lower_90": 0.0,
+            "upper_90": 20.89,
+            "interval_width_90": 20.89,
+            "mean_backtest_width_90": 10.747826,
+            "persistence_mean_width_90": 10.747826,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 26.634783,
+            "persistence_winkler_score_90": 26.634783,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 2.149565,
+            "backtest_rmse": 5.612361,
+            "persistence_mae": 2.149565,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 0.913,
+            "persistence_coverage_90": 0.913,
+            "backtest_origins_total": 46,
+            "selection_samples": 23,
+            "causal_eval_samples": 23,
+            "causal_evaluation": true,
+            "concept_drift": false
+          },
+          "30s": {
+            "steps": 6,
+            "horizon_seconds": 30,
+            "method_used": "persistence",
+            "estimate": 1.85,
+            "lower_90": 0.0,
+            "upper_90": 21.02,
+            "interval_width_90": 21.02,
+            "mean_backtest_width_90": 13.170909,
+            "persistence_mean_width_90": 13.170909,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 29.316364,
+            "persistence_winkler_score_90": 29.316364,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 2.327727,
+            "backtest_rmse": 5.781422,
+            "persistence_mae": 2.327727,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 0.9545,
+            "persistence_coverage_90": 0.9545,
+            "backtest_origins_total": 43,
+            "selection_samples": 21,
+            "causal_eval_samples": 22,
+            "causal_evaluation": true,
+            "concept_drift": false
+          }
+        }
+      },
+      "gitea_pg_latency_ms": {
+        "state": "insufficient_samples",
+        "samples": 19
+      }
+    },
+    "performance": {
+      "events_acknowledged": 112,
+      "events_analyzed": 112,
+      "events_checkpointed": 112,
+      "zero_acknowledged_event_loss": true,
+      "duplicate_replays_verified": 1,
+      "ingest_metrics": {
+        "accepted_events": 112,
+        "replayed_events": 5,
+        "late_events": 0,
+        "rejected_batches": 0,
+        "backpressured_batches": 0,
+        "samples": 92,
+        "p50_ms": 1.187,
+        "p95_ms": 4.816,
+        "p99_ms": 119.551
+      },
+      "internal_analysis_latency_ms": {
+        "samples": 22,
+        "p50": 9.632,
+        "p95": 15.044,
+        "p99": 42.142,
+        "p99_9": 42.142
+      },
+      "incident_to_alert_latency_ms": {
+        "samples": 20,
+        "p50": 129.101,
+        "p95": 932.77,
+        "p99": 932.77,
+        "p99_9": 932.77
+      },
+      "detection_latency_ms": {
+        "samples": 22,
+        "p50": 9.632,
+        "p95": 15.044,
+        "p99": 42.142,
+        "p99_9": 42.142
+      },
+      "checkpoint_committed_after_durable_processing": true,
+      "checkpoint_commits_after_durable": 22,
+      "agentic_investigation_latency_ms": {
+        "samples": 22,
+        "p50": 7.644,
+        "p95": 13.256,
+        "p99": 37.154
+      },
+      "process_rss_before_mib": 83.21,
+      "process_rss_after_mib": 93.89,
+      "pg_growth_mib": 0.508,
+      "wal_growth_mib": 0.4
+    }
+  },
+  "baseline_comparison": {
+    "simple_threshold_detection": {
+      "tp": 6,
+      "fp": 0,
+      "tn": 10,
+      "fn": 1,
+      "precision": 1.0,
+      "recall": 0.8571,
+      "binary_f1": 0.9231,
+      "false_positive_rate": 0.0
+    },
+    "metrics_only_telemetry_ablation_top1": 1.0,
+    "metrics_only_telemetry_ablation_note": "In-app metric-kind telemetry ablation on identical live batch; strictly distinct from the historical 82.16% RCAEval metrics-only incumbent.",
+    "fixed_rule_rca_top1": 0.75,
+    "opsblaze_topology_rca_top1": 1.0
+  },
+  "scenarios": [
+    {
+      "scenario_id": "GTF01_fresh_mixed_repo_and_api_burst_7",
+      "kind": "concurrent_api",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "a55c5e2f-a9f7-401b-8794-73d622290fcf",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 37.15
+      },
+      "internal_analysis_latency_ms": 42.14,
+      "incident_to_alert_latency_ms": 156.35,
+      "detection_latency_ms": 42.14,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_normal",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF02_fresh_git_push_batch_5_commits",
+      "kind": "git_push",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "d45499cd-e6fe-4559-9d96-1a24ccbf0075",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.55
+      },
+      "internal_analysis_latency_ms": 11.04,
+      "incident_to_alert_latency_ms": 369.74,
+      "detection_latency_ms": 11.04,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_normal",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF03_fresh_cascading_server_and_pg_root_is_pg",
+      "kind": "cascade_pg_and_server",
+      "expected_class": "operational_failure",
+      "expected_root": "gitea-postgres",
+      "expected_roots": null,
+      "events_analyzed": 7,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "gitea-server",
+      "durable_agentic": {
+        "investigation_id": "57ca4c7a-beea-4871-89c4-8dcace1be5d7",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "elevated",
+        "abstention_reason": "insufficient_rca_corroboration",
+        "monitoring_impairment": false,
+        "prioritized_assets": [
+          "gitea-postgres",
+          "gitea-server"
+        ],
+        "rca_top1": "gitea-postgres",
+        "rca_ranked": [
+          "gitea-postgres",
+          "gitea-server"
+        ],
+        "incident_groups": [
+          [
+            "gitea-postgres",
+            "gitea-server"
+          ]
+        ],
+        "recommendations_count": 2,
+        "recommendation_actions": [
+          "controlled_service_restoration_review",
+          "controlled_service_restoration_review"
+        ],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 10.05
+      },
+      "internal_analysis_latency_ms": 12.98,
+      "incident_to_alert_latency_ms": 396.39,
+      "detection_latency_ms": 12.98,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "gitea-postgres",
+        "gitea-server"
+      ],
+      "metrics_only_ablation_roots": [
+        "gitea-postgres",
+        "gitea-server"
+      ],
+      "metrics_only_roots": [
+        "gitea-postgres",
+        "gitea-server"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 4,
+        "insufficient_evidence": 3
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_investigation_correct": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "adjudication": "correct_detection",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF04_fresh_post_cascade_recovery_steady",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "5921153a-d718-47e3-acc7-a10f4f55af22",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.06
+      },
+      "internal_analysis_latency_ms": 8.02,
+      "incident_to_alert_latency_ms": 68.45,
+      "detection_latency_ms": 8.02,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_normal",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF05_fresh_triple_source_blindness_abstention",
+      "kind": "missing_telemetry",
+      "expected_class": "abstain_missing_telemetry",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 2,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "cf487542-7cc4-4ee8-a57e-50bb839af4f0",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": true,
+        "uncertainty_level": "high",
+        "abstention_reason": "missing_or_stale_telemetry_sources",
+        "monitoring_impairment": true,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 1,
+        "recommendation_actions": [
+          "monitoring_continuity_restoration"
+        ],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 5.36
+      },
+      "internal_analysis_latency_ms": 6.83,
+      "incident_to_alert_latency_ms": 10.01,
+      "detection_latency_ms": 6.83,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 2
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_abstention",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF06_fresh_host_net_blindness_abstention",
+      "kind": "missing_telemetry",
+      "expected_class": "abstain_missing_telemetry",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 3,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "58bb3d8d-f999-4268-9c70-3a2fadaf43bb",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": true,
+        "uncertainty_level": "high",
+        "abstention_reason": "missing_or_stale_telemetry_sources",
+        "monitoring_impairment": true,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 1,
+        "recommendation_actions": [
+          "monitoring_continuity_restoration"
+        ],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 5.79
+      },
+      "internal_analysis_latency_ms": 7.32,
+      "incident_to_alert_latency_ms": 46.28,
+      "detection_latency_ms": 7.32,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 3
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_abstention",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF07_fresh_disjoint_pg_and_mirror_worker",
+      "kind": "multi_disjoint_pg_worker",
+      "expected_class": "multi_incident",
+      "expected_root": null,
+      "expected_roots": [
+        "gitea-postgres",
+        "gitea-mirror-worker"
+      ],
+      "events_analyzed": 7,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "gitea-postgres",
+      "durable_agentic": {
+        "investigation_id": "e324fd24-5b48-42eb-a29b-1afb920a3898",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "elevated",
+        "abstention_reason": "insufficient_rca_corroboration",
+        "monitoring_impairment": false,
+        "prioritized_assets": [
+          "gitea-mirror-worker",
+          "gitea-postgres",
+          "gitea-server"
+        ],
+        "rca_top1": "gitea-postgres",
+        "rca_ranked": [
+          "gitea-postgres",
+          "gitea-mirror-worker",
+          "gitea-server"
+        ],
+        "incident_groups": [
+          [
+            "gitea-mirror-worker"
+          ],
+          [
+            "gitea-postgres",
+            "gitea-server"
+          ]
+        ],
+        "recommendations_count": 3,
+        "recommendation_actions": [
+          "controlled_service_restoration_review",
+          "controlled_service_restoration_review",
+          "controlled_service_restoration_review"
+        ],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 9.08
+      },
+      "internal_analysis_latency_ms": 11.68,
+      "incident_to_alert_latency_ms": 292.75,
+      "detection_latency_ms": 11.68,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "gitea-postgres",
+        "gitea-mirror-worker",
+        "gitea-server"
+      ],
+      "metrics_only_ablation_roots": [
+        "gitea-postgres",
+        "gitea-server"
+      ],
+      "metrics_only_roots": [
+        "gitea-postgres",
+        "gitea-server"
+      ],
+      "distinct_incidents": 2,
+      "category_counts": {
+        "operational_failure": 4,
+        "insufficient_evidence": 3
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_investigation_correct": true,
+      "incident_membership": {
+        "gitea-postgres": 1,
+        "gitea-mirror-worker": 0
+      },
+      "expected_roots_separated": true,
+      "adjudication": "correct_multi_incident_separation",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF08_fresh_post_disjoint_pg_healthy",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "a9ad92a7-d792-49f1-b953-d22e5ac38e76",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 5.74
+      },
+      "internal_analysis_latency_ms": 7.31,
+      "incident_to_alert_latency_ms": 66.71,
+      "detection_latency_ms": 7.31,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_normal",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF09_fresh_high_concurrency_api_24",
+      "kind": "concurrent_api",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "4a62be60-4bbf-4bb0-b2ab-8553d1e03051",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 5.93
+      },
+      "internal_analysis_latency_ms": 7.49,
+      "incident_to_alert_latency_ms": 233.33,
+      "detection_latency_ms": 7.49,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_normal",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF10_fresh_disjoint_server_log_and_mirror_worker",
+      "kind": "multi_disjoint_server_worker",
+      "expected_class": "multi_incident",
+      "expected_root": null,
+      "expected_roots": [
+        "gitea-server",
+        "gitea-mirror-worker"
+      ],
+      "events_analyzed": 7,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "gitea-mirror-worker",
+      "durable_agentic": {
+        "investigation_id": "83ce2aec-b06e-4c86-bffa-fe351849a756",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "elevated",
+        "abstention_reason": "insufficient_rca_corroboration",
+        "monitoring_impairment": false,
+        "prioritized_assets": [
+          "gitea-mirror-worker",
+          "gitea-server"
+        ],
+        "rca_top1": "gitea-mirror-worker",
+        "rca_ranked": [
+          "gitea-mirror-worker",
+          "gitea-server"
+        ],
+        "incident_groups": [
+          [
+            "gitea-mirror-worker"
+          ],
+          [
+            "gitea-server"
+          ]
+        ],
+        "recommendations_count": 2,
+        "recommendation_actions": [
+          "controlled_service_restoration_review",
+          "controlled_service_restoration_review"
+        ],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 10.16
+      },
+      "internal_analysis_latency_ms": 12.01,
+      "incident_to_alert_latency_ms": 55.74,
+      "detection_latency_ms": 12.01,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "gitea-mirror-worker",
+        "gitea-server"
+      ],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 2,
+      "category_counts": {
+        "operational_failure": 2,
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "incident_membership": {
+        "gitea-server": 1,
+        "gitea-mirror-worker": 0
+      },
+      "expected_roots_separated": true,
+      "adjudication": "correct_multi_incident_separation",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF11_fresh_config_reload_app_ini",
+      "kind": "config_change",
+      "expected_class": "config_change",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "47be711b-100b-4cc8-b191-76c404f8df3b",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [
+          "gitea-server"
+        ],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [
+          [
+            "gitea-server"
+          ]
+        ],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.14
+      },
+      "internal_analysis_latency_ms": 7.87,
+      "incident_to_alert_latency_ms": 51.66,
+      "detection_latency_ms": 7.87,
+      "detected_signals": [
+        "unusual_config_change"
+      ],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "suspicious_observation": 1
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_config_change_detection",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF12_fresh_post_config_git_push_2",
+      "kind": "git_push",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "c0c6da0c-2111-4ddb-bc7d-410e9fb56f60",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 13.26
+      },
+      "internal_analysis_latency_ms": 15.04,
+      "incident_to_alert_latency_ms": 347.98,
+      "detection_latency_ms": 15.04,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_normal",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF13_fresh_long_collector_gap_240s",
+      "kind": "collector_gap",
+      "expected_class": "monitoring_gap_and_recovery",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "39fa958e-92a9-42d3-ae51-db324a0d4457",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.23
+      },
+      "internal_analysis_latency_ms": 11.64,
+      "incident_to_alert_latency_ms": 125.59,
+      "detection_latency_ms": 11.64,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_gap_and_recovery",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF14_fresh_webhook_outage_and_postcond",
+      "kind": "webhook_down",
+      "expected_class": "operational_failure",
+      "expected_root": "gitea-webhook-relay",
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "gitea-webhook-relay",
+      "durable_agentic": {
+        "investigation_id": "ea1ef51a-946c-471e-b13d-c1fc8c317b24",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "elevated",
+        "abstention_reason": "insufficient_rca_corroboration",
+        "monitoring_impairment": false,
+        "prioritized_assets": [
+          "gitea-webhook-relay"
+        ],
+        "rca_top1": "gitea-webhook-relay",
+        "rca_ranked": [
+          "gitea-webhook-relay"
+        ],
+        "incident_groups": [
+          [
+            "gitea-webhook-relay"
+          ]
+        ],
+        "recommendations_count": 1,
+        "recommendation_actions": [
+          "controlled_service_restoration_review"
+        ],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.52
+      },
+      "internal_analysis_latency_ms": 8.64,
+      "incident_to_alert_latency_ms": 70.81,
+      "detection_latency_ms": 8.64,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "gitea-webhook-relay"
+      ],
+      "metrics_only_ablation_roots": [
+        "gitea-webhook-relay"
+      ],
+      "metrics_only_roots": [
+        "gitea-webhook-relay"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 4,
+        "operational_failure": 1
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_investigation_correct": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "adjudication": "correct_detection",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF15_fresh_post_webhook_api_burst_11",
+      "kind": "concurrent_api",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "b5a49de8-4dde-43e2-88e3-e1e752e195a4",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.75
+      },
+      "internal_analysis_latency_ms": 8.35,
+      "incident_to_alert_latency_ms": 129.1,
+      "detection_latency_ms": 8.35,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_normal",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF16_fresh_server_restart_and_postcond",
+      "kind": "gitea_outage",
+      "expected_class": "operational_failure",
+      "expected_root": "gitea-server",
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "gitea-server",
+      "durable_agentic": {
+        "investigation_id": "3fe0c8c4-2061-42b8-898f-05da67849986",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "elevated",
+        "abstention_reason": "insufficient_rca_corroboration",
+        "monitoring_impairment": false,
+        "prioritized_assets": [
+          "gitea-server"
+        ],
+        "rca_top1": "gitea-server",
+        "rca_ranked": [
+          "gitea-server"
+        ],
+        "incident_groups": [
+          [
+            "gitea-server"
+          ]
+        ],
+        "recommendations_count": 1,
+        "recommendation_actions": [
+          "controlled_service_restoration_review"
+        ],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.74
+      },
+      "internal_analysis_latency_ms": 10.17,
+      "incident_to_alert_latency_ms": 1611.95,
+      "detection_latency_ms": 10.17,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "gitea-server"
+      ],
+      "metrics_only_ablation_roots": [
+        "gitea-server"
+      ],
+      "metrics_only_roots": [
+        "gitea-server"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 4,
+        "operational_failure": 1
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_investigation_correct": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "adjudication": "correct_detection",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF17_fresh_repo_ops_after_restart",
+      "kind": "repo_ops",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "b45e04fa-0605-41cd-bd7a-2181a808f109",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 116.93
+      },
+      "internal_analysis_latency_ms": 235.72,
+      "incident_to_alert_latency_ms": 811.05,
+      "detection_latency_ms": 235.72,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_normal",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF18_fresh_webhook_500_fault",
+      "kind": "webhook_500",
+      "expected_class": "operational_failure",
+      "expected_root": "gitea-webhook-relay",
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "gitea-webhook-relay",
+      "durable_agentic": {
+        "investigation_id": "8098c4eb-0753-447c-abda-29f0ced67524",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "elevated",
+        "abstention_reason": "insufficient_rca_corroboration",
+        "monitoring_impairment": false,
+        "prioritized_assets": [
+          "gitea-webhook-relay"
+        ],
+        "rca_top1": "gitea-webhook-relay",
+        "rca_ranked": [
+          "gitea-webhook-relay"
+        ],
+        "incident_groups": [
+          [
+            "gitea-webhook-relay"
+          ]
+        ],
+        "recommendations_count": 1,
+        "recommendation_actions": [
+          "controlled_service_restoration_review"
+        ],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.64
+      },
+      "internal_analysis_latency_ms": 9.63,
+      "incident_to_alert_latency_ms": 421.78,
+      "detection_latency_ms": 9.63,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "gitea-webhook-relay"
+      ],
+      "metrics_only_ablation_roots": [
+        "gitea-webhook-relay"
+      ],
+      "metrics_only_roots": [
+        "gitea-webhook-relay"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 4,
+        "operational_failure": 1
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_investigation_correct": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "adjudication": "correct_detection",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF19_fresh_extended_workload_ramp_44",
+      "kind": "workload_ramp",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "43d95086-d6ee-482c-b0e6-e9350456dbdd",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.63
+      },
+      "internal_analysis_latency_ms": 8.39,
+      "incident_to_alert_latency_ms": 932.77,
+      "detection_latency_ms": 8.39,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_normal",
+      "passed": true
+    },
+    {
+      "scenario_id": "GTF20_fresh_final_steady_state",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_analyzed": 5,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "347dce68-bace-48f4-ac3f-7d0b4c1544c2",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "abstained": false,
+        "uncertainty_level": "low",
+        "abstention_reason": "sufficient_evidence",
+        "monitoring_impairment": false,
+        "prioritized_assets": [],
+        "rca_top1": null,
+        "rca_ranked": [],
+        "incident_groups": [],
+        "recommendations_count": 0,
+        "recommendation_actions": [],
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.49
+      },
+      "internal_analysis_latency_ms": 8.22,
+      "incident_to_alert_latency_ms": 69.63,
+      "detection_latency_ms": 8.22,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "metrics_only_ablation_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 5
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_investigation_correct": true,
+      "adjudication": "correct_normal",
+      "passed": true
+    }
+  ]
+}
