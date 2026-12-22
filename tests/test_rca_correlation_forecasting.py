@@ -132,3 +132,51 @@ def test_forecasting_beats_persistence_on_seasonal_and_trend_and_falls_back_on_r
     ]
     fc_drift = forecast_series(drifted, horizons=(1,))
     assert fc_drift["concept_drift"] is True
+
+
+def test_multimodal_rca_ranker_fuses_logs_and_abstains_when_ambiguous():
+    from backend.evaluation.multimodal_rca import rank_multimodal_case
+
+    pre_flat = [10.0 + (0.05 if i % 2 == 0 else -0.05) for i in range(60)]
+    post_small = [10.0 + (0.05 if i % 2 == 0 else -0.05) for i in range(60)]
+    post_late_disk = pre_flat[:40] + [18.0 for _ in range(20)]
+    post_early_err = [10.0] * 10 + [12.5 for _ in range(50)]
+
+    res = rank_multimodal_case(
+        candidates=["frontend", "adservice", "redis"],
+        series_by_column={
+            "redis_diskio": (pre_flat, post_late_disk),
+            "adservice_error": (pre_flat, post_early_err),
+            "frontend_error": (pre_flat, post_small),
+        },
+        log_summary={
+            "adservice": {
+                "err_surge_ratio": 400.0,
+                "novel_post_error_samples": 120,
+                "log_drop_ratio": 0.90,
+                "anomalous_error_surge": True,
+                "anomalous_traffic_drop": True,
+            },
+            "frontend": {
+                "err_surge_ratio": 100.0,
+                "novel_post_error_samples": 0,
+                "log_drop_ratio": -0.1,
+                "anomalous_error_surge": True,
+                "anomalous_traffic_drop": False,
+            },
+        },
+        trace_summary={"edges": [["frontend", "adservice"]], "service_stats": {}},
+    )
+    assert res["ranking"][0] == "adservice"
+    assert res["abstain"] is False
+    assert 0.0 < res["confidence"] <= 1.0
+    assert res["evidence_quality"] > 0.5
+
+    # Completely flat healthy series MUST abstain cleanly!
+    healthy = rank_multimodal_case(
+        candidates=["a", "b"],
+        series_by_column={"a_cpu": (pre_flat, post_small), "b_cpu": (pre_flat, post_small)},
+    )
+    assert healthy["abstain"] is True
+    assert healthy["abstain_reason"] == "no_significant_anomaly"
+

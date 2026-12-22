@@ -15,6 +15,10 @@
         "top3": 0.9469,
         "top5": 0.9918,
         "mrr": 0.9125,
+        "coverage": 0.9102,
+        "selective_top1_accuracy": 0.9103,
+        "selective_risk": 0.0897,
+        "worst_fault_family": "f3",
         "network_faults": {
           "cases": 95,
           "top1": 0.8421,
@@ -109,20 +113,24 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 18.02
+        "elapsed_s": 15.07
       },
       "multimodal_topology_rca": {
         "split": "dev",
         "cases": 245,
-        "top1": 0.8694,
-        "top3": 0.9469,
+        "top1": 0.8898,
+        "top3": 0.951,
         "top5": 0.9837,
-        "mrr": 0.9164,
+        "mrr": 0.9244,
+        "coverage": 0.8857,
+        "selective_top1_accuracy": 0.9217,
+        "selective_risk": 0.0783,
+        "worst_fault_family": "f1",
         "network_faults": {
           "cases": 95,
-          "top1": 0.8421,
+          "top1": 0.8211,
           "top3": 0.9263,
-          "mrr": 0.8951
+          "mrr": 0.8816
         },
         "by_dataset": {
           "RE1-OB": {
@@ -133,15 +141,15 @@
           },
           "RE2-SS": {
             "cases": 90,
-            "top1": 0.9222,
+            "top1": 0.9111,
             "top3": 0.9889,
-            "mrr": 0.9541
+            "mrr": 0.9454
           },
           "RE3-OB": {
             "cases": 30,
-            "top1": 0.4667,
-            "top3": 0.8,
-            "mrr": 0.6664
+            "top1": 0.6667,
+            "top3": 0.8333,
+            "mrr": 0.7577
           }
         },
         "by_fault": {
@@ -153,21 +161,21 @@
           },
           "delay": {
             "cases": 40,
-            "top1": 0.925,
-            "top3": 0.975,
-            "mrr": 0.955
+            "top1": 0.85,
+            "top3": 1.0,
+            "mrr": 0.9125
           },
           "disk": {
             "cases": 40,
-            "top1": 0.975,
+            "top1": 1.0,
             "top3": 1.0,
-            "mrr": 0.9875
+            "mrr": 1.0
           },
           "f1": {
             "cases": 9,
             "top1": 0.3333,
-            "top3": 0.3333,
-            "mrr": 0.4435
+            "top3": 0.4444,
+            "mrr": 0.4702
           },
           "f2": {
             "cases": 3,
@@ -177,15 +185,15 @@
           },
           "f3": {
             "cases": 6,
-            "top1": 0.3333,
+            "top1": 0.8333,
             "top3": 1.0,
-            "mrr": 0.6667
+            "mrr": 0.9167
           },
           "f4": {
             "cases": 6,
-            "top1": 0.0,
+            "top1": 0.5,
             "top3": 1.0,
-            "mrr": 0.5
+            "mrr": 0.6667
           },
           "f5": {
             "cases": 6,
@@ -195,9 +203,9 @@
           },
           "loss": {
             "cases": 40,
-            "top1": 0.7,
-            "top3": 0.85,
-            "mrr": 0.7958
+            "top1": 0.725,
+            "top3": 0.825,
+            "mrr": 0.8063
           },
           "mem": {
             "cases": 40,
@@ -212,20 +220,24 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 15.53
+        "elapsed_s": 14.25
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "dev",
         "cases": 245,
-        "top1": 0.7347,
-        "top3": 0.8694,
-        "top5": 0.9102,
-        "mrr": 0.8116,
+        "top1": 0.7429,
+        "top3": 0.8776,
+        "top5": 0.9184,
+        "mrr": 0.8177,
+        "coverage": 0.8531,
+        "selective_top1_accuracy": 0.7895,
+        "selective_risk": 0.2105,
+        "worst_fault_family": "f1",
         "network_faults": {
           "cases": 95,
-          "top1": 0.6421,
-          "top3": 0.8,
-          "mrr": 0.7344
+          "top1": 0.6211,
+          "top3": 0.8211,
+          "mrr": 0.7288
         },
         "by_dataset": {
           "RE1-OB": {
@@ -236,41 +248,41 @@
           },
           "RE2-SS": {
             "cases": 90,
-            "top1": 0.8333,
-            "top3": 0.9444,
-            "mrr": 0.8918
+            "top1": 0.8,
+            "top3": 0.9778,
+            "mrr": 0.8846
           },
           "RE3-OB": {
             "cases": 30,
-            "top1": 0.4667,
-            "top3": 0.8667,
-            "mrr": 0.6759
+            "top1": 0.6333,
+            "top3": 0.8333,
+            "mrr": 0.7468
           }
         },
         "by_fault": {
           "cpu": {
             "cases": 40,
-            "top1": 0.75,
+            "top1": 0.725,
             "top3": 0.9,
-            "mrr": 0.8308
+            "mrr": 0.8183
           },
           "delay": {
             "cases": 40,
-            "top1": 0.55,
-            "top3": 0.75,
-            "mrr": 0.6733
+            "top1": 0.575,
+            "top3": 0.775,
+            "mrr": 0.6984
           },
           "disk": {
             "cases": 40,
             "top1": 0.875,
-            "top3": 0.875,
-            "mrr": 0.8894
+            "top3": 0.9,
+            "mrr": 0.8988
           },
           "f1": {
             "cases": 9,
             "top1": 0.3333,
-            "top3": 0.5556,
-            "mrr": 0.4753
+            "top3": 0.4444,
+            "mrr": 0.4893
           },
           "f2": {
             "cases": 3,
@@ -280,15 +292,15 @@
           },
           "f3": {
             "cases": 6,
-            "top1": 0.3333,
+            "top1": 0.6667,
             "top3": 1.0,
-            "mrr": 0.6667
+            "mrr": 0.8333
           },
           "f4": {
             "cases": 6,
-            "top1": 0.0,
+            "top1": 0.5,
             "top3": 1.0,
-            "mrr": 0.5
+            "mrr": 0.6667
           },
           "f5": {
             "cases": 6,
@@ -299,8 +311,8 @@
           "loss": {
             "cases": 40,
             "top1": 0.6,
-            "top3": 0.775,
-            "mrr": 0.6959
+            "top3": 0.8,
+            "mrr": 0.6951
           },
           "mem": {
             "cases": 40,
@@ -310,12 +322,12 @@
           },
           "socket": {
             "cases": 15,
-            "top1": 1.0,
+            "top1": 0.8,
             "top3": 1.0,
-            "mrr": 1.0
+            "mrr": 0.9
           }
         },
-        "elapsed_s": 10.77
+        "elapsed_s": 10.16
       }
     },
     "val": {
@@ -326,6 +338,10 @@
         "top3": 0.9833,
         "top5": 0.9833,
         "mrr": 0.8683,
+        "coverage": 0.7917,
+        "selective_top1_accuracy": 0.8421,
+        "selective_risk": 0.1579,
+        "worst_fault_family": "f4",
         "network_faults": {
           "cases": 45,
           "top1": 0.8667,
@@ -408,33 +424,37 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 10.25
+        "elapsed_s": 8.98
       },
       "multimodal_topology_rca": {
         "split": "val",
         "cases": 120,
-        "top1": 0.8583,
-        "top3": 0.9833,
-        "top5": 0.9833,
-        "mrr": 0.9165,
+        "top1": 0.8333,
+        "top3": 0.975,
+        "top5": 1.0,
+        "mrr": 0.9003,
+        "coverage": 0.9,
+        "selective_top1_accuracy": 0.8704,
+        "selective_risk": 0.1296,
+        "worst_fault_family": "f4",
         "network_faults": {
           "cases": 45,
-          "top1": 0.8889,
+          "top1": 0.8,
           "top3": 1.0,
-          "mrr": 0.9333
+          "mrr": 0.8852
         },
         "by_dataset": {
           "RE2-OB": {
             "cases": 90,
-            "top1": 0.9333,
+            "top1": 0.8444,
             "top3": 1.0,
-            "mrr": 0.9611
+            "mrr": 0.9093
           },
           "RE3-SS": {
             "cases": 30,
-            "top1": 0.6333,
-            "top3": 0.9333,
-            "mrr": 0.7825
+            "top1": 0.8,
+            "top3": 0.9,
+            "mrr": 0.8733
           }
         },
         "by_fault": {
@@ -446,9 +466,9 @@
           },
           "delay": {
             "cases": 15,
-            "top1": 0.7333,
+            "top1": 0.8,
             "top3": 1.0,
-            "mrr": 0.8333
+            "mrr": 0.8667
           },
           "disk": {
             "cases": 15,
@@ -458,9 +478,9 @@
           },
           "f1": {
             "cases": 10,
-            "top1": 0.8,
+            "top1": 1.0,
             "top3": 1.0,
-            "mrr": 0.9
+            "mrr": 1.0
           },
           "f2": {
             "cases": 3,
@@ -471,75 +491,79 @@
           "f3": {
             "cases": 10,
             "top1": 0.7,
-            "top3": 1.0,
-            "mrr": 0.8333
+            "top3": 0.8,
+            "mrr": 0.795
           },
           "f4": {
             "cases": 7,
-            "top1": 0.1429,
-            "top3": 0.7143,
-            "mrr": 0.449
+            "top1": 0.5714,
+            "top3": 0.8571,
+            "mrr": 0.75
           },
           "loss": {
             "cases": 15,
-            "top1": 0.9333,
+            "top1": 0.6667,
             "top3": 1.0,
-            "mrr": 0.9667
+            "mrr": 0.8222
           },
           "mem": {
             "cases": 15,
-            "top1": 0.9333,
+            "top1": 0.6667,
             "top3": 1.0,
-            "mrr": 0.9667
+            "mrr": 0.8
           },
           "socket": {
             "cases": 15,
-            "top1": 1.0,
+            "top1": 0.9333,
             "top3": 1.0,
-            "mrr": 1.0
+            "mrr": 0.9667
           }
         },
-        "elapsed_s": 9.24
+        "elapsed_s": 9.32
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "val",
         "cases": 120,
-        "top1": 0.7667,
-        "top3": 0.9333,
-        "top5": 0.9333,
-        "mrr": 0.8558,
+        "top1": 0.7417,
+        "top3": 0.95,
+        "top5": 0.9833,
+        "mrr": 0.8462,
+        "coverage": 0.925,
+        "selective_top1_accuracy": 0.7568,
+        "selective_risk": 0.2432,
+        "worst_fault_family": "f4",
         "network_faults": {
           "cases": 45,
-          "top1": 0.7333,
-          "top3": 0.8889,
-          "mrr": 0.8209
+          "top1": 0.6667,
+          "top3": 0.9333,
+          "mrr": 0.7958
         },
         "by_dataset": {
           "RE2-OB": {
             "cases": 90,
-            "top1": 0.8111,
-            "top3": 0.9444,
-            "mrr": 0.8826
+            "top1": 0.7333,
+            "top3": 0.9667,
+            "mrr": 0.846
           },
           "RE3-SS": {
             "cases": 30,
-            "top1": 0.6333,
+            "top1": 0.7667,
             "top3": 0.9,
-            "mrr": 0.7753
+            "mrr": 0.8467
           }
         },
         "by_fault": {
           "cpu": {
             "cases": 15,
-            "top1": 0.8,
+            "top1": 0.7333,
             "top3": 1.0,
-            "mrr": 0.9
+            "mrr": 0.8667
           },
           "delay": {
             "cases": 15,
-            "top1": 0.6,
-            "top3": 0.7333,
-            "mrr": 0.6876
+            "top1": 0.6667,
+            "top3": 0.8,
+            "mrr": 0.754
           },
           "disk": {
             "cases": 15,
@@ -549,9 +573,9 @@
           },
           "f1": {
             "cases": 10,
-            "top1": 0.8,
+            "top1": 1.0,
             "top3": 1.0,
-            "mrr": 0.9
+            "mrr": 1.0
           },
           "f2": {
             "cases": 3,
@@ -561,36 +585,36 @@
           },
           "f3": {
             "cases": 10,
-            "top1": 0.8,
+            "top1": 0.7,
             "top3": 0.9,
-            "mrr": 0.8667
+            "mrr": 0.8
           },
           "f4": {
             "cases": 7,
-            "top1": 0.0,
+            "top1": 0.4286,
             "top3": 0.7143,
-            "mrr": 0.3701
+            "mrr": 0.6286
           },
           "loss": {
             "cases": 15,
-            "top1": 0.8,
-            "top3": 0.9333,
-            "mrr": 0.875
+            "top1": 0.5333,
+            "top3": 1.0,
+            "mrr": 0.7444
           },
           "mem": {
             "cases": 15,
-            "top1": 0.8667,
+            "top1": 0.6667,
             "top3": 1.0,
-            "mrr": 0.9333
+            "mrr": 0.8222
           },
           "socket": {
             "cases": 15,
             "top1": 0.8,
             "top3": 1.0,
-            "mrr": 0.9
+            "mrr": 0.8889
           }
         },
-        "elapsed_s": 6.24
+        "elapsed_s": 6.1
       }
     },
     "heldout": {
@@ -601,6 +625,10 @@
         "top3": 0.9135,
         "top5": 0.9297,
         "mrr": 0.8713,
+        "coverage": 0.8892,
+        "selective_top1_accuracy": 0.8632,
+        "selective_risk": 0.1368,
+        "worst_fault_family": "f3",
         "network_faults": {
           "cases": 145,
           "top1": 0.7862,
@@ -695,20 +723,24 @@
             "mrr": 0.9667
           }
         },
-        "elapsed_s": 73.62
+        "elapsed_s": 72.51
       },
       "multimodal_topology_rca": {
         "split": "heldout",
         "cases": 370,
-        "top1": 0.8162,
-        "top3": 0.8946,
-        "top5": 0.9054,
-        "mrr": 0.863,
+        "top1": 0.8135,
+        "top3": 0.8892,
+        "top5": 0.9,
+        "mrr": 0.8575,
+        "coverage": 0.873,
+        "selective_top1_accuracy": 0.8731,
+        "selective_risk": 0.1269,
+        "worst_fault_family": "f1",
         "network_faults": {
           "cases": 145,
           "top1": 0.8,
-          "top3": 0.9379,
-          "mrr": 0.8695
+          "top3": 0.931,
+          "mrr": 0.8679
         },
         "by_dataset": {
           "RE1-SS": {
@@ -725,15 +757,15 @@
           },
           "RE2-TT": {
             "cases": 90,
-            "top1": 0.8889,
-            "top3": 0.9333,
-            "mrr": 0.9145
+            "top1": 0.8778,
+            "top3": 0.9222,
+            "mrr": 0.9063
           },
           "RE3-TT": {
             "cases": 30,
             "top1": 0.0,
-            "top3": 0.0333,
-            "mrr": 0.121
+            "top3": 0.0,
+            "mrr": 0.0785
           }
         },
         "by_fault": {
@@ -745,9 +777,9 @@
           },
           "delay": {
             "cases": 65,
-            "top1": 0.8462,
+            "top1": 0.8615,
             "top3": 0.9385,
-            "mrr": 0.9005
+            "mrr": 0.9076
           },
           "disk": {
             "cases": 65,
@@ -759,59 +791,63 @@
             "cases": 7,
             "top1": 0.0,
             "top3": 0.0,
-            "mrr": 0.1331
+            "mrr": 0.1086
           },
           "f2": {
             "cases": 7,
             "top1": 0.0,
             "top3": 0.0,
-            "mrr": 0.1119
+            "mrr": 0.0532
           },
           "f3": {
             "cases": 10,
             "top1": 0.0,
             "top3": 0.0,
-            "mrr": 0.0822
+            "mrr": 0.0699
           },
           "f4": {
             "cases": 6,
             "top1": 0.0,
-            "top3": 0.1667,
-            "mrr": 0.182
+            "top3": 0.0,
+            "mrr": 0.0872
           },
           "loss": {
             "cases": 65,
             "top1": 0.7077,
             "top3": 0.9231,
-            "mrr": 0.8084
+            "mrr": 0.8093
           },
           "mem": {
             "cases": 65,
-            "top1": 0.9538,
+            "top1": 0.9385,
             "top3": 1.0,
-            "mrr": 0.9744
+            "mrr": 0.9667
           },
           "socket": {
             "cases": 15,
-            "top1": 1.0,
-            "top3": 1.0,
-            "mrr": 1.0
+            "top1": 0.9333,
+            "top3": 0.9333,
+            "mrr": 0.95
           }
         },
-        "elapsed_s": 70.7
+        "elapsed_s": 71.14
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "heldout",
         "cases": 370,
-        "top1": 0.7216,
-        "top3": 0.827,
-        "top5": 0.8595,
-        "mrr": 0.7939,
+        "top1": 0.7243,
+        "top3": 0.8432,
+        "top5": 0.8541,
+        "mrr": 0.7959,
+        "coverage": 0.8514,
+        "selective_top1_accuracy": 0.7841,
+        "selective_risk": 0.2159,
+        "worst_fault_family": "f1",
         "network_faults": {
           "cases": 145,
-          "top1": 0.6483,
-          "top3": 0.7862,
-          "mrr": 0.7405
+          "top1": 0.6552,
+          "top3": 0.8138,
+          "mrr": 0.7518
         },
         "by_dataset": {
           "RE1-SS": {
@@ -828,15 +864,15 @@
           },
           "RE2-TT": {
             "cases": 90,
-            "top1": 0.7667,
-            "top3": 0.8333,
-            "mrr": 0.8213
+            "top1": 0.7889,
+            "top3": 0.9111,
+            "mrr": 0.8587
           },
           "RE3-TT": {
             "cases": 30,
-            "top1": 0.0333,
-            "top3": 0.1,
-            "mrr": 0.1736
+            "top1": 0.0,
+            "top3": 0.0667,
+            "mrr": 0.0864
           }
         },
         "by_fault": {
@@ -848,72 +884,74 @@
           },
           "delay": {
             "cases": 65,
-            "top1": 0.6462,
-            "top3": 0.7538,
-            "mrr": 0.7339
+            "top1": 0.6769,
+            "top3": 0.8,
+            "mrr": 0.7603
           },
           "disk": {
             "cases": 65,
-            "top1": 0.8308,
+            "top1": 0.8462,
             "top3": 0.9692,
-            "mrr": 0.9032
+            "mrr": 0.9112
           },
           "f1": {
             "cases": 7,
             "top1": 0.0,
-            "top3": 0.0,
-            "mrr": 0.1481
+            "top3": 0.1429,
+            "mrr": 0.1091
           },
           "f2": {
             "cases": 7,
             "top1": 0.0,
-            "top3": 0.1429,
-            "mrr": 0.1731
+            "top3": 0.0,
+            "mrr": 0.061
           },
           "f3": {
             "cases": 10,
             "top1": 0.0,
             "top3": 0.1,
-            "mrr": 0.1184
+            "mrr": 0.0908
           },
           "f4": {
             "cases": 6,
-            "top1": 0.1667,
-            "top3": 0.1667,
-            "mrr": 0.296
+            "top1": 0.0,
+            "top3": 0.0,
+            "mrr": 0.082
           },
           "loss": {
             "cases": 65,
             "top1": 0.5692,
-            "top3": 0.7692,
-            "mrr": 0.6871
+            "top3": 0.7846,
+            "mrr": 0.6938
           },
           "mem": {
             "cases": 65,
             "top1": 0.8462,
-            "top3": 0.9385,
-            "mrr": 0.8991
+            "top3": 0.9846,
+            "mrr": 0.9176
           },
           "socket": {
             "cases": 15,
-            "top1": 1.0,
+            "top1": 0.9333,
             "top3": 1.0,
-            "mrr": 1.0
+            "mrr": 0.9667
           }
         },
-        "elapsed_s": 50.08
+        "elapsed_s": 47.07
       }
     }
   },
   "nab_forecasting_vs_persistence": {
     "streams_evaluated": 58,
     "selected_method_counts": {
-      "persistence": 21,
-      "holt_damped": 30,
-      "seasonal_trend": 7
+      "persistence": 35,
+      "holt_damped": 14,
+      "seasonal_trend": 9
     },
-    "advanced_beat_persistence_count": 37,
-    "mean_h1_mae_improvement_vs_persistence": 0.1309,
-    "mean_empirical_coverage_90": 0.8793
+    "advanced_beat_persistence_count": 23,
+    "mean_h1_mae_improvement_vs_persistence": 0.0664,
+    "mean_empirical_coverage_90": 0.9159,
+    "wilcoxon_mae_improvement_p_value": 1.192e-07,
+    "statistically_significant_alpha_001": true
   }
 }
