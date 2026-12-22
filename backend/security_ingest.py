@@ -163,9 +163,10 @@ _V2_SORTED_FIELDS = tuple(sorted(SecurityEventV2.model_fields))
 
 def canonical(event: AnySecurityEvent) -> bytes:
     fields = _V1_SORTED_FIELDS if event.version == 1 else _V2_SORTED_FIELDS
+    raw = event.__dict__
     out = {}
     for name in fields:
-        val = getattr(event, name)
+        val = raw.get(name)
         if val is not None:
             out[name] = val.isoformat().replace("+00:00", "Z") if name == "observed" else val
     return json.dumps(out, separators=(",", ":")).encode()
