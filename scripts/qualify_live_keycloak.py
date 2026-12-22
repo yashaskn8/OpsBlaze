@@ -255,13 +255,14 @@ async def main() -> None:
 
     async def _probe_federation(ts: datetime) -> list[SecurityEventV2]:
         evs: list[SecurityEventV2] = []
+        pseq = state.next_poll_seq()
         async with httpx.AsyncClient(timeout=2.5) as fc:
             t0 = time.perf_counter()
             try:
                 rf = await fc.get(fed_url)
                 ms = (time.perf_counter() - t0) * 1000.0
                 ok = rf.status_code == 200
-                ev_id = f"kc-fed-{int(ts.timestamp())}-{rf.status_code}"
+                ev_id = f"kc-fed-{pseq}-{int(ts.timestamp())}-{rf.status_code}"
                 if state.remember(ev_id):
                     evs.append(SecurityEventV2(
                         version=2, tenant=tenant, source="kc-api", event_id=ev_id,
@@ -272,7 +273,7 @@ async def main() -> None:
                     ))
             except Exception:  # noqa: BLE001
                 ms = (time.perf_counter() - t0) * 1000.0
-                ev_id = f"kc-fed-down-{int(ts.timestamp())}"
+                ev_id = f"kc-fed-down-{pseq}-{int(ts.timestamp())}"
                 if state.remember(ev_id):
                     evs.append(SecurityEventV2(
                         version=2, tenant=tenant, source="kc-api", event_id=ev_id,

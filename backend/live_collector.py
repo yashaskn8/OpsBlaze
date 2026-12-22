@@ -55,7 +55,12 @@ class CollectorState:
     last_success_by_source: dict[str, str] = field(default_factory=dict)
     consecutive_failures: dict[str, int] = field(default_factory=dict)
     consecutive_high_load: int = 0
+    poll_seq: int = 0
     max_seen_cache: int = 8192
+
+    def next_poll_seq(self) -> int:
+        self.poll_seq += 1
+        return self.poll_seq
 
     def remember(self, event_id: str) -> bool:
         """Return True if event_id is new; False if already emitted before restart."""
@@ -75,6 +80,7 @@ class CollectorState:
             "last_success_by_source": self.last_success_by_source,
             "consecutive_failures": self.consecutive_failures,
             "consecutive_high_load": self.consecutive_high_load,
+            "poll_seq": self.poll_seq,
         }
         tmp.write_text(json.dumps(payload, sort_keys=True, indent=2) + "\n", encoding="utf-8")
         os.replace(tmp, path)
@@ -90,6 +96,7 @@ class CollectorState:
             last_success_by_source={str(k): str(v) for k, v in (raw.get("last_success_by_source") or {}).items()},
             consecutive_failures={str(k): int(v) for k, v in (raw.get("consecutive_failures") or {}).items()},
             consecutive_high_load=int(raw.get("consecutive_high_load") or 0),
+            poll_seq=int(raw.get("poll_seq") or 0),
         )
 
 
@@ -466,6 +473,7 @@ async def collect_postgres_observations(
 ) -> tuple[list[SecurityEventV2], dict[str, Any]]:
     """Collect read-only PostgreSQL activity, latency, and transaction health."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
+    pseq = state.next_poll_seq()
     t0 = time.perf_counter()
     snap: dict[str, Any] = {"target": asset, "reachable": False, "query_latency_ms": None}
     try:
@@ -473,7 +481,7 @@ async def collect_postgres_observations(
     except Exception as exc:  # noqa: BLE001
         lat_ms = (time.perf_counter() - t0) * 1000.0
         state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
-        ev_id = _stable_id("pg-down", asset, ts.isoformat(), type(exc).__name__)
+        ev_id = _stable_id("pg-down", asset, pseq, ts.isoformat(), type(exc).__name__)
         events = []
         if state.remember(ev_id):
             events.append(SecurityEventV2(
@@ -506,7 +514,7 @@ async def collect_postgres_observations(
             "rollbacks": int(row["rollbacks"]),
             "db_bytes": int(row["db_bytes"]),
         })
-        ev_id = _stable_id("pg-stat", asset, ts.isoformat(), snap["total_conns"], snap["lock_waits"])
+        ev_id = _stable_id("pg-stat", asset, pseq, ts.isoformat(), snap["total_conns"], snap["lock_waits"])
         events: list[SecurityEventV2] = []
         if state.remember(ev_id):
             degraded = snap["lock_waits"] > 0 or lat_ms > 500.0
@@ -615,6 +623,7 @@ def collect_host_and_network_observations(
 ) -> tuple[list[SecurityEventV2], list[SecurityEventV2], dict[str, Any]]:
     """Collect real process CPU/memory and local loopback TCP connection metadata."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
+    pseq = state.next_poll_seq()
     proc = _read_proc_metrics(pids)
     tcp = _read_local_tcp_connections(ports or {8080, 5432})
     m_events: list[SecurityEventV2] = []
@@ -628,7 +637,7 @@ def collect_host_and_network_observations(
         state.consecutive_high_load = 0
     is_saturated = state.consecutive_high_load >= 2 or proc["memory_ratio"] >= 0.92
 
-    m_id = _stable_id("host-m", ts.isoformat(), proc["cpu_ratio"], proc["memory_ratio"], is_saturated)
+    m_id = _stable_id("host-m", pseq, ts.isoformat(), proc["cpu_ratio"], proc["memory_ratio"], is_saturated)
     if state.remember(m_id):
         m_events.append(SecurityEventV2(
             version=2, tenant=tenant, source=metric_source, event_id=m_id,
@@ -639,7 +648,7 @@ def collect_host_and_network_observations(
             memory_ratio=proc["memory_ratio"],
         ))
 
-    n_id = _stable_id("host-net", ts.isoformat(), tcp["established"], tcp["listen"])
+    n_id = _stable_id("host-net", pseq, ts.isoformat(), tcp["established"], tcp["listen"])
     if state.remember(n_id):
         peer_id = peer_asset or pseudonymize("127.0.0.1:postgres", salt, prefix="peer")
         n_events.append(SecurityEventV2(
@@ -776,6 +785,7 @@ async def collect_gitea_observations(
 ) -> tuple[list[SecurityEventV2], dict[str, Any]]:
     """Collect read-only HTTP health, API latency, DB check & optional webhook relay status from Gitea."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
+    pseq = state.next_poll_seq()
     events: list[SecurityEventV2] = []
     snap: dict[str, Any] = {
         "target": asset, "reachable": False, "api_latency_ms": None,
@@ -798,7 +808,7 @@ async def collect_gitea_observations(
 
             if r_h.status_code != 200 and not db_ok and db_checks:
                 # Gitea explicitly reports DB ping failure -> attribute degradation to DB dependency
-                ev_db = _stable_id("gt-db-fail", ts.isoformat(), r_h.status_code)
+                ev_db = _stable_id("gt-db-fail", pseq, ts.isoformat(), r_h.status_code)
                 if state.remember(ev_db):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=source, event_id=ev_db,
@@ -807,7 +817,7 @@ async def collect_gitea_observations(
                         latency_ms=round(lat_ms, 2), error_rate=1.0,
                     ))
             app_degraded = (r_h.status_code >= 500 and (db_ok or not db_checks)) or lat_ms > 2000.0 or status_str == "fail"
-            ev_app = _stable_id("gt-api", ts.isoformat(), r_h.status_code, round(lat_ms, 1), db_ok)
+            ev_app = _stable_id("gt-api", pseq, ts.isoformat(), r_h.status_code, round(lat_ms, 1), db_ok)
             if state.remember(ev_app):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_app,
@@ -827,7 +837,7 @@ async def collect_gitea_observations(
             lat_ms = (time.perf_counter() - t0) * 1000.0
             state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
             snap["error"] = type(exc).__name__
-            ev_down = _stable_id("gt-down", ts.isoformat(), type(exc).__name__)
+            ev_down = _stable_id("gt-down", pseq, ts.isoformat(), type(exc).__name__)
             if state.remember(ev_down):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_down,
@@ -843,7 +853,7 @@ async def collect_gitea_observations(
                 w_ms = (time.perf_counter() - w0) * 1000.0
                 w_ok = rw.status_code < 500
                 snap["webhook_healthy"] = w_ok
-                ev_w = _stable_id("gt-wh", ts.isoformat(), rw.status_code, round(w_ms, 1))
+                ev_w = _stable_id("gt-wh", pseq, ts.isoformat(), rw.status_code, round(w_ms, 1))
                 if state.remember(ev_w):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=source, event_id=ev_w,
@@ -855,7 +865,7 @@ async def collect_gitea_observations(
             except Exception as exc:  # noqa: BLE001
                 w_ms = (time.perf_counter() - w0) * 1000.0
                 snap["webhook_healthy"] = False
-                ev_w = _stable_id("gt-wh-down", ts.isoformat(), type(exc).__name__)
+                ev_w = _stable_id("gt-wh-down", pseq, ts.isoformat(), type(exc).__name__)
                 if state.remember(ev_w):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=source, event_id=ev_w,
@@ -881,6 +891,7 @@ async def collect_grafana_observations(
 ) -> tuple[list[SecurityEventV2], dict[str, Any]]:
     """Collect read-only Grafana /api/health, dashboard query latency & datasource health."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
+    pseq = state.next_poll_seq()
     events: list[SecurityEventV2] = []
     snap: dict[str, Any] = {
         "target": asset, "reachable": False, "api_latency_ms": None,
@@ -901,7 +912,7 @@ async def collect_grafana_observations(
             state.last_success_by_source[source] = ts.isoformat()
 
             if db_st != "ok":
-                ev_db = _stable_id("gf-db", ts.isoformat(), db_st)
+                ev_db = _stable_id("gf-db", pseq, ts.isoformat(), db_st)
                 if state.remember(ev_db):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=source, event_id=ev_db,
@@ -909,7 +920,7 @@ async def collect_grafana_observations(
                         action="degradation", outcome="failure",
                         latency_ms=round(lat_ms, 2), error_rate=1.0,
                     ))
-            ev_app = _stable_id("gf-api", ts.isoformat(), rh.status_code, db_st, round(lat_ms, 1))
+            ev_app = _stable_id("gf-api", pseq, ts.isoformat(), rh.status_code, db_st, round(lat_ms, 1))
             app_bad = rh.status_code >= 500 or lat_ms > 2000.0
             if state.remember(ev_app):
                 events.append(SecurityEventV2(
@@ -927,7 +938,7 @@ async def collect_grafana_observations(
                     d_body = rd.json() if rd.headers.get("content-type", "").startswith("application/json") else {}
                     d_ok = rd.status_code == 200 and str(d_body.get("status", "")).upper() == "OK"
                     snap["datasources"][ds_asset] = {"ok": d_ok, "status_code": rd.status_code, "latency_ms": round(d_ms, 2)}
-                    ev_d = _stable_id("gf-ds", ds_asset, ts.isoformat(), d_ok, rd.status_code)
+                    ev_d = _stable_id("gf-ds", ds_asset, pseq, ts.isoformat(), d_ok, rd.status_code)
                     if state.remember(ev_d):
                         events.append(SecurityEventV2(
                             version=2, tenant=tenant, source=source, event_id=ev_d,
@@ -939,7 +950,7 @@ async def collect_grafana_observations(
                 except Exception as exc:  # noqa: BLE001
                     d_ms = (time.perf_counter() - d0) * 1000.0
                     snap["datasources"][ds_asset] = {"ok": False, "error": type(exc).__name__}
-                    ev_d = _stable_id("gf-ds-err", ds_asset, ts.isoformat(), type(exc).__name__)
+                    ev_d = _stable_id("gf-ds-err", ds_asset, pseq, ts.isoformat(), type(exc).__name__)
                     if state.remember(ev_d):
                         events.append(SecurityEventV2(
                             version=2, tenant=tenant, source=source, event_id=ev_d,
@@ -951,7 +962,7 @@ async def collect_grafana_observations(
             lat_ms = (time.perf_counter() - t0) * 1000.0
             state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
             snap["error"] = type(exc).__name__
-            ev_down = _stable_id("gf-down", ts.isoformat(), type(exc).__name__)
+            ev_down = _stable_id("gf-down", pseq, ts.isoformat(), type(exc).__name__)
             if state.remember(ev_down):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_down,
@@ -977,6 +988,7 @@ async def collect_keycloak_observations(
 ) -> tuple[list[SecurityEventV2], dict[str, Any]]:
     """Collect read-only Keycloak management /health/ready, OIDC discovery & JWKS health."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
+    pseq = state.next_poll_seq()
     events: list[SecurityEventV2] = []
     snap: dict[str, Any] = {
         "target": asset, "reachable": False, "ready": False,
@@ -999,7 +1011,7 @@ async def collect_keycloak_observations(
             state.consecutive_failures[source] = 0
             state.last_success_by_source[source] = ts.isoformat()
             if db_failed:
-                ev_db = _stable_id("kc-db-down", ts.isoformat())
+                ev_db = _stable_id("kc-db-down", pseq, ts.isoformat())
                 if state.remember(ev_db):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=source, event_id=ev_db,
@@ -1017,7 +1029,7 @@ async def collect_keycloak_observations(
                 if r_jwks.status_code == 200:
                     snap["jwks_keys"] = len((r_jwks.json() or {}).get("keys") or [])
             app_bad = (not ready and not db_failed) or (not oidc_ok and not db_failed) or o_ms > 2000.0
-            ev_app = _stable_id("kc-api", ts.isoformat(), ready, oidc_ok, round(o_ms, 1))
+            ev_app = _stable_id("kc-api", pseq, ts.isoformat(), ready, oidc_ok, round(o_ms, 1))
             if state.remember(ev_app):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_app,
@@ -1030,7 +1042,7 @@ async def collect_keycloak_observations(
             lat_ms = (time.perf_counter() - t0) * 1000.0
             state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
             snap["error"] = type(exc).__name__
-            ev_down = _stable_id("kc-down", ts.isoformat(), type(exc).__name__)
+            ev_down = _stable_id("kc-down", pseq, ts.isoformat(), type(exc).__name__)
             if state.remember(ev_down):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_down,
@@ -1054,6 +1066,7 @@ async def collect_opensearch_observations(
 ) -> tuple[list[SecurityEventV2], dict[str, Any]]:
     """Collect read-only OpenSearch /_cluster/health and /_nodes/stats/jvm,fs,indices."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
+    pseq = state.next_poll_seq()
     events: list[SecurityEventV2] = []
     snap: dict[str, Any] = {
         "target": asset, "reachable": False, "cluster_status": None,
@@ -1087,7 +1100,7 @@ async def collect_opensearch_observations(
                     break
             node_bad = st == "red" or rh.status_code >= 500 or lat_ms > 2500.0
             jvm_sat = (snap["jvm_heap_pct"] or 0.0) >= 92.0
-            ev_nd = _stable_id("os-node", ts.isoformat(), st, round(lat_ms, 1), jvm_sat)
+            ev_nd = _stable_id("os-node", pseq, ts.isoformat(), st, round(lat_ms, 1), jvm_sat)
             if state.remember(ev_nd):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_nd,
@@ -1099,7 +1112,7 @@ async def collect_opensearch_observations(
                     memory_ratio=_bounded_ratio((snap["jvm_heap_pct"] or 0.0) / 100.0),
                 ))
             fs_bad = (snap["fs_used_ratio"] or 0.0) >= 0.92
-            ev_fs = _stable_id("os-fs", ts.isoformat(), fs_bad, snap["fs_used_ratio"])
+            ev_fs = _stable_id("os-fs", pseq, ts.isoformat(), fs_bad, snap["fs_used_ratio"])
             if state.remember(ev_fs):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_fs,
@@ -1112,7 +1125,7 @@ async def collect_opensearch_observations(
             lat_ms = (time.perf_counter() - t0) * 1000.0
             state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
             snap["error"] = type(exc).__name__
-            ev_down = _stable_id("os-down", ts.isoformat(), type(exc).__name__)
+            ev_down = _stable_id("os-down", pseq, ts.isoformat(), type(exc).__name__)
             if state.remember(ev_down):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_down,
@@ -1137,6 +1150,7 @@ async def collect_dapr_observations(
 ) -> tuple[list[SecurityEventV2], dict[str, Any]]:
     """Collect read-only Dapr sidecar /v1.0/healthz, service-invocation traces & state-store health."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
+    pseq = state.next_poll_seq()
     tr_src = trace_source or source
     events: list[SecurityEventV2] = []
     snap: dict[str, Any] = {"sidecars": {}, "invoke_probe": None, "state_probe": None}
@@ -1150,7 +1164,7 @@ async def collect_dapr_observations(
                 ok = r.status_code in (200, 204)
                 any_ok = any_ok or ok
                 snap["sidecars"][asset] = {"reachable": True, "ok": ok, "latency_ms": round(lat_ms, 2)}
-                ev = _stable_id("dapr-hz", asset, ts.isoformat(), ok, round(lat_ms, 1))
+                ev = _stable_id("dapr-hz", asset, pseq, ts.isoformat(), ok, round(lat_ms, 1))
                 if state.remember(ev):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=source, event_id=ev,
@@ -1162,7 +1176,7 @@ async def collect_dapr_observations(
             except Exception as exc:  # noqa: BLE001
                 lat_ms = (time.perf_counter() - t0) * 1000.0
                 snap["sidecars"][asset] = {"reachable": False, "ok": False, "error": type(exc).__name__}
-                ev = _stable_id("dapr-down", asset, ts.isoformat(), type(exc).__name__)
+                ev = _stable_id("dapr-down", asset, pseq, ts.isoformat(), type(exc).__name__)
                 if state.remember(ev):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=source, event_id=ev,
@@ -1178,7 +1192,7 @@ async def collect_dapr_observations(
                 i_ms = (time.perf_counter() - t0) * 1000.0
                 ok = ri.status_code == 200
                 snap["invoke_probe"] = {"ok": ok, "status_code": ri.status_code, "latency_ms": round(i_ms, 2)}
-                ev_t = _stable_id("dapr-tr", caller_asset, callee_asset, ts.isoformat(), ok, round(i_ms, 1))
+                ev_t = _stable_id("dapr-tr", caller_asset, callee_asset, pseq, ts.isoformat(), ok, round(i_ms, 1))
                 if state.remember(ev_t):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=tr_src, event_id=ev_t,
@@ -1189,7 +1203,7 @@ async def collect_dapr_observations(
             except Exception as exc:  # noqa: BLE001
                 i_ms = (time.perf_counter() - t0) * 1000.0
                 snap["invoke_probe"] = {"ok": False, "error": type(exc).__name__}
-                ev_t = _stable_id("dapr-tr-err", caller_asset, callee_asset, ts.isoformat(), type(exc).__name__)
+                ev_t = _stable_id("dapr-tr-err", caller_asset, callee_asset, pseq, ts.isoformat(), type(exc).__name__)
                 if state.remember(ev_t):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=tr_src, event_id=ev_t,
@@ -1205,7 +1219,7 @@ async def collect_dapr_observations(
                 s_ms = (time.perf_counter() - t0) * 1000.0
                 ok = rs.status_code in (200, 204)
                 snap["state_probe"] = {"ok": ok, "status_code": rs.status_code, "latency_ms": round(s_ms, 2)}
-                ev_s = _stable_id("dapr-st", store_asset, ts.isoformat(), ok, rs.status_code)
+                ev_s = _stable_id("dapr-st", store_asset, pseq, ts.isoformat(), ok, rs.status_code)
                 if state.remember(ev_s):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=source, event_id=ev_s,
@@ -1217,7 +1231,7 @@ async def collect_dapr_observations(
             except Exception as exc:  # noqa: BLE001
                 s_ms = (time.perf_counter() - t0) * 1000.0
                 snap["state_probe"] = {"ok": False, "error": type(exc).__name__}
-                ev_s = _stable_id("dapr-st-err", store_asset, ts.isoformat(), type(exc).__name__)
+                ev_s = _stable_id("dapr-st-err", store_asset, pseq, ts.isoformat(), type(exc).__name__)
                 if state.remember(ev_s):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=source, event_id=ev_s,
