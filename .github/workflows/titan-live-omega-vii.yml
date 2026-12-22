@@ -1,0 +1,149 @@
+name: TITAN OMEGA VII live cross-repository qualification
+
+on:
+  workflow_dispatch:
+    inputs:
+      application:
+        description: "Target application to qualify (gitea, grafana, keycloak, opensearch, dapr)"
+        required: true
+        default: "gitea"
+        type: choice
+        options:
+          - gitea
+          - grafana
+          - keycloak
+          - opensearch
+          - dapr
+      run_phase:
+        description: "Evaluation phase label (initial_baseline, corrected_regression, fresh_unseen)"
+        required: true
+        default: "initial_baseline"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: titan-omega-vii-${{ inputs.application || 'gitea' }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qualify-gitea:
+    if: ${{ inputs.application == 'gitea' }}
+    name: "App 1/5: Live Gitea v28.5.0 + Native PG16 (30 scenarios)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v6.0.2
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.2.0
+        with:
+          python-version: "3.12"
+
+      - name: Install native PostgreSQL 16 and OpsBlaze Python environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-16 postgresql-client-16 git
+          python3 -m venv .opsblaze-venv
+          .opsblaze-venv/bin/pip install --upgrade pip
+          .opsblaze-venv/bin/pip install -e ".[dev,ml,observability]"
+
+      - name: Download and verify pinned Gitea v28.5.0 Linux binary (SHA-256 verified, zero Docker)
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts .gitea-bin
+          URL="https://github.com/go-gitea/gitea/releases/download/v28.5.0/gitea-28.5.0-linux-amd64"
+          curl -fsSL --retry 3 --retry-delay 3 "${URL}" -o .gitea-bin/gitea
+          echo "0f42727ad4b1ead8183b4dc73e6c5163a8c95ecb4317e766e6548cd81dc2c78b  .gitea-bin/gitea" | sha256sum -c -
+          chmod +x .gitea-bin/gitea
+          .gitea-bin/gitea --version | tee ci-artifacts/gitea-28.5.0-manifest.txt
+
+      - name: Boot native PostgreSQL 16 clusters and execute 30-scenario live Gitea qualification
+        run: |
+          set -euo pipefail
+          PG_BIN="/usr/lib/postgresql/16/bin"
+          WORKDIR="$(mktemp -d)"
+          GITEA_PG_DATA="${WORKDIR}/gitea-pg"
+          OBS_PG_DATA="${WORKDIR}/opsblaze-pg"
+          GITEA_WORK="${WORKDIR}/gitea-work"
+          GITEA_PG_PORT="55435"
+          OBS_PG_PORT="55436"
+          mkdir -p "${GITEA_WORK}/custom/conf" "${GITEA_WORK}/data/repositories"
+
+          "${PG_BIN}/initdb" -D "${GITEA_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${GITEA_PG_DATA}" -l "${WORKDIR}/gitea_pg.log" -o "-h 127.0.0.1 -p ${GITEA_PG_PORT} -k ${GITEA_PG_DATA}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${GITEA_PG_PORT}" -U lab gitea_meta
+
+          "${PG_BIN}/initdb" -D "${OBS_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${OBS_PG_DATA}" -l "${WORKDIR}/obs_pg.log" -o "-h 127.0.0.1 -p ${OBS_PG_PORT} -k ${OBS_PG_DATA}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${OBS_PG_PORT}" -U lab opsblaze_gitea
+
+          cleanup() {
+            "${PG_BIN}/pg_ctl" -D "${GITEA_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+            "${PG_BIN}/pg_ctl" -D "${OBS_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          GITEA_SECRET_KEY="$(.gitea-bin/gitea generate secret SECRET_KEY)"
+          GITEA_INTERNAL_TOKEN="$(.gitea-bin/gitea generate secret INTERNAL_TOKEN)"
+          cat > "${GITEA_WORK}/custom/conf/app.ini" <<EOF
+          APP_NAME = OpsBlaze Disposable Gitea
+          RUN_MODE = prod
+
+          [server]
+          PROTOCOL = http
+          HTTP_ADDR = 127.0.0.1
+          HTTP_PORT = 13000
+          DOMAIN = 127.0.0.1
+          ROOT_URL = http://127.0.0.1:13000/
+          DISABLE_SSH = true
+          LFS_START_SERVER = false
+
+          [database]
+          DB_TYPE = postgres
+          HOST = 127.0.0.1:${GITEA_PG_PORT}
+          NAME = gitea_meta
+          USER = lab
+          PASSWD =
+          SSL_MODE = disable
+
+          [repository]
+          ROOT = ${GITEA_WORK}/data/repositories
+
+          [security]
+          INSTALL_LOCK = true
+          SECRET_KEY = ${GITEA_SECRET_KEY}
+          INTERNAL_TOKEN = ${GITEA_INTERNAL_TOKEN}
+
+          [service]
+          DISABLE_REGISTRATION = true
+
+          [log]
+          MODE = console
+          LEVEL = Info
+          EOF
+
+          export GITEA_BIN="${PWD}/.gitea-bin/gitea"
+          export GITEA_WORK_DIR="${GITEA_WORK}"
+          export GITEA_APP_INI="${GITEA_WORK}/custom/conf/app.ini"
+          export GITEA_URL="http://127.0.0.1:13000"
+          export GITEA_PG_DSN="postgresql://lab@127.0.0.1:${GITEA_PG_PORT}/gitea_meta"
+          export GITEA_PG_DATA="${GITEA_PG_DATA}"
+          export GITEA_PG_PORT="${GITEA_PG_PORT}"
+          export PG_BIN="${PG_BIN}"
+          export OPSBLAZE_PG_HOST="127.0.0.1"
+          export OPSBLAZE_PG_PORT="${OBS_PG_PORT}"
+          export OPSBLAZE_PG_DB="opsblaze_gitea"
+          export TITAN_RUN_PHASE="${{ inputs.run_phase || 'initial_baseline' }}"
+          export TITAN_OUT_JSON="${PWD}/ci-artifacts/TITAN_LIVE_GITEA_QUALIFICATION.json"
+
+          .opsblaze-venv/bin/python scripts/qualify_live_gitea.py
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: titan-live-gitea-qualification
+          path: ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
