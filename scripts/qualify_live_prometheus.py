@@ -396,10 +396,11 @@ async def run_prometheus_qualification() -> dict[str, Any]:
             state.last_success_by_source.pop("prom-net", None)
 
         state.save(state_file)
-        win_end = _align_window_end(datetime.now(UTC))
-        evs_out, cur = await read_events_from_checkpoint(reader, tenant, "prom-live-stream", until=win_end, limit=2000)
+        read_until = _align_window_end(datetime.now(UTC))
+        evs_out, cur = await read_events_from_checkpoint(reader, tenant, "prom-live-stream", until=read_until, limit=2000)
         if cur is not None:
             await commit_checkpoint(reader, tenant, "prom-live-stream", cur)
+        win_end = _align_window_end(max(e.observed for e in evs_out)) if evs_out else read_until
         analysis = analyze(evs_out, tenant, win_end, graph={"edges": PROMETHEUS_EDGES, "expected_pin": g_pin})
         freshness = collector_freshness_report(state, expected_sources, now=datetime.now(UTC), stale_after_seconds=60)
         return {

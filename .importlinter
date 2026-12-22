@@ -46,6 +46,7 @@ type = forbidden
 source_modules =
     backend.workflows.incident
     backend.workflows.monitoring
+    backend.workflows.agentic_defense
 forbidden_modules =
     backend.api
     backend.routers

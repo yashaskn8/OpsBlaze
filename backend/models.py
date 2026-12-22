@@ -1181,3 +1181,82 @@ class MonitoringRun(Base):
     source_id: Mapped[str] = mapped_column(String(64), nullable=False)
     config_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     snapshot_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class AgenticInvestigation(Base):
+    """Durable idempotent record of a bounded multi-agent defensive investigation."""
+
+    __tablename__ = "agentic_investigation"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "idempotency_key", name="uq_agentic_inv_idem"),
+        Index("ix_agentic_inv_tenant_created", "tenant_id", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    status: Mapped[str] = mapped_column(String(24), nullable=False)
+    max_steps: Mapped[int] = mapped_column(Integer, nullable=False)
+    steps_used: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    max_delegation_depth: Mapped[int] = mapped_column(Integer, nullable=False)
+    deadline_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    audit_head_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    result_payload: Mapped[dict | None] = mapped_column(JSON)
+    effect_authorized: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    promotion_eligible: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AgenticMemoryRecord(Base):
+    """Durable tenant-isolated, provenance-verified agentic defensive memory."""
+
+    __tablename__ = "agentic_memory_record"
+    __table_args__ = (
+        Index("ix_agentic_mem_tenant_key", "tenant_id", "memory_key", "created_at"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    memory_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    source_agent: Mapped[str] = mapped_column(String(64), nullable=False)
+    provenance_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    verified: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    value_payload: Mapped[dict] = mapped_column(JSON, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AgenticAuditEntry(Base):
+    """Persistent SHA-256 hash-chained audit entry for agentic decisions and tool calls."""
+
+    __tablename__ = "agentic_audit_entry"
+    __table_args__ = (
+        UniqueConstraint("investigation_id", "seq", name="uq_agentic_audit_seq"),
+        Index("ix_agentic_audit_tenant_inv", "tenant_id", "investigation_id", "seq"),
+    )
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    investigation_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True), ForeignKey("agentic_investigation.id"), nullable=False,
+    )
+    seq: Mapped[int] = mapped_column(Integer, nullable=False)
+    agent_role: Mapped[str] = mapped_column(String(64), nullable=False)
+    action: Mapped[str] = mapped_column(String(64), nullable=False)
+    status: Mapped[str] = mapped_column(String(48), nullable=False)
+    detail_payload: Mapped[dict] = mapped_column(JSON, nullable=False)
+    prev_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    entry_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AgenticSuspensionControl(Base):
+    """Persistent emergency kill-switch / suspension state (global or per-tenant)."""
+
+    __tablename__ = "agentic_suspension_control"
+
+    scope_key: Mapped[str] = mapped_column(String(96), primary_key=True)
+    suspended: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    reason: Mapped[str] = mapped_column(String(256), nullable=False)
+    updated_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

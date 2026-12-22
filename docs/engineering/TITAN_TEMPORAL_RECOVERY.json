@@ -1,0 +1,24 @@
+{
+  "schema_version": "titan-temporal-recovery/v2",
+  "alembic_head_verified": "0064_durable_agentic_defense",
+  "temporal_server_mode": "local_go_dev_server_start_local",
+  "temporal_server_version": "1.32.3",
+  "activity_failure_include_heartbeat_supported": true,
+  "activity_heartbeat_survived_failure_and_retry": true,
+  "activity_attempts_to_recover": 2,
+  "backup_seconds": 0.249,
+  "backup_bytes": 110660,
+  "backup_sha256": "a530a6d32f7afc5fe8ff3b43679abd123363906374d751bd0b8b6f952f474de6",
+  "measured_rto_seconds": 1.132,
+  "measured_rpo_records_lost": 0,
+  "audit_entries_verified_after_restore": 12,
+  "audit_chain_valid_after_restore": true,
+  "durable_memory_preserved": true,
+  "suspension_control_preserved": true,
+  "idempotent_resume_after_restore": true,
+  "temporal_history_replay_verified": true,
+  "all_invariants_passed": true,
+  "limitations": [
+    "Disposable two-cluster local native PG16 + native Go Temporal dev server replay rehearsal; multi-host HA across >=2 independent hosts remains G3 BLOCKED."
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "titan-security-intelligence-qualification/v1",
+  "strict_evidence_separation": "Operational Apache Airflow and Prometheus results are NOT included in cybersecurity accuracy metrics.",
+  "recorded_public_benchmarks_reference": {
+    "loghub_bgl_macro_f1": null,
+    "nab_real_macro_f1": null
+  },
+  "modern_2026_defensive_suite_120_cases": {
+    "provenance": "frozen_synthetic_multi_source_defensive_ioa_suite_v1",
+    "total_cases": 120,
+    "tp": 75,
+    "fp": 0,
+    "tn": 45,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_positive_rate": 0.0,
+    "operational_failure_false_cyberattack_count": 0,
+    "unsupported_confirmed_compromises": 0,
+    "asi01_injection_quarantine_rate": 1.0,
+    "recommendations_evidence_cited_and_non_authorizing": "120/120",
+    "per_family_accuracy": {
+      "abnormal_data_exfiltration": 1.0,
+      "ai_assisted_east_west_lateral_movement": 1.0,
+      "credential_compromise_privilege_abuse": 1.0,
+      "healthy_control": 1.0,
+      "monitoring_impairment_and_unknown": 1.0,
+      "operational_failure_only": 1.0,
+      "ransomware_behavioral_ioa": 1.0,
+      "short_swarm_ddos_and_dns_amp": 1.0
+    }
+  },
+  "fresh_unexposed_forecast_streams": {
+    "streams_evaluated": 10,
+    "mean_h1_coverage_90": 0.9167,
+    "min_h1_coverage_90": 0.875,
+    "worst_fresh_stream": {
+      "stream": "fresh_stream_03",
+      "selected_method": "seasonal_trend",
+      "h1_coverage_90": 0.875,
+      "h1_width_ratio": 0.7337,
+      "h1_winkler_imp": 0.083
+    },
+    "mean_h1_width_ratio_vs_persistence": 0.8034,
+    "mean_h1_winkler_improvement": 0.1791
+  },
+  "effect_authorized": false,
+  "promotion_eligible": false
+}

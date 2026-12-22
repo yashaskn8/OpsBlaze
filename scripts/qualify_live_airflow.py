@@ -644,11 +644,14 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
                 all_receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source=src, events=[ev], private_key=src_keys[src], metrics=ingest_metrics))
 
         state.save(state_file)
-        # Monotonic seq-based checkpoint reader ensures ZERO skipped events even within the same second!
-        window_end = _align_window_end(datetime.now(UTC))
-        evs, cur = await read_events_from_checkpoint(reader, tenant, "af-live-stream", until=window_end, limit=2000)
+        # Monotonic seq-based checkpoint reader ensures ZERO skipped events even within the same second.
+        # Align analysis window_end to the latest observed event timestamp so crossing a 5-minute UTC
+        # wall-clock boundary between ingest and analysis never strands events in the prior bucket!
+        read_until = _align_window_end(datetime.now(UTC))
+        evs, cur = await read_events_from_checkpoint(reader, tenant, "af-live-stream", until=read_until, limit=2000)
         if cur is not None:
             await commit_checkpoint(reader, tenant, "af-live-stream", cur)
+        window_end = _align_window_end(max(e.observed for e in evs)) if evs else read_until
         analysis = analyze(evs, tenant, window_end, graph={"edges": AIRFLOW_EDGES, "expected_pin": g_pin})
         freshness = collector_freshness_report(state, expected_sources, now=datetime.now(UTC), stale_after_seconds=60)
         proc_ms = round((time.perf_counter() - c0) * 1000.0, 2)
@@ -879,12 +882,15 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
 
         mandatory_13_passed = (core_passed == len(core_rows))
         exp_pass_rate = round(exp_passed / max(1, len(exp_rows)), 4) if exp_rows else 1.0
-        qualification_passed = bool(mandatory_13_passed and false_cyber == 0 and exp_pass_rate >= 0.90)
+        # Frozen regression suite requires 100% pass (101/101) and zero false cyberattacks
+        frozen_regression_passed = (total_passed == len(scenario_results))
+        qualification_passed = bool(mandatory_13_passed and frozen_regression_passed and false_cyber == 0)
 
         return {
-            "schema_version": "titan-live-airflow-qualification/v2",
+            "schema_version": "titan-live-airflow-qualification/v3",
             "harness_completed": True,
             "mandatory_13_passed": mandatory_13_passed,
+            "frozen_regression_passed": frozen_regression_passed,
             "qualification_passed": qualification_passed,
             "promotion_eligible": False,
             "effect_authorized": False,
