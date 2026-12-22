@@ -281,3 +281,24 @@ def test_five_minute_boundary_event_alignment_preserves_disjoint_multi_incident(
     assert verdict["passed"] is True
     assert verdict["distinct_incidents"] == 2
 
+
+def test_host_and_network_collector_updates_both_metric_and_net_freshness() -> None:
+    """Regression for OMEGA7-Gitea F01: distinct metric_source and net_source must both report FRESH."""
+    now = datetime(2026, 12, 22, 11, 0, 0, tzinfo=UTC)
+    state = CollectorState()
+    m_ev, n_ev, _ = collect_host_and_network_observations(
+        tenant="t-fresh",
+        metric_source="app-host",
+        net_source="app-net",
+        state=state,
+        metric_asset="app-server",
+        net_asset="app-server",
+        peer_asset="app-postgres",
+        now=now,
+    )
+    assert len(m_ev) == 1
+    assert len(n_ev) == 1
+    fresh = collector_freshness_report(state, ["app-host", "app-net"], now=now)
+    assert fresh["all_fresh"] is True
+    assert fresh["missing_or_stale_sources"] == []
+

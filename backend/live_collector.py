@@ -651,6 +651,7 @@ def collect_host_and_network_observations(
             bytes_sent=0,
             protocol="tcp",
         ))
+    state.last_success_by_source[metric_source] = ts.isoformat()
     state.last_success_by_source[net_source] = ts.isoformat()
     return m_events, n_events, {"proc": proc, "tcp": tcp}
 
@@ -1129,12 +1130,14 @@ async def collect_dapr_observations(
     state_probe: tuple[str, str, str, str] | None = None,
     tenant: str,
     source: str,
+    trace_source: str | None = None,
     state: CollectorState,
     timeout_s: float = 3.5,
     now: datetime | None = None,
 ) -> tuple[list[SecurityEventV2], dict[str, Any]]:
     """Collect read-only Dapr sidecar /v1.0/healthz, service-invocation traces & state-store health."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
+    tr_src = trace_source or source
     events: list[SecurityEventV2] = []
     snap: dict[str, Any] = {"sidecars": {}, "invoke_probe": None, "state_probe": None}
     any_ok = False
@@ -1178,7 +1181,7 @@ async def collect_dapr_observations(
                 ev_t = _stable_id("dapr-tr", caller_asset, callee_asset, ts.isoformat(), ok, round(i_ms, 1))
                 if state.remember(ev_t):
                     events.append(SecurityEventV2(
-                        version=2, tenant=tenant, source=source, event_id=ev_t,
+                        version=2, tenant=tenant, source=tr_src, event_id=ev_t,
                         asset=caller_asset, peer=callee_asset, kind="trace", observed=ts,
                         action="span", outcome="success" if ok else "failure",
                         latency_ms=round(i_ms, 2),
@@ -1189,10 +1192,11 @@ async def collect_dapr_observations(
                 ev_t = _stable_id("dapr-tr-err", caller_asset, callee_asset, ts.isoformat(), type(exc).__name__)
                 if state.remember(ev_t):
                     events.append(SecurityEventV2(
-                        version=2, tenant=tenant, source=source, event_id=ev_t,
+                        version=2, tenant=tenant, source=tr_src, event_id=ev_t,
                         asset=caller_asset, peer=callee_asset, kind="trace", observed=ts,
                         action="span", outcome="failure", latency_ms=round(i_ms, 2),
                     ))
+            state.last_success_by_source[tr_src] = ts.isoformat()
         if state_probe:
             sidecar_url, store_name, key_name, store_asset = state_probe
             t0 = time.perf_counter()
