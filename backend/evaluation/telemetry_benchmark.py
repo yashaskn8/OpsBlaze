@@ -1,5 +1,6 @@
 """Causal anomaly baseline and offline service-ranking benchmark (no effects)."""
 
+from collections import deque
 import math
 from itertools import pairwise
 from statistics import median
@@ -14,9 +15,40 @@ class MetricScoreOverflow(ValueError):
 
 def finite(value):
     try:
-        return type(value) in (int, float) and math.isfinite(value)
+        t = type(value)
+        return (t is float or t is int) and math.isfinite(value)
     except OverflowError:
         return False
+
+
+def _all_finite_numbers(values: list) -> bool:
+    """Fast C-accelerated finite-numeric list check rejecting bool/str/None/NaN/Inf."""
+    try:
+        for v in values:
+            t = type(v)
+            if t is not float and t is not int:
+                return False
+        return all(map(math.isfinite, values))
+    except (TypeError, OverflowError):
+        return False
+
+
+def _sliding_window_min(values: list[float], k: int) -> list[tuple[int, float]]:
+    """O(N) monotonic-deque sliding-window minimum with zero slice allocations."""
+    n = len(values)
+    if k <= 1:
+        return [(i, values[i]) for i in range(n)]
+    dq: deque[int] = deque()
+    out: list[tuple[int, float]] = []
+    for i, v in enumerate(values):
+        while dq and values[dq[-1]] >= v:
+            dq.pop()
+        dq.append(i)
+        if dq[0] <= i - k:
+            dq.popleft()
+        if i >= k - 1:
+            out.append((i - k + 1, values[dq[0]]))
+    return out
 
 
 def causal_scores(values, *, window=60, floor=1e-6):
@@ -231,7 +263,7 @@ def sustained_shift_indicator_score(
     if (not isinstance(pre, list) or not isinstance(post, list)
             or len(pre) < 3 or len(post) < 1
             or len(pre) + len(post) > MAX_SAMPLES
-            or any(not finite(v) for v in pre) or any(not finite(v) for v in post)):
+            or not _all_finite_numbers(pre) or not _all_finite_numbers(post)):
         raise ValueError("invalid pre/post indicator series")
     if (type(persistence) is not int or persistence < 1
             or not finite(threshold) or threshold <= 0
@@ -261,7 +293,7 @@ def sustained_shift_indicator_score(
     )
     scale = max(iqr, mad, relative_floor * base_mag, floor)
     deltas = [v - center for v in post]
-    if not all(finite(x) for x in (center, scale, base_mag, *deltas)):
+    if not (math.isfinite(center) and math.isfinite(scale) and math.isfinite(base_mag) and all(map(math.isfinite, deltas))):
         raise MetricScoreOverflow("nonfinite sustained-shift intermediates")
 
     if post_offsets is not None and (
@@ -275,8 +307,9 @@ def sustained_shift_indicator_score(
             persistence=persistence, threshold=threshold, scale=scale, base_mag=base_mag,
             early_weight=early_weight, early_horizon=early_horizon,
         )
-    devs = [abs(v) / scale for v in deltas]
-    if any(not finite(v) for v in devs):
+    inv_scale = 1.0 / scale
+    devs = [abs(v) * inv_scale for v in deltas]
+    if not all(map(math.isfinite, devs)):
         raise MetricScoreOverflow("nonfinite sustained-shift deviations")
     if post_offsets is not None:
         k = persistence
@@ -286,7 +319,7 @@ def sustained_shift_indicator_score(
             return (0.0, post_offsets[-1] + 1)
     else:
         k = min(persistence, len(devs))
-        roll = [(i, min(devs[i:i + k])) for i in range(len(devs) - k + 1)]
+        roll = _sliding_window_min(devs, k)
     sustained = max(v for _, v in roll)
     if persistence_mask:
         indices = {stamp: i for i, stamp in enumerate(post_offsets)}

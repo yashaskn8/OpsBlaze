@@ -788,7 +788,8 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
     async def _restart_scheduler_and_drain() -> None:
         _start_scheduler()
         await _wait_for_airflow_health(airflow_url, auth, require_scheduler=True, timeout_s=60.0)
-        # Advance log offset cleanly past planned-restart tail
+        # Allow restarted DagFileProcessorManager startup flush to settle before advancing offset
+        await asyncio.sleep(2.0)
         collect_log_file_observations(log_files, tenant=tenant, source="af-logs", state=state)
 
     scenario_results: list[dict[str, Any]] = []

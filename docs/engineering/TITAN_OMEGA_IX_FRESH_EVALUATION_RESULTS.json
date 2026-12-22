@@ -1,0 +1,1093 @@
+{
+  "schema_version": "titan-omega-ix-fresh-evaluation-results/v1",
+  "generated_at": "2026-12-22T15:23:23.849776+00:00",
+  "frozen_candidate_commit": "78fe38f8d4a2fb1b0896330152c65440deef4102",
+  "manifest_path": "docs\\engineering\\TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json",
+  "manifest_sha256": "d568415e69b5dbf96a857c0f41c099fe3e497df4d77961be37019afac0eb78c6",
+  "evidence_tier": "TIER_4_NEWLY_FROZEN_PUBLIC_ENTERPRISE_EVALUATION",
+  "zero_tuning_verified": true,
+  "elapsed_s": 1614.8,
+  "provenance": {
+    "Bank/2021_03_04": {
+      "record_csv_sha256": "eea788a8c6d07d5d9567067d1e740fe71f3221d8357f0e12e1c643c42cbd15f7",
+      "cases_extracted": 16,
+      "telemetry_sha256": {
+        "metric_container.csv": "5029de2cf5290101434059bbe06a31cd39c2b407d0125a46846000f3f72e791d",
+        "log_service.csv": "66e45f613e8a515eb7c6b4d6a1fdc59ed729c999ec190eef8bf842dffcd02e4d",
+        "trace_span.csv": "b0babcbd67be0e68b7970151733cfa4d9e1ae60668e15a0f32281362a2a8f545"
+      }
+    },
+    "Bank/2021_03_06": {
+      "record_csv_sha256": "eea788a8c6d07d5d9567067d1e740fe71f3221d8357f0e12e1c643c42cbd15f7",
+      "cases_extracted": 11,
+      "telemetry_sha256": {
+        "metric_container.csv": "02990d27fa4680e9116ff3086e180beff919254031b7214c6c37d965eba55e41",
+        "log_service.csv": "d0e6f8b7595cf35f5581ffad647dff953bceaa8e7e1b2bb7b3b412b181d0888f",
+        "trace_span.csv": "eb5b405a47b425b4629abab6f1a2bd4b296c01d6d4c487d45e5344ea755120bb"
+      }
+    },
+    "Telecom/2020_04_11": {
+      "record_csv_sha256": "a98aa504db6604d6008dc815d3a30babb96caedc199bffcaf70b6677da2f65e2",
+      "cases_extracted": 6,
+      "telemetry_sha256": {
+        "metric_container.csv": "b7764731a86364cdd2d16f63fb14bc0e48571f0079b6df424171cb13de371249",
+        "metric_middleware.csv": "cc30f8a6a20b984dbb190e64ddeb6a8fc8559ff13f6ff1b06eab01ac221d48a8",
+        "metric_node.csv": "cccab03a25d59345e16d27d66d63debf8d227194f3ff46dcd82a2188eaa40893",
+        "metric_service.csv": "a8af8349c6419e98333f586d4584e20a330544ed11136670eecdf6167f4a8d2b",
+        "trace_span.csv": "4a75e1ac9430d7b19b14f77dd985bef9e3252c46b59c8b2afa5dae9bcda788dd"
+      }
+    },
+    "Telecom/2020_05_22": {
+      "record_csv_sha256": "a98aa504db6604d6008dc815d3a30babb96caedc199bffcaf70b6677da2f65e2",
+      "cases_extracted": 4,
+      "telemetry_sha256": {
+        "metric_container.csv": "bf67700166da651a89ada2d33b8cea5191c36d494e34e81d9c6a36fffae383f8",
+        "metric_middleware.csv": "2b6e9d17896d863320134a0da2e0779ec12f285465598184493bb6b5287b3b16",
+        "metric_node.csv": "0d5ddced052c1414f6d20b34f5639aed84d94dcc816ece19c9d4014e8416399b",
+        "metric_service.csv": "c494d91320de75c5a6a526aa3cd4c878a285279f133721f102762f5b0969cf3b",
+        "trace_span.csv": "573c1ea84043355702ed7b992d08e47a4f34dd6cdf9b505bacccf2e7bd40e6f1"
+      }
+    },
+    "Telecom/2020_05_23": {
+      "record_csv_sha256": "a98aa504db6604d6008dc815d3a30babb96caedc199bffcaf70b6677da2f65e2",
+      "cases_extracted": 6,
+      "telemetry_sha256": {
+        "metric_container.csv": "2b6aa2f29bc545820640945f8843dbd53d89c01f0691db0427580d24aa89f74e",
+        "metric_middleware.csv": "bf0ebbeca499922067b3da3fc222dc3ebcb3cf31bd189c8e93cfcc5bf3f92b2e",
+        "metric_node.csv": "9fd796c099f19eb1948c9b99456afd2209a98ede80feeba6685d7517f3954e15",
+        "metric_service.csv": "7775ed2c5b3dcec49e050f17820eb1d944a77e4ceec741e4bcb2a7c07725fc0a",
+        "trace_span.csv": "eb2ad376183da9e22676df562530c6da736c2a3580d4007455c95cd9c2c10994"
+      }
+    }
+  },
+  "results_by_algorithm": {
+    "opsblaze_metrics_only_incumbent": {
+      "cases": 43,
+      "oracle_independent_candidate_recall": 1.0,
+      "top1_hits": 7,
+      "top1": 0.1628,
+      "top3_hits": 22,
+      "top3": 0.5116,
+      "top5": 0.6977,
+      "mrr": 0.3732,
+      "by_system": {
+        "Bank": {
+          "cases": 27,
+          "top1_hits": 5,
+          "top1": 0.1852,
+          "top3": 0.7037,
+          "mrr": 0.4571
+        },
+        "Telecom": {
+          "cases": 16,
+          "top1_hits": 2,
+          "top1": 0.125,
+          "top3": 0.1875,
+          "mrr": 0.2316
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "cases": 8,
+          "top1_hits": 1,
+          "top1": 0.125,
+          "top3": 0.125,
+          "mrr": 0.2236
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "cases": 4,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.75,
+          "mrr": 0.3333
+        },
+        "db close": {
+          "cases": 2,
+          "top1_hits": 1,
+          "top1": 0.5,
+          "top3": 0.5,
+          "mrr": 0.5357
+        },
+        "db connection limit": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.5,
+          "mrr": 0.2917
+        },
+        "high CPU usage": {
+          "cases": 5,
+          "top1_hits": 1,
+          "top1": 0.2,
+          "top3": 1.0,
+          "mrr": 0.5
+        },
+        "high JVM CPU load": {
+          "cases": 3,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.4444
+        },
+        "high disk I/O read usage": {
+          "cases": 2,
+          "top1_hits": 1,
+          "top1": 0.5,
+          "top3": 1.0,
+          "mrr": 0.75
+        },
+        "high disk space usage": {
+          "cases": 1,
+          "top1_hits": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0
+        },
+        "high memory usage": {
+          "cases": 6,
+          "top1_hits": 2,
+          "top1": 0.3333,
+          "top3": 0.6667,
+          "mrr": 0.5306
+        },
+        "network delay": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.0777
+        },
+        "network latency": {
+          "cases": 5,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.1986
+        },
+        "network loss": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.0533
+        },
+        "network packet loss": {
+          "cases": 1,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.5
+        }
+      },
+      "worst_fault_family": {
+        "name": "JVM Out of Memory (OOM) Heap",
+        "cases": 4,
+        "top1_hits": 0,
+        "top1": 0.0,
+        "top3": 0.75,
+        "mrr": 0.3333
+      }
+    },
+    "opsblaze_causal_v2_frozen_candidate": {
+      "cases": 43,
+      "oracle_independent_candidate_recall": 1.0,
+      "top1_hits": 9,
+      "top1": 0.2093,
+      "top3_hits": 22,
+      "top3": 0.5116,
+      "top5": 0.7674,
+      "mrr": 0.4176,
+      "by_system": {
+        "Bank": {
+          "cases": 27,
+          "top1_hits": 7,
+          "top1": 0.2593,
+          "top3": 0.7037,
+          "mrr": 0.5179
+        },
+        "Telecom": {
+          "cases": 16,
+          "top1_hits": 2,
+          "top1": 0.125,
+          "top3": 0.1875,
+          "mrr": 0.2485
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "cases": 8,
+          "top1_hits": 1,
+          "top1": 0.125,
+          "top3": 0.125,
+          "mrr": 0.2492
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "cases": 4,
+          "top1_hits": 1,
+          "top1": 0.25,
+          "top3": 0.75,
+          "mrr": 0.5083
+        },
+        "db close": {
+          "cases": 2,
+          "top1_hits": 1,
+          "top1": 0.5,
+          "top3": 0.5,
+          "mrr": 0.5385
+        },
+        "db connection limit": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.5,
+          "mrr": 0.2917
+        },
+        "high CPU usage": {
+          "cases": 5,
+          "top1_hits": 1,
+          "top1": 0.2,
+          "top3": 1.0,
+          "mrr": 0.5
+        },
+        "high JVM CPU load": {
+          "cases": 3,
+          "top1_hits": 1,
+          "top1": 0.3333,
+          "top3": 1.0,
+          "mrr": 0.6667
+        },
+        "high disk I/O read usage": {
+          "cases": 2,
+          "top1_hits": 1,
+          "top1": 0.5,
+          "top3": 1.0,
+          "mrr": 0.75
+        },
+        "high disk space usage": {
+          "cases": 1,
+          "top1_hits": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0
+        },
+        "high memory usage": {
+          "cases": 6,
+          "top1_hits": 2,
+          "top1": 0.3333,
+          "top3": 0.6667,
+          "mrr": 0.5583
+        },
+        "network delay": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.0871
+        },
+        "network latency": {
+          "cases": 5,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.22
+        },
+        "network loss": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.0738
+        },
+        "network packet loss": {
+          "cases": 1,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.5
+        }
+      },
+      "worst_fault_family": {
+        "name": "db connection limit",
+        "cases": 2,
+        "top1_hits": 0,
+        "top1": 0.0,
+        "top3": 0.5,
+        "mrr": 0.2917
+      },
+      "improvements_over_incumbent": 2,
+      "regressions_against_incumbent": 0
+    },
+    "baro_repro": {
+      "cases": 43,
+      "oracle_independent_candidate_recall": 1.0,
+      "top1_hits": 7,
+      "top1": 0.1628,
+      "top3_hits": 16,
+      "top3": 0.3721,
+      "top5": 0.6279,
+      "mrr": 0.3309,
+      "by_system": {
+        "Bank": {
+          "cases": 27,
+          "top1_hits": 4,
+          "top1": 0.1481,
+          "top3": 0.4815,
+          "mrr": 0.3797
+        },
+        "Telecom": {
+          "cases": 16,
+          "top1_hits": 3,
+          "top1": 0.1875,
+          "top3": 0.1875,
+          "mrr": 0.2486
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "cases": 8,
+          "top1_hits": 2,
+          "top1": 0.25,
+          "top3": 0.25,
+          "mrr": 0.2923
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "cases": 4,
+          "top1_hits": 1,
+          "top1": 0.25,
+          "top3": 0.5,
+          "mrr": 0.4458
+        },
+        "db close": {
+          "cases": 2,
+          "top1_hits": 1,
+          "top1": 0.5,
+          "top3": 0.5,
+          "mrr": 0.5263
+        },
+        "db connection limit": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.1705
+        },
+        "high CPU usage": {
+          "cases": 5,
+          "top1_hits": 1,
+          "top1": 0.2,
+          "top3": 0.6,
+          "mrr": 0.4083
+        },
+        "high JVM CPU load": {
+          "cases": 3,
+          "top1_hits": 1,
+          "top1": 0.3333,
+          "top3": 1.0,
+          "mrr": 0.6667
+        },
+        "high disk I/O read usage": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.2083
+        },
+        "high disk space usage": {
+          "cases": 1,
+          "top1_hits": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0
+        },
+        "high memory usage": {
+          "cases": 6,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.5,
+          "mrr": 0.275
+        },
+        "network delay": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.0656
+        },
+        "network latency": {
+          "cases": 5,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.2056
+        },
+        "network loss": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.0573
+        },
+        "network packet loss": {
+          "cases": 1,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.3333
+        }
+      },
+      "worst_fault_family": {
+        "name": "db connection limit",
+        "cases": 2,
+        "top1_hits": 0,
+        "top1": 0.0,
+        "top3": 0.0,
+        "mrr": 0.1705
+      }
+    },
+    "torai_repro": {
+      "cases": 43,
+      "oracle_independent_candidate_recall": 1.0,
+      "top1_hits": 8,
+      "top1": 0.186,
+      "top3_hits": 13,
+      "top3": 0.3023,
+      "top5": 0.6279,
+      "mrr": 0.3381,
+      "by_system": {
+        "Bank": {
+          "cases": 27,
+          "top1_hits": 4,
+          "top1": 0.1481,
+          "top3": 0.3333,
+          "mrr": 0.3498
+        },
+        "Telecom": {
+          "cases": 16,
+          "top1_hits": 4,
+          "top1": 0.25,
+          "top3": 0.25,
+          "mrr": 0.3184
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "cases": 8,
+          "top1_hits": 4,
+          "top1": 0.5,
+          "top3": 0.5,
+          "mrr": 0.5303
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "cases": 4,
+          "top1_hits": 1,
+          "top1": 0.25,
+          "top3": 0.25,
+          "mrr": 0.425
+        },
+        "db close": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.145
+        },
+        "db connection limit": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.1583
+        },
+        "high CPU usage": {
+          "cases": 5,
+          "top1_hits": 1,
+          "top1": 0.2,
+          "top3": 0.4,
+          "mrr": 0.3917
+        },
+        "high JVM CPU load": {
+          "cases": 3,
+          "top1_hits": 1,
+          "top1": 0.3333,
+          "top3": 1.0,
+          "mrr": 0.6111
+        },
+        "high disk I/O read usage": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.1458
+        },
+        "high disk space usage": {
+          "cases": 1,
+          "top1_hits": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "mrr": 1.0
+        },
+        "high memory usage": {
+          "cases": 6,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.1667,
+          "mrr": 0.2333
+        },
+        "network delay": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.0656
+        },
+        "network latency": {
+          "cases": 5,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.1856
+        },
+        "network loss": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "mrr": 0.0573
+        },
+        "network packet loss": {
+          "cases": 1,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 1.0,
+          "mrr": 0.3333
+        }
+      },
+      "worst_fault_family": {
+        "name": "db close",
+        "cases": 2,
+        "top1_hits": 0,
+        "top1": 0.0,
+        "top3": 0.0,
+        "mrr": 0.145
+      }
+    }
+  },
+  "per_case_candidate_details": [
+    {
+      "case_id": "openrca_bank_2021_03_04_000",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high memory usage",
+      "expected_root": "Mysql02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Redis01",
+      "rank": 2,
+      "confidence": 0.6082
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_001",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high memory usage",
+      "expected_root": "Redis02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Redis02",
+      "rank": 1,
+      "confidence": 0.7601
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_003",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "network latency",
+      "expected_root": "Tomcat02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Mysql02",
+      "rank": 5,
+      "confidence": 0.9786
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_045",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high JVM CPU load",
+      "expected_root": "MG02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "MG02",
+      "rank": 1,
+      "confidence": 0.664
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_046",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high JVM CPU load",
+      "expected_root": "MG02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Mysql02",
+      "rank": 2,
+      "confidence": 0.9741
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_047",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high JVM CPU load",
+      "expected_root": "IG01",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Mysql02",
+      "rank": 2,
+      "confidence": 0.9738
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_048",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "JVM Out of Memory (OOM) Heap",
+      "expected_root": "MG02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "MG02",
+      "rank": 1,
+      "confidence": 0.6508
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_049",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "JVM Out of Memory (OOM) Heap",
+      "expected_root": "MG02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Mysql02",
+      "rank": 2,
+      "confidence": 0.9761
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_050",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "JVM Out of Memory (OOM) Heap",
+      "expected_root": "MG01",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Redis01",
+      "rank": 5,
+      "confidence": 0.6731
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_051",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "JVM Out of Memory (OOM) Heap",
+      "expected_root": "IG01",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Mysql02",
+      "rank": 3,
+      "confidence": 0.6262
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_052",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high disk I/O read usage",
+      "expected_root": "Tomcat03",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Mysql02",
+      "rank": 2,
+      "confidence": 0.9805
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_068",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high CPU usage",
+      "expected_root": "Redis02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Redis02",
+      "rank": 1,
+      "confidence": 0.9634
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_069",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high CPU usage",
+      "expected_root": "Redis02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Mysql02",
+      "rank": 3,
+      "confidence": 0.6242
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_133",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high memory usage",
+      "expected_root": "MG01",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "IG02",
+      "rank": 4,
+      "confidence": 0.9891
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_134",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high memory usage",
+      "expected_root": "Mysql02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Mysql01",
+      "rank": 10,
+      "confidence": 0.5915
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_135",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high memory usage",
+      "expected_root": "Redis02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Redis02",
+      "rank": 1,
+      "confidence": 0.9734
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_002",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "high memory usage",
+      "expected_root": "Tomcat01",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Mysql02",
+      "rank": 2,
+      "confidence": 0.9776
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_004",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "network latency",
+      "expected_root": "Tomcat04",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "apache01",
+      "rank": 5,
+      "confidence": 0.9887
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_005",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "network latency",
+      "expected_root": "Tomcat03",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "IG01",
+      "rank": 5,
+      "confidence": 0.9892
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_006",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "network packet loss",
+      "expected_root": "apache02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Redis01",
+      "rank": 2,
+      "confidence": 0.9672
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_007",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "network latency",
+      "expected_root": "Tomcat01",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "apache01",
+      "rank": 4,
+      "confidence": 0.9894
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_008",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "network latency",
+      "expected_root": "MG01",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "apache01",
+      "rank": 4,
+      "confidence": 0.6182
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_053",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "high disk I/O read usage",
+      "expected_root": "MG01",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "MG01",
+      "rank": 1,
+      "confidence": 0.7908
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_054",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "high disk space usage",
+      "expected_root": "IG02",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "IG02",
+      "rank": 1,
+      "confidence": 0.6006
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_070",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "high CPU usage",
+      "expected_root": "Mysql01",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "IG02",
+      "rank": 3,
+      "confidence": 0.6239
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_071",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "high CPU usage",
+      "expected_root": "IG01",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Redis02",
+      "rank": 2,
+      "confidence": 0.9854
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_072",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "high CPU usage",
+      "expected_root": "Tomcat04",
+      "in_candidates": true,
+      "candidate_count": 18,
+      "predicted": "Mysql01",
+      "rank": 3,
+      "confidence": 0.7493
+    },
+    {
+      "case_id": "openrca_telecom_2020_04_11_000",
+      "system": "Telecom",
+      "date": "2020_04_11",
+      "fault": "CPU fault",
+      "expected_root": "docker_003",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "os_020",
+      "rank": 5,
+      "confidence": 0.6637
+    },
+    {
+      "case_id": "openrca_telecom_2020_04_11_001",
+      "system": "Telecom",
+      "date": "2020_04_11",
+      "fault": "CPU fault",
+      "expected_root": "docker_004",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "os_008",
+      "rank": 5,
+      "confidence": 0.6804
+    },
+    {
+      "case_id": "openrca_telecom_2020_04_11_002",
+      "system": "Telecom",
+      "date": "2020_04_11",
+      "fault": "db connection limit",
+      "expected_root": "db_007",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "os_019",
+      "rank": 4,
+      "confidence": 0.6503
+    },
+    {
+      "case_id": "openrca_telecom_2020_04_11_003",
+      "system": "Telecom",
+      "date": "2020_04_11",
+      "fault": "CPU fault",
+      "expected_root": "docker_002",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "os_017",
+      "rank": 7,
+      "confidence": 0.6763
+    },
+    {
+      "case_id": "openrca_telecom_2020_04_11_004",
+      "system": "Telecom",
+      "date": "2020_04_11",
+      "fault": "CPU fault",
+      "expected_root": "docker_008",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "docker_008",
+      "rank": 1,
+      "confidence": 0.8651
+    },
+    {
+      "case_id": "openrca_telecom_2020_04_11_005",
+      "system": "Telecom",
+      "date": "2020_04_11",
+      "fault": "db close",
+      "expected_root": "db_003",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "db_003",
+      "rank": 1,
+      "confidence": 0.9661
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_22_006",
+      "system": "Telecom",
+      "date": "2020_05_22",
+      "fault": "db close",
+      "expected_root": "db_003",
+      "in_candidates": true,
+      "candidate_count": 47,
+      "predicted": "os_020",
+      "rank": 13,
+      "confidence": 0.6643
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_22_007",
+      "system": "Telecom",
+      "date": "2020_05_22",
+      "fault": "CPU fault",
+      "expected_root": "docker_001",
+      "in_candidates": true,
+      "candidate_count": 47,
+      "predicted": "os_015",
+      "rank": 4,
+      "confidence": 0.636
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_22_008",
+      "system": "Telecom",
+      "date": "2020_05_22",
+      "fault": "network delay",
+      "expected_root": "os_018",
+      "in_candidates": true,
+      "candidate_count": 47,
+      "predicted": "os_022",
+      "rank": 32,
+      "confidence": 0.6797
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_22_009",
+      "system": "Telecom",
+      "date": "2020_05_22",
+      "fault": "CPU fault",
+      "expected_root": "docker_005",
+      "in_candidates": true,
+      "candidate_count": 47,
+      "predicted": "os_011",
+      "rank": 15,
+      "confidence": 0.6236
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_010",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "CPU fault",
+      "expected_root": "docker_004",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "os_019",
+      "rank": 16,
+      "confidence": 0.6663
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_011",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "db connection limit",
+      "expected_root": "db_003",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "os_015",
+      "rank": 3,
+      "confidence": 0.6619
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_012",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "network loss",
+      "expected_root": "os_021",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "os_002",
+      "rank": 10,
+      "confidence": 0.6504
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_013",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "network loss",
+      "expected_root": "os_009",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "os_013",
+      "rank": 21,
+      "confidence": 0.6552
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_014",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "network delay",
+      "expected_root": "os_021",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "os_012",
+      "rank": 7,
+      "confidence": 0.6444
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_015",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "CPU fault",
+      "expected_root": "docker_006",
+      "in_candidates": true,
+      "candidate_count": 55,
+      "predicted": "os_019",
+      "rank": 14,
+      "confidence": 0.6379
+    }
+  ]
+}
