@@ -32,7 +32,6 @@ from backend.agentic_defense_store import (
     verify_durable_audit_chain,
     write_durable_memory,
 )
-from backend.evaluation.ml_engine import train_and_evaluate_suite
 from backend.models import Base
 from backend.security_analytics import analyze
 from backend.security_forecasting import forecast_series
@@ -172,6 +171,8 @@ def test_g01_zero_external_ai_llm_egress_across_all_local_intelligence_paths(mon
     assert inv["independent_verification"]["all_recommendations_non_authorizing"] is True
 
     # Local ML engine training, calibration, safe JSON export & parity under egress block
+    from backend.evaluation.ml_engine import train_and_evaluate_suite
+
     rows = []
     idx = 0
     for split, groups, ts_base, count in (("train", ["g-a", "g-b"], 0, 80), ("validation", ["g-c"], 200, 40), ("test", ["g-d"], 400, 40)):
