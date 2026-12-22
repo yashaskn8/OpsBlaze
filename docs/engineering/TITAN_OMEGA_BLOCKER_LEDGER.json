@@ -1,12 +1,20 @@
 {
-  "schema_version": "titan-omega-blocker-ledger/v8",
-  "base_verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
-  "primary_ci_verified_run_id": 51052257614,
-  "live_airflow_verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
-  "live_airflow_ci_run_id": 51052257852,
-  "live_airflow_101_of_101_reference_run_id": 51052257852,
-  "live_prometheus_verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
-  "live_prometheus_ci_run_id": 51052257581,
+  "schema_version": "titan-omega-blocker-ledger/v9",
+  "base_verified_commit": "78fe38f8d4a2fb1b0896330152c65440deef4102",
+  "primary_ci_verified_run_id": 51088642785,
+  "live_airflow_verified_commit": "78fe38f8d4a2fb1b0896330152c65440deef4102",
+  "live_airflow_ci_run_id": 51088642867,
+  "live_airflow_101_of_101_reference_run_id": 51088642867,
+  "live_prometheus_verified_commit": "78fe38f8d4a2fb1b0896330152c65440deef4102",
+  "live_prometheus_ci_run_id": 51088749899,
+  "live_omega_ix_runtime_regression_runs": {
+    "frozen_revision": "78fe38f8d4a2fb1b0896330152c65440deef4102",
+    "primary_ci_run_id": 51088642785,
+    "five_app_regression_run_id": 51088740271,
+    "prometheus_regression_run_id": 51088749899,
+    "airflow_regression_run_id": 51088642867,
+    "airflow_repeat_flake_observed_and_fixed_run_id": 51088761173
+  },
   "live_omega_viii_frozen_regression_runs": {
     "frozen_revision": "31eaf5c31090090554263cb3c876cbea148825d1",
     "gitea": {"version": "v28.5.0", "commit": "31eaf5c", "ci_run_id": 51052258566, "passed": 30, "total": 30},
@@ -39,6 +47,18 @@
   "promotion_eligible": false,
   "effect_authorized": false,
   "evidence_artifacts": {
+    "omega_ix_final_report": "docs/engineering/TITAN_OMEGA_IX_FINAL_REPORT.md",
+    "omega_ix_failure_root_cause_matrix": "docs/engineering/TITAN_OMEGA_IX_FAILURE_ROOT_CAUSE_MATRIX.json",
+    "omega_ix_telemetry_information_loss_audit": "docs/engineering/TITAN_OMEGA_IX_TELEMETRY_INFORMATION_LOSS_AUDIT.json",
+    "omega_ix_research_baseline_comparison": "docs/engineering/TITAN_OMEGA_IX_RESEARCH_BASELINE_COMPARISON.json",
+    "omega_ix_causal_engine_experiments": "docs/engineering/TITAN_OMEGA_IX_CAUSAL_ENGINE_EXPERIMENTS.json",
+    "omega_ix_ablation_study": "docs/engineering/TITAN_OMEGA_IX_ABLATION_STUDY.json",
+    "omega_ix_negative_transfer_report": "docs/engineering/TITAN_OMEGA_IX_NEGATIVE_TRANSFER_REPORT.json",
+    "omega_ix_calibration_report": "docs/engineering/TITAN_OMEGA_IX_CALIBRATION_REPORT.json",
+    "omega_ix_fresh_evaluation_manifest": "docs/engineering/TITAN_OMEGA_IX_FRESH_EVALUATION_MANIFEST.json",
+    "omega_ix_fresh_evaluation_results": "docs/engineering/TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json",
+    "omega_ix_scale_qualification": "docs/engineering/TITAN_OMEGA_IX_SCALE_QUALIFICATION.json",
+    "omega_ix_plugin_ledger": "docs/engineering/TITAN_OMEGA_IX_PLUGIN_LEDGER.json",
     "omega_viii_final_report": "docs/engineering/TITAN_OMEGA_VIII_FINAL_REPORT.md",
     "omega_viii_frozen_regression_summary": "docs/engineering/TITAN_OMEGA_VIII_FROZEN_REGRESSION_SUMMARY.json",
     "omega_viii_fresh_manifest": "docs/engineering/TITAN_OMEGA_VIII_FRESH_MANIFEST.json",
@@ -230,15 +250,19 @@
       "plane": "P3",
       "capability": "Multi-modal, multi-hop topology-aware Root Cause Analysis",
       "classification": "PARTIAL_OPEN_GENERALIZATION_GAP",
-      "missing_behavior": "Live Top-1 RCA achieved 20/20 (100%) on Airflow and 6/6 (100%) on Prometheus, unexposed synthetic cross-mesh (n=120) achieved 1.0000, RCAEval dev/val improved (0.8939 / 0.8083), and held-out matched-coverage sel@80 improved +3.38pp (0.9054->0.9392); full-denominator heldout RE3-TT remains 1 case below metrics_only (0.8189 vs 0.8216), so metrics_only is strictly retained as full-coverage incumbent",
+      "missing_behavior": "OMEGA IX resolved the 0/30 RE3-TT application-fault bottleneck via enriched OTel v2 features, service-local template IDF, starvation-drop IDF, request-level self-time/leaf-error/op-novelty attribution, and Tarjan SCC DAG triangulation: exposed RE3-TT rose 0/30 -> 30/30 (100% Top-1/Top-3), historical 370-case RCAEval rose 0.8216 -> 0.8973 (+7.57pp, AURC 0.0757 -> 0.0232, Brier=0.0750, ECE=0.0491, 0/375 RE1 regressions, +60/-9 across all 735 cases), 30%-missing telemetry rose 0.7216 -> 0.8054, and 1,000-service graph scale verified in 1.53s / 2.52 MiB. On preregistered untouched Tier 4 enterprise OpenRCA (Bank+Telecom, n=43, zero tuning), frozen causal v2 beat all baselines (20.93% Top-1 / 51.16% Top-3 / 76.74% Top-5 / 0.4176 MRR vs incumbent 16.28% / 0.3732 MRR, Bank 25.93% Top-1 / 70.37% Top-3 / 0.5179 MRR), while honestly exposing coarse 60s enterprise network-fault correlation (0/9) as an open research frontier; candidate remains governed in shadow mode pending Tier 5 non-author sealed evaluation",
       "implementation": [
         "backend/security_rca.py",
+        "backend/evaluation/enriched_rca_features.py",
+        "backend/evaluation/causal_rca_engine.py",
+        "backend/evaluation/rca_research_baselines.py",
         "backend/evaluation/multimodal_rca.py",
-        "scripts/run_titan_rca_forecast_benchmarks.py"
+        "scripts/run_titan_omega_ix_experiments.py",
+        "scripts/run_titan_omega_ix_openrca_fresh.py"
       ],
-      "verification_method": "scripts/run_titan_rca_forecast_benchmarks.py + live Airflow & live Prometheus runs",
-      "evidence_reference": "docs/engineering/TITAN_RCA_AND_FORECAST_BENCHMARKS.json",
-      "remaining_dependency": "New independently sealed real-world large-mesh application-fault dataset (G4)"
+      "verification_method": "scripts/run_titan_omega_ix_experiments.py + scripts/run_titan_omega_ix_openrca_fresh.py + scripts/run_titan_omega_ix_scale_qualification.py + tests/test_omega_ix_causal_engine.py + 7-app live regression on 78fe38f",
+      "evidence_reference": "docs/engineering/TITAN_OMEGA_IX_FINAL_REPORT.md",
+      "remaining_dependency": "Coarse-bin enterprise multi-host network/DB correlation improvements and Tier 5 non-author sealed external custody (G4, G5)"
     },
     {
       "id": "P3-C11_C12",

@@ -70,7 +70,7 @@
       "events_acknowledged": 162,
       "events_checkpointed": 162,
       "checkpoint_committed_after_analysis": true,
-      "rss_peak_mib": null,
+      "rss_peak_mib": 94.88,
       "internal_analysis_latency_mean_ms": 15.421,
       "incident_to_alert_latency_mean_ms": 422.636,
       "baseline_comparison": {
@@ -91,22 +91,34 @@
       },
       "causal_forecasting": {
         "gitea_api_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 46,
           "selection_samples": 23,
           "causal_eval_samples": 23,
-          "empirical_coverage": null,
-          "backtest_mae": 3.858261
+          "empirical_coverage_90": 0.913,
+          "persistence_coverage_90": 0.913,
+          "backtest_mae": 3.858261,
+          "persistence_mae": 3.858261,
+          "winkler_score_90": 45.071478,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 19.819304
         },
         "gitea_pg_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 11,
           "selection_samples": 6,
           "causal_eval_samples": 5,
-          "empirical_coverage": null,
-          "backtest_mae": 0.292
+          "empirical_coverage_90": 0.8,
+          "persistence_coverage_90": 0.8,
+          "backtest_mae": 0.292,
+          "persistence_mae": 0.292,
+          "winkler_score_90": 2.296,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 1.256
         }
       },
       "failed_scenarios": [],
@@ -115,7 +127,9 @@
       "ci_run_id": 51052258566,
       "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
       "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
-      "artifact_path": "docs/engineering/TITAN_LIVE_GITEA_QUALIFICATION.json"
+      "artifact_path": "docs/engineering/TITAN_LIVE_GITEA_QUALIFICATION.json",
+      "rss_before_mib": 83.33,
+      "rss_unavailable_reason": null
     },
     "grafana": {
       "total_scenarios": 30,
@@ -140,7 +154,7 @@
       "events_acknowledged": 184,
       "events_checkpointed": 184,
       "checkpoint_committed_after_analysis": true,
-      "rss_peak_mib": null,
+      "rss_peak_mib": 93.81,
       "internal_analysis_latency_mean_ms": 11.191,
       "incident_to_alert_latency_mean_ms": 401.421,
       "baseline_comparison": {
@@ -161,22 +175,34 @@
       },
       "causal_forecasting": {
         "grafana_api_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 46,
           "selection_samples": 23,
           "causal_eval_samples": 23,
-          "empirical_coverage": null,
-          "backtest_mae": 1.385652
+          "empirical_coverage_90": 0.8696,
+          "persistence_coverage_90": 0.8696,
+          "backtest_mae": 1.385652,
+          "persistence_mae": 1.385652,
+          "winkler_score_90": 17.663478,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 13.133043
         },
         "grafana_pg_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 11,
           "selection_samples": 6,
           "causal_eval_samples": 5,
-          "empirical_coverage": null,
-          "backtest_mae": 0.44
+          "empirical_coverage_90": 1.0,
+          "persistence_coverage_90": 1.0,
+          "backtest_mae": 0.44,
+          "persistence_mae": 0.44,
+          "winkler_score_90": 1.5,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 1.5
         }
       },
       "failed_scenarios": [],
@@ -185,7 +211,9 @@
       "ci_run_id": 51052258566,
       "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
       "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
-      "artifact_path": "docs/engineering/TITAN_LIVE_GRAFANA_QUALIFICATION.json"
+      "artifact_path": "docs/engineering/TITAN_LIVE_GRAFANA_QUALIFICATION.json",
+      "rss_before_mib": 82.32,
+      "rss_unavailable_reason": null
     },
     "keycloak": {
       "total_scenarios": 30,
@@ -210,7 +238,7 @@
       "events_acknowledged": 162,
       "events_checkpointed": 162,
       "checkpoint_committed_after_analysis": true,
-      "rss_peak_mib": null,
+      "rss_peak_mib": 94.49,
       "internal_analysis_latency_mean_ms": 15.72,
       "incident_to_alert_latency_mean_ms": 965.237,
       "baseline_comparison": {
@@ -231,22 +259,34 @@
       },
       "causal_forecasting": {
         "keycloak_oidc_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 46,
           "selection_samples": 23,
           "causal_eval_samples": 23,
-          "empirical_coverage": null,
-          "backtest_mae": 0.77
+          "empirical_coverage_90": 0.913,
+          "persistence_coverage_90": 0.913,
+          "backtest_mae": 0.77,
+          "persistence_mae": 0.77,
+          "winkler_score_90": 5.455304,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 4.177043
         },
         "keycloak_pg_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 11,
           "selection_samples": 6,
           "causal_eval_samples": 5,
-          "empirical_coverage": null,
-          "backtest_mae": 0.756
+          "empirical_coverage_90": 0.8,
+          "persistence_coverage_90": 0.8,
+          "backtest_mae": 0.756,
+          "persistence_mae": 0.756,
+          "winkler_score_90": 12.88,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 3.28
         }
       },
       "failed_scenarios": [],
@@ -255,7 +295,9 @@
       "ci_run_id": 51052258566,
       "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
       "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
-      "artifact_path": "docs/engineering/TITAN_LIVE_KEYCLOAK_QUALIFICATION.json"
+      "artifact_path": "docs/engineering/TITAN_LIVE_KEYCLOAK_QUALIFICATION.json",
+      "rss_before_mib": 83.26,
+      "rss_unavailable_reason": null
     },
     "opensearch": {
       "total_scenarios": 30,
@@ -280,7 +322,7 @@
       "events_acknowledged": 157,
       "events_checkpointed": 157,
       "checkpoint_committed_after_analysis": true,
-      "rss_peak_mib": null,
+      "rss_peak_mib": 94.14,
       "internal_analysis_latency_mean_ms": 15.473,
       "incident_to_alert_latency_mean_ms": 782.541,
       "baseline_comparison": {
@@ -301,22 +343,34 @@
       },
       "causal_forecasting": {
         "opensearch_api_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 46,
           "selection_samples": 23,
           "causal_eval_samples": 23,
-          "empirical_coverage": null,
-          "backtest_mae": 3.216522
+          "empirical_coverage_90": 0.8696,
+          "persistence_coverage_90": 0.8696,
+          "backtest_mae": 3.216522,
+          "persistence_mae": 3.216522,
+          "winkler_score_90": 61.136696,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 33.641043
         },
         "opensearch_jvm_heap_pct": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 10,
           "selection_samples": 6,
           "causal_eval_samples": 4,
-          "empirical_coverage": null,
-          "backtest_mae": 0.0
+          "empirical_coverage_90": 1.0,
+          "persistence_coverage_90": 1.0,
+          "backtest_mae": 0.0,
+          "persistence_mae": 0.0,
+          "winkler_score_90": 54.0,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 54.0
         }
       },
       "failed_scenarios": [],
@@ -325,7 +379,9 @@
       "ci_run_id": 51052258566,
       "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
       "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
-      "artifact_path": "docs/engineering/TITAN_LIVE_OPENSEARCH_QUALIFICATION.json"
+      "artifact_path": "docs/engineering/TITAN_LIVE_OPENSEARCH_QUALIFICATION.json",
+      "rss_before_mib": 81.96,
+      "rss_unavailable_reason": null
     },
     "dapr": {
       "total_scenarios": 30,
@@ -350,7 +406,7 @@
       "events_acknowledged": 223,
       "events_checkpointed": 223,
       "checkpoint_committed_after_analysis": true,
-      "rss_peak_mib": null,
+      "rss_peak_mib": 93.74,
       "internal_analysis_latency_mean_ms": 11.626,
       "incident_to_alert_latency_mean_ms": 410.407,
       "baseline_comparison": {
@@ -371,22 +427,34 @@
       },
       "causal_forecasting": {
         "dapr_invoke_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 46,
           "selection_samples": 23,
           "causal_eval_samples": 23,
-          "empirical_coverage": null,
-          "backtest_mae": 0.126522
+          "empirical_coverage_90": 0.913,
+          "persistence_coverage_90": 0.913,
+          "backtest_mae": 0.126522,
+          "persistence_mae": 0.126522,
+          "winkler_score_90": 523.67913,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 523.470435
         },
         "dapr_pg_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 11,
           "selection_samples": 6,
           "causal_eval_samples": 5,
-          "empirical_coverage": null,
-          "backtest_mae": 0.224
+          "empirical_coverage_90": 0.8,
+          "persistence_coverage_90": 0.8,
+          "backtest_mae": 0.224,
+          "persistence_mae": 0.224,
+          "winkler_score_90": 1.776,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 1.496
         }
       },
       "failed_scenarios": [],
@@ -395,7 +463,9 @@
       "ci_run_id": 51052258566,
       "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
       "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
-      "artifact_path": "docs/engineering/TITAN_LIVE_DAPR_QUALIFICATION.json"
+      "artifact_path": "docs/engineering/TITAN_LIVE_DAPR_QUALIFICATION.json",
+      "rss_before_mib": 83.36,
+      "rss_unavailable_reason": null
     },
     "prometheus": {
       "total_scenarios": 20,
@@ -426,22 +496,34 @@
       "baseline_comparison": null,
       "causal_forecasting": {
         "prometheus_query_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 46,
           "selection_samples": 23,
           "causal_eval_samples": 23,
-          "empirical_coverage": null,
-          "backtest_mae": 5.238261
+          "empirical_coverage_90": 0.9565,
+          "persistence_coverage_90": 0.9565,
+          "backtest_mae": 5.238261,
+          "persistence_mae": 5.238261,
+          "winkler_score_90": 53.68087,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 42.350435
         },
         "prometheus_tsdb_head_series": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 35,
           "selection_samples": 17,
           "causal_eval_samples": 18,
-          "empirical_coverage": null,
-          "backtest_mae": 17.833333
+          "empirical_coverage_90": 0.9444,
+          "persistence_coverage_90": 0.9444,
+          "backtest_mae": 17.833333,
+          "persistence_mae": 17.833333,
+          "winkler_score_90": 120.888889,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 109.777778
         }
       },
       "failed_scenarios": [],
@@ -450,7 +532,8 @@
       "ci_run_id": 51052257581,
       "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
       "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
-      "artifact_path": "docs/engineering/TITAN_LIVE_PROMETHEUS_QUALIFICATION.json"
+      "artifact_path": "docs/engineering/TITAN_LIVE_PROMETHEUS_QUALIFICATION.json",
+      "rss_unavailable_reason": "process_rss_not_instrumented_in_legacy_harness_runner"
     },
     "airflow": {
       "total_scenarios": 101,
@@ -482,31 +565,49 @@
       "baseline_comparison": null,
       "causal_forecasting": {
         "airflow_api_latency_ms": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 46,
           "selection_samples": 23,
           "causal_eval_samples": 23,
-          "empirical_coverage": null,
-          "backtest_mae": 1.51
+          "empirical_coverage_90": 0.913,
+          "persistence_coverage_90": 0.913,
+          "backtest_mae": 1.51,
+          "persistence_mae": 1.51,
+          "winkler_score_90": 7.397391,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 6.962609
         },
         "airflow_queue_depth": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 46,
           "selection_samples": 23,
           "causal_eval_samples": 23,
-          "empirical_coverage": null,
-          "backtest_mae": 0.0
+          "empirical_coverage_90": 1.0,
+          "persistence_coverage_90": 1.0,
+          "backtest_mae": 0.0,
+          "persistence_mae": 0.0,
+          "winkler_score_90": 0.0,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 0.0
         },
         "airflow_task_duration_s": {
-          "selected_model": null,
+          "selected_method": "persistence",
           "causal_evaluation": true,
           "backtest_origins_total": 46,
           "selection_samples": 23,
           "causal_eval_samples": 23,
-          "empirical_coverage": null,
-          "backtest_mae": 1.307783
+          "empirical_coverage_90": 0.913,
+          "persistence_coverage_90": 0.913,
+          "backtest_mae": 1.307783,
+          "persistence_mae": 1.307783,
+          "winkler_score_90": 6.647826,
+          "winkler_improvement_vs_persistence": 0.0,
+          "width_ratio_vs_persistence": 1.0,
+          "mean_backtest_width_90": 5.627826
         }
       },
       "failed_scenarios": [],
@@ -515,7 +616,8 @@
       "ci_run_id": 51052257852,
       "verified_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
       "intelligence_engine_frozen_commit": "31eaf5c31090090554263cb3c876cbea148825d1",
-      "artifact_path": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json"
+      "artifact_path": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
+      "rss_unavailable_reason": "process_rss_not_instrumented_in_legacy_harness_runner"
     }
   },
   "pooled_totals": {

@@ -12,7 +12,6 @@ import time
 from collections import Counter, defaultdict
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from statistics import median
 
 import asyncpg
 
@@ -28,6 +27,14 @@ HISTORY = 48
 FEATURES = ("records", "failures", "denials", "peers", "connections", "bytes_sent",
             "latency_ms", "loss_ratio", "severity")
 FLOORS = (1, 1, 1, 1, 1, 1024, 1, .01, 1)
+_FLOOR_BY_FIELD = dict(zip(FEATURES, FLOORS, strict=True))
+
+
+def _fast_median(vals: list[float]) -> float:
+    n = len(vals)
+    s = sorted(vals)
+    m = n >> 1
+    return s[m] if (n & 1) else 0.5 * (s[m - 1] + s[m])
 
 _SECURITY_SIGNALS = frozenset({
     "endpoint_alert",
@@ -94,21 +101,24 @@ def novelty(history, current):
     """Robust marginal deviations and three-nearest-neighbor joint distance."""
     fields = [k for k in FEATURES if k in current and all(k in row for row in history)]
     scales, deviations, drift = {}, {}, []
+    col_values: dict[str, list[float]] = {}
     for field in fields:
         values = [row[field] for row in history]
-        center = median(values)
-        scale = max(FLOORS[FEATURES.index(field)], 1.4826 * median(abs(x - center) for x in values))
+        col_values[field] = values
+        center = _fast_median(values)
+        scale = max(_FLOOR_BY_FIELD[field], 1.4826 * _fast_median([abs(x - center) for x in values]))
         scales[field] = scale
         deviations[field] = (current[field] - center) / scale
-        if abs(median(values[-8:]) - median(values[:-8])) >= 3 * scale:
+        if abs(_fast_median(values[-8:]) - _fast_median(values[:-8])) >= 3 * scale:
             drift.append(field)
-    distances = sorted(math.sqrt(sum(((row[k] - current[k]) / scales[k]) ** 2 for k in fields))
+    inv_scales = {k: 1.0 / scales[k] for k in fields}
+    distances = sorted(math.sqrt(sum(((row[k] - current[k]) * inv_scales[k]) ** 2 for k in fields))
                        for row in history)
     return {"deviation": deviations, "neighbor_distance": distances[2], "drift": drift,
-            "forecast": {k: forecast([row[k] for row in history] + [current[k]]) for k in fields},
+            "forecast": {k: forecast(col_values[k] + [current[k]]) for k in fields},
             "validated_forecast": {
                 k: forecast_series(
-                    [row[k] for row in history] + [current[k]],
+                    col_values[k] + [current[k]],
                     horizons=(1, 3, 6),
                     upper_bound=1.0 if k == "loss_ratio" else (10.0 if k == "severity" else (3600000.0 if k == "latency_ms" else None)),
                 )

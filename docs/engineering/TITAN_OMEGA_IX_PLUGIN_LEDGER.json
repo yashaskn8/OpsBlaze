@@ -1,0 +1,93 @@
+{
+  "schema_version": "titan-omega-ix-plugin-ledger/v1",
+  "campaign": "OPSBLAZE TITAN OMEGA IX — Large-Mesh Causal Intelligence Breakthrough",
+  "execution_mode": "single_primary_agent_no_subagents_no_dot",
+  "starting_verified_checkpoint": "ee824aa836ad8341cbc4ee1483eae7cf5bbf8988",
+  "frozen_omega_ix_candidate_commit": "78fe38f8d4a2fb1b0896330152c65440deef4102",
+  "plugins": {
+    "superpowers": {
+      "status": "ACTIVE_USED",
+      "skills_applied": [
+        "using-superpowers",
+        "systematic-debugging",
+        "test-driven-development",
+        "executing-plans",
+        "verification-before-completion"
+      ],
+      "subagents_used": false,
+      "evidence": [
+        "Systematic root-cause forensic audit of all 30 RE3-TT cases exposed 5 compounding defects: (1) mesh-wide starvation-drop misattribution (+8.5 full weight on 6.3 starved services/case), (2) v1 preprocessing loss discarding Drain templates/cross-service df, (3) 100% null trace statusCode with discarded per-operation novelty/self-time, (4) global zero-suppression under storms, and (5) weak caller-to-callee remote-error triangulation.",
+        "Iterative ablation & negative-transfer closure: Experiment H/J caught RE1 fast-path leakage and over-eager graph-independent override; corrected to 0/375 RE1 regressions and +60/-9 (6.67:1 win-loss ratio) across all 735 cases.",
+        "Added 7 focused TDD regression tests in tests/test_omega_ix_causal_engine.py covering Drain normalization, starvation-drop IDF, cross-service template IDF, OTel self-time & leaf-error localization, common-callee triangulation, Tarjan SCC cycle condensation, and runtime security_rca competing hypotheses."
+      ]
+    },
+    "codegraph": {
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "codegraph_explore (MCP)",
+        "codegraph status",
+        "codegraph sync",
+        "codegraph cycles"
+      ],
+      "verified_metrics": {
+        "indexed_files": 567,
+        "nodes": 10343,
+        "edges": 29573,
+        "circular_imports": 0
+      }
+    },
+    "context7": {
+      "status": "ACTIVE_USED",
+      "tools_invoked": [
+        "resolve-library-id",
+        "query-docs"
+      ],
+      "libraries_queried": [
+        "/scikit-learn/scikit-learn (IsotonicRegression out_of_bounds='clip', CalibratedClassifierCV Platt sigmoid scaling, brier_score_loss)",
+        "/scipy/scipy (scipy.stats rank correlation and hypothesis tests)"
+      ],
+      "privacy_compliance": "Zero credentials, private telemetry, or proprietary code sent to Context7."
+    },
+    "rtk": {
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "rtk git status",
+        "rtk git diff",
+        "rtk git log",
+        "rtk pytest",
+        "rtk ruff check",
+        "rtk gain"
+      ],
+      "measured_global_savings": {
+        "total_commands": 1929,
+        "input_tokens": "697.6K",
+        "output_tokens": "531.7K",
+        "estimated_tokens_saved": "167.0K",
+        "estimated_savings_pct": 23.9,
+        "note": "Estimated terminal-output token savings reported by rtk gain; full uncompressed outputs preserved for all authoritative benchmarks, profiles, and CI results."
+      }
+    },
+    "ponytail": {
+      "status": "ACTIVE_USED",
+      "principles_applied": [
+        "Pure Python standard library implementation for enriched_rca_features.py and causal_rca_engine.py (zero new production dependencies, zero numpy/sklearn/networkx required in core runtime, 12/12 no-numpy test collection verified).",
+        "Pruned over-broad graph-independent override when verified topology exists after ablation F vs H demonstrated cleaner generalization with blind-spot-only activation."
+      ]
+    },
+    "serena": {
+      "status": "ACTIVE_AVAILABLE",
+      "note": "Registered symbol-aware MCP server available; local .serena/ cache kept strictly untracked and excluded from commits."
+    },
+    "sonarqube": {
+      "status": "UNAVAILABLE_NO_DOCKER_CONSTRAINT",
+      "plugin_installed": true,
+      "plugin_version": "2.7.0",
+      "cli_installed": false,
+      "java_installed": false,
+      "analysis_executed": false,
+      "honest_limitation": "Neither sonar nor sonar-scanner CLI nor local Java runtime is installed, and SonarQube MCP requires Docker/Podman/Nerdctl which is prohibited by repository constraints (No Docker). No SonarQube scan is claimed. Independent static and architectural verification remained enforced via Ruff (--select F), Bandit (-ll -ii), CodeQL (Python + JS/TS), lint-imports (6/6), dependency-cruiser (0 violations), scripts/check_secrets.py, scripts/check_migrations.py, CodeGraph (0 cycles), and 11/11 primary GitHub Actions CI."
+    }
+  },
+  "promotion_eligible": false,
+  "effect_authorized": false
+}

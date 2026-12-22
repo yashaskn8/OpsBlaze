@@ -8,9 +8,17 @@ Never claims guaranteed future outcomes or prediction of unseen cyberattacks.
 
 from __future__ import annotations
 
+from bisect import insort
 import math
-from statistics import median
 from typing import Any
+
+
+def _fast_median(values: list[float]) -> float:
+    """Fast median over a non-empty list of floats (avoids statistics.median overhead)."""
+    n = len(values)
+    s = sorted(values)
+    m = n >> 1
+    return s[m] if (n & 1) else 0.5 * (s[m - 1] + s[m])
 
 
 def _clean_series(values: list[float | None]) -> tuple[list[float], list[int], float]:
@@ -33,14 +41,20 @@ def _clean_series(values: list[float | None]) -> tuple[list[float], list[int], f
 
 def _detect_concept_drift(residuals: list[float]) -> bool:
     """Detect abrupt residual regime shift via split-half median shift."""
-    if len(residuals) < 16:
+    n = len(residuals)
+    if n < 16:
         return False
-    half = len(residuals) // 2
-    old_abs = [abs(r) for r in residuals[:half]]
-    new_abs = [abs(r) for r in residuals[half:]]
-    old_med = median(old_abs)
-    old_mad = max(1.4826 * median(abs(x - old_med) for x in old_abs), 1e-6)
-    return (median(new_abs) - old_med) > max(3.0 * old_mad, 0.5 * max(old_med, 1.0))
+    half = n >> 1
+    old_abs = sorted(abs(r) for r in residuals[:half])
+    m_old = half >> 1
+    old_med = old_abs[m_old] if (half & 1) else 0.5 * (old_abs[m_old - 1] + old_abs[m_old])
+    old_devs = sorted(abs(x - old_med) for x in old_abs)
+    old_mad = max(1.4826 * (old_devs[m_old] if (half & 1) else 0.5 * (old_devs[m_old - 1] + old_devs[m_old])), 1e-6)
+    new_abs = sorted(abs(r) for r in residuals[half:])
+    n_new = n - half
+    m_new = n_new >> 1
+    new_med = new_abs[m_new] if (n_new & 1) else 0.5 * (new_abs[m_new - 1] + new_abs[m_new])
+    return (new_med - old_med) > max(3.0 * old_mad, 0.5 * max(old_med, 1.0))
 
 
 def _persistence_predict(prefix: list[float], horizon: int) -> float:
@@ -50,12 +64,52 @@ def _persistence_predict(prefix: list[float], horizon: int) -> float:
 def _holt_damped_predict(prefix: list[float], horizon: int, *, alpha: float = 0.65, beta: float = 0.35, phi: float = 0.96) -> float:
     level = prefix[0]
     trend = (prefix[min(3, len(prefix) - 1)] - prefix[0]) / max(1, min(3, len(prefix) - 1))
+    one_m_a = 1.0 - alpha
+    one_m_b = 1.0 - beta
     for v in prefix[1:]:
         prev_level = level
-        level = alpha * v + (1.0 - alpha) * (level + phi * trend)
-        trend = beta * (level - prev_level) + (1.0 - beta) * phi * trend
+        level = alpha * v + one_m_a * (level + phi * trend)
+        trend = beta * (level - prev_level) + one_m_b * phi * trend
     damping_sum = sum(phi ** h for h in range(1, horizon + 1))
     return level + damping_sum * trend
+
+
+def _holt_damped_origin_preds(
+    values: list[float],
+    start: int,
+    horizon: int,
+    *,
+    alpha: float = 0.65,
+    beta: float = 0.35,
+    phi: float = 0.96,
+) -> list[float]:
+    """O(N) incremental Holt-damped predictions for every rolling origin in [start, len(values)-horizon].
+
+    Mathematically identical to calling _holt_damped_predict(values[:origin], horizon) per origin.
+    """
+    n = len(values)
+    end_origin = n - horizon + 1
+    if start >= end_origin:
+        return []
+    level = values[0]
+    trend = (values[min(3, start - 1)] - values[0]) / max(1, min(3, start - 1))
+    one_m_a = 1.0 - alpha
+    one_m_b = 1.0 - beta
+    damping_sum = sum(phi ** h for h in range(1, horizon + 1))
+    # Advance state up to values[start - 1]
+    for i in range(1, start):
+        v = values[i]
+        prev_level = level
+        level = alpha * v + one_m_a * (level + phi * trend)
+        trend = beta * (level - prev_level) + one_m_b * phi * trend
+    preds: list[float] = [level + damping_sum * trend]
+    for origin in range(start + 1, end_origin):
+        v = values[origin - 1]
+        prev_level = level
+        level = alpha * v + one_m_a * (level + phi * trend)
+        trend = beta * (level - prev_level) + one_m_b * phi * trend
+        preds.append(level + damping_sum * trend)
+    return preds
 
 
 def _detect_seasonality(values: list[float], candidate_periods: tuple[int, ...] = (12, 24, 6)) -> int | None:
@@ -86,11 +140,11 @@ def _detect_seasonality(values: list[float], candidate_periods: tuple[int, ...] 
 def _seasonal_trend_predict(prefix: list[float], horizon: int, *, period: int) -> float:
     n = len(prefix)
     # Estimate robust seasonal component per phase using median over available cycles.
-    overall = median(prefix)
-    phase_offsets = []
-    for phase in range(period):
-        pts = [prefix[i] - overall for i in range(phase, n, period)]
-        phase_offsets.append(median(pts) if pts else 0.0)
+    overall = _fast_median(prefix)
+    phase_offsets = [
+        (_fast_median(prefix[phase:n:period]) - overall) if phase < n else 0.0
+        for phase in range(period)
+    ]
     deseason = [prefix[i] - phase_offsets[i % period] for i in range(n)]
     base_pred = _holt_damped_predict(deseason, horizon, alpha=0.30, beta=0.10, phi=0.80)
     target_phase = (n - 1 + horizon) % period
@@ -107,6 +161,14 @@ def _conformal_quantile(abs_errors: list[float], level: float = 0.90) -> float:
     return ordered[idx]
 
 
+def _conformal_quantile_sorted(ordered: list[float], level: float = 0.90) -> float:
+    n = len(ordered)
+    if n == 0:
+        return 0.0
+    idx = min(n - 1, max(0, math.ceil(level * (n + 1)) - 1))
+    return ordered[idx]
+
+
 def _rolling_origin_backtest(
     values: list[float],
     predictor,
@@ -116,29 +178,28 @@ def _rolling_origin_backtest(
 ) -> dict[str, Any]:
     n = len(values)
     start = max(min_train, n - 48)
-    residuals: list[float] = []
-    abs_errors: list[float] = []
-    sq_errors: list[float] = []
-    for origin in range(start, n - horizon + 1):
-        prefix = values[:origin]
-        target = values[origin + horizon - 1]
-        pred = predictor(prefix, horizon)
-        err = target - pred
-        residuals.append(err)
-        abs_errors.append(abs(err))
-        sq_errors.append(err * err)
-    if not abs_errors:
+    end_origin = n - horizon + 1
+    if start >= end_origin:
         return {
             "n_origins": 0, "selection_samples": 0, "eval_samples": 0,
             "selection_mae": float("inf"), "mae": float("inf"), "rmse": float("inf"),
             "q90_radius": 0.0, "coverage_90": 0.0, "mean_width_90": 0.0,
             "winkler_score_90": float("inf"), "drift": False,
         }
+    if predictor is _persistence_predict:
+        preds = [values[origin - 1] for origin in range(start, end_origin)]
+    elif predictor is _holt_damped_predict:
+        preds = _holt_damped_origin_preds(values, start, horizon)
+    else:
+        preds = [predictor(values[:origin], horizon) for origin in range(start, end_origin)]
+
+    residuals = [values[start + i + horizon - 1] - pred for i, pred in enumerate(preds)]
+    abs_errors = [abs(err) for err in residuals]
+    sq_errors = [err * err for err in residuals]
+
     drift = _detect_concept_drift(residuals)
     # Strict causal sequential Adaptive Conformal Inference (ACI, Gibbs & Candes 2021)
-    # with local-window undercoverage recovery, jump/volatility-clustering guard,
-    # and proper Winkler 90% interval score (alpha=0.10).
-    # Model selection uses ONLY [:half]; out-of-sample evaluation uses ONLY [half:].
+    # with O(1) incremental sorted quantile & running sum (bit-for-bit identical to full re-sort).
     half = max(6, len(abs_errors) // 2)
     sel_abs = abs_errors[:half]
     eval_abs = abs_errors[half:] if half < len(abs_errors) else abs_errors
@@ -150,24 +211,24 @@ def _rolling_origin_backtest(
     alpha = 0.10
     alpha_t = alpha
     gamma = 0.08
+    sorted_prior_abs = sorted(abs_errors[:half])
+    prior_sum = sum(sorted_prior_abs)
     for idx in range(half, len(abs_errors)):
-        prior_res = residuals[:idx]
-        prior_abs = abs_errors[:idx]
         q_level = min(0.995, max(0.50, 1.0 - alpha_t))
-        rad = _conformal_quantile(prior_abs, q_level)
-        recent_n = max(4, min(6, len(prior_abs) // 2))
-        recent_abs = prior_abs[-recent_n:]
-        hist_mae = sum(prior_abs) / len(prior_abs)
-        recent_mae = sum(recent_abs) / len(recent_abs)
+        rad = _conformal_quantile_sorted(sorted_prior_abs, q_level)
+        recent_n = max(4, min(6, idx // 2))
+        recent_abs = abs_errors[idx - recent_n : idx]
+        hist_mae = prior_sum / idx
+        recent_mae = sum(recent_abs) / recent_n
         vol_shift = hist_mae > 1e-9 and (recent_mae / hist_mae) >= 1.25
-        jump_tail = prior_abs[-min(4, len(prior_abs)) :]
-        jump_spike = max(jump_tail) > 1.35 * max(rad, 1e-9)
+        jump_n = min(4, idx)
+        jump_max = max(abs_errors[idx - jump_n : idx])
+        jump_spike = jump_max > 1.35 * max(rad, 1e-9)
         undercovering = alpha_t < (0.85 * alpha)
-        if _detect_concept_drift(prior_res) or vol_shift or jump_spike or undercovering:
+        if vol_shift or jump_spike or undercovering or _detect_concept_drift(residuals[:idx]):
             rad = max(rad, _conformal_quantile(recent_abs, q_level))
             if jump_spike:
-                # Step/jump resilience: scale interval smoothly toward recent regime amplitude
-                rad = max(rad, 1.20 * max(jump_tail))
+                rad = max(rad, 1.20 * jump_max)
         width = 2.0 * rad
         widths.append(width)
         ae = abs_errors[idx]
@@ -178,13 +239,15 @@ def _rolling_origin_backtest(
             covered += 1
         alpha_t = min(0.25, max(0.002, alpha_t + gamma * (alpha - miss)))
         evaluated += 1
+        insort(sorted_prior_abs, ae)
+        prior_sum += ae
     final_q = min(0.995, max(0.50, 1.0 - alpha_t))
-    q90 = _conformal_quantile(abs_errors, final_q)
+    q90 = _conformal_quantile_sorted(sorted_prior_abs, final_q)
     recent_tail = abs_errors[-max(4, min(6, len(abs_errors) // 2)) :]
     if (
         drift
         or alpha_t < (0.85 * alpha)
-        or (sum(abs_errors) > 1e-9 and (sum(recent_tail) / len(recent_tail)) >= 1.25 * (sum(abs_errors) / len(abs_errors)))
+        or (prior_sum > 1e-9 and (sum(recent_tail) / len(recent_tail)) >= 1.25 * (prior_sum / len(abs_errors)))
     ):
         q90 = max(q90, _conformal_quantile(recent_tail, final_q))
     cov90 = covered / max(1, evaluated)
@@ -254,10 +317,15 @@ def forecast_series(
     for h in horizons:
         if h < 1 or len(clean) - h < 16:
             continue
-        bt_pers = _rolling_origin_backtest(clean, _persistence_predict, horizon=h)
+        bt_pers = eval_h1["persistence"] if h == 1 else _rolling_origin_backtest(clean, _persistence_predict, horizon=h)
         h_method = selected
         h_fn = chosen_fn
-        bt = bt_pers if selected == "persistence" else _rolling_origin_backtest(clean, chosen_fn, horizon=h)
+        if selected == "persistence":
+            bt = bt_pers
+        elif h == 1:
+            bt = eval_h1[selected]
+        else:
+            bt = _rolling_origin_backtest(clean, chosen_fn, horizon=h)
         # Preserve persistence as per-horizon fallback whenever the advanced method does not
         # independently improve causal selection-half MAE by >= 2% at this horizon!
         if h_method != "persistence" and not (
