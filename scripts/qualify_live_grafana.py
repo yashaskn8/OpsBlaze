@@ -71,7 +71,7 @@ FROZEN_SCENARIOS: list[dict[str, Any]] = [
     {"id": "GF15_provisioning_reload_config_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
     {"id": "GF16_collector_unavailability_and_reload", "kind": "collector_gap", "stale_age_s": 145, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
     {"id": "GF17_missing_telemetry_abstention", "kind": "missing_telemetry", "drop_sources": ["grafana-api", "grafana-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
-    {"id": "GF18_multi_disjoint_aux_ds_and_alert_worker", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None},
+    {"id": "GF18_multi_disjoint_aux_ds_and_alert_worker", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["grafana-aux-ds", "grafana-alert-worker"]},
     {"id": "GF19_grafana_app_error_log_burst", "kind": "app_error_log", "expected_class": "operational_failure", "expected_root": "grafana-server"},
     {"id": "GF20_benign_datasource_query_burst", "kind": "concurrent_api", "requests": 14, "expected_class": "normal", "expected_root": None},
     {"id": "GF21_second_primary_ds_outage", "kind": "ds_down", "ds": "grafana-primary-ds", "expected_class": "operational_failure", "expected_root": "grafana-primary-ds"},
@@ -81,9 +81,32 @@ FROZEN_SCENARIOS: list[dict[str, Any]] = [
     {"id": "GF25_second_config_change_reload", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
     {"id": "GF26_second_collector_gap_recovery", "kind": "collector_gap", "stale_age_s": 155, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
     {"id": "GF27_second_missing_telemetry_abstention", "kind": "missing_telemetry", "drop_sources": ["grafana-pg", "grafana-api"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
-    {"id": "GF28_second_multi_disjoint_incidents", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None},
+    {"id": "GF28_second_multi_disjoint_incidents", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["grafana-aux-ds", "grafana-alert-worker"]},
     {"id": "GF29_forecastable_query_workload_ramp", "kind": "workload_ramp", "steps": 36, "expected_class": "normal", "expected_root": None},
     {"id": "GF30_final_healthy_steady_state", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+]
+
+FRESH_SCENARIOS: list[dict[str, Any]] = [
+    {"id": "GFF01_fresh_dashboard_ops_and_query_burst_7", "kind": "concurrent_api", "requests": 7, "expected_class": "normal", "expected_root": None},
+    {"id": "GFF02_fresh_dashboard_creation_cycle", "kind": "dashboard_ops", "expected_class": "normal", "expected_root": None},
+    {"id": "GFF03_fresh_cascading_grafana_and_pg_root_is_pg", "kind": "cascade_pg_and_server", "expected_class": "operational_failure", "expected_root": "grafana-postgres"},
+    {"id": "GFF04_fresh_post_cascade_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "GFF05_fresh_triple_source_blindness_abstention", "kind": "missing_telemetry", "drop_sources": ["grafana-api", "grafana-pg", "grafana-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
+    {"id": "GFF06_fresh_host_net_blindness_abstention", "kind": "missing_telemetry", "drop_sources": ["grafana-host", "grafana-net", "grafana-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
+    {"id": "GFF07_fresh_disjoint_primary_ds_and_alert_worker", "kind": "multi_disjoint_primary_worker", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["grafana-primary-ds", "grafana-alert-worker"]},
+    {"id": "GFF08_fresh_post_disjoint_primary_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "GFF09_fresh_high_concurrency_queries_24", "kind": "concurrent_api", "requests": 24, "expected_class": "normal", "expected_root": None},
+    {"id": "GFF10_fresh_disjoint_pg_and_alert_worker", "kind": "multi_disjoint_pg_worker", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["grafana-postgres", "grafana-alert-worker"]},
+    {"id": "GFF11_fresh_provisioning_config_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
+    {"id": "GFF12_fresh_post_config_query_burst_11", "kind": "concurrent_api", "requests": 11, "expected_class": "normal", "expected_root": None},
+    {"id": "GFF13_fresh_long_collector_gap_245s", "kind": "collector_gap", "stale_age_s": 245, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
+    {"id": "GFF14_fresh_aux_ds_http500_fault", "kind": "ds_500", "ds": "grafana-aux-ds", "expected_class": "operational_failure", "expected_root": "grafana-aux-ds"},
+    {"id": "GFF15_fresh_post_aux_500_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "GFF16_fresh_server_restart_and_postcond", "kind": "grafana_outage", "expected_class": "operational_failure", "expected_root": "grafana-server"},
+    {"id": "GFF17_fresh_dashboard_ops_after_restart", "kind": "dashboard_ops", "expected_class": "normal", "expected_root": None},
+    {"id": "GFF18_fresh_primary_ds_down_and_postcond", "kind": "ds_down", "ds": "grafana-primary-ds", "expected_class": "operational_failure", "expected_root": "grafana-primary-ds"},
+    {"id": "GFF19_fresh_extended_query_ramp_44", "kind": "workload_ramp", "steps": 44, "expected_class": "normal", "expected_root": None},
+    {"id": "GFF20_fresh_final_steady_state", "kind": "healthy", "expected_class": "normal", "expected_root": None},
 ]
 
 
@@ -300,16 +323,20 @@ async def main() -> None:
         state.save(state_file)
         return by_src, snaps
 
+    suite_name = os.environ.get("TITAN_SCENARIO_SUITE", "regression")
+    active_scenarios = FRESH_SCENARIOS if suite_name == "fresh" else FROZEN_SCENARIOS
     records: list[dict[str, Any]] = []
     ds_map = {"grafana-primary-ds": primary_ds, "grafana-aux-ds": aux_ds}
     try:
         async with httpx.AsyncClient(base_url=grafana_url, auth=auth, timeout=10.0) as api_client:
-            for spec in FROZEN_SCENARIOS:
+            for spec in active_scenarios:
                 sid = spec["id"]
                 kind = spec["kind"]
+                incident_t0 = time.perf_counter()
                 outage_freshness = None
                 dup_replays = 0
                 skip_sources: set[str] = set()
+                recovery_postcond: bool | None = None
                 scenario_now = datetime.now(UTC).replace(microsecond=0)
 
                 if kind == "healthy":
@@ -337,12 +364,16 @@ async def main() -> None:
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     await tgt.start()
+                    r_rec = await api_client.get(f"/api/datasources/uid/{ds_uids[spec['ds']]}/health")
+                    recovery_postcond = r_rec.status_code == 200
                 elif kind == "ds_500":
                     tgt = ds_map[spec["ds"]]
                     tgt.fail_500 = True
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     tgt.fail_500 = False
+                    r_rec = await api_client.get(f"/api/datasources/uid/{ds_uids[spec['ds']]}/health")
+                    recovery_postcond = r_rec.status_code == 200
                 elif kind == "grafana_outage":
                     _stop_proc(gf_proc)
                     gf_proc = None
@@ -350,13 +381,20 @@ async def main() -> None:
                     await pipeline.ingest_by_source(by_src)
                     gf_proc = _start_grafana(grafana_home, grafana_ini, gf_log)
                     await _wait_grafana_ready(grafana_url)
+                    r_rec = await api_client.get("/api/org")
+                    recovery_postcond = r_rec.status_code == 200
                     collect_log_file_observations({"grafana-server": gf_log}, tenant=tenant, source="grafana-logs", state=state)
-                elif kind == "pg_outage":
+                elif kind in ("pg_outage", "cascade_pg_and_server"):
                     _pg_ctl_cmd(pg_bin, grafana_pg_data, grafana_pg_port, grafana_work / "gf_pg.log", "stop")
+                    if kind == "cascade_pg_and_server":
+                        with gf_log.open("a", encoding="utf-8") as lf:
+                            lf.write(f"{scenario_now.isoformat()} ERROR [grafana-server] sqlstore connection refused\n")
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     _pg_ctl_cmd(pg_bin, grafana_pg_data, grafana_pg_port, grafana_work / "gf_pg.log", "start")
                     await _wait_grafana_ready(grafana_url)
+                    r_rec = await api_client.get("/api/org")
+                    recovery_postcond = r_rec.status_code == 200
                     collect_log_file_observations({"grafana-server": gf_log}, tenant=tenant, source="grafana-logs", state=state)
                 elif kind == "app_error_log":
                     with gf_log.open("a", encoding="utf-8") as lf:
@@ -381,6 +419,8 @@ async def main() -> None:
                     dup_replays = re_acc
                     if re_acc == 0:
                         pipeline.duplicate_replays_verified += 1
+                    r_rec = await api_client.get("/api/org")
+                    recovery_postcond = r_rec.status_code == 200
                 elif kind == "missing_telemetry":
                     drop = set(spec["drop_sources"])
                     skip_sources = drop
@@ -395,6 +435,24 @@ async def main() -> None:
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     aux_ds.fail_500 = False
+                elif kind == "multi_disjoint_primary_worker":
+                    primary_ds.fail_500 = True
+                    with worker_log.open("a", encoding="utf-8") as wf:
+                        wf.write(f"{scenario_now.isoformat()} ERROR [grafana-alert-worker] alert rule evaluation failed\n")
+                    by_src, _ = await _collect_cycle(now=scenario_now)
+                    await pipeline.ingest_by_source(by_src)
+                    primary_ds.fail_500 = False
+                elif kind == "multi_disjoint_pg_worker":
+                    _pg_ctl_cmd(pg_bin, grafana_pg_data, grafana_pg_port, grafana_work / "gf_pg.log", "stop")
+                    with worker_log.open("a", encoding="utf-8") as wf:
+                        wf.write(f"{scenario_now.isoformat()} ERROR [grafana-alert-worker] alert notifier queue timeout\n")
+                    by_src, _ = await _collect_cycle(now=scenario_now)
+                    await pipeline.ingest_by_source(by_src)
+                    _pg_ctl_cmd(pg_bin, grafana_pg_data, grafana_pg_port, grafana_work / "gf_pg.log", "start")
+                    await _wait_grafana_ready(grafana_url)
+                    r_rec = await api_client.get("/api/org")
+                    recovery_postcond = r_rec.status_code == 200
+                    collect_log_file_observations({"grafana-server": gf_log}, tenant=tenant, source="grafana-logs", state=state)
 
                 if kind in ("healthy", "dashboard_ops", "concurrent_api", "workload_ramp"):
                     by_src, _ = await _collect_cycle(now=scenario_now)
@@ -403,18 +461,23 @@ async def main() -> None:
                 freshness = collector_freshness_report(state, expected_sources, now=scenario_now)
                 pipe_out = await pipeline.run_scenario_pipeline(
                     scenario_id=sid, consumer="grafana-qual-consumer", freshness=freshness,
+                    incident_started_monotonic=incident_t0,
                 )
                 adj = adjudicate_live_scenario(
                     spec, pipe_out, freshness,
                     outage_freshness=outage_freshness, duplicate_replay_count=dup_replays,
+                    recovery_postcondition_verified=recovery_postcond,
                 )
                 records.append({
                     "scenario_id": sid, "kind": kind,
                     "expected_class": spec["expected_class"], "expected_root": spec.get("expected_root"),
+                    "expected_roots": spec.get("expected_roots"),
                     "events_analyzed": pipe_out["events_analyzed"],
                     "simple_threshold_alarm": pipe_out["simple_threshold_alarm"],
                     "fixed_rule_top1": pipe_out["fixed_rule_top1"],
                     "durable_agentic": pipe_out["durable_agentic"],
+                    "internal_analysis_latency_ms": pipe_out["internal_analysis_latency_ms"],
+                    "incident_to_alert_latency_ms": pipe_out["incident_to_alert_latency_ms"],
                     "detection_latency_ms": pipe_out["detection_latency_ms"],
                     **adj,
                 })
@@ -444,7 +507,11 @@ async def main() -> None:
             "opsblaze-durable-pg16-agentic-control-plane",
         ],
         run_phase=run_phase,
-        extra_metadata={"os": platform.platform(), "python": platform.python_version(), "binary_sha256": bin_sha},
+        extra_metadata={
+            "os": platform.platform(), "python": platform.python_version(),
+            "binary_sha256": bin_sha, "scenario_suite": suite_name,
+            "min_scenarios_required": 20 if suite_name == "fresh" else 30,
+        },
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

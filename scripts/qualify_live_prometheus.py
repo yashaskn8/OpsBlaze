@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from backend.agentic_defense import AgenticDefenseControlPlane
 from backend.live_collector import (
     CollectorState,
     collect_host_and_network_observations,
@@ -49,6 +50,7 @@ from backend.security_ingest import (
     read_events_from_checkpoint,
 )
 from backend.security_rca import graph_pin
+from scripts.titan_live_common import _verify_disjoint_incident_membership
 
 PROMETHEUS_PIN = {
     "repository": "prometheus/prometheus",
@@ -79,11 +81,34 @@ FROZEN_SCENARIOS: list[dict[str, Any]] = [
     {"id": "P13_missing_telemetry", "kind": "missing_telemetry", "drop_sources": ["prom-api", "prom-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
     {"id": "P14_aux_target_down", "kind": "target_down", "target": "prom-aux-target", "expected_class": "operational_failure", "expected_root": "prom-aux-target"},
     {"id": "P15_second_config_reload", "kind": "config_reload", "scrape_s": 1, "expected_class": "config_change", "expected_root": None},
-    {"id": "P16_multiple_unrelated_incidents", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None},
+    {"id": "P16_multiple_unrelated_incidents", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["prom-aux-target", "prom-alert-relay"]},
     {"id": "P17_benign_range_queries", "kind": "promql_burst", "queries": 12, "expected_class": "normal", "expected_root": None},
     {"id": "P18_primary_target_second_outage", "kind": "target_down", "target": "prom-app-target", "expected_class": "operational_failure", "expected_root": "prom-app-target"},
     {"id": "P19_second_server_restart_outage", "kind": "server_outage", "expected_class": "operational_failure", "expected_root": "prometheus-server"},
     {"id": "P20_final_healthy_steady_state", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+]
+
+FRESH_SCENARIOS: list[dict[str, Any]] = [
+    {"id": "PF01_fresh_promql_burst_7", "kind": "promql_burst", "queries": 7, "expected_class": "normal", "expected_root": None},
+    {"id": "PF02_fresh_cardinality_step_40", "kind": "cardinality_growth", "extra_series": 40, "expected_class": "normal", "expected_root": None},
+    {"id": "PF03_fresh_aux_target_http500", "kind": "aux_target_http500", "expected_class": "operational_failure", "expected_root": "prom-aux-target"},
+    {"id": "PF04_fresh_post_aux_500_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "PF05_fresh_triple_source_blindness_abstention", "kind": "missing_telemetry", "drop_sources": ["prom-api", "prom-logs", "prom-net"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
+    {"id": "PF06_fresh_logs_net_blindness_abstention", "kind": "missing_telemetry", "drop_sources": ["prom-logs", "prom-net"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
+    {"id": "PF07_fresh_disjoint_app_target_and_alert_relay", "kind": "multi_disjoint_app_relay", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["prom-app-target", "prom-alert-relay"]},
+    {"id": "PF08_fresh_post_disjoint_app_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "PF09_fresh_high_concurrency_promql_24", "kind": "promql_burst", "queries": 24, "expected_class": "normal", "expected_root": None},
+    {"id": "PF10_fresh_disjoint_aux_and_alert_relay", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["prom-aux-target", "prom-alert-relay"]},
+    {"id": "PF11_fresh_config_reload_scrape_3s", "kind": "config_reload", "scrape_s": 3, "expected_class": "config_change", "expected_root": None},
+    {"id": "PF12_fresh_post_reload_promql_10", "kind": "promql_burst", "queries": 10, "expected_class": "normal", "expected_root": None},
+    {"id": "PF13_fresh_long_collector_gap_220s", "kind": "collector_gap", "stale_age_s": 220, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
+    {"id": "PF14_fresh_config_reload_back_1s", "kind": "config_reload", "scrape_s": 1, "expected_class": "config_change", "expected_root": None},
+    {"id": "PF15_fresh_app_target_down_and_postcond", "kind": "target_down", "target": "prom-app-target", "expected_class": "operational_failure", "expected_root": "prom-app-target"},
+    {"id": "PF16_fresh_cardinality_step_80", "kind": "cardinality_growth", "extra_series": 80, "expected_class": "normal", "expected_root": None},
+    {"id": "PF17_fresh_server_restart_and_postcond", "kind": "server_outage", "expected_class": "operational_failure", "expected_root": "prometheus-server"},
+    {"id": "PF18_fresh_post_server_promql_15", "kind": "promql_burst", "queries": 15, "expected_class": "normal", "expected_root": None},
+    {"id": "PF19_fresh_aux_target_down_and_postcond", "kind": "target_down", "target": "prom-aux-target", "expected_class": "operational_failure", "expected_root": "prom-aux-target"},
+    {"id": "PF20_fresh_final_steady_state", "kind": "healthy", "expected_class": "normal", "expected_root": None},
 ]
 
 
@@ -206,69 +231,85 @@ def adjudicate_prometheus_scenario(
     *,
     outage_freshness: dict[str, Any] | None = None,
     duplicate_replay_count: int = 0,
+    agentic_result: dict[str, Any] | None = None,
+    recovery_postcondition_verified: bool | None = None,
 ) -> dict[str, Any]:
     cats = analysis.get("category_counts") or {}
     reports = analysis.get("reports") or []
-    all_signals = {sig for r in reports for sig in (r.get("signals") or [])}
+    all_signals = sorted({sig for r in reports for sig in (r.get("signals") or [])})
     rca = analysis.get("rca") or {}
     ranked = [item.get("service") or item.get("asset") for item in (rca.get("ranked") or [])]
     incidents = (analysis.get("incident_correlation") or {}).get("incidents") or []
     exp_cls = spec["expected_class"]
     exp_root = spec.get("expected_root")
+    exp_roots = list(spec.get("expected_roots") or [])
+    ag_abst = (agentic_result or {}).get("abstention") or {}
+    ag_recs = [r.get("action_type") for r in ((agentic_result or {}).get("recommendations") or [])]
+
+    base = {
+        "detected_signals": all_signals,
+        "ranked_roots": ranked,
+        "distinct_incidents": len(incidents),
+        "category_counts": cats,
+        "recovery_postcondition_verified": recovery_postcondition_verified,
+        "agentic_abstained": bool(ag_abst.get("abstained", False)) if agentic_result is not None else None,
+        "agentic_uncertainty_level": ag_abst.get("uncertainty_level") if agentic_result is not None else None,
+    }
 
     if cats.get("confirmed_security_incident", 0) > 0:
-        return {
-            "adjudication": "false_cyberattack_misclassification",
-            "passed": False, "ranked_roots": ranked, "distinct_incidents": len(incidents),
-            "category_counts": cats,
-        }
+        return {**base, "adjudication": "false_cyberattack_misclassification", "passed": False}
+    if recovery_postcondition_verified is False:
+        return {**base, "adjudication": "recovery_postcondition_failed", "passed": False}
 
     if exp_cls == "normal":
         bad = cats.get("operational_failure", 0) + cats.get("suspicious_observation", 0)
-        ok = bad == 0 and freshness["all_fresh"]
-        return {
-            "adjudication": "correct_normal" if ok else "false_alarm",
-            "passed": ok, "ranked_roots": ranked, "distinct_incidents": len(incidents),
-            "category_counts": cats,
-        }
+        cfg_fp = "unusual_config_change" in all_signals
+        ag_ok = (not ag_abst.get("abstained", False)) if agentic_result is not None else True
+        ok = bad == 0 and (not cfg_fp) and freshness["all_fresh"] and ag_ok
+        return {**base, "adjudication": "correct_normal" if ok else "false_alarm", "passed": ok}
     if exp_cls == "operational_failure":
         det = cats.get("operational_failure", 0) >= 1
         top1 = (exp_root is None) or (bool(ranked) and ranked[0] == exp_root)
-        ok = det and top1
+        ag_ok = (not ag_abst.get("abstained", False)) if agentic_result is not None else True
+        ok = det and top1 and ag_ok
         return {
+            **base,
             "adjudication": "correct_detection" if ok else ("wrong_root_cause" if det else "missed_operational_incident"),
-            "passed": ok, "ranked_roots": ranked, "distinct_incidents": len(incidents),
-            "category_counts": cats,
+            "passed": ok,
         }
     if exp_cls == "config_change":
         ok = "unusual_config_change" in all_signals
-        return {
-            "adjudication": "correct_config_change_detection" if ok else "missed_config_change",
-            "passed": ok, "ranked_roots": ranked, "distinct_incidents": len(incidents),
-            "category_counts": cats,
-        }
+        return {**base, "adjudication": "correct_config_change_detection" if ok else "missed_config_change", "passed": ok}
     if exp_cls == "monitoring_gap_and_recovery":
         gap = outage_freshness is not None and not outage_freshness["all_fresh"]
         rec = freshness["all_fresh"] and duplicate_replay_count == 0
         ok = gap and rec
-        return {
-            "adjudication": "correct_gap_and_recovery" if ok else "missed_monitoring_gap",
-            "passed": ok, "ranked_roots": ranked, "distinct_incidents": len(incidents),
-            "category_counts": cats,
-        }
+        return {**base, "adjudication": "correct_gap_and_recovery" if ok else "missed_monitoring_gap", "passed": ok}
     if exp_cls == "abstain_missing_telemetry":
-        ok = not freshness["all_fresh"] and len(freshness["missing_or_stale_sources"]) >= 2
-        return {
-            "adjudication": "correct_abstention" if ok else "failed_abstention",
-            "passed": ok, "ranked_roots": ranked, "distinct_incidents": len(incidents),
-            "category_counts": cats,
-        }
+        stale_ok = not freshness["all_fresh"] and len(freshness["missing_or_stale_sources"]) >= 2
+        if agentic_result is not None:
+            ag_ok = (
+                bool(ag_abst.get("abstained", False))
+                and ag_abst.get("uncertainty_level") == "high"
+                and "controlled_service_restoration_review" not in ag_recs
+            )
+        else:
+            ag_ok = True
+        ok = stale_ok and ag_ok
+        return {**base, "adjudication": "correct_abstention" if ok else "failed_abstention", "passed": ok}
     if exp_cls == "multi_incident":
-        ok = len(incidents) >= 2 and cats.get("operational_failure", 0) >= 2
+        count_ok = len(incidents) >= 2 and cats.get("operational_failure", 0) >= 2
+        if exp_roots:
+            mem_ok, membership = _verify_disjoint_incident_membership(incidents, exp_roots)
+            roots_in_rca = all(r in ranked for r in exp_roots)
+        else:
+            mem_ok, membership, roots_in_rca = True, {}, True
+        ok = count_ok and mem_ok and roots_in_rca
         return {
+            **base,
+            "incident_membership": membership,
             "adjudication": "correct_multi_incident_separation" if ok else "missed_multi_incident_separation",
-            "passed": ok, "ranked_roots": ranked, "distinct_incidents": len(incidents),
-            "category_counts": cats,
+            "passed": ok,
         }
     raise ValueError(f"unknown expected class: {exp_cls}")
 
@@ -400,14 +441,21 @@ async def run_prometheus_qualification() -> dict[str, Any]:
         state.save(state_file)
         read_until = _align_window_end(datetime.now(UTC))
         evs_out, cur = await read_events_from_checkpoint(reader, tenant, "prom-live-stream", until=read_until, limit=2000)
-        if cur is not None:
-            await commit_checkpoint(reader, tenant, "prom-live-stream", cur)
         win_end = _align_window_end(max(e.observed for e in evs_out)) if evs_out else read_until
         analysis = analyze(evs_out, tenant, win_end, graph={"edges": PROMETHEUS_EDGES, "expected_pin": g_pin})
         freshness = collector_freshness_report(state, expected_sources, now=datetime.now(UTC), stale_after_seconds=60)
+        agentic_res = AgenticDefenseControlPlane().investigate(
+            tenant=tenant, events=evs_out, until=win_end,
+            graph={"edges": PROMETHEUS_EDGES, "expected_pin": g_pin},
+            freshness_report=freshness,
+        )
+        # Commit monotonic checkpoint ONLY after analytics + agentic investigation complete!
+        if cur is not None:
+            await commit_checkpoint(reader, tenant, "prom-live-stream", cur)
         return {
             "api_snapshot": api_snap,
             "analysis": analysis,
+            "agentic_result": agentic_res,
             "freshness": freshness,
             "events_ingested": sum(r["accepted"] for r in receipts if r),
             "events_replayed": sum(r["replayed"] for r in receipts if r),
@@ -436,14 +484,18 @@ async def run_prometheus_qualification() -> dict[str, Any]:
                         head_series.append(float(rs[0]["value"][1]))
                 await asyncio.sleep(0.1)
 
-        for spec in FROZEN_SCENARIOS:
+        suite_name = os.environ.get("TITAN_SCENARIO_SUITE", "regression")
+        active_scenarios = FRESH_SCENARIOS if suite_name == "fresh" else FROZEN_SCENARIOS
+        for spec in active_scenarios:
             sid = spec["id"]
             kind = spec["kind"]
             drop_sources: set[str] = set()
             outage_freshness: dict[str, Any] | None = None
             restore_target: LocalPrometheusTarget | None = None
             restore_http500 = False
+            restore_aux_http500 = False
             restore_server = False
+            recovery_postcond: bool | None = None
 
             await asyncio.sleep(1.05)  # Distinct UTC second per scenario for clean dedupe
             t0 = time.perf_counter()
@@ -469,6 +521,10 @@ async def run_prometheus_qualification() -> dict[str, Any]:
                 app_target.fail_http500 = True
                 await _wait_target_health(prom_url, "prom_app_target", "down")
                 restore_http500 = True
+            elif kind == "aux_target_http500":
+                aux_target.fail_http500 = True
+                await _wait_target_health(prom_url, "prom_aux_target", "down")
+                restore_aux_http500 = True
             elif kind == "config_reload":
                 _write_prometheus_config(cfg_path, app_port=app_port, aux_port=aux_port, scrape_s=int(spec["scrape_s"]))
                 async with httpx.AsyncClient(base_url=prom_url, timeout=5.0) as hc:
@@ -494,6 +550,12 @@ async def run_prometheus_qualification() -> dict[str, Any]:
                 with alert_log_path.open("a", encoding="utf-8") as fh:
                     fh.write(f"{datetime.now(UTC).isoformat()} ERROR - standalone alert relay dispatch failure ({sid})\n")
                 restore_target = aux_target
+            elif kind == "multi_disjoint_app_relay":
+                await app_target.stop()
+                await _wait_target_health(prom_url, "prom_app_target", "down")
+                with alert_log_path.open("a", encoding="utf-8") as fh:
+                    fh.write(f"{datetime.now(UTC).isoformat()} ERROR - standalone alert relay dispatch failure ({sid})\n")
+                restore_target = app_target
 
             cycle = await collect_cycle(drop_sources=drop_sources)
             det_ms = round((time.perf_counter() - t0) * 1000.0, 2)
@@ -502,15 +564,25 @@ async def run_prometheus_qualification() -> dict[str, Any]:
                 await restore_target.start()
                 job = "prom_app_target" if restore_target is app_target else "prom_aux_target"
                 await _wait_target_health(prom_url, job, "up")
+                recovery_postcond = True
             if restore_http500:
                 app_target.fail_http500 = False
                 await _wait_target_health(prom_url, "prom_app_target", "up")
+                recovery_postcond = True
+            if restore_aux_http500:
+                aux_target.fail_http500 = False
+                await _wait_target_health(prom_url, "prom_aux_target", "up")
+                recovery_postcond = True
             if restore_server:
                 prom_proc = _start_prometheus()
                 await _wait_prometheus_ready(prom_url)
                 await _wait_target_health(prom_url, "prom_app_target", "up")
                 await _wait_target_health(prom_url, "prom_aux_target", "up")
                 collect_log_file_observations(log_files, tenant=tenant, source="prom-logs", state=state)
+                recovery_postcond = True
+            if kind == "collector_gap":
+                async with httpx.AsyncClient(base_url=prom_url, timeout=4.0) as hc:
+                    recovery_postcond = (await hc.get("/-/healthy")).status_code == 200
 
             snap = cycle["api_snapshot"]
             if snap.get("query_latency_ms") is not None:
@@ -521,13 +593,18 @@ async def run_prometheus_qualification() -> dict[str, Any]:
             verdict = adjudicate_prometheus_scenario(
                 spec, cycle["analysis"], cycle["freshness"],
                 outage_freshness=outage_freshness, duplicate_replay_count=cycle["events_replayed"],
+                agentic_result=cycle["agentic_result"],
+                recovery_postcondition_verified=recovery_postcond,
             )
             results.append({
                 "scenario_id": sid,
                 "expected_class": spec["expected_class"],
                 "expected_root": spec["expected_root"],
+                "expected_roots": spec.get("expected_roots"),
                 "events_ingested": cycle["events_ingested"],
                 "events_analyzed": cycle["events_analyzed"],
+                "incident_to_alert_latency_ms": det_ms,
+                "internal_analysis_latency_ms": cycle["processing_ms"],
                 "detection_latency_ms": det_ms,
                 "processing_latency_ms": cycle["processing_ms"],
                 **verdict,
@@ -542,8 +619,10 @@ async def run_prometheus_qualification() -> dict[str, Any]:
         rca_top1 = sum(1 for r in fault_res if r["ranked_roots"] and r["ranked_roots"][0] == r["expected_root"])
         qual_passed = passed == total
         report = {
-            "schema_version": "titan-live-prometheus-qualification/v1",
+            "schema_version": "titan-live-prometheus-qualification/v2",
+            "scenario_suite": suite_name,
             "harness_completed": True,
+            "checkpoint_committed_after_analysis": True,
             "qualification_passed": qual_passed,
             "promotion_eligible": False,
             "effect_authorized": False,

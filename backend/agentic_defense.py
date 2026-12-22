@@ -605,6 +605,24 @@ class AgenticDefenseControlPlane:
             budget=exec_budget, audit=audit,
         )
 
+        # 10b. Explicit abstention & uncertainty determination (fail-closed under missing/stale telemetry)
+        abstained = bool(telemetry_health["monitoring_impairment"])
+        if telemetry_health["monitoring_impairment"]:
+            uncertainty_level = "high"
+            uncertainty_reason = "missing_or_stale_telemetry_sources"
+        elif rca_out.get("state") == "insufficient_evidence" and bool(rca_out.get("ranked")):
+            uncertainty_level = "elevated"
+            uncertainty_reason = "insufficient_rca_corroboration"
+        else:
+            uncertainty_level = "low"
+            uncertainty_reason = "sufficient_evidence"
+        abstention_state = {
+            "abstained": abstained,
+            "uncertainty_level": uncertainty_level,
+            "reason": uncertainty_reason,
+            "missing_or_stale_sources": sorted(missing_or_stale),
+        }
+
         # 11. Response Recommendation Agent (Phase 16: strictly read-only, approval-gated)
         def _build_recommendations() -> list[dict[str, Any]]:
             recs: list[DefensiveRecommendation] = []
@@ -662,13 +680,14 @@ class AgenticDefenseControlPlane:
                         "Apply operator-approved upstream WAF/DDoS/firewall rule via qualified network provider.",
                         tuple(f"signal:{s}" for s in item["signals"]), item["category"],
                     )
-            for r in reports:
-                if r["category"] == "operational_failure" and any(s in r["signals"] for s in ("service_degradation", "resource_saturation")):
-                    _add(
-                        "controlled_service_restoration_review", r["asset"], "service_ops", "medium",
-                        "Review operational degradation evidence and execute approved service restoration runbook.",
-                        tuple(f"signal:{s}" for s in r["signals"]), "operational_failure",
-                    )
+            if not abstained:
+                for r in reports:
+                    if r["category"] == "operational_failure" and any(s in r["signals"] for s in ("service_degradation", "resource_saturation")):
+                        _add(
+                            "controlled_service_restoration_review", r["asset"], "service_ops", "medium",
+                            "Review operational degradation evidence and execute approved service restoration runbook.",
+                            tuple(f"signal:{s}" for s in r["signals"]), "operational_failure",
+                        )
             for f in exposure["findings"][:5]:
                 if f["remediation_status"] == "open":
                     _add(
@@ -710,6 +729,7 @@ class AgenticDefenseControlPlane:
             "until": until.isoformat(),
             "agents_invoked": len(AGENT_CONTRACTS),
             "telemetry_integrity": telemetry_health,
+            "abstention": abstention_state,
             "quarantined_notes": quarantined_notes,
             "triage": triage,
             "network_intelligence": net_signals,

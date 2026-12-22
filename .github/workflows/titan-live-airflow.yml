@@ -13,6 +13,15 @@ on:
       - 'scripts/qualify_live_airflow.py'
       - '.github/workflows/titan-live-airflow.yml'
   workflow_dispatch:
+    inputs:
+      scenario_suite:
+        description: "Scenario suite to run (regression or fresh)"
+        required: false
+        default: "regression"
+        type: choice
+        options:
+          - regression
+          - fresh
 
 permissions:
   contents: read
@@ -71,6 +80,7 @@ jobs:
           AIRFLOW_ADMIN_PASSWORD: disposable-ci-airflow-pass
           OPSBLAZE_OTEL_PORT: "14318"
           LIVE_AIRFLOW_REPORT_JSON: ci-artifacts/TITAN_LIVE_AIRFLOW_QUALIFICATION.json
+          TITAN_SCENARIO_SUITE: ${{ inputs.scenario_suite || 'regression' }}
         run: |
           set -euo pipefail
           PG_BIN="/usr/lib/postgresql/16/bin"

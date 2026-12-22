@@ -2,6 +2,15 @@ name: TITAN live Prometheus cross-application qualification
 
 on:
   workflow_dispatch:
+    inputs:
+      scenario_suite:
+        description: "Scenario suite to run (regression or fresh)"
+        required: false
+        default: "regression"
+        type: choice
+        options:
+          - regression
+          - fresh
   push:
     branches:
       - main
@@ -80,6 +89,7 @@ jobs:
           export OPSBLAZE_PG_HOST="127.0.0.1"
           export OPSBLAZE_PG_PORT="${OPSBLAZE_PG_PORT}"
           export OPSBLAZE_PG_DB="opsblaze_prom"
+          export TITAN_SCENARIO_SUITE="${{ inputs.scenario_suite || 'regression' }}"
 
           .opsblaze-venv/bin/python scripts/qualify_live_prometheus.py
 

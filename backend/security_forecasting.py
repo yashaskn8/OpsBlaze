@@ -129,7 +129,8 @@ def _rolling_origin_backtest(
         sq_errors.append(err * err)
     if not abs_errors:
         return {
-            "n_origins": 0, "mae": float("inf"), "rmse": float("inf"),
+            "n_origins": 0, "selection_samples": 0, "eval_samples": 0,
+            "selection_mae": float("inf"), "mae": float("inf"), "rmse": float("inf"),
             "q90_radius": 0.0, "coverage_90": 0.0, "mean_width_90": 0.0,
             "winkler_score_90": float("inf"), "drift": False,
         }
@@ -137,7 +138,11 @@ def _rolling_origin_backtest(
     # Strict causal sequential Adaptive Conformal Inference (ACI, Gibbs & Candes 2021)
     # with local-window undercoverage recovery, jump/volatility-clustering guard,
     # and proper Winkler 90% interval score (alpha=0.10).
+    # Model selection uses ONLY [:half]; out-of-sample evaluation uses ONLY [half:].
     half = max(6, len(abs_errors) // 2)
+    sel_abs = abs_errors[:half]
+    eval_abs = abs_errors[half:] if half < len(abs_errors) else abs_errors
+    eval_sq = sq_errors[half:] if half < len(sq_errors) else sq_errors
     covered = 0
     evaluated = 0
     widths: list[float] = []
@@ -185,8 +190,11 @@ def _rolling_origin_backtest(
     cov90 = covered / max(1, evaluated)
     return {
         "n_origins": len(abs_errors),
-        "mae": sum(abs_errors) / len(abs_errors),
-        "rmse": math.sqrt(sum(sq_errors) / len(sq_errors)),
+        "selection_samples": len(sel_abs),
+        "eval_samples": evaluated,
+        "selection_mae": sum(sel_abs) / max(1, len(sel_abs)),
+        "mae": sum(eval_abs) / max(1, len(eval_abs)),
+        "rmse": math.sqrt(sum(eval_sq) / max(1, len(eval_sq))),
         "q90_radius": q90,
         "coverage_90": round(cov90, 4),
         "mean_width_90": round(sum(widths) / max(1, len(widths)), 6),
@@ -215,7 +223,11 @@ def forecast_series(
             "horizons": {},
         }
 
-    detected_period = seasonal_period if seasonal_period is not None else _detect_seasonality(clean)
+    # Causal prefix boundary: detect seasonality and choose candidate model strictly
+    # from historical selection prefix without peeking into out-of-sample evaluation tail.
+    eval_tail = max(6, (len(clean) - 16) // 2)
+    causal_prefix = clean[: max(16, len(clean) - eval_tail)]
+    detected_period = seasonal_period if seasonal_period is not None else _detect_seasonality(causal_prefix)
     candidates: dict[str, Any] = {
         "persistence": _persistence_predict,
         "holt_damped": _holt_damped_predict,
@@ -223,15 +235,15 @@ def forecast_series(
     if detected_period is not None and len(clean) >= 2 * detected_period + 6:
         candidates["seasonal_trend"] = lambda pref, h, p=detected_period: _seasonal_trend_predict(pref, h, period=p)
 
-    # Evaluate primary 1-step rolling-origin accuracy to choose method conservatively
+    # Evaluate primary 1-step rolling-origin accuracy on the causal selection half ONLY
     eval_h1 = {name: _rolling_origin_backtest(clean, fn, horizon=1) for name, fn in candidates.items()}
-    pers_mae = eval_h1["persistence"]["mae"]
+    pers_mae = eval_h1["persistence"]["selection_mae"]
     selected = "persistence"
     best_mae = pers_mae
     for name in ("holt_damped", "seasonal_trend"):
         if name in eval_h1:
-            cand_mae = eval_h1[name]["mae"]
-            # Require measurable improvement (>= 2% MAE reduction) over persistence!
+            cand_mae = eval_h1[name]["selection_mae"]
+            # Require measurable improvement (>= 2% MAE reduction) over persistence on causal selection half!
             if cand_mae < best_mae and (pers_mae == 0 or (pers_mae - cand_mae) / pers_mae >= 0.02):
                 best_mae = cand_mae
                 selected = name
@@ -247,9 +259,10 @@ def forecast_series(
         h_fn = chosen_fn
         bt = bt_pers if selected == "persistence" else _rolling_origin_backtest(clean, chosen_fn, horizon=h)
         # Preserve persistence as per-horizon fallback whenever the advanced method does not
-        # independently improve rolling-origin MAE by >= 2% at this horizon!
+        # independently improve causal selection-half MAE by >= 2% at this horizon!
         if h_method != "persistence" and not (
-            bt["mae"] < bt_pers["mae"] and (bt_pers["mae"] == 0 or (bt_pers["mae"] - bt["mae"]) / bt_pers["mae"] >= 0.02)
+            bt["selection_mae"] < bt_pers["selection_mae"]
+            and (bt_pers["selection_mae"] == 0 or (bt_pers["selection_mae"] - bt["selection_mae"]) / bt_pers["selection_mae"] >= 0.02)
         ):
             h_method = "persistence"
             h_fn = _persistence_predict
@@ -291,6 +304,10 @@ def forecast_series(
             ) if bt_pers["mae"] > 0 else 0.0,
             "empirical_coverage_90": bt["coverage_90"],
             "persistence_coverage_90": bt_pers["coverage_90"],
+            "backtest_origins_total": bt["n_origins"],
+            "selection_samples": bt["selection_samples"],
+            "causal_eval_samples": bt["eval_samples"],
+            "causal_evaluation": True,
             "concept_drift": bt["drift"],
         }
 

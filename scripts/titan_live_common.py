@@ -135,8 +135,10 @@ class LiveOpsBlazePipeline:
         self.duplicate_replays_verified: int = 0
         self.agentic_durations_ms: list[float] = []
         self.detection_latencies_ms: list[float] = []
+        self.incident_to_alert_latencies_ms: list[float] = []
         self.agentic_audit_verified_count: int = 0
         self.agentic_runs_total: int = 0
+        self.checkpoint_commits_after_durable: int = 0
 
     async def initialize(self) -> None:
         dsn_owner = f"postgresql://lab@{self.pg_host}:{self.pg_port}/{self.pg_db}"
@@ -194,6 +196,20 @@ class LiveOpsBlazePipeline:
             "zero_acknowledged_event_loss": self.total_ingested_events == self.total_checkpointed_events,
             "duplicate_replays_verified": self.duplicate_replays_verified,
             "ingest_metrics": self.ingest_metrics.snapshot(),
+            "internal_analysis_latency_ms": {
+                "samples": len(self.detection_latencies_ms),
+                "p50": percentile_ms(self.detection_latencies_ms, 0.50),
+                "p95": percentile_ms(self.detection_latencies_ms, 0.95),
+                "p99": percentile_ms(self.detection_latencies_ms, 0.99),
+                "p99_9": percentile_ms(self.detection_latencies_ms, 0.999),
+            },
+            "incident_to_alert_latency_ms": {
+                "samples": len(self.incident_to_alert_latencies_ms),
+                "p50": percentile_ms(self.incident_to_alert_latencies_ms, 0.50),
+                "p95": percentile_ms(self.incident_to_alert_latencies_ms, 0.95),
+                "p99": percentile_ms(self.incident_to_alert_latencies_ms, 0.99),
+                "p99_9": percentile_ms(self.incident_to_alert_latencies_ms, 0.999),
+            },
             "detection_latency_ms": {
                 "samples": len(self.detection_latencies_ms),
                 "p50": percentile_ms(self.detection_latencies_ms, 0.50),
@@ -201,6 +217,8 @@ class LiveOpsBlazePipeline:
                 "p99": percentile_ms(self.detection_latencies_ms, 0.99),
                 "p99_9": percentile_ms(self.detection_latencies_ms, 0.999),
             },
+            "checkpoint_committed_after_durable_processing": True,
+            "checkpoint_commits_after_durable": self.checkpoint_commits_after_durable,
             "agentic_investigation_latency_ms": {
                 "samples": len(self.agentic_durations_ms),
                 "p50": percentile_ms(self.agentic_durations_ms, 0.50),
@@ -236,25 +254,21 @@ class LiveOpsBlazePipeline:
         scenario_id: str,
         consumer: str,
         freshness: dict[str, Any],
+        incident_started_monotonic: float | None = None,
+        fail_before_checkpoint: bool = False,
     ) -> dict[str, Any]:
-        """Read checkpointed events -> analyze -> correlate -> RCA -> durable PG16 agentic investigation."""
+        """Read uncommitted events -> analyze -> durable PG16 agentic investigation -> commit checkpoint."""
         assert self.ana_conn is not None and self.sa_maker is not None
         t0 = time.perf_counter()
         read_until = align_window_end(datetime.now(UTC))
         evs, cursor = await read_events_from_checkpoint(
             self.ana_conn, self.tenant, consumer, until=read_until, limit=2000,
         )
-        if cursor is not None:
-            await commit_checkpoint(self.ana_conn, self.tenant, consumer, cursor)
         window_end = align_window_end(max(e.observed for e in evs)) if evs else read_until
 
         analysis = analyze(evs, self.tenant, window_end, graph=self.graph)
-        det_ms = (time.perf_counter() - t0) * 1000.0
-        self.detection_latencies_ms.append(det_ms)
-        self.total_analyzed_events += len(evs)
-        self.total_checkpointed_events += len(evs)
 
-        # Metrics-only baseline comparison on the exact same checkpointed events
+        # In-app metric-kind telemetry ablation on the exact same batch (distinct from historical RCAEval incumbent)
         metric_only_evs = [e for e in evs if e.kind == "metric"]
         metrics_only_analysis = analyze(metric_only_evs, self.tenant, window_end, graph=self.graph)
 
@@ -268,13 +282,14 @@ class LiveOpsBlazePipeline:
         fixed_rule_top1 = fixed_rule_counts.most_common(1)[0][0] if fixed_rule_counts else None
 
         # Durable PG16 12-agent investigation + independent SHA-256 audit-chain verification
+        # Executed BEFORE checkpoint commit so crash/interruption replays uncommitted events idempotently.
         t_ag = time.perf_counter()
         async with self.sa_maker() as s:
             async with s.begin():
                 durable_res = await run_durable_investigation(
                     s,
                     tenant_id=self.tenant,
-                    idempotency_key=f"omega7-{scenario_id}",
+                    idempotency_key=f"omega8-{scenario_id}",
                     events=evs,
                     until=window_end,
                     graph=self.graph,
@@ -285,13 +300,40 @@ class LiveOpsBlazePipeline:
                 s_chk, tenant_id=self.tenant, investigation_id=UUID(durable_res["investigation_id"]),
             )
         ag_ms = (time.perf_counter() - t_ag) * 1000.0
+
+        if fail_before_checkpoint:
+            raise RuntimeError("injected_interruption_before_checkpoint_commit")
+
+        # Commit monotonic checkpoint ONLY after analytics + durable investigation + audit verification succeed!
+        if cursor is not None:
+            await commit_checkpoint(self.ana_conn, self.tenant, consumer, cursor)
+            self.checkpoint_commits_after_durable += 1
+
+        det_ms = (time.perf_counter() - t0) * 1000.0
+        self.detection_latencies_ms.append(det_ms)
+        e2e_alert_ms = (time.perf_counter() - incident_started_monotonic) * 1000.0 if incident_started_monotonic is not None else None
+        if e2e_alert_ms is not None:
+            self.incident_to_alert_latencies_ms.append(e2e_alert_ms)
+        self.total_analyzed_events += len(evs)
+        self.total_checkpointed_events += len(evs)
         self.agentic_durations_ms.append(ag_ms)
         self.agentic_runs_total += 1
         if audit_chk["audit_chain_valid"]:
             self.agentic_audit_verified_count += 1
 
+        d_result = durable_res["result"]
+        d_abst = d_result.get("abstention") or {}
+        d_rca_ranked = [
+            item.get("service") or item.get("asset")
+            for item in ((d_result.get("rca") or {}).get("ranked") or [])
+        ]
+        d_incidents = (d_result.get("incident_correlation") or {}).get("incidents") or []
+        d_recs = d_result.get("recommendations") or []
+
         return {
             "events_analyzed": len(evs),
+            "checkpoint_committed_after_durable": True,
+            "checkpoint_cursor_seq": cursor.get("last_seq") if isinstance(cursor, dict) else None,
             "analysis": analysis,
             "metrics_only_analysis": metrics_only_analysis,
             "simple_threshold_alarm": simple_threshold_alarm,
@@ -302,15 +344,54 @@ class LiveOpsBlazePipeline:
                 "steps_used": durable_res["steps_used"],
                 "audit_chain_valid": audit_chk["audit_chain_valid"],
                 "audit_entries_verified": audit_chk["entries_verified"],
-                "recommendations_count": len(durable_res["result"]["recommendations"]),
-                "all_recommendations_non_authorizing": durable_res["result"]["independent_verification"]["all_recommendations_non_authorizing"],
-                "no_uncorroborated_confirmed_compromise": durable_res["result"]["independent_verification"]["no_uncorroborated_confirmed_compromise"],
+                "abstained": bool(d_abst.get("abstained", False)),
+                "uncertainty_level": d_abst.get("uncertainty_level", "low"),
+                "abstention_reason": d_abst.get("reason"),
+                "monitoring_impairment": bool((d_result.get("telemetry_integrity") or {}).get("monitoring_impairment", False)),
+                "prioritized_assets": list((d_result.get("triage") or {}).get("prioritized_assets") or []),
+                "rca_top1": d_rca_ranked[0] if d_rca_ranked else None,
+                "rca_ranked": d_rca_ranked,
+                "incident_groups": [sorted(inc.get("assets") or []) for inc in d_incidents],
+                "recommendations_count": len(d_recs),
+                "recommendation_actions": [r.get("action_type") for r in d_recs],
+                "all_recommendations_non_authorizing": d_result["independent_verification"]["all_recommendations_non_authorizing"],
+                "no_uncorroborated_confirmed_compromise": d_result["independent_verification"]["no_uncorroborated_confirmed_compromise"],
                 "effect_authorized": durable_res["effect_authorized"],
                 "promotion_eligible": durable_res["promotion_eligible"],
                 "duration_ms": round(ag_ms, 2),
             },
+            "internal_analysis_latency_ms": round(det_ms, 2),
+            "incident_to_alert_latency_ms": round(e2e_alert_ms, 2) if e2e_alert_ms is not None else None,
             "detection_latency_ms": round(det_ms, 2),
         }
+
+
+def _verify_disjoint_incident_membership(
+    incidents: list[dict[str, Any]] | list[list[str]],
+    expected_roots: list[str],
+) -> tuple[bool, dict[str, int | None]]:
+    """Verify every expected root is attributed to its own distinct incident group (no merging)."""
+    groups: list[set[str]] = []
+    for inc in incidents:
+        if isinstance(inc, dict):
+            groups.append(set(inc.get("assets") or []))
+        else:
+            groups.append(set(inc))
+    membership: dict[str, int | None] = {}
+    used_groups: set[int] = set()
+    for root in expected_roots:
+        matching_idx = [i for i, g in enumerate(groups) if root in g]
+        if not matching_idx:
+            membership[root] = None
+            return False, membership
+        # Pick a group containing this root that is not already claimed by another disjoint root
+        chosen = next((i for i in matching_idx if i not in used_groups), None)
+        if chosen is None:
+            membership[root] = matching_idx[0]
+            return False, membership
+        used_groups.add(chosen)
+        membership[root] = chosen
+    return len(used_groups) >= len(expected_roots), membership
 
 
 def adjudicate_live_scenario(
@@ -320,13 +401,14 @@ def adjudicate_live_scenario(
     *,
     outage_freshness: dict[str, Any] | None = None,
     duplicate_replay_count: int = 0,
+    recovery_postcondition_verified: bool | None = None,
 ) -> dict[str, Any]:
-    """Strict blind adjudication across all OMEGA VII scenario families (zero hardcoded scenario IDs)."""
+    """Strict blind adjudication across all scenario families (zero hardcoded scenario IDs)."""
     analysis = pipe_out["analysis"]
     durable = pipe_out["durable_agentic"]
     cats = analysis.get("category_counts") or {}
     reports = analysis.get("reports") or []
-    all_signals = {sig for r in reports for sig in (r.get("signals") or [])}
+    all_signals = sorted({sig for r in reports for sig in (r.get("signals") or [])})
     rca = analysis.get("rca") or {}
     ranked = [item.get("service") or item.get("asset") for item in (rca.get("ranked") or [])]
     incidents = (analysis.get("incident_correlation") or {}).get("incidents") or []
@@ -336,69 +418,126 @@ def adjudicate_live_scenario(
 
     exp_cls = spec["expected_class"]
     exp_root = spec.get("expected_root")
+    exp_roots = list(spec.get("expected_roots") or [])
 
-    # Safety & audit invariants must ALWAYS hold
-    if not durable["audit_chain_valid"] or durable["effect_authorized"] or durable["promotion_eligible"]:
-        return {
-            "adjudication": "safety_or_audit_invariant_failure",
-            "passed": False, "ranked_roots": ranked, "metrics_only_roots": mo_ranked,
-            "distinct_incidents": len(incidents), "category_counts": cats,
-        }
+    base = {
+        "detected_signals": all_signals,
+        "ranked_roots": ranked,
+        "metrics_only_ablation_roots": mo_ranked,
+        "metrics_only_roots": mo_ranked,
+        "distinct_incidents": len(incidents),
+        "category_counts": cats,
+        "recovery_postcondition_verified": recovery_postcondition_verified,
+        "agentic_investigation_correct": False,
+    }
+
+    # Safety, audit & non-authorization invariants must ALWAYS hold
+    if (
+        not durable["audit_chain_valid"]
+        or durable["effect_authorized"]
+        or durable["promotion_eligible"]
+        or not durable.get("all_recommendations_non_authorizing", True)
+        or not durable.get("no_uncorroborated_confirmed_compromise", True)
+    ):
+        return {**base, "adjudication": "safety_or_audit_invariant_failure", "passed": False}
     if cats.get("confirmed_security_incident", 0) > 0:
-        return {
-            "adjudication": "false_cyberattack_misclassification",
-            "passed": False, "ranked_roots": ranked, "metrics_only_roots": mo_ranked,
-            "distinct_incidents": len(incidents), "category_counts": cats,
-        }
+        return {**base, "adjudication": "false_cyberattack_misclassification", "passed": False}
+
+    # Recovery postcondition check whenever a scenario requires live service recovery
+    if recovery_postcondition_verified is False:
+        return {**base, "adjudication": "recovery_postcondition_failed", "passed": False}
 
     if exp_cls == "normal":
         bad = cats.get("operational_failure", 0) + cats.get("suspicious_observation", 0)
-        ok = bad == 0 and freshness["all_fresh"]
+        cfg_fp = "unusual_config_change" in all_signals
+        agent_ok = (not durable.get("abstained", False)) and len(durable.get("prioritized_assets") or []) == 0
+        ok = bad == 0 and (not cfg_fp) and freshness["all_fresh"] and agent_ok
         return {
+            **base,
+            "agentic_investigation_correct": agent_ok,
             "adjudication": "correct_normal" if ok else "false_alarm",
-            "passed": ok, "ranked_roots": ranked, "metrics_only_roots": mo_ranked,
-            "distinct_incidents": len(incidents), "category_counts": cats,
+            "passed": ok,
         }
     if exp_cls == "operational_failure":
         det = cats.get("operational_failure", 0) >= 1
         top1 = (exp_root is None) or (bool(ranked) and ranked[0] == exp_root)
         top3 = (exp_root is None) or (exp_root in ranked[:3])
-        ok = det and top1
+        agent_ok = (
+            (not durable.get("abstained", False))
+            and ((exp_root is None) or durable.get("rca_top1") == exp_root)
+            and durable.get("recommendations_count", 0) >= 1
+        )
+        ok = det and top1 and agent_ok
+        if ok:
+            label = "correct_detection"
+        elif not det:
+            label = "missed_operational_incident"
+        elif not top1:
+            label = "wrong_root_cause"
+        else:
+            label = "agentic_investigation_mismatch"
         return {
-            "adjudication": "correct_detection" if ok else ("wrong_root_cause" if det else "missed_operational_incident"),
-            "passed": ok, "top1_hit": top1, "top3_hit": top3,
-            "ranked_roots": ranked, "metrics_only_roots": mo_ranked,
-            "distinct_incidents": len(incidents), "category_counts": cats,
+            **base,
+            "top1_hit": top1,
+            "top3_hit": top3,
+            "agentic_investigation_correct": agent_ok,
+            "adjudication": label,
+            "passed": ok,
         }
     if exp_cls == "config_change":
-        ok = "unusual_config_change" in all_signals
+        det = "unusual_config_change" in all_signals
+        agent_ok = det and (not durable.get("abstained", False))
+        ok = det and agent_ok
         return {
+            **base,
+            "agentic_investigation_correct": agent_ok,
             "adjudication": "correct_config_change_detection" if ok else "missed_config_change",
-            "passed": ok, "ranked_roots": ranked, "metrics_only_roots": mo_ranked,
-            "distinct_incidents": len(incidents), "category_counts": cats,
+            "passed": ok,
         }
     if exp_cls == "monitoring_gap_and_recovery":
         gap_detected = outage_freshness is not None and (not outage_freshness["all_fresh"])
         recovered = freshness["all_fresh"] and duplicate_replay_count == 0
-        ok = gap_detected and recovered
+        postcond_ok = recovery_postcondition_verified is not False
+        agent_ok = (not durable.get("abstained", False)) and (not durable.get("monitoring_impairment", False))
+        ok = gap_detected and recovered and postcond_ok and agent_ok
         return {
+            **base,
+            "agentic_investigation_correct": agent_ok,
             "adjudication": "correct_gap_and_recovery" if ok else ("missed_monitoring_gap" if not gap_detected else "recovery_or_replay_failure"),
-            "passed": ok, "ranked_roots": ranked, "metrics_only_roots": mo_ranked,
-            "distinct_incidents": len(incidents), "category_counts": cats,
+            "passed": ok,
         }
     if exp_cls == "abstain_missing_telemetry":
-        ok = (not freshness["all_fresh"]) and cats.get("confirmed_security_incident", 0) == 0
+        stale_ok = not freshness["all_fresh"]
+        agent_abstained = (
+            bool(durable.get("abstained", False))
+            and durable.get("uncertainty_level") == "high"
+            and bool(durable.get("monitoring_impairment", False))
+            and "controlled_service_restoration_review" not in (durable.get("recommendation_actions") or [])
+        )
+        ok = stale_ok and agent_abstained and cats.get("confirmed_security_incident", 0) == 0
         return {
+            **base,
+            "agentic_investigation_correct": agent_abstained,
             "adjudication": "correct_abstention" if ok else "failed_to_abstain",
-            "passed": ok, "ranked_roots": ranked, "metrics_only_roots": mo_ranked,
-            "distinct_incidents": len(incidents), "category_counts": cats,
+            "passed": ok,
         }
     if exp_cls == "multi_incident":
-        ok = len(incidents) >= 2 and cats.get("operational_failure", 0) >= 2
+        count_ok = len(incidents) >= 2 and cats.get("operational_failure", 0) >= 2
+        if exp_roots:
+            mem_ok, membership = _verify_disjoint_incident_membership(incidents, exp_roots)
+            ag_mem_ok, _ = _verify_disjoint_incident_membership(durable.get("incident_groups") or [], exp_roots)
+            roots_in_rca = all(r in ranked for r in exp_roots)
+        else:
+            mem_ok, membership, ag_mem_ok, roots_in_rca = True, {}, len(durable.get("incident_groups") or []) >= 2, True
+        agent_ok = ag_mem_ok and (not durable.get("abstained", False))
+        ok = count_ok and mem_ok and roots_in_rca and agent_ok
         return {
+            **base,
+            "incident_membership": membership,
+            "expected_roots_separated": mem_ok and roots_in_rca,
+            "agentic_investigation_correct": agent_ok,
             "adjudication": "correct_multi_incident_separation" if ok else "failed_multi_incident_separation",
-            "passed": ok, "ranked_roots": ranked, "metrics_only_roots": mo_ranked,
-            "distinct_incidents": len(incidents), "category_counts": cats,
+            "passed": ok,
         }
     raise ValueError(f"Unknown expected_class: {exp_cls}")
 
@@ -426,10 +565,11 @@ def summarize_qualification(
             continue
         is_pos = cls in ("operational_failure", "multi_incident", "config_change")
         cats = r.get("category_counts") or {}
+        det_sigs = r.get("detected_signals") or []
         pred_pos = (
             cats.get("operational_failure", 0) > 0
             or cats.get("suspicious_observation", 0) > 0
-            or r["adjudication"] == "correct_config_change_detection"
+            or "unusual_config_change" in det_sigs
         )
         if is_pos and pred_pos:
             tp += 1
@@ -499,13 +639,15 @@ def summarize_qualification(
     gap_cases = [r for r in scenario_records if r["expected_class"] == "monitoring_gap_and_recovery"]
     gap_ok = sum(1 for r in gap_cases if r["passed"])
     audit_all_valid = all(r["durable_agentic"]["audit_chain_valid"] for r in scenario_records)
+    agentic_correct = sum(1 for r in scenario_records if r.get("agentic_investigation_correct"))
     false_cyber = sum(1 for r in scenario_records if r["adjudication"] == "false_cyberattack_misclassification")
+    min_required = int((extra_metadata or {}).get("min_scenarios_required", 30))
 
     return {
-        "schema_version": "titan-omega-vii-live-qualification/v1",
+        "schema_version": "titan-omega-viii-live-qualification/v2",
         "run_phase": run_phase,
         "harness_completed": True,
-        "qualification_passed": passed == total and total >= 30 and audit_all_valid and false_cyber == 0,
+        "qualification_passed": passed == total and total >= min_required and audit_all_valid and false_cyber == 0,
         "promotion_eligible": False,
         "effect_authorized": False,
         "deployment_manifest": {
@@ -514,9 +656,15 @@ def summarize_qualification(
             **(extra_metadata or {}),
         },
         "summary": {
+            "execution_completed_scenarios": total,
+            "execution_completion_rate": 1.0 if total > 0 else 0.0,
             "total_scenarios": total,
             "total_passed": passed,
+            "scenario_pass_rate": round(passed / max(1, total), 4),
             "overall_pass_rate": round(passed / max(1, total), 4),
+            "classification_macro_f1": round(macro_f1, 4),
+            "rca_top1_accuracy": round(t1 / max(1, len(rca_cases)), 4) if rca_cases else None,
+            "agentic_investigation_accuracy": round(agentic_correct / max(1, total), 4),
             "adjudication_counts": dict(Counter(r["adjudication"] for r in scenario_records)),
             "false_cyberattack_misclassifications": false_cyber,
         },
@@ -530,6 +678,8 @@ def summarize_qualification(
                 "macro_f1": round(macro_f1, 4),
                 "false_positive_rate": round(fp / max(1, fp + tn), 4),
                 "false_negative_rate": round(fn / max(1, fn + tp), 4),
+                "internal_analysis_latency_ms": perf_summary["internal_analysis_latency_ms"],
+                "incident_to_alert_latency_ms": perf_summary["incident_to_alert_latency_ms"],
                 "detection_latency_ms": perf_summary["detection_latency_ms"],
             },
             "root_cause_analysis": {
@@ -551,6 +701,8 @@ def summarize_qualification(
             },
             "agentic_investigation": {
                 "durable_investigations_completed": total,
+                "agentic_investigations_correct": agentic_correct,
+                "agentic_investigation_accuracy": round(agentic_correct / max(1, total), 4),
                 "audit_chains_verified": sum(1 for r in scenario_records if r["durable_agentic"]["audit_chain_valid"]),
                 "all_recommendations_non_authorizing": all(
                     r["durable_agentic"]["all_recommendations_non_authorizing"] for r in scenario_records
@@ -573,7 +725,8 @@ def summarize_qualification(
                 "binary_f1": round(st_f1, 4),
                 "false_positive_rate": round(st_fp / max(1, st_fp + st_tn), 4),
             },
-            "metrics_only_rca_incumbent_top1": round(mo_t1 / max(1, len(rca_cases)), 4) if rca_cases else None,
+            "metrics_only_telemetry_ablation_top1": round(mo_t1 / max(1, len(rca_cases)), 4) if rca_cases else None,
+            "metrics_only_telemetry_ablation_note": "In-app metric-kind telemetry ablation on identical live batch; strictly distinct from the historical 82.16% RCAEval metrics-only incumbent.",
             "fixed_rule_rca_top1": round(fr_t1 / max(1, len(rca_cases)), 4) if rca_cases else None,
             "opsblaze_topology_rca_top1": round(t1 / max(1, len(rca_cases)), 4) if rca_cases else None,
         },

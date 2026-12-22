@@ -1,0 +1,1134 @@
+{
+  "schema_version": "titan-omega-viii-fresh-manifest/v1",
+  "frozen_before_execution": true,
+  "frozen_at": "2026-12-22T11:59:19.958511+00:00",
+  "total_applications": 7,
+  "scenarios_per_application": 20,
+  "total_fresh_scenarios": 140,
+  "scenarios_sha256": "4c2b877996300d881b1d982e5380bb9cf5311bbe681a435ee3221ee9a6d4f11c",
+  "protected_evaluation_policy": "Evaluation criteria and all 140 scenario definitions frozen prior to execution. Zero tuning against protected fresh results. All failures reported honestly.",
+  "suites": {
+    "airflow": [
+      {
+        "id": "AFF01_fresh_multi_step_dag_conc_2",
+        "group": "fresh_normal",
+        "mandatory": false,
+        "kind": "benign_workload",
+        "dag_id": "opsblaze_multi_step",
+        "concurrency": 2,
+        "pause_s": 0.3,
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF02_fresh_versioned_dag_conc_3",
+        "group": "fresh_normal",
+        "mandatory": false,
+        "kind": "benign_workload",
+        "dag_id": "opsblaze_versioned_dag",
+        "concurrency": 3,
+        "pause_s": 0.2,
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF03_fresh_task_failure_with_background",
+        "group": "fresh_fault",
+        "mandatory": false,
+        "kind": "task_failure",
+        "with_benign_background": true,
+        "expected_class": "operational_failure",
+        "expected_root": "airflow-worker",
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF04_fresh_post_task_fail_recovery",
+        "group": "fresh_normal",
+        "mandatory": false,
+        "kind": "post_recovery_check",
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF05_fresh_triple_source_blindness",
+        "group": "fresh_abstain",
+        "mandatory": false,
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "af-api",
+          "af-pg",
+          "af-logs"
+        ],
+        "expected_missing": [
+          "af-api",
+          "af-pg",
+          "af-logs"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF06_fresh_logs_net_pg_blindness",
+        "group": "fresh_abstain",
+        "mandatory": false,
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "af-logs",
+          "af-net",
+          "af-pg"
+        ],
+        "expected_missing": [
+          "af-logs",
+          "af-net",
+          "af-pg"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF07_fresh_disjoint_worker_and_batch",
+        "group": "fresh_multi",
+        "mandatory": false,
+        "kind": "multi_disjoint",
+        "fail_worker": true,
+        "expected_class": "multi_incident",
+        "expected_root": "airflow-worker",
+        "expected_roots": [
+          "airflow-worker",
+          "airflow-batch-runner"
+        ],
+        "min_distinct_incidents": 2,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF08_fresh_benign_etl_conc_4",
+        "group": "fresh_normal",
+        "mandatory": false,
+        "kind": "benign_workload",
+        "dag_id": "opsblaze_benign_etl",
+        "concurrency": 4,
+        "pause_s": 0.2,
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF09_fresh_retry_task_and_recovery",
+        "group": "fresh_retry",
+        "mandatory": false,
+        "kind": "retry_workflow",
+        "expected_class": "operational_retry_or_recovery",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF10_fresh_disjoint_scheduler_and_batch",
+        "group": "fresh_multi",
+        "mandatory": false,
+        "kind": "multi_disjoint",
+        "fail_worker": false,
+        "expected_class": "multi_incident",
+        "expected_root": "airflow-scheduler",
+        "expected_roots": [
+          "airflow-scheduler",
+          "airflow-batch-runner"
+        ],
+        "min_distinct_incidents": 2,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF11_fresh_post_disjoint_sched_recovery",
+        "group": "fresh_normal",
+        "mandatory": false,
+        "kind": "post_recovery_check",
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF12_fresh_config_reload_rev99",
+        "group": "fresh_config",
+        "mandatory": false,
+        "kind": "config_change",
+        "revision": 99,
+        "expected_class": "config_change",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF13_fresh_long_collector_gap_260s",
+        "group": "fresh_gap",
+        "mandatory": false,
+        "kind": "collector_gap",
+        "stale_age_s": 260,
+        "expected_class": "monitoring_gap_and_recovery",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF14_fresh_db_outage_and_postcond",
+        "group": "fresh_fault",
+        "mandatory": false,
+        "kind": "db_outage_and_restore",
+        "expected_class": "operational_failure",
+        "expected_root": "airflow-postgres",
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF15_fresh_post_db_multi_step_conc_2",
+        "group": "fresh_normal",
+        "mandatory": false,
+        "kind": "benign_workload",
+        "dag_id": "opsblaze_multi_step",
+        "concurrency": 2,
+        "pause_s": 0.2,
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF16_fresh_scheduler_outage_8s_and_postcond",
+        "group": "fresh_fault",
+        "mandatory": false,
+        "kind": "scheduler_outage",
+        "outage_wait_s": 8.0,
+        "expected_class": "operational_failure",
+        "expected_root": "airflow-scheduler",
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF17_fresh_post_sched_recovery_check",
+        "group": "fresh_normal",
+        "mandatory": false,
+        "kind": "post_recovery_check",
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF18_fresh_config_reload_rev100",
+        "group": "fresh_config",
+        "mandatory": false,
+        "kind": "config_change",
+        "revision": 100,
+        "expected_class": "config_change",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF19_fresh_versioned_dag_conc_4",
+        "group": "fresh_normal",
+        "mandatory": false,
+        "kind": "benign_workload",
+        "dag_id": "opsblaze_versioned_dag",
+        "concurrency": 4,
+        "pause_s": 0.2,
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      },
+      {
+        "id": "AFF20_fresh_final_steady_state",
+        "group": "fresh_normal",
+        "mandatory": false,
+        "kind": "post_recovery_check",
+        "expected_class": "normal",
+        "expected_root": null,
+        "allow_cyberattack": false
+      }
+    ],
+    "prometheus": [
+      {
+        "id": "PF01_fresh_promql_burst_7",
+        "kind": "promql_burst",
+        "queries": 7,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "PF02_fresh_cardinality_step_40",
+        "kind": "cardinality_growth",
+        "extra_series": 40,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "PF03_fresh_aux_target_http500",
+        "kind": "aux_target_http500",
+        "expected_class": "operational_failure",
+        "expected_root": "prom-aux-target"
+      },
+      {
+        "id": "PF04_fresh_post_aux_500_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "PF05_fresh_triple_source_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "prom-api",
+          "prom-logs",
+          "prom-net"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "PF06_fresh_logs_net_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "prom-logs",
+          "prom-net"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "PF07_fresh_disjoint_app_target_and_alert_relay",
+        "kind": "multi_disjoint_app_relay",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "prom-app-target",
+          "prom-alert-relay"
+        ]
+      },
+      {
+        "id": "PF08_fresh_post_disjoint_app_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "PF09_fresh_high_concurrency_promql_24",
+        "kind": "promql_burst",
+        "queries": 24,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "PF10_fresh_disjoint_aux_and_alert_relay",
+        "kind": "multi_disjoint",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "prom-aux-target",
+          "prom-alert-relay"
+        ]
+      },
+      {
+        "id": "PF11_fresh_config_reload_scrape_3s",
+        "kind": "config_reload",
+        "scrape_s": 3,
+        "expected_class": "config_change",
+        "expected_root": null
+      },
+      {
+        "id": "PF12_fresh_post_reload_promql_10",
+        "kind": "promql_burst",
+        "queries": 10,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "PF13_fresh_long_collector_gap_220s",
+        "kind": "collector_gap",
+        "stale_age_s": 220,
+        "expected_class": "monitoring_gap_and_recovery",
+        "expected_root": null
+      },
+      {
+        "id": "PF14_fresh_config_reload_back_1s",
+        "kind": "config_reload",
+        "scrape_s": 1,
+        "expected_class": "config_change",
+        "expected_root": null
+      },
+      {
+        "id": "PF15_fresh_app_target_down_and_postcond",
+        "kind": "target_down",
+        "target": "prom-app-target",
+        "expected_class": "operational_failure",
+        "expected_root": "prom-app-target"
+      },
+      {
+        "id": "PF16_fresh_cardinality_step_80",
+        "kind": "cardinality_growth",
+        "extra_series": 80,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "PF17_fresh_server_restart_and_postcond",
+        "kind": "server_outage",
+        "expected_class": "operational_failure",
+        "expected_root": "prometheus-server"
+      },
+      {
+        "id": "PF18_fresh_post_server_promql_15",
+        "kind": "promql_burst",
+        "queries": 15,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "PF19_fresh_aux_target_down_and_postcond",
+        "kind": "target_down",
+        "target": "prom-aux-target",
+        "expected_class": "operational_failure",
+        "expected_root": "prom-aux-target"
+      },
+      {
+        "id": "PF20_fresh_final_steady_state",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      }
+    ],
+    "gitea": [
+      {
+        "id": "GTF01_fresh_mixed_repo_and_api_burst_7",
+        "kind": "concurrent_api",
+        "requests": 7,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GTF02_fresh_git_push_batch_5_commits",
+        "kind": "git_push",
+        "commits": 5,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GTF03_fresh_cascading_server_and_pg_root_is_pg",
+        "kind": "cascade_pg_and_server",
+        "expected_class": "operational_failure",
+        "expected_root": "gitea-postgres"
+      },
+      {
+        "id": "GTF04_fresh_post_cascade_recovery_steady",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GTF05_fresh_triple_source_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "gitea-api",
+          "gitea-pg",
+          "gitea-logs"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "GTF06_fresh_host_net_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "gitea-host",
+          "gitea-net",
+          "gitea-logs"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "GTF07_fresh_disjoint_pg_and_mirror_worker",
+        "kind": "multi_disjoint_pg_worker",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "gitea-postgres",
+          "gitea-mirror-worker"
+        ]
+      },
+      {
+        "id": "GTF08_fresh_post_disjoint_pg_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GTF09_fresh_high_concurrency_api_24",
+        "kind": "concurrent_api",
+        "requests": 24,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GTF10_fresh_disjoint_server_log_and_mirror_worker",
+        "kind": "multi_disjoint_server_worker",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "gitea-server",
+          "gitea-mirror-worker"
+        ]
+      },
+      {
+        "id": "GTF11_fresh_config_reload_app_ini",
+        "kind": "config_change",
+        "expected_class": "config_change",
+        "expected_root": null
+      },
+      {
+        "id": "GTF12_fresh_post_config_git_push_2",
+        "kind": "git_push",
+        "commits": 2,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GTF13_fresh_long_collector_gap_240s",
+        "kind": "collector_gap",
+        "stale_age_s": 240,
+        "expected_class": "monitoring_gap_and_recovery",
+        "expected_root": null
+      },
+      {
+        "id": "GTF14_fresh_webhook_outage_and_postcond",
+        "kind": "webhook_down",
+        "expected_class": "operational_failure",
+        "expected_root": "gitea-webhook-relay"
+      },
+      {
+        "id": "GTF15_fresh_post_webhook_api_burst_11",
+        "kind": "concurrent_api",
+        "requests": 11,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GTF16_fresh_server_restart_and_postcond",
+        "kind": "gitea_outage",
+        "expected_class": "operational_failure",
+        "expected_root": "gitea-server"
+      },
+      {
+        "id": "GTF17_fresh_repo_ops_after_restart",
+        "kind": "repo_ops",
+        "count": 2,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GTF18_fresh_webhook_500_fault",
+        "kind": "webhook_500",
+        "expected_class": "operational_failure",
+        "expected_root": "gitea-webhook-relay"
+      },
+      {
+        "id": "GTF19_fresh_extended_workload_ramp_44",
+        "kind": "workload_ramp",
+        "steps": 44,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GTF20_fresh_final_steady_state",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      }
+    ],
+    "grafana": [
+      {
+        "id": "GFF01_fresh_dashboard_ops_and_query_burst_7",
+        "kind": "concurrent_api",
+        "requests": 7,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GFF02_fresh_dashboard_creation_cycle",
+        "kind": "dashboard_ops",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GFF03_fresh_cascading_grafana_and_pg_root_is_pg",
+        "kind": "cascade_pg_and_server",
+        "expected_class": "operational_failure",
+        "expected_root": "grafana-postgres"
+      },
+      {
+        "id": "GFF04_fresh_post_cascade_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GFF05_fresh_triple_source_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "grafana-api",
+          "grafana-pg",
+          "grafana-logs"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "GFF06_fresh_host_net_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "grafana-host",
+          "grafana-net",
+          "grafana-logs"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "GFF07_fresh_disjoint_primary_ds_and_alert_worker",
+        "kind": "multi_disjoint_primary_worker",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "grafana-primary-ds",
+          "grafana-alert-worker"
+        ]
+      },
+      {
+        "id": "GFF08_fresh_post_disjoint_primary_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GFF09_fresh_high_concurrency_queries_24",
+        "kind": "concurrent_api",
+        "requests": 24,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GFF10_fresh_disjoint_pg_and_alert_worker",
+        "kind": "multi_disjoint_pg_worker",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "grafana-postgres",
+          "grafana-alert-worker"
+        ]
+      },
+      {
+        "id": "GFF11_fresh_provisioning_config_change",
+        "kind": "config_change",
+        "expected_class": "config_change",
+        "expected_root": null
+      },
+      {
+        "id": "GFF12_fresh_post_config_query_burst_11",
+        "kind": "concurrent_api",
+        "requests": 11,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GFF13_fresh_long_collector_gap_245s",
+        "kind": "collector_gap",
+        "stale_age_s": 245,
+        "expected_class": "monitoring_gap_and_recovery",
+        "expected_root": null
+      },
+      {
+        "id": "GFF14_fresh_aux_ds_http500_fault",
+        "kind": "ds_500",
+        "ds": "grafana-aux-ds",
+        "expected_class": "operational_failure",
+        "expected_root": "grafana-aux-ds"
+      },
+      {
+        "id": "GFF15_fresh_post_aux_500_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GFF16_fresh_server_restart_and_postcond",
+        "kind": "grafana_outage",
+        "expected_class": "operational_failure",
+        "expected_root": "grafana-server"
+      },
+      {
+        "id": "GFF17_fresh_dashboard_ops_after_restart",
+        "kind": "dashboard_ops",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GFF18_fresh_primary_ds_down_and_postcond",
+        "kind": "ds_down",
+        "ds": "grafana-primary-ds",
+        "expected_class": "operational_failure",
+        "expected_root": "grafana-primary-ds"
+      },
+      {
+        "id": "GFF19_fresh_extended_query_ramp_44",
+        "kind": "workload_ramp",
+        "steps": 44,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "GFF20_fresh_final_steady_state",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      }
+    ],
+    "keycloak": [
+      {
+        "id": "KCF01_fresh_oidc_burst_7",
+        "kind": "concurrent_oidc",
+        "requests": 7,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "KCF02_fresh_token_issue_batch_6",
+        "kind": "token_issue",
+        "count": 6,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "KCF03_fresh_cascading_kc_and_pg_root_is_pg",
+        "kind": "cascade_pg_and_server",
+        "expected_class": "operational_failure",
+        "expected_root": "keycloak-postgres"
+      },
+      {
+        "id": "KCF04_fresh_post_cascade_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "KCF05_fresh_triple_source_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "kc-api",
+          "kc-pg",
+          "kc-logs"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "KCF06_fresh_host_net_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "kc-host",
+          "kc-net",
+          "kc-logs"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "KCF07_fresh_disjoint_pg_and_audit_exporter",
+        "kind": "multi_disjoint_pg_audit",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "keycloak-postgres",
+          "keycloak-audit-exporter"
+        ]
+      },
+      {
+        "id": "KCF08_fresh_post_disjoint_pg_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "KCF09_fresh_high_concurrency_oidc_24",
+        "kind": "concurrent_oidc",
+        "requests": 24,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "KCF10_fresh_disjoint_server_log_and_audit_exporter",
+        "kind": "multi_disjoint_server_audit",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "keycloak-server",
+          "keycloak-audit-exporter"
+        ]
+      },
+      {
+        "id": "KCF11_fresh_realm_config_change",
+        "kind": "config_change",
+        "expected_class": "config_change",
+        "expected_root": null
+      },
+      {
+        "id": "KCF12_fresh_post_config_token_issue_5",
+        "kind": "token_issue",
+        "count": 5,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "KCF13_fresh_long_collector_gap_240s",
+        "kind": "collector_gap",
+        "stale_age_s": 240,
+        "expected_class": "monitoring_gap_and_recovery",
+        "expected_root": null
+      },
+      {
+        "id": "KCF14_fresh_federation_down_and_postcond",
+        "kind": "fed_down",
+        "expected_class": "operational_failure",
+        "expected_root": "keycloak-federation-proxy"
+      },
+      {
+        "id": "KCF15_fresh_post_fed_oidc_check",
+        "kind": "oidc_check",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "KCF16_fresh_server_restart_and_postcond",
+        "kind": "kc_outage",
+        "expected_class": "operational_failure",
+        "expected_root": "keycloak-server"
+      },
+      {
+        "id": "KCF17_fresh_token_issue_after_restart_4",
+        "kind": "token_issue",
+        "count": 4,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "KCF18_fresh_federation_500_fault",
+        "kind": "fed_500",
+        "expected_class": "operational_failure",
+        "expected_root": "keycloak-federation-proxy"
+      },
+      {
+        "id": "KCF19_fresh_extended_oidc_ramp_44",
+        "kind": "workload_ramp",
+        "steps": 44,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "KCF20_fresh_final_steady_state",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      }
+    ],
+    "opensearch": [
+      {
+        "id": "OSF01_fresh_index_batch_12_docs",
+        "kind": "index_docs",
+        "count": 12,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "OSF02_fresh_search_burst_11",
+        "kind": "search_burst",
+        "requests": 11,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "OSF03_fresh_cascading_node_and_storage_root_is_storage",
+        "kind": "cascade_storage_and_node",
+        "expected_class": "operational_failure",
+        "expected_root": "opensearch-storage"
+      },
+      {
+        "id": "OSF04_fresh_post_cascade_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "OSF05_fresh_triple_source_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "os-api",
+          "os-logs",
+          "os-host"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "OSF06_fresh_host_net_logs_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "os-host",
+          "os-net",
+          "os-logs"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "OSF07_fresh_disjoint_storage_and_snapshot_worker",
+        "kind": "multi_disjoint_storage_snap",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "opensearch-storage",
+          "opensearch-snapshot-worker"
+        ]
+      },
+      {
+        "id": "OSF08_fresh_post_disjoint_storage_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "OSF09_fresh_high_concurrency_search_28",
+        "kind": "search_burst",
+        "requests": 28,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "OSF10_fresh_disjoint_node_and_snapshot_worker",
+        "kind": "multi_disjoint_node_snap",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "opensearch-node",
+          "opensearch-snapshot-worker"
+        ]
+      },
+      {
+        "id": "OSF11_fresh_cluster_settings_config_change",
+        "kind": "config_change",
+        "expected_class": "config_change",
+        "expected_root": null
+      },
+      {
+        "id": "OSF12_fresh_post_config_index_15_docs",
+        "kind": "index_docs",
+        "count": 15,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "OSF13_fresh_long_collector_gap_240s",
+        "kind": "collector_gap",
+        "stale_age_s": 240,
+        "expected_class": "monitoring_gap_and_recovery",
+        "expected_root": null
+      },
+      {
+        "id": "OSF14_fresh_relay_down_and_postcond",
+        "kind": "relay_down",
+        "expected_class": "operational_failure",
+        "expected_root": "opensearch-ingest-relay"
+      },
+      {
+        "id": "OSF15_fresh_post_relay_search_burst_9",
+        "kind": "search_burst",
+        "requests": 9,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "OSF16_fresh_node_restart_and_postcond",
+        "kind": "os_outage",
+        "expected_class": "operational_failure",
+        "expected_root": "opensearch-node"
+      },
+      {
+        "id": "OSF17_fresh_index_after_restart_10_docs",
+        "kind": "index_docs",
+        "count": 10,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "OSF18_fresh_relay_http500_fault",
+        "kind": "relay_500",
+        "expected_class": "operational_failure",
+        "expected_root": "opensearch-ingest-relay"
+      },
+      {
+        "id": "OSF19_fresh_extended_search_ramp_44",
+        "kind": "workload_ramp",
+        "steps": 44,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "OSF20_fresh_final_steady_state",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      }
+    ],
+    "dapr": [
+      {
+        "id": "DPF01_fresh_state_ops_batch_6",
+        "kind": "state_ops",
+        "count": 6,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "DPF02_fresh_invoke_burst_9",
+        "kind": "invoke_burst",
+        "requests": 9,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "DPF03_fresh_cascading_inv_and_pg_root_is_pg",
+        "kind": "cascade_pg_and_inv",
+        "expected_class": "operational_failure",
+        "expected_root": "dapr-postgres-state"
+      },
+      {
+        "id": "DPF04_fresh_post_cascade_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "DPF05_fresh_triple_source_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "dapr-api",
+          "dapr-pg",
+          "dapr-logs"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "DPF06_fresh_host_net_logs_blindness_abstention",
+        "kind": "missing_telemetry",
+        "drop_sources": [
+          "dapr-host",
+          "dapr-net",
+          "dapr-logs"
+        ],
+        "expected_class": "abstain_missing_telemetry",
+        "expected_root": null
+      },
+      {
+        "id": "DPF07_fresh_disjoint_inv500_and_cron_worker",
+        "kind": "multi_disjoint_inv_cron",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "dapr-inventory-service",
+          "dapr-cron-worker"
+        ]
+      },
+      {
+        "id": "DPF08_fresh_post_disjoint_inv_healthy",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "DPF09_fresh_high_concurrency_invoke_28",
+        "kind": "invoke_burst",
+        "requests": 28,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "DPF10_fresh_disjoint_pg_and_cron_worker",
+        "kind": "multi_disjoint_pg_cron",
+        "expected_class": "multi_incident",
+        "expected_root": null,
+        "expected_roots": [
+          "dapr-postgres-state",
+          "dapr-cron-worker"
+        ]
+      },
+      {
+        "id": "DPF11_fresh_resiliency_config_change",
+        "kind": "config_change",
+        "expected_class": "config_change",
+        "expected_root": null
+      },
+      {
+        "id": "DPF12_fresh_post_config_state_ops_8",
+        "kind": "state_ops",
+        "count": 8,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "DPF13_fresh_long_collector_gap_240s",
+        "kind": "collector_gap",
+        "stale_age_s": 240,
+        "expected_class": "monitoring_gap_and_recovery",
+        "expected_root": null
+      },
+      {
+        "id": "DPF14_fresh_inv_app_500_and_postcond",
+        "kind": "inv_app_500",
+        "expected_class": "operational_failure",
+        "expected_root": "dapr-inventory-service"
+      },
+      {
+        "id": "DPF15_fresh_post_inv500_invoke_burst_7",
+        "kind": "invoke_burst",
+        "requests": 7,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "DPF16_fresh_gw_sidecar_restart_and_postcond",
+        "kind": "gw_sidecar_down",
+        "expected_class": "operational_failure",
+        "expected_root": "dapr-order-gateway"
+      },
+      {
+        "id": "DPF17_fresh_state_ops_after_restart_5",
+        "kind": "state_ops",
+        "count": 5,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "DPF18_fresh_inv_sidecar_restart_and_postcond",
+        "kind": "inv_sidecar_down",
+        "expected_class": "operational_failure",
+        "expected_root": "dapr-inventory-service"
+      },
+      {
+        "id": "DPF19_fresh_extended_invoke_ramp_44",
+        "kind": "workload_ramp",
+        "steps": 44,
+        "expected_class": "normal",
+        "expected_root": null
+      },
+      {
+        "id": "DPF20_fresh_final_steady_state",
+        "kind": "healthy",
+        "expected_class": "normal",
+        "expected_root": null
+      }
+    ]
+  }
+}

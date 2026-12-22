@@ -70,7 +70,7 @@ FROZEN_SCENARIOS: list[dict[str, Any]] = [
     {"id": "DP14_component_yaml_config_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
     {"id": "DP15_collector_unavailability_and_reload", "kind": "collector_gap", "stale_age_s": 145, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
     {"id": "DP16_missing_telemetry_abstention", "kind": "missing_telemetry", "drop_sources": ["dapr-api", "dapr-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
-    {"id": "DP17_multi_disjoint_gateway_and_cron_binding", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None},
+    {"id": "DP17_multi_disjoint_gateway_and_cron_binding", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["dapr-order-gateway", "dapr-cron-worker"]},
     {"id": "DP18_gateway_app_error_log", "kind": "app_error_log", "expected_class": "operational_failure", "expected_root": "dapr-order-gateway"},
     {"id": "DP19_normal_state_workload_growth", "kind": "state_ops", "count": 10, "expected_class": "normal", "expected_root": None},
     {"id": "DP20_second_inventory_sidecar_down", "kind": "inv_sidecar_down", "expected_class": "operational_failure", "expected_root": "dapr-inventory-service"},
@@ -81,9 +81,32 @@ FROZEN_SCENARIOS: list[dict[str, Any]] = [
     {"id": "DP25_second_config_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
     {"id": "DP26_second_collector_gap_recovery", "kind": "collector_gap", "stale_age_s": 160, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
     {"id": "DP27_second_missing_telemetry_abstention", "kind": "missing_telemetry", "drop_sources": ["dapr-pg", "dapr-api"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
-    {"id": "DP28_second_multi_disjoint_incidents", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None},
+    {"id": "DP28_second_multi_disjoint_incidents", "kind": "multi_disjoint", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["dapr-order-gateway", "dapr-cron-worker"]},
     {"id": "DP29_forecastable_invocation_ramp", "kind": "workload_ramp", "steps": 36, "expected_class": "normal", "expected_root": None},
     {"id": "DP30_final_healthy_steady_state", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+]
+
+FRESH_SCENARIOS: list[dict[str, Any]] = [
+    {"id": "DPF01_fresh_state_ops_batch_6", "kind": "state_ops", "count": 6, "expected_class": "normal", "expected_root": None},
+    {"id": "DPF02_fresh_invoke_burst_9", "kind": "invoke_burst", "requests": 9, "expected_class": "normal", "expected_root": None},
+    {"id": "DPF03_fresh_cascading_inv_and_pg_root_is_pg", "kind": "cascade_pg_and_inv", "expected_class": "operational_failure", "expected_root": "dapr-postgres-state"},
+    {"id": "DPF04_fresh_post_cascade_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "DPF05_fresh_triple_source_blindness_abstention", "kind": "missing_telemetry", "drop_sources": ["dapr-api", "dapr-pg", "dapr-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
+    {"id": "DPF06_fresh_host_net_logs_blindness_abstention", "kind": "missing_telemetry", "drop_sources": ["dapr-host", "dapr-net", "dapr-logs"], "expected_class": "abstain_missing_telemetry", "expected_root": None},
+    {"id": "DPF07_fresh_disjoint_inv500_and_cron_worker", "kind": "multi_disjoint_inv_cron", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["dapr-inventory-service", "dapr-cron-worker"]},
+    {"id": "DPF08_fresh_post_disjoint_inv_healthy", "kind": "healthy", "expected_class": "normal", "expected_root": None},
+    {"id": "DPF09_fresh_high_concurrency_invoke_28", "kind": "invoke_burst", "requests": 28, "expected_class": "normal", "expected_root": None},
+    {"id": "DPF10_fresh_disjoint_pg_and_cron_worker", "kind": "multi_disjoint_pg_cron", "expected_class": "multi_incident", "expected_root": None, "expected_roots": ["dapr-postgres-state", "dapr-cron-worker"]},
+    {"id": "DPF11_fresh_resiliency_config_change", "kind": "config_change", "expected_class": "config_change", "expected_root": None},
+    {"id": "DPF12_fresh_post_config_state_ops_8", "kind": "state_ops", "count": 8, "expected_class": "normal", "expected_root": None},
+    {"id": "DPF13_fresh_long_collector_gap_240s", "kind": "collector_gap", "stale_age_s": 240, "expected_class": "monitoring_gap_and_recovery", "expected_root": None},
+    {"id": "DPF14_fresh_inv_app_500_and_postcond", "kind": "inv_app_500", "expected_class": "operational_failure", "expected_root": "dapr-inventory-service"},
+    {"id": "DPF15_fresh_post_inv500_invoke_burst_7", "kind": "invoke_burst", "requests": 7, "expected_class": "normal", "expected_root": None},
+    {"id": "DPF16_fresh_gw_sidecar_restart_and_postcond", "kind": "gw_sidecar_down", "expected_class": "operational_failure", "expected_root": "dapr-order-gateway"},
+    {"id": "DPF17_fresh_state_ops_after_restart_5", "kind": "state_ops", "count": 5, "expected_class": "normal", "expected_root": None},
+    {"id": "DPF18_fresh_inv_sidecar_restart_and_postcond", "kind": "inv_sidecar_down", "expected_class": "operational_failure", "expected_root": "dapr-inventory-service"},
+    {"id": "DPF19_fresh_extended_invoke_ramp_44", "kind": "workload_ramp", "steps": 44, "expected_class": "normal", "expected_root": None},
+    {"id": "DPF20_fresh_final_steady_state", "kind": "healthy", "expected_class": "normal", "expected_root": None},
 ]
 
 
@@ -330,15 +353,19 @@ async def main() -> None:
         state.save(state_file)
         return by_src, snaps
 
+    suite_name = os.environ.get("TITAN_SCENARIO_SUITE", "regression")
+    active_scenarios = FRESH_SCENARIOS if suite_name == "fresh" else FROZEN_SCENARIOS
     records: list[dict[str, Any]] = []
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
-            for spec in FROZEN_SCENARIOS:
+            for spec in active_scenarios:
                 sid = spec["id"]
                 kind = spec["kind"]
+                incident_t0 = time.perf_counter()
                 outage_freshness = None
                 dup_replays = 0
                 skip_sources: set[str] = set()
+                recovery_postcond: bool | None = None
                 scenario_now = datetime.now(UTC).replace(microsecond=0)
 
                 if kind == "healthy":
@@ -365,6 +392,8 @@ async def main() -> None:
                     await pipeline.ingest_by_source(by_src)
                     inv_proc = _launch_inv()
                     await _wait_daprd_ready(inv_url)
+                    r_rec = await client.get(f"{gw_url}/v1.0/invoke/inventory-service/method/stock")
+                    recovery_postcond = r_rec.status_code == 200
                     collect_log_file_observations({"dapr-inventory-service": inv_log}, tenant=tenant, source="dapr-logs", state=state)
                 elif kind == "inv_app_500":
                     inv_app.fail_500 = True
@@ -373,6 +402,8 @@ async def main() -> None:
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     inv_app.fail_500 = False
+                    r_rec = await client.get(f"{gw_url}/v1.0/invoke/inventory-service/method/stock")
+                    recovery_postcond = r_rec.status_code == 200
                 elif kind == "gw_sidecar_down":
                     _stop_proc(gw_proc)
                     gw_proc = None
@@ -380,13 +411,20 @@ async def main() -> None:
                     await pipeline.ingest_by_source(by_src)
                     gw_proc = _launch_gw()
                     await _wait_daprd_ready(gw_url)
+                    r_rec = await client.get(f"{gw_url}/v1.0/invoke/inventory-service/method/stock")
+                    recovery_postcond = r_rec.status_code == 200
                     collect_log_file_observations({"dapr-order-gateway": gw_log}, tenant=tenant, source="dapr-logs", state=state)
-                elif kind == "pg_outage":
+                elif kind in ("pg_outage", "cascade_pg_and_inv"):
                     _pg_ctl_cmd(pg_bin, dapr_pg_data, dapr_pg_port, dapr_work / "dapr_pg.log", "stop")
+                    if kind == "cascade_pg_and_inv":
+                        with inv_log.open("a", encoding="utf-8") as lf:
+                            lf.write(f"{scenario_now.isoformat()} ERROR [dapr-inventory-service] state store postgres connection refused\n")
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
                     _pg_ctl_cmd(pg_bin, dapr_pg_data, dapr_pg_port, dapr_work / "dapr_pg.log", "start")
                     await asyncio.sleep(1.0)
+                    r_rec = await client.get(f"{inv_url}/v1.0/state/pgstatestore/probe-key")
+                    recovery_postcond = r_rec.status_code in (200, 204)
                     collect_log_file_observations({"dapr-inventory-service": inv_log}, tenant=tenant, source="dapr-logs", state=state)
                 elif kind == "app_error_log":
                     with gw_log.open("a", encoding="utf-8") as lf:
@@ -410,6 +448,8 @@ async def main() -> None:
                     dup_replays = re_acc
                     if re_acc == 0:
                         pipeline.duplicate_replays_verified += 1
+                    r_rec = await client.get(f"{gw_url}/v1.0/invoke/inventory-service/method/stock")
+                    recovery_postcond = r_rec.status_code == 200
                 elif kind == "missing_telemetry":
                     drop = set(spec["drop_sources"])
                     skip_sources = drop
@@ -424,6 +464,28 @@ async def main() -> None:
                         cf.write(f"{scenario_now.isoformat()} ERROR [dapr-cron-worker] scheduled binding execution failed\n")
                     by_src, _ = await _collect_cycle(now=scenario_now)
                     await pipeline.ingest_by_source(by_src)
+                elif kind == "multi_disjoint_inv_cron":
+                    inv_app.fail_500 = True
+                    with inv_log.open("a", encoding="utf-8") as lf:
+                        lf.write(f"{scenario_now.isoformat()} ERROR [dapr-inventory-service] stock reservation handler 500\n")
+                    with cron_log.open("a", encoding="utf-8") as cf:
+                        cf.write(f"{scenario_now.isoformat()} ERROR [dapr-cron-worker] periodic sync trigger failed\n")
+                    by_src, _ = await _collect_cycle(now=scenario_now)
+                    await pipeline.ingest_by_source(by_src)
+                    inv_app.fail_500 = False
+                    r_rec = await client.get(f"{gw_url}/v1.0/invoke/inventory-service/method/stock")
+                    recovery_postcond = r_rec.status_code == 200
+                elif kind == "multi_disjoint_pg_cron":
+                    _pg_ctl_cmd(pg_bin, dapr_pg_data, dapr_pg_port, dapr_work / "dapr_pg.log", "stop")
+                    with cron_log.open("a", encoding="utf-8") as cf:
+                        cf.write(f"{scenario_now.isoformat()} ERROR [dapr-cron-worker] cron worker binding error\n")
+                    by_src, _ = await _collect_cycle(now=scenario_now)
+                    await pipeline.ingest_by_source(by_src)
+                    _pg_ctl_cmd(pg_bin, dapr_pg_data, dapr_pg_port, dapr_work / "dapr_pg.log", "start")
+                    await asyncio.sleep(1.0)
+                    r_rec = await client.get(f"{inv_url}/v1.0/state/pgstatestore/probe-key")
+                    recovery_postcond = r_rec.status_code in (200, 204)
+                    collect_log_file_observations({"dapr-inventory-service": inv_log}, tenant=tenant, source="dapr-logs", state=state)
 
                 if kind in ("healthy", "state_ops", "invoke_burst", "workload_ramp"):
                     by_src, _ = await _collect_cycle(now=scenario_now)
@@ -432,18 +494,23 @@ async def main() -> None:
                 freshness = collector_freshness_report(state, expected_sources, now=scenario_now)
                 pipe_out = await pipeline.run_scenario_pipeline(
                     scenario_id=sid, consumer="dapr-qual-consumer", freshness=freshness,
+                    incident_started_monotonic=incident_t0,
                 )
                 adj = adjudicate_live_scenario(
                     spec, pipe_out, freshness,
                     outage_freshness=outage_freshness, duplicate_replay_count=dup_replays,
+                    recovery_postcondition_verified=recovery_postcond,
                 )
                 records.append({
                     "scenario_id": sid, "kind": kind,
                     "expected_class": spec["expected_class"], "expected_root": spec.get("expected_root"),
+                    "expected_roots": spec.get("expected_roots"),
                     "events_analyzed": pipe_out["events_analyzed"],
                     "simple_threshold_alarm": pipe_out["simple_threshold_alarm"],
                     "fixed_rule_top1": pipe_out["fixed_rule_top1"],
                     "durable_agentic": pipe_out["durable_agentic"],
+                    "internal_analysis_latency_ms": pipe_out["internal_analysis_latency_ms"],
+                    "incident_to_alert_latency_ms": pipe_out["incident_to_alert_latency_ms"],
                     "detection_latency_ms": pipe_out["detection_latency_ms"],
                     **adj,
                 })
@@ -473,7 +540,11 @@ async def main() -> None:
             "opsblaze-durable-pg16-agentic-control-plane",
         ],
         run_phase=run_phase,
-        extra_metadata={"os": platform.platform(), "python": platform.python_version(), "daprd_sha256": bin_sha},
+        extra_metadata={
+            "os": platform.platform(), "python": platform.python_version(),
+            "daprd_sha256": bin_sha, "scenario_suite": suite_name,
+            "min_scenarios_required": 20 if suite_name == "fresh" else 30,
+        },
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")

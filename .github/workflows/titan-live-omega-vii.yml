@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       application:
-        description: "Target application to qualify (gitea, grafana, keycloak, opensearch, dapr)"
+        description: "Target application to qualify (gitea, grafana, keycloak, opensearch, dapr, all)"
         required: true
         default: "gitea"
         type: choice
@@ -14,11 +14,20 @@ on:
           - keycloak
           - opensearch
           - dapr
+          - all
       run_phase:
-        description: "Evaluation phase label (initial_baseline, corrected_regression, fresh_unseen)"
+        description: "Evaluation phase label (initial_baseline, corrected_regression, frozen_omega_viii_regression, fresh_unseen)"
         required: true
         default: "initial_baseline"
         type: string
+      scenario_suite:
+        description: "Scenario suite to run (regression or fresh)"
+        required: false
+        default: "regression"
+        type: choice
+        options:
+          - regression
+          - fresh
 
 permissions:
   contents: read
@@ -29,7 +38,7 @@ concurrency:
 
 jobs:
   qualify-gitea:
-    if: ${{ inputs.application == 'gitea' }}
+    if: ${{ inputs.application == 'gitea' || inputs.application == 'all' }}
     name: "App 1/5: Live Gitea v28.5.0 + Native PG16 (30 scenarios)"
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -136,6 +145,7 @@ jobs:
           export OPSBLAZE_PG_PORT="${OBS_PG_PORT}"
           export OPSBLAZE_PG_DB="opsblaze_gitea"
           export TITAN_RUN_PHASE="${{ inputs.run_phase || 'initial_baseline' }}"
+          export TITAN_SCENARIO_SUITE="${{ inputs.scenario_suite || 'regression' }}"
           export TITAN_OUT_JSON="${PWD}/ci-artifacts/TITAN_LIVE_GITEA_QUALIFICATION.json"
 
           .opsblaze-venv/bin/python scripts/qualify_live_gitea.py
@@ -149,7 +159,7 @@ jobs:
           retention-days: 14
 
   qualify-grafana:
-    if: ${{ inputs.application == 'grafana' }}
+    if: ${{ inputs.application == 'grafana' || inputs.application == 'all' }}
     name: "App 2/5: Live Grafana OSS v13.4.0 + Native PG16 (30 scenarios)"
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -251,6 +261,7 @@ jobs:
           export OPSBLAZE_PG_PORT="${OBS_PG_PORT}"
           export OPSBLAZE_PG_DB="opsblaze_grafana"
           export TITAN_RUN_PHASE="${{ inputs.run_phase || 'initial_baseline' }}"
+          export TITAN_SCENARIO_SUITE="${{ inputs.scenario_suite || 'regression' }}"
           export TITAN_OUT_JSON="${PWD}/ci-artifacts/TITAN_LIVE_GRAFANA_QUALIFICATION.json"
 
           .opsblaze-venv/bin/python scripts/qualify_live_grafana.py
@@ -263,7 +274,7 @@ jobs:
           retention-days: 14
 
   qualify-keycloak:
-    if: ${{ inputs.application == 'keycloak' }}
+    if: ${{ inputs.application == 'keycloak' || inputs.application == 'all' }}
     name: "App 3/5: Live Keycloak 26.8.4 + OpenJDK 21 + Native PG16 (30 scenarios)"
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -332,6 +343,7 @@ jobs:
           export OPSBLAZE_PG_PORT="${OBS_PG_PORT}"
           export OPSBLAZE_PG_DB="opsblaze_kc"
           export TITAN_RUN_PHASE="${{ inputs.run_phase || 'initial_baseline' }}"
+          export TITAN_SCENARIO_SUITE="${{ inputs.scenario_suite || 'regression' }}"
           export TITAN_OUT_JSON="${PWD}/ci-artifacts/TITAN_LIVE_KEYCLOAK_QUALIFICATION.json"
 
           .opsblaze-venv/bin/python scripts/qualify_live_keycloak.py
@@ -344,7 +356,7 @@ jobs:
           retention-days: 14
 
   qualify-opensearch:
-    if: ${{ inputs.application == 'opensearch' }}
+    if: ${{ inputs.application == 'opensearch' || inputs.application == 'all' }}
     name: "App 4/5: Live OpenSearch 2.19.9 + Native PG16 (30 scenarios)"
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -408,6 +420,7 @@ jobs:
           export OPSBLAZE_PG_PORT="${OBS_PG_PORT}"
           export OPSBLAZE_PG_DB="opsblaze_os"
           export TITAN_RUN_PHASE="${{ inputs.run_phase || 'initial_baseline' }}"
+          export TITAN_SCENARIO_SUITE="${{ inputs.scenario_suite || 'regression' }}"
           export TITAN_OUT_JSON="${PWD}/ci-artifacts/TITAN_LIVE_OPENSEARCH_QUALIFICATION.json"
 
           .opsblaze-venv/bin/python scripts/qualify_live_opensearch.py
@@ -420,7 +433,7 @@ jobs:
           retention-days: 14
 
   qualify-dapr:
-    if: ${{ inputs.application == 'dapr' }}
+    if: ${{ inputs.application == 'dapr' || inputs.application == 'all' }}
     name: "App 5/5: Live Dapr v1.18.12 Slim-Mode Multi-Service + Native PG16 (30 scenarios)"
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -499,6 +512,7 @@ jobs:
           export OPSBLAZE_PG_PORT="${OBS_PG_PORT}"
           export OPSBLAZE_PG_DB="opsblaze_dapr"
           export TITAN_RUN_PHASE="${{ inputs.run_phase || 'initial_baseline' }}"
+          export TITAN_SCENARIO_SUITE="${{ inputs.scenario_suite || 'regression' }}"
           export TITAN_OUT_JSON="${PWD}/ci-artifacts/TITAN_LIVE_DAPR_QUALIFICATION.json"
 
           .opsblaze-venv/bin/python scripts/qualify_live_dapr.py
