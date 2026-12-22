@@ -1,0 +1,86 @@
+{
+  "schema_version": "titan-omega-iv-plugin-ledger/v1",
+  "commit_window": "491c3bb..2f51b9b",
+  "plugins": [
+    {
+      "name": "Superpowers",
+      "status": "ACTIVE_USED",
+      "skills_applied": [
+        "systematic-debugging",
+        "test-driven-development",
+        "executing-plans",
+        "verification-before-completion"
+      ],
+      "evidence": "Root-caused non-O_APPEND webserver.log overwrite, asyncpg VACUUM multi-statement transaction block, PG16 relkind::text byte/text mismatch, and hardcoded host collector assets before writing targeted regression tests in tests/test_agentic_defense_and_supply_chain.py and tests/test_live_collector.py."
+    },
+    {
+      "name": "CodeGraph",
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "codegraph status",
+        "codegraph sync",
+        "codegraph cycles",
+        "codegraph explore \"A2A protocol policy registry and security connectors\"",
+        "codegraph impact read_events_from_checkpoint --depth 2"
+      ],
+      "findings_and_results": "536+ indexed files, 9,566+ nodes, 27,208+ edges, 0 circular imports after every wave; mapped all 15 downstream callers of read_events_from_checkpoint before adding event-level received_times."
+    },
+    {
+      "name": "Context7",
+      "status": "ACTIVE_USED",
+      "mcp_tools_executed": [
+        "resolve-library-id (asyncpg -> /magicstack/asyncpg)",
+        "resolve-library-id (prometheus -> /prometheus/prometheus)",
+        "query-docs (/prometheus/prometheus: HTTP API /api/v1/query /api/v1/targets /-/healthy /-/reload and prometheus_tsdb_head_series)"
+      ],
+      "findings_and_results": "Verified Prometheus HTTP API paths and TSDB metric names prior to implementing collect_prometheus_server_observations and scripts/qualify_live_prometheus.py."
+    },
+    {
+      "name": "RTK",
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "rtk git status",
+        "rtk git diff",
+        "rtk git add / commit / push",
+        "rtk gain",
+        "rtk gain --daily"
+      ],
+      "estimated_savings": {
+        "global_commands": 1819,
+        "global_estimated_tokens_saved": "158.5K (23.2%)",
+        "session_2026_12_22_commands": 54,
+        "session_2026_12_22_estimated_tokens_saved": "1.6K (60.2%)",
+        "note": "RTK estimates terminal-output token reduction only, not guaranteed platform credit savings."
+      }
+    },
+    {
+      "name": "Ponytail",
+      "status": "ACTIVE_USED",
+      "principles_applied": [
+        "Reused existing security_analytics, security_correlation, security_rca, security_forecasting, and live_collector inside AgenticDefenseControlPlane instead of duplicating logic or spawning microservices.",
+        "Kept all 12 logical defensive agent roles as compact typed contracts in one cohesive module (backend/agentic_defense.py) with zero new runtime dependencies."
+      ]
+    },
+    {
+      "name": "Serena",
+      "status": "ACTIVE_USED",
+      "mcp_tools_executed": [
+        "initial_instructions (session 7abab7c8)",
+        "activate_project (OpsBlaze)",
+        "get_symbols_overview (backend/security_forecasting.py, backend/evaluation/multimodal_rca.py)",
+        "find_symbol (_rolling_origin_backtest, rank_multimodal_case)",
+        "replace_symbol_body (_rolling_origin_backtest in backend/security_forecasting.py)"
+      ],
+      "findings_and_results": "Symbol-level inspection and atomic body replacement implemented Adaptive Conformal Inference (ACI) in _rolling_origin_backtest, lifting worst-stream 90% PI coverage on NAB from 54.17% to 75.00% (+20.83 pp)."
+    },
+    {
+      "name": "SonarQube",
+      "status": "BLOCKED_BY_NO_DOCKER_AND_MISSING_CLI",
+      "plugin_installed": true,
+      "plugin_version": "2.7.0",
+      "cli_installed": false,
+      "analysis_executed": false,
+      "fallback_enforced": "Ruff (--select E9,F,B), Bandit (-ll -ii), CodeQL (Python + JS/TS), lint-imports (6/6 contracts kept), dependency-cruiser (0 violations), CodeGraph (0 cycles), check_secrets.py (678 paths), check_migrations.py (63 migrations)."
+    }
+  ]
+}

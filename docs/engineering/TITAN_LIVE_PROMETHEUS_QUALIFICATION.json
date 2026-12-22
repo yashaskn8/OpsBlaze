@@ -1,0 +1,606 @@
+{
+  "schema_version": "titan-live-prometheus-qualification/v1",
+  "harness_completed": true,
+  "qualification_passed": true,
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "deployment_manifest": {
+    "repository": "prometheus/prometheus",
+    "release_tag": "v2.55.1",
+    "commit_sha": "6d7569113f1ca814f1e149f74176656540043b8d",
+    "architecture": "Go pull-based TSDB, PromQL HTTP API, scrape manager, WAL",
+    "os": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "binary_sha256": "8d2d4281c68db1b685763e4f96a182c662f4080772716015b72638aaca3f6104",
+    "active_components": [
+      "prometheus-v2.55.1-go-server",
+      "prometheus-tsdb-wal",
+      "promql-http-api",
+      "prom-app-target-exporter",
+      "prom-aux-target-exporter",
+      "native-postgresql-16-opsblaze-titan-ingest",
+      "prometheus-stderr-logs"
+    ]
+  },
+  "summary": {
+    "total_scenarios": 20,
+    "total_passed": 20,
+    "overall_pass_rate": 1.0,
+    "normal_scenarios_total": 9,
+    "false_alarms_on_normal": 0,
+    "operational_fault_scenarios": 6,
+    "live_rca_top1_accuracy": 1.0,
+    "false_cyberattack_misclassifications": 0,
+    "adjudication_counts": {
+      "correct_normal": 9,
+      "correct_detection": 6,
+      "correct_config_change_detection": 2,
+      "correct_gap_and_recovery": 1,
+      "correct_abstention": 1,
+      "correct_multi_incident_separation": 1
+    },
+    "ingest_metrics": {
+      "accepted_events": 95,
+      "replayed_events": 0,
+      "late_events": 0,
+      "rejected_batches": 0,
+      "backpressured_batches": 0,
+      "samples": 61,
+      "p50_ms": 1.323,
+      "p95_ms": 2.204,
+      "p99_ms": 2.372
+    }
+  },
+  "live_prometheus_forecasting": {
+    "prometheus_query_latency_ms": {
+      "state": "empirical",
+      "observed_points": 89,
+      "missing_ratio": 0.0,
+      "detected_seasonal_period": null,
+      "selected_method": "persistence",
+      "concept_drift": false,
+      "candidate_h1_mae": {
+        "persistence": 2.37875,
+        "holt_damped": 2.919975
+      },
+      "horizons": {
+        "5s": {
+          "steps": 1,
+          "horizon_seconds": 5,
+          "method_used": "persistence",
+          "estimate": 3.24,
+          "lower_90": 0.0,
+          "upper_90": 8.13,
+          "interval_width_90": 8.13,
+          "mean_backtest_width_90": 12.045,
+          "persistence_mean_width_90": 12.045,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 21.345,
+          "persistence_winkler_score_90": 21.345,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 2.37875,
+          "backtest_rmse": 4.198744,
+          "persistence_mae": 2.37875,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.9167,
+          "persistence_coverage_90": 0.9167,
+          "concept_drift": false
+        },
+        "15s": {
+          "steps": 3,
+          "horizon_seconds": 15,
+          "method_used": "persistence",
+          "estimate": 3.24,
+          "lower_90": 0.0,
+          "upper_90": 14.13,
+          "interval_width_90": 14.13,
+          "mean_backtest_width_90": 24.314783,
+          "persistence_mean_width_90": 24.314783,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 26.123478,
+          "persistence_winkler_score_90": 26.123478,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 4.39587,
+          "backtest_rmse": 6.517728,
+          "persistence_mae": 4.39587,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.913,
+          "persistence_coverage_90": 0.913,
+          "concept_drift": false
+        },
+        "30s": {
+          "steps": 6,
+          "horizon_seconds": 30,
+          "method_used": "persistence",
+          "estimate": 3.24,
+          "lower_90": 0.0,
+          "upper_90": 15.44,
+          "interval_width_90": 15.44,
+          "mean_backtest_width_90": 32.443636,
+          "persistence_mean_width_90": 32.443636,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 32.443636,
+          "persistence_winkler_score_90": 32.443636,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 6.170698,
+          "backtest_rmse": 8.633496,
+          "persistence_mae": 6.170698,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 1.0,
+          "persistence_coverage_90": 1.0,
+          "concept_drift": false
+        }
+      }
+    },
+    "prometheus_tsdb_head_series": {
+      "state": "empirical",
+      "observed_points": 53,
+      "missing_ratio": 0.0,
+      "detected_seasonal_period": null,
+      "selected_method": "persistence",
+      "concept_drift": true,
+      "candidate_h1_mae": {
+        "persistence": 2.891892,
+        "holt_damped": 5.281257
+      },
+      "horizons": {
+        "5s": {
+          "steps": 1,
+          "horizon_seconds": 5,
+          "method_used": "persistence",
+          "estimate": 771.0,
+          "lower_90": 741.0,
+          "upper_90": 801.0,
+          "interval_width_90": 60.0,
+          "mean_backtest_width_90": 51.894737,
+          "persistence_mean_width_90": 51.894737,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 94.0,
+          "persistence_winkler_score_90": 94.0,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 2.891892,
+          "backtest_rmse": 9.193123,
+          "persistence_mae": 2.891892,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.8947,
+          "persistence_coverage_90": 0.8947,
+          "concept_drift": false
+        },
+        "15s": {
+          "steps": 3,
+          "horizon_seconds": 15,
+          "method_used": "persistence",
+          "estimate": 771.0,
+          "lower_90": 721.0,
+          "upper_90": 821.0,
+          "interval_width_90": 100.0,
+          "mean_backtest_width_90": 93.555556,
+          "persistence_mean_width_90": 93.555556,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 163.555556,
+          "persistence_winkler_score_90": 163.555556,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 9.171429,
+          "backtest_rmse": 19.69699,
+          "persistence_mae": 9.171429,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.8889,
+          "persistence_coverage_90": 0.8889,
+          "concept_drift": true
+        },
+        "30s": {
+          "steps": 6,
+          "horizon_seconds": 30,
+          "method_used": "persistence",
+          "estimate": 771.0,
+          "lower_90": 692.25,
+          "upper_90": 849.75,
+          "interval_width_90": 157.5,
+          "mean_backtest_width_90": 105.25,
+          "persistence_mean_width_90": 105.25,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 184.0,
+          "persistence_winkler_score_90": 184.0,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 19.625,
+          "backtest_rmse": 31.012094,
+          "persistence_mae": 19.625,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.875,
+          "persistence_coverage_90": 0.875,
+          "concept_drift": true
+        }
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "P01_healthy_steady_state",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 40.91,
+      "processing_latency_ms": 40.89,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P02_benign_promql_queries",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 45.17,
+      "processing_latency_ms": 24.84,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P03_concurrent_promql_burst",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 60.58,
+      "processing_latency_ms": 23.83,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P04_normal_cardinality_growth",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 1626.76,
+      "processing_latency_ms": 25.61,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P05_benign_steady_post_growth",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 25.41,
+      "processing_latency_ms": 25.38,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P06_primary_target_down",
+      "expected_class": "operational_failure",
+      "expected_root": "prom-app-target",
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 1250.77,
+      "processing_latency_ms": 25.1,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [
+        "prom-app-target"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 3
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P07_post_target_recovery_healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 25.44,
+      "processing_latency_ms": 25.41,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P08_primary_target_http500_storm",
+      "expected_class": "operational_failure",
+      "expected_root": "prom-app-target",
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 850.32,
+      "processing_latency_ms": 30.24,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [
+        "prom-app-target"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 3
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P09_live_prometheus_config_reload",
+      "expected_class": "config_change",
+      "expected_root": null,
+      "events_ingested": 6,
+      "events_analyzed": 6,
+      "detection_latency_ms": 644.87,
+      "processing_latency_ms": 26.94,
+      "adjudication": "correct_config_change_detection",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 4,
+        "suspicious_observation": 1
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P10_prometheus_server_outage",
+      "expected_class": "operational_failure",
+      "expected_root": "prometheus-server",
+      "events_ingested": 3,
+      "events_analyzed": 3,
+      "detection_latency_ms": 529.79,
+      "processing_latency_ms": 21.64,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [
+        "prometheus-server"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 1
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P11_post_server_recovery_healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 24.74,
+      "processing_latency_ms": 24.71,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P12_collector_unavailability",
+      "expected_class": "monitoring_gap_and_recovery",
+      "expected_root": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 27.48,
+      "processing_latency_ms": 26.85,
+      "adjudication": "correct_gap_and_recovery",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P13_missing_telemetry",
+      "expected_class": "abstain_missing_telemetry",
+      "expected_root": null,
+      "events_ingested": 1,
+      "events_analyzed": 1,
+      "detection_latency_ms": 4.76,
+      "processing_latency_ms": 4.72,
+      "adjudication": "correct_abstention",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 1
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P14_aux_target_down",
+      "expected_class": "operational_failure",
+      "expected_root": "prom-aux-target",
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 2056.25,
+      "processing_latency_ms": 27.74,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [
+        "prom-aux-target"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 3,
+        "operational_failure": 1
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P15_second_config_reload",
+      "expected_class": "config_change",
+      "expected_root": null,
+      "events_ingested": 6,
+      "events_analyzed": 6,
+      "detection_latency_ms": 643.82,
+      "processing_latency_ms": 26.54,
+      "adjudication": "correct_config_change_detection",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 4,
+        "suspicious_observation": 1
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P16_multiple_unrelated_incidents",
+      "expected_class": "multi_incident",
+      "expected_root": null,
+      "events_ingested": 6,
+      "events_analyzed": 6,
+      "detection_latency_ms": 1256.11,
+      "processing_latency_ms": 32.42,
+      "adjudication": "correct_multi_incident_separation",
+      "passed": true,
+      "ranked_roots": [
+        "prom-alert-relay",
+        "prom-aux-target"
+      ],
+      "distinct_incidents": 2,
+      "category_counts": {
+        "operational_failure": 2,
+        "insufficient_evidence": 3
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P17_benign_range_queries",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 53.05,
+      "processing_latency_ms": 24.24,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P18_primary_target_second_outage",
+      "expected_class": "operational_failure",
+      "expected_root": "prom-app-target",
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 442.89,
+      "processing_latency_ms": 24.85,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [
+        "prom-app-target"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 3
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P19_second_server_restart_outage",
+      "expected_class": "operational_failure",
+      "expected_root": "prometheus-server",
+      "events_ingested": 3,
+      "events_analyzed": 3,
+      "detection_latency_ms": 532.89,
+      "processing_latency_ms": 24.37,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "ranked_roots": [
+        "prometheus-server"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 1
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "P20_final_healthy_steady_state",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "detection_latency_ms": 28.24,
+      "processing_latency_ms": 28.18,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "effect_authorized": false,
+      "promotion_eligible": false
+    }
+  ],
+  "limitations": [
+    "Cross-application operational reliability verification against native Prometheus v2.55.1 on one disposable host.",
+    "Does NOT certify cyberattack-detection accuracy, multi-host production HA, or live mutation authority (G1-G6 remain BLOCKED)."
+  ]
+}
