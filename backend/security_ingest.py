@@ -157,9 +157,18 @@ def event_domain(version: int) -> bytes:
     raise ValueError("unsupported event version")
 
 
+_V1_SORTED_FIELDS = tuple(sorted(SecurityEvent.model_fields))
+_V2_SORTED_FIELDS = tuple(sorted(SecurityEventV2.model_fields))
+
+
 def canonical(event: AnySecurityEvent) -> bytes:
-    return json.dumps(event.model_dump(mode="json", exclude_none=True),
-                      sort_keys=True, separators=(",", ":")).encode()
+    fields = _V1_SORTED_FIELDS if event.version == 1 else _V2_SORTED_FIELDS
+    out = {}
+    for name in fields:
+        val = getattr(event, name)
+        if val is not None:
+            out[name] = val.isoformat().replace("+00:00", "Z") if name == "observed" else val
+    return json.dumps(out, separators=(",", ":")).encode()
 
 
 def _detect_version(payload: bytes) -> int:
@@ -481,13 +490,48 @@ async def _load_reader_keys(conn, tenant: str) -> dict[str, dict]:
 
 
 def _verify_rows(rows, keys: dict[str, dict]) -> list[AnySecurityEvent]:
+    pub_keys = {
+        src: Ed25519PublicKey.from_public_bytes(enr["public_key"])
+        for src, enr in keys.items()
+    }
     result = []
     for row in rows:
-        event = verify(row["payload"], row["signature"], keys[row["source"]])
+        src = row["source"]
+        event = verify(row["payload"], row["signature"], keys[src], public_key=pub_keys[src])
         if (event.event_id, event.observed) != (row["event_id"], row["observed"]):
             raise ValueError("invalid event index")
         result.append(event)
     return result
+
+
+async def ingest_concurrent_batches(
+    pool,
+    batches: list[tuple[str, str, bytes]],
+    *,
+    max_concurrency: int = 4,
+    late_threshold_seconds: int = DEFAULT_LATE_THRESHOLD_SECONDS,
+    metrics: IngestMetrics | None = None,
+) -> list[dict]:
+    """Ingest bounded batches concurrently across an asyncpg connection pool.
+
+    Preserves per-batch PostgreSQL atomicity, tenant isolation, and full receipt accounting.
+    """
+    if not 1 <= max_concurrency <= 32:
+        raise ValueError("invalid max_concurrency")
+    sem = asyncio.Semaphore(max_concurrency)
+
+    async def _one(tenant: str, source: str, raw: bytes) -> dict:
+        async with sem, pool.acquire() as conn:
+            return await ingest_with_receipt(
+                conn,
+                tenant,
+                source,
+                raw,
+                late_threshold_seconds=late_threshold_seconds,
+                metrics=metrics,
+            )
+
+    return list(await asyncio.gather(*(_one(t, s, r) for t, s, r in batches)))
 
 
 async def read_events(conn, tenant, since, until, limit=5000):

@@ -1,0 +1,154 @@
+name: TITAN live Apache Airflow qualification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/live_collector.py'
+      - 'backend/security_ingest.py'
+      - 'backend/security_analytics.py'
+      - 'backend/security_rca.py'
+      - 'backend/security_correlation.py'
+      - 'backend/security_forecasting.py'
+      - 'scripts/qualify_live_airflow.py'
+      - '.github/workflows/titan-live-airflow.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: titan-live-airflow-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  live-airflow-qualification:
+    name: Live Apache Airflow 2.10.5 + Native PostgreSQL 16 qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+
+      - name: Install native PostgreSQL 16 and OpsBlaze Python environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-16 libpq-dev
+          python -m venv .opsblaze-venv
+          .opsblaze-venv/bin/python -m pip install -q --upgrade pip
+          .opsblaze-venv/bin/python -m pip install -q -e ".[dev,ml,observability]"
+
+      - name: Install pinned Apache Airflow 2.10.5 in isolated virtual environment
+        run: |
+          set -euo pipefail
+          AIRFLOW_VERSION="2.10.5"
+          PYTHON_VERSION="3.12"
+          CONSTRAINT_URL="https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+          python -m venv .airflow-venv
+          .airflow-venv/bin/python -m pip install -q --upgrade pip
+          .airflow-venv/bin/python -m pip install -q \
+            "apache-airflow[postgres,otel]==${AIRFLOW_VERSION}" \
+            --constraint "${CONSTRAINT_URL}"
+          mkdir -p ci-artifacts
+          .airflow-venv/bin/python -m pip freeze > ci-artifacts/airflow-2.10.5-manifest.txt
+          .airflow-venv/bin/airflow version
+
+      - name: Boot native PostgreSQL 16 clusters, live Apache Airflow 2.10.5, and run 13-scenario qualification
+        env:
+          AIRFLOW_HOME: /tmp/opsblaze-live-airflow
+          AIRFLOW_PG_DATA: /tmp/opsblaze-live-airflow-pg
+          OPSBLAZE_PG_DATA: /tmp/opsblaze-titan-pg
+          AIRFLOW_PG_PORT: "55432"
+          OPSBLAZE_PG_PORT: "55433"
+          AIRFLOW_API_URL: http://127.0.0.1:18080
+          AIRFLOW_ADMIN_USER: opsblaze_admin
+          AIRFLOW_ADMIN_PASSWORD: disposable-ci-airflow-pass
+          OPSBLAZE_OTEL_PORT: "14318"
+          LIVE_AIRFLOW_REPORT_JSON: ci-artifacts/TITAN_LIVE_AIRFLOW_QUALIFICATION.json
+        run: |
+          set -euo pipefail
+          PG_BIN="/usr/lib/postgresql/16/bin"
+          mkdir -p "${AIRFLOW_HOME}/logs" "${AIRFLOW_HOME}/dags" ci-artifacts
+
+          # 1. Start two isolated native PostgreSQL 16 clusters (Airflow metadata DB + OpsBlaze titan_ingest DB)
+          "${PG_BIN}/initdb" -D "${AIRFLOW_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${AIRFLOW_PG_DATA}" -l "${AIRFLOW_HOME}/logs/airflow_pg.log" -o "-h 127.0.0.1 -p ${AIRFLOW_PG_PORT}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${AIRFLOW_PG_PORT}" -U lab airflow
+
+          "${PG_BIN}/initdb" -D "${OPSBLAZE_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${OPSBLAZE_PG_DATA}" -l "${AIRFLOW_HOME}/logs/opsblaze_pg.log" -o "-h 127.0.0.1 -p ${OPSBLAZE_PG_PORT}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${OPSBLAZE_PG_PORT}" -U lab opsblaze
+
+          # 2. Configure real native Apache Airflow 2.10.5 (PostgreSQL + LocalExecutor + REST API + OpenTelemetry)
+          export AIRFLOW__CORE__EXECUTOR="LocalExecutor"
+          export AIRFLOW__DATABASE__SQL_ALCHEMY_CONN="postgresql+psycopg2://lab@127.0.0.1:${AIRFLOW_PG_PORT}/airflow"
+          export AIRFLOW__CORE__LOAD_EXAMPLES="False"
+          export AIRFLOW__CORE__DAGS_FOLDER="${AIRFLOW_HOME}/dags"
+          export AIRFLOW__API__AUTH_BACKENDS="airflow.api.auth.backend.basic_auth"
+          export AIRFLOW__WEBSERVER__WEB_SERVER_HOST="127.0.0.1"
+          export AIRFLOW__WEBSERVER__WEB_SERVER_PORT="18080"
+          export AIRFLOW__WEBSERVER__WORKERS="2"
+          export AIRFLOW__SCHEDULER__JOB_HEARTBEAT_SEC="1"
+          export AIRFLOW__SCHEDULER__SCHEDULER_HEALTH_CHECK_THRESHOLD="4"
+          export AIRFLOW__SCHEDULER__MIN_FILE_PROCESS_INTERVAL="2"
+          export AIRFLOW__SCHEDULER__DAG_DIR_LIST_INTERVAL="3"
+          export AIRFLOW__METRICS__OTEL_ON="True"
+          export AIRFLOW__METRICS__OTEL_HOST="127.0.0.1"
+          export AIRFLOW__METRICS__OTEL_PORT="${OPSBLAZE_OTEL_PORT}"
+          export AIRFLOW__METRICS__OTEL_INTERVAL_MILLISECONDS="2000"
+          export OTEL_EXPORTER_OTLP_ENDPOINT="http://127.0.0.1:${OPSBLAZE_OTEL_PORT}"
+          export OTEL_EXPORTER_OTLP_PROTOCOL="http/protobuf"
+
+          # Write benign local Airflow DAGs
+          .opsblaze-venv/bin/python -c "from pathlib import Path; from scripts.qualify_live_airflow import _write_benign_dags; _write_benign_dags(Path('${AIRFLOW_HOME}/dags'))"
+
+          # Migrate Airflow PostgreSQL metadata DB & create local disposable admin user
+          .airflow-venv/bin/airflow db migrate
+          .airflow-venv/bin/airflow users create \
+            --username "${AIRFLOW_ADMIN_USER}" \
+            --password "${AIRFLOW_ADMIN_PASSWORD}" \
+            --firstname OpsBlaze --lastname Qualification \
+            --role Admin --email qualification@opsblaze.local
+
+          # Launch real Airflow webserver & scheduler
+          .airflow-venv/bin/airflow webserver >"${AIRFLOW_HOME}/logs/webserver.log" 2>&1 &
+          WEB_PID=$!
+          .airflow-venv/bin/airflow scheduler >"${AIRFLOW_HOME}/logs/scheduler.log" 2>&1 &
+          SCHED_PID=$!
+          echo "${SCHED_PID}" > "${AIRFLOW_HOME}/scheduler.pid"
+
+          cleanup() {
+            kill "${WEB_PID}" 2>/dev/null || true
+            if [ -f "${AIRFLOW_HOME}/scheduler.pid" ]; then
+              kill "$(cat "${AIRFLOW_HOME}/scheduler.pid")" 2>/dev/null || true
+            fi
+            "${PG_BIN}/pg_ctl" -D "${AIRFLOW_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+            "${PG_BIN}/pg_ctl" -D "${OPSBLAZE_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          # 3. Execute live 13-scenario OpsBlaze qualification against running Airflow 2.10.5
+          export AIRFLOW_PG_DSN="postgresql://lab@127.0.0.1:${AIRFLOW_PG_PORT}/airflow"
+          export OPSBLAZE_PG_DSN="postgresql://lab@127.0.0.1:${OPSBLAZE_PG_PORT}/opsblaze"
+          export OPSBLAZE_PG_HOST="127.0.0.1"
+          export OPSBLAZE_PG_PORT="${OPSBLAZE_PG_PORT}"
+          export OPSBLAZE_PG_DB="opsblaze"
+          export PG_CTL_BIN="${PG_BIN}/pg_ctl"
+          export AIRFLOW_SCHEDULER_PID_FILE="${AIRFLOW_HOME}/scheduler.pid"
+          export AIRFLOW_BIN="$(pwd)/.airflow-venv/bin/airflow"
+
+          .opsblaze-venv/bin/python scripts/qualify_live_airflow.py
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: titan-live-airflow-qualification
+          path: ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14

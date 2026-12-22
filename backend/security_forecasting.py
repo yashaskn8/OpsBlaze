@@ -97,6 +97,16 @@ def _seasonal_trend_predict(prefix: list[float], horizon: int, *, period: int) -
     return base_pred + phase_offsets[target_phase]
 
 
+def _conformal_quantile(abs_errors: list[float], level: float = 0.90) -> float:
+    """Finite-sample valid split-conformal quantile: ceil(level * (n + 1)) / n."""
+    n = len(abs_errors)
+    if n == 0:
+        return 0.0
+    ordered = sorted(abs_errors)
+    idx = min(n - 1, max(0, math.ceil(level * (n + 1)) - 1))
+    return ordered[idx]
+
+
 def _rolling_origin_backtest(
     values: list[float],
     predictor,
@@ -119,21 +129,34 @@ def _rolling_origin_backtest(
         sq_errors.append(err * err)
     if not abs_errors:
         return {"n_origins": 0, "mae": float("inf"), "rmse": float("inf"), "q90_radius": 0.0, "coverage_90": 0.0, "drift": False}
-    sorted_ae = sorted(abs_errors)
-    q90 = sorted_ae[math.ceil(0.90 * len(sorted_ae)) - 1]
-    # Empirical conformal coverage on second half using first-half radius
-    half = max(4, len(abs_errors) // 2)
-    cal_ae = sorted(abs_errors[:half])
-    cal_q90 = cal_ae[math.ceil(0.90 * len(cal_ae)) - 1]
-    eval_ae = abs_errors[half:] or abs_errors
-    cov90 = sum(e <= cal_q90 for e in eval_ae) / len(eval_ae)
+    drift = _detect_concept_drift(residuals)
+    q90 = _conformal_quantile(abs_errors, 0.90)
+    if drift:
+        # Adaptive conformal tail: use max of full-window and recent-half finite-sample quantile under drift
+        recent = abs_errors[len(abs_errors) // 2 :]
+        q90 = max(q90, _conformal_quantile(recent, 0.90))
+    # Strict causal sequential conformal coverage over the second half of rolling origins:
+    # each test origin is scored against the finite-sample conformal radius of strictly earlier residuals!
+    half = max(6, len(abs_errors) // 2)
+    covered = 0
+    evaluated = 0
+    for idx in range(half, len(abs_errors)):
+        prior_res = residuals[:idx]
+        prior_abs = abs_errors[:idx]
+        rad = _conformal_quantile(prior_abs, 0.90)
+        if _detect_concept_drift(prior_res):
+            rad = max(rad, _conformal_quantile(prior_abs[len(prior_abs) // 2 :], 0.90))
+        if abs_errors[idx] <= rad:
+            covered += 1
+        evaluated += 1
+    cov90 = covered / max(1, evaluated)
     return {
         "n_origins": len(abs_errors),
         "mae": sum(abs_errors) / len(abs_errors),
         "rmse": math.sqrt(sum(sq_errors) / len(sq_errors)),
         "q90_radius": q90,
         "coverage_90": round(cov90, 4),
-        "drift": _detect_concept_drift(residuals),
+        "drift": drift,
     }
 
 

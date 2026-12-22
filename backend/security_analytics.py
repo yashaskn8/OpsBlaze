@@ -48,6 +48,7 @@ _OPERATIONAL_SIGNALS = frozenset({
     "abnormal_traffic_volume",
     "monitoring_gap",
     "resource_saturation",
+    "service_degradation",
     "latency_ms",
     "loss_ratio",
     "bytes_sent",
@@ -187,7 +188,7 @@ def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current
     ):
         add("cloud_security_anomaly")
 
-    # 9. Metric/resource saturation
+    # 9. Metric/resource saturation and service degradation / application errors
     if kind == "metric" and any(
         e.action == "saturation"
         or (getattr(e, "cpu_ratio", None) or 0.0) >= 0.85
@@ -196,6 +197,19 @@ def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current
         for e in latest
     ):
         add("resource_saturation")
+
+    if (
+        kind == "metric"
+        and any(
+            (e.action == "degradation" and e.outcome == "failure")
+            or (getattr(e, "error_rate", None) or 0.0) >= 0.5
+            for e in latest
+        )
+    ) or (
+        kind == "log"
+        and any(e.action == "error" and e.outcome == "failure" for e in latest)
+    ):
+        add("service_degradation")
 
     return signals
 

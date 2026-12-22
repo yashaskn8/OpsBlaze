@@ -1,0 +1,144 @@
+"""Regression tests for Phase 5 continuous read-only live telemetry collector."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import httpx
+import pytest
+
+from backend.live_collector import (
+    CollectorState,
+    LocalOTLPMetricsReceiver,
+    collect_airflow_api_observations,
+    collect_host_and_network_observations,
+    collect_log_file_observations,
+    collector_freshness_report,
+)
+from backend.security_analytics import analyze
+from backend.security_connectors import sign_events_batch
+from backend.security_ingest import decode
+from backend.security_rca import graph_pin
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+
+@pytest.mark.asyncio
+async def test_collector_state_restart_recovery_log_tail_and_freshness(tmp_path: Path) -> None:
+    log_path = tmp_path / "scheduler.log"
+    log_path.write_text(
+        "2026-04-01T12:00:00Z INFO healthy start\n"
+        "2026-04-01T12:00:01Z ERROR OperationalError database timeout\n"
+        "2026-04-01T12:00:02Z WARNING Marking task as UP_FOR_RETRY\n"
+        "2026-04-01T12:00:03Z INFO AirflowConfig reload version=2\n",
+        encoding="utf-8",
+    )
+    state_path = tmp_path / "collector_state.json"
+    state = CollectorState()
+    now = datetime(2026, 4, 1, 12, 1, 0, tzinfo=UTC)
+
+    evs1, cnt1 = collect_log_file_observations(
+        {"airflow-scheduler": log_path}, tenant="t-af", source="af-logs", state=state, now=now,
+    )
+    assert cnt1["errors"] == 1 and cnt1["retries"] == 1 and cnt1["config_changes"] == 1
+    assert len(evs1) == 3
+
+    # Persist state and simulate collector restart -> MUST NOT duplicate previously tailed events!
+    state.save(state_path)
+    restarted = CollectorState.load(state_path)
+    evs2, cnt2 = collect_log_file_observations(
+        {"airflow-scheduler": log_path}, tenant="t-af", source="af-logs", state=restarted, now=now + timedelta(seconds=5),
+    )
+    assert len(evs2) == 0 and cnt2["lines_scanned"] == 0
+
+    # Append a new error after restart -> picked up cleanly from byte offset
+    with log_path.open("a", encoding="utf-8") as fh:
+        fh.write("2026-04-01T12:01:10Z CRITICAL worker crashed\n")
+    evs3, cnt3 = collect_log_file_observations(
+        {"airflow-scheduler": log_path}, tenant="t-af", source="af-logs", state=restarted, now=now + timedelta(seconds=10),
+    )
+    assert len(evs3) == 1 and cnt3["errors"] == 1
+
+    # Freshness report explicitly flags missing & stale sources
+    fresh = collector_freshness_report(
+        restarted, ["af-logs", "af-pg"], now=now + timedelta(seconds=20), stale_after_seconds=60,
+    )
+    assert fresh["all_fresh"] is False
+    assert fresh["missing_or_stale_sources"] == ["af-pg"]
+    assert fresh["sources"]["af-logs"]["status"] == "FRESH"
+    assert fresh["sources"]["af-pg"]["status"] == "MISSING"
+
+
+@pytest.mark.asyncio
+async def test_otlp_receiver_and_live_airflow_api_collection_roundtrip() -> None:
+    # 1. Start genuine local OTLP HTTP/JSON metrics receiver and send a real OTLP payload
+    rx = LocalOTLPMetricsReceiver(host="127.0.0.1", port=0)
+    port = await rx.start()
+    try:
+        async with httpx.AsyncClient() as client:
+            r = await client.post(
+                f"http://127.0.0.1:{port}/v1/metrics",
+                json={"resourceMetrics": [{"scopeMetrics": [{"metrics": [{"name": "airflow.scheduler.heartbeat"}]}]}]},
+            )
+            assert r.status_code == 200
+        assert rx.received_batches == 1
+        assert "airflow.scheduler.heartbeat" in rx.metric_names
+    finally:
+        await rx.stop()
+
+    # 2. Spin up a tiny disposable HTTP server simulating Airflow /health, /api/v1/pools, /api/v1/dags/~/dagRuns
+    async def _mock_airflow(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        req = await reader.readuntil(b"\r\n\r\n")
+        path = req.decode("latin1").splitlines()[0].split()[1]
+        if path.startswith("/health"):
+            body = json.dumps({"metadatabase": {"status": "healthy"}, "scheduler": {"status": "unhealthy"}}).encode()
+        elif path.startswith("/api/v1/pools"):
+            body = json.dumps({"pools": [{"queued_slots": 2, "running_slots": 1, "open_slots": 125}]}).encode()
+        else:
+            body = json.dumps({"dag_runs": [{"dag_id": "etl", "dag_run_id": "r1", "state": "failed", "start_date": "2026-04-01T12:00:00Z", "end_date": "2026-04-01T12:00:04Z"}]}).encode()
+        writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " + str(len(body)).encode() + b"\r\nConnection: close\r\n\r\n" + body)
+        await writer.drain()
+        writer.close()
+
+    srv = await asyncio.start_server(_mock_airflow, "127.0.0.1", 0)
+    af_port = int(srv.sockets[0].getsockname()[1])
+    try:
+        state = CollectorState()
+        now = datetime(2026, 4, 1, 12, 1, 0, tzinfo=UTC)
+        evs, snap = await collect_airflow_api_observations(
+            f"http://127.0.0.1:{af_port}", tenant="t-af", source="af-api", state=state, now=now,
+        )
+        assert snap["reachable"] is True
+        assert snap["scheduler_status"] == "unhealthy"
+        assert snap["failed_runs"] == 1
+        assert len(evs) >= 3
+
+        # Sign, verify through OpsBlaze security_ingest.decode, and run OpsBlaze analyze()
+        key = Ed25519PrivateKey.generate()
+        raw = sign_events_batch(evs, key)
+        scope = dict(
+            tenant="t-af", source="af-api", kind="metric",
+            assets=frozenset({"airflow-api", "airflow-scheduler", "airflow-worker", "airflow-postgres"}),
+            public_key=key.public_key().public_bytes_raw(),
+        )
+        decoded = decode(raw, scope, now + timedelta(seconds=5))
+        assert len(decoded) == len(evs)
+
+        edges = [("airflow-scheduler", "airflow-worker"), ("airflow-api", "airflow-postgres")]
+        aligned_end = datetime(2026, 4, 1, 12, 5, 0, tzinfo=UTC)
+        res = analyze(evs, "t-af", aligned_end, graph={"edges": edges, "expected_pin": graph_pin("t-af", edges)})
+        assert res["category_counts"].get("confirmed_security_incident", 0) == 0
+        assert res["category_counts"].get("operational_failure", 0) >= 1
+    finally:
+        srv.close()
+        await srv.wait_closed()
+
+    # 3. Host/network collector returns bounded pseudonymous observations
+    m_evs, n_evs, h_snap = collect_host_and_network_observations(
+        tenant="t-af", metric_source="af-api", net_source="af-net", state=CollectorState(), now=datetime(2026, 4, 1, 12, 2, 0, tzinfo=UTC),
+    )
+    assert len(m_evs) == 1 and len(n_evs) == 1
+    assert "127.0.0.1" not in n_evs[0].peer
+    assert "proc" in h_snap and "tcp" in h_snap

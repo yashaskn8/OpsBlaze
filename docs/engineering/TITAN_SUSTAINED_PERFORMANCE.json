@@ -1,25 +1,27 @@
 {
-  "schema_version": "titan-sustained-performance/v1",
+  "schema_version": "titan-sustained-performance/v2",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10",
     "cpu_count": 16,
-    "database": "Native PostgreSQL 16 (disposable local cluster)"
+    "database": "Native PostgreSQL 16 (disposable local cluster, asyncpg pool max_size=6)",
+    "warmup_events_excluded": 400
   },
   "storage": {
-    "total_events_stored": 7300,
+    "total_events_stored": 14700,
     "pg_bytes_before": 8608791,
-    "pg_bytes_after": 14089239,
-    "pg_growth_mb": 5.227,
-    "bytes_per_event_with_indexes": 750.7
+    "pg_bytes_after": 21470231,
+    "pg_growth_mb": 12.266,
+    "bytes_per_event_with_indexes": 874.9
   },
-  "python_peak_traced_ram_mb": 4.88,
+  "python_peak_traced_ram_mb": 5.68,
   "workloads": {
-    "sustained_100_eps": {
+    "sustained_100_eps_3s": {
       "target_eps": 100,
-      "duration_s": 3.105,
-      "achieved_eps": 96.6,
+      "measurement_window_s": 3.001,
+      "achieved_eps": 100.0,
       "total_accepted": 300,
+      "silently_dropped_events": 0,
       "duplicates_sent": 50,
       "duplicates_safely_replayed": 50,
       "per_tenant_accepted": {
@@ -29,76 +31,77 @@
         "t-delta": 75
       },
       "batch_latency_ms": {
-        "p50": 19.711,
-        "p95": 58.941,
-        "p99": 58.941
+        "p50": 12.911,
+        "p95": 18.365,
+        "p99": 18.365
       },
-      "cpu_seconds": 0.328,
+      "cpu_seconds": 0.25,
+      "concurrent_analytics_cycles": 1,
+      "analytics_events_checkpointed": 100,
+      "analytics_cycle_p50_ms": 69.023,
       "checkpoint_recovery_verified": true,
-      "analytics_and_rca_ms": 96.54,
-      "analytics_reports": 2,
-      "incident_correlation_count": 1,
       "active_pg_connections": 6
     },
-    "sustained_1000_eps": {
+    "sustained_1000_eps_10s_steady_state": {
       "target_eps": 1000,
-      "duration_s": 4.084,
-      "achieved_eps": 734.6,
-      "total_accepted": 3000,
-      "duplicates_sent": 300,
-      "duplicates_safely_replayed": 300,
+      "measurement_window_s": 10.044,
+      "achieved_eps": 995.6,
+      "total_accepted": 10000,
+      "silently_dropped_events": 0,
+      "duplicates_sent": 1000,
+      "duplicates_safely_replayed": 1000,
       "per_tenant_accepted": {
-        "t-alpha": 800,
-        "t-beta": 800,
-        "t-gamma": 700,
-        "t-delta": 700
+        "t-alpha": 2500,
+        "t-beta": 2500,
+        "t-gamma": 2500,
+        "t-delta": 2500
       },
       "batch_latency_ms": {
-        "p50": 57.386,
-        "p95": 64.662,
-        "p99": 71.211
+        "p50": 51.243,
+        "p95": 88.226,
+        "p99": 170.719
       },
-      "cpu_seconds": 2.781,
+      "cpu_seconds": 5.578,
+      "concurrent_analytics_cycles": 1,
+      "analytics_events_checkpointed": 175,
+      "analytics_cycle_p50_ms": 188.61,
       "checkpoint_recovery_verified": true,
-      "analytics_and_rca_ms": 1071.23,
-      "analytics_reports": 2,
-      "incident_correlation_count": 1,
       "active_pg_connections": 6
     },
     "peak_burst_4000_events": {
-      "target_eps": "unpaced",
-      "duration_s": 1.967,
-      "achieved_eps": 2033.1,
+      "target_eps": "unpaced_concurrent",
+      "measurement_window_s": 1.726,
+      "achieved_eps": 2317.6,
       "total_accepted": 4000,
       "batch_latency_ms": {
-        "p50": 96.794,
-        "p95": 109.255,
-        "p99": 109.255
+        "p50": 477.298,
+        "p95": 578.062,
+        "p99": 578.062
       }
     }
   },
   "cprofile_top10_cumulative": [
-    "         725630 function calls (718329 primitive calls) in 8.165 seconds",
+    "         1872836 function calls (1848424 primitive calls) in 15.184 seconds",
     "",
     "   Ordered by: cumulative time",
-    "   List reduced from 266 to 10 due to restriction <10>",
+    "   List reduced from 516 to 10 due to restriction <10>",
     "",
     "   ncalls  tottime  percall  cumtime  percall filename:lineno(function)",
-    "1438/1437    0.060    0.000    7.232    0.005 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\base_events.py:1922(_run_once)",
-    "     2254    0.008    0.000    4.726    0.002 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\events.py:86(_run)",
-    "     2254    0.008    0.000    4.717    0.002 {method 'run' of '_contextvars.Context' objects}",
-    "      572    0.013    0.000    3.013    0.005 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\scripts\\run_titan_sustained_benchmark.py:75(_run_workload)",
-    "     9050    0.133    0.000    2.895    0.000 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:180(verify)",
-    "       53    0.233    0.004    2.586    0.049 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:205(decode)",
-    "     1437    0.003    0.000    2.438    0.002 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\windows_events.py:443(select)",
-    "     1437    0.029    0.000    2.434    0.002 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\windows_events.py:761(_poll)",
-    "       50    0.348    0.007    2.102    0.042 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\scripts\\run_titan_sustained_benchmark.py:107(make_signed_batch)",
-    "    16050    0.085    0.000    1.992    0.000 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:160(canonical)",
+    "4280/4278    0.164    0.000   18.845    0.004 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\base_events.py:1922(_run_once)",
+    "7775/7774    0.026    0.000    9.184    0.001 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\events.py:86(_run)",
+    "7775/7774    0.023    0.000    8.998    0.001 {method 'run' of '_contextvars.Context' objects}",
+    "4279/4278    0.043    0.000    8.871    0.002 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\windows_events.py:443(select)",
+    "4279/4278    0.083    0.000    7.853    0.002 C:\\Users\\prana\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\windows_events.py:761(_poll)",
+    "     7491    4.715    0.001    4.715    0.001 {built-in method _overlapped.GetQueuedCompletionStatus}",
+    "15177/10638    0.269    0.000    3.754    0.000 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:189(verify)",
+    "      120    0.535    0.004    3.227    0.027 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\scripts\\run_titan_sustained_benchmark.py:109(make_signed_batch)",
+    "  132/109    0.397    0.003    3.192    0.029 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:214(decode)",
+    "    29175    0.382    0.000    3.163    0.000 C:\\Users\\prana\\OneDrive\\Desktop\\OpsBlaze\\backend\\security_ingest.py:164(canonical)",
     "",
     ""
   ],
   "limitations": [
-    "Single-node local disposable PostgreSQL 16 measurement; does not prove multi-host horizontal scalability.",
-    "Pre-signed batches isolate server verification + persistence + analytics cost from exporter signing."
+    "Single-node local disposable PostgreSQL 16 measurement; does not certify multi-host horizontal scalability (G3 remains BLOCKED).",
+    "Pre-signed batches isolate server Ed25519 verification, PostgreSQL persistence, and concurrent checkpointed analytics from external exporter signing."
   ]
 }
