@@ -78,11 +78,11 @@ jobs:
 
           # 1. Start two isolated native PostgreSQL 16 clusters (Airflow metadata DB + OpsBlaze titan_ingest DB)
           "${PG_BIN}/initdb" -D "${AIRFLOW_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
-          "${PG_BIN}/pg_ctl" -D "${AIRFLOW_PG_DATA}" -l "${AIRFLOW_HOME}/logs/airflow_pg.log" -o "-h 127.0.0.1 -p ${AIRFLOW_PG_PORT}" start >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${AIRFLOW_PG_DATA}" -l "${AIRFLOW_HOME}/logs/airflow_pg.log" -o "-h 127.0.0.1 -p ${AIRFLOW_PG_PORT} -k ${AIRFLOW_PG_DATA}" start >/dev/null
           "${PG_BIN}/createdb" -h 127.0.0.1 -p "${AIRFLOW_PG_PORT}" -U lab airflow
 
           "${PG_BIN}/initdb" -D "${OPSBLAZE_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
-          "${PG_BIN}/pg_ctl" -D "${OPSBLAZE_PG_DATA}" -l "${AIRFLOW_HOME}/logs/opsblaze_pg.log" -o "-h 127.0.0.1 -p ${OPSBLAZE_PG_PORT}" start >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${OPSBLAZE_PG_DATA}" -l "${AIRFLOW_HOME}/logs/opsblaze_pg.log" -o "-h 127.0.0.1 -p ${OPSBLAZE_PG_PORT} -k ${OPSBLAZE_PG_DATA}" start >/dev/null
           "${PG_BIN}/createdb" -h 127.0.0.1 -p "${OPSBLAZE_PG_PORT}" -U lab opsblaze
 
           # 2. Configure real native Apache Airflow 2.10.5 (PostgreSQL + LocalExecutor + REST API + OpenTelemetry)
@@ -106,7 +106,7 @@ jobs:
           export OTEL_EXPORTER_OTLP_PROTOCOL="http/protobuf"
 
           # Write benign local Airflow DAGs
-          .opsblaze-venv/bin/python -c "from pathlib import Path; from scripts.qualify_live_airflow import _write_benign_dags; _write_benign_dags(Path('${AIRFLOW_HOME}/dags'))"
+          PYTHONPATH=. .opsblaze-venv/bin/python -c "from pathlib import Path; from scripts.qualify_live_airflow import _write_benign_dags; _write_benign_dags(Path('${AIRFLOW_HOME}/dags'))"
 
           # Migrate Airflow PostgreSQL metadata DB & create local disposable admin user
           .airflow-venv/bin/airflow db migrate
