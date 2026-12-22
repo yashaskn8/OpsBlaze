@@ -1,0 +1,560 @@
+"""Bounded, oracle-independent, OpenTelemetry-aligned causal feature extraction.
+
+Extracts structured multi-modal evidence from raw logs and distributed traces
+without encoding dataset names, service names, or benchmark labels:
+1. Drain-style log template normalization (stripping timestamps, UUIDs, IPs,
+   hex tokens, quoted values, bracketed lists, key=value payloads, and numbers).
+2. Cross-service Inverse Document Frequency (IDF) separating service-local novel
+   error/behavioral templates (df=1) from mesh-wide propagated exceptions (df>=3).
+3. Distinction between remote/downstream client errors (HTTP 5xx client, RPC
+   unavailable/timeout/refused) and local internal exceptions, plus template
+   cardinality guards to prevent high-cardinality INFO logs from creating noise.
+4. Request-level OpenTelemetry span attribution:
+   - Leaf error localization (failing spans with zero failing direct children).
+   - Span self-time calculation (span duration minus direct child durations) so
+     callers waiting on slow callees are not blamed for downstream latency.
+   - Per-operation structural novelty (new operations post-onset), operation-level
+     self-time jumps, and weighted directed caller -> callee edge shifts.
+   - Explicit missing-observation coverage indicators (e.g., blank statusCode).
+
+Pure Python standard library only: zero optional runtime dependencies.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from collections import Counter, defaultdict
+from collections.abc import Iterable
+from statistics import median
+from typing import Any
+
+MAX_LOG_ROWS = 500_000
+MAX_SPAN_ROWS = 500_000
+MAX_TEMPLATES_PER_SERVICE = 4096
+
+_ISO_TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?")
+_CLF_TS_RE = re.compile(r"\d{2}/[A-Za-z]{3}/\d{4}:\d{2}:\d{2}:\d{2}\s+[+-]\d{4}")
+_BRACKET_LIST_RE = re.compile(r"\[[^\]]{4,}\]")
+_QUOTED_RE = re.compile(r"'[^']{2,}'|\"[^\"]{2,}\"")
+_KV_VAL_RE = re.compile(r"(=)([A-Za-z0-9_.:/-]{4,})")
+_UUID_RE = re.compile(r"\b[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}\b")
+_IP_RE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b")
+_HEX_RE = re.compile(r"\b[0-9a-fA-F]{8,}\b")
+_NUM_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
+
+_ERROR_LOG_RE = re.compile(
+    r"\b(error|exception|fail|failed|failure|fatal|panic|timeout|timed\s+out|"
+    r"refused|unavailable|50[0-9]|nullpointer|traceback|crash|aborted|denied|invalid|corrupt)\b",
+    re.IGNORECASE,
+)
+_REMOTE_CLIENT_ERR_RE = re.compile(
+    r"(HttpServerErrorException|HttpClientErrorException|RestClientException|"
+    r"StatusCode\.UNAVAILABLE|StatusCode\.DEADLINE_EXCEEDED|ResourceAccessException|"
+    r"connection\s+refused|service\s+unavailable|bad\s+gateway|gateway\s+timeout|"
+    r"upstream\s+.*(error|timeout|failed)|rpc\s+error|dial\s+tcp|eof\b|"
+    r"\b50[234]\b|status[=:\s]+50[0234])",
+    re.IGNORECASE,
+)
+_LOCAL_INTERNAL_ERR_RE = re.compile(
+    r"(NullPointerException|ZeroDivisionError|IndexOutOfBounds|ArrayIndexOutOfBounds|"
+    r"IllegalArgumentException|IllegalStateException|ClassCastException|KeyError|"
+    r"AttributeError|TypeError|ValueError|AssertionError|ArithmeticException|"
+    r"RuntimeException|Segmentation|panic:|OutOfMemoryError|StackOverflowError|"
+    r"NumberFormatException|NoSuchElementException|ParseException)",
+    re.IGNORECASE,
+)
+
+
+_COMBINED_TOKEN_RE = re.compile(
+    r"(?P<ts>\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?|\d{2}/[A-Za-z]{3}/\d{4}:\d{2}:\d{2}:\d{2}\s+[+-]\d{4})"
+    r"|(?P<uuid>\b[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}\b)"
+    r"|(?P<ip>\b\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?\b)"
+    r"|(?P<brk>\[[^\]]{4,}\])"
+    r"|(?P<quot>'[^']{2,}'|\"[^\"]{2,}\")"
+    r"|(?P<kv>=[A-Za-z0-9_.:/-]{4,})"
+    r"|(?P<hex>\b[0-9a-fA-F]{8,}\b)"
+    r"|(?P<num>\b\d+(?:\.\d+)?\b)"
+)
+_TOKEN_REPL = {
+    "ts": "<TS>",
+    "uuid": "<UUID>",
+    "ip": "<IP>",
+    "brk": "[<L>]",
+    "quot": "<Q>",
+    "kv": "=<V>",
+    "hex": "<HEX>",
+    "num": "<N>",
+}
+
+
+def _repl_token(match: re.Match[str]) -> str:
+    return _TOKEN_REPL[match.lastgroup or "num"]
+
+
+def normalize_log_template(message: str) -> str:
+    """Reduce a raw log line to a bounded structural template in a single regex pass."""
+    if not message:
+        return ""
+    stripped = str(message).strip()
+    if not stripped:
+        return ""
+    nl = stripped.find("\n")
+    first_line = stripped[:nl] if nl >= 0 else stripped
+    return _COMBINED_TOKEN_RE.sub(_repl_token, first_line)[:160]
+
+
+def _quantile(sorted_vals: list[float], q: float) -> float:
+    if not sorted_vals:
+        return 0.0
+    pos = q * (len(sorted_vals) - 1)
+    lo = int(math.floor(pos))
+    hi = int(math.ceil(pos))
+    if lo == hi:
+        return float(sorted_vals[lo])
+    return float(sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (pos - lo))
+
+
+def _span_is_error(status_code: Any) -> bool | None:
+    """Interpret OTel/HTTP/gRPC span status codes; returns None when absent/unknown."""
+    if status_code is None or status_code == "":
+        return None
+    try:
+        code = int(float(status_code))
+    except (TypeError, ValueError):
+        s = str(status_code).strip().upper()
+        if s in ("ERROR", "ERR", "FAIL", "FAILED"):
+            return True
+        if s in ("OK", "UNSET", "SUCCESS"):
+            return False
+        return None
+    if code == 0 or 200 <= code <= 299:
+        return False
+    if 1 <= code <= 16 or 400 <= code <= 599:
+        return True
+    return None
+
+
+def extract_enriched_log_features(
+    rows: Iterable[tuple[float, str, str]],
+    *,
+    inject_time: float,
+    candidate_services: set[str] | None = None,
+    max_rows: int = MAX_LOG_ROWS,
+) -> dict[str, dict[str, Any]]:
+    """Extract per-service Drain-normalized log features and cross-service IDF scores.
+
+    ``rows`` yields ``(timestamp_seconds, service_name, message)``.
+    """
+    pre_all: dict[str, Counter[str]] = defaultdict(Counter)
+    post_all: dict[str, Counter[str]] = defaultdict(Counter)
+    pre_err: dict[str, Counter[str]] = defaultdict(Counter)
+    post_err: dict[str, Counter[str]] = defaultdict(Counter)
+    pre_tot: Counter[str] = Counter()
+    post_tot: Counter[str] = Counter()
+    pre_err_tot: Counter[str] = Counter()
+    post_err_tot: Counter[str] = Counter()
+    post_remote_err: Counter[str] = Counter()
+    pre_remote_err: Counter[str] = Counter()
+    post_local_err: Counter[str] = Counter()
+    pre_local_err: Counter[str] = Counter()
+    first_post_tmpl_ts: dict[tuple[str, str], float] = {}
+    pre_min_ts = math.inf
+    pre_max_ts = -math.inf
+    post_min_ts = math.inf
+    post_max_ts = -math.inf
+
+    for idx, (ts_sec, svc, msg) in enumerate(rows):
+        if idx >= max_rows:
+            break
+        if not svc or (candidate_services is not None and svc not in candidate_services):
+            continue
+        if not math.isfinite(ts_sec):
+            continue
+        raw_msg = str(msg or "")
+        tmpl = normalize_log_template(raw_msg)
+        is_err = bool(_ERROR_LOG_RE.search(raw_msg))
+        is_remote = is_err and bool(_REMOTE_CLIENT_ERR_RE.search(raw_msg))
+        is_local = is_err and bool(_LOCAL_INTERNAL_ERR_RE.search(raw_msg)) and not is_remote
+
+        if ts_sec < inject_time:
+            pre_min_ts = min(pre_min_ts, ts_sec)
+            pre_max_ts = max(pre_max_ts, ts_sec)
+            pre_tot[svc] += 1
+            if len(pre_all[svc]) < MAX_TEMPLATES_PER_SERVICE or tmpl in pre_all[svc]:
+                pre_all[svc][tmpl] += 1
+            if is_err:
+                pre_err_tot[svc] += 1
+                if len(pre_err[svc]) < MAX_TEMPLATES_PER_SERVICE or tmpl in pre_err[svc]:
+                    pre_err[svc][tmpl] += 1
+                if is_remote:
+                    pre_remote_err[svc] += 1
+                if is_local:
+                    pre_local_err[svc] += 1
+        else:
+            post_min_ts = min(post_min_ts, ts_sec)
+            post_max_ts = max(post_max_ts, ts_sec)
+            post_tot[svc] += 1
+            if len(post_all[svc]) < MAX_TEMPLATES_PER_SERVICE or tmpl in post_all[svc]:
+                post_all[svc][tmpl] += 1
+            key = (svc, tmpl)
+            if key not in first_post_tmpl_ts or ts_sec < first_post_tmpl_ts[key]:
+                first_post_tmpl_ts[key] = ts_sec
+            if is_err:
+                post_err_tot[svc] += 1
+                if len(post_err[svc]) < MAX_TEMPLATES_PER_SERVICE or tmpl in post_err[svc]:
+                    post_err[svc][tmpl] += 1
+                if is_remote:
+                    post_remote_err[svc] += 1
+                if is_local:
+                    post_local_err[svc] += 1
+
+    pre_span_s = max(1.0, (pre_max_ts - pre_min_ts) if math.isfinite(pre_min_ts) else 1.0)
+    post_span_s = max(1.0, (post_max_ts - post_min_ts) if math.isfinite(post_min_ts) else 1.0)
+    rate_scale = pre_span_s / post_span_s
+
+    all_svcs = sorted(set(pre_tot) | set(post_tot))
+    if not all_svcs:
+        return {}
+
+    # Cross-service document frequency (df) of novel and surging templates
+    novel_err_df: Counter[str] = Counter()
+    novel_behav_df: Counter[str] = Counter()
+    surge_err_df: Counter[str] = Counter()
+
+    for svc in all_svcs:
+        for t, c in post_err[svc].items():
+            pre_c = pre_err[svc][t]
+            if pre_c == 0 and c >= 2:
+                novel_err_df[t] += 1
+            elif pre_c > 0 and c >= 3 and (c * rate_scale) >= 2.5 * pre_c:
+                surge_err_df[t] += 1
+        for t, c in post_all[svc].items():
+            if t in post_err[svc]:
+                continue
+            if pre_all[svc][t] == 0 and c >= 2:
+                novel_behav_df[t] += 1
+
+    out: dict[str, dict[str, Any]] = {}
+    for svc in all_svcs:
+        p_tot = pre_tot[svc]
+        q_tot = post_tot[svc]
+        p_err = pre_err_tot[svc]
+        q_err = post_err_tot[svc]
+        pre_rate = p_tot / pre_span_s
+        post_rate = q_tot / post_span_s
+        drop_ratio = (pre_rate - post_rate) / pre_rate if pre_rate > 0 else 0.0
+        err_surge_ratio = ((q_err / post_span_s) / max(1.0 / pre_span_s, p_err / pre_span_s)) if q_err > 0 else 0.0
+
+        # Pre-onset template cardinality ratio guards against high-cardinality dynamic INFO logs
+        pre_card_ratio = len(pre_all[svc]) / max(1, p_tot) if p_tot >= 20 else 0.0
+        behav_reliability = 1.0 if pre_card_ratio <= 0.08 else (0.35 if pre_card_ratio <= 0.20 else 0.05)
+
+        nov_err_idf = 0.0
+        nov_err_cnt = 0
+        nov_err_uniq_cnt = 0
+        nov_err_uniq_events = 0
+        earliest_err_onset: float | None = None
+        for t, c in post_err[svc].items():
+            if pre_err[svc][t] == 0 and c >= 2:
+                df = max(1, novel_err_df[t])
+                nov_err_idf += math.log1p(c) / (df ** 2)
+                nov_err_cnt += 1
+                if df == 1:
+                    nov_err_uniq_cnt += 1
+                    nov_err_uniq_events += c
+                ts0 = first_post_tmpl_ts.get((svc, t))
+                if ts0 is not None:
+                    onset_s = max(0.0, ts0 - inject_time)
+                    earliest_err_onset = onset_s if earliest_err_onset is None else min(earliest_err_onset, onset_s)
+
+        surge_err_idf = 0.0
+        for t, c in post_err[svc].items():
+            pre_c = pre_err[svc][t]
+            if pre_c > 0 and c >= 3 and (c * rate_scale) >= 2.5 * pre_c:
+                df = max(1, surge_err_df[t])
+                ratio = (c * rate_scale) / pre_c
+                surge_err_idf += math.log1p(ratio) / (df ** 2)
+                ts0 = first_post_tmpl_ts.get((svc, t))
+                if ts0 is not None:
+                    onset_s = max(0.0, ts0 - inject_time)
+                    earliest_err_onset = onset_s if earliest_err_onset is None else min(earliest_err_onset, onset_s)
+
+        nov_behav_idf = 0.0
+        nov_behav_uniq_cnt = 0
+        nov_behav_uniq_events = 0
+        earliest_behav_onset: float | None = None
+        for t, c in post_all[svc].items():
+            if t in post_err[svc]:
+                continue
+            if pre_all[svc][t] == 0 and c >= 2:
+                df = max(1, novel_behav_df[t])
+                nov_behav_idf += (math.log1p(c) / (df ** 2)) * behav_reliability
+                if df == 1:
+                    nov_behav_uniq_cnt += 1
+                    nov_behav_uniq_events += c
+                ts0 = first_post_tmpl_ts.get((svc, t))
+                if ts0 is not None:
+                    onset_s = max(0.0, ts0 - inject_time)
+                    earliest_behav_onset = onset_s if earliest_behav_onset is None else min(earliest_behav_onset, onset_s)
+
+        remote_err_delta = max(0, post_remote_err[svc] - int(round(pre_remote_err[svc] / rate_scale)))
+        local_err_delta = max(0, post_local_err[svc] - int(round(pre_local_err[svc] / rate_scale)))
+
+        out[svc] = {
+            "pre_logs": p_tot,
+            "post_logs": q_tot,
+            "pre_errors": p_err,
+            "post_errors": q_err,
+            "err_surge_ratio": round(err_surge_ratio, 4),
+            "log_drop_ratio": round(drop_ratio, 4),
+            "anomalous_error_surge": bool(q_err >= 3 and err_surge_ratio >= 2.5),
+            "anomalous_traffic_drop": bool(p_tot >= 20 and drop_ratio >= 0.65),
+            "pre_template_cardinality_ratio": round(pre_card_ratio, 4),
+            "novel_err_templates_count": nov_err_cnt,
+            "novel_err_unique_count": nov_err_uniq_cnt,
+            "novel_err_unique_events": nov_err_uniq_events,
+            "novel_err_idf_score": round(nov_err_idf, 4),
+            "err_template_surge_idf_score": round(surge_err_idf, 4),
+            "novel_behav_unique_count": nov_behav_uniq_cnt,
+            "novel_behav_unique_events": nov_behav_uniq_events,
+            "novel_behav_idf_score": round(nov_behav_idf, 4),
+            "remote_client_err_delta": remote_err_delta,
+            "local_internal_err_delta": local_err_delta,
+            "first_novel_err_onset_s": round(earliest_err_onset, 2) if earliest_err_onset is not None else None,
+            "first_novel_behav_onset_s": round(earliest_behav_onset, 2) if earliest_behav_onset is not None else None,
+        }
+    return out
+
+
+def extract_enriched_trace_features(
+    rows: Iterable[tuple[str, str, str | None, str, str, float, float, Any]],
+    *,
+    inject_time: float,
+    candidate_services: set[str] | None = None,
+    max_rows: int = MAX_SPAN_ROWS,
+) -> dict[str, Any]:
+    """Extract request-level OpenTelemetry span & call-graph causal features.
+
+    ``rows`` yields ``(trace_id, span_id, parent_span_id, service_name,
+    operation_name, start_time_seconds, duration_us, status_code)``.
+    """
+    # Store compact per-span records indexed by (trace_id, span_id)
+    # tuple: (service, parent_id, operation, start_s, dur_us, is_err)
+    spans: dict[tuple[str, str], tuple[str, str | None, str, float, float, bool | None]] = {}
+    children_dur_sum: dict[tuple[str, str], float] = defaultdict(float)
+    parent_has_failing_child: set[tuple[str, str]] = set()
+
+    total_rows = 0
+    non_null_status = 0
+    for idx, (tid, sid, pid, svc, op, start_s, dur_us, status) in enumerate(rows):
+        if idx >= max_rows:
+            break
+        if not tid or not sid or not svc:
+            continue
+        if not math.isfinite(start_s):
+            continue
+        d_us = float(dur_us) if (dur_us is not None and math.isfinite(float(dur_us)) and float(dur_us) >= 0.0) else 0.0
+        is_err = _span_is_error(status)
+        total_rows += 1
+        if is_err is not None:
+            non_null_status += 1
+        pid_clean = str(pid).strip() if pid else None
+        if pid_clean == sid:
+            pid_clean = None
+        spans[(tid, sid)] = (svc, pid_clean, str(op or ""), start_s, d_us, is_err)
+
+    if not spans:
+        return {"status_code_coverage": 0.0, "edges": [], "edges_v2": [], "service_stats": {}}
+
+    # Pass 2: link parent-child spans within the exact same traceID
+    edge_counts: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0])  # pre_n, post_n, pre_err, post_err
+    edge_durs: dict[tuple[str, str], tuple[list[float], list[float]]] = defaultdict(lambda: ([], []))
+    for (tid, sid), (svc, pid, _op, start_s, d_us, is_err) in spans.items():
+        if not pid:
+            continue
+        pkey = (tid, pid)
+        parent = spans.get(pkey)
+        if parent is None:
+            continue
+        children_dur_sum[pkey] += d_us
+        if is_err is True:
+            parent_has_failing_child.add(pkey)
+        caller = parent[0]
+        if caller != svc:
+            if candidate_services is None or (caller in candidate_services and svc in candidate_services):
+                ec = edge_counts[(caller, svc)]
+                if start_s < inject_time:
+                    ec[0] += 1
+                    if is_err is True:
+                        ec[2] += 1
+                    edge_durs[(caller, svc)][0].append(d_us)
+                else:
+                    ec[1] += 1
+                    if is_err is True:
+                        ec[3] += 1
+                    edge_durs[(caller, svc)][1].append(d_us)
+
+    # Pass 3: aggregate per-service and per-operation request-level evidence
+    pre_spans: Counter[str] = Counter()
+    post_spans: Counter[str] = Counter()
+    pre_errs: Counter[str] = Counter()
+    post_errs: Counter[str] = Counter()
+    local_leaf_pre_errs: Counter[str] = Counter()
+    local_leaf_post_errs: Counter[str] = Counter()
+    propagated_post_errs: Counter[str] = Counter()
+    pre_tot_durs: dict[str, list[float]] = defaultdict(list)
+    post_tot_durs: dict[str, list[float]] = defaultdict(list)
+    pre_self_durs: dict[str, list[float]] = defaultdict(list)
+    post_self_durs: dict[str, list[float]] = defaultdict(list)
+    pre_op_cnt: dict[str, Counter[str]] = defaultdict(Counter)
+    post_op_cnt: dict[str, Counter[str]] = defaultdict(Counter)
+    pre_op_err: dict[str, Counter[str]] = defaultdict(Counter)
+    post_op_err: dict[str, Counter[str]] = defaultdict(Counter)
+    pre_op_self: dict[tuple[str, str], list[float]] = defaultdict(list)
+    post_op_self: dict[tuple[str, str], list[float]] = defaultdict(list)
+    first_post_op_ts: dict[tuple[str, str], float] = {}
+    first_leaf_err_ts: dict[str, float] = {}
+
+    for key, (svc, _pid, op, start_s, d_us, is_err) in spans.items():
+        if candidate_services is not None and svc not in candidate_services:
+            continue
+        self_us = max(0.0, d_us - children_dur_sum.get(key, 0.0))
+        has_bad_child = key in parent_has_failing_child
+        if start_s < inject_time:
+            pre_spans[svc] += 1
+            pre_tot_durs[svc].append(d_us)
+            pre_self_durs[svc].append(self_us)
+            if op:
+                pre_op_cnt[svc][op] += 1
+                pre_op_self[(svc, op)].append(self_us)
+            if is_err is True:
+                pre_errs[svc] += 1
+                if op:
+                    pre_op_err[svc][op] += 1
+                if not has_bad_child:
+                    local_leaf_pre_errs[svc] += 1
+        else:
+            post_spans[svc] += 1
+            post_tot_durs[svc].append(d_us)
+            post_self_durs[svc].append(self_us)
+            if op:
+                post_op_cnt[svc][op] += 1
+                post_op_self[(svc, op)].append(self_us)
+                ok = (svc, op)
+                if ok not in first_post_op_ts or start_s < first_post_op_ts[ok]:
+                    first_post_op_ts[ok] = start_s
+            if is_err is True:
+                post_errs[svc] += 1
+                if op:
+                    post_op_err[svc][op] += 1
+                if has_bad_child:
+                    propagated_post_errs[svc] += 1
+                else:
+                    local_leaf_post_errs[svc] += 1
+                    if svc not in first_leaf_err_ts or start_s < first_leaf_err_ts[svc]:
+                        first_leaf_err_ts[svc] = start_s
+
+    all_svcs = sorted(set(pre_spans) | set(post_spans))
+    # Cross-service df for novel operations (pre==0, post>=2)
+    nov_op_df: Counter[str] = Counter()
+    for svc in all_svcs:
+        for op, cnt in post_op_cnt[svc].items():
+            if pre_op_cnt[svc][op] == 0 and cnt >= 2:
+                nov_op_df[op] += 1
+
+    service_stats: dict[str, dict[str, Any]] = {}
+    for svc in all_svcs:
+        pre_td = sorted(pre_tot_durs[svc])
+        post_td = sorted(post_tot_durs[svc])
+        pre_sd = sorted(pre_self_durs[svc])
+        post_sd = sorted(post_self_durs[svc])
+
+        nov_ops_cnt = 0
+        nov_ops_events = 0
+        nov_ops_idf = 0.0
+        earliest_op_onset: float | None = None
+        for op, cnt in post_op_cnt[svc].items():
+            if pre_op_cnt[svc][op] == 0 and cnt >= 2:
+                df = max(1, nov_op_df[op])
+                nov_ops_cnt += 1
+                nov_ops_events += cnt
+                nov_ops_idf += math.log1p(cnt) / (df ** 2)
+                ts0 = first_post_op_ts.get((svc, op))
+                if ts0 is not None:
+                    onset_s = max(0.0, ts0 - inject_time)
+                    earliest_op_onset = onset_s if earliest_op_onset is None else min(earliest_op_onset, onset_s)
+
+        max_op_self_ratio = 1.0
+        max_op_err_delta = 0.0
+        for op in set(pre_op_cnt[svc]) & set(post_op_cnt[svc]):
+            pn = pre_op_cnt[svc][op]
+            qn = post_op_cnt[svc][op]
+            if min(pn, qn) < 5:
+                continue
+            pre_m = median(pre_op_self[(svc, op)]) if pre_op_self[(svc, op)] else 0.0
+            post_m = median(post_op_self[(svc, op)]) if post_op_self[(svc, op)] else 0.0
+            if pre_m >= 500.0 and post_m > pre_m + 2000.0:
+                max_op_self_ratio = max(max_op_self_ratio, post_m / pre_m)
+            pre_er = pre_op_err[svc][op] / pn
+            post_er = post_op_err[svc][op] / qn
+            if post_op_err[svc][op] >= 3 and post_er > pre_er:
+                max_op_err_delta = max(max_op_err_delta, post_er - pre_er)
+
+        p_s = pre_spans[svc]
+        q_s = post_spans[svc]
+        span_drop = (p_s - q_s) / p_s if p_s > 0 else 0.0
+        service_stats[svc] = {
+            "pre_spans": p_s,
+            "post_spans": q_s,
+            "span_drop_ratio": round(span_drop, 4),
+            "pre_errors": pre_errs[svc],
+            "post_errors": post_errs[svc],
+            "local_leaf_pre_errors": local_leaf_pre_errs[svc],
+            "local_leaf_post_errors": local_leaf_post_errs[svc],
+            "propagated_post_errors": propagated_post_errs[svc],
+            "pre_p90_us": round(_quantile(pre_td, 0.90), 2),
+            "post_p90_us": round(_quantile(post_td, 0.90), 2),
+            "pre_self_med_us": round(_quantile(pre_sd, 0.50), 2),
+            "post_self_med_us": round(_quantile(post_sd, 0.50), 2),
+            "pre_self_p90_us": round(_quantile(pre_sd, 0.90), 2),
+            "post_self_p90_us": round(_quantile(post_sd, 0.90), 2),
+            "novel_ops_count": nov_ops_cnt,
+            "novel_ops_events": nov_ops_events,
+            "novel_ops_idf_score": round(nov_ops_idf, 4),
+            "max_op_self_lat_ratio": round(max_op_self_ratio, 4),
+            "max_op_err_delta": round(max_op_err_delta, 4),
+            "first_leaf_err_onset_s": (
+                round(max(0.0, first_leaf_err_ts[svc] - inject_time), 2)
+                if svc in first_leaf_err_ts
+                else None
+            ),
+            "first_novel_op_onset_s": round(earliest_op_onset, 2) if earliest_op_onset is not None else None,
+        }
+
+    edges_v2 = []
+    for (caller, callee), (pn, qn, pe, qe) in sorted(edge_counts.items()):
+        pre_d, post_d = edge_durs[(caller, callee)]
+        lat_ratio = (
+            round(median(post_d) / max(1.0, median(pre_d)), 4)
+            if len(pre_d) >= 5 and len(post_d) >= 5 and median(pre_d) >= 500.0
+            else 1.0
+        )
+        edges_v2.append({
+            "caller": caller,
+            "callee": callee,
+            "pre_calls": pn,
+            "post_calls": qn,
+            "pre_err_calls": pe,
+            "post_err_calls": qe,
+            "call_drop_ratio": round((pn - qn) / pn, 4) if pn > 0 else 0.0,
+            "lat_ratio": lat_ratio,
+        })
+
+    return {
+        "status_code_coverage": round(non_null_status / max(1, total_rows), 4),
+        "total_spans_processed": total_rows,
+        "edges": [[caller, callee] for caller, callee in sorted(edge_counts)],
+        "edges_v2": edges_v2,
+        "service_stats": service_stats,
+    }

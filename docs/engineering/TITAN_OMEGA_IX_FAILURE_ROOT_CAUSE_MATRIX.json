@@ -1,0 +1,1182 @@
+{
+  "schema_version": "titan-omega-ix-failure-root-cause-matrix/v1",
+  "generated_at": "2026-12-22T13:37:49.251239+00:00",
+  "contamination_disclosure": "EXPOSED_DIAGNOSTIC_BENCHMARK_NOT_UNSEEN_HOLDOUT",
+  "dataset": "RE3-TT",
+  "total_cases": 30,
+  "oracle_independent_candidate_recall": 1.0,
+  "baseline_metrics_only_top1": 4,
+  "baseline_multimodal_v1_top1": 0,
+  "baseline_multimodal_v1_top3": 3,
+  "cases": [
+    {
+      "case_id": "re3tt_ts-auth-service_f1_1",
+      "anon_id": "00e800214c668edb",
+      "fault_family": "f1",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-contacts-service",
+      "metrics_only_expected_rank": 2,
+      "multimodal_v1_predicted": "ts-route-service",
+      "multimodal_v1_expected_rank": 13,
+      "dominant_competing_hypothesis": {
+        "service": "ts-route-service",
+        "raw_metric_score": 5.2331,
+        "metric_score": 12.6868,
+        "log_score": 7.9432,
+        "trace_score": 0.0,
+        "onset": 50,
+        "evidence": [
+          "metric:workload(5.2,t=50)",
+          "log_traffic_collapse(0.93)"
+        ],
+        "score": 23.5448
+      },
+      "available_evidence_summary": {
+        "metric_columns": 288,
+        "v1_log_services": 47,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 14,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.4739,
+        "v2_root_novel_behav_idf": 31.2977,
+        "v2_root_novel_trace_ops_idf": 6.5088
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(14_services_given_+8.5_full_weight); v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=4,k_tr=22)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f1_2",
+      "anon_id": "428db56f32b633fc",
+      "fault_family": "f1",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-assurance-service",
+      "metrics_only_expected_rank": 3,
+      "multimodal_v1_predicted": "ts-price-service",
+      "multimodal_v1_expected_rank": 19,
+      "dominant_competing_hypothesis": {
+        "service": "ts-price-service",
+        "raw_metric_score": 5.2606,
+        "metric_score": 13.4525,
+        "log_score": 7.8089,
+        "trace_score": 0.0,
+        "onset": 14,
+        "evidence": [
+          "metric:latency(5.3,t=14)",
+          "log_traffic_collapse(0.92)"
+        ],
+        "score": 24.2381
+      },
+      "available_evidence_summary": {
+        "metric_columns": 288,
+        "v1_log_services": 48,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 13,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.0684,
+        "v2_root_novel_behav_idf": 33.7181,
+        "v2_root_novel_trace_ops_idf": 6.4754
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(13_services_given_+8.5_full_weight); v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=4,k_tr=18)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f1_3",
+      "anon_id": "a981eefdfcb4f132",
+      "fault_family": "f1",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 69,
+      "metrics_only_predicted": "ts-auth-service",
+      "metrics_only_expected_rank": 1,
+      "multimodal_v1_predicted": "ts-route-service",
+      "multimodal_v1_expected_rank": 12,
+      "dominant_competing_hypothesis": {
+        "service": "ts-route-service",
+        "raw_metric_score": 5.3764,
+        "metric_score": 13.3872,
+        "log_score": 7.9535,
+        "trace_score": 0.0,
+        "onset": 90,
+        "evidence": [
+          "metric:workload(5.4,t=90)",
+          "log_traffic_collapse(0.94)"
+        ],
+        "score": 24.3284
+      },
+      "available_evidence_summary": {
+        "metric_columns": 292,
+        "v1_log_services": 47,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 15,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 5.8861,
+        "v2_root_novel_behav_idf": 33.9004,
+        "v2_root_novel_trace_ops_idf": 6.5117
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(15_services_given_+8.5_full_weight); v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=3,k_tr=23)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f1_4",
+      "anon_id": "b3bb7a62086da4ed",
+      "fault_family": "f1",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-order-other-service",
+      "metrics_only_expected_rank": 5,
+      "multimodal_v1_predicted": "ts-travel-service",
+      "multimodal_v1_expected_rank": 13,
+      "dominant_competing_hypothesis": {
+        "service": "ts-travel-service",
+        "raw_metric_score": 7.0422,
+        "metric_score": 14.7816,
+        "log_score": 8.1235,
+        "trace_score": 0.5116,
+        "onset": 0,
+        "evidence": [
+          "metric:latency(7.0,t=0)",
+          "log_traffic_collapse(0.96)",
+          "trace_span_drop(2917->127)"
+        ],
+        "score": 24.2383
+      },
+      "available_evidence_summary": {
+        "metric_columns": 277,
+        "v1_log_services": 42,
+        "v1_trace_services": 21,
+        "trace_edges": 21,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 7,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 7.1389,
+        "v2_root_novel_behav_idf": 28.1768,
+        "v2_root_novel_trace_ops_idf": 6.4754
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(7_services_given_+8.5_full_weight); v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=4,k_tr=15)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f2_1",
+      "anon_id": "01d5512b14947b6a",
+      "fault_family": "f2",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 69,
+      "metrics_only_predicted": "ts-food-map-service",
+      "metrics_only_expected_rank": 2,
+      "multimodal_v1_predicted": "ts-price-service",
+      "multimodal_v1_expected_rank": 14,
+      "dominant_competing_hypothesis": {
+        "service": "ts-price-service",
+        "raw_metric_score": 5.4627,
+        "metric_score": 14.1322,
+        "log_score": 7.5752,
+        "trace_score": 0.0,
+        "onset": 0,
+        "evidence": [
+          "metric:socket(5.5,t=0)",
+          "log_traffic_collapse(0.89)"
+        ],
+        "score": 24.6485
+      },
+      "available_evidence_summary": {
+        "metric_columns": 292,
+        "v1_log_services": 48,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 15,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 3.8067,
+        "v2_root_novel_behav_idf": 32.1086,
+        "v2_root_novel_trace_ops_idf": 6.4831
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(15_services_given_+8.5_full_weight); v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=4,k_tr=16)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f2_2",
+      "anon_id": "af10afbe357d1750",
+      "fault_family": "f2",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-auth-service",
+      "metrics_only_expected_rank": 1,
+      "multimodal_v1_predicted": "ts-route-service",
+      "multimodal_v1_expected_rank": 15,
+      "dominant_competing_hypothesis": {
+        "service": "ts-route-service",
+        "raw_metric_score": 4.8927,
+        "metric_score": 13.2938,
+        "log_score": 8.0172,
+        "trace_score": 0.0,
+        "onset": 63,
+        "evidence": [
+          "metric:workload(4.9,t=63)",
+          "log_traffic_collapse(0.94)"
+        ],
+        "score": 24.2945
+      },
+      "available_evidence_summary": {
+        "metric_columns": 288,
+        "v1_log_services": 45,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 15,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 4.6821,
+        "v2_root_novel_behav_idf": 33.7181,
+        "v2_root_novel_trace_ops_idf": 6.5013
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(15_services_given_+8.5_full_weight); v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=3,k_tr=24)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f2_3",
+      "anon_id": "37644cea590d2051",
+      "fault_family": "f2",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 69,
+      "metrics_only_predicted": "ts-preserve-service",
+      "metrics_only_expected_rank": 2,
+      "multimodal_v1_predicted": "ts-route-service",
+      "multimodal_v1_expected_rank": 12,
+      "dominant_competing_hypothesis": {
+        "service": "ts-route-service",
+        "raw_metric_score": 4.8409,
+        "metric_score": 10.6994,
+        "log_score": 7.984,
+        "trace_score": 0.0,
+        "onset": 84,
+        "evidence": [
+          "metric:workload(4.8,t=84)",
+          "log_traffic_collapse(0.94)"
+        ],
+        "score": 21.8072
+      },
+      "available_evidence_summary": {
+        "metric_columns": 293,
+        "v1_log_services": 48,
+        "v1_trace_services": 27,
+        "trace_edges": 52,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 13,
+        "v1_root_log_score": 4.93,
+        "v2_root_novel_err_idf": 5.4806,
+        "v2_root_novel_behav_idf": 33.7181,
+        "v2_root_novel_trace_ops_idf": 6.4708
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(13_services_given_+8.5_full_weight); traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=2,k_tr=23)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f2_4",
+      "anon_id": "1f1cb248ae8c2827",
+      "fault_family": "f2",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-order-service",
+      "metrics_only_expected_rank": 3,
+      "multimodal_v1_predicted": "ts-route-service",
+      "multimodal_v1_expected_rank": 13,
+      "dominant_competing_hypothesis": {
+        "service": "ts-route-service",
+        "raw_metric_score": 4.9325,
+        "metric_score": 11.6515,
+        "log_score": 8.0512,
+        "trace_score": 0.5946,
+        "onset": 58,
+        "evidence": [
+          "metric:workload(4.9,t=58)",
+          "log_traffic_collapse(0.95)",
+          "trace_span_drop(7566->381)"
+        ],
+        "score": 23.3779
+      },
+      "available_evidence_summary": {
+        "metric_columns": 274,
+        "v1_log_services": 39,
+        "v1_trace_services": 20,
+        "trace_edges": 20,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 8,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 7.5364,
+        "v2_root_novel_behav_idf": 34.0057,
+        "v2_root_novel_trace_ops_idf": 6.4693
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(8_services_given_+8.5_full_weight); v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=9,k_tr=13)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f3_1",
+      "anon_id": "7bca71a47fd6f2cb",
+      "fault_family": "f3",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-admin-travel-service",
+      "metrics_only_expected_rank": 30,
+      "multimodal_v1_predicted": "ts-travel-service",
+      "multimodal_v1_expected_rank": 30,
+      "dominant_competing_hypothesis": {
+        "service": "ts-travel-service",
+        "raw_metric_score": 29.9312,
+        "metric_score": 21.8481,
+        "log_score": 8.7975,
+        "trace_score": 0.7097,
+        "onset": 108,
+        "evidence": [
+          "metric:error(29.9,t=108)",
+          "log_error_surge(2.8x,novel=135)",
+          "log_traffic_collapse(0.91)",
+          "trace_span_drop(6005->477)"
+        ],
+        "score": 31.4295
+      },
+      "available_evidence_summary": {
+        "metric_columns": 293,
+        "v1_log_services": 47,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 13,
+        "v1_root_log_score": 5.21,
+        "v2_root_novel_err_idf": 3.1781,
+        "v2_root_novel_behav_idf": 33.9691,
+        "v2_root_novel_trace_ops_idf": 5.8693
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(13_services_given_+8.5_full_weight); traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=8,k_tr=11)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f3_2",
+      "anon_id": "5e8b5c82444c9e99",
+      "fault_family": "f3",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-admin-travel-service",
+      "metrics_only_expected_rank": 25,
+      "multimodal_v1_predicted": "ts-travel2-service",
+      "multimodal_v1_expected_rank": 26,
+      "dominant_competing_hypothesis": {
+        "service": "ts-travel2-service",
+        "raw_metric_score": 33.8896,
+        "metric_score": 23.2997,
+        "log_score": 7.8791,
+        "trace_score": 0.0,
+        "onset": 112,
+        "evidence": [
+          "metric:error(33.9,t=112)",
+          "log_error_surge(4.8x,novel=294)",
+          "log_traffic_collapse(0.83)"
+        ],
+        "score": 30.3855
+      },
+      "available_evidence_summary": {
+        "metric_columns": 292,
+        "v1_log_services": 47,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 13,
+        "v1_root_log_score": 5.14,
+        "v2_root_novel_err_idf": 9.6519,
+        "v2_root_novel_behav_idf": 33.2072,
+        "v2_root_novel_trace_ops_idf": 5.8665
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(13_services_given_+8.5_full_weight); traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=12,k_tr=20)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f3_3",
+      "anon_id": "daaf41a436302660",
+      "fault_family": "f3",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 69,
+      "metrics_only_predicted": "ts-admin-travel-service",
+      "metrics_only_expected_rank": 30,
+      "multimodal_v1_predicted": "ts-travel2-service",
+      "multimodal_v1_expected_rank": 34,
+      "dominant_competing_hypothesis": {
+        "service": "ts-travel2-service",
+        "raw_metric_score": 33.7955,
+        "metric_score": 23.4688,
+        "log_score": 7.2573,
+        "trace_score": 0.0,
+        "onset": 99,
+        "evidence": [
+          "metric:error(33.8,t=99)",
+          "log_error_surge(7.1x,novel=292)",
+          "log_traffic_collapse(0.85)"
+        ],
+        "score": 29.8212
+      },
+      "available_evidence_summary": {
+        "metric_columns": 295,
+        "v1_log_services": 46,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 13,
+        "v1_root_log_score": 5.06,
+        "v2_root_novel_err_idf": 5.8861,
+        "v2_root_novel_behav_idf": 34.0057,
+        "v2_root_novel_trace_ops_idf": 5.8551
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(13_services_given_+8.5_full_weight); traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=24,k_tr=18)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f3_4",
+      "anon_id": "952e2314a0f3c736",
+      "fault_family": "f3",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-admin-travel-service",
+      "metrics_only_expected_rank": 21,
+      "multimodal_v1_predicted": "ts-travel-service",
+      "multimodal_v1_expected_rank": 23,
+      "dominant_competing_hypothesis": {
+        "service": "ts-travel-service",
+        "raw_metric_score": 29.9818,
+        "metric_score": 22.5159,
+        "log_score": 8.5285,
+        "trace_score": 1.1579,
+        "onset": 246,
+        "evidence": [
+          "metric:error(30.0,t=246)",
+          "log_error_surge(2.8x,novel=123)",
+          "log_traffic_collapse(0.92)",
+          "trace_span_drop(2890->164)"
+        ],
+        "score": 30.5059
+      },
+      "available_evidence_summary": {
+        "metric_columns": 278,
+        "v1_log_services": 39,
+        "v1_trace_services": 20,
+        "trace_edges": 20,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 5,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 8.1505,
+        "v2_root_novel_behav_idf": 26.5401,
+        "v2_root_novel_trace_ops_idf": 5.8522
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(5_services_given_+8.5_full_weight); v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=12,k_tr=7)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f4_1",
+      "anon_id": "3fe58c1c532c56d7",
+      "fault_family": "f4",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-order-other-service",
+      "metrics_only_expected_rank": 3,
+      "multimodal_v1_predicted": "ts-route-service",
+      "multimodal_v1_expected_rank": 12,
+      "dominant_competing_hypothesis": {
+        "service": "ts-route-service",
+        "raw_metric_score": 5.3844,
+        "metric_score": 13.5504,
+        "log_score": 8.0988,
+        "trace_score": 0.0,
+        "onset": 43,
+        "evidence": [
+          "metric:workload(5.4,t=43)",
+          "log_traffic_collapse(0.95)"
+        ],
+        "score": 24.9476
+      },
+      "available_evidence_summary": {
+        "metric_columns": 290,
+        "v1_log_services": 45,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 16,
+        "v1_root_log_score": 5.83,
+        "v2_root_novel_err_idf": 8.8253,
+        "v2_root_novel_behav_idf": 50.7669,
+        "v2_root_novel_trace_ops_idf": 6.4536
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(16_services_given_+8.5_full_weight); traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=6,k_tr=22)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f4_2",
+      "anon_id": "11ddf36bc1fba9b3",
+      "fault_family": "f4",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-auth-service",
+      "metrics_only_expected_rank": 1,
+      "multimodal_v1_predicted": "ts-route-service",
+      "multimodal_v1_expected_rank": 3,
+      "dominant_competing_hypothesis": {
+        "service": "ts-route-service",
+        "raw_metric_score": 5.5382,
+        "metric_score": 14.2698,
+        "log_score": 7.8617,
+        "trace_score": 0.4783,
+        "onset": 45,
+        "evidence": [
+          "metric:workload(5.5,t=45)",
+          "log_traffic_collapse(0.92)",
+          "trace_span_drop(11916->897)"
+        ],
+        "score": 25.775
+      },
+      "available_evidence_summary": {
+        "metric_columns": 293,
+        "v1_log_services": 48,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 15,
+        "v1_root_log_score": 5.12,
+        "v2_root_novel_err_idf": 6.3969,
+        "v2_root_novel_behav_idf": 31.2977,
+        "v2_root_novel_trace_ops_idf": 6.48
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(15_services_given_+8.5_full_weight); traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=2,k_tr=16)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-auth-service_f4_3",
+      "anon_id": "6bcb8d7f01ae9f32",
+      "fault_family": "f4",
+      "expected_service": "ts-auth-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-auth-service",
+      "metrics_only_expected_rank": 1,
+      "multimodal_v1_predicted": "ts-route-service",
+      "multimodal_v1_expected_rank": 14,
+      "dominant_competing_hypothesis": {
+        "service": "ts-route-service",
+        "raw_metric_score": 5.632,
+        "metric_score": 14.2728,
+        "log_score": 7.8514,
+        "trace_score": 0.5116,
+        "onset": 38,
+        "evidence": [
+          "metric:workload(5.6,t=38)",
+          "log_traffic_collapse(0.92)",
+          "trace_span_drop(12402->909)"
+        ],
+        "score": 25.8049
+      },
+      "available_evidence_summary": {
+        "metric_columns": 290,
+        "v1_log_services": 45,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 14,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.4739,
+        "v2_root_novel_behav_idf": 52.3764,
+        "v2_root_novel_trace_ops_idf": 6.4425
+      },
+      "failure_explanation": "mesh_wide_starvation_drop_misattribution(14_services_given_+8.5_full_weight); v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=3,k_tr=15)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f1_1",
+      "anon_id": "c6b0d8eaa6cfddbf",
+      "fault_family": "f1",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 69,
+      "metrics_only_predicted": "ts-inside-payment-service",
+      "metrics_only_expected_rank": 4,
+      "multimodal_v1_predicted": "ts-payment-service",
+      "multimodal_v1_expected_rank": 3,
+      "dominant_competing_hypothesis": {
+        "service": "ts-payment-service",
+        "raw_metric_score": 8.1919,
+        "metric_score": 14.6716,
+        "log_score": 0.0,
+        "trace_score": 0.0,
+        "onset": 52,
+        "evidence": [
+          "metric:workload(8.2,t=52)"
+        ],
+        "score": 16.3778
+      },
+      "available_evidence_summary": {
+        "metric_columns": 291,
+        "v1_log_services": 48,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.2693,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=7,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f1_2",
+      "anon_id": "60ec555d35f1b73f",
+      "fault_family": "f1",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-preserve-service",
+      "metrics_only_expected_rank": 15,
+      "multimodal_v1_predicted": "ts-preserve-service",
+      "multimodal_v1_expected_rank": 14,
+      "dominant_competing_hypothesis": {
+        "service": "ts-preserve-service",
+        "raw_metric_score": 11.0836,
+        "metric_score": 16.4592,
+        "log_score": 1.0382,
+        "trace_score": 0.0,
+        "onset": 7,
+        "evidence": [
+          "metric:workload(11.1,t=7)",
+          "log_error_surge(3.0x,novel=2)"
+        ],
+        "score": 16.3199
+      },
+      "available_evidence_summary": {
+        "metric_columns": 288,
+        "v1_log_services": 47,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.3338,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=5,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f1_3",
+      "anon_id": "8a149323ffceca16",
+      "fault_family": "f1",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-security-service",
+      "metrics_only_expected_rank": 7,
+      "multimodal_v1_predicted": "ts-security-service",
+      "multimodal_v1_expected_rank": 2,
+      "dominant_competing_hypothesis": {
+        "service": "ts-security-service",
+        "raw_metric_score": 6.0124,
+        "metric_score": 13.7384,
+        "log_score": 0.0,
+        "trace_score": 0.0,
+        "onset": 0,
+        "evidence": [
+          "metric:latency(6.0,t=0)"
+        ],
+        "score": 14.0145
+      },
+      "available_evidence_summary": {
+        "metric_columns": 289,
+        "v1_log_services": 45,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.0462,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=7,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f2_1",
+      "anon_id": "f4edb616e4759fcf",
+      "fault_family": "f2",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-consign-service",
+      "metrics_only_expected_rank": 21,
+      "multimodal_v1_predicted": "ts-consign-service",
+      "multimodal_v1_expected_rank": 12,
+      "dominant_competing_hypothesis": {
+        "service": "ts-consign-service",
+        "raw_metric_score": 10.9738,
+        "metric_score": 16.4136,
+        "log_score": 0.6135,
+        "trace_score": 0.0,
+        "onset": 7,
+        "evidence": [
+          "metric:workload(11.0,t=7)",
+          "log_error_surge(3.0x,novel=2)"
+        ],
+        "score": 14.7224
+      },
+      "available_evidence_summary": {
+        "metric_columns": 289,
+        "v1_log_services": 48,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.2693,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=8,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f2_2",
+      "anon_id": "73c8cd2a8f16b476",
+      "fault_family": "f2",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-preserve-other-service",
+      "metrics_only_expected_rank": 15,
+      "multimodal_v1_predicted": "ts-preserve-other-service",
+      "multimodal_v1_expected_rank": 15,
+      "dominant_competing_hypothesis": {
+        "service": "ts-preserve-other-service",
+        "score": 51.6286,
+        "metric_score": 51.6286,
+        "log_score": 0.0,
+        "trace_score": 0.0,
+        "onset": 0,
+        "evidence": [
+          "metric:latency"
+        ]
+      },
+      "available_evidence_summary": {
+        "metric_columns": 290,
+        "v1_log_services": 48,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.2693,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=5,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f2_3",
+      "anon_id": "b5334073696eeda9",
+      "fault_family": "f2",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-assurance-service",
+      "metrics_only_expected_rank": 19,
+      "multimodal_v1_predicted": "ts-assurance-service",
+      "multimodal_v1_expected_rank": 16,
+      "dominant_competing_hypothesis": {
+        "service": "ts-assurance-service",
+        "raw_metric_score": 11.7115,
+        "metric_score": 16.7126,
+        "log_score": 0.0,
+        "trace_score": 0.0,
+        "onset": 6,
+        "evidence": [
+          "metric:workload(11.7,t=6)"
+        ],
+        "score": 18.3979
+      },
+      "available_evidence_summary": {
+        "metric_columns": 291,
+        "v1_log_services": 48,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.557,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=6,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f3_1",
+      "anon_id": "4e82987e8aa88393",
+      "fault_family": "f3",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-security-service",
+      "metrics_only_expected_rank": 27,
+      "multimodal_v1_predicted": "ts-user-service",
+      "multimodal_v1_expected_rank": 16,
+      "dominant_competing_hypothesis": {
+        "service": "ts-user-service",
+        "raw_metric_score": 7.9655,
+        "metric_score": 14.9273,
+        "log_score": 0.0,
+        "trace_score": 0.0,
+        "onset": 126,
+        "evidence": [
+          "metric:workload(8.0,t=126)"
+        ],
+        "score": 16.1612
+      },
+      "available_evidence_summary": {
+        "metric_columns": 288,
+        "v1_log_services": 48,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.3338,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=8,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f3_2",
+      "anon_id": "6141f9c8c43da51a",
+      "fault_family": "f3",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-inside-payment-service",
+      "metrics_only_expected_rank": 8,
+      "multimodal_v1_predicted": "ts-inside-payment-service",
+      "multimodal_v1_expected_rank": 5,
+      "dominant_competing_hypothesis": {
+        "service": "ts-inside-payment-service",
+        "raw_metric_score": 11.0106,
+        "metric_score": 16.429,
+        "log_score": 0.4733,
+        "trace_score": 0.0,
+        "onset": 9,
+        "evidence": [
+          "metric:workload(11.0,t=9)",
+          "log_error_surge(3.2x,novel=0)"
+        ],
+        "score": 16.0007
+      },
+      "available_evidence_summary": {
+        "metric_columns": 289,
+        "v1_log_services": 47,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.2693,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=8,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f3_3",
+      "anon_id": "15f322e0a79c4801",
+      "fault_family": "f3",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 69,
+      "metrics_only_predicted": "ts-assurance-service",
+      "metrics_only_expected_rank": 11,
+      "multimodal_v1_predicted": "ts-assurance-service",
+      "multimodal_v1_expected_rank": 6,
+      "dominant_competing_hypothesis": {
+        "service": "ts-assurance-service",
+        "raw_metric_score": 5.0024,
+        "metric_score": 12.9608,
+        "log_score": 0.0,
+        "trace_score": 0.0,
+        "onset": 50,
+        "evidence": [
+          "metric:latency(5.0,t=50)"
+        ],
+        "score": 14.3714
+      },
+      "available_evidence_summary": {
+        "metric_columns": 290,
+        "v1_log_services": 45,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.557,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=7,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f3_4",
+      "anon_id": "cbf27797ffd940d3",
+      "fault_family": "f3",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-security-service",
+      "metrics_only_expected_rank": 10,
+      "multimodal_v1_predicted": "ts-security-service",
+      "multimodal_v1_expected_rank": 10,
+      "dominant_competing_hypothesis": {
+        "service": "ts-security-service",
+        "raw_metric_score": 5.161,
+        "metric_score": 13.0912,
+        "log_score": 0.0,
+        "trace_score": 0.0,
+        "onset": 72,
+        "evidence": [
+          "metric:latency(5.2,t=72)"
+        ],
+        "score": 12.7975
+      },
+      "available_evidence_summary": {
+        "metric_columns": 289,
+        "v1_log_services": 45,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.2693,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=8,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f3_5",
+      "anon_id": "2e3f8d0c34aefceb",
+      "fault_family": "f3",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-inside-payment-service",
+      "metrics_only_expected_rank": 14,
+      "multimodal_v1_predicted": "ts-inside-payment-service",
+      "multimodal_v1_expected_rank": 13,
+      "dominant_competing_hypothesis": {
+        "service": "ts-inside-payment-service",
+        "raw_metric_score": 10.2105,
+        "metric_score": 16.0842,
+        "log_score": 0.0,
+        "trace_score": 0.0,
+        "onset": 19,
+        "evidence": [
+          "metric:workload(10.2,t=19)"
+        ],
+        "score": 15.1924
+      },
+      "available_evidence_summary": {
+        "metric_columns": 288,
+        "v1_log_services": 47,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 6.5917,
+        "v2_root_novel_behav_idf": 20.3338,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=6,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f3_6",
+      "anon_id": "432246a69a2a695b",
+      "fault_family": "f3",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-contacts-service",
+      "metrics_only_expected_rank": 18,
+      "multimodal_v1_predicted": "ts-security-service",
+      "multimodal_v1_expected_rank": 14,
+      "dominant_competing_hypothesis": {
+        "service": "ts-security-service",
+        "raw_metric_score": 11.3257,
+        "metric_score": 17.1407,
+        "log_score": 0.0,
+        "trace_score": 0.0,
+        "onset": 4,
+        "evidence": [
+          "metric:workload(11.3,t=4)"
+        ],
+        "score": 18.8169
+      },
+      "available_evidence_summary": {
+        "metric_columns": 289,
+        "v1_log_services": 49,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 8.2011,
+        "v2_root_novel_behav_idf": 16.5496,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "v1_err_surge_threshold_2.5x_masked_novel_root_errors_due_to_baseline_noise; traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=9,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f4_1",
+      "anon_id": "2fdc7fb9dbd8f0f4",
+      "fault_family": "f4",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 69,
+      "metrics_only_predicted": "ts-user-service",
+      "metrics_only_expected_rank": 18,
+      "multimodal_v1_predicted": "ts-user-service",
+      "multimodal_v1_expected_rank": 9,
+      "dominant_competing_hypothesis": {
+        "service": "ts-user-service",
+        "raw_metric_score": 7.9655,
+        "metric_score": 14.9669,
+        "log_score": 0.0,
+        "trace_score": 0.0,
+        "onset": 113,
+        "evidence": [
+          "metric:workload(8.0,t=113)"
+        ],
+        "score": 16.2895
+      },
+      "available_evidence_summary": {
+        "metric_columns": 291,
+        "v1_log_services": 45,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 0.0,
+        "v2_root_novel_behav_idf": 18.9475,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=7,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f4_2",
+      "anon_id": "c0fef35ded503a96",
+      "fault_family": "f4",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-inside-payment-service",
+      "metrics_only_expected_rank": 12,
+      "multimodal_v1_predicted": "ts-inside-payment-service",
+      "multimodal_v1_expected_rank": 8,
+      "dominant_competing_hypothesis": {
+        "service": "ts-inside-payment-service",
+        "raw_metric_score": 9.2952,
+        "metric_score": 16.4084,
+        "log_score": 0.9011,
+        "trace_score": 0.0,
+        "onset": 34,
+        "evidence": [
+          "metric:workload(9.3,t=34)",
+          "log_error_surge(3.0x,novel=3)"
+        ],
+        "score": 16.4067
+      },
+      "available_evidence_summary": {
+        "metric_columns": 289,
+        "v1_log_services": 46,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 0.0,
+        "v2_root_novel_behav_idf": 20.557,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=6,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    },
+    {
+      "case_id": "re3tt_ts-route-service_f4_3",
+      "anon_id": "8ecea2727ceb423c",
+      "fault_family": "f4",
+      "expected_service": "ts-route-service",
+      "in_candidate_population": true,
+      "candidate_count": 68,
+      "metrics_only_predicted": "ts-inside-payment-service",
+      "metrics_only_expected_rank": 12,
+      "multimodal_v1_predicted": "ts-ticketinfo-service",
+      "multimodal_v1_expected_rank": 8,
+      "dominant_competing_hypothesis": {
+        "service": "ts-ticketinfo-service",
+        "raw_metric_score": 5.0007,
+        "metric_score": 11.4179,
+        "log_score": 0.8436,
+        "trace_score": 0.0,
+        "onset": 0,
+        "evidence": [
+          "metric:latency(5.0,t=0)",
+          "log_error_surge(3.0x,novel=2)"
+        ],
+        "score": 14.3399
+      },
+      "available_evidence_summary": {
+        "metric_columns": 291,
+        "v1_log_services": 49,
+        "v1_trace_services": 27,
+        "trace_edges": 55,
+        "trace_status_code_coverage": 0.0,
+        "starved_drop_services_count": 0,
+        "v1_root_log_score": 0.0,
+        "v2_root_novel_err_idf": 0.0,
+        "v2_root_novel_behav_idf": 20.0462,
+        "v2_root_novel_trace_ops_idf": 4.7958
+      },
+      "failure_explanation": "traces_statusCode_100pct_null_and_v1_discarded_per_operation_novelty; global_specificity_suppression(k_log=6,k_tr=0)",
+      "proposed_correction": "Apply cross-mesh IDF to traffic-drop/starvation signals; extract Drain-normalized template cross-service IDF (error + cardinality-guarded behavioral); extract per-operation trace novelty & self-time; add multi-hop common-callee corroboration when callers emit remote-client HTTP/RPC errors."
+    }
+  ]
+}

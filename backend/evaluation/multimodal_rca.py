@@ -21,8 +21,14 @@ from typing import Any
 from backend.evaluation.telemetry_benchmark import sustained_shift_indicator_score
 
 
-def _indicator_service(col: str, candidates: list[str]) -> str:
-    for svc in sorted(candidates, key=len, reverse=True):
+def _indicator_service(col: str, candidates: list[str], _sorted_cands: list[str] | None = None) -> str:
+    # Fast exact-prefix lookup before falling back to longest-match scan
+    if "_" in col:
+        prefix = col.rsplit("_", 1)[0]
+        if prefix in candidates:
+            return prefix
+    ordered = _sorted_cands if _sorted_cands is not None else sorted(candidates, key=len, reverse=True)
+    for svc in ordered:
         if col == svc or col.startswith(svc + "_"):
             return svc
     return col.rsplit("_", 1)[0] if "_" in col else col
@@ -102,6 +108,7 @@ def rank_multimodal_case(
     use_logs_and_traces: bool = True,
     use_topology: bool = True,
     abstain_margin_threshold: float = 0.06,
+    precomputed_metrics: tuple[dict[str, tuple[float, int, str]], dict[str, int]] | None = None,
 ) -> dict[str, Any]:
     """Rank candidate root-cause services with calibrated confidence and abstention.
 
@@ -124,31 +131,33 @@ def rank_multimodal_case(
         }
 
     # 1. Per-service metric shift scoring across all observed columns
-    metric_best: dict[str, tuple[float, int, str]] = {}
-    metric_cols_per_svc: dict[str, int] = defaultdict(int)
-    anomalous_cols_per_svc: dict[str, int] = defaultdict(int)
-    for col, (pre, post) in series_by_column.items():
-        if len(pre) < 5 or len(post) < 5:
-            continue
-        sc, onset = sustained_shift_indicator_score(
-            pre,
-            post,
-            persistence=min(5, len(post)),
-            threshold=3.5,
-            relative_floor=0.05,
-            floor=1e-6,
-            early_weight=0.45,
-            early_horizon=60,
-        )
-        svc = _indicator_service(col, candidates)
-        if svc not in candidates:
-            continue
-        metric_cols_per_svc[svc] += 1
-        if sc >= 3.5:
-            anomalous_cols_per_svc[svc] += 1
-        prev = metric_best.get(svc)
-        if prev is None or sc > prev[0] or (sc == prev[0] and onset < prev[1]):
-            metric_best[svc] = (sc, onset, _indicator_channel(col, svc))
+    if precomputed_metrics is not None:
+        metric_best, anomalous_cols_per_svc = precomputed_metrics
+    else:
+        metric_best = {}
+        anomalous_cols_per_svc = defaultdict(int)
+        cand_set_fast = set(candidates)
+        for col, (pre, post) in series_by_column.items():
+            if len(pre) < 5 or len(post) < 5:
+                continue
+            sc, onset = sustained_shift_indicator_score(
+                pre,
+                post,
+                persistence=min(5, len(post)),
+                threshold=3.5,
+                relative_floor=0.05,
+                floor=1e-6,
+                early_weight=0.45,
+                early_horizon=60,
+            )
+            svc = _indicator_service(col, candidates)
+            if svc not in cand_set_fast:
+                continue
+            if sc >= 3.5:
+                anomalous_cols_per_svc[svc] += 1
+            prev = metric_best.get(svc)
+            if prev is None or sc > prev[0] or (sc == prev[0] and onset < prev[1]):
+                metric_best[svc] = (sc, onset, _indicator_channel(col, svc))
 
     log_map = (log_summary or {}) if use_logs_and_traces else {}
     tr_sum = (trace_summary or {}) if use_logs_and_traces else {}
