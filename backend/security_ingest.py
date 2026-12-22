@@ -410,7 +410,7 @@ async def _ingest(conn, tenant, source, raw, *, late_threshold_seconds: int = DE
         scope["assets"] = frozenset(scope["assets"])
         events = await asyncio.to_thread(decode, raw, scope, now)
         ids = sorted(events)
-        times, bodies, signatures = zip(*(events[i] for i in ids))
+        times, bodies, signatures = zip(*(events[i] for i in ids), strict=True)
         incoming_bytes = sum(len(b) for b in bodies)
         await _check_quotas(conn, tenant, len(ids), incoming_bytes, now)
 
@@ -626,6 +626,7 @@ async def read_events_from_checkpoint(
         "last_event_id": last["event_id"],
         "last_received": last["received"],
         "first_received": page[0]["received"],
+        "received_times": [row["received"] for row in page],
         "watermark": now,
         "batch_count": len(page),
         "has_more": has_more,

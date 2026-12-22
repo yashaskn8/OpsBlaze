@@ -1,0 +1,92 @@
+name: TITAN live Prometheus cross-application qualification
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/live_collector.py"
+      - "backend/security_ingest.py"
+      - "backend/security_analytics.py"
+      - "backend/security_correlation.py"
+      - "backend/security_rca.py"
+      - "backend/security_forecasting.py"
+      - "scripts/security_ingest.sql"
+      - "scripts/qualify_live_prometheus.py"
+      - ".github/workflows/titan-live-prometheus.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: titan-live-prometheus-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live-prometheus-qualification:
+    name: Live Prometheus v2.55.1 + Native PostgreSQL 16 cross-app qualification (20 scenarios)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v6.0.2
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.2.0
+        with:
+          python-version: "3.12"
+
+      - name: Install native PostgreSQL 16 and OpsBlaze Python environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-16 postgresql-client-16
+          python3 -m venv .opsblaze-venv
+          .opsblaze-venv/bin/pip install --upgrade pip
+          .opsblaze-venv/bin/pip install -e ".[dev,ml,observability]"
+
+      - name: Download and verify pinned Prometheus v2.55.1 binary (SHA-256 verified, zero Docker)
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts .prom-bin
+          TARBALL="prometheus-2.55.1.linux-amd64.tar.gz"
+          curl -fsSL "https://github.com/prometheus/prometheus/releases/download/v2.55.1/${TARBALL}" -o "/tmp/${TARBALL}"
+          echo "19700bdd42ec31ee162e4079ebda4cd0a44432df4daa637141bdbea4b1cd8927  /tmp/${TARBALL}" | sha256sum -c -
+          tar -xzf "/tmp/${TARBALL}" -C .prom-bin --strip-components=1
+          .prom-bin/prometheus --version | tee ci-artifacts/prometheus-2.55.1-manifest.txt
+
+      - name: Boot native PostgreSQL 16 and run 20-scenario live Prometheus qualification
+        run: |
+          set -euo pipefail
+          PG_BIN="/usr/lib/postgresql/16/bin"
+          WORKDIR="$(mktemp -d)"
+          OPSBLAZE_PG_DATA="${WORKDIR}/opsblaze-pg"
+          PROM_HOME="${WORKDIR}/prom-home"
+          OPSBLAZE_PG_PORT="55434"
+          mkdir -p "${PROM_HOME}"
+
+          "${PG_BIN}/initdb" -D "${OPSBLAZE_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${OPSBLAZE_PG_DATA}" -l "${WORKDIR}/opsblaze_pg.log" -o "-h 127.0.0.1 -p ${OPSBLAZE_PG_PORT} -k ${OPSBLAZE_PG_DATA}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${OPSBLAZE_PG_PORT}" -U lab opsblaze_prom
+
+          cleanup() {
+            "${PG_BIN}/pg_ctl" -D "${OPSBLAZE_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          export PROMETHEUS_BIN="${PWD}/.prom-bin/prometheus"
+          export PROMETHEUS_HOME="${PROM_HOME}"
+          export PROMETHEUS_URL="http://127.0.0.1:19090"
+          export OPSBLAZE_PG_DSN="postgresql://lab@127.0.0.1:${OPSBLAZE_PG_PORT}/opsblaze_prom"
+          export OPSBLAZE_PG_HOST="127.0.0.1"
+          export OPSBLAZE_PG_PORT="${OPSBLAZE_PG_PORT}"
+          export OPSBLAZE_PG_DB="opsblaze_prom"
+
+          .opsblaze-venv/bin/python scripts/qualify_live_prometheus.py
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: titan-live-prometheus-qualification
+          path: ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14

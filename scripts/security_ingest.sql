@@ -101,11 +101,11 @@ CREATE TABLE titan_ingest.archive_receipt (
     archived_at timestamptz NOT NULL DEFAULT clock_timestamp(),
     PRIMARY KEY(tenant,archive_id)
 );
-CREATE INDEX event_window ON titan_ingest.event (tenant,observed,source,event_id);
-CREATE INDEX event_received ON titan_ingest.event (tenant,received,source,event_id);
+CREATE INDEX event_window ON titan_ingest.event (tenant,observed);
+CREATE INDEX event_received_brin ON titan_ingest.event USING brin (received);
 CREATE INDEX event_seq ON titan_ingest.event (tenant,seq);
 CREATE INDEX event_late ON titan_ingest.event (tenant,late_arrival,received) WHERE late_arrival;
-CREATE INDEX batch_retention ON titan_ingest.batch(received);
+CREATE INDEX batch_retention ON titan_ingest.batch USING brin (received);
 ALTER TABLE titan_ingest.source ENABLE ROW LEVEL SECURITY;
 CREATE POLICY enrollment ON titan_ingest.source FOR SELECT
     USING (enabled AND session_user IN (writer,reader));

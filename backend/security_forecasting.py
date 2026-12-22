@@ -67,8 +67,8 @@ def _detect_seasonality(values: list[float], candidate_periods: tuple[int, ...] 
     y_mean = sum(values) / n
     t_centered = [i - t_mean for i in range(n)]
     t_denom = sum(tc * tc for tc in t_centered)
-    slope = sum(tc * (y - y_mean) for tc, y in zip(t_centered, values)) / max(t_denom, 1e-12)
-    detrended = [(y - y_mean) - slope * tc for y, tc in zip(values, t_centered)]
+    slope = sum(tc * (y - y_mean) for tc, y in zip(t_centered, values, strict=True)) / max(t_denom, 1e-12)
+    detrended = [(y - y_mean) - slope * tc for y, tc in zip(values, t_centered, strict=True)]
     denom = sum(d * d for d in detrended)
     if denom <= 1e-9:
         return None
@@ -134,32 +134,43 @@ def _rolling_origin_backtest(
             "winkler_score_90": float("inf"), "drift": False,
         }
     drift = _detect_concept_drift(residuals)
-    q90 = _conformal_quantile(abs_errors, 0.90)
-    if drift:
-        # Adaptive conformal tail: use max of full-window and recent-half finite-sample quantile under drift
-        recent = abs_errors[len(abs_errors) // 2 :]
-        q90 = max(q90, _conformal_quantile(recent, 0.90))
-    # Strict causal sequential conformal coverage & proper Winkler 90% interval score (alpha=0.10)
+    # Strict causal sequential Adaptive Conformal Inference (ACI, Gibbs & Candes 2021)
+    # with volatility-clustering guard and proper Winkler 90% interval score (alpha=0.10).
     half = max(6, len(abs_errors) // 2)
     covered = 0
     evaluated = 0
     widths: list[float] = []
     winklers: list[float] = []
     alpha = 0.10
+    alpha_t = alpha
+    gamma = 0.05
     for idx in range(half, len(abs_errors)):
         prior_res = residuals[:idx]
         prior_abs = abs_errors[:idx]
-        rad = _conformal_quantile(prior_abs, 0.90)
-        if _detect_concept_drift(prior_res):
-            rad = max(rad, _conformal_quantile(prior_abs[len(prior_abs) // 2 :], 0.90))
+        q_level = min(0.99, max(0.50, 1.0 - alpha_t))
+        rad = _conformal_quantile(prior_abs, q_level)
+        recent_n = max(4, min(8, len(prior_abs) // 2))
+        recent_abs = prior_abs[-recent_n:]
+        hist_mae = sum(prior_abs) / len(prior_abs)
+        recent_mae = sum(recent_abs) / len(recent_abs)
+        vol_shift = hist_mae > 1e-9 and (recent_mae / hist_mae) >= 1.5
+        if _detect_concept_drift(prior_res) or vol_shift:
+            rad = max(rad, _conformal_quantile(recent_abs, q_level))
         width = 2.0 * rad
         widths.append(width)
         ae = abs_errors[idx]
         penalty = (2.0 / alpha) * max(0.0, ae - rad)
         winklers.append(width + penalty)
-        if ae <= rad:
+        miss = 1.0 if ae > rad else 0.0
+        if miss == 0.0:
             covered += 1
+        alpha_t = min(0.25, max(0.005, alpha_t + gamma * (alpha - miss)))
         evaluated += 1
+    final_q = min(0.99, max(0.50, 1.0 - alpha_t))
+    q90 = _conformal_quantile(abs_errors, final_q)
+    recent_tail = abs_errors[-max(4, min(8, len(abs_errors) // 2)) :]
+    if drift or (sum(abs_errors) > 1e-9 and (sum(recent_tail) / len(recent_tail)) >= 1.5 * (sum(abs_errors) / len(abs_errors))):
+        q90 = max(q90, _conformal_quantile(recent_tail, final_q))
     cov90 = covered / max(1, evaluated)
     return {
         "n_origins": len(abs_errors),

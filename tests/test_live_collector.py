@@ -220,3 +220,30 @@ def test_strict_airflow_adjudication_rejects_weak_evidence() -> None:
     )
     assert v_multi_fail["passed"] is False and v_multi_fail["adjudication"] == "failed_multi_incident_separation"
 
+
+def test_prometheus_reload_log_and_strict_adjudication(tmp_path: Path) -> None:
+    from scripts.qualify_live_prometheus import adjudicate_prometheus_scenario
+
+    prom_log = tmp_path / "prometheus.log"
+    prom_log.write_text(
+        'ts=2026-12-22T07:00:00Z caller=main.go:1182 level=info msg="Completed loading of configuration file" filename=prometheus.yml\n',
+        encoding="utf-8",
+    )
+    st = CollectorState()
+    evs, counts = collect_log_file_observations(
+        {"prometheus-server": prom_log}, tenant="t-prom", source="prom-logs", state=st,
+    )
+    assert counts["config_changes"] == 1
+    assert evs[0].action == "config_change"
+
+    fresh_ok = {"all_fresh": True, "missing_or_stale_sources": []}
+    empty = {"category_counts": {}, "reports": [], "rca": {"ranked": []}, "incident_correlation": {"incidents": []}}
+    assert adjudicate_prometheus_scenario({"expected_class": "config_change"}, empty, fresh_ok)["passed"] is False
+    cfg_an = {**empty, "reports": [{"signals": ["unusual_config_change"]}]}
+    assert adjudicate_prometheus_scenario({"expected_class": "config_change"}, cfg_an, fresh_ok)["passed"] is True
+    assert adjudicate_prometheus_scenario(
+        {"expected_class": "operational_failure", "expected_root": "prom-app-target"},
+        {**empty, "category_counts": {"operational_failure": 1}, "rca": {"ranked": [{"asset": "prom-app-target"}]}},
+        fresh_ok,
+    )["passed"] is True
+

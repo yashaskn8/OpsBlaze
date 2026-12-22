@@ -1,0 +1,70 @@
+{
+  "schema_version": "titan-storage-lifecycle/v1",
+  "partitions_created": [
+    "titan_ingest.event_p_20261221",
+    "titan_ingest.event_p_20261222",
+    "titan_ingest.event_p_20261223",
+    "titan_ingest.event_p_20261224",
+    "titan_ingest.event_p_20261225"
+  ],
+  "events_seeded": 10000,
+  "event_table_optimized_indexes": {
+    "table": "titan_ingest.event",
+    "row_count": 10000,
+    "heap_and_toast_bytes": 4677632,
+    "index_bytes": 1138688,
+    "total_bytes": 5816320,
+    "bytes_per_event": 581.6,
+    "projected_gb_per_day_at_1000_eps": 46.8,
+    "wal_lsn_bytes": 38240256
+  },
+  "partitioned_table_daily_range": {
+    "table": "titan_ingest.event_partitioned",
+    "row_count": 10000,
+    "heap_and_toast_bytes": 4710400,
+    "index_bytes": 1400832,
+    "total_bytes": 6111232,
+    "bytes_per_event": 611.1,
+    "projected_gb_per_day_at_1000_eps": 49.17,
+    "wal_lsn_bytes": 38240256
+  },
+  "hourly_rollup_summary": {
+    "tenant": "tenant-storage",
+    "rollup_buckets": 2,
+    "events_summarized": 10000,
+    "storage": {
+      "table": "titan_ingest.hourly_rollup",
+      "row_count": 2,
+      "heap_and_toast_bytes": 16384,
+      "index_bytes": 16384,
+      "total_bytes": 32768,
+      "bytes_per_event": 16384.0,
+      "projected_gb_per_day_at_1000_eps": 1318.36,
+      "wal_lsn_bytes": 38243384
+    }
+  },
+  "query_latency_ms": {
+    "seq_indexed_scan_5000_rows": 1.295,
+    "partition_pruned_brin_10000_rows": 1.899
+  },
+  "retention_and_legal_hold": {
+    "tenant": "tenant-storage",
+    "archive_id": "arch-2026-12-22-01",
+    "archived_and_purged_events": 8000,
+    "held_events_preserved": 2000,
+    "payload_bytes_archived": 2072000,
+    "archive_sha256": "2ed1fb22ed12510c5e30e9095e20bce32d8f2aef33397c21164ca136e5fc21cc"
+  },
+  "post_purge_event_table": {
+    "table": "titan_ingest.event",
+    "row_count": 2000,
+    "heap_and_toast_bytes": 786432,
+    "index_bytes": 311296,
+    "total_bytes": 1097728,
+    "bytes_per_event": 548.9,
+    "projected_gb_per_day_at_1000_eps": 44.17,
+    "wal_lsn_bytes": 39668984
+  },
+  "reclaimed_bytes_after_vacuum": 4718592,
+  "all_invariants_passed": true
+}
