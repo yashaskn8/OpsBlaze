@@ -1,0 +1,52 @@
+{
+  "schema_version": "titan-omega-vii-benchmark-protocol/v1",
+  "frozen_before_intelligence_changes": true,
+  "baseline_commit": "05ff0bc43cddf1da351975478f8435aa6b274016",
+  "scenarios_per_application_minimum": 30,
+  "required_scenario_families": [
+    "healthy_steady_state",
+    "normal_workload_operations",
+    "concurrent_legitimate_workloads",
+    "normal_workload_growth",
+    "ordinary_application_errors",
+    "planned_maintenance_restart",
+    "dependency_unavailability",
+    "database_or_statestore_interruption",
+    "bounded_resource_degradation",
+    "monitoring_gap_and_recovery",
+    "missing_telemetry_abstention",
+    "configuration_change",
+    "multiple_independent_incidents",
+    "post_recovery_verification",
+    "forecastable_workload_change"
+  ],
+  "mandatory_pipeline_stages": [
+    "actual_running_application",
+    "read_only_live_collector",
+    "normalized_security_event_v2",
+    "ed25519_signed_ingestion",
+    "native_pg16_titan_ingest_persistence",
+    "durable_monotonic_seq_checkpoint",
+    "local_analytics_and_incident_correlation",
+    "topology_aware_rca_ranking",
+    "validated_forecasting_vs_persistence",
+    "durable_pg16_agentic_investigation_with_sha256_audit",
+    "evidence_backed_non_authorizing_recommendations",
+    "strict_blind_outcome_adjudication"
+  ],
+  "baseline_comparisons": [
+    "simple_deterministic_threshold",
+    "metrics_only_rca_incumbent",
+    "opsblaze_topology_rca",
+    "fixed_rule_investigation",
+    "opsblaze_durable_agentic_control_plane",
+    "persistence_forecasting"
+  ],
+  "evidence_integrity_rules": [
+    "Expected scenario answers are stored exclusively in the evaluator manifest and NEVER passed to OpsBlaze inference modules.",
+    "Original baseline runs are preserved verbatim before any defect correction; corrected runs are recorded as separate regression runs alongside fresh unseen variations.",
+    "Unavailable numeric measurements MUST be recorded as null, never replaced with 0.0.",
+    "Operational live application monitoring scores are strictly separated from cybersecurity attack-detection qualification.",
+    "effect_authorized=false and promotion_eligible=false remain enforced unconditionally."
+  ]
+}

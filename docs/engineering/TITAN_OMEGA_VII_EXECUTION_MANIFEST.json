@@ -1,0 +1,97 @@
+{
+  "schema_version": "titan-omega-vii-execution-manifest/v1",
+  "mission": "OPSBLAZE TITAN OMEGA VII — Neon Live Cross-Repository Qualification",
+  "execution_model": "Gemini Neon (single primary execution agent; zero subagents; zero recurring automations)",
+  "branch": "main",
+  "frozen_baseline_commit": "05ff0bc43cddf1da351975478f8435aa6b274016",
+  "alembic_schema_head": "0064_durable_agentic_defense",
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "frozen_baseline_intelligence_parameters": {
+    "analytics_module": "backend/security_analytics.py",
+    "rca_module": "backend/security_rca.py",
+    "correlation_module": "backend/security_correlation.py",
+    "forecasting_module": "backend/security_forecasting.py",
+    "agentic_control_plane": "backend/agentic_defense.py + backend/agentic_defense_store.py",
+    "live_collector": "backend/live_collector.py",
+    "security_ml_benchmark_artifacts": {
+      "loghub_bgl_dataset_sha256": "393dd70fdc4f5ebe18410fd04a47aa3125354b98eab6e10fc11897171861adce",
+      "loghub_bgl_gb_artifact_sha256": "e7a4909ecc0df1d8a8331c22e554fde45a89677bedfab0687a5d035b0ae65a78",
+      "nab_dataset_sha256": "9716f6d807813bef4d7b6c4162692dd310d43e74ddb96991ea25618bf9e70f33"
+    },
+    "prior_verified_baselines": {
+      "airflow_2_10_5": {"passed": 101, "total": 101, "ci_run_id": 51006792029, "commit": "cf40c7234d465103e541d49d7a3b53d009ad8b2e"},
+      "prometheus_v2_55_1": {"passed": 20, "total": 20, "ci_run_id": 51006791735, "commit": "cf40c7234d465103e541d49d7a3b53d009ad8b2e"},
+      "rcaeval_historical_metrics_only_top1": 0.8216,
+      "rcaeval_historical_multimodal_top1": 0.8189,
+      "rcaeval_historical_multimodal_sel_at_80": 0.9392,
+      "synthetic_defensive_120_macro_f1": 1.0,
+      "sustained_pg16_120s_rss_verified_e2e_eps": 999.7,
+      "sustained_pg16_120s_event_p99_ms": 862.97,
+      "sustained_pg16_600s_reference_event_p99_ms": 832.237,
+      "pg16_pitr_plus_persistent_temporal_rto_s": 3.195
+    }
+  },
+  "target_applications_sequential_order": [
+    {
+      "order": 1,
+      "name": "gitea",
+      "repository": "go-gitea/gitea",
+      "release_tag": "v28.5.0",
+      "commit_sha": "e8593fc0200c32cf9a6511de73fe87d93f8fceb2",
+      "architecture": "Go monolithic Git hosting server + REST API + Git HTTP + background queues + native PostgreSQL 16",
+      "binary_url": "https://github.com/go-gitea/gitea/releases/download/v28.5.0/gitea-28.5.0-linux-amd64",
+      "checksum_type": "sha256",
+      "checksum": "0f42727ad4b1ead8183b4dc73e6c5163a8c95ecb4317e766e6548cd81dc2c78b",
+      "runtime": "Native Linux amd64 binary + PostgreSQL 16 (zero Docker)"
+    },
+    {
+      "order": 2,
+      "name": "grafana",
+      "repository": "grafana/grafana",
+      "release_tag": "v13.4.0",
+      "commit_sha": "4382f47d9e675888cc1d547a3c6dd559b255a358",
+      "architecture": "Go observability server + dashboard/query engine + external datasource proxy + native PostgreSQL 16",
+      "binary_url": "https://dl.grafana.com/oss/release/grafana-13.4.0.linux-amd64.tar.gz",
+      "checksum_type": "sha256",
+      "checksum": "536489fe267a1679697abd4b389223e0ed3a58a94837590ca4cf422ffe8c8d23",
+      "runtime": "Native Linux OSS tarball + PostgreSQL 16 + local live datasource (zero Docker)"
+    },
+    {
+      "order": 3,
+      "name": "keycloak",
+      "repository": "keycloak/keycloak",
+      "release_tag": "26.8.4",
+      "commit_sha": "25276dfef2cd63ca74882346ba44a4d90cf31488",
+      "architecture": "Java/Quarkus Identity & Access Management (OIDC/OAuth2/JWKS/Admin API) + native OpenJDK 21 + native PostgreSQL 16",
+      "binary_url": "https://github.com/keycloak/keycloak/releases/download/26.8.4/keycloak-26.8.4.tar.gz",
+      "checksum_type": "sha256",
+      "checksum": "2668ac3b86df262d3ee1356ab90610606d2648ef7f0cce7b718d62be52e9f9cd",
+      "runtime": "Native Linux tarball + OpenJDK 21 + PostgreSQL 16 (zero Docker)"
+    },
+    {
+      "order": 4,
+      "name": "opensearch",
+      "repository": "opensearch-project/OpenSearch",
+      "release_tag": "2.19.9",
+      "commit_sha": "9a5fbcd2e9bfce2635630274d560ed49eb369e8e",
+      "architecture": "Java/Lucene distributed search & analytics engine (cluster health, indexing, search, JVM heap, storage)",
+      "binary_url": "https://artifacts.opensearch.org/releases/bundle/opensearch/2.19.9/opensearch-2.19.9-linux-x64.tar.gz",
+      "checksum_type": "sha512",
+      "checksum": "276210953d58e00c99896d8354855f714423f9d69960fece4b016d3b8b56e0c64c9f167b78bec6778011fc4810bcf583e124a06391e70957a954f32ff57b1666",
+      "runtime": "Native Linux tarball + bundled JDK (resource-bounded JVM heap, zero Docker)"
+    },
+    {
+      "order": 5,
+      "name": "dapr",
+      "repository": "dapr/dapr",
+      "release_tag": "v1.18.12",
+      "commit_sha": "870012c7c39a57850ab03f048d4c3f514b479788",
+      "architecture": "Go multi-service sidecar runtime (daprd slim-mode NO-DOCKER service invocation + PostgreSQL 16 state store + Zipkin tracing)",
+      "binary_url": "https://github.com/dapr/dapr/releases/download/v1.18.12/daprd_linux_amd64.tar.gz",
+      "checksum_type": "sha256",
+      "checksum": "08461cb011c700b9a4b029a52c810597c3621ffe865d217b0fed5ce0da28b83e",
+      "runtime": "Native Linux daprd slim-mode sidecars + PostgreSQL 16 state store (zero Docker)"
+    }
+  ]
+}
