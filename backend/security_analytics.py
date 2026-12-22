@@ -32,9 +32,15 @@ FLOORS = (1, 1, 1, 1, 1, 1024, 1, .01, 1)
 _SECURITY_SIGNALS = frozenset({
     "endpoint_alert",
     "suspicious_endpoint",
+    "ransomware_ioa",
     "privilege_change",
     "authentication_anomaly",
+    "credential_compromise_pattern",
     "ddos_indication",
+    "short_swarm_ddos_pattern",
+    "dns_amplification_signal",
+    "abnormal_data_movement",
+    "ai_assisted_intrusion_pattern",
     "unexpected_service_communication",
     "unusual_config_change",
     "cloud_security_anomaly",
@@ -77,7 +83,7 @@ def forecast(values):
     """One-step persistence forecast with empirical absolute backtest error."""
     if len(values) < 24:
         return {"state": "insufficient_data"}
-    errors = sorted(abs(b - a) for a, b in zip(values, values[1:]))
+    errors = sorted(abs(b - a) for a, b in zip(values, values[1:], strict=False))
     radius = errors[math.ceil(.9 * len(errors)) - 1]
     return {"state": "empirical", "horizon_seconds": 300, "estimate": values[-1],
             "lower": max(0, values[-1] - radius), "upper": values[-1] + radius,
@@ -132,11 +138,15 @@ def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current
         if sig not in signals:
             signals.append(sig)
 
-    # 1. Endpoint alerts & suspicious endpoint observations
+    # 1. Endpoint alerts, suspicious endpoint observations & corroborated ransomware IOA
     if current.get("severity", 0) >= 8:
         add("endpoint_alert")
     if kind == "endpoint" and any(e.action in ("process_anomaly", "file_integrity") for e in latest):
         add("suspicious_endpoint")
+        has_fim = any(e.action == "file_integrity" for e in latest)
+        has_proc = any(e.action == "process_anomaly" for e in latest)
+        if has_fim and (has_proc or current.get("severity", 0) >= 8):
+            add("ransomware_ioa")
 
     # 2. Packet loss & network degradation
     if current.get("loss_ratio", 0) >= .1:
@@ -144,36 +154,52 @@ def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current
     if current.get("latency_ms", 0) >= 1000.0 or deviations.get("latency_ms", 0.0) >= 6.0:
         add("network_degradation")
 
-    # 3. Abnormal traffic volume & DDoS indications
+    # 3. Abnormal traffic volume, short-swarm DDoS & abnormal data movement
     if deviations.get("bytes_sent", 0.0) >= 6.0 or deviations.get("connections", 0.0) >= 6.0:
         add("abnormal_traffic_volume")
     if (any(e.action in ("ddos_signal", "rate_limit") for e in latest)
             or (deviations.get("connections", 0.0) >= 6.0 and deviations.get("bytes_sent", 0.0) >= 6.0)
             or (kind == "firewall" and current.get("denials", 0) >= 20 and current.get("peers", 0) >= 10)):
         add("ddos_indication")
+        if any(e.action in ("ddos_signal", "rate_limit") for e in latest) or current.get("peers", 0) >= 10:
+            add("short_swarm_ddos_pattern")
 
-    # 4. Authentication anomalies & privilege changes
+    # 4. Authentication anomalies, privilege changes & credential compromise pattern
     if kind == "identity":
-        if any(e.action == "privilege" for e in latest):
+        has_priv = any(e.action == "privilege" for e in latest)
+        has_revoke = any(e.action == "token_revoke" for e in latest)
+        if has_priv:
             add("privilege_change")
         auth_failures = sum(e.action in ("login", "mfa_challenge") and e.outcome == "failure" for e in latest)
         if auth_failures >= 5 or (len(latest) >= 4 and auth_failures / len(latest) >= 0.5):
             add("authentication_anomaly")
+            if has_priv or has_revoke:
+                add("credential_compromise_pattern")
 
-    # 5. DNS tunneling / NXDOMAIN storm
+    # 5. DNS tunneling, NXDOMAIN storm & DNS amplification
     if kind == "dns":
         if any(e.action == "tunnel_signal" for e in latest):
             add("dns_tunnel_signal")
         nx_count = sum(e.action == "nxdomain" for e in latest)
         if nx_count >= 10:
             add("abnormal_traffic_volume")
+        if current.get("bytes_sent", 0) >= 10_000_000 or current.get("connections", 0) >= 5000:
+            add("dns_amplification_signal")
 
-    # 6. Unexpected service communication outside approved topology
+    # 6. Unexpected service communication, east-west AI-assisted fan-out & abnormal data movement
     if approved_edges is not None and kind in ("network", "trace"):
-        for ev in latest:
-            if ev.peer is not None and (ev.asset, ev.peer) not in approved_edges:
-                add("unexpected_service_communication")
-                break
+        unapproved_peers = {
+            ev.peer for ev in latest
+            if ev.peer is not None and (ev.asset, ev.peer) not in approved_edges
+        }
+        if unapproved_peers:
+            add("unexpected_service_communication")
+            if len(unapproved_peers) >= 4:
+                add("ai_assisted_intrusion_pattern")
+            if current.get("bytes_sent", 0) >= 50_000_000:
+                add("abnormal_data_movement")
+    if kind == "network" and deviations.get("bytes_sent", 0.0) >= 8.0:
+        add("abnormal_data_movement")
 
     # 7. Unusual configuration / deployment changes
     if any(e.action in ("config_change", "deployment_change", "iam_change", "rbac_change")

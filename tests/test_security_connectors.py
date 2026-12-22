@@ -73,6 +73,23 @@ def test_all_ten_defensive_connectors_normalize_pseudonymize_and_verify_roundtri
             "resource": "cluster-role", "verb": "rbac_change", "cluster": "prod-east",
             "namespace": "kube-system", "user": "svc-account-admin", "response_code": 403, "change_id": "chg-42",
         },
+        "waf_event": {
+            "timestamp": ts_iso, "ray_id": "waf-1", "service": "edge-api", "action": "rate_limit",
+            "client_ip": "198.51.100.77", "requests": 320, "status_code": 429, "severity": 7,
+        },
+        "load_balancer": {
+            "timestamp": ts_iso, "request_id": "lb-1", "backend": "checkout", "status_code": 503,
+            "latency_ms": 1240.5, "connections": 410, "error_rate": 0.65,
+        },
+        "ddos_mitigation": {
+            "timestamp": ts_iso, "mitigation_id": "ddos-1", "target_service": "edge-ingress",
+            "attack_vector": "dns-amplification", "protocol": "udp", "packets_per_sec": 95000,
+            "bytes_dropped": 12000000, "drop_ratio": 0.92, "state": "active",
+        },
+        "sbom_advisory": {
+            "timestamp": ts_iso, "advisory_id": "CVE-2026-44123", "asset": "api-svc",
+            "package_digest": "a" * 64, "severity": 9, "known_exploited": True,
+        },
     }
     assert set(samples) == set(CONNECTORS)
 
