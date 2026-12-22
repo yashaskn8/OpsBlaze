@@ -432,7 +432,7 @@ async def run_qualification() -> dict[str, Any]:
                 subprocess.run([pg_ctl_bin, "-D", str(pg_data_dir), "-m", "fast", "stop"], check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 await asyncio.sleep(2.0)
             elif sid == "S08_recovery_after_planned_restart":
-                subprocess.run([pg_ctl_bin, "-D", str(pg_data_dir), "-l", str(airflow_home / "logs" / "airflow_pg.log"), "-o", f"-h 127.0.0.1 -p {os.environ['AIRFLOW_PG_PORT']}", "start"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.run([pg_ctl_bin, "-D", str(pg_data_dir), "-l", str(airflow_home / "logs" / "airflow_pg.log"), "-o", f"-h 127.0.0.1 -p {os.environ['AIRFLOW_PG_PORT']} -k {pg_data_dir}", "start"], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 _start_scheduler()
                 await _wait_for_airflow_api(airflow_url, auth, timeout_s=60.0)
                 await asyncio.sleep(3.0)
