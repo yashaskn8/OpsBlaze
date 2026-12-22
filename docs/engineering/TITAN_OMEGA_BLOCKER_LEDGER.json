@@ -1,8 +1,9 @@
 {
-  "schema_version": "titan-omega-blocker-ledger/v2",
-  "base_verified_commit": "f62e701062271a4aff940081371387dce3dc34e5",
-  "live_airflow_verified_commit": "a36c2cd71049b990c3e0d10862dd95c8e985c746",
-  "live_airflow_ci_run_id": 50976624869,
+  "schema_version": "titan-omega-blocker-ledger/v3",
+  "base_verified_commit": "969e176bdb682e3b299b725c0a8393893719dac2",
+  "live_airflow_verified_commit": "7f112e5e5fdca6c98d420ec116ae6908e0189713",
+  "live_airflow_ci_run_id": 50990347891,
+  "opsblaze_ci_run_id": 50990347779,
   "production_acceptance": "BLOCKED",
   "promotion_eligible": false,
   "effect_authorized": false,
@@ -19,6 +20,7 @@
     "plugin_installed": true,
     "plugin_version": "2.7.0",
     "cli_installed": false,
+    "analysis_executed": false,
     "mcp_container_runtime_blocked": "SonarQube MCP server requires Docker/Podman/Nerdctl, which is prohibited by repository constraints (No Docker). Local Ruff, Bandit (-ll -ii), CodeQL (Python + JS/TS), lint-imports (6/6), dependency-cruiser (0 violations), and CodeGraph (0 cycles) remain enforced."
   },
   "capabilities": [
@@ -34,7 +36,7 @@
         "backend/request_limits.py",
         "backend/routers/security.py"
       ],
-      "verification_method": "pytest tests/test_security_pipeline.py tests/test_titan_adversarial_assurance.py tests/test_security_router.py + scripts/qualify_security_ingest.py",
+      "verification_method": "pytest tests/test_security_pipeline.py tests/test_titan_adversarial_assurance.py tests/test_security_router.py + scripts/qualify_security_ingest.py + 300s 300,000-event sustained PG16 run",
       "evidence_reference": "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
       "remaining_dependency": "Authorized upstream WAF/DDoS provider integration and multi-host load campaign (G1, G3, G6)"
     },
@@ -74,16 +76,18 @@
       "plane": "P2",
       "capability": "Continuous signed security telemetry ingestion and live collection",
       "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
-      "missing_behavior": "Multi-host production collector feeds; live Apache Airflow 2.10.5 qualification verified on disposable Ubuntu 24.04 (11/13 scenarios passed, 917 OTLP batches, 110 signed PG16 events p50=1.41ms; S03 transient false alarm and S09 collector-gap timing remain open)",
+      "missing_behavior": "Multi-host production collector feeds; live Apache Airflow 2.10.5 qualification verified on disposable Ubuntu 24.04 (run 50990347891: 101/101 scenarios passed including 13/13 mandatory core, 0/44 normal false alarms, 20/20 live Top-1/Top-3 RCA, 7/7 strict retry, 7/7 monitoring-gap + recovery, 7/7 abstention, 7/7 config-change, 9/9 disjoint multi-incident, 6,007 OTLP batches, 765 signed PG16 events p50=1.788ms) and 300s steady-state native PG16 achieved 1,000.0 eps ingest / 997.6 eps end-to-end (300,000 received == persisted == analyzed == checkpointed, 0 dropped, 0 skipped, 0.709s drain, 22.73 MB peak RAM)",
       "implementation": [
         "backend/security_ingest.py",
         "backend/live_collector.py",
+        "backend/security_correlation.py",
         "scripts/security_ingest.sql",
         "scripts/qualify_security_ingest.py",
+        "scripts/run_titan_sustained_benchmark.py",
         "scripts/qualify_live_airflow.py",
         ".github/workflows/titan-live-airflow.yml"
       ],
-      "verification_method": "scripts/qualify_security_ingest.py + scripts/run_titan_sustained_benchmark.py (995.6 eps 10s steady-state, 0 dropped, 2317.6 eps burst) + live Airflow 2.10.5 CI run 50976624869",
+      "verification_method": "scripts/qualify_security_ingest.py (4,262.5 rows/s) + scripts/run_titan_sustained_benchmark.py (300s steady-state 1,000.0 eps ingest / 997.6 eps e2e, 300,000==300,000, 0.709s drain) + live Airflow 2.10.5 CI run 50990347891 (101/101 passed)",
       "evidence_reference": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
       "remaining_dependency": "Authorized multi-host production collector enrollment and capacity certification (G3, G6)"
     },
@@ -96,9 +100,10 @@
       "implementation": [
         "backend/security_ingest.py",
         "backend/security_connectors.py",
+        "backend/live_collector.py",
         "scripts/security_ingest.sql"
       ],
-      "verification_method": "pytest tests/test_security_pipeline.py tests/test_titan_adversarial_assurance.py tests/test_security_connectors.py",
+      "verification_method": "pytest tests/test_security_pipeline.py tests/test_titan_adversarial_assurance.py tests/test_security_connectors.py tests/test_live_collector.py + live Airflow run 50990347891 (7/7 monitoring-gap + recovery, 7/7 missing-telemetry abstention)",
       "evidence_reference": "docs/engineering/TITAN_DR_REHEARSAL.json",
       "remaining_dependency": "External PKI/CA operator enrollment and live key-rotation audit (G1, G3)"
     },
@@ -113,7 +118,7 @@
         "backend/security_ingest.py",
         "backend/kubernetes_inventory.py"
       ],
-      "verification_method": "scripts/qualify_security_ingest.py + scripts/run_titan_dr_rehearsal.py",
+      "verification_method": "scripts/qualify_security_ingest.py + scripts/run_titan_dr_rehearsal.py (RPO=0, RTO=8.942s)",
       "evidence_reference": "docs/engineering/TITAN_DR_REHEARSAL.json",
       "remaining_dependency": "Live production asset-inventory authority and verified cold-backup purge drill (G6)"
     },
@@ -122,7 +127,7 @@
       "plane": "P3",
       "capability": "Statistical and ML anomaly detection",
       "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
-      "missing_behavior": "Independently adjudicated 2026 production telemetry benchmark and field FPR validation",
+      "missing_behavior": "Independently adjudicated 2026 production telemetry benchmark and field FPR validation (live Airflow operational results are kept strictly separate from cybersecurity detection evidence)",
       "implementation": [
         "backend/security_analytics.py",
         "backend/evaluation/ml_engine.py",
@@ -137,7 +142,7 @@
       "plane": "P3",
       "capability": "Multi-source defensive security classification",
       "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
-      "missing_behavior": "Independent production threat-class adjudication and human release approval",
+      "missing_behavior": "Independent production threat-class adjudication and human release approval (live Airflow verified 0/101 false cyberattack misclassifications on operational faults, which is not proof of cyberattack detection recall)",
       "implementation": [
         "backend/security_analytics.py",
         "backend/evaluation/ml_engine.py",
@@ -152,13 +157,13 @@
       "plane": "P3",
       "capability": "Validated forecasting with persistence benchmark and intervals",
       "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
-      "missing_behavior": "Long-horizon production capacity series calibration on live infrastructure",
+      "missing_behavior": "Long-horizon production capacity series calibration on live infrastructure; NAB 58-stream sharpness & Winkler audit verified across all 3 horizons (300s: 91.59% cov, 0.9290 width ratio, +5.78% Winkler, +6.64% MAE p=1.19e-7; 900s: 90.48% cov, 0.9375 width ratio, +4.67% Winkler, +5.88% MAE p=0.0078; 1800s: 90.83% cov, 0.9383 width ratio, +5.18% Winkler, +4.89% MAE p=0.0039) with per-horizon persistence fallback and worst stream realTraffic/TravelTime_387.csv (54.17% cov) transparently reported",
       "implementation": [
         "backend/security_forecasting.py",
         "backend/security_analytics.py",
         "backend/routers/security.py"
       ],
-      "verification_method": "scripts/run_titan_rca_forecast_benchmarks.py + pytest tests/test_rca_correlation_forecasting.py tests/test_security_router.py",
+      "verification_method": "scripts/run_titan_rca_forecast_benchmarks.py + live Airflow run 50990347891 + pytest tests/test_rca_correlation_forecasting.py tests/test_security_router.py",
       "evidence_reference": "docs/engineering/TITAN_RCA_AND_FORECAST_BENCHMARKS.json",
       "remaining_dependency": "Live production metric series validation and operator capacity SLO sign-off (G4)"
     },
@@ -167,29 +172,29 @@
       "plane": "P3",
       "capability": "Multi-modal, multi-hop topology-aware Root Cause Analysis",
       "status": "PARTIAL_OPEN_GENERALIZATION_GAP",
-      "missing_behavior": "Live Airflow 2.10.5 Top-1 RCA achieved 3/3 (100%: worker, scheduler, postgres) and RCAEval dev/val improved (RE3-OB 0.400->0.667, RE3-SS 0.567->0.800), with held-out selective_top1_accuracy=0.8731 at 87.3% coverage; however, untouched heldout RE3-TT still exhibits negative transfer (metrics_only 0.8216 > multimodal_v2 0.8135), so metrics_only remains the preserved incumbent default",
+      "missing_behavior": "Live Airflow 2.10.5 Top-1/Top-3 RCA achieved 20/20 (100%: worker, scheduler, postgres), unexposed synthetic cross-mesh (n=120) achieved 1.0000 Top-1, RCAEval dev/val improved (dev 0.8612->0.8939 CI [0.8531,0.9388], val 0.7750->0.8083 CI [0.7417,0.8833]), and held-out matched-coverage selective Top-1 at 80% coverage improved +3.38pp (0.9054->0.9392); however full-denominator heldout RE3-TT remains 1 case below metrics_only (0.8189 vs 0.8216), so metrics_only is strictly retained as full-coverage default incumbent",
       "implementation": [
         "backend/security_rca.py",
         "backend/evaluation/multimodal_rca.py",
         "backend/evaluation/telemetry_benchmark.py",
         "scripts/run_titan_rca_forecast_benchmarks.py"
       ],
-      "verification_method": "scripts/run_titan_rca_forecast_benchmarks.py + live Airflow 2.10.5 run 50976624869 + pytest tests/test_rca_correlation_forecasting.py",
+      "verification_method": "scripts/run_titan_rca_forecast_benchmarks.py + live Airflow 2.10.5 run 50990347891 + pytest tests/test_rca_correlation_forecasting.py",
       "evidence_reference": "docs/engineering/TITAN_RCA_AND_FORECAST_BENCHMARKS.json",
-      "remaining_dependency": "New independently held-out large-mesh application-fault dataset for cross-mesh multimodal validation without tuning on exposed RE3-TT labels (G4)"
+      "remaining_dependency": "New independently held-out large-mesh real-world application-fault dataset for cross-mesh multimodal validation without tuning on exposed RE3-TT labels (G4)"
     },
     {
       "id": "P3-C11",
       "plane": "P3",
       "capability": "Cross-source incident correlation and alert deduplication",
       "status": "REPO_COMPLETE_EXTERNALLY_BLOCKED",
-      "missing_behavior": "Independently adjudicated production incident-grouping ground truth",
+      "missing_behavior": "Independently adjudicated production incident-grouping ground truth; O(N) Union-Find + two-pointer sweep verified at 1,000 eps over 300,000 events and 9/9 disjoint multi-incident separation in live Airflow run 50990347891",
       "implementation": [
         "backend/security_correlation.py",
         "backend/security_analytics.py"
       ],
-      "verification_method": "pytest tests/test_rca_correlation_forecasting.py",
-      "evidence_reference": "tests/test_rca_correlation_forecasting.py",
+      "verification_method": "pytest tests/test_rca_correlation_forecasting.py + scripts/run_titan_sustained_benchmark.py + live Airflow run 50990347891",
+      "evidence_reference": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
       "remaining_dependency": "Independent SOC analyst incident-correlation ground truth dataset (G4)"
     },
     {
@@ -203,7 +208,7 @@
         "backend/evaluation/ml_engine.py",
         "backend/security_analytics.py"
       ],
-      "verification_method": "pytest tests/test_ml_engine_and_governance.py tests/test_ml_triage.py + scripts/run_titan_security_benchmarks.py",
+      "verification_method": "pytest tests/test_ml_engine_and_governance.py tests/test_ml_triage.py + scripts/run_titan_security_benchmarks.py + live Airflow run 50990347891 (7/7 missing-telemetry abstention)",
       "evidence_reference": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
       "remaining_dependency": "Independent calibration and selective-risk review on sealed production traffic (G4)"
     },
@@ -279,7 +284,7 @@
         "scripts/run_titan_sustained_benchmark.py",
         "scripts/security_ingest.sql"
       ],
-      "verification_method": "scripts/run_titan_dr_rehearsal.py (RPO=0, RTO=10.654s on disposable PG16) + scripts/run_titan_sustained_benchmark.py",
+      "verification_method": "scripts/run_titan_dr_rehearsal.py (RPO=0, RTO=8.942s on disposable PG16) + scripts/run_titan_sustained_benchmark.py (300s 1,000.0 eps ingest / 997.6 eps e2e)",
       "evidence_reference": "docs/engineering/TITAN_DR_REHEARSAL.json",
       "remaining_dependency": "Multi-host native PG + persistent Temporal failover/restore campaign on separate physical/virtual hosts (G3)"
     }
@@ -287,8 +292,8 @@
   "gates": {
     "G1": {"status": "BLOCKED", "reason": "Requires live OIDC IdP registration, browser PKCE callback, signed revocation webhook delivery and external pen-test."},
     "G2": {"status": "BLOCKED", "reason": "Requires authorized external target provider adapter, monotonic fencing proof and 3-party signed G2 traces."},
-    "G3": {"status": "BLOCKED", "reason": "Local single-host PG16 DR drill passed (RPO=0, RTO=10.654s), but production HA requires >=2 independent physical/virtual hosts and Temporal persistence restore."},
-    "G4": {"status": "BLOCKED", "reason": "Offline public/synthetic benchmarks completed, but requires non-author sealed oracle and independently adjudicated production labels."},
+    "G3": {"status": "BLOCKED", "reason": "Local single-host PG16 DR drill (RPO=0, RTO=8.942s) and 300s 1,000 eps end-to-end benchmark passed, but production HA requires >=2 independent physical/virtual hosts and Temporal persistence restore."},
+    "G4": {"status": "BLOCKED", "reason": "Offline public/synthetic benchmarks and 101-scenario live Airflow operational qualification completed, but requires non-author sealed oracle and independently adjudicated production security labels."},
     "G5": {"status": "BLOCKED", "reason": "Dual-signed non-executable model artifacts and rollback implemented, but requires 3 distinct human release-authority keys and verified E5 input."},
     "G6": {"status": "BLOCKED", "reason": "Requires external security pen-test, privacy/backup-purge audit, assistive-tech accessibility audit and multi-replica production load validation."},
     "G01_to_G15": {"status": "BLOCKED", "reason": "Proposed TITAN production gates remain closed pending external qualification across G1-G6; no live promotion or external effect is authorized."}
