@@ -1,17 +1,18 @@
 {
-  "schema_version": "titan-omega-blocker-ledger/v4",
-  "base_verified_commit": "491c3bbb78cef84a817d773b3db5c04015fad915",
-  "live_airflow_verified_commit": "2f51b9bc0ddd77ac36c68eb055018539647b55e5",
-  "live_airflow_ci_run_id": 51000362610,
-  "live_airflow_101_of_101_reference_run_id": 50990347891,
-  "live_prometheus_verified_commit": "2f51b9bc0ddd77ac36c68eb055018539647b55e5",
-  "live_prometheus_ci_run_id": 51000362636,
+  "schema_version": "titan-omega-blocker-ledger/v5",
+  "base_verified_commit": "98e748f9e89120527d449290b260b861924dca87",
+  "live_airflow_verified_commit": "cf40c7234d465103e541d49d7a3b53d009ad8b2e",
+  "live_airflow_ci_run_id": 51006792029,
+  "live_airflow_101_of_101_reference_run_id": 51006792029,
+  "live_prometheus_verified_commit": "cf40c7234d465103e541d49d7a3b53d009ad8b2e",
+  "live_prometheus_ci_run_id": 51006791735,
   "production_acceptance": "BLOCKED",
   "promotion_eligible": false,
   "effect_authorized": false,
   "evidence_artifacts": {
     "threat_to_control_matrix": "docs/engineering/TITAN_OMEGA_IV_THREAT_TO_CONTROL_MATRIX.json",
-    "plugin_execution_ledger": "docs/engineering/TITAN_OMEGA_IV_PLUGIN_LEDGER.json",
+    "plugin_execution_ledger": "docs/engineering/TITAN_OMEGA_V_PLUGIN_LEDGER.json",
+    "temporal_recovery_rehearsal": "docs/engineering/TITAN_TEMPORAL_RECOVERY.json",
     "live_airflow_qualification_json": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
     "live_airflow_qualification_md": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.md",
     "live_airflow_manifest": "docs/engineering/AIRFLOW_2_10_5_MANIFEST.txt",
@@ -19,6 +20,7 @@
     "live_prometheus_qualification_md": "docs/engineering/TITAN_LIVE_PROMETHEUS_QUALIFICATION.md",
     "live_prometheus_manifest": "docs/engineering/PROMETHEUS_2_55_1_MANIFEST.txt",
     "security_ml_benchmarks": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+    "security_intelligence_qualification": "docs/engineering/TITAN_SECURITY_INTELLIGENCE_QUALIFICATION.json",
     "rca_and_forecasting_benchmarks": "docs/engineering/TITAN_RCA_AND_FORECAST_BENCHMARKS.json",
     "sustained_pg16_performance": "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
     "storage_lifecycle_pg16": "docs/engineering/TITAN_STORAGE_LIFECYCLE.json",
@@ -29,7 +31,7 @@
     "plugin_version": "2.7.0",
     "cli_installed": false,
     "analysis_executed": false,
-    "mcp_container_runtime_blocked": "SonarQube MCP server requires Docker/Podman/Nerdctl, which is prohibited by repository constraints (No Docker). Local Ruff, Bandit (-ll -ii), CodeQL (Python + JS/TS), lint-imports (6/6), dependency-cruiser (0 violations), and CodeGraph (0 cycles) remain enforced."
+    "mcp_container_runtime_blocked": "SonarQube MCP server requires Docker/Podman/Nerdctl, which is prohibited by repository constraints (No Docker), and neither sonar nor sonar-scanner CLI is installed locally. Local Ruff, Bandit (-ll -ii), CodeQL (Python + JS/TS), lint-imports (6/6), dependency-cruiser (0 violations), and CodeGraph (0 cycles) remain enforced."
   },
   "capabilities": [
     {
@@ -45,7 +47,7 @@
         "backend/request_limits.py",
         "backend/routers/security.py"
       ],
-      "verification_method": "tests/test_agentic_defense_and_supply_chain.py + tests/test_security_connectors.py (15 connectors incl. waf_event, load_balancer, ddos_mitigation) + 300s 1,000 eps sub-second p99 PG16 run",
+      "verification_method": "tests/test_agentic_defense_and_supply_chain.py + tests/test_security_connectors.py (15 connectors) + 600s 1,000 eps 600k-event sub-second p99 PG16 soak with mid-run consumer restart recovery",
       "evidence_reference": "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
       "remaining_dependency": "Authorized upstream WAF/DDoS provider integration and multi-host load campaign (G1, G3, G6)"
     },
@@ -61,9 +63,10 @@
         "backend/security_connectors.py",
         "backend/supply_chain_intel.py",
         "backend/agentic_defense.py",
+        "backend/agentic_defense_store.py",
         "backend/routers/security.py"
       ],
-      "verification_method": "tests/test_api_authorization_matrix.py + tests/test_oidc_auth.py + tests/test_idp_events.py + tests/test_agentic_defense_and_supply_chain.py",
+      "verification_method": "tests/test_api_authorization_matrix.py + tests/test_oidc_auth.py + tests/test_idp_events.py + tests/test_agentic_defense_and_supply_chain.py + tests/test_durable_agentic_defense.py",
       "evidence_reference": "docs/engineering/TITAN_OMEGA_IV_THREAT_TO_CONTROL_MATRIX.json",
       "remaining_dependency": "Real OIDC IdP registration and independent security reviewer attestation (G1)"
     },
@@ -79,8 +82,8 @@
         "backend/security_analytics.py",
         "backend/security_ingest.py"
       ],
-      "verification_method": "tests/test_agentic_defense_and_supply_chain.py + tests/test_security_connectors.py + tests/test_titan_adversarial_assurance.py",
-      "evidence_reference": "docs/engineering/TITAN_OMEGA_IV_THREAT_TO_CONTROL_MATRIX.json",
+      "verification_method": "tests/test_agentic_defense_and_supply_chain.py + tests/test_security_connectors.py + scripts/run_titan_security_qualification.py (120-case multi-source defensive suite)",
+      "evidence_reference": "docs/engineering/TITAN_SECURITY_INTELLIGENCE_QUALIFICATION.json",
       "remaining_dependency": "Authorized EDR provider feed, external KMS/HSM key custody and legal/privacy audit (G1, G2, G6)"
     },
     {
@@ -88,7 +91,7 @@
       "plane": "P2",
       "capability": "Continuous signed low-latency security telemetry ingestion and cross-app live collection",
       "classification": "VERIFIED_DISPOSABLE_LIVE_EXTERNALLY_BLOCKED",
-      "missing_behavior": "Multi-host production collector feeds; verified on TWO live OSS applications (Airflow 2.10.5 run 50990347891 101/101 & run 51000362610 100/101 with 13/13 mandatory core; Prometheus v2.55.1 run 51000362636 20/20 with 100% Top-1 RCA & 0 false alarms) and 300s steady-state PG16 achieving 1,000.0 eps ingest / 999.8 eps e2e with 893.819ms event-level p99 latency, 0.066s drain, 0 dropped, 0 skipped",
+      "missing_behavior": "Multi-host production collector feeds; verified on TWO live OSS applications (Airflow 2.10.5 run 51006792029 101/101 with frozen_regression_passed=true & 0/44 false alarms; Prometheus v2.55.1 run 51006791735 20/20 with 100% Top-1 RCA & 0/9 false alarms) and 600s 600,000-event native PG16 soak achieving 1,000.0 eps ingest / 999.3 eps e2e, 832.237ms event-level p99, 1014.239ms p99.9, 0.408s drain, mid-run consumer restart recovery, 0 dropped, 0 skipped",
       "implementation": [
         "backend/security_ingest.py",
         "backend/live_collector.py",
@@ -98,9 +101,9 @@
         "scripts/qualify_live_airflow.py",
         "scripts/qualify_live_prometheus.py"
       ],
-      "verification_method": "300s PG16 sustained benchmark + live Airflow 2.10.5 runs 50990347891/51000362610 + live Prometheus v2.55.1 run 51000362636",
-      "evidence_reference": "docs/engineering/TITAN_LIVE_PROMETHEUS_QUALIFICATION.json",
-      "remaining_dependency": "Authorized multi-host production collector enrollment and capacity certification (G3, G6)"
+      "verification_method": "600s 600k-event PG16 soak + live Airflow 2.10.5 run 51006792029 (101/101) + live Prometheus v2.55.1 run 51006791735 (20/20)",
+      "evidence_reference": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
+      "remaining_dependency": "Authorized multi-host production collector enrollment and multi-hour multi-host capacity certification (G3, G6)"
     },
     {
       "id": "P2-C05",
@@ -113,7 +116,7 @@
         "backend/security_connectors.py",
         "backend/live_collector.py"
       ],
-      "verification_method": "tests/test_live_collector.py + live Airflow & live Prometheus monitoring-gap & abstention verification",
+      "verification_method": "tests/test_live_collector.py + live Airflow (7/7 gap+recovery, 7/7 abstention) & live Prometheus verification",
       "evidence_reference": "docs/engineering/TITAN_LIVE_PROMETHEUS_QUALIFICATION.json",
       "remaining_dependency": "External PKI/CA operator enrollment and live key-rotation audit (G1, G3)"
     },
@@ -122,7 +125,7 @@
       "plane": "P2",
       "capability": "Storage lifecycle, partitioning, rollups, quotas, retention and legal hold",
       "classification": "VERIFIED_LOCAL_EXTERNALLY_BLOCKED",
-      "missing_behavior": "Production CMDB sync and cold-backup purge drill; PG16 storage reduced from 785.2 to 581.6 B/event (46.8 GB/day @ 1k eps) with daily RANGE partitioning (611.1 B/event), hourly rollups (32 KB for 10k rows), SHA-256 archive receipts, and verified legal-hold preservation (2,000 held preserved, 8,000 purged, 4.50 MB reclaimed)",
+      "missing_behavior": "Production CMDB sync and cold-backup purge drill; PG16 storage verified with explicit decimal GB (10^9) and binary GiB (2^30) accounting (581.6 B/ev = 50.25 GB decimal / 46.80 GiB binary @ 1k eps; partitioned 611.1 B/ev = 52.80 GB / 49.17 GiB), WAL delta, pg_dump backup size, concurrent ingest+rollup, and legal-hold preservation (2,000 held preserved, 8,200 purged, 4.50 MiB reclaimed)",
       "implementation": [
         "scripts/security_ingest.sql",
         "backend/security_storage.py",
@@ -138,23 +141,24 @@
       "plane": "P3",
       "capability": "Statistical/ML anomaly detection and modern 2026 defensive behavioral IOA classification",
       "classification": "VERIFIED_OFFLINE_UNQUALIFIED_PRODUCTION",
-      "missing_behavior": "Independently adjudicated 2026 production security telemetry oracle (kept strictly separate from live Airflow/Prometheus operational results)",
+      "missing_behavior": "Independently adjudicated 2026 production security telemetry oracle (kept strictly separate from live Airflow/Prometheus operational results); 120-case multi-source defensive suite verified F1=1.0, 0 FPR, 0 operational false cyberattacks, 0 unsupported compromises, 100% ASI01 injection quarantine alongside preserved public BGL (0.8705) & NAB (0.9741) benchmarks",
       "implementation": [
         "backend/security_analytics.py",
         "backend/agentic_defense.py",
         "backend/evaluation/ml_engine.py",
-        "backend/evaluation/security_model.py"
+        "backend/evaluation/security_model.py",
+        "scripts/run_titan_security_qualification.py"
       ],
-      "verification_method": "scripts/run_titan_security_benchmarks.py + tests/test_agentic_defense_and_supply_chain.py + tests/test_ml_engine_and_governance.py",
-      "evidence_reference": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+      "verification_method": "scripts/run_titan_security_benchmarks.py + scripts/run_titan_security_qualification.py + tests/test_ml_engine_and_governance.py",
+      "evidence_reference": "docs/engineering/TITAN_SECURITY_INTELLIGENCE_QUALIFICATION.json",
       "remaining_dependency": "Sealed external 2026 production security oracle & independent E5/E6 sign-off (G4, G5)"
     },
     {
       "id": "P3-C09",
       "plane": "P3",
-      "capability": "Validated multi-horizon ACI forecasting with persistence benchmark",
+      "capability": "Validated multi-horizon jump-aware ACI forecasting with persistence benchmark",
       "classification": "VERIFIED_OFFLINE_AND_LIVE_EXTERNALLY_BLOCKED",
-      "missing_behavior": "Long-horizon production capacity series calibration; Adaptive Conformal Inference raised worst-stream 90% PI coverage across 58 NAB streams from 54.17% to 75.00% (+20.83pp) while keeping all 3 horizons 4.8-5.4% narrower than persistence (300s 92.03% cov p=1.19e-7, 900s 91.98% cov p=0.0078, 1800s 92.32% cov p=0.0039)",
+      "missing_behavior": "Long-horizon production capacity series calibration; jump-aware ACI raised worst-stream 90% PI coverage across 58 NAB streams from 54.17% -> 75.00% -> 79.17% (+25.00pp total) while keeping all 3 horizons 4.9-5.6% narrower than persistence (300s 92.03% cov p=1.19e-7, 900s 92.05% p=0.0078, 1800s 92.16% p=0.0039) and achieved 91.67% mean / 87.50% min coverage on 10 fresh unexposed regime-shift streams (0.8034 width ratio, +17.91% Winkler)",
       "implementation": [
         "backend/security_forecasting.py",
         "backend/security_analytics.py",
@@ -190,25 +194,29 @@
         "backend/security_analytics.py",
         "backend/agentic_defense.py"
       ],
-      "verification_method": "300s 300k-event PG16 run + live Airflow + live Prometheus + tests/test_rca_correlation_forecasting.py",
+      "verification_method": "600s 600k-event PG16 soak + live Airflow (9/9 disjoint multi-incident) + live Prometheus + tests/test_rca_correlation_forecasting.py",
       "evidence_reference": "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
       "remaining_dependency": "Independent SOC incident-correlation dataset and production traffic calibration audit (G4)"
     },
     {
       "id": "P4-C13_C15_AGENTIC",
       "plane": "P4",
-      "capability": "12-agent defensive control plane, OWASP ASI01-ASI10 trust boundaries and independent approval",
+      "capability": "Durable PG+Temporal 12-agent defensive control plane, OWASP ASI01-ASI10 trust boundaries and independent approval",
       "classification": "VERIFIED_LOCAL_EXTERNALLY_BLOCKED",
-      "missing_behavior": "Independent Guardian deployment custody, external red-team evaluation, and multi-reviewer release governance",
+      "missing_behavior": "Independent Guardian deployment custody, external red-team evaluation, and multi-reviewer release governance; durable PG16 (0064_durable_agentic_defense) + deterministic Temporal AgenticDefenseWorkflow with heartbeat failure/retry survival (Temporal Server 1.32.3, activity_failure_include_heartbeat=true), persistent tenant-isolated memory, persistent suspension, idempotency, cancellation, SHA-256 hash-chained audit verification, and Replayer determinism verified",
       "implementation": [
+        "migrations/versions/0064_durable_agentic_defense.py",
         "backend/agentic_defense.py",
+        "backend/agentic_defense_store.py",
+        "backend/workflows/agentic_defense.py",
+        "backend/workflows/agentic_activities.py",
         "backend/supply_chain_intel.py",
         "backend/routers/security.py",
         "backend/auth.py",
         "backend/policy/"
       ],
-      "verification_method": "tests/test_agentic_defense_and_supply_chain.py + tests/test_api_authorization_matrix.py + tests/test_qualification_evidence_consistency.py",
-      "evidence_reference": "docs/engineering/TITAN_OMEGA_IV_THREAT_TO_CONTROL_MATRIX.json",
+      "verification_method": "tests/test_durable_agentic_defense.py + scripts/run_titan_temporal_recovery.py + tests/test_agentic_defense_and_supply_chain.py + tests/test_data_inventory.py",
+      "evidence_reference": "docs/engineering/TITAN_TEMPORAL_RECOVERY.json",
       "remaining_dependency": "Independent security reviewer, external red-team audit, and human key custody (G1, G5, G6)"
     },
     {
@@ -239,10 +247,11 @@
         "backend/evaluation/ml_engine.py",
         "backend/evaluation/security_model.py",
         "backend/agentic_defense.py",
+        "backend/agentic_defense_store.py",
         "tests/test_titan_adversarial_assurance.py"
       ],
-      "verification_method": "tests/test_ml_engine_and_governance.py + tests/test_agentic_defense_and_supply_chain.py + tests/test_titan_adversarial_assurance.py",
-      "evidence_reference": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+      "verification_method": "tests/test_ml_engine_and_governance.py + tests/test_durable_agentic_defense.py + tests/test_titan_adversarial_assurance.py",
+      "evidence_reference": "docs/engineering/TITAN_SECURITY_INTELLIGENCE_QUALIFICATION.json",
       "remaining_dependency": "Non-author evaluation custody, protected signing keys and signed E5/E6 promotion review (G4, G5)"
     },
     {
@@ -250,23 +259,24 @@
       "plane": "P8",
       "capability": "HA, DR, backup/restore and operational reliability",
       "classification": "VERIFIED_SINGLE_HOST_EXTERNALLY_BLOCKED",
-      "missing_behavior": "True multi-host deployment across >=2 physical/virtual hosts and persistent Temporal failover/restore campaign",
+      "missing_behavior": "True multi-host deployment across >=2 independent physical/virtual hosts; single-host native PG16 + Temporal persistence DR rehearsal verified (Temporal Server 1.32.3, activity_failure_include_heartbeat=true, heartbeat retry survival, RPO=0, RTO=1.132s, 12-entry SHA-256 audit chain verified after Standby restore, Replayer determinism passed) alongside 600s 600k-event PG16 soak with mid-run consumer restart recovery",
       "implementation": [
+        "scripts/run_titan_temporal_recovery.py",
         "scripts/run_titan_dr_rehearsal.py",
         "scripts/run_titan_sustained_benchmark.py",
         "scripts/run_titan_storage_lifecycle.py",
         "backend/security_storage.py"
       ],
-      "verification_method": "scripts/run_titan_dr_rehearsal.py (RPO=0, RTO=8.942s) + 300s 1k eps PG16 benchmark (893.8ms p99) + storage lifecycle campaign",
-      "evidence_reference": "docs/engineering/TITAN_DR_REHEARSAL.json",
-      "remaining_dependency": "Multi-host native PG + persistent Temporal failover/restore campaign on separate physical/virtual hosts (G3)"
+      "verification_method": "scripts/run_titan_temporal_recovery.py (RPO=0, RTO=1.132s) + scripts/run_titan_dr_rehearsal.py (RPO=0, RTO=8.942s) + 600s 600k-event PG16 soak (832.237ms p99)",
+      "evidence_reference": "docs/engineering/TITAN_TEMPORAL_RECOVERY.json",
+      "remaining_dependency": "Multi-host native PG + persistent Temporal failover/restore campaign across >=2 independent physical/virtual hosts (G3)"
     }
   ],
   "gates": {
     "G1": {"status": "BLOCKED", "reason": "Requires live OIDC IdP registration, browser PKCE callback, signed revocation webhook delivery and external pen-test."},
     "G2": {"status": "BLOCKED", "reason": "Requires authorized external target provider adapter, monotonic fencing proof and 3-party signed G2 traces."},
-    "G3": {"status": "BLOCKED", "reason": "Single-host PG16 DR (RPO=0, RTO=8.942s), storage lifecycle, and 300s 1k eps (<1s p99) verified, but production HA requires >=2 independent physical/virtual hosts and Temporal persistence restore."},
-    "G4": {"status": "BLOCKED", "reason": "Offline ML/RCA/forecasting and two live operational OSS apps (Airflow + Prometheus) verified, but requires non-author sealed oracle and independently adjudicated production security labels."},
+    "G3": {"status": "BLOCKED", "reason": "Single-host PG16 + Temporal DR (RPO=0, RTO=1.132s, heartbeat retry survival, Replayer pass), storage lifecycle, and 600s 600k-event 1k eps soak (832.237ms p99) verified, but production HA requires >=2 independent physical/virtual hosts."},
+    "G4": {"status": "BLOCKED", "reason": "Offline ML/RCA/forecasting, 120-case defensive suite, and two live operational OSS apps (Airflow 101/101 + Prometheus 20/20) verified, but requires non-author sealed oracle and independently adjudicated production security labels."},
     "G5": {"status": "BLOCKED", "reason": "Dual-signed non-executable model artifacts, signed policies/plugins, and rollback implemented, but requires 3 distinct human release-authority keys and verified E5 input."},
     "G6": {"status": "BLOCKED", "reason": "Requires external security pen-test, privacy/backup-purge audit, assistive-tech accessibility audit and multi-replica production load validation."},
     "G01_to_G15": {"status": "BLOCKED", "reason": "Proposed TITAN production gates remain closed pending external qualification across G1-G6; no live promotion or external effect is authorized."}

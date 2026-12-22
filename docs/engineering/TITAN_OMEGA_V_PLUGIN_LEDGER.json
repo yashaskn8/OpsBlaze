@@ -1,0 +1,82 @@
+{
+  "schema_version": "titan-omega-v-plugin-ledger/v1",
+  "commit_window": "98e748f..HEAD",
+  "plugins": [
+    {
+      "name": "Superpowers",
+      "status": "ACTIVE_USED",
+      "skills_applied": [
+        "systematic-debugging",
+        "test-driven-development",
+        "executing-plans",
+        "verification-before-completion"
+      ],
+      "evidence": "Root-caused (1) V084_multi_disjoint_var3 5-minute UTC window-boundary stranding before adding regression tests in tests/test_live_collector.py, (2) Temporal activity_failure_include_heartbeat warning (legacy Java start_time_skipping() vs native Go start_local() Temporal Server 1.32.3) before adding dedicated heartbeat retry-survival tests in tests/test_durable_agentic_defense.py, (3) Windows 64-bit HANDLE restype bug in _process_rss_mb(), and (4) postgres-fields.csv inventory sync for 0064_durable_agentic_defense."
+    },
+    {
+      "name": "CodeGraph",
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "codegraph status",
+        "codegraph sync",
+        "codegraph cycles",
+        "codegraph explore \"durable Temporal workflows and PostgreSQL persistence\"",
+        "codegraph impact AgenticDefenseControlPlane --depth 2"
+      ],
+      "findings_and_results": "550 indexed files, 9,883 nodes, 28,115 edges, 0 circular imports verified after every TITAN OMEGA V edit."
+    },
+    {
+      "name": "Context7",
+      "status": "ACTIVE_USED",
+      "mcp_tools_executed": [
+        "resolve-library-id (temporalio -> /temporalio/sdk-python)",
+        "query-docs (/temporalio/sdk-python: WorkflowEnvironment.start_local vs start_time_skipping, activity.heartbeat, heartbeat_details, activity_failure_include_heartbeat, Replayer)"
+      ],
+      "findings_and_results": "Verified temporalio 1.37.0 official docs confirming WorkflowEnvironment.start_local() uses the native Go Temporal Dev Server (CLI 1.10.2 / Server 1.32.3) supporting activity_failure_include_heartbeat, whereas start_time_skipping() uses the legacy Java test server that lacks that capability."
+    },
+    {
+      "name": "RTK",
+      "status": "ACTIVE_USED",
+      "commands_executed": [
+        "rtk git status",
+        "rtk git diff",
+        "rtk git add / commit / push",
+        "rtk pytest",
+        "rtk gain"
+      ],
+      "estimated_savings": {
+        "global_commands": 1839,
+        "global_estimated_tokens_saved": "162.3K (23.6%)",
+        "note": "RTK estimates terminal-output token reduction only, not guaranteed platform credit savings; uncompressed commands were used for authoritative CI logs, benchmarks, and DR evidence."
+      }
+    },
+    {
+      "name": "Ponytail",
+      "status": "ACTIVE_USED",
+      "principles_applied": [
+        "Persisted durable agentic state in 4 concise SQLAlchemy/Alembic tables (0064_durable_agentic_defense) and 1 deterministic Temporal workflow (backend/workflows/agentic_defense.py) reusing AgenticDefenseControlPlane rather than spawning microservices.",
+        "Kept zero new runtime dependencies and preserved 6/6 import-linter architecture contracts."
+      ]
+    },
+    {
+      "name": "Serena",
+      "status": "ACTIVE_USED",
+      "mcp_tools_executed": [
+        "activate_project (OpsBlaze)",
+        "get_symbols_overview (backend/security_forecasting.py)",
+        "find_symbol (_rolling_origin_backtest)",
+        "replace_symbol_body (_rolling_origin_backtest in backend/security_forecasting.py)"
+      ],
+      "findings_and_results": "Atomic symbol-level replacement implemented jump-aware Adaptive Conformal Inference (ACI) in _rolling_origin_backtest, lifting worst-stream 90% PI coverage on NAB from 75.00% to 79.17% (overall +25.00 pp from 54.17%) and achieving 87.50% min / 91.67% mean coverage on 10 fresh unexposed regime-shift streams while staying narrower than persistence."
+    },
+    {
+      "name": "SonarQube",
+      "status": "BLOCKED_BY_NO_DOCKER_AND_MISSING_CLI",
+      "plugin_installed": true,
+      "plugin_version": "2.7.0",
+      "cli_installed": false,
+      "analysis_executed": false,
+      "fallback_enforced": "Ruff (--select F), Bandit (-ll -ii), CodeQL (Python + JS/TS), lint-imports (6/6 contracts kept), dependency-cruiser (0 violations), CodeGraph (0 cycles), check_secrets.py, check_migrations.py (64 migrations), test_data_inventory.py."
+    }
+  ]
+}
