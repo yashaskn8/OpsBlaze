@@ -26,8 +26,6 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import UUID
 
-from alembic import command as alembic_cmd
-from alembic.config import Config as AlembicConfig
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from temporalio import activity
 from temporalio.api.workflowservice.v1 import GetSystemInfoRequest
