@@ -1214,18 +1214,19 @@ async def collect_dapr_observations(
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=tr_src, event_id=ev_t,
                         asset=caller_asset, peer=callee_asset, kind="trace", observed=ts,
-                        action="span", outcome="success" if ok else "failure",
+                        action="request", outcome="success" if ok else "failure",
                         latency_ms=round(i_ms, 2),
                     ))
             except Exception as exc:  # noqa: BLE001
                 i_ms = (time.perf_counter() - t0) * 1000.0
                 snap["invoke_probe"] = {"ok": False, "error": type(exc).__name__}
                 ev_t = _stable_id("dapr-tr-err", caller_asset, callee_asset, pseq, ts.isoformat(), type(exc).__name__)
+                tr_action = "dependency_timeout" if isinstance(exc, httpx.TimeoutException) else "request"
                 if state.remember(ev_t):
                     events.append(SecurityEventV2(
                         version=2, tenant=tenant, source=tr_src, event_id=ev_t,
                         asset=caller_asset, peer=callee_asset, kind="trace", observed=ts,
-                        action="span", outcome="failure", latency_ms=round(i_ms, 2),
+                        action=tr_action, outcome="failure", latency_ms=round(i_ms, 2),
                     ))
             state.last_success_by_source[tr_src] = ts.isoformat()
         if state_probe:
