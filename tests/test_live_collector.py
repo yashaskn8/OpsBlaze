@@ -407,3 +407,61 @@ def test_proxy_collectors_skip_downstream_blame_when_control_plane_db_unhealthy(
     asyncio.run(_run())
 
 
+def test_dapr_collector_emits_schema_valid_trace_and_skips_state_probe_when_sidecar_down() -> None:
+    """Regression for OMEGA7-Dapr F04 & F03: trace action must match ACTIONS_V2 and dead sidecar skips state probe."""
+    import asyncio
+    from backend.live_collector import collect_dapr_observations
+
+    async def _run() -> None:
+        async def _gw_handler(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+            raw = await reader.read(2048)
+            line = raw.decode("utf-8", errors="ignore").splitlines()[0] if raw else ""
+            path = line.split(" ")[1] if len(line.split(" ")) > 1 else "/"
+            if path == "/v1.0/healthz":
+                writer.write(b"HTTP/1.1 204 No Content\r\nConnection: close\r\n\r\n")
+            else:
+                writer.write(b"HTTP/1.1 500 Internal Server Error\r\nConnection: close\r\n\r\nerr")
+            await writer.drain()
+            writer.close()
+
+        srv = await asyncio.start_server(_gw_handler, "127.0.0.1", 0)
+        gw_port = srv.sockets[0].getsockname()[1]
+        # Bind and close a socket to guarantee a refused port for the dead inventory sidecar
+        dead_srv = await asyncio.start_server(_gw_handler, "127.0.0.1", 0)
+        dead_port = dead_srv.sockets[0].getsockname()[1]
+        dead_srv.close()
+        await dead_srv.wait_closed()
+        try:
+            now = datetime(2026, 12, 22, 11, 15, 0, tzinfo=UTC)
+            st = CollectorState()
+            evs, snap = await collect_dapr_observations(
+                {
+                    "dapr-order-gateway": f"http://127.0.0.1:{gw_port}",
+                    "dapr-inventory-service": f"http://127.0.0.1:{dead_port}",
+                },
+                invoke_probe=(
+                    "dapr-order-gateway",
+                    "dapr-inventory-service",
+                    f"http://127.0.0.1:{gw_port}/v1.0/invoke/inventory-service/method/stock",
+                ),
+                state_probe=(f"http://127.0.0.1:{dead_port}", "pgstatestore", "probe", "dapr-statestore-pg"),
+                tenant="t-dapr",
+                source="dapr-api",
+                trace_source="dapr-trace",
+                state=st,
+                now=now,
+            )
+            traces = [e for e in evs if e.kind == "trace"]
+            assert len(traces) == 1
+            assert traces[0].action == "request"
+            assert traces[0].outcome == "failure"
+            assert snap["state_probe"] == {"skipped": "sidecar_unhealthy"}
+            assert "dapr-statestore-pg" not in {e.asset for e in evs}
+        finally:
+            srv.close()
+            await srv.wait_closed()
+
+    asyncio.run(_run())
+
+
+
