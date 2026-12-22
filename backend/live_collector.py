@@ -607,6 +607,8 @@ def collect_host_and_network_observations(
     pids: list[int] | None = None,
     ports: set[int] | None = None,
     peer_asset: str | None = None,
+    metric_asset: str = "airflow-scheduler",
+    net_asset: str = "airflow-api",
     salt: bytes = b"opsblaze-local-net-salt",
     now: datetime | None = None,
 ) -> tuple[list[SecurityEventV2], list[SecurityEventV2], dict[str, Any]]:
@@ -629,7 +631,7 @@ def collect_host_and_network_observations(
     if state.remember(m_id):
         m_events.append(SecurityEventV2(
             version=2, tenant=tenant, source=metric_source, event_id=m_id,
-            asset="airflow-scheduler", kind="metric", observed=ts,
+            asset=metric_asset, kind="metric", observed=ts,
             action="saturation" if is_saturated else "recovery",
             outcome="success",
             cpu_ratio=proc["cpu_ratio"],
@@ -641,7 +643,7 @@ def collect_host_and_network_observations(
         peer_id = peer_asset or pseudonymize("127.0.0.1:postgres", salt, prefix="peer")
         n_events.append(SecurityEventV2(
             version=2, tenant=tenant, source=net_source, event_id=n_id,
-            asset="airflow-api", kind="network", observed=ts,
+            asset=net_asset, kind="network", observed=ts,
             action="flow", outcome="success" if tcp["listen"] > 0 else "unknown",
             peer=peer_id,
             connections=max(1, tcp["established"] + tcp["listen"]),
