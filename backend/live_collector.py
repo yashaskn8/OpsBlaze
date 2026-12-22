@@ -906,8 +906,19 @@ async def collect_grafana_observations(
             body = rh.json() if rh.status_code == 200 else {}
             db_st = str(body.get("database", "unknown")).lower()
             snap["reachable"] = rh.status_code == 200
-            snap["database_status"] = db_st
             snap["version"] = body.get("version")
+            # Grafana v12+/v13 /api/health can report cached database="ok" after PG stops;
+            # verify live DB-backed control-plane liveness via lightweight read-only GET /api/org.
+            if rh.status_code == 200 and db_st == "ok" and auth is not None:
+                try:
+                    r_org = await client.get("/api/org")
+                    snap["org_status_code"] = r_org.status_code
+                    if r_org.status_code != 200:
+                        db_st = "failing"
+                except Exception as org_exc:  # noqa: BLE001
+                    snap["org_error"] = type(org_exc).__name__
+                    db_st = "failing"
+            snap["database_status"] = db_st
             state.consecutive_failures[source] = 0
             state.last_success_by_source[source] = ts.isoformat()
 
