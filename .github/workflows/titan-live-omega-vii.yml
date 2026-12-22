@@ -147,3 +147,365 @@ jobs:
           path: ci-artifacts/
           if-no-files-found: warn
           retention-days: 14
+
+  qualify-grafana:
+    if: ${{ inputs.application == 'grafana' }}
+    name: "App 2/5: Live Grafana OSS v13.4.0 + Native PG16 (30 scenarios)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v6.0.2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Install native PostgreSQL 16 and OpsBlaze Python environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-16 postgresql-client-16
+          python3 -m venv .opsblaze-venv
+          .opsblaze-venv/bin/pip install --upgrade pip
+          .opsblaze-venv/bin/pip install -e ".[dev,ml,observability]"
+      - name: Download and verify pinned Grafana OSS v13.4.0 binary (SHA-256 verified, zero Docker)
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts .grafana-home
+          TARBALL="grafana-13.4.0.linux-amd64.tar.gz"
+          curl -fsSL --retry 3 --retry-delay 3 "https://dl.grafana.com/oss/release/${TARBALL}" -o "/tmp/${TARBALL}"
+          echo "536489fe267a1679697abd4b389223e0ed3a58a94837590ca4cf422ffe8c8d23  /tmp/${TARBALL}" | sha256sum -c -
+          tar -xzf "/tmp/${TARBALL}" -C .grafana-home --strip-components=1
+          rm -f "/tmp/${TARBALL}"
+          .grafana-home/bin/grafana --version | tee ci-artifacts/grafana-13.4.0-manifest.txt
+      - name: Boot native PostgreSQL 16 clusters and execute 30-scenario live Grafana qualification
+        run: |
+          set -euo pipefail
+          PG_BIN="/usr/lib/postgresql/16/bin"
+          WORKDIR="$(mktemp -d)"
+          GF_PG_DATA="${WORKDIR}/gf-pg"
+          OBS_PG_DATA="${WORKDIR}/obs-pg"
+          GF_WORK="${WORKDIR}/gf-work"
+          GF_PG_PORT="55437"
+          OBS_PG_PORT="55438"
+          mkdir -p "${GF_WORK}/data" "${GF_WORK}/logs" "${GF_WORK}/plugins" "${GF_WORK}/provisioning/dashboards" "${GF_WORK}/provisioning/datasources"
+
+          "${PG_BIN}/initdb" -D "${GF_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${GF_PG_DATA}" -l "${WORKDIR}/gf_pg.log" -o "-h 127.0.0.1 -p ${GF_PG_PORT} -k ${GF_PG_DATA}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${GF_PG_PORT}" -U lab grafana_meta
+
+          "${PG_BIN}/initdb" -D "${OBS_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${OBS_PG_DATA}" -l "${WORKDIR}/obs_pg.log" -o "-h 127.0.0.1 -p ${OBS_PG_PORT} -k ${OBS_PG_DATA}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${OBS_PG_PORT}" -U lab opsblaze_grafana
+
+          cleanup() {
+            "${PG_BIN}/pg_ctl" -D "${GF_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+            "${PG_BIN}/pg_ctl" -D "${OBS_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          GF_ADMIN_PASS="QualGf_$(openssl rand -hex 8)!9"
+          GF_SECRET="QualSec_$(openssl rand -hex 12)"
+          cat > "${GF_WORK}/grafana.ini" <<EOF
+          [paths]
+          data = ${GF_WORK}/data
+          logs = ${GF_WORK}/logs
+          plugins = ${GF_WORK}/plugins
+          provisioning = ${GF_WORK}/provisioning
+
+          [server]
+          http_addr = 127.0.0.1
+          http_port = 13001
+
+          [database]
+          type = postgres
+          host = 127.0.0.1:${GF_PG_PORT}
+          name = grafana_meta
+          user = lab
+          password =
+          ssl_mode = disable
+
+          [security]
+          admin_user = admin
+          admin_password = ${GF_ADMIN_PASS}
+          secret_key = ${GF_SECRET}
+
+          [analytics]
+          reporting_enabled = false
+          check_for_updates = false
+          check_for_plugin_updates = false
+
+          [log]
+          mode = console
+          level = info
+          EOF
+
+          export GRAFANA_HOME="${PWD}/.grafana-home"
+          export GRAFANA_WORK_DIR="${GF_WORK}"
+          export GRAFANA_INI="${GF_WORK}/grafana.ini"
+          export GRAFANA_URL="http://127.0.0.1:13001"
+          export GRAFANA_ADMIN_PASSWORD="${GF_ADMIN_PASS}"
+          export GRAFANA_PG_DSN="postgresql://lab@127.0.0.1:${GF_PG_PORT}/grafana_meta"
+          export GRAFANA_PG_DATA="${GF_PG_DATA}"
+          export GRAFANA_PG_PORT="${GF_PG_PORT}"
+          export PG_BIN="${PG_BIN}"
+          export OPSBLAZE_PG_HOST="127.0.0.1"
+          export OPSBLAZE_PG_PORT="${OBS_PG_PORT}"
+          export OPSBLAZE_PG_DB="opsblaze_grafana"
+          export TITAN_RUN_PHASE="${{ inputs.run_phase || 'initial_baseline' }}"
+          export TITAN_OUT_JSON="${PWD}/ci-artifacts/TITAN_LIVE_GRAFANA_QUALIFICATION.json"
+
+          .opsblaze-venv/bin/python scripts/qualify_live_grafana.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: titan-live-grafana-qualification
+          path: ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  qualify-keycloak:
+    if: ${{ inputs.application == 'keycloak' }}
+    name: "App 3/5: Live Keycloak 26.8.4 + OpenJDK 21 + Native PG16 (30 scenarios)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v6.0.2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Install native PostgreSQL 16, OpenJDK 21, and OpsBlaze Python environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-16 postgresql-client-16 openjdk-21-jre-headless
+          java -version
+          python3 -m venv .opsblaze-venv
+          .opsblaze-venv/bin/pip install --upgrade pip
+          .opsblaze-venv/bin/pip install -e ".[dev,ml,observability]"
+      - name: Download and verify pinned Keycloak 26.8.4 tarball (SHA-256 verified, zero Docker)
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts .kc-home
+          TARBALL="keycloak-26.8.4.tar.gz"
+          curl -fsSL --retry 3 --retry-delay 3 "https://github.com/keycloak/keycloak/releases/download/26.8.4/${TARBALL}" -o "/tmp/${TARBALL}"
+          echo "2668ac3b86df262d3ee1356ab90610606d2648ef7f0cce7b718d62be52e9f9cd  /tmp/${TARBALL}" | sha256sum -c -
+          tar -xzf "/tmp/${TARBALL}" -C .kc-home --strip-components=1
+          rm -f "/tmp/${TARBALL}"
+          .kc-home/bin/kc.sh --version | tee ci-artifacts/keycloak-26.8.4-manifest.txt
+      - name: Boot native PostgreSQL 16 clusters and execute 30-scenario live Keycloak qualification
+        run: |
+          set -euo pipefail
+          PG_BIN="/usr/lib/postgresql/16/bin"
+          WORKDIR="$(mktemp -d)"
+          KC_PG_DATA="${WORKDIR}/kc-pg"
+          OBS_PG_DATA="${WORKDIR}/obs-pg"
+          KC_WORK="${WORKDIR}/kc-work"
+          KC_PG_PORT="55439"
+          OBS_PG_PORT="55440"
+          mkdir -p "${KC_WORK}"
+
+          "${PG_BIN}/initdb" -D "${KC_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${KC_PG_DATA}" -l "${WORKDIR}/kc_pg.log" -o "-h 127.0.0.1 -p ${KC_PG_PORT} -k ${KC_PG_DATA}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${KC_PG_PORT}" -U lab kc_meta
+          "${PG_BIN}/psql" -h 127.0.0.1 -p "${KC_PG_PORT}" -U lab -d kc_meta -c "ALTER USER lab WITH PASSWORD 'lab';" >/dev/null
+
+          "${PG_BIN}/initdb" -D "${OBS_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${OBS_PG_DATA}" -l "${WORKDIR}/obs_pg.log" -o "-h 127.0.0.1 -p ${OBS_PG_PORT} -k ${OBS_PG_DATA}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${OBS_PG_PORT}" -U lab opsblaze_kc
+
+          cleanup() {
+            "${PG_BIN}/pg_ctl" -D "${KC_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+            "${PG_BIN}/pg_ctl" -D "${OBS_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          KC_ADMIN_PASS="QualKc_$(openssl rand -hex 8)!9"
+          export KEYCLOAK_HOME="${PWD}/.kc-home"
+          export KEYCLOAK_WORK_DIR="${KC_WORK}"
+          export KEYCLOAK_URL="http://127.0.0.1:18080"
+          export KEYCLOAK_MGMT_URL="http://127.0.0.1:19000"
+          export KEYCLOAK_ADMIN_PASSWORD="${KC_ADMIN_PASS}"
+          export KEYCLOAK_PG_DSN="postgresql://lab:lab@127.0.0.1:${KC_PG_PORT}/kc_meta"
+          export KEYCLOAK_PG_DATA="${KC_PG_DATA}"
+          export KEYCLOAK_PG_PORT="${KC_PG_PORT}"
+          export PG_BIN="${PG_BIN}"
+          export OPSBLAZE_PG_HOST="127.0.0.1"
+          export OPSBLAZE_PG_PORT="${OBS_PG_PORT}"
+          export OPSBLAZE_PG_DB="opsblaze_kc"
+          export TITAN_RUN_PHASE="${{ inputs.run_phase || 'initial_baseline' }}"
+          export TITAN_OUT_JSON="${PWD}/ci-artifacts/TITAN_LIVE_KEYCLOAK_QUALIFICATION.json"
+
+          .opsblaze-venv/bin/python scripts/qualify_live_keycloak.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: titan-live-keycloak-qualification
+          path: ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  qualify-opensearch:
+    if: ${{ inputs.application == 'opensearch' }}
+    name: "App 4/5: Live OpenSearch 2.19.9 + Native PG16 (30 scenarios)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v6.0.2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Install native PostgreSQL 16 and OpsBlaze Python environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-16 postgresql-client-16
+          python3 -m venv .opsblaze-venv
+          .opsblaze-venv/bin/pip install --upgrade pip
+          .opsblaze-venv/bin/pip install -e ".[dev,ml,observability]"
+      - name: Download and verify pinned OpenSearch 2.19.9 tarball (SHA-512 verified, zero Docker)
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts .os-home
+          TARBALL="opensearch-2.19.9-linux-x64.tar.gz"
+          curl -fsSL --retry 3 --retry-delay 5 "https://artifacts.opensearch.org/releases/bundle/opensearch/2.19.9/${TARBALL}" -o "/tmp/${TARBALL}"
+          echo "276210953d58e00c99896d8354855f714423f9d69960fece4b016d3b8b56e0c64c9f167b78bec6778011fc4810bcf583e124a06391e70957a954f32ff57b1666  /tmp/${TARBALL}" | sha512sum -c -
+          tar -xzf "/tmp/${TARBALL}" -C .os-home --strip-components=1
+          rm -f "/tmp/${TARBALL}"
+          .os-home/bin/opensearch --version | tee ci-artifacts/opensearch-2.19.9-manifest.txt
+      - name: Boot native PostgreSQL 16 and execute 30-scenario live OpenSearch qualification
+        run: |
+          set -euo pipefail
+          PG_BIN="/usr/lib/postgresql/16/bin"
+          WORKDIR="$(mktemp -d)"
+          OBS_PG_DATA="${WORKDIR}/obs-pg"
+          OS_WORK="${WORKDIR}/os-work"
+          OBS_PG_PORT="55442"
+          mkdir -p "${OS_WORK}/data" "${OS_WORK}/logs"
+
+          "${PG_BIN}/initdb" -D "${OBS_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${OBS_PG_DATA}" -l "${WORKDIR}/obs_pg.log" -o "-h 127.0.0.1 -p ${OBS_PG_PORT} -k ${OBS_PG_DATA}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${OBS_PG_PORT}" -U lab opsblaze_os
+
+          cleanup() {
+            "${PG_BIN}/pg_ctl" -D "${OBS_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          cat > "${PWD}/.os-home/config/opensearch.yml" <<EOF
+          cluster.name: opsblaze-disposable-os
+          node.name: opensearch-node-1
+          network.host: 127.0.0.1
+          http.port: 19200
+          discovery.type: single-node
+          plugins.security.disabled: true
+          path.data: ${OS_WORK}/data
+          path.logs: ${OS_WORK}/logs
+          EOF
+
+          export OPENSEARCH_HOME="${PWD}/.os-home"
+          export OPENSEARCH_WORK_DIR="${OS_WORK}"
+          export OPENSEARCH_URL="http://127.0.0.1:19200"
+          export OPSBLAZE_PG_HOST="127.0.0.1"
+          export OPSBLAZE_PG_PORT="${OBS_PG_PORT}"
+          export OPSBLAZE_PG_DB="opsblaze_os"
+          export TITAN_RUN_PHASE="${{ inputs.run_phase || 'initial_baseline' }}"
+          export TITAN_OUT_JSON="${PWD}/ci-artifacts/TITAN_LIVE_OPENSEARCH_QUALIFICATION.json"
+
+          .opsblaze-venv/bin/python scripts/qualify_live_opensearch.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: titan-live-opensearch-qualification
+          path: ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
+
+  qualify-dapr:
+    if: ${{ inputs.application == 'dapr' }}
+    name: "App 5/5: Live Dapr v1.18.12 Slim-Mode Multi-Service + Native PG16 (30 scenarios)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v6.0.2
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.2.0
+        with:
+          python-version: "3.12"
+      - name: Install native PostgreSQL 16 and OpsBlaze Python environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends postgresql-16 postgresql-client-16
+          python3 -m venv .opsblaze-venv
+          .opsblaze-venv/bin/pip install --upgrade pip
+          .opsblaze-venv/bin/pip install -e ".[dev,ml,observability]"
+      - name: Download and verify pinned Dapr daprd v1.18.12 binary (SHA-256 verified, zero Docker)
+        run: |
+          set -euo pipefail
+          mkdir -p ci-artifacts .dapr-bin
+          TARBALL="daprd_linux_amd64.tar.gz"
+          curl -fsSL --retry 3 --retry-delay 3 "https://github.com/dapr/dapr/releases/download/v1.18.12/${TARBALL}" -o "/tmp/${TARBALL}"
+          echo "08461cb011c700b9a4b029a52c810597c3621ffe865d217b0fed5ce0da28b83e  /tmp/${TARBALL}" | sha256sum -c -
+          tar -xzf "/tmp/${TARBALL}" -C .dapr-bin
+          rm -f "/tmp/${TARBALL}"
+          chmod +x .dapr-bin/daprd
+          .dapr-bin/daprd --version | tee ci-artifacts/dapr-1.18.12-manifest.txt
+      - name: Boot native PostgreSQL 16 clusters and execute 30-scenario live Dapr qualification
+        run: |
+          set -euo pipefail
+          PG_BIN="/usr/lib/postgresql/16/bin"
+          WORKDIR="$(mktemp -d)"
+          DAPR_PG_DATA="${WORKDIR}/dapr-pg"
+          OBS_PG_DATA="${WORKDIR}/obs-pg"
+          DAPR_WORK="${WORKDIR}/dapr-work"
+          DAPR_RES="${WORKDIR}/dapr-resources"
+          DAPR_PG_PORT="55443"
+          OBS_PG_PORT="55444"
+          mkdir -p "${DAPR_WORK}" "${DAPR_RES}"
+
+          "${PG_BIN}/initdb" -D "${DAPR_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${DAPR_PG_DATA}" -l "${WORKDIR}/dapr_pg.log" -o "-h 127.0.0.1 -p ${DAPR_PG_PORT} -k ${DAPR_PG_DATA}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${DAPR_PG_PORT}" -U lab dapr_state
+
+          "${PG_BIN}/initdb" -D "${OBS_PG_DATA}" -U lab -A trust --locale=C -E UTF8 >/dev/null
+          "${PG_BIN}/pg_ctl" -D "${OBS_PG_DATA}" -l "${WORKDIR}/obs_pg.log" -o "-h 127.0.0.1 -p ${OBS_PG_PORT} -k ${OBS_PG_DATA}" start >/dev/null
+          "${PG_BIN}/createdb" -h 127.0.0.1 -p "${OBS_PG_PORT}" -U lab opsblaze_dapr
+
+          cleanup() {
+            "${PG_BIN}/pg_ctl" -D "${DAPR_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+            "${PG_BIN}/pg_ctl" -D "${OBS_PG_DATA}" -m fast stop >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          cat > "${DAPR_RES}/pgstatestore.yaml" <<EOF
+          apiVersion: dapr.io/v1alpha1
+          kind: Component
+          metadata:
+            name: pgstatestore
+          spec:
+            type: state.postgresql
+            version: v1
+            metadata:
+            - name: connectionString
+              value: "host=127.0.0.1 port=${DAPR_PG_PORT} user=lab dbname=dapr_state sslmode=disable"
+          EOF
+
+          export DAPRD_BIN="${PWD}/.dapr-bin/daprd"
+          export DAPR_WORK_DIR="${DAPR_WORK}"
+          export DAPR_RESOURCES_DIR="${DAPR_RES}"
+          export DAPR_PG_DSN="postgresql://lab@127.0.0.1:${DAPR_PG_PORT}/dapr_state"
+          export DAPR_PG_DATA="${DAPR_PG_DATA}"
+          export DAPR_PG_PORT="${DAPR_PG_PORT}"
+          export PG_BIN="${PG_BIN}"
+          export OPSBLAZE_PG_HOST="127.0.0.1"
+          export OPSBLAZE_PG_PORT="${OBS_PG_PORT}"
+          export OPSBLAZE_PG_DB="opsblaze_dapr"
+          export TITAN_RUN_PHASE="${{ inputs.run_phase || 'initial_baseline' }}"
+          export TITAN_OUT_JSON="${PWD}/ci-artifacts/TITAN_LIVE_DAPR_QUALIFICATION.json"
+
+          .opsblaze-venv/bin/python scripts/qualify_live_dapr.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: titan-live-dapr-qualification
+          path: ci-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
