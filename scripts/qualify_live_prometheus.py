@@ -390,6 +390,8 @@ async def run_prometheus_qualification() -> dict[str, Any]:
         )
         if "prom-api" not in drop and m_evs:
             receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="prom-api", events=m_evs, private_key=src_keys["prom-api"], metrics=metrics))
+        elif "prom-api" in drop:
+            state.last_success_by_source.pop("prom-api", None)
         if "prom-net" not in drop and n_evs:
             receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="prom-net", events=n_evs, private_key=src_keys["prom-net"], metrics=metrics))
         elif "prom-net" in drop:

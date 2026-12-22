@@ -634,6 +634,8 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
         )
         if "af-api" not in drop and m_evs:
             all_receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="af-api", events=m_evs, private_key=src_keys["af-api"], metrics=ingest_metrics))
+        elif "af-api" in drop:
+            state.last_success_by_source.pop("af-api", None)
         if "af-net" not in drop and n_evs:
             all_receipts.append(await sign_and_ingest_events(writer, tenant=tenant, source="af-net", events=n_evs, private_key=src_keys["af-net"], metrics=ingest_metrics))
         elif "af-net" in drop:
