@@ -1,0 +1,808 @@
+{
+  "schema_version": "titan-live-prometheus-qualification/v2",
+  "scenario_suite": "fresh",
+  "harness_completed": true,
+  "checkpoint_committed_after_analysis": true,
+  "qualification_passed": true,
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "deployment_manifest": {
+    "repository": "prometheus/prometheus",
+    "release_tag": "v2.55.1",
+    "commit_sha": "6d7569113f1ca814f1e149f74176656540043b8d",
+    "architecture": "Go pull-based TSDB, PromQL HTTP API, scrape manager, WAL",
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "binary_sha256": "8d2d4281c68db1b685763e4f96a182c662f4080772716015b72638aaca3f6104",
+    "active_components": [
+      "prometheus-v2.55.1-go-server",
+      "prometheus-tsdb-wal",
+      "promql-http-api",
+      "prom-app-target-exporter",
+      "prom-aux-target-exporter",
+      "native-postgresql-16-opsblaze-titan-ingest",
+      "prometheus-stderr-logs"
+    ]
+  },
+  "summary": {
+    "total_scenarios": 20,
+    "total_passed": 20,
+    "overall_pass_rate": 1.0,
+    "normal_scenarios_total": 9,
+    "false_alarms_on_normal": 0,
+    "operational_fault_scenarios": 4,
+    "live_rca_top1_accuracy": 1.0,
+    "false_cyberattack_misclassifications": 0,
+    "adjudication_counts": {
+      "correct_normal": 9,
+      "correct_detection": 4,
+      "correct_abstention": 2,
+      "correct_multi_incident_separation": 2,
+      "correct_config_change_detection": 2,
+      "correct_gap_and_recovery": 1
+    },
+    "ingest_metrics": {
+      "accepted_events": 96,
+      "replayed_events": 0,
+      "late_events": 0,
+      "rejected_batches": 0,
+      "backpressured_batches": 0,
+      "samples": 60,
+      "p50_ms": 1.897,
+      "p95_ms": 94.063,
+      "p99_ms": 117.219
+    }
+  },
+  "live_prometheus_forecasting": {
+    "prometheus_query_latency_ms": {
+      "state": "empirical",
+      "observed_points": 110,
+      "missing_ratio": 0.0,
+      "detected_seasonal_period": null,
+      "selected_method": "persistence",
+      "concept_drift": false,
+      "candidate_h1_mae": {
+        "persistence": 2.82875,
+        "holt_damped": 3.581611
+      },
+      "horizons": {
+        "5s": {
+          "steps": 1,
+          "horizon_seconds": 5,
+          "method_used": "persistence",
+          "estimate": 1.06,
+          "lower_90": 0.0,
+          "upper_90": 16.74,
+          "interval_width_90": 16.74,
+          "mean_backtest_width_90": 26.013333,
+          "persistence_mean_width_90": 26.013333,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 32.913333,
+          "persistence_winkler_score_90": 32.913333,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 2.82875,
+          "backtest_rmse": 4.769227,
+          "persistence_mae": 2.82875,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.875,
+          "persistence_coverage_90": 0.875,
+          "backtest_origins_total": 48,
+          "selection_samples": 24,
+          "causal_eval_samples": 24,
+          "causal_evaluation": true,
+          "concept_drift": false
+        },
+        "15s": {
+          "steps": 3,
+          "horizon_seconds": 15,
+          "method_used": "persistence",
+          "estimate": 1.06,
+          "lower_90": 0.0,
+          "upper_90": 26.46,
+          "interval_width_90": 26.46,
+          "mean_backtest_width_90": 36.30087,
+          "persistence_mean_width_90": 36.30087,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 43.970435,
+          "persistence_winkler_score_90": 43.970435,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 6.062174,
+          "backtest_rmse": 8.149811,
+          "persistence_mae": 6.062174,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.8696,
+          "persistence_coverage_90": 0.8696,
+          "backtest_origins_total": 46,
+          "selection_samples": 23,
+          "causal_eval_samples": 23,
+          "causal_evaluation": true,
+          "concept_drift": false
+        },
+        "30s": {
+          "steps": 6,
+          "horizon_seconds": 30,
+          "method_used": "persistence",
+          "estimate": 1.06,
+          "lower_90": 0.0,
+          "upper_90": 17.65,
+          "interval_width_90": 17.65,
+          "mean_backtest_width_90": 32.542727,
+          "persistence_mean_width_90": 32.542727,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 38.37,
+          "persistence_winkler_score_90": 38.37,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 7.564545,
+          "backtest_rmse": 9.051061,
+          "persistence_mae": 7.564545,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.9091,
+          "persistence_coverage_90": 0.9091,
+          "backtest_origins_total": 43,
+          "selection_samples": 21,
+          "causal_eval_samples": 22,
+          "causal_evaluation": true,
+          "concept_drift": false
+        }
+      }
+    },
+    "prometheus_tsdb_head_series": {
+      "state": "empirical",
+      "observed_points": 53,
+      "missing_ratio": 0.0,
+      "detected_seasonal_period": null,
+      "selected_method": "persistence",
+      "concept_drift": true,
+      "candidate_h1_mae": {
+        "persistence": 7.368421,
+        "holt_damped": 12.679595
+      },
+      "horizons": {
+        "5s": {
+          "steps": 1,
+          "horizon_seconds": 5,
+          "method_used": "persistence",
+          "estimate": 804.0,
+          "lower_90": 757.0,
+          "upper_90": 851.0,
+          "interval_width_90": 94.0,
+          "mean_backtest_width_90": 79.263158,
+          "persistence_mean_width_90": 79.263158,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 177.157895,
+          "persistence_winkler_score_90": 177.157895,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 7.368421,
+          "backtest_rmse": 19.300941,
+          "persistence_mae": 7.368421,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.8947,
+          "persistence_coverage_90": 0.8947,
+          "backtest_origins_total": 37,
+          "selection_samples": 18,
+          "causal_eval_samples": 19,
+          "causal_evaluation": true,
+          "concept_drift": false
+        },
+        "15s": {
+          "steps": 3,
+          "horizon_seconds": 15,
+          "method_used": "persistence",
+          "estimate": 804.0,
+          "lower_90": 727.0,
+          "upper_90": 881.0,
+          "interval_width_90": 154.0,
+          "mean_backtest_width_90": 126.222222,
+          "persistence_mean_width_90": 126.222222,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 164.0,
+          "persistence_winkler_score_90": 164.0,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 23.333333,
+          "backtest_rmse": 36.555893,
+          "persistence_mae": 23.333333,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.8889,
+          "persistence_coverage_90": 0.8889,
+          "backtest_origins_total": 35,
+          "selection_samples": 17,
+          "causal_eval_samples": 18,
+          "causal_evaluation": true,
+          "concept_drift": false
+        },
+        "30s": {
+          "steps": 6,
+          "horizon_seconds": 30,
+          "method_used": "persistence",
+          "estimate": 804.0,
+          "lower_90": 707.75,
+          "upper_90": 900.25,
+          "interval_width_90": 192.5,
+          "mean_backtest_width_90": 130.0,
+          "persistence_mean_width_90": 130.0,
+          "width_ratio_vs_persistence": 1.0,
+          "winkler_score_90": 160.0,
+          "persistence_winkler_score_90": 160.0,
+          "winkler_improvement_vs_persistence": 0.0,
+          "backtest_mae": 46.625,
+          "backtest_rmse": 55.525895,
+          "persistence_mae": 46.625,
+          "mae_improvement_vs_persistence": 0.0,
+          "empirical_coverage_90": 0.875,
+          "persistence_coverage_90": 0.875,
+          "backtest_origins_total": 32,
+          "selection_samples": 16,
+          "causal_eval_samples": 16,
+          "causal_evaluation": true,
+          "concept_drift": true
+        }
+      }
+    }
+  },
+  "scenarios": [
+    {
+      "scenario_id": "PF01_fresh_promql_burst_7",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 67.72,
+      "internal_analysis_latency_ms": 43.13,
+      "detection_latency_ms": 67.72,
+      "processing_latency_ms": 43.13,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "low",
+      "adjudication": "correct_normal",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF02_fresh_cardinality_step_40",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 1629.79,
+      "internal_analysis_latency_ms": 27.86,
+      "detection_latency_ms": 1629.79,
+      "processing_latency_ms": 27.86,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "low",
+      "adjudication": "correct_normal",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF03_fresh_aux_target_http500",
+      "expected_class": "operational_failure",
+      "expected_root": "prom-aux-target",
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 444.66,
+      "internal_analysis_latency_ms": 27.63,
+      "detection_latency_ms": 444.66,
+      "processing_latency_ms": 27.63,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "prom-aux-target"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 3,
+        "operational_failure": 1
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "elevated",
+      "adjudication": "correct_detection",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF04_fresh_post_aux_500_healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 44.74,
+      "internal_analysis_latency_ms": 44.7,
+      "detection_latency_ms": 44.74,
+      "processing_latency_ms": 44.7,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "low",
+      "adjudication": "correct_normal",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF05_fresh_triple_source_blindness_abstention",
+      "expected_class": "abstain_missing_telemetry",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 0,
+      "events_analyzed": 0,
+      "incident_to_alert_latency_ms": 24.08,
+      "internal_analysis_latency_ms": 24.04,
+      "detection_latency_ms": 24.08,
+      "processing_latency_ms": 24.04,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {},
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": true,
+      "agentic_uncertainty_level": "high",
+      "adjudication": "correct_abstention",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF06_fresh_logs_net_blindness_abstention",
+      "expected_class": "abstain_missing_telemetry",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 4,
+      "events_analyzed": 4,
+      "incident_to_alert_latency_ms": 26.97,
+      "internal_analysis_latency_ms": 26.93,
+      "detection_latency_ms": 26.97,
+      "processing_latency_ms": 26.93,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 3
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": true,
+      "agentic_uncertainty_level": "high",
+      "adjudication": "correct_abstention",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF07_fresh_disjoint_app_target_and_alert_relay",
+      "expected_class": "multi_incident",
+      "expected_root": null,
+      "expected_roots": [
+        "prom-app-target",
+        "prom-alert-relay"
+      ],
+      "events_ingested": 6,
+      "events_analyzed": 6,
+      "incident_to_alert_latency_ms": 472.16,
+      "internal_analysis_latency_ms": 54.63,
+      "detection_latency_ms": 472.16,
+      "processing_latency_ms": 54.63,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "prom-alert-relay",
+        "prom-app-target"
+      ],
+      "distinct_incidents": 2,
+      "category_counts": {
+        "operational_failure": 2,
+        "insufficient_evidence": 3
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "elevated",
+      "incident_membership": {
+        "prom-app-target": 1,
+        "prom-alert-relay": 0
+      },
+      "adjudication": "correct_multi_incident_separation",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF08_fresh_post_disjoint_app_healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 33.16,
+      "internal_analysis_latency_ms": 33.07,
+      "detection_latency_ms": 33.16,
+      "processing_latency_ms": 33.07,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "low",
+      "adjudication": "correct_normal",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF09_fresh_high_concurrency_promql_24",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 92.47,
+      "internal_analysis_latency_ms": 45.75,
+      "detection_latency_ms": 92.47,
+      "processing_latency_ms": 45.75,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "low",
+      "adjudication": "correct_normal",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF10_fresh_disjoint_aux_and_alert_relay",
+      "expected_class": "multi_incident",
+      "expected_root": null,
+      "expected_roots": [
+        "prom-aux-target",
+        "prom-alert-relay"
+      ],
+      "events_ingested": 6,
+      "events_analyzed": 6,
+      "incident_to_alert_latency_ms": 849.0,
+      "internal_analysis_latency_ms": 29.37,
+      "detection_latency_ms": 849.0,
+      "processing_latency_ms": 29.37,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "prom-alert-relay",
+        "prom-aux-target"
+      ],
+      "distinct_incidents": 2,
+      "category_counts": {
+        "operational_failure": 2,
+        "insufficient_evidence": 3
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "elevated",
+      "incident_membership": {
+        "prom-aux-target": 1,
+        "prom-alert-relay": 0
+      },
+      "adjudication": "correct_multi_incident_separation",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF11_fresh_config_reload_scrape_3s",
+      "expected_class": "config_change",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 6,
+      "events_analyzed": 6,
+      "incident_to_alert_latency_ms": 644.72,
+      "internal_analysis_latency_ms": 27.98,
+      "detection_latency_ms": 644.72,
+      "processing_latency_ms": 27.98,
+      "detected_signals": [
+        "unusual_config_change"
+      ],
+      "ranked_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 4,
+        "suspicious_observation": 1
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "low",
+      "adjudication": "correct_config_change_detection",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF12_fresh_post_reload_promql_10",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 85.73,
+      "internal_analysis_latency_ms": 57.71,
+      "detection_latency_ms": 85.73,
+      "processing_latency_ms": 57.71,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "low",
+      "adjudication": "correct_normal",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF13_fresh_long_collector_gap_220s",
+      "expected_class": "monitoring_gap_and_recovery",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 515.53,
+      "internal_analysis_latency_ms": 467.33,
+      "detection_latency_ms": 515.53,
+      "processing_latency_ms": 467.33,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "prom-app-target"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 3
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "elevated",
+      "adjudication": "correct_gap_and_recovery",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF14_fresh_config_reload_back_1s",
+      "expected_class": "config_change",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 6,
+      "events_analyzed": 6,
+      "incident_to_alert_latency_ms": 648.27,
+      "internal_analysis_latency_ms": 32.22,
+      "detection_latency_ms": 648.27,
+      "processing_latency_ms": 32.22,
+      "detected_signals": [
+        "service_degradation",
+        "unusual_config_change"
+      ],
+      "ranked_roots": [
+        "prom-app-target"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 3,
+        "suspicious_observation": 1
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "elevated",
+      "adjudication": "correct_config_change_detection",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF15_fresh_app_target_down_and_postcond",
+      "expected_class": "operational_failure",
+      "expected_root": "prom-app-target",
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 1654.94,
+      "internal_analysis_latency_ms": 28.2,
+      "detection_latency_ms": 1654.94,
+      "processing_latency_ms": 28.2,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "prom-app-target",
+        "prom-aux-target"
+      ],
+      "distinct_incidents": 2,
+      "category_counts": {
+        "operational_failure": 2,
+        "insufficient_evidence": 2
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "elevated",
+      "adjudication": "correct_detection",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF16_fresh_cardinality_step_80",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 1790.77,
+      "internal_analysis_latency_ms": 189.5,
+      "detection_latency_ms": 1790.77,
+      "processing_latency_ms": 189.5,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "low",
+      "adjudication": "correct_normal",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF17_fresh_server_restart_and_postcond",
+      "expected_class": "operational_failure",
+      "expected_root": "prometheus-server",
+      "expected_roots": null,
+      "events_ingested": 3,
+      "events_analyzed": 3,
+      "incident_to_alert_latency_ms": 637.02,
+      "internal_analysis_latency_ms": 22.64,
+      "detection_latency_ms": 637.02,
+      "processing_latency_ms": 22.64,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "prometheus-server"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 1
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "elevated",
+      "adjudication": "correct_detection",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF18_fresh_post_server_promql_15",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 62.73,
+      "internal_analysis_latency_ms": 28.2,
+      "detection_latency_ms": 62.73,
+      "processing_latency_ms": 28.2,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "low",
+      "adjudication": "correct_normal",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF19_fresh_aux_target_down_and_postcond",
+      "expected_class": "operational_failure",
+      "expected_root": "prom-aux-target",
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 847.96,
+      "internal_analysis_latency_ms": 26.33,
+      "detection_latency_ms": 847.96,
+      "processing_latency_ms": 26.33,
+      "detected_signals": [
+        "service_degradation"
+      ],
+      "ranked_roots": [
+        "prom-aux-target"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 3,
+        "operational_failure": 1
+      },
+      "recovery_postcondition_verified": true,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "elevated",
+      "adjudication": "correct_detection",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    },
+    {
+      "scenario_id": "PF20_fresh_final_steady_state",
+      "expected_class": "normal",
+      "expected_root": null,
+      "expected_roots": null,
+      "events_ingested": 5,
+      "events_analyzed": 5,
+      "incident_to_alert_latency_ms": 127.72,
+      "internal_analysis_latency_ms": 127.67,
+      "detection_latency_ms": 127.72,
+      "processing_latency_ms": 127.67,
+      "detected_signals": [],
+      "ranked_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 4
+      },
+      "recovery_postcondition_verified": null,
+      "agentic_abstained": false,
+      "agentic_uncertainty_level": "low",
+      "adjudication": "correct_normal",
+      "passed": true,
+      "effect_authorized": false,
+      "promotion_eligible": false
+    }
+  ],
+  "limitations": [
+    "Cross-application operational reliability verification against native Prometheus v2.55.1 on one disposable host.",
+    "Does NOT certify cyberattack-detection accuracy, multi-host production HA, or live mutation authority (G1-G6 remain BLOCKED)."
+  ]
+}
