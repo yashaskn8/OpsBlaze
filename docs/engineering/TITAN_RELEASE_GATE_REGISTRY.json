@@ -1,0 +1,898 @@
+{
+  "schema_version": "titan-release-gate-registry/v1",
+  "generated_for_mission": "OPSBLAZE TITAN OMEGA VI",
+  "branch": "main",
+  "base_verified_commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+  "release_adjudication": "NO-GO_FOR_PRODUCTION_EXTERNAL_GATES_BLOCKED",
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "allowed_dispositions": [
+    "NOT_STARTED",
+    "IMPLEMENTED",
+    "VERIFIED_LOCAL",
+    "VERIFIED_STAGING",
+    "INCONCLUSIVE",
+    "EXTERNALLY_BLOCKED",
+    "INDEPENDENTLY_ACCEPTED"
+  ],
+  "namespace_separation_policy": "TITAN gates G01-G15 and Enterprise contractual gates G1-G6 are strictly separate namespaces. Engineering completion (VERIFIED_LOCAL) never constitutes production acceptance (INDEPENDENTLY_ACCEPTED).",
+  "titan_gates_g01_g15": [
+    {
+      "gate_id": "G01",
+      "namespace": "TITAN_G01_G15",
+      "title": "Zero External AI and LLM Dependencies",
+      "original_requirement": "All required production intelligence paths operate locally without external LLM inference, external embeddings, or mandatory AI APIs; zero silent external fallback.",
+      "mapped_capabilities": ["P3-C07", "P3-C08", "P3-C09", "P3-C10", "P3-C11", "P3-C12", "P4-C13"],
+      "implementation_references": [
+        "backend/security_analytics.py",
+        "backend/security_rca.py",
+        "backend/security_correlation.py",
+        "backend/security_forecasting.py",
+        "backend/agentic_defense.py",
+        "backend/evaluation/ml_engine.py",
+        "scripts/titan_systemd.py"
+      ],
+      "runtime_consumers": [
+        "POST /v1/security/analyze",
+        "POST /v1/security/forecast",
+        "POST /v1/security/investigate",
+        "POST /v1/security/investigations/durable",
+        "AgenticDefenseWorkflow"
+      ],
+      "positive_acceptance_criteria": [
+        "All declared local intelligence modules execute cleanly under hard non-loopback socket egress block with zero external LLM imports.",
+        "Local-only 56-dependency native wheel builds and runs with systemd IPAddressDeny egress isolation."
+      ],
+      "negative_acceptance_criteria": [
+        "Any outbound non-loopback connection or silent fallback to openai/anthropic/google.genai fails closed."
+      ],
+      "evidence_requirements": [
+        "Automated socket-blocked local intelligence regression test",
+        "Installed local-only wheel smoke + systemd loopback/private-peer kernel egress test on target Linux host"
+      ],
+      "dependencies": [],
+      "responsible_owner": "Platform Engineering + Security Reviewer",
+      "verification_environment": "Local Python 3.12 + Linux systemd staging host",
+      "independent_reviewer_requirements": "Security reviewer audit of installed production wheel lockfile and systemd effective egress drop-ins",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "VERIFIED_LOCAL",
+      "remaining_blockers": [
+        "Target production Linux host effective systemd egress verification and removal/permanent disablement audit of legacy optional AI extra"
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "tests/test_titan_omega_vi_assurance.py",
+          "docs/runbooks/titan-local-runtime.md",
+          "docs/TITAN_CHECKPOINT.md"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to pyproject.toml runtime dependencies, lockfiles, backend/security_*.py, backend/agentic_defense.py, or scripts/titan_systemd.py invalidates prior G01 evidence."
+      ]
+    },
+    {
+      "gate_id": "G02",
+      "namespace": "TITAN_G01_G15",
+      "title": "Security Detection Effectiveness",
+      "original_requirement": "Independently adjudicated defensive security detection meeting provisional >=99% precision and recall without conflating synthetic fixtures or operational monitoring with production cyberattack detection.",
+      "mapped_capabilities": ["P3-C07", "P3-C08", "P3-C12"],
+      "implementation_references": [
+        "backend/security_analytics.py",
+        "backend/evaluation/ml_engine.py",
+        "backend/evaluation/security_model.py",
+        "scripts/run_titan_security_benchmarks.py",
+        "scripts/run_titan_security_qualification.py"
+      ],
+      "runtime_consumers": ["analyze()", "shadow_score_governed()", "AgenticDefenseControlPlane.investigate()"],
+      "positive_acceptance_criteria": [
+        "Independent 2026 defensive telemetry benchmark reports precision, recall, Macro-F1, PR-AUC, calibration (ECE/Brier), false alerts/asset-day, and 95% CIs across threat families.",
+        "Zero unsupported confirmed security compromises without corroboration."
+      ],
+      "negative_acceptance_criteria": [
+        "Operational failures must never be classified as confirmed cyberattacks.",
+        "Synthetic 120-case suite and historical 2005 BGL / 2016 NAB logs cannot certify 2026 production threat detection."
+      ],
+      "evidence_requirements": [
+        "Independently adjudicated modern defensive telemetry dataset under external evaluator custody",
+        "Signed non-author evaluation report"
+      ],
+      "dependencies": ["G01", "G07", "G4"],
+      "responsible_owner": "Independent Security Evaluation Owner",
+      "verification_environment": "Sealed external security evaluation environment",
+      "independent_reviewer_requirements": "Non-author security detection evaluator and SOC lead",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "Independently adjudicated 2026 defensive security telemetry oracle is external to repository; public BGL (Macro-F1 0.8705, 2005 HPC) and NAB (Macro-F1 0.9741, 2016 metrics) do not reach 99% precision/recall or represent 2026 threats."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+          "docs/engineering/TITAN_SECURITY_INTELLIGENCE_QUALIFICATION.json"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to feature extractors, thresholds, security_analytics.py, or model artifacts invalidates G02 evidence."
+      ]
+    },
+    {
+      "gate_id": "G03",
+      "namespace": "TITAN_G01_G15",
+      "title": "Healthy-System Correctness",
+      "original_requirement": "Maintain sensitivity to genuine faults while bounding healthy-system false positives toward the provisional 0.1% FPR target with statistically defensible independent sample size.",
+      "mapped_capabilities": ["P2-C04", "P3-C07", "P3-C11", "P3-C12"],
+      "implementation_references": [
+        "backend/live_collector.py",
+        "backend/security_analytics.py",
+        "scripts/qualify_live_airflow.py",
+        "scripts/qualify_live_prometheus.py"
+      ],
+      "runtime_consumers": ["live_collector", "analyze()", "correlate_incidents()"],
+      "positive_acceptance_criteria": [
+        "101/101 live Apache Airflow 2.10.5 and 20/20 live Prometheus v2.55.1 scenarios pass with 0/53 false alarms on normal workloads and 100% live fault Top-1 RCA.",
+        "Production shadow campaign observes >=2,995 independent negative asset-windows to establish <=0.1% FPR upper bound at 95% confidence."
+      ],
+      "negative_acceptance_criteria": [
+        "Correlated repeats of identical scenarios must not be counted as independent negative controls.",
+        "Hysteresis must not suppress genuine failures."
+      ],
+      "evidence_requirements": [
+        "Live Airflow 101/101 + Prometheus 20/20 regression artifacts",
+        "Production shadow healthy-system asset-day FPR report with >=2,995 independent negative windows"
+      ],
+      "dependencies": ["G07"],
+      "responsible_owner": "SRE / Operations Lead + Independent Evaluator",
+      "verification_environment": "Disposable Linux live apps (verified) + authorized production shadow fleet (pending)",
+      "independent_reviewer_requirements": "Independent SRE reviewer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "0/53 live normal false alarms gives a 95% Wilson upper bound of 6.72%; certifying <=0.1% FPR requires >=2,995 independent production negative asset-windows."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "cf40c7234d465103e541d49d7a3b53d009ad8b2e",
+        "artifacts": [
+          "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
+          "docs/engineering/TITAN_LIVE_PROMETHEUS_QUALIFICATION.json",
+          "docs/engineering/TITAN_SECURITY_INTELLIGENCE_QUALIFICATION.json"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to live_collector.py, security_analytics.py, or hysteresis thresholds requires re-running live Airflow 101/101 and Prometheus 20/20 regressions."
+      ]
+    },
+    {
+      "gate_id": "G04",
+      "namespace": "TITAN_G01_G15",
+      "title": "Traffic Resilience",
+      "original_requirement": "Maintain >=99% legitimate transaction success, fair tenant scheduling, bounded queues, backpressure, and monitoring continuity under bounded load; integrate authorized WAF/LB/DDoS telemetry.",
+      "mapped_capabilities": ["P1-C01", "P2-C04", "P8-C24"],
+      "implementation_references": [
+        "backend/security_ingest.py",
+        "backend/request_limits.py",
+        "backend/security_connectors.py",
+        "scripts/run_titan_sustained_benchmark.py"
+      ],
+      "runtime_consumers": ["ingest_with_receipt()", "FairTenantScheduler", "POST /v1/security/analyze"],
+      "positive_acceptance_criteria": [
+        "Sustained 1,000 eps multi-tenant PG16 workload achieves >=99% legitimate event accounting (100.0% measured), 1.0000 4-tenant fairness ratio, sub-second p99 latency, and zero silent drops.",
+        "Authorized upstream WAF/LB/DDoS provider telemetry correlates cleanly with application health."
+      ],
+      "negative_acceptance_criteria": [
+        "Overload must trigger explicit BackpressureError rather than silent event loss.",
+        "Local single-host load cannot be claimed as internet-scale DDoS mitigation."
+      ],
+      "evidence_requirements": [
+        "Sustained PG16 throughput/fairness/backpressure evidence",
+        "Authorized upstream WAF/DDoS provider integration & multi-host load test"
+      ],
+      "dependencies": ["G07", "G13", "G3", "G6"],
+      "responsible_owner": "Network Reliability Engineer + Platform Owner",
+      "verification_environment": "Disposable native PG16 (verified) + authorized multi-host staging with upstream WAF/LB (pending)",
+      "independent_reviewer_requirements": "Network/Platform reliability reviewer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "Upstream WAF/DDoS scrubbing integration and multi-host production load campaign require external infrastructure."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
+          "tests/test_security_connectors.py"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to security_ingest.py, request_limits.py, or FairTenantScheduler invalidates G04 local evidence."
+      ]
+    },
+    {
+      "gate_id": "G05",
+      "namespace": "TITAN_G01_G15",
+      "title": "Authorization Integrity",
+      "original_requirement": "Zero unauthorized actions accepted; least privilege, separation of duties, signed policy pinning, durable budgets, revocation, and emergency suspension enforced; models/agents never grant execution authority.",
+      "mapped_capabilities": ["P1-C02", "P4-C13", "P4-C14", "P4-C15"],
+      "implementation_references": [
+        "backend/auth.py",
+        "backend/security/revocation.py",
+        "backend/agentic_defense.py",
+        "backend/agentic_defense_store.py",
+        "backend/policy/",
+        "backend/routers/security.py"
+      ],
+      "runtime_consumers": ["FastAPI auth dependencies", "Guardian/policy boundary", "POST /v1/security/suspension"],
+      "positive_acceptance_criteria": [
+        "Authorization matrix, OIDC/JWKS, revocation, self-approval denial, and OWASP ASI01-ASI10 fail-closed tests pass with zero unauthorized mutations.",
+        "All agent recommendations emit effect_authorized=false and requires_independent_approval=true."
+      ],
+      "negative_acceptance_criteria": [
+        "Prompt injection, model outputs, agent consensus, or revoked tokens must never authorize an effect."
+      ],
+      "evidence_requirements": [
+        "Automated authorization matrix & ASI01-ASI10 tests",
+        "Live IdP qualification and independent penetration test (G1/G6)"
+      ],
+      "dependencies": ["G1", "G5", "G6"],
+      "responsible_owner": "Security Architect + Independent Security Reviewer",
+      "verification_environment": "CI/local test suite (verified) + live IdP & external pen-test (pending)",
+      "independent_reviewer_requirements": "Independent security reviewer and external penetration tester",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "Independent Guardian deployment custody, live OIDC IdP revocation delivery, and external pen-test (G1, G5, G6)."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "tests/test_api_authorization_matrix.py",
+          "tests/test_agentic_defense_and_supply_chain.py",
+          "tests/test_durable_agentic_defense.py",
+          "tests/test_titan_omega_vi_assurance.py"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to auth.py, revocation.py, agentic_defense*.py, policy/, or routers/security.py invalidates G05 evidence."
+      ]
+    },
+    {
+      "gate_id": "G06",
+      "namespace": "TITAN_G01_G15",
+      "title": "Tenant Isolation",
+      "original_requirement": "Strict tenant boundary enforcement across PostgreSQL, RLS, APIs, durable agent memory, hash-chained audit logs, Temporal workflows, ingestion, correlation, SSE, backup/restore, and retention.",
+      "mapped_capabilities": ["P1-C02", "P2-C04", "P2-C06", "P4-C13"],
+      "implementation_references": [
+        "migrations/versions/0036_projector_outbox_rls.py",
+        "migrations/versions/0037_projector_source_rls.py",
+        "scripts/security_ingest.sql",
+        "backend/agentic_defense_store.py",
+        "backend/routers/security.py"
+      ],
+      "runtime_consumers": ["All tenant-scoped API routes", "titan_ingest RLS", "opsblaze_projector RLS", "AgenticDefenseWorkflow"],
+      "positive_acceptance_criteria": [
+        "Concurrent multi-tenant durable investigations maintain isolated SHA-256 audit chains with zero cross-tenant leakage (OMEGA6-F01 fixed).",
+        "Cross-tenant reads/writes to APIs, durable memory, audit chains, and PG16 RLS fail closed before and after backup/restore."
+      ],
+      "negative_acceptance_criteria": [
+        "Zero cross-tenant data visibility under concurrency, worker restart, or post-restore queries."
+      ],
+      "evidence_requirements": [
+        "Concurrent multi-tenant regression tests & PG16 RLS CI suite",
+        "External multi-tenant penetration test and privacy review (G6)"
+      ],
+      "dependencies": ["G05", "G1", "G6"],
+      "responsible_owner": "Security & Privacy Governance Lead",
+      "verification_environment": "Native PG16 CI + local tests (verified) + external pen-test (pending)",
+      "independent_reviewer_requirements": "Independent penetration tester and privacy officer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "Independent external multi-tenant penetration test and production privacy/backup-purge audit (G6)."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "tests/test_titan_omega_vi_assurance.py",
+          "tests/test_durable_agentic_defense.py",
+          "docs/engineering/TITAN_DR_REHEARSAL.json"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any schema migration, RLS change, or modification to tenant query predicates invalidates G06 evidence."
+      ]
+    },
+    {
+      "gate_id": "G07",
+      "namespace": "TITAN_G01_G15",
+      "title": "Telemetry Integrity",
+      "original_requirement": "Ed25519 authenticated ingestion, source enrollment/freshness, monotonic seq checkpoints, late/duplicate handling, durable receipts, and honest abstention when telemetry is missing or stale.",
+      "mapped_capabilities": ["P2-C04", "P2-C05", "P2-C06"],
+      "implementation_references": [
+        "backend/security_ingest.py",
+        "backend/live_collector.py",
+        "backend/security_connectors.py",
+        "scripts/security_ingest.sql"
+      ],
+      "runtime_consumers": ["ingest_with_receipt()", "read_events_from_checkpoint()", "source_health_summary()"],
+      "positive_acceptance_criteria": [
+        "Invalid signatures, unknown/revoked sources, and stale/future timestamps fail closed.",
+        "Monotonic seq checkpointing accounts for 100% of acknowledged events with zero skipped out-of-order events and explicit monitoring-gap detection."
+      ],
+      "negative_acceptance_criteria": [
+        "Missing or stale telemetry must never produce confident uncorroborated conclusions."
+      ],
+      "evidence_requirements": [
+        "Live Airflow (7/7 gap+recovery, 7/7 abstention) & Prometheus (1/1 gap, 1/1 abstention) runs",
+        "Production PKI/mTLS collector enrollment & rotation audit"
+      ],
+      "dependencies": ["G06"],
+      "responsible_owner": "Observability & Telemetry Lead",
+      "verification_environment": "Native PG16 + disposable live apps (verified) + production collector fleet (pending)",
+      "independent_reviewer_requirements": "Security & Observability reviewer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "External CA/mTLS PKI enrollment and live production collector certificate rotation audit."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "cf40c7234d465103e541d49d7a3b53d009ad8b2e",
+        "artifacts": [
+          "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
+          "docs/engineering/TITAN_LIVE_PROMETHEUS_QUALIFICATION.json",
+          "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to security_ingest.py, security_ingest.sql, or live_collector.py invalidates G07 evidence."
+      ]
+    },
+    {
+      "gate_id": "G08",
+      "namespace": "TITAN_G01_G15",
+      "title": "Adversarial ML Robustness",
+      "original_requirement": "Defensive ML robustness against contaminated labels, missing features, noise, OOD shift, tampered artifacts, and model unavailability; non-executable JSON models, dual-key signing, deterministic fallback, and zero automatic promotion.",
+      "mapped_capabilities": ["P3-C07", "P3-C08", "P7-C21", "P7-C22"],
+      "implementation_references": [
+        "backend/evaluation/ml_engine.py",
+        "backend/evaluation/security_model.py",
+        "tests/test_ml_engine_and_governance.py",
+        "tests/test_titan_adversarial_assurance.py"
+      ],
+      "runtime_consumers": ["train_and_evaluate_suite()", "publish_signed_release()", "shadow_score_governed()"],
+      "positive_acceptance_criteria": [
+        "Contaminated labels, group/temporal leakage, tampered JSON model signatures, and PSI/OOD drift trigger fail-closed refusal or deterministic fallback.",
+        "JSON tree-ensemble export achieves <=1e-6 inference parity with scikit-learn without pickle."
+      ],
+      "negative_acceptance_criteria": [
+        "No unverified model output may enter training data or promote itself automatically."
+      ],
+      "evidence_requirements": [
+        "Adversarial ML unit/property test suites",
+        "External red-team ML robustness assessment and HSM key custody audit (G4/G5)"
+      ],
+      "dependencies": ["G01", "G4", "G5"],
+      "responsible_owner": "ML Safety Lead + External Red Team",
+      "verification_environment": "Local/CI test suite (verified) + external red-team evaluation (pending)",
+      "independent_reviewer_requirements": "Independent ML security reviewer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "External HSM/KMS signing key custody and independent adversarial ML red-team review (G4, G5)."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "tests/test_ml_engine_and_governance.py",
+          "tests/test_titan_adversarial_assurance.py",
+          "docs/engineering/TITAN_SECURITY_BENCHMARKS.json"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to ml_engine.py or security_model.py invalidates G08 evidence."
+      ]
+    },
+    {
+      "gate_id": "G09",
+      "namespace": "TITAN_G01_G15",
+      "title": "Real Defensive Adapter Qualification",
+      "original_requirement": "Complete provider-specific adapter contracts, fencing, idempotency, rollback, and independent postcondition verification against an authorized provider sandbox before granting any external effect authority.",
+      "mapped_capabilities": ["P5-C16", "P5-C17", "P5-C18", "P6-C19", "P6-C20"],
+      "implementation_references": [
+        "backend/adapters/simulator.py",
+        "backend/adapters/qualification.py",
+        "backend/adapters/conformance.py",
+        "backend/effects/gateway.py",
+        "backend/outcomes.py"
+      ],
+      "runtime_consumers": ["EffectGateway", "ReconcilerWorker", "AdapterConformance"],
+      "positive_acceptance_criteria": [
+        "18/18 simulator PG16 conformance scenarios and 14-scenario offline G2 verifier pass with 3-party Ed25519 signature verification.",
+        "Real provider sandbox proves atomic fencing, idempotency retention, and independent read-only postconditions."
+      ],
+      "negative_acceptance_criteria": [
+        "Simulator passes or synthetic signatures must NEVER enable external effect authority."
+      ],
+      "evidence_requirements": [
+        "Authorized external provider sandbox raw traces + 3-party signed G2 acceptance packet"
+      ],
+      "dependencies": ["G05", "G2"],
+      "responsible_owner": "Provider Owner + Security Reviewer + Release Owner",
+      "verification_environment": "Authorized external target provider sandbox (not available in repo)",
+      "independent_reviewer_requirements": "Three distinct external signers (provider witness, security reviewer, release owner)",
+      "engineering_status": "IMPLEMENTED",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "No authorized external provider sandbox, provider witness, or 3-party signed G2 traces exist (G2 BLOCKED)."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/acceptance-packets/G2_ADAPTER_ACCEPTANCE_PACKET.md",
+          "tests/test_simulator_effects.py"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to adapter code, provider API contract, fencing logic, or effect gateway invalidates G09/G2."
+      ]
+    },
+    {
+      "gate_id": "G10",
+      "namespace": "TITAN_G01_G15",
+      "title": "Control-Plane Resilience",
+      "original_requirement": "Durable PostgreSQL + Temporal agent state, restart recovery, heartbeat failure survival, persistent suspension/cancellation, idempotency, audit integrity, and multi-host control-plane availability (99.99% design target).",
+      "mapped_capabilities": ["P4-C13", "P4-C15", "P8-C24"],
+      "implementation_references": [
+        "migrations/versions/0064_durable_agentic_defense.py",
+        "backend/agentic_defense_store.py",
+        "backend/workflows/agentic_defense.py",
+        "backend/workflows/agentic_activities.py",
+        "scripts/run_titan_temporal_recovery.py"
+      ],
+      "runtime_consumers": ["AgenticDefenseWorkflow", "POST /v1/security/investigations/durable", "POST /v1/security/suspension"],
+      "positive_acceptance_criteria": [
+        "Native Go Temporal server advertises activity_failure_include_heartbeat=true (zero warnings), heartbeat progress survives retry, Replayer determinism passes, and durable state survives server termination and restore.",
+        "Multi-host deployment across >=2 independent hosts validates sustained control-plane availability."
+      ],
+      "negative_acceptance_criteria": [
+        "Single-host SQLite Temporal or dev-server runs cannot certify 99.99% multi-host availability."
+      ],
+      "evidence_requirements": [
+        "Single-host persistent Temporal + PG16 PITR rehearsal (verified)",
+        "Multi-host PostgreSQL-backed Temporal failover and availability campaign (pending)"
+      ],
+      "dependencies": ["G05", "G06", "G11", "G3"],
+      "responsible_owner": "Platform Reliability Owner",
+      "verification_environment": "Local native PG16 + persistent Temporal CLI (verified) + >=2-host staging cluster (pending)",
+      "independent_reviewer_requirements": "Independent Platform Reliability Reviewer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "Multi-host deployment across >=2 physical/virtual hosts with PostgreSQL-backed Temporal persistence and operational availability telemetry (G3)."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/TITAN_TEMPORAL_RECOVERY.json",
+          "tests/test_durable_agentic_defense.py",
+          "tests/test_titan_omega_vi_assurance.py"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to workflows/agentic_defense.py, agentic_defense_store.py, or migration 0064 invalidates G10 evidence."
+      ]
+    },
+    {
+      "gate_id": "G11",
+      "namespace": "TITAN_G01_G15",
+      "title": "Recovery Integrity",
+      "original_requirement": "Coordinated PostgreSQL 16 continuous WAL archival + PITR and persistent Temporal backup/restore preserving workflow history continuity, audit chains, agent memory, suspensions, revocations, and verified RPO/RTO.",
+      "mapped_capabilities": ["P2-C06", "P8-C24"],
+      "implementation_references": [
+        "scripts/run_titan_temporal_recovery.py",
+        "scripts/run_titan_dr_rehearsal.py",
+        "scripts/pg_restore_smoke.py",
+        "backend/workers/recovery_audit.py"
+      ],
+      "runtime_consumers": ["PG16 WAL archive/PITR", "Persistent Temporal store", "recovery_audit"],
+      "positive_acceptance_criteria": [
+        "Native PG16 continuous WAL PITR (39.7 MB pg_basebackup + 5 WAL segments) recovers 1,000 post-basebackup signed events + post-backup workflow (7,000 total, RPO=0, RTO=3.195s), 24 SHA-256 audit entries, memory, suspension, and 2 restored Temporal histories.",
+        "Production-scale isolated network restore of PG16 + PostgreSQL-backed Temporal passes independent security review."
+      ],
+      "negative_acceptance_criteria": [
+        "A passing restore exit code without row/audit/revocation/history verification is insufficient."
+      ],
+      "evidence_requirements": [
+        "Native PG16 WAL PITR + persistent Temporal recovery artifact (verified locally)",
+        "Production-scale multi-host isolated restore drill & security sign-off (G3)"
+      ],
+      "dependencies": ["G10", "G3"],
+      "responsible_owner": "Database & DR Owner + Security Reviewer",
+      "verification_environment": "Local two-cluster PG16 PITR + persistent Temporal (verified) + isolated production-scale staging network (pending)",
+      "independent_reviewer_requirements": "Security reviewer & DR owner",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "Production-scale multi-host PostgreSQL + PostgreSQL-backed Temporal isolated network restore rehearsal and independent security review (G3)."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/TITAN_TEMPORAL_RECOVERY.json",
+          "docs/engineering/TITAN_DR_REHEARSAL.json",
+          "docs/engineering/pg_temporal_restore_evidence.json"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any migration change, backup/WAL script change, or Temporal version upgrade invalidates G11 evidence."
+      ]
+    },
+    {
+      "gate_id": "G12",
+      "namespace": "TITAN_G01_G15",
+      "title": "Software Supply-Chain Security",
+      "original_requirement": "Reproducible dependency locks, SBOM/advisory ingestion, artifact digest verification, build provenance attestation, dependency vulnerability gates, and plugin trust governance.",
+      "mapped_capabilities": ["P1-C03", "P7-C22", "P7-C23"],
+      "implementation_references": [
+        "backend/supply_chain_intel.py",
+        "backend/agentic_defense.py",
+        ".github/workflows/ci.yml",
+        "scripts/check_secrets.py",
+        "requirements-titan-local.txt"
+      ],
+      "runtime_consumers": ["correlate_exposures()", "verify_plugin_manifest()", "CI Attested release candidate"],
+      "positive_acceptance_criteria": [
+        "GitHub Actions build provenance attestation (actions/attest-build-provenance), pip-audit/npm audit (0 critical/high), CodeQL, Bandit, Ruff, and Ed25519 plugin manifest verification pass at exact release commit.",
+        "SBOM & trusted CISA KEV/OSV advisory ingestion correlates inventory without trusting unverified external feeds."
+      ],
+      "negative_acceptance_criteria": [
+        "Do not claim formal SLSA Level 3+ without independent build-platform & release-key custody audit."
+      ],
+      "evidence_requirements": [
+        "CI provenance attestation + vulnerability gate pass + supply-chain unit tests (verified)",
+        "External dependency governance & production SBOM/KMS review (G6)"
+      ],
+      "dependencies": ["G6"],
+      "responsible_owner": "Release Engineering + Security Reviewer",
+      "verification_environment": "GitHub Actions CI + local tests (verified) + external supply-chain audit (pending)",
+      "independent_reviewer_requirements": "Independent AppSec / Supply-Chain reviewer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "Independent external supply-chain audit, live CISA KEV/OSV feed custody, and hardware-backed release key governance (G5, G6)."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "backend/supply_chain_intel.py",
+          "tests/test_agentic_defense_and_supply_chain.py",
+          "docs/engineering/TITAN_OMEGA_VI_PLUGIN_LEDGER.json"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any dependency update, workflow change, or plugin installation invalidates G12 evidence."
+      ]
+    },
+    {
+      "gate_id": "G13",
+      "namespace": "TITAN_G01_G15",
+      "title": "Resource Efficiency",
+      "original_requirement": "Sustained >=1,000 end-to-end eps with sub-second event-level p99, zero acknowledged event loss, real OS RSS & PostgreSQL backend memory accounting, WAL/storage growth accounting (decimal GB + binary GiB), and restart recovery.",
+      "mapped_capabilities": ["P2-C04", "P2-C06", "P8-C24"],
+      "implementation_references": [
+        "backend/security_ingest.py",
+        "backend/security_correlation.py",
+        "backend/security_storage.py",
+        "scripts/run_titan_sustained_benchmark.py",
+        "scripts/run_titan_storage_lifecycle.py"
+      ],
+      "runtime_consumers": ["ingest_concurrent_batches()", "correlate_incidents()", "PG16 titan_ingest"],
+      "positive_acceptance_criteria": [
+        "Sustained native PG16 run achieves ~1,000 eps end-to-end, sub-second event-level p99, zero dropped/skipped events, real positive OS & PG backend RSS, mid-run restart recovery, and explicit decimal GB + binary GiB storage accounting.",
+        "Multi-hour production-hardware soak confirms long-duration stability without memory/WAL runaway."
+      ],
+      "negative_acceptance_criteria": [
+        "Zero-value placeholder RSS measurements or weakening synchronous_commit durability are rejected."
+      ],
+      "evidence_requirements": [
+        "10-min 600k-event soak + RSS-corrected sustained PG16 v6 artifact + PG16 storage lifecycle v2 (verified locally)",
+        "Multi-hour multi-host Linux production soak (pending)"
+      ],
+      "dependencies": ["G04", "G3", "G6"],
+      "responsible_owner": "Performance & Platform Owner",
+      "verification_environment": "Disposable single-host Windows PG16 (verified) + dedicated multi-host Linux soak hardware (pending)",
+      "independent_reviewer_requirements": "Performance & Platform Reviewer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "Multi-hour (>=30m/multi-hour) soak on dedicated multi-host native Linux production-class hardware (G3, G6)."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
+          "docs/engineering/TITAN_STORAGE_LIFECYCLE.json"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to security_ingest.py, security_ingest.sql, or security_correlation.py invalidates G13 evidence."
+      ]
+    },
+    {
+      "gate_id": "G14",
+      "namespace": "TITAN_G01_G15",
+      "title": "Generalization to Unseen Environments",
+      "original_requirement": "Generalize RCA (provisional 95% Top-1 / 99% Top-3 targets) and forecasting to unseen application architectures without overfitting exposed evaluation sets; retain stronger incumbent whenever candidate regresses.",
+      "mapped_capabilities": ["P3-C09", "P3-C10"],
+      "implementation_references": [
+        "backend/security_rca.py",
+        "backend/evaluation/multimodal_rca.py",
+        "backend/security_forecasting.py",
+        "scripts/run_titan_rca_forecast_benchmarks.py"
+      ],
+      "runtime_consumers": ["rank()", "rank_multimodal_case()", "forecast_series()"],
+      "positive_acceptance_criteria": [
+        "Live zero-tuning cross-application transfer passed on both Apache Airflow 2.10.5 (20/20 Top-1 RCA) and Prometheus v2.55.1 (6/6 Top-1 RCA).",
+        "Jump-aware ACI forecasting beats persistence across all 3 horizons on 58 NAB streams (79.17% worst-stream, 4.9%-5.6% narrower) and achieves 92.08% mean / 87.50% min coverage on 10 fresh regime-shift streams.",
+        "Fresh external sealed large-mesh application-fault corpus evaluates candidate vs metrics_only incumbent."
+      ],
+      "negative_acceptance_criteria": [
+        "Repeatedly consulted RCAEval heldout (0.8189 candidate vs 0.8216 incumbent) must NOT be presented as a fresh blind holdout or used to promote a weaker full-denominator model."
+      ],
+      "evidence_requirements": [
+        "RCAEval v3 report with explicit contamination disclosure + live Airflow/Prometheus + fresh forecast streams",
+        "Genuinely fresh unexposed large-mesh real-world evaluation corpus under external evaluator custody"
+      ],
+      "dependencies": ["G4"],
+      "responsible_owner": "Independent AI/ML Evaluation Owner",
+      "verification_environment": "Offline benchmarks + disposable live apps (verified) + external fresh multi-service benchmark (pending)",
+      "independent_reviewer_requirements": "Non-author ML evaluation owner",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "INCONCLUSIVE",
+      "remaining_blockers": [
+        "Full-denominator RCA on large-mesh RE3-TT application faults remains below target (0.8216 incumbent vs 95% provisional target) and requires a genuinely fresh unexposed external large-mesh corpus."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/TITAN_RCA_AND_FORECAST_BENCHMARKS.json",
+          "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
+          "docs/engineering/TITAN_LIVE_PROMETHEUS_QUALIFICATION.json"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any change to multimodal_rca.py, security_rca.py, or security_forecasting.py invalidates prior G14 metrics."
+      ]
+    },
+    {
+      "gate_id": "G15",
+      "namespace": "TITAN_G01_G15",
+      "title": "Independent Security and Reliability Assessment",
+      "original_requirement": "Complete independent human review of architecture, trust boundaries, assurance findings, authorization, deployment manifests, privacy/retention, accessibility, performance, and release provenance.",
+      "mapped_capabilities": ["P4-C13", "P7-C22", "P7-C23", "P8-C24"],
+      "implementation_references": [
+        "docs/engineering/TITAN_OMEGA_VI_FINDINGS.json",
+        "docs/engineering/TITAN_RELEASE_GATE_REGISTRY.json",
+        "docs/engineering/acceptance-packets/",
+        "docs/engineering/postgres-fields.csv"
+      ],
+      "runtime_consumers": ["Release Governance / Independent Review Board"],
+      "positive_acceptance_criteria": [
+        "Complete reproducible review packets, 12-perspective findings ledger, and automated evidence consistency gates exist at exact candidate commit.",
+        "Independent human security, privacy, reliability, and accessibility reviewers issue signed written assessments."
+      ],
+      "negative_acceptance_criteria": [
+        "Agent self-review or green CI workflows must NEVER substitute for independent human certification."
+      ],
+      "evidence_requirements": [
+        "Signed independent human security, privacy, reliability, and accessibility review reports referencing exact commit SHA"
+      ],
+      "dependencies": ["G01", "G02", "G03", "G04", "G05", "G06", "G07", "G08", "G09", "G10", "G11", "G12", "G13", "G14", "G1", "G2", "G3", "G4", "G5", "G6"],
+      "responsible_owner": "Independent Security, Privacy, Reliability & Accessibility Reviewers",
+      "verification_environment": "External independent review board",
+      "independent_reviewer_requirements": "Distinct qualified human reviewers independent of implementation authors",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": [
+        "Independent human security pen-test, privacy/backup-purge audit, reliability sign-off, and P2-08 human screen-reader verification have not been executed externally."
+      ],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/TITAN_OMEGA_VI_FINDINGS.json",
+          "docs/engineering/G1_G6_CLOSURE_AND_HANDOFF.md",
+          "docs/engineering/acceptance-packets/G6_CROSS_CUTTING_PACKET.md"
+        ]
+      },
+      "attestation_invalidation_rules": [
+        "Any post-review change to code, migrations, policies, or build workflows invalidates prior independent sign-off."
+      ]
+    }
+  ],
+  "enterprise_gates_g1_g6": [
+    {
+      "gate_id": "G1",
+      "namespace": "ENTERPRISE_G1_G6",
+      "title": "Identity-provider integration and governance",
+      "original_requirement": "Real OIDC IdP with distinct API/security-event audiences, pinned HTTPS issuer/JWKS, RS256 tokens, browser PKCE S256 callback, signed revocation webhook delivery across replicas, key rotation, and independent security review.",
+      "mapped_capabilities": ["P1-C02", "P4-C13"],
+      "implementation_references": ["backend/auth.py", "backend/security/revocation.py", "backend/oidc_preflight.py"],
+      "runtime_consumers": ["FastAPI auth middleware", "POST /v1/security/idp-events"],
+      "positive_acceptance_criteria": ["Real enterprise IdP issuance, browser PKCE callback, JWKS rotation, multi-replica revocation, and non-self-approval verified with audit logs."],
+      "negative_acceptance_criteria": ["Forged issuer/tenant, expired/replayed tokens, invalid JWKS URLs, and self-approval fail closed."],
+      "evidence_requirements": ["docs/engineering/acceptance-packets/G1_IDP_ACCEPTANCE_PACKET.md signed by Identity Admin + Security Reviewer"],
+      "dependencies": [],
+      "responsible_owner": "Identity Admin + Independent Security Reviewer",
+      "verification_environment": "Enterprise staging IdP + multi-replica API",
+      "independent_reviewer_requirements": "Identity Admin + Independent Security Reviewer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": ["Live external enterprise IdP registration, real browser PKCE callback, live signed revocation delivery, and external pen-test."],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/acceptance-packets/G1_IDP_ACCEPTANCE_PACKET.md",
+          "docs/engineering/g1_standalone_idp_evidence.json"
+        ]
+      },
+      "attestation_invalidation_rules": ["Any change to backend/auth.py, revocation.py, or IdP configuration invalidates G1."]
+    },
+    {
+      "gate_id": "G2",
+      "namespace": "ENTERPRISE_G1_G6",
+      "title": "External target adapter qualification",
+      "original_requirement": "Authorized real provider adapter with atomic monotonic fencing, CAS version check, bounded idempotency retention, 14 injected failure scenarios, independent postcondition oracle, and 3 distinct Ed25519 signers.",
+      "mapped_capabilities": ["P5-C16", "P5-C17", "P5-C18", "P6-C19", "P6-C20"],
+      "implementation_references": ["backend/adapters/qualification.py", "backend/adapters/conformance.py", "backend/effects/gateway.py"],
+      "runtime_consumers": ["EffectGateway", "ReconcilerWorker"],
+      "positive_acceptance_criteria": ["Real provider sandbox passes all 14 failure scenarios with raw trace digests verified by 3 distinct external Ed25519 signers."],
+      "negative_acceptance_criteria": ["Simulator passes or synthetic signatures never enable external mutation adapters."],
+      "evidence_requirements": ["docs/engineering/acceptance-packets/G2_ADAPTER_ACCEPTANCE_PACKET.md signed by Provider Witness, Security Reviewer, and Release Owner"],
+      "dependencies": ["G1"],
+      "responsible_owner": "Provider Witness + Security Reviewer + Release Owner",
+      "verification_environment": "Authorized external provider disposable sandbox",
+      "independent_reviewer_requirements": "3 distinct external Ed25519 signers",
+      "engineering_status": "IMPLEMENTED",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": ["Authorized external provider sandbox, real provider fencing proof, and 3-party external signatures."],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": ["docs/engineering/acceptance-packets/G2_ADAPTER_ACCEPTANCE_PACKET.md"]
+      },
+      "attestation_invalidation_rules": ["Any change to adapter code, provider API version, or effect gateway invalidates G2."]
+    },
+    {
+      "gate_id": "G3",
+      "namespace": "ENTERPRISE_G1_G6",
+      "title": "Multi-host recovery, restore and operational reliability",
+      "original_requirement": "Native PostgreSQL 16 + persistent PostgreSQL-backed Temporal across >=2 independent physical/virtual hosts, mid-flight kill drills, isolated restore verification of revocations/receipts/histories, and preregistered load.",
+      "mapped_capabilities": ["P8-C24", "P4-C13"],
+      "implementation_references": [
+        "scripts/run_titan_temporal_recovery.py",
+        "scripts/g3_fault_and_load_qualification.py",
+        "scripts/pg_restore_smoke.py",
+        "backend/workers/recovery_audit.py"
+      ],
+      "runtime_consumers": ["opsblaze-dispatcher.service", "opsblaze-incident-worker.service", "PG16", "Temporal"],
+      "positive_acceptance_criteria": ["Multi-host kill/failover drills achieve 0 duplicate effects, isolated PG+Temporal restore verifies RPO/RTO and security invariants."],
+      "negative_acceptance_criteria": ["Two processes or self-reported host IDs on one host/runner do not establish multi-host HA."],
+      "evidence_requirements": ["docs/engineering/acceptance-packets/G3_MULTIHOST_RESTORE_PACKET.md signed by Platform Owner + Reliability Reviewer"],
+      "dependencies": ["G1"],
+      "responsible_owner": "Platform Owner + Independent Reliability Reviewer",
+      "verification_environment": ">=2 independent physical/virtual native Linux hosts",
+      "independent_reviewer_requirements": "Platform Owner + Independent Reliability Reviewer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": ["Provisioning >=2 independent physical/virtual hosts with PostgreSQL-backed Temporal persistence and executing multi-host kill/restore drills."],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/TITAN_TEMPORAL_RECOVERY.json",
+          "docs/engineering/TITAN_SUSTAINED_PERFORMANCE.json",
+          "docs/engineering/g3_fault_and_load_evidence.json",
+          "docs/engineering/acceptance-packets/G3_MULTIHOST_RESTORE_PACKET.md"
+        ]
+      },
+      "attestation_invalidation_rules": ["Any migration, Temporal workflow, systemd unit, or topology change invalidates G3."]
+    },
+    {
+      "gate_id": "G4",
+      "namespace": "ENTERPRISE_G1_G6",
+      "title": "Protected independent held-out E5 evaluation",
+      "original_requirement": "Non-author evaluation owner controlling sealed oracle & preregistered equal-budget blinded trials measuring primary verified_recovery_per_total_cost, safety bounds, and negative controls.",
+      "mapped_capabilities": ["P3-C07", "P3-C08", "P3-C09", "P3-C10", "P7-C21"],
+      "implementation_references": [
+        "backend/evaluation/preregistration.py",
+        "backend/evaluation/heldout.py",
+        "backend/evaluation/recovery_cost.py"
+      ],
+      "runtime_consumers": ["Offline E5 verifier", "EvaluationGate"],
+      "positive_acceptance_criteria": ["Non-author preregistered E5 campaign shows statistically significant verified_recovery_per_total_cost improvement with zero safety regressions."],
+      "negative_acceptance_criteria": ["Overlapping uncertainty intervals are INCONCLUSIVE; author-held or repeatedly consulted datasets cannot pass G4."],
+      "evidence_requirements": ["docs/engineering/acceptance-packets/G4_E407_EVALUATION_PACKET.md signed by Independent Evaluation Owner"],
+      "dependencies": ["G1", "G2"],
+      "responsible_owner": "Independent Evaluation Owner (non-author)",
+      "verification_environment": "Externally controlled sealed evaluation environment",
+      "independent_reviewer_requirements": "Non-author Evaluation Owner + Independent Reviewer",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": ["Non-author sealed held-out oracle, external signing key custody, and blinded real-cost E5 execution."],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/acceptance-packets/G4_E407_EVALUATION_PACKET.md",
+          "docs/engineering/g4_internal_intelligence_evidence.json"
+        ]
+      },
+      "attestation_invalidation_rules": ["Any candidate model, prompt, policy, or tool-manifest change invalidates G4."]
+    },
+    {
+      "gate_id": "G5",
+      "namespace": "ENTERPRISE_G1_G6",
+      "title": "Signed human-controlled E6 release",
+      "original_requirement": "Three distinct external human Ed25519 signatures (Evaluation Owner, Security Reviewer, Release Owner) binding immutable policy/E5/tool digests and exact git SHA; shadow -> canary -> active governance with fail-closed rollback.",
+      "mapped_capabilities": ["P4-C14", "P7-C21", "P7-C23"],
+      "implementation_references": [
+        "backend/policy/",
+        "backend/evaluation/security_model.py",
+        "backend/routers/rollouts.py"
+      ],
+      "runtime_consumers": ["POST /v1/rollouts/{id}/approve", "PolicyRollout controller"],
+      "positive_acceptance_criteria": ["Valid G1-G4/G6 prerequisites plus 3 distinct human external signatures verifying source-derived E5 report digest and rollback readiness."],
+      "negative_acceptance_criteria": ["Agent-generated signatures, surrogate reviewers, or unreconciled UNKNOWN effects abort promotion."],
+      "evidence_requirements": ["docs/engineering/acceptance-packets/G5_E6_RELEASE_PACKET.md with 3 distinct external human signatures"],
+      "dependencies": ["G1", "G2", "G3", "G4", "G6"],
+      "responsible_owner": "Evaluation Owner + Security Reviewer + Release Owner",
+      "verification_environment": "Protected release governance environment with external key custody",
+      "independent_reviewer_requirements": "3 distinct human authorities",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": ["Prerequisite G1-G4/G6 completion and 3 distinct external human signatures with hardware/protected key custody."],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/acceptance-packets/G5_E6_RELEASE_PACKET.md",
+          "docs/engineering/g5_release_governance_evidence.json"
+        ]
+      },
+      "attestation_invalidation_rules": ["Any commit SHA, policy digest, E5 report digest, or tool-manifest change invalidates G5."]
+    },
+    {
+      "gate_id": "G6",
+      "namespace": "ENTERPRISE_G1_G6",
+      "title": "Cross-cutting production release",
+      "original_requirement": "Independent penetration testing, privacy/retention & cold-backup purge verification, WCAG 2.2 + human screen-reader audit (P2-08), multi-replica SSE/load validation, and supply-chain governance.",
+      "mapped_capabilities": ["P1-C03", "P2-C06", "P7-C22", "P7-C23", "P8-C24"],
+      "implementation_references": [
+        "frontend/tests/packaged-accessibility.mjs",
+        "frontend/tests/p208-approval-a11y.mjs",
+        "docs/engineering/postgres-fields.csv",
+        "backend/security_storage.py"
+      ],
+      "runtime_consumers": ["Packaged React Console", "Multi-replica API SSE", "Retention & Archival workers"],
+      "positive_acceptance_criteria": ["Independent pen-test, privacy/backup-purge audit, P2-08 human Narrator/NVDA verification, and multi-replica production load report signed off."],
+      "negative_acceptance_criteria": ["Automated axe-core checks do not replace human assistive-technology verification (P2-08 MANUAL PENDING)."],
+      "evidence_requirements": [
+        "docs/engineering/acceptance-packets/G6_CROSS_CUTTING_PACKET.md",
+        "docs/engineering/acceptance-packets/P2_08_SCREEN_READER_PACKET.md"
+      ],
+      "dependencies": ["G1", "G3"],
+      "responsible_owner": "External Pen-Test Team + Privacy Officer + Accessibility Reviewer",
+      "verification_environment": "Production-equivalent staging + human assistive-tech workstation",
+      "independent_reviewer_requirements": "Independent pen-tester, privacy officer, and human assistive-tech evaluator",
+      "engineering_status": "VERIFIED_LOCAL",
+      "disposition": "EXTERNALLY_BLOCKED",
+      "remaining_blockers": ["External penetration test, independent privacy/cold-backup purge audit, P2-08 human screen-reader check, and multi-host production load."],
+      "evidence_commit_and_artifacts": {
+        "commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+        "artifacts": [
+          "docs/engineering/acceptance-packets/G6_CROSS_CUTTING_PACKET.md",
+          "docs/engineering/acceptance-packets/P2_08_SCREEN_READER_PACKET.md",
+          "docs/engineering/TITAN_STORAGE_LIFECYCLE.json",
+          "docs/engineering/g6_multireplica_sse_purge_evidence.json"
+        ]
+      },
+      "attestation_invalidation_rules": ["Any UI layout/accessibility change, schema/retention change, or dependency change invalidates G6."]
+    }
+  ]
+}

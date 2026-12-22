@@ -1,6 +1,6 @@
 {
-  "schema_version": "titan-omega-blocker-ledger/v5",
-  "base_verified_commit": "98e748f9e89120527d449290b260b861924dca87",
+  "schema_version": "titan-omega-blocker-ledger/v6",
+  "base_verified_commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
   "live_airflow_verified_commit": "cf40c7234d465103e541d49d7a3b53d009ad8b2e",
   "live_airflow_ci_run_id": 51006792029,
   "live_airflow_101_of_101_reference_run_id": 51006792029,
@@ -10,8 +10,12 @@
   "promotion_eligible": false,
   "effect_authorized": false,
   "evidence_artifacts": {
+    "omega_vi_findings": "docs/engineering/TITAN_OMEGA_VI_FINDINGS.json",
+    "release_gate_registry": "docs/engineering/TITAN_RELEASE_GATE_REGISTRY.json",
+    "g01_g15_evidence_matrix": "docs/engineering/TITAN_G01_G15_EVIDENCE_MATRIX.md",
+    "g1_g6_acceptance_matrix": "docs/engineering/TITAN_G1_G6_ACCEPTANCE_MATRIX.md",
     "threat_to_control_matrix": "docs/engineering/TITAN_OMEGA_IV_THREAT_TO_CONTROL_MATRIX.json",
-    "plugin_execution_ledger": "docs/engineering/TITAN_OMEGA_V_PLUGIN_LEDGER.json",
+    "plugin_execution_ledger": "docs/engineering/TITAN_OMEGA_VI_PLUGIN_LEDGER.json",
     "temporal_recovery_rehearsal": "docs/engineering/TITAN_TEMPORAL_RECOVERY.json",
     "live_airflow_qualification_json": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.json",
     "live_airflow_qualification_md": "docs/engineering/TITAN_LIVE_AIRFLOW_QUALIFICATION.md",

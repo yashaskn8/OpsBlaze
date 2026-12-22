@@ -347,7 +347,12 @@ def _eval_nab_forecasting() -> dict[str, Any]:
 
 def main() -> None:
     report: dict[str, Any] = {
-        "schema_version": "titan-rca-forecast-benchmarks/v2",
+        "schema_version": "titan-rca-forecast-benchmarks/v3",
+        "evaluation_contamination_disclosure": {
+            "rcaeval_heldout_status": "REPEATEDLY_CONSULTED_HISTORICAL_EVAL_NOT_FRESH_BLIND_HOLDOUT",
+            "explanation": "The 370-case RCAEval heldout split was previously evaluated across TITAN OMEGA I-V and must NOT be represented as a fresh blind holdout. Metrics-only (0.8216) remains the retained full-denominator incumbent until a genuinely unexposed external large-mesh corpus is evaluated under independent custody.",
+            "unexposed_cross_mesh_status": "SYNTHETIC_UNEXPOSED_BENCHMARK_NOT_PRODUCTION_EVIDENCE",
+        },
         "historical_published_baselines": {
             "online_boutique_re1": "116/125 top-1",
             "sock_shop_re1": "118/125 top-1",

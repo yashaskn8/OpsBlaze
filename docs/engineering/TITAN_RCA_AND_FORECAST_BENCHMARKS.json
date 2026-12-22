@@ -1,5 +1,10 @@
 {
-  "schema_version": "titan-rca-forecast-benchmarks/v2",
+  "schema_version": "titan-rca-forecast-benchmarks/v3",
+  "evaluation_contamination_disclosure": {
+    "rcaeval_heldout_status": "REPEATEDLY_CONSULTED_HISTORICAL_EVAL_NOT_FRESH_BLIND_HOLDOUT",
+    "explanation": "The 370-case RCAEval heldout split was previously evaluated across TITAN OMEGA I-V and must NOT be represented as a fresh blind holdout. Metrics-only (0.8216) remains the retained full-denominator incumbent until a genuinely unexposed external large-mesh corpus is evaluated under independent custody.",
+    "unexposed_cross_mesh_status": "SYNTHETIC_UNEXPOSED_BENCHMARK_NOT_PRODUCTION_EVIDENCE"
+  },
   "historical_published_baselines": {
     "online_boutique_re1": "116/125 top-1",
     "sock_shop_re1": "118/125 top-1",
@@ -120,7 +125,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 16.7
+        "elapsed_s": 16.28
       },
       "multimodal_topology_rca": {
         "split": "dev",
@@ -234,7 +239,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 14.54
+        "elapsed_s": 14.44
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "dev",
@@ -348,7 +353,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 10.06
+        "elapsed_s": 10.45
       }
     },
     "val": {
@@ -452,7 +457,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 9.21
+        "elapsed_s": 9.32
       },
       "multimodal_topology_rca": {
         "split": "val",
@@ -554,7 +559,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 8.32
+        "elapsed_s": 8.81
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "val",
@@ -656,7 +661,7 @@
             "mrr": 0.8722
           }
         },
-        "elapsed_s": 5.56
+        "elapsed_s": 5.59
       }
     },
     "heldout": {
@@ -772,7 +777,7 @@
             "mrr": 0.9667
           }
         },
-        "elapsed_s": 70.49
+        "elapsed_s": 68.07
       },
       "multimodal_topology_rca": {
         "split": "heldout",
@@ -886,7 +891,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 66.1
+        "elapsed_s": 63.94
       },
       "incomplete_telemetry_30pct_missing": {
         "split": "heldout",
@@ -1000,7 +1005,7 @@
             "mrr": 1.0
           }
         },
-        "elapsed_s": 48.28
+        "elapsed_s": 44.2
       }
     }
   },
@@ -1173,18 +1178,18 @@
     },
     "advanced_beat_persistence_count": 23,
     "mean_h1_mae_improvement_vs_persistence": 0.0664,
-    "mean_empirical_coverage_90": 0.9203,
+    "mean_empirical_coverage_90": 0.9174,
     "mean_h1_width_ratio_vs_persistence": 0.9459,
-    "mean_h1_winkler_improvement_vs_persistence": 0.0491,
+    "mean_h1_winkler_improvement_vs_persistence": 0.046,
     "wilcoxon_mae_improvement_p_value": 1.192e-07,
     "statistically_significant_alpha_001": true,
     "by_horizon": {
       "300s": {
         "streams": 58,
-        "mean_empirical_coverage_90": 0.9203,
-        "persistence_mean_coverage_90": 0.921,
+        "mean_empirical_coverage_90": 0.9174,
+        "persistence_mean_coverage_90": 0.9188,
         "mean_width_ratio_vs_persistence": 0.9459,
-        "mean_winkler_improvement_vs_persistence": 0.0491,
+        "mean_winkler_improvement_vs_persistence": 0.046,
         "mean_mae_improvement_vs_persistence": 0.0664,
         "wilcoxon_mae_improvement_p_value": 1.192e-07,
         "statistically_significant_alpha_001": true
@@ -1192,19 +1197,19 @@
       "900s": {
         "streams": 58,
         "mean_empirical_coverage_90": 0.9205,
-        "persistence_mean_coverage_90": 0.9205,
-        "mean_width_ratio_vs_persistence": 0.9486,
-        "mean_winkler_improvement_vs_persistence": 0.0433,
+        "persistence_mean_coverage_90": 0.9213,
+        "mean_width_ratio_vs_persistence": 0.9485,
+        "mean_winkler_improvement_vs_persistence": 0.0397,
         "mean_mae_improvement_vs_persistence": 0.0588,
         "wilcoxon_mae_improvement_p_value": 0.0078125,
         "statistically_significant_alpha_001": true
       },
       "1800s": {
         "streams": 58,
-        "mean_empirical_coverage_90": 0.9216,
-        "persistence_mean_coverage_90": 0.9224,
+        "mean_empirical_coverage_90": 0.9224,
+        "persistence_mean_coverage_90": 0.9232,
         "mean_width_ratio_vs_persistence": 0.9442,
-        "mean_winkler_improvement_vs_persistence": 0.0483,
+        "mean_winkler_improvement_vs_persistence": 0.0471,
         "mean_mae_improvement_vs_persistence": 0.0489,
         "wilcoxon_mae_improvement_p_value": 0.00390625,
         "statistically_significant_alpha_001": true

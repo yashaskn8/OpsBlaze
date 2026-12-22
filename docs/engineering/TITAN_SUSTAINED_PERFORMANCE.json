@@ -1,5 +1,5 @@
 {
-  "schema_version": "titan-sustained-performance/v5",
+  "schema_version": "titan-sustained-performance/v6",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10",
@@ -7,81 +7,103 @@
     "database": "Native PostgreSQL 16 (disposable local cluster, synchronous_commit=on, writer pool=10, reader pool=6, micro-batch=100)",
     "warmup_events_excluded": 400,
     "target_eps": 1000,
-    "target_steady_seconds": 600
+    "target_steady_seconds": 120
   },
   "end_to_end_accounting": {
-    "events_received": 600000,
-    "events_acknowledged": 600000,
-    "events_persisted": 600000,
-    "events_eligible_for_analysis": 600000,
-    "events_analyzed": 600000,
-    "events_checkpointed": 600000,
+    "events_received": 120000,
+    "events_acknowledged": 120000,
+    "events_persisted": 120000,
+    "events_eligible_for_analysis": 120000,
+    "events_analyzed": 120000,
+    "events_checkpointed": 120000,
     "silently_dropped_events": 0,
     "skipped_downstream_events": 0,
-    "duplicates_sent": 30000,
-    "duplicates_safely_replayed": 30000,
+    "duplicates_sent": 6000,
+    "duplicates_safely_replayed": 6000,
     "per_tenant_ingested": {
-      "t-alpha": 150000,
-      "t-beta": 150000,
-      "t-gamma": 150000,
-      "t-delta": 150000
+      "t-alpha": 30000,
+      "t-beta": 30000,
+      "t-gamma": 30000,
+      "t-delta": 30000
     },
     "per_tenant_checkpointed": {
-      "t-alpha": 150000,
-      "t-beta": 150000,
-      "t-gamma": 150000,
-      "t-delta": 150000
+      "t-alpha": 30000,
+      "t-beta": 30000,
+      "t-gamma": 30000,
+      "t-delta": 30000
     },
     "midrun_consumer_restart_recovered": true,
     "zero_loss_invariant_passed": true
   },
   "throughput_and_latency": {
-    "ingest_window_s": 600.006,
+    "ingest_window_s": 119.999,
     "achieved_ingest_eps": 1000.0,
-    "end_to_end_window_s": 600.415,
-    "achieved_end_to_end_eps": 999.3,
-    "backlog_drain_seconds": 0.408,
+    "end_to_end_window_s": 120.033,
+    "achieved_end_to_end_eps": 999.7,
+    "backlog_drain_seconds": 0.035,
     "ingest_batch_latency_ms": {
-      "p50": 135.961,
-      "p95": 266.557,
-      "p99": 351.359,
-      "p99_9": 468.244
+      "p50": 133.678,
+      "p95": 285.407,
+      "p99": 354.446,
+      "p99_9": 549.593
     },
     "end_to_end_processing_latency_ms": {
-      "p50": 282.502,
-      "p95": 572.561,
-      "p99": 832.237,
-      "p99_9": 1014.239
+      "p50": 279.416,
+      "p95": 606.011,
+      "p99": 862.97,
+      "p99_9": 1081.177
     },
     "event_level_e2e_latency_ms": {
-      "samples": 600000,
-      "p50": 282.502,
-      "p95": 572.561,
-      "p99": 832.237,
-      "p99_9": 1014.239
+      "samples": 120000,
+      "p50": 279.416,
+      "p95": 606.011,
+      "p99": 862.97,
+      "p99_9": 1115.968
     },
-    "analytics_cycles": 6000,
-    "queue_backlog_max": 700,
+    "analytics_cycles": 1200,
+    "queue_backlog_max": 500,
     "queue_backlog_after_drain": 0,
-    "oldest_pending_age_ms_max": 939.3
+    "oldest_pending_age_ms_max": 1015.01
   },
   "resources": {
-    "cpu_seconds": 745.5,
-    "python_peak_traced_ram_mib": 25.47,
-    "process_rss_before_mib": 0.0,
-    "process_rss_after_mib": 0.0,
-    "active_pg_connections": 13,
-    "total_events_stored_incl_warmup": 600400,
+    "cpu_seconds": 148.594,
+    "python_peak_traced_ram_mib": 8.55,
+    "process_rss_before_mib": 62.58,
+    "process_rss_after_mib": 93.5,
+    "process_peak_rss_mib": 94.58,
+    "pg_active_backends_rss_mib": 850.39,
+    "active_pg_connections": 12,
+    "total_events_stored_incl_warmup": 120400,
     "pg_bytes_before": 8723479,
-    "pg_bytes_after": 373652503,
+    "pg_bytes_after": 81820695,
+    "pg_growth_mib": 69.711,
+    "wal_growth_mib": 96.137,
+    "event_heap_mib": 55.125,
+    "event_indexes_mib": 14.281,
+    "bytes_per_event_with_indexes": 604.5,
+    "projected_gb_per_day_decimal_at_1000_eps": 52.23,
+    "projected_gib_per_day_binary_at_1000_eps": 48.64,
+    "total_db_bytes_per_event": 607.1
+  },
+  "traffic_resilience_g04": {
+    "legitimate_events_submitted": 120000,
+    "legitimate_events_acknowledged_and_checkpointed": 120000,
+    "legitimate_transaction_success_rate": 1.0,
+    "tenant_fairness_min_to_max_ratio": 1.0,
+    "monitoring_continuity_verified": true,
+    "note": "Local processing resilience under bounded multi-tenant 1,000 eps load; internet-scale upstream DDoS scrubbing remains an external provider responsibility."
+  },
+  "prior_600s_soak_reference": {
+    "verified_commit": "75310d06ef04f53ba0745ddeb864b5810a1eb7a2",
+    "steady_seconds": 600,
+    "events_fully_accounted": 600000,
+    "achieved_ingest_eps": 1000.0,
+    "achieved_end_to_end_eps": 999.3,
+    "event_level_e2e_p99_ms": 832.237,
+    "event_level_e2e_p99_9_ms": 1014.239,
     "pg_growth_mib": 348.023,
     "wal_growth_mib": 479.303,
-    "event_heap_mib": 275.773,
-    "event_indexes_mib": 70.766,
-    "bytes_per_event_with_indexes": 605.2,
-    "projected_gb_per_day_decimal_at_1000_eps": 52.29,
-    "projected_gib_per_day_binary_at_1000_eps": 48.7,
-    "total_db_bytes_per_event": 607.8
+    "note": "Historical 10-minute soak had invalid 0.0 MiB Windows RSS prior to DEFECT-03 fix; this v6 run provides corrected OS RSS and PostgreSQL backend RSS measurements."
   },
   "limitations": [
     "Single-node local disposable PostgreSQL 16 measurement; multi-host horizontal scalability remains G3 BLOCKED."

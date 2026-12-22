@@ -1,11 +1,35 @@
 {
-  "schema_version": "titan-security-intelligence-qualification/v1",
-  "strict_evidence_separation": "Operational Apache Airflow and Prometheus results are NOT included in cybersecurity accuracy metrics.",
+  "schema_version": "titan-security-intelligence-qualification/v2",
+  "strict_evidence_separation": "Operational Apache Airflow and Prometheus results are NOT included in cybersecurity accuracy metrics. The 120-case synthetic defensive suite is regression evidence, NOT production detection certification.",
   "recorded_public_benchmarks_reference": {
-    "loghub_bgl_macro_f1": null,
-    "nab_real_macro_f1": null
+    "source_artifact": "docs/engineering/TITAN_SECURITY_BENCHMARKS.json",
+    "loghub_bgl_macro_f1": 0.8705,
+    "nab_real_macro_f1": 0.9741,
+    "loghub_bgl": {
+      "dataset": "LogHub BGL (BlueGene/L Supercomputer Logs)",
+      "dataset_sha256": "393dd70fdc4f5ebe18410fd04a47aa3125354b98eab6e10fc11897171861adce",
+      "selected_model": "gradient_boosting",
+      "test_macro_f1": 0.8705,
+      "test_binary_f1": 0.7688,
+      "test_pr_auc": 0.9205,
+      "test_fpr": 0.0096,
+      "test_ece": 0.037956,
+      "data_age_and_limitations": "2005 HPC hardware/OS logs; does NOT represent 2026 cloud-native threats; evaluates chronological log-window anomaly transfer only."
+    },
+    "numenta_nab": {
+      "dataset": "Numenta Anomaly Benchmark (NAB)",
+      "dataset_sha256": "9716f6d807813bef4d7b6c4162692dd310d43e74ddb96991ea25618bf9e70f33",
+      "selected_model": "gradient_boosting",
+      "test_macro_f1": 0.9741,
+      "test_binary_f1": 0.9688,
+      "test_pr_auc": 0.9854,
+      "test_fpr": 0.0104,
+      "test_ece": 0.046307,
+      "data_age_and_limitations": "2014-2016 CloudWatch/traffic/tweet/ad-exchange streams; measures real seasonal/drift time-series anomaly transfer across unseen domains."
+    }
   },
   "modern_2026_defensive_suite_120_cases": {
+    "evidence_tier": "synthetic_regression_suite_not_production_accuracy",
     "provenance": "frozen_synthetic_multi_source_defensive_ioa_suite_v1",
     "total_cases": 120,
     "tp": 75,
@@ -13,9 +37,27 @@
     "tn": 45,
     "fn": 0,
     "precision": 1.0,
+    "precision_wilson_ci95": [
+      0.9513,
+      1.0
+    ],
     "recall": 1.0,
+    "recall_wilson_ci95": [
+      0.9513,
+      1.0
+    ],
+    "binary_f1": 1.0,
     "f1": 1.0,
+    "macro_f1": 1.0,
+    "per_class_f1": {
+      "security_alert": 1.0,
+      "benign_or_non_security": 1.0
+    },
     "false_positive_rate": 0.0,
+    "false_positive_rate_wilson_ci95": [
+      0.0,
+      0.0787
+    ],
     "operational_failure_false_cyberattack_count": 0,
     "unsupported_confirmed_compromises": 0,
     "asi01_injection_quarantine_rate": 1.0,
@@ -31,19 +73,30 @@
       "short_swarm_ddos_and_dns_amp": 1.0
     }
   },
+  "g03_statistical_power_analysis": {
+    "target_false_positive_rate_upper_bound": 0.001,
+    "confidence_level": 0.95,
+    "minimum_independent_negative_observations_for_zero_fp": 2995,
+    "current_live_normal_scenarios": 53,
+    "current_live_zero_fp_wilson_ci95": [
+      0.0,
+      0.0676
+    ],
+    "note": "With 0/53 live normal false alarms (44 Airflow + 9 Prometheus), the 95% Wilson upper bound is 6.72%; proving <=0.1% FPR requires >=2,995 genuinely independent negative asset-windows under production telemetry."
+  },
   "fresh_unexposed_forecast_streams": {
     "streams_evaluated": 10,
-    "mean_h1_coverage_90": 0.9167,
+    "mean_h1_coverage_90": 0.9208,
     "min_h1_coverage_90": 0.875,
     "worst_fresh_stream": {
       "stream": "fresh_stream_03",
       "selected_method": "seasonal_trend",
       "h1_coverage_90": 0.875,
-      "h1_width_ratio": 0.7337,
-      "h1_winkler_imp": 0.083
+      "h1_width_ratio": 0.7083,
+      "h1_winkler_imp": 0.0948
     },
-    "mean_h1_width_ratio_vs_persistence": 0.8034,
-    "mean_h1_winkler_improvement": 0.1791
+    "mean_h1_width_ratio_vs_persistence": 0.7822,
+    "mean_h1_winkler_improvement": 0.2007
   },
   "effect_authorized": false,
   "promotion_eligible": false

@@ -17,7 +17,7 @@ Truthful accounting of software qualification vs independent acceptance blockers
 ## 2. Verification & Consistency Runbook
 
 Run from repository root (`OpsBlaze/`):
-- `.venv\Scripts\python.exe scripts/check_migrations.py` (`62` migrations; head `0062_route_risk_band_width`)
+- `.venv\Scripts\python.exe scripts/check_migrations.py` (`64` migrations; head `0064_durable_agentic_defense`)
 - `.venv\Scripts\python.exe scripts/check_secrets.py` (`0` findings)
 - `.venv\Scripts\python.exe scripts/check_qualification_evidence.py` (`0` contradictions)
 - `.venv\Scripts\ruff.exe check --select F,W,B023,ISC004 backend tests scripts migrations`
