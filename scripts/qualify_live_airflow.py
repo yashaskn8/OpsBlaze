@@ -211,7 +211,7 @@ def _adjudicate_scenario(
     confirmed_sec = int(cats.get("confirmed_security_incident", 0))
     op_fails = int(cats.get("operational_failure", 0))
     reports = analysis.get("reports") or []
-    ranked_assets = [r["asset"] for r in ((analysis.get("rca") or {}).get("ranked") or [])]
+    ranked_assets = [r["service"] for r in ((analysis.get("rca") or {}).get("ranked") or [])]
     if not ranked_assets:
         ranked_assets = [r["asset"] for r in reports if r.get("category") == "operational_failure"]
 
@@ -461,7 +461,7 @@ async def run_qualification() -> dict[str, Any]:
                 _stop_scheduler()
                 await asyncio.sleep(5.0)
 
-            cycle = await collect_and_ingest_cycle(skip_pg=skip_pg, skip_logs=skip_logs, consumer=f"cons-{sid}")
+            cycle = await collect_and_ingest_cycle(skip_pg=skip_pg, skip_logs=skip_logs, consumer="af-live-stream")
             det_ms = round((time.perf_counter() - t_det0) * 1000.0, 2)
 
             # Restart scheduler cleanly after S06 and S13
