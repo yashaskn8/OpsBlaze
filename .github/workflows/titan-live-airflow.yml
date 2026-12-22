@@ -141,7 +141,8 @@ jobs:
           export OPSBLAZE_PG_DB="opsblaze"
           export PG_CTL_BIN="${PG_BIN}/pg_ctl"
           export AIRFLOW_SCHEDULER_PID_FILE="${AIRFLOW_HOME}/scheduler.pid"
-          export AIRFLOW_BIN="$(pwd)/.airflow-venv/bin/airflow"
+          AIRFLOW_BIN="${PWD}/.airflow-venv/bin/airflow"
+          export AIRFLOW_BIN
 
           .opsblaze-venv/bin/python scripts/qualify_live_airflow.py
 

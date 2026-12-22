@@ -403,9 +403,11 @@ def collect_log_file_observations(
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
     events: list[SecurityEventV2] = []
     counts = {"errors": 0, "retries": 0, "config_changes": 0, "lines_scanned": 0}
+    polled_any = False
     for asset, path in log_files.items():
         if not path.is_file():
             continue
+        polled_any = True
         key = str(path.resolve())
         size = path.stat().st_size
         offset = state.log_offsets.get(key, 0)
@@ -450,7 +452,7 @@ def collect_log_file_observations(
                         action="config_change", outcome="success",
                         change_id=_stable_id("chg", key, offset, idx),
                     ))
-    if events:
+    if polled_any:
         state.last_success_by_source[source] = ts.isoformat()
     return events, counts
 
@@ -479,7 +481,7 @@ def collect_host_and_network_observations(
         m_events.append(SecurityEventV2(
             version=2, tenant=tenant, source=metric_source, event_id=m_id,
             asset="airflow-scheduler", kind="metric", observed=ts,
-            action="saturation" if proc["cpu_ratio"] > 0.85 or proc["memory_ratio"] > 0.85 else "recovery",
+            action="saturation" if proc["cpu_ratio"] >= 0.95 or proc["memory_ratio"] >= 0.90 else "recovery",
             outcome="success",
             cpu_ratio=proc["cpu_ratio"],
             memory_ratio=proc["memory_ratio"],
@@ -497,6 +499,7 @@ def collect_host_and_network_observations(
             bytes_sent=0,
             protocol="tcp",
         ))
+    state.last_success_by_source[net_source] = ts.isoformat()
     return m_events, n_events, {"proc": proc, "tcp": tcp}
 
 
