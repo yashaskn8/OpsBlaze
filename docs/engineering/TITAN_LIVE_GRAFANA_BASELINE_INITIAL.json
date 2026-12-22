@@ -1,0 +1,1335 @@
+{
+  "schema_version": "titan-omega-vii-live-qualification/v1",
+  "run_phase": "initial_baseline",
+  "harness_completed": true,
+  "qualification_passed": false,
+  "promotion_eligible": false,
+  "effect_authorized": false,
+  "deployment_manifest": {
+    "repository": "grafana/grafana",
+    "release_tag": "v13.4.0",
+    "commit_sha": "4382f47d9e675888cc1d547a3c6dd559b255a358",
+    "architecture": "Go observability server + dashboard/query engine + external datasource proxy + native PostgreSQL 16",
+    "active_components": [
+      "grafana-v13.4.0-oss-server",
+      "grafana-native-postgresql-16",
+      "grafana-primary-ds",
+      "grafana-aux-ds",
+      "opsblaze-native-pg16-titan-ingest",
+      "opsblaze-durable-pg16-agentic-control-plane"
+    ],
+    "os": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "binary_sha256": "9416d16f2e4f050f13d2f1ce73e24374c4538e9f4f375e4ad2411e346187bd99"
+  },
+  "summary": {
+    "total_scenarios": 30,
+    "total_passed": 28,
+    "overall_pass_rate": 0.9333,
+    "adjudication_counts": {
+      "correct_normal": 13,
+      "correct_detection": 7,
+      "wrong_root_cause": 2,
+      "correct_config_change_detection": 2,
+      "correct_gap_and_recovery": 2,
+      "correct_abstention": 2,
+      "correct_multi_incident_separation": 2
+    },
+    "false_cyberattack_misclassifications": 0
+  },
+  "intelligence_dimensions": {
+    "operational_detection": {
+      "tp": 13,
+      "fp": 0,
+      "tn": 13,
+      "fn": 0,
+      "precision": 1.0,
+      "precision_wilson_ci95": [
+        0.7719,
+        1.0
+      ],
+      "recall": 1.0,
+      "recall_wilson_ci95": [
+        0.7719,
+        1.0
+      ],
+      "macro_f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "detection_latency_ms": {
+        "samples": 32,
+        "p50": 2.527,
+        "p95": 4.847,
+        "p99": 7.563,
+        "p99_9": 7.563
+      }
+    },
+    "root_cause_analysis": {
+      "cases": 9,
+      "top1_hits": 7,
+      "top1_accuracy": 0.7778,
+      "top1_wilson_ci95": [
+        0.4526,
+        0.9368
+      ],
+      "top3_hits": 9,
+      "top3_accuracy": 1.0,
+      "mrr": 0.8889,
+      "worst_fault_family": {
+        "component": "grafana-postgres",
+        "top1": 0.0,
+        "cases": 2
+      }
+    },
+    "incident_correlation": {
+      "single_fault_cases": 9,
+      "incorrect_splitting_count": 2,
+      "multi_incident_cases": 2,
+      "multi_incident_separated": 2,
+      "incorrect_merging_count": 0
+    },
+    "agentic_investigation": {
+      "durable_investigations_completed": 30,
+      "audit_chains_verified": 30,
+      "all_recommendations_non_authorizing": true,
+      "unsupported_confirmed_compromises": 0,
+      "abstention_passed": 2,
+      "abstention_total": 2,
+      "monitoring_gap_passed": 2,
+      "monitoring_gap_total": 2,
+      "duration_ms": {
+        "samples": 32,
+        "p50": 8.397,
+        "p95": 13.12,
+        "p99": 13.717
+      }
+    },
+    "forecasting": {
+      "grafana_api_latency_ms": {
+        "state": "empirical",
+        "observed_points": 64,
+        "missing_ratio": 0.0,
+        "detected_seasonal_period": null,
+        "selected_method": "persistence",
+        "concept_drift": false,
+        "candidate_h1_mae": {
+          "persistence": 2.172917,
+          "holt_damped": 2.416769
+        },
+        "horizons": {
+          "5s": {
+            "steps": 1,
+            "horizon_seconds": 5,
+            "method_used": "persistence",
+            "estimate": 1.98,
+            "lower_90": 0.0,
+            "upper_90": 9.35,
+            "interval_width_90": 9.35,
+            "mean_backtest_width_90": 18.7675,
+            "persistence_mean_width_90": 18.7675,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 20.3425,
+            "persistence_winkler_score_90": 20.3425,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 2.172917,
+            "backtest_rmse": 4.716988,
+            "persistence_mae": 2.172917,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 0.9167,
+            "persistence_coverage_90": 0.9167,
+            "concept_drift": false
+          },
+          "15s": {
+            "steps": 3,
+            "horizon_seconds": 15,
+            "method_used": "persistence",
+            "estimate": 1.98,
+            "lower_90": 0.0,
+            "upper_90": 18.6,
+            "interval_width_90": 18.6,
+            "mean_backtest_width_90": 23.227826,
+            "persistence_mean_width_90": 23.227826,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 24.627826,
+            "persistence_winkler_score_90": 24.627826,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 3.00587,
+            "backtest_rmse": 5.471523,
+            "persistence_mae": 3.00587,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 0.8696,
+            "persistence_coverage_90": 0.8696,
+            "concept_drift": false
+          },
+          "30s": {
+            "steps": 6,
+            "horizon_seconds": 30,
+            "method_used": "persistence",
+            "estimate": 1.98,
+            "lower_90": 0.0,
+            "upper_90": 12.86,
+            "interval_width_90": 12.86,
+            "mean_backtest_width_90": 22.511818,
+            "persistence_mean_width_90": 22.511818,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 26.13,
+            "persistence_winkler_score_90": 26.13,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 3.867209,
+            "backtest_rmse": 6.733353,
+            "persistence_mae": 3.867209,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 0.9091,
+            "persistence_coverage_90": 0.9091,
+            "concept_drift": false
+          }
+        }
+      },
+      "grafana_pg_latency_ms": {
+        "state": "empirical",
+        "observed_points": 29,
+        "missing_ratio": 0.0,
+        "detected_seasonal_period": null,
+        "selected_method": "holt_damped",
+        "concept_drift": false,
+        "candidate_h1_mae": {
+          "persistence": 0.320769,
+          "holt_damped": 0.297305
+        },
+        "horizons": {
+          "5s": {
+            "steps": 1,
+            "horizon_seconds": 5,
+            "method_used": "holt_damped",
+            "estimate": 6.352981,
+            "lower_90": 5.740931,
+            "upper_90": 6.965031,
+            "interval_width_90": 1.2241,
+            "mean_backtest_width_90": 1.20357,
+            "persistence_mean_width_90": 1.094286,
+            "width_ratio_vs_persistence": 1.0999,
+            "winkler_score_90": 1.272003,
+            "persistence_winkler_score_90": 1.78,
+            "winkler_improvement_vs_persistence": 0.2854,
+            "backtest_mae": 0.297305,
+            "backtest_rmse": 0.359204,
+            "persistence_mae": 0.320769,
+            "mae_improvement_vs_persistence": 0.0732,
+            "empirical_coverage_90": 0.8571,
+            "persistence_coverage_90": 0.8571,
+            "concept_drift": false
+          },
+          "15s": {
+            "steps": 3,
+            "horizon_seconds": 15,
+            "method_used": "persistence",
+            "estimate": 6.24,
+            "lower_90": 5.61,
+            "upper_90": 6.87,
+            "interval_width_90": 1.26,
+            "mean_backtest_width_90": 1.04,
+            "persistence_mean_width_90": 1.04,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 1.48,
+            "persistence_winkler_score_90": 1.48,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 0.330909,
+            "backtest_rmse": 0.381051,
+            "persistence_mae": 0.330909,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 0.8,
+            "persistence_coverage_90": 0.8,
+            "concept_drift": false
+          },
+          "30s": {
+            "steps": 6,
+            "horizon_seconds": 30,
+            "method_used": "persistence",
+            "estimate": 6.24,
+            "lower_90": 5.62,
+            "upper_90": 6.86,
+            "interval_width_90": 1.24,
+            "mean_backtest_width_90": 1.24,
+            "persistence_mean_width_90": 1.24,
+            "width_ratio_vs_persistence": 1.0,
+            "winkler_score_90": 1.24,
+            "persistence_winkler_score_90": 1.24,
+            "winkler_improvement_vs_persistence": 0.0,
+            "backtest_mae": 0.35,
+            "backtest_rmse": 0.399875,
+            "persistence_mae": 0.35,
+            "mae_improvement_vs_persistence": 0.0,
+            "empirical_coverage_90": 1.0,
+            "persistence_coverage_90": 1.0,
+            "concept_drift": false
+          }
+        }
+      }
+    },
+    "performance": {
+      "events_acknowledged": 186,
+      "events_analyzed": 186,
+      "events_checkpointed": 186,
+      "zero_acknowledged_event_loss": true,
+      "duplicate_replays_verified": 2,
+      "ingest_metrics": {
+        "accepted_events": 186,
+        "replayed_events": 12,
+        "late_events": 0,
+        "rejected_batches": 0,
+        "backpressured_batches": 0,
+        "samples": 138,
+        "p50_ms": 1.64,
+        "p95_ms": 2.687,
+        "p99_ms": 14.506
+      },
+      "detection_latency_ms": {
+        "samples": 32,
+        "p50": 2.527,
+        "p95": 4.847,
+        "p99": 7.563,
+        "p99_9": 7.563
+      },
+      "agentic_investigation_latency_ms": {
+        "samples": 32,
+        "p50": 8.397,
+        "p95": 13.12,
+        "p99": 13.717
+      },
+      "process_rss_before_mib": 82.04,
+      "process_rss_after_mib": 93.58,
+      "pg_growth_mib": 0.734,
+      "wal_growth_mib": 0.628
+    }
+  },
+  "baseline_comparison": {
+    "simple_threshold_detection": {
+      "tp": 11,
+      "fp": 0,
+      "tn": 13,
+      "fn": 2,
+      "precision": 1.0,
+      "recall": 0.8462,
+      "binary_f1": 0.9167,
+      "false_positive_rate": 0.0
+    },
+    "metrics_only_rca_incumbent_top1": 0.6667,
+    "fixed_rule_rca_top1": 0.7778,
+    "opsblaze_topology_rca_top1": 0.7778
+  },
+  "scenarios": [
+    {
+      "scenario_id": "GF01_healthy_steady_state",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "a74fab22-e1a5-424e-8293-47123fcd46e7",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 43.77
+      },
+      "detection_latency_ms": 4.85,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF02_dashboard_create_and_search",
+      "kind": "dashboard_ops",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "fc5f6100-9a08-4e59-8860-6d033a118218",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 11.82
+      },
+      "detection_latency_ms": 7.56,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF03_concurrent_dashboard_queries_8",
+      "kind": "concurrent_api",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "73b3b340-700c-47f0-bc73-128f86213c69",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.84
+      },
+      "detection_latency_ms": 3.38,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF04_concurrent_dashboard_queries_20",
+      "kind": "concurrent_api",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "da1b5ac1-e32c-47c9-9b65-cf46d775a76c",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.5
+      },
+      "detection_latency_ms": 2.82,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF05_normal_dashboard_growth",
+      "kind": "dashboard_ops",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "1e5bd1fd-e302-4f63-8246-77bbfe8ced5d",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.9
+      },
+      "detection_latency_ms": 2.72,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF06_primary_datasource_down",
+      "kind": "ds_down",
+      "expected_class": "operational_failure",
+      "expected_root": "grafana-primary-ds",
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-primary-ds",
+      "durable_agentic": {
+        "investigation_id": "ffbbae9c-2e54-4ddf-8e0a-192d334d48ea",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 9.16
+      },
+      "detection_latency_ms": 2.79,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "grafana-primary-ds"
+      ],
+      "metrics_only_roots": [
+        "grafana-primary-ds"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "GF07_post_primary_ds_recovery",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "c9995b0d-e94c-4dfd-bb48-b5a725ca0ac0",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.7
+      },
+      "detection_latency_ms": 2.45,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF08_primary_datasource_http500",
+      "kind": "ds_500",
+      "expected_class": "operational_failure",
+      "expected_root": "grafana-primary-ds",
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-primary-ds",
+      "durable_agentic": {
+        "investigation_id": "6b14b9c2-fd1e-4c29-98c0-683ee0ac927d",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.72
+      },
+      "detection_latency_ms": 2.5,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "grafana-primary-ds"
+      ],
+      "metrics_only_roots": [
+        "grafana-primary-ds"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "GF09_post_primary_500_recovery",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "d46f1782-4305-4333-809e-1998a097b112",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 10.92
+      },
+      "detection_latency_ms": 2.49,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF10_aux_datasource_down",
+      "kind": "ds_down",
+      "expected_class": "operational_failure",
+      "expected_root": "grafana-aux-ds",
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-aux-ds",
+      "durable_agentic": {
+        "investigation_id": "86b03448-7e1b-4eae-a18d-45f69501905f",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.7
+      },
+      "detection_latency_ms": 2.18,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "grafana-aux-ds"
+      ],
+      "metrics_only_roots": [
+        "grafana-aux-ds"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "operational_failure": 1,
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "GF11_grafana_server_planned_restart_outage",
+      "kind": "grafana_outage",
+      "expected_class": "operational_failure",
+      "expected_root": "grafana-server",
+      "events_analyzed": 4,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-server",
+      "durable_agentic": {
+        "investigation_id": "4fe652be-f0aa-4710-9a73-4495590f5625",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 11.46
+      },
+      "detection_latency_ms": 8.08,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "grafana-server"
+      ],
+      "metrics_only_roots": [
+        "grafana-server"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 3,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "GF12_post_grafana_restart_healthy",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "9c9b1087-6153-46ca-aa87-8c01ba9d6ac0",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.47
+      },
+      "detection_latency_ms": 2.82,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF13_grafana_postgres_maintenance_stop",
+      "kind": "pg_outage",
+      "expected_class": "operational_failure",
+      "expected_root": "grafana-postgres",
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-aux-ds",
+      "durable_agentic": {
+        "investigation_id": "f027af01-d876-4f13-bd60-c1fe464ad59a",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 3,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 13.72
+      },
+      "detection_latency_ms": 2.83,
+      "adjudication": "wrong_root_cause",
+      "passed": false,
+      "top1_hit": false,
+      "top3_hit": true,
+      "ranked_roots": [
+        "grafana-aux-ds",
+        "grafana-postgres",
+        "grafana-primary-ds"
+      ],
+      "metrics_only_roots": [
+        "grafana-aux-ds",
+        "grafana-postgres",
+        "grafana-primary-ds"
+      ],
+      "distinct_incidents": 3,
+      "category_counts": {
+        "operational_failure": 3,
+        "insufficient_evidence": 3
+      }
+    },
+    {
+      "scenario_id": "GF14_post_postgres_recovery_healthy",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "733572dd-3d38-48e6-8811-6a16cade441f",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.19
+      },
+      "detection_latency_ms": 2.53,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF15_provisioning_reload_config_change",
+      "kind": "config_change",
+      "expected_class": "config_change",
+      "expected_root": null,
+      "events_analyzed": 7,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "8f8241d8-e2a8-44f4-8306-e3a436504639",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 13.12
+      },
+      "detection_latency_ms": 2.8,
+      "adjudication": "correct_config_change_detection",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 6,
+        "suspicious_observation": 1
+      }
+    },
+    {
+      "scenario_id": "GF16_collector_unavailability_and_reload",
+      "kind": "collector_gap",
+      "expected_class": "monitoring_gap_and_recovery",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "17c30db2-9e6b-4822-a79f-4409a8ca7513",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.24
+      },
+      "detection_latency_ms": 2.2,
+      "adjudication": "correct_gap_and_recovery",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF17_missing_telemetry_abstention",
+      "kind": "missing_telemetry",
+      "expected_class": "abstain_missing_telemetry",
+      "expected_root": null,
+      "events_analyzed": 3,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "db8dae30-2ac6-48c5-8bb4-c45121c12d82",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.3
+      },
+      "detection_latency_ms": 1.9,
+      "adjudication": "correct_abstention",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 3
+      }
+    },
+    {
+      "scenario_id": "GF18_multi_disjoint_aux_ds_and_alert_worker",
+      "kind": "multi_disjoint",
+      "expected_class": "multi_incident",
+      "expected_root": null,
+      "events_analyzed": 7,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-aux-ds",
+      "durable_agentic": {
+        "investigation_id": "b6ca3759-8c54-4f42-a5df-e37b6e4be5a2",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 2,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.35
+      },
+      "detection_latency_ms": 2.53,
+      "adjudication": "correct_multi_incident_separation",
+      "passed": true,
+      "ranked_roots": [
+        "grafana-alert-worker",
+        "grafana-aux-ds"
+      ],
+      "metrics_only_roots": [
+        "grafana-aux-ds"
+      ],
+      "distinct_incidents": 2,
+      "category_counts": {
+        "operational_failure": 2,
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "GF19_grafana_app_error_log_burst",
+      "kind": "app_error_log",
+      "expected_class": "operational_failure",
+      "expected_root": "grafana-server",
+      "events_analyzed": 7,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-server",
+      "durable_agentic": {
+        "investigation_id": "03115a6f-7d27-4243-b9c8-7c9b49e0777a",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 9.11
+      },
+      "detection_latency_ms": 2.37,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "grafana-server"
+      ],
+      "metrics_only_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 6,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "GF20_benign_datasource_query_burst",
+      "kind": "concurrent_api",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "5fdd0e65-8f30-4c25-90f8-fe7764e696cd",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.08
+      },
+      "detection_latency_ms": 2.12,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF21_second_primary_ds_outage",
+      "kind": "ds_down",
+      "expected_class": "operational_failure",
+      "expected_root": "grafana-primary-ds",
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-primary-ds",
+      "durable_agentic": {
+        "investigation_id": "1395d40c-9f71-4fa3-b04f-71b422b99a84",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.71
+      },
+      "detection_latency_ms": 2.22,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "grafana-primary-ds"
+      ],
+      "metrics_only_roots": [
+        "grafana-primary-ds"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 5,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "GF22_second_grafana_server_outage",
+      "kind": "grafana_outage",
+      "expected_class": "operational_failure",
+      "expected_root": "grafana-server",
+      "events_analyzed": 4,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-server",
+      "durable_agentic": {
+        "investigation_id": "a82ee548-f331-43e6-b898-850fd5753790",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 9.38
+      },
+      "detection_latency_ms": 3.05,
+      "adjudication": "correct_detection",
+      "passed": true,
+      "top1_hit": true,
+      "top3_hit": true,
+      "ranked_roots": [
+        "grafana-server"
+      ],
+      "metrics_only_roots": [
+        "grafana-server"
+      ],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 3,
+        "operational_failure": 1
+      }
+    },
+    {
+      "scenario_id": "GF23_second_post_grafana_recovery",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "88a97cc5-572a-4a11-b41a-c8b4166627c9",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.52
+      },
+      "detection_latency_ms": 2.36,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF24_second_postgres_outage",
+      "kind": "pg_outage",
+      "expected_class": "operational_failure",
+      "expected_root": "grafana-postgres",
+      "events_analyzed": 6,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-aux-ds",
+      "durable_agentic": {
+        "investigation_id": "4dd2e3e5-b120-4b9a-b294-255ad19848d9",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 3,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 12.35
+      },
+      "detection_latency_ms": 3.75,
+      "adjudication": "wrong_root_cause",
+      "passed": false,
+      "top1_hit": false,
+      "top3_hit": true,
+      "ranked_roots": [
+        "grafana-aux-ds",
+        "grafana-postgres",
+        "grafana-primary-ds"
+      ],
+      "metrics_only_roots": [
+        "grafana-aux-ds",
+        "grafana-postgres",
+        "grafana-primary-ds"
+      ],
+      "distinct_incidents": 3,
+      "category_counts": {
+        "operational_failure": 3,
+        "insufficient_evidence": 3
+      }
+    },
+    {
+      "scenario_id": "GF25_second_config_change_reload",
+      "kind": "config_change",
+      "expected_class": "config_change",
+      "expected_root": null,
+      "events_analyzed": 7,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "427d1248-b3d0-4618-901c-018d80968ced",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.23
+      },
+      "detection_latency_ms": 2.7,
+      "adjudication": "correct_config_change_detection",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 1,
+      "category_counts": {
+        "insufficient_evidence": 6,
+        "suspicious_observation": 1
+      }
+    },
+    {
+      "scenario_id": "GF26_second_collector_gap_recovery",
+      "kind": "collector_gap",
+      "expected_class": "monitoring_gap_and_recovery",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "cc0c9f39-88f4-43ac-bc1e-890b89bff122",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 11.54
+      },
+      "detection_latency_ms": 2.26,
+      "adjudication": "correct_gap_and_recovery",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF27_second_missing_telemetry_abstention",
+      "kind": "missing_telemetry",
+      "expected_class": "abstain_missing_telemetry",
+      "expected_root": null,
+      "events_analyzed": 2,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "cc6f5aeb-5dbd-47ea-8805-2a09c55db364",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 1,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.97
+      },
+      "detection_latency_ms": 2.01,
+      "adjudication": "correct_abstention",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 2
+      }
+    },
+    {
+      "scenario_id": "GF28_second_multi_disjoint_incidents",
+      "kind": "multi_disjoint",
+      "expected_class": "multi_incident",
+      "expected_root": null,
+      "events_analyzed": 7,
+      "simple_threshold_alarm": true,
+      "fixed_rule_top1": "grafana-aux-ds",
+      "durable_agentic": {
+        "investigation_id": "549a2e87-6cc7-4223-9332-7e0e9e149252",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 2,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 7.31
+      },
+      "detection_latency_ms": 2.45,
+      "adjudication": "correct_multi_incident_separation",
+      "passed": true,
+      "ranked_roots": [
+        "grafana-alert-worker",
+        "grafana-aux-ds"
+      ],
+      "metrics_only_roots": [
+        "grafana-aux-ds"
+      ],
+      "distinct_incidents": 2,
+      "category_counts": {
+        "operational_failure": 2,
+        "insufficient_evidence": 5
+      }
+    },
+    {
+      "scenario_id": "GF29_forecastable_query_workload_ramp",
+      "kind": "workload_ramp",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "4a30bc94-2d18-4f71-b81a-d1a07dd69031",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 8.4
+      },
+      "detection_latency_ms": 2.28,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    },
+    {
+      "scenario_id": "GF30_final_healthy_steady_state",
+      "kind": "healthy",
+      "expected_class": "normal",
+      "expected_root": null,
+      "events_analyzed": 6,
+      "simple_threshold_alarm": false,
+      "fixed_rule_top1": null,
+      "durable_agentic": {
+        "investigation_id": "41119ac0-85ea-4289-bb64-4f3cb85bd1b5",
+        "status": "COMPLETED",
+        "steps_used": 12,
+        "audit_chain_valid": true,
+        "audit_entries_verified": 12,
+        "recommendations_count": 0,
+        "all_recommendations_non_authorizing": true,
+        "no_uncorroborated_confirmed_compromise": true,
+        "effect_authorized": false,
+        "promotion_eligible": false,
+        "duration_ms": 6.59
+      },
+      "detection_latency_ms": 2.72,
+      "adjudication": "correct_normal",
+      "passed": true,
+      "ranked_roots": [],
+      "metrics_only_roots": [],
+      "distinct_incidents": 0,
+      "category_counts": {
+        "insufficient_evidence": 6
+      }
+    }
+  ]
+}

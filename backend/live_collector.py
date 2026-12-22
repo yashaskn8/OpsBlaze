@@ -921,7 +921,7 @@ async def collect_grafana_observations(
                         latency_ms=round(lat_ms, 2), error_rate=1.0,
                     ))
             ev_app = _stable_id("gf-api", pseq, ts.isoformat(), rh.status_code, db_st, round(lat_ms, 1))
-            app_bad = rh.status_code >= 500 or lat_ms > 2000.0
+            app_bad = rh.status_code >= 500 or db_st != "ok" or lat_ms > 2000.0
             if state.remember(ev_app):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_app,
@@ -930,34 +930,37 @@ async def collect_grafana_observations(
                     outcome="failure" if app_bad else "success",
                     latency_ms=round(lat_ms, 2), error_rate=1.0 if app_bad else 0.0,
                 ))
-            for ds_asset, uid in (datasource_uids or {}).items():
-                d0 = time.perf_counter()
-                try:
-                    rd = await client.get(f"/api/datasources/uid/{uid}/health")
-                    d_ms = (time.perf_counter() - d0) * 1000.0
-                    d_body = rd.json() if rd.headers.get("content-type", "").startswith("application/json") else {}
-                    d_ok = rd.status_code == 200 and str(d_body.get("status", "")).upper() == "OK"
-                    snap["datasources"][ds_asset] = {"ok": d_ok, "status_code": rd.status_code, "latency_ms": round(d_ms, 2)}
-                    ev_d = _stable_id("gf-ds", ds_asset, pseq, ts.isoformat(), d_ok, rd.status_code)
-                    if state.remember(ev_d):
-                        events.append(SecurityEventV2(
-                            version=2, tenant=tenant, source=source, event_id=ev_d,
-                            asset=ds_asset, kind="metric", observed=ts,
-                            action="recovery" if d_ok else "degradation",
-                            outcome="success" if d_ok else "failure",
-                            latency_ms=round(d_ms, 2), error_rate=0.0 if d_ok else 1.0,
-                        ))
-                except Exception as exc:  # noqa: BLE001
-                    d_ms = (time.perf_counter() - d0) * 1000.0
-                    snap["datasources"][ds_asset] = {"ok": False, "error": type(exc).__name__}
-                    ev_d = _stable_id("gf-ds-err", ds_asset, pseq, ts.isoformat(), type(exc).__name__)
-                    if state.remember(ev_d):
-                        events.append(SecurityEventV2(
-                            version=2, tenant=tenant, source=source, event_id=ev_d,
-                            asset=ds_asset, kind="metric", observed=ts,
-                            action="degradation", outcome="failure",
-                            latency_ms=round(d_ms, 2), error_rate=1.0,
-                        ))
+            if db_st != "ok" or rh.status_code >= 500:
+                snap["datasources_skipped_reason"] = "server_or_database_unhealthy"
+            else:
+                for ds_asset, uid in (datasource_uids or {}).items():
+                    d0 = time.perf_counter()
+                    try:
+                        rd = await client.get(f"/api/datasources/uid/{uid}/health")
+                        d_ms = (time.perf_counter() - d0) * 1000.0
+                        d_body = rd.json() if rd.headers.get("content-type", "").startswith("application/json") else {}
+                        d_ok = rd.status_code == 200 and str(d_body.get("status", "")).upper() == "OK"
+                        snap["datasources"][ds_asset] = {"ok": d_ok, "status_code": rd.status_code, "latency_ms": round(d_ms, 2)}
+                        ev_d = _stable_id("gf-ds", ds_asset, pseq, ts.isoformat(), d_ok, rd.status_code)
+                        if state.remember(ev_d):
+                            events.append(SecurityEventV2(
+                                version=2, tenant=tenant, source=source, event_id=ev_d,
+                                asset=ds_asset, kind="metric", observed=ts,
+                                action="recovery" if d_ok else "degradation",
+                                outcome="success" if d_ok else "failure",
+                                latency_ms=round(d_ms, 2), error_rate=0.0 if d_ok else 1.0,
+                            ))
+                    except Exception as exc:  # noqa: BLE001
+                        d_ms = (time.perf_counter() - d0) * 1000.0
+                        snap["datasources"][ds_asset] = {"ok": False, "error": type(exc).__name__}
+                        ev_d = _stable_id("gf-ds-err", ds_asset, pseq, ts.isoformat(), type(exc).__name__)
+                        if state.remember(ev_d):
+                            events.append(SecurityEventV2(
+                                version=2, tenant=tenant, source=source, event_id=ev_d,
+                                asset=ds_asset, kind="metric", observed=ts,
+                                action="degradation", outcome="failure",
+                                latency_ms=round(d_ms, 2), error_rate=1.0,
+                            ))
         except Exception as exc:  # noqa: BLE001
             lat_ms = (time.perf_counter() - t0) * 1000.0
             state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
@@ -1155,6 +1158,7 @@ async def collect_dapr_observations(
     events: list[SecurityEventV2] = []
     snap: dict[str, Any] = {"sidecars": {}, "invoke_probe": None, "state_probe": None}
     any_ok = False
+    sidecar_ok_by_url: dict[str, bool] = {}
     async with httpx.AsyncClient(timeout=timeout_s) as client:
         for asset, url in sidecars.items():
             t0 = time.perf_counter()
@@ -1163,6 +1167,7 @@ async def collect_dapr_observations(
                 lat_ms = (time.perf_counter() - t0) * 1000.0
                 ok = r.status_code in (200, 204)
                 any_ok = any_ok or ok
+                sidecar_ok_by_url[url.rstrip("/")] = ok
                 snap["sidecars"][asset] = {"reachable": True, "ok": ok, "latency_ms": round(lat_ms, 2)}
                 ev = _stable_id("dapr-hz", asset, pseq, ts.isoformat(), ok, round(lat_ms, 1))
                 if state.remember(ev):
@@ -1175,6 +1180,7 @@ async def collect_dapr_observations(
                     ))
             except Exception as exc:  # noqa: BLE001
                 lat_ms = (time.perf_counter() - t0) * 1000.0
+                sidecar_ok_by_url[url.rstrip("/")] = False
                 snap["sidecars"][asset] = {"reachable": False, "ok": False, "error": type(exc).__name__}
                 ev = _stable_id("dapr-down", asset, pseq, ts.isoformat(), type(exc).__name__)
                 if state.remember(ev):
@@ -1213,32 +1219,35 @@ async def collect_dapr_observations(
             state.last_success_by_source[tr_src] = ts.isoformat()
         if state_probe:
             sidecar_url, store_name, key_name, store_asset = state_probe
-            t0 = time.perf_counter()
-            try:
-                rs = await client.get(f"{sidecar_url.rstrip('/')}/v1.0/state/{store_name}/{key_name}")
-                s_ms = (time.perf_counter() - t0) * 1000.0
-                ok = rs.status_code in (200, 204)
-                snap["state_probe"] = {"ok": ok, "status_code": rs.status_code, "latency_ms": round(s_ms, 2)}
-                ev_s = _stable_id("dapr-st", store_asset, pseq, ts.isoformat(), ok, rs.status_code)
-                if state.remember(ev_s):
-                    events.append(SecurityEventV2(
-                        version=2, tenant=tenant, source=source, event_id=ev_s,
-                        asset=store_asset, kind="metric", observed=ts,
-                        action="recovery" if ok else "degradation",
-                        outcome="success" if ok else "failure",
-                        latency_ms=round(s_ms, 2), error_rate=0.0 if ok else 1.0,
-                    ))
-            except Exception as exc:  # noqa: BLE001
-                s_ms = (time.perf_counter() - t0) * 1000.0
-                snap["state_probe"] = {"ok": False, "error": type(exc).__name__}
-                ev_s = _stable_id("dapr-st-err", store_asset, pseq, ts.isoformat(), type(exc).__name__)
-                if state.remember(ev_s):
-                    events.append(SecurityEventV2(
-                        version=2, tenant=tenant, source=source, event_id=ev_s,
-                        asset=store_asset, kind="metric", observed=ts,
-                        action="degradation", outcome="failure",
-                        latency_ms=round(s_ms, 2), error_rate=1.0,
-                    ))
+            if not sidecar_ok_by_url.get(sidecar_url.rstrip("/"), True):
+                snap["state_probe"] = {"skipped": "sidecar_unhealthy"}
+            else:
+                t0 = time.perf_counter()
+                try:
+                    rs = await client.get(f"{sidecar_url.rstrip('/')}/v1.0/state/{store_name}/{key_name}")
+                    s_ms = (time.perf_counter() - t0) * 1000.0
+                    ok = rs.status_code in (200, 204)
+                    snap["state_probe"] = {"ok": ok, "status_code": rs.status_code, "latency_ms": round(s_ms, 2)}
+                    ev_s = _stable_id("dapr-st", store_asset, pseq, ts.isoformat(), ok, rs.status_code)
+                    if state.remember(ev_s):
+                        events.append(SecurityEventV2(
+                            version=2, tenant=tenant, source=source, event_id=ev_s,
+                            asset=store_asset, kind="metric", observed=ts,
+                            action="recovery" if ok else "degradation",
+                            outcome="success" if ok else "failure",
+                            latency_ms=round(s_ms, 2), error_rate=0.0 if ok else 1.0,
+                        ))
+                except Exception as exc:  # noqa: BLE001
+                    s_ms = (time.perf_counter() - t0) * 1000.0
+                    snap["state_probe"] = {"ok": False, "error": type(exc).__name__}
+                    ev_s = _stable_id("dapr-st-err", store_asset, pseq, ts.isoformat(), type(exc).__name__)
+                    if state.remember(ev_s):
+                        events.append(SecurityEventV2(
+                            version=2, tenant=tenant, source=source, event_id=ev_s,
+                            asset=store_asset, kind="metric", observed=ts,
+                            action="degradation", outcome="failure",
+                            latency_ms=round(s_ms, 2), error_rate=1.0,
+                        ))
     if any_ok:
         state.consecutive_failures[source] = 0
         state.last_success_by_source[source] = ts.isoformat()
