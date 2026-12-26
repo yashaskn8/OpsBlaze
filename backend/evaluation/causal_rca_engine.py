@@ -528,9 +528,12 @@ def _boundary_step_multiplier(pre: list[float], post: list[float]) -> float:
     if pre_drift >= 2.0 and boundary_jump < 0.75 * pre_drift:
         return max(0.20, boundary_jump / max(pre_drift, 1e-6))
 
-    # Sustained post-fault persistence: genuine faults persist across post bins; 1-bin blips attenuate
-    sustained_hits = sum(1 for x in post if abs(x - med_all) / scale >= 2.5)
-    sustained_frac = sustained_hits / max(1, n2)
+    # Sustained early-onset persistence: evaluate the immediate post-onset window (first <=5 bins)
+    # so genuine 2-4 minute faults that recover mid-window are not erased by their recovered tail,
+    # while isolated 1-bin transient spikes are still attenuated.
+    onset_post = post[: min(5, n2)]
+    sustained_hits = sum(1 for x in onset_post if abs(x - med_all) / scale >= 2.5)
+    sustained_frac = sustained_hits / max(1, len(onset_post))
     persist_factor = 0.45 + 0.55 * sustained_frac
 
     # If pre-window was calm and a crisp step occurred immediately at onset, reward specificity
@@ -562,7 +565,8 @@ def compute_metric_signals(
                     kpi_counts_per_svc[svc] += 1
 
     for col, (raw_pre, raw_post) in series_by_column.items():
-        if len(raw_pre) < 5 or len(raw_post) < 5:
+        min_pre = 3 if enable_trend_detrended_shift else 5
+        if len(raw_pre) < min_pre or len(raw_post) < 3:
             continue
         svc = _indicator_service(col, candidates)
         if svc not in cand_set:
@@ -578,10 +582,14 @@ def compute_metric_signals(
             max(1e-6, 0.02 * abs(sorted(raw_pre)[len(raw_pre) >> 1]))
             if was_detrended else 1e-6
         )
+        is_coarse_window = enable_coarse_bin_onset and len(pre) <= 20 and len(post) <= 15
+        # Scale persistence with temporal resolution: 5 samples at 1Hz = 5s; at 60s coarse bins,
+        # 2 consecutive bins (120s) rejects 1-bin blips without erasing 2-4 minute faults!
+        eff_persistence = 2 if (is_coarse_window and enable_trend_detrended_shift) else min(5, len(post))
         sc, onset = sustained_shift_indicator_score(
             pre,
             post,
-            persistence=min(5, len(post)),
+            persistence=min(eff_persistence, len(post)),
             threshold=3.5,
             relative_floor=0.05,
             floor=base_floor,
@@ -589,9 +597,27 @@ def compute_metric_signals(
             early_horizon=60,
         )
 
-        # Coarse-bin onset enhancement (active only on low-sample coarse windows e.g. 60s bins)
-        if enable_coarse_bin_onset and len(pre) <= 20 and len(post) <= 15:
-            mw_sc = _mann_whitney_step_score(pre, post)
+        # On coarse-binned windows, also evaluate the immediate post-onset window (first <=5 bins)
+        # so a genuine 2-4 minute fault that recovers by minute 5 is not diluted to 0 by median(post).
+        if is_coarse_window:
+            post_onset = post[: min(5, len(post))]
+            if enable_trend_detrended_shift and len(post_onset) >= 2:
+                sc_early, onset_early = sustained_shift_indicator_score(
+                    pre,
+                    post_onset,
+                    persistence=min(2, len(post_onset)),
+                    threshold=3.5,
+                    relative_floor=0.05,
+                    floor=base_floor,
+                    early_weight=0.45,
+                    early_horizon=10,
+                )
+                if sc_early > sc:
+                    sc, onset = sc_early, onset_early
+            mw_sc = max(
+                _mann_whitney_step_score(pre, post),
+                _mann_whitney_step_score(pre, post_onset) if enable_trend_detrended_shift else 0.0,
+            )
             sc = 0.55 * sc + 0.45 * mw_sc
 
         # Pre->post boundary continuity contrast (attenuates pre-existing drift, rewards onset-aligned steps)
