@@ -1,0 +1,110 @@
+{
+  "schema_version": "titan-omega-xi-github-actions-receipts-v1",
+  "generated_at_utc": "2026-12-26T13:14:23.083396+00:00",
+  "repository": "https://github.com/yashaskn8/OpsBlaze",
+  "osv_scanner_ci_version": "v2.8.1",
+  "osv_scanner_binary_sha256": "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f",
+  "osv_scanner_lockfile_vulnerabilities_found": 0,
+  "artifact_sha256_digests": {
+    "openrca_v4a_run_51949800224": [
+      "c2dd66b9586e5889b9eb3b80e0ef862af89cc38e33ce6bbfeef768396432656d  ci-artifacts/openrca/TITAN_OMEGA_XI_CAUSAL_EVALUATION.json",
+      "47f255f70613d469363948e3a7567783734b5011679274b3a0f03a008f7eb29f  ci-artifacts/openrca/TITAN_OMEGA_XI_CAUSAL_MISS_LEDGER.json"
+    ],
+    "w1_w4_run_51951616918": [
+      "54345d5194d238b6017d0f3181f392109ce35023cc6b4bdfa8c134943dcb578e  ci-artifacts/osv-scanner.json",
+      "de1161a42ac4175ee87e830934425867522c45e470f7a58f75d76df8081e40d4  ci-artifacts/omega-xi/TITAN_OMEGA_XI_AGENT_ABLATION.json",
+      "bc656dc8ec5eba9f00c800b3904e1188adca8e4bc716cd07b1d49de404b4b08e  ci-artifacts/omega-xi/TITAN_OMEGA_XI_BASELINE.json",
+      "641810d0e64988885a1868a3f889a0d94cdfa003067d10bfa3928d0f704aa4c2  ci-artifacts/omega-xi/TITAN_OMEGA_XI_COMPROMISE_CLASSIFICATION.json",
+      "dd821728511ffab54401a68d68c30dbb94ebcf0da29d307708108bf8a446e76e  ci-artifacts/omega-xi/TITAN_OMEGA_XI_DATASET_MANIFEST.json",
+      "3bbb121773b0484d0db31f4810f2e63a312994e4491d4228f9b9becc75269a25  ci-artifacts/omega-xi/TITAN_OMEGA_XI_HISTORICAL_INCIDENT_EVALUATION.json",
+      "bc44636913d5ed280a829c738f3931cd354fb08c2c91ee9c5c833aaf2c8dce22  ci-artifacts/omega-xi/TITAN_OMEGA_XI_INDEPENDENT_VERIFICATION.json",
+      "eae80883d36a61a11b6ae0fc5c98b4ab879216d21245c0da1c5570108a03c703  ci-artifacts/omega-xi/TITAN_OMEGA_XI_NEGATIVE_CONTROL_RESULTS.json",
+      "9bcda77e6ff1b85934093fdf60ee8b052bc43adb45074d817c98719b3388da15  ci-artifacts/omega-xi/TITAN_OMEGA_XI_PERFORMANCE_REPORT.json",
+      "1aa1805530affebcf477e6f07c9d67f7b9927aaed9860fc79e121ef5c052ea85  ci-artifacts/omega-xi/TITAN_OMEGA_XI_PRODUCTION_BLOCKERS.json",
+      "68fb6a3c7b10027e2b6a64d2981937918998e8a32285f246f8061094d0c59abc  ci-artifacts/omega-xi/TITAN_OMEGA_XI_REFERENCE_TOOL_MATRIX.json",
+      "738c0ba9ae5c2356074029add40889f15f17b1c81817c6655de7f5796720a96c  ci-artifacts/omega-xi/TITAN_OMEGA_XI_REPOSITORY_SECURITY_REPORT.json",
+      "14a19bb86b2d35ed091908f3243375cfc12923e626b5e2fc499467c261869cb4  ci-artifacts/omega-xi/TITAN_OMEGA_XI_VULNERABILITY_EVALUATION.json"
+    ]
+  },
+  "runs": [
+    {
+      "run_id": 51951616918,
+      "workflow": "TITAN OMEGA XI Independent Qualification",
+      "head_sha": "078fab81fab2b88c24576f12da8a98fa431c2a21",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51951616918"
+    },
+    {
+      "run_id": 51951616908,
+      "workflow": "OpsBlaze CI and release evidence",
+      "head_sha": "078fab81fab2b88c24576f12da8a98fa431c2a21",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51951616908"
+    },
+    {
+      "run_id": 51951616913,
+      "workflow": "Native G3 G4 qualification evidence",
+      "head_sha": "078fab81fab2b88c24576f12da8a98fa431c2a21",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51951616913"
+    },
+    {
+      "run_id": 51950693575,
+      "workflow": "TITAN OMEGA XI Independent Qualification",
+      "head_sha": "f9a7e0f8a07f6cb880d6d74325b1500f988e3dc8",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51950693575"
+    },
+    {
+      "run_id": 51950693550,
+      "workflow": "OpsBlaze CI and release evidence",
+      "head_sha": "f9a7e0f8a07f6cb880d6d74325b1500f988e3dc8",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51950693550"
+    },
+    {
+      "run_id": 51949800192,
+      "workflow": "OpsBlaze CI and release evidence",
+      "head_sha": "840f00d9a356e1b07a7d9110df4c35320ef6e765",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51949800192"
+    }
+  ],
+  "causal_ablation_ci_runs": [
+    {
+      "variant": "v4-A (retained in be84683)",
+      "run_id": 51949800224,
+      "job": "W5 Historical OpenRCA 43-case causal qualification",
+      "head_sha": "840f00d9a356e1b07a7d9110df4c35320ef6e765",
+      "combined_top1": "15/43 (34.88%)",
+      "bank_top1": "12/27 (44.44%)",
+      "telecom_top1": "3/16 (18.75%)",
+      "mrr": 0.496
+    },
+    {
+      "variant": "v4-B",
+      "run_id": 51950693575,
+      "head_sha": "f9a7e0f8a07f6cb880d6d74325b1500f988e3dc8",
+      "combined_top1": "14/43 (32.56%)",
+      "bank_top1": "11/27 (40.74%)",
+      "telecom_top1": "3/16 (18.75%)",
+      "mrr": 0.4694
+    },
+    {
+      "variant": "v4-C (reverted)",
+      "run_id": 51951616918,
+      "head_sha": "078fab81fab2b88c24576f12da8a98fa431c2a21",
+      "combined_top1": "11/43 (25.58%)",
+      "bank_top1": "8/27 (29.63%)",
+      "telecom_top1": "3/16 (18.75%, Top-3 50.0%)",
+      "mrr": 0.4594
+    }
+  ],
+  "in_progress_at_report_time": [
+    {
+      "run_id": 51952434851,
+      "workflow": "TITAN OMEGA XI Independent Qualification",
+      "head_sha": "be84683aa8727579dca464f8e0f496ca87b322f0"
+    }
+  ]
+}
