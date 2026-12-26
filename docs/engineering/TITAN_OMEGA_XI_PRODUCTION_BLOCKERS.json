@@ -1,0 +1,28 @@
+{
+  "schema_version": "titan-omega-xi-production-blockers-v1",
+  "generated_at_utc": "2026-12-26T12:44:01.642399+00:00",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "external_blockers": [
+    {
+      "id": "G1-G6",
+      "status": "EXTERNALLY_BLOCKED",
+      "reason": "Independent production infrastructure acceptance, production OIDC/IdP, live Postgres HA/RLS soak, live Temporal cluster soak, and human security sign-off cannot be self-certified."
+    },
+    {
+      "id": "OXI-G23-POP-E",
+      "status": "BLOCKED",
+      "reason": "Population E externally controlled hidden holdout is UNMEASURED; author-controlled datasets cannot substitute for an independent external evaluator."
+    },
+    {
+      "id": "REAL-WORLD-EFFECTS",
+      "status": "EXTERNALLY_BLOCKED",
+      "reason": "Real-world infrastructure mutations remain permanently disabled (effect_authorized=false) pending external provider qualification and human authorization."
+    },
+    {
+      "id": "REAL-INTRUSION-CORPUS",
+      "status": "BLOCKED",
+      "reason": "Verified enterprise cyber-intrusion telemetry with independent forensic ground truth is not locally available without external authorization."
+    }
+  ]
+}

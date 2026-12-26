@@ -1,0 +1,137 @@
+name: TITAN OMEGA XI Independent Qualification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: titan-omega-xi-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  repository-security:
+    name: W1 Repository security posture and OSV-Scanner
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install dev dependencies and Bandit
+        run: python -m pip install -e ".[dev]" "bandit>=1.8,<2"
+      - name: Download and verify pinned OSV-Scanner v2.8.1
+        run: |
+          mkdir -p "${RUNNER_TEMP}/tools" ci-artifacts
+          curl -fsSL -o "${RUNNER_TEMP}/tools/osv-scanner" \
+            "https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64"
+          echo "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f  ${RUNNER_TEMP}/tools/osv-scanner" | sha256sum -c -
+          chmod +x "${RUNNER_TEMP}/tools/osv-scanner"
+          "${RUNNER_TEMP}/tools/osv-scanner" --version
+      - name: Run OSV-Scanner passively against OpsBlaze lockfiles
+        run: |
+          set +e
+          "${RUNNER_TEMP}/tools/osv-scanner" scan --lockfile=requirements-runtime.lock --lockfile=frontend/package-lock.json --format=json > ci-artifacts/osv-scanner.json
+          osv_exit=$?
+          set -e
+          echo "osv_scanner_exit=${osv_exit}"
+          test -s ci-artifacts/osv-scanner.json
+          if [ "${osv_exit}" -gt 1 ]; then
+            echo "OSV-Scanner execution error (exit=${osv_exit})" >&2
+            exit "${osv_exit}"
+          fi
+      - name: Enforce zero Medium/High Bandit findings on backend
+        run: bandit -r backend -ll -ii -q
+      - name: Run W1-W4 qualification with OSV-Scanner ingestion
+        run: python scripts/run_titan_omega_xi_qualification.py --repolens-path "" --osv-scanner-json ci-artifacts/osv-scanner.json --out-dir ci-artifacts/omega-xi
+      - name: Compute artifact SHA-256 digests
+        run: sha256sum ci-artifacts/osv-scanner.json ci-artifacts/omega-xi/*.json > ci-artifacts/omega-xi-digests.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: omega-xi-w1-w4-evidence
+          path: |
+            ci-artifacts/osv-scanner.json
+            ci-artifacts/omega-xi/
+            ci-artifacts/omega-xi-digests.sha256
+          if-no-files-found: error
+          retention-days: 14
+
+  causal-qualification-openrca:
+    name: W5 Historical OpenRCA 43-case causal qualification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install runtime dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Run full 43-case OpenRCA Bank and Telecom causal evaluation
+        run: |
+          mkdir -p ci-artifacts/openrca
+          python scripts/run_titan_omega_xi_openrca.py
+          cp docs/engineering/TITAN_OMEGA_XI_CAUSAL_EVALUATION.json ci-artifacts/openrca/
+          cp docs/engineering/TITAN_OMEGA_XI_CAUSAL_MISS_LEDGER.json ci-artifacts/openrca/
+          sha256sum ci-artifacts/openrca/*.json > ci-artifacts/openrca/digests.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: omega-xi-openrca-causal-evidence
+          path: ci-artifacts/openrca/
+          if-no-files-found: error
+          retention-days: 14
+
+  agent-ablation-and-regression:
+    name: W4 Agent ablation, independent verification and regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install test and architecture tooling
+        run: python -m pip install -e ".[dev]" "import-linter==2.17"
+      - name: Compile, Ruff correctness and architecture boundary contracts
+        run: |
+          python -m compileall -q backend tests scripts
+          ruff check backend tests scripts migrations --select F --output-format github
+          lint-imports
+      - name: Run TITAN OMEGA XI, OMEGA X, OMEGA IX and agentic defense regression suites
+        run: |
+          mkdir -p ci-artifacts
+          python -m pytest -q -p scripts.required_tests \
+            --junitxml=ci-artifacts/omega-xi-regressions.xml \
+            tests/test_titan_omega_xi.py \
+            tests/test_titan_omega_x_architecture.py \
+            tests/test_titan_omega_x_redteam.py \
+            tests/test_omega_ix_causal_engine.py \
+            tests/test_omega_viii_adjudication_and_checkpoints.py \
+            tests/test_titan_omega_vi_assurance.py \
+            tests/test_agentic_defense_and_supply_chain.py \
+            tests/test_durable_agentic_defense.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: omega-xi-regression-junit
+          path: ci-artifacts/omega-xi-regressions.xml
+          if-no-files-found: warn
+          retention-days: 14

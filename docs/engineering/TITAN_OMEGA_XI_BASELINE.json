@@ -1,0 +1,190 @@
+{
+  "schema_version": "titan-omega-xi-baseline-v1",
+  "frozen_at_utc": "2026-12-26T12:43:35.480403+00:00",
+  "starting_reported_revision": "27a6b46cb6d39f82b141c161ffc9bdbbfd31a436",
+  "current_git_revision": "27a6b46cb6d39f82b141c161ffc9bdbbfd31a436",
+  "development_subagents_spawned": 0,
+  "architecture_inventory": {
+    "analytical_agents_count": 19,
+    "analytical_agent_ids": [
+      "adversarial_verification",
+      "alert_triage",
+      "application_api_security",
+      "business_impact_intelligence",
+      "cloud_security",
+      "data_protection",
+      "endpoint_intelligence",
+      "exposure_management",
+      "financial_transaction_intelligence",
+      "identity_intelligence",
+      "incident_correlation",
+      "independent_verification",
+      "network_intelligence",
+      "predictive_intelligence",
+      "rca_investigation",
+      "recovery_outcome_verification",
+      "response_recommendation",
+      "telemetry_integrity",
+      "threat_intelligence"
+    ],
+    "deterministic_executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "existing_workflows": [
+      "ci.yml",
+      "ml-triage.yml",
+      "qualification-benchmarks.yml",
+      "rca-candidate.yml",
+      "rca-metrics-paired.yml",
+      "rca-packet-counters-paired.yml",
+      "rca-public-scale.yml",
+      "rca-raw-network-audit.yml",
+      "rca-trace-failures-paired.yml",
+      "rca-trace-paired.yml",
+      "sandbox-diagnostics.yml",
+      "shadow-candidate.yml",
+      "titan-live-airflow.yml",
+      "titan-live-omega-vii.yml",
+      "titan-live-prometheus.yml",
+      "titan-local-runtime.yml"
+    ]
+  },
+  "omega_x_frozen_metrics": {
+    "historical_openrca_combined_top1": 0.2093,
+    "historical_openrca_bank_top1": 0.2593,
+    "historical_openrca_telecom_top1": 0.125,
+    "production_blockers_preserved": 7
+  },
+  "omega_x_artifact_digests": {
+    "TITAN_OMEGA_X_ABLATION_STUDY.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_ABLATION_STUDY.json",
+      "bytes": 1769,
+      "sha256": "c1123c4cf2b1bfccb9ea36b613e1c0351f5541ae18ecb14b2afa2fcfb8130e4c"
+    },
+    "TITAN_OMEGA_X_AGENT_CONTRACT_MATRIX.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_AGENT_CONTRACT_MATRIX.json",
+      "bytes": 8507,
+      "sha256": "7f16e0c097569434f0d534669d4577cebed08ae8218c50db51e2b30c03f6cd41"
+    },
+    "TITAN_OMEGA_X_AGENT_EXECUTION_EVIDENCE.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_AGENT_EXECUTION_EVIDENCE.json",
+      "bytes": 14367,
+      "sha256": "dc54bc90219d216c5e6a10159c3af1abd29fb611a801306caefc40d2529fd947"
+    },
+    "TITAN_OMEGA_X_BANKING_QUALIFICATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_BANKING_QUALIFICATION.json",
+      "bytes": 7308,
+      "sha256": "ef2962141e61beac8421540729e38a79022a511a37794ed985f27244a8ff66d1"
+    },
+    "TITAN_OMEGA_X_BASELINE_AUDIT.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_BASELINE_AUDIT.json",
+      "bytes": 9554,
+      "sha256": "e1732ad891767b69f6c8a355748f72f6386706118dd61babc32e17ecc51e736e"
+    },
+    "TITAN_OMEGA_X_BLIND_EVALUATION_RESULTS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_BLIND_EVALUATION_RESULTS.json",
+      "bytes": 20456,
+      "sha256": "79009163588b44a90d56e7b78de1f667ba61faf755701268bdad33ad52b82c3d"
+    },
+    "TITAN_OMEGA_X_COLLABORATION_MATRIX.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_COLLABORATION_MATRIX.json",
+      "bytes": 24439,
+      "sha256": "d412a3902d879954c33c8515024e6e48bab8b96621aab92fd3eab1c082fe40d8"
+    },
+    "TITAN_OMEGA_X_DATASET_PROVENANCE.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_DATASET_PROVENANCE.json",
+      "bytes": 2194,
+      "sha256": "c3ae9d8418ede1305c12be5c43ec639db9026037cae6890b258c365b5dcb049e"
+    },
+    "TITAN_OMEGA_X_EVIDENCE_MANIFEST.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_EVIDENCE_MANIFEST.json",
+      "bytes": 1404,
+      "sha256": "d865c9dc00685265592c0f4a0b717a596e6a312b7b4cd55c13a464f1307ce955"
+    },
+    "TITAN_OMEGA_X_EXECUTION_STATE.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_EXECUTION_STATE.json",
+      "bytes": 584,
+      "sha256": "6126429405e3f5e6810def4718b208f04dbac085d261f95674e7162a50d95481"
+    },
+    "TITAN_OMEGA_X_FINAL_REPORT.md": {
+      "path": "docs/engineering/TITAN_OMEGA_X_FINAL_REPORT.md",
+      "bytes": 15233,
+      "sha256": "9346937aef42281b0992479f21b94fd57bb3de70519a504485d07c5e284537c7"
+    },
+    "TITAN_OMEGA_X_MASTER_PLAN.md": {
+      "path": "docs/engineering/TITAN_OMEGA_X_MASTER_PLAN.md",
+      "bytes": 7610,
+      "sha256": "402bba31485822631bb7510a8e737030fb0927fbf959f281cf6b100974184cd4"
+    },
+    "TITAN_OMEGA_X_NEGATIVE_TRANSFER_REPORT.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_NEGATIVE_TRANSFER_REPORT.json",
+      "bytes": 647,
+      "sha256": "b2c320c5886251dfeba24fea871e4ee937cbd449e0316664c90494cf971dfa9f"
+    },
+    "TITAN_OMEGA_X_PERFORMANCE_REPORT.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_PERFORMANCE_REPORT.json",
+      "bytes": 1186,
+      "sha256": "bb9e89f1c9b79f09f5b148bf6ddbe80154e7502156cf19da0fb2363fefcd5245"
+    },
+    "TITAN_OMEGA_X_PLUGIN_LEDGER.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_PLUGIN_LEDGER.json",
+      "bytes": 2545,
+      "sha256": "e906d5c55b2db5bc39ab4484b70c95ac3be89f74d16b7c14cce42cfdce6aa0a7"
+    },
+    "TITAN_OMEGA_X_PRODUCTION_BLOCKERS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_PRODUCTION_BLOCKERS.json",
+      "bytes": 1946,
+      "sha256": "4600914f8856831c3dcaffa495e94b76ae25d08b5a6e5d019c794f4c722668c3"
+    },
+    "TITAN_OMEGA_X_RECOVERY_VERIFICATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_RECOVERY_VERIFICATION.json",
+      "bytes": 551,
+      "sha256": "21cd550cd5b80f99bf4920c52253a518fcab69993a4333372483090e219355b9"
+    },
+    "TITAN_OMEGA_X_REGRESSION_LEDGER.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_REGRESSION_LEDGER.json",
+      "bytes": 581,
+      "sha256": "ecf40e1f1e7fe251faeb3617bb3438112e08e2d4959ca2e50612b5301640f619"
+    },
+    "TITAN_OMEGA_X_REQUIREMENT_EXECUTION_LEDGER.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_REQUIREMENT_EXECUTION_LEDGER.json",
+      "bytes": 12966,
+      "sha256": "c24b6adfbbb1fbf5c92cd4f4dc2f005083558bf8dfbae34a563df820fb6526a3"
+    },
+    "TITAN_OMEGA_X_RESPONSE_QUALIFICATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_RESPONSE_QUALIFICATION.json",
+      "bytes": 759,
+      "sha256": "8373a4a59a517f95858ab105f20344c1c1d90c4efe924a86dfbe5e41a24411c9"
+    },
+    "TITAN_OMEGA_X_SECURITY_FINDINGS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_SECURITY_FINDINGS.json",
+      "bytes": 4104,
+      "sha256": "5f24460c80e59ccd77d698a3fe9723607d57b2000aeb325a007069768aadc68b"
+    },
+    "TITAN_OMEGA_X_THREAT_TO_CONTROL_MATRIX.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_THREAT_TO_CONTROL_MATRIX.json",
+      "bytes": 4153,
+      "sha256": "a7b38fe59f9ae9691c2c01e13e3994deca240b2cbffaae0af65602d8c765a096"
+    },
+    "TITAN_OMEGA_X_UNRESOLVED_REQUIREMENTS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_UNRESOLVED_REQUIREMENTS.json",
+      "bytes": 789,
+      "sha256": "dbc985d96bcf60aa466e7147a8019f1a40ff983c0e9d01f076197010663a7649"
+    },
+    "TITAN_OMEGA_X_WORKER_CONTRIBUTIONS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_WORKER_CONTRIBUTIONS.json",
+      "bytes": 2429,
+      "sha256": "e069321903e31a5ea11aac1aa199b6fdac2ad69dbf61d4107734349a5e461726"
+    },
+    "TITAN_OMEGA_X_WORKSTREAM_LEDGER.json": {
+      "path": "docs/engineering/TITAN_OMEGA_X_WORKSTREAM_LEDGER.json",
+      "bytes": 406,
+      "sha256": "069043aa147af3c3c3a91fbb0521a9c2a931b3046c5cffc4929521761560bf6b"
+    }
+  },
+  "omega_x_artifacts_verified_count": 25,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false
+}

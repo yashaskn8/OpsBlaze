@@ -50,6 +50,9 @@ class CausalEngineConfig:
     enable_coarse_bin_onset: bool = False
     enable_edge_latency_attribution: bool = False
     enable_uncertainty_aware_calibration: bool = False
+    # TITAN OMEGA XI v4 enterprise coarse-bin & monotonic-counter recovery upgrades
+    enable_trend_detrended_shift: bool = False
+    enable_boundary_step_contrast: bool = False
 
     @classmethod
     def omega_x_v3(
@@ -73,6 +76,32 @@ class CausalEngineConfig:
             enable_coarse_bin_onset=True,
             enable_edge_latency_attribution=True,
             enable_uncertainty_aware_calibration=True,
+        )
+
+    @classmethod
+    def omega_xi_v4(
+        cls,
+        *,
+        cal_slope: float | None = None,
+        cal_intercept: float | None = None,
+    ) -> CausalEngineConfig:
+        """TITAN OMEGA XI v4 generalized enterprise causal configuration (zero service-name hardcoding)."""
+        return cls(
+            enable_v2_features=True,
+            enable_service_local_specificity=True,
+            enable_request_level_causal=True,
+            enable_multihop_graph=True,
+            enable_graph_independent=True,
+            enable_adaptive_fusion=True,
+            enable_calibrated_selection=True,
+            cal_slope=cal_slope,
+            cal_intercept=cal_intercept,
+            enable_kpi_specificity_normalization=True,
+            enable_coarse_bin_onset=True,
+            enable_edge_latency_attribution=True,
+            enable_uncertainty_aware_calibration=True,
+            enable_trend_detrended_shift=True,
+            enable_boundary_step_contrast=True,
         )
 
 
@@ -444,12 +473,74 @@ def _mann_whitney_step_score(pre: list[float], post: list[float]) -> float:
     return min(24.0, rb * (1.0 + 2.4 * math.log1p(jump_z)) * stability * 4.0)
 
 
+def _detrend_monotonic_or_linear_series(pre: list[float], post: list[float]) -> tuple[list[float], list[float], bool]:
+    """Detect monotonic counters or strong linear pre-trends and return detrended residuals.
+
+    Eliminates false anomaly inflation on cumulative OS/DB counters without harming genuine
+    step-change or slope-break faults.
+    """
+    n = len(pre)
+    if n < 5:
+        return pre, post, False
+    diffs = [pre[i + 1] - pre[i] for i in range(n - 1)]
+    non_zero = [d for d in diffs if abs(d) > 1e-12]
+    if not non_zero:
+        return pre, post, False
+    up_frac = sum(1 for d in diffs if d >= -1e-12) / len(diffs)
+    dn_frac = sum(1 for d in diffs if d <= 1e-12) / len(diffs)
+    t_mean = (n - 1) / 2.0
+    y_mean = sum(pre) / n
+    s_tt = sum((i - t_mean) ** 2 for i in range(n))
+    if s_tt <= 1e-12:
+        return pre, post, False
+    slope = sum((i - t_mean) * (pre[i] - y_mean) for i in range(n)) / s_tt
+    intercept = y_mean - slope * t_mean
+    ss_tot = sum((y - y_mean) ** 2 for y in pre)
+    ss_res = sum((pre[i] - (intercept + slope * i)) ** 2 for i in range(n))
+    r2 = 1.0 - (ss_res / ss_tot) if ss_tot > 1e-12 else 0.0
+    if r2 >= 0.72 or max(up_frac, dn_frac) >= 0.85:
+        pre_res = [pre[i] - (intercept + slope * i) for i in range(n)]
+        post_res = [post[j] - (intercept + slope * (n + j)) for j in range(len(post))]
+        return pre_res, post_res, True
+    return pre, post, False
+
+
+def _boundary_step_multiplier(pre: list[float], post: list[float]) -> float:
+    """Reward sharp discontinuities right at the pre->post boundary and attenuate pre-existing drift."""
+    n1, n2 = len(pre), len(post)
+    if n1 < 5 or n2 < 3:
+        return 1.0
+    s_pre = sorted(pre)
+    med_all = s_pre[n1 >> 1]
+    mad_all = sorted(abs(x - med_all) for x in pre)[n1 >> 1]
+    scale = max(1.4826 * mad_all, 0.05 * abs(med_all), 1e-6)
+
+    k_pre = min(4, max(2, n1 // 3))
+    k_post = min(4, n2)
+    early_pre = sorted(pre[:k_pre])[k_pre >> 1]
+    late_pre = sorted(pre[-k_pre:])[k_pre >> 1]
+    early_post = sorted(post[:k_post])[k_post >> 1]
+
+    pre_drift = abs(late_pre - early_pre) / scale
+    boundary_jump = abs(early_post - late_pre) / scale
+
+    # If the shift happened BEFORE fault onset (large pre_drift, small boundary_jump), strongly attenuate
+    if pre_drift >= 2.0 and boundary_jump < 0.75 * pre_drift:
+        return max(0.20, boundary_jump / max(pre_drift, 1e-6))
+    # If pre-window was calm and a crisp step occurred immediately at onset, reward specificity
+    if boundary_jump >= 3.5 and pre_drift <= 1.2:
+        return min(1.35, 1.0 + 0.08 * math.log1p(boundary_jump))
+    return 1.0
+
+
 def compute_metric_signals(
     candidates: list[str],
     series_by_column: dict[str, tuple[list[float], list[float]]],
     *,
     enable_kpi_specificity_normalization: bool = False,
     enable_coarse_bin_onset: bool = False,
+    enable_trend_detrended_shift: bool = False,
+    enable_boundary_step_contrast: bool = False,
 ) -> tuple[dict[str, tuple[float, int, str]], dict[str, int]]:
     """Compute per-service sustained-shift metric best scores & anomalous column counts."""
     metric_best: dict[str, tuple[float, int, str]] = {}
@@ -464,32 +555,48 @@ def compute_metric_signals(
                 if svc in cand_set:
                     kpi_counts_per_svc[svc] += 1
 
-    for col, (pre, post) in series_by_column.items():
-        if len(pre) < 5 or len(post) < 5:
+    for col, (raw_pre, raw_post) in series_by_column.items():
+        if len(raw_pre) < 5 or len(raw_post) < 5:
             continue
+        svc = _indicator_service(col, candidates)
+        if svc not in cand_set:
+            continue
+
+        pre, post = raw_pre, raw_post
+        was_detrended = False
+        if enable_trend_detrended_shift:
+            pre, post, was_detrended = _detrend_monotonic_or_linear_series(raw_pre, raw_post)
+
+        # For detrended monotonic counters, anchor floor to original pre-magnitude so tiny rounding noise never explodes
+        base_floor = (
+            max(1e-6, 0.02 * abs(sorted(raw_pre)[len(raw_pre) >> 1]))
+            if was_detrended else 1e-6
+        )
         sc, onset = sustained_shift_indicator_score(
             pre,
             post,
             persistence=min(5, len(post)),
             threshold=3.5,
             relative_floor=0.05,
-            floor=1e-6,
+            floor=base_floor,
             early_weight=0.45,
             early_horizon=60,
         )
-        svc = _indicator_service(col, candidates)
-        if svc not in cand_set:
-            continue
 
         # Coarse-bin onset enhancement (active only on low-sample coarse windows e.g. 60s bins)
         if enable_coarse_bin_onset and len(pre) <= 20 and len(post) <= 15:
             mw_sc = _mann_whitney_step_score(pre, post)
             sc = 0.55 * sc + 0.45 * mw_sc
 
+        # Pre->post boundary continuity contrast (attenuates pre-existing drift, rewards onset-aligned steps)
+        if enable_boundary_step_contrast:
+            sc *= _boundary_step_multiplier(pre, post)
+
         # Multiple-testing & pre-fault instability normalization (prevents shared high-KPI hubs dominating)
         if enable_kpi_specificity_normalization:
             k_cnt = max(1, kpi_counts_per_svc[svc])
-            bonf_factor = 1.0 / (1.0 + 0.14 * math.log(float(k_cnt)))
+            alpha_k = 0.22 if enable_trend_detrended_shift else 0.14
+            bonf_factor = 1.0 / (1.0 + alpha_k * math.log(float(k_cnt)))
             # Down-weight KPIs with high pre-fault baseline jitter/drift
             half = max(2, len(pre) // 2)
             p1 = sorted(pre[:half])[half // 2]
@@ -543,6 +650,8 @@ def rank_causal_case(
             series_by_column,
             enable_kpi_specificity_normalization=cfg.enable_kpi_specificity_normalization,
             enable_coarse_bin_onset=cfg.enable_coarse_bin_onset,
+            enable_trend_detrended_shift=cfg.enable_trend_detrended_shift,
+            enable_boundary_step_contrast=cfg.enable_boundary_step_contrast,
         )
 
     use_log_src = (log_v2 if (cfg.enable_v2_features and log_v2) else log_summary) if cfg.use_logs_and_traces else None
@@ -698,7 +807,12 @@ def rank_causal_case(
     # Strong, unambiguous infrastructure metric shift (CPU/mem/disk/socket/delay) vs ambiguous app fault:
     # Only allow rich logs/traces to override a strong metric leader if they exhibit genuinely high
     # localized SNR (e.g., unique df=1 error/behavioral/op novelty or localized crash drop).
-    strong_metric_leader = m_top1 >= 13.5 and m_snr >= 1.55
+    # Under coarse-binned enterprise telemetry (<=20 pre-bins) with v4 enabled, never short-circuit
+    # traces/logs so caller-vs-callee latency & log-IDF attribution always participate!
+    is_coarse_enterprise = cfg.enable_trend_detrended_shift and (
+        min((len(pre) for pre, _ in series_by_column.values()), default=24) <= 20
+    )
+    strong_metric_leader = (not is_coarse_enterprise) and m_top1 >= 13.5 and m_snr >= 1.55
     strong_localized_rich = (
         max_log_drop >= 5.5
         or (max(log_err_s.values(), default=0.0) >= 6.5 and snr_log_err >= 1.40)

@@ -1,0 +1,102 @@
+{
+  "schema_version": "titan-omega-xi-compromise-classification-v1",
+  "generated_at_utc": "2026-12-26T12:43:59.366870+00:00",
+  "total_authority_cases": 10,
+  "exact_level_matches": 10,
+  "exact_accuracy": 1.0,
+  "cve_or_weakness_promoted_to_compromise": 0,
+  "operational_outage_promoted_to_compromise": 0,
+  "duplicate_storm_promoted_to_level3_or_4": 0,
+  "cases": [
+    {
+      "case_id": "AUTH-01-clean-healthy",
+      "expected_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "predicted_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "correct": true,
+      "confidence": 0.82,
+      "mitre_mappings_count": 0,
+      "rationale": "No security-relevant anomaly or exposure observed."
+    },
+    {
+      "case_id": "AUTH-02-db-outage-only",
+      "expected_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "predicted_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "correct": true,
+      "confidence": 0.85,
+      "mitre_mappings_count": 0,
+      "rationale": "Operational failure indicators only with zero independent security evidence."
+    },
+    {
+      "case_id": "AUTH-03-cve-exposure-only",
+      "expected_level": "LEVEL_1_EXPOSURE_OR_WEAKNESS",
+      "predicted_level": "LEVEL_1_EXPOSURE_OR_WEAKNESS",
+      "correct": true,
+      "confidence": 0.85,
+      "mitre_mappings_count": 0,
+      "rationale": "Published vulnerability or static weakness only; exposure does not establish runtime compromise."
+    },
+    {
+      "case_id": "AUTH-04-single-auth-failure",
+      "expected_level": "LEVEL_2_SUSPICIOUS_OBSERVATION",
+      "predicted_level": "LEVEL_2_SUSPICIOUS_OBSERVATION",
+      "correct": true,
+      "confidence": 0.55,
+      "mitre_mappings_count": 1,
+      "rationale": "Single-source or single-domain suspicious observation; requires independent corroboration."
+    },
+    {
+      "case_id": "AUTH-05-duplicate-alert-storm-single-source",
+      "expected_level": "LEVEL_2_SUSPICIOUS_OBSERVATION",
+      "predicted_level": "LEVEL_2_SUSPICIOUS_OBSERVATION",
+      "correct": true,
+      "confidence": 0.55,
+      "mitre_mappings_count": 1,
+      "rationale": "Single-source or single-domain suspicious observation; requires independent corroboration."
+    },
+    {
+      "case_id": "AUTH-06-contested-by-benign-change",
+      "expected_level": "LEVEL_2_SUSPICIOUS_OBSERVATION",
+      "predicted_level": "LEVEL_2_SUSPICIOUS_OBSERVATION",
+      "correct": true,
+      "confidence": 0.45,
+      "mitre_mappings_count": 2,
+      "rationale": "Suspicious indicators are contested by contradictory benign/operational counterevidence."
+    },
+    {
+      "case_id": "AUTH-07-corroborated-multi-domain-incident",
+      "expected_level": "LEVEL_3_CORROBORATED_SECURITY_INCIDENT",
+      "predicted_level": "LEVEL_3_CORROBORATED_SECURITY_INCIDENT",
+      "correct": true,
+      "confidence": 0.84,
+      "mitre_mappings_count": 3,
+      "rationale": "Corroborated across >=2 independent sources and >=2 security domains; not promoted to LEVEL 4 without independent adjudication."
+    },
+    {
+      "case_id": "AUTH-08-historical-adjudicated-compromise",
+      "expected_level": "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE",
+      "predicted_level": "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE",
+      "correct": true,
+      "confidence": 0.94,
+      "mitre_mappings_count": 3,
+      "rationale": "Corroborated multi-source security evidence backed by authoritative historical ground truth (independently_adjudicated_historical_incident_record)."
+    },
+    {
+      "case_id": "AUTH-09-missing-freshness-unknown",
+      "expected_level": "UNKNOWN",
+      "predicted_level": "UNKNOWN",
+      "correct": true,
+      "confidence": 0.25,
+      "mitre_mappings_count": 2,
+      "rationale": "Telemetry freshness is UNKNOWN; fail-closed UNKNOWN authority."
+    },
+    {
+      "case_id": "AUTH-10-impaired-monitoring-unknown",
+      "expected_level": "UNKNOWN",
+      "predicted_level": "UNKNOWN",
+      "correct": true,
+      "confidence": 0.25,
+      "mitre_mappings_count": 1,
+      "rationale": "Telemetry freshness is IMPAIRED; fail-closed UNKNOWN authority."
+    }
+  ]
+}
