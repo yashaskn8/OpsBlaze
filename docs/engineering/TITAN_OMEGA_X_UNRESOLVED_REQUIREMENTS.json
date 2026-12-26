@@ -1,0 +1,12 @@
+{
+  "schema_version": "titan-omega-x-unresolved-requirements/v1",
+  "generated_at_utc": "2026-12-26T09:24:54.821062+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "unresolved_external_blockers": [
+    {
+      "requirement_id": "OX-R35",
+      "status": "EXTERNALLY BLOCKED",
+      "reason": "Independent external production acceptance requires live enterprise OIDC IdP, authorized external infrastructure provider sandbox with 3-party signed G2 traces, >=2 independent physical/virtual hosts with PG-backed Temporal HA, non-author sealed unseen production security oracle (>=2,995 independent negative windows for <=0.1% FPR CI), 3 human release-authority signing keys, external pen-test, and manual Narrator/NVDA AT verification (P2-08)."
+    }
+  ]
+}

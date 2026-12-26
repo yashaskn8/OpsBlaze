@@ -1,0 +1,376 @@
+{
+  "schema_version": "titan-omega-x-requirement-ledger/v1",
+  "generated_at_utc": "2026-12-26T09:24:54.821062+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "development_subagents_spawned": 0,
+  "total_atomic_requirements": 35,
+  "implemented_count": 34,
+  "verified_local_or_isolated_count": 34,
+  "externally_blocked_count": 1,
+  "failed_count": 0,
+  "status_counts": {
+    "VERIFIED LOCAL": 31,
+    "VERIFIED IN AUTHORIZED ISOLATED ENVIRONMENT": 3,
+    "EXTERNALLY BLOCKED": 1,
+    "FAILED": 0
+  },
+  "requirements": [
+    {
+      "requirement_id": "OX-R01",
+      "master_prompt_section": "Sec 3",
+      "workstream": "W6",
+      "requirement": "Complete repository reality audit & baseline matrix",
+      "source_files": [
+        "docs/engineering/TITAN_OMEGA_X_BASELINE_AUDIT.json"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R02",
+      "master_prompt_section": "Sec 5/7A",
+      "workstream": "W1",
+      "requirement": "Fix Defect A: real per-agent execution lifecycle accounting",
+      "source_files": [
+        "backend/agentic_contracts.py",
+        "backend/agentic_defense.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R03",
+      "master_prompt_section": "Sec 5/7B",
+      "workstream": "W1/W3",
+      "requirement": "Fix Defect B: independent Threat Intelligence Agent 01 execution",
+      "source_files": [
+        "backend/security_infra_data.py",
+        "backend/agentic_defense.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R04",
+      "master_prompt_section": "Sec 5/7G",
+      "workstream": "W3",
+      "requirement": "Fix Defect G: Telemetry Integrity Agent 02 UNKNOWN on absent freshness",
+      "source_files": [
+        "backend/security_infra_data.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R05",
+      "master_prompt_section": "Sec 5",
+      "workstream": "W3",
+      "requirement": "Harden Alert Triage Agent 03 with anti-suppression conflict guard",
+      "source_files": [
+        "backend/security_infra_data.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R06",
+      "master_prompt_section": "Sec 5/7C",
+      "workstream": "W3",
+      "requirement": "Fix Defect C: independent Network Intelligence Agent 04 with workload discrimination",
+      "source_files": [
+        "backend/security_infra_data.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R07",
+      "master_prompt_section": "Sec 5/7C",
+      "workstream": "W2",
+      "requirement": "Harden Identity Intelligence Agent 05 with session/SA/cross-domain checks",
+      "source_files": [
+        "backend/security_app_finance.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R08",
+      "master_prompt_section": "Sec 5/7C",
+      "workstream": "W3",
+      "requirement": "Harden Endpoint Intelligence Agent 06 with single-alert anti-overclassification",
+      "source_files": [
+        "backend/security_infra_data.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R09",
+      "master_prompt_section": "Sec 5",
+      "workstream": "W3",
+      "requirement": "Harden Exposure Management Agent 07 with criticality & optional RepoLens bundle",
+      "source_files": [
+        "backend/security_infra_data.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R10",
+      "master_prompt_section": "Sec 5/12",
+      "workstream": "W4",
+      "requirement": "Upgrade Root-Cause Investigation Agent 08 & causal v3 coarse-bin/hub generalization",
+      "source_files": [
+        "backend/collaborative_intelligence.py",
+        "backend/evaluation/causal_rca_engine.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R11",
+      "master_prompt_section": "Sec 5",
+      "workstream": "W4",
+      "requirement": "Harden Incident Correlation Agent 09 with deterministic IDs & competing groupings",
+      "source_files": [
+        "backend/collaborative_intelligence.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R12",
+      "master_prompt_section": "Sec 5",
+      "workstream": "W4",
+      "requirement": "Harden Predictive Intelligence Agent 10 with rolling-origin conformal forecasts",
+      "source_files": [
+        "backend/collaborative_intelligence.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R13",
+      "master_prompt_section": "Sec 5",
+      "workstream": "W5",
+      "requirement": "Harden Response Recommendation Agent 11 (reversible-first, impact-aware, expiring, non-authorizing)",
+      "source_files": [
+        "backend/controlled_response.py",
+        "backend/agentic_defense.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R14",
+      "master_prompt_section": "Sec 5/7F",
+      "workstream": "W4",
+      "requirement": "Fix Defect F: Independent Verification Agent 12 with real citation resolution & rejection authority",
+      "source_files": [
+        "backend/collaborative_intelligence.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R15",
+      "master_prompt_section": "Sec 6",
+      "workstream": "W2",
+      "requirement": "Implement Agent 13 Application & API Security",
+      "source_files": [
+        "backend/security_app_finance.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R16",
+      "master_prompt_section": "Sec 6",
+      "workstream": "W3",
+      "requirement": "Implement Agent 14 Cloud Security with configuration drift",
+      "source_files": [
+        "backend/security_infra_data.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R17",
+      "master_prompt_section": "Sec 6",
+      "workstream": "W3",
+      "requirement": "Implement Agent 15 Data Protection (privacy-preserving)",
+      "source_files": [
+        "backend/security_infra_data.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R18",
+      "master_prompt_section": "Sec 6",
+      "workstream": "W2",
+      "requirement": "Implement Agent 16 Financial Transaction Intelligence (strictly non-mutating)",
+      "source_files": [
+        "backend/security_app_finance.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R19",
+      "master_prompt_section": "Sec 6",
+      "workstream": "W4",
+      "requirement": "Implement Agent 17 Adversarial Verification (assumption challenger)",
+      "source_files": [
+        "backend/collaborative_intelligence.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R20",
+      "master_prompt_section": "Sec 6",
+      "workstream": "W5",
+      "requirement": "Implement Agent 18 Business Impact Intelligence",
+      "source_files": [
+        "backend/controlled_response.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R21",
+      "master_prompt_section": "Sec 6/7J/13",
+      "workstream": "W5",
+      "requirement": "Implement isolated deterministic Component 19 Controlled Defensive Response Executor & 12 failure modes",
+      "source_files": [
+        "backend/controlled_response.py"
+      ],
+      "disposition": "VERIFIED IN AUTHORIZED ISOLATED ENVIRONMENT"
+    },
+    {
+      "requirement_id": "OX-R22",
+      "master_prompt_section": "Sec 6/13",
+      "workstream": "W5",
+      "requirement": "Implement Agent 20 Recovery & Outcome Verification with independent observer",
+      "source_files": [
+        "backend/controlled_response.py"
+      ],
+      "disposition": "VERIFIED IN AUTHORIZED ISOLATED ENVIRONMENT"
+    },
+    {
+      "requirement_id": "OX-R23",
+      "master_prompt_section": "Sec 7D",
+      "workstream": "W1",
+      "requirement": "Fix Defect D: bounded concurrent DAG orchestration & per-agent failure isolation",
+      "source_files": [
+        "backend/agentic_defense.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R24",
+      "master_prompt_section": "Sec 7E",
+      "workstream": "W1",
+      "requirement": "Fix Defect E: cryptographically signed, expiring, replay-protected inter-agent handoffs",
+      "source_files": [
+        "backend/agentic_contracts.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R25",
+      "master_prompt_section": "Sec 7H",
+      "workstream": "W1",
+      "requirement": "Fix Defect H: enforce signed policy at every tool, agent & handoff boundary",
+      "source_files": [
+        "backend/agentic_defense.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R26",
+      "master_prompt_section": "Sec 7I",
+      "workstream": "W1",
+      "requirement": "Fix Defect I: bounded windowed streaming investigation with explicit backpressure",
+      "source_files": [
+        "backend/agentic_defense.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R27",
+      "master_prompt_section": "Sec 8",
+      "workstream": "W4",
+      "requirement": "Genuine multi-agent EvidenceGraph collaboration with explicit disagreements, revisions & reopening",
+      "source_files": [
+        "backend/collaborative_intelligence.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R28",
+      "master_prompt_section": "Sec 9",
+      "workstream": "W1/W6",
+      "requirement": "OWASP Agentic Top 10 (ASI01-ASI10) defense-in-depth hardening & Bandit B608 remediation",
+      "source_files": [
+        "backend/agentic_defense.py",
+        "backend/security_storage.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R29",
+      "master_prompt_section": "Sec 10",
+      "workstream": "W2/W6",
+      "requirement": "Isolated synthetic banking reference environment (12 services, 14 scenarios, mixed outage discrimination)",
+      "source_files": [
+        "backend/evaluation/banking_reference_env.py"
+      ],
+      "disposition": "VERIFIED IN AUTHORIZED ISOLATED ENVIRONMENT"
+    },
+    {
+      "requirement_id": "OX-R30",
+      "master_prompt_section": "Sec 11/12",
+      "workstream": "W4/W6",
+      "requirement": "Protected unseen multi-topology causal evaluation, ablation & negative-transfer verification",
+      "source_files": [
+        "scripts/run_titan_omega_x_qualification.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R31",
+      "master_prompt_section": "Sec 14",
+      "workstream": "W4",
+      "requirement": "Verified local learning from adjudicated outcomes only (zero external LLM, dual-signed, contamination checks)",
+      "source_files": [
+        "backend/verified_learning.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R32",
+      "master_prompt_section": "Sec 15",
+      "workstream": "W6",
+      "requirement": "Frontend Defensive Operations Workbench preserving V1 layout freeze & WCAG 2.2 AA",
+      "source_files": [
+        "frontend/src/DefensiveWorkbench.tsx",
+        "frontend/src/securityApi.ts",
+        "frontend/src/main.tsx"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R33",
+      "master_prompt_section": "Sec 16",
+      "workstream": "W6",
+      "requirement": "Single-host concurrency, multi-tenant fairness, streaming & memory qualification",
+      "source_files": [
+        "scripts/run_titan_omega_x_qualification.py"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R34",
+      "master_prompt_section": "Sec 21",
+      "workstream": "W6",
+      "requirement": "CI workflow extension covering TITAN OMEGA X architecture & red-team suites",
+      "source_files": [
+        ".github/workflows/ci.yml"
+      ],
+      "disposition": "VERIFIED LOCAL"
+    },
+    {
+      "requirement_id": "OX-R35",
+      "master_prompt_section": "Sec 17/22",
+      "workstream": "W6",
+      "requirement": "Independent external production acceptance (G1-G6, G01-G15, live OIDC, multi-host HA, sealed non-author oracle)",
+      "source_files": [
+        "docs/engineering/TITAN_OMEGA_X_PRODUCTION_BLOCKERS.json"
+      ],
+      "disposition": "EXTERNALLY BLOCKED"
+    }
+  ]
+}

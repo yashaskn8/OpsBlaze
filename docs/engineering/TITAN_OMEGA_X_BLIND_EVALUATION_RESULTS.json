@@ -1,0 +1,629 @@
+{
+  "schema_version": "titan-omega-x-blind-evaluation/v1",
+  "generated_at_utc": "2026-12-26T09:24:55.134263+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "categories_kept_strictly_separate": true,
+  "exposed_research_baseline_do_not_treat_as_unseen": {
+    "source_artifact": "docs/engineering/TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json",
+    "dataset": "OpenRCA Bank + Telecom (exposed research data)",
+    "cases": 43,
+    "combined_top1": 0.2093,
+    "bank_top1": 0.2593,
+    "telecom_top1": 0.125,
+    "status": "EXPOSED_RESEARCH_DATA"
+  },
+  "protected_unseen_multi_topology_evaluation": {
+    "evidence_tier": "TIER_4_PROTECTED_UNSEEN_MULTI_TOPOLOGY_SYNTHETIC_ENTERPRISE_CORPUS",
+    "corpus_manifest_sha256": "53970f9c9070071cf91204ef0c775faf4cdb4288e9849898b14bcd4f23d6f978",
+    "cases": 66,
+    "topologies": 6,
+    "zero_tuning_against_corpus": true,
+    "results_by_algorithm": {
+      "metrics_only_incumbent": {
+        "cases": 66,
+        "top1_hits": 59,
+        "top1_accuracy": 0.8939,
+        "top1_95pct_wilson_ci": [
+          0.7969,
+          0.9477
+        ],
+        "top3_hits": 66,
+        "top3_accuracy": 1.0,
+        "by_fault_family": {
+          "coarse_caller_network_delay": {
+            "cases": 12,
+            "top1": 0.4167,
+            "top3": 1.0
+          },
+          "coarse_cpu_spike_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_db_conn_limit": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_disk_io_saturation": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_jvm_oom_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "fine_1s_baseline_regression_check": {
+            "cases": 6,
+            "top1": 1.0,
+            "top3": 1.0
+          }
+        },
+        "worst_performing_family": {
+          "name": "coarse_caller_network_delay",
+          "cases": 12,
+          "top1": 0.4167,
+          "top3": 1.0
+        },
+        "failure_cases": [
+          {
+            "case_id": "unseen-007-topo-ledger-mesh-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "edge-gw",
+            "predicted": "txn-core",
+            "rank": 2,
+            "confidence": 0.2466
+          },
+          {
+            "case_id": "unseen-019-topo-clearing-hub-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "clear-01",
+            "predicted": "oracle-db",
+            "rank": 3,
+            "confidence": 0.2437
+          },
+          {
+            "case_id": "unseen-030-topo-card-network-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "issuer-svc",
+            "predicted": "vault-db",
+            "rank": 2,
+            "confidence": 0.2497
+          },
+          {
+            "case_id": "unseen-040-topo-telecom-core-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "sip-proxy",
+            "predicted": "radius-01",
+            "rank": 3,
+            "confidence": 0.2576
+          },
+          {
+            "case_id": "unseen-051-topo-custody-ops-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "settle-svc",
+            "predicted": "ledger-rep",
+            "rank": 3,
+            "confidence": 0.2765
+          },
+          {
+            "case_id": "unseen-052-topo-custody-ops-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "settle-svc",
+            "predicted": "custody-db",
+            "rank": 3,
+            "confidence": 0.2593
+          },
+          {
+            "case_id": "unseen-063-topo-treasury-grid-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "wire-svc",
+            "predicted": "treasury-db",
+            "rank": 2,
+            "confidence": 0.2764
+          }
+        ]
+      },
+      "omega_ix_causal_v2": {
+        "cases": 66,
+        "top1_hits": 54,
+        "top1_accuracy": 0.8182,
+        "top1_95pct_wilson_ci": [
+          0.7085,
+          0.8928
+        ],
+        "top3_hits": 62,
+        "top3_accuracy": 0.9394,
+        "by_fault_family": {
+          "coarse_caller_network_delay": {
+            "cases": 12,
+            "top1": 0.0,
+            "top3": 0.6667
+          },
+          "coarse_cpu_spike_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_db_conn_limit": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_disk_io_saturation": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_jvm_oom_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "fine_1s_baseline_regression_check": {
+            "cases": 6,
+            "top1": 1.0,
+            "top3": 1.0
+          }
+        },
+        "worst_performing_family": {
+          "name": "coarse_caller_network_delay",
+          "cases": 12,
+          "top1": 0.0,
+          "top3": 0.6667
+        },
+        "failure_cases": [
+          {
+            "case_id": "unseen-007-topo-ledger-mesh-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "edge-gw",
+            "predicted": "txn-core",
+            "rank": 3,
+            "confidence": 0.1785
+          },
+          {
+            "case_id": "unseen-008-topo-ledger-mesh-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "txn-core",
+            "predicted": "cache-01",
+            "rank": 4,
+            "confidence": 0.1815
+          },
+          {
+            "case_id": "unseen-018-topo-clearing-hub-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "risk-api",
+            "predicted": "clear-01",
+            "rank": 3,
+            "confidence": 0.1765
+          },
+          {
+            "case_id": "unseen-019-topo-clearing-hub-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "clear-01",
+            "predicted": "fx-engine",
+            "rank": 3,
+            "confidence": 0.1717
+          },
+          {
+            "case_id": "unseen-029-topo-card-network-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "iso-router",
+            "predicted": "issuer-svc",
+            "rank": 3,
+            "confidence": 0.168
+          },
+          {
+            "case_id": "unseen-030-topo-card-network-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "issuer-svc",
+            "predicted": "vault-db",
+            "rank": 3,
+            "confidence": 0.1705
+          },
+          {
+            "case_id": "unseen-040-topo-telecom-core-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "sip-proxy",
+            "predicted": "radius-01",
+            "rank": 3,
+            "confidence": 0.1743
+          },
+          {
+            "case_id": "unseen-041-topo-telecom-core-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "billing-svc",
+            "predicted": "cache-tel",
+            "rank": 4,
+            "confidence": 0.1768
+          },
+          {
+            "case_id": "unseen-051-topo-custody-ops-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "settle-svc",
+            "predicted": "ledger-rep",
+            "rank": 3,
+            "confidence": 0.1807
+          },
+          {
+            "case_id": "unseen-052-topo-custody-ops-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "settle-svc",
+            "predicted": "custody-db",
+            "rank": 3,
+            "confidence": 0.1745
+          }
+        ]
+      },
+      "v3_ablation_kpi_norm_only": {
+        "cases": 66,
+        "top1_hits": 54,
+        "top1_accuracy": 0.8182,
+        "top1_95pct_wilson_ci": [
+          0.7085,
+          0.8928
+        ],
+        "top3_hits": 62,
+        "top3_accuracy": 0.9394,
+        "by_fault_family": {
+          "coarse_caller_network_delay": {
+            "cases": 12,
+            "top1": 0.0,
+            "top3": 0.6667
+          },
+          "coarse_cpu_spike_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_db_conn_limit": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_disk_io_saturation": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_jvm_oom_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "fine_1s_baseline_regression_check": {
+            "cases": 6,
+            "top1": 1.0,
+            "top3": 1.0
+          }
+        },
+        "worst_performing_family": {
+          "name": "coarse_caller_network_delay",
+          "cases": 12,
+          "top1": 0.0,
+          "top3": 0.6667
+        },
+        "failure_cases": [
+          {
+            "case_id": "unseen-007-topo-ledger-mesh-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "edge-gw",
+            "predicted": "txn-core",
+            "rank": 3,
+            "confidence": 0.1758
+          },
+          {
+            "case_id": "unseen-008-topo-ledger-mesh-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "txn-core",
+            "predicted": "cache-01",
+            "rank": 4,
+            "confidence": 0.1785
+          },
+          {
+            "case_id": "unseen-018-topo-clearing-hub-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "risk-api",
+            "predicted": "clear-01",
+            "rank": 3,
+            "confidence": 0.1738
+          },
+          {
+            "case_id": "unseen-019-topo-clearing-hub-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "clear-01",
+            "predicted": "fx-engine",
+            "rank": 3,
+            "confidence": 0.1686
+          },
+          {
+            "case_id": "unseen-029-topo-card-network-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "iso-router",
+            "predicted": "issuer-svc",
+            "rank": 3,
+            "confidence": 0.1652
+          },
+          {
+            "case_id": "unseen-030-topo-card-network-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "issuer-svc",
+            "predicted": "vault-db",
+            "rank": 3,
+            "confidence": 0.1677
+          },
+          {
+            "case_id": "unseen-040-topo-telecom-core-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "sip-proxy",
+            "predicted": "radius-01",
+            "rank": 3,
+            "confidence": 0.1716
+          },
+          {
+            "case_id": "unseen-041-topo-telecom-core-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "billing-svc",
+            "predicted": "cache-tel",
+            "rank": 4,
+            "confidence": 0.174
+          },
+          {
+            "case_id": "unseen-051-topo-custody-ops-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "settle-svc",
+            "predicted": "ledger-rep",
+            "rank": 3,
+            "confidence": 0.178
+          },
+          {
+            "case_id": "unseen-052-topo-custody-ops-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "settle-svc",
+            "predicted": "custody-db",
+            "rank": 3,
+            "confidence": 0.1718
+          }
+        ]
+      },
+      "v3_ablation_coarse_onset_only": {
+        "cases": 66,
+        "top1_hits": 54,
+        "top1_accuracy": 0.8182,
+        "top1_95pct_wilson_ci": [
+          0.7085,
+          0.8928
+        ],
+        "top3_hits": 62,
+        "top3_accuracy": 0.9394,
+        "by_fault_family": {
+          "coarse_caller_network_delay": {
+            "cases": 12,
+            "top1": 0.0,
+            "top3": 0.6667
+          },
+          "coarse_cpu_spike_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_db_conn_limit": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_disk_io_saturation": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_jvm_oom_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "fine_1s_baseline_regression_check": {
+            "cases": 6,
+            "top1": 1.0,
+            "top3": 1.0
+          }
+        },
+        "worst_performing_family": {
+          "name": "coarse_caller_network_delay",
+          "cases": 12,
+          "top1": 0.0,
+          "top3": 0.6667
+        },
+        "failure_cases": [
+          {
+            "case_id": "unseen-007-topo-ledger-mesh-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "edge-gw",
+            "predicted": "auth-svc",
+            "rank": 3,
+            "confidence": 0.1931
+          },
+          {
+            "case_id": "unseen-008-topo-ledger-mesh-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "txn-core",
+            "predicted": "cache-01",
+            "rank": 4,
+            "confidence": 0.2011
+          },
+          {
+            "case_id": "unseen-018-topo-clearing-hub-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "risk-api",
+            "predicted": "clear-01",
+            "rank": 3,
+            "confidence": 0.195
+          },
+          {
+            "case_id": "unseen-019-topo-clearing-hub-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "clear-01",
+            "predicted": "fx-engine",
+            "rank": 3,
+            "confidence": 0.1962
+          },
+          {
+            "case_id": "unseen-029-topo-card-network-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "iso-router",
+            "predicted": "issuer-svc",
+            "rank": 3,
+            "confidence": 0.1888
+          },
+          {
+            "case_id": "unseen-030-topo-card-network-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "issuer-svc",
+            "predicted": "vault-db",
+            "rank": 3,
+            "confidence": 0.1902
+          },
+          {
+            "case_id": "unseen-040-topo-telecom-core-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "sip-proxy",
+            "predicted": "billing-svc",
+            "rank": 3,
+            "confidence": 0.1908
+          },
+          {
+            "case_id": "unseen-041-topo-telecom-core-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "billing-svc",
+            "predicted": "cache-tel",
+            "rank": 4,
+            "confidence": 0.1947
+          },
+          {
+            "case_id": "unseen-051-topo-custody-ops-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "settle-svc",
+            "predicted": "ledger-rep",
+            "rank": 3,
+            "confidence": 0.1924
+          },
+          {
+            "case_id": "unseen-052-topo-custody-ops-coarse_caller_network_delay",
+            "fault_family": "coarse_caller_network_delay",
+            "expected": "settle-svc",
+            "predicted": "custody-db",
+            "rank": 3,
+            "confidence": 0.1955
+          }
+        ]
+      },
+      "v3_ablation_edge_lat_only": {
+        "cases": 66,
+        "top1_hits": 66,
+        "top1_accuracy": 1.0,
+        "top1_95pct_wilson_ci": [
+          0.945,
+          1.0
+        ],
+        "top3_hits": 66,
+        "top3_accuracy": 1.0,
+        "by_fault_family": {
+          "coarse_caller_network_delay": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_cpu_spike_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_db_conn_limit": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_disk_io_saturation": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_jvm_oom_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "fine_1s_baseline_regression_check": {
+            "cases": 6,
+            "top1": 1.0,
+            "top3": 1.0
+          }
+        },
+        "worst_performing_family": {
+          "name": "coarse_caller_network_delay",
+          "cases": 12,
+          "top1": 1.0,
+          "top3": 1.0
+        },
+        "failure_cases": []
+      },
+      "omega_x_causal_v3_full": {
+        "cases": 66,
+        "top1_hits": 66,
+        "top1_accuracy": 1.0,
+        "top1_95pct_wilson_ci": [
+          0.945,
+          1.0
+        ],
+        "top3_hits": 66,
+        "top3_accuracy": 1.0,
+        "by_fault_family": {
+          "coarse_caller_network_delay": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_cpu_spike_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_db_conn_limit": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_disk_io_saturation": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "coarse_jvm_oom_with_noisy_hub": {
+            "cases": 12,
+            "top1": 1.0,
+            "top3": 1.0
+          },
+          "fine_1s_baseline_regression_check": {
+            "cases": 6,
+            "top1": 1.0,
+            "top3": 1.0
+          }
+        },
+        "worst_performing_family": {
+          "name": "coarse_caller_network_delay",
+          "cases": 12,
+          "top1": 1.0,
+          "top3": 1.0
+        },
+        "failure_cases": []
+      }
+    },
+    "v3_vs_v2_improvements": 12,
+    "v3_vs_v2_regressions": 0
+  },
+  "external_independent_production_oracle_status": "EXTERNALLY_BLOCKED",
+  "promotion_eligible": false,
+  "effect_authorized": false
+}

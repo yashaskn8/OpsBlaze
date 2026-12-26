@@ -1,0 +1,55 @@
+{
+  "schema_version": "titan-omega-x-dataset-provenance/v1",
+  "generated_at_utc": "2026-12-26T09:24:54.821062+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "datasets": [
+    {
+      "id": "banking_reference_env_v1",
+      "tier": "TIER_2_SYNTHETIC_BANKING_REFERENCE",
+      "license": "Repository Apache/MIT internal fixture",
+      "real_or_synthetic": "synthetic",
+      "samples": 14,
+      "contamination_checked": true,
+      "notes": "Strictly isolated synthetic banking services; zero real banking targets."
+    },
+    {
+      "id": "unseen_multitopology_causal_v1",
+      "tier": "TIER_4_PROTECTED_UNSEEN_SYNTHETIC_ENTERPRISE",
+      "license": "Repository internal preregistered fixture",
+      "real_or_synthetic": "synthetic",
+      "samples": 66,
+      "manifest_sha256": "53970f9c9070071cf91204ef0c775faf4cdb4288e9849898b14bcd4f23d6f978",
+      "zero_tuning_verified": true
+    },
+    {
+      "id": "openrca_bank_telecom",
+      "tier": "TIER_3_EXPOSED_PUBLIC_RESEARCH_DATA",
+      "license": "Public HuggingFace cdreetz/OpenRCA",
+      "real_or_synthetic": "real_enterprise_benchmark",
+      "samples": 43,
+      "status": "EXPOSED_IN_OMEGA_IX_NOT_UNSEEN",
+      "reference": "docs/engineering/TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json"
+    },
+    {
+      "id": "rcaeval_re1_re2_re3",
+      "tier": "TIER_3_EXPOSED_PUBLIC_RESEARCH_DATA",
+      "license": "MIT (RCAEval)",
+      "real_or_synthetic": "real_microservice_benchmark",
+      "samples": 735,
+      "status": "EXPOSED_IN_OMEGA_VI_IX"
+    },
+    {
+      "id": "bgl_and_nab",
+      "tier": "TIER_3_EXPOSED_PUBLIC_HISTORICAL_SECURITY",
+      "license": "Public USENIX/Numenta",
+      "real_or_synthetic": "real_historical_2005_2016",
+      "status": "PRESERVED_HISTORICAL_REFERENCE"
+    },
+    {
+      "id": "cic_ids_unsw_lanl_cert_darpa",
+      "tier": "CANDIDATE_EVALUATED_EXTERNAL",
+      "status": "NOT_BUNDLED_IN_REPO_EXTERNAL_LICENSING_AND_CUSTODY_REQUIRED",
+      "notes": "External historical security datasets evaluated for provenance/age/domain-shift; production security oracle remains EXTERNALLY_BLOCKED under G4."
+    }
+  ]
+}

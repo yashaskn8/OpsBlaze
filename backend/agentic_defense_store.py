@@ -21,7 +21,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.agentic_defense import (
-    AGENT_CONTRACTS,
+    ALL_ANALYTICAL_AGENT_CONTRACTS,
     MAX_DELEGATION_DEPTH,
     AgentAuditTrail,
     AgentBudgetExceeded,
@@ -107,7 +107,7 @@ async def write_durable_memory(
         raise AgentTrustViolation("ASI06: quarantined untrusted content cannot be written to durable memory")
     if not verified:
         raise AgentTrustViolation("ASI06: unverified model output cannot be promoted to durable memory")
-    if source_agent not in AGENT_CONTRACTS:
+    if source_agent not in ALL_ANALYTICAL_AGENT_CONTRACTS:
         raise AgentTrustViolation(f"ASI03: unknown agent identity {source_agent!r}")
     payload_bytes = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
     digest = hashlib.sha256(payload_bytes).hexdigest()
@@ -209,6 +209,7 @@ async def run_durable_investigation(
     max_steps: int = 32,
     max_delegation_depth: int = MAX_DELEGATION_DEPTH,
     deadline_seconds: float = 30.0,
+    include_extended_agents: bool = False,
 ) -> dict[str, Any]:
     """Execute and durably persist an idempotent bounded multi-agent investigation."""
     await assert_not_suspended_durable(session, tenant_id)
@@ -309,6 +310,8 @@ async def run_durable_investigation(
             untrusted_notes=untrusted_notes,
             budget=budget,
             audit_trail=audit_trail,
+            include_extended_agents=include_extended_agents,
+            investigation_id=str(inv.id),
         )
     except (AgentBudgetExceeded, AgentSuspendedError, AgentTrustViolation):
         inv.status = "FAILED"

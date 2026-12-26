@@ -492,6 +492,63 @@ def normalize_sbom_advisory(record: dict[str, Any], *, tenant: str, source: str,
     )
 
 
+def normalize_api_gateway_audit(record: dict[str, Any], *, tenant: str, source: str, salt: bytes) -> SecurityEventV2:
+    """Normalize application/API gateway audit record without raw tokens or payloads."""
+    obs = _parse_utc(record.get("timestamp"))
+    asset = _clean_id(record.get("service") or record.get("asset") or "api-gateway", salt=salt, prefix="svc", allow_raw=True)
+    code = _opt_int(record.get("status_code"), minimum=100, maximum=599) or 200
+    authz = str(record.get("authz_decision", "allow")).lower()
+    if authz == "policy_violation" or code in (401, 403):
+        action, outcome = "deny", "failure"
+    elif code == 429:
+        action, outcome = "rate_limit", "failure"
+    else:
+        action, outcome = "allow", ("success" if code < 500 else "failure")
+    principal = record.get("principal") or record.get("subject")
+    peer = record.get("client_ip") or record.get("src_ip")
+    return SecurityEventV2(
+        version=2, tenant=tenant, source=source,
+        event_id=_event_id(record, "request_id", "event_id", salt=salt, prefix="api"),
+        asset=asset, kind="firewall", observed=obs, action=action, outcome=outcome,
+        peer=pseudonymize(str(peer), salt, prefix="ip") if peer else None,
+        status_code=code, latency_ms=_opt_float(record.get("latency_ms")),
+        principal_hash=pseudonymize(str(principal), salt, prefix="usr") if principal else None,
+    )
+
+
+def normalize_data_access_audit(record: dict[str, Any], *, tenant: str, source: str, salt: bytes) -> SecurityEventV2:
+    """Normalize sensitive data-store access/export audit into privacy-preserving v2 telemetry."""
+    obs = _parse_utc(record.get("timestamp"))
+    asset = _clean_id(record.get("datastore") or record.get("asset") or "data-store", salt=salt, prefix="ds", allow_raw=True)
+    authorized = bool(record.get("authorized", True))
+    principal = record.get("principal") or record.get("user")
+    return SecurityEventV2(
+        version=2, tenant=tenant, source=source,
+        event_id=_event_id(record, "audit_id", "event_id", salt=salt, prefix="data"),
+        asset=asset, kind="cloud", observed=obs,
+        action="policy_violation" if not authorized else "audit",
+        outcome="failure" if not authorized else "success",
+        bytes_sent=_opt_int(record.get("bytes_transferred"), minimum=0),
+        principal_hash=pseudonymize(str(principal), salt, prefix="usr") if principal else None,
+    )
+
+
+def normalize_financial_txn_audit(record: dict[str, Any], *, tenant: str, source: str, salt: bytes) -> SecurityEventV2:
+    """Normalize synthetic/anonymized financial transaction audit without raw account/PAN strings."""
+    obs = _parse_utc(record.get("timestamp"))
+    asset = _clean_id(record.get("service") or record.get("asset") or "txn-service", salt=salt, prefix="svc", allow_raw=True)
+    status = str(record.get("status", "ok")).lower()
+    principal = record.get("principal") or record.get("account_ref")
+    return SecurityEventV2(
+        version=2, tenant=tenant, source=source,
+        event_id=_event_id(record, "txn_id", "event_id", salt=salt, prefix="txn"),
+        asset=asset, kind="log", observed=obs,
+        action="error" if status in ("failed", "rejected", "mismatch") else "audit",
+        outcome="failure" if status in ("failed", "rejected", "mismatch") else "success",
+        principal_hash=pseudonymize(str(principal), salt, prefix="acct") if principal else None,
+    )
+
+
 CONNECTORS = {
     "zeek_conn": normalize_zeek_conn,
     "zeek_dns": normalize_zeek_dns,
@@ -508,6 +565,9 @@ CONNECTORS = {
     "load_balancer": normalize_load_balancer,
     "ddos_mitigation": normalize_ddos_mitigation,
     "sbom_advisory": normalize_sbom_advisory,
+    "api_gateway_audit": normalize_api_gateway_audit,
+    "data_access_audit": normalize_data_access_audit,
+    "financial_txn_audit": normalize_financial_txn_audit,
 }
 
 

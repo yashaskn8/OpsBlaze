@@ -1,0 +1,89 @@
+{
+  "schema_version": "titan-omega-x-security-findings/v1",
+  "generated_at_utc": "2026-12-26T09:24:54.821062+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "review_mode": "single_agent_adversarial_self_review_and_automated_verification",
+  "independent_external_pentest": "EXTERNALLY_BLOCKED",
+  "findings": [
+    {
+      "id": "OX-SEC-01",
+      "severity": "HIGH",
+      "component": "backend/agentic_defense.py",
+      "title": "False agent execution accounting (Defect A)",
+      "status": "REMEDIATED_VERIFIED_LOCAL",
+      "test": "tests/test_titan_omega_x_architecture.py::test_defect_a_b_g_h_real_execution_accounting_threat_intel_freshness_and_policy"
+    },
+    {
+      "id": "OX-SEC-02",
+      "severity": "HIGH",
+      "component": "backend/agentic_defense.py",
+      "title": "Threat Intelligence never invoked (Defect B)",
+      "status": "REMEDIATED_VERIFIED_LOCAL",
+      "test": "tests/test_titan_omega_x_architecture.py::test_defect_a_b_g_h_real_execution_accounting_threat_intel_freshness_and_policy"
+    },
+    {
+      "id": "OX-SEC-03",
+      "severity": "HIGH",
+      "component": "backend/agentic_contracts.py",
+      "title": "Unauthenticated handoffs without expiry or replay protection (Defect E)",
+      "status": "REMEDIATED_VERIFIED_LOCAL",
+      "test": "tests/test_titan_omega_x_architecture.py::test_defect_d_failure_isolation_and_defect_e_authenticated_handoffs"
+    },
+    {
+      "id": "OX-SEC-04",
+      "severity": "HIGH",
+      "component": "backend/collaborative_intelligence.py",
+      "title": "Superficial citation verification without rejection authority (Defect F)",
+      "status": "REMEDIATED_VERIFIED_LOCAL",
+      "test": "tests/test_titan_omega_x_architecture.py::test_defect_f_independent_verification_rejects_fabricated_citations"
+    },
+    {
+      "id": "OX-SEC-05",
+      "severity": "MEDIUM",
+      "component": "backend/security_infra_data.py",
+      "title": "Absent freshness defaulted to all_fresh=True (Defect G)",
+      "status": "REMEDIATED_VERIFIED_LOCAL",
+      "test": "tests/test_titan_omega_x_architecture.py::test_defect_a_b_g_h_real_execution_accounting_threat_intel_freshness_and_policy"
+    },
+    {
+      "id": "OX-SEC-06",
+      "severity": "HIGH",
+      "component": "backend/agentic_defense.py",
+      "title": "Signed policy not enforced at per-agent execution boundaries (Defect H)",
+      "status": "REMEDIATED_VERIFIED_LOCAL",
+      "test": "tests/test_titan_omega_x_architecture.py::test_defect_a_b_g_h_real_execution_accounting_threat_intel_freshness_and_policy"
+    },
+    {
+      "id": "OX-SEC-07",
+      "severity": "MEDIUM",
+      "component": "backend/security_storage.py",
+      "title": "3 pre-existing Bandit B608 medium SQL string-formatting findings",
+      "status": "REMEDIATED_VERIFIED_LOCAL",
+      "test": "bandit -q -ll -r backend (0 Medium/High)"
+    },
+    {
+      "id": "OX-SEC-08",
+      "severity": "LOW",
+      "component": "backend/routers/security.py",
+      "title": "NameError in list_omega_x_agents caught during live Playwright run",
+      "status": "REMEDIATED_VERIFIED_LOCAL",
+      "test": "tests/test_titan_omega_x_architecture.py::test_omega_x_http_routes_auth_and_end_to_end"
+    },
+    {
+      "id": "OX-SEC-09",
+      "severity": "MEDIUM",
+      "component": "backend/controlled_response.py",
+      "title": "Non-destructive human-review recommendations flagged as irreversible by Agent 17",
+      "status": "REMEDIATED_VERIFIED_LOCAL",
+      "test": "tests/test_titan_omega_x_redteam.py::test_banking_reference_environment_discriminates_all_14_scenarios"
+    },
+    {
+      "id": "OX-SEC-10",
+      "severity": "MEDIUM",
+      "component": "backend/collaborative_intelligence.py",
+      "title": "Mixed operational+security triage conflict not projected as contradiction edge in EvidenceGraph",
+      "status": "REMEDIATED_VERIFIED_LOCAL",
+      "test": "tests/test_titan_omega_x_redteam.py::test_banking_reference_environment_discriminates_all_14_scenarios"
+    }
+  ]
+}

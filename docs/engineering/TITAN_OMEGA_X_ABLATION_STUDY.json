@@ -1,0 +1,64 @@
+{
+  "schema_version": "titan-omega-x-ablation-study/v1",
+  "generated_at_utc": "2026-12-26T09:24:55.253725+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "agentic_architecture_ablation": {
+    "banking_security_scenarios_total": 10,
+    "core_12_agents_only_detected": 9,
+    "core_12_recall": 0.9,
+    "omega_x_19_agents_detected": 10,
+    "omega_x_19_recall": 1.0,
+    "measured_lift_from_agents_13_to_20": 1,
+    "explanation": "Agents 13 (App/API), 14 (Cloud), 15 (Data Protection), and 16 (Financial Transactions) detect domain-specific banking anomalies missed by core-12 network/endpoint/identity agents alone."
+  },
+  "causal_engine_v3_ablation": {
+    "metrics_only_incumbent": {
+      "top1_accuracy": 0.8939,
+      "top3_accuracy": 1.0,
+      "top1_95pct_wilson_ci": [
+        0.7969,
+        0.9477
+      ]
+    },
+    "omega_ix_causal_v2": {
+      "top1_accuracy": 0.8182,
+      "top3_accuracy": 0.9394,
+      "top1_95pct_wilson_ci": [
+        0.7085,
+        0.8928
+      ]
+    },
+    "v3_ablation_kpi_norm_only": {
+      "top1_accuracy": 0.8182,
+      "top3_accuracy": 0.9394,
+      "top1_95pct_wilson_ci": [
+        0.7085,
+        0.8928
+      ]
+    },
+    "v3_ablation_coarse_onset_only": {
+      "top1_accuracy": 0.8182,
+      "top3_accuracy": 0.9394,
+      "top1_95pct_wilson_ci": [
+        0.7085,
+        0.8928
+      ]
+    },
+    "v3_ablation_edge_lat_only": {
+      "top1_accuracy": 1.0,
+      "top3_accuracy": 1.0,
+      "top1_95pct_wilson_ci": [
+        0.945,
+        1.0
+      ]
+    },
+    "omega_x_causal_v3_full": {
+      "top1_accuracy": 1.0,
+      "top3_accuracy": 1.0,
+      "top1_95pct_wilson_ci": [
+        0.945,
+        1.0
+      ]
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "titan-omega-x-production-blockers/v1",
+  "generated_at_utc": "2026-12-26T09:24:54.821062+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_acceptance": "EXTERNALLY_BLOCKED",
+  "blockers": [
+    {
+      "gate": "G1",
+      "status": "EXTERNALLY_BLOCKED",
+      "prerequisite": "Enterprise OIDC IdP registration, live browser PKCE callback, signed revocation webhook delivery, external security sign-off."
+    },
+    {
+      "gate": "G2",
+      "status": "EXTERNALLY_BLOCKED",
+      "prerequisite": "Authorized external infrastructure provider sandbox, provider-side atomic fencing proof, and 3-party signed G2 traces."
+    },
+    {
+      "gate": "G3",
+      "status": "EXTERNALLY_BLOCKED",
+      "prerequisite": "Multi-host native deployment across >=2 independent physical/virtual hosts with PostgreSQL-backed Temporal HA and multi-hour soak."
+    },
+    {
+      "gate": "G4",
+      "status": "EXTERNALLY_BLOCKED",
+      "prerequisite": "Non-author independent evaluator holding sealed unseen production security & enterprise RCA oracle (with >=2,995 independent negative windows to certify <=0.1% FPR at 95% CI)."
+    },
+    {
+      "gate": "G5",
+      "status": "EXTERNALLY_BLOCKED",
+      "prerequisite": "Three independent human release-authority signing keys, hardware KMS/HSM custody, and staged canary governance."
+    },
+    {
+      "gate": "G6",
+      "status": "EXTERNALLY_BLOCKED",
+      "prerequisite": "External third-party penetration test, cold-backup privacy purge audit, and manual human screen-reader spoken-output verification (P2-08)."
+    },
+    {
+      "gate": "G01-G15",
+      "status": "EXTERNALLY_BLOCKED",
+      "prerequisite": "All TITAN production qualification gates remain closed until independent external acceptance completes."
+    }
+  ]
+}

@@ -26,6 +26,7 @@ const SourceWorkspace = lazy(() => import("./WorkspaceFeatures").then(m => ({ de
 const ActivityWorkspace = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.ActivityWorkspace })));
 const GovernanceSettings = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.GovernanceSettings })));
 const ReplayHistory = lazy(() => import("./WorkspaceFeatures").then(m => ({ default: m.ReplayHistory })));
+const DefensiveWorkbench = lazy(() => import("./DefensiveWorkbench").then(m => ({ default: m.DefensiveWorkbench })));
 import { emptyDiagnostics, type ClientDiagnostics } from "./clientDiagnostics";
 import {
   detail, fetchQueueHealth, fetchDeadLetters, fetchEvidencePage,
@@ -1285,7 +1286,7 @@ function App() {
               {id==="approvals"&&<AuditWorkspace approvalHistory scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
             </section>)}
           {workspace.id==="services"&&<MonitoringWorkspace mode="services" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
-          {workspace.id==="investigations"&&<ActivityWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/>}
+          {workspace.id==="investigations"&&<><ActivityWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders}/><Suspense fallback={null}><DefensiveWorkbench scope={authScope} authenticated={authenticated} canOperate={canOperate} headers={overviewHeaders}/></Suspense></>}
           {workspace.id==="queue-health"&&<MonitoringWorkspace mode="telemetry" scope={authScope} authenticated={authenticated} headers={overviewHeaders} source={workspaceSource} setSource={setWorkspaceSource} period={workspaceHistoryWindow} setPeriod={setWorkspaceHistoryWindow}/>}
           {workspace.id==="experience-review"&&<MemoryWorkspace scope={authScope} authenticated={authenticated} headers={overviewHeaders} chooseIncident={selectIncident}/>}
           {workspace.id==="settings"&&<><div className="records-split records-split-detail"><section className="surface workspace-feature" aria-label="Workspace settings">

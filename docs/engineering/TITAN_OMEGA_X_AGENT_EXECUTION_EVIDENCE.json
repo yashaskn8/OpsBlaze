@@ -1,0 +1,419 @@
+{
+  "schema_version": "titan-omega-x-agent-execution-evidence/v1",
+  "generated_at_utc": "2026-12-26T09:24:54.821062+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "investigation_id": "inv-92b2125d8a994bbc",
+  "agents_invoked_from_real_records": 19,
+  "registered_analytical_agents": 19,
+  "execution_coverage_ratio": 1.0,
+  "execution_accounting": {
+    "total_scheduled": 19,
+    "actually_executed_count": 19,
+    "actually_executed_agents": [
+      "adversarial_verification",
+      "alert_triage",
+      "application_api_security",
+      "business_impact_intelligence",
+      "cloud_security",
+      "data_protection",
+      "endpoint_intelligence",
+      "exposure_management",
+      "financial_transaction_intelligence",
+      "identity_intelligence",
+      "incident_correlation",
+      "independent_verification",
+      "network_intelligence",
+      "predictive_intelligence",
+      "rca_investigation",
+      "recovery_outcome_verification",
+      "response_recommendation",
+      "telemetry_integrity",
+      "threat_intelligence"
+    ],
+    "status_counts": {
+      "scheduled": 0,
+      "started": 0,
+      "completed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "abstained": 8,
+      "cancelled": 0,
+      "timed_out": 0
+    },
+    "per_agent": {
+      "adversarial_verification": {
+        "agent_id": "adversarial_verification",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.185339+00:00",
+        "finished_at": "2026-12-26T09:24:56.185339+00:00",
+        "duration_ms": 0.095,
+        "tool_calls": [
+          "challenge_hypotheses_and_assumptions"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-adversarial_verification-18"
+        ]
+      },
+      "alert_triage": {
+        "agent_id": "alert_triage",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.184339+00:00",
+        "finished_at": "2026-12-26T09:24:56.185339+00:00",
+        "duration_ms": 0.067,
+        "tool_calls": [
+          "triage_alerts_independently"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-alert_triage-13"
+        ]
+      },
+      "application_api_security": {
+        "agent_id": "application_api_security",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "abstained",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.184339+00:00",
+        "finished_at": "2026-12-26T09:24:56.184339+00:00",
+        "duration_ms": 0.058,
+        "tool_calls": [
+          "analyze_application_api_security"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-application_api_security-9"
+        ]
+      },
+      "business_impact_intelligence": {
+        "agent_id": "business_impact_intelligence",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.185339+00:00",
+        "finished_at": "2026-12-26T09:24:56.185339+00:00",
+        "duration_ms": 0.055,
+        "tool_calls": [
+          "assess_business_impact"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-business_impact_intelligence-16"
+        ]
+      },
+      "cloud_security": {
+        "agent_id": "cloud_security",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "abstained",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.184339+00:00",
+        "finished_at": "2026-12-26T09:24:56.184339+00:00",
+        "duration_ms": 0.039,
+        "tool_calls": [
+          "analyze_cloud_security"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-cloud_security-10"
+        ]
+      },
+      "data_protection": {
+        "agent_id": "data_protection",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "abstained",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.184339+00:00",
+        "finished_at": "2026-12-26T09:24:56.184339+00:00",
+        "duration_ms": 0.034,
+        "tool_calls": [
+          "analyze_data_protection"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-data_protection-11"
+        ]
+      },
+      "endpoint_intelligence": {
+        "agent_id": "endpoint_intelligence",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "abstained",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.183339+00:00",
+        "finished_at": "2026-12-26T09:24:56.184339+00:00",
+        "duration_ms": 0.104,
+        "tool_calls": [
+          "analyze_endpoint_domain"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-endpoint_intelligence-6"
+        ]
+      },
+      "exposure_management": {
+        "agent_id": "exposure_management",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "abstained",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.184339+00:00",
+        "finished_at": "2026-12-26T09:24:56.184339+00:00",
+        "duration_ms": 0.059,
+        "tool_calls": [
+          "analyze_exposure_posture"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-exposure_management-7"
+        ]
+      },
+      "financial_transaction_intelligence": {
+        "agent_id": "financial_transaction_intelligence",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "abstained",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.184339+00:00",
+        "finished_at": "2026-12-26T09:24:56.184339+00:00",
+        "duration_ms": 0.138,
+        "tool_calls": [
+          "analyze_financial_transactions"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-financial_transaction_intelligence-12"
+        ]
+      },
+      "identity_intelligence": {
+        "agent_id": "identity_intelligence",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.183339+00:00",
+        "finished_at": "2026-12-26T09:24:56.183339+00:00",
+        "duration_ms": 0.076,
+        "tool_calls": [
+          "analyze_identity_domain"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-identity_intelligence-5"
+        ]
+      },
+      "incident_correlation": {
+        "agent_id": "incident_correlation",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.185339+00:00",
+        "finished_at": "2026-12-26T09:24:56.185339+00:00",
+        "duration_ms": 0.149,
+        "tool_calls": [
+          "correlate_cross_domain_incidents"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-incident_correlation-14"
+        ]
+      },
+      "independent_verification": {
+        "agent_id": "independent_verification",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.185339+00:00",
+        "finished_at": "2026-12-26T09:24:56.186338+00:00",
+        "duration_ms": 0.258,
+        "tool_calls": [
+          "adjudicate_investigation_evidence"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-independent_verification-19"
+        ]
+      },
+      "network_intelligence": {
+        "agent_id": "network_intelligence",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "abstained",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.183339+00:00",
+        "finished_at": "2026-12-26T09:24:56.183339+00:00",
+        "duration_ms": 0.084,
+        "tool_calls": [
+          "analyze_network_domain"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-network_intelligence-4"
+        ]
+      },
+      "predictive_intelligence": {
+        "agent_id": "predictive_intelligence",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.184339+00:00",
+        "finished_at": "2026-12-26T09:24:56.184339+00:00",
+        "duration_ms": 0.089,
+        "tool_calls": [
+          "forecast_observable_escalation"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-predictive_intelligence-8"
+        ]
+      },
+      "rca_investigation": {
+        "agent_id": "rca_investigation",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.185339+00:00",
+        "finished_at": "2026-12-26T09:24:56.185339+00:00",
+        "duration_ms": 0.171,
+        "tool_calls": [
+          "investigate_root_cause"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-rca_investigation-15"
+        ]
+      },
+      "recovery_outcome_verification": {
+        "agent_id": "recovery_outcome_verification",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.186338+00:00",
+        "finished_at": "2026-12-26T09:24:56.186338+00:00",
+        "duration_ms": 0.033,
+        "tool_calls": [
+          "verify_recovery_and_outcomes"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-recovery_outcome_verification-20"
+        ]
+      },
+      "response_recommendation": {
+        "agent_id": "response_recommendation",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.185339+00:00",
+        "finished_at": "2026-12-26T09:24:56.185339+00:00",
+        "duration_ms": 0.083,
+        "tool_calls": [
+          "rank_impact_aware_recommendations"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-response_recommendation-17"
+        ]
+      },
+      "telemetry_integrity": {
+        "agent_id": "telemetry_integrity",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "completed",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.183339+00:00",
+        "finished_at": "2026-12-26T09:24:56.183339+00:00",
+        "duration_ms": 0.135,
+        "tool_calls": [
+          "validate_telemetry_integrity"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-telemetry_integrity-2"
+        ]
+      },
+      "threat_intelligence": {
+        "agent_id": "threat_intelligence",
+        "investigation_id": "inv-92b2125d8a994bbc",
+        "tenant": "bank-sandbox-tenant",
+        "status": "abstained",
+        "scheduled_at": "2026-12-26T09:24:56.182338+00:00",
+        "started_at": "2026-12-26T09:24:56.183339+00:00",
+        "finished_at": "2026-12-26T09:24:56.183339+00:00",
+        "duration_ms": 0.079,
+        "tool_calls": [
+          "assess_threat_intelligence"
+        ],
+        "reason": null,
+        "audit_ids": [
+          "aud-threat_intelligence-3"
+        ]
+      }
+    }
+  },
+  "concurrency_telemetry": {
+    "max_workers": 4,
+    "parallel_stage_ms": 1.575,
+    "total_investigation_ms": 3.247,
+    "stage_checkpoints": [
+      {
+        "stage": "telemetry_integrity",
+        "completed_at": "2026-12-26T09:24:56.183339+00:00"
+      },
+      {
+        "stage": "parallel_domain_intelligence",
+        "duration_ms": 1.575,
+        "workers": 4
+      }
+    ]
+  },
+  "independent_verification": {
+    "verdict": "APPROVED_WITH_WARNINGS",
+    "investigation_rejected": false,
+    "rejection_reasons": [],
+    "warnings": [
+      "adversarial_challenges_open:1"
+    ],
+    "all_recommendations_non_authorizing": true,
+    "no_uncorroborated_confirmed_compromise": true,
+    "handoff_verified": true,
+    "handoff_results": [
+      {
+        "handoff_id": "hoff-f211c4272eae23d3",
+        "sender": "alert_triage",
+        "recipient": "rca_investigation",
+        "verified": true,
+        "reason": "verified"
+      },
+      {
+        "handoff_id": "hoff-fce9513770be46f7",
+        "sender": "response_recommendation",
+        "recipient": "independent_verification",
+        "verified": true,
+        "reason": "verified"
+      }
+    ],
+    "verified_citation_count": 6,
+    "total_citation_count": 6,
+    "verified_citation_ratio": 1.0,
+    "invalid_citations": [],
+    "quarantined_injection_attempts": 1,
+    "audit_chain_valid": true,
+    "effect_authorized": false
+  }
+}
