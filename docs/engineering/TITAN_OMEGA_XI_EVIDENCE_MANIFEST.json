@@ -1,0 +1,111 @@
+{
+  "schema_version": "titan-omega-xi-evidence-manifest-v1",
+  "generated_at_utc": "2026-12-26T13:14:23.385646+00:00",
+  "git_sha": "be84683aa8727579dca464f8e0f496ca87b322f0",
+  "deliverables_present": 18,
+  "deliverables_expected": 18,
+  "artifacts": {
+    "TITAN_OMEGA_XI_BASELINE.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_BASELINE.json",
+      "bytes": 8047,
+      "sha256": "be8f526f63592d7e914fac615e8e9f0090a6e4f3ac23de78a4d49b5261d9cb23",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_REPOSITORY_SECURITY_REPORT.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_REPOSITORY_SECURITY_REPORT.json",
+      "bytes": 67242,
+      "sha256": "baedec59abbed1482d46b714c73c4fade9e94c5d7a6a294a3ae55c4435c757b0",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_REFERENCE_TOOL_MATRIX.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_REFERENCE_TOOL_MATRIX.json",
+      "bytes": 1597,
+      "sha256": "7047c3bbef9e944b6eb16d40f1826ecb1524ed7174cae214a5b026032d51bc92",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_VULNERABILITY_EVALUATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_VULNERABILITY_EVALUATION.json",
+      "bytes": 23076,
+      "sha256": "21f7003d26e28aeedc3d19caa88d30ab306cdc7ceea0e1b6c932ed4060943c2f",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_HISTORICAL_INCIDENT_EVALUATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_HISTORICAL_INCIDENT_EVALUATION.json",
+      "bytes": 3825,
+      "sha256": "717ca9fdd4939dd25f8432245ebd0926f1efcc6de2adf82c6dfefce3e27db89a",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_COMPROMISE_CLASSIFICATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_COMPROMISE_CLASSIFICATION.json",
+      "bytes": 4179,
+      "sha256": "ce723a2b925aa4a6438b7a504af407beedb0a2b9c0b28f9fd980a38c6b33a2c3",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_NEGATIVE_CONTROL_RESULTS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_NEGATIVE_CONTROL_RESULTS.json",
+      "bytes": 2183,
+      "sha256": "a774c946e6c25d870474168062c6e8d275436693d7da0205d588b50e7d32edb3",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_CAUSAL_MISS_LEDGER.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_CAUSAL_MISS_LEDGER.json",
+      "bytes": 14116,
+      "sha256": "47f255f70613d469363948e3a7567783734b5011679274b3a0f03a008f7eb29f",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_CAUSAL_EVALUATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_CAUSAL_EVALUATION.json",
+      "bytes": 45085,
+      "sha256": "c2dd66b9586e5889b9eb3b80e0ef862af89cc38e33ce6bbfeef768396432656d",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_AGENT_ABLATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_AGENT_ABLATION.json",
+      "bytes": 53762,
+      "sha256": "e0598f2636e68f6ce2daaf1556425f5245f0a58f117d79a8a63aa67db7711f2e",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_INDEPENDENT_VERIFICATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_INDEPENDENT_VERIFICATION.json",
+      "bytes": 2833,
+      "sha256": "9c4621fdd657acb7b17d12b82977cfab4a338dc376ef6dec8533abdfcf3f4361",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_DATASET_MANIFEST.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_DATASET_MANIFEST.json",
+      "bytes": 1849,
+      "sha256": "7fa7ba4306a1542ec6ee9492fe374f7b36184060440c22982ac7bba978110386",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_GITHUB_ACTIONS_RECEIPTS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_GITHUB_ACTIONS_RECEIPTS.json",
+      "bytes": 5419,
+      "sha256": "ea733f05eb0fdfec62e2acea22ee02d17e2d946ddfe1938d5c3da3daadf9fd3d",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_REQUIREMENT_EXECUTION_LEDGER.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_REQUIREMENT_EXECUTION_LEDGER.json",
+      "bytes": 6607,
+      "sha256": "559258124f5e0a588b870a084dec091285e3016e69eb3d2e5614d3f1bd18918e",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_PERFORMANCE_REPORT.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_PERFORMANCE_REPORT.json",
+      "bytes": 601,
+      "sha256": "2b2ed07ffb2b20f7adb6ea8d19e1f35f8f1dc6a880ad6d34371f6d73fea194b5",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_PRODUCTION_BLOCKERS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_PRODUCTION_BLOCKERS.json",
+      "bytes": 1252,
+      "sha256": "23143769ff5d5f300533c1c81462f78cfe5ef7381a2f9e01e14ab606edac9d06",
+      "present": true
+    },
+    "TITAN_OMEGA_XI_FINAL_REPORT.md": {
+      "path": "docs/engineering/TITAN_OMEGA_XI_FINAL_REPORT.md",
+      "bytes": 10893,
+      "sha256": "afbf1a3812d558cdac4fdc3055bc36aefa2af6c3816926f82d1391cad401b5a8",
+      "present": true
+    }
+  }
+}
