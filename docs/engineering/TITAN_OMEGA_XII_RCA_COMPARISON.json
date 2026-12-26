@@ -1,0 +1,154 @@
+{
+  "schema_version": "titan-omega-xii-rca-comparison-v1",
+  "status": "awaiting_live_openrca_v5_ci_artifact",
+  "omega_xi_v4_reference": {
+    "cases": 43,
+    "oracle_independent_candidate_recall": 1.0,
+    "top1_hits": 15,
+    "top1": 0.3488,
+    "top3": 0.5814,
+    "top5": 0.7209,
+    "mrr": 0.496,
+    "confident_incorrect_count": 0,
+    "confident_incorrect_rate": 0.0,
+    "by_system": {
+      "Bank": {
+        "cases": 27,
+        "top1_hits": 12,
+        "top1": 0.4444,
+        "top3": 0.7037,
+        "top5": 0.9259,
+        "mrr": 0.623,
+        "confident_incorrect_count": 0
+      },
+      "Telecom": {
+        "cases": 16,
+        "top1_hits": 3,
+        "top1": 0.1875,
+        "top3": 0.375,
+        "top5": 0.375,
+        "mrr": 0.2818,
+        "confident_incorrect_count": 0
+      }
+    },
+    "by_fault": {
+      "CPU fault": {
+        "cases": 8,
+        "top1_hits": 1,
+        "top1": 0.125,
+        "top3": 0.125,
+        "top5": 0.125,
+        "mrr": 0.1512,
+        "confident_incorrect_count": 0
+      },
+      "JVM Out of Memory (OOM) Heap": {
+        "cases": 4,
+        "top1_hits": 2,
+        "top1": 0.5,
+        "top3": 0.75,
+        "top5": 1.0,
+        "mrr": 0.6458,
+        "confident_incorrect_count": 0
+      },
+      "db close": {
+        "cases": 2,
+        "top1_hits": 1,
+        "top1": 0.5,
+        "top3": 1.0,
+        "top5": 1.0,
+        "mrr": 0.75,
+        "confident_incorrect_count": 0
+      },
+      "db connection limit": {
+        "cases": 2,
+        "top1_hits": 1,
+        "top1": 0.5,
+        "top3": 1.0,
+        "top5": 1.0,
+        "mrr": 0.6667,
+        "confident_incorrect_count": 0
+      },
+      "high CPU usage": {
+        "cases": 5,
+        "top1_hits": 4,
+        "top1": 0.8,
+        "top3": 0.8,
+        "top5": 1.0,
+        "mrr": 0.85,
+        "confident_incorrect_count": 0
+      },
+      "high JVM CPU load": {
+        "cases": 3,
+        "top1_hits": 2,
+        "top1": 0.6667,
+        "top3": 0.6667,
+        "top5": 1.0,
+        "mrr": 0.75,
+        "confident_incorrect_count": 0
+      },
+      "high disk I/O read usage": {
+        "cases": 2,
+        "top1_hits": 0,
+        "top1": 0.0,
+        "top3": 0.5,
+        "top5": 1.0,
+        "mrr": 0.375,
+        "confident_incorrect_count": 0
+      },
+      "high disk space usage": {
+        "cases": 1,
+        "top1_hits": 0,
+        "top1": 0.0,
+        "top3": 1.0,
+        "top5": 1.0,
+        "mrr": 0.5,
+        "confident_incorrect_count": 0
+      },
+      "high memory usage": {
+        "cases": 6,
+        "top1_hits": 2,
+        "top1": 0.3333,
+        "top3": 0.6667,
+        "top5": 0.8333,
+        "mrr": 0.5571,
+        "confident_incorrect_count": 0
+      },
+      "network delay": {
+        "cases": 2,
+        "top1_hits": 0,
+        "top1": 0.0,
+        "top3": 0.5,
+        "top5": 0.5,
+        "mrr": 0.1818,
+        "confident_incorrect_count": 0
+      },
+      "network latency": {
+        "cases": 5,
+        "top1_hits": 1,
+        "top1": 0.2,
+        "top3": 0.6,
+        "top5": 0.8,
+        "mrr": 0.4289,
+        "confident_incorrect_count": 0
+      },
+      "network loss": {
+        "cases": 2,
+        "top1_hits": 0,
+        "top1": 0.0,
+        "top3": 0.0,
+        "top5": 0.0,
+        "mrr": 0.0512,
+        "confident_incorrect_count": 0
+      },
+      "network packet loss": {
+        "cases": 1,
+        "top1_hits": 1,
+        "top1": 1.0,
+        "top3": 1.0,
+        "top5": 1.0,
+        "mrr": 1.0,
+        "confident_incorrect_count": 0
+      }
+    }
+  }
+}

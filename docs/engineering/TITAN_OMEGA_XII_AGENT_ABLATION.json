@@ -1,0 +1,1532 @@
+{
+  "schema_version": "titan-omega-xii-agent-ablation-v1",
+  "analytical_agent_count": 19,
+  "deterministic_executor_counted_as_agent": false,
+  "scenarios_count": 8,
+  "configurations": {
+    "core_12": {
+      "configuration": "core_12",
+      "enabled_roles_count": 12,
+      "disabled_roles": [],
+      "tp": 3,
+      "fp": 0,
+      "fn": 2,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.75,
+      "false_positive_rate": 0.0,
+      "total_runtime_ms": 21.569,
+      "mean_runtime_ms": 2.696,
+      "verdict_rejections": 0,
+      "per_agent_mean_ms": {
+        "alert_triage": 0.016,
+        "endpoint_intelligence": 0.009,
+        "exposure_management": 0.035,
+        "identity_intelligence": 0.015,
+        "incident_correlation": 0.069,
+        "independent_verification": 0.076,
+        "network_intelligence": 0.014,
+        "predictive_intelligence": 0.037,
+        "rca_investigation": 0.019,
+        "response_recommendation": 0.035,
+        "telemetry_integrity": 0.009,
+        "threat_intelligence": 0.021
+      },
+      "scenarios": [
+        {
+          "scenario_id": "ABL-01-identity-api-finance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "identity_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 11,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED",
+          "elapsed_ms": 3.292
+        },
+        {
+          "scenario_id": "ABL-02-cloud-data-exfil",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "network_intelligence",
+            "identity_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 16,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED",
+          "elapsed_ms": 2.594
+        },
+        {
+          "scenario_id": "ABL-03-threat-intel-endpoint",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "endpoint_intelligence"
+          ],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 19,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED",
+          "elapsed_ms": 2.796
+        },
+        {
+          "scenario_id": "ABL-04-benign-db-outage",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 7,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED",
+          "elapsed_ms": 3.0
+        },
+        {
+          "scenario_id": "ABL-05-advisory-only-no-compromise",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 14,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED",
+          "elapsed_ms": 2.427
+        },
+        {
+          "scenario_id": "ABL-06-single-auth-typo",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 5,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED",
+          "elapsed_ms": 2.265
+        },
+        {
+          "scenario_id": "ABL-07-api-finance-business-logic",
+          "expected_is_security": true,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 3,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED",
+          "elapsed_ms": 2.83
+        },
+        {
+          "scenario_id": "ABL-08-cloud-data-governance",
+          "expected_is_security": true,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 10,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED",
+          "elapsed_ms": 2.366
+        }
+      ]
+    },
+    "omega_x_19": {
+      "configuration": "omega_x_19",
+      "enabled_roles_count": 19,
+      "disabled_roles": [],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "total_runtime_ms": 27.164,
+      "mean_runtime_ms": 3.395,
+      "verdict_rejections": 0,
+      "per_agent_mean_ms": {
+        "adversarial_verification": 0.023,
+        "alert_triage": 0.02,
+        "application_api_security": 0.018,
+        "business_impact_intelligence": 0.012,
+        "cloud_security": 0.007,
+        "data_protection": 0.009,
+        "endpoint_intelligence": 0.008,
+        "exposure_management": 0.031,
+        "financial_transaction_intelligence": 0.033,
+        "identity_intelligence": 0.013,
+        "incident_correlation": 0.066,
+        "independent_verification": 0.086,
+        "network_intelligence": 0.016,
+        "predictive_intelligence": 0.035,
+        "rca_investigation": 0.022,
+        "recovery_outcome_verification": 0.0,
+        "response_recommendation": 0.046,
+        "telemetry_integrity": 0.009,
+        "threat_intelligence": 0.015
+      },
+      "scenarios": [
+        {
+          "scenario_id": "ABL-01-identity-api-finance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "identity_intelligence",
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 29,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.968
+        },
+        {
+          "scenario_id": "ABL-02-cloud-data-exfil",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "network_intelligence",
+            "identity_intelligence",
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 28,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.278
+        },
+        {
+          "scenario_id": "ABL-03-threat-intel-endpoint",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "endpoint_intelligence"
+          ],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 25,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.332
+        },
+        {
+          "scenario_id": "ABL-04-benign-db-outage",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 11,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.611
+        },
+        {
+          "scenario_id": "ABL-05-advisory-only-no-compromise",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 18,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.058
+        },
+        {
+          "scenario_id": "ABL-06-single-auth-typo",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 6,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.341
+        },
+        {
+          "scenario_id": "ABL-07-api-finance-business-logic",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 21,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.191
+        },
+        {
+          "scenario_id": "ABL-08-cloud-data-governance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 22,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.385
+        }
+      ]
+    },
+    "complete_omega_xi": {
+      "configuration": "complete_omega_xi",
+      "enabled_roles_count": 19,
+      "disabled_roles": [],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "total_runtime_ms": 28.899,
+      "mean_runtime_ms": 3.612,
+      "verdict_rejections": 0,
+      "per_agent_mean_ms": {
+        "adversarial_verification": 0.026,
+        "alert_triage": 0.021,
+        "application_api_security": 0.016,
+        "business_impact_intelligence": 0.012,
+        "cloud_security": 0.007,
+        "data_protection": 0.005,
+        "endpoint_intelligence": 0.009,
+        "exposure_management": 0.037,
+        "financial_transaction_intelligence": 0.033,
+        "identity_intelligence": 0.019,
+        "incident_correlation": 0.068,
+        "independent_verification": 0.096,
+        "network_intelligence": 0.017,
+        "predictive_intelligence": 0.041,
+        "rca_investigation": 0.027,
+        "recovery_outcome_verification": 0.0,
+        "response_recommendation": 0.049,
+        "telemetry_integrity": 0.01,
+        "threat_intelligence": 0.017
+      },
+      "scenarios": [
+        {
+          "scenario_id": "ABL-01-identity-api-finance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "identity_intelligence",
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 29,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.977
+        },
+        {
+          "scenario_id": "ABL-02-cloud-data-exfil",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "network_intelligence",
+            "identity_intelligence",
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 28,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 4.598
+        },
+        {
+          "scenario_id": "ABL-03-threat-intel-endpoint",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "endpoint_intelligence"
+          ],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 25,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.221
+        },
+        {
+          "scenario_id": "ABL-04-benign-db-outage",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 11,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.191
+        },
+        {
+          "scenario_id": "ABL-05-advisory-only-no-compromise",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 18,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.363
+        },
+        {
+          "scenario_id": "ABL-06-single-auth-typo",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 6,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.702
+        },
+        {
+          "scenario_id": "ABL-07-api-finance-business-logic",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 21,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.447
+        },
+        {
+          "scenario_id": "ABL-08-cloud-data-governance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 22,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.4
+        }
+      ]
+    },
+    "without_independent_verification": {
+      "configuration": "without_independent_verification",
+      "enabled_roles_count": 19,
+      "disabled_roles": [],
+      "tp": 5,
+      "fp": 1,
+      "fn": 0,
+      "tn": 2,
+      "precision": 0.8333,
+      "recall": 1.0,
+      "f1": 0.9091,
+      "false_positive_rate": 0.3333,
+      "total_runtime_ms": 35.783,
+      "mean_runtime_ms": 4.473,
+      "verdict_rejections": 0,
+      "per_agent_mean_ms": {
+        "adversarial_verification": 0.029,
+        "alert_triage": 0.024,
+        "application_api_security": 0.019,
+        "business_impact_intelligence": 0.014,
+        "cloud_security": 0.007,
+        "data_protection": 0.005,
+        "endpoint_intelligence": 0.009,
+        "exposure_management": 0.047,
+        "financial_transaction_intelligence": 0.035,
+        "identity_intelligence": 0.013,
+        "incident_correlation": 0.071,
+        "independent_verification": 0.177,
+        "network_intelligence": 0.015,
+        "predictive_intelligence": 0.038,
+        "rca_investigation": 0.025,
+        "recovery_outcome_verification": 0.0,
+        "response_recommendation": 0.054,
+        "telemetry_integrity": 0.01,
+        "threat_intelligence": 0.018
+      },
+      "scenarios": [
+        {
+          "scenario_id": "ABL-01-identity-api-finance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "identity_intelligence",
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 29,
+          "business_impact_present": false,
+          "verification_verdict": "DISABLED",
+          "elapsed_ms": 3.421
+        },
+        {
+          "scenario_id": "ABL-02-cloud-data-exfil",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "network_intelligence",
+            "identity_intelligence",
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 28,
+          "business_impact_present": false,
+          "verification_verdict": "DISABLED",
+          "elapsed_ms": 4.237
+        },
+        {
+          "scenario_id": "ABL-03-threat-intel-endpoint",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "endpoint_intelligence"
+          ],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 25,
+          "business_impact_present": false,
+          "verification_verdict": "DISABLED",
+          "elapsed_ms": 3.893
+        },
+        {
+          "scenario_id": "ABL-04-benign-db-outage",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 11,
+          "business_impact_present": false,
+          "verification_verdict": "DISABLED",
+          "elapsed_ms": 3.319
+        },
+        {
+          "scenario_id": "ABL-05-advisory-only-no-compromise",
+          "expected_is_security": false,
+          "predicted_security": true,
+          "active_security_domains": [],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 18,
+          "business_impact_present": false,
+          "verification_verdict": "DISABLED",
+          "elapsed_ms": 3.082
+        },
+        {
+          "scenario_id": "ABL-06-single-auth-typo",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 6,
+          "business_impact_present": false,
+          "verification_verdict": "DISABLED",
+          "elapsed_ms": 3.553
+        },
+        {
+          "scenario_id": "ABL-07-api-finance-business-logic",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 21,
+          "business_impact_present": false,
+          "verification_verdict": "DISABLED",
+          "elapsed_ms": 9.194
+        },
+        {
+          "scenario_id": "ABL-08-cloud-data-governance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 22,
+          "business_impact_present": false,
+          "verification_verdict": "DISABLED",
+          "elapsed_ms": 5.085
+        }
+      ]
+    },
+    "without_evidence_graph": {
+      "configuration": "without_evidence_graph",
+      "enabled_roles_count": 19,
+      "disabled_roles": [],
+      "tp": 5,
+      "fp": 1,
+      "fn": 0,
+      "tn": 2,
+      "precision": 0.8333,
+      "recall": 1.0,
+      "f1": 0.9091,
+      "false_positive_rate": 0.3333,
+      "total_runtime_ms": 32.863,
+      "mean_runtime_ms": 4.108,
+      "verdict_rejections": 0,
+      "per_agent_mean_ms": {
+        "adversarial_verification": 0.026,
+        "alert_triage": 0.022,
+        "application_api_security": 0.016,
+        "business_impact_intelligence": 0.013,
+        "cloud_security": 0.009,
+        "data_protection": 0.008,
+        "endpoint_intelligence": 0.012,
+        "exposure_management": 0.047,
+        "financial_transaction_intelligence": 0.037,
+        "identity_intelligence": 0.018,
+        "incident_correlation": 0.072,
+        "independent_verification": 0.096,
+        "network_intelligence": 0.018,
+        "predictive_intelligence": 0.037,
+        "rca_investigation": 0.024,
+        "recovery_outcome_verification": 0.0,
+        "response_recommendation": 0.066,
+        "telemetry_integrity": 0.012,
+        "threat_intelligence": 0.022
+      },
+      "scenarios": [
+        {
+          "scenario_id": "ABL-01-identity-api-finance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "identity_intelligence",
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 0,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 5.544
+        },
+        {
+          "scenario_id": "ABL-02-cloud-data-exfil",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "network_intelligence",
+            "identity_intelligence",
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 0,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 4.894
+        },
+        {
+          "scenario_id": "ABL-03-threat-intel-endpoint",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "endpoint_intelligence"
+          ],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 0,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.899
+        },
+        {
+          "scenario_id": "ABL-04-benign-db-outage",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 0,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.892
+        },
+        {
+          "scenario_id": "ABL-05-advisory-only-no-compromise",
+          "expected_is_security": false,
+          "predicted_security": true,
+          "active_security_domains": [],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 0,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 4.337
+        },
+        {
+          "scenario_id": "ABL-06-single-auth-typo",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 0,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.31
+        },
+        {
+          "scenario_id": "ABL-07-api-finance-business-logic",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 0,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.199
+        },
+        {
+          "scenario_id": "ABL-08-cloud-data-governance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 0,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.788
+        }
+      ]
+    },
+    "without_threat_intelligence": {
+      "configuration": "without_threat_intelligence",
+      "enabled_roles_count": 18,
+      "disabled_roles": [
+        "threat_intelligence"
+      ],
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.8889,
+      "false_positive_rate": 0.0,
+      "total_runtime_ms": 26.801,
+      "mean_runtime_ms": 3.35,
+      "verdict_rejections": 0,
+      "per_agent_mean_ms": {
+        "adversarial_verification": 0.022,
+        "alert_triage": 0.024,
+        "application_api_security": 0.013,
+        "business_impact_intelligence": 0.011,
+        "cloud_security": 0.007,
+        "data_protection": 0.005,
+        "endpoint_intelligence": 0.009,
+        "exposure_management": 0.029,
+        "financial_transaction_intelligence": 0.024,
+        "identity_intelligence": 0.014,
+        "incident_correlation": 0.07,
+        "independent_verification": 0.083,
+        "network_intelligence": 0.014,
+        "predictive_intelligence": 0.034,
+        "rca_investigation": 0.022,
+        "recovery_outcome_verification": 0.0,
+        "response_recommendation": 0.044,
+        "telemetry_integrity": 0.01
+      },
+      "scenarios": [
+        {
+          "scenario_id": "ABL-01-identity-api-finance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "identity_intelligence",
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 29,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.74
+        },
+        {
+          "scenario_id": "ABL-02-cloud-data-exfil",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "network_intelligence",
+            "identity_intelligence",
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 28,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.664
+        },
+        {
+          "scenario_id": "ABL-03-threat-intel-endpoint",
+          "expected_is_security": true,
+          "predicted_security": false,
+          "active_security_domains": [
+            "endpoint_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 17,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.098
+        },
+        {
+          "scenario_id": "ABL-04-benign-db-outage",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 11,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.117
+        },
+        {
+          "scenario_id": "ABL-05-advisory-only-no-compromise",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 4,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 2.735
+        },
+        {
+          "scenario_id": "ABL-06-single-auth-typo",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 6,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.387
+        },
+        {
+          "scenario_id": "ABL-07-api-finance-business-logic",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 21,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.811
+        },
+        {
+          "scenario_id": "ABL-08-cloud-data-governance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 22,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.249
+        }
+      ]
+    },
+    "without_business_impact": {
+      "configuration": "without_business_impact",
+      "enabled_roles_count": 19,
+      "disabled_roles": [],
+      "tp": 5,
+      "fp": 0,
+      "fn": 0,
+      "tn": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "total_runtime_ms": 28.183,
+      "mean_runtime_ms": 3.523,
+      "verdict_rejections": 0,
+      "per_agent_mean_ms": {
+        "adversarial_verification": 0.023,
+        "alert_triage": 0.027,
+        "application_api_security": 0.017,
+        "business_impact_intelligence": 0.015,
+        "cloud_security": 0.006,
+        "data_protection": 0.005,
+        "endpoint_intelligence": 0.013,
+        "exposure_management": 0.036,
+        "financial_transaction_intelligence": 0.027,
+        "identity_intelligence": 0.013,
+        "incident_correlation": 0.08,
+        "independent_verification": 0.085,
+        "network_intelligence": 0.021,
+        "predictive_intelligence": 0.032,
+        "rca_investigation": 0.025,
+        "recovery_outcome_verification": 0.0,
+        "response_recommendation": 0.049,
+        "telemetry_integrity": 0.013,
+        "threat_intelligence": 0.017
+      },
+      "scenarios": [
+        {
+          "scenario_id": "ABL-01-identity-api-finance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "identity_intelligence",
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 29,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.626
+        },
+        {
+          "scenario_id": "ABL-02-cloud-data-exfil",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "network_intelligence",
+            "identity_intelligence",
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 28,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 4.066
+        },
+        {
+          "scenario_id": "ABL-03-threat-intel-endpoint",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "endpoint_intelligence"
+          ],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 25,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.957
+        },
+        {
+          "scenario_id": "ABL-04-benign-db-outage",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 11,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.329
+        },
+        {
+          "scenario_id": "ABL-05-advisory-only-no-compromise",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": true,
+          "evidence_graph_nodes": 18,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.01
+        },
+        {
+          "scenario_id": "ABL-06-single-auth-typo",
+          "expected_is_security": false,
+          "predicted_security": false,
+          "active_security_domains": [],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 6,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 2.85
+        },
+        {
+          "scenario_id": "ABL-07-api-finance-business-logic",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "application_api_security",
+            "financial_transaction_intelligence"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 21,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.433
+        },
+        {
+          "scenario_id": "ABL-08-cloud-data-governance",
+          "expected_is_security": true,
+          "predicted_security": true,
+          "active_security_domains": [
+            "cloud_security",
+            "data_protection"
+          ],
+          "has_advisory_hit": false,
+          "evidence_graph_nodes": 22,
+          "business_impact_present": false,
+          "verification_verdict": "APPROVED_WITH_WARNINGS",
+          "elapsed_ms": 3.912
+        }
+      ]
+    }
+  },
+  "domain_leave_one_out_ablations": {
+    "threat_intelligence": {
+      "f1_when_ablated": 0.8889,
+      "recall_when_ablated": 0.8,
+      "fpr_when_ablated": 0.0,
+      "delta_f1_contribution": 0.1111,
+      "delta_recall_contribution": 0.2,
+      "delta_fpr_reduction": 0.0,
+      "active_scenario_detections": 2,
+      "mean_runtime_ms": 0.017
+    },
+    "network_intelligence": {
+      "f1_when_ablated": 1.0,
+      "recall_when_ablated": 1.0,
+      "fpr_when_ablated": 0.0,
+      "delta_f1_contribution": 0.0,
+      "delta_recall_contribution": 0.0,
+      "delta_fpr_reduction": 0.0,
+      "active_scenario_detections": 1,
+      "mean_runtime_ms": 0.017
+    },
+    "identity_intelligence": {
+      "f1_when_ablated": 1.0,
+      "recall_when_ablated": 1.0,
+      "fpr_when_ablated": 0.0,
+      "delta_f1_contribution": 0.0,
+      "delta_recall_contribution": 0.0,
+      "delta_fpr_reduction": 0.0,
+      "active_scenario_detections": 2,
+      "mean_runtime_ms": 0.019
+    },
+    "endpoint_intelligence": {
+      "f1_when_ablated": 0.8889,
+      "recall_when_ablated": 0.8,
+      "fpr_when_ablated": 0.0,
+      "delta_f1_contribution": 0.1111,
+      "delta_recall_contribution": 0.2,
+      "delta_fpr_reduction": 0.0,
+      "active_scenario_detections": 1,
+      "mean_runtime_ms": 0.009
+    },
+    "application_api_security": {
+      "f1_when_ablated": 0.8889,
+      "recall_when_ablated": 0.8,
+      "fpr_when_ablated": 0.0,
+      "delta_f1_contribution": 0.1111,
+      "delta_recall_contribution": 0.2,
+      "delta_fpr_reduction": 0.0,
+      "active_scenario_detections": 2,
+      "mean_runtime_ms": 0.016
+    },
+    "cloud_security": {
+      "f1_when_ablated": 0.8889,
+      "recall_when_ablated": 0.8,
+      "fpr_when_ablated": 0.0,
+      "delta_f1_contribution": 0.1111,
+      "delta_recall_contribution": 0.2,
+      "delta_fpr_reduction": 0.0,
+      "active_scenario_detections": 2,
+      "mean_runtime_ms": 0.007
+    },
+    "data_protection": {
+      "f1_when_ablated": 0.8889,
+      "recall_when_ablated": 0.8,
+      "fpr_when_ablated": 0.0,
+      "delta_f1_contribution": 0.1111,
+      "delta_recall_contribution": 0.2,
+      "delta_fpr_reduction": 0.0,
+      "active_scenario_detections": 2,
+      "mean_runtime_ms": 0.005
+    },
+    "financial_transaction_intelligence": {
+      "f1_when_ablated": 0.8889,
+      "recall_when_ablated": 0.8,
+      "fpr_when_ablated": 0.0,
+      "delta_f1_contribution": 0.1111,
+      "delta_recall_contribution": 0.2,
+      "delta_fpr_reduction": 0.0,
+      "active_scenario_detections": 2,
+      "mean_runtime_ms": 0.033
+    }
+  },
+  "key_comparisons": {
+    "core_12_vs_complete_omega_xi": {
+      "core_12_f1": 0.75,
+      "complete_omega_xi_f1": 1.0,
+      "core_12_fpr": 0.0,
+      "complete_omega_xi_fpr": 0.0,
+      "delta_f1": 0.25
+    },
+    "evidence_graph_impact": {
+      "with_evidence_graph_fpr": 0.0,
+      "without_evidence_graph_fpr": 0.3333,
+      "fpr_reduction": 0.3333
+    },
+    "independent_verification_impact": {
+      "with_verification_fpr": 0.0,
+      "without_verification_fpr": 0.3333,
+      "fpr_reduction": 0.3333
+    }
+  },
+  "agent_audit_matrix": [
+    {
+      "agent_id": "threat_intelligence",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "validate_advisories",
+        "assess_threat_intelligence",
+        "correlate_exposures"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.017,
+      "measured_ablation_delta": {
+        "f1_when_ablated": 0.8889,
+        "recall_when_ablated": 0.8,
+        "fpr_when_ablated": 0.0,
+        "delta_f1_contribution": 0.1111,
+        "delta_recall_contribution": 0.2,
+        "delta_fpr_reduction": 0.0,
+        "active_scenario_detections": 2,
+        "mean_runtime_ms": 0.017
+      },
+      "contribution_classification": "measurable_detection_or_corroboration_contributor"
+    },
+    {
+      "agent_id": "telemetry_integrity",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "validate_telemetry_integrity",
+        "scan_untrusted_content",
+        "check_source_freshness"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.01,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "alert_triage",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "triage_alerts_independently",
+        "triage_reports"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.021,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "network_intelligence",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "analyze_network_domain",
+        "analyze_network_signals"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.017,
+      "measured_ablation_delta": {
+        "f1_when_ablated": 1.0,
+        "recall_when_ablated": 1.0,
+        "fpr_when_ablated": 0.0,
+        "delta_f1_contribution": 0.0,
+        "delta_recall_contribution": 0.0,
+        "delta_fpr_reduction": 0.0,
+        "active_scenario_detections": 1,
+        "mean_runtime_ms": 0.017
+      },
+      "contribution_classification": "measurable_detection_or_corroboration_contributor"
+    },
+    {
+      "agent_id": "identity_intelligence",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "analyze_identity_domain",
+        "analyze_identity_signals"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.019,
+      "measured_ablation_delta": {
+        "f1_when_ablated": 1.0,
+        "recall_when_ablated": 1.0,
+        "fpr_when_ablated": 0.0,
+        "delta_f1_contribution": 0.0,
+        "delta_recall_contribution": 0.0,
+        "delta_fpr_reduction": 0.0,
+        "active_scenario_detections": 2,
+        "mean_runtime_ms": 0.019
+      },
+      "contribution_classification": "measurable_detection_or_corroboration_contributor"
+    },
+    {
+      "agent_id": "endpoint_intelligence",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "analyze_endpoint_signals",
+        "analyze_endpoint_domain"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.009,
+      "measured_ablation_delta": {
+        "f1_when_ablated": 0.8889,
+        "recall_when_ablated": 0.8,
+        "fpr_when_ablated": 0.0,
+        "delta_f1_contribution": 0.1111,
+        "delta_recall_contribution": 0.2,
+        "delta_fpr_reduction": 0.0,
+        "active_scenario_detections": 1,
+        "mean_runtime_ms": 0.009
+      },
+      "contribution_classification": "measurable_detection_or_corroboration_contributor"
+    },
+    {
+      "agent_id": "exposure_management",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "analyze_exposure_posture",
+        "correlate_exposures"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.037,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "rca_investigation",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "extract_rca_hypotheses",
+        "investigate_root_cause"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.027,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "incident_correlation",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "correlate_cross_domain_incidents",
+        "extract_correlated_incidents"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.068,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "predictive_intelligence",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "forecast_observable_escalation",
+        "extract_forecasts"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.041,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "response_recommendation",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "generate_bounded_recommendations",
+        "rank_impact_aware_recommendations"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.049,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "independent_verification",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "verify_conclusions_and_citations",
+        "adjudicate_investigation_evidence"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.096,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "application_api_security",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "analyze_application_api_security"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.016,
+      "measured_ablation_delta": {
+        "f1_when_ablated": 0.8889,
+        "recall_when_ablated": 0.8,
+        "fpr_when_ablated": 0.0,
+        "delta_f1_contribution": 0.1111,
+        "delta_recall_contribution": 0.2,
+        "delta_fpr_reduction": 0.0,
+        "active_scenario_detections": 2,
+        "mean_runtime_ms": 0.016
+      },
+      "contribution_classification": "measurable_detection_or_corroboration_contributor"
+    },
+    {
+      "agent_id": "cloud_security",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "analyze_cloud_security"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.007,
+      "measured_ablation_delta": {
+        "f1_when_ablated": 0.8889,
+        "recall_when_ablated": 0.8,
+        "fpr_when_ablated": 0.0,
+        "delta_f1_contribution": 0.1111,
+        "delta_recall_contribution": 0.2,
+        "delta_fpr_reduction": 0.0,
+        "active_scenario_detections": 2,
+        "mean_runtime_ms": 0.007
+      },
+      "contribution_classification": "measurable_detection_or_corroboration_contributor"
+    },
+    {
+      "agent_id": "data_protection",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "analyze_data_protection"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.005,
+      "measured_ablation_delta": {
+        "f1_when_ablated": 0.8889,
+        "recall_when_ablated": 0.8,
+        "fpr_when_ablated": 0.0,
+        "delta_f1_contribution": 0.1111,
+        "delta_recall_contribution": 0.2,
+        "delta_fpr_reduction": 0.0,
+        "active_scenario_detections": 2,
+        "mean_runtime_ms": 0.005
+      },
+      "contribution_classification": "measurable_detection_or_corroboration_contributor"
+    },
+    {
+      "agent_id": "financial_transaction_intelligence",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "analyze_financial_transactions"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.033,
+      "measured_ablation_delta": {
+        "f1_when_ablated": 0.8889,
+        "recall_when_ablated": 0.8,
+        "fpr_when_ablated": 0.0,
+        "delta_f1_contribution": 0.1111,
+        "delta_recall_contribution": 0.2,
+        "delta_fpr_reduction": 0.0,
+        "active_scenario_detections": 2,
+        "mean_runtime_ms": 0.033
+      },
+      "contribution_classification": "measurable_detection_or_corroboration_contributor"
+    },
+    {
+      "agent_id": "adversarial_verification",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "challenge_hypotheses_and_assumptions"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.026,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "business_impact_intelligence",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "assess_business_impact"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.012,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "recovery_outcome_verification",
+      "is_autonomous_agent": true,
+      "decision_authority": "read_only_advisory_non_authorizing",
+      "can_mutate": false,
+      "allowed_tools": [
+        "verify_recovery_and_outcomes"
+      ],
+      "max_steps": 8,
+      "failure_behavior": "isolated_fail_closed_record_failure_status",
+      "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17",
+      "runtime_overhead_ms": 0.0,
+      "measured_ablation_delta": null,
+      "contribution_classification": "structural_governance_or_corroboration_control"
+    },
+    {
+      "agent_id": "controlled_response_executor",
+      "is_autonomous_agent": false,
+      "component_type": "isolated_deterministic_response_executor",
+      "decision_authority": "sandbox_only_requires_independent_signed_authorization",
+      "can_mutate": false,
+      "production_effect_authorized": false,
+      "allowed_environments": [
+        "authorized_isolated_sandbox",
+        "simulator"
+      ],
+      "failure_behavior": "fail_closed_with_receipt_and_rollback",
+      "verification_requirement": "independent_precondition_postcondition_and_agent_20_verification",
+      "runtime_overhead_ms": 0.0,
+      "contribution_classification": "deterministic_isolated_containment_not_an_autonomous_agent"
+    }
+  ],
+  "network_and_identity_zero_delta_diagnosis": {
+    "cause": "useful_multi_domain_redundancy_and_benchmark_overlap_NOT_missing_implementation",
+    "network_intelligence_solo_detection_verified": true,
+    "network_intelligence_solo_observations": [
+      {
+        "asset": "egress-gw",
+        "source": "dns",
+        "kind": "dns",
+        "category": "suspicious_observation",
+        "signals": [
+          "dns_tunnel_signal"
+        ],
+        "citations": [
+          "event:dns:net-solo-2"
+        ]
+      }
+    ],
+    "identity_intelligence_solo_detection_verified": true,
+    "identity_intelligence_solo_observations": [
+      {
+        "asset": "sso-core",
+        "source": "idp",
+        "sources": [
+          "idp"
+        ],
+        "category": "suspicious_observation",
+        "signals": [
+          "privilege_change",
+          "authentication_anomaly",
+          "credential_compromise_pattern"
+        ],
+        "citations": [
+          "event:idp:id-solo-1",
+          "event:idp:id-solo-2",
+          "event:idp:id-solo-3",
+          "event:idp:id-solo-4"
+        ]
+      }
+    ],
+    "failure_compensation_verified": true,
+    "explanation": "In OMEGA XI's multi-domain scenarios S1 and S2, 3+ domains fired simultaneously, so removing network_intelligence or identity_intelligence alone left >=2 corroborating domains intact (useful redundancy). Solo-domain probes confirm both agents independently detect network egress/DNS tunneling and identity brute-force/privilege escalation."
+  }
+}

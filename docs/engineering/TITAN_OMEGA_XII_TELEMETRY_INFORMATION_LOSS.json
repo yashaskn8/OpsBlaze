@@ -1,0 +1,30 @@
+{
+  "schema_version": "titan-omega-xii-telemetry-info-loss-v1",
+  "generated_at_utc": "2026-12-26T13:56:06.601051+00:00",
+  "six_disjoint_missingness_states_verified": true,
+  "states": [
+    "MISSING_SOURCE",
+    "MISSING_OBSERVATION",
+    "INVALID_OBSERVATION",
+    "DELAYED_OBSERVATION",
+    "OBSERVED_ZERO",
+    "HEALTHY_OBSERVED"
+  ],
+  "root_causes_diagnosed": [
+    {
+      "dataset": "BGL",
+      "stage": "feature_discard",
+      "finding": "OMEGA XI discarded top_templates/subsystems/components and used only FATAL>=1, conflating benign user binary-load FATAL errors with hardware/kernel anomalies (131 FPs)."
+    },
+    {
+      "dataset": "OpenStack",
+      "stage": "preprocessing_truncation_and_uuid_leakage",
+      "finding": "Frozen OpenStack jsonl truncated lines at 150-160 chars, kept only 6 sample lines, and failed to strip full UUIDs (23 unique templates per 25-line session)."
+    },
+    {
+      "dataset": "NAB",
+      "stage": "window_length_leakage_caught",
+      "finding": "Frozen NAB anomaly segments had variable post lengths (48..120) vs fixed 48 for negatives; centered equal-length 48-point slicing eliminated length leakage."
+    }
+  ]
+}

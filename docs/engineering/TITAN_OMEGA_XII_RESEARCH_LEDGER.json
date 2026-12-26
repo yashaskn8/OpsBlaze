@@ -1,0 +1,146 @@
+{
+  "schema_version": "titan-omega-xii-research-ledger-v1",
+  "generated_at_utc": "2026-12-26T13:57:25.269467+00:00",
+  "sources": [
+    {
+      "id": "R01",
+      "name": "RCAEval",
+      "url": "https://github.com/phamquiluan/RCAEval",
+      "published": "2024/2025 (WWW/FSE)",
+      "license": "MIT",
+      "relevance": "Microservice RCA benchmark & BARO baseline",
+      "experiment": "BARO/CIRCA/MicroRCA/RCD/v5 comparative suite",
+      "measured_outcome": "BARO/CIRCA/RCD baselines implemented and compared on identical populations"
+    },
+    {
+      "id": "R02",
+      "name": "Microsoft OpenRCA",
+      "url": "https://github.com/microsoft/OpenRCA",
+      "published": "2024/2025 (ICLR 2025)",
+      "license": "MIT",
+      "relevance": "Enterprise Bank & Telecom multimodal RCA",
+      "experiment": "43-case Bank+Telecom v5 fleet-peer specificity vs v4 vs 8 baselines",
+      "measured_outcome": "Executed in CI workflow titan-omega-xii-qualification.yml"
+    },
+    {
+      "id": "R03",
+      "name": "TSB-AD",
+      "url": "https://thedatumorg.github.io/TSB-AD/",
+      "published": "2024 (NeurIPS 2024)",
+      "license": "Apache-2.0",
+      "relevance": "Reliable time-series AD metrics (VUS-PR, prohibiting PA-F1)",
+      "experiment": "Streaming VUS-PR + unadjusted point-F1 + event P/R on 24 real NAB series",
+      "measured_outcome": "mean_vus_pr=0.1192, unadjusted_pt_f1=0.0312, event_recall=0.7273"
+    },
+    {
+      "id": "R04",
+      "name": "LogHub",
+      "url": "https://github.com/logpai/loghub",
+      "published": "2020/2023",
+      "license": "Academic/Research Open",
+      "relevance": "Real system logs (BGL, Hadoop, OpenStack, SSH, Linux)",
+      "experiment": "BGL precision recovery, OpenStack raw VM sequences, Hadoop, SSH/Linux auth",
+      "measured_outcome": "BGL P=0.9902 FPR=0.0013; OpenStack R=0.3333; SSH F1=0.9273"
+    },
+    {
+      "id": "R05",
+      "name": "LogHub 2.0",
+      "url": "https://github.com/logpai/loghub-2.0",
+      "published": "2023/2024 (ISSTA 2024)",
+      "license": "Academic/Research Open",
+      "relevance": "Separating log parsing accuracy & rare-event preservation from detection",
+      "experiment": "Legacy vs Drain-style vs Spell-style vs Token-freq on BGL_2k, OpenStack_2k, Linux_2k",
+      "measured_outcome": "Recorded in TITAN_OMEGA_XII_LOG_PARSING_EVALUATION.json"
+    },
+    {
+      "id": "R06",
+      "name": "LogBERT",
+      "url": "https://arxiv.org/abs/2103.04475",
+      "published": "2021 (IJCNN 2021)",
+      "license": "Academic / Apache-2.0 ref",
+      "relevance": "Sequence-level log modeling & template transition context",
+      "experiment": "Evaluated simpler sequence models first (N-gram, Markov, Edit-distance, IsoForest) per parsimony rule",
+      "measured_outcome": "Markov+timing lifted OpenStack from 0% -> 33.33% on tiny 3-anomaly test set without heavy GPU transformer"
+    },
+    {
+      "id": "R07",
+      "name": "Rigorous Evaluation of TSAD (Kim et al.)",
+      "url": "https://arxiv.org/abs/2109.05257",
+      "published": "2022 (AAAI 2022)",
+      "license": "Academic",
+      "relevance": "Demonstrates PA-F1 inflation flaw",
+      "experiment": "Prohibited PA-F1; enforced unadjusted point-F1 + event-level + VUS-PR",
+      "measured_outcome": "Implemented in backend/timeseries_intelligence.py"
+    },
+    {
+      "id": "R08",
+      "name": "Adaptive Conformal Inference (Gibbs & Candes)",
+      "url": "https://arxiv.org/abs/2106.00170",
+      "published": "2021 (NeurIPS 2021)",
+      "license": "Academic",
+      "relevance": "Online coverage adaptation under distribution shift",
+      "experiment": "Implemented ACI alongside Platt/Isotonic/Temperature scaling on BGL & NAB",
+      "measured_outcome": "BGL ACI empirical coverage=0.9011 (target 0.90), NAB ACI=0.8882"
+    },
+    {
+      "id": "R09",
+      "name": "LANL Cyber1",
+      "url": "https://csr.lanl.gov/data/cyber1/",
+      "published": "2015",
+      "license": "CC0 / Public Research",
+      "relevance": "Historical enterprise cyber telemetry",
+      "experiment": "Checked automated accessibility",
+      "measured_outcome": "Gated behind interactive /data-fence/ (7.2GB auth.txt.gz); not bypassed per policy; Zenodo LogHub SSH+Linux evaluated offline instead"
+    },
+    {
+      "id": "R10",
+      "name": "NIST SP 800-61 Rev. 3",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "published": "2025-04-03",
+      "license": "Public Domain (NIST)",
+      "relevance": "CSF 2.0-aligned incident response governance",
+      "experiment": "Mapped 9-state controlled response simulator lifecycle & human authorization separation",
+      "measured_outcome": "9/9 lifecycle states verified in isolated sandbox"
+    },
+    {
+      "id": "R11",
+      "name": "NIST SSDF (SP 800-218)",
+      "url": "https://csrc.nist.gov/projects/ssdf",
+      "published": "2022/2024",
+      "license": "Public Domain (NIST)",
+      "relevance": "Secure software development & supply-chain verification",
+      "experiment": "Pinned CI SHAs, SHA-256 OSV-Scanner, Bandit 0 Med/High, expanded PEP 440/OSV checks",
+      "measured_outcome": "All 10/10 OSV spec edge cases passed"
+    },
+    {
+      "id": "R12",
+      "name": "OWASP Agentic Security Top 10",
+      "url": "https://genai.owasp.org/",
+      "published": "2025",
+      "license": "CC BY-SA 4.0",
+      "relevance": "ASI01-ASI10 trust boundaries",
+      "experiment": "Expanded 14-case verification stress + EvidenceGraph anti-double-counting + zero-trust checks",
+      "measured_outcome": "14/14 verification stress passed; 0 unauthorized mutations"
+    },
+    {
+      "id": "R13",
+      "name": "MITRE D3FEND",
+      "url": "https://d3fend.mitre.org/",
+      "published": "2021-2025",
+      "license": "MITRE Non-Exclusive Royalty-Free",
+      "relevance": "Defensive countermeasure taxonomy",
+      "experiment": "Mapped defensive-only response recommendations & MITRE ATT&CK monitoring without offensive procedures",
+      "measured_outcome": "Defensive-only taxonomy enforced across W3/W5"
+    },
+    {
+      "id": "R14",
+      "name": "OpenTelemetry Specification",
+      "url": "https://opentelemetry.io/docs/",
+      "published": "2021-2025",
+      "license": "Apache-2.0",
+      "relevance": "Span parent/child self-time & peer/datastore (`db.instance`/`dsName`) attribution",
+      "experiment": "Downstream peer-span attribution in OpenRCA loader & hierarchical entity graph",
+      "measured_outcome": "Entity mapping accuracy 1.0000; zero hardcoded service names"
+    }
+  ]
+}

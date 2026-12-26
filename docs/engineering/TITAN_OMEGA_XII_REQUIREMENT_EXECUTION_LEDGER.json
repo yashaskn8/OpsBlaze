@@ -1,0 +1,186 @@
+{
+  "schema_version": "titan-omega-xii-requirement-execution-ledger-v1",
+  "generated_at_utc": "2026-12-26T13:57:25.333098+00:00",
+  "starting_git_revision": "60bbcf86f72a4e51bfbe715150bbfbeaafac2be6",
+  "current_git_revision": "60bbcf86f72a4e51bfbe715150bbfbeaafac2be6",
+  "development_subagents_spawned": 0,
+  "total_atomic_requirements": 21,
+  "status_counts": {
+    "VERIFIED_LOCAL": 14,
+    "PARTIAL": 5,
+    "IMPLEMENTED_PENDING_CI": 1,
+    "EXTERNALLY_BLOCKED": 1
+  },
+  "requirements": [
+    {
+      "id": "OXII-R01",
+      "section": "Sec 2",
+      "workstream": "W6",
+      "requirement": "Zero development subagents spawned; all 6 workstreams personally executed",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "development_subagents_spawned=0"
+    },
+    {
+      "id": "OXII-R02",
+      "section": "Sec 4",
+      "workstream": "W6",
+      "requirement": "Freeze and reproduce complete OMEGA XI baseline",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "TITAN_OMEGA_XII_BASELINE_REPRODUCTION.json"
+    },
+    {
+      "id": "OXII-R03",
+      "section": "Sec 5",
+      "workstream": "W6",
+      "requirement": "Research all 14 mandatory papers/standards with dates, licenses, and experiments",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "TITAN_OMEGA_XII_RESEARCH_LEDGER.json (14/14 sources)"
+    },
+    {
+      "id": "OXII-R04",
+      "section": "Sec 7",
+      "workstream": "W1",
+      "requirement": "6-state missingness semantics + Drain/Spell/Legacy LogHub-2k parsing & info-loss audit",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "TITAN_OMEGA_XII_LOG_PARSING_EVALUATION.json & TITAN_OMEGA_XII_TELEMETRY_INFORMATION_LOSS.json"
+    },
+    {
+      "id": "OXII-R05",
+      "section": "Sec 8",
+      "workstream": "W1",
+      "requirement": "OpenStack sequence anomaly recovery on full raw VM lifecycles",
+      "status": "PARTIAL",
+      "evidence": "Raw Zenodo OpenStack recall=0.3333 (1/3 heldout anomalies; LogHub only has 4 total anomalous VM instances)"
+    },
+    {
+      "id": "OXII-R06",
+      "section": "Sec 9",
+      "workstream": "W1",
+      "requirement": "BGL precision >=90%, FPR <=1%, recall >=95% + Pareto frontier",
+      "status": "PARTIAL",
+      "evidence": "Precision=0.9902 (PASS >=90%), FPR=0.0013 (PASS <=1%), Recall=0.9099 (below 95% target by 4.01pp; full Pareto frontier published)"
+    },
+    {
+      "id": "OXII-R07",
+      "section": "Sec 9/26",
+      "workstream": "W1",
+      "requirement": "Hadoop generalization F1 >=90%",
+      "status": "PARTIAL",
+      "evidence": "F1=0.8333, Precision=1.0, PR-AUC=0.9745 on 16-job heldout (below 90% F1 target)"
+    },
+    {
+      "id": "OXII-R08",
+      "section": "Sec 10",
+      "workstream": "W2",
+      "requirement": "NAB recall >=80% & precision >=85% + TSB-AD VUS-PR (no PA-F1) with zero length leakage",
+      "status": "PARTIAL",
+      "evidence": "Zero-leakage recall=0.9231 (PASS >=80%), F1=0.6122, precision=0.458 (below 85% without leakage); 24-series VUS-PR=0.1192"
+    },
+    {
+      "id": "OXII-R09",
+      "section": "Sec 11",
+      "workstream": "W2",
+      "requirement": "Platt, Isotonic, Temperature scaling, Risk-Coverage AURC, and Adaptive Conformal Inference",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "TITAN_OMEGA_XII_CALIBRATION_REPORT.json"
+    },
+    {
+      "id": "OXII-R10",
+      "section": "Sec 12",
+      "workstream": "W3",
+      "requirement": "Causal RCA v5 vs OMEGA XI v4 vs 8 published baselines (BARO, CIRCA, RCD, MicroRCA, MicroRank, TraceRCA, TORAI, PDiagnose)",
+      "status": "IMPLEMENTED_PENDING_CI",
+      "evidence": "Implemented & tested locally; queued on GitHub Actions titan-omega-xii-qualification.yml"
+    },
+    {
+      "id": "OXII-R11",
+      "section": "Sec 13",
+      "workstream": "W3",
+      "requirement": "Hierarchical Enterprise Entity Resolution (host/container/service/DB/propagated)",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "Mapping accuracy=1.0, scope attribution all_passed=True"
+    },
+    {
+      "id": "OXII-R12",
+      "section": "Sec 14",
+      "workstream": "W3",
+      "requirement": "Multimodal evidence fusion ablations (all 7 modality subsets)",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "TITAN_OMEGA_XII_RCA_COMPARISON.json"
+    },
+    {
+      "id": "OXII-R13",
+      "section": "Sec 15-16",
+      "workstream": "W4",
+      "requirement": "All 20 runtime responsibilities qualified + Network/Identity marginal delta diagnosis",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "Execution coverage=1.0, fault isolation & cancellation verified, Network & Identity solo detections verified"
+    },
+    {
+      "id": "OXII-R14",
+      "section": "Sec 17",
+      "workstream": "W4",
+      "requirement": "EvidenceGraph anti-double-counting (5 agents citing 1 ref = 1) + 7 explicit outcomes",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "TITAN_OMEGA_XII_EVIDENCE_GRAPH_QUALIFICATION.json (all_seven_outcomes_verified=True)"
+    },
+    {
+      "id": "OXII-R15",
+      "section": "Sec 18",
+      "workstream": "W4",
+      "requirement": "Expanded 14-case Independent Verification stress suite with actual cited-observation retrieval",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "14/14 passed"
+    },
+    {
+      "id": "OXII-R16",
+      "section": "Sec 19",
+      "workstream": "W5",
+      "requirement": "Historical cybersecurity detection strictly separated from operational faults",
+      "status": "PARTIAL",
+      "evidence": "Zenodo OpenSSH F1=0.9273 & Linux syslog evaluated offline; LANL cyber1 gated by /data-fence/ and no external forensic breach ground truth"
+    },
+    {
+      "id": "OXII-R17",
+      "section": "Sec 20-21",
+      "workstream": "W5",
+      "requirement": "Compromise authority preserved + expanded OSV & PEP 440 epoch/withdrawn/conflict evaluation",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "Live OSV fetched=14, exact_acc=1.0, edge_cases=10/10"
+    },
+    {
+      "id": "OXII-R18",
+      "section": "Sec 22-23",
+      "workstream": "W5",
+      "requirement": "Agentic security hardening & 9-state controlled simulator response lifecycle",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "9/9 lifecycle states verified, all negative controls denied fail-closed, real_world_effect_authorized=False"
+    },
+    {
+      "id": "OXII-R19",
+      "section": "Sec 24-25",
+      "workstream": "W6",
+      "requirement": "Leakage checks, block bootstrap CIs, and Clopper-Pearson <=0.1% operational false-alarm bound (>=2,995 distinct negatives)",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "0/3082 distinct operational negatives -> 95% upper bound=0.000972 (<=0.0010 PASS)"
+    },
+    {
+      "id": "OXII-R20",
+      "section": "Sec 27-30",
+      "workstream": "W6",
+      "requirement": "Negative transfer analysis, single-host profiling, defensive red-team findings & remediation",
+      "status": "VERIFIED_LOCAL",
+      "evidence": "4 red-team findings documented, remediated, and regression-tested"
+    },
+    {
+      "id": "OXII-R21",
+      "section": "Sec 24/34",
+      "workstream": "W6",
+      "requirement": "External blind holdout (Population E) & production acceptance gates (G1-G6)",
+      "status": "EXTERNALLY_BLOCKED",
+      "evidence": "promotion_eligible=false, real_world_effect_authorized=false; preserved honestly"
+    }
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false
+}

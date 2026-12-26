@@ -53,6 +53,8 @@ class CausalEngineConfig:
     # TITAN OMEGA XI v4 enterprise coarse-bin & monotonic-counter recovery upgrades
     enable_trend_detrended_shift: bool = False
     enable_boundary_step_contrast: bool = False
+    # TITAN OMEGA XII v5 fleet-peer KPI-family specificity & SNR-gated dual-horizon onset
+    enable_peer_kpi_specificity: bool = False
 
     @classmethod
     def omega_x_v3(
@@ -102,6 +104,33 @@ class CausalEngineConfig:
             enable_uncertainty_aware_calibration=True,
             enable_trend_detrended_shift=True,
             enable_boundary_step_contrast=True,
+        )
+
+    @classmethod
+    def omega_xii_v5(
+        cls,
+        *,
+        cal_slope: float | None = None,
+        cal_intercept: float | None = None,
+    ) -> CausalEngineConfig:
+        """TITAN OMEGA XII v5 fleet-peer KPI-specificity + SNR-gated dual-horizon causal configuration."""
+        return cls(
+            enable_v2_features=True,
+            enable_service_local_specificity=True,
+            enable_request_level_causal=True,
+            enable_multihop_graph=True,
+            enable_graph_independent=True,
+            enable_adaptive_fusion=True,
+            enable_calibrated_selection=True,
+            cal_slope=cal_slope,
+            cal_intercept=cal_intercept,
+            enable_kpi_specificity_normalization=True,
+            enable_coarse_bin_onset=True,
+            enable_edge_latency_attribution=True,
+            enable_uncertainty_aware_calibration=True,
+            enable_trend_detrended_shift=True,
+            enable_boundary_step_contrast=True,
+            enable_peer_kpi_specificity=True,
         )
 
 
@@ -533,6 +562,16 @@ def _boundary_step_multiplier(pre: list[float], post: list[float]) -> float:
     return 1.0
 
 
+def _kpi_family_key(col: str, svc: str) -> str:
+    """Extract normalized KPI family name (stripping entity prefix and trailing numeric sensor IDs)."""
+    suffix = col[len(svc) + 1:] if col.startswith(f"{svc}_") else col
+    if "_" in suffix:
+        head, tail = suffix.rsplit("_", 1)
+        if tail.isdigit():
+            return head
+    return suffix
+
+
 def compute_metric_signals(
     candidates: list[str],
     series_by_column: dict[str, tuple[list[float], list[float]]],
@@ -541,6 +580,7 @@ def compute_metric_signals(
     enable_coarse_bin_onset: bool = False,
     enable_trend_detrended_shift: bool = False,
     enable_boundary_step_contrast: bool = False,
+    enable_peer_kpi_specificity: bool = False,
 ) -> tuple[dict[str, tuple[float, int, str]], dict[str, int]]:
     """Compute per-service sustained-shift metric best scores & anomalous column counts."""
     metric_best: dict[str, tuple[float, int, str]] = {}
@@ -555,6 +595,8 @@ def compute_metric_signals(
                 if svc in cand_set:
                     kpi_counts_per_svc[svc] += 1
 
+    # Collect per-column scores so v5 fleet-peer KPI-family normalization can cancel common-mode fleet drift!
+    col_records: list[tuple[str, str, str, float, int]] = []
     for col, (raw_pre, raw_post) in series_by_column.items():
         if len(raw_pre) < 5 or len(raw_post) < 5:
             continue
@@ -584,9 +626,28 @@ def compute_metric_signals(
         )
 
         # Coarse-bin onset enhancement (active only on low-sample coarse windows e.g. 60s bins)
-        if enable_coarse_bin_onset and len(pre) <= 20 and len(post) <= 15:
+        is_coarse = enable_coarse_bin_onset and len(pre) <= 20 and len(post) <= 15
+        if is_coarse:
             mw_sc = _mann_whitney_step_score(pre, post)
             sc = 0.55 * sc + 0.45 * mw_sc
+            # OMEGA XII v5: SNR-gated early-onset check (catches crisp 2-4 min faults with calm pre-window
+            # without admitting noisy pre-drifting blips!)
+            if enable_peer_kpi_specificity and len(post) >= 4:
+                post_early = post[: min(5, len(post))]
+                sc_early, onset_early = sustained_shift_indicator_score(
+                    pre,
+                    post_early,
+                    persistence=min(2, len(post_early)),
+                    threshold=4.5,
+                    relative_floor=0.05,
+                    floor=base_floor,
+                    early_weight=0.45,
+                    early_horizon=10,
+                )
+                b_mult = _boundary_step_multiplier(pre, post_early)
+                if b_mult >= 1.10 and sc_early > sc:
+                    sc = 0.70 * sc_early + 0.30 * sc
+                    onset = min(onset, onset_early)
 
         # Pre->post boundary continuity contrast (attenuates pre-existing drift, rewards onset-aligned steps)
         if enable_boundary_step_contrast:
@@ -607,6 +668,39 @@ def compute_metric_signals(
             drift_pen = 1.0 / (1.0 + 0.25 * max(0.0, drift_ratio - 2.0))
             sc *= bonf_factor * drift_pen
 
+        col_records.append((svc, col, _kpi_family_key(col, svc), sc, onset))
+
+    # OMEGA XII v5: Cross-entity fleet-peer KPI-family specificity (CIRCA/RCD local-intervention principle)
+    # Cancels common-mode fleet drift when >=3 peer entities share the same KPI family!
+    if enable_peer_kpi_specificity and col_records:
+        fam_by_svc: dict[str, dict[str, float]] = defaultdict(dict)
+        for svc, _col, fam, sc, _onset in col_records:
+            prev_f = fam_by_svc[fam].get(svc, 0.0)
+            if sc > prev_f:
+                fam_by_svc[fam][svc] = sc
+
+        fam_peer_med: dict[str, float] = {}
+        fam_peer_q75: dict[str, float] = {}
+        for fam, svc_map in fam_by_svc.items():
+            if len(svc_map) >= 3:
+                vals = sorted(svc_map.values())
+                fam_peer_med[fam] = vals[len(vals) // 2]
+                fam_peer_q75[fam] = vals[int(0.75 * (len(vals) - 1))]
+
+        adjusted: list[tuple[str, str, str, float, int]] = []
+        for svc, col, fam, sc, onset in col_records:
+            if fam in fam_peer_med:
+                p_med = fam_peer_med[fam]
+                p_q75 = fam_peer_q75[fam]
+                # Subtract common-mode fleet median; reward isolated outlier standing far above peer Q75
+                excess = max(0.0, sc - 0.85 * p_med)
+                peer_ratio = (excess / max(0.5, p_q75)) if excess > 0 else 0.0
+                specificity_boost = min(1.35, 1.0 + 0.12 * math.log1p(max(0.0, peer_ratio - 1.5)))
+                sc = excess * specificity_boost
+            adjusted.append((svc, col, fam, sc, onset))
+        col_records = adjusted
+
+    for svc, col, _fam, sc, onset in col_records:
         if sc >= 3.5:
             anomalous_cols_per_svc[svc] += 1
         prev = metric_best.get(svc)
@@ -652,6 +746,7 @@ def rank_causal_case(
             enable_coarse_bin_onset=cfg.enable_coarse_bin_onset,
             enable_trend_detrended_shift=cfg.enable_trend_detrended_shift,
             enable_boundary_step_contrast=cfg.enable_boundary_step_contrast,
+            enable_peer_kpi_specificity=cfg.enable_peer_kpi_specificity,
         )
 
     use_log_src = (log_v2 if (cfg.enable_v2_features and log_v2) else log_summary) if cfg.use_logs_and_traces else None

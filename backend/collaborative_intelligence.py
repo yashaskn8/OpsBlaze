@@ -247,6 +247,75 @@ class EvidenceGraph:
                 })
         return disagreements
 
+    def count_independent_evidence(self, asset: str) -> dict[str, Any]:
+        """Section 17 anti-double-counting rule: N agents citing 1 underlying observation = 1 evidence ref."""
+        citing_agents: set[str] = set()
+        unique_evidence_refs: set[str] = set()
+        duplicate_citation_mentions = 0
+        seen_mentions: list[str] = []
+        for node in self.nodes.values():
+            if node.get("superseded_by") is not None or node.get("asset") != asset:
+                continue
+            if node["kind"] in ("agent_finding", "hypothesis"):
+                citing_agents.add(str(node["source_agent"]))
+                cites = (node.get("data") or {}).get("citations") or ()
+                for c in cites:
+                    cs = str(c)
+                    seen_mentions.append(cs)
+                    if cs in unique_evidence_refs:
+                        duplicate_citation_mentions += 1
+                    else:
+                        unique_evidence_refs.add(cs)
+        return {
+            "asset": asset,
+            "citing_agents_count": len(citing_agents),
+            "total_citation_mentions": len(seen_mentions),
+            "unique_independent_evidence_count": len(unique_evidence_refs),
+            "duplicate_citation_mentions_collapsed": duplicate_citation_mentions,
+            "unique_evidence_refs": sorted(unique_evidence_refs),
+        }
+
+    def determine_asset_outcome(
+        self,
+        asset: str,
+        *,
+        freshness_unknown: bool = False,
+        independent_human_confirmation: bool = False,
+    ) -> dict[str, Any]:
+        """Emit explicit 7-state Section 17 outcome without majority-vote promotion."""
+        ind = self.count_independent_evidence(asset)
+        disagreements = [d for d in self.detect_disagreements() if d.get("asset") == asset]
+        cats: set[str] = set()
+        for node in self.nodes.values():
+            if node.get("superseded_by") is not None or node.get("asset") != asset:
+                continue
+            if node["kind"] in ("agent_finding", "hypothesis") and node.get("category"):
+                cats.add(str(node["category"]))
+
+        if freshness_unknown:
+            outcome = "unknown"
+        elif disagreements:
+            outcome = "contradicted"
+        elif ind["unique_independent_evidence_count"] == 0:
+            outcome = "insufficient_evidence"
+        elif "operational_failure" in cats and "suspicious_observation" not in cats and "confirmed_security_incident" not in cats:
+            outcome = "operational_anomaly"
+        elif independent_human_confirmation and ind["unique_independent_evidence_count"] >= 2:
+            outcome = "independently_confirmed_incident"
+        elif "suspicious_observation" in cats and ind["unique_independent_evidence_count"] >= 2:
+            outcome = "supported"
+        elif "suspicious_observation" in cats:
+            outcome = "suspicious_security_observation"
+        else:
+            outcome = "insufficient_evidence"
+
+        return {
+            "asset": asset,
+            "outcome": outcome,
+            "majority_vote_override_blocked": True,
+            **ind,
+        }
+
     def to_dict(self) -> dict[str, Any]:
         disagreements = self.detect_disagreements()
         return {

@@ -1,0 +1,147 @@
+{
+  "schema_version": "titan-omega-xii-log-parsing-v1",
+  "generated_at_utc": "2026-12-26T13:56:06.601051+00:00",
+  "datasets": {
+    "BGL_2k": {
+      "url": "https://raw.githubusercontent.com/logpai/loghub/master/BGL/BGL_2k.log_structured.csv",
+      "sha256": "3fe74103c0b02a28514534e2a47257a3f770135ca61afd425bbd3b9d6a31fe26",
+      "lines": 2000,
+      "parsers": {
+        "legacy_regex": {
+          "lines": 2000,
+          "ground_truth_templates": 120,
+          "predicted_templates": 302,
+          "group_accuracy": 0.7445,
+          "cluster_purity": 1.0,
+          "rare_event_templates_total": 69,
+          "rare_event_templates_exact_preserved": 65,
+          "rare_event_preservation_rate": 0.942
+        },
+        "drain_style": {
+          "lines": 2000,
+          "ground_truth_templates": 120,
+          "predicted_templates": 128,
+          "group_accuracy": 0.765,
+          "cluster_purity": 0.991,
+          "rare_event_templates_total": 69,
+          "rare_event_templates_exact_preserved": 57,
+          "rare_event_preservation_rate": 0.8261
+        },
+        "spell_style": {
+          "lines": 2000,
+          "ground_truth_templates": 120,
+          "predicted_templates": 125,
+          "group_accuracy": 0.6825,
+          "cluster_purity": 0.9535,
+          "rare_event_templates_total": 69,
+          "rare_event_templates_exact_preserved": 53,
+          "rare_event_preservation_rate": 0.7681
+        },
+        "token_frequency_baseline": {
+          "lines": 2000,
+          "ground_truth_templates": 120,
+          "predicted_templates": 166,
+          "group_accuracy": 0.785,
+          "cluster_purity": 1.0,
+          "rare_event_templates_total": 69,
+          "rare_event_templates_exact_preserved": 66,
+          "rare_event_preservation_rate": 0.9565
+        }
+      }
+    },
+    "OpenStack_2k": {
+      "url": "https://raw.githubusercontent.com/logpai/loghub/master/OpenStack/OpenStack_2k.log_structured.csv",
+      "sha256": "ecc88e7909777181824260e9bdacd1469bd24d55131d6fc14e9c8c17edc49ff0",
+      "lines": 2000,
+      "parsers": {
+        "legacy_regex": {
+          "lines": 2000,
+          "ground_truth_templates": 43,
+          "predicted_templates": 599,
+          "group_accuracy": 0.2055,
+          "cluster_purity": 1.0,
+          "rare_event_templates_total": 3,
+          "rare_event_templates_exact_preserved": 3,
+          "rare_event_preservation_rate": 1.0
+        },
+        "drain_style": {
+          "lines": 2000,
+          "ground_truth_templates": 43,
+          "predicted_templates": 40,
+          "group_accuracy": 0.281,
+          "cluster_purity": 0.854,
+          "rare_event_templates_total": 3,
+          "rare_event_templates_exact_preserved": 3,
+          "rare_event_preservation_rate": 1.0
+        },
+        "spell_style": {
+          "lines": 2000,
+          "ground_truth_templates": 43,
+          "predicted_templates": 39,
+          "group_accuracy": 0.167,
+          "cluster_purity": 0.7905,
+          "rare_event_templates_total": 3,
+          "rare_event_templates_exact_preserved": 3,
+          "rare_event_preservation_rate": 1.0
+        },
+        "token_frequency_baseline": {
+          "lines": 2000,
+          "ground_truth_templates": 43,
+          "predicted_templates": 91,
+          "group_accuracy": 0.474,
+          "cluster_purity": 1.0,
+          "rare_event_templates_total": 3,
+          "rare_event_templates_exact_preserved": 3,
+          "rare_event_preservation_rate": 1.0
+        }
+      }
+    },
+    "Linux_2k": {
+      "url": "https://raw.githubusercontent.com/logpai/loghub/master/Linux/Linux_2k.log_structured.csv",
+      "sha256": "7c86d7b0ecb961a25f00d9475a154df97613b9974f31ce142a146caa2017c71e",
+      "lines": 2000,
+      "parsers": {
+        "legacy_regex": {
+          "lines": 2000,
+          "ground_truth_templates": 118,
+          "predicted_templates": 171,
+          "group_accuracy": 0.185,
+          "cluster_purity": 1.0,
+          "rare_event_templates_total": 99,
+          "rare_event_templates_exact_preserved": 99,
+          "rare_event_preservation_rate": 1.0
+        },
+        "drain_style": {
+          "lines": 2000,
+          "ground_truth_templates": 118,
+          "predicted_templates": 123,
+          "group_accuracy": 0.175,
+          "cluster_purity": 0.988,
+          "rare_event_templates_total": 99,
+          "rare_event_templates_exact_preserved": 95,
+          "rare_event_preservation_rate": 0.9596
+        },
+        "spell_style": {
+          "lines": 2000,
+          "ground_truth_templates": 118,
+          "predicted_templates": 110,
+          "group_accuracy": 0.157,
+          "cluster_purity": 0.8605,
+          "rare_event_templates_total": 99,
+          "rare_event_templates_exact_preserved": 79,
+          "rare_event_preservation_rate": 0.798
+        },
+        "token_frequency_baseline": {
+          "lines": 2000,
+          "ground_truth_templates": 118,
+          "predicted_templates": 163,
+          "group_accuracy": 0.189,
+          "cluster_purity": 1.0,
+          "rare_event_templates_total": 99,
+          "rare_event_templates_exact_preserved": 99,
+          "rare_event_preservation_rate": 1.0
+        }
+      }
+    }
+  }
+}

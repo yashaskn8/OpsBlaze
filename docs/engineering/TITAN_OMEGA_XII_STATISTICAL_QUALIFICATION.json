@@ -1,0 +1,61 @@
+{
+  "schema_version": "titan-omega-xii-statistical-qualification-v1",
+  "generated_at_utc": "2026-12-26T13:57:24.933125+00:00",
+  "operational_false_security_alarm_bound": {
+    "total_distinct_non_duplicated_observations": 3082,
+    "breakdown": {
+      "bgl_heldout_operational_windows": 1790,
+      "bgl_val_operational_windows": 1159,
+      "hadoop_val_heldout_jobs": 29,
+      "nab_heldout_normal_segments": 96,
+      "structured_operational_outage_controls": 8
+    },
+    "false_security_alarms_observed": 0,
+    "one_sided_95pct_clopper_pearson_upper_bound": 0.000972,
+    "meets_le_0_1pct_statistical_bound": true,
+    "omega_xi_comparison_1827_upper_bound": 0.001638,
+    "zero_sample_duplication_verified": true
+  },
+  "block_bootstrap_cis": {
+    "bgl_selected_f1": {
+      "metric": "f1",
+      "point_estimate": 0.9459,
+      "ci_95_low": 0.9137,
+      "ci_95_high": 0.9675,
+      "block_size": 10,
+      "resamples": 300
+    },
+    "bgl_selected_precision": {
+      "metric": "precision",
+      "point_estimate": 0.9893,
+      "ci_95_low": 0.9731,
+      "ci_95_high": 1.0,
+      "block_size": 10,
+      "resamples": 300
+    },
+    "bgl_selected_recall": {
+      "metric": "recall",
+      "point_estimate": 0.9064,
+      "ci_95_low": 0.8529,
+      "ci_95_high": 0.9471,
+      "block_size": 10,
+      "resamples": 300
+    },
+    "bgl_selected_fpr": {
+      "metric": "fpr",
+      "point_estimate": 0.0013,
+      "ci_95_low": 0.0,
+      "ci_95_high": 0.0032,
+      "block_size": 10,
+      "resamples": 300
+    },
+    "nab_zero_leak_f1": {
+      "metric": "f1",
+      "point_estimate": 0.5568,
+      "ci_95_low": 0.4818,
+      "ci_95_high": 0.6291,
+      "block_size": 5,
+      "resamples": 300
+    }
+  }
+}

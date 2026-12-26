@@ -1,0 +1,42 @@
+{
+  "schema_version": "titan-omega-xii-tool-contributions-v1",
+  "generated_at_utc": "2026-12-26T13:57:25.332056+00:00",
+  "production_runtime_independence_preserved": true,
+  "tools": [
+    {
+      "tool": "pytest",
+      "role": "Unit, negative, red-team & regression verification",
+      "contribution": "Verified 27 OMEGA XII/XI/IX tests + full agentic suites"
+    },
+    {
+      "tool": "ruff",
+      "role": "Static correctness & unused-import linting",
+      "contribution": "Zero F/W/B023/ISC004 violations across backend/tests/scripts"
+    },
+    {
+      "tool": "bandit",
+      "role": "Static Python security analysis",
+      "contribution": "0 Medium/High security findings across backend/"
+    },
+    {
+      "tool": "import-linter",
+      "role": "Python architectural boundary enforcement",
+      "contribution": "6/6 architectural contracts KEPT"
+    },
+    {
+      "tool": "codegraph",
+      "role": "Symbol dependency & circular-import verification",
+      "contribution": "0 circular imports verified"
+    },
+    {
+      "tool": "gh / GitHub Actions",
+      "role": "Reproducible Ubuntu Linux CI qualification & OSV-Scanner v2.8.1",
+      "contribution": "Pinned SHA workflows + 43-case OpenRCA qualification"
+    },
+    {
+      "tool": "scikit-learn / numpy / scipy",
+      "role": "Local deterministic statistical & ML modeling (no external LLM/API)",
+      "contribution": "BGL/Hadoop/NAB recovery, Platt/Isotonic/ACI calibration, block bootstrap"
+    }
+  ]
+}

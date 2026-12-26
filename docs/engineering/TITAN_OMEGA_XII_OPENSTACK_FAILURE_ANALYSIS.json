@@ -1,0 +1,183 @@
+{
+  "total_normal_vm_sessions": 2065,
+  "total_abnormal_vm_sessions": 4,
+  "split_sizes": {
+    "train_normals_only": 1032,
+    "val_total": 414,
+    "val_anomalies": 1,
+    "heldout_total": 623,
+    "heldout_anomalies": 3
+  },
+  "models_compared": {
+    "trigram_nll": {
+      "val_threshold": 0.2065,
+      "val_metrics": {
+        "n": 414,
+        "positives": 1,
+        "negatives": 413,
+        "tp": 1,
+        "fp": 40,
+        "tn": 373,
+        "fn": 0,
+        "precision": 0.0244,
+        "recall": 1.0,
+        "f1": 0.0476,
+        "fpr": 0.0969,
+        "pr_auc": 0.0244
+      },
+      "heldout_metrics": {
+        "n": 623,
+        "positives": 3,
+        "negatives": 620,
+        "tp": 3,
+        "fp": 222,
+        "tn": 398,
+        "fn": 0,
+        "precision": 0.0133,
+        "recall": 1.0,
+        "f1": 0.0263,
+        "fpr": 0.3581,
+        "pr_auc": 0.0133
+      }
+    },
+    "markov_transition_and_timing": {
+      "val_threshold": 19.5322,
+      "val_metrics": {
+        "n": 414,
+        "positives": 1,
+        "negatives": 413,
+        "tp": 1,
+        "fp": 0,
+        "tn": 413,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "pr_auc": 1.0
+      },
+      "heldout_metrics": {
+        "n": 623,
+        "positives": 3,
+        "negatives": 620,
+        "tp": 1,
+        "fp": 2,
+        "tn": 618,
+        "fn": 2,
+        "precision": 0.3333,
+        "recall": 0.3333,
+        "f1": 0.3333,
+        "fpr": 0.0032,
+        "pr_auc": 0.3869
+      }
+    },
+    "sequence_edit_distance": {
+      "val_threshold": 0.0,
+      "val_metrics": {
+        "n": 414,
+        "positives": 1,
+        "negatives": 413,
+        "tp": 1,
+        "fp": 413,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.0024,
+        "recall": 1.0,
+        "f1": 0.0048,
+        "fpr": 1.0,
+        "pr_auc": 0.0024
+      },
+      "heldout_metrics": {
+        "n": 623,
+        "positives": 3,
+        "negatives": 620,
+        "tp": 3,
+        "fp": 620,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.0048,
+        "recall": 1.0,
+        "f1": 0.0096,
+        "fpr": 1.0,
+        "pr_auc": 0.0048
+      }
+    },
+    "template_rarity_and_timing": {
+      "val_threshold": 3.7195,
+      "val_metrics": {
+        "n": 414,
+        "positives": 1,
+        "negatives": 413,
+        "tp": 1,
+        "fp": 1,
+        "tn": 412,
+        "fn": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6667,
+        "fpr": 0.0024,
+        "pr_auc": 0.5
+      },
+      "heldout_metrics": {
+        "n": 623,
+        "positives": 3,
+        "negatives": 620,
+        "tp": 1,
+        "fp": 5,
+        "tn": 615,
+        "fn": 2,
+        "precision": 0.1667,
+        "recall": 0.3333,
+        "f1": 0.2222,
+        "fpr": 0.0081,
+        "pr_auc": 0.076
+      }
+    },
+    "sequence_isolation_forest": {
+      "val_threshold": 0.0133,
+      "val_metrics": {
+        "n": 414,
+        "positives": 1,
+        "negatives": 413,
+        "tp": 1,
+        "fp": 6,
+        "tn": 407,
+        "fn": 0,
+        "precision": 0.1429,
+        "recall": 1.0,
+        "f1": 0.25,
+        "fpr": 0.0145,
+        "pr_auc": 0.1429
+      },
+      "heldout_metrics": {
+        "n": 623,
+        "positives": 3,
+        "negatives": 620,
+        "tp": 3,
+        "fp": 25,
+        "tn": 595,
+        "fn": 0,
+        "precision": 0.1071,
+        "recall": 1.0,
+        "f1": 0.1935,
+        "fpr": 0.0403,
+        "pr_auc": 0.1071
+      }
+    }
+  },
+  "selected_model_by_val_only": "markov_transition_and_timing",
+  "selected_heldout_metrics": {
+    "n": 623,
+    "positives": 3,
+    "negatives": 620,
+    "tp": 1,
+    "fp": 2,
+    "tn": 618,
+    "fn": 2,
+    "precision": 0.3333,
+    "recall": 0.3333,
+    "f1": 0.3333,
+    "fpr": 0.0032,
+    "pr_auc": 0.3869
+  }
+}

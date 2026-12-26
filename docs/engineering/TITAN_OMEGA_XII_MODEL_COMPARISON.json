@@ -1,0 +1,133 @@
+{
+  "schema_version": "titan-omega-xii-model-comparison-v1",
+  "generated_at_utc": "2026-12-26T13:57:25.270506+00:00",
+  "bgl_heldout": {
+    "omega_xi": {
+      "n": 1790,
+      "positives": 222,
+      "negatives": 1568,
+      "tp": 217,
+      "fp": 131,
+      "tn": 1437,
+      "fn": 5,
+      "precision": 0.6236,
+      "recall": 0.9775,
+      "f1": 0.7614,
+      "fpr": 0.0835
+    },
+    "omega_xii_selected": {
+      "n": 1790,
+      "positives": 222,
+      "negatives": 1568,
+      "tp": 202,
+      "fp": 2,
+      "tn": 1566,
+      "fn": 20,
+      "precision": 0.9902,
+      "recall": 0.9099,
+      "f1": 0.9484,
+      "fpr": 0.0013,
+      "pr_auc": 0.9773
+    },
+    "selected_model": "gradient_boosted_tfidf"
+  },
+  "hadoop_heldout": {
+    "omega_xi_f1": 0.8182,
+    "omega_xii_selected": {
+      "n": 16,
+      "positives": 14,
+      "negatives": 2,
+      "tp": 10,
+      "fp": 0,
+      "tn": 2,
+      "fn": 4,
+      "precision": 1.0,
+      "recall": 0.7143,
+      "f1": 0.8333,
+      "fpr": 0.0,
+      "pr_auc": 0.9745
+    },
+    "selected_model": "regularized_logistic_tfidf"
+  },
+  "openstack_raw_heldout": {
+    "omega_xi_recall": 0.0,
+    "omega_xii_selected": {
+      "n": 623,
+      "positives": 3,
+      "negatives": 620,
+      "tp": 1,
+      "fp": 2,
+      "tn": 618,
+      "fn": 2,
+      "precision": 0.3333,
+      "recall": 0.3333,
+      "f1": 0.3333,
+      "fpr": 0.0032,
+      "pr_auc": 0.3869
+    },
+    "selected_model": "markov_transition_and_timing"
+  },
+  "nab_zero_leakage_segments": {
+    "omega_xi": {
+      "n": 161,
+      "positives": 65,
+      "negatives": 96,
+      "tp": 15,
+      "fp": 6,
+      "tn": 90,
+      "fn": 50,
+      "precision": 0.7143,
+      "recall": 0.2308,
+      "f1": 0.3488,
+      "fpr": 0.0625
+    },
+    "omega_xii_best_f1_model": "ml_gradient_boosting",
+    "omega_xii_gb_heldout": {
+      "n": 161,
+      "positives": 65,
+      "negatives": 96,
+      "tp": 60,
+      "fp": 71,
+      "tn": 25,
+      "fn": 5,
+      "precision": 0.458,
+      "recall": 0.9231,
+      "f1": 0.6122,
+      "fpr": 0.7396,
+      "pr_auc": 0.583
+    },
+    "omega_xii_val_selected": {
+      "n": 161,
+      "positives": 65,
+      "negatives": 96,
+      "tp": 38,
+      "fp": 42,
+      "tn": 54,
+      "fn": 27,
+      "precision": 0.475,
+      "recall": 0.5846,
+      "f1": 0.5241,
+      "fpr": 0.4375,
+      "pr_auc": 0.5375
+    }
+  },
+  "nab_streaming_24_series": {
+    "unadjusted_point_f1": 0.0312,
+    "event_recall": 0.7273,
+    "mean_vus_pr": 0.1192
+  },
+  "historical_ssh_auth": {
+    "n": 128,
+    "positives": 56,
+    "negatives": 72,
+    "tp": 51,
+    "fp": 3,
+    "tn": 69,
+    "fn": 5,
+    "precision": 0.9444,
+    "recall": 0.9107,
+    "f1": 0.9273,
+    "fpr": 0.0417,
+    "pr_auc": 0.9848
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": "titan-omega-xii-negative-transfer-v1",
+  "generated_at_utc": "2026-12-26T13:57:25.270506+00:00",
+  "gains_vs_omega_xi": [
+    {
+      "domain": "BGL precision",
+      "omega_xi": 0.6236,
+      "omega_xii": 0.9902,
+      "delta": 0.3666
+    },
+    {
+      "domain": "BGL FPR",
+      "omega_xi": 0.0835,
+      "omega_xii": 0.0013,
+      "delta": -0.0822
+    },
+    {
+      "domain": "BGL F1",
+      "omega_xi": 0.7614,
+      "omega_xii": 0.9484,
+      "delta": 0.187
+    },
+    {
+      "domain": "NAB zero-leakage recall (GB)",
+      "omega_xi": 0.2308,
+      "omega_xii": 0.9231,
+      "delta": 0.6923
+    },
+    {
+      "domain": "NAB zero-leakage F1 (GB)",
+      "omega_xi": 0.3488,
+      "omega_xii": 0.6122,
+      "delta": 0.2634
+    },
+    {
+      "domain": "OpenStack raw recall",
+      "omega_xi": 0.0,
+      "omega_xii": 0.3333,
+      "delta": 0.3333
+    },
+    {
+      "domain": "Hadoop F1",
+      "omega_xi": 0.8182,
+      "omega_xii": 0.8333,
+      "delta": 0.0151
+    }
+  ],
+  "regressions_or_tradeoffs_honestly_reported": [
+    {
+      "domain": "BGL recall",
+      "omega_xi": 0.9775,
+      "omega_xii": 0.9099,
+      "delta": -0.0676,
+      "note": "Recall traded -6.76pp to cut FPR 64x (8.35% -> 0.13%) and jump precision +36.66pp (62.36% -> 99.02%); Pareto frontier published."
+    },
+    {
+      "domain": "NAB zero-leakage precision",
+      "omega_xi": 0.7143,
+      "omega_xii": 0.458,
+      "delta": -0.2563,
+      "note": "Precision dropped as recall jumped from 23.08% to 92.31% on equal-length zero-leakage windows; overall F1 nearly doubled (0.3488 -> 0.6122)."
+    },
+    {
+      "domain": "Hadoop recall",
+      "omega_xi": 0.75,
+      "omega_xii": 0.7143,
+      "delta": -0.0357,
+      "note": "Precision reached 1.0000 (0 FP) with PR-AUC 0.9745 on small 16-job heldout split."
+    }
+  ],
+  "rejected_experiments_retained": [
+    {
+      "experiment": "NAB with len(post)/len(pre) feature",
+      "reason_rejected": "Caught as segment-length leakage artifact by self-adversarial audit (RT-XII-001)."
+    },
+    {
+      "experiment": "OpenRCA v4-C aggressive persistence=2 without peer specificity",
+      "reason_rejected": "Regressed Bank Top-1 from 12/27 to 8/27 in live CI run 51951616918; replaced by v5 peer KPI-family specificity."
+    }
+  ]
+}

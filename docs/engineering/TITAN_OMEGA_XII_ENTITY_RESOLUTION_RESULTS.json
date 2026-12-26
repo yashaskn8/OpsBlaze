@@ -1,0 +1,89 @@
+{
+  "schema_version": "titan-omega-xii-entity-resolution-v1",
+  "zero_hardcoded_benchmark_names": true,
+  "mapping_accuracy": 1.0,
+  "mapping_tests_passed": 5,
+  "mapping_tests_total": 5,
+  "mapping_results": [
+    {
+      "metric_source": "host-01_cpu",
+      "expected_status": "RESOLVED_UNIQUE",
+      "actual": {
+        "metric_source": "host-01_cpu",
+        "resolved_entities": [
+          "host-01"
+        ],
+        "entity_kind": "host",
+        "parents": [],
+        "status": "RESOLVED_UNIQUE",
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "metric_source": "ctr-a_cpu",
+      "expected_status": "RESOLVED_UNIQUE",
+      "actual": {
+        "metric_source": "ctr-a_cpu",
+        "resolved_entities": [
+          "ctr-a"
+        ],
+        "entity_kind": "container",
+        "parents": [
+          "host-01"
+        ],
+        "status": "RESOLVED_UNIQUE",
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "metric_source": "db-ledger_connections",
+      "expected_status": "RESOLVED_UNIQUE",
+      "actual": {
+        "metric_source": "db-ledger_connections",
+        "resolved_entities": [
+          "db-ledger"
+        ],
+        "entity_kind": "database",
+        "parents": [
+          "ctr-c"
+        ],
+        "status": "RESOLVED_UNIQUE",
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "metric_source": "ambig_metric",
+      "expected_status": "AMBIGUOUS_MULTI_ENTITY",
+      "actual": {
+        "metric_source": "ambig_metric",
+        "resolved_entities": [
+          "shared-bus",
+          "shared-worker"
+        ],
+        "status": "AMBIGUOUS_MULTI_ENTITY",
+        "ambiguous": true
+      },
+      "passed": true
+    },
+    {
+      "metric_source": "ghost-node_cpu",
+      "expected_status": "UNRESOLVED",
+      "actual": {
+        "metric_source": "ghost-node_cpu",
+        "resolved_entities": [],
+        "status": "UNRESOLVED",
+        "ambiguous": true
+      },
+      "passed": true
+    }
+  ],
+  "scope_attribution_tests": {
+    "shared_host_infrastructure_detected": true,
+    "dependency_propagated_symptom_separated": true,
+    "isolated_container_failure_separated_from_host": true,
+    "all_passed": true
+  }
+}

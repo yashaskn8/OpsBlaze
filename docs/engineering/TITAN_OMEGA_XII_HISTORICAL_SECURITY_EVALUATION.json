@@ -1,0 +1,78 @@
+{
+  "schema_version": "titan-omega-xii-historical-security-v1",
+  "lanl_cyber1_status": {
+    "source": "https://csr.lanl.gov/data/cyber1/",
+    "available_for_automated_fetch": false,
+    "reason": "Official LANL download URLs are gated behind an interactive /data-fence/ terms gate (7.2 GB compressed auth.txt.gz); per engineering policy, gates are never bypassed."
+  },
+  "datasets": {
+    "loghub_openssh_archived": {
+      "source_file": "SSH.log",
+      "file_sha256": "89eee9e36c182722f9fadc6e5617a4818ffc66109e7e222b8f9e8b78fc3aa2f3",
+      "lines_analyzed": 120000,
+      "unique_source_entities": 320,
+      "dev_entities": 192,
+      "heldout_entities": 128,
+      "dev_selected_threshold": 4.25,
+      "heldout_metrics": {
+        "n": 128,
+        "positives": 56,
+        "negatives": 72,
+        "tp": 51,
+        "fp": 3,
+        "tn": 69,
+        "fn": 5,
+        "precision": 0.9444,
+        "recall": 0.9107,
+        "f1": 0.9273,
+        "fpr": 0.0417,
+        "pr_auc": 0.9848
+      },
+      "block_bootstrap_f1_ci": {
+        "metric": "f1",
+        "point_estimate": 0.927,
+        "ci_95_low": 0.8594,
+        "ci_95_high": 0.9744,
+        "block_size": 5,
+        "resamples": 200
+      },
+      "max_authority_level_assigned": "LEVEL_2_SUSPICIOUS_OBSERVATION_OR_LEVEL_3_REQUIRES_CORROBORATION",
+      "honest_limitation": "LogHub SSH/Linux logs are real historical authentication logs without independent forensic post-breach compromise ground truth; evaluated strictly as suspicious authentication-abuse detection, never LEVEL 4 compromise."
+    },
+    "loghub_linux_syslog_archived": {
+      "source_file": "Linux.log",
+      "file_sha256": "b541078328bf5402c254e7e8971a95963c464858031889ff6e15b6d1a857d490",
+      "lines_analyzed": 25567,
+      "unique_source_entities": 360,
+      "dev_entities": 216,
+      "heldout_entities": 144,
+      "dev_selected_threshold": 3.75,
+      "heldout_metrics": {
+        "n": 144,
+        "positives": 78,
+        "negatives": 66,
+        "tp": 78,
+        "fp": 0,
+        "tn": 66,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0,
+        "pr_auc": 1.0
+      },
+      "block_bootstrap_f1_ci": {
+        "metric": "f1",
+        "point_estimate": 1.0,
+        "ci_95_low": 1.0,
+        "ci_95_high": 1.0,
+        "block_size": 5,
+        "resamples": 200
+      },
+      "max_authority_level_assigned": "LEVEL_2_SUSPICIOUS_OBSERVATION_OR_LEVEL_3_REQUIRES_CORROBORATION",
+      "honest_limitation": "LogHub SSH/Linux logs are real historical authentication logs without independent forensic post-breach compromise ground truth; evaluated strictly as suspicious authentication-abuse detection, never LEVEL 4 compromise."
+    }
+  },
+  "compromise_auto_promoted_count": 0,
+  "effect_authorized": false
+}

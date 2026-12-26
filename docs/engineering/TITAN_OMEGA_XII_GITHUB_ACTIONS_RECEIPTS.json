@@ -1,0 +1,50 @@
+{
+  "schema_version": "titan-omega-xii-github-actions-receipts-v1",
+  "generated_at_utc": "2026-12-26T13:51:24.252754+00:00",
+  "inherited_omega_xi_green_runs": [
+    {
+      "run_id": 51951616918,
+      "workflow": "TITAN OMEGA XI Independent Qualification",
+      "head_sha": "078fab81fab2b88c24576f12da8a98fa431c2a21",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51951616918"
+    },
+    {
+      "run_id": 51951616908,
+      "workflow": "OpsBlaze CI and release evidence",
+      "head_sha": "078fab81fab2b88c24576f12da8a98fa431c2a21",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51951616908"
+    },
+    {
+      "run_id": 51951616913,
+      "workflow": "Native G3 G4 qualification evidence",
+      "head_sha": "078fab81fab2b88c24576f12da8a98fa431c2a21",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51951616913"
+    },
+    {
+      "run_id": 51950693575,
+      "workflow": "TITAN OMEGA XI Independent Qualification",
+      "head_sha": "f9a7e0f8a07f6cb880d6d74325b1500f988e3dc8",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51950693575"
+    },
+    {
+      "run_id": 51950693550,
+      "workflow": "OpsBlaze CI and release evidence",
+      "head_sha": "f9a7e0f8a07f6cb880d6d74325b1500f988e3dc8",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51950693550"
+    },
+    {
+      "run_id": 51949800192,
+      "workflow": "OpsBlaze CI and release evidence",
+      "head_sha": "840f00d9a356e1b07a7d9110df4c35320ef6e765",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51949800192"
+    }
+  ],
+  "omega_xii_workflow": ".github/workflows/titan-omega-xii-qualification.yml",
+  "omega_xii_runs": []
+}

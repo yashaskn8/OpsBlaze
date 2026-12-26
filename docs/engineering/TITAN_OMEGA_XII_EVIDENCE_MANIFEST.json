@@ -1,0 +1,184 @@
+{
+  "schema_version": "titan-omega-xii-evidence-manifest-v1",
+  "generated_at_utc": "2026-12-26T13:57:25.519766+00:00",
+  "git_sha": "60bbcf86f72a4e51bfbe715150bbfbeaafac2be6",
+  "deliverables_present": 30,
+  "deliverables_expected": 30,
+  "sha256_integrity_note": "SHA-256 digests establish artifact integrity, not the truth of any claim.",
+  "artifacts": {
+    "TITAN_OMEGA_XII_REQUIREMENT_EXECUTION_LEDGER.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_REQUIREMENT_EXECUTION_LEDGER.json",
+      "present": true,
+      "bytes": 7587,
+      "sha256": "99b3cb60f001954ce22f615d530ac82f971402558d20c46236f055d47719509e"
+    },
+    "TITAN_OMEGA_XII_BASELINE_REPRODUCTION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_BASELINE_REPRODUCTION.json",
+      "present": true,
+      "bytes": 6413,
+      "sha256": "12e199c8e6950fbae1498f470e50b5b800677d08a1fc6cc1b288fbc26a662743"
+    },
+    "TITAN_OMEGA_XII_RESEARCH_LEDGER.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_RESEARCH_LEDGER.json",
+      "present": true,
+      "bytes": 6680,
+      "sha256": "bd701022cf92bb48b8be685121fe2221349801b2030b62a45505d5c21747a470"
+    },
+    "TITAN_OMEGA_XII_TELEMETRY_INFORMATION_LOSS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_TELEMETRY_INFORMATION_LOSS.json",
+      "present": true,
+      "bytes": 1202,
+      "sha256": "69c68aba571ef962485d0d87f68b1b3b613128b6c69ec8da76df7cd57a060b3c"
+    },
+    "TITAN_OMEGA_XII_LOG_PARSING_EVALUATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_LOG_PARSING_EVALUATION.json",
+      "present": true,
+      "bytes": 5356,
+      "sha256": "bbb6b0b12f4b6152cb5cb4e06018d201796a0f1db5f22fda2c3ad604691ec002"
+    },
+    "TITAN_OMEGA_XII_BGL_FALSE_POSITIVE_ANALYSIS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_BGL_FALSE_POSITIVE_ANALYSIS.json",
+      "present": true,
+      "bytes": 6391,
+      "sha256": "b6a0fc5a5e585a70a51eb24c1aa5234ea2fe723f06520421b6a0142ff79a22d5"
+    },
+    "TITAN_OMEGA_XII_OPENSTACK_FAILURE_ANALYSIS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_OPENSTACK_FAILURE_ANALYSIS.json",
+      "present": true,
+      "bytes": 4023,
+      "sha256": "0081599b7f25a0f828cff5fd23ecb2255368588e256005eeca1ecb7d56df01b5"
+    },
+    "TITAN_OMEGA_XII_NAB_RECALL_RECOVERY.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_NAB_RECALL_RECOVERY.json",
+      "present": true,
+      "bytes": 19355,
+      "sha256": "2b2c241541b61406dc10626011e9990beb0c2d7ee5f6295d1d37903a864b12da"
+    },
+    "TITAN_OMEGA_XII_MODEL_COMPARISON.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_MODEL_COMPARISON.json",
+      "present": true,
+      "bytes": 2873,
+      "sha256": "6c67a26865c3df4bdb3dbca9a271b5ba55934f6b24f34811b759556c9a1e26f9"
+    },
+    "TITAN_OMEGA_XII_CALIBRATION_REPORT.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_CALIBRATION_REPORT.json",
+      "present": true,
+      "bytes": 12167,
+      "sha256": "bbf0f61349a5e9b25c03766d89d049bfd83533c988919d5213fb9d0656288d5b"
+    },
+    "TITAN_OMEGA_XII_CAUSAL_FAILURE_TAXONOMY.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_CAUSAL_FAILURE_TAXONOMY.json",
+      "present": true,
+      "bytes": 125,
+      "sha256": "5e1d47b9736de8bc3d6ca7c4516336180b8af9182818b8aec2daa7e31945d8c6"
+    },
+    "TITAN_OMEGA_XII_ENTITY_RESOLUTION_RESULTS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_ENTITY_RESOLUTION_RESULTS.json",
+      "present": true,
+      "bytes": 2325,
+      "sha256": "9f0af666dc1ed53b6ce4123c83a35e069668f251513817c2e3e5e775baa121e6"
+    },
+    "TITAN_OMEGA_XII_RCA_COMPARISON.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_RCA_COMPARISON.json",
+      "present": true,
+      "bytes": 3689,
+      "sha256": "713f1a540927c4f2bfb5fa52d14ca720643fa2d9a45a8a0891d027e25115e4da"
+    },
+    "TITAN_OMEGA_XII_AGENT_EXECUTION_MATRIX.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_AGENT_EXECUTION_MATRIX.json",
+      "present": true,
+      "bytes": 8410,
+      "sha256": "dfbf3974455d15e95b52e8f78e59ae25f6fd26ac6358740efb0bd6c923c445d8"
+    },
+    "TITAN_OMEGA_XII_AGENT_ABLATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_AGENT_ABLATION.json",
+      "present": true,
+      "bytes": 55329,
+      "sha256": "6ec97ca6d22c6d3b11671a3130f299b61ec32fa2a36b91ad7be1d3e320dec1d2"
+    },
+    "TITAN_OMEGA_XII_EVIDENCE_GRAPH_QUALIFICATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_EVIDENCE_GRAPH_QUALIFICATION.json",
+      "present": true,
+      "bytes": 925,
+      "sha256": "89c8f38bf0e90f0b7e6c0261334d7357ae8f76d35bf1864abe05122959087e43"
+    },
+    "TITAN_OMEGA_XII_VERIFICATION_STRESS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_VERIFICATION_STRESS.json",
+      "present": true,
+      "bytes": 3764,
+      "sha256": "01c6ec6ccf6e5462c2b02c641a224119fca91db4b3f6cc16fd13e10151dab8d3"
+    },
+    "TITAN_OMEGA_XII_HISTORICAL_SECURITY_EVALUATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_HISTORICAL_SECURITY_EVALUATION.json",
+      "present": true,
+      "bytes": 2898,
+      "sha256": "66a6f43beae6f3d73e3999ee0fdb77fc44d64c9cc9deff5f7df5a99ee2d0de9b"
+    },
+    "TITAN_OMEGA_XII_STATISTICAL_QUALIFICATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_STATISTICAL_QUALIFICATION.json",
+      "present": true,
+      "bytes": 1778,
+      "sha256": "348f7ed6f9b299dd670caefcdf7b5ad64796f0b726d5784440bbca3c624a0d1a"
+    },
+    "TITAN_OMEGA_XII_VULNERABILITY_APPLICABILITY.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_VULNERABILITY_APPLICABILITY.json",
+      "present": true,
+      "bytes": 23555,
+      "sha256": "b32461bd94e6e3c542e892b5d4491ae99d76a516e859fbea195d2c59118a011e"
+    },
+    "TITAN_OMEGA_XII_SECURITY_FINDINGS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_SECURITY_FINDINGS.json",
+      "present": true,
+      "bytes": 3521,
+      "sha256": "0d48260bf337a647f5525883554982929c2925b14b608ddeea910c1f63192994"
+    },
+    "TITAN_OMEGA_XII_RESPONSE_SIMULATOR_QUALIFICATION.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_RESPONSE_SIMULATOR_QUALIFICATION.json",
+      "present": true,
+      "bytes": 747,
+      "sha256": "d4ad9ac5538dd52eec0abf53c237a82108375001c14832bcda441d025ced9fc8"
+    },
+    "TITAN_OMEGA_XII_NEGATIVE_TRANSFER.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_NEGATIVE_TRANSFER.json",
+      "present": true,
+      "bytes": 2381,
+      "sha256": "65315f41e901ff8fe6bbf5609ab3c43a559dfad5e949d80e590f69db07ec9146"
+    },
+    "TITAN_OMEGA_XII_PERFORMANCE_REPORT.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_PERFORMANCE_REPORT.json",
+      "present": true,
+      "bytes": 504,
+      "sha256": "acb5ba1f550fe51e46dfa2d1a4892b98a9e9ddc351dbbfcacfea4fb2e917ed28"
+    },
+    "TITAN_OMEGA_XII_WORKSTREAM_LEDGER.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_WORKSTREAM_LEDGER.json",
+      "present": true,
+      "bytes": 1615,
+      "sha256": "917d4f4abe63dbbdec1fba5a402e6fd6a1e14843054421b57e93878d103fc5f4"
+    },
+    "TITAN_OMEGA_XII_TOOL_CONTRIBUTIONS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_TOOL_CONTRIBUTIONS.json",
+      "present": true,
+      "bytes": 1524,
+      "sha256": "01f44630e72b54b17064f4981b84fcc1ed94e63adfc4517677c897a16b606f9a"
+    },
+    "TITAN_OMEGA_XII_GITHUB_ACTIONS_RECEIPTS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_GITHUB_ACTIONS_RECEIPTS.json",
+      "present": true,
+      "bytes": 1942,
+      "sha256": "6871857144a1a3aba38cd869595f28f3a4de24df0b268c2adae69fc444c31875"
+    },
+    "TITAN_OMEGA_XII_PRODUCTION_BLOCKERS.json": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_PRODUCTION_BLOCKERS.json",
+      "present": true,
+      "bytes": 1412,
+      "sha256": "04bcbe67ba2656e1e5db142fd30028abb8b2aa7719863494ac356e60e91914ce"
+    },
+    "TITAN_OMEGA_XII_FINAL_REPORT.md": {
+      "path": "docs/engineering/TITAN_OMEGA_XII_FINAL_REPORT.md",
+      "present": true,
+      "bytes": 6235,
+      "sha256": "2908fc587fe2f1352446d41d68e0e083ebd30872b2bb109ba81ef6a0dbbf49b4"
+    }
+  }
+}
