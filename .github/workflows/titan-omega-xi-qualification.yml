@@ -41,7 +41,7 @@ jobs:
       - name: Run OSV-Scanner passively against OpsBlaze lockfiles
         run: |
           set +e
-          "${RUNNER_TEMP}/tools/osv-scanner" scan --lockfile=requirements-runtime.lock --lockfile=frontend/package-lock.json --format=json > ci-artifacts/osv-scanner.json
+          "${RUNNER_TEMP}/tools/osv-scanner" scan --lockfile=requirements.txt:requirements-runtime.lock --lockfile=frontend/package-lock.json --format=json > ci-artifacts/osv-scanner.json
           osv_exit=$?
           set -e
           echo "osv_scanner_exit=${osv_exit}"
@@ -109,7 +109,7 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
       - name: Install test and architecture tooling
-        run: python -m pip install -e ".[dev]" "import-linter==2.17"
+        run: python -m pip install -e ".[dev,ml]" "import-linter==2.17"
       - name: Compile, Ruff correctness and architecture boundary contracts
         run: |
           python -m compileall -q backend tests scripts

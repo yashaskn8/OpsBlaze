@@ -372,8 +372,13 @@ def test_w5_v4_boundary_step_contrast_attenuates_pre_existing_drift():
     m_drift = _boundary_step_multiplier(pre_drifted, post_flat)
     assert m_drift < 0.5
 
-    # Crisp onset-aligned step right at boundary -> rewarded (>1.0)
+    # Crisp onset-aligned sustained step right at boundary -> rewarded (>1.0)
     pre_calm = [10.0, 10.1, 9.9, 10.0, 10.0, 10.1, 9.9, 10.0, 10.0, 10.1, 9.9, 10.0]
     post_jump = [35.0, 36.0, 35.5, 35.2, 35.8, 35.1]
     m_step = _boundary_step_multiplier(pre_calm, post_jump)
     assert m_step > 1.05
+
+    # Single-bin transient blip gets attenuated relative to sustained fault
+    post_blip = [35.0, 10.0, 10.1, 9.9, 10.0, 10.0]
+    m_blip = _boundary_step_multiplier(pre_calm, post_blip)
+    assert m_blip < m_step
