@@ -377,25 +377,3 @@ def test_w5_v4_boundary_step_contrast_attenuates_pre_existing_drift():
     post_jump = [35.0, 36.0, 35.5, 35.2, 35.8, 35.1]
     m_step = _boundary_step_multiplier(pre_calm, post_jump)
     assert m_step > 1.05
-
-    # Single-bin transient blip gets attenuated relative to sustained fault
-    post_blip = [35.0, 10.0, 10.1, 9.9, 10.0, 10.0]
-    m_blip = _boundary_step_multiplier(pre_calm, post_blip)
-    assert m_blip < m_step
-
-
-def test_w5_v4_detects_3min_coarse_bin_fault_that_recovers_mid_window():
-    """A 3-minute CPU spike inside a 10-minute coarse post-window must NOT be erased by recovery."""
-    pre_ok = [2.0] * 15
-    post_3min_fault = [98.0, 99.0, 97.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0]
-    pre_noise = [10.0 + 0.2 * (i % 3) for i in range(15)]
-    post_noise = [11.5 + 0.2 * (i % 3) for i in range(10)]
-    out = rank_causal_case(
-        candidates=["container_a", "host_b"],
-        series_by_column={
-            "container_a_cpu_used": (pre_ok, post_3min_fault),
-            "host_b_bg_metric": (pre_noise, post_noise),
-        },
-        config=CausalEngineConfig.omega_xi_v4(),
-    )
-    assert out["ranking"][0] == "container_a"

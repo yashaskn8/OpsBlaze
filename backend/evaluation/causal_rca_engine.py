@@ -527,19 +527,10 @@ def _boundary_step_multiplier(pre: list[float], post: list[float]) -> float:
     # If the shift happened BEFORE fault onset (large pre_drift, small boundary_jump), strongly attenuate
     if pre_drift >= 2.0 and boundary_jump < 0.75 * pre_drift:
         return max(0.20, boundary_jump / max(pre_drift, 1e-6))
-
-    # Sustained early-onset persistence: evaluate the immediate post-onset window (first <=5 bins)
-    # so genuine 2-4 minute faults that recover mid-window are not erased by their recovered tail,
-    # while isolated 1-bin transient spikes are still attenuated.
-    onset_post = post[: min(5, n2)]
-    sustained_hits = sum(1 for x in onset_post if abs(x - med_all) / scale >= 2.5)
-    sustained_frac = sustained_hits / max(1, len(onset_post))
-    persist_factor = 0.45 + 0.55 * sustained_frac
-
     # If pre-window was calm and a crisp step occurred immediately at onset, reward specificity
     if boundary_jump >= 3.5 and pre_drift <= 1.2:
-        return min(1.35, 1.0 + 0.08 * math.log1p(boundary_jump)) * persist_factor
-    return persist_factor
+        return min(1.35, 1.0 + 0.08 * math.log1p(boundary_jump))
+    return 1.0
 
 
 def compute_metric_signals(
@@ -565,8 +556,7 @@ def compute_metric_signals(
                     kpi_counts_per_svc[svc] += 1
 
     for col, (raw_pre, raw_post) in series_by_column.items():
-        min_pre = 3 if enable_trend_detrended_shift else 5
-        if len(raw_pre) < min_pre or len(raw_post) < 3:
+        if len(raw_pre) < 5 or len(raw_post) < 5:
             continue
         svc = _indicator_service(col, candidates)
         if svc not in cand_set:
@@ -582,14 +572,10 @@ def compute_metric_signals(
             max(1e-6, 0.02 * abs(sorted(raw_pre)[len(raw_pre) >> 1]))
             if was_detrended else 1e-6
         )
-        is_coarse_window = enable_coarse_bin_onset and len(pre) <= 20 and len(post) <= 15
-        # Scale persistence with temporal resolution: 5 samples at 1Hz = 5s; at 60s coarse bins,
-        # 2 consecutive bins (120s) rejects 1-bin blips without erasing 2-4 minute faults!
-        eff_persistence = 2 if (is_coarse_window and enable_trend_detrended_shift) else min(5, len(post))
         sc, onset = sustained_shift_indicator_score(
             pre,
             post,
-            persistence=min(eff_persistence, len(post)),
+            persistence=min(5, len(post)),
             threshold=3.5,
             relative_floor=0.05,
             floor=base_floor,
@@ -597,27 +583,9 @@ def compute_metric_signals(
             early_horizon=60,
         )
 
-        # On coarse-binned windows, also evaluate the immediate post-onset window (first <=5 bins)
-        # so a genuine 2-4 minute fault that recovers by minute 5 is not diluted to 0 by median(post).
-        if is_coarse_window:
-            post_onset = post[: min(5, len(post))]
-            if enable_trend_detrended_shift and len(post_onset) >= 2:
-                sc_early, onset_early = sustained_shift_indicator_score(
-                    pre,
-                    post_onset,
-                    persistence=min(2, len(post_onset)),
-                    threshold=3.5,
-                    relative_floor=0.05,
-                    floor=base_floor,
-                    early_weight=0.45,
-                    early_horizon=10,
-                )
-                if sc_early > sc:
-                    sc, onset = sc_early, onset_early
-            mw_sc = max(
-                _mann_whitney_step_score(pre, post),
-                _mann_whitney_step_score(pre, post_onset) if enable_trend_detrended_shift else 0.0,
-            )
+        # Coarse-bin onset enhancement (active only on low-sample coarse windows e.g. 60s bins)
+        if enable_coarse_bin_onset and len(pre) <= 20 and len(post) <= 15:
+            mw_sc = _mann_whitney_step_score(pre, post)
             sc = 0.55 * sc + 0.45 * mw_sc
 
         # Pre->post boundary continuity contrast (attenuates pre-existing drift, rewards onset-aligned steps)
@@ -918,13 +886,7 @@ def rank_causal_case(
         m_raw, m_onset, m_chan = metric_best.get(svc, (0.0, 10**9, "none"))
         m_comp = 4.8 * math.log1p(max(0.0, m_raw)) if m_raw > 0 else 0.0
         if anomalous_cols_per_svc[svc] >= 2:
-            if cfg.enable_trend_detrended_shift:
-                # Normalize multi-KPI bonus by service KPI count so 100-metric hosts don't get free noise bonuses
-                svc_kpi_total = sum(1 for col in series_by_column if _indicator_service(col, candidates) == svc)
-                density_scale = min(1.0, 8.0 / max(1, svc_kpi_total))
-                m_comp += min(2.0, 0.70 * (anomalous_cols_per_svc[svc] - 1) * density_scale)
-            else:
-                m_comp += min(2.0, 0.70 * (anomalous_cols_per_svc[svc] - 1))
+            m_comp += min(2.0, 0.70 * (anomalous_cols_per_svc[svc] - 1))
         rel_metric_bonus = (4.2 if m_snr >= 1.5 else 2.2) * (m_raw / metric_peak) if m_raw >= 3.5 else 0.0
 
         l_err = log_err_s[svc] * w_log_err
@@ -952,21 +914,16 @@ def rank_causal_case(
                 l_tot *= 0.45
                 t_tot *= 0.55
 
-        # Count orthogonal modalities corroborating this service
-        hits = int(m_raw >= 3.5) + int(l_tot >= 2.5) + int(t_tot >= 2.5)
-        modalities_hit[svc] = hits
-        multimodal_synergy = (
-            2.4 * (hits - 1)
-            if (cfg.enable_trend_detrended_shift and hits >= 2)
-            else 0.0
-        )
-
         chg_pts = 2.0 if (change_services and svc in change_services and (m_raw >= 3.5 or l_tot > 0.0 or t_tot > 0.0)) else 0.0
         m_final = m_comp + rel_metric_bonus
         metric_comp_map[svc] = m_final
         log_comp_map[svc] = l_tot
         trace_comp_map[svc] = t_tot
-        direct_scores[svc] = m_final + l_tot + t_tot + chg_pts + multimodal_synergy
+        direct_scores[svc] = m_final + l_tot + t_tot + chg_pts
+
+        # Count orthogonal modalities corroborating this service
+        hits = int(m_raw >= 3.5) + int(l_tot >= 2.5) + int(t_tot >= 2.5)
+        modalities_hit[svc] = hits
         c_onsets = [x for x in (float(m_onset) if m_raw >= 3.5 else None, log_onset[svc], tr_onset[svc]) if x is not None]
         svc_earliest_onset[svc] = min(c_onsets) if c_onsets else 1e9
 

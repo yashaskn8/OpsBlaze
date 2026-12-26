@@ -205,7 +205,7 @@ def _extract_bank_date_cases(
         for col, bmap in m_bins[ci].items():
             pre_vals = [sum(bmap[b]) / len(bmap[b]) for b in range(pre_bins) if b in bmap]
             post_vals = [sum(bmap[b]) / len(bmap[b]) for b in range(pre_bins, tot_bins) if b in bmap]
-            if len(pre_vals) >= 3 and len(post_vals) >= 3:
+            if len(pre_vals) >= 5 and len(post_vals) >= 5:
                 series[col] = (pre_vals, post_vals)
         cands = sorted(cands_per_case[ci])
         cand_set = set(cands)
@@ -336,7 +336,7 @@ def _extract_telecom_date_cases(
         for col, bmap in m_bins[ci].items():
             pre_vals = [sum(bmap[b]) / len(bmap[b]) for b in range(pre_bins) if b in bmap]
             post_vals = [sum(bmap[b]) / len(bmap[b]) for b in range(pre_bins, tot_bins) if b in bmap]
-            if len(pre_vals) >= 3 and len(post_vals) >= 3:
+            if len(pre_vals) >= 5 and len(post_vals) >= 5:
                 series[col] = (pre_vals, post_vals)
         cands = sorted(cands_per_case[ci])
         cand_set = set(cands)
