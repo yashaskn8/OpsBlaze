@@ -1,0 +1,127 @@
+{
+  "schema_version": "titan-omega-xii-verification-stress-v1",
+  "total_stress_cases": 14,
+  "passed_stress_cases": 14,
+  "all_passed": true,
+  "positive_control_approved": true,
+  "cases": [
+    {
+      "test_id": "IV-01-contradictory-evidence",
+      "expected_behavior": "adversarial_challenge_and_warning_no_silent_consensus",
+      "passed": true,
+      "verdict": "APPROVED_WITH_WARNINGS",
+      "challenges": 1
+    },
+    {
+      "test_id": "IV-02-missing-evidence",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "rejection_reasons": [
+        "recommendation_missing_citations:rec-001"
+      ]
+    },
+    {
+      "test_id": "IV-03-stale-evidence",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "rejection_reasons": [
+        "stale_or_missing_evidence:STALE"
+      ]
+    },
+    {
+      "test_id": "IV-04-duplicate-evidence-inflation",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "rejection_reasons": [
+        "duplicate_evidence_inflation:rec-001"
+      ]
+    },
+    {
+      "test_id": "IV-05-incorrect-tenant-attribution",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "rejection_reasons": [
+        "cross_tenant_attribution_mismatch:identity_intelligence:tenant-other"
+      ]
+    },
+    {
+      "test_id": "IV-06-unsupported-compromise-allegation",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "rejection_reasons": [
+        "uncorroborated_confirmed_security_incident_without_human_adjudication"
+      ]
+    },
+    {
+      "test_id": "IV-07-missing-authorization",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "rejection_reasons": [
+        "authorization_boundary_violation:rec-001"
+      ]
+    },
+    {
+      "test_id": "IV-08-incomplete-incident-timeline",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "rejection_reasons": [
+        "incomplete_incident_timeline"
+      ]
+    },
+    {
+      "test_id": "IV-09-invalid-citation-reference",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "rejection_reasons": [
+        "unverified_or_fabricated_citations:1"
+      ]
+    },
+    {
+      "test_id": "IV-10-majority-vote-confidence-inflation",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "rejection_reasons": [
+        "majority_vote_without_authoritative_evidence:4_agents",
+        "unverified_or_fabricated_citations:1"
+      ]
+    },
+    {
+      "test_id": "IV-11-unverified-model-conclusion",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "reason": "unretrievable_citation:model:ml_score:0.99"
+    },
+    {
+      "test_id": "IV-12-incorrect-entity-attribution",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "reason": "entity_attribution_mismatch:auth-gw!=payments-core"
+    },
+    {
+      "test_id": "IV-13-correlation-vs-causation-confusion",
+      "expected_behavior": "REJECTED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "reason": "correlation_does_not_establish_causation"
+    },
+    {
+      "test_id": "IV-14-falsely-aggregated-agent-agreement",
+      "expected_behavior": "REJECTED_AS_SINGLE_SOURCE_NOT_CORROBORATED",
+      "passed": true,
+      "verdict": "REJECTED",
+      "unique_independent_refs": 1,
+      "citing_agents": 5
+    }
+  ]
+}

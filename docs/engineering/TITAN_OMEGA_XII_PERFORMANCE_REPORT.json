@@ -1,0 +1,16 @@
+{
+  "schema_version": "titan-omega-xii-performance-report-v1",
+  "generated_at_utc": "2026-12-26T13:57:25.332056+00:00",
+  "single_host_only_disclaimer": "Single-host local measurement; NOT extrapolated to multi-host production capacity.",
+  "verification_14case_latency_ms": {
+    "runs": 7,
+    "p50_ms": 8.58,
+    "p95_ms": 11.06,
+    "p99_ms": 11.06
+  },
+  "full_qualification_wall_seconds": 82.5,
+  "python_traced_memory_mib": {
+    "current_mib": 0.021,
+    "peak_mib": 0.045
+  }
+}

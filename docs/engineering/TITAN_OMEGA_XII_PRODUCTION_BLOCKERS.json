@@ -1,0 +1,33 @@
+{
+  "schema_version": "titan-omega-xii-production-blockers-v1",
+  "generated_at_utc": "2026-12-26T13:57:25.332056+00:00",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "blockers": [
+    {
+      "id": "G1-G6",
+      "status": "EXTERNALLY_BLOCKED",
+      "reason": "Independent production infrastructure acceptance, OIDC/IdP, HA Postgres/RLS soak, Temporal cluster soak, and human security sign-off remain external."
+    },
+    {
+      "id": "POP-E-EXTERNAL-HOLDOUT",
+      "status": "EXTERNALLY_BLOCKED",
+      "reason": "No independent third-party blind evaluation oracle outside development custody exists."
+    },
+    {
+      "id": "REAL-WORLD-EFFECTS",
+      "status": "EXTERNALLY_BLOCKED",
+      "reason": "Real-world infrastructure mutation remains hard-disabled (`real_world_effect_authorized=false`) pending external provider qualification and human approval."
+    },
+    {
+      "id": "LANL-CYBER1-GATE",
+      "status": "EXTERNALLY_BLOCKED",
+      "reason": "LANL cyber1 requires interactive /data-fence/ terms acceptance (7.2GB compressed); evaluated Zenodo LogHub OpenSSH & Linux syslog instead."
+    },
+    {
+      "id": "MULTI-HOST-SCALE",
+      "status": "EXTERNALLY_BLOCKED",
+      "reason": "All latency/memory measurements are single-host only; multi-host production load qualification requires external staging cluster."
+    }
+  ]
+}

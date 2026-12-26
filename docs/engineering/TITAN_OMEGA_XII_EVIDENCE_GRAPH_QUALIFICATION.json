@@ -1,0 +1,26 @@
+{
+  "schema_version": "titan-omega-xii-evidence-graph-qual-v1",
+  "five_agents_one_ref_counted_as_one": true,
+  "all_seven_outcomes_verified": true,
+  "anti_double_counting_case": {
+    "asset": "acct-api",
+    "outcome": "suspicious_security_observation",
+    "majority_vote_override_blocked": true,
+    "citing_agents_count": 5,
+    "total_citation_mentions": 5,
+    "unique_independent_evidence_count": 1,
+    "duplicate_citation_mentions_collapsed": 4,
+    "unique_evidence_refs": [
+      "event:idp:ev-001"
+    ]
+  },
+  "outcomes_verified": {
+    "suspicious_security_observation": "suspicious_security_observation",
+    "supported": "supported",
+    "independently_confirmed_incident": "independently_confirmed_incident",
+    "contradicted": "contradicted",
+    "operational_anomaly": "operational_anomaly",
+    "insufficient_evidence": "insufficient_evidence",
+    "unknown": "unknown"
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "schema_version": "titan-omega-xii-baseline-reproduction-v1",
+  "generated_at_utc": "2026-12-26T13:56:02.904538+00:00",
+  "starting_reference_sha": "60bbcf86f72a4e51bfbe715150bbfbeaafac2be6",
+  "current_git_sha": "60bbcf86f72a4e51bfbe715150bbfbeaafac2be6",
+  "omega_xi_reproduced_metrics": {
+    "bgl": {
+      "total": 1790,
+      "tp": 217,
+      "fp": 131,
+      "fn": 5,
+      "tn": 1437,
+      "precision": 0.6236,
+      "recall": 0.9775,
+      "f1": 0.7614,
+      "false_positive_rate": 0.0835,
+      "precision_ci_95": [
+        0.5716,
+        0.6729
+      ],
+      "recall_ci_95": [
+        0.9484,
+        0.9903
+      ]
+    },
+    "hadoop": {
+      "total": 29,
+      "tp": 18,
+      "fp": 2,
+      "fn": 6,
+      "tn": 3,
+      "precision": 0.9,
+      "recall": 0.75,
+      "f1": 0.8182,
+      "false_positive_rate": 0.4,
+      "precision_ci_95": [
+        0.699,
+        0.9721
+      ],
+      "recall_ci_95": [
+        0.551,
+        0.88
+      ]
+    },
+    "nab": {
+      "total": 161,
+      "tp": 15,
+      "fp": 6,
+      "fn": 50,
+      "tn": 90,
+      "precision": 0.7143,
+      "recall": 0.2308,
+      "f1": 0.3488,
+      "false_positive_rate": 0.0625,
+      "precision_ci_95": [
+        0.5004,
+        0.8619
+      ],
+      "recall_ci_95": [
+        0.1451,
+        0.3464
+      ]
+    },
+    "openstack": {
+      "total": 1035,
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "tn": 1033,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "precision_ci_95": [
+        0.0,
+        0.0
+      ],
+      "recall_ci_95": [
+        0.0,
+        0.6576
+      ]
+    },
+    "openrca_v4": {
+      "cases": 43,
+      "oracle_independent_candidate_recall": 1.0,
+      "top1_hits": 15,
+      "top1": 0.3488,
+      "top3": 0.5814,
+      "top5": 0.7209,
+      "mrr": 0.496,
+      "confident_incorrect_count": 0,
+      "confident_incorrect_rate": 0.0,
+      "by_system": {
+        "Bank": {
+          "cases": 27,
+          "top1_hits": 12,
+          "top1": 0.4444,
+          "top3": 0.7037,
+          "top5": 0.9259,
+          "mrr": 0.623,
+          "confident_incorrect_count": 0
+        },
+        "Telecom": {
+          "cases": 16,
+          "top1_hits": 3,
+          "top1": 0.1875,
+          "top3": 0.375,
+          "top5": 0.375,
+          "mrr": 0.2818,
+          "confident_incorrect_count": 0
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "cases": 8,
+          "top1_hits": 1,
+          "top1": 0.125,
+          "top3": 0.125,
+          "top5": 0.125,
+          "mrr": 0.1512,
+          "confident_incorrect_count": 0
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "cases": 4,
+          "top1_hits": 2,
+          "top1": 0.5,
+          "top3": 0.75,
+          "top5": 1.0,
+          "mrr": 0.6458,
+          "confident_incorrect_count": 0
+        },
+        "db close": {
+          "cases": 2,
+          "top1_hits": 1,
+          "top1": 0.5,
+          "top3": 1.0,
+          "top5": 1.0,
+          "mrr": 0.75,
+          "confident_incorrect_count": 0
+        },
+        "db connection limit": {
+          "cases": 2,
+          "top1_hits": 1,
+          "top1": 0.5,
+          "top3": 1.0,
+          "top5": 1.0,
+          "mrr": 0.6667,
+          "confident_incorrect_count": 0
+        },
+        "high CPU usage": {
+          "cases": 5,
+          "top1_hits": 4,
+          "top1": 0.8,
+          "top3": 0.8,
+          "top5": 1.0,
+          "mrr": 0.85,
+          "confident_incorrect_count": 0
+        },
+        "high JVM CPU load": {
+          "cases": 3,
+          "top1_hits": 2,
+          "top1": 0.6667,
+          "top3": 0.6667,
+          "top5": 1.0,
+          "mrr": 0.75,
+          "confident_incorrect_count": 0
+        },
+        "high disk I/O read usage": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.5,
+          "top5": 1.0,
+          "mrr": 0.375,
+          "confident_incorrect_count": 0
+        },
+        "high disk space usage": {
+          "cases": 1,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 1.0,
+          "top5": 1.0,
+          "mrr": 0.5,
+          "confident_incorrect_count": 0
+        },
+        "high memory usage": {
+          "cases": 6,
+          "top1_hits": 2,
+          "top1": 0.3333,
+          "top3": 0.6667,
+          "top5": 0.8333,
+          "mrr": 0.5571,
+          "confident_incorrect_count": 0
+        },
+        "network delay": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.5,
+          "top5": 0.5,
+          "mrr": 0.1818,
+          "confident_incorrect_count": 0
+        },
+        "network latency": {
+          "cases": 5,
+          "top1_hits": 1,
+          "top1": 0.2,
+          "top3": 0.6,
+          "top5": 0.8,
+          "mrr": 0.4289,
+          "confident_incorrect_count": 0
+        },
+        "network loss": {
+          "cases": 2,
+          "top1_hits": 0,
+          "top1": 0.0,
+          "top3": 0.0,
+          "top5": 0.0,
+          "mrr": 0.0512,
+          "confident_incorrect_count": 0
+        },
+        "network packet loss": {
+          "cases": 1,
+          "top1_hits": 1,
+          "top1": 1.0,
+          "top3": 1.0,
+          "top5": 1.0,
+          "mrr": 1.0,
+          "confident_incorrect_count": 0
+        }
+      }
+    },
+    "agent_ablation_key_comparisons": {
+      "core_12_vs_complete_omega_xi": {
+        "core_12_f1": 0.75,
+        "complete_omega_xi_f1": 1.0,
+        "core_12_fpr": 0.0,
+        "complete_omega_xi_fpr": 0.0,
+        "delta_f1": 0.25
+      },
+      "evidence_graph_impact": {
+        "with_evidence_graph_fpr": 0.0,
+        "without_evidence_graph_fpr": 0.3333,
+        "fpr_reduction": 0.3333
+      },
+      "independent_verification_impact": {
+        "with_verification_fpr": 0.0,
+        "without_verification_fpr": 0.3333,
+        "fpr_reduction": 0.3333
+      }
+    },
+    "vulnerability_exact_accuracy": 1.0,
+    "operational_false_security_alarms": "0/1827",
+    "omega_xi_gate_counts": {
+      "PASS": 21,
+      "PARTIAL": 2,
+      "BLOCKED": 2
+    }
+  },
+  "reproduction_verified": true
+}

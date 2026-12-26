@@ -228,3 +228,84 @@ def torai_repro(
         for s in candidates
     }
     return sorted(candidates, key=lambda s: (-sev[s], -l_z[s], -m_z[s], s))
+
+
+def rcd_repro(
+    candidates: list[str],
+    series_by_column: dict[str, tuple[list[float], list[float]]],
+) -> list[str]:
+    """RCD-style (Ikram et al., NeurIPS 2022) hierarchical interventional distribution-shift ranking.
+
+    Estimates marginal pre-vs-post distribution shift per entity while penalizing entities whose
+    shift is statistically collinear with a larger fleet-wide shift (approximate Psi-PC local intervention).
+    """
+    svc_raw: dict[str, float] = {s: 0.0 for s in candidates}
+    kpi_groups: dict[str, list[tuple[str, float]]] = defaultdict(list)
+    for col, (pre, post) in series_by_column.items():
+        svc = _indicator_service(col, candidates)
+        if svc not in svc_raw:
+            continue
+        z = _robust_z_max(pre, post)
+        suffix = col[len(svc) + 1:] if col.startswith(f"{svc}_") else col
+        kpi_fam = suffix.rsplit("_", 1)[0] if (suffix.rsplit("_", 1)[-1].isdigit() and "_" in suffix) else suffix
+        kpi_groups[kpi_fam].append((svc, z))
+
+    for _fam, entries in kpi_groups.items():
+        if len(entries) >= 3:
+            zs = sorted(z for _, z in entries)
+            med = zs[len(zs) // 2]
+            for svc, z in entries:
+                adj = max(0.0, z - med)
+                if adj > svc_raw[svc]:
+                    svc_raw[svc] = adj
+        else:
+            for svc, z in entries:
+                if z > svc_raw[svc]:
+                    svc_raw[svc] = z
+    return sorted(candidates, key=lambda s: (-svc_raw[s], s))
+
+
+def tracerca_repro(
+    candidates: list[str],
+    trace_v2: dict[str, Any] | None,
+) -> list[str]:
+    """TraceRCA-style (Li et al., IWQoS 2021) anomalous-trace frequent-itemset & self-time localization."""
+    stats = (trace_v2 or {}).get("service_stats") or {}
+    scores: dict[str, float] = {s: 0.0 for s in candidates}
+    for s in candidates:
+        st = stats.get(s) or {}
+        leaf_err = float(st.get("local_leaf_post_errors") or 0.0)
+        tot_err = float(st.get("post_errors") or 0.0)
+        pre_st = float(st.get("pre_self_p90_us") or 0.0)
+        post_st = float(st.get("post_self_p90_us") or 0.0)
+        self_ratio = (post_st / pre_st) if pre_st > 0 else 1.0
+        scores[s] = 2.5 * math.log1p(leaf_err) + 0.8 * math.log1p(tot_err) + 1.5 * math.log1p(max(0.0, self_ratio - 1.0))
+    return sorted(candidates, key=lambda s: (-scores[s], s))
+
+
+def pdiagnose_repro(
+    candidates: list[str],
+    series_by_column: dict[str, tuple[list[float], list[float]]],
+    log_v2: dict[str, dict[str, Any]] | None,
+    trace_v2: dict[str, Any] | None,
+) -> list[str]:
+    """PDiagnose-style (Hou et al., IWQoS 2021) lightweight multimodal voting across metrics, logs, and traces."""
+    votes: dict[str, float] = {s: 0.0 for s in candidates}
+    m_scores = {s: 0.0 for s in candidates}
+    for col, (pre, post) in series_by_column.items():
+        svc = _indicator_service(col, candidates)
+        if svc in m_scores:
+            m_scores[svc] = max(m_scores[svc], _robust_z_max(pre, post))
+    for s, sc in m_scores.items():
+        if sc >= 3.5:
+            votes[s] += 1.0 + 0.1 * math.log1p(sc)
+    for s, ls in (log_v2 or {}).items():
+        if s in votes and (ls.get("anomalous_error_surge") or float(ls.get("novel_err_idf_score") or 0.0) > 0.5):
+            votes[s] += 1.0 + 0.1 * math.log1p(float(ls.get("novel_err_idf_score") or 0.0))
+    for s, st in ((trace_v2 or {}).get("service_stats") or {}).items():
+        if s in votes:
+            pre_p = float(st.get("pre_self_p90_us") or 0.0)
+            post_p = float(st.get("post_self_p90_us") or 0.0)
+            if int(st.get("local_leaf_post_errors") or 0) >= 2 or (pre_p > 0 and post_p >= 2.0 * pre_p):
+                votes[s] += 1.0
+    return sorted(candidates, key=lambda s: (-votes[s], -m_scores[s], s))

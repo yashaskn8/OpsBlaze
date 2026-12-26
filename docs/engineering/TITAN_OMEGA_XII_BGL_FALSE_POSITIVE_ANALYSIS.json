@@ -1,0 +1,287 @@
+{
+  "omega_xi_baseline_heldout": {
+    "n": 1790,
+    "positives": 222,
+    "negatives": 1568,
+    "tp": 217,
+    "fp": 131,
+    "tn": 1437,
+    "fn": 5,
+    "precision": 0.6236,
+    "recall": 0.9775,
+    "f1": 0.7614,
+    "fpr": 0.0835
+  },
+  "omega_xi_fp_forensic_breakdown": {
+    "total_omega_xi_fps": 131,
+    "top_fp_templates": [
+      [
+        "Node card is not fully functional",
+        39
+      ],
+      [
+        "ciod: LOGIN chdir(<PATH>) failed: No such file or directory",
+        13
+      ],
+      [
+        "ciod: Error loading <PATH>: invalid or missing program image, No such file or directory",
+        11
+      ],
+      [
+        "ciod: Error loading <PATH>: invalid or missing program image, Permission denied",
+        8
+      ],
+      [
+        "ciod: Error loading <PATH><*><PATH>: invalid or missing program image, No such file or directory",
+        5
+      ],
+      [
+        "iar <HEX> dear <HEX>",
+        4
+      ],
+      [
+        "ciod: Error loading <PATH>/<*>/inferno: invalid or missing program image, Permission denied",
+        4
+      ],
+      [
+        "ciod: Error loading <PATH><*>.18a<PATH>: invalid or missing program image, No such file or directory",
+        3
+      ]
+    ],
+    "top_fp_components": [
+      [
+        "APP",
+        73
+      ],
+      [
+        "DISCOVERY",
+        39
+      ],
+      [
+        "KERNEL",
+        14
+      ],
+      [
+        "HARDWARE",
+        3
+      ],
+      [
+        "MONITOR",
+        2
+      ]
+    ],
+    "root_cause": "User-submitted job binary path errors logged at FATAL level (e.g. ciod: Error loading ... invalid or missing program image) were indistinguishable to level-only rules once templates were discarded."
+  },
+  "models_compared": {
+    "robust_mad_unsupervised": {
+      "val_threshold": 2302.5851,
+      "heldout": {
+        "n": 1790,
+        "positives": 222,
+        "negatives": 1568,
+        "tp": 197,
+        "fp": 156,
+        "tn": 1412,
+        "fn": 25,
+        "precision": 0.5581,
+        "recall": 0.8874,
+        "f1": 0.6852,
+        "fpr": 0.0995,
+        "pr_auc": 0.6412
+      }
+    },
+    "ewma_cusum_sequential": {
+      "val_threshold": 1.7382,
+      "heldout": {
+        "n": 1790,
+        "positives": 222,
+        "negatives": 1568,
+        "tp": 215,
+        "fp": 1486,
+        "tn": 82,
+        "fn": 7,
+        "precision": 0.1264,
+        "recall": 0.9685,
+        "f1": 0.2236,
+        "fpr": 0.9477,
+        "pr_auc": 0.1451
+      }
+    },
+    "isolation_forest": {
+      "val_threshold": -0.0397,
+      "heldout": {
+        "n": 1790,
+        "positives": 222,
+        "negatives": 1568,
+        "tp": 218,
+        "fp": 208,
+        "tn": 1360,
+        "fn": 4,
+        "precision": 0.5117,
+        "recall": 0.982,
+        "f1": 0.6728,
+        "fpr": 0.1327,
+        "pr_auc": 0.7902
+      }
+    },
+    "local_outlier_factor": {
+      "val_threshold": -0.3591,
+      "heldout": {
+        "n": 1790,
+        "positives": 222,
+        "negatives": 1568,
+        "tp": 178,
+        "fp": 722,
+        "tn": 846,
+        "fn": 44,
+        "precision": 0.1978,
+        "recall": 0.8018,
+        "f1": 0.3173,
+        "fpr": 0.4605,
+        "pr_auc": 0.3338
+      }
+    },
+    "hbos_histogram_outlier": {
+      "val_threshold": 20.4168,
+      "heldout": {
+        "n": 1790,
+        "positives": 222,
+        "negatives": 1568,
+        "tp": 212,
+        "fp": 207,
+        "tn": 1361,
+        "fn": 10,
+        "precision": 0.506,
+        "recall": 0.955,
+        "f1": 0.6615,
+        "fpr": 0.132,
+        "pr_auc": 0.5274
+      }
+    },
+    "regularized_logistic_tfidf": {
+      "val_threshold": 0.1856,
+      "heldout": {
+        "n": 1790,
+        "positives": 222,
+        "negatives": 1568,
+        "tp": 212,
+        "fp": 45,
+        "tn": 1523,
+        "fn": 10,
+        "precision": 0.8249,
+        "recall": 0.955,
+        "f1": 0.8852,
+        "fpr": 0.0287,
+        "pr_auc": 0.9682
+      }
+    },
+    "gradient_boosted_tfidf": {
+      "val_threshold": 0.9554,
+      "heldout": {
+        "n": 1790,
+        "positives": 222,
+        "negatives": 1568,
+        "tp": 202,
+        "fp": 2,
+        "tn": 1566,
+        "fn": 20,
+        "precision": 0.9902,
+        "recall": 0.9099,
+        "f1": 0.9484,
+        "fpr": 0.0013,
+        "pr_auc": 0.9773
+      }
+    },
+    "calibrated_heterogeneous_ensemble": {
+      "val_threshold": 0.5578,
+      "heldout": {
+        "n": 1790,
+        "positives": 222,
+        "negatives": 1568,
+        "tp": 209,
+        "fp": 4,
+        "tn": 1564,
+        "fn": 13,
+        "precision": 0.9812,
+        "recall": 0.9414,
+        "f1": 0.9609,
+        "fpr": 0.0026,
+        "pr_auc": 0.9782
+      }
+    }
+  },
+  "selected_model_by_val_only": "gradient_boosted_tfidf",
+  "selected_heldout_metrics": {
+    "n": 1790,
+    "positives": 222,
+    "negatives": 1568,
+    "tp": 202,
+    "fp": 2,
+    "tn": 1566,
+    "fn": 20,
+    "precision": 0.9902,
+    "recall": 0.9099,
+    "f1": 0.9484,
+    "fpr": 0.0013,
+    "pr_auc": 0.9773
+  },
+  "pareto_frontier": [
+    {
+      "threshold": 0.1,
+      "precision": 0.86,
+      "recall": 0.9685,
+      "f1": 0.911,
+      "fpr": 0.0223
+    },
+    {
+      "threshold": 0.25,
+      "precision": 0.942,
+      "recall": 0.9505,
+      "f1": 0.9462,
+      "fpr": 0.0083
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.9633,
+      "recall": 0.9459,
+      "f1": 0.9545,
+      "fpr": 0.0051
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.9767,
+      "recall": 0.9459,
+      "f1": 0.9611,
+      "fpr": 0.0032
+    },
+    {
+      "threshold": 0.65,
+      "precision": 0.9854,
+      "recall": 0.9144,
+      "f1": 0.9486,
+      "fpr": 0.0019
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.99,
+      "recall": 0.8964,
+      "f1": 0.9409,
+      "fpr": 0.0013
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.9898,
+      "recall": 0.8784,
+      "f1": 0.9308,
+      "fpr": 0.0013
+    },
+    {
+      "threshold": 0.5578,
+      "precision": 0.9812,
+      "recall": 0.9414,
+      "f1": 0.9609,
+      "fpr": 0.0026
+    }
+  ],
+  "zero_label_leakage_verified": true
+}

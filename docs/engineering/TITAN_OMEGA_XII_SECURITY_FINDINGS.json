@@ -1,0 +1,46 @@
+{
+  "schema_version": "titan-omega-xii-security-findings-v1",
+  "generated_at_utc": "2026-12-26T13:57:25.269467+00:00",
+  "findings": [
+    {
+      "finding_id": "RT-XII-001",
+      "severity": "HIGH",
+      "component": "backend/timeseries_intelligence.py",
+      "title": "NAB segment post-window length leakage (variable 48..120 positives vs fixed 48 negatives)",
+      "root_cause": "Frozen NAB positive anomaly windows had lengths 48..120 while negatives were fixed at 48; initial feature `len(post)/len(pre)` inflated PR-AUC to 0.9995.",
+      "remediation": "Removed `len(post)/len(pre)` and enforced identical centered 48-point post slicing for every positive and negative segment.",
+      "regression_test": "tests/test_titan_omega_xii.py::test_w2_nab_features_provably_invariant_to_extra_post_padding_and_vus_pr",
+      "retest_result": "PASS (feature vector provably bit-identical under symmetric padding; honest zero-leakage PR-AUC=0.5830-0.6105)"
+    },
+    {
+      "finding_id": "RT-XII-002",
+      "severity": "HIGH",
+      "component": "backend/collaborative_intelligence.py",
+      "title": "EvidenceGraph duplicate-citation double-counting risk across multiple agents",
+      "root_cause": "Multiple agents repeating one underlying observation could appear as multi-agent corroboration without deduplicating underlying evidence refs.",
+      "remediation": "Added `EvidenceGraph.count_independent_evidence()` and `determine_asset_outcome()` collapsing duplicate citation mentions across agents so 5 agents citing 1 ref = 1 independent ref.",
+      "regression_test": "tests/test_titan_omega_xii.py::test_w4_evidence_graph_anti_double_counting_verification_14_and_20_components",
+      "retest_result": "PASS (5 agents citing 1 ref collapsed to 1; outcome capped at suspicious_security_observation)"
+    },
+    {
+      "finding_id": "RT-XII-003",
+      "severity": "MEDIUM",
+      "component": "backend/vulnerability_intelligence.py",
+      "title": "Missing withdrawn-advisory filtering, PEP 440 epoch ordering, and conflicting-advisory fail-closed handling",
+      "root_cause": "OMEGA XI version parser lacked PEP 440 epoch (`1!`), ignored `withdrawn` flags, and did not detect conflicting verdicts for the same canonical CVE.",
+      "remediation": "Upgraded `parse_comparable_version` for epochs & build metadata, excluded withdrawn advisories, and forced `UNKNOWN_APPLICABILITY` on conflicting canonical CVE metadata.",
+      "regression_test": "tests/test_titan_omega_xii.py::test_w5_pep440_epochs_withdrawn_conflicting_advisories_and_9state_simulator",
+      "retest_result": "PASS (10/10 edge-case specification checks passed)"
+    },
+    {
+      "finding_id": "RT-XII-004",
+      "severity": "MEDIUM",
+      "component": "backend/telemetry_intelligence.py",
+      "title": "Telemetry information loss in BGL (template discard) and OpenStack (150-char truncation & UUID leakage)",
+      "root_cause": "Level-only BGL detector dropped templates causing 131 FPs on benign user job FATAL errors; frozen OpenStack parser leaked UUID fragments into templates.",
+      "remediation": "Implemented Drain-style full-UUID/secret sanitizer + template TF-IDF BGL ensemble (FPR 8.35% -> 0.13%) and raw OpenStack session parser.",
+      "regression_test": "tests/test_titan_omega_xii.py::test_w1_drain_and_spell_parsers_strip_uuids_secrets_and_preserve_rare_events",
+      "retest_result": "PASS (BGL precision 62.36% -> 99.02%, FPR 8.35% -> 0.13%)"
+    }
+  ]
+}

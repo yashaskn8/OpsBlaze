@@ -1,0 +1,27 @@
+{
+  "schema_version": "titan-omega-xii-response-simulator-v1",
+  "real_world_effect_authorized": false,
+  "api_acceptance_equated_with_verification": false,
+  "all_9_lifecycle_states_verified": true,
+  "lifecycle_states_observed": [
+    "proposed",
+    "authorized",
+    "requested",
+    "accepted",
+    "executed",
+    "independently_observed",
+    "verified",
+    "rolled_back",
+    "unknown"
+  ],
+  "execution_latency_ms": 0.197,
+  "containment_postcondition_verified": true,
+  "rollback_verified": true,
+  "negative_controls": {
+    "expired_authorization_denied": true,
+    "unowned_target_denied": true,
+    "emergency_suspension_denied": true,
+    "all_denied_fail_closed": true
+  },
+  "proposal_checked": true
+}
