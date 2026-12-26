@@ -1,0 +1,115 @@
+{
+  "schema_version": "titan-omega-xi-historical-incident-evaluation-v1",
+  "generated_at_utc": "2026-12-26T12:43:59.366870+00:00",
+  "evaluation_population": "Population D \u2014 Independently Labeled Historical Telemetry (Strictly Separate from Synthetic & OpenRCA)",
+  "honest_limitation": "Public LogHub (BGL, OpenStack, Hadoop) and Numenta NAB provide independently labeled historical operational and cloud anomalies. Enterprise-confirmed real-world cyber-intrusion telemetry (Population E hidden holdout) remains UNMEASURED pending an externally controlled non-author corpus.",
+  "datasets": {
+    "loghub_bgl_heldout": {
+      "source": "LogHub LLNL BlueGene/L (frozen heldout)",
+      "sha256": "cf071aa69b6afd2ca01274a8014029d413ce8da6e0b9d42227d5cee5b63e9329",
+      "domain": "operational_hardware_and_os_logs",
+      "anomaly_detection": {
+        "total": 1790,
+        "tp": 217,
+        "fp": 131,
+        "fn": 5,
+        "tn": 1437,
+        "precision": 0.6236,
+        "recall": 0.9775,
+        "f1": 0.7614,
+        "false_positive_rate": 0.0835,
+        "precision_ci_95": [
+          0.5716,
+          0.6729
+        ],
+        "recall_ci_95": [
+          0.9484,
+          0.9903
+        ]
+      },
+      "false_security_alarms_on_operational_logs": 0
+    },
+    "loghub_openstack_val_heldout": {
+      "source": "LogHub OpenStack cloud VM logs (val + heldout)",
+      "sha256": {
+        "openstack_val.jsonl": "d989a16a2d8918fce9c2679df70815305d6d9fdd897127ac67fdd05158649315",
+        "openstack_heldout.jsonl": "3dc708d0f125466bd0c6710f33c5d9c6ff83cb551be8d8d99dab7ce40cedf1c0"
+      },
+      "domain": "cloud_infrastructure_logs",
+      "anomaly_detection": {
+        "total": 1035,
+        "tp": 0,
+        "fp": 0,
+        "fn": 2,
+        "tn": 1033,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "false_positive_rate": 0.0,
+        "precision_ci_95": [
+          0.0,
+          0.0
+        ],
+        "recall_ci_95": [
+          0.0,
+          0.6576
+        ]
+      },
+      "note": "OpenStack heldout has extreme class imbalance; val+heldout reported transparently with Wilson CIs."
+    },
+    "loghub_hadoop_val_heldout": {
+      "source": "LogHub Hadoop MapReduce operational failures (val + heldout)",
+      "sha256": {
+        "hadoop_val.jsonl": "eb100612c83338e488d6490aa6910740de4693af4e56b892df422c67963b510f",
+        "hadoop_heldout.jsonl": "3b10159b7951789e1c408c9d1addad4951999afb2cf861019c058615e902def3"
+      },
+      "domain": "operational_distributed_job_failures",
+      "anomaly_detection": {
+        "total": 29,
+        "tp": 18,
+        "fp": 2,
+        "fn": 6,
+        "tn": 3,
+        "precision": 0.9,
+        "recall": 0.75,
+        "f1": 0.8182,
+        "false_positive_rate": 0.4,
+        "precision_ci_95": [
+          0.699,
+          0.9721
+        ],
+        "recall_ci_95": [
+          0.551,
+          0.88
+        ]
+      },
+      "false_security_alarms_on_operational_failures": 0
+    },
+    "numenta_nab_heldout": {
+      "source": "Numenta Anomaly Benchmark (realAWSCloudwatch/realKnownCause heldout segments)",
+      "sha256": "88387a34b723e5faac62da4122a3fe51304b09c4ffd334f33eeb0d89c95db6c5",
+      "domain": "real_cloud_metric_anomalies",
+      "anomaly_detection": {
+        "total": 161,
+        "tp": 15,
+        "fp": 6,
+        "fn": 50,
+        "tn": 90,
+        "precision": 0.7143,
+        "recall": 0.2308,
+        "f1": 0.3488,
+        "false_positive_rate": 0.0625,
+        "precision_ci_95": [
+          0.5004,
+          0.8619
+        ],
+        "recall_ci_95": [
+          0.1451,
+          0.3464
+        ]
+      }
+    }
+  },
+  "effect_authorized": false,
+  "promotion_eligible": false
+}

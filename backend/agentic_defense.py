@@ -625,30 +625,29 @@ class AgenticDefenseControlPlane:
                 return None
 
         # =========================================================================
-        # STAGE 1 — TELEMETRY INTEGRITY (Agent 02) + ASI01 UNTRUSTED SCAN
+        # STAGE 1 — TELEMETRY INTEGRITY (Agent 02) + ASI01 UNTRUSTED SCAN (single audited step)
         # =========================================================================
-        quarantined_notes = (
-            self.invoke_tool(
-                tenant=tenant, agent_role="telemetry_integrity", tool_name="scan_untrusted_content",
-                handler=lambda: [inspect_untrusted_content(env) for env in (untrusted_notes or [])],
-                budget=exec_budget, audit=audit, allowed_roles=allowed_roles,
-            )
-            if _is_role_allowed("telemetry_integrity") else []
-        )
-        telemetry_health = _run_agent_isolated(
-            "telemetry_integrity",
-            "validate_telemetry_integrity",
-            lambda aid: validate_telemetry_integrity(
+        quarantined_notes: list[dict[str, Any]] = []
+
+        def _run_telemetry_integrity(aid: str) -> tuple[dict[str, Any], AgentOutput]:
+            scanned = [inspect_untrusted_content(env) for env in (untrusted_notes or [])]
+            quarantined_notes.extend(scanned)
+            return validate_telemetry_integrity(
                 tenant=tenant,
                 investigation_id=inv_id,
                 events=events,
                 until=until,
                 freshness_report=freshness_report,
-                quarantined_notes=quarantined_notes,
+                quarantined_notes=scanned,
                 enrolled_sources=enrolled_sources,
                 revoked_sources=revoked_sources,
                 audit_id=aid,
-            ),
+            )
+
+        telemetry_health = _run_agent_isolated(
+            "telemetry_integrity",
+            "validate_telemetry_integrity",
+            _run_telemetry_integrity,
         ) or {
             "freshness_status": "UNKNOWN",
             "all_fresh": False,

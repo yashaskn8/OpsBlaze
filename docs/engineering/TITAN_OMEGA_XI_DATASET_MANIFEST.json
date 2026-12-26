@@ -1,0 +1,54 @@
+{
+  "schema_version": "titan-omega-xi-dataset-manifest-v1",
+  "generated_at_utc": "2026-12-26T12:44:01.642399+00:00",
+  "strict_population_separation_enforced": true,
+  "populations": {
+    "Population_A": {
+      "name": "Exposed OMEGA X Regression Controls",
+      "status": "VERIFIED_LOCAL_REGRESSION"
+    },
+    "Population_B": {
+      "name": "Owned Repository Security Posture (OpsBlaze + RepoLens)",
+      "repositories": [
+        "OpsBlaze",
+        "RepoLens"
+      ],
+      "status": "EXECUTED_PASSIVE_READ_ONLY"
+    },
+    "Population_C": {
+      "name": "Published Historical Vulnerability Records (Live OSV API + CISA KEV)",
+      "advisories": 12,
+      "cases": 40,
+      "status": "EXECUTED_LIVE_AUTHORITATIVE"
+    },
+    "Population_D": {
+      "name": "Independently Labeled Historical Telemetry (LogHub BGL/OpenStack/Hadoop + NAB)",
+      "datasets": [
+        "loghub_bgl_heldout",
+        "loghub_hadoop_val_heldout",
+        "loghub_openstack_val_heldout",
+        "numenta_nab_heldout"
+      ],
+      "status": "EXECUTED_HISTORICAL"
+    },
+    "Population_E": {
+      "name": "Externally Controlled Hidden Holdout",
+      "status": "UNMEASURED",
+      "reason": "No independent non-author blind evaluation oracle exists outside development control."
+    },
+    "Population_F": {
+      "name": "Benign Security & Operational Negative Controls",
+      "total_controls": 1827,
+      "false_alarm_rate": 0.0,
+      "status": "EXECUTED"
+    },
+    "Population_G": {
+      "name": "Historical OpenRCA Operational Causal Evaluation (Bank 27 + Telecom 16)",
+      "status": "EXPOSED_RESEARCH_DATA_SEPARATELY_REPORTED"
+    },
+    "Population_H": {
+      "name": "Controlled Distribution-Shift & Synthetic Regression Tests",
+      "status": "VERIFIED_LOCAL_REGRESSION"
+    }
+  }
+}

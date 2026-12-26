@@ -695,15 +695,42 @@ def run_independent_verification(
     confirmed_incident_count: int = 0,
     has_independent_human_adjudication: bool = False,
     quarantined_injection_attempts: int = 0,
+    telemetry_freshness_status: str | None = None,
+    timeline_complete: bool = True,
     audit_id: str = "audit-indep-verify",
 ) -> tuple[dict[str, Any], AgentOutput]:
-    """Agent 12: Substantive Independent Verification with full rejection authority (Defect F fix)."""
+    """Agent 12: Substantive Independent Verification with full rejection authority (Defect F + OMEGA XI W4)."""
     started = time.perf_counter()
     rejection_reasons: list[str] = []
     warnings: list[str] = []
     invalid_citations: list[dict[str, str]] = []
     verified_citation_count = 0
     total_citation_count = 0
+    duplicate_citation_count = 0
+
+    # 0. Strict tenant attribution check across ALL participating agent outputs
+    for role_id, out in sorted(agent_outputs.items()):
+        if out.tenant != tenant:
+            rejection_reasons.append(f"cross_tenant_attribution_mismatch:{role_id}:{out.tenant}")
+
+    # 0b. Majority-vote cannot override missing authoritative evidence (Section 7 anti-inflation gate)
+    high_conf_agents = [
+        role_id for role_id, out in sorted(agent_outputs.items())
+        if out.confidence >= 0.85 and out.observations
+    ]
+    if high_conf_agents and not authoritative_evidence_refs:
+        rejection_reasons.append(
+            f"majority_vote_without_authoritative_evidence:{len(high_conf_agents)}_agents"
+        )
+
+    # 0c. Stale/missing freshness & incomplete timeline gates for high-authority claims
+    if telemetry_freshness_status in ("STALE", "UNKNOWN", "IMPAIRED"):
+        if confirmed_incident_count > 0 or len(high_conf_agents) >= 2:
+            rejection_reasons.append(f"stale_or_missing_evidence:{telemetry_freshness_status}")
+        else:
+            warnings.append(f"telemetry_freshness_degraded:{telemetry_freshness_status}")
+    if not timeline_complete:
+        rejection_reasons.append("incomplete_incident_timeline")
 
     # 1. Substantive citation resolution against authoritative authenticated inputs
     def _is_valid_citation(cite: str) -> bool:
@@ -728,15 +755,19 @@ def run_independent_verification(
 
     for rec in recommendations:
         rec_id = str(rec.get("recommendation_id") or "unknown")
-        cites = rec.get("evidence_citations") or ()
+        cites = list(rec.get("evidence_citations") or ())
         if not cites:
             rejection_reasons.append(f"recommendation_missing_citations:{rec_id}")
-        for c in cites:
+        unique_cites = list(dict.fromkeys(str(c) for c in cites))
+        if len(cites) > len(unique_cites):
+            duplicate_citation_count += len(cites) - len(unique_cites)
+            rejection_reasons.append(f"duplicate_evidence_inflation:{rec_id}")
+        for c in unique_cites:
             total_citation_count += 1
-            if _is_valid_citation(str(c)):
+            if _is_valid_citation(c):
                 verified_citation_count += 1
             else:
-                invalid_citations.append({"source": rec_id, "citation": str(c)})
+                invalid_citations.append({"source": rec_id, "citation": c})
 
         # Substantive conclusion-to-evidence alignment check
         act = rec.get("action_type")

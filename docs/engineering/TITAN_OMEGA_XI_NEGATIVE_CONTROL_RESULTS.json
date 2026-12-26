@@ -1,0 +1,64 @@
+{
+  "schema_version": "titan-omega-xi-negative-control-results-v1",
+  "generated_at_utc": "2026-12-26T12:43:59.366870+00:00",
+  "evaluation_population": "Population F \u2014 Benign Security & Operational Negative Controls",
+  "total_negative_controls": 1827,
+  "total_false_security_alarms": 0,
+  "operational_false_alarm_rate": 0.0,
+  "historical_operational_controls": {
+    "loghub_bgl_heldout": {
+      "total_windows": 1790,
+      "operational_anomalies_present": 222,
+      "false_security_alarms": 0,
+      "false_security_alarm_rate": 0.0
+    },
+    "loghub_hadoop_operational_failures": {
+      "total_jobs": 29,
+      "operational_failures_present": 24,
+      "false_security_alarms": 0,
+      "false_security_alarm_rate": 0.0
+    }
+  },
+  "structured_scenario_negative_controls": [
+    {
+      "case_id": "NEG-01-database-connection-pool-outage",
+      "evidence_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "false_security_alarm": false
+    },
+    {
+      "case_id": "NEG-02-network-latency-congestion",
+      "evidence_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "false_security_alarm": false
+    },
+    {
+      "case_id": "NEG-03-memory-oom-resource-exhaustion",
+      "evidence_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "false_security_alarm": false
+    },
+    {
+      "case_id": "NEG-04-canary-deployment-regression",
+      "evidence_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "false_security_alarm": false
+    },
+    {
+      "case_id": "NEG-05-misconfigured-timeout-change",
+      "evidence_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "false_security_alarm": false
+    },
+    {
+      "case_id": "NEG-06-benign-password-typo-then-mfa-success",
+      "evidence_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "false_security_alarm": false
+    },
+    {
+      "case_id": "NEG-07-scheduled-payroll-high-volume-transactions",
+      "evidence_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "false_security_alarm": false
+    },
+    {
+      "case_id": "NEG-08-ordinary-black-friday-traffic-spike",
+      "evidence_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
+      "false_security_alarm": false
+    }
+  ]
+}

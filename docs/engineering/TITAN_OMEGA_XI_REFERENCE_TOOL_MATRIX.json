@@ -1,0 +1,47 @@
+{
+  "schema_version": "titan-omega-xi-reference-tool-matrix-v1",
+  "generated_at_utc": "2026-12-26T12:43:49.610244+00:00",
+  "git_sha": "27a6b46cb6d39f82b141c161ffc9bdbbfd31a436",
+  "tools": [
+    {
+      "tool": "bandit",
+      "version": "__main__.py 1.9.4",
+      "license": "Apache-2.0",
+      "status": "executed",
+      "command": "python -m bandit -r backend -f json -q",
+      "exit_code": 1,
+      "total_findings": 29,
+      "medium_high_findings": 0,
+      "optional_in_production_runtime": true
+    },
+    {
+      "tool": "osv-scanner",
+      "version": "not_installed_in_current_runner",
+      "license": "Apache-2.0",
+      "status": "not_installed_locally_qualified_via_ci_or_optional",
+      "optional_in_production_runtime": true
+    },
+    {
+      "tool": "pip-audit",
+      "version": "pip-audit 2.10.1",
+      "license": "Apache-2.0",
+      "status": "available_installed",
+      "optional_in_production_runtime": true
+    },
+    {
+      "tool": "codeql",
+      "version": "not_installed_in_current_runner",
+      "license": "GitHub-CodeQL-Terms",
+      "status": "not_installed_locally_qualified_via_ci_or_optional",
+      "optional_in_production_runtime": true
+    },
+    {
+      "tool": "scorecard",
+      "version": "not_installed_in_current_runner",
+      "license": "Apache-2.0",
+      "status": "not_installed_locally_qualified_via_ci_or_optional",
+      "optional_in_production_runtime": true
+    }
+  ],
+  "opsblaze_primary_role": "evidence_normalization_correlation_uncertainty_management_and_independent_adjudication"
+}
