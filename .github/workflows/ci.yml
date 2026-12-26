@@ -103,6 +103,8 @@ jobs:
         run: bandit -r backend -ll -ii -q
       - name: Adversarial regression tests
         run: python -m pytest -q -p scripts.required_tests -o addopts= -m "not integration" -k redteam
+      - name: TITAN OMEGA X agentic control plane and isolated response tests
+        run: python -m pytest -q -p scripts.required_tests tests/test_titan_omega_x_architecture.py tests/test_titan_omega_x_redteam.py
 
   dependency-audit:
     name: Python and npm vulnerability gates

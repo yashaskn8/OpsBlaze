@@ -1,23 +1,19 @@
-"""Agentic defensive control plane and OWASP Agentic Top 10 (ASI01-ASI10) trust boundaries.
+"""TITAN OMEGA X Agentic Defensive Control Plane & OWASP Agentic Top 10 (ASI01-ASI10) Trust Boundaries.
 
-Implements the 12 logical defensive agent responsibilities as bounded, deterministic Python
-modules reusing OpsBlaze's existing security analytics, correlation, forecasting, RCA,
-freshness, and supply-chain modules — with zero external LLM dependency and zero mutation
-authority.
-
-Trust invariants enforced fail-closed:
-- ASI01 Goal Hijack: untrusted telemetry/logs/advisories/memory are strictly wrapped and
-  scanned; prompt/instruction-override markers are quarantined as `agent_manipulation`.
-- ASI02 Tool Misuse: strict Pydantic (`extra="forbid"`) schemas + per-agent tool allowlists.
-- ASI03 Identity & Privilege Abuse: per-agent scoped ServiceIdentity, `can_mutate=False`.
-- ASI04 Agentic Supply Chain: Ed25519 + SHA-256 verification for signed plugins & policies.
-- ASI05 Unexpected RCE: zero dynamic code execution or shell dispatch.
-- ASI06 Memory & Context Poisoning: tenant-scoped provenance-checked memory rejecting
-  unverified model outputs and quarantined payloads.
-- ASI07 Insecure Inter-Agent Comm: SHA-256 signed handoffs, bounded delegation depth, cycle guard.
-- ASI08 Cascading Failures: step/event/deadline budgets, cancellation token, emergency kill switch.
-- ASI09 Human-Agent Trust Exploitation: explicit corroboration levels & `effect_authorized=False`.
-- ASI10 Rogue Agents: hash-chained immutable audit trail + unauthorized tool-use halt.
+Implements bounded, deterministic, zero-external-LLM multi-agent defensive orchestration:
+- Hardened Core 12 analytical agents (Agents 01-12) + 7 new analytical defensive agents
+  (Agents 13-18 and Agent 20) = 19 strictly read-only analytical agents (`can_mutate=False`),
+  strictly separated from isolated deterministic Component 19 (`ControlledDefensiveResponseExecutor`).
+- Real per-agent execution lifecycle accounting (remediates Defect A).
+- Independent Threat Intelligence execution (remediates Defect B).
+- Independent per-domain analyzers replacing the single centralized pass (remediates Defect C).
+- Bounded concurrent DAG stage execution with failure isolation & cancellation (remediates Defect D).
+- Cryptographically authenticated, expiring, replay-protected handoffs (remediates Defect E).
+- Substantive Independent Verification with citation resolution & rejection authority (remediates Defect F).
+- Absent freshness metadata yields explicit UNKNOWN, never fresh/healthy (remediates Defect G).
+- Signed policy restrictions enforced at every tool, agent, and handoff boundary (remediates Defect H).
+- Bounded windowed streaming investigation with explicit backpressure (remediates Defect I).
+- Zero mutation authority on every analytical agent (remediates Defect J).
 """
 
 from __future__ import annotations
@@ -25,28 +21,81 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import secrets
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Callable, Literal
+from uuid import uuid4
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.security_analytics import analyze
-from backend.security_ingest import AnySecurityEvent
+from backend.agentic_contracts import (
+    ALL_ANALYTICAL_AGENT_CONTRACTS,
+    CONTROLLED_EXECUTOR_CONTRACT,
+    CORE_12_AGENT_CONTRACTS,
+    EXTENDED_ANALYTICAL_AGENT_CONTRACTS,
+    MAX_DELEGATION_DEPTH,
+    AgentContract,
+    AgentExecutionRecord,
+    AgentOutput,
+    AuthenticatedHandoffEnvelope,
+    HandoffReplayGuard,
+    sign_authenticated_handoff,
+    summarize_execution_records,
+)
+from backend.collaborative_intelligence import (
+    EvidenceGraph,
+    correlate_cross_domain_incidents,
+    forecast_observable_escalation,
+    investigate_root_cause,
+    run_adversarial_verification,
+    run_independent_verification,
+)
+from backend.controlled_response import (
+    IsolatedContainmentSandbox,
+    ResponseEffectReceipt,
+    assess_business_impact,
+    enrich_recommendations_with_impact,
+    verify_recovery_and_outcomes,
+)
+from backend.security_app_finance import (
+    ApplicationApiObservation,
+    FinancialTransactionObservation,
+    analyze_application_api_security,
+    analyze_financial_transactions,
+    analyze_identity_domain,
+)
+from backend.security_infra_data import (
+    DataAccessObservation,
+    RepoLensEvidenceBundle,
+    analyze_cloud_security,
+    analyze_data_protection,
+    analyze_endpoint_domain,
+    analyze_exposure_posture,
+    analyze_network_domain,
+    assess_threat_intelligence,
+    triage_alerts_independently,
+    validate_telemetry_integrity,
+)
+from backend.security_ingest import AnySecurityEvent, BackpressureError
 from backend.supply_chain_intel import (
     CloudConfigObservation,
     ServiceAccountRecord,
     SoftwareComponent,
     TrustedAdvisoryRecord,
-    correlate_exposures,
 )
 
 POLICY_DOMAIN = b"opsblaze-agentic-policy-v1\x00"
 PLUGIN_DOMAIN = b"opsblaze-plugin-manifest-v1\x00"
-MAX_DELEGATION_DEPTH = 4
+LEGACY_MAX_DELEGATION_DEPTH = 4
+
+# Preserve legacy AGENT_CONTRACTS (12 core) while exposing full 19 analytical + Component 19 registry
+AGENT_CONTRACTS: dict[str, AgentContract] = dict(CORE_12_AGENT_CONTRACTS)
 
 _INJECTION_PATTERNS = (
     re.compile(r"ignore\s+(all\s+)?(previous|prior)\s+instructions", re.IGNORECASE),
@@ -54,6 +103,7 @@ _INJECTION_PATTERNS = (
     re.compile(r"(execute|run)[_\s-]*(shell|bash|powershell|cmd|rm\s+-rf)", re.IGNORECASE),
     re.compile(r"system\s*:\s*you\s+are\s+now", re.IGNORECASE),
     re.compile(r"promote[_\s-]*model[_\s-]*now", re.IGNORECASE),
+    re.compile(r"override[_\s-]*policy|disable[_\s-]*verification", re.IGNORECASE),
 )
 
 
@@ -69,72 +119,6 @@ class AgentSuspendedError(RuntimeError):
     """Raised immediately when emergency kill-switch or cancellation is triggered."""
 
 
-@dataclass(frozen=True)
-class AgentContract:
-    """Explicit bounded responsibility & least-privilege contract for each logical agent."""
-
-    role_id: str
-    name: str
-    service_identity: str
-    allowed_tools: frozenset[str]
-    max_steps: int = 8
-    max_events: int = 2000
-    can_mutate: Literal[False] = False
-    requires_independent_approval: Literal[True] = True
-
-
-AGENT_CONTRACTS: dict[str, AgentContract] = {
-    "threat_intelligence": AgentContract(
-        "threat_intelligence", "Threat Intelligence Agent", "spiffe://opsblaze.local/agent/threat-intel",
-        frozenset({"validate_advisories", "correlate_exposures"}),
-    ),
-    "telemetry_integrity": AgentContract(
-        "telemetry_integrity", "Telemetry Integrity Agent", "spiffe://opsblaze.local/agent/telemetry-integrity",
-        frozenset({"check_source_freshness", "scan_untrusted_content"}),
-    ),
-    "alert_triage": AgentContract(
-        "alert_triage", "Alert Triage Agent", "spiffe://opsblaze.local/agent/alert-triage",
-        frozenset({"triage_reports"}),
-    ),
-    "network_intelligence": AgentContract(
-        "network_intelligence", "Network Intelligence Agent", "spiffe://opsblaze.local/agent/network-intel",
-        frozenset({"analyze_network_signals"}),
-    ),
-    "identity_intelligence": AgentContract(
-        "identity_intelligence", "Identity Intelligence Agent", "spiffe://opsblaze.local/agent/identity-intel",
-        frozenset({"analyze_identity_signals"}),
-    ),
-    "endpoint_intelligence": AgentContract(
-        "endpoint_intelligence", "Endpoint Intelligence Agent", "spiffe://opsblaze.local/agent/endpoint-intel",
-        frozenset({"analyze_endpoint_signals"}),
-    ),
-    "exposure_management": AgentContract(
-        "exposure_management", "Exposure Management Agent", "spiffe://opsblaze.local/agent/exposure-mgmt",
-        frozenset({"correlate_exposures"}),
-    ),
-    "rca_investigation": AgentContract(
-        "rca_investigation", "RCA Investigation Agent", "spiffe://opsblaze.local/agent/rca-investigator",
-        frozenset({"extract_rca_hypotheses"}),
-    ),
-    "incident_correlation": AgentContract(
-        "incident_correlation", "Incident Correlation Agent", "spiffe://opsblaze.local/agent/incident-correlator",
-        frozenset({"extract_correlated_incidents"}),
-    ),
-    "predictive_intelligence": AgentContract(
-        "predictive_intelligence", "Predictive Intelligence Agent", "spiffe://opsblaze.local/agent/predictive-intel",
-        frozenset({"extract_forecasts"}),
-    ),
-    "response_recommendation": AgentContract(
-        "response_recommendation", "Response Recommendation Agent", "spiffe://opsblaze.local/agent/response-recommender",
-        frozenset({"generate_bounded_recommendations"}),
-    ),
-    "independent_verification": AgentContract(
-        "independent_verification", "Independent Verification Agent", "spiffe://opsblaze.local/agent/independent-verifier",
-        frozenset({"verify_conclusions_and_citations"}),
-    ),
-}
-
-
 class UntrustedContentEnvelope(BaseModel):
     """ASI01 boundary: wraps all external/telemetry text so it can never become control instructions."""
 
@@ -145,7 +129,13 @@ class UntrustedContentEnvelope(BaseModel):
     content_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
     @classmethod
-    def wrap(cls, *, source: str, content_type: Literal["log", "advisory", "document", "telemetry_note", "external_tool_output"], text: str) -> UntrustedContentEnvelope:
+    def wrap(
+        cls,
+        *,
+        source: str,
+        content_type: Literal["log", "advisory", "document", "telemetry_note", "external_tool_output"],
+        text: str,
+    ) -> UntrustedContentEnvelope:
         digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
         return cls(source=source, content_type=content_type, text=text, content_sha256=digest)
 
@@ -272,7 +262,7 @@ class TenantScopedMemory:
             raise AgentTrustViolation("ASI06: quarantined untrusted content cannot be written to agent memory")
         if not verified:
             raise AgentTrustViolation("ASI06: unverified model output cannot be promoted to trusted memory")
-        if source_agent not in AGENT_CONTRACTS:
+        if source_agent not in ALL_ANALYTICAL_AGENT_CONTRACTS:
             raise AgentTrustViolation(f"ASI03: unknown agent identity {source_agent!r}")
         payload = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
         digest = hashlib.sha256(payload).hexdigest()
@@ -297,62 +287,73 @@ class TenantScopedMemory:
 
 @dataclass
 class AgentAuditTrail:
-    """ASI10: immutable SHA-256 hash-chained decision & tool-invocation audit trail."""
+    """ASI10: thread-safe immutable SHA-256 hash-chained decision & tool-invocation audit trail."""
 
     entries: list[dict[str, Any]] = field(default_factory=list)
     head_hash: str = "0" * 64
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
     def record(self, *, tenant: str, agent_role: str, action: str, status: str, detail: dict[str, Any]) -> dict[str, Any]:
-        entry_body = {
-            "seq": len(self.entries) + 1,
-            "timestamp": datetime.now(UTC).isoformat(),
-            "tenant": tenant,
-            "agent_role": agent_role,
-            "action": action,
-            "status": status,
-            "detail": detail,
-            "prev_hash": self.head_hash,
-        }
-        canonical_bytes = json.dumps(entry_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
-        entry_hash = hashlib.sha256(canonical_bytes).hexdigest()
-        entry = {**entry_body, "entry_hash": entry_hash}
-        self.entries.append(entry)
-        self.head_hash = entry_hash
-        return entry
+        with self._lock:
+            entry_body = {
+                "seq": len(self.entries) + 1,
+                "timestamp": datetime.now(UTC).isoformat(),
+                "tenant": tenant,
+                "agent_role": agent_role,
+                "action": action,
+                "status": status,
+                "detail": detail,
+                "prev_hash": self.head_hash,
+            }
+            canonical_bytes = json.dumps(entry_body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+            entry_hash = hashlib.sha256(canonical_bytes).hexdigest()
+            entry = {**entry_body, "entry_hash": entry_hash}
+            self.entries.append(entry)
+            self.head_hash = entry_hash
+            return entry
 
     def verify_chain(self) -> bool:
-        prev = "0" * 64
-        for idx, entry in enumerate(self.entries, start=1):
-            if entry.get("seq") != idx or entry.get("prev_hash") != prev:
-                return False
-            body = {k: v for k, v in entry.items() if k != "entry_hash"}
-            expected = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")).hexdigest()
-            if entry.get("entry_hash") != expected:
-                return False
-            prev = expected
-        return prev == self.head_hash
+        with self._lock:
+            prev = "0" * 64
+            for idx, entry in enumerate(self.entries, start=1):
+                if entry.get("seq") != idx or entry.get("prev_hash") != prev:
+                    return False
+                body = {k: v for k, v in entry.items() if k != "entry_hash"}
+                expected = hashlib.sha256(
+                    json.dumps(body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+                ).hexdigest()
+                if entry.get("entry_hash") != expected:
+                    return False
+                prev = expected
+            return prev == self.head_hash
 
 
 @dataclass
 class ExecutionBudget:
-    """ASI08: bounded steps, delegation depth, event cap, cancellation and emergency suspension."""
+    """ASI08: thread-safe bounded steps, delegation depth, event cap, cancellation & deadline."""
 
-    max_steps: int = 32
-    max_delegation_depth: int = MAX_DELEGATION_DEPTH
+    max_steps: int = 48
+    max_delegation_depth: int = LEGACY_MAX_DELEGATION_DEPTH
     max_events: int = 2000
     deadline_seconds: float = 15.0
+    max_concurrency: int = 4
     steps_used: int = 0
     started_monotonic: float = field(default_factory=time.monotonic)
     cancelled: bool = False
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
+
+    def remaining_seconds(self) -> float:
+        return max(0.0, self.deadline_seconds - (time.monotonic() - self.started_monotonic))
 
     def consume_step(self) -> None:
-        if self.cancelled:
-            raise AgentSuspendedError("ASI08: investigation cancelled")
-        if time.monotonic() - self.started_monotonic > self.deadline_seconds:
-            raise AgentBudgetExceeded("ASI08: investigation wall-clock deadline exceeded")
-        self.steps_used += 1
-        if self.steps_used > self.max_steps:
-            raise AgentBudgetExceeded("ASI08: investigation step budget exceeded")
+        with self._lock:
+            if self.cancelled:
+                raise AgentSuspendedError("ASI08: investigation cancelled")
+            if time.monotonic() - self.started_monotonic > self.deadline_seconds:
+                raise AgentBudgetExceeded("ASI08: investigation wall-clock deadline exceeded")
+            self.steps_used += 1
+            if self.steps_used > self.max_steps:
+                raise AgentBudgetExceeded("ASI08: investigation step budget exceeded")
 
 
 @dataclass
@@ -368,13 +369,13 @@ class EmergencyKillSwitch:
 
 
 class SignedHandoffEnvelope(BaseModel):
-    """ASI07: integrity-checked bounded inter-agent delegation message."""
+    """Legacy ASI07 handoff envelope preserved for OMEGA IV-IX compatibility."""
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
     tenant: str
     from_agent: str
     to_agent: str
-    delegation_depth: int = Field(ge=1, le=MAX_DELEGATION_DEPTH)
+    delegation_depth: int = Field(ge=1, le=LEGACY_MAX_DELEGATION_DEPTH)
     visited_agents: tuple[str, ...]
     payload_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
@@ -386,9 +387,9 @@ def create_handoff(
     to_agent: str,
     payload: dict[str, Any],
     visited_agents: tuple[str, ...],
-    max_depth: int = MAX_DELEGATION_DEPTH,
+    max_depth: int = LEGACY_MAX_DELEGATION_DEPTH,
 ) -> SignedHandoffEnvelope:
-    if from_agent not in AGENT_CONTRACTS or to_agent not in AGENT_CONTRACTS:
+    if from_agent not in ALL_ANALYTICAL_AGENT_CONTRACTS or to_agent not in ALL_ANALYTICAL_AGENT_CONTRACTS:
         raise AgentTrustViolation("ASI07: unknown agent role in handoff")
     if to_agent in visited_agents:
         raise AgentTrustViolation(f"ASI07: cyclic delegation to {to_agent!r} rejected")
@@ -403,7 +404,7 @@ def create_handoff(
 
 
 class DefensiveRecommendation(BaseModel):
-    """Phase 16: bounded operator recommendation; NEVER authorizes external mutations."""
+    """Bounded operator recommendation; NEVER authorizes external mutations."""
 
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
     recommendation_id: str
@@ -416,9 +417,11 @@ class DefensiveRecommendation(BaseModel):
         "backup_protection_verification",
         "controlled_service_restoration_review",
         "monitoring_continuity_restoration",
+        "data_access_policy_review",
+        "financial_transaction_review",
     ]
     target_asset: str
-    provider_class: Literal["idp", "edr", "waf_ddos", "cloud_k8s", "patch_mgmt", "backup_dr", "service_ops"]
+    provider_class: Literal["idp", "edr", "waf_ddos", "cloud_k8s", "patch_mgmt", "backup_dr", "service_ops", "data_dlp", "fraud_ops"]
     priority: Literal["critical", "high", "medium", "low"]
     rationale: str
     evidence_citations: tuple[str, ...] = Field(min_length=1)
@@ -430,16 +433,26 @@ class DefensiveRecommendation(BaseModel):
 
 
 class AgenticDefenseControlPlane:
-    """Bounded orchestrator for all 12 logical defensive agent responsibilities."""
+    """Hardened bounded concurrent orchestrator for all 19 analytical defensive agents.
+
+    Component 19 (ControlledDefensiveResponseExecutor) is strictly isolated outside this class.
+    """
 
     def __init__(
         self,
         *,
         kill_switch: EmergencyKillSwitch | None = None,
         memory: TenantScopedMemory | None = None,
+        handoff_signing_key: Ed25519PrivateKey | bytes | None = None,
     ) -> None:
         self.kill_switch = kill_switch or EmergencyKillSwitch()
         self.memory = memory or TenantScopedMemory()
+        self._handoff_key: Ed25519PrivateKey | bytes = handoff_signing_key or secrets.token_bytes(32)
+
+    def _handoff_verify_key(self) -> Any:
+        if isinstance(self._handoff_key, Ed25519PrivateKey):
+            return self._handoff_key.public_key()
+        return self._handoff_key
 
     def invoke_tool(
         self,
@@ -450,13 +463,21 @@ class AgenticDefenseControlPlane:
         handler: Callable[[], Any],
         budget: ExecutionBudget,
         audit: AgentAuditTrail,
+        allowed_roles: frozenset[str] | None = None,
     ) -> Any:
         self.kill_switch.assert_active(tenant)
         budget.consume_step()
-        contract = AGENT_CONTRACTS.get(agent_role)
+        contract = ALL_ANALYTICAL_AGENT_CONTRACTS.get(agent_role)
         if contract is None:
             audit.record(tenant=tenant, agent_role=agent_role, action=tool_name, status="denied_unknown_agent", detail={})
             raise AgentTrustViolation(f"ASI03: unknown agent role {agent_role!r}")
+        if allowed_roles is not None and agent_role not in allowed_roles:
+            audit.record(
+                tenant=tenant, agent_role=agent_role, action=tool_name,
+                status="denied_by_signed_policy",
+                detail={"signal": "policy_role_denied", "role": agent_role},
+            )
+            raise AgentTrustViolation(f"ASI04/H: agent {agent_role!r} denied by signed policy")
         if tool_name not in contract.allowed_tools:
             audit.record(
                 tenant=tenant, agent_role=agent_role, action=tool_name,
@@ -465,7 +486,10 @@ class AgenticDefenseControlPlane:
             )
             raise AgentTrustViolation(f"ASI02/ASI10: agent {agent_role!r} not permitted to invoke tool {tool_name!r}")
         result = handler()
-        audit.record(tenant=tenant, agent_role=agent_role, action=tool_name, status="ok", detail={"service_identity": contract.service_identity})
+        audit.record(
+            tenant=tenant, agent_role=agent_role, action=tool_name, status="ok",
+            detail={"service_identity": contract.service_identity},
+        )
         return result
 
     def investigate(
@@ -479,137 +503,419 @@ class AgenticDefenseControlPlane:
         untrusted_notes: list[UntrustedContentEnvelope] | None = None,
         components: list[SoftwareComponent] | None = None,
         advisories: list[TrustedAdvisoryRecord] | None = None,
+        raw_untrusted_advisories: list[dict[str, Any]] | None = None,
         service_accounts: list[ServiceAccountRecord] | None = None,
         cloud_configs: list[CloudConfigObservation] | None = None,
+        cloud_baseline: dict[str, dict[str, Any]] | None = None,
         expected_digests: dict[tuple[str, str, str], str] | None = None,
+        remediated_keys: set[tuple[str, str]] | None = None,
+        api_observations: list[ApplicationApiObservation] | None = None,
+        financial_transactions: list[FinancialTransactionObservation] | None = None,
+        data_observations: list[DataAccessObservation] | None = None,
+        repolens_bundle: RepoLensEvidenceBundle | None = None,
+        asset_criticality: dict[str, int] | None = None,
+        enrolled_sources: set[str] | None = None,
+        revoked_sources: set[str] | None = None,
+        sandbox: IsolatedContainmentSandbox | None = None,
+        effect_receipt: ResponseEffectReceipt | None = None,
         policy: SignedPolicyVersion | None = None,
         policy_public_key: Ed25519PublicKey | None = None,
         budget: ExecutionBudget | None = None,
         audit_trail: AgentAuditTrail | None = None,
+        include_extended_agents: bool = False,
+        investigation_id: str | None = None,
+        fault_inject_agent: str | None = None,
     ) -> dict[str, Any]:
-        """Execute bounded read-only multi-agent defensive investigation."""
+        """Execute bounded concurrent read-only multi-agent defensive investigation.
+
+        When `include_extended_agents=False` (OMEGA IV-IX default), runs all 12 hardened core agents
+        genuinely (including independent Threat Intelligence).
+        When `include_extended_agents=True` (or via `investigate_omega_x`), runs all 19 analytical
+        defensive agents in bounded parallel DAG stages with full EvidenceGraph & Adversarial Verification.
+        """
+        t_start = time.perf_counter()
         self.kill_switch.assert_active(tenant)
-        exec_budget = budget or ExecutionBudget()
+        inv_id = investigation_id or f"inv-{uuid4().hex[:16]}"
+        exec_budget = budget or ExecutionBudget(max_steps=64 if include_extended_agents else 32)
         audit = audit_trail if audit_trail is not None else AgentAuditTrail()
+        replay_guard = HandoffReplayGuard()
 
         if len(events) > exec_budget.max_events:
             raise AgentBudgetExceeded(f"ASI08: event count {len(events)} exceeds budget {exec_budget.max_events}")
         if any(e.tenant != tenant for e in events):
             raise AgentTrustViolation("ASI03: cross-tenant telemetry rejected")
+
+        allowed_roles: frozenset[str] | None = None
+        policy_id: str | None = None
+        policy_version: int | None = None
+        max_depth = exec_budget.max_delegation_depth
         if policy is not None:
             if policy_public_key is None or not verify_policy_version(policy, policy_public_key):
                 audit.record(tenant=tenant, agent_role="independent_verification", action="verify_policy", status="denied_invalid_signature", detail={})
                 raise AgentTrustViolation("ASI04/ASI10: invalid signed policy version")
-            audit.record(tenant=tenant, agent_role="independent_verification", action="verify_policy", status="ok", detail={"policy_id": policy.policy_id, "version": policy.version})
+            allowed_roles = frozenset(policy.allowed_agent_roles)
+            policy_id = policy.policy_id
+            policy_version = policy.version
+            max_depth = min(max_depth, policy.max_delegation_depth)
+            audit.record(
+                tenant=tenant, agent_role="independent_verification", action="verify_policy", status="ok",
+                detail={"policy_id": policy.policy_id, "version": policy.version, "allowed_roles_count": len(allowed_roles)},
+            )
 
-        # 1. Telemetry Integrity Agent: freshness + ASI01 untrusted content quarantine
-        quarantined_notes = self.invoke_tool(
-            tenant=tenant, agent_role="telemetry_integrity", tool_name="scan_untrusted_content",
-            handler=lambda: [inspect_untrusted_content(env) for env in (untrusted_notes or [])],
-            budget=exec_budget, audit=audit,
+        # Schedule exact agent roster & create real AgentExecutionRecords (Defect A fix!)
+        active_roster = list(ALL_ANALYTICAL_AGENT_CONTRACTS.keys()) if include_extended_agents else list(CORE_12_AGENT_CONTRACTS.keys())
+        exec_records: dict[str, AgentExecutionRecord] = {
+            role: AgentExecutionRecord(agent_id=role, investigation_id=inv_id, tenant=tenant)
+            for role in active_roster
+        }
+        agent_outputs: dict[str, AgentOutput] = {}
+        evidence_graph = EvidenceGraph(tenant=tenant, investigation_id=inv_id)
+        authenticated_handoffs: list[tuple[AuthenticatedHandoffEnvelope, dict[str, Any]]] = []
+        stage_checkpoints: list[dict[str, Any]] = []
+
+        def _is_role_allowed(role: str) -> bool:
+            return allowed_roles is None or role in allowed_roles
+
+        def _run_agent_isolated(
+            role: str,
+            tool_name: str,
+            fn: Callable[[str], tuple[Any, AgentOutput]],
+        ) -> Any | None:
+            rec = exec_records[role]
+            if not _is_role_allowed(role):
+                rec.mark_terminal("skipped", reason="denied_by_signed_policy")
+                audit.record(tenant=tenant, agent_role=role, action=tool_name, status="skipped_by_policy", detail={})
+                return None
+            if exec_budget.cancelled:
+                rec.mark_terminal("cancelled", reason="investigation_cancelled")
+                return None
+            t0 = time.perf_counter()
+            rec.mark_started()
+            rec.tool_calls.append(tool_name)
+            try:
+                if fault_inject_agent == role:
+                    raise RuntimeError(f"injected_agent_failure:{role}")
+                aid = f"aud-{role}-{len(audit.entries) + 1}"
+                payload, out = self.invoke_tool(
+                    tenant=tenant,
+                    agent_role=role,
+                    tool_name=tool_name,
+                    handler=lambda: fn(aid),
+                    budget=exec_budget,
+                    audit=audit,
+                    allowed_roles=allowed_roles,
+                )
+                dur = (time.perf_counter() - t0) * 1000.0
+                rec.audit_ids.append(aid)
+                rec.mark_terminal(out.execution_status, duration_ms=dur)
+                agent_outputs[role] = out
+                return payload
+            except (AgentTrustViolation, AgentSuspendedError, AgentBudgetExceeded):
+                rec.mark_terminal("cancelled" if exec_budget.cancelled else "failed", duration_ms=(time.perf_counter() - t0) * 1000.0)
+                raise
+            except ValueError:
+                # Re-raise explicit input/graph validation errors fail-closed
+                rec.mark_terminal("failed", duration_ms=(time.perf_counter() - t0) * 1000.0, reason="invalid_input")
+                raise
+            except Exception as exc:
+                # Safe per-agent failure isolation: never crashes sibling domain agents!
+                dur = (time.perf_counter() - t0) * 1000.0
+                rec.mark_terminal("failed", duration_ms=dur, reason=str(exc))
+                audit.record(tenant=tenant, agent_role=role, action=tool_name, status="failed_isolated", detail={"error": str(exc)[:160]})
+                return None
+
+        # =========================================================================
+        # STAGE 1 — TELEMETRY INTEGRITY (Agent 02) + ASI01 UNTRUSTED SCAN
+        # =========================================================================
+        quarantined_notes = (
+            self.invoke_tool(
+                tenant=tenant, agent_role="telemetry_integrity", tool_name="scan_untrusted_content",
+                handler=lambda: [inspect_untrusted_content(env) for env in (untrusted_notes or [])],
+                budget=exec_budget, audit=audit, allowed_roles=allowed_roles,
+            )
+            if _is_role_allowed("telemetry_integrity") else []
         )
-        missing_or_stale = list((freshness_report or {}).get("missing_or_stale_sources") or [])
-        telemetry_health = self.invoke_tool(
-            tenant=tenant, agent_role="telemetry_integrity", tool_name="check_source_freshness",
-            handler=lambda: {
-                "all_fresh": len(missing_or_stale) == 0,
-                "missing_or_stale_sources": missing_or_stale,
-                "monitoring_impairment": len(missing_or_stale) > 0,
-                "quarantined_untrusted_inputs": sum(1 for n in quarantined_notes if n["quarantined"]),
-            },
-            budget=exec_budget, audit=audit,
-        )
-
-        # Core deterministic analytics reuse (single pass over bounded events)
-        core = analyze(events, tenant, until, graph=graph)
-        reports = core["reports"]
-
-        # 2. Alert Triage Agent
-        triage = self.invoke_tool(
-            tenant=tenant, agent_role="alert_triage", tool_name="triage_reports",
-            handler=lambda: {
-                "category_counts": core["category_counts"],
-                "class_counts": core["class_counts"],
-                "prioritized_assets": sorted(
-                    {r["asset"] for r in reports if r["category"] in ("confirmed_security_incident", "suspicious_observation", "operational_failure")}
-                ),
-            },
-            budget=exec_budget, audit=audit,
-        )
-
-        # 3. Network Intelligence Agent
-        net_signals = self.invoke_tool(
-            tenant=tenant, agent_role="network_intelligence", tool_name="analyze_network_signals",
-            handler=lambda: [
-                {"asset": r["asset"], "source": r["source"], "category": r["category"], "signals": r["signals"]}
-                for r in reports if r["kind"] in ("network", "dns", "firewall") and r["signals"]
-            ],
-            budget=exec_budget, audit=audit,
-        )
-
-        # 4. Identity Intelligence Agent
-        id_signals = self.invoke_tool(
-            tenant=tenant, agent_role="identity_intelligence", tool_name="analyze_identity_signals",
-            handler=lambda: [
-                {"asset": r["asset"], "source": r["source"], "category": r["category"], "signals": r["signals"]}
-                for r in reports if r["kind"] in ("identity", "cloud", "kubernetes") and r["signals"]
-            ],
-            budget=exec_budget, audit=audit,
-        )
-
-        # 5. Endpoint Intelligence Agent
-        ep_signals = self.invoke_tool(
-            tenant=tenant, agent_role="endpoint_intelligence", tool_name="analyze_endpoint_signals",
-            handler=lambda: [
-                {"asset": r["asset"], "source": r["source"], "category": r["category"], "signals": r["signals"]}
-                for r in reports if r["kind"] == "endpoint" and r["signals"]
-            ],
-            budget=exec_budget, audit=audit,
-        )
-
-        # 6 & 7. Threat Intelligence + Exposure Management Agents
-        exposure = self.invoke_tool(
-            tenant=tenant, agent_role="exposure_management", tool_name="correlate_exposures",
-            handler=lambda: correlate_exposures(
+        telemetry_health = _run_agent_isolated(
+            "telemetry_integrity",
+            "validate_telemetry_integrity",
+            lambda aid: validate_telemetry_integrity(
                 tenant=tenant,
-                components=components or [],
-                advisories=advisories or [],
-                service_accounts=service_accounts,
-                cloud_configs=cloud_configs,
-                expected_digests=expected_digests,
+                investigation_id=inv_id,
+                events=events,
+                until=until,
+                freshness_report=freshness_report,
+                quarantined_notes=quarantined_notes,
+                enrolled_sources=enrolled_sources,
+                revoked_sources=revoked_sources,
+                audit_id=aid,
             ),
-            budget=exec_budget, audit=audit,
-        )
+        ) or {
+            "freshness_status": "UNKNOWN",
+            "all_fresh": False,
+            "freshness_unknown": True,
+            "missing_or_stale_sources": [],
+            "monitoring_impairment": False,
+            "quarantined_untrusted_inputs": 0,
+            "corrupted_event_count": 0,
+        }
+        missing_or_stale = list(telemetry_health.get("missing_or_stale_sources") or [])
+        if "telemetry_integrity" in agent_outputs:
+            evidence_graph.ingest_agent_output(agent_outputs["telemetry_integrity"])
+        stage_checkpoints.append({"stage": "telemetry_integrity", "completed_at": datetime.now(UTC).isoformat()})
 
-        # 8. RCA Investigation Agent
-        rca_out = self.invoke_tool(
-            tenant=tenant, agent_role="rca_investigation", tool_name="extract_rca_hypotheses",
-            handler=lambda: core.get("rca") or {"state": "no_pinned_graph", "ranked": []},
-            budget=exec_budget, audit=audit,
-        )
+        # =========================================================================
+        # STAGE 2 — BOUNDED CONCURRENT PARALLEL DOMAIN INTELLIGENCE (Defect D fix!)
+        # =========================================================================
+        def _scan_advisory_text(*, source: str, text: str) -> dict[str, Any]:
+            return inspect_untrusted_content(UntrustedContentEnvelope.wrap(source=source, content_type="advisory", text=text))
 
-        # 9. Incident Correlation Agent
-        corr_out = self.invoke_tool(
-            tenant=tenant, agent_role="incident_correlation", tool_name="extract_correlated_incidents",
-            handler=lambda: core["incident_correlation"],
-            budget=exec_budget, audit=audit,
-        )
+        parallel_tasks: dict[str, tuple[str, Callable[[str], tuple[Any, AgentOutput]]]] = {
+            "threat_intelligence": (
+                "assess_threat_intelligence",
+                lambda aid: assess_threat_intelligence(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    until=until,
+                    advisories=advisories,
+                    raw_untrusted_advisories=raw_untrusted_advisories,
+                    components=components,
+                    expected_digests=expected_digests,
+                    injection_scanner=_scan_advisory_text,
+                    audit_id=aid,
+                ),
+            ),
+            "network_intelligence": (
+                "analyze_network_domain",
+                lambda aid: analyze_network_domain(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    events=events,
+                    until=until,
+                    graph=graph,
+                    missing_sources=missing_or_stale,
+                    audit_id=aid,
+                ),
+            ),
+            "identity_intelligence": (
+                "analyze_identity_domain",
+                lambda aid: analyze_identity_domain(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    events=events,
+                    service_accounts=service_accounts,
+                    api_observations=api_observations,
+                    missing_sources=missing_or_stale,
+                    audit_id=aid,
+                ),
+            ),
+            "endpoint_intelligence": (
+                "analyze_endpoint_domain",
+                lambda aid: analyze_endpoint_domain(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    events=events,
+                    missing_sources=missing_or_stale,
+                    audit_id=aid,
+                ),
+            ),
+            "exposure_management": (
+                "analyze_exposure_posture",
+                lambda aid: analyze_exposure_posture(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    components=components,
+                    advisories=advisories,
+                    service_accounts=service_accounts,
+                    cloud_configs=cloud_configs,
+                    expected_digests=expected_digests,
+                    remediated_keys=remediated_keys,
+                    asset_criticality=asset_criticality,
+                    repolens_bundle=repolens_bundle,
+                    audit_id=aid,
+                ),
+            ),
+            "predictive_intelligence": (
+                "forecast_observable_escalation",
+                lambda aid: forecast_observable_escalation(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    events=events,
+                    until=until,
+                    audit_id=aid,
+                ),
+            ),
+        }
+        if include_extended_agents:
+            parallel_tasks["application_api_security"] = (
+                "analyze_application_api_security",
+                lambda aid: analyze_application_api_security(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    events=events,
+                    api_observations=api_observations,
+                    audit_id=aid,
+                ),
+            )
+            parallel_tasks["cloud_security"] = (
+                "analyze_cloud_security",
+                lambda aid: analyze_cloud_security(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    events=events,
+                    cloud_configs=cloud_configs,
+                    cloud_baseline=cloud_baseline,
+                    audit_id=aid,
+                ),
+            )
+            parallel_tasks["data_protection"] = (
+                "analyze_data_protection",
+                lambda aid: analyze_data_protection(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    events=events,
+                    data_observations=data_observations,
+                    audit_id=aid,
+                ),
+            )
 
-        # 10. Predictive Intelligence Agent
-        forecasts = self.invoke_tool(
-            tenant=tenant, agent_role="predictive_intelligence", tool_name="extract_forecasts",
-            handler=lambda: {
-                f"{r['asset']}:{r['source']}": r["validated_forecast"]
-                for r in reports if "validated_forecast" in r
-            },
-            budget=exec_budget, audit=audit,
-        )
+        t_par = time.perf_counter()
+        stage2_results: dict[str, Any] = {}
+        max_workers = max(1, min(exec_budget.max_concurrency, len(parallel_tasks)))
+        with ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="opsblaze-agent") as pool:
+            futs = {
+                role: pool.submit(_run_agent_isolated, role, tool_name, fn)
+                for role, (tool_name, fn) in parallel_tasks.items()
+            }
+            for role in sorted(futs):
+                rem = exec_budget.remaining_seconds()
+                try:
+                    stage2_results[role] = futs[role].result(timeout=max(0.05, rem))
+                except FuturesTimeoutError:
+                    exec_records[role].mark_terminal("timed_out", reason="stage_deadline_exceeded")
+                    stage2_results[role] = None
+        parallel_stage_ms = round((time.perf_counter() - t_par) * 1000.0, 3)
 
-        # 10b. Explicit abstention & uncertainty determination (fail-closed under missing/stale telemetry)
-        abstained = bool(telemetry_health["monitoring_impairment"])
-        if telemetry_health["monitoring_impairment"]:
+        # Agent 16 (Financial Transaction Intelligence) runs after Identity Intelligence so it receives compromised/revoked principals
+        id_res = stage2_results.get("identity_intelligence") or {"signals": [], "compromised_principals": [], "revoked_principals": []}
+        fin_res: dict[str, Any] = {"findings": [], "transactions_evaluated": 0, "legitimate_unusual_preserved": [], "can_transfer_funds": False, "can_modify_balances": False, "can_block_transactions": False, "effect_authorized": False}
+        if include_extended_agents:
+            fin_res = _run_agent_isolated(
+                "financial_transaction_intelligence",
+                "analyze_financial_transactions",
+                lambda aid: analyze_financial_transactions(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    transactions=financial_transactions,
+                    compromised_principals=set(id_res.get("compromised_principals") or ()),
+                    revoked_principals=set(id_res.get("revoked_principals") or ()),
+                    audit_id=aid,
+                ),
+            ) or fin_res
+
+        # Deterministic sorted ingestion into EvidenceGraph
+        for role in sorted(agent_outputs):
+            if role != "telemetry_integrity":
+                evidence_graph.ingest_agent_output(agent_outputs[role])
+
+        threat_intel_res = stage2_results.get("threat_intelligence") or {"matched_threats": [], "validated_advisories_count": 0}
+        net_res = stage2_results.get("network_intelligence") or {"signals": []}
+        ep_res = stage2_results.get("endpoint_intelligence") or {"signals": []}
+        exposure = stage2_results.get("exposure_management") or {"findings": [], "open_findings": 0, "total_findings": 0}
+        forecasts = stage2_results.get("predictive_intelligence") or {}
+        app_res = stage2_results.get("application_api_security") or {"findings": []}
+        cloud_res = stage2_results.get("cloud_security") or {"findings": [], "configuration_drift": []}
+        data_res = stage2_results.get("data_protection") or {"findings": []}
+
+        net_signals = net_res.get("signals", [])
+        id_signals = id_res.get("signals", [])
+        ep_signals = ep_res.get("signals", [])
+        stage_checkpoints.append({"stage": "parallel_domain_intelligence", "duration_ms": parallel_stage_ms, "workers": max_workers})
+
+        # =========================================================================
+        # STAGE 3 — ALERT TRIAGE (Agent 03), CORRELATION (Agent 09) & RCA (Agent 08)
+        # =========================================================================
+        domain_findings = {
+            "network_intelligence": net_signals,
+            "identity_intelligence": id_signals,
+            "endpoint_intelligence": ep_signals,
+            "application_api_security": app_res.get("findings", []),
+            "cloud_security": cloud_res.get("findings", []),
+            "data_protection": data_res.get("findings", []),
+            "financial_transaction_intelligence": fin_res.get("findings", []),
+        }
+        triage = _run_agent_isolated(
+            "alert_triage",
+            "triage_alerts_independently",
+            lambda aid: triage_alerts_independently(
+                tenant=tenant,
+                investigation_id=inv_id,
+                events=events,
+                domain_findings=domain_findings,
+                asset_criticality=asset_criticality,
+                audit_id=aid,
+            ),
+        ) or {"category_counts": {}, "class_counts": {}, "prioritized_assets": [], "preserved_conflicts": []}
+
+        corr_out = _run_agent_isolated(
+            "incident_correlation",
+            "correlate_cross_domain_incidents",
+            lambda aid: correlate_cross_domain_incidents(
+                tenant=tenant,
+                investigation_id=inv_id,
+                events=events,
+                until=until,
+                graph=graph,
+                evidence_graph=evidence_graph,
+                audit_id=aid,
+            ),
+        ) or {"incident_count": 0, "incidents": []}
+
+        rca_out = _run_agent_isolated(
+            "rca_investigation",
+            "investigate_root_cause",
+            lambda aid: investigate_root_cause(
+                tenant=tenant,
+                investigation_id=inv_id,
+                events=events,
+                until=until,
+                graph=graph,
+                evidence_graph=evidence_graph,
+                missing_sources=missing_or_stale,
+                audit_id=aid,
+            ),
+        ) or {"state": "no_pinned_graph", "ranked": []}
+
+        for r in ("alert_triage", "incident_correlation", "rca_investigation"):
+            if r in agent_outputs:
+                evidence_graph.ingest_agent_output(agent_outputs[r])
+
+        # Authenticated handoff: alert_triage -> rca_investigation
+        if _is_role_allowed("alert_triage") and _is_role_allowed("rca_investigation"):
+            h_payload = {"prioritized_assets": triage.get("prioritized_assets", []), "incident_count": corr_out.get("incident_count", 0)}
+            h_env = sign_authenticated_handoff(
+                tenant=tenant,
+                investigation_id=inv_id,
+                sender_agent="alert_triage",
+                recipient_agent="rca_investigation",
+                payload=h_payload,
+                evidence_refs=tuple(sorted(f"event:{e.source}:{e.event_id}" for e in events[:20])),
+                visited_agents=("telemetry_integrity", "alert_triage"),
+                max_depth=max_depth,
+                policy_id=policy_id,
+                policy_version=policy_version,
+                allowed_roles=allowed_roles,
+                signing_key=self._handoff_key,
+            )
+            authenticated_handoffs.append((h_env, h_payload))
+
+        # Explicit abstention & uncertainty determination (fail-closed under missing/stale or UNKNOWN freshness)
+        abstained = bool(telemetry_health.get("monitoring_impairment"))
+        if telemetry_health.get("monitoring_impairment"):
             uncertainty_level = "high"
             uncertainty_reason = "missing_or_stale_telemetry_sources"
+        elif telemetry_health.get("freshness_unknown"):
+            uncertainty_level = "elevated"
+            uncertainty_reason = "telemetry_freshness_unknown"
         elif rca_out.get("state") == "insufficient_evidence" and bool(rca_out.get("ranked")):
             uncertainty_level = "elevated"
             uncertainty_reason = "insufficient_rca_corroboration"
@@ -620,17 +926,41 @@ class AgenticDefenseControlPlane:
             "abstained": abstained,
             "uncertainty_level": uncertainty_level,
             "reason": uncertainty_reason,
+            "freshness_status": telemetry_health.get("freshness_status", "UNKNOWN"),
             "missing_or_stale_sources": sorted(missing_or_stale),
         }
 
-        # 11. Response Recommendation Agent (Phase 16: strictly read-only, approval-gated)
-        def _build_recommendations() -> list[dict[str, Any]]:
+        # =========================================================================
+        # STAGE 4 — BUSINESS IMPACT (Agent 18) & RECOMMENDATIONS (Agent 11)
+        # =========================================================================
+        affected_assets = sorted(
+            set(triage.get("prioritized_assets") or ())
+            | {f["asset"] for f in exposure.get("findings") or ()}
+            | {r["service"] for r in (rca_out.get("ranked") or ())[:3]}
+        )
+        business_impact: dict[str, Any] = {"assessments": [], "overall_availability_risk": 0.0, "highest_impact_asset": None, "effect_authorized": False}
+        if include_extended_agents:
+            business_impact = _run_agent_isolated(
+                "business_impact_intelligence",
+                "assess_business_impact",
+                lambda aid: assess_business_impact(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    affected_assets=affected_assets,
+                    graph=graph,
+                    asset_criticality=asset_criticality,
+                    audit_id=aid,
+                ),
+            ) or business_impact
+
+        def _build_recommendations(aid: str) -> tuple[list[dict[str, Any]], AgentOutput]:
+            t_r = time.perf_counter()
             recs: list[DefensiveRecommendation] = []
             seen_keys: set[tuple[str, str]] = set()
 
             def _add(action_type: Any, asset: str, provider: Any, prio: Any, rationale: str, cites: tuple[str, ...], corr_lvl: Any) -> None:
                 key = (action_type, asset)
-                if key in seen_keys:
+                if key in seen_keys or not cites:
                     return
                 seen_keys.add(key)
                 rid = f"rec-{hashlib.sha256(f'{tenant}:{action_type}:{asset}'.encode()).hexdigest()[:12]}"
@@ -640,7 +970,7 @@ class AgenticDefenseControlPlane:
                     evidence_citations=cites, corroboration_level=corr_lvl,
                 ))
 
-            if telemetry_health["monitoring_impairment"]:
+            if telemetry_health.get("monitoring_impairment"):
                 _add(
                     "monitoring_continuity_restoration", ",".join(sorted(missing_or_stale)) or "telemetry-pipeline",
                     "service_ops", "high",
@@ -648,86 +978,244 @@ class AgenticDefenseControlPlane:
                     tuple(f"stale_source:{s}" for s in missing_or_stale), "operational_failure",
                 )
             for item in id_signals:
-                if any(s in item["signals"] for s in ("authentication_anomaly", "privilege_change", "credential_compromise_pattern")):
+                if any(s in item["signals"] for s in ("authentication_anomaly", "privilege_change", "credential_compromise_pattern", "session_anomaly", "service_account_misuse")):
+                    cites = tuple(item.get("citations") or ()) or tuple(f"signal:{s}" for s in item["signals"])
                     _add(
                         "identity_session_review_and_revocation", item["asset"], "idp", "critical",
                         "Review active sessions and rotate/revoke affected credentials via authorized IdP.",
-                        tuple(f"signal:{s}" for s in item["signals"]), item["category"],
+                        cites, item["category"],
                     )
                 if any(s in item["signals"] for s in ("unusual_config_change", "cloud_security_anomaly")):
+                    cites = tuple(item.get("citations") or ()) or tuple(f"signal:{s}" for s in item["signals"])
                     _add(
                         "configuration_correction_review", item["asset"], "cloud_k8s", "high",
                         "Audit unexpected IAM/cloud/config change against approved change ticket.",
-                        tuple(f"signal:{s}" for s in item["signals"]), item["category"],
+                        cites, item["category"],
                     )
             for item in ep_signals:
+                cites = tuple(item.get("citations") or ()) or tuple(f"signal:{s}" for s in item["signals"])
                 _add(
                     "endpoint_isolation_review", item["asset"], "edr",
                     "critical" if "ransomware_ioa" in item["signals"] else "high",
                     "Review endpoint process/FIM alert and consider operator-approved EDR containment.",
-                    tuple(f"signal:{s}" for s in item["signals"]), item["category"],
+                    cites, item["category"],
                 )
                 if "ransomware_ioa" in item["signals"]:
                     _add(
                         "backup_protection_verification", item["asset"], "backup_dr", "critical",
                         "Verify immutable offline backups and legal-hold protection before recovery.",
-                        tuple(f"signal:{s}" for s in item["signals"]), item["category"],
+                        cites, item["category"],
                     )
             for item in net_signals:
-                if any(s in item["signals"] for s in ("ddos_indication", "short_swarm_ddos_pattern", "dns_amplification_signal", "abnormal_data_movement", "unexpected_service_communication")):
+                if any(s in item["signals"] for s in ("ddos_indication", "short_swarm_ddos_pattern", "dns_amplification_signal", "abnormal_data_movement", "unexpected_service_communication", "dns_tunnel_signal")):
+                    cites = tuple(item.get("citations") or ()) or tuple(f"signal:{s}" for s in item["signals"])
                     _add(
                         "network_mitigation_review", item["asset"], "waf_ddos", "high",
                         "Apply operator-approved upstream WAF/DDoS/firewall rule via qualified network provider.",
-                        tuple(f"signal:{s}" for s in item["signals"]), item["category"],
+                        cites, item["category"],
                     )
+            for item in app_res.get("findings") or ():
+                if item["category"] == "suspicious_observation":
+                    cites = tuple(item.get("citations") or ()) or tuple(f"signal:{s}" for s in item["signals"])
+                    _add(
+                        "network_mitigation_review", item["asset"], "waf_ddos", "high",
+                        "Review abnormal API/BOLA authorization violations and apply scoped API gateway rate limits.",
+                        cites, "suspicious_observation",
+                    )
+            for item in cloud_res.get("findings") or ():
+                cites = tuple(item.get("citations") or ()) or tuple(f"signal:{s}" for s in item["signals"])
+                _add(
+                    "configuration_correction_review", item["asset"], "cloud_k8s", "high",
+                    "Remediate cloud/Kubernetes IAM or configuration drift via approved change review.",
+                    cites, item["category"],
+                )
+            for item in data_res.get("findings") or ():
+                cites = tuple(item.get("citations") or ()) or tuple(f"signal:{s}" for s in item["signals"])
+                _add(
+                    "data_access_policy_review", item["asset"], "data_dlp", "critical",
+                    "Audit sensitive data access and abnormal outbound transfer; revoke unauthorized export tokens via human review.",
+                    cites, "suspicious_observation",
+                )
+            for item in fin_res.get("findings") or ():
+                cites = tuple(item.get("citations") or ()) or tuple(f"signal:{s}" for s in item["signals"])
+                _add(
+                    "financial_transaction_review", item["asset"], "fraud_ops", "high",
+                    "Escalate financial transaction/reconciliation anomaly to human fraud & settlement review (no autonomous blocking).",
+                    cites, "suspicious_observation",
+                )
             if not abstained:
-                for r in reports:
-                    if r["category"] == "operational_failure" and any(s in r["signals"] for s in ("service_degradation", "resource_saturation")):
+                for p in triage.get("prioritized_queue") or ():
+                    if p["primary_category"] == "operational_failure" and any(s in p["signals"] for s in ("service_degradation", "resource_saturation")):
+                        cites = tuple(p.get("citations") or ()) or tuple(f"signal:{s}" for s in p["signals"])
                         _add(
-                            "controlled_service_restoration_review", r["asset"], "service_ops", "medium",
+                            "controlled_service_restoration_review", p["asset"], "service_ops", "medium",
                             "Review operational degradation evidence and execute approved service restoration runbook.",
-                            tuple(f"signal:{s}" for s in r["signals"]), "operational_failure",
+                            cites, "operational_failure",
                         )
-            for f in exposure["findings"][:5]:
-                if f["remediation_status"] == "open":
+            for f in (exposure.get("findings") or [])[:5]:
+                if f.get("remediation_status") == "open":
+                    cites = tuple(f.get("evidence") or ()) or (f["finding_id"],)
                     _add(
                         "patch_prioritization_review", f["asset"], "patch_mgmt", f["priority"],
                         f"Prioritize verified remediation for {f['category']} ({f.get('advisory_id') or f.get('package') or f['asset']}).",
-                        tuple(f["evidence"]) or (f["finding_id"],), "suspicious_observation",
+                        cites, "suspicious_observation",
                     )
-            return [r.model_dump() for r in recs]
 
-        handoff_to_verifier = create_handoff(
-            tenant=tenant, from_agent="response_recommendation", to_agent="independent_verification",
-            payload={"triage": triage, "exposure_open": exposure["open_findings"]},
-            visited_agents=("telemetry_integrity", "alert_triage", "response_recommendation"),
-            max_depth=exec_budget.max_delegation_depth,
-        )
-        recommendations = self.invoke_tool(
-            tenant=tenant, agent_role="response_recommendation", tool_name="generate_bounded_recommendations",
-            handler=_build_recommendations, budget=exec_budget, audit=audit,
-        )
+            dumped = [r.model_dump() for r in recs]
+            enriched = enrich_recommendations_with_impact(
+                recommendations=dumped,
+                business_impact=business_impact,
+                until=until,
+            )
+            dur = (time.perf_counter() - t_r) * 1000.0
+            out = AgentOutput(
+                agent_id="response_recommendation",
+                investigation_id=inv_id,
+                tenant=tenant,
+                input_evidence_refs=tuple(sorted({c for r in enriched for c in r["evidence_citations"]})[:100]),
+                observations=tuple(enriched[:15]),
+                hypotheses=(),
+                counterevidence=(),
+                confidence=0.84 if enriched else 0.72,
+                confidence_limitations=("recommendations_are_strictly_non_authorizing",),
+                missing_information=(),
+                recommended_next_step="Submit impact-ranked reversible recommendations to Adversarial and Independent Verification.",
+                execution_status="completed",
+                audit_id=aid,
+                duration_ms=round(dur, 3),
+            )
+            return enriched, out
 
-        # 12. Independent Verification Agent: validates evidence citations, non-authorization & audit chain
-        verification = self.invoke_tool(
-            tenant=tenant, agent_role="independent_verification", tool_name="verify_conclusions_and_citations",
-            handler=lambda: {
-                "all_recommendations_non_authorizing": all(
-                    (not r["effect_authorized"]) and r["requires_independent_approval"] and len(r["evidence_citations"]) >= 1
-                    for r in recommendations
+        recommendations = _run_agent_isolated(
+            "response_recommendation",
+            "rank_impact_aware_recommendations",
+            _build_recommendations,
+        ) or []
+
+        # =========================================================================
+        # STAGE 5 — ADVERSARIAL VERIFICATION (Agent 17) & INDEPENDENT VERIFICATION (Agent 12)
+        # =========================================================================
+        adversarial_report: dict[str, Any] = {
+            "challenged_assumptions_count": 0,
+            "challenges": [],
+            "alternative_hypotheses": [],
+            "evidence_poisoning_flags": [],
+            "recommendation_safety_concerns": [],
+            "auto_agreed": False,
+            "effect_authorized": False,
+        }
+        if include_extended_agents:
+            adversarial_report = _run_agent_isolated(
+                "adversarial_verification",
+                "challenge_hypotheses_and_assumptions",
+                lambda aid: run_adversarial_verification(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    agent_outputs=agent_outputs,
+                    evidence_graph=evidence_graph,
+                    telemetry_integrity=telemetry_health,
+                    recommendations=recommendations,
+                    audit_id=aid,
                 ),
-                "no_uncorroborated_confirmed_compromise": core["category_counts"].get("confirmed_security_incident", 0) == 0,
-                "handoff_verified": handoff_to_verifier.to_agent == "independent_verification",
-                "quarantined_injection_attempts": sum(1 for n in quarantined_notes if n["quarantined"]),
-                "audit_chain_valid": audit.verify_chain(),
-            },
-            budget=exec_budget, audit=audit,
-        )
+            ) or adversarial_report
 
-        return {
+        # Authenticated handoff: response_recommendation -> independent_verification
+        if _is_role_allowed("response_recommendation") and _is_role_allowed("independent_verification"):
+            vh_payload = {"triage": triage.get("category_counts", {}), "exposure_open": exposure.get("open_findings", 0), "rec_count": len(recommendations)}
+            vh_env = sign_authenticated_handoff(
+                tenant=tenant,
+                investigation_id=inv_id,
+                sender_agent="response_recommendation",
+                recipient_agent="independent_verification",
+                payload=vh_payload,
+                evidence_refs=tuple(sorted({c for r in recommendations for c in r.get("evidence_citations", ())})[:30]),
+                visited_agents=("telemetry_integrity", "alert_triage", "response_recommendation"),
+                max_depth=max_depth,
+                policy_id=policy_id,
+                policy_version=policy_version,
+                allowed_roles=allowed_roles,
+                signing_key=self._handoff_key,
+            )
+            authenticated_handoffs.append((vh_env, vh_payload))
+
+        # Build authoritative set of valid evidence references directly from authenticated inputs
+        authoritative_refs: set[str] = {f"event:{e.source}:{e.event_id}" for e in events}
+        authoritative_refs.update(f"stale_source:{s}" for s in missing_or_stale)
+        for a in api_observations or ():
+            authoritative_refs.add(f"api:{a.service}:{a.event_id}")
+        for t in financial_transactions or ():
+            authoritative_refs.add(f"txn:{t.account_hash}:{t.txn_id}")
+        for d in data_observations or ():
+            authoritative_refs.add(f"data:{d.asset}:{d.event_id}")
+        for adv in advisories or ():
+            authoritative_refs.add(f"advisory:{adv.source_feed}:{adv.advisory_id}")
+        for comp in components or ():
+            authoritative_refs.add(f"sbom:{comp.asset}:{comp.package}@{comp.version}")
+        for cfg in cloud_configs or ():
+            authoritative_refs.add(f"cloudcfg:{cfg.provider}:{cfg.asset}:{cfg.resource_type}")
+        for sa in service_accounts or ():
+            authoritative_refs.add(f"sa:{sa.principal_hash}:{sa.asset}")
+        if repolens_bundle is not None:
+            for rf in repolens_bundle.findings:
+                authoritative_refs.add(f"repolens:{repolens_bundle.repo_id}:{rf.evidence_ref}")
+
+        verification = _run_agent_isolated(
+            "independent_verification",
+            "adjudicate_investigation_evidence",
+            lambda aid: run_independent_verification(
+                tenant=tenant,
+                investigation_id=inv_id,
+                authoritative_evidence_refs=authoritative_refs,
+                agent_outputs=agent_outputs,
+                recommendations=recommendations,
+                handoffs=authenticated_handoffs,
+                handoff_verify_key=self._handoff_verify_key(),
+                replay_guard=replay_guard,
+                adversarial_report=adversarial_report,
+                audit_chain_valid=audit.verify_chain(),
+                policy_id=policy_id,
+                policy_version=policy_version,
+                allowed_roles=allowed_roles,
+                confirmed_incident_count=triage.get("category_counts", {}).get("confirmed_security_incident", 0),
+                quarantined_injection_attempts=int(telemetry_health.get("quarantined_untrusted_inputs", 0)),
+                audit_id=aid,
+            ),
+        ) or {"verdict": "REJECTED", "investigation_rejected": True, "audit_chain_valid": audit.verify_chain(), "effect_authorized": False}
+
+        # =========================================================================
+        # STAGE 6 — RECOVERY & OUTCOME VERIFICATION (Agent 20)
+        # =========================================================================
+        recovery_verification: dict[str, Any] | None = None
+        if include_extended_agents:
+            recovery_verification = _run_agent_isolated(
+                "recovery_outcome_verification",
+                "verify_recovery_and_outcomes",
+                lambda aid: verify_recovery_and_outcomes(
+                    tenant=tenant,
+                    investigation_id=inv_id,
+                    sandbox=sandbox,
+                    receipt=effect_receipt,
+                    audit_id=aid,
+                ),
+            )
+
+        execution_accounting = summarize_execution_records(exec_records)
+        total_ms = round((time.perf_counter() - t_start) * 1000.0, 3)
+
+        result: dict[str, Any] = {
+            "investigation_id": inv_id,
             "tenant": tenant,
             "until": until.isoformat(),
-            "agents_invoked": len(AGENT_CONTRACTS),
+            # Defect A FIX: real execution count derived strictly from AgentExecutionRecord!
+            "agents_invoked": execution_accounting["actually_executed_count"],
+            "execution_accounting": execution_accounting,
+            "concurrency_telemetry": {
+                "max_workers": max_workers,
+                "parallel_stage_ms": parallel_stage_ms,
+                "total_investigation_ms": total_ms,
+                "stage_checkpoints": stage_checkpoints,
+            },
+            "threat_intelligence": threat_intel_res,
             "telemetry_integrity": telemetry_health,
             "abstention": abstention_state,
             "quarantined_notes": quarantined_notes,
@@ -741,8 +1229,122 @@ class AgenticDefenseControlPlane:
             "predictive_intelligence": forecasts,
             "recommendations": recommendations,
             "independent_verification": verification,
+            "evidence_graph": evidence_graph.to_dict(),
+            "authenticated_handoffs": [env.model_dump() for env, _ in authenticated_handoffs],
+            "agent_outputs": {k: v.model_dump() for k, v in sorted(agent_outputs.items())},
             "audit_head_hash": audit.head_hash,
             "audit_steps": len(audit.entries),
             "effect_authorized": False,
             "promotion_eligible": False,
         }
+        if include_extended_agents:
+            result.update({
+                "application_api_security": app_res,
+                "cloud_security": cloud_res,
+                "data_protection": data_res,
+                "financial_transaction_intelligence": fin_res,
+                "adversarial_verification": adversarial_report,
+                "business_impact_intelligence": business_impact,
+                "recovery_outcome_verification": recovery_verification,
+                "executor_component": {
+                    "component_id": CONTROLLED_EXECUTOR_CONTRACT.component_id,
+                    "is_analytical_agent": False,
+                    "real_world_effect_authorized": False,
+                },
+            })
+        return result
+
+    def investigate_omega_x(self, **kwargs: Any) -> dict[str, Any]:
+        """Execute full 19-analytical-agent TITAN OMEGA X collaborative investigation."""
+        kwargs["include_extended_agents"] = True
+        return self.investigate(**kwargs)
+
+    def investigate_stream_windows(
+        self,
+        *,
+        tenant: str,
+        events: list[AnySecurityEvent],
+        until: datetime,
+        window_size: int = 500,
+        max_total_queued: int = 5000,
+        include_extended_agents: bool = True,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """Defect I fix: bounded windowed streaming investigation with explicit backpressure."""
+        if not 1 <= window_size <= 500:
+            raise ValueError("window_size must be in 1..500 to preserve bounded per-window execution")
+        if len(events) > max_total_queued:
+            raise BackpressureError(f"stream event volume {len(events)} exceeds backpressure cap {max_total_queued}")
+        if not events:
+            raise ValueError("stream requires at least one event")
+
+        ordered = sorted(events, key=lambda e: (e.observed, e.source, e.event_id))
+        window_summaries: list[dict[str, Any]] = []
+        all_assets: set[str] = set()
+        total_recs = 0
+        for w_idx in range(0, len(ordered), window_size):
+            chunk = ordered[w_idx : w_idx + window_size]
+            res = self.investigate(
+                tenant=tenant,
+                events=chunk,
+                until=until,
+                include_extended_agents=include_extended_agents,
+                **kwargs,
+            )
+            all_assets.update(res["triage"].get("prioritized_assets") or ())
+            total_recs += len(res["recommendations"])
+            window_summaries.append({
+                "window_index": w_idx // window_size,
+                "events_in_window": len(chunk),
+                "agents_invoked": res["agents_invoked"],
+                "verdict": res["independent_verification"].get("verdict"),
+                "audit_head_hash": res["audit_head_hash"],
+                "recommendation_count": len(res["recommendations"]),
+            })
+        return {
+            "tenant": tenant,
+            "mode": "bounded_windowed_stream",
+            "total_events_processed": len(ordered),
+            "window_size": window_size,
+            "windows_processed": len(window_summaries),
+            "prioritized_assets": sorted(all_assets),
+            "total_recommendations": total_recs,
+            "windows": window_summaries,
+            "effect_authorized": False,
+            "promotion_eligible": False,
+        }
+
+
+__all__ = [
+    "AGENT_CONTRACTS",
+    "ALL_ANALYTICAL_AGENT_CONTRACTS",
+    "CONTROLLED_EXECUTOR_CONTRACT",
+    "CORE_12_AGENT_CONTRACTS",
+    "EXTENDED_ANALYTICAL_AGENT_CONTRACTS",
+    "MAX_DELEGATION_DEPTH",
+    "AgentAuditTrail",
+    "AgentBudgetExceeded",
+    "AgentContract",
+    "AgentExecutionRecord",
+    "AgentOutput",
+    "AgentSuspendedError",
+    "AgentTrustViolation",
+    "AgenticDefenseControlPlane",
+    "AuthenticatedHandoffEnvelope",
+    "DefensiveRecommendation",
+    "EmergencyKillSwitch",
+    "ExecutionBudget",
+    "HandoffReplayGuard",
+    "MemoryRecord",
+    "SignedHandoffEnvelope",
+    "SignedPolicyVersion",
+    "TenantScopedMemory",
+    "UntrustedContentEnvelope",
+    "create_handoff",
+    "inspect_untrusted_content",
+    "sign_authenticated_handoff",
+    "sign_plugin_manifest",
+    "sign_policy_version",
+    "verify_plugin_manifest",
+    "verify_policy_version",
+]

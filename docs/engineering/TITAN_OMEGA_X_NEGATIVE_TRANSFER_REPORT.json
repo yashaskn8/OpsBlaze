@@ -1,0 +1,16 @@
+{
+  "schema_version": "titan-omega-x-negative-transfer-report/v1",
+  "generated_at_utc": "2026-12-26T09:24:55.314246+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "causal_v3_vs_v2": {
+    "total_cases": 66,
+    "improvements": 12,
+    "regressions": 0,
+    "fine_1s_baseline_regressions": 0,
+    "negative_transfer_detected": false
+  },
+  "verified_learning_negative_transfer_gate": {
+    "enforced_in": "backend/verified_learning.py::train_and_publish_verified_model",
+    "policy": "Rejects candidate model publication and retains deterministic baseline whenever validation F1 < baseline_val_f1."
+  }
+}

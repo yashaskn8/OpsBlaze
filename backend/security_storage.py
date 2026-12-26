@@ -216,36 +216,71 @@ async def archive_and_purge_respecting_legal_holds(
     }
 
 
+_RELKIND_SQL: dict[str, str] = {
+    "titan_ingest.event": "SELECT relkind::text FROM pg_class WHERE oid = 'titan_ingest.event'::regclass",
+    "titan_ingest.event_partitioned": "SELECT relkind::text FROM pg_class WHERE oid = 'titan_ingest.event_partitioned'::regclass",
+    "titan_ingest.hourly_rollup": "SELECT relkind::text FROM pg_class WHERE oid = 'titan_ingest.hourly_rollup'::regclass",
+}
+_PARTITIONED_SIZE_SQL: dict[str, str] = {
+    "titan_ingest.event": (
+        "SELECT coalesce(sum(pg_table_size(relid)), 0) AS heap_and_toast_bytes, "
+        "coalesce(sum(pg_indexes_size(relid)), 0) AS index_bytes, "
+        "coalesce(sum(pg_total_relation_size(relid)), 0) AS total_bytes, "
+        "(SELECT count(*) FROM titan_ingest.event) AS row_count, "
+        "pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0') AS wal_lsn_bytes "
+        "FROM pg_partition_tree('titan_ingest.event'::regclass) WHERE isleaf"
+    ),
+    "titan_ingest.event_partitioned": (
+        "SELECT coalesce(sum(pg_table_size(relid)), 0) AS heap_and_toast_bytes, "
+        "coalesce(sum(pg_indexes_size(relid)), 0) AS index_bytes, "
+        "coalesce(sum(pg_total_relation_size(relid)), 0) AS total_bytes, "
+        "(SELECT count(*) FROM titan_ingest.event_partitioned) AS row_count, "
+        "pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0') AS wal_lsn_bytes "
+        "FROM pg_partition_tree('titan_ingest.event_partitioned'::regclass) WHERE isleaf"
+    ),
+    "titan_ingest.hourly_rollup": (
+        "SELECT coalesce(sum(pg_table_size(relid)), 0) AS heap_and_toast_bytes, "
+        "coalesce(sum(pg_indexes_size(relid)), 0) AS index_bytes, "
+        "coalesce(sum(pg_total_relation_size(relid)), 0) AS total_bytes, "
+        "(SELECT count(*) FROM titan_ingest.hourly_rollup) AS row_count, "
+        "pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0') AS wal_lsn_bytes "
+        "FROM pg_partition_tree('titan_ingest.hourly_rollup'::regclass) WHERE isleaf"
+    ),
+}
+_TABLE_SIZE_SQL: dict[str, str] = {
+    "titan_ingest.event": (
+        "SELECT pg_table_size('titan_ingest.event') AS heap_and_toast_bytes, "
+        "pg_indexes_size('titan_ingest.event') AS index_bytes, "
+        "pg_total_relation_size('titan_ingest.event') AS total_bytes, "
+        "(SELECT count(*) FROM titan_ingest.event) AS row_count, "
+        "pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0') AS wal_lsn_bytes"
+    ),
+    "titan_ingest.event_partitioned": (
+        "SELECT pg_table_size('titan_ingest.event_partitioned') AS heap_and_toast_bytes, "
+        "pg_indexes_size('titan_ingest.event_partitioned') AS index_bytes, "
+        "pg_total_relation_size('titan_ingest.event_partitioned') AS total_bytes, "
+        "(SELECT count(*) FROM titan_ingest.event_partitioned) AS row_count, "
+        "pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0') AS wal_lsn_bytes"
+    ),
+    "titan_ingest.hourly_rollup": (
+        "SELECT pg_table_size('titan_ingest.hourly_rollup') AS heap_and_toast_bytes, "
+        "pg_indexes_size('titan_ingest.hourly_rollup') AS index_bytes, "
+        "pg_total_relation_size('titan_ingest.hourly_rollup') AS total_bytes, "
+        "(SELECT count(*) FROM titan_ingest.hourly_rollup) AS row_count, "
+        "pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0') AS wal_lsn_bytes"
+    ),
+}
+
+
 async def measure_storage_pressure(conn, *, table_name: str = "titan_ingest.event") -> dict[str, Any]:
     """Measure exact heap, index, TOAST, total bytes, row count, and projected GB/day at 1k eps."""
-    allowed_tables = {"titan_ingest.event", "titan_ingest.event_partitioned", "titan_ingest.hourly_rollup"}
-    if table_name not in allowed_tables:
+    if table_name not in _RELKIND_SQL:
         raise ValueError(f"unsupported table for storage measurement: {table_name!r}")
-    relkind = await conn.fetchval(f"SELECT relkind::text FROM pg_class WHERE oid = '{table_name}'::regclass")
+    relkind = await conn.fetchval(_RELKIND_SQL[table_name])
     if relkind == "p":
-        row = await conn.fetchrow(
-            f"""
-            SELECT
-                coalesce(sum(pg_table_size(relid)), 0) AS heap_and_toast_bytes,
-                coalesce(sum(pg_indexes_size(relid)), 0) AS index_bytes,
-                coalesce(sum(pg_total_relation_size(relid)), 0) AS total_bytes,
-                (SELECT count(*) FROM {table_name}) AS row_count,
-                pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0') AS wal_lsn_bytes
-            FROM pg_partition_tree('{table_name}'::regclass)
-            WHERE isleaf
-            """
-        )
+        row = await conn.fetchrow(_PARTITIONED_SIZE_SQL[table_name])
     else:
-        row = await conn.fetchrow(
-            f"""
-            SELECT
-                pg_table_size('{table_name}') AS heap_and_toast_bytes,
-                pg_indexes_size('{table_name}') AS index_bytes,
-                pg_total_relation_size('{table_name}') AS total_bytes,
-                (SELECT count(*) FROM {table_name}) AS row_count,
-                pg_wal_lsn_diff(pg_current_wal_lsn(), '0/0') AS wal_lsn_bytes
-            """
-        )
+        row = await conn.fetchrow(_TABLE_SIZE_SQL[table_name])
     rows = max(1, int(row["row_count"]))
     total_b = int(row["total_bytes"])
     b_per_row = total_b / rows

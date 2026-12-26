@@ -1,0 +1,101 @@
+{
+  "schema_version": "titan-omega-x-baseline-audit/v1",
+  "audited_at_utc": "2026-12-26T09:05:00+00:00",
+  "starting_git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "subagents_spawned": 0,
+  "baseline_verification_commands": {
+    "migrations": "Verified 64 migrations; head: 0064_durable_agentic_defense",
+    "secrets": "Checked 761 tracked paths (0 violations)",
+    "import_linter": "6 kept, 0 broken (186 files, 564 dependencies)",
+    "codegraph_cycles": "0 circular imports",
+    "ruff_correctness": "0 violations",
+    "bandit_ll": "3 pre-existing Medium B608 findings in backend/security_storage.py:224,227,240",
+    "pytest_security_agentic_rca_api_subset": "56 passed in 24.52s"
+  },
+  "registered_agents": [
+    "threat_intelligence",
+    "telemetry_integrity",
+    "alert_triage",
+    "network_intelligence",
+    "identity_intelligence",
+    "endpoint_intelligence",
+    "exposure_management",
+    "rca_investigation",
+    "incident_correlation",
+    "predictive_intelligence",
+    "response_recommendation",
+    "independent_verification"
+  ],
+  "actually_invoked_agents_at_baseline": [
+    "telemetry_integrity",
+    "alert_triage",
+    "network_intelligence",
+    "identity_intelligence",
+    "endpoint_intelligence",
+    "exposure_management",
+    "rca_investigation",
+    "incident_correlation",
+    "predictive_intelligence",
+    "response_recommendation",
+    "independent_verification"
+  ],
+  "never_invoked_registered_agents_at_baseline": [
+    "threat_intelligence"
+  ],
+  "agent_baseline_matrix": [
+    {"id": "AGENT_01", "role": "threat_intelligence", "registered": true, "invoked": false, "independent_reasoning": false, "status": "STUBBED_UNINVOKED", "finding": "Defect B: registered in AGENT_CONTRACTS but never invoked in investigate()."},
+    {"id": "AGENT_02", "role": "telemetry_integrity", "registered": true, "invoked": true, "independent_reasoning": "partial", "status": "PARTIAL", "finding": "Defect G: absent freshness_report defaults all_fresh=True instead of UNKNOWN; lacks sequence/duplicate/clock-skew checks."},
+    {"id": "AGENT_03", "role": "alert_triage", "registered": true, "invoked": true, "independent_reasoning": false, "status": "SHARED_PASS_WRAPPER", "finding": "Defect C: slices centralized analyze() output without independent deduplication, business-criticality awareness, or anti-suppression conflict guard."},
+    {"id": "AGENT_04", "role": "network_intelligence", "registered": true, "invoked": true, "independent_reasoning": false, "status": "SHARED_PASS_WRAPPER", "finding": "Defect C: filters core['reports'] instead of independent network/DNS/workload-change analysis."},
+    {"id": "AGENT_05", "role": "identity_intelligence", "registered": true, "invoked": true, "independent_reasoning": false, "status": "SHARED_PASS_WRAPPER", "finding": "Defect C: filters core['reports'] instead of independent session/privilege/service-account/cross-domain analysis."},
+    {"id": "AGENT_06", "role": "endpoint_intelligence", "registered": true, "invoked": true, "independent_reasoning": false, "status": "SHARED_PASS_WRAPPER", "finding": "Defect C: filters core['reports'] without independent corroboration check against single-alert overclassification."},
+    {"id": "AGENT_07", "role": "exposure_management", "registered": true, "invoked": true, "independent_reasoning": true, "status": "IMPLEMENTED_PARTIAL", "finding": "Calls correlate_exposures() cleanly; lacks asset criticality weighting and versioned optional RepoLens evidence interface."},
+    {"id": "AGENT_08", "role": "rca_investigation", "registered": true, "invoked": true, "independent_reasoning": false, "status": "SHARED_PASS_WRAPPER", "finding": "Defect C: extracts core.get('rca'); OpenRCA coarse-bin Top-1 generalization gap (20.93% combined)."},
+    {"id": "AGENT_09", "role": "incident_correlation", "registered": true, "invoked": true, "independent_reasoning": false, "status": "SHARED_PASS_WRAPPER", "finding": "Defect C: extracts core['incident_correlation']; lacks evidence revision and competing grouping handling."},
+    {"id": "AGENT_10", "role": "predictive_intelligence", "registered": true, "invoked": true, "independent_reasoning": false, "status": "SHARED_PASS_WRAPPER", "finding": "Defect C: extracts r['validated_forecast'] from core['reports']."},
+    {"id": "AGENT_11", "role": "response_recommendation", "registered": true, "invoked": true, "independent_reasoning": "partial", "status": "PARTIAL", "finding": "Non-authorizing recommendations exist; lacks business-impact ranking, reversibility preference, prerequisites, alternatives, recovery outline, and expiration."},
+    {"id": "AGENT_12", "role": "independent_verification", "registered": true, "invoked": true, "independent_reasoning": false, "status": "SUPERFICIAL", "finding": "Defect F: checks citation count >=1 and handoff recipient name only; cannot validate citation truth or reject an investigation."},
+    {"id": "AGENT_13", "role": "application_api_security", "registered": false, "invoked": false, "independent_reasoning": false, "status": "NOT_IMPLEMENTED", "finding": "Missing dedicated Application & API Security agent."},
+    {"id": "AGENT_14", "role": "cloud_security", "registered": false, "invoked": false, "independent_reasoning": false, "status": "NOT_IMPLEMENTED", "finding": "Missing dedicated Cloud Security agent."},
+    {"id": "AGENT_15", "role": "data_protection", "registered": false, "invoked": false, "independent_reasoning": false, "status": "NOT_IMPLEMENTED", "finding": "Missing dedicated Data Protection agent."},
+    {"id": "AGENT_16", "role": "financial_transaction_intelligence", "registered": false, "invoked": false, "independent_reasoning": false, "status": "NOT_IMPLEMENTED", "finding": "Missing dedicated read-only Financial Transaction Intelligence agent."},
+    {"id": "AGENT_17", "role": "adversarial_verification", "registered": false, "invoked": false, "independent_reasoning": false, "status": "NOT_IMPLEMENTED", "finding": "Missing dedicated Adversarial Verification agent."},
+    {"id": "AGENT_18", "role": "business_impact_intelligence", "registered": false, "invoked": false, "independent_reasoning": false, "status": "NOT_IMPLEMENTED", "finding": "Missing dedicated Business Impact Intelligence agent."},
+    {"id": "COMPONENT_19", "role": "controlled_response_executor", "registered": false, "invoked": false, "independent_reasoning": false, "status": "NOT_IMPLEMENTED", "finding": "Defect J: missing isolated deterministic defensive response executor bridged to independent authorization, receipts, and sandbox rollback."},
+    {"id": "AGENT_20", "role": "recovery_outcome_verification", "registered": false, "invoked": false, "independent_reasoning": false, "status": "NOT_IMPLEMENTED", "finding": "Missing independent recovery and outcome verification agent."}
+  ],
+  "confirmed_defects": {
+    "DEFECT_A": "backend/agentic_defense.py:730 hardcodes agents_invoked=len(AGENT_CONTRACTS) instead of actual execution accounting.",
+    "DEFECT_B": "backend/agentic_defense.py:570-582 never invokes threat_intelligence independently.",
+    "DEFECT_C": "backend/agentic_defense.py:528 runs single central analyze() pass sliced by multiple agents.",
+    "DEFECT_D": "backend/agentic_defense.py:508-724 runs all agents sequentially with no bounded concurrency or failure isolation.",
+    "DEFECT_E": "backend/agentic_defense.py:345-372 SignedHandoffEnvelope lacks cryptographic signature, investigation_id, evidence_refs, expiry, replay protection, and policy check.",
+    "DEFECT_F": "backend/agentic_defense.py:710-724 independent_verification performs superficial citation-presence check without evidence resolution or rejection authority.",
+    "DEFECT_G": "backend/agentic_defense.py:516-525 treats missing freshness_report as all_fresh=True instead of UNKNOWN.",
+    "DEFECT_H": "backend/agentic_defense.py:499-505 verifies policy signature once at entry but never enforces allowed_agent_roles or max_delegation_depth at tool/handoff boundaries.",
+    "DEFECT_I": "backend/routers/security.py caps events at 500 and ExecutionBudget at 2000 with no windowed streaming investigation or backpressure.",
+    "DEFECT_J": "No isolated controlled defensive response executor or independent outcome verifier integrated with defensive recommendations."
+  },
+  "verified_omega_ix_openrca_baseline": {
+    "artifact": "docs/engineering/TITAN_OMEGA_IX_FRESH_EVALUATION_RESULTS.json",
+    "evidence_status": "EXPOSED_RESEARCH_DATA_DO_NOT_TREAT_AS_UNSEEN",
+    "cases": 43,
+    "combined_top1": 0.2093,
+    "combined_top3": 0.5116,
+    "combined_top5": 0.7674,
+    "combined_mrr": 0.4176,
+    "bank_top1": 0.2593,
+    "bank_cases": 27,
+    "telecom_top1": 0.125,
+    "telecom_cases": 16
+  },
+  "production_blockers_preserved": [
+    "G1: Live enterprise OIDC IdP registration, browser PKCE callback, signed revocation delivery, external pen-test",
+    "G2: Authorized external target provider sandbox, provider-side atomic fencing proof, 3-party signed G2 traces",
+    "G3: Multi-host deployment across >=2 physical/virtual hosts with PostgreSQL-backed Temporal HA",
+    "G4: Non-author independent evaluator holding sealed unseen production security oracle & E5 review",
+    "G5: Three independent human release-authority signing keys & staged canary governance",
+    "G6: External pen-test, privacy/cold-backup purge audit, manual human screen-reader spoken-output AT (P2-08)",
+    "G01-G15: Proposed TITAN production gates remain EXTERNALLY_BLOCKED pending independent external qualification"
+  ]
+}

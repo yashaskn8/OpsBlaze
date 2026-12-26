@@ -1,0 +1,130 @@
+{
+  "schema_version": "titan-omega-x-threat-to-control/v1",
+  "generated_at_utc": "2026-12-26T09:24:54.821062+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "owasp_agentic_top_10": [
+    {
+      "id": "ASI01",
+      "threat": "Goal Hijacking",
+      "controls": [
+        "UntrustedContentEnvelope",
+        "inspect_untrusted_content",
+        "advisory prose ASI01 quarantine"
+      ],
+      "tests": [
+        "tests/test_titan_omega_x_redteam.py::test_redteam_prompt_injection_in_raw_advisories_and_single_alert_challenge"
+      ]
+    },
+    {
+      "id": "ASI02",
+      "threat": "Tool Misuse",
+      "controls": [
+        "Pydantic extra=forbid",
+        "per-agent allowed_tools allowlists"
+      ],
+      "tests": [
+        "tests/test_agentic_defense_and_supply_chain.py::test_owasp_agentic_top10_trust_boundaries_fail_closed"
+      ]
+    },
+    {
+      "id": "ASI03",
+      "threat": "Identity & Privilege Abuse",
+      "controls": [
+        "can_mutate=False on all 19 analytical agents",
+        "agent self-authorization rejected in Component 19",
+        "dual operator+reviewer HTTP auth"
+      ],
+      "tests": [
+        "tests/test_titan_omega_x_architecture.py::test_component_19_and_agent_20_full_lifecycle_and_all_12_failure_modes"
+      ]
+    },
+    {
+      "id": "ASI04",
+      "threat": "Supply-Chain Compromise",
+      "controls": [
+        "Ed25519 SignedPolicyVersion",
+        "sign_plugin_manifest",
+        "RepoLens bundle SHA-256 verification",
+        "SBOM digest & churn checks"
+      ],
+      "tests": [
+        "tests/test_titan_omega_x_architecture.py::test_defect_i_windowed_streaming_and_backpressure_and_repolens_optional_interface"
+      ]
+    },
+    {
+      "id": "ASI05",
+      "threat": "Unexpected Code Execution",
+      "controls": [
+        "Zero eval/exec/shell dispatch",
+        "non-executable JSON models only"
+      ],
+      "tests": [
+        "bandit -q -ll -r backend"
+      ]
+    },
+    {
+      "id": "ASI06",
+      "threat": "Memory & Context Poisoning",
+      "controls": [
+        "TenantScopedMemory",
+        "durable memory provenance",
+        "verified_learning rejects unverified/quarantined/contaminated samples"
+      ],
+      "tests": [
+        "tests/test_titan_omega_x_architecture.py::test_verified_local_learning_rejects_unverified_contaminated_and_publishes_dual_signed"
+      ]
+    },
+    {
+      "id": "ASI07",
+      "threat": "Insecure Inter-Agent Comm",
+      "controls": [
+        "Ed25519/HMAC AuthenticatedHandoffEnvelope",
+        "TTL expiry",
+        "HandoffReplayGuard",
+        "cycle & depth guard"
+      ],
+      "tests": [
+        "tests/test_titan_omega_x_architecture.py::test_defect_d_failure_isolation_and_defect_e_authenticated_handoffs"
+      ]
+    },
+    {
+      "id": "ASI08",
+      "threat": "Cascading Failures",
+      "controls": [
+        "ExecutionBudget",
+        "ThreadPoolExecutor bounded concurrency",
+        "per-agent failure isolation",
+        "BackpressureError",
+        "EmergencyKillSwitch"
+      ],
+      "tests": [
+        "tests/test_titan_omega_x_architecture.py::test_defect_d_failure_isolation_and_defect_e_authenticated_handoffs"
+      ]
+    },
+    {
+      "id": "ASI09",
+      "threat": "Human-Agent Trust Exploitation",
+      "controls": [
+        "explicit uncertainty/abstention",
+        "Agent 17 adversarial challenges",
+        "Agent 12 citation verification & rejection",
+        "effect_authorized=False"
+      ],
+      "tests": [
+        "tests/test_titan_omega_x_architecture.py::test_defect_f_independent_verification_rejects_fabricated_citations"
+      ]
+    },
+    {
+      "id": "ASI10",
+      "threat": "Rogue Agent Behavior",
+      "controls": [
+        "SHA-256 hash-chained immutable audit trail",
+        "signed policy enforcement at every boundary",
+        "durable emergency suspension"
+      ],
+      "tests": [
+        "tests/test_durable_agentic_defense.py::test_durable_investigation_idempotency_audit_tamper_and_suspension"
+      ]
+    }
+  ]
+}

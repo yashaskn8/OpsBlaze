@@ -45,6 +45,35 @@ class CausalEngineConfig:
     cal_intercept: float | None = None
     abstain_margin_threshold: float = 0.06
     max_hop_depth: int = 3
+    # TITAN OMEGA X v3 domain-agnostic generalization upgrades (default False for exact v2 backward parity)
+    enable_kpi_specificity_normalization: bool = False
+    enable_coarse_bin_onset: bool = False
+    enable_edge_latency_attribution: bool = False
+    enable_uncertainty_aware_calibration: bool = False
+
+    @classmethod
+    def omega_x_v3(
+        cls,
+        *,
+        cal_slope: float | None = None,
+        cal_intercept: float | None = None,
+    ) -> CausalEngineConfig:
+        """Full TITAN OMEGA X v3 configuration addressing coarse-bin & shared-infra generalization."""
+        return cls(
+            enable_v2_features=True,
+            enable_service_local_specificity=True,
+            enable_request_level_causal=True,
+            enable_multihop_graph=True,
+            enable_graph_independent=True,
+            enable_adaptive_fusion=True,
+            enable_calibrated_selection=True,
+            cal_slope=cal_slope,
+            cal_intercept=cal_intercept,
+            enable_kpi_specificity_normalization=True,
+            enable_coarse_bin_onset=True,
+            enable_edge_latency_attribution=True,
+            enable_uncertainty_aware_calibration=True,
+        )
 
 
 def tarjan_scc(nodes: list[str], adj: dict[str, set[str]]) -> list[list[str]]:
@@ -379,14 +408,62 @@ def _v2_trace_scores(
     return err_lat_score, nov_op_score, earliest_onset, reasons
 
 
+def _mann_whitney_step_score(pre: list[float], post: list[float]) -> float:
+    """Domain-agnostic non-parametric rank-biserial step separation for coarse-binned series.
+
+    Detects sharp regime shifts on short (60s-binned) windows while down-weighting chronic
+    pre-fault volatility / pre-existing linear drift.
+    """
+    n1, n2 = len(pre), len(post)
+    if n1 < 4 or n2 < 4:
+        return 0.0
+    # Compute rank-biserial separation U / (n1*n2) in [0, 1] -> distance from 0.5 in [0, 1]
+    greater = 0.0
+    for y in post:
+        for x in pre:
+            if y > x:
+                greater += 1.0
+            elif y == x:
+                greater += 0.5
+    auc = greater / (n1 * n2)
+    rb = abs(2.0 * auc - 1.0)  # 0 = overlapping, 1 = complete separation
+    # Measure immediate step sharpness vs pre-fault internal variability
+    s_pre = sorted(pre)
+    med_pre = s_pre[n1 >> 1]
+    mad_pre = sorted(abs(x - med_pre) for x in pre)[n1 >> 1]
+    scale = max(1.4826 * mad_pre, 0.05 * abs(med_pre), 1e-6)
+    s_post_early = sorted(post[: min(4, n2)])
+    med_early = s_post_early[len(s_post_early) >> 1]
+    jump_z = abs(med_early - med_pre) / scale
+    # Penalize pre-fault drift (first half vs second half of pre-window)
+    half = max(2, n1 // 2)
+    pre_first = sorted(pre[:half])[half // 2]
+    pre_second = sorted(pre[half:])[len(pre[half:]) // 2]
+    pre_drift = abs(pre_second - pre_first) / scale
+    stability = 1.0 / (1.0 + 0.35 * max(0.0, pre_drift - 1.5))
+    return min(24.0, rb * (1.0 + 2.4 * math.log1p(jump_z)) * stability * 4.0)
+
+
 def compute_metric_signals(
     candidates: list[str],
     series_by_column: dict[str, tuple[list[float], list[float]]],
+    *,
+    enable_kpi_specificity_normalization: bool = False,
+    enable_coarse_bin_onset: bool = False,
 ) -> tuple[dict[str, tuple[float, int, str]], dict[str, int]]:
     """Compute per-service sustained-shift metric best scores & anomalous column counts."""
     metric_best: dict[str, tuple[float, int, str]] = {}
     anomalous_cols_per_svc: dict[str, int] = defaultdict(int)
+    kpi_counts_per_svc: dict[str, int] = defaultdict(int)
     cand_set = set(candidates)
+
+    if enable_kpi_specificity_normalization:
+        for col, (pre, post) in series_by_column.items():
+            if len(pre) >= 5 and len(post) >= 5:
+                svc = _indicator_service(col, candidates)
+                if svc in cand_set:
+                    kpi_counts_per_svc[svc] += 1
+
     for col, (pre, post) in series_by_column.items():
         if len(pre) < 5 or len(post) < 5:
             continue
@@ -403,6 +480,26 @@ def compute_metric_signals(
         svc = _indicator_service(col, candidates)
         if svc not in cand_set:
             continue
+
+        # Coarse-bin onset enhancement (active only on low-sample coarse windows e.g. 60s bins)
+        if enable_coarse_bin_onset and len(pre) <= 20 and len(post) <= 15:
+            mw_sc = _mann_whitney_step_score(pre, post)
+            sc = 0.55 * sc + 0.45 * mw_sc
+
+        # Multiple-testing & pre-fault instability normalization (prevents shared high-KPI hubs dominating)
+        if enable_kpi_specificity_normalization:
+            k_cnt = max(1, kpi_counts_per_svc[svc])
+            bonf_factor = 1.0 / (1.0 + 0.14 * math.log(float(k_cnt)))
+            # Down-weight KPIs with high pre-fault baseline jitter/drift
+            half = max(2, len(pre) // 2)
+            p1 = sorted(pre[:half])[half // 2]
+            p2 = sorted(pre[half:])[len(pre[half:]) // 2]
+            med = sorted(pre)[len(pre) >> 1]
+            mad = max(1.4826 * sorted(abs(x - med) for x in pre)[len(pre) >> 1], 0.05 * abs(med), 1e-6)
+            drift_ratio = abs(p2 - p1) / mad
+            drift_pen = 1.0 / (1.0 + 0.25 * max(0.0, drift_ratio - 2.0))
+            sc *= bonf_factor * drift_pen
+
         if sc >= 3.5:
             anomalous_cols_per_svc[svc] += 1
         prev = metric_best.get(svc)
@@ -441,7 +538,12 @@ def rank_causal_case(
     if precomputed_metrics is not None:
         metric_best, anomalous_cols_per_svc = precomputed_metrics
     else:
-        metric_best, anomalous_cols_per_svc = compute_metric_signals(candidates, series_by_column)
+        metric_best, anomalous_cols_per_svc = compute_metric_signals(
+            candidates,
+            series_by_column,
+            enable_kpi_specificity_normalization=cfg.enable_kpi_specificity_normalization,
+            enable_coarse_bin_onset=cfg.enable_coarse_bin_onset,
+        )
 
     use_log_src = (log_v2 if (cfg.enable_v2_features and log_v2) else log_summary) if cfg.use_logs_and_traces else None
     use_trace_src = (trace_v2 if (cfg.enable_v2_features and trace_v2) else trace_summary) if cfg.use_logs_and_traces else None
@@ -728,6 +830,31 @@ def rank_causal_case(
             for sid, comp in enumerate(sccs)
         }
 
+        # OMEGA X v3: identify callers exhibiting multi-callee outbound network delay
+        # (caller slow to >=2 distinct callees whose own trace self-time did NOT jump).
+        # Fan-out slowness from a single caller is causal evidence of a CALLER network fault,
+        # NOT evidence blaming each healthy callee!
+        caller_fanout_network_faults: set[str] = set()
+        if cfg.enable_edge_latency_attribution and edge_meta:
+            t_stats_map = (use_trace_src or {}).get("service_stats") or {}
+            for caller_cand in candidates:
+                out_edges = [edge_meta[(caller_cand, cal)] for cal in fwd_adj.get(caller_cand, ()) if (caller_cand, cal) in edge_meta]
+                if len(out_edges) < 2:
+                    continue
+                slow_healthy_callees = 0
+                for em in out_edges:
+                    if float(em.get("lat_ratio") or 1.0) < 2.0:
+                        continue
+                    cal = str(em.get("callee"))
+                    cst = t_stats_map.get(cal) or {}
+                    pre_st = float(cst.get("pre_self_p90_us") or 0.0)
+                    post_st = float(cst.get("post_self_p90_us") or 0.0)
+                    callee_self_healthy = (pre_st <= 0.0 or post_st < 1.8 * pre_st) and int(cst.get("local_leaf_post_errors") or 0) < 3
+                    if callee_self_healthy:
+                        slow_healthy_callees += 1
+                if slow_healthy_callees >= 2:
+                    caller_fanout_network_faults.add(caller_cand)
+
         for svc in candidates:
             sid = node_to_scc[svc]
             base = direct_scores[svc]
@@ -736,12 +863,16 @@ def rank_causal_case(
 
             # A. Common-callee triangulation: callers emitting remote client errors or edge failures
             # corroborate their shared downstream callee even when the callee's own metric shift is small.
+            # Exclude callers whose slowness is fan-out caller network delay (not callee-specific).
             direct_callers = rev_adj.get(svc, set())
             failing_callers_remote = [
                 c for c in direct_callers
-                if mostly_remote[c]
-                or (edge_meta.get((c, svc), {}).get("post_err_calls", 0) >= 3)
-                or (edge_meta.get((c, svc), {}).get("lat_ratio", 1.0) >= 2.0)
+                if c not in caller_fanout_network_faults
+                and (
+                    mostly_remote[c]
+                    or (edge_meta.get((c, svc), {}).get("post_err_calls", 0) >= 3)
+                    or (edge_meta.get((c, svc), {}).get("lat_ratio", 1.0) >= 2.0)
+                )
             ]
             triangulation_boost = 0.0
             if failing_callers_remote and (base >= 0.5 or len(failing_callers_remote) >= 2):
@@ -760,9 +891,10 @@ def rank_causal_case(
                     sup = min(1.0, max(corrobs) + 0.08 * min(4, len(corrobs) - 1))
 
             # C. Bounded multi-hop downstream causal explanation discount
+            # Do NOT discount a caller identified as having multi-callee outbound network delay!
             pen = 0.0
             explaining_desc: list[str] = []
-            if descendants and base > 0.5:
+            if descendants and base > 0.5 and svc not in caller_fanout_network_faults:
                 expl = []
                 for desc_id, hop in descendants.items():
                     if scc_score[desc_id] >= 0.40 * peak_direct:
@@ -773,6 +905,13 @@ def rank_causal_case(
                     pen = max(expl)
 
             adj = (0.16 * sup - 0.24 * pen) * peak_direct + triangulation_boost
+            # D. OMEGA X v3 asymmetric edge-latency attribution (caller outbound fan-out delay)
+            if svc in caller_fanout_network_faults:
+                out_cnt = sum(
+                    1 for cal in fwd_adj.get(svc, ())
+                    if float(edge_meta.get((svc, cal), {}).get("lat_ratio") or 1.0) >= 2.0
+                )
+                adj += min(0.55, 0.22 * out_cnt) * peak_direct
             final_scores[svc] = max(0.0, base + adj)
 
             if failing_callers_remote or sup > 0.1:
@@ -831,6 +970,11 @@ def rank_causal_case(
     strength = 1.0 - math.exp(-s1 / 12.0)
     modal_factor = 0.82 + 0.09 * min(2, max(0, modalities_hit[ranked[0]] - 1))
     raw_conf = min(0.98, max(0.0, strength * (0.30 + 0.70 * margin) * modal_factor * (0.6 + 0.4 * evidence_quality)))
+    if cfg.enable_uncertainty_aware_calibration:
+        # Discount confidence under coarse temporal resolution (<=20 pre-bins) or weak margin
+        min_pre_len = min((len(pre) for pre, _ in series_by_column.values()), default=24)
+        res_factor = 0.82 if min_pre_len <= 20 else 1.0
+        raw_conf = min(0.95, raw_conf * res_factor * (0.70 + 0.30 * min(1.0, margin / 0.25)))
     conf = (
         _sigmoid(cfg.cal_slope * raw_conf + cfg.cal_intercept)
         if (cfg.enable_calibrated_selection and cfg.cal_slope is not None and cfg.cal_intercept is not None)

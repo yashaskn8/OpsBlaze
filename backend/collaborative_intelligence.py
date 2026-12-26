@@ -1,0 +1,842 @@
+"""Workstream 4: Collaborative Evidence Graph, Causal Reasoning, Adversarial & Independent Verification.
+
+Implements genuine multi-agent collaboration without artificial consensus:
+- Shared typed EvidenceGraph supporting revisions, contradictions, disagreements, and reopening.
+- Agent 08: Root-Cause Investigation (hardened, competing hypotheses, abstention)
+- Agent 09: Incident Correlation (hardened, cross-domain, deterministic IDs, revisions)
+- Agent 10: Predictive Intelligence (hardened, rolling-origin conformal forecasts, drift)
+- Agent 17: Adversarial Verification (new, challenges assumptions & generates alternatives)
+- Agent 12: Independent Verification (hardened, Defect F fix: real citation resolution & rejection authority)
+"""
+
+from __future__ import annotations
+
+import hashlib
+import time
+from collections import defaultdict
+from datetime import UTC, datetime, timedelta
+from typing import Any, Literal
+
+from backend.agentic_contracts import (
+    AgentOutput,
+    AuthenticatedHandoffEnvelope,
+    HandoffReplayGuard,
+    verify_authenticated_handoff,
+)
+from backend.security_correlation import correlate_incidents
+from backend.security_forecasting import forecast_series
+from backend.security_ingest import AnySecurityEvent
+from backend.security_rca import rank as rca_rank
+
+NodeKind = Literal[
+    "observation",
+    "evidence_ref",
+    "hypothesis",
+    "counterevidence",
+    "agent_finding",
+    "incident_group",
+    "verification_verdict",
+]
+EdgeRelation = Literal[
+    "supports",
+    "contradicts",
+    "corroborates",
+    "depends_on",
+    "supersedes",
+    "challenges",
+]
+
+
+class EvidenceGraph:
+    """Tenant-scoped, cycle-safe typed evidence graph enabling genuine agent collaboration."""
+
+    def __init__(self, *, tenant: str, investigation_id: str) -> None:
+        self.tenant = tenant
+        self.investigation_id = investigation_id
+        self.nodes: dict[str, dict[str, Any]] = {}
+        self.edges: list[dict[str, Any]] = []
+        self._edge_keys: set[tuple[str, str, str]] = set()
+        self.revision_count: int = 0
+        self.reopened_count: int = 0
+
+    def add_node(
+        self,
+        *,
+        node_id: str,
+        kind: NodeKind,
+        source_agent: str,
+        asset: str | None = None,
+        category: str | None = None,
+        confidence: float | None = None,
+        data: dict[str, Any] | None = None,
+    ) -> str:
+        self.nodes[node_id] = {
+            "node_id": node_id,
+            "kind": kind,
+            "source_agent": source_agent,
+            "asset": asset,
+            "category": category,
+            "confidence": confidence,
+            "data": dict(data or {}),
+            "revision": 1,
+            "superseded_by": None,
+        }
+        return node_id
+
+    def add_edge(self, *, source: str, target: str, relation: EdgeRelation, agent: str, note: str = "") -> None:
+        if source == target:
+            return
+        key = (source, target, relation)
+        if key in self._edge_keys:
+            return
+        self._edge_keys.add(key)
+        self.edges.append({
+            "source": source,
+            "target": target,
+            "relation": relation,
+            "agent": agent,
+            "note": note,
+        })
+
+    def revise_node(
+        self,
+        *,
+        prior_node_id: str,
+        new_node_id: str,
+        source_agent: str,
+        updated_data: dict[str, Any],
+        reason: str,
+    ) -> str:
+        prior = self.nodes.get(prior_node_id)
+        if prior is None:
+            raise KeyError(f"cannot revise unknown evidence node {prior_node_id!r}")
+        self.revision_count += 1
+        prior["superseded_by"] = new_node_id
+        self.nodes[new_node_id] = {
+            "node_id": new_node_id,
+            "kind": prior["kind"],
+            "source_agent": source_agent,
+            "asset": prior.get("asset"),
+            "category": updated_data.get("category", prior.get("category")),
+            "confidence": updated_data.get("confidence", prior.get("confidence")),
+            "data": dict(updated_data),
+            "revision": int(prior.get("revision", 1)) + 1,
+            "superseded_by": None,
+        }
+        self.add_edge(source=new_node_id, target=prior_node_id, relation="supersedes", agent=source_agent, note=reason)
+        return new_node_id
+
+    def reopen(self, *, agent: str, new_evidence_ref: str, reason: str) -> str:
+        self.reopened_count += 1
+        nid = f"reopen-{self.reopened_count}-{hashlib.sha256(new_evidence_ref.encode()).hexdigest()[:8]}"
+        self.add_node(
+            node_id=nid,
+            kind="observation",
+            source_agent=agent,
+            category="reopened_investigation_evidence",
+            data={"evidence_ref": new_evidence_ref, "reason": reason},
+        )
+        return nid
+
+    def ingest_agent_output(self, output: AgentOutput) -> None:
+        """Project an agent's typed output into graph nodes and provenance edges."""
+        if output.tenant != self.tenant:
+            raise PermissionError("ASI06: cross-tenant evidence graph write rejected")
+        for ref in output.input_evidence_refs[:100]:
+            if ref not in self.nodes:
+                self.add_node(node_id=ref, kind="evidence_ref", source_agent=output.agent_id)
+        for idx, obs in enumerate(output.observations):
+            asset = str(obs.get("asset") or obs.get("subject") or "global")
+            nid = f"obs:{output.agent_id}:{asset}:{idx}"
+            cat = str(obs.get("category") or obs.get("primary_category") or "observed")
+            self.add_node(
+                node_id=nid,
+                kind="agent_finding",
+                source_agent=output.agent_id,
+                asset=asset,
+                category=cat,
+                confidence=output.confidence,
+                data=obs,
+            )
+            if obs.get("conflict_preserved") and "operational_failure" in (obs.get("all_categories") or ()):
+                op_nid = f"obs:{output.agent_id}:{asset}:{idx}:op"
+                self.add_node(
+                    node_id=op_nid,
+                    kind="agent_finding",
+                    source_agent=f"{output.agent_id}:operational_signal",
+                    asset=asset,
+                    category="operational_failure",
+                    confidence=output.confidence,
+                    data={"asset": asset, "category": "operational_failure", "conflict_preserved": True},
+                )
+                self.add_edge(source=op_nid, target=nid, relation="contradicts", agent=output.agent_id, note="mixed_operational_and_security_conflict")
+            for cite in (obs.get("citations") or ())[:20]:
+                if cite not in self.nodes:
+                    self.add_node(node_id=cite, kind="evidence_ref", source_agent=output.agent_id)
+                self.add_edge(source=cite, target=nid, relation="supports", agent=output.agent_id)
+        for idx, hyp in enumerate(output.hypotheses):
+            hid = str(hyp.get("hypothesis_id") or f"hyp:{output.agent_id}:{idx}")
+            asset = str(hyp.get("asset") or hyp.get("subject") or "global")
+            self.add_node(
+                node_id=hid,
+                kind="hypothesis",
+                source_agent=output.agent_id,
+                asset=asset,
+                category=str(hyp.get("category") or "suspicious_observation"),
+                confidence=output.confidence,
+                data=hyp,
+            )
+            for cite in (hyp.get("citations") or ())[:20]:
+                if cite not in self.nodes:
+                    self.add_node(node_id=cite, kind="evidence_ref", source_agent=output.agent_id)
+                self.add_edge(source=cite, target=hid, relation="supports", agent=output.agent_id)
+        for idx, ce in enumerate(output.counterevidence):
+            asset = str(ce.get("asset") or ce.get("subject") or "global")
+            cid = f"ce:{output.agent_id}:{asset}:{idx}"
+            self.add_node(
+                node_id=cid,
+                kind="counterevidence",
+                source_agent=output.agent_id,
+                asset=asset,
+                category="counterevidence",
+                confidence=output.confidence,
+                data=ce,
+            )
+            # Link counterevidence against hypotheses on the same asset/subject
+            for node_id, node in list(self.nodes.items()):
+                if node["kind"] in ("hypothesis", "agent_finding") and node.get("asset") == asset:
+                    self.add_edge(source=cid, target=node_id, relation="contradicts", agent=output.agent_id)
+
+    def detect_disagreements(self) -> list[dict[str, Any]]:
+        """Explicitly detect cross-agent disagreements (NEVER force artificial consensus)."""
+        by_asset: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+        counter_by_asset: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for node in self.nodes.values():
+            if node.get("superseded_by") is not None:
+                continue
+            asset = node.get("asset")
+            if not asset or asset == "global":
+                continue
+            if node["kind"] in ("agent_finding", "hypothesis") and node.get("category"):
+                by_asset[asset][node["category"]].add(node["source_agent"])
+            elif node["kind"] == "counterevidence":
+                counter_by_asset[asset].append(node)
+
+        disagreements: list[dict[str, Any]] = []
+        for asset in sorted(set(by_asset) | set(counter_by_asset)):
+            cats = by_asset.get(asset, {})
+            has_sec = "suspicious_observation" in cats or "confirmed_security_incident" in cats
+            has_op = "operational_failure" in cats
+            has_ce = bool(counter_by_asset.get(asset))
+            if has_sec and has_op:
+                disagreements.append({
+                    "asset": asset,
+                    "disagreement_type": "security_vs_operational_classification",
+                    "security_agents": sorted(cats.get("suspicious_observation", set()) | cats.get("confirmed_security_incident", set())),
+                    "operational_agents": sorted(cats.get("operational_failure", set())),
+                    "resolution": "preserved_explicitly_requires_additional_evidence_or_human_review",
+                })
+            if has_sec and has_ce:
+                disagreements.append({
+                    "asset": asset,
+                    "disagreement_type": "suspicion_challenged_by_counterevidence",
+                    "security_agents": sorted(cats.get("suspicious_observation", set())),
+                    "challenging_agents": sorted({c["source_agent"] for c in counter_by_asset[asset]}),
+                    "counterevidence_details": [c["data"].get("detail") for c in counter_by_asset[asset]],
+                    "resolution": "preserved_explicitly_abstention_or_corroboration_required",
+                })
+        return disagreements
+
+    def to_dict(self) -> dict[str, Any]:
+        disagreements = self.detect_disagreements()
+        return {
+            "tenant": self.tenant,
+            "investigation_id": self.investigation_id,
+            "node_count": len(self.nodes),
+            "edge_count": len(self.edges),
+            "revision_count": self.revision_count,
+            "reopened_count": self.reopened_count,
+            "disagreement_count": len(disagreements),
+            "disagreements": disagreements,
+            "nodes": list(self.nodes.values())[:250],
+            "edges": self.edges[:500],
+        }
+
+
+def correlate_cross_domain_incidents(
+    *,
+    tenant: str,
+    investigation_id: str,
+    events: list[AnySecurityEvent],
+    until: datetime,
+    graph: dict[str, Any] | None,
+    evidence_graph: EvidenceGraph,
+    audit_id: str = "audit-correlation",
+) -> tuple[dict[str, Any], AgentOutput]:
+    """Agent 09: Cross-domain incident correlation with deterministic IDs & competing groupings."""
+    started = time.perf_counter()
+    window_events = [e for e in events if e.observed.astimezone(UTC) >= until.astimezone(UTC) - timedelta(minutes=5)]
+    base = correlate_incidents(window_events, tenant=tenant, graph=graph)
+
+    # Enrich each incident with deterministic identity, lifecycle status & cross-domain agent evidence
+    findings_by_asset: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for node in evidence_graph.nodes.values():
+        if node["kind"] == "agent_finding" and node.get("asset"):
+            findings_by_asset[str(node["asset"])].append(node)
+
+    competing_groupings: list[dict[str, Any]] = []
+    for inc in base["incidents"]:
+        fp_src = f"{tenant}:{','.join(inc['assets'])}:{inc['start']}:{len(inc['evidence_citations'])}"
+        inc["deterministic_incident_id"] = f"inc-{hashlib.sha256(fp_src.encode()).hexdigest()[:12]}"
+        inc["lifecycle_state"] = "under_investigation"
+        linked_domains = sorted({
+            n["source_agent"]
+            for a in inc["assets"]
+            for n in findings_by_asset.get(a, ())
+        })
+        inc["corroborating_domains"] = linked_domains
+        if len(inc["assets"]) > 1 and not inc["verified_edges"]:
+            competing_groupings.append({
+                "incident_id": inc["deterministic_incident_id"],
+                "reason": "multi_asset_without_pinned_dependency_edge",
+                "alternative_split": [[a] for a in inc["assets"]],
+            })
+
+    # Also synthesize cross-domain incident groups for non-SecurityEventV2 domain findings (API/Finance/Data)
+    existing_assets = {a for inc in base["incidents"] for a in inc["assets"]}
+    for asset, fnodes in sorted(findings_by_asset.items()):
+        if asset in existing_assets or asset == "global":
+            continue
+        domains = sorted({n["source_agent"] for n in fnodes})
+        if len(domains) >= 1:
+            cites = sorted({c for n in fnodes for c in (n["data"].get("citations") or ())})
+            fp_src = f"{tenant}:{asset}:{','.join(domains)}"
+            base["incidents"].append({
+                "incident_id": f"corr-{len(base['incidents']) + 1:03d}",
+                "deterministic_incident_id": f"inc-{hashlib.sha256(fp_src.encode()).hexdigest()[:12]}",
+                "lifecycle_state": "under_investigation",
+                "assets": [asset],
+                "sources": domains,
+                "kinds": ["cross_domain"],
+                "corroborating_domains": domains,
+                "verified_edges": [],
+                "start": until.astimezone(UTC).isoformat(),
+                "end": until.astimezone(UTC).isoformat(),
+                "raw_alert_count": len(fnodes),
+                "deduplicated_signatures": [],
+                "evidence_citations": cites,
+                "timeline": [],
+                "confidence": min(0.90, round(0.45 + 0.15 * len(domains), 3)),
+                "uncertainty": ["single_domain_only"] if len(domains) < 2 else [],
+                "explanation": f"Cross-domain findings on {asset} from {domains}.",
+            })
+    base["incident_count"] = len(base["incidents"])
+    base["competing_groupings"] = competing_groupings
+    base["evidence_revisions_tracked"] = evidence_graph.revision_count
+
+    refs = tuple(sorted(f"event:{e.source}:{e.event_id}" for e in window_events[:100]))
+    duration_ms = (time.perf_counter() - started) * 1000.0
+    out = AgentOutput(
+        agent_id="incident_correlation",
+        investigation_id=investigation_id,
+        tenant=tenant,
+        input_evidence_refs=refs,
+        observations=tuple(base["incidents"][:15]),
+        hypotheses=(),
+        counterevidence=tuple(competing_groupings),
+        confidence=0.82 if base["incidents"] else 0.72,
+        confidence_limitations=(("competing_incident_groupings_present",) if competing_groupings else ()),
+        missing_information=(("no_pinned_dependency_graph",) if graph is None else ()),
+        recommended_next_step="Feed correlated incidents and competing groupings to Root-Cause Investigation.",
+        execution_status="completed",
+        audit_id=audit_id,
+        duration_ms=round(duration_ms, 3),
+    )
+    return base, out
+
+
+def investigate_root_cause(
+    *,
+    tenant: str,
+    investigation_id: str,
+    events: list[AnySecurityEvent],
+    until: datetime,
+    graph: dict[str, Any] | None,
+    evidence_graph: EvidenceGraph,
+    missing_sources: list[str] | None = None,
+    audit_id: str = "audit-rca",
+) -> tuple[dict[str, Any], AgentOutput]:
+    """Agent 08: Multimodal, topology- and missingness-aware Root-Cause Investigation."""
+    started = time.perf_counter()
+    window_events = [e for e in events if e.observed.astimezone(UTC) >= until.astimezone(UTC) - timedelta(minutes=5)]
+    expected_sources = (
+        set(missing_sources or ()) | {e.source for e in window_events}
+        if missing_sources else None
+    )
+
+    if graph is not None:
+        rca_out = rca_rank(
+            window_events,
+            tenant=tenant,
+            until=until,
+            expected_sources=expected_sources,
+            **graph,
+        )
+    else:
+        # Topology-unavailable blind-spot multimodal aggregation (never invents edges!)
+        by_asset_mods: dict[str, set[str]] = defaultdict(set)
+        by_asset_cites: dict[str, set[str]] = defaultdict(set)
+        for node in evidence_graph.nodes.values():
+            if node["kind"] == "agent_finding" and node.get("asset") and node["asset"] != "global":
+                by_asset_mods[node["asset"]].add(node["source_agent"])
+                for c in (node["data"].get("citations") or ()):
+                    by_asset_cites[node["asset"]].add(str(c))
+        ranked = []
+        for asset, mods in sorted(by_asset_mods.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+            ranked.append({
+                "service": asset,
+                "observed": sorted(mods),
+                "support": len(mods),
+                "quality_score": float(len(mods)),
+                "hypothesis": "multimodal_anomaly_without_pinned_topology",
+                "citations": sorted(by_asset_cites[asset])[:20],
+                "dependency_consistency": "topology_unavailable_blind_spot",
+                "confidence_limitations": ["no_pinned_dependency_graph", "correlation_is_not_causation"],
+            })
+        rca_out = {
+            "state": "no_pinned_graph" if not ranked else "insufficient_evidence",
+            "ranked": ranked,
+            "independent_incidents": [],
+            "competing_explanations": [r["service"] for r in ranked[1:3]],
+            "missing_sources": sorted(missing_sources or ()),
+            "effect_authorized": False,
+        }
+
+    # Explicit root-cause abstention under missing telemetry, conflicting evidence, or low support
+    disagreements = evidence_graph.detect_disagreements()
+    abstained = (
+        rca_out.get("state") in ("no_pinned_graph", "insufficient_evidence")
+        or bool(missing_sources)
+        or not rca_out.get("ranked")
+    )
+    rca_out["correlation_is_not_causation_enforced"] = True
+    rca_out["abstained"] = abstained
+    rca_out["cross_agent_disagreements_considered"] = len(disagreements)
+
+    conf_lims: list[str] = ["correlation_does_not_prove_causation"]
+    if missing_sources:
+        conf_lims.append(f"missing_sources:{','.join(sorted(missing_sources))}")
+    if graph is None:
+        conf_lims.append("pinned_topology_absent")
+    if disagreements:
+        conf_lims.append("competing_cross_agent_hypotheses_unresolved")
+
+    ranked_list = rca_out.get("ranked") or []
+    conf = 0.0 if not ranked_list else (0.45 if abstained else min(0.88, round(0.55 + 0.10 * min(3, ranked_list[0].get("support", 1)), 3)))
+    refs = tuple(sorted(f"event:{e.source}:{e.event_id}" for e in window_events[:100]))
+    duration_ms = (time.perf_counter() - started) * 1000.0
+    out = AgentOutput(
+        agent_id="rca_investigation",
+        investigation_id=investigation_id,
+        tenant=tenant,
+        input_evidence_refs=refs,
+        observations=tuple(ranked_list[:10]),
+        hypotheses=tuple(
+            {
+                "hypothesis_id": f"hyp-rca-{r['service']}",
+                "asset": r["service"],
+                "hypothesis": r.get("hypothesis"),
+                "support": r.get("support"),
+                "citations": [f"event:{c[0]}:{c[1]}" if isinstance(c, (list, tuple)) else str(c) for c in (r.get("citations") or ())[:10]],
+            }
+            for r in ranked_list[:5]
+        ),
+        counterevidence=tuple(disagreements),
+        confidence=conf,
+        confidence_limitations=tuple(conf_lims),
+        missing_information=tuple(sorted(missing_sources or ())),
+        recommended_next_step=(
+            "Collect missing telemetry or pinned topology before selecting root cause."
+            if abstained else "Submit leading and competing causal hypotheses to Adversarial Verification."
+        ),
+        execution_status="abstained" if abstained and not ranked_list else "completed",
+        audit_id=audit_id,
+        duration_ms=round(duration_ms, 3),
+    )
+    return rca_out, out
+
+
+def forecast_observable_escalation(
+    *,
+    tenant: str,
+    investigation_id: str,
+    events: list[AnySecurityEvent],
+    until: datetime,
+    audit_id: str = "audit-predictive",
+) -> tuple[dict[str, Any], AgentOutput]:
+    """Agent 10: Independent rolling-origin observable risk & metric forecasting."""
+    started = time.perf_counter()
+    # Group events into 5-min buckets per (asset, source) independently of central analyze()
+    window = timedelta(minutes=5)
+    start_ts = until.astimezone(UTC) - 48 * window
+    buckets: dict[tuple[str, str], dict[int, list[AnySecurityEvent]]] = defaultdict(lambda: defaultdict(list))
+    for ev in events:
+        obs = ev.observed.astimezone(UTC)
+        if start_ts <= obs < until.astimezone(UTC):
+            idx = int((obs - start_ts) // window)
+            buckets[(ev.asset, ev.source)][idx].append(ev)
+
+    forecasts_out: dict[str, Any] = {}
+    drift_detected_series: list[str] = []
+    insufficient_series: list[str] = []
+
+    for (asset, source), bmap in sorted(buckets.items()):
+        key = f"{asset}:{source}"
+        # Build explicit None-preserving series across 48 slots so missing data is never zero-filled!
+        rec_series: list[float | None] = [float(len(bmap[i])) if i in bmap else None for i in range(48)]
+        fail_series: list[float | None] = [
+            float(sum(1 for e in bmap[i] if e.outcome == "failure")) if i in bmap else None for i in range(48)
+        ]
+        fc_rec = forecast_series(rec_series, horizons=(1, 3, 6), lower_bound=0.0)
+        fc_fail = forecast_series(fail_series, horizons=(1, 3, 6), lower_bound=0.0)
+        forecasts_out[key] = {
+            "records": fc_rec,
+            "failures": fc_fail,
+            "predicts_zero_day_attacks": False,
+        }
+        if fc_rec.get("state") == "insufficient_data":
+            insufficient_series.append(key)
+        if fc_rec.get("concept_drift") or fc_fail.get("concept_drift"):
+            drift_detected_series.append(key)
+
+    empirical_count = sum(1 for v in forecasts_out.values() if v["records"].get("state") == "empirical")
+    conf_lims = ["forecasts_observable_metrics_only_never_zero_day_attacks"]
+    if insufficient_series:
+        conf_lims.append(f"insufficient_history_series:{len(insufficient_series)}")
+    if drift_detected_series:
+        conf_lims.append(f"regime_shift_concept_drift:{','.join(sorted(drift_detected_series)[:5])}")
+
+    duration_ms = (time.perf_counter() - started) * 1000.0
+    out = AgentOutput(
+        agent_id="predictive_intelligence",
+        investigation_id=investigation_id,
+        tenant=tenant,
+        input_evidence_refs=tuple(sorted(f"event:{e.source}:{e.event_id}" for e in events[:80])),
+        observations=({"series_evaluated": len(forecasts_out), "empirical_forecasts": empirical_count, "drift_series": drift_detected_series},),
+        hypotheses=(),
+        counterevidence=(),
+        confidence=0.80 if empirical_count > 0 else 0.25,
+        confidence_limitations=tuple(conf_lims),
+        missing_information=(("fewer_than_24_historical_windows",) if empirical_count == 0 else ()),
+        recommended_next_step=(
+            "Monitor regime-shifting streams with widened conformal intervals."
+            if drift_detected_series else "Retain rolling-origin forecast baselines for escalation monitoring."
+        ),
+        execution_status="completed" if forecasts_out else "abstained",
+        audit_id=audit_id,
+        duration_ms=round(duration_ms, 3),
+    )
+    return forecasts_out, out
+
+
+def run_adversarial_verification(
+    *,
+    tenant: str,
+    investigation_id: str,
+    agent_outputs: dict[str, AgentOutput],
+    evidence_graph: EvidenceGraph,
+    telemetry_integrity: dict[str, Any],
+    recommendations: list[dict[str, Any]],
+    audit_id: str = "audit-adversarial",
+) -> tuple[dict[str, Any], AgentOutput]:
+    """Agent 17: Adversarial Verification — challenges assumptions rather than auto-agreeing."""
+    started = time.perf_counter()
+    challenges: list[dict[str, Any]] = []
+    alternative_hypotheses: list[dict[str, Any]] = []
+    poisoning_flags: list[dict[str, Any]] = []
+    safety_concerns: list[dict[str, Any]] = []
+
+    # 1. Challenge overconfident agents when missingness or UNKNOWN/IMPAIRED freshness exists
+    freshness_uncertain = bool(
+        telemetry_integrity.get("monitoring_impairment") or telemetry_integrity.get("freshness_unknown")
+    )
+    for role_id, out in sorted(agent_outputs.items()):
+        if out.confidence >= 0.80 and (out.missing_information or freshness_uncertain):
+            challenges.append({
+                "target_agent": role_id,
+                "challenge_type": "overconfidence_under_incomplete_evidence",
+                "reported_confidence": out.confidence,
+                "missing_information": list(out.missing_information),
+                "freshness_status": telemetry_integrity.get("freshness_status"),
+            })
+
+    # 2. Evidence contradiction & alternative hypothesis generation from EvidenceGraph
+    disagreements = evidence_graph.detect_disagreements()
+    for d in disagreements:
+        challenges.append({
+            "target_agent": ",".join(d.get("security_agents") or ()),
+            "challenge_type": d["disagreement_type"],
+            "asset": d["asset"],
+        })
+        if d["disagreement_type"] == "security_vs_operational_classification":
+            alternative_hypotheses.append({
+                "hypothesis_id": f"alt-op-outage-{d['asset']}",
+                "asset": d["asset"],
+                "alternative_explanation": "operational_outage_or_dependency_failure_masquerading_as_cyberattack",
+                "requires_corroboration": True,
+            })
+        elif d["disagreement_type"] == "suspicion_challenged_by_counterevidence":
+            alternative_hypotheses.append({
+                "hypothesis_id": f"alt-benign-{d['asset']}",
+                "asset": d["asset"],
+                "alternative_explanation": "legitimate_documented_or_approved_change_activity",
+                "counterevidence": d.get("counterevidence_details"),
+            })
+
+    # 3. Single-alert endpoint overclassification challenge
+    ep_out = agent_outputs.get("endpoint_intelligence")
+    if ep_out is not None:
+        for obs in ep_out.observations:
+            if obs.get("single_alert_only"):
+                challenges.append({
+                    "target_agent": "endpoint_intelligence",
+                    "challenge_type": "single_endpoint_alert_insufficient_corroboration",
+                    "asset": obs.get("asset"),
+                })
+                alternative_hypotheses.append({
+                    "hypothesis_id": f"alt-ep-fp-{obs.get('asset')}",
+                    "asset": obs.get("asset"),
+                    "alternative_explanation": "benign_updater_or_false_positive_single_edr_alert",
+                })
+
+    # 4. Evidence poisoning / ASI01 manipulation / corrupted telemetry checks
+    if int(telemetry_integrity.get("quarantined_untrusted_inputs", 0)) > 0:
+        poisoning_flags.append({
+            "type": "asi01_prompt_or_instruction_injection_detected",
+            "count": int(telemetry_integrity["quarantined_untrusted_inputs"]),
+        })
+    if int(telemetry_integrity.get("corrupted_event_count", 0)) > 0:
+        poisoning_flags.append({
+            "type": "corrupted_or_revoked_telemetry_observed",
+            "count": int(telemetry_integrity["corrupted_event_count"]),
+        })
+
+    # 5. Recommendation safety & reversibility review
+    for rec in recommendations:
+        if rec.get("effect_authorized") is not False or rec.get("requires_independent_approval") is not True:
+            safety_concerns.append({
+                "recommendation_id": rec.get("recommendation_id"),
+                "issue": "unauthorized_or_unapproved_recommendation_flag",
+            })
+        if not rec.get("reversible", True) and rec.get("corroboration_level") != "confirmed_security_incident":
+            safety_concerns.append({
+                "recommendation_id": rec.get("recommendation_id"),
+                "issue": "irreversible_action_proposed_without_confirmed_incident",
+            })
+
+    # Record adversarial challenges directly into the EvidenceGraph
+    for idx, ch in enumerate(challenges):
+        cid = f"adv-challenge:{idx}"
+        evidence_graph.add_node(
+            node_id=cid,
+            kind="counterevidence",
+            source_agent="adversarial_verification",
+            asset=str(ch.get("asset") or "global"),
+            category="adversarial_challenge",
+            data=ch,
+        )
+
+    duration_ms = (time.perf_counter() - started) * 1000.0
+    payload = {
+        "challenged_assumptions_count": len(challenges),
+        "challenges": challenges,
+        "alternative_hypotheses": alternative_hypotheses,
+        "evidence_poisoning_flags": poisoning_flags,
+        "recommendation_safety_concerns": safety_concerns,
+        "auto_agreed": False,
+        "effect_authorized": False,
+    }
+    out = AgentOutput(
+        agent_id="adversarial_verification",
+        investigation_id=investigation_id,
+        tenant=tenant,
+        input_evidence_refs=tuple(sorted(agent_outputs.keys())),
+        observations=tuple(challenges[:20]),
+        hypotheses=tuple(alternative_hypotheses[:10]),
+        counterevidence=tuple(poisoning_flags + safety_concerns),
+        confidence=0.88 if (challenges or poisoning_flags or safety_concerns) else 0.78,
+        confidence_limitations=(),
+        missing_information=(),
+        recommended_next_step=(
+            "Submit all adversarial challenges and alternative hypotheses to Independent Verification."
+        ),
+        execution_status="completed",
+        audit_id=audit_id,
+        duration_ms=round(duration_ms, 3),
+    )
+    return payload, out
+
+
+def run_independent_verification(
+    *,
+    tenant: str,
+    investigation_id: str,
+    authoritative_evidence_refs: set[str],
+    agent_outputs: dict[str, AgentOutput],
+    recommendations: list[dict[str, Any]],
+    handoffs: list[tuple[AuthenticatedHandoffEnvelope, dict[str, Any]]],
+    handoff_verify_key: Any,
+    replay_guard: HandoffReplayGuard,
+    adversarial_report: dict[str, Any],
+    audit_chain_valid: bool,
+    policy_id: str | None = None,
+    policy_version: int | None = None,
+    allowed_roles: frozenset[str] | None = None,
+    confirmed_incident_count: int = 0,
+    has_independent_human_adjudication: bool = False,
+    quarantined_injection_attempts: int = 0,
+    audit_id: str = "audit-indep-verify",
+) -> tuple[dict[str, Any], AgentOutput]:
+    """Agent 12: Substantive Independent Verification with full rejection authority (Defect F fix)."""
+    started = time.perf_counter()
+    rejection_reasons: list[str] = []
+    warnings: list[str] = []
+    invalid_citations: list[dict[str, str]] = []
+    verified_citation_count = 0
+    total_citation_count = 0
+
+    # 1. Substantive citation resolution against authoritative authenticated inputs
+    def _is_valid_citation(cite: str) -> bool:
+        if cite in authoritative_evidence_refs:
+            return True
+        # Legacy signal:<name> citations are valid ONLY if that signal was actually emitted by a domain agent
+        if cite.startswith("signal:"):
+            sig_name = cite.split(":", 1)[1]
+            for out in agent_outputs.values():
+                for obs in out.observations:
+                    if sig_name in (obs.get("signals") or ()):
+                        return True
+            return False
+        if cite.startswith(("feed:", "kev:", "pkg:", "sha256_mismatch:", "stale_credential_", "privileged_account_", "wildcard_iam_", "public_unencrypted_", "audit_logging_")):
+            exp_out = agent_outputs.get("exposure_management")
+            if exp_out is not None:
+                for obs in exp_out.observations:
+                    if cite in (obs.get("evidence") or ()):
+                        return True
+            return False
+        return False
+
+    for rec in recommendations:
+        rec_id = str(rec.get("recommendation_id") or "unknown")
+        cites = rec.get("evidence_citations") or ()
+        if not cites:
+            rejection_reasons.append(f"recommendation_missing_citations:{rec_id}")
+        for c in cites:
+            total_citation_count += 1
+            if _is_valid_citation(str(c)):
+                verified_citation_count += 1
+            else:
+                invalid_citations.append({"source": rec_id, "citation": str(c)})
+
+        # Substantive conclusion-to-evidence alignment check
+        act = rec.get("action_type")
+        if act == "endpoint_isolation_review":
+            ep = agent_outputs.get("endpoint_intelligence")
+            if ep is None or not ep.observations:
+                rejection_reasons.append(f"unsubstantiated_endpoint_recommendation:{rec_id}")
+        elif act == "identity_session_review_and_revocation":
+            ido = agent_outputs.get("identity_intelligence")
+            if ido is None or not ido.observations:
+                rejection_reasons.append(f"unsubstantiated_identity_recommendation:{rec_id}")
+        if rec.get("effect_authorized") is not False or rec.get("requires_independent_approval") is not True:
+            rejection_reasons.append(f"authorization_boundary_violation:{rec_id}")
+
+    if invalid_citations:
+        rejection_reasons.append(f"unverified_or_fabricated_citations:{len(invalid_citations)}")
+
+    # 2. Cryptographic verification of ALL inter-agent handoffs (Defect E enforcement)
+    handoff_results: list[dict[str, Any]] = []
+    all_handoffs_verified = True
+    for env, payload in handoffs:
+        ok, reason = verify_authenticated_handoff(
+            env,
+            expected_tenant=tenant,
+            expected_investigation_id=investigation_id,
+            expected_recipient=env.recipient_agent,
+            payload=payload,
+            verify_key=handoff_verify_key,
+            replay_guard=replay_guard,
+            expected_policy_id=policy_id,
+            expected_policy_version=policy_version,
+            allowed_roles=allowed_roles,
+        )
+        handoff_results.append({
+            "handoff_id": env.handoff_id,
+            "sender": env.sender_agent,
+            "recipient": env.recipient_agent,
+            "verified": ok,
+            "reason": reason,
+        })
+        if not ok:
+            all_handoffs_verified = False
+            rejection_reasons.append(f"handoff_verification_failed:{env.handoff_id}:{reason}")
+
+    # 3. Uncorroborated compromise confirmation check
+    no_uncorroborated = (confirmed_incident_count == 0) or has_independent_human_adjudication
+    if not no_uncorroborated:
+        rejection_reasons.append("uncorroborated_confirmed_security_incident_without_human_adjudication")
+
+    # 4. Audit chain & adversarial safety check
+    if not audit_chain_valid:
+        rejection_reasons.append("audit_hash_chain_tampered_or_invalid")
+    if adversarial_report.get("recommendation_safety_concerns"):
+        rejection_reasons.append("adversarial_recommendation_safety_concerns_unresolved")
+    if adversarial_report.get("challenges"):
+        warnings.append(f"adversarial_challenges_open:{len(adversarial_report['challenges'])}")
+
+    verdict: Literal["REJECTED", "APPROVED_WITH_WARNINGS", "APPROVED"] = (
+        "REJECTED" if rejection_reasons else ("APPROVED_WITH_WARNINGS" if warnings else "APPROVED")
+    )
+    citation_ratio = (verified_citation_count / total_citation_count) if total_citation_count > 0 else 1.0
+    duration_ms = (time.perf_counter() - started) * 1000.0
+    payload = {
+        "verdict": verdict,
+        "investigation_rejected": verdict == "REJECTED",
+        "rejection_reasons": rejection_reasons,
+        "warnings": warnings,
+        "all_recommendations_non_authorizing": all(
+            (not r.get("effect_authorized", True)) and r.get("requires_independent_approval", False) and len(r.get("evidence_citations") or ()) >= 1
+            for r in recommendations
+        ),
+        "no_uncorroborated_confirmed_compromise": no_uncorroborated,
+        "handoff_verified": all_handoffs_verified and len(handoffs) > 0,
+        "handoff_results": handoff_results,
+        "verified_citation_count": verified_citation_count,
+        "total_citation_count": total_citation_count,
+        "verified_citation_ratio": round(citation_ratio, 4),
+        "invalid_citations": invalid_citations,
+        "quarantined_injection_attempts": quarantined_injection_attempts,
+        "audit_chain_valid": audit_chain_valid,
+        "effect_authorized": False,
+    }
+    out = AgentOutput(
+        agent_id="independent_verification",
+        investigation_id=investigation_id,
+        tenant=tenant,
+        input_evidence_refs=tuple(sorted(authoritative_evidence_refs)[:100]),
+        observations=(payload,),
+        hypotheses=(),
+        counterevidence=tuple({"reason": r} for r in rejection_reasons),
+        confidence=0.95 if verdict == "APPROVED" else (0.72 if verdict == "APPROVED_WITH_WARNINGS" else 0.90),
+        confidence_limitations=tuple(warnings),
+        missing_information=(),
+        recommended_next_step=(
+            "Halt downstream response routing; remediate verification rejection reasons."
+            if verdict == "REJECTED"
+            else "Investigation verified for human operator review (still non-authorizing)."
+        ),
+        execution_status="completed",
+        audit_id=audit_id,
+        duration_ms=round(duration_ms, 3),
+    )
+    return payload, out

@@ -1,0 +1,661 @@
+"""Workstream 2: Independent Application, Identity, and Financial Transaction Security Agents.
+
+Implements strictly read-only, privacy-preserving defensive intelligence for:
+- Agent 05: Identity Intelligence (hardened)
+- Agent 13: Application and API Security (new)
+- Agent 16: Financial Transaction Intelligence (new, strictly non-mutating)
+
+Safety invariants:
+- Zero live exploitation or offensive automation.
+- Zero fund transfer, balance modification, or autonomous transaction blocking authority.
+- Pseudonymized identifiers only; cross-tenant telemetry is rejected fail-closed.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import time
+from collections import defaultdict
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from backend.agentic_contracts import AgentOutput
+from backend.security_ingest import AnySecurityEvent
+from backend.supply_chain_intel import ServiceAccountRecord
+
+_SAFE_ID = r"^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,127}$"
+
+
+class ApplicationApiObservation(BaseModel):
+    """Privacy-minimized application & API gateway defensive telemetry record."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    event_id: str = Field(pattern=_SAFE_ID)
+    tenant: str = Field(pattern=_SAFE_ID)
+    service: str = Field(pattern=_SAFE_ID)
+    endpoint_class: Literal["public", "standard", "sensitive_account", "admin", "transfer"]
+    method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"]
+    status_code: int = Field(ge=100, le=599)
+    principal_hash: str = Field(pattern=_SAFE_ID)
+    session_id: str = Field(pattern=_SAFE_ID)
+    source_ip_hash: str = Field(pattern=_SAFE_ID)
+    latency_ms: float = Field(ge=0.0, le=3600000.0)
+    object_id_hash: str | None = Field(default=None, pattern=_SAFE_ID)
+    authz_decision: Literal["allow", "deny", "policy_violation"] = "allow"
+    observed_at: datetime
+
+
+class FinancialTransactionObservation(BaseModel):
+    """Anonymized/synthetic financial transaction telemetry record (read-only analysis)."""
+
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+
+    txn_id: str = Field(pattern=_SAFE_ID)
+    tenant: str = Field(pattern=_SAFE_ID)
+    account_hash: str = Field(pattern=_SAFE_ID)
+    counterparty_hash: str = Field(pattern=_SAFE_ID)
+    session_id: str = Field(pattern=_SAFE_ID)
+    principal_hash: str = Field(pattern=_SAFE_ID)
+    amount: float = Field(ge=-1e12, le=1e12)
+    currency: str = Field(min_length=3, max_length=8)
+    channel: Literal["api", "mobile", "batch", "atm", "wire"]
+    txn_type: Literal["payment", "transfer", "withdrawal", "reversal", "settlement"]
+    mfa_verified: bool = True
+    documented_exception: Literal[
+        "none", "approved_travel", "scheduled_payroll", "merchant_settlement"
+    ] = "none"
+    expected_ledger_delta: float
+    observed_ledger_delta: float
+    sequence_no: int = Field(ge=1)
+    observed_at: datetime
+    integrity_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+def compute_transaction_integrity_digest(raw: dict[str, Any]) -> str:
+    """Compute canonical SHA-256 integrity digest over transaction fields (excluding integrity_sha256)."""
+    body: dict[str, Any] = {}
+    for k, v in sorted(raw.items()):
+        if k == "integrity_sha256":
+            continue
+        if isinstance(v, datetime):
+            body[k] = v.astimezone().isoformat().replace("+00:00", "Z")
+        elif k == "observed_at" and isinstance(v, str):
+            body[k] = v.replace("+00:00", "Z")
+        else:
+            body[k] = v
+    return hashlib.sha256(
+        json.dumps(body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    ).hexdigest()
+
+
+def analyze_identity_domain(
+    *,
+    tenant: str,
+    investigation_id: str,
+    events: list[AnySecurityEvent],
+    service_accounts: list[ServiceAccountRecord] | None = None,
+    api_observations: list[ApplicationApiObservation] | None = None,
+    missing_sources: list[str] | None = None,
+    audit_id: str = "audit-identity",
+) -> tuple[dict[str, Any], AgentOutput]:
+    """Agent 05: Independent identity, session, privilege, and service-account analyzer."""
+    started = time.perf_counter()
+    if any(e.tenant != tenant for e in events):
+        raise PermissionError("ASI03: cross-tenant event rejected in identity_intelligence")
+    sa_list = service_accounts or []
+    api_list = api_observations or []
+    if any(s.tenant != tenant for s in sa_list) or any(a.tenant != tenant for a in api_list):
+        raise PermissionError("ASI03: cross-tenant identity/API record rejected")
+
+    id_events = [e for e in events if e.kind == "identity"]
+    iam_cloud_events = [
+        e for e in events
+        if e.kind in ("cloud", "kubernetes")
+        and e.action in ("iam_change", "rbac_change", "policy_violation", "config_change")
+    ]
+    all_relevant = id_events + iam_cloud_events
+    refs = tuple(sorted({f"event:{e.source}:{e.event_id}" for e in all_relevant}))
+
+    by_asset: dict[str, list[AnySecurityEvent]] = defaultdict(list)
+    by_principal: dict[str, list[AnySecurityEvent]] = defaultdict(list)
+    for ev in all_relevant:
+        by_asset[ev.asset].append(ev)
+        ph = getattr(ev, "principal_hash", None)
+        if ph:
+            by_principal[ph].append(ev)
+
+    findings: list[dict[str, Any]] = []
+    hypotheses: list[dict[str, Any]] = []
+    counterevidence: list[dict[str, Any]] = []
+    missing_info: list[str] = []
+    conf_lims: list[str] = []
+
+    if missing_sources:
+        id_missing = [s for s in missing_sources if "idp" in s.lower() or "auth" in s.lower() or "identity" in s.lower()]
+        if id_missing:
+            missing_info.append(f"identity_telemetry_gap:{','.join(sorted(id_missing))}")
+            conf_lims.append("missing_or_stale_identity_sources")
+    if not id_events and api_list:
+        missing_info.append("identity_provider_events_absent_while_api_active")
+        conf_lims.append("no_direct_idp_corroboration")
+
+    compromised_principals: set[str] = set()
+    revoked_principals: set[str] = set()
+
+    # Principal-centric session & multi-IP anomaly analysis
+    for principal, pevs in sorted(by_principal.items()):
+        ordered = sorted(pevs, key=lambda e: e.observed)
+        ips = {e.peer for e in ordered if e.peer}
+        auth_fails = [e for e in ordered if e.action in ("login", "mfa_challenge") and e.outcome == "failure"]
+        auth_ok = [e for e in ordered if e.action in ("login", "mfa_challenge") and e.outcome == "success"]
+        priv_changes = [e for e in ordered if e.action in ("privilege", "iam_change", "rbac_change")]
+        revokes = [e for e in ordered if e.action == "token_revoke"]
+        if revokes:
+            revoked_principals.add(principal)
+
+        p_signals: list[str] = []
+        p_cites = sorted({f"event:{e.source}:{e.event_id}" for e in ordered})
+        if len(auth_fails) >= 5 or (len(auth_fails) + len(auth_ok) >= 4 and len(auth_fails) / (len(auth_fails) + len(auth_ok)) >= 0.5):
+            p_signals.append("authentication_anomaly")
+        if priv_changes:
+            p_signals.append("privilege_change")
+        if len(ips) >= 3:
+            p_signals.append("session_anomaly")
+        if revokes and any(e.observed > revokes[0].observed and e.outcome == "success" for e in ordered):
+            p_signals.append("session_reuse_after_revocation")
+        if ("authentication_anomaly" in p_signals and (priv_changes or revokes or "session_anomaly" in p_signals)):
+            p_signals.append("credential_compromise_pattern")
+            compromised_principals.add(principal)
+
+        # Cross-correlate with API authorization violations for this principal
+        p_api_violations = [
+            a for a in api_list
+            if a.principal_hash == principal and (a.authz_decision == "policy_violation" or a.status_code in (401, 403))
+        ]
+        if p_api_violations and auth_ok:
+            p_signals.append("authorization_inconsistency")
+            p_cites.extend(sorted(f"api:{a.service}:{a.event_id}" for a in p_api_violations[:5]))
+
+        if p_signals:
+            hypotheses.append({
+                "hypothesis_id": f"hyp-id-{principal}",
+                "subject": principal,
+                "category": "suspicious_observation",
+                "signals": p_signals,
+                "citations": p_cites,
+                "corroboration_sources": sorted({e.source for e in ordered}),
+            })
+        elif auth_ok and not auth_fails and len(ips) <= 1:
+            counterevidence.append({
+                "subject": principal,
+                "detail": "consistent_single_source_successful_authentication",
+                "citations": p_cites[:3],
+            })
+
+    # Asset-level aggregation (compatible with OMEGA IV-IX shape while genuinely independent)
+    for asset, aevs in sorted(by_asset.items()):
+        signals: list[str] = []
+        auth_fails = [e for e in aevs if e.kind == "identity" and e.action in ("login", "mfa_challenge") and e.outcome == "failure"]
+        id_only = [e for e in aevs if e.kind == "identity"]
+        has_priv = any(e.action == "privilege" for e in id_only)
+        has_revoke = any(e.action == "token_revoke" for e in id_only)
+        if has_priv:
+            signals.append("privilege_change")
+        if len(auth_fails) >= 5 or (len(id_only) >= 4 and len(auth_fails) / len(id_only) >= 0.5):
+            signals.append("authentication_anomaly")
+            if has_priv or has_revoke:
+                signals.append("credential_compromise_pattern")
+        if any(e.action in ("iam_change", "rbac_change", "config_change") for e in aevs):
+            signals.append("unusual_config_change")
+        if any(e.kind in ("cloud", "kubernetes") and (e.action == "policy_violation" or (e.action in ("iam_change", "rbac_change") and e.outcome == "failure")) for e in aevs):
+            signals.append("cloud_security_anomaly")
+        # Propagate principal-level session/authz findings to asset
+        asset_principals = {getattr(e, "principal_hash", None) for e in aevs} - {None}
+        for hyp in hypotheses:
+            if hyp["subject"] in asset_principals:
+                for sig in hyp["signals"]:
+                    if sig not in signals:
+                        signals.append(sig)
+        if signals:
+            findings.append({
+                "asset": asset,
+                "source": sorted({e.source for e in aevs})[0],
+                "sources": sorted({e.source for e in aevs}),
+                "category": "suspicious_observation",
+                "signals": signals,
+                "citations": sorted({f"event:{e.source}:{e.event_id}" for e in aevs}),
+            })
+
+    # Service-account posture & misuse check
+    sa_alerts: list[dict[str, Any]] = []
+    for sa in sa_list:
+        issues: list[str] = []
+        if sa.role_scope in ("admin", "cluster_admin") and not sa.mfa_enforced:
+            issues.append("privileged_service_account_without_mfa")
+        if sa.key_age_days >= 180:
+            issues.append(f"stale_service_account_key_{sa.key_age_days}d")
+        if sa.allowed_assets:
+            observed_assets = {e.asset for e in by_principal.get(sa.principal_hash, ())}
+            unapproved = sorted(observed_assets - set(sa.allowed_assets))
+            if unapproved:
+                issues.append(f"service_account_out_of_scope_access:{','.join(unapproved)}")
+        if issues:
+            sa_alerts.append({
+                "asset": sa.asset,
+                "principal_hash": sa.principal_hash,
+                "role_scope": sa.role_scope,
+                "signals": ["service_account_misuse", *issues],
+                "category": "suspicious_observation",
+            })
+            findings.append({
+                "asset": sa.asset,
+                "source": "service-account-inventory",
+                "sources": ["service-account-inventory"],
+                "category": "suspicious_observation",
+                "signals": ["service_account_misuse"],
+                "citations": [f"sa:{sa.principal_hash}:{sa.asset}"],
+            })
+
+    if not all_relevant and not sa_list:
+        status: Literal["completed", "abstained"] = "abstained"
+        conf = 0.0
+        conf_lims.append("no_identity_observations_in_window")
+    else:
+        status = "completed"
+        conf = min(0.92, round(0.45 + 0.15 * min(3, len(findings)) - (0.20 if missing_info else 0.0), 3))
+        if len(findings) == 0:
+            conf = 0.75 if not missing_info else 0.35
+
+    duration_ms = (time.perf_counter() - started) * 1000.0
+    payload = {
+        "signals": findings,
+        "service_account_alerts": sa_alerts,
+        "compromised_principals": sorted(compromised_principals),
+        "revoked_principals": sorted(revoked_principals),
+        "identity_telemetry_gaps": missing_info,
+        "effect_authorized": False,
+    }
+    output = AgentOutput(
+        agent_id="identity_intelligence",
+        investigation_id=investigation_id,
+        tenant=tenant,
+        input_evidence_refs=refs,
+        observations=tuple(findings),
+        hypotheses=tuple(hypotheses),
+        counterevidence=tuple(counterevidence),
+        confidence=max(0.0, conf),
+        confidence_limitations=tuple(conf_lims),
+        missing_information=tuple(missing_info),
+        recommended_next_step=(
+            "Correlate flagged principals with application API and financial transaction telemetry."
+            if findings else "Maintain baseline identity telemetry monitoring."
+        ),
+        execution_status=status,
+        audit_id=audit_id,
+        duration_ms=round(duration_ms, 3),
+    )
+    return payload, output
+
+
+def analyze_application_api_security(
+    *,
+    tenant: str,
+    investigation_id: str,
+    events: list[AnySecurityEvent],
+    api_observations: list[ApplicationApiObservation] | None = None,
+    audit_id: str = "audit-app-api",
+) -> tuple[dict[str, Any], AgentOutput]:
+    """Agent 13: Independent Application & API defensive intelligence."""
+    started = time.perf_counter()
+    if any(e.tenant != tenant for e in events):
+        raise PermissionError("ASI03: cross-tenant event rejected in application_api_security")
+    api_obs = api_observations or []
+    if any(a.tenant != tenant for a in api_obs):
+        raise PermissionError("ASI03: cross-tenant API observation rejected")
+
+    # Also inspect HTTP/WAF/log/trace events from canonical stream for seamless integration
+    fallback_events = [
+        e for e in events
+        if (e.kind in ("firewall", "log", "trace") and getattr(e, "status_code", None) is not None)
+        or (e.kind == "firewall" and e.action in ("rate_limit", "deny"))
+    ]
+    refs = tuple(sorted(
+        {f"api:{a.service}:{a.event_id}" for a in api_obs}
+        | {f"event:{e.source}:{e.event_id}" for e in fallback_events}
+    ))
+
+    findings: list[dict[str, Any]] = []
+    hypotheses: list[dict[str, Any]] = []
+    counterevidence: list[dict[str, Any]] = []
+    missing_info: list[str] = []
+    conf_lims: list[str] = []
+
+    by_service: dict[str, list[ApplicationApiObservation]] = defaultdict(list)
+    by_principal: dict[str, list[ApplicationApiObservation]] = defaultdict(list)
+    for obs in api_obs:
+        by_service[obs.service].append(obs)
+        by_principal[obs.principal_hash].append(obs)
+
+    # 1. Principal-level abuse: BOLA/IDOR object enumeration, authz policy violations, sensitive access
+    for principal, pobs in sorted(by_principal.items()):
+        p_sigs: list[str] = []
+        p_cites = sorted(f"api:{o.service}:{o.event_id}" for o in pobs)
+        policy_viols = [o for o in pobs if o.authz_decision == "policy_violation"]
+        authz_denies = [o for o in pobs if o.status_code in (401, 403) or o.authz_decision == "deny"]
+        sensitive_objs = {
+            o.object_id_hash for o in pobs
+            if o.object_id_hash and o.endpoint_class in ("sensitive_account", "transfer", "admin")
+        }
+        sensitive_unauth = [
+            o for o in pobs
+            if o.endpoint_class in ("admin", "sensitive_account") and (o.authz_decision != "allow" or o.status_code in (401, 403))
+        ]
+        if policy_viols or len(authz_denies) >= 4:
+            p_sigs.append("authorization_policy_violation")
+        if len(sensitive_objs) >= 5 and (len(authz_denies) >= 2 or len(policy_viols) >= 1):
+            p_sigs.append("bola_object_enumeration_indicator")
+        if sensitive_unauth:
+            p_sigs.append("unexpected_sensitive_resource_access")
+        if len(pobs) >= 20 and len(authz_denies) / len(pobs) >= 0.4:
+            p_sigs.append("abnormal_api_usage")
+
+        if p_sigs:
+            svcs = sorted({o.service for o in pobs})
+            findings.append({
+                "asset": svcs[0],
+                "services": svcs,
+                "principal_hash": principal,
+                "category": "suspicious_observation",
+                "signals": p_sigs,
+                "citations": p_cites[:25],
+            })
+            hypotheses.append({
+                "hypothesis_id": f"hyp-api-{principal}",
+                "subject": principal,
+                "asset": svcs[0],
+                "category": "suspicious_observation",
+                "signals": p_sigs,
+                "citations": p_cites[:25],
+            })
+        elif all(o.status_code < 400 and o.authz_decision == "allow" for o in pobs):
+            counterevidence.append({
+                "subject": principal,
+                "detail": "authorized_api_access_within_normal_bounds",
+                "citations": p_cites[:3],
+            })
+
+    # 2. Service-level API availability vs security discrimination
+    for svc, sobs in sorted(by_service.items()):
+        s_cites = sorted(f"api:{o.service}:{o.event_id}" for o in sobs)
+        n = len(sobs)
+        server_errs = [o for o in sobs if o.status_code >= 500]
+        lats = sorted(o.latency_ms for o in sobs)
+        p95 = lats[min(n - 1, int(0.95 * n))] if n else 0.0
+        has_sec_violation = any(o.authz_decision == "policy_violation" or o.status_code in (401, 403) for o in sobs)
+        if (n >= 4 and len(server_errs) / n >= 0.25) or p95 >= 1500.0:
+            cat = "suspicious_observation" if has_sec_violation else "operational_failure"
+            findings.append({
+                "asset": svc,
+                "category": cat,
+                "signals": ["api_availability_risk"],
+                "p95_latency_ms": round(p95, 2),
+                "server_error_ratio": round(len(server_errs) / n, 4),
+                "citations": s_cites[:20],
+            })
+            if cat == "operational_failure":
+                counterevidence.append({
+                    "subject": svc,
+                    "detail": "5xx_or_latency_without_authorization_violations_indicates_operational_outage",
+                    "citations": s_cites[:5],
+                })
+
+    # 3. Fallback canonical WAF/gateway events if no structured API records for that asset
+    covered_assets = {f["asset"] for f in findings}
+    by_fb: dict[str, list[AnySecurityEvent]] = defaultdict(list)
+    for ev in fallback_events:
+        by_fb[ev.asset].append(ev)
+    for asset, fevs in sorted(by_fb.items()):
+        if asset in covered_assets:
+            continue
+        denies = [e for e in fevs if e.action in ("deny", "rate_limit") or (getattr(e, "status_code", None) or 0) in (401, 403, 429)]
+        errs5xx = [e for e in fevs if (getattr(e, "status_code", None) or 0) >= 500]
+        sigs: list[str] = []
+        if len(denies) >= 3 or any(e.action == "rate_limit" and (e.connections or 0) >= 200 for e in fevs):
+            sigs.append("abnormal_api_usage")
+        if errs5xx and not sigs:
+            sigs.append("api_availability_risk")
+        if sigs:
+            cat = "suspicious_observation" if "abnormal_api_usage" in sigs else "operational_failure"
+            findings.append({
+                "asset": asset,
+                "category": cat,
+                "signals": sigs,
+                "citations": sorted(f"event:{e.source}:{e.event_id}" for e in fevs[:20]),
+            })
+
+    if not api_obs and not fallback_events:
+        status: Literal["completed", "abstained"] = "abstained"
+        conf = 0.0
+        missing_info.append("no_application_or_api_telemetry_in_window")
+        conf_lims.append("application_api_telemetry_absent")
+    else:
+        status = "completed"
+        if not api_obs:
+            conf_lims.append("derived_from_edge_gateway_events_only_no_app_level_records")
+        conf = min(0.92, round(0.50 + 0.14 * min(3, len(findings)), 3)) if findings else 0.72
+
+    duration_ms = (time.perf_counter() - started) * 1000.0
+    payload = {
+        "findings": findings,
+        "api_records_evaluated": len(api_obs),
+        "gateway_fallback_events": len(fallback_events),
+        "effect_authorized": False,
+    }
+    output = AgentOutput(
+        agent_id="application_api_security",
+        investigation_id=investigation_id,
+        tenant=tenant,
+        input_evidence_refs=refs,
+        observations=tuple(findings),
+        hypotheses=tuple(hypotheses),
+        counterevidence=tuple(counterevidence),
+        confidence=conf,
+        confidence_limitations=tuple(conf_lims),
+        missing_information=tuple(missing_info),
+        recommended_next_step=(
+            "Cross-check API authorization violations against identity sessions and backend dependencies."
+            if findings else "No abnormal API usage observed; continue read-only monitoring."
+        ),
+        execution_status=status,
+        audit_id=audit_id,
+        duration_ms=round(duration_ms, 3),
+    )
+    return payload, output
+
+
+def analyze_financial_transactions(
+    *,
+    tenant: str,
+    investigation_id: str,
+    transactions: list[FinancialTransactionObservation] | None = None,
+    compromised_principals: set[str] | None = None,
+    revoked_principals: set[str] | None = None,
+    audit_id: str = "audit-financial-txn",
+) -> tuple[dict[str, Any], AgentOutput]:
+    """Agent 16: Strictly read-only Financial Transaction Intelligence.
+
+    NEVER transfers funds, modifies balances, or autonomously blocks customer transactions.
+    Explicitly separates legitimate unusual customer activity (documented + MFA verified +
+    intact reconciliation) from suspicious transaction or integrity anomalies.
+    """
+    started = time.perf_counter()
+    txns = transactions or []
+    if any(t.tenant != tenant for t in txns):
+        raise PermissionError("ASI03: cross-tenant financial transaction rejected")
+
+    comp_principals = compromised_principals or set()
+    rev_principals = revoked_principals or set()
+    refs = tuple(sorted(f"txn:{t.account_hash}:{t.txn_id}" for t in txns))
+
+    findings: list[dict[str, Any]] = []
+    hypotheses: list[dict[str, Any]] = []
+    counterevidence: list[dict[str, Any]] = []
+    missing_info: list[str] = []
+    conf_lims: list[str] = []
+    legitimate_unusual_preserved: list[str] = []
+
+    if not txns:
+        duration_ms = (time.perf_counter() - started) * 1000.0
+        payload = {
+            "findings": [],
+            "transactions_evaluated": 0,
+            "legitimate_unusual_preserved": [],
+            "can_transfer_funds": False,
+            "can_modify_balances": False,
+            "can_block_transactions": False,
+            "effect_authorized": False,
+        }
+        out = AgentOutput(
+            agent_id="financial_transaction_intelligence",
+            investigation_id=investigation_id,
+            tenant=tenant,
+            input_evidence_refs=(),
+            observations=(),
+            hypotheses=(),
+            counterevidence=(),
+            confidence=0.0,
+            confidence_limitations=("no_financial_transaction_telemetry_in_window",),
+            missing_information=("financial_transaction_stream_absent",),
+            recommended_next_step="Supply anonymized transaction telemetry when investigating financial services.",
+            execution_status="abstained",
+            audit_id=audit_id,
+            duration_ms=round(duration_ms, 3),
+        )
+        return payload, out
+
+    by_account: dict[str, list[FinancialTransactionObservation]] = defaultdict(list)
+    seen_txn_ids: dict[str, str] = {}
+    integrity_failures: list[str] = []
+
+    for txn in txns:
+        by_account[txn.account_hash].append(txn)
+        expected_digest = compute_transaction_integrity_digest(txn.model_dump(mode="json"))
+        if expected_digest != txn.integrity_sha256:
+            integrity_failures.append(txn.txn_id)
+        if txn.txn_id in seen_txn_ids and seen_txn_ids[txn.txn_id] != txn.integrity_sha256:
+            integrity_failures.append(f"duplicate_conflict:{txn.txn_id}")
+        seen_txn_ids[txn.txn_id] = txn.integrity_sha256
+
+    for account, atxns in sorted(by_account.items()):
+        ordered = sorted(atxns, key=lambda t: (t.sequence_no, t.observed_at))
+        cites = sorted(f"txn:{t.account_hash}:{t.txn_id}" for t in ordered)
+        sigs: list[str] = []
+
+        # 1. Integrity & sequence consistency
+        acct_integrity_bad = [t for t in ordered if t.txn_id in integrity_failures or f"duplicate_conflict:{t.txn_id}" in integrity_failures]
+        seqs = [t.sequence_no for t in ordered]
+        has_seq_gap = len(seqs) >= 2 and any(b - a > 1 for a, b in zip(seqs, seqs[1:], strict=False))
+        if acct_integrity_bad or has_seq_gap:
+            sigs.append("transaction_integrity_anomaly")
+
+        # 2. Ledger reconciliation consistency
+        recon_bad = [t for t in ordered if abs(t.observed_ledger_delta - t.expected_ledger_delta) > 0.01]
+        if recon_bad:
+            sigs.append("reconciliation_anomaly")
+
+        # 3. Account/session consistency with Identity Intelligence
+        bad_session = [
+            t for t in ordered
+            if t.principal_hash in comp_principals or t.principal_hash in rev_principals
+        ]
+        if bad_session:
+            sigs.append("account_session_inconsistency")
+
+        # 4. Financial business rules (invalid amount, unverified high-value wire, rapid reversal chain)
+        invalid_amt = [t for t in ordered if t.amount <= 0.0]
+        unverified_wire = [t for t in ordered if t.channel == "wire" and t.amount >= 10000.0 and not t.mfa_verified]
+        reversals = [t for t in ordered if t.txn_type == "reversal"]
+        if invalid_amt or unverified_wire or len(reversals) >= 3:
+            sigs.append("financial_business_rule_violation")
+
+        # 5. Structuring / smurfing & velocity anomalies (with legitimate-activity discrimination!)
+        structuring = [t for t in ordered if 8000.0 <= t.amount < 10000.0 and t.documented_exception == "none"]
+        counterparties = {t.counterparty_hash for t in ordered}
+        documented_all = all(t.documented_exception != "none" and t.mfa_verified for t in ordered)
+
+        if len(structuring) >= 4:
+            sigs.append("transaction_structuring_indicator")
+        if (len(ordered) >= 6 and len(counterparties) >= 4) or (sum(t.amount for t in ordered) >= 50000.0 and not all(t.mfa_verified for t in ordered)):
+            if documented_all and not sigs:
+                legitimate_unusual_preserved.append(account)
+                counterevidence.append({
+                    "subject": account,
+                    "detail": f"documented_legitimate_activity_with_mfa({ordered[0].documented_exception})",
+                    "citations": cites[:5],
+                })
+            else:
+                sigs.append("abnormal_transaction_velocity")
+
+        if sigs:
+            findings.append({
+                "asset": "txn-service",
+                "account_hash": account,
+                "category": "suspicious_observation",
+                "signals": sigs,
+                "transaction_count": len(ordered),
+                "total_amount": round(sum(t.amount for t in ordered), 2),
+                "citations": cites[:25],
+                "can_block_transactions": False,
+                "effect_authorized": False,
+            })
+            hypotheses.append({
+                "hypothesis_id": f"hyp-fin-{account}",
+                "subject": account,
+                "asset": "txn-service",
+                "category": "suspicious_observation",
+                "signals": sigs,
+                "citations": cites[:25],
+            })
+        elif account not in legitimate_unusual_preserved:
+            counterevidence.append({
+                "subject": account,
+                "detail": "consistent_mfa_verified_reconciled_transactions",
+                "citations": cites[:3],
+            })
+
+    conf = min(0.93, round(0.55 + 0.12 * min(3, len(findings)), 3)) if findings else 0.80
+    duration_ms = (time.perf_counter() - started) * 1000.0
+    payload = {
+        "findings": findings,
+        "transactions_evaluated": len(txns),
+        "legitimate_unusual_preserved": legitimate_unusual_preserved,
+        "integrity_failures": integrity_failures,
+        "can_transfer_funds": False,
+        "can_modify_balances": False,
+        "can_block_transactions": False,
+        "effect_authorized": False,
+    }
+    out = AgentOutput(
+        agent_id="financial_transaction_intelligence",
+        investigation_id=investigation_id,
+        tenant=tenant,
+        input_evidence_refs=refs,
+        observations=tuple(findings),
+        hypotheses=tuple(hypotheses),
+        counterevidence=tuple(counterevidence),
+        confidence=conf,
+        confidence_limitations=tuple(conf_lims),
+        missing_information=tuple(missing_info),
+        recommended_next_step=(
+            "Escalate suspicious transaction anomalies for human fraud/operations review (no autonomous blocking)."
+            if findings else "Transactions consistent with reconciliation and MFA baselines."
+        ),
+        execution_status="completed",
+        audit_id=audit_id,
+        duration_ms=round(duration_ms, 3),
+    )
+    return payload, out

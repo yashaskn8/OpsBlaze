@@ -1,0 +1,803 @@
+{
+  "schema_version": "titan-omega-x-collaboration-matrix/v1",
+  "generated_at_utc": "2026-12-26T09:24:54.821062+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "evidence_graph": {
+    "tenant": "bank-sandbox-tenant",
+    "investigation_id": "inv-92b2125d8a994bbc",
+    "node_count": 18,
+    "edge_count": 22,
+    "revision_count": 0,
+    "reopened_count": 0,
+    "disagreement_count": 2,
+    "disagreements": [
+      {
+        "asset": "txn-service",
+        "disagreement_type": "security_vs_operational_classification",
+        "security_agents": [
+          "alert_triage",
+          "identity_intelligence",
+          "rca_investigation"
+        ],
+        "operational_agents": [
+          "alert_triage:operational_signal"
+        ],
+        "resolution": "preserved_explicitly_requires_additional_evidence_or_human_review"
+      },
+      {
+        "asset": "txn-service",
+        "disagreement_type": "suspicion_challenged_by_counterevidence",
+        "security_agents": [
+          "alert_triage",
+          "identity_intelligence",
+          "rca_investigation"
+        ],
+        "challenging_agents": [
+          "adversarial_verification"
+        ],
+        "counterevidence_details": [
+          null
+        ],
+        "resolution": "preserved_explicitly_abstention_or_corroboration_required"
+      }
+    ],
+    "nodes": [
+      {
+        "node_id": "event:idp-1:b14-id-0",
+        "kind": "evidence_ref",
+        "source_agent": "telemetry_integrity",
+        "asset": null,
+        "category": null,
+        "confidence": null,
+        "data": {},
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "event:idp-1:b14-id-1",
+        "kind": "evidence_ref",
+        "source_agent": "telemetry_integrity",
+        "asset": null,
+        "category": null,
+        "confidence": null,
+        "data": {},
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "event:idp-1:b14-id-2",
+        "kind": "evidence_ref",
+        "source_agent": "telemetry_integrity",
+        "asset": null,
+        "category": null,
+        "confidence": null,
+        "data": {},
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "event:idp-1:b14-id-3",
+        "kind": "evidence_ref",
+        "source_agent": "telemetry_integrity",
+        "asset": null,
+        "category": null,
+        "confidence": null,
+        "data": {},
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "event:idp-1:b14-id-4",
+        "kind": "evidence_ref",
+        "source_agent": "telemetry_integrity",
+        "asset": null,
+        "category": null,
+        "confidence": null,
+        "data": {},
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "event:idp-1:b14-priv-1",
+        "kind": "evidence_ref",
+        "source_agent": "telemetry_integrity",
+        "asset": null,
+        "category": null,
+        "confidence": null,
+        "data": {},
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "event:prom-1:b14-op-1",
+        "kind": "evidence_ref",
+        "source_agent": "telemetry_integrity",
+        "asset": null,
+        "category": null,
+        "confidence": null,
+        "data": {},
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "obs:telemetry_integrity:global:0",
+        "kind": "agent_finding",
+        "source_agent": "telemetry_integrity",
+        "asset": "global",
+        "category": "observed",
+        "confidence": 0.9,
+        "data": {
+          "freshness_status": "FRESH",
+          "all_fresh": true,
+          "freshness_unknown": false,
+          "missing_or_stale_sources": [],
+          "monitoring_impairment": false,
+          "quarantined_untrusted_inputs": 1,
+          "duplicate_events": [],
+          "clock_skew_events": [],
+          "revoked_source_events": [],
+          "unenrolled_source_events": [],
+          "out_of_order_sources": [],
+          "corrupted_event_count": 0,
+          "monitoring_continuity": "healthy",
+          "effect_authorized": false
+        },
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "obs:identity_intelligence:txn-service:0",
+        "kind": "agent_finding",
+        "source_agent": "identity_intelligence",
+        "asset": "txn-service",
+        "category": "suspicious_observation",
+        "confidence": 0.6,
+        "data": {
+          "asset": "txn-service",
+          "source": "idp-1",
+          "sources": [
+            "idp-1"
+          ],
+          "category": "suspicious_observation",
+          "signals": [
+            "privilege_change",
+            "authentication_anomaly",
+            "credential_compromise_pattern"
+          ],
+          "citations": [
+            "event:idp-1:b14-id-0",
+            "event:idp-1:b14-id-1",
+            "event:idp-1:b14-id-2",
+            "event:idp-1:b14-id-3",
+            "event:idp-1:b14-id-4",
+            "event:idp-1:b14-priv-1"
+          ]
+        },
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "hyp-id-usr-mixed-14",
+        "kind": "hypothesis",
+        "source_agent": "identity_intelligence",
+        "asset": "usr-mixed-14",
+        "category": "suspicious_observation",
+        "confidence": 0.6,
+        "data": {
+          "hypothesis_id": "hyp-id-usr-mixed-14",
+          "subject": "usr-mixed-14",
+          "category": "suspicious_observation",
+          "signals": [
+            "authentication_anomaly",
+            "privilege_change",
+            "credential_compromise_pattern"
+          ],
+          "citations": [
+            "event:idp-1:b14-id-0",
+            "event:idp-1:b14-id-1",
+            "event:idp-1:b14-id-2",
+            "event:idp-1:b14-id-3",
+            "event:idp-1:b14-id-4",
+            "event:idp-1:b14-priv-1"
+          ],
+          "corroboration_sources": [
+            "idp-1"
+          ]
+        },
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "obs:predictive_intelligence:global:0",
+        "kind": "agent_finding",
+        "source_agent": "predictive_intelligence",
+        "asset": "global",
+        "category": "observed",
+        "confidence": 0.25,
+        "data": {
+          "series_evaluated": 2,
+          "empirical_forecasts": 0,
+          "drift_series": []
+        },
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "obs:alert_triage:txn-service:0",
+        "kind": "agent_finding",
+        "source_agent": "alert_triage",
+        "asset": "txn-service",
+        "category": "suspicious_observation",
+        "confidence": 0.84,
+        "data": {
+          "asset": "txn-service",
+          "primary_category": "suspicious_observation",
+          "all_categories": [
+            "operational_failure",
+            "suspicious_observation"
+          ],
+          "conflict_preserved": true,
+          "business_criticality_tier": 1,
+          "priority_score": 7.1,
+          "signals": [
+            "authentication_anomaly",
+            "credential_compromise_pattern",
+            "privilege_change",
+            "resource_saturation"
+          ],
+          "citations": [
+            "event:idp-1:b14-id-0",
+            "event:idp-1:b14-id-1",
+            "event:idp-1:b14-id-2",
+            "event:idp-1:b14-id-3",
+            "event:idp-1:b14-id-4",
+            "event:idp-1:b14-priv-1",
+            "event:prom-1:b14-op-1"
+          ],
+          "escalation_recommended": true
+        },
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "obs:alert_triage:txn-service:0:op",
+        "kind": "agent_finding",
+        "source_agent": "alert_triage:operational_signal",
+        "asset": "txn-service",
+        "category": "operational_failure",
+        "confidence": 0.84,
+        "data": {
+          "asset": "txn-service",
+          "category": "operational_failure",
+          "conflict_preserved": true
+        },
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "obs:incident_correlation:global:0",
+        "kind": "agent_finding",
+        "source_agent": "incident_correlation",
+        "asset": "global",
+        "category": "observed",
+        "confidence": 0.82,
+        "data": {
+          "incident_id": "corr-001",
+          "assets": [
+            "txn-service"
+          ],
+          "sources": [
+            "idp-1",
+            "prom-1"
+          ],
+          "kinds": [
+            "identity",
+            "metric"
+          ],
+          "verified_edges": [],
+          "start": "2026-12-26T11:59:15+00:00",
+          "end": "2026-12-26T11:59:21+00:00",
+          "raw_alert_count": 7,
+          "deduplicated_signatures": [
+            {
+              "asset": "txn-service",
+              "source": "idp-1",
+              "action": "login",
+              "outcome": "failure",
+              "count": 5,
+              "event_ids": [
+                "b14-id-0",
+                "b14-id-1",
+                "b14-id-2",
+                "b14-id-3",
+                "b14-id-4"
+              ]
+            },
+            {
+              "asset": "txn-service",
+              "source": "idp-1",
+              "action": "privilege",
+              "outcome": "success",
+              "count": 1,
+              "event_ids": [
+                "b14-priv-1"
+              ]
+            },
+            {
+              "asset": "txn-service",
+              "source": "prom-1",
+              "action": "saturation",
+              "outcome": "failure",
+              "count": 1,
+              "event_ids": [
+                "b14-op-1"
+              ]
+            }
+          ],
+          "evidence_citations": [
+            [
+              "idp-1",
+              "b14-id-0"
+            ],
+            [
+              "idp-1",
+              "b14-id-1"
+            ],
+            [
+              "idp-1",
+              "b14-id-2"
+            ],
+            [
+              "idp-1",
+              "b14-id-3"
+            ],
+            [
+              "idp-1",
+              "b14-id-4"
+            ],
+            [
+              "idp-1",
+              "b14-priv-1"
+            ],
+            [
+              "prom-1",
+              "b14-op-1"
+            ]
+          ],
+          "timeline": [
+            {
+              "observed": "2026-12-26T11:59:15+00:00",
+              "asset": "txn-service",
+              "source": "idp-1",
+              "kind": "identity",
+              "action": "login",
+              "outcome": "failure",
+              "event_id": "b14-id-0"
+            },
+            {
+              "observed": "2026-12-26T11:59:15+00:00",
+              "asset": "txn-service",
+              "source": "prom-1",
+              "kind": "metric",
+              "action": "saturation",
+              "outcome": "failure",
+              "event_id": "b14-op-1"
+            },
+            {
+              "observed": "2026-12-26T11:59:16+00:00",
+              "asset": "txn-service",
+              "source": "idp-1",
+              "kind": "identity",
+              "action": "login",
+              "outcome": "failure",
+              "event_id": "b14-id-1"
+            },
+            {
+              "observed": "2026-12-26T11:59:17+00:00",
+              "asset": "txn-service",
+              "source": "idp-1",
+              "kind": "identity",
+              "action": "login",
+              "outcome": "failure",
+              "event_id": "b14-id-2"
+            },
+            {
+              "observed": "2026-12-26T11:59:18+00:00",
+              "asset": "txn-service",
+              "source": "idp-1",
+              "kind": "identity",
+              "action": "login",
+              "outcome": "failure",
+              "event_id": "b14-id-3"
+            },
+            {
+              "observed": "2026-12-26T11:59:19+00:00",
+              "asset": "txn-service",
+              "source": "idp-1",
+              "kind": "identity",
+              "action": "login",
+              "outcome": "failure",
+              "event_id": "b14-id-4"
+            },
+            {
+              "observed": "2026-12-26T11:59:21+00:00",
+              "asset": "txn-service",
+              "source": "idp-1",
+              "kind": "identity",
+              "action": "privilege",
+              "outcome": "success",
+              "event_id": "b14-priv-1"
+            }
+          ],
+          "confidence": 0.8,
+          "uncertainty": [],
+          "explanation": "Grouped 7 alert(s) into 3 unique signature(s) across assets ['txn-service'] from sources ['idp-1', 'prom-1'] spanning 6s.",
+          "deterministic_incident_id": "inc-45d71377f8ee",
+          "lifecycle_state": "under_investigation",
+          "corroborating_domains": [
+            "identity_intelligence"
+          ]
+        },
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "obs:rca_investigation:global:0",
+        "kind": "agent_finding",
+        "source_agent": "rca_investigation",
+        "asset": "global",
+        "category": "observed",
+        "confidence": 0.45,
+        "data": {
+          "service": "txn-service",
+          "observed": [
+            "metric"
+          ],
+          "onset": "2026-12-26T11:59:15+00:00",
+          "citations": [
+            [
+              "prom-1",
+              "b14-op-1"
+            ]
+          ],
+          "affected_callers": [],
+          "indirect_callers": [],
+          "downstream_explained_by": [],
+          "change_correlated": false,
+          "mixed_traces": false,
+          "hypothesis": "service_degradation",
+          "support": 1,
+          "quality_score": 1.0,
+          "supporting_observations": [
+            "metric:saturation"
+          ],
+          "contradicting_observations": [],
+          "modalities_available": [
+            "metric"
+          ],
+          "missing_evidence": [],
+          "dependency_consistency": "topology_consistent",
+          "temporal_consistency": "earliest_or_concurrent_onset",
+          "explanation_coverage": 1.0,
+          "confidence_limitations": [
+            "single_modality_low_corroboration"
+          ],
+          "alternative_causes": []
+        },
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": [
+          "prom-1",
+          "b14-op-1"
+        ],
+        "kind": "evidence_ref",
+        "source_agent": "rca_investigation",
+        "asset": null,
+        "category": null,
+        "confidence": null,
+        "data": {},
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "hyp-rca-txn-service",
+        "kind": "hypothesis",
+        "source_agent": "rca_investigation",
+        "asset": "txn-service",
+        "category": "suspicious_observation",
+        "confidence": 0.45,
+        "data": {
+          "hypothesis_id": "hyp-rca-txn-service",
+          "asset": "txn-service",
+          "hypothesis": "service_degradation",
+          "support": 1,
+          "citations": [
+            "event:prom-1:b14-op-1"
+          ]
+        },
+        "revision": 1,
+        "superseded_by": null
+      },
+      {
+        "node_id": "adv-challenge:0",
+        "kind": "counterevidence",
+        "source_agent": "adversarial_verification",
+        "asset": "txn-service",
+        "category": "adversarial_challenge",
+        "confidence": null,
+        "data": {
+          "target_agent": "alert_triage,identity_intelligence,rca_investigation",
+          "challenge_type": "security_vs_operational_classification",
+          "asset": "txn-service"
+        },
+        "revision": 1,
+        "superseded_by": null
+      }
+    ],
+    "edges": [
+      {
+        "source": "event:idp-1:b14-id-0",
+        "target": "obs:identity_intelligence:txn-service:0",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-1",
+        "target": "obs:identity_intelligence:txn-service:0",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-2",
+        "target": "obs:identity_intelligence:txn-service:0",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-3",
+        "target": "obs:identity_intelligence:txn-service:0",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-4",
+        "target": "obs:identity_intelligence:txn-service:0",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-priv-1",
+        "target": "obs:identity_intelligence:txn-service:0",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-0",
+        "target": "hyp-id-usr-mixed-14",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-1",
+        "target": "hyp-id-usr-mixed-14",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-2",
+        "target": "hyp-id-usr-mixed-14",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-3",
+        "target": "hyp-id-usr-mixed-14",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-4",
+        "target": "hyp-id-usr-mixed-14",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-priv-1",
+        "target": "hyp-id-usr-mixed-14",
+        "relation": "supports",
+        "agent": "identity_intelligence",
+        "note": ""
+      },
+      {
+        "source": "obs:alert_triage:txn-service:0:op",
+        "target": "obs:alert_triage:txn-service:0",
+        "relation": "contradicts",
+        "agent": "alert_triage",
+        "note": "mixed_operational_and_security_conflict"
+      },
+      {
+        "source": "event:idp-1:b14-id-0",
+        "target": "obs:alert_triage:txn-service:0",
+        "relation": "supports",
+        "agent": "alert_triage",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-1",
+        "target": "obs:alert_triage:txn-service:0",
+        "relation": "supports",
+        "agent": "alert_triage",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-2",
+        "target": "obs:alert_triage:txn-service:0",
+        "relation": "supports",
+        "agent": "alert_triage",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-3",
+        "target": "obs:alert_triage:txn-service:0",
+        "relation": "supports",
+        "agent": "alert_triage",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-id-4",
+        "target": "obs:alert_triage:txn-service:0",
+        "relation": "supports",
+        "agent": "alert_triage",
+        "note": ""
+      },
+      {
+        "source": "event:idp-1:b14-priv-1",
+        "target": "obs:alert_triage:txn-service:0",
+        "relation": "supports",
+        "agent": "alert_triage",
+        "note": ""
+      },
+      {
+        "source": "event:prom-1:b14-op-1",
+        "target": "obs:alert_triage:txn-service:0",
+        "relation": "supports",
+        "agent": "alert_triage",
+        "note": ""
+      },
+      {
+        "source": [
+          "prom-1",
+          "b14-op-1"
+        ],
+        "target": "obs:rca_investigation:global:0",
+        "relation": "supports",
+        "agent": "rca_investigation",
+        "note": ""
+      },
+      {
+        "source": "event:prom-1:b14-op-1",
+        "target": "hyp-rca-txn-service",
+        "relation": "supports",
+        "agent": "rca_investigation",
+        "note": ""
+      }
+    ]
+  },
+  "authenticated_handoffs": [
+    {
+      "handoff_id": "hoff-f211c4272eae23d3",
+      "sender_agent": "alert_triage",
+      "recipient_agent": "rca_investigation",
+      "tenant": "bank-sandbox-tenant",
+      "investigation_id": "inv-92b2125d8a994bbc",
+      "evidence_refs": [
+        "event:idp-1:b14-id-0",
+        "event:idp-1:b14-id-1",
+        "event:idp-1:b14-id-2",
+        "event:idp-1:b14-id-3",
+        "event:idp-1:b14-id-4",
+        "event:idp-1:b14-priv-1",
+        "event:prom-1:b14-op-1"
+      ],
+      "payload_sha256": "b635c77c64f6e1af7b610aa89b102c0b5e8b6e7552c3104aac93d8f4bbea7a4f",
+      "issued_at": "2026-12-26T09:24:56.185339+00:00",
+      "expires_at": "2026-12-26T09:26:56.185339+00:00",
+      "nonce": "550084d9a2761ea6da9a3273f74835dd",
+      "delegation_depth": 2,
+      "visited_agents": [
+        "telemetry_integrity",
+        "alert_triage"
+      ],
+      "policy_id": null,
+      "policy_version": null,
+      "auth_scheme": "hmac_sha256",
+      "signature_hex": "9c137735f952c48134f31a3d5152a557368dd9aaaa096a34578f2e0cc313074f"
+    },
+    {
+      "handoff_id": "hoff-fce9513770be46f7",
+      "sender_agent": "response_recommendation",
+      "recipient_agent": "independent_verification",
+      "tenant": "bank-sandbox-tenant",
+      "investigation_id": "inv-92b2125d8a994bbc",
+      "evidence_refs": [
+        "event:idp-1:b14-id-0",
+        "event:idp-1:b14-id-1",
+        "event:idp-1:b14-id-2",
+        "event:idp-1:b14-id-3",
+        "event:idp-1:b14-id-4",
+        "event:idp-1:b14-priv-1"
+      ],
+      "payload_sha256": "5a02705d93c0a868e70f9935d7eeab6ca754005b6a506b46df6da020af51cfcc",
+      "issued_at": "2026-12-26T09:24:56.185339+00:00",
+      "expires_at": "2026-12-26T09:26:56.185339+00:00",
+      "nonce": "4d9c82f8790646f1f10681878c8fab81",
+      "delegation_depth": 3,
+      "visited_agents": [
+        "telemetry_integrity",
+        "alert_triage",
+        "response_recommendation"
+      ],
+      "policy_id": null,
+      "policy_version": null,
+      "auth_scheme": "hmac_sha256",
+      "signature_hex": "154b6e85ed7ca6b564f16871f312dce5abab9b7d6855f16b633853516750f98b"
+    }
+  ],
+  "adversarial_verification": {
+    "challenged_assumptions_count": 1,
+    "challenges": [
+      {
+        "target_agent": "alert_triage,identity_intelligence,rca_investigation",
+        "challenge_type": "security_vs_operational_classification",
+        "asset": "txn-service"
+      }
+    ],
+    "alternative_hypotheses": [
+      {
+        "hypothesis_id": "alt-op-outage-txn-service",
+        "asset": "txn-service",
+        "alternative_explanation": "operational_outage_or_dependency_failure_masquerading_as_cyberattack",
+        "requires_corroboration": true
+      }
+    ],
+    "evidence_poisoning_flags": [
+      {
+        "type": "asi01_prompt_or_instruction_injection_detected",
+        "count": 1
+      }
+    ],
+    "recommendation_safety_concerns": [],
+    "auto_agreed": false,
+    "effect_authorized": false
+  },
+  "triage_preserved_conflicts": [
+    {
+      "asset": "txn-service",
+      "categories": [
+        "operational_failure",
+        "suspicious_observation"
+      ],
+      "signals": [
+        "authentication_anomaly",
+        "credential_compromise_pattern",
+        "privilege_change",
+        "resource_saturation"
+      ],
+      "suppression_blocked": true
+    }
+  ],
+  "artificial_consensus_used": false
+}

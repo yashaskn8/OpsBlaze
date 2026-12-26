@@ -90,6 +90,19 @@ def test_all_ten_defensive_connectors_normalize_pseudonymize_and_verify_roundtri
             "timestamp": ts_iso, "advisory_id": "CVE-2026-44123", "asset": "api-svc",
             "package_digest": "a" * 64, "severity": 9, "known_exploited": True,
         },
+        "api_gateway_audit": {
+            "timestamp": ts_iso, "request_id": "req-api-1", "service": "api-gateway",
+            "status_code": 403, "authz_decision": "policy_violation",
+            "principal": "bob@corp.example", "client_ip": "198.51.100.44", "latency_ms": 38.2,
+        },
+        "data_access_audit": {
+            "timestamp": ts_iso, "audit_id": "data-1", "datastore": "core-ledger-db",
+            "authorized": False, "principal": "analyst@corp.example", "bytes_transferred": 25000000,
+        },
+        "financial_txn_audit": {
+            "timestamp": ts_iso, "txn_id": "txn-audit-1", "service": "txn-service",
+            "status": "mismatch", "principal": "acct-synthetic-001",
+        },
     }
     assert set(samples) == set(CONNECTORS)
 

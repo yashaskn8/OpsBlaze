@@ -1,0 +1,40 @@
+{
+  "schema_version": "titan-omega-x-performance-report/v1",
+  "generated_at_utc": "2026-12-26T09:24:56.093288+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "scope": "SINGLE_HOST_LOCAL_MEASUREMENT_NOT_MULTI_HOST_PRODUCTION"
+  },
+  "concurrent_19_agent_investigations": {
+    "total_submitted": 40,
+    "completed_all_19_agents": 40,
+    "completion_rate": 1.0,
+    "tenants": 4,
+    "per_tenant_completed": {
+      "perf-tenant-0": 10,
+      "perf-tenant-1": 10,
+      "perf-tenant-2": 10,
+      "perf-tenant-3": 10
+    },
+    "fairness_min_over_max_ratio": 1.0,
+    "wall_seconds": 0.451,
+    "throughput_investigations_per_sec": 88.77,
+    "latency_ms": {
+      "p50": 43.908,
+      "p95": 66.993,
+      "p99": 74.16
+    }
+  },
+  "windowed_streaming_investigation": {
+    "events_processed": 1500,
+    "windows_processed": 3,
+    "elapsed_seconds": 0.103,
+    "throughput_events_per_sec": 14526.5,
+    "event_loss": 0,
+    "duplicate_effects": 0
+  },
+  "peak_python_traced_memory_mib": 2.933,
+  "extrapolated_to_multi_host": false
+}

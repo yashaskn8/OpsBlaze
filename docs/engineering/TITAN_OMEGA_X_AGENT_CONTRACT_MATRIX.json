@@ -1,0 +1,261 @@
+{
+  "schema_version": "titan-omega-x-agent-contract-matrix/v1",
+  "generated_at_utc": "2026-12-26T09:24:54.821062+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "total_runtime_responsibilities": 20,
+  "analytical_agents": [
+    {
+      "agent_number": 1,
+      "role_id": "threat_intelligence",
+      "name": "Threat Intelligence Agent",
+      "domain": "threat_intel",
+      "service_identity": "spiffe://opsblaze.local/agent/threat-intel",
+      "allowed_tools": [
+        "assess_threat_intelligence",
+        "correlate_exposures",
+        "validate_advisories"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 2,
+      "role_id": "telemetry_integrity",
+      "name": "Telemetry Integrity Agent",
+      "domain": "integrity",
+      "service_identity": "spiffe://opsblaze.local/agent/telemetry-integrity",
+      "allowed_tools": [
+        "check_source_freshness",
+        "scan_untrusted_content",
+        "validate_telemetry_integrity"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 3,
+      "role_id": "alert_triage",
+      "name": "Alert Triage Agent",
+      "domain": "triage",
+      "service_identity": "spiffe://opsblaze.local/agent/alert-triage",
+      "allowed_tools": [
+        "triage_alerts_independently",
+        "triage_reports"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 4,
+      "role_id": "network_intelligence",
+      "name": "Network Intelligence Agent",
+      "domain": "network",
+      "service_identity": "spiffe://opsblaze.local/agent/network-intel",
+      "allowed_tools": [
+        "analyze_network_domain",
+        "analyze_network_signals"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 5,
+      "role_id": "identity_intelligence",
+      "name": "Identity Intelligence Agent",
+      "domain": "identity",
+      "service_identity": "spiffe://opsblaze.local/agent/identity-intel",
+      "allowed_tools": [
+        "analyze_identity_domain",
+        "analyze_identity_signals"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 6,
+      "role_id": "endpoint_intelligence",
+      "name": "Endpoint Intelligence Agent",
+      "domain": "endpoint",
+      "service_identity": "spiffe://opsblaze.local/agent/endpoint-intel",
+      "allowed_tools": [
+        "analyze_endpoint_domain",
+        "analyze_endpoint_signals"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 7,
+      "role_id": "exposure_management",
+      "name": "Exposure Management Agent",
+      "domain": "exposure",
+      "service_identity": "spiffe://opsblaze.local/agent/exposure-mgmt",
+      "allowed_tools": [
+        "analyze_exposure_posture",
+        "correlate_exposures"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 8,
+      "role_id": "rca_investigation",
+      "name": "RCA Investigation Agent",
+      "domain": "rca",
+      "service_identity": "spiffe://opsblaze.local/agent/rca-investigator",
+      "allowed_tools": [
+        "extract_rca_hypotheses",
+        "investigate_root_cause"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 9,
+      "role_id": "incident_correlation",
+      "name": "Incident Correlation Agent",
+      "domain": "correlation",
+      "service_identity": "spiffe://opsblaze.local/agent/incident-correlator",
+      "allowed_tools": [
+        "correlate_cross_domain_incidents",
+        "extract_correlated_incidents"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 10,
+      "role_id": "predictive_intelligence",
+      "name": "Predictive Intelligence Agent",
+      "domain": "forecasting",
+      "service_identity": "spiffe://opsblaze.local/agent/predictive-intel",
+      "allowed_tools": [
+        "extract_forecasts",
+        "forecast_observable_escalation"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 11,
+      "role_id": "response_recommendation",
+      "name": "Response Recommendation Agent",
+      "domain": "recommendation",
+      "service_identity": "spiffe://opsblaze.local/agent/response-recommender",
+      "allowed_tools": [
+        "generate_bounded_recommendations",
+        "rank_impact_aware_recommendations"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 12,
+      "role_id": "independent_verification",
+      "name": "Independent Verification Agent",
+      "domain": "verification",
+      "service_identity": "spiffe://opsblaze.local/agent/independent-verifier",
+      "allowed_tools": [
+        "adjudicate_investigation_evidence",
+        "verify_conclusions_and_citations"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 13,
+      "role_id": "application_api_security",
+      "name": "Application and API Security Agent",
+      "domain": "application_api",
+      "service_identity": "spiffe://opsblaze.local/agent/app-api-security",
+      "allowed_tools": [
+        "analyze_application_api_security"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 14,
+      "role_id": "cloud_security",
+      "name": "Cloud Security Agent",
+      "domain": "cloud",
+      "service_identity": "spiffe://opsblaze.local/agent/cloud-security",
+      "allowed_tools": [
+        "analyze_cloud_security"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 15,
+      "role_id": "data_protection",
+      "name": "Data Protection Agent",
+      "domain": "data_protection",
+      "service_identity": "spiffe://opsblaze.local/agent/data-protection",
+      "allowed_tools": [
+        "analyze_data_protection"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 16,
+      "role_id": "financial_transaction_intelligence",
+      "name": "Financial Transaction Intelligence Agent",
+      "domain": "financial",
+      "service_identity": "spiffe://opsblaze.local/agent/financial-txn-intel",
+      "allowed_tools": [
+        "analyze_financial_transactions"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 17,
+      "role_id": "adversarial_verification",
+      "name": "Adversarial Verification Agent",
+      "domain": "adversarial_verification",
+      "service_identity": "spiffe://opsblaze.local/agent/adversarial-verifier",
+      "allowed_tools": [
+        "challenge_hypotheses_and_assumptions"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 18,
+      "role_id": "business_impact_intelligence",
+      "name": "Business Impact Intelligence Agent",
+      "domain": "business_impact",
+      "service_identity": "spiffe://opsblaze.local/agent/business-impact",
+      "allowed_tools": [
+        "assess_business_impact"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    },
+    {
+      "agent_number": 20,
+      "role_id": "recovery_outcome_verification",
+      "name": "Recovery and Outcome Verification Agent",
+      "domain": "recovery_verification",
+      "service_identity": "spiffe://opsblaze.local/agent/recovery-verifier",
+      "allowed_tools": [
+        "verify_recovery_and_outcomes"
+      ],
+      "can_mutate": false,
+      "requires_independent_approval": true
+    }
+  ],
+  "isolated_executor_component": {
+    "component_number": 19,
+    "component_id": "controlled_response_executor",
+    "is_analytical_agent": false,
+    "allowed_environments": [
+      "authorized_isolated_sandbox",
+      "simulator"
+    ],
+    "real_world_effect_authorized": false,
+    "requires_independent_signed_authorization": true
+  }
+}

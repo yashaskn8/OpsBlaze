@@ -1,0 +1,14 @@
+{
+  "schema_version": "titan-omega-x-regression-ledger/v1",
+  "generated_at_utc": "2026-12-26T09:24:54.821062+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "existing_omega_ix_suites_preserved": true,
+  "causal_fine_1s_regressions": 0,
+  "import_linter_contracts": "6/6 KEPT",
+  "codegraph_cycles": 0,
+  "bandit_medium_high": 0,
+  "ruff_correctness": 0,
+  "depcruise_violations": 0,
+  "frontend_contract_tests": "69/69 PASSED",
+  "packaged_accessibility_suite": "PASSED (all 12 workspaces x 9 viewports, 0 serious/critical axe violations)"
+}

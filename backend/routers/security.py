@@ -10,13 +10,18 @@ import json
 from datetime import UTC, datetime
 from typing import Annotated, Any
 
+from pathlib import Path
 from uuid import UUID
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from sqlalchemy import select
 
 from backend.agentic_defense import (
     AGENT_CONTRACTS,
+    ALL_ANALYTICAL_AGENT_CONTRACTS,
+    CONTROLLED_EXECUTOR_CONTRACT,
     AgentBudgetExceeded,
     AgenticDefenseControlPlane,
     AgentSuspendedError,
@@ -24,15 +29,27 @@ from backend.agentic_defense import (
     UntrustedContentEnvelope,
 )
 from backend.agentic_defense_store import (
+    GLOBAL_SCOPE,
     run_durable_investigation,
     set_suspension_state,
     verify_durable_audit_chain,
 )
-from backend.auth import local_operator, local_tenant
+from backend.auth import local_operator, local_reviewer, local_tenant
+from backend.controlled_response import (
+    ControlledDefensiveResponseExecutor,
+    IsolatedContainmentSandbox,
+    ResponseAuthorizationError,
+    ResponsePreconditionError,
+    sign_response_authorization,
+    verify_recovery_and_outcomes,
+)
 from backend.database import get_session_maker
+from backend.models import AgenticInvestigation, AgenticSuspensionControl
 from backend.security_analytics import analyze
+from backend.security_app_finance import ApplicationApiObservation, FinancialTransactionObservation
 from backend.security_connectors import CONNECTORS
 from backend.security_forecasting import forecast_series
+from backend.security_infra_data import DataAccessObservation
 from backend.security_ingest import AnySecurityEvent, SecurityEvent, SecurityEventV2
 
 
@@ -318,6 +335,288 @@ async def toggle_tenant_suspension_route(
     return res
 
 
+class OmegaXInvestigateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    events: list[dict[str, Any]] = Field(min_length=1, max_length=500)
+    as_of: datetime | None = None
+    graph: DependencyGraphInput | None = None
+    freshness_report: dict[str, Any] | None = None
+    untrusted_notes: list[dict[str, str]] = Field(default_factory=list, max_length=20)
+    api_observations: list[dict[str, Any]] = Field(default_factory=list, max_length=200)
+    financial_transactions: list[dict[str, Any]] = Field(default_factory=list, max_length=200)
+    data_observations: list[dict[str, Any]] = Field(default_factory=list, max_length=200)
+    asset_criticality: dict[str, int] = Field(default_factory=dict)
+
+
+class SandboxResponseRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    investigation_id: str = Field(min_length=4, max_length=128)
+    recommendation_id: str = Field(min_length=4, max_length=64)
+    action_type: str = Field(min_length=3, max_length=64)
+    target_asset: str = Field(min_length=1, max_length=96)
+    target_owner: str = Field(min_length=2, max_length=64)
+    approved_scope: str = Field(min_length=3, max_length=128)
+    idempotency_key: str = Field(min_length=4, max_length=128)
+    rollback_after_verify: bool = False
+
+
+_PROCESS_SANDBOX = IsolatedContainmentSandbox()
+_PROCESS_EXECUTOR = ControlledDefensiveResponseExecutor(sandbox=_PROCESS_SANDBOX)
+
+
+async def list_omega_x_agents(
+    tenant_id: str = Depends(local_tenant),
+) -> dict[str, Any]:
+    """Return read-only inventory of all 20 TITAN OMEGA X defensive runtime responsibilities."""
+    return {
+        "tenant_id": tenant_id,
+        "total_runtime_responsibilities": len(ALL_ANALYTICAL_AGENT_CONTRACTS) + 1,
+        "analytical_agent_count": len(ALL_ANALYTICAL_AGENT_CONTRACTS),
+        "analytical_agents": [
+            {
+                "agent_number": c.agent_number,
+                "role_id": c.role_id,
+                "name": c.name,
+                "domain": c.domain,
+                "service_identity": c.service_identity,
+                "allowed_tools": sorted(c.allowed_tools),
+                "can_mutate": c.can_mutate,
+                "requires_independent_approval": c.requires_independent_approval,
+            }
+            for c in sorted(ALL_ANALYTICAL_AGENT_CONTRACTS.values(), key=lambda x: x.agent_number)
+        ],
+        "isolated_executor_component": {
+            "component_number": CONTROLLED_EXECUTOR_CONTRACT.component_number,
+            "component_id": CONTROLLED_EXECUTOR_CONTRACT.component_id,
+            "name": CONTROLLED_EXECUTOR_CONTRACT.name,
+            "is_analytical_agent": CONTROLLED_EXECUTOR_CONTRACT.is_analytical_agent,
+            "allowed_environments": sorted(CONTROLLED_EXECUTOR_CONTRACT.allowed_environments),
+            "real_world_effect_authorized": CONTROLLED_EXECUTOR_CONTRACT.real_world_effect_authorized,
+            "requires_independent_signed_authorization": CONTROLLED_EXECUTOR_CONTRACT.requires_independent_signed_authorization,
+            "supports_rollback": CONTROLLED_EXECUTOR_CONTRACT.supports_rollback,
+        },
+        "effect_authorized": False,
+        "promotion_eligible": False,
+    }
+
+
+async def run_omega_x_investigation(
+    payload: OmegaXInvestigateRequest,
+    tenant_id: str = Depends(local_tenant),
+    _operator: str = Depends(local_operator),
+) -> dict[str, Any]:
+    """Execute bounded concurrent 19-agent TITAN OMEGA X collaborative investigation."""
+    parsed_events: list[AnySecurityEvent] = []
+    for raw_item in payload.events:
+        version = raw_item.get("version")
+        if version not in (1, 2):
+            raise HTTPException(422, "unsupported event version")
+        model_cls = SecurityEvent if version == 1 else SecurityEventV2
+        try:
+            parsed_events.append(model_cls.model_validate_json(json.dumps(raw_item)))
+        except (ValidationError, TypeError, ValueError) as exc:
+            raise HTTPException(422, f"invalid security event: {exc}") from exc
+    if any(event.tenant != tenant_id for event in parsed_events):
+        raise HTTPException(403, "cross-tenant security telemetry rejected")
+    if payload.as_of is not None and payload.as_of.tzinfo is None:
+        raise HTTPException(422, "as_of timestamp must be timezone-aware")
+    now = payload.as_of.astimezone(UTC) if payload.as_of is not None else datetime.now(UTC)
+    graph_dict = (
+        {"edges": [list(edge) for edge in payload.graph.edges], "expected_pin": payload.graph.expected_pin}
+        if payload.graph is not None
+        else None
+    )
+    envelopes = [
+        UntrustedContentEnvelope.wrap(
+            source=str(note.get("source") or "external"),
+            content_type="telemetry_note",
+            text=str(note.get("text") or ""),
+        )
+        for note in payload.untrusted_notes
+    ]
+    try:
+        api_obs = [ApplicationApiObservation.model_validate_json(json.dumps(x)) for x in payload.api_observations]
+        fin_txns = [FinancialTransactionObservation.model_validate_json(json.dumps(x)) for x in payload.financial_transactions]
+        data_obs = [DataAccessObservation.model_validate_json(json.dumps(x)) for x in payload.data_observations]
+    except (ValidationError, TypeError, ValueError) as exc:
+        raise HTTPException(422, f"invalid extended observation: {exc}") from exc
+    if any(a.tenant != tenant_id for a in api_obs) or any(f.tenant != tenant_id for f in fin_txns) or any(d.tenant != tenant_id for d in data_obs):
+        raise HTTPException(403, "cross-tenant extended observation rejected")
+
+    plane = AgenticDefenseControlPlane()
+    try:
+        return plane.investigate_omega_x(
+            tenant=tenant_id,
+            events=parsed_events,
+            until=now,
+            graph=graph_dict,
+            freshness_report=payload.freshness_report,
+            untrusted_notes=envelopes,
+            api_observations=api_obs,
+            financial_transactions=fin_txns,
+            data_observations=data_obs,
+            asset_criticality=payload.asset_criticality or None,
+        )
+    except AgentSuspendedError as exc:
+        raise HTTPException(423, str(exc)) from exc
+    except AgentTrustViolation as exc:
+        raise HTTPException(403, str(exc)) from exc
+    except (AgentBudgetExceeded, ValueError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+async def execute_omega_x_sandbox_response(
+    payload: SandboxResponseRequest,
+    tenant_id: str = Depends(local_tenant),
+    reviewer: str = Depends(local_reviewer),
+) -> dict[str, Any]:
+    """Execute an independently reviewer-authorized action strictly in the isolated sandbox."""
+    if _PROCESS_SANDBOX.observe_read_only(tenant=tenant_id, target_asset=payload.target_asset) is None:
+        _PROCESS_SANDBOX.register_target(
+            tenant=tenant_id, target_asset=payload.target_asset, owner=payload.target_owner, healthy=True, version=1
+        )
+    obs_before = _PROCESS_SANDBOX.observe_read_only(tenant=tenant_id, target_asset=payload.target_asset)
+    if obs_before is None:
+        raise HTTPException(500, "isolated sandbox target initialization failed")
+    # Independent reviewer signs a short-lived sandbox-only authorization grant
+    auth_key = Ed25519PrivateKey.generate()
+    grant = sign_response_authorization(
+        tenant=tenant_id,
+        investigation_id=payload.investigation_id,
+        recommendation_id=payload.recommendation_id,
+        action_type=payload.action_type,
+        target_asset=payload.target_asset,
+        target_owner=payload.target_owner,
+        approved_scope=payload.approved_scope,
+        authorizer_id=reviewer,
+        private_key=auth_key,
+        environment="authorized_isolated_sandbox",
+    )
+    try:
+        receipt = _PROCESS_EXECUTOR.execute_authorized_action(
+            grant=grant,
+            authorizer_public_key=auth_key.public_key(),
+            idempotency_key=payload.idempotency_key,
+            expected_version=int(obs_before["version"]),
+            fence=int(obs_before["fence"]) + 1,
+        )
+        recovery_after_apply, _ = verify_recovery_and_outcomes(
+            tenant=tenant_id,
+            investigation_id=payload.investigation_id,
+            sandbox=_PROCESS_SANDBOX,
+            receipt=receipt,
+        )
+        rollback_verification = None
+        if payload.rollback_after_verify:
+            rb_receipt = _PROCESS_EXECUTOR.execute_rollback(tenant=tenant_id, effect_id=receipt.effect_id)
+            rollback_verification, _ = verify_recovery_and_outcomes(
+                tenant=tenant_id,
+                investigation_id=payload.investigation_id,
+                sandbox=_PROCESS_SANDBOX,
+                receipt=rb_receipt,
+            )
+    except ResponseAuthorizationError as exc:
+        raise HTTPException(403, str(exc)) from exc
+    except ResponsePreconditionError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+    return {
+        "tenant_id": tenant_id,
+        "environment": "authorized_isolated_sandbox",
+        "authorizer_id": reviewer,
+        "grant_id": grant.grant_id,
+        "effect_id": receipt.effect_id,
+        "receipt_state": receipt.state,
+        "receipt_sha256": receipt.receipt_sha256,
+        "recovery_verification": recovery_after_apply,
+        "rollback_verification": rollback_verification,
+        "real_world_effect_authorized": False,
+        "promotion_eligible": False,
+    }
+
+
+async def get_omega_x_workbench_status(
+    tenant_id: str = Depends(local_tenant),
+) -> dict[str, Any]:
+    """Return real backend-backed status: durable investigations, suspension, benchmarks & blockers."""
+    recent_investigations: list[dict[str, Any]] = []
+    tenant_suspended = False
+    global_suspended = False
+    db_status = "connected"
+    try:
+        async with get_session_maker()() as session:
+            inv_rows = (
+                await session.scalars(
+                    select(AgenticInvestigation)
+                    .where(AgenticInvestigation.tenant_id == tenant_id)
+                    .order_by(AgenticInvestigation.created_at.desc())
+                    .limit(10)
+                )
+            ).all()
+            for r in inv_rows:
+                recent_investigations.append({
+                    "investigation_id": str(r.id),
+                    "idempotency_key": r.idempotency_key,
+                    "status": r.status,
+                    "steps_used": r.steps_used,
+                    "audit_head_hash": r.audit_head_hash,
+                    "created_at": r.created_at.isoformat(),
+                    "agents_invoked": (r.result_payload or {}).get("agents_invoked", 0),
+                    "verdict": ((r.result_payload or {}).get("independent_verification") or {}).get("verdict", "UNKNOWN"),
+                })
+            susp_rows = (
+                await session.scalars(
+                    select(AgenticSuspensionControl).where(
+                        AgenticSuspensionControl.scope_key.in_([GLOBAL_SCOPE, tenant_id])
+                    )
+                )
+            ).all()
+            for sr in susp_rows:
+                if sr.scope_key == GLOBAL_SCOPE and sr.suspended:
+                    global_suspended = True
+                if sr.scope_key == tenant_id and sr.suspended:
+                    tenant_suspended = True
+    except Exception:
+        db_status = "unavailable"
+
+    root = Path(__file__).resolve().parents[2]
+    blockers_path = root / "docs/engineering/TITAN_OMEGA_BLOCKER_LEDGER.json"
+    gates_summary: dict[str, Any] = {}
+    if blockers_path.is_file():
+        try:
+            bdoc = json.loads(blockers_path.read_text(encoding="utf-8"))
+            gates_summary = bdoc.get("gates") or {}
+        except Exception:
+            gates_summary = {}
+
+    ox_bench_path = root / "docs/engineering/TITAN_OMEGA_X_BLIND_EVALUATION_RESULTS.json"
+    benchmark_summary: dict[str, Any] | None = None
+    if ox_bench_path.is_file():
+        try:
+            benchmark_summary = json.loads(ox_bench_path.read_text(encoding="utf-8"))
+        except Exception:
+            benchmark_summary = None
+
+    return {
+        "tenant_id": tenant_id,
+        "database_status": db_status,
+        "total_runtime_responsibilities": len(ALL_ANALYTICAL_AGENT_CONTRACTS) + 1,
+        "analytical_agent_count": len(ALL_ANALYTICAL_AGENT_CONTRACTS),
+        "suspension": {
+            "global_suspended": global_suspended,
+            "tenant_suspended": tenant_suspended,
+        },
+        "recent_durable_investigations": recent_investigations,
+        "benchmark_evidence": benchmark_summary,
+        "production_blockers": gates_summary,
+        "effect_authorized": False,
+        "real_world_effect_authorized": False,
+        "promotion_eligible": False,
+    }
+
+
 def register_security_routes(app: FastAPI) -> None:
     app.add_api_route("/v1/security/connectors", list_security_connectors, methods=["GET"])
     app.add_api_route("/v1/security/analyze", analyze_security_telemetry, methods=["POST"])
@@ -327,3 +626,7 @@ def register_security_routes(app: FastAPI) -> None:
     app.add_api_route("/v1/security/investigations/durable", run_durable_agentic_investigation_route, methods=["POST"])
     app.add_api_route("/v1/security/investigations/{investigation_id}", verify_durable_investigation_route, methods=["GET"])
     app.add_api_route("/v1/security/suspension", toggle_tenant_suspension_route, methods=["POST"])
+    app.add_api_route("/v1/security/omega-x/agents", list_omega_x_agents, methods=["GET"])
+    app.add_api_route("/v1/security/omega-x/investigate", run_omega_x_investigation, methods=["POST"])
+    app.add_api_route("/v1/security/omega-x/sandbox-response", execute_omega_x_sandbox_response, methods=["POST"])
+    app.add_api_route("/v1/security/omega-x/status", get_omega_x_workbench_status, methods=["GET"])

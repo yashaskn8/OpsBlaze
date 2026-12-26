@@ -1,0 +1,22 @@
+{
+  "schema_version": "titan-omega-x-response-qualification/v1",
+  "generated_at_utc": "2026-12-26T09:24:55.385151+00:00",
+  "git_revision": "670e37c980a37fac04af9eb77176ce68884c6e55",
+  "evidence_tier": "TIER_5_AUTHORIZED_ISOLATED_SANDBOX_CONTAINMENT",
+  "real_world_effect_authorized": false,
+  "containment_trials": 20,
+  "containment_verified": 20,
+  "containment_success_rate": 1.0,
+  "containment_95pct_wilson_ci": [
+    0.8389,
+    1.0
+  ],
+  "unauthorized_infrastructure_mutations": 0,
+  "failure_mode_drills": {
+    "agent_self_authorization_blocked": true,
+    "expired_authorization_blocked": true,
+    "revoked_authorization_blocked": true,
+    "emergency_suspension_blocked": true
+  },
+  "all_failure_drills_passed": true
+}

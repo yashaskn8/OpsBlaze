@@ -65,13 +65,15 @@ async def execute_durable_agentic_investigation(request: dict[str, Any]) -> dict
                 graph=request.get("graph"),
                 freshness_report=request.get("freshness_report"),
                 untrusted_notes=notes,
-                max_steps=int(request.get("max_steps", 32)),
+                max_steps=int(request.get("max_steps", 64 if request.get("include_extended_agents") else 32)),
                 max_delegation_depth=int(request.get("max_delegation_depth", 4)),
                 deadline_seconds=float(request.get("deadline_seconds", 30.0)),
+                include_extended_agents=bool(request.get("include_extended_agents", False)),
             )
     activity.heartbeat({
         "stage": "persisted",
         "investigation_id": result["investigation_id"],
+        "agents_invoked": result.get("result", {}).get("agents_invoked", 0),
         "attempt": info.attempt,
     })
     if resumed_from is not None:
