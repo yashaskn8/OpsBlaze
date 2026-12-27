@@ -41,6 +41,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.incident_windows import IncidentWindowIndex  # noqa: E402
 from scripts.openrca_input_integrity import check_cached, checked_fetch, frozen_day  # noqa: E402
 
 from backend.evaluation.causal_rca_engine import CausalEngineConfig, rank_causal_case  # noqa: E402
@@ -130,7 +131,7 @@ def _extract_bank_date_cases(
     file_shas["log_service.csv"] = checked_fetch(fetch, f"{HF_BASE}/Bank/telemetry/{date_str}/log/log_service.csv", l_path, stream_computes_sha=fetch is _download_file)
     file_shas["trace_span.csv"] = checked_fetch(fetch, f"{HF_BASE}/Bank/telemetry/{date_str}/trace/trace_span.csv", t_path, stream_computes_sha=fetch is _download_file)
 
-    windows = [(c["inject_time"] - PRE_S, c["inject_time"], c["inject_time"] + POST_S) for c in cases]
+    windows = IncidentWindowIndex([(c["inject_time"] - PRE_S, c["inject_time"], c["inject_time"] + POST_S) for c in cases])
     m_bins: list[dict[str, dict[int, list[float]]]] = [defaultdict(lambda: defaultdict(list)) for _ in cases]
     cands_per_case: list[set[str]] = [set() for _ in cases]
 
@@ -146,7 +147,7 @@ def _extract_bank_date_cases(
             svc = str(row["cmdb_id"]).strip()
             kpi = str(row["kpi_name"]).strip()
             col = f"{svc}_{kpi}"
-            for ci, (w0, _inj, w1) in enumerate(windows):
+            for ci, (w0, _inj, w1) in windows.matches(ts):
                 if w0 <= ts <= w1:
                     b = int((ts - w0) // BIN_S)
                     m_bins[ci][col][b].append(val)
@@ -163,7 +164,7 @@ def _extract_bank_date_cases(
                 continue
             svc = str(row["cmdb_id"]).strip()
             msg = str(row.get("value") or "")
-            for ci, (w0, inj, w1) in enumerate(windows):
+            for ci, (w0, inj, w1) in windows.matches(ts):
                 if w0 <= ts < inj:
                     pre_logs[ci].append((ts, svc, msg))
                     cands_per_case[ci].add(svc)
@@ -191,7 +192,7 @@ def _extract_bank_date_cases(
             item = (tid, sid, pid, svc, "", ts, dur_us, None)
             if include_observed_traces and not row.get("duration"):
                 item = _UnmeasuredSpan(item)
-            for ci, (w0, inj, w1) in enumerate(windows):
+            for ci, (w0, inj, w1) in windows.matches(ts):
                 if w0 <= ts < inj:
                     pre_traces[ci].append(item)
                     cands_per_case[ci].add(svc)
@@ -264,7 +265,7 @@ def _extract_telecom_date_cases(
         if frozen_day("Telecom", date_str):
             raise
 
-    windows = [(c["inject_time"] - PRE_S, c["inject_time"], c["inject_time"] + POST_S) for c in cases]
+    windows = IncidentWindowIndex([(c["inject_time"] - PRE_S, c["inject_time"], c["inject_time"] + POST_S) for c in cases])
     m_bins: list[dict[str, dict[int, list[float]]]] = [defaultdict(lambda: defaultdict(list)) for _ in cases]
     cands_per_case: list[set[str]] = [set() for _ in cases]
 
@@ -286,7 +287,7 @@ def _extract_telecom_date_cases(
                 # Separate distinct sensor itemids so unrelated host devices do not collide in one bucket
                 kpi = f"{kpi_name}_{item_id}" if item_id else kpi_name
                 col = f"{svc}_{kpi}"
-                for ci, (w0, _inj, w1) in enumerate(windows):
+                for ci, (w0, _inj, w1) in windows.matches(ts):
                     if w0 <= ts <= w1:
                         b = int((ts - w0) // BIN_S)
                         m_bins[ci][col][b].append(val)
@@ -326,7 +327,7 @@ def _extract_telecom_date_cases(
                     if (ds_name and ds_name != svc and ds_name.lower() != "null")
                     else None
                 )
-                for ci, (w0, inj, w1) in enumerate(windows):
+                for ci, (w0, inj, w1) in windows.matches(ts):
                     if w0 <= ts < inj:
                         pre_traces[ci].append(item)
                         cands_per_case[ci].add(svc)

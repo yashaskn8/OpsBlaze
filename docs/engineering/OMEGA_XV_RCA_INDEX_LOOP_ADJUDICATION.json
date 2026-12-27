@@ -1,0 +1,47 @@
+{
+  "comparisons": [
+    {
+      "incidents": 21,
+      "matches_exact_per_case_pre_and_post": true,
+      "memberships": 463654,
+      "ratio_of_total_process_cpu_s": 5.382129491289606,
+      "reported_direct_cpu_s": [
+        13.193483339,
+        9.197311663
+      ],
+      "reported_index_cpu_s": [
+        1.064850718,
+        3.09536041
+      ],
+      "rows": 1226464,
+      "source_sha256": "7bc517bc31904212e02c28cfefa06d4c01096017913463bfdae72035c5ab98ca",
+      "system": "Bank",
+      "unique_timestamps": 1440
+    },
+    {
+      "incidents": 7,
+      "matches_exact_per_case_pre_and_post": true,
+      "memberships": 12159,
+      "ratio_of_total_process_cpu_s": 1.4921445925335148,
+      "reported_direct_cpu_s": [
+        0.028939041,
+        0.020183781
+      ],
+      "reported_index_cpu_s": [
+        0.017254313,
+        0.01566664
+      ],
+      "rows": 24363,
+      "source_sha256": "15d9fc93a29a5226ba75143d24ffcc9e54167809df2381d8359686b3de4c26e9",
+      "system": "Telecom",
+      "unique_timestamps": 2230
+    }
+  ],
+  "focused_junit_sha256": "385e71bb0a3a943b54cff462f70cda7d6584751c2fc6b553564de8bb7f00fc37",
+  "incident_catalogue_sha256": "b54a2a67a08c820e48f19f8a5179c2aaaa161f78d0cf1a557ffe04b385625edb",
+  "original_profile_bytes_sha256": "388833358f4d19612d9d0e71a8155a71a716dbd2d9f72a382979790164141c59",
+  "parent": "719f030fd204a0260ac1e8e132f7ce72cd48db94",
+  "scope": "Two measured direct/index runs per system, direct-index-index-direct order. Aggregated CPU ratio, not mean paired speed ratio, confidence bound or an end-to-end speedup. Independent count via cumulative timestamp histogram has no timing, same per-case memberships. No RCA rankings, candidate changes or accuracy qualification.",
+  "source_revision": "814100de8367105fd50ac43a75fc068cc88b2314",
+  "tree": "b44446f43e7cdfaf186e0e73626753b3f4086109"
+}
