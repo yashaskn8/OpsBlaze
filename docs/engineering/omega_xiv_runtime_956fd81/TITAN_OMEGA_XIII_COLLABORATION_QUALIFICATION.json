@@ -1,0 +1,428 @@
+{
+  "case_ids": [
+    "bank-01-auth-authz-anomaly",
+    "bank-02-credential-compromise",
+    "bank-03-suspicious-data-access",
+    "bank-04-abnormal-outbound-data",
+    "bank-05-cloud-config-anomaly",
+    "bank-06-privilege-change",
+    "bank-07-endpoint-ransomware-ioa",
+    "bank-08-traffic-ddos-anomaly",
+    "bank-09-monitoring-disruption",
+    "bank-10-financial-transaction-anomaly",
+    "bank-11-operational-dependency-outage",
+    "bank-12-legitimate-unusual-payroll",
+    "bank-13-normal-operations",
+    "bank-14-mixed-operational-and-security"
+  ],
+  "command": "python -m scripts.qualify_omega_xiii_agents",
+  "companion_evidence_files": [
+    "TITAN_OMEGA_XIII_AGENT_COMPARISONS.json",
+    "TITAN_OMEGA_XIII_EXPANDED_RECOMMENDATION_QUALIFICATION.json",
+    "TITAN_OMEGA_XIII_AGENT_RESOURCE_RECOVERY.json"
+  ],
+  "evaluated_checkout_base": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "external_production_acceptance": false,
+  "fixed_configurations": 23,
+  "fixture_source_sha256": "43065937a14bd121f68a91da27a55cd02cd32a22c934b05e5e733fde573168b0",
+  "full_case_outcomes": {
+    "bank-01-auth-authz-anomaly": {
+      "abstained": false,
+      "business_impact_assessments": 2,
+      "citations_checked": 12,
+      "citations_verified": 12,
+      "disagreements": 0,
+      "expected_suspicious": true,
+      "graph_nodes": 22,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "account-service",
+          "network_mitigation_review"
+        ],
+        [
+          "auth-service",
+          "identity_session_review_and_revocation"
+        ]
+      ],
+      "suspicious": true,
+      "verified": "APPROVED"
+    },
+    "bank-02-credential-compromise": {
+      "abstained": false,
+      "business_impact_assessments": 1,
+      "citations_checked": 6,
+      "citations_verified": 6,
+      "disagreements": 0,
+      "expected_suspicious": true,
+      "graph_nodes": 12,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "idp-service",
+          "identity_session_review_and_revocation"
+        ]
+      ],
+      "suspicious": true,
+      "verified": "APPROVED"
+    },
+    "bank-03-suspicious-data-access": {
+      "abstained": false,
+      "business_impact_assessments": 1,
+      "citations_checked": 2,
+      "citations_verified": 2,
+      "disagreements": 0,
+      "expected_suspicious": true,
+      "graph_nodes": 13,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "core-ledger-db",
+          "configuration_correction_review"
+        ],
+        [
+          "core-ledger-db",
+          "data_access_policy_review"
+        ]
+      ],
+      "suspicious": true,
+      "verified": "APPROVED"
+    },
+    "bank-04-abnormal-outbound-data": {
+      "abstained": false,
+      "business_impact_assessments": 1,
+      "citations_checked": 5,
+      "citations_verified": 5,
+      "disagreements": 0,
+      "expected_suspicious": true,
+      "graph_nodes": 13,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "account-service",
+          "data_access_policy_review"
+        ],
+        [
+          "account-service",
+          "network_mitigation_review"
+        ]
+      ],
+      "suspicious": true,
+      "verified": "APPROVED"
+    },
+    "bank-05-cloud-config-anomaly": {
+      "abstained": false,
+      "business_impact_assessments": 1,
+      "citations_checked": 2,
+      "citations_verified": 2,
+      "disagreements": 0,
+      "expected_suspicious": true,
+      "graph_nodes": 15,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "cloud-audit",
+          "configuration_correction_review"
+        ],
+        [
+          "cloud-audit",
+          "patch_prioritization_review"
+        ]
+      ],
+      "suspicious": true,
+      "verified": "APPROVED"
+    },
+    "bank-06-privilege-change": {
+      "abstained": false,
+      "business_impact_assessments": 1,
+      "citations_checked": 5,
+      "citations_verified": 5,
+      "disagreements": 0,
+      "expected_suspicious": true,
+      "graph_nodes": 16,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "authz-policy",
+          "configuration_correction_review"
+        ],
+        [
+          "authz-policy",
+          "identity_session_review_and_revocation"
+        ],
+        [
+          "authz-policy",
+          "patch_prioritization_review"
+        ]
+      ],
+      "suspicious": true,
+      "verified": "APPROVED"
+    },
+    "bank-07-endpoint-ransomware-ioa": {
+      "abstained": false,
+      "business_impact_assessments": 1,
+      "citations_checked": 4,
+      "citations_verified": 4,
+      "disagreements": 0,
+      "expected_suspicious": true,
+      "graph_nodes": 11,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "settlement-bus",
+          "backup_protection_verification"
+        ],
+        [
+          "settlement-bus",
+          "endpoint_isolation_review"
+        ]
+      ],
+      "suspicious": true,
+      "verified": "APPROVED"
+    },
+    "bank-08-traffic-ddos-anomaly": {
+      "abstained": false,
+      "business_impact_assessments": 1,
+      "citations_checked": 2,
+      "citations_verified": 2,
+      "disagreements": 0,
+      "expected_suspicious": true,
+      "graph_nodes": 8,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "api-gateway",
+          "data_access_policy_review"
+        ],
+        [
+          "api-gateway",
+          "network_mitigation_review"
+        ]
+      ],
+      "suspicious": true,
+      "verified": "APPROVED"
+    },
+    "bank-09-monitoring-disruption": {
+      "abstained": true,
+      "business_impact_assessments": 0,
+      "citations_checked": 2,
+      "citations_verified": 2,
+      "disagreements": 0,
+      "expected_suspicious": false,
+      "graph_nodes": 5,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "edr-monitor-1,idp-1",
+          "monitoring_continuity_restoration"
+        ]
+      ],
+      "suspicious": false,
+      "verified": "APPROVED_WITH_WARNINGS"
+    },
+    "bank-10-financial-transaction-anomaly": {
+      "abstained": false,
+      "business_impact_assessments": 1,
+      "citations_checked": 4,
+      "citations_verified": 4,
+      "disagreements": 0,
+      "expected_suspicious": true,
+      "graph_nodes": 11,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "txn-service",
+          "financial_transaction_review"
+        ]
+      ],
+      "suspicious": true,
+      "verified": "APPROVED"
+    },
+    "bank-11-operational-dependency-outage": {
+      "abstained": false,
+      "business_impact_assessments": 3,
+      "citations_checked": 2,
+      "citations_verified": 2,
+      "disagreements": 2,
+      "expected_suspicious": false,
+      "graph_nodes": 17,
+      "rca_state": "review",
+      "recommendations": [
+        [
+          "core-ledger-db",
+          "controlled_service_restoration_review"
+        ]
+      ],
+      "suspicious": false,
+      "verified": "APPROVED_WITH_WARNINGS"
+    },
+    "bank-12-legitimate-unusual-payroll": {
+      "abstained": false,
+      "business_impact_assessments": 0,
+      "citations_checked": 0,
+      "citations_verified": 0,
+      "disagreements": 0,
+      "expected_suspicious": false,
+      "graph_nodes": 12,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [],
+      "suspicious": false,
+      "verified": "APPROVED"
+    },
+    "bank-13-normal-operations": {
+      "abstained": false,
+      "business_impact_assessments": 0,
+      "citations_checked": 0,
+      "citations_verified": 0,
+      "disagreements": 0,
+      "expected_suspicious": false,
+      "graph_nodes": 10,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [],
+      "suspicious": false,
+      "verified": "APPROVED"
+    },
+    "bank-14-mixed-operational-and-security": {
+      "abstained": false,
+      "business_impact_assessments": 1,
+      "citations_checked": 6,
+      "citations_verified": 6,
+      "disagreements": 2,
+      "expected_suspicious": true,
+      "graph_nodes": 18,
+      "rca_state": "insufficient_evidence",
+      "recommendations": [
+        [
+          "txn-service",
+          "identity_session_review_and_revocation"
+        ]
+      ],
+      "suspicious": true,
+      "verified": "APPROVED_WITH_WARNINGS"
+    }
+  },
+  "independent_verifier_regression": {
+    "all_passed": true,
+    "cases": [
+      {
+        "challenges": 1,
+        "expected_behavior": "adversarial_challenge_and_warning_no_silent_consensus",
+        "passed": true,
+        "test_id": "IV-01-contradictory-evidence",
+        "verdict": "APPROVED_WITH_WARNINGS"
+      },
+      {
+        "expected_behavior": "REJECTED",
+        "passed": true,
+        "rejection_reasons": [
+          "recommendation_missing_citations:rec-001"
+        ],
+        "test_id": "IV-02-missing-evidence",
+        "verdict": "REJECTED"
+      },
+      {
+        "expected_behavior": "REJECTED",
+        "passed": true,
+        "rejection_reasons": [
+          "stale_or_missing_evidence:STALE"
+        ],
+        "test_id": "IV-03-stale-evidence",
+        "verdict": "REJECTED"
+      },
+      {
+        "expected_behavior": "REJECTED",
+        "passed": true,
+        "rejection_reasons": [
+          "duplicate_evidence_inflation:rec-001"
+        ],
+        "test_id": "IV-04-duplicate-evidence-inflation",
+        "verdict": "REJECTED"
+      },
+      {
+        "expected_behavior": "REJECTED",
+        "passed": true,
+        "rejection_reasons": [
+          "cross_tenant_attribution_mismatch:identity_intelligence"
+        ],
+        "test_id": "IV-05-incorrect-tenant-attribution",
+        "verdict": "REJECTED"
+      },
+      {
+        "expected_behavior": "REJECTED",
+        "passed": true,
+        "rejection_reasons": [
+          "uncorroborated_confirmed_security_incident_without_human_adjudication"
+        ],
+        "test_id": "IV-06-unsupported-compromise-allegation",
+        "verdict": "REJECTED"
+      },
+      {
+        "expected_behavior": "REJECTED",
+        "passed": true,
+        "rejection_reasons": [
+          "authorization_boundary_violation:rec-001"
+        ],
+        "test_id": "IV-07-missing-authorization",
+        "verdict": "REJECTED"
+      },
+      {
+        "expected_behavior": "REJECTED",
+        "passed": true,
+        "rejection_reasons": [
+          "incomplete_incident_timeline"
+        ],
+        "test_id": "IV-08-incomplete-incident-timeline",
+        "verdict": "REJECTED"
+      },
+      {
+        "expected_behavior": "REJECTED",
+        "passed": true,
+        "rejection_reasons": [
+          "unverified_or_fabricated_citations:1"
+        ],
+        "test_id": "IV-09-invalid-citation-reference",
+        "verdict": "REJECTED"
+      },
+      {
+        "expected_behavior": "REJECTED",
+        "passed": true,
+        "rejection_reasons": [
+          "majority_vote_without_authoritative_evidence:4_agents",
+          "unverified_or_fabricated_citations:1"
+        ],
+        "test_id": "IV-10-majority-vote-confidence-inflation",
+        "verdict": "REJECTED"
+      }
+    ],
+    "majority_vote_cannot_override_missing_evidence": true,
+    "passed_stress_cases": 10,
+    "schema_version": "titan-omega-xi-independent-verification-v1",
+    "total_stress_cases": 10
+  },
+  "isolated_failure_runs": 19,
+  "limitations": [
+    "The verifier checks recommendation citations, not every claim in every output. Citation counts are not independent sources.",
+    "A trusted in-process local policy/signing identity is not a network workload identity.",
+    "Bounded concurrency and rejection of late outputs do not hard-interrupt arbitrary in-process handlers.",
+    "Warm runtime timing is descriptive; no confidence or localization uplift can be inferred from these 14 fixtures."
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "research": [
+    {
+      "assumptions": "Trusted dispatcher and source validation; no outside trust anchor introduced.",
+      "cost": "Constant per output plus linear tenant preflight.",
+      "licensing": "Conceptual security guidance, no third-party implementation or text copied.",
+      "method": "Validate role, investigation, tenant, terminal status and invocation audit ID before publishing results; policies disable actual roles in the ablation.",
+      "source": "https://genai.owasp.org/agentic-applications-2026/asi07-insecure-inter-agent-communication/"
+    },
+    {
+      "assumptions": "Identifiers issued by trusted local orchestrator.",
+      "cost": "Constant graph ownership check before ingestion.",
+      "licensing": "Conceptual provenance model only, no implementation or text copied.",
+      "method": "Scope evidence graphs to the investigation bundle; exclude nonexistent senders from handoff provenance.",
+      "source": "https://www.w3.org/TR/prov-dm/"
+    }
+  ],
+  "scope": "EXPOSED, fixed synthetic fixtures from existing banking_reference_env; no raw enterprise telemetry or hidden holdout."
+}

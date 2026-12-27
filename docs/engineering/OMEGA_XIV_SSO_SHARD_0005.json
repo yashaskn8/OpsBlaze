@@ -1,0 +1,180 @@
+{
+  "boundary_buckets_secondary": {
+    "441816": {
+      "decisions": {
+        "capped_warm": {
+          "false_per_1000_negatives": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "reviews": 0,
+          "tn": 385,
+          "tp": 0
+        },
+        "capped_warm_cold": {
+          "false_per_1000_negatives": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "reviews": 0,
+          "tn": 385,
+          "tp": 0
+        },
+        "raw_incumbent": {
+          "false_per_1000_negatives": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "reviews": 0,
+          "tn": 385,
+          "tp": 0
+        }
+      },
+      "n": 385,
+      "positive": 0
+    },
+    "442386": {
+      "decisions": {
+        "capped_warm": {
+          "false_per_1000_negatives": 0.3658982802780827,
+          "fn": 0,
+          "fp": 1,
+          "reviews": 1,
+          "tn": 2732,
+          "tp": 0
+        },
+        "capped_warm_cold": {
+          "false_per_1000_negatives": 0.7317965605561654,
+          "fn": 0,
+          "fp": 2,
+          "reviews": 2,
+          "tn": 2731,
+          "tp": 0
+        },
+        "raw_incumbent": {
+          "false_per_1000_negatives": 0.3658982802780827,
+          "fn": 0,
+          "fp": 1,
+          "reviews": 1,
+          "tn": 2732,
+          "tp": 0
+        }
+      },
+      "n": 2733,
+      "positive": 0
+    }
+  },
+  "endpoint_note": "First and last observed hour may be incomplete. Ranking is delayed until each observed hour closes (or archive EOF); no real-time or watermark claim.",
+  "hours": 571,
+  "interior_only_secondary": {
+    "decisions": {
+      "capped_warm": {
+        "false_per_1000_negatives": 0.5847459634008534,
+        "fn": 13,
+        "fp": 963,
+        "reviews": 963,
+        "tn": 1645906,
+        "tp": 0
+      },
+      "capped_warm_cold": {
+        "false_per_1000_negatives": 0.7262265547532925,
+        "fn": 12,
+        "fp": 1196,
+        "reviews": 1197,
+        "tn": 1645673,
+        "tp": 1
+      },
+      "raw_incumbent": {
+        "false_per_1000_negatives": 0.33700312532447935,
+        "fn": 13,
+        "fp": 555,
+        "reviews": 555,
+        "tn": 1646314,
+        "tp": 0
+      }
+    },
+    "n": 1646882,
+    "positive": 13
+  },
+  "notes": "Public privacy-synthesized archive, same provider. Hour batching, no real-time or compromise assertion; Wilson interval is descriptive and assumes independent rows.",
+  "paired_positive_bitmask_counts": {
+    "0": 12,
+    "4": 1
+  },
+  "prediction_sha256": "72ed5d4a9f5249c849a004dce9de82849ca7d79c708e028c7bc73ecd86bb54f8",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source_sha256": "7248c91f0c42c32e7557f52529a003a475c73bfe86e83cfb83991eedfc21510d",
+  "stats": {
+    "capped_warm": {
+      "descriptive_fpr_wilson_95": [
+        0.0005485209530079178,
+        0.0006222985511250131
+      ],
+      "descriptive_precision_wilson_95": [
+        0,
+        0.003969099262781021
+      ],
+      "descriptive_recall_wilson_95": [
+        0,
+        0.22809537235419838
+      ],
+      "false_per_1000_negatives": 0.5842470274008219,
+      "fn": 13,
+      "fp": 964,
+      "hours_above_one_per_1000_floor": 0,
+      "precision": 0.0,
+      "recall": 0.0,
+      "review_count": 964,
+      "reviews_per_1000_all": 0.5842424242424242,
+      "tn": 1649023,
+      "tp": 0
+    },
+    "capped_warm_cold": {
+      "descriptive_fpr_wilson_95": [
+        0.0006861126719290793,
+        0.000768344770209752
+      ],
+      "descriptive_precision_wilson_95": [
+        0.00014724165895040834,
+        0.004709141348018179
+      ],
+      "descriptive_recall_wilson_95": [
+        0.013710421242556586,
+        0.3331395092109959
+      ],
+      "false_per_1000_negatives": 0.7260663265831792,
+      "fn": 12,
+      "fp": 1198,
+      "hours_above_one_per_1000_floor": 0,
+      "precision": 0.0008340283569641367,
+      "recall": 0.07692307692307693,
+      "review_count": 1199,
+      "reviews_per_1000_all": 0.7266666666666667,
+      "tn": 1648789,
+      "tp": 1
+    },
+    "raw_incumbent": {
+      "descriptive_fpr_wilson_95": [
+        0.00031010677874477406,
+        0.0003661645257881259
+      ],
+      "descriptive_precision_wilson_95": [
+        0,
+        0.006861690502139942
+      ],
+      "descriptive_recall_wilson_95": [
+        0,
+        0.22809537235419838
+      ],
+      "false_per_1000_negatives": 0.33697235190337865,
+      "fn": 13,
+      "fp": 556,
+      "hours_above_one_per_1000_floor": 29,
+      "precision": 0.0,
+      "recall": 0.0,
+      "review_count": 556,
+      "reviews_per_1000_all": 0.336969696969697,
+      "tn": 1649431,
+      "tp": 0
+    }
+  },
+  "total": 1650000
+}

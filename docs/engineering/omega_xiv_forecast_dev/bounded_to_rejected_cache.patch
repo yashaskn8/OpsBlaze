@@ -1,0 +1,56 @@
+--- a/backend/security_forecasting.py
++++ b/backend/security_forecasting.py
+@@ -10,0 +11 @@
++from bisect import bisect_left, insort
+@@ -194,0 +196,5 @@
++def _median_ordered(values: list[float]) -> float:
++    mid = len(values) // 2
++    return values[mid] if len(values) % 2 else 0.5 * (values[mid-1] + values[mid])
++
++
+@@ -197 +203 @@
+-    # All lists are bounded by the rolling backtest (at most 48 origins).
++    # All lists are bounded by a rolling backtest of at most 48 origins.
+@@ -198,0 +205,4 @@
++    absolute: list[float] = field(default_factory=list)
++    ordered: list[float] = field(default_factory=list)
++    older: list[float] = field(default_factory=list)
++    newer: list[float] = field(default_factory=list)
+@@ -202,0 +213,10 @@
++        value = abs(error)
++        self.absolute.append(value)
++        insort(self.ordered, value)
++        insort(self.newer, value)
++        # When there is an even number of samples, the split-half boundary
++        # moves one oldest member of the second half into the first.
++        if len(self.absolute) % 2 == 0:
++            moved = self.absolute[len(self.absolute) // 2 - 1]
++            self.newer.pop(bisect_left(self.newer, moved))
++            insort(self.older, moved)
+@@ -205,0 +226,13 @@
++    def drift(self) -> bool:
++        if len(self.absolute) < 16:
++            return False
++        old_med = _median_ordered(self.older)
++        shift = _median_ordered(self.newer) - old_med
++        # The MAD threshold can only raise the decision boundary. The cheap
++        # necessary condition avoids a fresh MAD sort on most stationary origins.
++        floor = 0.5 * max(old_med, 1.0)
++        if shift <= floor:
++            return False
++        mad = max(1.4826 * _median_ordered(sorted(abs(x-old_med) for x in self.older)), 1e-6)
++        return shift > max(3.0 * mad, floor)
++
+@@ -207 +240 @@
+-        errors = [abs(r) for r in self.residuals]
++        errors = self.absolute
+@@ -211 +244,2 @@
+-        radius = _conformal_quantile(errors, level)
++        idx = min(len(errors) - 1, max(0, math.ceil(level * (len(errors) + 1)) - 1))
++        radius = self.ordered[idx]
+@@ -218 +252 @@
+-        return radius * (1.25 if _detect_concept_drift(self.residuals) else 1.0)
++        return radius * (1.25 if self.drift() else 1.0)
+@@ -284 +318 @@
+-        "drift": _detect_concept_drift(state.residuals),
++        "drift": state.drift(),

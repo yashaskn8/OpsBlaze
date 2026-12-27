@@ -1,0 +1,91 @@
+{
+  "auxiliary_sha256": "244195ce4130cc93408fe26fd50ae602183c1b1a68ade4cd0a2ff4a85ce1cf87",
+  "decision_sha256": "72ed5d4a9f5249c849a004dce9de82849ca7d79c708e028c7bc73ecd86bb54f8",
+  "promotion_eligible": false,
+  "public_source_sha256": "7248c91f0c42c32e7557f52529a003a475c73bfe86e83cfb83991eedfc21510d",
+  "real_world_effect_authorized": false,
+  "scope": "Same privacy-synthesized provider. Auxiliary 1 = successful event with >=2 previously retained successful observations; 0 includes unsuccessful, sparse and evicted histories, not necessarily a new person. No production inference or threshold selection.",
+  "strata": {
+    "0": {
+      "methods": {
+        "capped_warm": {
+          "false_per_1000_negatives": 0.0,
+          "fn": 13,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "recall_wilson_95": [
+            0,
+            0.22809537235419838
+          ],
+          "tn": 1512704,
+          "tp": 0
+        },
+        "capped_warm_cold": {
+          "false_per_1000_negatives": 0.6438800981553562,
+          "fn": 12,
+          "fp": 974,
+          "precision": 0.0010256410256410256,
+          "recall": 0.07692307692307693,
+          "recall_wilson_95": [
+            0.013710421242556586,
+            0.3331395092109959
+          ],
+          "tn": 1511730,
+          "tp": 1
+        },
+        "raw_incumbent": {
+          "false_per_1000_negatives": 0.0,
+          "fn": 13,
+          "fp": 0,
+          "precision": null,
+          "recall": 0.0,
+          "recall_wilson_95": [
+            0,
+            0.22809537235419838
+          ],
+          "tn": 1512704,
+          "tp": 0
+        }
+      },
+      "positives": 13,
+      "rows": 1512717
+    },
+    "1": {
+      "methods": {
+        "capped_warm": {
+          "false_per_1000_negatives": 7.021991069542478,
+          "fn": 0,
+          "fp": 964,
+          "precision": 0.0,
+          "recall": null,
+          "recall_wilson_95": null,
+          "tn": 136319,
+          "tp": 0
+        },
+        "capped_warm_cold": {
+          "false_per_1000_negatives": 1.631665974665472,
+          "fn": 0,
+          "fp": 224,
+          "precision": 0.0,
+          "recall": null,
+          "recall_wilson_95": null,
+          "tn": 137059,
+          "tp": 0
+        },
+        "raw_incumbent": {
+          "false_per_1000_negatives": 4.05002804425894,
+          "fn": 0,
+          "fp": 556,
+          "precision": 0.0,
+          "recall": null,
+          "recall_wilson_95": null,
+          "tn": 136727,
+          "tp": 0
+        }
+      },
+      "positives": 0,
+      "rows": 137283
+    }
+  }
+}

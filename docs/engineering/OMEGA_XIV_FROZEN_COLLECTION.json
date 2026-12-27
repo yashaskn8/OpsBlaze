@@ -1,0 +1,22 @@
+{
+  "categories": {
+    "core": {
+      "nodes": 2528,
+      "sha256": "93dbd454500441477f53ca392087397b1c55f09c4806d31027d31a82dd03e804"
+    },
+    "postgres": {
+      "nodes": 60,
+      "sha256": "8bb59354693dc62b0a4f7cc4a16dadd831b8da2dc1913acc4255a2892b40e100"
+    },
+    "standalone_temporal": {
+      "nodes": 17,
+      "sha256": "1fccfe508a303e1bb3bb9fbcc56044de6d9e13fa32bf83234416b728bb891e5e"
+    }
+  },
+  "published_commit": "65b81e3f7af367855e64201b6735d490c800125b",
+  "same_tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a",
+  "sorted_union_sha256": "ce4d3a2524b8972fab946ba967e1f34bc26b45fe089de72fd84ba8aa849a0a7b",
+  "source_commit": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "stage": "Population-only receipt before completing tests. No pass implication. Additional explicitly named CI files and focused reruns are not in this denominator.",
+  "total_unique": 2605
+}

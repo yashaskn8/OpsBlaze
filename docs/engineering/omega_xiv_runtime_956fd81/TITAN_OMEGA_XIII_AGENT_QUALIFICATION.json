@@ -1,0 +1,786 @@
+{
+  "case_ids": [
+    "bank-01-auth-authz-anomaly",
+    "bank-02-credential-compromise",
+    "bank-03-suspicious-data-access",
+    "bank-04-abnormal-outbound-data",
+    "bank-05-cloud-config-anomaly",
+    "bank-06-privilege-change",
+    "bank-07-endpoint-ransomware-ioa",
+    "bank-08-traffic-ddos-anomaly",
+    "bank-09-monitoring-disruption",
+    "bank-10-financial-transaction-anomaly",
+    "bank-11-operational-dependency-outage",
+    "bank-12-legitimate-unusual-payroll",
+    "bank-13-normal-operations",
+    "bank-14-mixed-operational-and-security"
+  ],
+  "command": "python -m scripts.qualify_omega_xiii_agents",
+  "companion_evidence_files": [
+    "TITAN_OMEGA_XIII_AGENT_COMPARISONS.json",
+    "TITAN_OMEGA_XIII_EXPANDED_RECOMMENDATION_QUALIFICATION.json",
+    "TITAN_OMEGA_XIII_AGENT_RESOURCE_RECOVERY.json"
+  ],
+  "evaluated_checkout_base": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "external_production_acceptance": false,
+  "fixture_source_sha256": "43065937a14bd121f68a91da27a55cd02cd32a22c934b05e5e733fde573168b0",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "responsibilities": [
+    {
+      "allowed_tools": [
+        "assess_threat_intelligence",
+        "correlate_exposures",
+        "validate_advisories"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "assess_threat_intelligence": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 0,
+      "id": "threat_intelligence",
+      "input_refs": 0,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "threat_intelligence"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.1325,
+      "missing": 14,
+      "name": "Threat Intelligence Agent",
+      "number": 1,
+      "observations": 0,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/threat-intel",
+      "status": {
+        "abstained": 14
+      }
+    },
+    {
+      "allowed_tools": [
+        "check_source_freshness",
+        "scan_untrusted_content",
+        "validate_telemetry_integrity"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "validate_telemetry_integrity": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 1,
+      "id": "telemetry_integrity",
+      "input_refs": 40,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED_WITH_WARNINGS",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "telemetry_integrity"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.191,
+      "missing": 1,
+      "name": "Telemetry Integrity Agent",
+      "number": 2,
+      "observations": 14,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/telemetry-integrity",
+      "status": {
+        "completed": 14
+      }
+    },
+    {
+      "allowed_tools": [
+        "triage_alerts_independently",
+        "triage_reports"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "triage_alerts_independently": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 0,
+      "id": "alert_triage",
+      "input_refs": 48,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "alert_triage"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.16999999999999998,
+      "missing": 0,
+      "name": "Alert Triage Agent",
+      "number": 3,
+      "observations": 14,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/alert-triage",
+      "status": {
+        "completed": 14
+      }
+    },
+    {
+      "allowed_tools": [
+        "analyze_network_domain",
+        "analyze_network_signals"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "analyze_network_domain": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 2,
+      "id": "network_intelligence",
+      "input_refs": 6,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "network_intelligence"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.321,
+      "missing": 0,
+      "name": "Network Intelligence Agent",
+      "number": 4,
+      "observations": 2,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/network-intel",
+      "status": {
+        "abstained": 11,
+        "completed": 3
+      }
+    },
+    {
+      "allowed_tools": [
+        "analyze_identity_domain",
+        "analyze_identity_signals"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "analyze_identity_domain": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 2,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 4,
+      "id": "identity_intelligence",
+      "input_refs": 25,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "identity_intelligence"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.195,
+      "missing": 1,
+      "name": "Identity Intelligence Agent",
+      "number": 5,
+      "observations": 7,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/identity-intel",
+      "status": {
+        "abstained": 6,
+        "completed": 8
+      }
+    },
+    {
+      "allowed_tools": [
+        "analyze_endpoint_domain",
+        "analyze_endpoint_signals"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "analyze_endpoint_domain": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 1,
+      "id": "endpoint_intelligence",
+      "input_refs": 2,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "endpoint_intelligence"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.1065,
+      "missing": 1,
+      "name": "Endpoint Intelligence Agent",
+      "number": 6,
+      "observations": 1,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/endpoint-intel",
+      "status": {
+        "abstained": 13,
+        "completed": 1
+      }
+    },
+    {
+      "allowed_tools": [
+        "analyze_exposure_posture",
+        "correlate_exposures"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "analyze_exposure_posture": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 0,
+      "id": "exposure_management",
+      "input_refs": 2,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "exposure_management"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.244,
+      "missing": 12,
+      "name": "Exposure Management Agent",
+      "number": 7,
+      "observations": 2,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/exposure-mgmt",
+      "status": {
+        "abstained": 12,
+        "completed": 2
+      }
+    },
+    {
+      "allowed_tools": [
+        "extract_rca_hypotheses",
+        "investigate_root_cause"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "investigate_root_cause": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 6,
+      "id": "rca_investigation",
+      "input_refs": 40,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "rca_investigation"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.33799999999999997,
+      "missing": 2,
+      "name": "RCA Investigation Agent",
+      "number": 8,
+      "observations": 6,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/rca-investigator",
+      "status": {
+        "abstained": 13,
+        "completed": 1
+      }
+    },
+    {
+      "allowed_tools": [
+        "correlate_cross_domain_incidents",
+        "extract_correlated_incidents"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "correlate_cross_domain_incidents": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 0,
+      "id": "incident_correlation",
+      "input_refs": 40,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "incident_correlation"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.294,
+      "missing": 0,
+      "name": "Incident Correlation Agent",
+      "number": 9,
+      "observations": 12,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/incident-correlator",
+      "status": {
+        "completed": 14
+      }
+    },
+    {
+      "allowed_tools": [
+        "extract_forecasts",
+        "forecast_observable_escalation"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "forecast_observable_escalation": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 0,
+      "id": "predictive_intelligence",
+      "input_refs": 40,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "predictive_intelligence"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.237,
+      "missing": 14,
+      "name": "Predictive Intelligence Agent",
+      "number": 10,
+      "observations": 14,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/predictive-intel",
+      "status": {
+        "abstained": 14
+      }
+    },
+    {
+      "allowed_tools": [
+        "generate_bounded_recommendations",
+        "rank_impact_aware_recommendations"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "rank_impact_aware_recommendations": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 0,
+      "id": "response_recommendation",
+      "input_refs": 47,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "response_recommendation"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.2115,
+      "missing": 0,
+      "name": "Response Recommendation Agent",
+      "number": 11,
+      "observations": 20,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/response-recommender",
+      "status": {
+        "completed": 14
+      }
+    },
+    {
+      "allowed_tools": [
+        "adjudicate_investigation_evidence",
+        "verify_conclusions_and_citations"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "adjudicate_investigation_evidence": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 0,
+      "id": "independent_verification",
+      "input_refs": 67,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "REJECTED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "independent_verification"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.7625,
+      "missing": 0,
+      "name": "Independent Verification Agent",
+      "number": 12,
+      "observations": 14,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/independent-verifier",
+      "status": {
+        "completed": 14
+      }
+    },
+    {
+      "allowed_tools": [
+        "analyze_application_api_security"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "analyze_application_api_security": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 1,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 1,
+      "id": "application_api_security",
+      "input_refs": 9,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "application_api_security"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.4685,
+      "missing": 11,
+      "name": "Application and API Security Agent",
+      "number": 13,
+      "observations": 3,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/app-api-security",
+      "status": {
+        "abstained": 11,
+        "completed": 3
+      }
+    },
+    {
+      "allowed_tools": [
+        "analyze_cloud_security"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "analyze_cloud_security": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 1,
+      "id": "cloud_security",
+      "input_refs": 4,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "cloud_security"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.153,
+      "missing": 11,
+      "name": "Cloud Security Agent",
+      "number": 14,
+      "observations": 4,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/cloud-security",
+      "status": {
+        "abstained": 11,
+        "completed": 3
+      }
+    },
+    {
+      "allowed_tools": [
+        "analyze_data_protection"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "analyze_data_protection": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 2,
+      "id": "data_protection",
+      "input_refs": 7,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "data_protection"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.1545,
+      "missing": 11,
+      "name": "Data Protection Agent",
+      "number": 15,
+      "observations": 3,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/data-protection",
+      "status": {
+        "abstained": 11,
+        "completed": 3
+      }
+    },
+    {
+      "allowed_tools": [
+        "analyze_financial_transactions"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "analyze_financial_transactions": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 2,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 1,
+      "id": "financial_transaction_intelligence",
+      "input_refs": 12,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "financial_transaction_intelligence"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.1795,
+      "missing": 11,
+      "name": "Financial Transaction Intelligence Agent",
+      "number": 16,
+      "observations": 1,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/financial-txn-intel",
+      "status": {
+        "abstained": 11,
+        "completed": 3
+      }
+    },
+    {
+      "allowed_tools": [
+        "challenge_hypotheses_and_assumptions"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "challenge_hypotheses_and_assumptions": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 2,
+      "id": "adversarial_verification",
+      "input_refs": 224,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "adversarial_verification"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.1405,
+      "missing": 0,
+      "name": "Adversarial Verification Agent",
+      "number": 17,
+      "observations": 3,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/adversarial-verifier",
+      "status": {
+        "completed": 14
+      }
+    },
+    {
+      "allowed_tools": [
+        "assess_business_impact"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "assess_business_impact": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 0,
+      "id": "business_impact_intelligence",
+      "input_refs": 14,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "business_impact_intelligence"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.16949999999999998,
+      "missing": 0,
+      "name": "Business Impact Intelligence Agent",
+      "number": 18,
+      "observations": 14,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/business-impact",
+      "status": {
+        "abstained": 3,
+        "completed": 11
+      }
+    },
+    {
+      "analytical_invocations": 0,
+      "id": "controlled_response_executor",
+      "isolated_lifecycle_test": "tests/test_titan_omega_x_architecture.py::test_component_19_and_agent_20_full_lifecycle_and_all_12_failure_modes",
+      "limitations": "Separate existing simulator-only test; not exercised by analytical investigation or independently qualified for external effects.",
+      "number": 19,
+      "qualification": "PARTIAL"
+    },
+    {
+      "allowed_tools": [
+        "verify_recovery_and_outcomes"
+      ],
+      "approved_for_production": false,
+      "calls": {
+        "verify_recovery_and_outcomes": 14
+      },
+      "can_mutate": false,
+      "counterevidence": 0,
+      "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+      "hypotheses": 0,
+      "id": "recovery_outcome_verification",
+      "input_refs": 0,
+      "isolated_unavailability_observation": {
+        "case_id": "bank-01-auth-authz-anomaly",
+        "effect_authorized": false,
+        "independent_verdict": "APPROVED",
+        "nonfailed_roles_with_output": 18,
+        "outputs_published_for_failed_role": false,
+        "promotion_eligible": false,
+        "roles_marked_failed": [
+          "recovery_outcome_verification"
+        ],
+        "sender_named_in_handoff": false,
+        "status": "failed"
+      },
+      "median_observed_wall_ms": 0.094,
+      "missing": 14,
+      "name": "Recovery and Outcome Verification Agent",
+      "number": 20,
+      "observations": 14,
+      "qualification": "PARTIAL",
+      "service_identity": "spiffe://opsblaze.local/agent/recovery-verifier",
+      "status": {
+        "completed": 14
+      }
+    }
+  ],
+  "scope": "EXPOSED, fixed synthetic fixtures from existing banking_reference_env; no raw enterprise telemetry or hidden holdout."
+}

@@ -1,0 +1,100 @@
+{
+  "a2a": {
+    "collection": {
+      "nodes": 2,
+      "sha256": "f25d64493da3472ee9a972f2c5820a12ba82735ebd8ca1c6a1aeac2db23b5698"
+    },
+    "counts": {
+      "passed": 2
+    },
+    "junit_sha256": "ce83f60db7df164f109573716509c8df1f1de3380a0e537e179f1ef9e84677d8",
+    "nodes": {
+      "tests/a2a_sdk_contract.py::test_agent_card_and_disabled_default": {
+        "outcome": "passed",
+        "s": 0.325766
+      },
+      "tests/a2a_sdk_contract.py::test_sdk_investigation_admission_idempotency_and_cancellation": {
+        "outcome": "passed",
+        "s": 8.432447
+      }
+    },
+    "optional_lock_sha256": "e4e22d5364f185b23d9fceffe3fb1e4e5b6bd62de313ede6db1b02f706ffe22a",
+    "raw_phase_sha256": "3ee63c96e36247cb05441ad870f801295fe241ebf61cd9934b711e6ee3f759d6",
+    "session": {
+      "pytest_exit": 0,
+      "utc": "2026-12-27T15:07:38.343183+00:00"
+    },
+    "subtest_reports": 0
+  },
+  "advisory": {
+    "collection": {
+      "nodes": 12,
+      "sha256": "fa5e3cb8288178970fd7c3d05dbb8e56a36652fb719a60ac3ba0fc661980f265"
+    },
+    "counts": {
+      "passed": 12
+    },
+    "junit_sha256": "48944afbe75ec9d70606bf45f13f2f26aa052f60cb367460143c3781b850e0f7",
+    "nodes": {
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items0-simulator.version]": {
+        "outcome": "passed",
+        "s": 48.45018
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items1-ABSTAIN]": {
+        "outcome": "passed",
+        "s": 0.159421
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items10-None]": {
+        "outcome": "passed",
+        "s": 0.045019
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items11-None]": {
+        "outcome": "passed",
+        "s": 0.026652
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items2-simulator.version]": {
+        "outcome": "passed",
+        "s": 0.094976
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items4-None]": {
+        "outcome": "passed",
+        "s": 0.053735
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items5-None]": {
+        "outcome": "passed",
+        "s": 0.056458
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items6-None]": {
+        "outcome": "passed",
+        "s": 0.104847
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items7-None]": {
+        "outcome": "passed",
+        "s": 0.066375
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items8-None]": {
+        "outcome": "passed",
+        "s": 0.025118
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[completed-items9-None]": {
+        "outcome": "passed",
+        "s": 0.040007
+      },
+      "tests/advisory_sdk_contract.py::test_sdk_wire_contract[incomplete-items3-None]": {
+        "outcome": "passed",
+        "s": 0.039681
+      }
+    },
+    "optional_lock_sha256": "95b3eb929ca63ea656d439b31041eebbeae14f5b3cd5001c72eea4972f8a1980",
+    "raw_phase_sha256": "f2939856b8c5c580441b1c2a5a5a6b804bbcaefa0725be8168ba78af72ea35a8",
+    "session": {
+      "pytest_exit": 0,
+      "utc": "2026-12-27T15:06:52.410699+00:00"
+    },
+    "subtest_reports": 0
+  },
+  "published_commit": "65b81e3f7af367855e64201b6735d490c800125b",
+  "scope": "Explicit offline wire tests outside pytest default filename discovery, not extra ordinary primary nodes. A2A SDK resolved to an isolated hash-locked overlay, shared environment unchanged. Optional wrapper suffix tail syntax exited 1 after both independent pytest exit codes were durably recorded as zero; this is not a pytest result.",
+  "source_commit": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "source_tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a"
+}

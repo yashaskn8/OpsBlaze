@@ -1,0 +1,209 @@
+{
+  "manifest_sha256": "3c823118cd8c1aa5439003630fa6ca5765e1a72cdebc381f8f184f2e6e6a0004",
+  "micro": {
+    "hgb": {
+      "accuracy": 0.9689119170984456,
+      "f1": 0.9762845849802372,
+      "fn": 6,
+      "fnr": 0.023715415019762844,
+      "fp": 6,
+      "fpr": 0.045112781954887216,
+      "n": 386,
+      "negatives": 133,
+      "positives": 253,
+      "precision": 0.9762845849802372,
+      "prevalence": 0.655440414507772,
+      "recall": 0.9762845849802372,
+      "tn": 127,
+      "tp": 247
+    },
+    "logistic": {
+      "accuracy": 0.9559585492227979,
+      "f1": 0.9655172413793104,
+      "fn": 15,
+      "fnr": 0.05928853754940711,
+      "fp": 2,
+      "fpr": 0.015037593984962405,
+      "n": 386,
+      "negatives": 133,
+      "positives": 253,
+      "precision": 0.9916666666666667,
+      "prevalence": 0.655440414507772,
+      "recall": 0.9407114624505929,
+      "tn": 131,
+      "tp": 238
+    }
+  },
+  "notes": "Binary failure experiment classification, not early detection. All reserved rows. 4000 paired signature-cluster resamples separately within each workload, seed 20261227. Public authors' controlled corpus; no real cloud or streaming performance claim.",
+  "paired_signature_resampled_micro_deltas": {
+    "accuracy": {
+      "percentile_95": [
+        -0.02144800883682934,
+        0.05187507017478202
+      ],
+      "valid_resamples": 4000
+    },
+    "f1": {
+      "percentile_95": [
+        -0.01632272065295365,
+        0.042653226590853424
+      ],
+      "valid_resamples": 4000
+    },
+    "fpr": {
+      "percentile_95": [
+        -0.01775412087912088,
+        0.09322033898305085
+      ],
+      "valid_resamples": 4000
+    },
+    "precision": {
+      "percentile_95": [
+        -0.04863024423865914,
+        0.010183577537506799
+      ],
+      "valid_resamples": 4000
+    },
+    "recall": {
+      "percentile_95": [
+        -0.0040177034669289895,
+        0.0897448979591837
+      ],
+      "valid_resamples": 4000
+    }
+  },
+  "prediction_sha256": {
+    "DEPL": "8254182348de15cb8258358437e0643664345de1320098a2e46233b8b28a9758",
+    "NET": "3c79cd930b0326549c47e5204410d5d654a64312164004c9648ab4609d2f34b9",
+    "STO": "37d12f78c8a1090c537eaced92528ac6b4b6f905d49f8cb958b46221db3cdb08"
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source_revision": "df5824e0433848436c390aa8c4c57099ec2ae0a2",
+  "split_sha256": "6f7c7382de74cd1df6109c61746b5db9dab2fdf7e22ed53812bccaee3e9799ba",
+  "workloads": {
+    "DEPL": {
+      "methods": {
+        "hgb": {
+          "accuracy": 0.9609756097560975,
+          "ap": 0.991317358336303,
+          "f1": 0.9666666666666667,
+          "fn": 3,
+          "fnr": 0.025210084033613446,
+          "fp": 5,
+          "fpr": 0.05813953488372093,
+          "n": 205,
+          "negatives": 86,
+          "positives": 119,
+          "precision": 0.9586776859504132,
+          "prevalence": 0.5804878048780487,
+          "recall": 0.9747899159663865,
+          "roc_auc": 0.9842681258549932,
+          "tn": 81,
+          "tp": 116
+        },
+        "logistic": {
+          "accuracy": 0.926829268292683,
+          "ap": 0.9558343290406119,
+          "f1": 0.933920704845815,
+          "fn": 13,
+          "fnr": 0.1092436974789916,
+          "fp": 2,
+          "fpr": 0.023255813953488372,
+          "n": 205,
+          "negatives": 86,
+          "positives": 119,
+          "precision": 0.9814814814814815,
+          "prevalence": 0.5804878048780487,
+          "recall": 0.8907563025210085,
+          "roc_auc": 0.9035567715458278,
+          "tn": 84,
+          "tp": 106
+        }
+      },
+      "signatures": 142
+    },
+    "NET": {
+      "methods": {
+        "hgb": {
+          "accuracy": 0.9818181818181818,
+          "ap": 0.9997738579828133,
+          "f1": 0.9848484848484849,
+          "fn": 1,
+          "fnr": 0.015151515151515152,
+          "fp": 1,
+          "fpr": 0.022727272727272728,
+          "n": 110,
+          "negatives": 44,
+          "positives": 66,
+          "precision": 0.9848484848484849,
+          "prevalence": 0.6,
+          "recall": 0.9848484848484849,
+          "roc_auc": 0.9996556473829201,
+          "tn": 43,
+          "tp": 65
+        },
+        "logistic": {
+          "accuracy": 0.9818181818181818,
+          "ap": 0.9939393939393939,
+          "f1": 0.9846153846153847,
+          "fn": 2,
+          "fnr": 0.030303030303030304,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 110,
+          "negatives": 44,
+          "positives": 66,
+          "precision": 1.0,
+          "prevalence": 0.6,
+          "recall": 0.9696969696969697,
+          "roc_auc": 0.9848484848484849,
+          "tn": 44,
+          "tp": 64
+        }
+      },
+      "signatures": 48
+    },
+    "STO": {
+      "methods": {
+        "hgb": {
+          "accuracy": 0.971830985915493,
+          "ap": 1.0,
+          "f1": 0.9850746268656716,
+          "fn": 2,
+          "fnr": 0.029411764705882353,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 71,
+          "negatives": 3,
+          "positives": 68,
+          "precision": 1.0,
+          "prevalence": 0.9577464788732394,
+          "recall": 0.9705882352941176,
+          "roc_auc": 1.0,
+          "tn": 3,
+          "tp": 66
+        },
+        "logistic": {
+          "accuracy": 1.0,
+          "ap": 1.0,
+          "f1": 1.0,
+          "fn": 0,
+          "fnr": 0.0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 71,
+          "negatives": 3,
+          "positives": 68,
+          "precision": 1.0,
+          "prevalence": 0.9577464788732394,
+          "recall": 1.0,
+          "roc_auc": 1.0,
+          "tn": 3,
+          "tp": 68
+        }
+      },
+      "signatures": 19
+    }
+  }
+}

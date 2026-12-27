@@ -1,0 +1,139 @@
+{
+  "baseline_vs_corrected": {
+    "affinity": [
+      4
+    ],
+    "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+    "python": "3.12.16",
+    "results": {
+      "corrected": {
+        "cpu_ms": {
+          "max": 1074.567147,
+          "n": 84,
+          "p50": 26.6432055,
+          "p95": 591.266399,
+          "p99": 1074.567147
+        },
+        "peak_python_kib": {
+          "max": 19.8408203125,
+          "n": 14,
+          "p50": 16.34765625,
+          "p95": 19.8408203125,
+          "p99": 19.8408203125
+        },
+        "wall_ms": {
+          "max": 7064.085416,
+          "n": 84,
+          "p50": 111.1061825,
+          "p95": 3347.172975,
+          "p99": 7064.085416
+        }
+      },
+      "incumbent": {
+        "cpu_ms": {
+          "max": 1233.493303,
+          "n": 84,
+          "p50": 6.726936,
+          "p95": 374.648526,
+          "p99": 1233.493303
+        },
+        "peak_python_kib": {
+          "max": 18.8642578125,
+          "n": 14,
+          "p50": 16.0009765625,
+          "p95": 18.8642578125,
+          "p99": 18.8642578125
+        },
+        "wall_ms": {
+          "max": 6644.361891,
+          "n": 84,
+          "p50": 20.262749,
+          "p95": 1407.743294,
+          "p99": 6644.361891
+        }
+      }
+    },
+    "scope": "Descriptive pinned single-process DEV operational microbenchmark; no server throughput or release SLO. Same six first Mondays (one per month), 7 channels \u00d7 two 120-hour scenarios. Alternate arm order per origin/channel/scenario, one warm-up per model. Separate 14-call allocation pass; Python traced bytes, not system RSS. Wall clock includes contention; CPU ms excludes descheduling.",
+    "source_sha256": {
+      "corrected": "a05ae17dc86b4312a5ebb76883f29827ef6381e2bd49829fb18b227ea8eadbfd",
+      "incumbent": "1302fdb67c7187da27d3fd5d443af3eee6f4bc2fa567cc7017508d6b8fd25fd1"
+    }
+  },
+  "corrected_vs_experimental_cache": {
+    "affinity": [
+      3
+    ],
+    "dataset_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+    "paired_ratios": {
+      "cpu_ms": {
+        "cached_lower_count": 54,
+        "median_cached_over_corrected": 0.7382504118632003
+      },
+      "peak_python_kib": {
+        "cached_lower_count": 6,
+        "median_cached_over_corrected": 1.1203052708323078
+      },
+      "wall_ms": {
+        "cached_lower_count": 54,
+        "median_cached_over_corrected": 0.7691730306310663
+      }
+    },
+    "python": "3.12.16",
+    "results": {
+      "cached": {
+        "cpu_ms": {
+          "max": 331.08885,
+          "n": 84,
+          "p50": 5.791138,
+          "p95": 119.37604,
+          "p99": 331.08885
+        },
+        "peak_python_kib": {
+          "max": 22.1064453125,
+          "n": 14,
+          "p50": 18.515625,
+          "p95": 22.1064453125,
+          "p99": 22.1064453125
+        },
+        "wall_ms": {
+          "max": 495.234363,
+          "n": 84,
+          "p50": 6.1793695,
+          "p95": 209.509488,
+          "p99": 495.234363
+        }
+      },
+      "corrected": {
+        "cpu_ms": {
+          "max": 324.067288,
+          "n": 84,
+          "p50": 9.222288,
+          "p95": 90.578097,
+          "p99": 324.067288
+        },
+        "peak_python_kib": {
+          "max": 19.8408203125,
+          "n": 14,
+          "p50": 16.34765625,
+          "p95": 19.8408203125,
+          "p99": 19.8408203125
+        },
+        "wall_ms": {
+          "max": 475.272313,
+          "n": 84,
+          "p50": 9.649175,
+          "p95": 142.578275,
+          "p99": 475.272313
+        }
+      }
+    },
+    "scope": "Descriptive pinned single-process DEV operational microbenchmark; no server throughput or release SLO. Same six first Mondays (one per month), 7 channels \u00d7 two 120-hour scenarios. Alternate arm order per origin/channel/scenario, one warm-up per model. Separate 14-call allocation pass; Python traced bytes, not system RSS. Wall clock includes contention; CPU ms excludes descheduling.",
+    "source_sha256": {
+      "cached": "dbafbe5ba95a6f5196ba353cfb2f69ad83303298fd6f596ec33b1635363233f5",
+      "corrected": "a05ae17dc86b4312a5ebb76883f29827ef6381e2bd49829fb18b227ea8eadbfd"
+    }
+  },
+  "scope": "Both are independently interleaved, single-core paired developmental runs under changing shared-machine load; do not compare different runs as if hardware load were fixed. No field performance SLO or significant population claim.",
+  "summary": "Correct time/feedback accounting had a measured cost against original main. An alternative caching sorted absolute errors reduced median paired CPU time but worsened CPU p95 and allocation; this candidate was rejected for promotion.",
+  "unchanged_alternative_prediction_sha256": "87a6e4f4fc7852fd83f600f5d7e8c60ad04e6802968b970ab00c92e7a8749f57"
+}

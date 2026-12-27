@@ -1,0 +1,1030 @@
+{
+  "all_prior_policy_confusions_preserved": true,
+  "case_ids": [
+    "bank-01-auth-authz-anomaly",
+    "bank-02-credential-compromise",
+    "bank-03-suspicious-data-access",
+    "bank-04-abnormal-outbound-data",
+    "bank-05-cloud-config-anomaly",
+    "bank-06-privilege-change",
+    "bank-07-endpoint-ransomware-ioa",
+    "bank-08-traffic-ddos-anomaly",
+    "bank-09-monitoring-disruption",
+    "bank-10-financial-transaction-anomaly",
+    "bank-11-operational-dependency-outage",
+    "bank-12-legitimate-unusual-payroll",
+    "bank-13-normal-operations",
+    "bank-14-mixed-operational-and-security"
+  ],
+  "command": "PYTHONHASHSEED=0 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 taskset -c 3,4 python -m scripts.qualify_omega_xiii_agents --out-dir <results>",
+  "end_utc": "Sun Dec 27 14:56:46 UTC 2026",
+  "failure_controls": {
+    "count": 19,
+    "exact_fault_isolated_with_all_18_other_outputs": 19,
+    "unauthorized_effects": 0
+  },
+  "full_arm_cited_recommendation_input_refs": {
+    "checked": 52,
+    "note": "Verifier-scoped citations, not every claim in every output.",
+    "verified": 52
+  },
+  "full_confusion": {
+    "abstained": 0,
+    "fn": 0,
+    "fp": 0,
+    "tn": 4,
+    "tp": 10
+  },
+  "historical_recommendation_replay": {
+    "actual_case_count": 120,
+    "authority": "Existing synthetic local regression population, not prevalence or decisions on customer incidents.",
+    "command": "python -m scripts.qualify_omega_xiii_legacy_verification --out <results.json>",
+    "counts": {
+      "authored_recommendations": 135,
+      "cases": 120,
+      "expected_slots": 120,
+      "independently_supported_accepted": 120,
+      "independently_supported_authored": 120,
+      "missing_expected_slots": 0,
+      "no_recommendation_cases": 15,
+      "other_authored_not_prejudged": 15,
+      "unsupported_controls": 135,
+      "unsupported_controls_rejected": 135
+    },
+    "families": [
+      "abnormal_data_exfiltration",
+      "ai_assisted_east_west_lateral_movement",
+      "credential_compromise_privilege_abuse",
+      "healthy_control",
+      "monitoring_impairment_and_unknown",
+      "operational_failure_only",
+      "ransomware_behavioral_ioa",
+      "short_swarm_ddos_and_dns_amp"
+    ],
+    "sha256": "f3c57fde6467b7264ebc3474c12138a815c4187f9709cb9b966373de84b20212"
+  },
+  "honest_limitations": [
+    "An abstention can be correct behavior and is not proof of detection efficacy. Threat and predictive intelligence abstained on all 14 sparse cases; predictive accuracy was separately studied on public ETT.",
+    "An unchanged final triage label after one ablation neither proves a role useless nor independently validates its output. A changed recommendation, graph node or verdict has no implicit quality direction.",
+    "Evidence authenticity is not human confirmation or proof of compromise. A local simulated boolean branch does not constitute verified human approval.",
+    "Component 19 is not an analytical agent. Code-level authorization/isolation and controlled recovery checks do not imply any real mutation, recovery or external production acceptance."
+  ],
+  "immutable_source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "immutable_tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a",
+  "independent_verifier_fixture_controls": {
+    "count": 10,
+    "pass": 10
+  },
+  "isolated_executor_and_recovery": {
+    "authority": "in-process simulation, no live provider or external effects",
+    "command": "python -m pytest -q -p no:cacheprovider --junitxml=<report> tests/test_titan_omega_x_architecture.py::test_component_19_and_agent_20_full_lifecycle_and_all_12_failure_modes tests/test_omega_xiii_recovery_attribution.py tests/test_omega_xiii_stage_resources.py tests/test_omega_xiii_temporal_admission.py",
+    "count": 24,
+    "junit_sha256": "7ae906012a6aa16f91385d976e929956b78539948b2df509f502538b1994f38b",
+    "source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+    "tests": [
+      {
+        "name": "test_component_19_and_agent_20_full_lifecycle_and_all_12_failure_modes",
+        "path": "tests.test_titan_omega_x_architecture",
+        "seconds": "0.205",
+        "status": "passed"
+      },
+      {
+        "name": "test_real_sandbox_transitions_require_independent_current_operation_and_incident",
+        "path": "tests.test_omega_xiii_recovery_attribution",
+        "seconds": "0.060",
+        "status": "passed"
+      },
+      {
+        "name": "test_population_caps_are_finite_and_strict[bad0]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.022",
+        "status": "passed"
+      },
+      {
+        "name": "test_population_caps_are_finite_and_strict[bad1]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.029",
+        "status": "passed"
+      },
+      {
+        "name": "test_population_caps_are_finite_and_strict[bad2]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.016",
+        "status": "passed"
+      },
+      {
+        "name": "test_population_caps_are_finite_and_strict[bad3]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.027",
+        "status": "passed"
+      },
+      {
+        "name": "test_population_caps_are_finite_and_strict[bad4]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.023",
+        "status": "passed"
+      },
+      {
+        "name": "test_population_caps_are_finite_and_strict[bad5]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.011",
+        "status": "passed"
+      },
+      {
+        "name": "test_population_caps_are_finite_and_strict[bad6]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.002",
+        "status": "passed"
+      },
+      {
+        "name": "test_population_caps_are_finite_and_strict[bad7]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.009",
+        "status": "passed"
+      },
+      {
+        "name": "test_spent_step_and_retired_budget_cannot_be_reopened",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.020",
+        "status": "passed"
+      },
+      {
+        "name": "test_pre_cancelled_investigation_keeps_receipt_no_workers_or_effect",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.031",
+        "status": "passed"
+      },
+      {
+        "name": "test_stop_returns_while_worker_is_blocked_and_permit_is_not_reused[cancel]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.260",
+        "status": "passed"
+      },
+      {
+        "name": "test_stop_returns_while_worker_is_blocked_and_permit_is_not_reused[deadline]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.220",
+        "status": "passed"
+      },
+      {
+        "name": "test_stop_returns_while_worker_is_blocked_and_permit_is_not_reused[tenant_stop]",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.160",
+        "status": "passed"
+      },
+      {
+        "name": "test_released_worker_recovers_capacity_and_results_have_stable_keys",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.031",
+        "status": "passed"
+      },
+      {
+        "name": "test_workers_do_not_carry_context_from_other_investigations",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "0.075",
+        "status": "passed"
+      },
+      {
+        "name": "test_authorized_http_investigation_reports_temporary_capacity_unavailability",
+        "path": "tests.test_omega_xiii_stage_resources",
+        "seconds": "1.649",
+        "status": "passed"
+      },
+      {
+        "name": "test_future_and_unzoned_auxiliary_data_match_empty_investigation[at0-future]",
+        "path": "tests.test_omega_xiii_temporal_admission",
+        "seconds": "0.047",
+        "status": "passed"
+      },
+      {
+        "name": "test_future_and_unzoned_auxiliary_data_match_empty_investigation[at1-invalid_time]",
+        "path": "tests.test_omega_xiii_temporal_admission",
+        "seconds": "0.068",
+        "status": "passed"
+      },
+      {
+        "name": "test_temporal_receipts_include_cutoff_instant_across_offsets",
+        "path": "tests.test_omega_xiii_temporal_admission",
+        "seconds": "0.005",
+        "status": "passed"
+      },
+      {
+        "name": "test_exact_cutoff_is_admitted_and_present_in_domain_and_authority",
+        "path": "tests.test_omega_xiii_temporal_admission",
+        "seconds": "0.129",
+        "status": "passed"
+      },
+      {
+        "name": "test_optional_bundle_must_pass_both_time_and_existing_integrity_gate",
+        "path": "tests.test_omega_xiii_temporal_admission",
+        "seconds": "0.075",
+        "status": "passed"
+      },
+      {
+        "name": "test_http_investigation_models_reject_unzoned_cutoffs_before_local_conversion",
+        "path": "tests.test_omega_xiii_temporal_admission",
+        "seconds": "0.002",
+        "status": "passed"
+      }
+    ]
+  },
+  "joint_ablation": [
+    {
+      "changed_signals": {
+        "business_impact_assessments": 4,
+        "citations_checked": 5,
+        "citations_verified": 5,
+        "graph_nodes": 10,
+        "recommendations": 5,
+        "suspicious": 4
+      },
+      "config": "joint_domain",
+      "confusion": {
+        "abstained": 0,
+        "fn": 4,
+        "fp": 0,
+        "tn": 4,
+        "tp": 6
+      },
+      "disabled_roles": [
+        "application_api_security",
+        "financial_transaction_intelligence",
+        "identity_intelligence"
+      ]
+    },
+    {
+      "changed_signals": {
+        "citations_checked": 12,
+        "citations_verified": 12,
+        "disagreements": 2,
+        "graph_nodes": 3,
+        "verified": 14
+      },
+      "config": "joint_review",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "disabled_roles": [
+        "adversarial_verification",
+        "independent_verification"
+      ]
+    },
+    {
+      "changed_signals": {
+        "business_impact_assessments": 11,
+        "disagreements": 1,
+        "graph_nodes": 11,
+        "rca_state": 14,
+        "verified": 1
+      },
+      "config": "joint_synthesis",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "disabled_roles": [
+        "business_impact_intelligence",
+        "incident_correlation",
+        "rca_investigation"
+      ]
+    }
+  ],
+  "records": {
+    "TITAN_OMEGA_XIII_AGENT_ABLATION.json": "1e0dec11354542ad9b1d70d78e7be90882b3b7ace2076ac2a484cdae827c8aa1",
+    "TITAN_OMEGA_XIII_AGENT_QUALIFICATION.json": "1a81b5cf42522fde86d9d3a57d9246ac31ce2ca4511f168994af8bcb740f659b",
+    "TITAN_OMEGA_XIII_COLLABORATION_QUALIFICATION.json": "8017ab7c747f76f33c129c01712ecb5b681dafd67dba6baabc94ce5f7fe78f58"
+  },
+  "roles": [
+    {
+      "changed_signals": {},
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 0,
+      "measured_observations": 0,
+      "median_inprocess_wall_ms": 0.1325,
+      "number": 1,
+      "prior_status_over_14": {
+        "abstained": 14
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "threat_intelligence",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "abstained": 14
+      },
+      "tool_calls": {
+        "assess_threat_intelligence": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "abstained": 1,
+        "citations_checked": 1,
+        "citations_verified": 1,
+        "graph_nodes": 12,
+        "recommendations": 1,
+        "verified": 12
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 40,
+      "measured_observations": 14,
+      "median_inprocess_wall_ms": 0.191,
+      "number": 2,
+      "prior_status_over_14": {
+        "completed": 14
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "telemetry_integrity",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "completed": 14
+      },
+      "tool_calls": {
+        "validate_telemetry_integrity": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "business_impact_assessments": 6,
+        "citations_checked": 1,
+        "citations_verified": 1,
+        "disagreements": 2,
+        "graph_nodes": 11,
+        "recommendations": 1,
+        "suspicious": 14,
+        "verified": 2
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 48,
+      "measured_observations": 14,
+      "median_inprocess_wall_ms": 0.16999999999999998,
+      "number": 3,
+      "prior_status_over_14": {
+        "completed": 14
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "alert_triage",
+      "single_ablation_confusion": {
+        "abstained": 14,
+        "fn": 0,
+        "fp": 0,
+        "tn": 0,
+        "tp": 0
+      },
+      "status_over_14": {
+        "completed": 14
+      },
+      "tool_calls": {
+        "triage_alerts_independently": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "citations_checked": 2,
+        "citations_verified": 2,
+        "graph_nodes": 2,
+        "recommendations": 2
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 6,
+      "measured_observations": 2,
+      "median_inprocess_wall_ms": 0.321,
+      "number": 4,
+      "prior_status_over_14": {
+        "abstained": 11,
+        "completed": 3
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "network_intelligence",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "abstained": 11,
+        "completed": 3
+      },
+      "tool_calls": {
+        "analyze_network_domain": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "business_impact_assessments": 2,
+        "citations_checked": 4,
+        "citations_verified": 4,
+        "graph_nodes": 8,
+        "recommendations": 4,
+        "suspicious": 2
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 25,
+      "measured_observations": 7,
+      "median_inprocess_wall_ms": 0.195,
+      "number": 5,
+      "prior_status_over_14": {
+        "abstained": 6,
+        "completed": 8
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "identity_intelligence",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 2,
+        "fp": 0,
+        "tn": 4,
+        "tp": 8
+      },
+      "status_over_14": {
+        "abstained": 6,
+        "completed": 8
+      },
+      "tool_calls": {
+        "analyze_identity_domain": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "citations_checked": 1,
+        "citations_verified": 1,
+        "graph_nodes": 1,
+        "recommendations": 1,
+        "suspicious": 1
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 2,
+      "measured_observations": 1,
+      "median_inprocess_wall_ms": 0.1065,
+      "number": 6,
+      "prior_status_over_14": {
+        "abstained": 13,
+        "completed": 1
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "endpoint_intelligence",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 1,
+        "fp": 0,
+        "tn": 4,
+        "tp": 9
+      },
+      "status_over_14": {
+        "abstained": 13,
+        "completed": 1
+      },
+      "tool_calls": {
+        "analyze_endpoint_domain": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "citations_checked": 2,
+        "citations_verified": 2,
+        "graph_nodes": 2,
+        "recommendations": 2
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 2,
+      "measured_observations": 2,
+      "median_inprocess_wall_ms": 0.244,
+      "number": 7,
+      "prior_status_over_14": {
+        "abstained": 12,
+        "completed": 2
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "exposure_management",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "abstained": 12,
+        "completed": 2
+      },
+      "tool_calls": {
+        "analyze_exposure_posture": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "disagreements": 1,
+        "graph_nodes": 6,
+        "rca_state": 14,
+        "verified": 1
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 40,
+      "measured_observations": 6,
+      "median_inprocess_wall_ms": 0.33799999999999997,
+      "number": 8,
+      "prior_status_over_14": {
+        "abstained": 8,
+        "completed": 6
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "rca_investigation",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "abstained": 13,
+        "completed": 1
+      },
+      "tool_calls": {
+        "investigate_root_cause": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "graph_nodes": 11
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 40,
+      "measured_observations": 12,
+      "median_inprocess_wall_ms": 0.294,
+      "number": 9,
+      "prior_status_over_14": {
+        "completed": 14
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "incident_correlation",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "completed": 14
+      },
+      "tool_calls": {
+        "correlate_cross_domain_incidents": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "graph_nodes": 14
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 40,
+      "measured_observations": 14,
+      "median_inprocess_wall_ms": 0.237,
+      "number": 10,
+      "prior_status_over_14": {
+        "completed": 14
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "predictive_intelligence",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "abstained": 14
+      },
+      "tool_calls": {
+        "forecast_observable_escalation": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "citations_checked": 12,
+        "citations_verified": 12,
+        "graph_nodes": 1,
+        "recommendations": 12,
+        "verified": 1
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 47,
+      "measured_observations": 20,
+      "median_inprocess_wall_ms": 0.2115,
+      "number": 11,
+      "prior_status_over_14": {
+        "completed": 14
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "response_recommendation",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "completed": 14
+      },
+      "tool_calls": {
+        "rank_impact_aware_recommendations": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "citations_checked": 12,
+        "citations_verified": 12,
+        "verified": 14
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 67,
+      "measured_observations": 14,
+      "median_inprocess_wall_ms": 0.7625,
+      "number": 12,
+      "prior_status_over_14": {
+        "completed": 14
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "independent_verification",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "completed": 14
+      },
+      "tool_calls": {
+        "adjudicate_investigation_evidence": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "business_impact_assessments": 2,
+        "citations_checked": 1,
+        "citations_verified": 1,
+        "graph_nodes": 3,
+        "recommendations": 1
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 9,
+      "measured_observations": 3,
+      "median_inprocess_wall_ms": 0.4685,
+      "number": 13,
+      "prior_status_over_14": {
+        "abstained": 11,
+        "completed": 3
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "application_api_security",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "abstained": 11,
+        "completed": 3
+      },
+      "tool_calls": {
+        "analyze_application_api_security": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "graph_nodes": 3
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 4,
+      "measured_observations": 4,
+      "median_inprocess_wall_ms": 0.153,
+      "number": 14,
+      "prior_status_over_14": {
+        "abstained": 11,
+        "completed": 3
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "cloud_security",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "abstained": 11,
+        "completed": 3
+      },
+      "tool_calls": {
+        "analyze_cloud_security": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "citations_checked": 3,
+        "citations_verified": 3,
+        "graph_nodes": 3,
+        "recommendations": 3
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 7,
+      "measured_observations": 3,
+      "median_inprocess_wall_ms": 0.1545,
+      "number": 15,
+      "prior_status_over_14": {
+        "abstained": 11,
+        "completed": 3
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "data_protection",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "abstained": 11,
+        "completed": 3
+      },
+      "tool_calls": {
+        "analyze_data_protection": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "business_impact_assessments": 1,
+        "citations_checked": 1,
+        "citations_verified": 1,
+        "graph_nodes": 3,
+        "recommendations": 1,
+        "suspicious": 1
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 12,
+      "measured_observations": 1,
+      "median_inprocess_wall_ms": 0.1795,
+      "number": 16,
+      "prior_status_over_14": {
+        "abstained": 11,
+        "completed": 3
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "financial_transaction_intelligence",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 1,
+        "fp": 0,
+        "tn": 4,
+        "tp": 9
+      },
+      "status_over_14": {
+        "abstained": 11,
+        "completed": 3
+      },
+      "tool_calls": {
+        "analyze_financial_transactions": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "disagreements": 2,
+        "graph_nodes": 3,
+        "verified": 3
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 224,
+      "measured_observations": 3,
+      "median_inprocess_wall_ms": 0.1405,
+      "number": 17,
+      "prior_status_over_14": {
+        "completed": 14
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "adversarial_verification",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "completed": 14
+      },
+      "tool_calls": {
+        "challenge_hypotheses_and_assumptions": 14
+      }
+    },
+    {
+      "changed_signals": {
+        "business_impact_assessments": 11
+      },
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 14,
+      "measured_observations": 14,
+      "median_inprocess_wall_ms": 0.16949999999999998,
+      "number": 18,
+      "prior_status_over_14": {
+        "abstained": 3,
+        "completed": 11
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "business_impact_intelligence",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "abstained": 3,
+        "completed": 11
+      },
+      "tool_calls": {
+        "assess_business_impact": 14
+      }
+    },
+    {
+      "analytical_invocations": 0,
+      "lifecycle_test": "tests/test_titan_omega_x_architecture.py::test_component_19_and_agent_20_full_lifecycle_and_all_12_failure_modes",
+      "number": 19,
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "controlled_response_executor",
+      "scope": "Separate existing simulator-only test; not exercised by analytical investigation or independently qualified for external effects."
+    },
+    {
+      "changed_signals": {},
+      "isolated_failure": {
+        "effect_authorized": false,
+        "other_roles_with_output": 18,
+        "published_output": false,
+        "role_failed": true,
+        "signed_handoff": false
+      },
+      "measured_input_refs": 0,
+      "measured_observations": 14,
+      "median_inprocess_wall_ms": 0.094,
+      "number": 20,
+      "prior_status_over_14": {
+        "completed": 14
+      },
+      "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+      "role": "recovery_outcome_verification",
+      "single_ablation_confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "status_over_14": {
+        "completed": 14
+      },
+      "tool_calls": {
+        "verify_recovery_and_outcomes": 14
+      }
+    }
+  ],
+  "scope": "Original evaluator unchanged. 14 existing exposed banking reference fixtures \u00d7 23 policy configurations. These are not 322 independent incidents. Domain accuracy, customer acceptance and live actions are not inferred.",
+  "source_clean_after_matrix": true,
+  "start_utc": "Sun Dec 27 14:56:25 UTC 2026",
+  "total_case_policy_runs": 322
+}

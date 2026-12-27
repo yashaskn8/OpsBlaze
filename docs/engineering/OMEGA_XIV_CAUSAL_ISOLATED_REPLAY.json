@@ -1,0 +1,81 @@
+{
+  "full_initial_worker_run": {
+    "candidate_commit": "b37aa48110351d779b12f89c4fff536104cc79a7",
+    "failed": 4,
+    "passed": 43,
+    "raw_junit_available": false,
+    "seconds": 475.5,
+    "source": "W2 native pytest stdout, four nodes identified; no durable full-run JUnit was produced."
+  },
+  "independent_unchanged_isolated_replays": {
+    "baseline": {
+      "end_loadavg_1m": 17.7,
+      "end_utc": "2026-12-27T14:54:31+00:00",
+      "exit_code": 0,
+      "git_commit": "e9fd102409eac3c058b2db25be3f1701fd986701",
+      "git_tree": "b47b99a743a63865b4dc88c37054e60f5b69d001",
+      "junit_sha256": "bc29addd93d20eae9f6efa17272569dc82429d936b18c34cf9bfc43775ad8396",
+      "nodes": [
+        {
+          "node": "tests.test_runtime_causal_integration::test_runtime_diagnostics_require_scoped_corroboration[None-True-True-0-api-None]",
+          "outcome": "passed",
+          "seconds": 7.859
+        },
+        {
+          "node": "tests.test_runtime_causal_integration::test_stale_evidence_abstains_and_validated_memory_respects_consent_controls",
+          "outcome": "passed",
+          "seconds": 7.376
+        },
+        {
+          "node": "tests.test_runtime_causal_integration::test_workbench_links_only_registered_runtime_source_frame[matching]",
+          "outcome": "passed",
+          "seconds": 3.945
+        },
+        {
+          "node": "tests.test_runtime_causal_integration::test_workbench_links_only_registered_runtime_source_frame[different_revision]",
+          "outcome": "passed",
+          "seconds": 4.692
+        }
+      ],
+      "shared_test_file_sha256": "736907d4ea500bc969bcd35336cc2e95d9bd0f4a8ecd34dbce756ca51cf52ca7",
+      "start_loadavg_1m": 18.08,
+      "start_utc": "2026-12-27T14:52:52+00:00",
+      "suite_seconds": 73.616
+    },
+    "graph": {
+      "end_loadavg_1m": 15.57,
+      "end_utc": "2026-12-27T14:55:26+00:00",
+      "exit_code": 0,
+      "git_commit": "b37aa48110351d779b12f89c4fff536104cc79a7",
+      "git_tree": "203a620b176bbe12447484b67d60a424e4f23a8b",
+      "junit_sha256": "2980b22720168a86cb9c55a3bd58d6452226b1f11e0443db484cbebe5b890779",
+      "nodes": [
+        {
+          "node": "tests.test_runtime_causal_integration::test_runtime_diagnostics_require_scoped_corroboration[None-True-True-0-api-None]",
+          "outcome": "passed",
+          "seconds": 3.883
+        },
+        {
+          "node": "tests.test_runtime_causal_integration::test_stale_evidence_abstains_and_validated_memory_respects_consent_controls",
+          "outcome": "passed",
+          "seconds": 5.475
+        },
+        {
+          "node": "tests.test_runtime_causal_integration::test_workbench_links_only_registered_runtime_source_frame[matching]",
+          "outcome": "passed",
+          "seconds": 2.424
+        },
+        {
+          "node": "tests.test_runtime_causal_integration::test_workbench_links_only_registered_runtime_source_frame[different_revision]",
+          "outcome": "passed",
+          "seconds": 7.832
+        }
+      ],
+      "shared_test_file_sha256": "736907d4ea500bc969bcd35336cc2e95d9bd0f4a8ecd34dbce756ca51cf52ca7",
+      "start_loadavg_1m": 17.7,
+      "start_utc": "2026-12-27T14:54:32+00:00",
+      "suite_seconds": 25.159
+    }
+  },
+  "interpretation": "Both revisions passed under separate invocations. The original four failed assertions were real; no timeout exception or faulty graph causality was established; isolated repeat passing does not invalidate the initial full run or prove remediation. Release omits operational graph change."
+}

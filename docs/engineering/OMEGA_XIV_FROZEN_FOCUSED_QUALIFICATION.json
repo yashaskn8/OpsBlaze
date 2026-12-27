@@ -1,0 +1,556 @@
+{
+  "collection": {
+    "nodes": 133,
+    "sha256": "252be0c384a12ce5edf98347ff140ce775602b4dd6f08c12db65a364aa45fb16"
+  },
+  "counts": {
+    "passed": 133
+  },
+  "duration_seconds_pytest": 185.36,
+  "end_utc": "2026-12-27T15:05:24+00:00",
+  "git_commit": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "git_tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a",
+  "junit_sha256": "96a90a1a7dfc44e073fd4f565a506af777df6db12c5a56a5888565fbeff43153",
+  "nodes": {
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Accepted hostbased for fixture from reserved.example port 1234 ssh2-success]": {
+      "outcome": "passed",
+      "s": 0.001418
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Accepted hostbased for fixture from reserved.example port 65536 ssh2-unclassified]": {
+      "outcome": "passed",
+      "s": 0.000823
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Accepted hostbased for fixture-unclassified]": {
+      "outcome": "passed",
+      "s": 0.000769
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Accepted keyboard-interactive/bsd_auth for f from test.invalid port 1 ssh2-success]": {
+      "outcome": "passed",
+      "s": 0.000955
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Accepted none for fixture from reserved.example port 65535 ssh2-success]": {
+      "outcome": "passed",
+      "s": 0.001087
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Failed hostbased for invalid user fixture from reserved.example port 2345 ssh2-failure]": {
+      "outcome": "passed",
+      "s": 0.001312
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Failed password for fixture\\nAccepted publickey for fixture-unclassified]": {
+      "outcome": "passed",
+      "s": 0.000767
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Invalid user fixture\\rAccepted publickey for fixture-unclassified]": {
+      "outcome": "passed",
+      "s": 0.000761
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Invalid user fixture\\x00ignored-unclassified]": {
+      "outcome": "passed",
+      "s": 0.001766
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Partial hostbased for fixture from reserved.example port 1234 ssh2-unclassified]": {
+      "outcome": "passed",
+      "s": 0.000908
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[Postponed hostbased for fixture from reserved.example port 1234 ssh2-unclassified]": {
+      "outcome": "passed",
+      "s": 0.000809
+    },
+    "tests/test_archived_auth_protocol.py::test_bounded_transport_and_corroborating_text[diagnostic quotes Accepted hostbased for fixture from test.invalid port 1234 ssh2-unclassified]": {
+      "outcome": "passed",
+      "s": 0.031821
+    },
+    "tests/test_bounded_login_review_queue.py::test_hard_cap_includes_abstentions_and_keeps_ties_together": {
+      "outcome": "passed",
+      "s": 0.009003
+    },
+    "tests/test_bounded_login_review_queue.py::test_history_separates_strata_expires_and_never_duplicates_votes": {
+      "outcome": "passed",
+      "s": 0.007612
+    },
+    "tests/test_bounded_login_review_queue.py::test_incomplete_hour_abstains_and_does_not_supply_calibration_history": {
+      "outcome": "passed",
+      "s": 0.009804
+    },
+    "tests/test_bounded_login_review_queue.py::test_queues_permutation_invariant_and_small_hours_have_zero_quota": {
+      "outcome": "passed",
+      "s": 0.086876
+    },
+    "tests/test_bounded_login_review_queue.py::test_reject_bad_rank_before_mutating_queue[-0.5]": {
+      "outcome": "passed",
+      "s": 0.00858
+    },
+    "tests/test_bounded_login_review_queue.py::test_reject_bad_rank_before_mutating_queue[11]": {
+      "outcome": "passed",
+      "s": 0.005394
+    },
+    "tests/test_bounded_login_review_queue.py::test_reject_bad_rank_before_mutating_queue[inf]": {
+      "outcome": "passed",
+      "s": 0.009507
+    },
+    "tests/test_bounded_login_review_queue.py::test_reject_bad_rank_before_mutating_queue[nan]": {
+      "outcome": "passed",
+      "s": 0.00483
+    },
+    "tests/test_ett_truth_independence.py::test_truth_can_be_read_without_importing_a_candidate": {
+      "outcome": "passed",
+      "s": 4.24756
+    },
+    "tests/test_ett_truth_independence.py::test_wrong_model_digest_is_rejected_before_python_import": {
+      "outcome": "passed",
+      "s": 0.017435
+    },
+    "tests/test_forecast_calendar.py::test_admitted_extreme_operational_forecast_is_json_finite": {
+      "outcome": "passed",
+      "s": 0.478212
+    },
+    "tests/test_forecast_calendar.py::test_calibrator_never_reads_immature_horizon_outcomes": {
+      "outcome": "passed",
+      "s": 0.072236
+    },
+    "tests/test_forecast_calendar.py::test_direct_workload_and_numeric_contract_rejects_before_overflow[values0-kwargs0]": {
+      "outcome": "passed",
+      "s": 0.066661
+    },
+    "tests/test_forecast_calendar.py::test_direct_workload_and_numeric_contract_rejects_before_overflow[values1-kwargs1]": {
+      "outcome": "passed",
+      "s": 0.013528
+    },
+    "tests/test_forecast_calendar.py::test_direct_workload_and_numeric_contract_rejects_before_overflow[values2-kwargs2]": {
+      "outcome": "passed",
+      "s": 0.109358
+    },
+    "tests/test_forecast_calendar.py::test_direct_workload_and_numeric_contract_rejects_before_overflow[values3-kwargs3]": {
+      "outcome": "passed",
+      "s": 0.006461
+    },
+    "tests/test_forecast_calendar.py::test_direct_workload_and_numeric_contract_rejects_before_overflow[values4-kwargs4]": {
+      "outcome": "passed",
+      "s": 0.006707
+    },
+    "tests/test_forecast_calendar.py::test_direct_workload_and_numeric_contract_rejects_before_overflow[values5-kwargs5]": {
+      "outcome": "passed",
+      "s": 0.017477
+    },
+    "tests/test_forecast_calendar.py::test_direct_workload_and_numeric_contract_rejects_before_overflow[values6-kwargs6]": {
+      "outcome": "passed",
+      "s": 0.001203
+    },
+    "tests/test_forecast_calendar.py::test_distinct_valid_source_asset_pairs_remain_distinct_in_role_results": {
+      "outcome": "passed",
+      "s": 0.396757
+    },
+    "tests/test_forecast_calendar.py::test_estimate_and_both_interval_endpoints_respect_bounds[values0-bounds0-1.0]": {
+      "outcome": "passed",
+      "s": 0.445217
+    },
+    "tests/test_forecast_calendar.py::test_estimate_and_both_interval_endpoints_respect_bounds[values1-bounds1-0.0]": {
+      "outcome": "passed",
+      "s": 0.133274
+    },
+    "tests/test_forecast_calendar.py::test_invalid_forecast_configuration_rejected[kwargs0]": {
+      "outcome": "passed",
+      "s": 0.098953
+    },
+    "tests/test_forecast_calendar.py::test_invalid_forecast_configuration_rejected[kwargs1]": {
+      "outcome": "passed",
+      "s": 0.004649
+    },
+    "tests/test_forecast_calendar.py::test_invalid_forecast_configuration_rejected[kwargs2]": {
+      "outcome": "passed",
+      "s": 0.128014
+    },
+    "tests/test_forecast_calendar.py::test_invalid_forecast_configuration_rejected[kwargs3]": {
+      "outcome": "passed",
+      "s": 0.01599
+    },
+    "tests/test_forecast_calendar.py::test_long_seasonal_period_cannot_consume_future_or_absent_history": {
+      "outcome": "passed",
+      "s": 0.00763
+    },
+    "tests/test_forecast_calendar.py::test_no_scored_target_abstains_rather_than_reusing_selection_errors": {
+      "outcome": "passed",
+      "s": 0.159272
+    },
+    "tests/test_forecast_calendar.py::test_predictive_role_cites_only_admitted_observations_and_abstains_without_empirical_forecast": {
+      "outcome": "passed",
+      "s": 0.008085
+    },
+    "tests/test_forecast_calendar.py::test_time_grid_preserves_internal_and_trailing_missing_slots": {
+      "outcome": "passed",
+      "s": 0.10434
+    },
+    "tests/test_identity_evidence_boundaries.py::test_api_attribution_requires_prior_success_and_explicit_policy_evidence[observation0-False]": {
+      "outcome": "passed",
+      "s": 0.055604
+    },
+    "tests/test_identity_evidence_boundaries.py::test_api_attribution_requires_prior_success_and_explicit_policy_evidence[observation1-False]": {
+      "outcome": "passed",
+      "s": 0.02518
+    },
+    "tests/test_identity_evidence_boundaries.py::test_api_attribution_requires_prior_success_and_explicit_policy_evidence[observation2-False]": {
+      "outcome": "passed",
+      "s": 0.036884
+    },
+    "tests/test_identity_evidence_boundaries.py::test_api_attribution_requires_prior_success_and_explicit_policy_evidence[observation3-True]": {
+      "outcome": "passed",
+      "s": 0.084123
+    },
+    "tests/test_identity_evidence_boundaries.py::test_api_service_not_attributed_from_other_principals_or_future_login": {
+      "outcome": "passed",
+      "s": 0.002449
+    },
+    "tests/test_identity_evidence_boundaries.py::test_compound_citation_cannot_resolve_to_two_distinct_typed_records": {
+      "outcome": "passed",
+      "s": 0.010072
+    },
+    "tests/test_identity_evidence_boundaries.py::test_contradictory_identity_reference_rejected_in_either_order[False-difference0]": {
+      "outcome": "passed",
+      "s": 0.002037
+    },
+    "tests/test_identity_evidence_boundaries.py::test_contradictory_identity_reference_rejected_in_either_order[False-difference1]": {
+      "outcome": "passed",
+      "s": 0.001303
+    },
+    "tests/test_identity_evidence_boundaries.py::test_contradictory_identity_reference_rejected_in_either_order[False-difference2]": {
+      "outcome": "passed",
+      "s": 0.001293
+    },
+    "tests/test_identity_evidence_boundaries.py::test_contradictory_identity_reference_rejected_in_either_order[False-difference3]": {
+      "outcome": "passed",
+      "s": 0.060509
+    },
+    "tests/test_identity_evidence_boundaries.py::test_contradictory_identity_reference_rejected_in_either_order[True-difference0]": {
+      "outcome": "passed",
+      "s": 0.001844
+    },
+    "tests/test_identity_evidence_boundaries.py::test_contradictory_identity_reference_rejected_in_either_order[True-difference1]": {
+      "outcome": "passed",
+      "s": 0.001578
+    },
+    "tests/test_identity_evidence_boundaries.py::test_contradictory_identity_reference_rejected_in_either_order[True-difference2]": {
+      "outcome": "passed",
+      "s": 0.005506
+    },
+    "tests/test_identity_evidence_boundaries.py::test_contradictory_identity_reference_rejected_in_either_order[True-difference3]": {
+      "outcome": "passed",
+      "s": 0.00583
+    },
+    "tests/test_identity_evidence_boundaries.py::test_financial_observation_digest_matches_wire_in_every_represented_offset[+00:00]": {
+      "outcome": "passed",
+      "s": 0.001369
+    },
+    "tests/test_identity_evidence_boundaries.py::test_financial_observation_digest_matches_wire_in_every_represented_offset[+05:30]": {
+      "outcome": "passed",
+      "s": 0.011193
+    },
+    "tests/test_identity_evidence_boundaries.py::test_financial_observation_digest_matches_wire_in_every_represented_offset[-07:00]": {
+      "outcome": "passed",
+      "s": 0.001466
+    },
+    "tests/test_identity_evidence_boundaries.py::test_integrated_control_plane_does_not_blame_bystander_asset": {
+      "outcome": "passed",
+      "s": 0.039585
+    },
+    "tests/test_identity_evidence_boundaries.py::test_inventory_duplicates_do_not_raise_confidence_or_turn_denials_into_access": {
+      "outcome": "passed",
+      "s": 0.009711
+    },
+    "tests/test_identity_evidence_boundaries.py::test_out_of_scope_access_examples_are_bounded_and_cited_with_full_count": {
+      "outcome": "passed",
+      "s": 0.012691
+    },
+    "tests/test_identity_evidence_boundaries.py::test_repeated_capture_is_not_repeated_authentication": {
+      "outcome": "passed",
+      "s": 0.079826
+    },
+    "tests/test_identity_evidence_boundaries.py::test_same_api_reference_cannot_change_its_policy_outcome": {
+      "outcome": "passed",
+      "s": 0.003721
+    },
+    "tests/test_identity_evidence_boundaries.py::test_service_account_compound_reference_ambiguity_fails_closed": {
+      "outcome": "passed",
+      "s": 0.000939
+    },
+    "tests/test_identity_evidence_boundaries.py::test_shared_subject_does_not_transfer_an_alert_or_citations": {
+      "outcome": "passed",
+      "s": 0.040786
+    },
+    "tests/test_log_context_guard_boundaries.py::TestHistoricalContextBounds::test_boolean_publisher_labels_are_preserved_without_accepting_float_labels": {
+      "outcome": "passed",
+      "s": 0.010856
+    },
+    "tests/test_log_context_guard_boundaries.py::TestHistoricalContextBounds::test_generator_matches_reference_and_unknowns_are_not_normal_certificates": {
+      "outcome": "passed",
+      "s": 0.038173
+    },
+    "tests/test_log_context_guard_boundaries.py::TestHistoricalContextBounds::test_inference_bound_stops_an_unbounded_generator": {
+      "outcome": "passed",
+      "s": 0.241632
+    },
+    "tests/test_log_context_guard_boundaries.py::TestHistoricalContextBounds::test_malformed_configuration_or_late_evidence_cannot_silently_clear": {
+      "outcome": "passed",
+      "s": 0.014878
+    },
+    "tests/test_log_context_guard_boundaries.py::TestHistoricalContextBounds::test_wilson_bounds_monotonicity_and_reject_invalid_counts": {
+      "outcome": "passed",
+      "s": 0.035687
+    },
+    "tests/test_nab_evaluation_integrity.py::TestNabEvaluationIntegrity::test_average_precision_all_positive_is_one_and_empty_positive_set_is_undefined": {
+      "outcome": "passed",
+      "s": 0.203416
+    },
+    "tests/test_nab_evaluation_integrity.py::TestNabEvaluationIntegrity::test_chunk_boundary_agrees_with_scalar_definition_and_prefixes": {
+      "outcome": "passed",
+      "s": 3.732575
+    },
+    "tests/test_nab_evaluation_integrity.py::TestNabEvaluationIntegrity::test_fpr_budget_counts_and_infeasible_grid": {
+      "outcome": "passed",
+      "s": 0.011302
+    },
+    "tests/test_nab_evaluation_integrity.py::TestNabEvaluationIntegrity::test_invalid_windows_and_scores_fail_closed": {
+      "outcome": "passed",
+      "s": 0.001562
+    },
+    "tests/test_nab_evaluation_integrity.py::TestNabEvaluationIntegrity::test_one_page_cannot_claim_two_events_and_repeat_pages_cost_precision": {
+      "outcome": "passed",
+      "s": 0.076434
+    },
+    "tests/test_nab_evaluation_integrity.py::TestNabEvaluationIntegrity::test_public_entrypoint_reports_calibration_abstention_and_overlap_rejection": {
+      "outcome": "passed",
+      "s": 0.069179
+    },
+    "tests/test_nab_evaluation_integrity.py::TestNabEvaluationIntegrity::test_scores_do_not_appear_after_four_future_samples_arrive": {
+      "outcome": "passed",
+      "s": 0.029441
+    },
+    "tests/test_nab_evaluation_integrity.py::TestNabEvaluationIntegrity::test_true_asset_time_is_distinguished_from_five_minute_estimate": {
+      "outcome": "passed",
+      "s": 0.027318
+    },
+    "tests/test_normal_subspace.py::TestNormalSubspace::test_causal_and_channel_relabel_invariants_on_multiple_normal_regimes": {
+      "outcome": "passed",
+      "s": 0.08281
+    },
+    "tests/test_normal_subspace.py::TestNormalSubspace::test_flat_rank_deficiency_coherent_ties_and_mutable_caller": {
+      "outcome": "passed",
+      "s": 0.00665
+    },
+    "tests/test_normal_subspace.py::TestNormalSubspace::test_invalid_source_never_publishes_or_clobbers_a_prediction_directory": {
+      "outcome": "passed",
+      "s": 0.008008
+    },
+    "tests/test_normal_subspace.py::TestNormalSubspace::test_missing_clockless_nonfinite_and_budget_boundary": {
+      "outcome": "passed",
+      "s": 0.003837
+    },
+    "tests/test_observation_clock_contract.py::TestObservationClock::test_ambiguous_values_are_not_measurements": {
+      "outcome": "passed",
+      "s": 0.008134
+    },
+    "tests/test_observation_clock_contract.py::TestObservationClock::test_configuration_and_source_flags_are_typed": {
+      "outcome": "passed",
+      "s": 0.001118
+    },
+    "tests/test_observation_clock_contract.py::TestObservationClock::test_decimal_database_values_retain_finite_numeric_classification": {
+      "outcome": "passed",
+      "s": 0.004459
+    },
+    "tests/test_observation_clock_contract.py::TestObservationClock::test_missing_malformed_or_overflowing_clocks_never_assert_freshness": {
+      "outcome": "passed",
+      "s": 0.003651
+    },
+    "tests/test_observation_clock_contract.py::TestObservationClock::test_valid_bound_and_absence_precedence": {
+      "outcome": "passed",
+      "s": 0.000934
+    },
+    "tests/test_observed_trace_evidence.py::test_bad_row_budget_fails_before_touching_iterator[-3]": {
+      "outcome": "passed",
+      "s": 0.000757
+    },
+    "tests/test_observed_trace_evidence.py::test_bad_row_budget_fails_before_touching_iterator[0]": {
+      "outcome": "passed",
+      "s": 0.000689
+    },
+    "tests/test_observed_trace_evidence.py::test_bad_row_budget_fails_before_touching_iterator[1.0]": {
+      "outcome": "passed",
+      "s": 0.000737
+    },
+    "tests/test_observed_trace_evidence.py::test_bad_row_budget_fails_before_touching_iterator[500001]": {
+      "outcome": "passed",
+      "s": 0.000678
+    },
+    "tests/test_observed_trace_evidence.py::test_bad_row_budget_fails_before_touching_iterator[True]": {
+      "outcome": "passed",
+      "s": 0.000882
+    },
+    "tests/test_observed_trace_evidence.py::test_blind_replay_rejects_unregistered_catalogue_before_telemetry": {
+      "outcome": "passed",
+      "s": 0.010741
+    },
+    "tests/test_observed_trace_evidence.py::test_conflicting_or_cyclic_origin_is_never_attributed": {
+      "outcome": "passed",
+      "s": 0.000861
+    },
+    "tests/test_observed_trace_evidence.py::test_invalid_and_missing_duration_are_not_interpreted_as_fast_successes": {
+      "outcome": "passed",
+      "s": 0.000619
+    },
+    "tests/test_observed_trace_evidence.py::test_measured_union_bounds_residual_and_preserves_legacy_replay": {
+      "outcome": "passed",
+      "s": 0.001646
+    },
+    "tests/test_observed_trace_evidence.py::test_observed_empty_or_missing_graph_does_not_invent_peer": {
+      "outcome": "passed",
+      "s": 0.003948
+    },
+    "tests/test_observed_trace_evidence.py::test_partial_overlap_clips_and_later_async_error_does_not_refute_parent_failure": {
+      "outcome": "passed",
+      "s": 0.000843
+    },
+    "tests/test_observed_trace_evidence.py::test_replayed_rows_do_not_inflate_status_coverage_or_claim_remote_failure": {
+      "outcome": "passed",
+      "s": 0.000729
+    },
+    "tests/test_observed_trace_evidence.py::test_row_budget_does_not_consume_an_extra_observation": {
+      "outcome": "passed",
+      "s": 0.003613
+    },
+    "tests/test_observed_trace_evidence.py::test_telecom_csv_entry_point_does_not_turn_client_peer_into_measured_error": {
+      "outcome": "passed",
+      "s": 0.059534
+    },
+    "tests/test_omega_xiii_login_context_prior.py::test_bucket_order_is_stable_and_bad_batches_cannot_mutate": {
+      "outcome": "passed",
+      "s": 0.007249
+    },
+    "tests/test_omega_xiii_login_context_prior.py::test_new_key_cannot_evict_prior_for_an_already_resident_touched_key": {
+      "outcome": "passed",
+      "s": 0.002903
+    },
+    "tests/test_omega_xiii_login_context_prior.py::test_prior_uses_only_prior_buckets_and_no_identity": {
+      "outcome": "passed",
+      "s": 0.004206
+    },
+    "tests/test_omega_xiii_login_context_prior.py::test_shared_key_cache_is_minute_local_and_keeps_feature_and_outcome_counts": {
+      "outcome": "passed",
+      "s": 0.007453
+    },
+    "tests/test_omega_xiii_login_context_prior.py::test_unknown_and_decayed_evidence_do_not_attribute_risk": {
+      "outcome": "passed",
+      "s": 0.003421
+    },
+    "tests/test_omega_xiv_openstack_groups.py::TestOpenStackGroupProtocol::test_class_masses_equal_and_duplicate_signatures_have_same_initial_weight": {
+      "outcome": "passed",
+      "s": 0.001557
+    },
+    "tests/test_omega_xiv_openstack_groups.py::TestOpenStackGroupProtocol::test_duplicates_and_permutations_cannot_cross_split": {
+      "outcome": "passed",
+      "s": 0.001069
+    },
+    "tests/test_pg_event_listener_ownership.py::test_cancel_last_close_releases_connection_and_preserves_sibling": {
+      "outcome": "passed",
+      "s": 0.004176
+    },
+    "tests/test_pg_event_listener_ownership.py::test_cancel_stream_start_leaves_no_connection_or_subscription[connect]": {
+      "outcome": "passed",
+      "s": 0.006962
+    },
+    "tests/test_pg_event_listener_ownership.py::test_cancel_stream_start_leaves_no_connection_or_subscription[listen]": {
+      "outcome": "passed",
+      "s": 0.003625
+    },
+    "tests/test_pg_event_listener_ownership.py::test_failed_listener_installation_falls_back_and_reconnects": {
+      "outcome": "passed",
+      "s": 0.005166
+    },
+    "tests/test_pg_event_listener_ownership.py::test_http_stream_releases_slot_and_iterator_on_client_disconnect[body]": {
+      "outcome": "passed",
+      "s": 0.004114
+    },
+    "tests/test_pg_event_listener_ownership.py::test_http_stream_releases_slot_and_iterator_on_client_disconnect[header_cancel]": {
+      "outcome": "passed",
+      "s": 0.004186
+    },
+    "tests/test_pg_event_listener_ownership.py::test_http_stream_releases_slot_and_iterator_on_client_disconnect[headers]": {
+      "outcome": "passed",
+      "s": 0.006419
+    },
+    "tests/test_pg_event_listener_ownership.py::test_listener_mode_observable_without_endpoint_details_or_metrics_dependency": {
+      "outcome": "passed",
+      "s": 0.004899
+    },
+    "tests/test_pg_event_listener_ownership.py::test_listener_timeout_keeps_durable_polling_available": {
+      "outcome": "passed",
+      "s": 0.002154
+    },
+    "tests/test_pg_event_listener_ownership.py::test_second_database_uses_polling_without_disrupting_active_listener": {
+      "outcome": "passed",
+      "s": 0.005447
+    },
+    "tests/test_runtime_evidence_contributions.py::test_four_role_opinions_do_not_become_four_independent_modalities": {
+      "outcome": "passed",
+      "s": 0.001119
+    },
+    "tests/test_runtime_evidence_contributions.py::test_orchestrator_retains_only_unambiguous_references_before_dispatch": {
+      "outcome": "passed",
+      "s": 0.00096
+    },
+    "tests/test_runtime_evidence_contributions.py::test_predictive_redelivery_is_idempotent_and_conflicting_or_ambiguous_refs_rejected": {
+      "outcome": "passed",
+      "s": 0.013615
+    },
+    "tests/test_runtime_evidence_contributions.py::test_role_graph_scope_and_time_checked_and_refs_bounded_after_sorting[correlate_cross_domain_incidents]": {
+      "outcome": "passed",
+      "s": 0.00554
+    },
+    "tests/test_runtime_evidence_contributions.py::test_role_graph_scope_and_time_checked_and_refs_bounded_after_sorting[investigate_root_cause]": {
+      "outcome": "passed",
+      "s": 0.004096
+    },
+    "tests/test_security_router.py::test_forecast_http_rejects_non_operational_or_coerced_numbers[payload0]": {
+      "outcome": "passed",
+      "s": 0.15683
+    },
+    "tests/test_security_router.py::test_forecast_http_rejects_non_operational_or_coerced_numbers[payload1]": {
+      "outcome": "passed",
+      "s": 0.162233
+    },
+    "tests/test_security_router.py::test_forecast_http_rejects_non_operational_or_coerced_numbers[payload2]": {
+      "outcome": "passed",
+      "s": 0.020688
+    },
+    "tests/test_security_router.py::test_forecast_http_rejects_non_operational_or_coerced_numbers[payload3]": {
+      "outcome": "passed",
+      "s": 0.44934
+    },
+    "tests/test_security_router.py::test_security_analyze_rejects_cross_tenant_and_bad_graph_pin": {
+      "outcome": "passed",
+      "s": 0.520115
+    },
+    "tests/test_security_router.py::test_security_connectors_and_forecast_endpoints": {
+      "outcome": "passed",
+      "s": 0.207982
+    },
+    "tests/test_security_router.py::test_security_routes_fail_closed_without_auth": {
+      "outcome": "passed",
+      "s": 0.288818
+    },
+    "tests/test_smd_and_rca_adjudication.py::test_score_based_ap_is_not_the_binary_page_precision": {
+      "outcome": "passed",
+      "s": 0.057261
+    },
+    "tests/test_smd_and_rca_adjudication.py::test_unanswered_top1_cannot_be_actionable_and_missing_ranks_count_against_denominator": {
+      "outcome": "passed",
+      "s": 0.025185
+    }
+  },
+  "raw_phase_sha256": "604fee5001710697efb294ca63f44370644a88c28da6fe37ef1d9ad4d0af36c7",
+  "scope": "Cross-worker final focused regression only: 16 changed non-native file groups since prior integrated gate; overlaps ordinary collection; not a second population in cumulative qualification.",
+  "session": {
+    "pytest_exit": 0,
+    "utc": "2026-12-27T15:05:12.731763+00:00"
+  },
+  "start_utc": "2026-12-27T14:59:14+00:00",
+  "subtest_reports": 19
+}

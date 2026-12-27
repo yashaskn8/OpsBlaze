@@ -1,0 +1,79 @@
+{
+  "columns": [
+    "source_row",
+    "logistic_score",
+    "hgb_score",
+    "logistic_flag",
+    "hgb_flag"
+  ],
+  "max_process_rss_kib": 136852,
+  "partition_sha256": "6f7c7382de74cd1df6109c61746b5db9dab2fdf7e22ed53812bccaee3e9799ba",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source_revision": "df5824e0433848436c390aa8c4c57099ec2ae0a2",
+  "workloads": {
+    "DEPL": {
+      "calibration": 233,
+      "channels": 104,
+      "cutoff": [
+        0.2547247887836894,
+        0.18861332990707316
+      ],
+      "fit": 638,
+      "fit_infer_cpu_seconds": [
+        0.29547772699999975,
+        2.8415541300000005
+      ],
+      "prediction_sha256": "8254182348de15cb8258358437e0643664345de1320098a2e46233b8b28a9758",
+      "rows": 1076,
+      "test": 205,
+      "unique_groups": [
+        389,
+        152,
+        142
+      ]
+    },
+    "NET": {
+      "calibration": 124,
+      "channels": 59,
+      "cutoff": [
+        0.9572887928632207,
+        0.6479097216033903
+      ],
+      "fit": 327,
+      "fit_infer_cpu_seconds": [
+        0.1340313799999997,
+        0.4310611719999997
+      ],
+      "prediction_sha256": "3c79cd930b0326549c47e5204410d5d654a64312164004c9648ab4609d2f34b9",
+      "rows": 561,
+      "test": 110,
+      "unique_groups": [
+        162,
+        59,
+        48
+      ]
+    },
+    "STO": {
+      "calibration": 654,
+      "channels": 75,
+      "cutoff": [
+        0.019708288226655636,
+        0.7753777177498888
+      ],
+      "fit": 176,
+      "fit_infer_cpu_seconds": [
+        0.03559517300000081,
+        0.9646701599999989
+      ],
+      "prediction_sha256": "37d12f78c8a1090c537eaced92528ac6b4b6f905d49f8cb958b46221db3cdb08",
+      "rows": 901,
+      "test": 71,
+      "unique_groups": [
+        77,
+        25,
+        19
+      ]
+    }
+  }
+}
