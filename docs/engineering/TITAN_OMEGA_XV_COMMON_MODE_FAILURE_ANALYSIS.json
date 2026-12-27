@@ -1,0 +1,78 @@
+{
+  "analytical_graph_section": {
+    "artifact": "TITAN_OMEGA_XV_COMMON_MODE_GRAPH_EVIDENCE.json",
+    "meaning": "Separate graph/role/duplicate-source evidence; combine without treating role agreement as independence",
+    "sha256": "a3f314fd8153c8dd3c04e58c91d00bb85f60da5bb27dbdf7b52a9e91b83d0933",
+    "source": "W1 commit 3ac9b17cfc98856028660a09cbebf3071f489d79"
+  },
+  "baseline_published": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
+  "baseline_tree": "d49c7463136668db4a418839fc34e26ed59fcc42",
+  "engineering_modes": [
+    {
+      "disposition": "OPEN",
+      "id": "CM01",
+      "impact": "Common mode can simultaneously reduce test reliability, health and agent completion",
+      "inference_limit": "Scheduling jitter evidenced; exact cause of each missed deadline not established",
+      "observed": "Repeated SDK5s startup failures and unrelated HTTP pre-header TIMEOUT even after eliminating TLS store setup; separate genuine gRPC startup1.987s; event-loop drift0.505s",
+      "safeguard": "Keep original deadlines, preserve first failures, resource-aware workload partition, independent startup and app tests",
+      "shared_dependency": "Single cloud host scheduling / CPU / I/O"
+    },
+    {
+      "disposition": "PARTIAL",
+      "id": "CM02",
+      "inference_limit": "Resource reduction proven locally but not sufficient to resolve latency; unpromoted TLS variant",
+      "observed": "Three CA loads for three HTTP requests; paired eight GETs old8\u2192new0 loads; same control median55.982\u219227.936ms; W6 new three-GET pre-header TIMEOUT",
+      "safeguard": "Raw-body safety isolated and independent3/3; no verification weakening or common cookie/client pools",
+      "shared_dependency": "HTTPX client TLS initialization / event loop"
+    },
+    {
+      "disposition": "OPEN",
+      "id": "CM03",
+      "inference_limit": "Not proven E5 root cause, no native deadline change accepted",
+      "observed": "Nominal reservation wait unbounded inside acquisition; attempted whole-operation timeout canceled SQLite and invalidated only in-memory connection; prior canceled readiness independently recovered",
+      "safeguard": "Scoped fenced durable rows, separate safe PG-only claim/deadline verification, maintain established SQLite behavior",
+      "shared_dependency": "Database transaction/connection pool and per-tenant advisory budget"
+    },
+    {
+      "disposition": "NARROW LOCAL/NATIVE VERIFIED",
+      "id": "CM04",
+      "inference_limit": "Internal corruption fixture; no observed production leakage; native narrow boundary verified independently",
+      "observed": "Local controlled invalid terminal evidence linkage and wrong-incident abandoned recovery both accepted originally; corrected ownership path passes16 local tests; W6 fresh PG 2/2 same two ownership nodes",
+      "safeguard": "Reuse existing digest/tenant/incident replay validation and scope claims before any return",
+      "shared_dependency": "Durable probe and evidence lineage / recovery"
+    },
+    {
+      "disposition": "OPEN E5",
+      "id": "CM05",
+      "inference_limit": "Source ordering is a risk, not tested host deployment or cause of failed ephemeral SDK",
+      "observed": "Optional community unit Type=simple; direct gRPC service becomes ready separately from process; E5 native failures at both SDK launch and drive stages in prior immutable runs",
+      "safeguard": "Authenticated real health check, stable IDs, fenced leases, retained stage/receipt evidence",
+      "shared_dependency": "Workflow server readiness / worker liveness / state projections"
+    },
+    {
+      "disposition": "INDEPENDENTLY VERIFIED NARROW SCOPE",
+      "id": "CM06",
+      "inference_limit": "Historical archived outcomes not shown invalid; no external request in corrective fixtures",
+      "observed": "B310 offline utility follows redirect before destination validation; HEAD-only identity does not authenticate working tree bytes; reproduced through purely local fake HTTPS; corrected36/36, B310 removed; final direct CLI regression suite37/37; W6 exact successor8/8",
+      "safeguard": "Pre-hop exact publisher HTTPS allowlist and pinned Git blobs; locked dependencies",
+      "shared_dependency": "Publisher archive/source paths and dependency trust"
+    },
+    {
+      "disposition": "PARTIAL",
+      "id": "CM07",
+      "inference_limit": "Same timestamped source cannot independently establish time correctness; no external clock qualification",
+      "observed": "Source skew parser and R03/R10 checks pass in local scope",
+      "safeguard": "Record acquisition time, validate timezone and freshness, preserve temporal uncertainty",
+      "shared_dependency": "Timestamp and freshness validators"
+    }
+  ],
+  "recorded_utc": "2026-12-27T16:20:41.318220+00:00",
+  "research_sources": [
+    "https://www.python-httpx.org/quickstart/",
+    "https://www.python-httpx.org/advanced/ssl/",
+    "https://docs.temporal.io/develop/python/best-practices/testing-suite",
+    "https://www.freedesktop.org/software/systemd/man/249/systemd.service.html"
+  ],
+  "review": "W5 engineering/infra, W1 separate analytical graph; W6 independent verification required for release judgment",
+  "scope": "Internal owned-repository engineering; not external acceptance; no real-world effect authorization"
+}

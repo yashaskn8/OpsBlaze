@@ -25,6 +25,27 @@ def blob(p, sha):
     return b
 
 
+# Digests were recorded from the independent captures at the 710a925 comparison.
+# Older invocations naming --wire-pair keep working, but mutable inputs cannot
+# be substituted. A genuinely new evaluation must supply its own frozen pins.
+ARCHIVED_WIRE_SHA256 = (
+    "d09d0ee1ea225d4ef9001d0ec5a819ecaf35ea14b5d4f98b307356650a3ae3fa",
+    "02f05550c915d1e9874a93fb31ffe02299e4c7bebc480158f88135cc22c56f3e",
+)
+
+
+def read_wire_pair(paths=None, pins=None):
+    if paths is None:
+        if pins is not None:
+            raise ValueError("schema capture pins require corresponding captures")
+        return None
+    expected = ARCHIVED_WIRE_SHA256 if pins is None else pins
+    if len(paths) != 2 or len(expected) != 2:
+        raise ValueError("expected an incumbent and candidate schema capture")
+    # blob reads once; hashes and decodes the same immutable bytes.
+    return tuple(json.loads(blob(p, h)) for p, h in zip(paths, expected, strict=True))
+
+
 def load(p, sha, configs, expected):
     records = {}
     for ln in blob(p, sha).splitlines():
@@ -349,6 +370,7 @@ if __name__ == "__main__":
     for k in ("base_sha", "candidate_sha", "candidate_source"):
         p.add_argument(k)
     p.add_argument("--wire-pair", type=Path, nargs=2)
+    p.add_argument("--wire-sha256", nargs=2, metavar=("INCUMBENT", "CANDIDATE"))
     a = p.parse_args()
     out = score(
         a.base,
@@ -357,7 +379,7 @@ if __name__ == "__main__":
         a.candidate_sha,
         a.rca,
         a.candidate_source,
-        tuple(json.loads(p.read_bytes()) for p in a.wire_pair) if a.wire_pair else None,
+        read_wire_pair(a.wire_pair, a.wire_sha256),
     )
     a.out.mkdir(exist_ok=True, parents=True)
     for key, data in out.items():

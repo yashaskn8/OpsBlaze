@@ -1,0 +1,75 @@
+{
+  "baseline_published": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
+  "baseline_tree": "d49c7463136668db4a418839fc34e26ed59fcc42",
+  "fresh_pg_ownership": {
+    "effects": "Disposable synthetic registry and evidence; no actual endpoint request.",
+    "failed": 0,
+    "junit_sha256": "d797b1c971c6be52505aad07db9cbe46e2304a488ea1eaebc126fefcac93a0b3",
+    "nodes": [
+      "tests/test_operational_reservation_integrity.py::test_native_late_terminal_result_has_the_same_tenant_integrity_checks",
+      "tests/test_operational_reservation_integrity.py::test_native_abandoned_recovery_cannot_rebind_another_incident"
+    ],
+    "passed": 2,
+    "postgresql": "17.12 fresh isolated migrated PG",
+    "reviewer": "W6",
+    "source": "e3f64ae21ea4a3e98ce8080cf773956669e346e8",
+    "test_elapsed_s": [
+      6.276,
+      1.898
+    ]
+  },
+  "new_single_direct_local_cli_diagnostic": {
+    "command_scope": "Pinned official Temporal CLI1.11.0 (server1.33.0) private loopback, no E5 or SDK gate modification, polling TCP then genuine gRPC readiness with a separate 15s observation cap. 5s remains nominal pass criterion. Child stop confirmed.",
+    "interpretation": "Intermittent startup and scheduler jitter demonstrated; does not establish startup-time root cause or full E5 pass. No repeated E5 in this wave.",
+    "result": {
+      "affinity": [
+        6
+      ],
+      "children_cpu_s": 4.814,
+      "children_maxrss_kib": 127860,
+      "diagnostic_observation_cap_s": 15,
+      "exit_code": 0,
+      "first_tcp_accept_s": 1.032,
+      "grpc_serving_s": 1.987,
+      "last_health_error_class": "TimeoutError",
+      "last_refusal_s": 0.981,
+      "loop_samples": 25,
+      "max_loop_drift_s": 0.5050709230001302,
+      "met_nominal_5s": true,
+      "nominal_readiness_s": 5,
+      "scope": "direct local CLI diagnostic, not SDK startup or E5 gate",
+      "utc": "2026-12-27T15:59:57.013419+00:00",
+      "wall_s_including_shutdown": 5.49,
+      "warnings": 0
+    }
+  },
+  "previous_native_e5_receipts": [
+    {
+      "junit_sha256": "cc7cd01d407e19c73a1e2fc8a94c3f3bc9313c6beb0cc6fd0b8fdcf76c6c45c8",
+      "node_elapsed_s": 41.667,
+      "source": "65b81e3f7af367855e64201b6735d490c800125b",
+      "stage": "SDK start_local failed unchanged 5s connection-refused, before drive"
+    },
+    {
+      "junit_sha256": "d10102cc6435d84136adb90f069afa861abc3d8ed68a0bcec08df1561f760868",
+      "node_elapsed_s": 59.659,
+      "source": "65b81e3f7af367855e64201b6735d490c800125b",
+      "stage": "Unchanged replay began workflow; original 30s drive budget hit inside SQLAlchemy projection session cleanup. PG durable post-test snapshot INVESTIGATING, 2 evidence and 1 proposed plan, zero approvals/effects/outcomes; row transaction timestamps not observed commits"
+    },
+    {
+      "junit_sha256": "c1df55eaa5455676ce5a5b106bb9fea2d239b9aab6911352cd41ae2a76087a21",
+      "source": "53e879d2993805aec50a466204dcd3c34e64d7ab",
+      "stage": "Exact new source E5 SDK startup refusal 5s; same run native evidence-resume passed (9 SQL, zero probe re-entry), not E5"
+    },
+    {
+      "elapsed_s": 17.581,
+      "junit_sha256": "3ee9b36959f347f7de422b8b839421c5c4a54f8d0e853d0cc41e2b6aa3cfe7b0",
+      "source": "53e879d2993805aec50a466204dcd3c34e64d7ab",
+      "stage": "Separately labeled diagnostic E5 same SDK5s startup failure; history helper never executed"
+    }
+  ],
+  "qualification": "INCOMPLETE; distinct startup and workflow/recovery stages",
+  "recorded_utc": "2026-12-27T16:24:37.630168+00:00",
+  "risks": "Community Type=simple may be active before gRPC ready; external host unit and service auth not qualified, no speculative unit change. Native E5 no pass. Whole-reservation deadline candidate rejected; existing production wait and authorization remain unchanged. SDK startup and field behavior remain unresolved.",
+  "scope": "Internal owned-source and disposable local tests only. No production certification; promotion_eligible=false; real_world_effect_authorized=false."
+}

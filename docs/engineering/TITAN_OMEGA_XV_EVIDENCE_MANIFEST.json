@@ -115,7 +115,8 @@
         "W1",
         "W5"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
+      "sha256": "e484d322a8451bfebcfcea31869479ac1a5b95b437dc69fdd59603712643f44e"
     },
     {
       "file": "TITAN_OMEGA_XV_FAILURE_MODE_ANALYSIS.json",
@@ -123,7 +124,8 @@
         "W5",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
+      "sha256": "ccb0e8f2b549f3e595dd1d891891bda4507b1d8bb5095c8a9b491341fa025e73"
     },
     {
       "file": "TITAN_OMEGA_XV_INDIVIDUAL_AGENT_QUALIFICATION.json",
@@ -196,7 +198,8 @@
         "W5",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
+      "sha256": "ab6dfe1e3219ad5f6b8364f6681ef51b0b94a057e65f54527cf710a715dfa07b"
     },
     {
       "file": "TITAN_OMEGA_XV_CODE_QUALITY_REPORT.json",
@@ -204,7 +207,8 @@
         "W5",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
+      "sha256": "573b119ac016365bf490332fa22318ab84b292a25836624b7c002692cb5d1385"
     },
     {
       "file": "TITAN_OMEGA_XV_DEFENSIVE_SCAN.json",
@@ -212,7 +216,8 @@
         "W5",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
+      "sha256": "181d33c634c9893b5f1be93e2d80db22a87d91e62592d023653757bfcbc43e68"
     },
     {
       "file": "TITAN_OMEGA_XV_REMEDIATION_LEDGER.json",
@@ -220,7 +225,8 @@
         "W5",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
+      "sha256": "4ea31bf1a5919ac77808532e8f93a6be6b146463136a0684b747f32faca4e1e1"
     },
     {
       "file": "TITAN_OMEGA_XV_POST_REMEDIATION_RESCAN.json",
@@ -228,7 +234,8 @@
         "W5",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
+      "sha256": "99682a44b22fe64197476bd8bffb4c1439e88c6918a1baf6e95b77a90d58c11c"
     },
     {
       "file": "TITAN_OMEGA_XV_CUMULATIVE_REGRESSION.json",
@@ -236,7 +243,7 @@
         "W6"
       ],
       "state": "historical still in progress, final merged first-pass 91/92 separate",
-      "sha256": "4b9fc688bd96a71f1dbd0540c4ad7317aa20e2475fe68275ae5d9c55cc10f7fa"
+      "sha256": "7109db75541e04ed8237df6047509f7f97a38497024d0735b353699879024e54"
     },
     {
       "file": "TITAN_OMEGA_XV_ATOMIC_REQUIREMENTS.json",
@@ -244,7 +251,8 @@
         "root",
         "W6"
       ],
-      "state": "intake populated"
+      "state": "intake populated",
+      "sha256": "2c71a114f732d81a395261a67de75164b4ba0ba40df540c022d63732b548b18f"
     },
     {
       "file": "TITAN_OMEGA_XV_EVIDENCE_MANIFEST.json",
@@ -252,7 +260,8 @@
         "root",
         "W6"
       ],
-      "state": "live evidence registry"
+      "state": "live evidence registry",
+      "sha256": null
     },
     {
       "file": "TITAN_OMEGA_XV_FINAL_REPORT.md",
@@ -260,7 +269,8 @@
         "root",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "provisional accountability; final source/cumulative/rescan unresolved",
+      "sha256": "992ac424910b435b6a575eb0bc2f01522edfb0cbec23d6afd9d1bc2fb02fbd92"
     }
   ],
   "intake_validation": {
@@ -327,5 +337,7 @@
       "path": "docs/engineering/OMEGA_XV_WAZUH_EXPOSED_ENVELOPE_DIAGNOSTIC.json",
       "sha256": "db42779b6c27b5d802df51a8d21b6b08dd0d4ca89639324ddb7409921a6d3c7a"
     }
-  ]
+  ],
+  "all_named_artifacts_present": true,
+  "qualification_complete": false
 }

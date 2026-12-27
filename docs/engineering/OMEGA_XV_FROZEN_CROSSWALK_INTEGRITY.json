@@ -1,0 +1,39 @@
+{
+  "correction": "Earlier CLI verified equality of explicitly authored versus materialized inputs and checked raw prediction hashes but did not bind both capture files to immutable hashes. This additional fail-closed check uses the same original recorded bytes and reads each once. Passed-metric claims are not added by this re-score.",
+  "field_checks": {
+    "TITAN_OMEGA_XV_COLLECTIVE_INTELLIGENCE_EVALUATION.json": {
+      "every_recomputed_value_equal": true,
+      "new_score_receipt_sha256_before_adding_prior_archive_link": "839e6a6e7a5fda46ee5af6c404158ebaf9efc338093f3abe95da1dba651431c7",
+      "original_source_receipt_sha256": "eeee5d1f5a703badddc0c88d6a314b1b5de6699f97a0a4e53e130328f7779303",
+      "recomputed_field_count": 14
+    },
+    "TITAN_OMEGA_XV_EVIDENCE_FUSION_COMPARISON.json": {
+      "every_recomputed_value_equal": true,
+      "new_score_receipt_sha256_before_adding_prior_archive_link": "975006271bdb45fc998dba24a3946b96df72b7ae8ec757d12497f1b45a08b29d",
+      "original_source_receipt_sha256": "69786a5c9fd01bb6d69549dd3f6d703eba6d7ec792dc3a88001cb2f3591672ed",
+      "recomputed_field_count": 14
+    },
+    "TITAN_OMEGA_XV_JOINT_ABLATION.json": {
+      "every_recomputed_value_equal": true,
+      "new_score_receipt_sha256_before_adding_prior_archive_link": "10779ff7fc2dcfaa11e56a33386ca7bd6fff1177896e0126ef970aa28316d325",
+      "original_source_receipt_sha256": "9d2d1439eea44a2f1ba3993ea69209c3567d6ab193e874ce8e3da67c0e5a2e84",
+      "recomputed_field_count": 16
+    }
+  },
+  "fixture_git_blob": "8cc0869307da38cb1edec19e8b8e8abd17d68229",
+  "input_capture_sha256": {
+    "candidate": "02f05550c915d1e9874a93fb31ffe02299e4c7bebc480158f88135cc22c56f3e",
+    "incumbent": "d09d0ee1ea225d4ef9001d0ec5a819ecaf35ea14b5d4f98b307356650a3ae3fa"
+  },
+  "new_real_incident_trials": 0,
+  "previous_artifact_excluded_metadata": [
+    "earlier_exact_candidate_receipt"
+  ],
+  "role_output_hashes": {
+    "candidate": "fa91fe569195e9ee3e60bd4dbe186f495394f7dd7706147da535b6b16615d81c",
+    "incumbent": "414a77c7ad9f5a6bb0acaccc07be8681669676f35500bb19be438ab71d4b33c3"
+  },
+  "source_candidate": "710a925f6bf14d1cf2868704fab57026909082ea",
+  "source_evaluator_test_count": 17,
+  "source_evaluator_tests_sha256": "d7fd14964f7b0c1d730409a026e3f53de9768768930cf9c43d60c8d829e11744"
+}

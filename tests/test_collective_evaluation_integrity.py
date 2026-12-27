@@ -1,10 +1,16 @@
 """The independent evaluator may not convert unsupported outputs into correct negatives."""
 
+import hashlib
+
 import pytest
 
 from scripts.evaluate_shared_rank_fusion import enrich, pairwise, weighted
 from scripts.project_uci_dual_forecast import flatten
-from scripts.score_collective_runtime_matrix import operating, review_decision
+from scripts.score_collective_runtime_matrix import (
+    operating,
+    read_wire_pair,
+    review_decision,
+)
 from scripts.score_uci_dual_forecasts import keyed, raw
 
 
@@ -96,3 +102,21 @@ def test_unpinned_or_duplicate_forecast_rows_cannot_enter_truth_matching(tmp_pat
     p.write_bytes(b)
     with pytest.raises(ValueError):
         raw(p, "0" * 64)
+
+
+def test_wire_receipts_cannot_be_substituted_reordered_or_implicitly_trusted(tmp_path):
+    pair = tuple(tmp_path / name for name in ("incumbent", "candidate"))
+    raw = (b'{"tag":"incumbent"}', b'{"tag":"candidate"}')
+    for p, b in zip(pair, raw, strict=True):
+        p.write_bytes(b)
+    pins = tuple(hashlib.sha256(b).hexdigest() for b in raw)
+    assert read_wire_pair(pair, pins) == ({"tag": "incumbent"}, {"tag": "candidate"})
+    for wrong in (None, pins[::-1], pins[:1]):
+        with pytest.raises(ValueError):
+            read_wire_pair(pair, wrong)
+    with pytest.raises(ValueError):
+        read_wire_pair(None, pins)
+    pair[1].write_bytes(raw[0])
+    with pytest.raises(ValueError):
+        read_wire_pair(pair, pins)
+    assert read_wire_pair() is None

@@ -1,0 +1,92 @@
+{
+  "adjudications": [
+    {
+      "assessment": "Prior reviewed same bounded publisher XML/DTD/entity rejection. Residual parser risk not proof of exploit.",
+      "path": "scripts/index_ci_evidence.py",
+      "rule": "B314"
+    },
+    {
+      "assessment": "Prior reviewed private bounded disposable local test database directory; no host deployment qualification.",
+      "path": "scripts/qualify_security_ingest.py",
+      "rule": "B108"
+    },
+    {
+      "assessment": "Prior reviewed review-only ClusterIP/service and bounded scratch volume context.",
+      "path": "scripts/render_kubernetes_backend.py",
+      "rule": "B104/B108"
+    },
+    {
+      "assessment": "VALIDATED: default URL opener follows redirect before response URL check. Also HEAD check did not constrain checkout content. Real entry point local synthetic test exercised both; no actual network. Scoped corrective scan below.",
+      "path": "scripts/prepare_release_chronology.py",
+      "rule": "B310"
+    }
+  ],
+  "baseline": {
+    "files": 463,
+    "findings": [
+      {
+        "confidence": "HIGH",
+        "id": "B314",
+        "line": 54,
+        "path": "scripts/index_ci_evidence.py",
+        "severity": "MEDIUM"
+      },
+      {
+        "confidence": "HIGH",
+        "id": "B310",
+        "line": 61,
+        "path": "scripts/prepare_release_chronology.py",
+        "severity": "MEDIUM"
+      },
+      {
+        "confidence": "MEDIUM",
+        "id": "B108",
+        "line": 237,
+        "path": "scripts/qualify_security_ingest.py",
+        "severity": "MEDIUM"
+      },
+      {
+        "confidence": "MEDIUM",
+        "id": "B104",
+        "line": 7,
+        "path": "scripts/render_kubernetes_backend.py",
+        "severity": "MEDIUM"
+      },
+      {
+        "confidence": "MEDIUM",
+        "id": "B108",
+        "line": 42,
+        "path": "scripts/render_kubernetes_backend.py",
+        "severity": "MEDIUM"
+      }
+    ],
+    "loc": 94444,
+    "nosec": 0,
+    "parser_errors": 0,
+    "sha256": "fc8714c647f3e462af0d110dade4ae13496754bd2fbc398dc753b6a592ee55c4"
+  },
+  "baseline_published": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
+  "baseline_tree": "d49c7463136668db4a418839fc34e26ed59fcc42",
+  "command": "bandit -q -r backend scripts migrations -ll -ii -f json",
+  "dependencies": {
+    "freshness": "Prior exact lock audit, identical blob IDs verified now; no claim of future advisory absence.",
+    "frontend_tree": "c5803e502fa85f8d36ea29e8b88471a0b556a992",
+    "npm_lock_blob": "ce3d26888ea26d9f3ab6b5639e9f6ee92e7810b1",
+    "previous_equivalent_known_advisory_checks": {
+      "build": 31,
+      "known_findings": 0,
+      "npm": 166,
+      "runtime": 55,
+      "skips": 0,
+      "titan": 57
+    },
+    "unchanged_build_blob": "501052e0d94c1ac0a614ff395199553748a14c21",
+    "unchanged_runtime_blob": "5148c82b51d6323a0f9b629948dadec5be21fe6b",
+    "unchanged_titan_blob": "7746e6d82adab9976ae3151caae3084a39e68a51"
+  },
+  "exact_local_equivalent_source": "ff9919660e2cae2b75faba2ec0c8cc9037cc491d",
+  "exit": 1,
+  "recorded_utc": "2026-12-27T16:24:37.755945+00:00",
+  "scope": "Internal owned-source and disposable local tests only. No production certification; promotion_eligible=false; real_world_effect_authorized=false.",
+  "tool": "Bandit1.9.4"
+}

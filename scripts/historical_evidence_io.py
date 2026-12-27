@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 PUBLIC_SOURCES = frozenset(
-    {"api.osv.dev", "raw.githubusercontent.com", "huggingface.co"}
+    {"api.osv.dev", "raw.githubusercontent.com", "huggingface.co", "pypi.org"}
 )
 # Exact publisher-controlled transfer endpoints, intentionally excluding shared S3
 # hosts. Sources: https://huggingface.co/.well-known/meta.json and

@@ -1,0 +1,101 @@
+{
+  "baseline_published": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
+  "baseline_tree": "d49c7463136668db4a418839fc34e26ed59fcc42",
+  "final_combined_rescan": "PENDING root exact source freeze; baseline whole-source scan preserved.",
+  "paired_scopes": [
+    {
+      "after": {
+        "files": 1,
+        "findings": [],
+        "loc": 85,
+        "nosec": 0,
+        "parser_errors": 0,
+        "sha256": "e5de38d59af8409162eb3cd3c691b32b24f5ca0be5fa97e69b5338fc3ca5f67b"
+      },
+      "before": {
+        "files": 1,
+        "findings": [],
+        "loc": 76,
+        "nosec": 0,
+        "parser_errors": 0,
+        "sha256": "a19964fddb7c5c1f06afc521fc77c0934733d42f9e626169ab2ce57a21dad602"
+      },
+      "path": "backend/probes/bounded_http.py",
+      "source": "10e2ca00f964ff86a1a4c37def52df0d73900d86"
+    },
+    {
+      "after": {
+        "files": 1,
+        "findings": [],
+        "loc": 596,
+        "nosec": 0,
+        "parser_errors": 0,
+        "sha256": "ad51882336650fbdf1f9e53dab16b4bd598ce755c24e49712e90503f5c508c35"
+      },
+      "before": {
+        "files": 1,
+        "findings": [],
+        "loc": 586,
+        "nosec": 0,
+        "parser_errors": 0,
+        "sha256": "ece66dd3e5d7ae6ac9f0a72b57d706ee67eb823da0e52ae8a60643b125a43a28"
+      },
+      "path": "backend/probes/operational_gateway.py",
+      "source": "e3f64ae21ea4a3e98ce8080cf773956669e346e8"
+    },
+    {
+      "after": {
+        "files": 2,
+        "findings": [],
+        "loc": 279,
+        "nosec": 0,
+        "parser_errors": 0,
+        "sha256": "f08e6d9cc4d2e3578e7973867e2ce7bf755ea75a0f97aa4d7ac7ae65c76dacd6"
+      },
+      "before": {
+        "files": 2,
+        "findings": [
+          {
+            "confidence": "HIGH",
+            "id": "B310",
+            "line": 61,
+            "path": "scripts/prepare_release_chronology.py",
+            "severity": "MEDIUM"
+          }
+        ],
+        "loc": 240,
+        "nosec": 0,
+        "parser_errors": 0,
+        "sha256": "39457a24f7449c13f0b49b26fe7a1b7237f7c74de7799a5f52977632e56fee38"
+      },
+      "final_scope": {
+        "files": 2,
+        "findings": 0,
+        "loc": 282,
+        "nosec": 0,
+        "parser_errors": 0,
+        "sha256": "4a66179e14bcbd3dc2237c363551c7ea7f98316167b6cc8f4585c25af37ba848"
+      },
+      "final_successor": "ff3fbb2e75775af473aa84b70f1aa83957d572c4",
+      "independent_final": {
+        "elapsed_s": 1.48,
+        "failed": 0,
+        "junit_sha256": "35d1ec5f4c2235d6eefcacb6445ecb93d253cf770332629db31cb19362a940c7",
+        "passed": 8,
+        "reviewer": "W6",
+        "scope": "Independent local synthetic publisher / direct CLI controls; no real network",
+        "source": "ff3fbb2e75775af473aa84b70f1aa83957d572c4"
+      },
+      "meaning": "B310 disappeared through actual remediation; NO suppression. Direct CLI follow-up needs final scoped scan.",
+      "paths": [
+        "scripts/prepare_release_chronology.py",
+        "scripts/historical_evidence_io.py"
+      ],
+      "source": "2a20f1ded3b4a6451fae7255676bd71b7379314b"
+    }
+  ],
+  "recorded_utc": "2026-12-27T16:24:37.922116+00:00",
+  "ruff": "All changed code/tests scoped F,W,B023,ISC004 passed on each source",
+  "scanner": "Bandit1.9.4 -ll -ii -f json; no suppressions",
+  "scope": "Internal owned-source and disposable local tests only. No production certification; promotion_eligible=false; real_world_effect_authorized=false."
+}

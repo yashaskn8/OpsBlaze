@@ -1,0 +1,350 @@
+{
+  "actual_measurements": {
+    "interpretation": "Eight alternating actual GETs per arm against identical private loopback socket. Both 8/8 valid; redundant TLS store loads8\u21920 (285.506ms\u21920), median total55.982\u219227.936ms. Candidate 2e8502c not accepted: independent W6 4/5 (valid simple GET TIMEOUT before headers). No latency/field claim for promoted raw-only change.",
+    "paired_local_http_control": {
+      "rows": {
+        "new": [
+          {
+            "case": 0,
+            "error": null,
+            "tls_load_count": 0,
+            "tls_load_ms": 0,
+            "to_server_ms": 9.02673,
+            "total_ms": 26.780659,
+            "valid": true
+          },
+          {
+            "case": 1,
+            "error": null,
+            "tls_load_count": 0,
+            "tls_load_ms": 0,
+            "to_server_ms": 38.590095,
+            "total_ms": 64.582674,
+            "valid": true
+          },
+          {
+            "case": 2,
+            "error": null,
+            "tls_load_count": 0,
+            "tls_load_ms": 0,
+            "to_server_ms": 5.90983,
+            "total_ms": 7.462261,
+            "valid": true
+          },
+          {
+            "case": 3,
+            "error": null,
+            "tls_load_count": 0,
+            "tls_load_ms": 0,
+            "to_server_ms": 26.896272,
+            "total_ms": 29.091777,
+            "valid": true
+          },
+          {
+            "case": 4,
+            "error": null,
+            "tls_load_count": 0,
+            "tls_load_ms": 0,
+            "to_server_ms": 41.925306,
+            "total_ms": 60.148312,
+            "valid": true
+          },
+          {
+            "case": 5,
+            "error": null,
+            "tls_load_count": 0,
+            "tls_load_ms": 0,
+            "to_server_ms": 11.730402,
+            "total_ms": 25.935229,
+            "valid": true
+          },
+          {
+            "case": 6,
+            "error": null,
+            "tls_load_count": 0,
+            "tls_load_ms": 0,
+            "to_server_ms": 33.305143,
+            "total_ms": 36.377503,
+            "valid": true
+          },
+          {
+            "case": 7,
+            "error": null,
+            "tls_load_count": 0,
+            "tls_load_ms": 0,
+            "to_server_ms": 18.23202,
+            "total_ms": 22.17721,
+            "valid": true
+          }
+        ],
+        "old": [
+          {
+            "case": 0,
+            "error": null,
+            "tls_load_count": 1,
+            "tls_load_ms": 124.79085,
+            "to_server_ms": 784.070601,
+            "total_ms": 798.037706,
+            "valid": true
+          },
+          {
+            "case": 1,
+            "error": null,
+            "tls_load_count": 1,
+            "tls_load_ms": 6.894871,
+            "to_server_ms": 16.862138,
+            "total_ms": 36.670457,
+            "valid": true
+          },
+          {
+            "case": 2,
+            "error": null,
+            "tls_load_count": 1,
+            "tls_load_ms": 20.214493,
+            "to_server_ms": 28.398671,
+            "total_ms": 29.95426,
+            "valid": true
+          },
+          {
+            "case": 3,
+            "error": null,
+            "tls_load_count": 1,
+            "tls_load_ms": 12.77365,
+            "to_server_ms": 42.817638,
+            "total_ms": 46.227235,
+            "valid": true
+          },
+          {
+            "case": 4,
+            "error": null,
+            "tls_load_count": 1,
+            "tls_load_ms": 26.977909,
+            "to_server_ms": 60.658249,
+            "total_ms": 65.735895,
+            "valid": true
+          },
+          {
+            "case": 5,
+            "error": null,
+            "tls_load_count": 1,
+            "tls_load_ms": 45.961736,
+            "to_server_ms": 56.511769,
+            "total_ms": 65.985899,
+            "valid": true
+          },
+          {
+            "case": 6,
+            "error": null,
+            "tls_load_count": 1,
+            "tls_load_ms": 35.209359,
+            "to_server_ms": 99.081427,
+            "total_ms": 102.944052,
+            "valid": true
+          },
+          {
+            "case": 7,
+            "error": null,
+            "tls_load_count": 1,
+            "tls_load_ms": 12.682913,
+            "to_server_ms": 27.858595,
+            "total_ms": 42.398668,
+            "valid": true
+          }
+        ]
+      },
+      "scope": "eight alternating paired GETs against same isolated socket; not a throughput benchmark",
+      "summaries": {
+        "new": {
+          "median_success_ms": 27.936218,
+          "n": 8,
+          "tls_init_calls": 0,
+          "tls_init_ms": 0,
+          "valid": 8
+        },
+        "old": {
+          "median_success_ms": 55.981565,
+          "n": 8,
+          "tls_init_calls": 8,
+          "tls_init_ms": 285.505781,
+          "valid": 8
+        }
+      }
+    }
+  },
+  "baseline_published": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
+  "baseline_tree": "d49c7463136668db4a418839fc34e26ed59fcc42",
+  "candidate_results": {
+    "chronology_direct_cli": "Initial direct CLI import failure reproduced and repaired ff3fbb2; 37/37 W5 and 8/8 W6 exact final source.",
+    "chronology_final": {
+      "W6_final": {
+        "elapsed_s": 1.48,
+        "failed": 0,
+        "junit_sha256": "35d1ec5f4c2235d6eefcacb6445ecb93d253cf770332629db31cb19362a940c7",
+        "passed": 8,
+        "reviewer": "W6",
+        "scope": "Independent local synthetic publisher / direct CLI controls; no real network",
+        "source": "ff3fbb2e75775af473aa84b70f1aa83957d572c4"
+      },
+      "W6_previous_core_only": {
+        "junit_sha256": "0cc895137a7ba76e13284f398fe060de1f20e92de0c3c3613c9bc8d6abba0f89",
+        "passed": 7,
+        "source": "2a20f1ded3b4a6451fae7255676bd71b7379314b"
+      },
+      "elapsed_s": 6.48,
+      "failed": 0,
+      "includes": "direct script --help with PYTHONPATH removed; no network",
+      "junit_sha256": "09809ce668fea422e721afb25b507247b95bbea4ce35d26beab8a17de16c94bd",
+      "passed": 37
+    },
+    "chronology_initial": {
+      "errors": [],
+      "failed": [],
+      "junit_sha256": "4cd982ccc1331728487444777d6bc4a2ca8e1e49c49cbb6b7b9ad35398406420",
+      "passed": 36,
+      "skipped": [],
+      "tests": 36
+    },
+    "chronology_ordered_source": [
+      "2a20f1ded3b4a6451fae7255676bd71b7379314b",
+      "ff3fbb2e75775af473aa84b70f1aa83957d572c4"
+    ],
+    "chronology_source": "2a20f1ded3b4a6451fae7255676bd71b7379314b",
+    "combined_outer_deadline_rejected": {
+      "baseline": {
+        "errors": [],
+        "failed": [
+          {
+            "elapsed_s": 9.32,
+            "id": "tests.test_operational_reservation_integrity::test_reservation_deadline_bounds_stalled_acquisition",
+            "message": "TimeoutError"
+          },
+          {
+            "elapsed_s": 4.106,
+            "id": "tests.test_operational_reservation_integrity::test_late_terminal_result_is_subject_to_the_same_tenant_evidence_checks",
+            "message": "Failed: DID NOT RAISE ProbeDenied"
+          },
+          {
+            "elapsed_s": 4.927,
+            "id": "tests.test_operational_reservation_integrity::test_abandoned_call_recovery_cannot_rebind_another_incident",
+            "message": "assert not True"
+          }
+        ],
+        "junit_sha256": "1a0220e448c3c9dcb701f147c6ea7f1366ec410c3d1d7a62f64e5824501c369b",
+        "passed": 0,
+        "skipped": [],
+        "tests": 3
+      },
+      "candidate": {
+        "errors": [],
+        "failed": [
+          {
+            "elapsed_s": 2.427,
+            "id": "tests.test_defensive_runtime_hardening::test_r01_bounded_http_rejects_oversized_incomplete_malformed_and_timeout",
+            "message": "AssertionError: assert ('TIMEOUT' == 'OVERSIZED'\n  \n  - OVERSIZED\n  + TIMEOUT)"
+          },
+          {
+            "elapsed_s": 12.798,
+            "id": "tests.test_defensive_runtime_hardening::test_r02_ambiguous_or_conflicting_health_never_confirms_no_fault",
+            "message": "sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) no such table: evidence\n[SQL: SELECT evidence.id, evidence.tenant_id, evidence.incident_id, evidence.target_id, evidence.source, evidence.source_version, evidence.target_version, evidence.observed_at, evidence.captured_at, evidence.expires_"
+          }
+        ],
+        "junit_sha256": "480905ce09b0432710ec50f7418522209518e2bfbb159b43be9285e04aa38e1d",
+        "passed": 15,
+        "skipped": [],
+        "tests": 17
+      },
+      "interpretation": "All three targeted controls fixed but R01 timeout and R02 SQLite evidence table missing after cancellation. Rejected; no broad deadline/lease change promoted.",
+      "source": "4d674ecc7953aa5090403d8e3c2a34611a471e04"
+    },
+    "ownership_local": {
+      "errors": [],
+      "failed": [],
+      "junit_sha256": "eee1b7d7e366729a49ec701ca5f0813421f74f61da9ea6d0ce47d079c07ec988",
+      "passed": 16,
+      "skipped": [],
+      "tests": 16
+    },
+    "ownership_native": {
+      "effects": "Disposable synthetic registry and evidence; no actual endpoint request.",
+      "failed": 0,
+      "junit_sha256": "d797b1c971c6be52505aad07db9cbe46e2304a488ea1eaebc126fefcac93a0b3",
+      "nodes": [
+        "tests/test_operational_reservation_integrity.py::test_native_late_terminal_result_has_the_same_tenant_integrity_checks",
+        "tests/test_operational_reservation_integrity.py::test_native_abandoned_recovery_cannot_rebind_another_incident"
+      ],
+      "passed": 2,
+      "postgresql": "17.12 fresh isolated migrated PG",
+      "reviewer": "W6",
+      "source": "e3f64ae21ea4a3e98ce8080cf773956669e346e8",
+      "test_elapsed_s": [
+        6.276,
+        1.898
+      ]
+    },
+    "ownership_source": "e3f64ae21ea4a3e98ce8080cf773956669e346e8",
+    "raw_independent": {
+      "elapsed_s": 7.7,
+      "failed": 0,
+      "junit_sha256": "9a885c5e8a6aebdd46ae31e1c6b61baf845296507671e699e3c6e594071e79e6",
+      "passed": 3,
+      "reviewer": "W6",
+      "source": "10e2ca00f964ff86a1a4c37def52df0d73900d86"
+    },
+    "raw_scope": {
+      "errors": [],
+      "failed": [],
+      "junit_sha256": "eb37437b08cb3759b18f4c8577142be89ec9f97d5a9b23ccd48bb70cb7f0f493",
+      "passed": 3,
+      "skipped": [],
+      "tests": 3
+    },
+    "raw_source": "10e2ca00f964ff86a1a4c37def52df0d73900d86",
+    "rejected_http_exact_local_contracts": {
+      "errors": [],
+      "failed": [],
+      "junit_sha256": "ae8917a30f1bdb4f678874ca988d580796cf01e9634097d72acc9ec4ee20fb6c",
+      "passed": 5,
+      "skipped": [],
+      "tests": 5
+    },
+    "rejected_http_first_local": {
+      "errors": [],
+      "failed": [
+        {
+          "elapsed_s": 11.11,
+          "id": "tests.test_bounded_http_transport_contract::test_plain_http_never_loads_a_tls_trust_store",
+          "message": "AssertionError: assert ('TIMEOUT' is None)\n +  where 'TIMEOUT' = BoundedResponse(status_code=None, body=None, error='TIMEOUT').error"
+        }
+      ],
+      "junit_sha256": "8fe7a08729d3e5e204806557413a9ca8f09d698c1826f75f254774e571af2ceb",
+      "passed": 8,
+      "skipped": [],
+      "tests": 9
+    },
+    "rejected_http_independent": {
+      "failed": 1,
+      "junit_sha256": "f694c6727d84c810b0b56d3070e8b9b4b6538f8c84f676410cc9e03f68d10d9f",
+      "passed": 4,
+      "reason": "simple valid GET timed out before headers; setup-stage claim not established",
+      "reported_elapsed_s": 28.93,
+      "reviewer": "W6",
+      "source": "2e8502c4e4b42931d97546e1e16a8dc1ca09a4c3"
+    },
+    "rejected_http_one_unchanged_replay": {
+      "errors": [],
+      "failed": [],
+      "junit_sha256": "2ee95ea649e815d19d45add78ad651feb18bc19db9a0f2a22eb337a0cbb7349c",
+      "passed": 1,
+      "skipped": [],
+      "tests": 1
+    }
+  },
+  "guardrails": [
+    "Original R01/R05 deadlines unchanged. Original two timing nodes passed in first changed suite, R01 later failed; timing recovery not established.",
+    "Raw identity avoids decompression before cap; original strict TLS unchanged, redirects disabled and proxies ignored.",
+    "Durable ownership scope only and capability lock; no effect or review changes.",
+    "No production deployment or real-world external request in tests."
+  ],
+  "recorded_utc": "2026-12-27T16:24:37.676118+00:00",
+  "scope": "Internal owned-source and disposable local tests only. No production certification; promotion_eligible=false; real_world_effect_authorized=false."
+}
