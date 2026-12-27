@@ -1,0 +1,466 @@
+{
+  "baseline_source": "19ef64627d9578793193d65eb01f56357dc37841",
+  "cross_review": {
+    "W1": {
+      "finding": "All-positive average precision had been incorrectly mapped to zero in NAB macro reporting.",
+      "owner_revision": "e464fa9ac8a23669e3eb18b4700ad79263218161",
+      "scope": "Extremal numerical evaluator case, not a promoted detection gain."
+    },
+    "W2": {
+      "finding": "Indeterminate completeness at bounded trace cap; nonoverlapping links may be topology but not synchronous wait/error corroboration.",
+      "owner_revision": "b37aa48110351d779b12f89c4fff536104cc79a7"
+    },
+    "W3": {
+      "finding": "Truth-only export previously imported candidate code.",
+      "owner_revision": "2a127f472f33e132f16f984ef68dbe791fd510a1"
+    },
+    "W4": {
+      "finding": "Within a full 32-context prior, processing a new key before a touched old key lost pre-existing support; B00 ended at 1.0 rather than 1.999931237762985.",
+      "owner_revision": "ed641dad85e813866e31f3e7eeceec524be8d98c"
+    }
+  },
+  "frozen_source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "frozen_tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a",
+  "limits": [
+    "No third-party target security tests or live deployment. Source scans, dependency results and scoped tests do not qualify field efficacy or external authorization gates.",
+    "No original sealed Thunderbird full-shard artifacts were recovered; no held outcomes inferred.",
+    "Semgrep, OSV-Scanner and CodeGraph were not run as part of W5 receipts; named actual scanners/checks are listed.",
+    "Native first-failure and browser timeout remain recorded. Full cumulative and external gates belong to independent adjudication."
+  ],
+  "prior_matched_ownership_receipt": "docs/engineering/TITAN_OMEGA_XIV_STREAM_OWNERSHIP_RECEIPT.json",
+  "qualification": {
+    "final_gate_command": [
+      "python -m compileall -q backend scripts migrations tests",
+      "ruff check --no-cache backend tests scripts migrations --select F,W,B023,ISC004",
+      "python scripts/check_secrets.py",
+      "python scripts/check_migrations.py",
+      "python scripts/check_native_services.py",
+      "lint-imports --config .importlinter"
+    ],
+    "final_gate_output": [
+      "Sun Dec 27 14:58:38 UTC 2026",
+      "All checks passed!",
+      "Checked 1117 tracked paths",
+      "Verified 64 migrations; head: 0064_durable_agentic_defense",
+      "Native service unit source checks PASS (not a host deployment certificate)",
+      "DeprecationWarning: The option 'config' is deprecated. Pass the config file as a positional argument instead.",
+      "---------",
+      "",
+      "Analyzed 236 files, 640 dependencies.",
+      "-------------------------------------",
+      "",
+      "Core foundation modules never import HTTP, workers, or workflows KEPT",
+      "Read-only probes and investigator never import effect dispatchers or HTTP API KEPT",
+      "Runtime adapters never import API, workflows, or effect gateway KEPT",
+      "Temporal workflow definition stays deterministic and isolated from I/O layers KEPT",
+      "Modular routers do not depend on backend.api KEPT",
+      "Learning, memory, policy, and evaluation layers never import HTTP API or ",
+      "Temporal workflows KEPT",
+      "",
+      "Contracts: 6 kept, 0 broken.",
+      "IDENTICAL W5 scoped input requirements-runtime.lock 0fe003fec9b2f3c8e95c92dd77f1b8aa1e8ba42b",
+      "IDENTICAL W5 scoped input requirements-build.lock 501052e0d94c1ac0a614ff395199553748a14c21",
+      "IDENTICAL W5 scoped input requirements-titan-linux.lock 5bcd225dddeee6eda80a1b744c51663c13d837b1",
+      "IDENTICAL W5 scoped input frontend/package-lock.json ce3d26888ea26d9f3ab6b5639e9f6ee92e7810b1",
+      "IDENTICAL W5 scoped input frontend c5803e502fa85f8d36ea29e8b88471a0b556a992",
+      "BANDIT_EXIT=1",
+      "BASELINE 416 88296 4 0",
+      "FINAL 438 91155 4 0",
+      "NEW [] REMOVED []",
+      "Sun Dec 27 15:10:12 UTC 2026",
+      "FINAL SOURCE CHECKS COMPLETE"
+    ],
+    "final_gate_sha256": "20a20c574ff32cfcaa0a5b9e7bb4e8da4bc6cfaeeb10515d962475b5f8e9c434",
+    "focused": {
+      "boundary_run": {
+        "errors": 0,
+        "failures": 0,
+        "junit_sha256": "5918f899f8145881972da50f47e938ba8f25d4b6a491aa8fa3a7244e79271865",
+        "members": [
+          "tests.test_database_boundary::test_engine_options_and_cached_initialization[postgresql+asyncpg://fixture:fixture@localhost/test-expected0]",
+          "tests.test_database_boundary::test_engine_options_and_cached_initialization[sqlite+aiosqlite:///:memory:-expected1]",
+          "tests.test_database_boundary::test_worker_failure_drains_pool_and_invalidates_factory",
+          "tests.test_jwks_boundary::test_duplicate_and_excessive_key_sets_rejected",
+          "tests.test_jwks_boundary::test_invalid_key_parameters_rejected[change0]",
+          "tests.test_jwks_boundary::test_invalid_key_parameters_rejected[change1]",
+          "tests.test_jwks_boundary::test_invalid_key_parameters_rejected[change2]",
+          "tests.test_jwks_boundary::test_invalid_key_parameters_rejected[change3]",
+          "tests.test_jwks_boundary::test_invalid_key_parameters_rejected[change4]",
+          "tests.test_jwks_boundary::test_invalid_key_parameters_rejected[change5]",
+          "tests.test_jwks_boundary::test_unrelated_key_types_are_not_used",
+          "tests.test_jwks_boundary::test_validated_key_rotation_and_real_signatures",
+          "tests.test_jwks_boundary::test_wire_response_fails_closed[200-headers1-]",
+          "tests.test_jwks_boundary::test_wire_response_fails_closed[200-headers2-body2]",
+          "tests.test_jwks_boundary::test_wire_response_fails_closed[200-headers3-{\"keys\":[],\"keys\":[]}]",
+          "tests.test_jwks_boundary::test_wire_response_fails_closed[200-headers4-{\"keys\":NaN}]",
+          "tests.test_jwks_boundary::test_wire_response_fails_closed[302-headers0-]",
+          "tests.test_jwks_boundary::test_wire_response_fails_closed[503-headers5-]",
+          "tests.test_oidc_provider_preflight::test_changed_oidc_contract_fails_closed[alg]",
+          "tests.test_oidc_provider_preflight::test_changed_oidc_contract_fails_closed[auth_host]",
+          "tests.test_oidc_provider_preflight::test_changed_oidc_contract_fails_closed[code]",
+          "tests.test_oidc_provider_preflight::test_changed_oidc_contract_fails_closed[issuer]",
+          "tests.test_oidc_provider_preflight::test_changed_oidc_contract_fails_closed[jwks_uri]",
+          "tests.test_oidc_provider_preflight::test_changed_oidc_contract_fails_closed[other_tenant]",
+          "tests.test_oidc_provider_preflight::test_changed_oidc_contract_fails_closed[pkce]",
+          "tests.test_oidc_provider_preflight::test_changed_oidc_contract_fails_closed[token_http]",
+          "tests.test_oidc_provider_preflight::test_https_default_port_is_same_origin_but_unrelated_ports_are_not",
+          "tests.test_oidc_provider_preflight::test_live_provider_preflight_checks_pinned_discovery_and_real_rsa_metadata",
+          "tests.test_oidc_provider_preflight::test_preflight_does_not_read_any_credentials_or_log_response",
+          "tests.test_oidc_provider_preflight::test_preflight_requires_explicit_production_same_origin_https",
+          "tests.test_oidc_provider_preflight::test_provider_preflight_does_not_follow_redirects_or_load_unbounded_data[duplicate]",
+          "tests.test_oidc_provider_preflight::test_provider_preflight_does_not_follow_redirects_or_load_unbounded_data[oversized]",
+          "tests.test_oidc_provider_preflight::test_provider_preflight_does_not_follow_redirects_or_load_unbounded_data[redirect]",
+          "tests.test_oidc_provider_preflight::test_weak_or_ambiguous_jwks_is_never_accepted[duplicate_kid]",
+          "tests.test_oidc_provider_preflight::test_weak_or_ambiguous_jwks_is_never_accepted[missing_kid]",
+          "tests.test_oidc_provider_preflight::test_weak_or_ambiguous_jwks_is_never_accepted[not_rsa]",
+          "tests.test_oidc_provider_preflight::test_weak_or_ambiguous_jwks_is_never_accepted[weak_modulus]",
+          "tests.test_oidc_provider_preflight::test_weak_or_ambiguous_jwks_is_never_accepted[wrong_alg]",
+          "tests.test_oidc_provider_preflight::test_weak_or_ambiguous_jwks_is_never_accepted[wrong_exponent]",
+          "tests.test_omega_xiii_bounded_artifacts::test_acquisition_limits_for_declared_and_streamed_responses[-None-200-3-None]",
+          "tests.test_omega_xiii_bounded_artifacts::test_acquisition_limits_for_declared_and_streamed_responses[a-bad-200-3-None]",
+          "tests.test_omega_xiii_bounded_artifacts::test_acquisition_limits_for_declared_and_streamed_responses[ab-2-206-3-None]",
+          "tests.test_omega_xiii_bounded_artifacts::test_acquisition_limits_for_declared_and_streamed_responses[ab-3-200-3-None]",
+          "tests.test_omega_xiii_bounded_artifacts::test_acquisition_limits_for_declared_and_streamed_responses[abc-3-200-3-abc]",
+          "tests.test_omega_xiii_bounded_artifacts::test_acquisition_limits_for_declared_and_streamed_responses[abc-5-200-3-None]",
+          "tests.test_omega_xiii_bounded_artifacts::test_acquisition_limits_for_declared_and_streamed_responses[abc-None-200-3-abc]",
+          "tests.test_omega_xiii_bounded_artifacts::test_acquisition_limits_for_declared_and_streamed_responses[abcd-None-200-3-None]",
+          "tests.test_omega_xiii_bounded_artifacts::test_ci_index_checks_size_before_parsing",
+          "tests.test_omega_xiii_bounded_artifacts::test_ci_index_cli_emits_hash_of_actual_valid_bytes",
+          "tests.test_omega_xiii_bounded_artifacts::test_ci_index_refuses_unsupported_or_incomplete_reports[<!DOCTYPE testsuite><testsuite/>]",
+          "tests.test_omega_xiii_bounded_artifacts::test_ci_index_refuses_unsupported_or_incomplete_reports[<testsuite>]",
+          "tests.test_omega_xiii_bounded_artifacts::test_ci_index_refuses_unsupported_or_incomplete_reports[\\xff]",
+          "tests.test_omega_xiii_bounded_artifacts::test_ci_index_refuses_unsupported_or_incomplete_reports[]",
+          "tests.test_omega_xiii_bounded_artifacts::test_ci_index_refuses_unsupported_or_incomplete_reports[data3]",
+          "tests.test_omega_xiii_bounded_artifacts::test_partial_download_never_replaces_an_existing_valid_artifact",
+          "tests.test_omega_xiii_bounded_artifacts::test_publisher_cdn_cannot_be_used_as_an_unreviewed_initial_source",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[api.osv.dev-https://api.osv.dev/another-True]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[api.osv.dev-https://us.aws.cdn.hf.co/fixture-False]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[huggingface.co-file:///tmp/example-False]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[huggingface.co-http://us.aws.cdn.hf.co/fixture-False]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[huggingface.co-https://cas-bridge.xethub.hf.co/fixture-True]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[huggingface.co-https://files.example.test/fixture-False]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[huggingface.co-https://us.aws.cdn.hf.co.example.test/fixture-False]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[huggingface.co-https://us.aws.cdn.hf.co/fixture#-False]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[huggingface.co-https://us.aws.cdn.hf.co/fixture?signature=test-True]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[huggingface.co-https://us.aws.cdn.hf.co:8443/fixture-False]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[huggingface.co-https://user@us.aws.cdn.hf.co/fixture-False]",
+          "tests.test_omega_xiii_bounded_artifacts::test_source_policy_checked_on_real_redirect_handler_without_network[raw.githubusercontent.com-https://raw.githubusercontent.com/another-True]",
+          "tests.test_request_body_boundary::test_frame_budget",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers0-GET]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers0-POST]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers1-GET]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers1-POST]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers2-GET]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers2-POST]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers3-GET]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers3-POST]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers4-GET]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers4-POST]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers5-GET]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers5-POST]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers6-GET]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers6-POST]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers7-GET]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers7-POST]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers8-GET]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers8-POST]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers9-GET]",
+          "tests.test_request_body_boundary::test_invalid_security_headers_never_reach_application[headers9-POST]",
+          "tests.test_request_body_boundary::test_read_request_bypasses_body_limit",
+          "tests.test_request_body_boundary::test_request_body_deadline",
+          "tests.test_request_body_boundary::test_request_framing[headers0-messages0-204]",
+          "tests.test_request_body_boundary::test_request_framing[headers1-messages1-204]",
+          "tests.test_request_body_boundary::test_request_framing[headers10-messages10-None]",
+          "tests.test_request_body_boundary::test_request_framing[headers11-messages11-400]",
+          "tests.test_request_body_boundary::test_request_framing[headers2-messages2-204]",
+          "tests.test_request_body_boundary::test_request_framing[headers3-messages3-400]",
+          "tests.test_request_body_boundary::test_request_framing[headers4-messages4-400]",
+          "tests.test_request_body_boundary::test_request_framing[headers5-messages5-400]",
+          "tests.test_request_body_boundary::test_request_framing[headers6-messages6-400]",
+          "tests.test_request_body_boundary::test_request_framing[headers7-messages7-400]",
+          "tests.test_request_body_boundary::test_request_framing[headers8-messages8-413]",
+          "tests.test_request_body_boundary::test_request_framing[headers9-messages9-413]",
+          "tests.test_request_body_boundary::test_valid_identity_headers_and_unrelated_repeated_headers",
+          "tests.test_settings_boundary::test_credentials_file_requires_private_regular_file",
+          "tests.test_settings_boundary::test_invalid_local_credentials_rejected[\\x7f]",
+          "tests.test_settings_boundary::test_invalid_local_credentials_rejected[line\\nbreak]",
+          "tests.test_settings_boundary::test_invalid_local_credentials_rejected[not ascii\\xe9]",
+          "tests.test_settings_boundary::test_invalid_local_credentials_rejected[white space]",
+          "tests.test_settings_boundary::test_local_credential_length_matches_request_boundary",
+          "tests.test_settings_boundary::test_postgres_pool_options_forward_when_configured",
+          "tests.test_settings_boundary::test_repr_does_not_include_credentials",
+          "tests.test_settings_boundary::test_worker_timing_configuration_is_bounded[db_max_overflow--1]",
+          "tests.test_settings_boundary::test_worker_timing_configuration_is_bounded[db_max_overflow-101]",
+          "tests.test_settings_boundary::test_worker_timing_configuration_is_bounded[db_pool_size-101]",
+          "tests.test_settings_boundary::test_worker_timing_configuration_is_bounded[db_pool_size-4]",
+          "tests.test_settings_boundary::test_worker_timing_configuration_is_bounded[worker_heartbeat_seconds--1]",
+          "tests.test_settings_boundary::test_worker_timing_configuration_is_bounded[worker_heartbeat_seconds-0]",
+          "tests.test_settings_boundary::test_worker_timing_configuration_is_bounded[worker_heartbeat_seconds-3601]",
+          "tests.test_settings_boundary::test_worker_timing_configuration_is_bounded[worker_stale_seconds--1]",
+          "tests.test_settings_boundary::test_worker_timing_configuration_is_bounded[worker_stale_seconds-0]",
+          "tests.test_settings_boundary::test_worker_timing_configuration_is_bounded[worker_stale_seconds-86401]",
+          "tests.test_workflow_action_pins::test_release_workflow_references_full_action_commit_ids"
+        ],
+        "population_sha256": "dc8c8236799f3b16d9b1c64e1e0fbfb98e99d2d842d04299a08e5717c5303d3f",
+        "seconds": 109.772,
+        "skips": 0,
+        "tests": 123
+      },
+      "boundary_tests_command": "pytest -q tests/test_omega_xiii_bounded_artifacts.py tests/test_request_body_boundary.py tests/test_database_boundary.py tests/test_settings_boundary.py tests/test_workflow_action_pins.py tests/test_jwks_boundary.py tests/test_oidc_provider_preflight.py",
+      "listener_external_deselected": 1,
+      "listener_run": {
+        "errors": 0,
+        "failures": 0,
+        "junit_sha256": "0825f15776c62574e7a229e0a45d48e965fa70589629b3016dd754aed04cfc35",
+        "members": [
+          "tests.test_events_sse::test_event_page_checks_retention_and_reads_notifications_in_one_statement",
+          "tests.test_events_sse::test_notify_ui_event_is_safe_noop_on_sqlite",
+          "tests.test_events_sse::test_per_process_stream_capacity_is_bounded_and_released",
+          "tests.test_events_sse::test_pg_event_notifier_cleans_up_on_error_and_wakes_subscribers_on_terminate",
+          "tests.test_events_sse::test_redteam_oversized_sse_and_poll_cursors_are_rejected",
+          "tests.test_events_sse::test_redteam_revocation_blocks_second_prefetched_sse_frame",
+          "tests.test_events_sse::test_redteam_revocation_terminates_open_sse_before_next_event",
+          "tests.test_events_sse::test_redteam_sse_denylist_outage_never_fails_open",
+          "tests.test_events_sse::test_redteam_sse_expires_between_frames_even_inside_one_event_batch",
+          "tests.test_events_sse::test_retention_watermark_requires_snapshot_and_preserves_other_tenants",
+          "tests.test_events_sse::test_sse_resumes_in_order_without_cross_tenant_records",
+          "tests.test_events_sse::test_stream_yields_bounded_frames_and_respects_disconnect",
+          "tests.test_pg_event_listener_ownership::test_cancel_last_close_releases_connection_and_preserves_sibling",
+          "tests.test_pg_event_listener_ownership::test_cancel_stream_start_leaves_no_connection_or_subscription[connect]",
+          "tests.test_pg_event_listener_ownership::test_cancel_stream_start_leaves_no_connection_or_subscription[listen]",
+          "tests.test_pg_event_listener_ownership::test_failed_listener_installation_falls_back_and_reconnects",
+          "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[body]",
+          "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[header_cancel]",
+          "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[headers]",
+          "tests.test_pg_event_listener_ownership::test_listener_mode_observable_without_endpoint_details_or_metrics_dependency",
+          "tests.test_pg_event_listener_ownership::test_listener_timeout_keeps_durable_polling_available",
+          "tests.test_pg_event_listener_ownership::test_second_database_uses_polling_without_disrupting_active_listener"
+        ],
+        "population_sha256": "a56b442e0f181afcb34c347e436f7cd24c7f19fa035075590c6ec8f4b7878521",
+        "seconds": 224.538,
+        "skips": 0,
+        "tests": 22
+      },
+      "listener_tests_command": "pytest -q tests/test_pg_event_listener_ownership.py tests/test_events_sse.py",
+      "scope": "Separate W5 checkout, not the full frozen cumulative suite. Do not sum overlapping test populations across receipts."
+    },
+    "frontend": {
+      "after_ready_browser_diagnostic": {
+        "browserVersion": "156.0.8078.79",
+        "checks": {
+          "keyboardNavigation": true,
+          "protectedApi": true,
+          "workbench200": true
+        },
+        "observed": [
+          "simulator_only",
+          422,
+          401,
+          "DENY",
+          "nosniff"
+        ],
+        "passed": true,
+        "scope": "Frozen source: separate post-readiness browser smoke, not the packaged gate."
+      },
+      "alternate_browser": "Signed Debian trixie 156.0.8078.79, executable SHA256 b1e32173f639e0eee91aae2fef4c370c623e3a26a7c9ba68a20349657ff41933. Both unchanged packaged-harness attempts stopped at the original 20-second fixture startup deadline, before UI assertions. Separate disposable fixture readiness took 28.94s.",
+      "alternate_gate": "NOT QUALIFIED",
+      "architecture": "\u2714 no dependency violations found (37 modules, 85 dependencies cruised)",
+      "build": "npm --prefix frontend run build: TypeScript noEmit + Vite passed.",
+      "distinguished_scope": "Diagnostic after readiness, with independent script and limited navigation/API assertions. It cannot waive the failed packaged gate or certify full layout/axe coverage.",
+      "first_separate_diagnostic_attempt": {
+        "browserPackage": "signed Debian trixie chromium-headless-shell 156.0.8078.79",
+        "checks": {},
+        "failureKind": "AbortError",
+        "passed": false,
+        "scope": "Separate frozen-source browser security smoke after fixture readiness; not the packaged release gate.",
+        "source": "956fd81d26ff257e5a8879ee01641ae75aa1f101"
+      },
+      "frozen_frontend_tree": "c5803e502fa85f8d36ea29e8b88471a0b556a992",
+      "node": "node --experimental-strip-types --test frontend/tests/*.test.mjs: 72/72; none skipped, cancelled or failed.",
+      "pinned_browser": "Playwright 1.65.1 requested Chrome headless 159.0.8154.6; source CDN returned HTTP 403. No pinned-browser pass.",
+      "scoped_commit": "a49c8064f0ad5ab087d3d4c55c61d47d5c1ba2fb",
+      "separate_fixture_stages": {
+        "fixture_exit_at_readiness": null,
+        "readiness_seconds": 31.949,
+        "ready": true
+      }
+    },
+    "package_audits": {
+      "frozen_inputs": {
+        "frontend": "c5803e502fa85f8d36ea29e8b88471a0b556a992",
+        "frontend/package-lock.json": "ce3d26888ea26d9f3ab6b5639e9f6ee92e7810b1",
+        "requirements-build.lock": "501052e0d94c1ac0a614ff395199553748a14c21",
+        "requirements-runtime.lock": "0fe003fec9b2f3c8e95c92dd77f1b8aa1e8ba42b",
+        "requirements-titan-linux.lock": "5bcd225dddeee6eda80a1b744c51663c13d837b1"
+      },
+      "meaning": "Published advisory checks at run time; future advisories and unaudited dependencies remain possible.",
+      "npm": {
+        "dependencies": {
+          "dev": 161,
+          "optional": 53,
+          "peer": 0,
+          "peerOptional": 0,
+          "prod": 6,
+          "total": 166
+        },
+        "vulnerabilities": {
+          "critical": 0,
+          "high": 0,
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "total": 0
+        }
+      },
+      "npm_command": "npm --prefix frontend audit --json --registry=https://registry.npmjs.org",
+      "python": {
+        "build": {
+          "advisories": 0,
+          "distributions": 31,
+          "json_sha256": "2ca580b6aeec441150dbc4fb53768869117f25407557a29f9893e5fdadcc6e68",
+          "uninspected": 0
+        },
+        "runtime": {
+          "advisories": 0,
+          "distributions": 54,
+          "json_sha256": "029c959622953420553953cc0d8d38aa74cc834aa97da1884aa629068ba94c4a",
+          "uninspected": 0
+        },
+        "titan-linux": {
+          "advisories": 0,
+          "distributions": 56,
+          "json_sha256": "af8086e895cdb7df33e1e1a36ca538f767e760652ee90e34e64a61c03acb13bf",
+          "uninspected": 0
+        }
+      },
+      "python_tool": "PyPA pip-audit 2.10.1, --no-deps --disable-pip -r requirements-NAME.lock (no dependency installation by audit)"
+    },
+    "source_scan": {
+      "baseline": {
+        "errors": 0,
+        "files": 416,
+        "json_sha256": "82b9f6b14d2d01b58bfef4681c5c8bece8fdf69ff6f8364b924ede008610e559",
+        "lines": 88296,
+        "low_severity_before_filter": 586,
+        "nosec": 0,
+        "qualified_results": [
+          {
+            "confidence": "HIGH",
+            "line": 54,
+            "path": "scripts/index_ci_evidence.py",
+            "rule": "B314",
+            "severity": "MEDIUM"
+          },
+          {
+            "confidence": "MEDIUM",
+            "line": 237,
+            "path": "scripts/qualify_security_ingest.py",
+            "rule": "B108",
+            "severity": "MEDIUM"
+          },
+          {
+            "confidence": "MEDIUM",
+            "line": 7,
+            "path": "scripts/render_kubernetes_backend.py",
+            "rule": "B104",
+            "severity": "MEDIUM"
+          },
+          {
+            "confidence": "MEDIUM",
+            "line": 42,
+            "path": "scripts/render_kubernetes_backend.py",
+            "rule": "B108",
+            "severity": "MEDIUM"
+          }
+        ]
+      },
+      "command": "bandit -q -r backend scripts migrations -ll -ii -f json",
+      "context": [
+        "B314: JUnit parser rejects DTD/entity declarations, requires UTF-8, and caps bytes, depth and element count on the same buffer being parsed. It is not a general untrusted XML reader.",
+        "B108 in qualifier: TemporaryDirectory creates an isolated per-run directory; POSIX test PG uses private Unix socket and rejects host access. Windows loopback-only mode still assumes an isolated test host.",
+        "B104/B108 in review-only Kubernetes manifest renderer: listening within a pod with ClusterIP and a bounded emptyDir mounted at /tmp are configuration literals, not a bind or file write by the renderer. Real cluster review remains external."
+      ],
+      "frozen": {
+        "errors": 0,
+        "files": 438,
+        "json_sha256": "88e630a7962c1e88365679d73a8a22c33665be1f7e5008a46a21dcfc91d804f1",
+        "lines": 91155,
+        "low_severity_before_filter": 601,
+        "nosec": 0,
+        "qualified_results": [
+          {
+            "confidence": "HIGH",
+            "line": 54,
+            "path": "scripts/index_ci_evidence.py",
+            "rule": "B314",
+            "severity": "MEDIUM"
+          },
+          {
+            "confidence": "MEDIUM",
+            "line": 237,
+            "path": "scripts/qualify_security_ingest.py",
+            "rule": "B108",
+            "severity": "MEDIUM"
+          },
+          {
+            "confidence": "MEDIUM",
+            "line": 7,
+            "path": "scripts/render_kubernetes_backend.py",
+            "rule": "B104",
+            "severity": "MEDIUM"
+          },
+          {
+            "confidence": "MEDIUM",
+            "line": 42,
+            "path": "scripts/render_kubernetes_backend.py",
+            "rule": "B108",
+            "severity": "MEDIUM"
+          }
+        ]
+      },
+      "intermediate_ace1e594": {
+        "errors": 0,
+        "files": 427,
+        "json_sha256": "cc5b275ecdbb55478e4c5e99dc8b5ac8e34159220283323cd85cb149c12e0ee1",
+        "lines": 89758,
+        "low_severity_before_filter": 595,
+        "nosec": 0,
+        "qualified_results": [
+          {
+            "confidence": "HIGH",
+            "line": 54,
+            "path": "scripts/index_ci_evidence.py",
+            "rule": "B314",
+            "severity": "MEDIUM"
+          },
+          {
+            "confidence": "MEDIUM",
+            "line": 237,
+            "path": "scripts/qualify_security_ingest.py",
+            "rule": "B108",
+            "severity": "MEDIUM"
+          },
+          {
+            "confidence": "MEDIUM",
+            "line": 7,
+            "path": "scripts/render_kubernetes_backend.py",
+            "rule": "B104",
+            "severity": "MEDIUM"
+          },
+          {
+            "confidence": "MEDIUM",
+            "line": 42,
+            "path": "scripts/render_kubernetes_backend.py",
+            "rule": "B108",
+            "severity": "MEDIUM"
+          }
+        ]
+      },
+      "interpretation": "Nonzero static scanner exit is retained. The lack of new findings is not proof of absence.",
+      "tool": "Bandit 1.9.4"
+    }
+  },
+  "scope": "Internal final frozen code + separately scoped function and UI evidence. Not external production acceptance. Source files for scanners are the backend, scripts and migrations; frontend has separate TS/build/Node/architecture/browser checks.",
+  "verified_utc": "2026-12-27T15:11:16.634941+00:00",
+  "w5_runtime_tip": "a49c8064f0ad5ab087d3d4c55c61d47d5c1ba2fb"
+}
