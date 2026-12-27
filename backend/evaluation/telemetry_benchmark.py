@@ -64,10 +64,17 @@ def causal_scores(values, *, window=60, floor=1e-6):
             continue
         history = values[i - window:i]
         center = median(history)
+        if not finite(center):
+            raise MetricScoreOverflow("nonfinite anomaly center")
         scale = max(1.4826 * median(abs(v - center) for v in history), floor)
+        # Finite input values do not guarantee representable intermediate
+        # arithmetic. Dividing by an overflowed scale silently yields 0,
+        # which can incorrectly clear an unscorable monitoring observation.
+        if not finite(scale):
+            raise MetricScoreOverflow("nonfinite anomaly scale")
         score = abs(value - center) / scale
         if not finite(score):
-            raise ValueError("nonfinite anomaly score")
+            raise MetricScoreOverflow("nonfinite anomaly score")
         scores.append(score)
     return scores
 
