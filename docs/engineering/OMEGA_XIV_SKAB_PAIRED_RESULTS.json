@@ -1,0 +1,676 @@
+{
+  "bootstrap_note": "10,000 paired resamples of the 14 whole runs, seed 20261227. Descriptive uncertainty within one testbed, not cross-deployment generalization.",
+  "input_manifest_sha256": "1a7bd07a9c866a52b77836a793c3a5273a1507659028b232000d80194c5b1bbd",
+  "pooled": {
+    "candidate": {
+      "carried_in": 6,
+      "events": 15,
+      "f1": 0.6556726217743167,
+      "false_starts": 556,
+      "fn": 947,
+      "fp": 3563,
+      "fpr": 0.36777456647398843,
+      "median_seconds_to_overlap": 1.0,
+      "new_start_events": 11,
+      "overlap_delays": [
+        16.0,
+        2.0,
+        3.0,
+        0.0,
+        0.0,
+        57.0,
+        4.0,
+        69.0,
+        10.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "overlap_events": 15,
+      "precision": 0.546519027618684,
+      "recall": 0.8193092921198245,
+      "tn": 6125,
+      "tp": 4294
+    },
+    "incumbent": {
+      "carried_in": 5,
+      "events": 15,
+      "f1": 0.30471518124829655,
+      "false_starts": 94,
+      "fn": 4123,
+      "fp": 979,
+      "fpr": 0.10105284888521883,
+      "median_seconds_to_overlap": 5.0,
+      "new_start_events": 15,
+      "overlap_delays": [
+        71.0,
+        0.0,
+        5.0,
+        44.0,
+        3.0,
+        246.0,
+        0.0,
+        77.0,
+        20.0,
+        21.0,
+        0.0,
+        0.0,
+        0.0,
+        2.0,
+        21.0
+      ],
+      "overlap_events": 15,
+      "precision": 0.5331425846447305,
+      "recall": 0.213318069070788,
+      "tn": 8709,
+      "tp": 1118
+    }
+  },
+  "prediction_revision": "1c1951a",
+  "predictions": {
+    "1.csv": "04f5db4414b219962d1de49a34931a0e85604c87c18456e1d2fa373f0a35665b",
+    "10.csv": "6e4207f6e3002edf2d68456ff152c85b6a871a82be8d2e00a31fa25c477e91d4",
+    "11.csv": "16cce9f9ef9b2ba021ab0e6aec9188d867d0213b2316ac6d20706e3569ab61d1",
+    "12.csv": "67e7f93efbe6edae4aca8ce4750591571e9cb6b2566e972529ae0aff04e5895e",
+    "13.csv": "0be1468cead9cbe30edf0f2805e8c72ac46baf47d05ec68ccab28d6f30a6bcb4",
+    "14.csv": "05dc793f82e596239cfca8fd26e1855be0087ee931275813b42b6263bf5e39a0",
+    "2.csv": "4880dbe247a5b83e154dea5652e4aba7dd731f5e00a2abe423f50643a2622b46",
+    "3.csv": "f21edf4c9651815d745ad418c05f8467f875ca3d2879961c2548443c16e734a8",
+    "4.csv": "4d66b8f7697fe7f884e1f7981e34156750aa58dcbb7b599d5cc24a82fab373ff",
+    "5.csv": "3ae73f30d21786fc76f7a898dc83fb62e6bb5ac50fc3ec17d5d8764b17da018d",
+    "6.csv": "564c9a60a6a554e0f4108f210b0cc5d5d54347891a43664e79fa459a3456a34a",
+    "7.csv": "076cc6bb095644c5fc27ad2300a66e2b7d8fcfb9bc6ea4725a087ef900906ca0",
+    "8.csv": "74b473fcc3d15de7ea69034bf7d1a5027bb728b4f8b949ed77246ac5de272f7b",
+    "9.csv": "8a770133a3c1bac02c9f64ace4e0a2530491db149ff180fec3c89d65f23f6dc9"
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "run": {
+    "1.csv": {
+      "candidate": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.47882136279926335,
+        "false_starts": 44,
+        "fn": 58,
+        "fp": 225,
+        "fpr": 0.40394973070017953,
+        "median_seconds_to_overlap": 16.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          16.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.36619718309859156,
+        "recall": 0.6914893617021277,
+        "tn": 332,
+        "tp": 130
+      },
+      "incumbent": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.01,
+        "false_starts": 1,
+        "fn": 187,
+        "fp": 11,
+        "fpr": 0.019748653500897665,
+        "median_seconds_to_overlap": 71.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          71.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.08333333333333333,
+        "recall": 0.005319148936170213,
+        "tn": 546,
+        "tp": 1
+      }
+    },
+    "10.csv": {
+      "candidate": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.761647535449021,
+        "false_starts": 49,
+        "fn": 22,
+        "fp": 331,
+        "fpr": 0.446693657219973,
+        "median_seconds_to_overlap": 2.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          2.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.6301675977653631,
+        "recall": 0.962457337883959,
+        "tn": 410,
+        "tp": 564
+      },
+      "incumbent": {
+        "carried_in": 1,
+        "events": 1,
+        "f1": 0.44932844932844934,
+        "false_starts": 8,
+        "fn": 402,
+        "fp": 49,
+        "fpr": 0.06612685560053981,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.7896995708154506,
+        "recall": 0.31399317406143346,
+        "tn": 692,
+        "tp": 184
+      }
+    },
+    "11.csv": {
+      "candidate": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.7233691164327003,
+        "false_starts": 52,
+        "fn": 13,
+        "fp": 322,
+        "fpr": 0.435723951285521,
+        "median_seconds_to_overlap": 3.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          3.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.5763157894736842,
+        "recall": 0.9711751662971175,
+        "tn": 417,
+        "tp": 438
+      },
+      "incumbent": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.20577617328519857,
+        "false_starts": 6,
+        "fn": 394,
+        "fp": 46,
+        "fpr": 0.06224627875507442,
+        "median_seconds_to_overlap": 5.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          5.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.5533980582524272,
+        "recall": 0.12638580931263857,
+        "tn": 693,
+        "tp": 57
+      }
+    },
+    "12.csv": {
+      "candidate": {
+        "carried_in": 1,
+        "events": 1,
+        "f1": 0.5768463073852296,
+        "false_starts": 58,
+        "fn": 20,
+        "fp": 404,
+        "fpr": 0.5466847090663058,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.417027417027417,
+        "recall": 0.9352750809061489,
+        "tn": 335,
+        "tp": 289
+      },
+      "incumbent": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.3232758620689655,
+        "false_starts": 9,
+        "fn": 234,
+        "fp": 80,
+        "fpr": 0.10825439783491204,
+        "median_seconds_to_overlap": 44.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          44.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.4838709677419355,
+        "recall": 0.24271844660194175,
+        "tn": 659,
+        "tp": 75
+      }
+    },
+    "13.csv": {
+      "candidate": {
+        "carried_in": 1,
+        "events": 2,
+        "f1": 0.3981042654028436,
+        "false_starts": 6,
+        "fn": 55,
+        "fp": 580,
+        "fpr": 0.8814589665653495,
+        "median_seconds_to_overlap": 28.5,
+        "new_start_events": 1,
+        "overlap_delays": [
+          0.0,
+          57.0
+        ],
+        "overlap_events": 2,
+        "precision": 0.26582278481012656,
+        "recall": 0.7924528301886793,
+        "tn": 78,
+        "tp": 210
+      },
+      "incumbent": {
+        "carried_in": 0,
+        "events": 2,
+        "f1": 0.16066481994459833,
+        "false_starts": 4,
+        "fn": 236,
+        "fp": 67,
+        "fpr": 0.10182370820668693,
+        "median_seconds_to_overlap": 124.5,
+        "new_start_events": 2,
+        "overlap_delays": [
+          3.0,
+          246.0
+        ],
+        "overlap_events": 2,
+        "precision": 0.3020833333333333,
+        "recall": 0.10943396226415095,
+        "tn": 591,
+        "tp": 29
+      }
+    },
+    "14.csv": {
+      "candidate": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.7132530120481928,
+        "false_starts": 40,
+        "fn": 6,
+        "fp": 232,
+        "fpr": 0.38474295190713104,
+        "median_seconds_to_overlap": 4.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          4.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.5606060606060606,
+        "recall": 0.9801324503311258,
+        "tn": 371,
+        "tp": 296
+      },
+      "incumbent": {
+        "carried_in": 1,
+        "events": 1,
+        "f1": 0.32054176072234764,
+        "false_starts": 9,
+        "fn": 231,
+        "fp": 70,
+        "fpr": 0.11608623548922056,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.5035460992907801,
+        "recall": 0.23509933774834438,
+        "tn": 533,
+        "tp": 71
+      }
+    },
+    "2.csv": {
+      "candidate": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.4814159292035398,
+        "false_starts": 19,
+        "fn": 248,
+        "fp": 45,
+        "fpr": 0.11363636363636363,
+        "median_seconds_to_overlap": 69.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          69.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.7513812154696132,
+        "recall": 0.3541666666666667,
+        "tn": 351,
+        "tp": 136
+      },
+      "incumbent": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.08095238095238096,
+        "false_starts": 2,
+        "fn": 367,
+        "fp": 19,
+        "fpr": 0.047979797979797977,
+        "median_seconds_to_overlap": 77.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          77.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.4722222222222222,
+        "recall": 0.044270833333333336,
+        "tn": 377,
+        "tp": 17
+      }
+    },
+    "3.csv": {
+      "candidate": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.5047318611987381,
+        "false_starts": 34,
+        "fn": 238,
+        "fp": 76,
+        "fpr": 0.10284167794316644,
+        "median_seconds_to_overlap": 10.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          10.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.6779661016949152,
+        "recall": 0.4020100502512563,
+        "tn": 663,
+        "tp": 160
+      },
+      "incumbent": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.09565217391304348,
+        "false_starts": 5,
+        "fn": 376,
+        "fp": 40,
+        "fpr": 0.05412719891745602,
+        "median_seconds_to_overlap": 20.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          20.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.3548387096774194,
+        "recall": 0.05527638190954774,
+        "tn": 699,
+        "tp": 22
+      }
+    },
+    "4.csv": {
+      "candidate": {
+        "carried_in": 1,
+        "events": 1,
+        "f1": 0.6674418604651163,
+        "false_starts": 52,
+        "fn": 108,
+        "fp": 178,
+        "fpr": 0.2236180904522613,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.6172043010752688,
+        "recall": 0.7265822784810126,
+        "tn": 618,
+        "tp": 287
+      },
+      "incumbent": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.11210762331838565,
+        "false_starts": 4,
+        "fn": 370,
+        "fp": 26,
+        "fpr": 0.032663316582914576,
+        "median_seconds_to_overlap": 21.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          21.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.49019607843137253,
+        "recall": 0.06329113924050633,
+        "tn": 770,
+        "tp": 25
+      }
+    },
+    "5.csv": {
+      "candidate": {
+        "carried_in": 1,
+        "events": 1,
+        "f1": 0.7692307692307693,
+        "false_starts": 50,
+        "fn": 0,
+        "fp": 246,
+        "fpr": 0.3302013422818792,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 0,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.625,
+        "recall": 1.0,
+        "tn": 499,
+        "tp": 410
+      },
+      "incumbent": {
+        "carried_in": 1,
+        "events": 1,
+        "f1": 0.25842696629213485,
+        "false_starts": 14,
+        "fn": 318,
+        "fp": 210,
+        "fpr": 0.28187919463087246,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.304635761589404,
+        "recall": 0.22439024390243903,
+        "tn": 535,
+        "tp": 92
+      }
+    },
+    "6.csv": {
+      "candidate": {
+        "carried_in": 1,
+        "events": 1,
+        "f1": 0.9115646258503401,
+        "false_starts": 18,
+        "fn": 0,
+        "fp": 78,
+        "fpr": 0.10469798657718121,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 0,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.8375,
+        "recall": 1.0,
+        "tn": 667,
+        "tp": 402
+      },
+      "incumbent": {
+        "carried_in": 1,
+        "events": 1,
+        "f1": 0.3993231810490694,
+        "false_starts": 9,
+        "fn": 284,
+        "fp": 71,
+        "fpr": 0.0953020134228188,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.6243386243386243,
+        "recall": 0.2935323383084577,
+        "tn": 674,
+        "tp": 118
+      }
+    },
+    "7.csv": {
+      "candidate": {
+        "carried_in": 1,
+        "events": 1,
+        "f1": 0.6967871485943775,
+        "false_starts": 52,
+        "fn": 0,
+        "fp": 302,
+        "fpr": 0.4064602960969044,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 0,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.5346687211093991,
+        "recall": 1.0,
+        "tn": 441,
+        "tp": 347
+      },
+      "incumbent": {
+        "carried_in": 1,
+        "events": 1,
+        "f1": 0.604133545310016,
+        "false_starts": 7,
+        "fn": 157,
+        "fp": 92,
+        "fpr": 0.12382234185733512,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.6737588652482269,
+        "recall": 0.547550432276657,
+        "tn": 651,
+        "tp": 190
+      }
+    },
+    "8.csv": {
+      "candidate": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.49015317286652077,
+        "false_starts": 43,
+        "fn": 179,
+        "fp": 287,
+        "fpr": 0.385752688172043,
+        "median_seconds_to_overlap": 1.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          1.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.4383561643835616,
+        "recall": 0.5558312655086849,
+        "tn": 457,
+        "tp": 224
+      },
+      "incumbent": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.3163444639718805,
+        "false_starts": 8,
+        "fn": 313,
+        "fp": 76,
+        "fpr": 0.10215053763440861,
+        "median_seconds_to_overlap": 2.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          2.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.5421686746987951,
+        "recall": 0.22332506203473945,
+        "tn": 668,
+        "tp": 90
+      }
+    },
+    "9.csv": {
+      "candidate": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.7573182247403211,
+        "false_starts": 39,
+        "fn": 0,
+        "fp": 257,
+        "fpr": 0.34589502018842533,
+        "median_seconds_to_overlap": 0.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          0.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.6094224924012158,
+        "recall": 1.0,
+        "tn": 486,
+        "tp": 401
+      },
+      "incumbent": {
+        "carried_in": 0,
+        "events": 1,
+        "f1": 0.4388059701492537,
+        "false_starts": 8,
+        "fn": 254,
+        "fp": 122,
+        "fpr": 0.1641991924629879,
+        "median_seconds_to_overlap": 21.0,
+        "new_start_events": 1,
+        "overlap_delays": [
+          21.0
+        ],
+        "overlap_events": 1,
+        "precision": 0.5464684014869888,
+        "recall": 0.36658354114713215,
+        "tn": 621,
+        "tp": 147
+      }
+    }
+  },
+  "run_resampled_micro_f1_delta_percentile_95": [
+    0.2716652086461763,
+    0.42810448591998895
+  ],
+  "source_revision": "b2c0d46c2971dcbfe71e26087b6d231998bb91c2",
+  "truth_sha256": {
+    "1.csv": "3beaf861bdfe9b4f4eff8e7567c1dd3f506fbd0ce667fc9399d04bd2dc70623d",
+    "10.csv": "72683644f6f17689f619076a66a9ec02cbc0502bd669924c4c33951d1bdad9b0",
+    "11.csv": "98a2fff3b6516205ae2e12f2dd30d7f08465fe4321a1bd5cf823396985ecb37b",
+    "12.csv": "b0882efbcf2669223ae78bee61c9f10074a9b2375f0e86b8957ae5ce4aad1e72",
+    "13.csv": "b3f1da02064d11234836a9fa1a2536bb0d3b6c6998ab60b0b71869b98e94d860",
+    "14.csv": "c7f361e55397cc9efd4a76b6876111eda79b650d10aeb007342ca5972152eaef",
+    "2.csv": "951c326bf36366fa7615b8f28d22f80b3878036069a690f42b3e223737a6a8d1",
+    "3.csv": "f3c19a89f74f62a475c246b9263f161f7a734dd88304de803939cebaa55c7ebd",
+    "4.csv": "56ca23f4eb61d1347d079eb9a35c60a59b8b64e160c00dd0c2ec69e0df0b2a4b",
+    "5.csv": "7347b326df3a92c0810c69add0e5621939af7a1c1cb4755081d088e72d36920f",
+    "6.csv": "eb8f05622a62c855040ea358b87be35fb1a4a3720ba0610569bab384db4b6e04",
+    "7.csv": "1bee14f49bfc817ba2c335fb427baa71153d8f8ab52e72652f15f74e4b77daec",
+    "8.csv": "12c138ed99c198e0a7ece886fe01bfd16bbdde206fad6c5d74322b6b9d6488d0",
+    "9.csv": "11c4514b0bc706acff637fea6707ad9258ac878fe9dff3d0b11d2b618d94d8ea"
+  }
+}

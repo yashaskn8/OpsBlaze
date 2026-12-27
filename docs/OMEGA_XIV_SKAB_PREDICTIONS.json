@@ -1,0 +1,78 @@
+{
+  "calibration": [
+    "valve1/10.csv",
+    "valve1/7.csv",
+    "valve1/13.csv",
+    "valve1/3.csv",
+    "valve1/14.csv",
+    "valve1/15.csv",
+    "valve2/3.csv",
+    "valve2/0.csv"
+  ],
+  "calibration_confusion": {
+    "candidate": {
+      "cutoff": 0.6257255266744028,
+      "fn": 1775,
+      "fp": 286,
+      "tn": 5450,
+      "tp": 1426
+    },
+    "incumbent": {
+      "cutoff": 2.662666867986608,
+      "fn": 2937,
+      "fp": 280,
+      "tn": 5456,
+      "tp": 264
+    }
+  },
+  "fit": [
+    "anomaly-free/anomaly-free.csv",
+    "valve1/1.csv",
+    "valve1/8.csv",
+    "valve1/4.csv",
+    "valve1/0.csv",
+    "valve1/5.csv",
+    "valve1/11.csv",
+    "valve1/6.csv",
+    "valve1/2.csv",
+    "valve1/9.csv",
+    "valve1/12.csv",
+    "valve2/2.csv",
+    "valve2/1.csv"
+  ],
+  "held": [
+    "other/1.csv",
+    "other/2.csv",
+    "other/3.csv",
+    "other/4.csv",
+    "other/5.csv",
+    "other/6.csv",
+    "other/7.csv",
+    "other/8.csv",
+    "other/9.csv",
+    "other/10.csv",
+    "other/11.csv",
+    "other/12.csv",
+    "other/13.csv",
+    "other/14.csv"
+  ],
+  "prediction_sha256": {
+    "1.csv": "04f5db4414b219962d1de49a34931a0e85604c87c18456e1d2fa373f0a35665b",
+    "10.csv": "6e4207f6e3002edf2d68456ff152c85b6a871a82be8d2e00a31fa25c477e91d4",
+    "11.csv": "16cce9f9ef9b2ba021ab0e6aec9188d867d0213b2316ac6d20706e3569ab61d1",
+    "12.csv": "67e7f93efbe6edae4aca8ce4750591571e9cb6b2566e972529ae0aff04e5895e",
+    "13.csv": "0be1468cead9cbe30edf0f2805e8c72ac46baf47d05ec68ccab28d6f30a6bcb4",
+    "14.csv": "05dc793f82e596239cfca8fd26e1855be0087ee931275813b42b6263bf5e39a0",
+    "2.csv": "4880dbe247a5b83e154dea5652e4aba7dd731f5e00a2abe423f50643a2622b46",
+    "3.csv": "f21edf4c9651815d745ad418c05f8467f875ca3d2879961c2548443c16e734a8",
+    "4.csv": "4d66b8f7697fe7f884e1f7981e34156750aa58dcbb7b599d5cc24a82fab373ff",
+    "5.csv": "3ae73f30d21786fc76f7a898dc83fb62e6bb5ac50fc3ec17d5d8764b17da018d",
+    "6.csv": "564c9a60a6a554e0f4108f210b0cc5d5d54347891a43664e79fa459a3456a34a",
+    "7.csv": "076cc6bb095644c5fc27ad2300a66e2b7d8fcfb9bc6ea4725a087ef900906ca0",
+    "8.csv": "74b473fcc3d15de7ea69034bf7d1a5027bb728b4f8b949ed77246ac5de272f7b",
+    "9.csv": "8a770133a3c1bac02c9f64ace4e0a2530491db149ff180fec3c89d65f23f6dc9"
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source_revision": "b2c0d46c2971dcbfe71e26087b6d231998bb91c2"
+}

@@ -24,6 +24,7 @@ import re
 from collections import Counter, defaultdict
 from collections.abc import Iterator
 from pathlib import Path
+from numbers import Real
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -61,6 +62,17 @@ class TypedTelemetryObservation:
     reason: str = ""
 
 
+def _clock_number(value: object) -> float | None:
+    """Convert typed clock inputs, without admitting booleans or non-finite values."""
+    if not isinstance(value, Real) or isinstance(value, (bool, np.bool_)):
+        return None
+    try:
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
+
+
 def classify_observation_state(
     *,
     source_id: str,
@@ -71,51 +83,46 @@ def classify_observation_state(
     expected_ts: float | None,
     max_delay_seconds: float = 300.0,
 ) -> TypedTelemetryObservation:
-    """Classify a raw telemetry sample into one of the 6 disjoint observation states."""
+    """Classify without treating an absent or unusable clock as a zero delay."""
+    budget = _clock_number(max_delay_seconds)
+    if budget is None or budget < 0:
+        raise ValueError("max_delay_seconds must be finite and nonnegative")
+    if type(source_enrolled_and_reporting) is not bool:
+        raise TypeError("source_enrolled_and_reporting must be a boolean")
+    observed, expected = _clock_number(observed_ts), _clock_number(expected_ts)
+
+    def result(
+        state: ObservationState, reason: str, value: float | None = None,
+        delay: float | None = None,
+    ) -> TypedTelemetryObservation:
+        return TypedTelemetryObservation(
+            source_id=source_id, entity_id=entity_id, state=state, reason=reason,
+            value=value, observed_ts=observed, expected_ts=expected, delay_seconds=delay,
+        )
+
     if not source_enrolled_and_reporting:
-        return TypedTelemetryObservation(
-            source_id=source_id, entity_id=entity_id, state="MISSING_SOURCE",
-            value=None, observed_ts=observed_ts, expected_ts=expected_ts,
-            reason="source_absent_or_silent",
-        )
+        return result("MISSING_SOURCE", "source_absent_or_silent")
     if raw_value is None or (isinstance(raw_value, str) and not raw_value.strip()):
-        return TypedTelemetryObservation(
-            source_id=source_id, entity_id=entity_id, state="MISSING_OBSERVATION",
-            value=None, observed_ts=observed_ts, expected_ts=expected_ts,
-            reason="null_or_empty_observation",
-        )
+        return result("MISSING_OBSERVATION", "null_or_empty_observation")
+    if isinstance(raw_value, (bool, np.bool_)) or not isinstance(raw_value, (Real, str)):
+        return result("INVALID_OBSERVATION", "non_numeric_observation")
     try:
-        v = float(raw_value)
-    except (TypeError, ValueError):
-        return TypedTelemetryObservation(
-            source_id=source_id, entity_id=entity_id, state="INVALID_OBSERVATION",
-            value=None, observed_ts=observed_ts, expected_ts=expected_ts,
-            reason="non_numeric_observation",
-        )
-    if not math.isfinite(v):
-        return TypedTelemetryObservation(
-            source_id=source_id, entity_id=entity_id, state="INVALID_OBSERVATION",
-            value=None, observed_ts=observed_ts, expected_ts=expected_ts,
-            reason="nan_or_inf_observation",
-        )
-    delay = (observed_ts - expected_ts) if (observed_ts is not None and expected_ts is not None) else 0.0
-    if delay > max_delay_seconds:
-        return TypedTelemetryObservation(
-            source_id=source_id, entity_id=entity_id, state="DELAYED_OBSERVATION",
-            value=v, observed_ts=observed_ts, expected_ts=expected_ts,
-            delay_seconds=round(delay, 3), reason="exceeded_freshness_sla",
-        )
-    if v == 0.0:
-        return TypedTelemetryObservation(
-            source_id=source_id, entity_id=entity_id, state="OBSERVED_ZERO",
-            value=0.0, observed_ts=observed_ts, expected_ts=expected_ts,
-            delay_seconds=round(max(0.0, delay), 3), reason="explicit_observed_zero",
-        )
-    return TypedTelemetryObservation(
-        source_id=source_id, entity_id=entity_id, state="HEALTHY_OBSERVED",
-        value=v, observed_ts=observed_ts, expected_ts=expected_ts,
-        delay_seconds=round(max(0.0, delay), 3), reason="valid_fresh_observation",
-    )
+        value = float(raw_value)
+    except (TypeError, ValueError, OverflowError):
+        return result("INVALID_OBSERVATION", "non_numeric_observation")
+    if not math.isfinite(value):
+        return result("INVALID_OBSERVATION", "nan_or_inf_observation")
+    if observed is None or expected is None:
+        return result("INVALID_OBSERVATION", "missing_or_invalid_freshness_timestamp")
+    delay = observed - expected
+    if not math.isfinite(delay):
+        return result("INVALID_OBSERVATION", "invalid_elapsed_time")
+    if delay > budget:
+        return result("DELAYED_OBSERVATION", "exceeded_freshness_sla", value, round(delay, 3))
+    delay = round(max(0.0, delay), 3)
+    if value == 0:
+        return result("OBSERVED_ZERO", "explicit_observed_zero", value, delay)
+    return result("HEALTHY_OBSERVED", "valid_fresh_observation", value, delay)
 
 
 # ---------------------------------------------------------------------------
