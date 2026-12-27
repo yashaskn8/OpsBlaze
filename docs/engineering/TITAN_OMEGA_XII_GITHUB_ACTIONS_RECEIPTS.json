@@ -1,6 +1,6 @@
 {
   "schema_version": "titan-omega-xii-github-actions-receipts-v1",
-  "generated_at_utc": "2026-12-26T13:51:24.252754+00:00",
+  "generated_at_utc": "2026-12-27T06:42:15.194121+00:00",
   "inherited_omega_xi_green_runs": [
     {
       "run_id": 51951616918,
@@ -46,5 +46,59 @@
     }
   ],
   "omega_xii_workflow": ".github/workflows/titan-omega-xii-qualification.yml",
-  "omega_xii_runs": []
+  "omega_xii_runs": [
+    {
+      "run_id": 51957766248,
+      "workflow": "TITAN OMEGA XII Independent Qualification",
+      "head_sha": "0d32457395d6ba70dd5c934f7ead0e956bf20e4e",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51957766248",
+      "jobs": [
+        {
+          "job_id": 160643902275,
+          "name": "W1-W6 OMEGA XII tests, architecture, and security gates",
+          "conclusion": "success"
+        },
+        {
+          "job_id": 160643902644,
+          "name": "W3 OpenRCA 43-case causal v5 vs v4 vs 8 research baselines",
+          "conclusion": "success"
+        }
+      ],
+      "artifacts": [
+        {
+          "id": 17915947276,
+          "name": "omega-xii-regression-junit",
+          "bytes": 2333
+        },
+        {
+          "id": 17915597765,
+          "name": "omega-xii-openrca-evidence",
+          "bytes": 8779
+        }
+      ]
+    },
+    {
+      "run_id": 51957766141,
+      "workflow": "TITAN OMEGA XI Independent Qualification",
+      "head_sha": "0d32457395d6ba70dd5c934f7ead0e956bf20e4e",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51957766141"
+    },
+    {
+      "run_id": 51957766043,
+      "workflow": "Native G3 G4 qualification evidence",
+      "head_sha": "0d32457395d6ba70dd5c934f7ead0e956bf20e4e",
+      "conclusion": "success",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51957766043"
+    },
+    {
+      "run_id": 51957766075,
+      "workflow": "OpsBlaze CI and release evidence",
+      "head_sha": "0d32457395d6ba70dd5c934f7ead0e956bf20e4e",
+      "conclusion": "failure",
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/51957766075",
+      "diagnosis_and_remediation": "Top-level numpy import in tests/test_titan_omega_xii.py broke pytest collection on non-[ml] marker jobs; remediated via lazy function-scoped imports inside tests/test_titan_omega_xii.py."
+    }
+  ]
 }

@@ -1,4 +1,511 @@
 {
   "schema_version": "titan-omega-xii-causal-failure-taxonomy-v1",
-  "status": "awaiting_live_openrca_v5_ci_artifact"
+  "generated_at_utc": "2026-12-26T14:04:55.647967+00:00",
+  "total_cases": 43,
+  "v5_top1_hits": 12,
+  "v5_misses_count": 31,
+  "failure_taxonomy_counts": {
+    "host_versus_container_granularity_mismatch": 7,
+    "propagated_symptom_misattribution": 8,
+    "temporal_resolution_limitation": 5,
+    "weak_metric_discrimination": 11
+  },
+  "misses": [
+    {
+      "case_id": "openrca_bank_2021_03_04_000",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high memory usage",
+      "expected_root": "Mysql02",
+      "predicted_top1": "Redis01",
+      "predicted_top3": [
+        "Redis01",
+        "Mysql02",
+        "IG01"
+      ],
+      "actual_rank": 2,
+      "confidence": 0.1276,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_003",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "network latency",
+      "expected_root": "Tomcat02",
+      "predicted_top1": "Mysql02",
+      "predicted_top3": [
+        "Mysql02",
+        "apache02",
+        "IG01"
+      ],
+      "actual_rank": 11,
+      "confidence": 0.2105,
+      "failure_category": "propagated_symptom_misattribution"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_047",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high JVM CPU load",
+      "expected_root": "IG01",
+      "predicted_top1": "Mysql02",
+      "predicted_top3": [
+        "Mysql02",
+        "IG01",
+        "MG01"
+      ],
+      "actual_rank": 2,
+      "confidence": 0.2595,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_048",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "JVM Out of Memory (OOM) Heap",
+      "expected_root": "MG02",
+      "predicted_top1": "IG02",
+      "predicted_top3": [
+        "IG02",
+        "MG02",
+        "MG01"
+      ],
+      "actual_rank": 2,
+      "confidence": 0.1198,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_049",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "JVM Out of Memory (OOM) Heap",
+      "expected_root": "MG02",
+      "predicted_top1": "Mysql02",
+      "predicted_top3": [
+        "Mysql02",
+        "MG02",
+        "Mysql01"
+      ],
+      "actual_rank": 2,
+      "confidence": 0.2662,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_050",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "JVM Out of Memory (OOM) Heap",
+      "expected_root": "MG01",
+      "predicted_top1": "Redis01",
+      "predicted_top3": [
+        "Redis01",
+        "IG02",
+        "MG01"
+      ],
+      "actual_rank": 3,
+      "confidence": 0.2554,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_051",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "JVM Out of Memory (OOM) Heap",
+      "expected_root": "IG01",
+      "predicted_top1": "Mysql02",
+      "predicted_top3": [
+        "Mysql02",
+        "IG02",
+        "MG01"
+      ],
+      "actual_rank": 4,
+      "confidence": 0.1621,
+      "failure_category": "temporal_resolution_limitation"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_052",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high disk I/O read usage",
+      "expected_root": "Tomcat03",
+      "predicted_top1": "MG02",
+      "predicted_top3": [
+        "MG02",
+        "Redis01",
+        "apache01"
+      ],
+      "actual_rank": 6,
+      "confidence": 0.0986,
+      "failure_category": "temporal_resolution_limitation"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_069",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high CPU usage",
+      "expected_root": "Redis02",
+      "predicted_top1": "Redis01",
+      "predicted_top3": [
+        "Redis01",
+        "Mysql02",
+        "Redis02"
+      ],
+      "actual_rank": 3,
+      "confidence": 0.2266,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_133",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high memory usage",
+      "expected_root": "MG01",
+      "predicted_top1": "Redis01",
+      "predicted_top3": [
+        "Redis01",
+        "Mysql02",
+        "Mysql01"
+      ],
+      "actual_rank": 5,
+      "confidence": 0.1328,
+      "failure_category": "temporal_resolution_limitation"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_04_134",
+      "system": "Bank",
+      "date": "2021_03_04",
+      "fault": "high memory usage",
+      "expected_root": "Mysql02",
+      "predicted_top1": "Mysql01",
+      "predicted_top3": [
+        "Mysql01",
+        "MG01",
+        "MG02"
+      ],
+      "actual_rank": 5,
+      "confidence": 0.1568,
+      "failure_category": "temporal_resolution_limitation"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_002",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "high memory usage",
+      "expected_root": "Tomcat01",
+      "predicted_top1": "Mysql02",
+      "predicted_top3": [
+        "Mysql02",
+        "Redis01",
+        "Tomcat01"
+      ],
+      "actual_rank": 3,
+      "confidence": 0.104,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_005",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "network latency",
+      "expected_root": "Tomcat03",
+      "predicted_top1": "IG01",
+      "predicted_top3": [
+        "IG01",
+        "Tomcat03",
+        "Tomcat01"
+      ],
+      "actual_rank": 2,
+      "confidence": 0.1903,
+      "failure_category": "propagated_symptom_misattribution"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_007",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "network latency",
+      "expected_root": "Tomcat01",
+      "predicted_top1": "apache01",
+      "predicted_top3": [
+        "apache01",
+        "Tomcat01",
+        "Tomcat03"
+      ],
+      "actual_rank": 2,
+      "confidence": 0.1459,
+      "failure_category": "propagated_symptom_misattribution"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_008",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "network latency",
+      "expected_root": "MG01",
+      "predicted_top1": "MG02",
+      "predicted_top3": [
+        "MG02",
+        "Mysql01",
+        "IG01"
+      ],
+      "actual_rank": 7,
+      "confidence": 0.0941,
+      "failure_category": "propagated_symptom_misattribution"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_053",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "high disk I/O read usage",
+      "expected_root": "MG01",
+      "predicted_top1": "IG02",
+      "predicted_top3": [
+        "IG02",
+        "MG01",
+        "IG01"
+      ],
+      "actual_rank": 2,
+      "confidence": 0.1473,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_054",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "high disk space usage",
+      "expected_root": "IG02",
+      "predicted_top1": "apache01",
+      "predicted_top3": [
+        "apache01",
+        "apache02",
+        "Mysql01"
+      ],
+      "actual_rank": 4,
+      "confidence": 0.2163,
+      "failure_category": "temporal_resolution_limitation"
+    },
+    {
+      "case_id": "openrca_bank_2021_03_06_070",
+      "system": "Bank",
+      "date": "2021_03_06",
+      "fault": "high CPU usage",
+      "expected_root": "Mysql01",
+      "predicted_top1": "IG02",
+      "predicted_top3": [
+        "IG02",
+        "Mysql01",
+        "Redis01"
+      ],
+      "actual_rank": 2,
+      "confidence": 0.1085,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_telecom_2020_04_11_000",
+      "system": "Telecom",
+      "date": "2020_04_11",
+      "fault": "CPU fault",
+      "expected_root": "docker_003",
+      "predicted_top1": "os_020",
+      "predicted_top3": [
+        "os_020",
+        "os_011",
+        "os_016"
+      ],
+      "actual_rank": 11,
+      "confidence": 0.1407,
+      "failure_category": "host_versus_container_granularity_mismatch"
+    },
+    {
+      "case_id": "openrca_telecom_2020_04_11_001",
+      "system": "Telecom",
+      "date": "2020_04_11",
+      "fault": "CPU fault",
+      "expected_root": "docker_004",
+      "predicted_top1": "db_003",
+      "predicted_top3": [
+        "db_003",
+        "os_008",
+        "db_004"
+      ],
+      "actual_rank": 49,
+      "confidence": 0.1526,
+      "failure_category": "host_versus_container_granularity_mismatch"
+    },
+    {
+      "case_id": "openrca_telecom_2020_04_11_002",
+      "system": "Telecom",
+      "date": "2020_04_11",
+      "fault": "db connection limit",
+      "expected_root": "db_007",
+      "predicted_top1": "os_019",
+      "predicted_top3": [
+        "os_019",
+        "os_011",
+        "db_007"
+      ],
+      "actual_rank": 3,
+      "confidence": 0.1636,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_telecom_2020_04_11_003",
+      "system": "Telecom",
+      "date": "2020_04_11",
+      "fault": "CPU fault",
+      "expected_root": "docker_002",
+      "predicted_top1": "os_018",
+      "predicted_top3": [
+        "os_018",
+        "db_003",
+        "db_004"
+      ],
+      "actual_rank": 28,
+      "confidence": 0.1439,
+      "failure_category": "host_versus_container_granularity_mismatch"
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_22_006",
+      "system": "Telecom",
+      "date": "2020_05_22",
+      "fault": "db close",
+      "expected_root": "db_003",
+      "predicted_top1": "os_006",
+      "predicted_top3": [
+        "os_006",
+        "os_020",
+        "db_003"
+      ],
+      "actual_rank": 3,
+      "confidence": 0.1169,
+      "failure_category": "weak_metric_discrimination"
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_22_007",
+      "system": "Telecom",
+      "date": "2020_05_22",
+      "fault": "CPU fault",
+      "expected_root": "docker_001",
+      "predicted_top1": "os_020",
+      "predicted_top3": [
+        "os_020",
+        "os_013",
+        "os_021"
+      ],
+      "actual_rank": 31,
+      "confidence": 0.2462,
+      "failure_category": "host_versus_container_granularity_mismatch"
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_22_008",
+      "system": "Telecom",
+      "date": "2020_05_22",
+      "fault": "network delay",
+      "expected_root": "os_018",
+      "predicted_top1": "os_022",
+      "predicted_top3": [
+        "os_022",
+        "os_012",
+        "db_007"
+      ],
+      "actual_rank": 33,
+      "confidence": 0.2172,
+      "failure_category": "propagated_symptom_misattribution"
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_22_009",
+      "system": "Telecom",
+      "date": "2020_05_22",
+      "fault": "CPU fault",
+      "expected_root": "docker_005",
+      "predicted_top1": "os_020",
+      "predicted_top3": [
+        "os_020",
+        "os_016",
+        "os_015"
+      ],
+      "actual_rank": 45,
+      "confidence": 0.121,
+      "failure_category": "host_versus_container_granularity_mismatch"
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_010",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "CPU fault",
+      "expected_root": "docker_004",
+      "predicted_top1": "os_019",
+      "predicted_top3": [
+        "os_019",
+        "docker_006",
+        "os_014"
+      ],
+      "actual_rank": 53,
+      "confidence": 0.1954,
+      "failure_category": "host_versus_container_granularity_mismatch"
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_012",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "network loss",
+      "expected_root": "os_021",
+      "predicted_top1": "os_019",
+      "predicted_top3": [
+        "os_019",
+        "os_015",
+        "os_020"
+      ],
+      "actual_rank": 16,
+      "confidence": 0.1725,
+      "failure_category": "propagated_symptom_misattribution"
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_013",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "network loss",
+      "expected_root": "os_009",
+      "predicted_top1": "os_008",
+      "predicted_top3": [
+        "os_008",
+        "os_006",
+        "os_012"
+      ],
+      "actual_rank": 31,
+      "confidence": 0.3273,
+      "failure_category": "propagated_symptom_misattribution"
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_014",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "network delay",
+      "expected_root": "os_021",
+      "predicted_top1": "os_013",
+      "predicted_top3": [
+        "os_013",
+        "os_008",
+        "os_012"
+      ],
+      "actual_rank": 5,
+      "confidence": 0.1986,
+      "failure_category": "propagated_symptom_misattribution"
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_23_015",
+      "system": "Telecom",
+      "date": "2020_05_23",
+      "fault": "CPU fault",
+      "expected_root": "docker_006",
+      "predicted_top1": "os_015",
+      "predicted_top3": [
+        "os_015",
+        "os_016",
+        "db_003"
+      ],
+      "actual_rank": 31,
+      "confidence": 0.1228,
+      "failure_category": "host_versus_container_granularity_mismatch"
+    }
+  ]
 }

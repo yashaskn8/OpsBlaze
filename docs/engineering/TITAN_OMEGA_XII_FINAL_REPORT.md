@@ -42,3 +42,24 @@
 11. **Is real cybersecurity detection independently established?** **PARTIAL / NO for confirmed compromise** — offline evaluation on real archived Zenodo OpenSSH (`F1=0.9273`, `PR-AUC=0.9848`) and Linux syslog (`F1=1.0000`) establishes an authentication-abuse baseline, but LANL `cyber1` is gated behind `/data-fence/` and verified enterprise forensic compromise telemetry remains unavailable.
 12. **Are real-world defensive effects independently authorized?** **NO** (`real_world_effect_authorized=false`, permanently disabled outside isolated simulators).
 13. **Is production acceptance established?** **NO — EXTERNALLY BLOCKED** (`promotion_eligible=false`; external gates `G1–G6`, Population E hidden holdout, and multi-host production soak remain blocked).
+
+## 3. Live GitHub Actions 43-Case OpenRCA Causal Benchmark & CI Receipts (Run `51957766248`)
+
+- **CI Run**: `https://github.com/yashaskn8/OpsBlaze/actions/runs/51957766248` (`success`, `357.57s`, commit `0d32457395d6ba70dd5c934f7ead0e956bf20e4e`, `zero_hardcoded_service_names=true`)
+- **Additional Green Runs on `0d32457`**: `51957766141` (`TITAN OMEGA XI Independent Qualification`), `51957766043` (`Native G3 G4 qualification evidence`)
+- **Honest Engine Decision**: Experimental `omega_xii_causal_v5` (`12/43 = 27.91%`, MRR `0.4545`, `0` confident incorrect) regressed `-6.97 pp` vs `omega_xi_causal_v4` (`15/43 = 34.88%`, MRR `0.4960`, `0` confident incorrect). Per engineering discipline, the negative experiment is published transparently and `omega_xi_causal_v4` is **retained as the active strongest causal configuration** (outperforming all 8 reproduced published baselines).
+
+| Engine / Baseline | Combined Top-1 | Bank (27) | Telecom (16) | Top-3 | MRR | Confident Incorrect |
+|---|---:|---:|---:|---:|---:|---:|
+| **`omega_xi_causal_v4` (Retained Strongest)** | **15/43 (34.88%)** | **12/27** | 3/16 | **58.14%** | **0.4960** | **0** |
+| `omega_xii_causal_v5` (Experimental) | 12/43 (27.91%) | 9/27 | 3/16 | 58.14% | 0.4545 | 0 |
+| `microrank_repro` | 9/43 (20.93%) | 2/27 | **7/16** | 30.23% | 0.3332 | 0 |
+| `torai_repro` | 9/43 (20.93%) | 4/27 | 5/16 | 32.56% | 0.3520 | 0 |
+| `pdiagnose_repro` | 8/43 (18.60%) | 4/27 | 4/16 | 44.19% | 0.3715 | 0 |
+| `baro_repro` / `rcd_repro` / `microrca_repro` | 7/43 (16.28%) | 4-5/27 | 2-3/16 | 37.21-39.53% | 0.3199-0.3402 | 0 |
+| `metrics_only_incumbent` | 7/43 (16.28%) | 5/27 | 2/16 | 51.16% | 0.3731 | 5 |
+| `tracerca_repro` | 5/43 (11.63%) | 2/27 | 3/16 | 18.60% | 0.2242 | 0 |
+| `circa_repro` | 4/43 (9.30%) | 2/27 | 2/16 | 39.53% | 0.3043 | 0 |
+
+- **7-Modality Fusion Ablations (`v5`)**: `metrics_only=11/43 (MRR 0.4389)`, `logs_only=2/43 (0.1867)`, `traces_only=5/43 (0.2656)`, `metrics+logs=12/43 (0.4482)`, `metrics+traces=12/43 (0.4545)`, `logs+traces=5/43 (0.2596)`, `complete_multimodal=12/43 (0.4545)`.
+- **Failure Taxonomy (`31` `v5` misses)**: `weak_metric_discrimination=11`, `propagated_symptom_misattribution=8`, `host_versus_container_granularity_mismatch=7`, `temporal_resolution_limitation=5`.

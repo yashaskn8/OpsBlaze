@@ -1,6 +1,6 @@
 {
   "schema_version": "titan-omega-xii-evidence-manifest-v1",
-  "generated_at_utc": "2026-12-26T13:57:25.519766+00:00",
+  "generated_at_utc": "2026-12-27T06:42:15.194121+00:00",
   "git_sha": "60bbcf86f72a4e51bfbe715150bbfbeaafac2be6",
   "deliverables_present": 30,
   "deliverables_expected": 30,
@@ -9,8 +9,8 @@
     "TITAN_OMEGA_XII_REQUIREMENT_EXECUTION_LEDGER.json": {
       "path": "docs/engineering/TITAN_OMEGA_XII_REQUIREMENT_EXECUTION_LEDGER.json",
       "present": true,
-      "bytes": 7587,
-      "sha256": "99b3cb60f001954ce22f615d530ac82f971402558d20c46236f055d47719509e"
+      "bytes": 8017,
+      "sha256": "8adf229f8af693877d32b4696a1fcceb6fd4fe1fadf536c1898abdf852d1cf03"
     },
     "TITAN_OMEGA_XII_BASELINE_REPRODUCTION.json": {
       "path": "docs/engineering/TITAN_OMEGA_XII_BASELINE_REPRODUCTION.json",
@@ -69,8 +69,8 @@
     "TITAN_OMEGA_XII_CAUSAL_FAILURE_TAXONOMY.json": {
       "path": "docs/engineering/TITAN_OMEGA_XII_CAUSAL_FAILURE_TAXONOMY.json",
       "present": true,
-      "bytes": 125,
-      "sha256": "5e1d47b9736de8bc3d6ca7c4516336180b8af9182818b8aec2daa7e31945d8c6"
+      "bytes": 13435,
+      "sha256": "3393bc4dda17472ba0055c7231495ef0aac93e85860d766b5331dfa808a460e3"
     },
     "TITAN_OMEGA_XII_ENTITY_RESOLUTION_RESULTS.json": {
       "path": "docs/engineering/TITAN_OMEGA_XII_ENTITY_RESOLUTION_RESULTS.json",
@@ -81,8 +81,8 @@
     "TITAN_OMEGA_XII_RCA_COMPARISON.json": {
       "path": "docs/engineering/TITAN_OMEGA_XII_RCA_COMPARISON.json",
       "present": true,
-      "bytes": 3689,
-      "sha256": "713f1a540927c4f2bfb5fa52d14ca720643fa2d9a45a8a0891d027e25115e4da"
+      "bytes": 94816,
+      "sha256": "992270b312da92e36c7b1d3300542c41d9d2150150040230e5b70c9f66445042"
     },
     "TITAN_OMEGA_XII_AGENT_EXECUTION_MATRIX.json": {
       "path": "docs/engineering/TITAN_OMEGA_XII_AGENT_EXECUTION_MATRIX.json",
@@ -165,8 +165,8 @@
     "TITAN_OMEGA_XII_GITHUB_ACTIONS_RECEIPTS.json": {
       "path": "docs/engineering/TITAN_OMEGA_XII_GITHUB_ACTIONS_RECEIPTS.json",
       "present": true,
-      "bytes": 1942,
-      "sha256": "6871857144a1a3aba38cd869595f28f3a4de24df0b268c2adae69fc444c31875"
+      "bytes": 3943,
+      "sha256": "204466e9db00ecc882a47eaaba36170e7c28d9604850f6eb33f12bbda05fca5f"
     },
     "TITAN_OMEGA_XII_PRODUCTION_BLOCKERS.json": {
       "path": "docs/engineering/TITAN_OMEGA_XII_PRODUCTION_BLOCKERS.json",
@@ -177,8 +177,8 @@
     "TITAN_OMEGA_XII_FINAL_REPORT.md": {
       "path": "docs/engineering/TITAN_OMEGA_XII_FINAL_REPORT.md",
       "present": true,
-      "bytes": 6235,
-      "sha256": "2908fc587fe2f1352446d41d68e0e083ebd30872b2bb109ba81ef6a0dbbf49b4"
+      "bytes": 8528,
+      "sha256": "c769070fd52a6909179685aba8a6e9432e747d75004abab8e2bf75179c90ae34"
     }
   }
 }

@@ -1,14 +1,14 @@
 {
   "schema_version": "titan-omega-xii-requirement-execution-ledger-v1",
-  "generated_at_utc": "2026-12-26T13:57:25.333098+00:00",
+  "generated_at_utc": "2026-12-27T06:42:15.194121+00:00",
   "starting_git_revision": "60bbcf86f72a4e51bfbe715150bbfbeaafac2be6",
   "current_git_revision": "60bbcf86f72a4e51bfbe715150bbfbeaafac2be6",
   "development_subagents_spawned": 0,
   "total_atomic_requirements": 21,
   "status_counts": {
-    "VERIFIED_LOCAL": 14,
-    "PARTIAL": 5,
-    "IMPLEMENTED_PENDING_CI": 1,
+    "VERIFIED_LOCAL": 13,
+    "PARTIAL": 6,
+    "VERIFIED_CI": 1,
     "EXTERNALLY_BLOCKED": 1
   },
   "requirements": [
@@ -89,8 +89,8 @@
       "section": "Sec 12",
       "workstream": "W3",
       "requirement": "Causal RCA v5 vs OMEGA XI v4 vs 8 published baselines (BARO, CIRCA, RCD, MicroRCA, MicroRank, TraceRCA, TORAI, PDiagnose)",
-      "status": "IMPLEMENTED_PENDING_CI",
-      "evidence": "Implemented & tested locally; queued on GitHub Actions titan-omega-xii-qualification.yml"
+      "status": "PARTIAL",
+      "evidence": "CI Run 51957766248 (43 OpenRCA cases, 357.57s): omega_xi_causal_v4=15/43 (34.88%, Bank 12/27, Telecom 3/16, MRR=0.4960, 0 CI) RETAINED strongest over experimental omega_xii_v5=12/43 (27.91%, delta=-6.97pp, 0 CI) and all 8 published baselines (MicroRank 9/43, TORAI 9/43, PDiagnose 8/43, BARO/RCD/MicroRCA 7/43, TraceRCA 5/43, CIRCA 4/43)."
     },
     {
       "id": "OXII-R11",
@@ -105,8 +105,8 @@
       "section": "Sec 14",
       "workstream": "W3",
       "requirement": "Multimodal evidence fusion ablations (all 7 modality subsets)",
-      "status": "VERIFIED_LOCAL",
-      "evidence": "TITAN_OMEGA_XII_RCA_COMPARISON.json"
+      "status": "VERIFIED_CI",
+      "evidence": "CI Run 51957766248 measured all 7 modality subsets: metrics_only 11/43 (MRR 0.4389), logs_only 2/43, traces_only 5/43, metrics+logs 12/43 (MRR 0.4482), metrics+traces 12/43 (MRR 0.4545), logs+traces 5/43, complete_multimodal 12/43 (MRR 0.4545)."
     },
     {
       "id": "OXII-R13",

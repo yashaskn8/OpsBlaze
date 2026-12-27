@@ -19,31 +19,9 @@ from __future__ import annotations
 
 import math
 
-import numpy as np
-
 from backend.entity_resolution import evaluate_entity_resolution_suite
 from backend.evaluation.causal_rca_engine import CausalEngineConfig, rank_causal_case
 from backend.evaluation.rca_research_baselines import pdiagnose_repro, rcd_repro, tracerca_repro
-from backend.omega_xii_security_and_stats import (
-    block_bootstrap_ci,
-    clopper_pearson_zero_fp_upper_bound,
-    run_9state_response_simulator_qualification,
-    run_20_component_execution_and_expanded_ablation,
-    run_evidence_graph_qualification,
-    run_expanded_14case_verification_stress,
-)
-from backend.telemetry_intelligence import (
-    DrainStyleParser,
-    SpellStyleParser,
-    classify_observation_state,
-    evaluate_log_parsers_on_ground_truth,
-    sanitize_log_line,
-)
-from backend.timeseries_intelligence import (
-    compute_vus_pr,
-    evaluate_calibration_and_conformal,
-    extract_nab_segment_features,
-)
 from backend.vulnerability_intelligence import (
     DependencyQuery,
     OsvAffectedRange,
@@ -54,6 +32,8 @@ from backend.vulnerability_intelligence import (
 
 
 def test_w1_six_disjoint_observation_states_never_merged():
+    from backend.telemetry_intelligence import classify_observation_state
+
     s_miss_src = classify_observation_state(source_id="s1", entity_id="e1", raw_value=1.0, source_enrolled_and_reporting=False, observed_ts=100.0, expected_ts=100.0)
     s_miss_obs = classify_observation_state(source_id="s1", entity_id="e1", raw_value=None, source_enrolled_and_reporting=True, observed_ts=100.0, expected_ts=100.0)
     s_invalid = classify_observation_state(source_id="s1", entity_id="e1", raw_value=float("nan"), source_enrolled_and_reporting=True, observed_ts=100.0, expected_ts=100.0)
@@ -72,6 +52,13 @@ def test_w1_six_disjoint_observation_states_never_merged():
 
 
 def test_w1_drain_and_spell_parsers_strip_uuids_secrets_and_preserve_rare_events():
+    from backend.telemetry_intelligence import (
+        DrainStyleParser,
+        SpellStyleParser,
+        evaluate_log_parsers_on_ground_truth,
+        sanitize_log_line,
+    )
+
     s = sanitize_log_line("2026-04-15 10:00:00 INFO [req-d6143bd4-9784-4e95-a0c8-83fba00530b6] password=supersecret user 10.0.1.5")
     assert "supersecret" not in s
     assert "<REDACTED_CRED>" in s
@@ -94,6 +81,14 @@ def test_w1_drain_and_spell_parsers_strip_uuids_secrets_and_preserve_rare_events
 
 def test_w2_nab_features_provably_invariant_to_extra_post_padding_and_vus_pr():
     """Red-team leakage test: features MUST NOT leak anomaly window length."""
+    import numpy as np
+
+    from backend.timeseries_intelligence import (
+        compute_vus_pr,
+        evaluate_calibration_and_conformal,
+        extract_nab_segment_features,
+    )
+
     pre = [10.0 + 0.1 * (i % 5) for i in range(120)]
     core48 = [10.0] * 20 + [45.0, 48.0, 46.0, 44.0] + [10.0] * 24
     # Pad symmetrically around core48 to 96 points -> centered 48 slice is IDENTICAL!
@@ -147,6 +142,12 @@ def test_w3_entity_resolution_and_v5_fleet_peer_kpi_specificity():
 
 
 def test_w4_evidence_graph_anti_double_counting_verification_14_and_20_components():
+    from backend.omega_xii_security_and_stats import (
+        run_20_component_execution_and_expanded_ablation,
+        run_evidence_graph_qualification,
+        run_expanded_14case_verification_stress,
+    )
+
     eg = run_evidence_graph_qualification()
     assert eg["five_agents_one_ref_counted_as_one"] is True
     assert eg["all_seven_outcomes_verified"] is True
@@ -212,6 +213,8 @@ def test_w5_pep440_epochs_withdrawn_conflicting_advisories_and_9state_simulator(
     assert r_m["abstained"] is False
 
     # 9-state controlled response simulator lifecycle
+    from backend.omega_xii_security_and_stats import run_9state_response_simulator_qualification
+
     sim = run_9state_response_simulator_qualification()
     assert sim["all_9_lifecycle_states_verified"] is True
     assert sim["negative_controls"]["all_denied_fail_closed"] is True
@@ -220,6 +223,8 @@ def test_w5_pep440_epochs_withdrawn_conflicting_advisories_and_9state_simulator(
 
 
 def test_w6_statistical_clopper_pearson_and_block_bootstrap():
+    from backend.omega_xii_security_and_stats import block_bootstrap_ci, clopper_pearson_zero_fp_upper_bound
+
     # ~2995 negative trials with 0 FP needed for <= 0.1% one-sided 95% upper bound!
     ub_1827 = clopper_pearson_zero_fp_upper_bound(1827)
     ub_3100 = clopper_pearson_zero_fp_upper_bound(3100)
