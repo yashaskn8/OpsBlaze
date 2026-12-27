@@ -243,7 +243,7 @@
         "W6"
       ],
       "state": "historic and final ba0 primary populations both in progress; final focus162/163, red preserved",
-      "sha256": "ca14c07f88cd0b969b898b00c3eaaed9b0fbd920731c87d36fff420440b3abb3"
+      "sha256": "e82a06d8059698424d7bb41c6c2ef21d0eda7e9eb2ac2cc6fb97aabefa2b4fec"
     },
     {
       "file": "TITAN_OMEGA_XV_ATOMIC_REQUIREMENTS.json",
@@ -270,7 +270,7 @@
         "W6"
       ],
       "state": "provisional accountability; final source/cumulative/rescan unresolved",
-      "sha256": "3bf93d556e7ff86ab49e67e9353402d5fafc81ba2d2d06467ca9b93486e87c71"
+      "sha256": "affc03b3b7aa145b2a5e81f6799683888a4387363a6fb5493f4037009032ac5f"
     }
   ],
   "intake_validation": {
@@ -393,5 +393,22 @@
     "scope": "one file, 11 insertions / 10 deletions",
     "independent_role_bytes_sha256": "2f12ab118d51292a56e0cdde318182c167e06180592b6701859f2f7fb1a802af",
     "cumulative_on_ba0_not_successor": true
+  },
+  "current_cumulative_observed_at_utc": "2026-12-27T16:51:46Z",
+  "current_cumulative": {
+    "historical": {
+      "total": 2605,
+      "executed": 1743,
+      "passed": 1725,
+      "failed": 18,
+      "pending": 862
+    },
+    "final_ba0": {
+      "total": 2832,
+      "executed": 430,
+      "passed": 425,
+      "failed": 5,
+      "pending": 2402
+    }
   }
 }
