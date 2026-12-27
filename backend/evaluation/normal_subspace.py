@@ -1,0 +1,76 @@
+"""Bounded offline normal-history comparators. No labels, routing, or effects."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from math import ceil, sqrt
+
+import numpy as np
+from scipy.signal import lfilter
+
+
+def _values(x: np.ndarray, *, fit=False) -> np.ndarray:
+    if not isinstance(x, np.ndarray) or x.ndim != 2 or x.dtype.kind not in "fiu":
+        raise ValueError("expected numeric channel matrix")
+    n, d = x.shape
+    if not (2 <= d <= 128 and (d + 1 if fit else 1) <= n <= 50_000 and n*d <= 4_000_000):
+        raise ValueError("matrix exceeds fitted sample/channel limits")
+    if not np.isfinite(x).all() or np.any(x > 1e100) or np.any(x < -1e100):
+        raise ValueError("invalid finite telemetry")
+    return x.astype(float, copy=False)
+
+
+def _iqr(x: np.ndarray) -> np.ndarray:
+    lo, hi = np.percentile(x, (25, 75), axis=0)
+    return (hi - lo) / 1.349
+
+
+def _top(x: np.ndarray) -> np.ndarray:
+    k = ceil(sqrt(x.shape[1]))
+    return np.partition(np.abs(x), -k, axis=1)[:, -k:].mean(axis=1)
+
+
+@dataclass(frozen=True)
+class NormalSubspace:
+    median: np.ndarray
+    scale: np.ndarray
+    center: np.ndarray
+    basis: np.ndarray
+    residual_scale: np.ndarray
+
+    @classmethod
+    def fit(cls, normal_history: np.ndarray) -> NormalSubspace:
+        x = _values(normal_history, fit=True)
+        median = np.median(x, axis=0)
+        scale = np.maximum(np.maximum(_iqr(x), .02 * np.ptp(x, axis=0)), 1e-9)
+        z = np.clip((x - median) / scale, -8, 8)
+        center = z.mean(axis=0)
+        z -= center
+        eigen, axes = np.linalg.eigh(z.T @ z / len(z))
+        eigen = np.maximum(0, eigen[::-1])
+        axes = axes[:, ::-1]
+        if eigen[0] > 0:
+            cumulative = eigen.cumsum()
+            edge = eigen[np.searchsorted(cumulative, .90 * cumulative[-1])]
+            # Keep the whole numerical eigenspace; channel order must not cut a tie.
+            axes = axes[:, eigen >= edge - np.finfo(float).eps * len(eigen) * eigen[0]]
+        else:
+            axes = axes[:, :0]
+        residual = z - (z @ axes) @ axes.T
+        residual_scale = np.maximum(.25, _iqr(residual))
+        fields = (median, scale, center, axes.copy(), residual_scale)
+        for v in fields:
+            v.setflags(write=False)
+        return cls(*fields)
+
+    def scores(self, values: np.ndarray) -> np.ndarray:
+        """Paired marginal/subspace scores; reset each independent observation stream."""
+        x = _values(values)
+        if x.shape[1] != self.median.size:
+            raise ValueError("channel width differs from fitting history")
+        z = np.clip((x - self.median) / self.scale, -8, 8)
+        base = _top(z)
+        z -= self.center
+        residual = np.clip((z - (z @ self.basis) @ self.basis.T) / self.residual_scale, -8, 8)
+        slow = lfilter([.1], [1, -.9], residual, axis=0)
+        combined = np.maximum(_top(residual), 2 * _top(slow))
+        return lfilter([.2], [1, -.8], np.column_stack((base, combined)), axis=0)

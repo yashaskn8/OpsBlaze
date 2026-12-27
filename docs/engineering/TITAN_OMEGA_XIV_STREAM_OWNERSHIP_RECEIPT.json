@@ -1,0 +1,189 @@
+{
+  "baseline_source": "19ef64627d9578793193d65eb01f56357dc37841",
+  "candidate_source": "015503f3a6392979feb60c5289ed3755fff590c8",
+  "candidate_tree": "10f74fcb61e319cd03d778e114ed8d9dede17c62",
+  "external_validation": "No field acceptance asserted. The committed repository lacks the old unpublished complete-shard Thunderbird reservation and sealed prediction artifacts; no guessing or retuning against reserved labels.",
+  "native": {
+    "cold": {
+      "duration_seconds": 15.435,
+      "errors": 0,
+      "failed": 1,
+      "members": [
+        "tests.test_pg_event_listener_native::test_shared_postgres_listener_wakes_only_committed_matching_key"
+      ],
+      "population_sha256": "909469495ad14213b4d9d9ab368652ed0ec10edd50416f634456cd847fb5bf53",
+      "raw_junit_sha256": "e739f1caed2249b1e7e0f8020d45abd2cd98f96e5c03f9356789ff206b5a5878",
+      "skipped": 0,
+      "tests": 1
+    },
+    "command": "python -m pytest -q -o addopts= -m pg_e2e tests/test_pg_event_listener_native.py",
+    "engine": "PostgreSQL 17.12 (Debian 17.12-0+deb13u1), signed Debian trixie packages, isolated SCRAM-authenticated loopback cluster; stopped after verification.",
+    "observations": "Cold setup returned polling fallback instead of a listener; exact cause not recorded. Unchanged replay verified committed matching wake, rolled-back non-wake, and last-subscriber socket closure. This does not establish reliable cold latency. Standalone two direct driver connects measured 37/20ms; two listener registrations 22/25ms (not a benchmark). Private Unix socket bind was prohibited; no production/remote database was contacted.",
+    "unchanged_replay": {
+      "duration_seconds": 1.977,
+      "errors": 0,
+      "failed": 0,
+      "members": [
+        "tests.test_pg_event_listener_native::test_shared_postgres_listener_wakes_only_committed_matching_key"
+      ],
+      "population_sha256": "909469495ad14213b4d9d9ab368652ed0ec10edd50416f634456cd847fb5bf53",
+      "raw_junit_sha256": "642a581e2c847b4646d49a51bd76966980585304e52135dd9a49ee4395568406",
+      "skipped": 0,
+      "tests": 1
+    }
+  },
+  "native_test_commit": "fe423a1573c91ad5923adae7a30e35e58d7abd1e",
+  "npm_audit": {
+    "dependencies": {
+      "dev": 161,
+      "optional": 53,
+      "peer": 0,
+      "peerOptional": 0,
+      "prod": 6,
+      "total": 166
+    },
+    "vulnerabilities": {
+      "critical": 0,
+      "high": 0,
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "total": 0
+    }
+  },
+  "regression": {
+    "command": "python -m pytest -q tests/test_pg_event_listener_ownership.py tests/test_events_sse.py tests/test_api_contract.py tests/test_api_authorization_matrix.py tests/test_openapi_contract.py",
+    "deselected_by_default_marker": 1,
+    "result": {
+      "duration_seconds": 315.643,
+      "errors": 0,
+      "failed": 0,
+      "members": [
+        "tests.test_api_authorization_matrix::test_api_authorization_matrix_is_exhaustive",
+        "tests.test_api_authorization_matrix::test_identity_and_health_are_the_only_intentional_exceptions",
+        "tests.test_api_authorization_matrix::test_route_inventory_cannot_silently_skip_nested_routes",
+        "tests.test_api_contract::test_admission_uses_request_settings_for_both_capacity_limits",
+        "tests.test_api_contract::test_approval_revocation_requires_reviewer_and_version",
+        "tests.test_api_contract::test_authorized_reconcile_queries_existing_effect_without_reapply",
+        "tests.test_api_contract::test_capacity_preserves_incident_reads_and_replays",
+        "tests.test_api_contract::test_development_identity_never_grants_reviewer_role",
+        "tests.test_api_contract::test_expired_notification_cursor_requires_snapshot_resync",
+        "tests.test_api_contract::test_isolation_across_snapshot_lists_events_and_lineage",
+        "tests.test_api_contract::test_outbox_insert_failure_rolls_back_admission_and_returns_retry_guidance",
+        "tests.test_api_contract::test_plan_decision_requires_distinct_reviewer_token",
+        "tests.test_api_contract::test_plan_preview_projects_expiry_without_changing_grant[APPROVED--60-EXPIRED]",
+        "tests.test_api_contract::test_plan_preview_projects_expiry_without_changing_grant[APPROVED-60-APPROVED]",
+        "tests.test_api_contract::test_plan_preview_projects_expiry_without_changing_grant[CONSUMED--60-CONSUMED]",
+        "tests.test_api_contract::test_plan_preview_projects_expiry_without_changing_grant[None-0-INVALIDATED]",
+        "tests.test_api_contract::test_plan_preview_projects_expiry_without_changing_grant[REVOKED--60-REVOKED]",
+        "tests.test_api_contract::test_plan_preview_shows_scoped_postcondition_and_current_conflicting_decision",
+        "tests.test_api_contract::test_production_mode_and_unvalidated_release_fail_closed",
+        "tests.test_api_contract::test_reconcile_prepared_receipt_never_infers_a_dispatch",
+        "tests.test_api_contract::test_request_byte_limit_applies_before_incident_admission[False]",
+        "tests.test_api_contract::test_request_byte_limit_applies_before_incident_admission[True]",
+        "tests.test_api_contract::test_review_actions_require_separate_local_reviewer",
+        "tests.test_api_contract::test_stream_rejects_invalid_resume_cursor_before_open",
+        "tests.test_api_contract::test_version_bound_cancel_and_changed_idempotency_payload",
+        "tests.test_events_sse::test_event_page_checks_retention_and_reads_notifications_in_one_statement",
+        "tests.test_events_sse::test_notify_ui_event_is_safe_noop_on_sqlite",
+        "tests.test_events_sse::test_per_process_stream_capacity_is_bounded_and_released",
+        "tests.test_events_sse::test_pg_event_notifier_cleans_up_on_error_and_wakes_subscribers_on_terminate",
+        "tests.test_events_sse::test_redteam_oversized_sse_and_poll_cursors_are_rejected",
+        "tests.test_events_sse::test_redteam_revocation_blocks_second_prefetched_sse_frame",
+        "tests.test_events_sse::test_redteam_revocation_terminates_open_sse_before_next_event",
+        "tests.test_events_sse::test_redteam_sse_denylist_outage_never_fails_open",
+        "tests.test_events_sse::test_redteam_sse_expires_between_frames_even_inside_one_event_batch",
+        "tests.test_events_sse::test_retention_watermark_requires_snapshot_and_preserves_other_tenants",
+        "tests.test_events_sse::test_sse_resumes_in_order_without_cross_tenant_records",
+        "tests.test_events_sse::test_stream_yields_bounded_frames_and_respects_disconnect",
+        "tests.test_openapi_contract::test_browser_policy_allows_only_the_configured_https_issuer_origin",
+        "tests.test_openapi_contract::test_docs_keep_interactive_assets_and_hash_inline_scripts",
+        "tests.test_openapi_contract::test_governance_read_models_are_scoped_and_bounded",
+        "tests.test_openapi_contract::test_http_security_headers_and_sse_cache_control",
+        "tests.test_openapi_contract::test_incident_command_metrics_and_isolation",
+        "tests.test_openapi_contract::test_openapi_schema_is_valid_and_covers_v1_routes",
+        "tests.test_openapi_contract::test_security_headers_cover_error_responses",
+        "tests.test_openapi_contract::test_unauthenticated_v1_endpoints_fail_closed",
+        "tests.test_pg_event_listener_ownership::test_cancel_last_close_releases_connection_and_preserves_sibling",
+        "tests.test_pg_event_listener_ownership::test_cancel_stream_start_leaves_no_connection_or_subscription[connect]",
+        "tests.test_pg_event_listener_ownership::test_cancel_stream_start_leaves_no_connection_or_subscription[listen]",
+        "tests.test_pg_event_listener_ownership::test_failed_listener_installation_falls_back_and_reconnects",
+        "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[body]",
+        "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[header_cancel]",
+        "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[headers]",
+        "tests.test_pg_event_listener_ownership::test_listener_timeout_keeps_durable_polling_available",
+        "tests.test_pg_event_listener_ownership::test_second_database_uses_polling_without_disrupting_active_listener"
+      ],
+      "population_sha256": "4014f95dd28940366d8d249f6c8347a7345eba470beaaec93c601d6f6b71a840",
+      "raw_junit_sha256": "f9ad0740e8fe608556d7d6b8a4a2a13ad157ea56f16e092b5707e45b28e23353",
+      "skipped": 0,
+      "tests": 54
+    }
+  },
+  "scope": "Internal W5 stream-ownership checkpoint on Linux; not production acceptance, field efficacy, or a detector benchmark.",
+  "source_scan": {
+    "baseline": {
+      "loc": 53462,
+      "low_severity_before_output_filter": 32,
+      "medium_high_results": 0,
+      "nosec": 0,
+      "raw_report_sha256": "98b0e02f851313704b51524300358f4860635a102fe188523b758a9501a2e08f",
+      "scan_errors": 0,
+      "source_files": 232
+    },
+    "candidate": {
+      "loc": 53470,
+      "low_severity_before_output_filter": 29,
+      "medium_high_results": 0,
+      "nosec": 0,
+      "raw_report_sha256": "c0d0713814eb6aaed3e09e6ee83cb36a8d3caf9b2ab84ef4b432c444ce19df5f",
+      "scan_errors": 0,
+      "source_files": 232
+    },
+    "command": "bandit -r backend -ll -ii -f json",
+    "interpretation": "Both clean at chosen severity/confidence threshold. Static scan did not detect the ownership defects; changed tests reproduced real lifecycle failures using controlled disconnect/cancellation. Low-severity entries are not zero."
+  },
+  "test_pairs": {
+    "baseline": {
+      "duration_seconds": 15.106,
+      "errors": 0,
+      "failed": 9,
+      "members": [
+        "tests.test_pg_event_listener_ownership::test_cancel_last_close_releases_connection_and_preserves_sibling",
+        "tests.test_pg_event_listener_ownership::test_cancel_stream_start_leaves_no_connection_or_subscription[connect]",
+        "tests.test_pg_event_listener_ownership::test_cancel_stream_start_leaves_no_connection_or_subscription[listen]",
+        "tests.test_pg_event_listener_ownership::test_failed_listener_installation_falls_back_and_reconnects",
+        "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[body]",
+        "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[header_cancel]",
+        "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[headers]",
+        "tests.test_pg_event_listener_ownership::test_listener_timeout_keeps_durable_polling_available",
+        "tests.test_pg_event_listener_ownership::test_second_database_uses_polling_without_disrupting_active_listener"
+      ],
+      "population_sha256": "95692f72a118197f6c3f2f25bca554bfae51e8a1c5da27b13e6b9c8a98f73fa8",
+      "raw_junit_sha256": "084346dcfebb9c760c7888b5f05e5373e019f85f113f2bbfca97ed52a1ea73a3",
+      "skipped": 0,
+      "tests": 9
+    },
+    "candidate": {
+      "duration_seconds": 14.455,
+      "errors": 0,
+      "failed": 0,
+      "members": [
+        "tests.test_pg_event_listener_ownership::test_cancel_last_close_releases_connection_and_preserves_sibling",
+        "tests.test_pg_event_listener_ownership::test_cancel_stream_start_leaves_no_connection_or_subscription[connect]",
+        "tests.test_pg_event_listener_ownership::test_cancel_stream_start_leaves_no_connection_or_subscription[listen]",
+        "tests.test_pg_event_listener_ownership::test_failed_listener_installation_falls_back_and_reconnects",
+        "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[body]",
+        "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[header_cancel]",
+        "tests.test_pg_event_listener_ownership::test_http_stream_releases_slot_and_iterator_on_client_disconnect[headers]",
+        "tests.test_pg_event_listener_ownership::test_listener_timeout_keeps_durable_polling_available",
+        "tests.test_pg_event_listener_ownership::test_second_database_uses_polling_without_disrupting_active_listener"
+      ],
+      "population_sha256": "95692f72a118197f6c3f2f25bca554bfae51e8a1c5da27b13e6b9c8a98f73fa8",
+      "raw_junit_sha256": "6cd2edf2da4fc3824ec795cc8e8cfbf91ba08783bfeaf019fec0d200e0986454",
+      "skipped": 0,
+      "tests": 9
+    },
+    "command": "python -m pytest -q tests/test_pg_event_listener_ownership.py"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "database": "PostgreSQL 17.12 extracted from signed Debian package. Loopback-only ephemeral cluster; SCRAM roles, NOINHERIT reviewer/projector and monitoring grants, no privileged app login. 64 migrations, alembic check reported no new upgrade operations.",
+  "end_utc": "2026-12-27T14:48:48+00:00",
+  "exact_source": [
+    "07a98345f7736d9c9cea7de928d15561bf04fb35",
+    "112f9f80f7e9d12075447ff3b3fbcee74a3fd306"
+  ],
+  "junit_sha256": "8cb3f8553d531ecf112e3e7387a73b4e790360f231ad5b8b2754c31e209d22ed",
+  "node": "tests/test_local_benchmarks.py::test_postgres_temporal_e5_counts_only_authorized_witnessed_recovery",
+  "not_reproduced": "This run failed before the historically reported 30-second E5 simulator drive timeout. No evidence this was an application bug or that the earlier failure is fixed.",
+  "phase": "test call before simulator loop",
+  "primary_outcome": "FAILED",
+  "promotion_eligible": false,
+  "scope": "07a9834 isolated, unchanged native test. Local native simulator only; no production effects. This earlier failure remains even if a later test passes.",
+  "start_utc": "2026-12-27T14:46:14+00:00",
+  "startup_environment_attempt": "Unix-domain socket bind disallowed on this host; its pre-test setup failure is retained separately from this completed loopback trial.",
+  "suite": {
+    "errors": "0",
+    "failures": "1",
+    "skipped": "0",
+    "tests": "1",
+    "time": "114.980"
+  },
+  "temporal": "Official 1.11.0 CLI / 1.33.0 server, SHA256 0b7d64209a7783f271bddabfb2065bd6022c7137edbd7b0d9acab5f023509c7b",
+  "treatment": "Do not weaken timeouts; rerun unchanged on quiet final snapshot and retain both outcomes.",
+  "verified_reason": "Unchanged Temporal SDK 1.37.0 default startup budget of five seconds expired while loopback transport returned connection refused; the process emitted its normal new-cluster warning. Isolated SDK health smoke with the same pinned executable previously passed."
+}

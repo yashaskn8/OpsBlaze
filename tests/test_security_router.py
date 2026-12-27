@@ -115,3 +115,14 @@ async def test_security_analyze_rejects_cross_tenant_and_bad_graph_pin(sec_clien
     assert out["promotion_eligible"] is False
     assert "incident_correlation" in out
     assert "category_counts" in out
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("payload", [
+    {"values": [1e308, -1e308] * 35}, {"values": [True] * 40},
+    {"values": [1.0] * 40, "upper_bound": True}, {"values": [1.0] * 40, "horizons": []},
+])
+async def test_forecast_http_rejects_non_operational_or_coerced_numbers(sec_client, payload):
+    headers = {"X-Tenant-Id": "t-sec", "X-OpsBlaze-Token": TOKEN}
+    response = await sec_client.post("/v1/security/forecast", headers=headers, json=payload)
+    assert response.status_code == 422

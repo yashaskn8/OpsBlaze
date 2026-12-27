@@ -112,3 +112,21 @@ def test_distinct_valid_source_asset_pairs_remain_distinct_in_role_results():
     assert "plain:metric" in series
     assert {(item["asset"], item["source"]) for item in series.values()} == set(pairs)
     assert out.observations[0]["series_evaluated"] == len(pairs)
+
+
+@pytest.mark.parametrize("values,kwargs", [
+    ([1e308, -1e308] * 35, {}), ([10**401] * 80, {}), ([True] * 50, {}),
+    ([0.0] * (fc.MAX_FORECAST_SLOTS + 1), {}), ([0.0] * 40, {"lower_bound": False}),
+    ([0.0] * 40, {"horizons": (25,)}), ([0.0] * 40, {"horizons": (1,) * 25}),
+])
+def test_direct_workload_and_numeric_contract_rejects_before_overflow(values, kwargs):
+    with pytest.raises(ValueError):
+        fc.forecast_series(values, **kwargs)
+
+
+def test_admitted_extreme_operational_forecast_is_json_finite():
+    import json
+    for magnitude in (0.0, 1e-300, 1.0, fc.MAX_FORECAST_ABS):
+        report = fc.forecast_series([magnitude * (-1)**i for i in range(120)], lower_bound=None)
+        assert report["state"] == "empirical"
+        json.dumps(report, allow_nan=False)

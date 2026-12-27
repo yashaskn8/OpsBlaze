@@ -1,0 +1,57 @@
+--- a/backend/security_forecasting.py
++++ b/backend/security_forecasting.py
+@@ -267,0 +268 @@
++        "selection_errors": selection,
+@@ -272,0 +274,24 @@
++
++
++def _select_method(scores: dict[str, dict[str, Any]]) -> str:
++    """Resist a single influential window: require gains in both chronological blocks.
++
++    Every candidate is evaluated on the same observed targets at the same horizon.
++    Fold boundaries depend only on time order. If there is no evidence of a stable
++    improvement over persistence, do not extrapolate it.
++    """
++    baseline = scores["persistence"]["selection_errors"]
++    half = len(baseline) // 2
++    if half < 2:
++        return "persistence"
++    best = "persistence"
++    for name, candidate in scores.items():
++        losses = candidate["selection_errors"]
++        if (
++            candidate["selection_mae"] < scores[best]["selection_mae"]
++            and candidate["selection_mae"] < 0.98 * scores["persistence"]["selection_mae"]
++            and sum(losses[:half]) < sum(baseline[:half])
++            and sum(losses[half:]) < sum(baseline[half:])
++        ):
++            best = name
++    return best
+@@ -312 +337 @@
+-
++        "local_median": lambda history, h: _fast_median(history[-3:]),
+@@ -316 +341 @@
+-
++        candidates["seasonal_naive"] = lambda pref, h: pref[-detected_period + (h - 1) % detected_period]
+@@ -325,10 +350,3 @@
+-        scores = {}
+-        for name, fn in candidates.items():
+-            # Retain the incumbent family gate. Longer horizons may fall back, not
+-            # silently switch to a model selected on that horizon's evaluation tail.
+-            if h != 1 and name not in {"persistence", selected}:
+-                continue
+-            result = _rolling_origin_backtest(grid, observed, fn, horizon=h, start=start, split=split,
+-                                              lower=lower_bound, upper=upper_bound)
+-            if result is not None:
+-                scores[name] = result
++        scores = {name: result for name, fn in candidates.items() if
++                  (result := _rolling_origin_backtest(grid, observed, fn, horizon=h, start=start,
++                   split=split, lower=lower_bound, upper=upper_bound)) is not None}
+@@ -338,3 +356 @@
+-        h_method = min(scores, key=lambda name: scores[name]["selection_mae"]) if h == 1 else selected
+-        if h_method is None or scores[h_method]["selection_mae"] >= 0.98 * bt_pers["selection_mae"]:
+-            h_method = "persistence"
++        h_method = _select_method(scores)
+@@ -347 +363 @@
+-        est = _project(candidates[h_method](grid, h), lower_bound, upper_bound)
++        est = _project(float(candidates[h_method](grid, h)), lower_bound, upper_bound)

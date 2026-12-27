@@ -35,6 +35,8 @@ def test_partial_overlap_clips_and_later_async_error_does_not_refute_parent_fail
     assert parent["local_leaf_post_errors"] == 1
     assert parent["propagated_post_errors"] == 0
     assert got["observation_counts"]["nonoverlapping_parent_links"] == 1
+    assert ["p", "b"] in got["edges"]  # A real, but asynchronous, parent link.
+    assert not any(edge["callee"] == "b" for edge in got["edges_v2"])
 
 
 def test_replayed_rows_do_not_inflate_status_coverage_or_claim_remote_failure():
@@ -82,7 +84,9 @@ def test_row_budget_does_not_consume_an_extra_observation():
     def one():
         yield row("p", None, 1, 0)
         raise AssertionError("consumed unbudgeted row")
-    assert observe_spans(one(), max_rows=1).counts["rows_read"] == 1
+    counts = observe_spans(one(), max_rows=1).counts
+    assert counts["rows_read"] == counts["row_budget_reached"] == 1
+    assert observe_spans([], max_rows=1).counts["row_budget_reached"] == 0
 
 
 def test_observed_empty_or_missing_graph_does_not_invent_peer():

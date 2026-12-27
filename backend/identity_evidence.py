@@ -27,9 +27,12 @@ def unique_observations(
             tenant = event.tenant
         if event.tenant != tenant:
             raise PermissionError("cross-tenant identity evidence rejected")
-        key = (event.source, event.event_id)
+        key = f"{event.source}:{event.event_id}"
         if key in seen:
-            if seen[key] != event:
+            prior = seen[key]
+            if (prior.source, prior.event_id) != (event.source, event.event_id):
+                raise ValueError("ambiguous serialized event evidence reference")
+            if prior != event:
                 raise ValueError("conflicting observations for one identity evidence reference")
             continue
         seen[key] = event

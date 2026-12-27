@@ -16,6 +16,19 @@ from typing import Any
 
 Predictor = Callable[[list[float], int], float]
 
+# The public HTTP contract is narrower (500 slots, six horizons). Bound direct
+# offline/agent calls as well. 1e100 leaves >100 decimal orders of headroom for
+# sums of squared residuals and trend calculations on the largest admitted grid.
+MAX_FORECAST_ABS = 1e100
+MAX_FORECAST_SLOTS = 4096
+MAX_HORIZON = 24
+
+
+def _operational_number(value: object) -> bool:
+    # Compare integer magnitude before any conversion: even an integer that
+    # cannot be represented as a float must produce a normal validation error.
+    return type(value) in (int, float) and -MAX_FORECAST_ABS <= value <= MAX_FORECAST_ABS
+
 
 def _fast_median(values: list[float]) -> float:
     """Fast median over a non-empty list of floats (avoids statistics.median overhead)."""
@@ -31,8 +44,8 @@ def _calendar_grid(values: list[float | None]) -> tuple[list[float], list[bool]]
     Leading gaps have no prior value and are trimmed. After that, each slot advances
     the model clock, including trailing gaps. The mask distinguishes truth from fill.
     """
-    if not isinstance(values, list) or not values:
-        raise ValueError("values must be a non-empty list")
+    if not isinstance(values, list) or not 1 <= len(values) <= MAX_FORECAST_SLOTS:
+        raise ValueError(f"values must contain 1..{MAX_FORECAST_SLOTS} slots")
     grid: list[float] = []
     observed: list[bool] = []
     for value in values:
@@ -42,8 +55,8 @@ def _calendar_grid(values: list[float | None]) -> tuple[list[float], list[bool]]
             grid.append(grid[-1])
             observed.append(False)
         else:
-            if type(value) not in (int, float) or not math.isfinite(value):
-                raise ValueError("non-finite forecast input")
+            if not _operational_number(value):
+                raise ValueError("forecast input exceeds finite operational range")
             grid.append(float(value))
             observed.append(True)
     return grid, observed
@@ -285,16 +298,17 @@ def forecast_series(
     grid, observed = _calendar_grid(values)
     points = sum(observed)
     missing_ratio = 1.0 - points / len(values)
-    if any(b is not None and not math.isfinite(b) for b in (lower_bound, upper_bound)):
-        raise ValueError("forecast bounds must be finite")
+    if any(b is not None and not _operational_number(b) for b in (lower_bound, upper_bound)):
+        raise ValueError("forecast bounds exceed finite operational range")
     if lower_bound is not None and upper_bound is not None and lower_bound > upper_bound:
         raise ValueError("lower_bound exceeds upper_bound")
-    if type(step_seconds) is not int or step_seconds < 1:
-        raise ValueError("step_seconds must be a positive integer")
+    if type(step_seconds) is not int or not 1 <= step_seconds <= 31_622_400:
+        raise ValueError("step_seconds must be between one second and one year")
     if seasonal_period is not None and (type(seasonal_period) is not int or seasonal_period < 2):
         raise ValueError("seasonal_period must be at least two")
-    if not horizons or any(type(h) is not int or h < 1 for h in horizons):
-        raise ValueError("positive integer horizons required")
+    if (not isinstance(horizons, (tuple, list)) or not 1 <= len(horizons) <= MAX_HORIZON
+            or any(type(h) is not int or not 1 <= h <= MAX_HORIZON for h in horizons)):
+        raise ValueError(f"horizons must contain 1..{MAX_HORIZON} steps in 1..{MAX_HORIZON}")
     base = {
         "state": "insufficient_data", "observed_points": points,
         "missing_ratio": round(missing_ratio, 4), "selected_method": None, "horizons": {},

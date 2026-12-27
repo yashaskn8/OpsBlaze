@@ -1,0 +1,379 @@
+{
+  "arms": [
+    {
+      "disposition": "Immutable incumbent.",
+      "metrics": {
+        "complete/1": {
+          "coverage_90": 0.95604396,
+          "n": 182,
+          "relative_mae": 1.12830512,
+          "scaled_interval_width": 9.38373997,
+          "scaled_rmse": 1.58660505,
+          "scaled_winkler_90": 10.04917908
+        },
+        "complete/3": {
+          "coverage_90": 0.92857143,
+          "n": 182,
+          "relative_mae": 1.03045787,
+          "scaled_interval_width": 9.79635017,
+          "scaled_rmse": 1.42478493,
+          "scaled_winkler_90": 10.60360629
+        },
+        "complete/6": {
+          "coverage_90": 0.92307692,
+          "n": 182,
+          "relative_mae": 0.94285185,
+          "scaled_interval_width": 8.14836101,
+          "scaled_rmse": 1.21656915,
+          "scaled_winkler_90": 8.53569482
+        },
+        "complete/all": {
+          "coverage_90": 0.93589744,
+          "n": 546,
+          "relative_mae": 1.00250518,
+          "scaled_interval_width": 8.8054511,
+          "scaled_rmse": 1.38972216,
+          "scaled_winkler_90": 9.40917251
+        },
+        "gap_stress/1": {
+          "coverage_90": 0.98901099,
+          "n": 182,
+          "relative_mae": 1.00346123,
+          "scaled_interval_width": 9.66930235,
+          "scaled_rmse": 1.43271389,
+          "scaled_winkler_90": 10.11911766
+        },
+        "gap_stress/3": {
+          "coverage_90": 0.98351648,
+          "n": 182,
+          "relative_mae": 1.00000003,
+          "scaled_interval_width": 12.11224338,
+          "scaled_rmse": 1.406393,
+          "scaled_winkler_90": 12.28333908
+        },
+        "gap_stress/6": {
+          "coverage_90": 0.97252747,
+          "n": 182,
+          "relative_mae": 1.00000003,
+          "scaled_interval_width": 10.54625224,
+          "scaled_rmse": 1.29602281,
+          "scaled_winkler_90": 10.75208214
+        },
+        "gap_stress/all": {
+          "coverage_90": 0.98168498,
+          "n": 546,
+          "relative_mae": 1.00025657,
+          "scaled_interval_width": 10.74410501,
+          "scaled_rmse": 1.42380762,
+          "scaled_winkler_90": 11.04929796
+        }
+      },
+      "name": "frozen_main",
+      "prediction_sha256": "1fc8180792651c92870680de2184aac6569f9d130d4a2c4dc45258c9bf57d503",
+      "source_sha256": "1302fdb67c7187da27d3fd5d443af3eee6f4bc2fa567cc7017508d6b8fd25fd1"
+    },
+    {
+      "disposition": "Selected for time-grid, feedback, bounding and truthful evidence corrections; not promoted as a uniform accuracy gain.",
+      "metrics": {
+        "complete/1": {
+          "coverage_90": 0.96153846,
+          "n": 182,
+          "relative_mae": 1.12633509,
+          "scaled_interval_width": 9.59552937,
+          "scaled_rmse": 1.58410314,
+          "scaled_winkler_90": 10.22805851
+        },
+        "complete/3": {
+          "coverage_90": 0.93956044,
+          "n": 182,
+          "relative_mae": 1.02639092,
+          "scaled_interval_width": 9.96013985,
+          "scaled_rmse": 1.42394823,
+          "scaled_winkler_90": 10.74187063
+        },
+        "complete/6": {
+          "coverage_90": 0.92307692,
+          "n": 182,
+          "relative_mae": 0.94872527,
+          "scaled_interval_width": 8.31731884,
+          "scaled_rmse": 1.21923764,
+          "scaled_winkler_90": 8.84621492
+        },
+        "complete/all": {
+          "coverage_90": 0.94139194,
+          "n": 546,
+          "relative_mae": 1.00394252,
+          "scaled_interval_width": 8.97706549,
+          "scaled_rmse": 1.39108634,
+          "scaled_winkler_90": 9.63687972
+        },
+        "gap_stress/1": {
+          "coverage_90": 0.97252747,
+          "n": 182,
+          "relative_mae": 1.10305621,
+          "scaled_interval_width": 10.04091871,
+          "scaled_rmse": 1.61069733,
+          "scaled_winkler_90": 10.67099673
+        },
+        "gap_stress/3": {
+          "coverage_90": 0.94505495,
+          "n": 182,
+          "relative_mae": 1.02892203,
+          "scaled_interval_width": 10.58933353,
+          "scaled_rmse": 1.43138919,
+          "scaled_winkler_90": 11.15017526
+        },
+        "gap_stress/6": {
+          "coverage_90": 0.93956044,
+          "n": 182,
+          "relative_mae": 0.95182857,
+          "scaled_interval_width": 8.45612637,
+          "scaled_rmse": 1.24207745,
+          "scaled_winkler_90": 8.97936453
+        },
+        "gap_stress/all": {
+          "coverage_90": 0.95238095,
+          "n": 546,
+          "relative_mae": 1.00258633,
+          "scaled_interval_width": 9.34518237,
+          "scaled_rmse": 1.41153849,
+          "scaled_winkler_90": 9.97759612
+        }
+      },
+      "name": "calendar_correction",
+      "prediction_sha256": "87a6e4f4fc7852fd83f600f5d7e8c60ad04e6802968b970ab00c92e7a8749f57",
+      "source_sha256": "910864539d08ccea5ec911fa214b3b264a95664621be8a3527b92fc212c2065a"
+    },
+    {
+      "disposition": "Rejected: unstable seasonal-naive/median choices increased normalized point loss.",
+      "metrics": {
+        "complete/1": {
+          "coverage_90": 0.96153846,
+          "n": 182,
+          "relative_mae": 1.29559141,
+          "scaled_interval_width": 10.04729559,
+          "scaled_rmse": 1.98431264,
+          "scaled_winkler_90": 10.67441699
+        },
+        "complete/3": {
+          "coverage_90": 0.93406593,
+          "n": 182,
+          "relative_mae": 1.2217326,
+          "scaled_interval_width": 9.64111712,
+          "scaled_rmse": 1.82136053,
+          "scaled_winkler_90": 10.45661723
+        },
+        "complete/6": {
+          "coverage_90": 0.92307692,
+          "n": 182,
+          "relative_mae": 0.9505214,
+          "scaled_interval_width": 7.27984877,
+          "scaled_rmse": 1.43209061,
+          "scaled_winkler_90": 7.9410849
+        },
+        "complete/all": {
+          "coverage_90": 0.93956044,
+          "n": 546,
+          "relative_mae": 1.10224799,
+          "scaled_interval_width": 8.48546598,
+          "scaled_rmse": 1.70522865,
+          "scaled_winkler_90": 9.23317094
+        },
+        "gap_stress/1": {
+          "coverage_90": 0.96703297,
+          "n": 182,
+          "relative_mae": 1.16763327,
+          "scaled_interval_width": 10.53744772,
+          "scaled_rmse": 1.72678581,
+          "scaled_winkler_90": 11.20758755
+        },
+        "gap_stress/3": {
+          "coverage_90": 0.94505495,
+          "n": 182,
+          "relative_mae": 1.195309,
+          "scaled_interval_width": 10.18572143,
+          "scaled_rmse": 1.6863496,
+          "scaled_winkler_90": 10.69668227
+        },
+        "gap_stress/6": {
+          "coverage_90": 0.92857143,
+          "n": 182,
+          "relative_mae": 0.94518429,
+          "scaled_interval_width": 7.65307267,
+          "scaled_rmse": 1.35407194,
+          "scaled_winkler_90": 8.32296095
+        },
+        "gap_stress/all": {
+          "coverage_90": 0.94688645,
+          "n": 546,
+          "relative_mae": 1.06565728,
+          "scaled_interval_width": 8.94431501,
+          "scaled_rmse": 1.58246805,
+          "scaled_winkler_90": 9.65938945
+        }
+      },
+      "name": "unrestricted_challenger",
+      "prediction_sha256": "95ec9a3bbbcc9990b17f0c6e4c2252fbc6de3549722c4ecbb08aa9a01094b9e8",
+      "source_sha256": "bdf1d748f34f2b167ab7332d7a9c6c8d26eaa532f82e5b3b55e3954a1552dc36"
+    },
+    {
+      "disposition": "Rejected: two-block selection consistency did not remove clean or missing-history point regression.",
+      "metrics": {
+        "complete/1": {
+          "coverage_90": 0.97252747,
+          "n": 182,
+          "relative_mae": 1.13135191,
+          "scaled_interval_width": 9.87787849,
+          "scaled_rmse": 1.7491548,
+          "scaled_winkler_90": 10.34999865
+        },
+        "complete/3": {
+          "coverage_90": 0.93956044,
+          "n": 182,
+          "relative_mae": 1.21400404,
+          "scaled_interval_width": 9.76736156,
+          "scaled_rmse": 1.81102996,
+          "scaled_winkler_90": 10.54909234
+        },
+        "complete/6": {
+          "coverage_90": 0.92307692,
+          "n": 182,
+          "relative_mae": 0.97686773,
+          "scaled_interval_width": 7.50878249,
+          "scaled_rmse": 1.44258171,
+          "scaled_winkler_90": 7.96420218
+        },
+        "complete/all": {
+          "coverage_90": 0.94505495,
+          "n": 546,
+          "relative_mae": 1.07118809,
+          "scaled_interval_width": 8.59529902,
+          "scaled_rmse": 1.65336307,
+          "scaled_winkler_90": 9.18467183
+        },
+        "gap_stress/1": {
+          "coverage_90": 0.97252747,
+          "n": 182,
+          "relative_mae": 1.13088302,
+          "scaled_interval_width": 10.43231487,
+          "scaled_rmse": 1.6827517,
+          "scaled_winkler_90": 11.05035823
+        },
+        "gap_stress/3": {
+          "coverage_90": 0.95054945,
+          "n": 182,
+          "relative_mae": 1.15920566,
+          "scaled_interval_width": 10.23686824,
+          "scaled_rmse": 1.64511366,
+          "scaled_winkler_90": 10.73695987
+        },
+        "gap_stress/6": {
+          "coverage_90": 0.93406593,
+          "n": 182,
+          "relative_mae": 0.94305398,
+          "scaled_interval_width": 7.81444215,
+          "scaled_rmse": 1.32185939,
+          "scaled_winkler_90": 8.2781594
+        },
+        "gap_stress/all": {
+          "coverage_90": 0.95238095,
+          "n": 546,
+          "relative_mae": 1.04520992,
+          "scaled_interval_width": 9.00976664,
+          "scaled_rmse": 1.53990942,
+          "scaled_winkler_90": 9.59665099
+        }
+      },
+      "name": "chronological_guard",
+      "prediction_sha256": "c8c3b182ccbdcbcc9df4057423bdd68ede5faee0a34f7f3c36f64bff1f400b18",
+      "source_sha256": "3666a33ea90b86208b0aa66e7d88e1fecf6bca6437fd668f712f0cde72d8ebe8"
+    },
+    {
+      "disposition": "Rejected: small clean point gain at the cost of wider, less useful clean intervals and worse gap-stress point loss.",
+      "metrics": {
+        "complete/1": {
+          "coverage_90": 0.98901099,
+          "n": 182,
+          "relative_mae": 1.04068836,
+          "scaled_interval_width": 9.68211675,
+          "scaled_rmse": 1.45998905,
+          "scaled_winkler_90": 10.02301127
+        },
+        "complete/3": {
+          "coverage_90": 0.97802198,
+          "n": 182,
+          "relative_mae": 1.00865702,
+          "scaled_interval_width": 10.71057326,
+          "scaled_rmse": 1.41239453,
+          "scaled_winkler_90": 10.99620326
+        },
+        "complete/6": {
+          "coverage_90": 0.92857143,
+          "n": 182,
+          "relative_mae": 0.98646952,
+          "scaled_interval_width": 8.92960851,
+          "scaled_rmse": 1.24573816,
+          "scaled_winkler_90": 9.3176677
+        },
+        "complete/all": {
+          "coverage_90": 0.96520147,
+          "n": 546,
+          "relative_mae": 1.00140789,
+          "scaled_interval_width": 9.51864323,
+          "scaled_rmse": 1.3922412,
+          "scaled_winkler_90": 9.90958224
+        },
+        "gap_stress/1": {
+          "coverage_90": 0.98901099,
+          "n": 182,
+          "relative_mae": 1.04144653,
+          "scaled_interval_width": 10.1191625,
+          "scaled_rmse": 1.47484854,
+          "scaled_winkler_90": 10.64341687
+        },
+        "gap_stress/3": {
+          "coverage_90": 0.97252747,
+          "n": 182,
+          "relative_mae": 1.00830372,
+          "scaled_interval_width": 11.35939265,
+          "scaled_rmse": 1.41848529,
+          "scaled_winkler_90": 11.59635761
+        },
+        "gap_stress/6": {
+          "coverage_90": 0.94505495,
+          "n": 182,
+          "relative_mae": 1.00244481,
+          "scaled_interval_width": 9.01976549,
+          "scaled_rmse": 1.26779412,
+          "scaled_winkler_90": 9.34484956
+        },
+        "gap_stress/all": {
+          "coverage_90": 0.96886447,
+          "n": 546,
+          "relative_mae": 1.00996887,
+          "scaled_interval_width": 9.87079645,
+          "scaled_rmse": 1.41044368,
+          "scaled_winkler_90": 10.28509527
+        }
+      },
+      "name": "historical_shrinkage",
+      "prediction_sha256": "3690ded9d872baac36c7fdd2cace5c59e4fec7333071d3c76f3baaf93e988fee",
+      "source_sha256": "f1067b8ad231fbb141ca37685bae604beb37f6c0e77400900449848782b7e710"
+    }
+  ],
+  "baseline_commit": "19ef64627d9578793193d65eb01f56357dc37841",
+  "data_sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+  "data_source": "https://github.com/zhouhaoyi/ETDataset/tree/1d16c8f4f943005d613b5bc962e9eeb06058cf07",
+  "interpretation": "Methods applied empirical rolling-origin and delayed-feedback ideas; no theoretical valid coverage guarantees asserted for bounded, dependent samples. Only independently scored ETTh2 receipts support separate held claims.",
+  "metric_definition": "Mean per-channel loss normalized by same-channel direct persistence MAE on same target rows (not training-scaled MASE). Coverage not normalized. Width=upper-lower; Winkler=width+20 times outside distance for nominal 90%. RMSE per channel uses root of mean squared error before normalization.",
+  "population": "ETTh1, each Monday 00:00 July\u2013December 2017, latest 120 hourly slots including origin, seven channels, h=1,3,6. 26 origins x 7 channels x 3 horizons = 546 physical targets. Two history scenarios: complete; i%11==5 missing slots. Same targets, zero abstentions.",
+  "rejected_model_scope": "DEV only. Source snapshots preserve the algorithms; endpoint clipping was corrected after the first guarded replay, a no-op with both bounds set to None as in every ETT run. No held truth used for method choice.",
+  "reproduction": "Obtain baseline module from the pinned main commit. Apply each zero-context patch with patch -p1 --fuzz=0; the baseline_to_correction yields the frozen candidate. Each correction_to_* patch applied independently to that candidate yields the named rejected source (verify SHA). Run scripts/evaluate_ett_forecasts.py --model-file <module.py> --split dev --data ETTh1.csv. Compare predictions by (scenario,channel,origin,steps); truth via --truth only. No model is fitted to ETTh2.",
+  "research": [
+    "https://otexts.robjhyndman.com/fpp3/toolbox.html",
+    "https://arxiv.org/abs/2409.14792",
+    "https://arxiv.org/abs/2410.13115"
+  ],
+  "scope": "Development-only comparison. Do not count deterministic historical deletion as extra independent physical outcomes or representative field missingness.",
+  "truth_sha256": "b9fb8a376d12e7fb8717754a3aca4e2a8dde6507f715b795bde5c51790bd01e7"
+}

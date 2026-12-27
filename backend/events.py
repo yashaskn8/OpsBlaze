@@ -6,6 +6,7 @@ Each tick owns a fresh database session; streaming never holds a transaction.
 
 import asyncio
 import json
+import logging
 import time
 from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
 from contextlib import aclosing, asynccontextmanager
@@ -22,6 +23,7 @@ from starlette.types import Receive, Scope, Send
 
 from backend.models import RevokedIdentity, UIEvent, UIEventWatermark
 from backend.postgres_transport import postgres_tls_options
+from backend.telemetry import record_stream_listener
 
 
 class StreamCapacity:
@@ -78,6 +80,7 @@ class IncidentStreamResponse(StreamingResponse):
             self._capacity.release()
 
 
+_LOG = logging.getLogger(__name__)
 UI_EVENT_NOTIFY_CHANNEL = "opsblaze_ui_events"
 # LISTEN is only a latency optimization; a delayed setup must not stall snapshot polling.
 _LISTEN_TIMEOUT_SECONDS = 2.0
@@ -167,11 +170,20 @@ class _PGEventNotifier:
         wake = asyncio.Event()
         try:
             registered = await self._register(dsn, key, wake)
+            mode = "listen" if registered else "poll_other_database"
+        except TimeoutError:
+            registered, mode = False, "poll_timeout"
         except Exception:
             # A missed wake cannot lose an event: the stream always polls the
             # durable tenant-scoped event page. Task cancellation must propagate.
-            registered = False
+            registered, mode = False, "poll_unavailable"
         try:
+            try:
+                record_stream_listener(mode)
+            except Exception:
+                # The optional metrics transport must not break either delivery path.
+                # Fixed text, no exception details or credentials enter logs.
+                _LOG.debug("Stream listener metric unavailable")
             yield wake if registered else None
         finally:
             if registered:

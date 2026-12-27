@@ -2,6 +2,7 @@
 import json
 import unittest
 from dataclasses import asdict
+from decimal import Decimal
 
 from backend.telemetry_intelligence import classify_observation_state
 
@@ -42,3 +43,12 @@ class TestObservationClock(unittest.TestCase):
         item = classify(source_enrolled_and_reporting=False, observed_ts=float("nan"))
         self.assertEqual(item.state, "MISSING_SOURCE")
         json.dumps(asdict(item), allow_nan=False)
+
+    def test_decimal_database_values_retain_finite_numeric_classification(self):
+        item = classify(raw_value=Decimal("1.25"))
+        self.assertEqual((item.state, item.value), ("HEALTHY_OBSERVED", 1.25))
+        self.assertEqual(classify(raw_value=Decimal("-0")).state, "OBSERVED_ZERO")
+        for value in (Decimal("NaN"), Decimal("sNaN"), Decimal("Infinity"), Decimal("1e1000000"),
+                      True, "not a decimal"):
+            with self.subTest(kind=type(value), value=str(value)):
+                self.assertEqual(classify(raw_value=value).state, "INVALID_OBSERVATION")

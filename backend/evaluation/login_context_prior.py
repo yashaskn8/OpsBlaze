@@ -81,31 +81,50 @@ class LoginContextPrior:
         n, f = _previous(self.global_cell, minute)
         base = (f + 1) / (n + 2)
         prior_log_odds = log(base / (1 - base))
+        # Minute-local caches only; no identity or cross-minute score retention.
+        # Shared clients and country/network pairs recur across many independent
+        # logins. Each supported key has one identical prior throughout this minute.
+        key_cache = {}
+        key_lift = {}
         score_cache = {}
         increments = Counter()
         bad = Counter()
         answers = []
         for row in batch:
-            keys = _keys(row)
+            context = (row.country, row.asn, row.browser, row.device)
+            keys = key_cache.get(context)
+            if keys is None:
+                keys = key_cache[context] = _keys(row)
             if not row.success or n < 1000:
                 answers.append(None)
             else:
                 if keys not in score_cache:
                     signals = []
                     for key in keys:
-                        m, k = _previous(self.cells.get(key), minute)
-                        if m < 8:
-                            continue
-                        p = (k + 32 * base) / (m + 32)
-                        lift = max(-4.0, min(4.0, log(p / (1 - p)) - prior_log_odds))
-                        signals.append(max(0.0, lift) * m / (m + 32))
+                        if key not in key_lift:
+                            m, k = _previous(self.cells.get(key), minute)
+                            if m < 8:
+                                key_lift[key] = None
+                            else:
+                                p = (k + 32 * base) / (m + 32)
+                                lift = max(-4.0, min(4.0, log(p / (1 - p)) - prior_log_odds))
+                                key_lift[key] = max(0.0, lift) * m / (m + 32)
+                        if key_lift[key] is not None:
+                            signals.append(key_lift[key])
                     # Never add marginal and joint observations as independent votes.
                     score_cache[keys] = max(signals) if signals else None
                 answers.append(score_cache[keys])
             increments.update(keys)
             if not row.success:
                 bad.update(keys)
-        for key, count in sorted(increments.items()):
+        # Refresh touched resident histories before admitting any new key. A
+        # lexically earlier newcomer must not evict a resident whose frozen
+        # pre-minute support is still needed below. Under genuine oversubscription
+        # LRU expires untouched keys first, then refreshed keys if necessary;
+        # lexical order is the deterministic tie-break within each cohort.
+        ordered_keys = sorted(increments, key=lambda key: (key not in self.cells, key))
+        for key in ordered_keys:
+            count = increments[key]
             m, k = _previous(self.cells.get(key), minute)
             if key not in self.cells and len(self.cells) >= self.max_cells:
                 self.cells.popitem(last=False)

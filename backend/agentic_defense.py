@@ -431,7 +431,17 @@ def _admit_observations(
             records[key] = event
         elif event != records[key]:
             conflicts.add(key)
-    accepted = [event for key, event in records.items() if key not in conflicts]
+    # Existing receipts use event:<source>:<id>. Colons are legal inside both
+    # fields, so a textual citation may have two different structured owners.
+    # Quarantine all owners, never whichever happened to arrive second.
+    ref_owner: dict[str, tuple[str, str]] = {}
+    for key in records:
+        reference = f"event:{key[0]}:{key[1]}"
+        owner = ref_owner.setdefault(reference, key)
+        if owner != key:
+            conflicts.update((owner, key))
+    accepted = sorted((event for key, event in records.items() if key not in conflicts),
+                      key=lambda e: (e.observed, e.source, e.event_id))
     excluded["conflicting"] = sum(by_key[key] for key in conflicts)
     excluded["duplicate"] = sum(count - 1 for key, count in by_key.items() if key not in conflicts)
     return accepted, {"received": len(events), "admitted": len(accepted), **excluded}

@@ -1,0 +1,41 @@
+{
+  "algorithm_resource_bound": "At most min(2048, floor(131072/win)) overlapping windows per statistics block; the full offline input and score vector are still O(n).",
+  "baseline_source": "19ef64627d9578793193d65eb01f56357dc37841",
+  "bounded_scoring_source": "befd4e3e270065e1e13e1d03898e7cd6dac3af0d",
+  "channel": "Pressure",
+  "cpu_and_wall_seconds": {
+    "new": [
+      [
+        0.5243370900000031,
+        1.348773460000075
+      ],
+      [
+        0.8012201350000083,
+        1.98640745900002
+      ]
+    ],
+    "old": [
+      [
+        21.719912559,
+        98.623766768
+      ],
+      [
+        12.68784230300001,
+        31.49832530399999
+      ]
+    ]
+  },
+  "equivalence": "Both candidate passes asserted allclose against unmodified scalar outputs, rtol=1e-13, atol=1e-13. Bitwise identity is not asserted.",
+  "prefix_invariance": {
+    "baseline_changed_prefixes": 250,
+    "corrected_changed_prefixes": 0,
+    "design": "For each of eight prespecified SKAB validation runs and all eight sensors, compare scores on prefixes of lengths 49,50,51,52 to the corresponding prefix of a 53-sample invocation. No labels.",
+    "n": 256
+  },
+  "repeats": "ABBA; identical first 512 observations per calibration asset, no labels",
+  "replication": "Use scripts.run_omega_xiv_skab.split_ids() validation keys; parse Pressure from first 512 observations in each of the 8 files. Pin one CPU and BLAS/OMP to one thread. Load backend.timeseries_intelligence._streaming_series_scores at each revision. Run old,new,new,old on identical vectors, timing time.process_time/perf_counter after importing modules. Compare every vector; no labels or clock timestamps used.",
+  "rows": 4096,
+  "runs": 8,
+  "speed_ratio_cpu_medians": 25.957200649711456,
+  "study_limits": "Single CPU, contended research host. Two measured trials per operation/prefix; not a production latency distribution. Scientific held outcomes not consulted."
+}

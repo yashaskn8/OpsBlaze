@@ -23,6 +23,7 @@ from backend.agentic_contracts import (
     HandoffReplayGuard,
     verify_authenticated_handoff,
 )
+from backend.identity_evidence import unique_observations
 from backend.security_correlation import correlate_incidents
 from backend.security_forecasting import forecast_series
 from backend.security_ingest import AnySecurityEvent
@@ -351,6 +352,31 @@ class EvidenceGraph:
         }
 
 
+def _role_window(events: list[AnySecurityEvent], tenant: str, until: datetime, duration: timedelta,
+                 *, include_end: bool = True) -> list[AnySecurityEvent]:
+    """Resolve each cited observation exactly once, within the analytical issue window."""
+    if until.tzinfo is None or until.utcoffset() is None:
+        raise ValueError("analytical cutoff must be timezone-aware")
+    if any(event.tenant != tenant for event in events):
+        raise ValueError("cross-tenant analytical evidence rejected")
+    end = until.astimezone(UTC)
+    start = end - duration
+    rows = list(unique_observations(
+        (e for e in events if start <= e.observed <= end and (include_end or e.observed < end)),
+        tenant=tenant))
+    # The existing event:<source>:<id> wire format allows a colon in either
+    # component. Never bind an attribution to a string with two possible owners.
+    textual = {f"event:{e.source}:{e.event_id}" for e in rows}
+    if len(textual) != len(rows):
+        raise ValueError("ambiguous analytical event citation")
+    return sorted(rows, key=lambda e: (e.observed, e.source, e.event_id))
+
+
+def _require_scoped_graph(graph: EvidenceGraph, tenant: str, investigation_id: str) -> None:
+    if graph.tenant != tenant or graph.investigation_id != investigation_id:
+        raise PermissionError("analytical evidence graph scope mismatch")
+
+
 def correlate_cross_domain_incidents(
     *,
     tenant: str,
@@ -363,7 +389,8 @@ def correlate_cross_domain_incidents(
 ) -> tuple[dict[str, Any], AgentOutput]:
     """Agent 09: Cross-domain incident correlation with deterministic IDs & competing groupings."""
     started = time.perf_counter()
-    window_events = [e for e in events if e.observed.astimezone(UTC) >= until.astimezone(UTC) - timedelta(minutes=5)]
+    _require_scoped_graph(evidence_graph, tenant, investigation_id)
+    window_events = _role_window(events, tenant, until, timedelta(minutes=5))
     base = correlate_incidents(window_events, tenant=tenant, graph=graph)
 
     # Enrich each incident with deterministic identity, lifecycle status & cross-domain agent evidence
@@ -422,7 +449,7 @@ def correlate_cross_domain_incidents(
     base["competing_groupings"] = competing_groupings
     base["evidence_revisions_tracked"] = evidence_graph.revision_count
 
-    refs = tuple(sorted(f"event:{e.source}:{e.event_id}" for e in window_events[:100]))
+    refs = tuple(sorted(f"event:{e.source}:{e.event_id}" for e in window_events)[:100])
     duration_ms = (time.perf_counter() - started) * 1000.0
     out = AgentOutput(
         agent_id="incident_correlation",
@@ -456,7 +483,8 @@ def investigate_root_cause(
 ) -> tuple[dict[str, Any], AgentOutput]:
     """Agent 08: Multimodal, topology- and missingness-aware Root-Cause Investigation."""
     started = time.perf_counter()
-    window_events = [e for e in events if e.observed.astimezone(UTC) >= until.astimezone(UTC) - timedelta(minutes=5)]
+    _require_scoped_graph(evidence_graph, tenant, investigation_id)
+    window_events = _role_window(events, tenant, until, timedelta(minutes=5))
     expected_sources = (
         set(missing_sources or ()) | {e.source for e in window_events}
         if missing_sources else None
@@ -471,21 +499,31 @@ def investigate_root_cause(
             **graph,
         )
     else:
-        # Topology-unavailable blind-spot multimodal aggregation (never invents edges!)
+        # Cross-agent agreement is not independent telemetry. Count only distinct
+        # measured modalities of records resolved to this case, asset and window.
+        admitted = {f"event:{e.source}:{e.event_id}": e for e in window_events}
         by_asset_mods: dict[str, set[str]] = defaultdict(set)
         by_asset_cites: dict[str, set[str]] = defaultdict(set)
+        by_asset_roles: dict[str, set[str]] = defaultdict(set)
         for node in evidence_graph.nodes.values():
-            if node["kind"] == "agent_finding" and node.get("asset") and node["asset"] != "global":
-                by_asset_mods[node["asset"]].add(node["source_agent"])
-                for c in (node["data"].get("citations") or ()):
-                    by_asset_cites[node["asset"]].add(str(c))
+            asset = node.get("asset")
+            if (node["kind"] != "agent_finding" or node.get("superseded_by") is not None
+                    or not asset or asset == "global"):
+                continue
+            for cite in node["data"].get("citations") or ():
+                if isinstance(cite, (tuple, list)) and len(cite) == 2:
+                    cite = f"event:{cite[0]}:{cite[1]}"
+                record = admitted.get(cite) if isinstance(cite, str) else None
+                if record is None or record.asset != asset:
+                    continue
+                by_asset_cites[asset].add(cite)
+                by_asset_mods[asset].add(record.kind)
+                by_asset_roles[asset].add(node["source_agent"])
         ranked = []
         for asset, mods in sorted(by_asset_mods.items(), key=lambda kv: (-len(kv[1]), kv[0])):
             ranked.append({
-                "service": asset,
-                "observed": sorted(mods),
-                "support": len(mods),
-                "quality_score": float(len(mods)),
+                "service": asset, "observed": sorted(mods), "citing_agents": sorted(by_asset_roles[asset]),
+                "support": len(mods), "quality_score": float(len(mods)),
                 "hypothesis": "multimodal_anomaly_without_pinned_topology",
                 "citations": sorted(by_asset_cites[asset])[:20],
                 "dependency_consistency": "topology_unavailable_blind_spot",
@@ -502,7 +540,10 @@ def investigate_root_cause(
 
     # Explicit root-cause abstention under missing telemetry, conflicting evidence, or low support
     disagreements = evidence_graph.detect_disagreements()
+    top = next(iter(rca_out.get("ranked") or ()), {})
+    top_contested = any(item.get("asset") == top.get("service") for item in disagreements)
     abstained = (
+        top_contested or
         rca_out.get("state") in ("no_pinned_graph", "insufficient_evidence")
         or bool(missing_sources)
         or not rca_out.get("ranked")
@@ -521,7 +562,7 @@ def investigate_root_cause(
 
     ranked_list = rca_out.get("ranked") or []
     conf = 0.0 if not ranked_list else (0.45 if abstained else min(0.88, round(0.55 + 0.10 * min(3, ranked_list[0].get("support", 1)), 3)))
-    refs = tuple(sorted(f"event:{e.source}:{e.event_id}" for e in window_events[:100]))
+    refs = tuple(sorted(f"event:{e.source}:{e.event_id}" for e in window_events)[:100])
     duration_ms = (time.perf_counter() - started) * 1000.0
     out = AgentOutput(
         agent_id="rca_investigation",
@@ -547,7 +588,7 @@ def investigate_root_cause(
             "Collect missing telemetry or pinned topology before selecting root cause."
             if abstained else "Submit leading and competing causal hypotheses to Adversarial Verification."
         ),
-        execution_status="abstained" if abstained and not ranked_list else "completed",
+        execution_status="abstained" if abstained else "completed",
         audit_id=audit_id,
         duration_ms=round(duration_ms, 3),
     )
@@ -566,20 +607,13 @@ def forecast_observable_escalation(
     started = time.perf_counter()
     # Group events into 5-min buckets per (asset, source) independently of central analyze()
     window = timedelta(minutes=5)
-    if until.tzinfo is None or until.utcoffset() is None:
-        raise ValueError("forecast as_of must be timezone-aware")
-    end_ts = until.astimezone(UTC)
-    start_ts = end_ts - 48 * window
-    admitted_refs: set[str] = set()
+    admitted = _role_window(events, tenant, until, 48 * window, include_end=False)
+    start_ts = until.astimezone(UTC) - 48 * window
+    admitted_refs = {f"event:{e.source}:{e.event_id}" for e in admitted}
     buckets: dict[tuple[str, str], dict[int, list[AnySecurityEvent]]] = defaultdict(lambda: defaultdict(list))
-    for ev in events:
-        if ev.tenant != tenant:
-            raise ValueError("cross-tenant forecast evidence rejected")
-        obs = ev.observed.astimezone(UTC)
-        if start_ts <= obs < end_ts:
-            admitted_refs.add(f"event:{ev.source}:{ev.event_id}")
-            idx = int((obs - start_ts) // window)
-            buckets[(ev.asset, ev.source)][idx].append(ev)
+    for ev in admitted:
+        idx = int((ev.observed - start_ts) // window)
+        buckets[(ev.asset, ev.source)][idx].append(ev)
 
     forecasts_out: dict[str, Any] = {}
     drift_detected_series: list[str] = []

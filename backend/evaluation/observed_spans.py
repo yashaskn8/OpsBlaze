@@ -43,6 +43,12 @@ def _status(value: object) -> bool | None:
     return None
 
 
+def overlap_us(parent: Span, start: float, duration: float) -> tuple[float, float]:
+    """Child interval in parent-relative microseconds; empty iff right <= left."""
+    offset = (start - parent[3]) * 1_000_000
+    return max(0.0, offset), min(parent[4], offset + duration)
+
+
 def _cycle_members(spans: dict[SpanKey, Span]) -> set[SpanKey]:
     """Iterative linear traversal; quarantine contradictory parent cycles without recursion."""
     visited: set[SpanKey] = set()
@@ -116,8 +122,7 @@ def observe_spans(rows: Iterable[SpanRow], *, max_rows: int = MAX_ROWS) -> SpanO
         if key is None or key not in spans:
             continue
         parent = spans[key]
-        offset = (start - parent[3]) * 1_000_000
-        a, b = max(0.0, offset), min(parent[4], offset + duration)
+        a, b = overlap_us(parent, start, duration)
         if a >= b:
             no_overlap += 1
             continue
@@ -134,7 +139,8 @@ def observe_spans(rows: Iterable[SpanRow], *, max_rows: int = MAX_ROWS) -> SpanO
         covered[key] = min(spans[key][4], total)
 
     return SpanObservations(spans, covered, failed, {
-        "rows_read": consumed, "invalid_rows": invalid, "identical_replays": duplicates,
+        "rows_read": consumed, "row_budget_reached": int(consumed == max_rows),
+        "invalid_rows": invalid, "identical_replays": duplicates,
         "conflicting_identities": len(conflicts), "cyclic_identities": len(cycles),
         "unique_observed_spans": len(spans), "nonoverlapping_parent_links": no_overlap,
     })

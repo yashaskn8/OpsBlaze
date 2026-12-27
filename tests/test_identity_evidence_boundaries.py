@@ -175,3 +175,137 @@ def test_integrated_control_plane_does_not_blame_bystander_asset():
     found = {r["asset"]: set(r["signals"]) for r in entry["observations"]}
     assert "credential_compromise_pattern" in found["alpha"] and "beta" not in found
     assert not result["effect_authorized"] and not result["promotion_eligible"]
+
+
+def test_inventory_duplicates_do_not_raise_confidence_or_turn_denials_into_access():
+    from backend.supply_chain_intel import ServiceAccountRecord
+
+    account = ServiceAccountRecord(
+        tenant="sample",
+        asset="alpha",
+        principal_hash="person",
+        role_scope="operator",
+        key_age_days=10,
+        allowed_assets=("alpha",),
+    )
+    bad = account.model_copy(update={"key_age_days": 200})
+    denied = login("denied", asset="beta")
+
+    def evaluate(records, events):
+        return analyze_identity_domain(
+            tenant="sample",
+            investigation_id="case",
+            events=events,
+            service_accounts=records,
+        )
+
+    assert not evaluate([account], [denied])[0]["service_account_alerts"]
+    singleton, single_output = evaluate([bad], [denied])
+    repeated, repeat_output = evaluate([bad, bad], [denied])
+    assert (
+        repeated == singleton and repeat_output.confidence == single_output.confidence
+    )
+    with pytest.raises(ValueError, match="conflicting"):
+        evaluate([bad, account], [])
+    got, _ = evaluate([account], [login("ok", asset="beta", outcome="success")])
+    assert (
+        "service_account_out_of_scope_access:beta"
+        in got["service_account_alerts"][0]["signals"]
+    )
+
+
+def test_out_of_scope_access_examples_are_bounded_and_cited_with_full_count():
+    from backend.supply_chain_intel import ServiceAccountRecord
+
+    sa = ServiceAccountRecord(
+        tenant="sample",
+        asset="alpha",
+        principal_hash="person",
+        role_scope="operator",
+        key_age_days=5,
+        allowed_assets=("alpha", "beta"),
+    )
+    reordered = sa.model_copy(update={"allowed_assets": ("beta", "alpha")})
+    events = [
+        login(f"login{i}", asset=f"other{i}", outcome="success") for i in range(12)
+    ]
+    payload, output = analyze_identity_domain(
+        tenant="sample",
+        investigation_id="bounded-access",
+        events=events,
+        service_accounts=[sa, reordered],
+    )
+    alerts = payload["service_account_alerts"]
+    assert len(alerts) == 1 and alerts[0]["additional_out_of_scope_assets"] == 7
+    refs = payload["signals"][0]["citations"]
+    assert len(refs) == 6 and set(refs) <= set(output.input_evidence_refs)
+
+
+def test_compound_citation_cannot_resolve_to_two_distinct_typed_records():
+    first = login("x:y")
+    second = login("y").model_copy(update={"source": "directory:x"})
+    with pytest.raises(ValueError, match="ambiguous"):
+        domain([first, second])
+    # A colon in a single unambiguous reference remains valid.
+    assert domain([first])[1].input_evidence_refs == ("event:directory:x:y",)
+    a = api(2, service="alpha").model_copy(update={"event_id": "segment:policy"})
+    b = api(2, service="alpha:segment")
+    with pytest.raises(ValueError, match="ambiguous"):
+        domain([login("ok", outcome="success")], [a, b])
+
+
+def test_service_account_compound_reference_ambiguity_fails_closed():
+    from backend.supply_chain_intel import ServiceAccountRecord
+
+    a = ServiceAccountRecord(
+        tenant="sample",
+        asset="alpha:one",
+        principal_hash="user",
+        role_scope="operator",
+        key_age_days=2,
+    )
+    b = a.model_copy(update={"principal_hash": "user:alpha", "asset": "one"})
+    with pytest.raises(ValueError, match="ambiguous"):
+        analyze_identity_domain(
+            tenant="sample", investigation_id="case", events=[], service_accounts=[a, b]
+        )
+
+
+@pytest.mark.parametrize("offset", ["+05:30", "-07:00", "+00:00"])
+def test_financial_observation_digest_matches_wire_in_every_represented_offset(offset):
+    from backend.security_app_finance import (
+        FinancialTransactionObservation,
+        analyze_financial_transactions,
+        compute_transaction_integrity_digest,
+    )
+
+    at = datetime.fromisoformat("2025-06-10T10:15:00.123456" + offset)
+    row = FinancialTransactionObservation(
+        txn_id="txn",
+        tenant="sample",
+        account_hash="a",
+        counterparty_hash="b",
+        session_id="s",
+        principal_hash="p",
+        amount=10.0,
+        currency="USD",
+        channel="mobile",
+        txn_type="payment",
+        expected_ledger_delta=10.0,
+        observed_ledger_delta=10.0,
+        sequence_no=1,
+        observed_at=at,
+        integrity_sha256="a" * 64,
+    )
+    raw, wire = row.model_dump(mode="python"), row.model_dump(mode="json")
+    checksum = compute_transaction_integrity_digest(raw)
+    assert checksum == compute_transaction_integrity_digest(wire)
+    parsed = row.model_copy(update={"integrity_sha256": checksum})
+    out, _ = analyze_financial_transactions(
+        tenant="sample", investigation_id="timezone", transactions=[parsed]
+    )
+    assert not out["effect_authorized"] and not out["findings"]
+    with pytest.raises(ValueError, match="timezone"):
+        compute_transaction_integrity_digest(
+            {**raw, "observed_at": at.replace(tzinfo=None)}
+        )

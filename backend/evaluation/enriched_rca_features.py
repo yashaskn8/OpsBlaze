@@ -29,7 +29,7 @@ from collections.abc import Iterable
 from statistics import median
 from typing import Any
 
-from backend.evaluation.observed_spans import Span, SpanKey, SpanRow, observe_spans
+from backend.evaluation.observed_spans import Span, SpanKey, SpanRow, observe_spans, overlap_us
 
 MAX_LOG_ROWS = 500_000
 MAX_SPAN_ROWS = 500_000
@@ -410,6 +410,7 @@ def _trace_features(
     # Pass 2: link parent-child spans within the exact same traceID
     edge_counts: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0])  # pre_n, post_n, pre_err, post_err
     edge_durs: dict[tuple[str, str], tuple[list[float], list[float]]] = defaultdict(lambda: ([], []))
+    linked_edges: set[tuple[str, str]] = set()
     for (tid, sid), (svc, pid, _op, start_s, d_us, is_err) in spans.items():
         if not pid:
             continue
@@ -424,6 +425,14 @@ def _trace_features(
         caller = parent[0]
         if caller != svc:
             if candidate_services is None or (caller in candidate_services and svc in candidate_services):
+                linked_edges.add((caller, svc))
+                if observed:
+                    # Parentage is topology even for asynchronous/skewed clocks.
+                    # Such a link alone is not evidence of blocked caller latency.
+                    left, right = overlap_us(parent, start_s, d_us)
+                    if right <= left:
+                        continue
+                    d_us = right - left
                 ec = edge_counts[(caller, svc)]
                 if start_s < inject_time:
                     ec[0] += 1
@@ -596,7 +605,7 @@ def _trace_features(
         "status_code_coverage": round(non_null_status / max(1, total_rows), 4),
         "total_spans_processed": total_rows,
         **({"observation_counts": counters} if observed else {}),
-        "edges": [[caller, callee] for caller, callee in sorted(edge_counts)],
+        "edges": [[caller, callee] for caller, callee in sorted(linked_edges)],
         "edges_v2": edges_v2,
         "service_stats": service_stats,
     }

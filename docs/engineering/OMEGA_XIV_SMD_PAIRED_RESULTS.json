@@ -1,0 +1,252 @@
+{
+  "label_sha256": {
+    "machine-1-2": "c2dbb3e4f89c9eb48f30fd1ddae48b80e7ae7ad7ca9abf2ffd71b6557ef2bb20",
+    "machine-2-2": "b09e71b3aafe71d9ee73a4058b30efcf67dc80df98d3b7b7a8ec019ea3b769c4",
+    "machine-3-2": "1bbf4223cc6083f718f1d6022e2a48d48af44b08cdfa80048aa51af34d5111c3"
+  },
+  "limits": "Only three held machines. Preserve per-machine differences. No time units, population transfer or cross-machine score comparability assumed.",
+  "machines": {
+    "machine-1-2": {
+      "marginal": {
+        "accuracy": 0.9807546214231451,
+        "average_precision": 0.4061846991373641,
+        "carried_in": 0,
+        "duplicate_starts_within_episode": 4,
+        "episodes": 10,
+        "f1": 0.38873994638069703,
+        "false_starts_outside_truth": 8,
+        "fn": 397,
+        "fnr": 0.7324723247232472,
+        "fp": 59,
+        "fpr": 0.00254837595024188,
+        "new_start_delays_samples": [
+          11,
+          46,
+          57,
+          5,
+          8,
+          57,
+          12
+        ],
+        "overlap_delays_samples": [
+          11,
+          46,
+          57,
+          5,
+          8,
+          57,
+          12
+        ],
+        "precision": 0.7107843137254902,
+        "recall": 0.26752767527675275,
+        "roc_auc": 0.9067283086013306,
+        "tn": 23093,
+        "tp": 145
+      },
+      "subspace": {
+        "accuracy": 0.979108635097493,
+        "average_precision": 0.3864496328336322,
+        "carried_in": 0,
+        "duplicate_starts_within_episode": 0,
+        "episodes": 10,
+        "f1": 0.24427480916030533,
+        "false_starts_outside_truth": 0,
+        "fn": 462,
+        "fnr": 0.8523985239852399,
+        "fp": 33,
+        "fpr": 0.001425362819626814,
+        "new_start_delays_samples": [
+          68,
+          17,
+          26,
+          31
+        ],
+        "overlap_delays_samples": [
+          68,
+          17,
+          26,
+          31
+        ],
+        "precision": 0.7079646017699115,
+        "recall": 0.14760147601476015,
+        "roc_auc": 0.8833346987149899,
+        "tn": 23119,
+        "tp": 80
+      }
+    },
+    "machine-2-2": {
+      "marginal": {
+        "accuracy": 0.8673417721518988,
+        "average_precision": 0.2505322455168387,
+        "carried_in": 4,
+        "duplicate_starts_within_episode": 35,
+        "episodes": 11,
+        "f1": 0.08710801393728224,
+        "false_starts_outside_truth": 100,
+        "fn": 2683,
+        "fnr": 0.9470525944228733,
+        "fp": 461,
+        "fpr": 0.022092298845066374,
+        "new_start_delays_samples": [
+          4,
+          3,
+          9,
+          8,
+          6,
+          15,
+          61
+        ],
+        "overlap_delays_samples": [
+          0,
+          4,
+          3,
+          0,
+          0,
+          6,
+          0,
+          61
+        ],
+        "precision": 0.24549918166939444,
+        "recall": 0.05294740557712672,
+        "roc_auc": 0.7464975554674841,
+        "tn": 20406,
+        "tp": 150
+      },
+      "subspace": {
+        "accuracy": 0.8105907172995781,
+        "average_precision": 0.14884805959374892,
+        "carried_in": 4,
+        "duplicate_starts_within_episode": 2,
+        "episodes": 11,
+        "f1": 0.030662923774562728,
+        "false_starts_outside_truth": 62,
+        "fn": 2762,
+        "fnr": 0.9749382280268267,
+        "fp": 1727,
+        "fpr": 0.08276225619399051,
+        "new_start_delays_samples": [
+          3,
+          5,
+          709,
+          479,
+          4,
+          196
+        ],
+        "overlap_delays_samples": [
+          3,
+          5,
+          709,
+          479,
+          0,
+          0,
+          4,
+          0,
+          0,
+          196
+        ],
+        "precision": 0.039488320355951054,
+        "recall": 0.025061771973173313,
+        "roc_auc": 0.6479517944747846,
+        "tn": 19140,
+        "tp": 71
+      }
+    },
+    "machine-3-2": {
+      "marginal": {
+        "accuracy": 0.9459562080749272,
+        "average_precision": 0.0438663292506601,
+        "carried_in": 0,
+        "duplicate_starts_within_episode": 0,
+        "episodes": 10,
+        "f1": 0.010810810810810811,
+        "false_starts_outside_truth": 54,
+        "fn": 1102,
+        "fnr": 0.9936880072137061,
+        "fp": 179,
+        "fpr": 0.007922457289545897,
+        "new_start_delays_samples": [
+          2,
+          0
+        ],
+        "overlap_delays_samples": [
+          2,
+          0
+        ],
+        "precision": 0.03763440860215054,
+        "recall": 0.0063119927862939585,
+        "roc_auc": 0.5146283958818915,
+        "tn": 22415,
+        "tp": 7
+      },
+      "subspace": {
+        "accuracy": 0.9532126735012446,
+        "average_precision": 0.026753477421145533,
+        "carried_in": 0,
+        "duplicate_starts_within_episode": 0,
+        "episodes": 10,
+        "f1": 0.0,
+        "false_starts_outside_truth": 0,
+        "fn": 1109,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "new_start_delays_samples": [],
+        "overlap_delays_samples": [],
+        "precision": null,
+        "recall": 0.0,
+        "roc_auc": 0.19872293074288255,
+        "tn": 22594,
+        "tp": 0
+      }
+    }
+  },
+  "prediction_manifest_sha256": "9879525db49b7041311f56bbe15baf63a62251ef69186ee0e7cb840475df6f1c",
+  "prediction_sha256": {
+    "machine-1-2": "442d96c997d22138f767daf37797a40aa25d18b4d2b8b15e2d2c54b344ca519f",
+    "machine-2-2": "d1ef842f88a616f2b2b6e57cc707ef069314daf63fe582960015040f93424718",
+    "machine-3-2": "2298c6fc1494ec164ecc9cdd6976d0edaf9c7b3498fc0e30e48d143b3e128478"
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source_revision": "7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4",
+  "summary": {
+    "marginal": {
+      "carried_in": 4,
+      "duplicate_starts_within_episode": 39,
+      "episodes": 31,
+      "f1": 0.11011850501367365,
+      "false_starts_outside_truth": 162,
+      "fn": 4182,
+      "fp": 699,
+      "fpr": 0.010493447225016137,
+      "macro_machine_ap": 0.23352775796828765,
+      "macro_machine_roc_auc": 0.7226180866502353,
+      "median_new_start_delay_samples": 8.5,
+      "new_start_episodes": 16,
+      "overlap_episodes": 17,
+      "precision": 0.3016983016983017,
+      "recall": 0.06735057983942908,
+      "tn": 65914,
+      "tp": 302
+    },
+    "subspace": {
+      "carried_in": 4,
+      "duplicate_starts_within_episode": 2,
+      "episodes": 31,
+      "f1": 0.0472243940578577,
+      "false_starts_outside_truth": 62,
+      "fn": 4333,
+      "fp": 1760,
+      "fpr": 0.026421269121642922,
+      "macro_machine_ap": 0.1873503899495089,
+      "macro_machine_roc_auc": 0.5766698079775524,
+      "median_new_start_delay_samples": 28.5,
+      "new_start_episodes": 10,
+      "overlap_episodes": 14,
+      "precision": 0.07901622187336473,
+      "recall": 0.03367528991971454,
+      "tn": 64853,
+      "tp": 151
+    }
+  }
+}

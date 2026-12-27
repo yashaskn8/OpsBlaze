@@ -1,0 +1,30 @@
+{
+  "promotion_eligible": false,
+  "result": {
+    "complete": {
+      "candidate_mase": 1.3928299731991807,
+      "delta": -0.007399874112387295,
+      "incumbent_mase": 1.400229847311568,
+      "paired_forecasts": 546,
+      "paired_week_resampled_delta_95": [
+        -0.02931969334544019,
+        0.007120071008277789
+      ],
+      "possible_origin_channels": 182,
+      "undefined_origin_channels": 0
+    },
+    "gap_stress": {
+      "candidate_mase": 1.388351925395709,
+      "delta": -0.02694050402095005,
+      "incumbent_mase": 1.4152924294166591,
+      "paired_forecasts": 546,
+      "paired_week_resampled_delta_95": [
+        -0.07039499668870998,
+        0.006907548191426909
+      ],
+      "possible_origin_channels": 182,
+      "undefined_origin_channels": 0
+    }
+  },
+  "scope": "Supplemental descriptive MASE, selected after frozen primary study; no model or case selection. Scale=mean absolute adjacent observed difference in trailing 120 actual slots. Zero/nonexistent scales are explicitly counted, never replaced by an epsilon. Four thousand paired weekly resamples, seed 20261227."
+}

@@ -1,0 +1,36 @@
+--- a/backend/security_forecasting.py
++++ b/backend/security_forecasting.py
+@@ -240,2 +240 @@
+-        estimate = _project(estimate, lower, upper)
+-        error = grid[target] - estimate
++        error = grid[target] - _project(estimate, lower, upper)
+@@ -312 +311 @@
+-
++        "local_median": lambda history, h: _fast_median(history[-3:]),
+@@ -316 +315 @@
+-
++        candidates["seasonal_naive"] = lambda pref, h: pref[-detected_period + (h - 1) % detected_period]
+@@ -325,10 +324,3 @@
+-        scores = {}
+-        for name, fn in candidates.items():
+-            # Retain the incumbent family gate. Longer horizons may fall back, not
+-            # silently switch to a model selected on that horizon's evaluation tail.
+-            if h != 1 and name not in {"persistence", selected}:
+-                continue
+-            result = _rolling_origin_backtest(grid, observed, fn, horizon=h, start=start, split=split,
+-                                              lower=lower_bound, upper=upper_bound)
+-            if result is not None:
+-                scores[name] = result
++        scores = {name: result for name, fn in candidates.items() if
++                  (result := _rolling_origin_backtest(grid, observed, fn, horizon=h, start=start,
++                   split=split, lower=lower_bound, upper=upper_bound)) is not None}
+@@ -338,2 +330,2 @@
+-        h_method = min(scores, key=lambda name: scores[name]["selection_mae"]) if h == 1 else selected
+-        if h_method is None or scores[h_method]["selection_mae"] >= 0.98 * bt_pers["selection_mae"]:
++        h_method = min(scores, key=lambda name: scores[name]["selection_mae"])
++        if scores[h_method]["selection_mae"] >= 0.98 * bt_pers["selection_mae"]:
+@@ -347 +339 @@
+-        est = _project(candidates[h_method](grid, h), lower_bound, upper_bound)
++        est = float(candidates[h_method](grid, h))
+@@ -351,0 +344 @@
++        est = _project(est, lower_bound, upper_bound)

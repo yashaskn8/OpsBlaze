@@ -26,6 +26,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from numbers import Real
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any, Literal
 
 import numpy as np
@@ -104,7 +105,7 @@ def classify_observation_state(
         return result("MISSING_SOURCE", "source_absent_or_silent")
     if raw_value is None or (isinstance(raw_value, str) and not raw_value.strip()):
         return result("MISSING_OBSERVATION", "null_or_empty_observation")
-    if isinstance(raw_value, (bool, np.bool_)) or not isinstance(raw_value, (Real, str)):
+    if isinstance(raw_value, (bool, np.bool_)) or not isinstance(raw_value, (Real, Decimal, str)):
         return result("INVALID_OBSERVATION", "non_numeric_observation")
     try:
         value = float(raw_value)

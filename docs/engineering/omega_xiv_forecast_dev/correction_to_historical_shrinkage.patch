@@ -1,0 +1,55 @@
+--- a/backend/security_forecasting.py
++++ b/backend/security_forecasting.py
+@@ -210 +210 @@
+-    start: int, split: int, lower: float | None = None, upper: float | None = None,
++    start: int, split: int, lower: float | None = None, upper: float | None = None, weight: float = 1.0,
+@@ -240 +240 @@
+-        estimate = _project(estimate, lower, upper)
++        estimate = _project(grid[origin - 1] + weight * (estimate - grid[origin - 1]), lower, upper)
+@@ -272,0 +273,23 @@
++
++
++def _historical_weight(grid: list[float], observed: list[bool], predictor: Predictor, *,
++                       horizon: int, start: int, warmup: int) -> float:
++    """Shrink extrapolation by its measured gain on a separate, earlier history.
++
++    All fitting targets precede the first selection origin. A method explaining
++    little historical improvement gets little influence; a perfect method gets
++    full weight. Short histories retain the existing selection guard.
++    """
++    if predictor is _persistence_predict:
++        return 1.0
++    candidate = baseline = 0.0
++    count = 0
++    for t in range(max(warmup, start - 24), start - horizon + 1):
++        target = t + horizon - 1
++        if observed[target]:
++            candidate += abs(grid[target] - predictor(grid[:t], horizon))
++            baseline += abs(grid[target] - grid[t - 1])
++            count += 1
++    if count < 6:
++        return 1.0
++    return max(0.0, 1.0 - candidate / baseline) if baseline else 0.0
+@@ -324,0 +348,5 @@
++        weights = {
++            name: _historical_weight(grid, observed, fn, horizon=h, start=start,
++                                     warmup=max(16, detected_period or 0) if name == "seasonal_trend" else 16)
++            for name, fn in candidates.items()
++        }
+@@ -327,4 +354,0 @@
+-            # Retain the incumbent family gate. Longer horizons may fall back, not
+-            # silently switch to a model selected on that horizon's evaluation tail.
+-            if h != 1 and name not in {"persistence", selected}:
+-                continue
+@@ -332 +356 @@
+-                                              lower=lower_bound, upper=upper_bound)
++                                              lower=lower_bound, upper=upper_bound, weight=weights[name])
+@@ -339 +363 @@
+-        if h_method is None or scores[h_method]["selection_mae"] >= 0.98 * bt_pers["selection_mae"]:
++        if h_method == "persistence" or h_method is None or scores[h_method]["selection_mae"] >= 0.98 * bt_pers["selection_mae"]:
+@@ -347 +371,2 @@
+-        est = _project(candidates[h_method](grid, h), lower_bound, upper_bound)
++        raw = candidates[h_method](grid, h)
++        est = _project(grid[-1] + weights[h_method] * (raw - grid[-1]), lower_bound, upper_bound)
+@@ -355,0 +381 @@
++            "historical_weight": round(weights[h_method], 6),

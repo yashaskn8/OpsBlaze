@@ -49,7 +49,7 @@ from backend.models import AgenticInvestigation, AgenticSuspensionControl
 from backend.security_analytics import analyze
 from backend.security_app_finance import ApplicationApiObservation, FinancialTransactionObservation
 from backend.security_connectors import CONNECTORS
-from backend.security_forecasting import forecast_series
+from backend.security_forecasting import MAX_FORECAST_ABS, forecast_series
 from backend.security_infra_data import DataAccessObservation
 from backend.security_ingest import AnySecurityEvent, SecurityEvent, SecurityEventV2
 
@@ -69,13 +69,16 @@ class SecurityAnalyzeRequest(BaseModel):
     graph: DependencyGraphInput | None = None
 
 
+ForecastValue = Annotated[float, Field(strict=True, ge=-MAX_FORECAST_ABS, le=MAX_FORECAST_ABS)]
+
+
 class SecurityForecastRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    values: list[float | None] = Field(min_length=1, max_length=500)
-    horizons: list[Annotated[int, Field(ge=1, le=24)]] = Field(default_factory=lambda: [1, 3, 6], max_length=6)
-    lower_bound: float | None = 0.0
-    upper_bound: float | None = None
+    values: list[ForecastValue | None] = Field(min_length=1, max_length=500)
+    horizons: list[Annotated[int, Field(strict=True, ge=1, le=24)]] = Field(default_factory=lambda: [1, 3, 6], min_length=1, max_length=6)
+    lower_bound: ForecastValue | None = 0.0
+    upper_bound: ForecastValue | None = None
 
 
 async def list_security_connectors(

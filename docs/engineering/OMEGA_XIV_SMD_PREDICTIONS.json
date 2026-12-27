@@ -1,0 +1,74 @@
+{
+  "column_order": [
+    "baseline_score",
+    "candidate_score",
+    "baseline_flag",
+    "candidate_flag"
+  ],
+  "machines": {
+    "machine-1-2": {
+      "calibration_points_above_cut": [
+        78,
+        78
+      ],
+      "calibration_rows": 7898,
+      "compute_and_io_cpu_seconds": 1.218627423000001,
+      "compute_and_io_wall_seconds": 5.446773493999899,
+      "fit_rows": 15796,
+      "fitted_array_bytes": 3952,
+      "input_sha256": "f409991af7c049d3f286a8cf89dc2fa99114bea8753f6c3aea4bd24cb03eb015",
+      "prediction_sha256": "442d96c997d22138f767daf37797a40aa25d18b4d2b8b15e2d2c54b344ca519f",
+      "retained_components": 9,
+      "test_rows": 23694,
+      "thresholds": [
+        5.910577485890568,
+        7.733837474837922
+      ],
+      "train_sha256": "7f6f63ec34ce616c87b4c30d66fd52ad1b21149634ae3ff7bb1827a76d6ef79a"
+    },
+    "machine-2-2": {
+      "calibration_points_above_cut": [
+        78,
+        78
+      ],
+      "calibration_rows": 7900,
+      "compute_and_io_cpu_seconds": 2.596313794000004,
+      "compute_and_io_wall_seconds": 12.349214422999921,
+      "fit_rows": 15799,
+      "fitted_array_bytes": 3952,
+      "input_sha256": "1cb0dd0a4b8738b184c62bb07700e6800e029f7a76a715fe0ee147c603b2f2c8",
+      "prediction_sha256": "d1ef842f88a616f2b2b6e57cc707ef069314daf63fe582960015040f93424718",
+      "retained_components": 9,
+      "test_rows": 23700,
+      "thresholds": [
+        4.638931013246059,
+        4.330949101736414
+      ],
+      "train_sha256": "e2e0f52994c8c884f9552c6289e42268d9d988ba7c7abadcc0d8dcd8ba993c30"
+    },
+    "machine-3-2": {
+      "calibration_points_above_cut": [
+        79,
+        79
+      ],
+      "calibration_rows": 7901,
+      "compute_and_io_cpu_seconds": 4.48044402,
+      "compute_and_io_wall_seconds": 22.8487218329999,
+      "fit_rows": 15801,
+      "fitted_array_bytes": 3952,
+      "input_sha256": "5f83ded5fbfb9b682030bdd7dd82eb53a77f9caa3773ddcc7e38db73c25db46e",
+      "prediction_sha256": "2298c6fc1494ec164ecc9cdd6976d0edaf9c7b3498fc0e30e48d143b3e128478",
+      "retained_components": 9,
+      "test_rows": 23703,
+      "thresholds": [
+        5.957842913954887,
+        9.225700686744043
+      ],
+      "train_sha256": "7cabed178422f7772425c6cabc3c20a1f7dedc3ab2a950f90a9edfcef3b5b3e3"
+    }
+  },
+  "max_process_rss_kib": 162940,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4"
+}

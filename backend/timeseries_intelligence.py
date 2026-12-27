@@ -443,16 +443,28 @@ def _streaming_series_scores(values: list[float], win: int = 48) -> np.ndarray:
     scores = np.zeros(n, dtype=float)
     if n <= win:
         return scores
+    # The window at i stops before i. Work on bounded blocks: a long horizon
+    # must not allocate a (rows x win) copy for a whole industrial trace.
+    windows = np.lib.stride_tricks.sliding_window_view(arr[:-1], win)
+    block = min(2048, 131072 // win)
     ewma = float(np.median(arr[:win]))
-    alpha = 0.20
-    for i in range(win, n):
-        hist = arr[max(0, i - win): i]
-        med, sc = _robust_scale(hist)
-        z_mad = abs(float(arr[i]) - med) / sc
-        ewma = alpha * float(arr[i]) + (1.0 - alpha) * ewma
-        z_ewma = abs(ewma - med) / sc
-        z_diff = abs(float(arr[i]) - float(arr[i - 1])) / max(sc, 1e-6)
-        scores[i] = 0.50 * z_mad + 0.30 * z_ewma + 0.20 * z_diff
+    for j in range(0, len(windows), block):
+        past = windows[j:j + block]
+        loc = np.median(past, axis=1)
+        mad = 1.4826 * np.median(np.abs(past - loc[:, None]), axis=1)
+        q25, q75 = np.percentile(past, (25, 75), axis=1)
+        scale = np.maximum.reduce((mad, (q75 - q25) / 1.349,
+                                   .25 * np.std(past, axis=1), .02 * np.abs(loc),
+                                   np.full(len(loc), 1e-6)))
+        i, end = j + win, j + win + len(past)
+        x = arr[i:end]
+        filtered = np.empty(len(past))
+        for k, value in enumerate(x):
+            ewma = .20 * float(value) + .80 * ewma
+            filtered[k] = ewma
+        scores[i:end] = (.50 * (np.abs(x - loc) / scale)
+                         + .30 * (np.abs(filtered - loc) / scale)
+                         + .20 * (np.abs(x - arr[i - 1:end - 1]) / scale))
     return scores
 
 
@@ -489,16 +501,29 @@ def _nab_alert_starts(y: np.ndarray, pred: np.ndarray) -> dict:
     truth_start = np.flatnonzero(y & ~np.r_[False, y[:-1]])
     truth_stop = np.flatnonzero(y & ~np.r_[y[1:], False])
     outside = int(np.count_nonzero(~y[starts]))
-    hit_latencies, overlap, duplicate = [], 0, 0
+    hit_latencies, matched, overlap, duplicate = [], [], 0, 0
     for a, b in zip(truth_start, truth_stop, strict=True):
         left, right = np.searchsorted(starts, [a, b + 1])
         if pred[a] or right > left:
             overlap += 1
         if right > left:
             hit_latencies.append(int(starts[left] - a))
+            matched.append((int(a), int(starts[left])))
             duplicate += int(right - left - 1)
     return dict(alerts=len(starts), episodes=len(truth_start), overlap=overlap,
-                outside=outside, duplicate=duplicate, latencies=hit_latencies)
+                outside=outside, duplicate=duplicate, latencies=hit_latencies, matched=matched)
+
+
+def _elapsed_axis(raw: list[float], n: int) -> np.ndarray:
+    axis = np.asarray(raw)
+    if axis.shape != (n,) or axis.dtype.kind not in "fiu" or not np.isfinite(axis).all():
+        raise ValueError("expected a finite aligned event-time axis in seconds")
+    if np.any(axis < -1e12) or np.any(axis > 1e12):
+        raise ValueError("event timestamps exceed supported magnitude")
+    axis = axis.astype(float, copy=False)
+    if np.any(axis[1:] < axis[:-1]):
+        raise ValueError("disordered event-time axis")
+    return axis
 
 
 def run_nab_streaming_tsbad_evaluation(
@@ -523,7 +548,9 @@ def run_nab_streaming_tsbad_evaluation(
     ev_tp = ev_fp = ev_fn = 0
     outside_starts = repeats = covered = pages = 0
     ttds: list[float] = []
-    total_asset_days = 0.0
+    total_asset_days = measured_days = 0.0
+    timed_streams = 0
+    lat_seconds: list[float] = []
     total_ms = 0.0
 
     for s in heldout_series:
@@ -556,11 +583,14 @@ def run_nab_streaming_tsbad_evaluation(
         repeats += event["duplicate"]
         outside_starts += event["outside"]
 
-        # Estimate asset-days (NAB is predominantly 5-min sampling -> 288 points/day)
-        asset_days = max(0.1, n / 288.0)
-        total_asset_days += asset_days
+        if s.get("timestamps_unix_seconds") is not None:
+            axis = _elapsed_axis(s["timestamps_unix_seconds"], n)
+            measured_days += float(axis[-1] - axis[0]) / 86400
+            timed_streams += 1
+            lat_seconds.extend(float(axis[hit] - axis[onset]) for onset, hit in event["matched"])
+        total_asset_days += max(.1, n / 288.)
         vus = compute_vus_pr(y, sc) if int(np.sum(y)) > 0 else 0.0
-        prauc = float(average_precision_score(y, sc)) if int(np.sum(y)) > 0 and int(np.sum(y)) < n else 0.0
+        prauc = float(average_precision_score(y, sc)) if y.any() else None
 
         per_stream.append({
             "series_id": s["series_id"],
@@ -570,7 +600,7 @@ def run_nab_streaming_tsbad_evaluation(
             "unadjusted_point_f1": round(2 * tp / max(1, 2 * tp + fp + fn), 4),
             "event_recall": round(s_ev_tp / event["episodes"], 4) if event["episodes"] else None,
             "event_false_alerts": s_ev_fp,
-            "pr_auc": round(prauc, 4),
+            "pr_auc": round(prauc, 4) if prauc is not None else None,
             "vus_pr": vus,
             "runtime_ms": round(elapsed_ms, 2),
         })
@@ -583,6 +613,7 @@ def run_nab_streaming_tsbad_evaluation(
     with_anoms = [p for p in per_stream if p["anomaly_windows"] > 0]
     worst = min(with_anoms, key=lambda x: x["vus_pr"]) if with_anoms else None
 
+    timed = timed_streams == len(heldout_series) and measured_days > 0
     return {
         "series_evaluated": len(heldout_series),
         "val_selected_threshold": round(th, 4) if th is not None else None,
@@ -604,10 +635,17 @@ def run_nab_streaming_tsbad_evaluation(
             "event_recall": round(ev_rec, 4),
             "event_f1": round(2 * ev_prec * ev_rec / max(1e-9, ev_prec + ev_rec), 4),
         },
-        "mean_pr_auc": round(float(np.mean([p["pr_auc"] for p in with_anoms])), 4) if with_anoms else 0.0,
+        "mean_pr_auc": round(float(np.mean([p["pr_auc"] for p in with_anoms])), 4) if with_anoms else None,
+        "pr_auc_aggregation": "macro average precision over streams containing positive truth",
+        "pr_auc_eligible_streams": len(with_anoms),
         "mean_vus_pr": round(float(np.mean([p["vus_pr"] for p in with_anoms])), 4) if with_anoms else 0.0,
-        "false_alerts_per_asset_day": round(ev_fp / max(0.1, total_asset_days), 4),
-        "asset_day_basis": "estimate only: 288 samples/day, minimum 0.1 day per series",
+        "false_alerts_per_asset_day": round(ev_fp / (measured_days if timed else total_asset_days), 4),
+        "asset_day_basis": ("observed event-time span" if timed else
+                           "estimate only: 288 samples/day, minimum 0.1 day per series"),
+        "observed_asset_days": measured_days if timed else None,
+        "outside_starts_per_observed_asset_day": outside_starts / measured_days if timed else None,
+        "median_time_to_new_alert_seconds": float(np.median(lat_seconds)) if timed and lat_seconds else None,
+        "vus_pr_scope": "local buffered PR proxy, not canonical TSB-AD VUS-PR",
         "median_time_to_detection_steps": round(float(np.median(ttds)), 2) if ttds else None,
         "worst_stream": worst,
         "mean_runtime_ms_per_series": round(total_ms / max(1, len(heldout_series)), 2),

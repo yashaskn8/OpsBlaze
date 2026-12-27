@@ -78,13 +78,21 @@ class FinancialTransactionObservation(BaseModel):
 
 
 def compute_transaction_integrity_digest(raw: dict[str, Any]) -> str:
-    """Compute canonical SHA-256 integrity digest over transaction fields (excluding integrity_sha256)."""
+    """Hash the existing wire representation, independent of the host timezone.
+
+    Keep the stated offset (and UTC's established Z spelling) just as the
+    FinancialTransactionObservation JSON serializer does. Reinterpreting a
+    valid aware value in the machine's local timezone produces false mismatches
+    between the creation and review of otherwise unchanged observations.
+    """
     body: dict[str, Any] = {}
     for k, v in sorted(raw.items()):
         if k == "integrity_sha256":
             continue
         if isinstance(v, datetime):
-            body[k] = v.astimezone().isoformat().replace("+00:00", "Z")
+            if v.tzinfo is None or v.utcoffset() is None:
+                raise ValueError("financial observation timestamp requires a timezone")
+            body[k] = v.isoformat().replace("+00:00", "Z")
         elif k == "observed_at" and isinstance(v, str):
             body[k] = v.replace("+00:00", "Z")
         else:
@@ -159,11 +167,14 @@ def analyze_identity_domain(
     # successful authentication by that principal. Only the referenced API
     # service may receive the corresponding asset-level attribution.
     violations_by_principal: dict[str, list[ApplicationApiObservation]] = defaultdict(list)
-    api_by_ref: dict[tuple[str, str], ApplicationApiObservation] = {}
+    api_by_ref: dict[str, ApplicationApiObservation] = {}
     for record in api_list:
-        ref = (record.service, record.event_id)
+        ref = f"{record.service}:{record.event_id}"
         if ref in api_by_ref:
-            if api_by_ref[ref] != record:
+            prior = api_by_ref[ref]
+            if (prior.service, prior.event_id) != (record.service, record.event_id):
+                raise ValueError("ambiguous serialized API evidence reference")
+            if prior != record:
                 raise ValueError("conflicting observations for one API evidence reference")
             continue
         api_by_ref[ref] = record
@@ -278,26 +289,56 @@ def analyze_identity_domain(
                 "citations": sorted({f"event:{e.source}:{e.event_id}" for e in aevs} | asset_api_refs),
             })
 
-    # Service-account posture & misuse check
-    sa_alerts: list[dict[str, Any]] = []
+    # No version/time or separate key ID: duplicate inventory deliveries carry
+    # no new evidence. Normalize the unordered asset allow-list only.
+    inventory: dict[str, ServiceAccountRecord] = {}
     for sa in sa_list:
+        key = f"{sa.principal_hash}:{sa.asset}"
+        normalized = sa.model_copy(update={"allowed_assets": tuple(sorted(set(sa.allowed_assets)))})
+        if key in inventory:
+            prior_sa = inventory[key]
+            if (prior_sa.principal_hash, prior_sa.asset) != (sa.principal_hash, sa.asset):
+                raise ValueError("ambiguous serialized service-account inventory reference")
+            if prior_sa != normalized:
+                raise ValueError("conflicting observations for one service-account inventory reference")
+        inventory[key] = normalized
+
+    access_by_principal: dict[str, dict[str, str]] = defaultdict(dict)
+    if inventory:
+        for principal, pevs in by_principal.items():
+            destinations = {}
+            for e in pevs:
+                if e.outcome == "success" and e.action in ("login", "privilege", "iam_change", "rbac_change"):
+                    ref = f"event:{e.source}:{e.event_id}"
+                    destinations[e.asset] = min(ref, destinations.get(e.asset, ref))
+            access_by_principal[principal] = dict(sorted(destinations.items()))
+    sa_alerts: list[dict[str, Any]] = []
+    for sa in inventory.values():
         issues: list[str] = []
+        citations = [f"sa:{sa.principal_hash}:{sa.asset}"]
         if sa.role_scope in ("admin", "cluster_admin") and not sa.mfa_enforced:
             issues.append("privileged_service_account_without_mfa")
         if sa.key_age_days >= 180:
             issues.append(f"stale_service_account_key_{sa.key_age_days}d")
+        omitted = 0
         if sa.allowed_assets:
-            observed_assets = {e.asset for e in by_principal.get(sa.principal_hash, ())}
-            unapproved = sorted(observed_assets - set(sa.allowed_assets))
-            if unapproved:
-                issues.append(f"service_account_out_of_scope_access:{','.join(unapproved)}")
+            approved = set(sa.allowed_assets)
+            access = access_by_principal.get(sa.principal_hash, {})
+            n_outside = len(access) - sum(a in access for a in approved)
+            # At most 64 allowed assets plus 5 examples are visited per record.
+            examples = list(itertools.islice((a for a in access if a not in approved), 5))
+            if examples:
+                issues.append(f"service_account_out_of_scope_access:{','.join(examples)}")
+                citations.extend(access[a] for a in examples)
+                omitted = n_outside - len(examples)
         if issues:
-            refs.add(f"sa:{sa.principal_hash}:{sa.asset}")
+            refs.update(citations)
             sa_alerts.append({
                 "asset": sa.asset,
                 "principal_hash": sa.principal_hash,
                 "role_scope": sa.role_scope,
                 "signals": ["service_account_misuse", *issues],
+                "additional_out_of_scope_assets": omitted,
                 "category": "suspicious_observation",
             })
             findings.append({
@@ -306,7 +347,7 @@ def analyze_identity_domain(
                 "sources": ["service-account-inventory"],
                 "category": "suspicious_observation",
                 "signals": ["service_account_misuse"],
-                "citations": [f"sa:{sa.principal_hash}:{sa.asset}"],
+                "citations": citations,
             })
 
     if not all_relevant and not sa_list:

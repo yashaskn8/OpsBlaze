@@ -1,0 +1,118 @@
+{
+  "paired": {
+    "complete": {
+      "coverage": {
+        "candidate": 0.9230769230769231,
+        "delta": 0.001831501831501825,
+        "incumbent": 0.9212454212454213,
+        "paired_week_resampled_delta_95": [
+          -0.009157509157509125,
+          0.012820512820512997
+        ]
+      },
+      "mean_channel_rmse_native_units": {
+        "candidate": 1.9922030619533966,
+        "delta": 0.00035239483382198955,
+        "incumbent": 1.9918506671195746,
+        "paired_week_resampled_delta_95": [
+          -0.047937925771422064,
+          0.048067187212163735
+        ]
+      },
+      "relative_mae": {
+        "candidate": 0.9776466453054423,
+        "delta": -0.004495227867824525,
+        "incumbent": 0.9821418731732668,
+        "paired_week_resampled_delta_95": [
+          -0.02033963445710636,
+          0.007298463324696372
+        ]
+      },
+      "relative_rmse": {
+        "candidate": 0.980307629632076,
+        "delta": 0.0004020685292811521,
+        "incumbent": 0.9799055611027948,
+        "paired_week_resampled_delta_95": [
+          -0.012700978351097025,
+          0.01332883748293519
+        ]
+      },
+      "scaled_width": {
+        "candidate": 5.910765201338094,
+        "delta": 0.0854632371935029,
+        "incumbent": 5.825301964144591,
+        "paired_week_resampled_delta_95": [
+          -0.04479769291702304,
+          0.26215064700143903
+        ]
+      },
+      "scaled_winkler_90": {
+        "candidate": 6.62255394322537,
+        "delta": -0.04782593157402282,
+        "incumbent": 6.6703798747993925,
+        "paired_week_resampled_delta_95": [
+          -0.2503579148678533,
+          0.16045327879556776
+        ]
+      }
+    },
+    "gap_stress": {
+      "coverage": {
+        "candidate": 0.9212454212454213,
+        "delta": 0.0,
+        "incumbent": 0.9212454212454213,
+        "paired_week_resampled_delta_95": [
+          -0.016483516483516425,
+          0.016483516483516536
+        ]
+      },
+      "mean_channel_rmse_native_units": {
+        "candidate": 1.9920462702521553,
+        "delta": -0.0697537382169735,
+        "incumbent": 2.061800008469129,
+        "paired_week_resampled_delta_95": [
+          -0.17931606866135172,
+          0.0032889973260230125
+        ]
+      },
+      "relative_mae": {
+        "candidate": 0.983467435082112,
+        "delta": -0.019769414303342225,
+        "incumbent": 1.0032368493854542,
+        "paired_week_resampled_delta_95": [
+          -0.0478802033058955,
+          0.003912042572275281
+        ]
+      },
+      "relative_rmse": {
+        "candidate": 0.9843888649858884,
+        "delta": -0.020688226949703403,
+        "incumbent": 1.0050770919355918,
+        "paired_week_resampled_delta_95": [
+          -0.050979390155601455,
+          0.0019360978461057763
+        ]
+      },
+      "scaled_width": {
+        "candidate": 6.048411290476153,
+        "delta": -0.14962699466947615,
+        "incumbent": 6.198038285145629,
+        "paired_week_resampled_delta_95": [
+          -0.3826919681897894,
+          0.07217400106949169
+        ]
+      },
+      "scaled_winkler_90": {
+        "candidate": 6.906722710084699,
+        "delta": -0.059002923604186464,
+        "incumbent": 6.965725633688885,
+        "paired_week_resampled_delta_95": [
+          -0.4321474589588625,
+          0.2715169542430326
+        ]
+      }
+    }
+  },
+  "promotion_eligible": false,
+  "resampling": "4000 paired resamples, seed 20261227, of 26 nonoverlapping weekly origin windows; one station, temporal dependence possible. Exploratory CIs, not simultaneous or external guarantees."
+}

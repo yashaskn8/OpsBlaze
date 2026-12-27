@@ -1,0 +1,17 @@
+{
+  "cohort": 24,
+  "counts": {
+    "detected": 49,
+    "events": 66,
+    "fn": 24397,
+    "fp": 3634,
+    "outside": 2894,
+    "pages": 3195,
+    "repeats": 252,
+    "tn": 226361,
+    "tp": 522
+  },
+  "crosscheck": "Independent SciPy IIR + fixed prior-window robust scale; 24 exact original held sensor hashes, fixed W1 calibration cutoff. Point and page accounting matched. Exposed legacy entrypoint, not a qualification for other detectors.",
+  "promotion_eligible": false,
+  "threshold": 7.25
+}

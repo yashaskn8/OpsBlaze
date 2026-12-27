@@ -105,6 +105,14 @@ def record_incident_admitted(outcome: str) -> None:
     )
 
 
+
+def record_stream_listener(mode: str) -> None:
+    """Record wake delivery mode without endpoints, tenant IDs, exception text or cursors."""
+    label = mode if mode in {"listen", "poll_timeout", "poll_unavailable", "poll_other_database"} else "other"
+    _counter("opsblaze.stream.listener_subscriptions", "PostgreSQL wake subscription outcomes").add(
+        1, {"opsblaze.outcome": label},
+    )
+
 def record_outbox_delivered(kind: str, outcome: str) -> None:
     kind_label = kind if kind in _OUTBOX_KINDS else "other"
     outcome_label = outcome if outcome in _OUTBOX_OUTCOMES else "other"

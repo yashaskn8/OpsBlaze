@@ -3,7 +3,7 @@ import unittest
 import numpy as np
 
 from backend.timeseries_intelligence import (
-    _nab_alert_starts, _nab_grid_operating_point, _nab_labels, _streaming_series_scores,
+    _robust_scale, _nab_alert_starts, _nab_grid_operating_point, _nab_labels, _streaming_series_scores,
     run_nab_streaming_tsbad_evaluation,
 )
 
@@ -16,6 +16,24 @@ class TestNabEvaluationIntegrity(unittest.TestCase):
         self.assertGreater(full[48], 0)
         for end in range(47, 55):
             np.testing.assert_array_equal(_streaming_series_scores(data[:end]), full[:end])
+
+    def test_chunk_boundary_agrees_with_scalar_definition_and_prefixes(self):
+        # Cross a real block boundary at both a short and a larger lookback.
+        rng = np.random.default_rng(9)
+        for win, n in ((7, 2067), (250, 800)):
+            a = rng.normal(4.0, 3, n).cumsum()
+            got = _streaming_series_scores(a, win=win)
+            ref = np.zeros(n)
+            ew = float(np.median(a[:win]))
+            for i in range(win, n):
+                med, scale = _robust_scale(a[i-win:i])
+                ew = .2 * float(a[i]) + .8 * ew
+                ref[i] = (.50 * (abs(a[i] - med) / scale)
+                          + .30 * (abs(ew - med) / scale)
+                          + .20 * (abs(a[i] - a[i-1]) / scale))
+            np.testing.assert_allclose(got, ref, rtol=1e-13, atol=1e-13)
+            np.testing.assert_allclose(got[:-3], _streaming_series_scores(a[:-3], win=win),
+                                       rtol=1e-13, atol=1e-13)
 
     def test_fpr_budget_counts_and_infeasible_grid(self):
         y = np.array([False] * 100 + [True] * 3)
@@ -55,3 +73,25 @@ class TestNabEvaluationIntegrity(unittest.TestCase):
         self.assertIsNone(r["val_selected_threshold"])
         self.assertEqual(r["event_level_metrics"]["total_alert_starts"], 0)
         self.assertEqual(r["unadjusted_point_metrics"]["fn"], 6)
+
+    def test_true_asset_time_is_distinguished_from_five_minute_estimate(self):
+        base = dict(values=[1.] * 60, anomaly_windows_idx=[(48, 53)])
+        v, h = base | {"series_id": "one"}, base | {"series_id": "two"}
+        stamped = h | {"timestamps_unix_seconds": np.arange(60) * 5.0}
+        measured = run_nab_streaming_tsbad_evaluation([v], [stamped])
+        self.assertEqual(measured["observed_asset_days"], 295/86400)
+        self.assertIsNone(run_nab_streaming_tsbad_evaluation([v], [h])["observed_asset_days"])
+        for axis in ([1], [float("nan")]*60, list(reversed(range(60)))):
+            with self.assertRaises(ValueError):
+                run_nab_streaming_tsbad_evaluation([v], [h | {"timestamps_unix_seconds": axis}])
+
+    def test_average_precision_all_positive_is_one_and_empty_positive_set_is_undefined(self):
+        base = dict(values=[1.] * 60)
+        v = base | {"series_id": "val", "anomaly_windows_idx": [(49, 50)]}
+        pos = base | {"series_id": "pos", "anomaly_windows_idx": [(0, 59)]}
+        neg = base | {"series_id": "neg", "anomaly_windows_idx": []}
+        r = run_nab_streaming_tsbad_evaluation([v], [pos, neg])
+        self.assertEqual([s["pr_auc"] for s in r["streams"]], [1.0, None])
+        self.assertEqual(r["pr_auc_eligible_streams"], 1)
+        self.assertEqual(r["mean_pr_auc"], 1.0)
+        self.assertIsNone(run_nab_streaming_tsbad_evaluation([v], [neg])["mean_pr_auc"])

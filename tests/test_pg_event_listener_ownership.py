@@ -194,3 +194,36 @@ async def test_http_stream_releases_slot_and_iterator_on_client_disconnect(monke
     assert limit.active == 0
     assert entered.is_set() == (failure_at == "body")
     assert finalized.is_set() == entered.is_set()
+
+
+@pytest.mark.asyncio
+async def test_listener_mode_observable_without_endpoint_details_or_metrics_dependency(monkeypatch):
+    from backend import telemetry
+
+    captured = []
+    class Counter:
+        def add(self, amount, attributes):
+            captured.append((amount, attributes))
+    monkeypatch.setattr(telemetry, "_counter", lambda *unused: Counter())
+    ready = Connection()
+    connector = AsyncMock(side_effect=[TimeoutError("private-endpoint"), OSError("private-endpoint"), ready])
+    install_connector(monkeypatch, connector)
+    notifier = events._PGEventNotifier()
+    for _ in range(2):
+        async with notifier.subscribe("postgresql://local/test", "sensitive-key") as wake:
+            assert wake is None
+    async with notifier.subscribe("postgresql://local/test", "sensitive-key") as wake:
+        assert wake is not None
+        async with notifier.subscribe("postgresql://local/other", "sensitive-key") as second:
+            assert second is None
+    telemetry.record_stream_listener("do-not-log-this-value")
+    assert captured == [(1, {"opsblaze.outcome": value}) for value in (
+        "poll_timeout", "poll_unavailable", "listen", "poll_other_database", "other",
+    )]
+    def bad_meter(_mode):
+        raise OSError("exporter offline")
+    monkeypatch.setattr(events, "record_stream_listener", bad_meter)
+    install_connector(monkeypatch, AsyncMock(return_value=Connection()))
+    async with notifier.subscribe("postgresql://local/test", "sensitive-key") as wake:
+        assert wake is not None
+    assert notifier._total == 0 and notifier._conn is None

@@ -29,10 +29,29 @@ _SUCCESS = re.compile(
 )
 
 
-def auth_outcome(body: str) -> AuthOutcome:
+# OpenSSH portable auth.c::auth_log emits a transport suffix for final
+# Accepted/Failed outcomes; Partial/Postponed do not complete authentication.
+# Only accept additional method/submethod spellings with the complete bounded
+# transport envelope. This reads a log body, not an arbitrary substring.
+_OPENSSH_FINAL = re.compile(
+    r"^(accepted|failed) (?:hostbased|none|publickey|keyboard-interactive|gssapi-with-mic)"
+    r"(?:/[A-Za-z0-9_.@-]{1,64})? for (?:invalid user )?\S{1,100} "
+    r"from \S{1,200} port ([0-9]{1,5}) ssh2(?:[: ]|$)",
+    re.IGNORECASE,
+)
+
+
+def _single_body(body: str) -> str:
     if not isinstance(body, str) or len(body) > 16_384:
+        return ""
+    value = body.strip()
+    return "" if any(c in value for c in ("\n", "\r", "\x00")) else value
+
+
+def auth_outcome(body: str) -> AuthOutcome:
+    body = _single_body(body)
+    if not body:
         return "unclassified"
-    body = body.strip()
     repeat = _REPEAT.match(body)
     if _SUMMARY.match(body) or (repeat and _FAILURE.match(body[repeat.end() :])):
         return "failure_summary"
@@ -40,6 +59,9 @@ def auth_outcome(body: str) -> AuthOutcome:
         return "failure"
     if _SUCCESS.match(body):
         return "success"
+    final = _OPENSSH_FINAL.match(body)
+    if final and 0 < int(final[2]) <= 65535:
+        return "success" if final[1].lower() == "accepted" else "failure"
     return "unclassified"
 
 
@@ -64,12 +86,13 @@ _DIAGNOSTIC_PREFIX = re.compile(
 
 def reported_access_outcome(body: str) -> Literal["failure", "success", "unclassified"]:
     """Report an explicit session/identity-policy denial, not malicious intent."""
+    body = _single_body(body)
+    if not body:
+        return "unclassified"
     direct = auth_outcome(body)
     if direct != "unclassified":
         return "failure" if direct in {"failure", "failure_summary"} else "success"
-    if not isinstance(body, str) or len(body) > 16_384:
-        return "unclassified"
-    rest = _DIAGNOSTIC_PREFIX.sub("", body.strip(), count=1)
+    rest = _DIAGNOSTIC_PREFIX.sub("", body, count=1)
     direct = auth_outcome(rest)
     if direct == "success":
         return "success"
