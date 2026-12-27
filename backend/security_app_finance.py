@@ -24,7 +24,7 @@ from typing import Any, Literal
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from backend.agentic_contracts import AgentOutput
-from backend.identity_evidence import credential_pattern_times
+from backend.identity_evidence import credential_pattern_times, unique_observations
 from backend.security_ingest import AnySecurityEvent
 from backend.supply_chain_intel import ServiceAccountRecord
 
@@ -106,10 +106,11 @@ def analyze_identity_domain(
 ) -> tuple[dict[str, Any], AgentOutput]:
     """Agent 05: Independent identity, session, privilege, and service-account analyzer."""
     started = time.perf_counter()
-    if any(e.tenant != tenant for e in events):
-        raise PermissionError("ASI03: cross-tenant event rejected in identity_intelligence")
+    events = list(unique_observations(events, tenant=tenant))
     sa_list = service_accounts or []
     api_list = api_observations or []
+    if len(sa_list) > 50_000 or len(api_list) > 50_000:
+        raise ValueError("identity auxiliary input exceeds 50,000 observations")
     if any(s.tenant != tenant for s in sa_list) or any(a.tenant != tenant for a in api_list):
         raise PermissionError("ASI03: cross-tenant identity/API record rejected")
 
@@ -120,7 +121,7 @@ def analyze_identity_domain(
         and e.action in ("iam_change", "rbac_change", "policy_violation", "config_change")
     ]
     all_relevant = id_events + iam_cloud_events
-    refs = tuple(sorted({f"event:{e.source}:{e.event_id}" for e in all_relevant}))
+    refs = {f"event:{e.source}:{e.event_id}" for e in all_relevant}
 
     by_asset: dict[str, list[AnySecurityEvent]] = defaultdict(list)
     by_principal: dict[str, list[AnySecurityEvent]] = defaultdict(list)
@@ -153,6 +154,23 @@ def analyze_identity_domain(
         risk_since[principal] = min(observed, risk_since.get(principal, observed))
     revoked_principals: set[str] = set()
 
+    # Denials (including ordinary 401/403) are not authorization inconsistencies.
+    # Index once: an alert must cite an explicit violation at or after a
+    # successful authentication by that principal. Only the referenced API
+    # service may receive the corresponding asset-level attribution.
+    violations_by_principal: dict[str, list[ApplicationApiObservation]] = defaultdict(list)
+    api_by_ref: dict[tuple[str, str], ApplicationApiObservation] = {}
+    for record in api_list:
+        ref = (record.service, record.event_id)
+        if ref in api_by_ref:
+            if api_by_ref[ref] != record:
+                raise ValueError("conflicting observations for one API evidence reference")
+            continue
+        api_by_ref[ref] = record
+        if record.authz_decision == "policy_violation":
+            violations_by_principal[record.principal_hash].append(record)
+    violation_refs_by_asset: dict[str, set[str]] = defaultdict(set)
+
     # Principal-centric session & multi-IP anomaly analysis
     for principal, pevs in sorted(by_principal.items()):
         ordered = sorted(pevs, key=lambda e: e.observed)
@@ -184,13 +202,25 @@ def analyze_identity_domain(
             p_signals.append("credential_compromise_pattern")
 
         # Cross-correlate with API authorization violations for this principal
-        p_api_violations = [
-            a for a in api_list
-            if a.principal_hash == principal and (a.authz_decision == "policy_violation" or a.status_code in (401, 403))
-        ]
-        if p_api_violations and auth_ok:
-            p_signals.append("authorization_inconsistency")
-            p_cites.extend(sorted(f"api:{a.service}:{a.event_id}" for a in p_api_violations[:5]))
+        if auth_ok:
+            first_success = auth_ok[0].observed
+            violations = sorted(
+                (a for a in violations_by_principal.get(principal, ())
+                 if a.observed_at >= first_success),
+                key=lambda a: (a.observed_at, a.service, a.event_id),
+            )
+            if violations:
+                p_signals.append("authorization_inconsistency")
+                api_citations = {f"api:{a.service}:{a.event_id}" for a in violations}
+                refs.update(api_citations)
+                p_cites.extend(sorted(api_citations)[:5])
+                asset_success = {}
+                for login in auth_ok:
+                    asset_success.setdefault(login.asset, login.observed)
+                for a in violations:
+                    at = asset_success.get(a.service)
+                    if at is not None and at <= a.observed_at:
+                        violation_refs_by_asset[a.service].add(f"api:{a.service}:{a.event_id}")
 
         if p_signals:
             hypotheses.append({
@@ -224,16 +254,20 @@ def analyze_identity_domain(
             signals.append("unusual_config_change")
         if any(e.kind in ("cloud", "kubernetes") and (e.action == "policy_violation" or (e.action in ("iam_change", "rbac_change") and e.outcome == "failure")) for e in aevs):
             signals.append("cloud_security_anomaly")
-        # Propagate principal-level session/authz findings to asset
-        asset_principals = {getattr(e, "principal_hash", None) for e in aevs} - {None}
-        for hyp in hypotheses:
-            if hyp["subject"] in asset_principals:
-                for sig in hyp["signals"]:
-                    if sig == "credential_compromise_pattern":
-                        # Already attributed to the corroborated asset above.
-                        continue
-                    if sig not in signals:
-                        signals.append(sig)
+        # A principal may use many assets. Principal-wide hypotheses do not
+        # make each of them anomalous. Require local supporting observations.
+        local_peers: dict[str, set[str]] = defaultdict(set)
+        for event in aevs:
+            principal = getattr(event, "principal_hash", None)
+            if principal and event.peer:
+                local_peers[principal].add(event.peer)
+        if any(len(peers) >= 3 for peers in local_peers.values()):
+            signals.append("session_anomaly")
+        if any(e.action in ("iam_change", "rbac_change") and e.outcome == "success" for e in aevs):
+            signals.append("privilege_change")
+        asset_api_refs = violation_refs_by_asset.get(asset, set())
+        if asset_api_refs:
+            signals.append("authorization_inconsistency")
         if signals:
             findings.append({
                 "asset": asset,
@@ -241,7 +275,7 @@ def analyze_identity_domain(
                 "sources": sorted({e.source for e in aevs}),
                 "category": "suspicious_observation",
                 "signals": signals,
-                "citations": sorted({f"event:{e.source}:{e.event_id}" for e in aevs}),
+                "citations": sorted({f"event:{e.source}:{e.event_id}" for e in aevs} | asset_api_refs),
             })
 
     # Service-account posture & misuse check
@@ -258,6 +292,7 @@ def analyze_identity_domain(
             if unapproved:
                 issues.append(f"service_account_out_of_scope_access:{','.join(unapproved)}")
         if issues:
+            refs.add(f"sa:{sa.principal_hash}:{sa.asset}")
             sa_alerts.append({
                 "asset": sa.asset,
                 "principal_hash": sa.principal_hash,
@@ -300,7 +335,7 @@ def analyze_identity_domain(
         agent_id="identity_intelligence",
         investigation_id=investigation_id,
         tenant=tenant,
-        input_evidence_refs=refs,
+        input_evidence_refs=tuple(sorted(refs)),
         observations=tuple(findings),
         hypotheses=tuple(hypotheses),
         counterevidence=tuple(counterevidence),

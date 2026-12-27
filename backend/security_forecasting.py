@@ -8,9 +8,13 @@ Never claims guaranteed future outcomes or prediction of unseen cyberattacks.
 
 from __future__ import annotations
 
-from bisect import insort
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass, field
 import math
 from typing import Any
+
+Predictor = Callable[[list[float], int], float]
 
 
 def _fast_median(values: list[float]) -> float:
@@ -21,22 +25,28 @@ def _fast_median(values: list[float]) -> float:
     return s[m] if (n & 1) else 0.5 * (s[m - 1] + s[m])
 
 
-def _clean_series(values: list[float | None]) -> tuple[list[float], list[int], float]:
-    """Validate finite numeric samples without silently zero-filling gaps."""
+def _calendar_grid(values: list[float | None]) -> tuple[list[float], list[bool]]:
+    """Carry the last value for model input only; never create a scored observation.
+
+    Leading gaps have no prior value and are trimmed. After that, each slot advances
+    the model clock, including trailing gaps. The mask distinguishes truth from fill.
+    """
     if not isinstance(values, list) or not values:
         raise ValueError("values must be a non-empty list")
-    observed_vals: list[float] = []
-    observed_idx: list[int] = []
-    missing = 0
-    for i, v in enumerate(values):
-        if v is None:
-            missing += 1
-            continue
-        if type(v) not in (int, float) or not math.isfinite(v):
-            raise ValueError("non-finite forecast input")
-        observed_vals.append(float(v))
-        observed_idx.append(i)
-    return observed_vals, observed_idx, missing / len(values)
+    grid: list[float] = []
+    observed: list[bool] = []
+    for value in values:
+        if value is None:
+            if not grid:
+                continue
+            grid.append(grid[-1])
+            observed.append(False)
+        else:
+            if type(value) not in (int, float) or not math.isfinite(value):
+                raise ValueError("non-finite forecast input")
+            grid.append(float(value))
+            observed.append(True)
+    return grid, observed
 
 
 def _detect_concept_drift(residuals: list[float]) -> bool:
@@ -152,7 +162,7 @@ def _seasonal_trend_predict(prefix: list[float], horizon: int, *, period: int) -
 
 
 def _conformal_quantile(abs_errors: list[float], level: float = 0.90) -> float:
-    """Finite-sample valid split-conformal quantile: ceil(level * (n + 1)) / n."""
+    """Empirical absolute-error rank, capped at the observed maximum; not a coverage guarantee."""
     n = len(abs_errors)
     if n == 0:
         return 0.0
@@ -161,108 +171,104 @@ def _conformal_quantile(abs_errors: list[float], level: float = 0.90) -> float:
     return ordered[idx]
 
 
-def _conformal_quantile_sorted(ordered: list[float], level: float = 0.90) -> float:
-    n = len(ordered)
-    if n == 0:
-        return 0.0
-    idx = min(n - 1, max(0, math.ceil(level * (n + 1)) - 1))
-    return ordered[idx]
+def _project(value: float, lower: float | None, upper: float | None) -> float:
+    if lower is not None:
+        value = max(lower, value)
+    if upper is not None:
+        value = min(upper, value)
+    return value
+
+
+@dataclass
+class _Calibration:
+    # All lists are bounded by the rolling backtest (at most 48 origins).
+    residuals: list[float] = field(default_factory=list)
+    alpha: float = 0.10
+
+    def admit(self, error: float, covered: bool | None) -> None:
+        self.residuals.append(error)
+        if covered is not None:
+            self.alpha = min(0.25, max(0.002, self.alpha + 0.08 * (0.10 - int(not covered))))
+
+    def radius(self) -> float:
+        errors = [abs(r) for r in self.residuals]
+        if not errors:
+            return 0.0
+        level = min(0.995, max(0.50, 1.0 - self.alpha))
+        radius = _conformal_quantile(errors, level)
+        tail = errors[-max(4, min(6, len(errors) // 2)):]
+        if self.alpha < 0.085 or sum(tail) / len(tail) > 1.25 * sum(errors) / len(errors):
+            radius = max(radius, _conformal_quantile(tail, level))
+        jump = max(errors[-4:])
+        if jump > 1.35 * max(radius, 1e-9):
+            radius = max(radius, 1.20 * jump)
+        return radius * (1.25 if _detect_concept_drift(self.residuals) else 1.0)
 
 
 def _rolling_origin_backtest(
-    values: list[float],
-    predictor,
-    *,
-    horizon: int,
-    min_train: int = 16,
-) -> dict[str, Any]:
-    n = len(values)
-    start = max(min_train, n - 48)
-    end_origin = n - horizon + 1
-    if start >= end_origin:
-        return {
-            "n_origins": 0, "selection_samples": 0, "eval_samples": 0,
-            "selection_mae": float("inf"), "mae": float("inf"), "rmse": float("inf"),
-            "q90_radius": 0.0, "coverage_90": 0.0, "mean_width_90": 0.0,
-            "winkler_score_90": float("inf"), "drift": False,
-        }
-    if predictor is _persistence_predict:
-        preds = [values[origin - 1] for origin in range(start, end_origin)]
-    elif predictor is _holt_damped_predict:
-        preds = _holt_damped_origin_preds(values, start, horizon)
+    grid: list[float], observed: list[bool], predictor: Predictor, *, horizon: int,
+    start: int, split: int, lower: float | None = None, upper: float | None = None,
+) -> dict[str, Any] | None:
+    """At origin t only slots <t are known; h-step truth is at t+h-1.
+
+    Selection truth must precede the first evaluation origin. Targets in missing
+    slots are neither scored nor used for calibration. Pending issued predictions
+    become usable only when their target slot is available.
+    """
+    origins = range(start, len(grid) - horizon + 1)
+    if predictor is _holt_damped_predict:
+        predictions = _holt_damped_origin_preds(grid, start, horizon)
+    elif predictor is _persistence_predict:
+        predictions = (grid[t - 1] for t in origins)
     else:
-        preds = [predictor(values[:origin], horizon) for origin in range(start, end_origin)]
-
-    residuals = [values[start + i + horizon - 1] - pred for i, pred in enumerate(preds)]
-    abs_errors = [abs(err) for err in residuals]
-    sq_errors = [err * err for err in residuals]
-
-    drift = _detect_concept_drift(residuals)
-    # Strict causal sequential Adaptive Conformal Inference (ACI, Gibbs & Candes 2021)
-    # with O(1) incremental sorted quantile & running sum (bit-for-bit identical to full re-sort).
-    half = max(6, len(abs_errors) // 2)
-    sel_abs = abs_errors[:half]
-    eval_abs = abs_errors[half:] if half < len(abs_errors) else abs_errors
-    eval_sq = sq_errors[half:] if half < len(sq_errors) else sq_errors
-    covered = 0
-    evaluated = 0
+        predictions = (predictor(grid[:t], horizon) for t in origins)
+    state = _Calibration()
+    pending: deque[tuple[int, float, bool | None]] = deque()
+    selection: list[float] = []
+    errors: list[float] = []
     widths: list[float] = []
-    winklers: list[float] = []
-    alpha = 0.10
-    alpha_t = alpha
-    gamma = 0.08
-    sorted_prior_abs = sorted(abs_errors[:half])
-    prior_sum = sum(sorted_prior_abs)
-    for idx in range(half, len(abs_errors)):
-        q_level = min(0.995, max(0.50, 1.0 - alpha_t))
-        rad = _conformal_quantile_sorted(sorted_prior_abs, q_level)
-        recent_n = max(4, min(6, idx // 2))
-        recent_abs = abs_errors[idx - recent_n : idx]
-        hist_mae = prior_sum / idx
-        recent_mae = sum(recent_abs) / recent_n
-        vol_shift = hist_mae > 1e-9 and (recent_mae / hist_mae) >= 1.25
-        jump_n = min(4, idx)
-        jump_max = max(abs_errors[idx - jump_n : idx])
-        jump_spike = jump_max > 1.35 * max(rad, 1e-9)
-        undercovering = alpha_t < (0.85 * alpha)
-        if vol_shift or jump_spike or undercovering or _detect_concept_drift(residuals[:idx]):
-            rad = max(rad, _conformal_quantile(recent_abs, q_level))
-            if jump_spike:
-                rad = max(rad, 1.20 * jump_max)
-        width = 2.0 * rad
-        widths.append(width)
-        ae = abs_errors[idx]
-        penalty = (2.0 / alpha) * max(0.0, ae - rad)
-        winklers.append(width + penalty)
-        miss = 1.0 if ae > rad else 0.0
-        if miss == 0.0:
-            covered += 1
-        alpha_t = min(0.25, max(0.002, alpha_t + gamma * (alpha - miss)))
-        evaluated += 1
-        insort(sorted_prior_abs, ae)
-        prior_sum += ae
-    final_q = min(0.995, max(0.50, 1.0 - alpha_t))
-    q90 = _conformal_quantile_sorted(sorted_prior_abs, final_q)
-    recent_tail = abs_errors[-max(4, min(6, len(abs_errors) // 2)) :]
-    if (
-        drift
-        or alpha_t < (0.85 * alpha)
-        or (prior_sum > 1e-9 and (sum(recent_tail) / len(recent_tail)) >= 1.25 * (prior_sum / len(abs_errors)))
-    ):
-        q90 = max(q90, _conformal_quantile(recent_tail, final_q))
-    cov90 = covered / max(1, evaluated)
+    scores: list[float] = []
+    covered = 0
+    embargoed = 0
+    for origin, estimate in zip(origins, predictions, strict=True):
+        while pending and pending[0][0] < origin:
+            _, error, hit = pending.popleft()
+            state.admit(error, hit)
+        target = origin + horizon - 1
+        if not observed[target]:
+            continue
+        estimate = _project(estimate, lower, upper)
+        error = grid[target] - estimate
+        hit = None
+        if target < split:
+            selection.append(abs(error))
+        elif origin >= split:
+            # Select/freeze on preceding *matured* outcomes, not adjacent h-step origins.
+            if not selection:
+                continue
+            radius = state.radius()
+            lo, hi = _project(estimate - radius, lower, upper), _project(estimate + radius, lower, upper)
+            hit = lo <= grid[target] <= hi
+            covered += int(hit)
+            errors.append(error)
+            widths.append(hi - lo)
+            scores.append(hi - lo + 20.0 * max(0.0, lo - grid[target], grid[target] - hi))
+        else:
+            embargoed += 1
+        pending.append((target, error, hit))
+    # The issued forecast is at t=len(grid), so every backtest truth has now matured.
+    for _, error, hit in pending:
+        state.admit(error, hit)
+    if not errors or not selection:
+        return None
+    n = len(errors)
     return {
-        "n_origins": len(abs_errors),
-        "selection_samples": len(sel_abs),
-        "eval_samples": evaluated,
-        "selection_mae": sum(sel_abs) / max(1, len(sel_abs)),
-        "mae": sum(eval_abs) / max(1, len(eval_abs)),
-        "rmse": math.sqrt(sum(eval_sq) / max(1, len(eval_sq))),
-        "q90_radius": q90,
-        "coverage_90": round(cov90, 4),
-        "mean_width_90": round(sum(widths) / max(1, len(widths)), 6),
-        "winkler_score_90": round(sum(winklers) / max(1, len(winklers)), 6),
-        "drift": drift,
+        "n_origins": len(selection) + n, "selection_samples": len(selection), "eval_samples": n,
+        "embargoed_origins": embargoed, "selection_mae": sum(selection) / len(selection),
+        "mae": sum(map(abs, errors)) / n, "rmse": math.sqrt(sum(e * e for e in errors) / n),
+        "q90_radius": state.radius(), "coverage_90": round(covered / n, 4),
+        "mean_width_90": round(sum(widths) / n, 6), "winkler_score_90": round(sum(scores) / n, 6),
+        "drift": _detect_concept_drift(state.residuals),
     }
 
 
@@ -276,76 +282,73 @@ def forecast_series(
     upper_bound: float | None = None,
 ) -> dict[str, Any]:
     """Run rolling-origin evaluation and select an advanced model only if it beats persistence."""
-    clean, _, missing_ratio = _clean_series(values)
-    if missing_ratio > 0.30 or len(clean) < 24:
-        return {
-            "state": "insufficient_data",
-            "observed_points": len(clean),
-            "missing_ratio": round(missing_ratio, 4),
-            "selected_method": None,
-            "horizons": {},
-        }
-
-    # Causal prefix boundary: detect seasonality and choose candidate model strictly
-    # from historical selection prefix without peeking into out-of-sample evaluation tail.
-    eval_tail = max(6, (len(clean) - 16) // 2)
-    causal_prefix = clean[: max(16, len(clean) - eval_tail)]
-    detected_period = seasonal_period if seasonal_period is not None else _detect_seasonality(causal_prefix)
-    candidates: dict[str, Any] = {
-        "persistence": _persistence_predict,
-        "holt_damped": _holt_damped_predict,
+    grid, observed = _calendar_grid(values)
+    points = sum(observed)
+    missing_ratio = 1.0 - points / len(values)
+    if any(b is not None and not math.isfinite(b) for b in (lower_bound, upper_bound)):
+        raise ValueError("forecast bounds must be finite")
+    if lower_bound is not None and upper_bound is not None and lower_bound > upper_bound:
+        raise ValueError("lower_bound exceeds upper_bound")
+    if type(step_seconds) is not int or step_seconds < 1:
+        raise ValueError("step_seconds must be a positive integer")
+    if seasonal_period is not None and (type(seasonal_period) is not int or seasonal_period < 2):
+        raise ValueError("seasonal_period must be at least two")
+    if not horizons or any(type(h) is not int or h < 1 for h in horizons):
+        raise ValueError("positive integer horizons required")
+    base = {
+        "state": "insufficient_data", "observed_points": points,
+        "missing_ratio": round(missing_ratio, 4), "selected_method": None, "horizons": {},
     }
-    if detected_period is not None and len(clean) >= 2 * detected_period + 6:
-        candidates["seasonal_trend"] = lambda pref, h, p=detected_period: _seasonal_trend_predict(pref, h, period=p)
+    if missing_ratio > 0.30 + 1e-12 or points < 24:
+        return base
+    # Fit seasonality before *any* scoring origin. No validation-tail outcomes are
+    # available when choosing this family or measuring the selection-half errors.
+    observed_slots = [i for i, present in enumerate(observed) if present]
+    start = max(observed_slots[15] + 1, len(grid) - 48)
+    split = start + max(6, (len(grid) - start) // 2)
+    detected_period = seasonal_period if seasonal_period is not None else _detect_seasonality(grid[:start])
+    candidates: dict[str, Predictor] = {
+        "persistence": _persistence_predict, "holt_damped": _holt_damped_predict,
 
-    # Evaluate primary 1-step rolling-origin accuracy on the causal selection half ONLY
-    eval_h1 = {name: _rolling_origin_backtest(clean, fn, horizon=1) for name, fn in candidates.items()}
-    pers_mae = eval_h1["persistence"]["selection_mae"]
-    selected = "persistence"
-    best_mae = pers_mae
-    for name in ("holt_damped", "seasonal_trend"):
-        if name in eval_h1:
-            cand_mae = eval_h1[name]["selection_mae"]
-            # Require measurable improvement (>= 2% MAE reduction) over persistence on causal selection half!
-            if cand_mae < best_mae and (pers_mae == 0 or (pers_mae - cand_mae) / pers_mae >= 0.02):
-                best_mae = cand_mae
-                selected = name
+    }
+    if detected_period is not None and start >= detected_period and len(grid) >= 2 * detected_period + 6:
+        candidates["seasonal_trend"] = lambda pref, h: _seasonal_trend_predict(pref, h, period=detected_period)
 
-    chosen_fn = candidates[selected]
+
     horizon_reports: dict[str, dict[str, Any]] = {}
     any_drift = False
-    for h in horizons:
-        if h < 1 or len(clean) - h < 16:
+    selected = None
+    h1_mae: dict[str, float] = {}
+    for h in dict.fromkeys((1, *horizons)):
+        if len(grid) - h < start:
             continue
-        bt_pers = eval_h1["persistence"] if h == 1 else _rolling_origin_backtest(clean, _persistence_predict, horizon=h)
-        h_method = selected
-        h_fn = chosen_fn
-        if selected == "persistence":
-            bt = bt_pers
-        elif h == 1:
-            bt = eval_h1[selected]
-        else:
-            bt = _rolling_origin_backtest(clean, chosen_fn, horizon=h)
-        # Preserve persistence as per-horizon fallback whenever the advanced method does not
-        # independently improve causal selection-half MAE by >= 2% at this horizon!
-        if h_method != "persistence" and not (
-            bt["selection_mae"] < bt_pers["selection_mae"]
-            and (bt_pers["selection_mae"] == 0 or (bt_pers["selection_mae"] - bt["selection_mae"]) / bt_pers["selection_mae"] >= 0.02)
-        ):
+        scores = {}
+        for name, fn in candidates.items():
+            # Retain the incumbent family gate. Longer horizons may fall back, not
+            # silently switch to a model selected on that horizon's evaluation tail.
+            if h != 1 and name not in {"persistence", selected}:
+                continue
+            result = _rolling_origin_backtest(grid, observed, fn, horizon=h, start=start, split=split,
+                                              lower=lower_bound, upper=upper_bound)
+            if result is not None:
+                scores[name] = result
+        if not scores:
+            continue
+        bt_pers = scores["persistence"]
+        h_method = min(scores, key=lambda name: scores[name]["selection_mae"]) if h == 1 else selected
+        if h_method is None or scores[h_method]["selection_mae"] >= 0.98 * bt_pers["selection_mae"]:
             h_method = "persistence"
-            h_fn = _persistence_predict
-            bt = bt_pers
-        est = float(h_fn(clean, h))
-        radius = bt["q90_radius"] * (1.25 if bt["drift"] else 1.0)
+        bt = scores[h_method]
+        if h == 1:
+            selected = h_method
+            h1_mae = {name: round(result["mae"], 6) for name, result in scores.items()}
+        if h not in horizons:
+            continue
+        est = _project(candidates[h_method](grid, h), lower_bound, upper_bound)
+        radius = bt["q90_radius"]
         any_drift = any_drift or bt["drift"]
-        lo = est - radius
-        hi = est + radius
-        if lower_bound is not None:
-            est = max(lower_bound, est)
-            lo = max(lower_bound, lo)
-        if upper_bound is not None:
-            est = min(upper_bound, est)
-            hi = min(upper_bound, hi)
+        lo = _project(est - radius, lower_bound, upper_bound)
+        hi = _project(est + radius, lower_bound, upper_bound)
         horizon_reports[f"{h * step_seconds}s"] = {
             "steps": h,
             "horizon_seconds": h * step_seconds,
@@ -375,17 +378,20 @@ def forecast_series(
             "backtest_origins_total": bt["n_origins"],
             "selection_samples": bt["selection_samples"],
             "causal_eval_samples": bt["eval_samples"],
+            "selection_embargoed_origins": bt["embargoed_origins"],
             "causal_evaluation": True,
             "concept_drift": bt["drift"],
         }
 
     return {
-        "state": "empirical",
-        "observed_points": len(clean),
+        "state": "empirical" if horizon_reports else "insufficient_data",
+        "observed_points": points,
+        "last_observation_age_steps": len(grid) - 1 - observed_slots[-1],
+        "unscored_horizons": [h for h in horizons if f"{h * step_seconds}s" not in horizon_reports],
         "missing_ratio": round(missing_ratio, 4),
         "detected_seasonal_period": detected_period,
-        "selected_method": selected,
+        "selected_method": selected if horizon_reports else None,
         "concept_drift": any_drift,
-        "candidate_h1_mae": {k: round(v["mae"], 6) for k, v in eval_h1.items()},
+        "candidate_h1_mae": h1_mae,
         "horizons": horizon_reports,
     }

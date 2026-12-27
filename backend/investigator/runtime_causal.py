@@ -103,6 +103,7 @@ def _evidence_rows_to_records(
     rows: list[Evidence],
     *,
     expected_revision: str | None = None,
+    expected_target_id: str | None = None,
 ) -> tuple[list[OperationalEvidenceRecord], list[str]]:
     """Convert persisted PostgreSQL Evidence rows into verified OperationalEvidenceRecords.
 
@@ -118,6 +119,9 @@ def _evidence_rows_to_records(
         if expected_revision is not None and row.source_version != OPS_SOURCE_VERSION:
             continue
         ev_id = str(row.id)
+        if expected_target_id is not None and row.target_id != expected_target_id:
+            corrupted_ids.append(ev_id)
+            continue
         if hashlib.sha256(row.redacted_excerpt.encode("utf-8")).hexdigest() != row.sha256:
             corrupted_ids.append(ev_id)
             continue
@@ -135,6 +139,11 @@ def _evidence_rows_to_records(
 
         meta = body.get("_m")
         if row.source_version == OPS_SOURCE_VERSION:
+            # Content integrity alone does not prove the probe could observe this modality.
+            source_kind = OPS_KIND.get(row.source)
+            if source_kind is None or body.get("kind") != source_kind:
+                corrupted_ids.append(ev_id)
+                continue
             if not isinstance(meta, dict):
                 corrupted_ids.append(ev_id)
                 continue
@@ -726,7 +735,9 @@ async def inspect_operational_incident(
                     ).order_by(Evidence.captured_at, Evidence.id)
                 )).all()
             )
-        recs, corrupted = _evidence_rows_to_records(ev_rows, expected_revision=target_cfg.revision)
+        recs, corrupted = _evidence_rows_to_records(
+            ev_rows, expected_revision=target_cfg.revision, expected_target_id=target_cfg.target_id,
+        )
         source = target_cfg.runtime_diagnostics
         rep = analyze_operational_evidence(
             recs, now=now_utc, onset_time=now_utc,

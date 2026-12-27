@@ -2265,6 +2265,7 @@ async def stream_incident_updates(
     from backend.events import (
         STREAM_CAPACITY,
         ExpiredCursor,
+        IncidentStreamResponse,
         stream_incident_events,
         validate_event_cursor,
     )
@@ -2295,31 +2296,14 @@ async def stream_incident_updates(
     # The request dependency may outlive StreamingResponse. Release its read
     # transaction before the long-lived stream starts.
     await session.rollback()
-    if not STREAM_CAPACITY.claim():
-        raise HTTPException(
-            503, "incident event stream capacity exhausted",
-            headers={"Retry-After": "3"},
-        )
-
-    async def bounded_events():
-        try:
-            async for frame in stream_incident_events(
-                get_session_maker(), tenant_id, incident_id, after_id,
-                request.is_disconnected,
-                actor_id=principal.subject if principal.subject.startswith("oidc:") else None,
-                token_expires_at=principal.expires_at,
-            ):
-                yield frame
-        finally:
-            STREAM_CAPACITY.release()
-
-    return StreamingResponse(
-        bounded_events(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache, no-transform",
-            "X-Accel-Buffering": "no",
-        },
+    return IncidentStreamResponse(
+        stream_incident_events(
+            get_session_maker(), tenant_id, incident_id, after_id,
+            request.is_disconnected,
+            actor_id=principal.subject if principal.subject.startswith("oidc:") else None,
+            token_expires_at=principal.expires_at,
+        ),
+        STREAM_CAPACITY,
     )
 
 

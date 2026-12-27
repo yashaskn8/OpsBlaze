@@ -44,6 +44,43 @@ def interval_loss(y, lower, upper):
     )
 
 
+def pooled_channels(detail, horizons, method):
+    """Mean of channel ratios; do not average horizon ratios for the primary all-horizon metric."""
+    metrics = []
+    for c in CHANNELS:
+        cells = [detail[h][c] for h in horizons]
+        if any(
+            not r["n"]
+            or r["n"] != r["n_pair"]
+            or r["n"] != r["matched_interval"][method]["n"]
+            for r in cells
+        ):
+            return None  # preserve abstentions; no silent denominator changes
+        den = sum(r["n"] * r["persistence_mae"] for r in cells)
+        n = sum(r["n"] for r in cells)
+        if not den:
+            return None
+        metrics.append(
+            {
+                "relative_mae": sum(r["n"] * r["paired"][method]["mae"] for r in cells)
+                / den,
+                "coverage": sum(
+                    r["n"] * r["matched_interval"][method]["coverage_90"] for r in cells
+                )
+                / n,
+                "scaled_winkler_90": sum(
+                    r["n"] * r["matched_interval"][method]["winkler_90"] for r in cells
+                )
+                / den,
+                "scaled_mean_width": sum(
+                    r["n"] * r["matched_interval"][method]["mean_width"] for r in cells
+                )
+                / den,
+            }
+        )
+    return {k: mean(r[k] for r in metrics) for k in metrics[0]}
+
+
 def score(csv_file, predictions):
     first, end = datetime(2018, 1, 1), datetime(2018, 7, 1)
     origins = [
@@ -151,6 +188,13 @@ def score(csv_file, predictions):
             detail[h] = by_channel
         cohort = [r for by_channel in detail.values() for r in by_channel.values()]
         report[s] = {
+            "primary_channel_scaled": {
+                m: pooled_channels(detail, (1, 3, 6), m) for m in METHODS
+            },
+            "per_horizon_channel_scaled": {
+                h: {m: pooled_channels(detail, (h,), m) for m in METHODS}
+                for h in (1, 3, 6)
+            },
             "detail": detail,
             "forecasts": sum(r["n"] for r in cohort),
             "paired": sum(r["n_pair"] for r in cohort),
@@ -187,6 +231,11 @@ if __name__ == "__main__":
         parser.add_argument(method, type=Path)
         parser.add_argument(method + "_sha")
     args = parser.parse_args()
+    if (
+        hashlib.sha256(args.csv_file.read_bytes()).hexdigest()
+        != "a3dc2c597b9218c7ce1cd55eb77b283fd459a1d09d753063f944967dd6b9218b"
+    ):
+        raise ValueError("ETTh2 bytes differ from pinned study input")
     pred = {
         m: pinned_jsonl(getattr(args, m), getattr(args, m + "_sha")) for m in METHODS
     }
@@ -194,6 +243,12 @@ if __name__ == "__main__":
         json.dumps(
             {
                 "results": score(args.csv_file, pred),
+                "scope": "26 weekly origins on one public held station. Artificial missingness is a separate deterministic stress, not a field observation.",
+                "candidate_sha256": "910864539d08ccea5ec911fa214b3b264a95664621be8a3527b92fc212c2065a",
+                "incumbent_sha256": "1302fdb67c7187da27d3fd5d443af3eee6f4bc2fa567cc7017508d6b8fd25fd1",
+                "input_predictor_sha256": "5d5d3c5f409e7a1b6476d5c62e0ff2a8de2f9203fcb6d8f3eedceab3feb6a3f4",
+                "promotion_eligible": False,
+                "real_world_effect_authorized": False,
                 "prediction_sha256": {m: getattr(args, m + "_sha") for m in METHODS},
                 "data_sha256": hashlib.sha256(args.csv_file.read_bytes()).hexdigest(),
             },

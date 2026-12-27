@@ -432,10 +432,16 @@ def compute_vus_pr(y_true: np.ndarray, scores: np.ndarray, buffers: tuple[int, .
 
 def _streaming_series_scores(values: list[float], win: int = 48) -> np.ndarray:
     """Causal future-blind rolling MAD + EWMA + local-jump anomaly score on a full time series."""
-    arr = np.asarray(values, dtype=float)
+    if type(win) is not int or not 4 <= win <= 4096:
+        raise ValueError("expected a 4..4096 sample history window")
+    arr = np.asarray(values)
+    if (arr.ndim != 1 or not 1 <= len(arr) <= 500_000 or arr.dtype.kind not in "fiu"
+            or not np.isfinite(arr).all() or np.any(arr > 1e100) or np.any(arr < -1e100)):
+        raise ValueError("expected finite bounded numeric telemetry")
+    arr = arr.astype(float, copy=False)
     n = len(arr)
     scores = np.zeros(n, dtype=float)
-    if n < win + 5:
+    if n <= win:
         return scores
     ewma = float(np.median(arr[:win]))
     alpha = 0.20
@@ -450,57 +456,82 @@ def _streaming_series_scores(values: list[float], win: int = 48) -> np.ndarray:
     return scores
 
 
+def _nab_labels(n: int, intervals: list[tuple[int, int]]) -> np.ndarray:
+    """Canonical truth is a union of closed intervals, never duplicate events."""
+    y = np.zeros(n, dtype=bool)
+    for a, b in intervals:
+        if not all(isinstance(k, (int, np.integer)) and not isinstance(k, (bool, np.bool_))
+                   for k in (a, b)) or not 0 <= a <= b < n:
+            raise ValueError("invalid closed anomaly interval")
+        y[a:b + 1] = True
+    return y
+
+
+def _nab_grid_operating_point(y: np.ndarray, scores: np.ndarray) -> float | None:
+    """Keep the historical candidate grid; never substitute an unchecked cutoff."""
+    pos, neg = int(y.sum()), int((y == 0).sum())
+    if not pos or not neg:
+        raise ValueError("NAB calibration requires positive and negative observations")
+    candidates = []
+    for cutoff in np.linspace(1.5, 8.0, 27):
+        alerts = scores >= cutoff
+        tp, fp = int(np.count_nonzero(alerts & (y == 1))), int(np.count_nonzero(alerts & (y == 0)))
+        if tp and 20 * fp <= neg:
+            candidates.append((2 * tp / (pos + tp + fp), float(cutoff)))
+    return max(candidates)[1] if candidates else None
+
+
+def _nab_alert_starts(y: np.ndarray, pred: np.ndarray) -> dict:
+    """Match at most one new page per episode; distinguish carry-in and repeats."""
+    if y.ndim != 1 or pred.shape != y.shape or not len(y):
+        raise ValueError("aligned, nonempty truth and alert streams required")
+    starts = np.flatnonzero(pred & ~np.r_[False, pred[:-1].astype(bool)])
+    truth_start = np.flatnonzero(y & ~np.r_[False, y[:-1]])
+    truth_stop = np.flatnonzero(y & ~np.r_[y[1:], False])
+    outside = int(np.count_nonzero(~y[starts]))
+    hit_latencies, overlap, duplicate = [], 0, 0
+    for a, b in zip(truth_start, truth_stop, strict=True):
+        left, right = np.searchsorted(starts, [a, b + 1])
+        if pred[a] or right > left:
+            overlap += 1
+        if right > left:
+            hit_latencies.append(int(starts[left] - a))
+            duplicate += int(right - left - 1)
+    return dict(alerts=len(starts), episodes=len(truth_start), overlap=overlap,
+                outside=outside, duplicate=duplicate, latencies=hit_latencies)
+
+
 def run_nab_streaming_tsbad_evaluation(
     val_series: list[dict[str, Any]],
     heldout_series: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """Evaluate causal streaming time-series detector on 24 real NAB series using TSB-AD metrics (NO PA-F1)."""
-    # Choose z-threshold strictly on val_series!
-    val_all_y: list[int] = []
-    val_all_s: list[float] = []
+    if not val_series or not heldout_series:
+        raise ValueError("separate nonempty calibration and evaluation populations required")
+    ids = [s.get("series_id") for cohort in (val_series, heldout_series) for s in cohort]
+    if not all(isinstance(i, str) and i for i in ids) or len(set(ids)) != len(ids):
+        raise ValueError("duplicate, missing or overlapping NAB series identity")
+    val_y, val_score = [], []
     for s in val_series:
-        vals = [float(v) for v in s["values"]]
-        y = np.zeros(len(vals), dtype=int)
-        for a, b in s.get("anomaly_windows_idx") or ():
-            y[max(0, int(a)): min(len(vals), int(b) + 1)] = 1
-        sc = _streaming_series_scores(vals)
-        val_all_y.extend(y.tolist())
-        val_all_s.extend(sc.tolist())
-    # Select causal streaming threshold strictly on val_series targeting max unadjusted F1 with FPR<=0.05
-    y_va = np.asarray(val_all_y, dtype=int)
-    s_va = np.asarray(val_all_s, dtype=float)
-    best_th = 3.5
-    best_f1 = -1.0
-    for cand_t in np.linspace(1.5, 8.0, 27):
-        pr = (s_va >= cand_t).astype(int)
-        fpr_v = float(np.sum((pr == 1) & (y_va == 0))) / max(1, int(np.sum(y_va == 0)))
-        if fpr_v <= 0.06:
-            tp_v = int(np.sum((pr == 1) & (y_va == 1)))
-            fp_v = int(np.sum((pr == 1) & (y_va == 0)))
-            fn_v = int(np.sum((pr == 0) & (y_va == 1)))
-            f1_v = 2 * tp_v / max(1, 2 * tp_v + fp_v + fn_v)
-            if f1_v > best_f1:
-                best_f1 = f1_v
-                best_th = float(cand_t)
-    th = best_th
+        score = _streaming_series_scores(s["values"])
+        val_score.append(score)
+        val_y.append(_nab_labels(len(score), s.get("anomaly_windows_idx") or []))
+    th = _nab_grid_operating_point(np.concatenate(val_y), np.concatenate(val_score))
 
     per_stream: list[dict[str, Any]] = []
     tot_tp = tot_fp = tot_fn = tot_tn = 0
     ev_tp = ev_fp = ev_fn = 0
+    outside_starts = repeats = covered = pages = 0
     ttds: list[float] = []
     total_asset_days = 0.0
     total_ms = 0.0
 
     for s in heldout_series:
         t0 = time.perf_counter()
-        vals = [float(v) for v in s["values"]]
-        n = len(vals)
-        windows = [(max(0, int(a)), min(n - 1, int(b))) for a, b in (s.get("anomaly_windows_idx") or ())]
-        y = np.zeros(n, dtype=int)
-        for a, b in windows:
-            y[a: b + 1] = 1
-        sc = _streaming_series_scores(vals)
-        pred = (sc >= th).astype(int)
+        sc = _streaming_series_scores(s["values"])
+        n = len(sc)
+        y = _nab_labels(n, s.get("anomaly_windows_idx") or [])
+        pred = sc >= th if th is not None else np.zeros(n, dtype=bool)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         total_ms += elapsed_ms
 
@@ -513,31 +544,17 @@ def run_nab_streaming_tsbad_evaluation(
         tot_fn += fn
         tot_tn += tn
 
-        # Event-level scoring (collapse consecutive predicted alarms into alert events)
-        alert_events: list[tuple[int, int]] = []
-        in_ev = False
-        st_i = 0
-        for i, p in enumerate(pred):
-            if p == 1 and not in_ev:
-                in_ev = True
-                st_i = i
-            elif p == 0 and in_ev:
-                alert_events.append((st_i, i - 1))
-                in_ev = False
-        if in_ev:
-            alert_events.append((st_i, n - 1))
-
-        s_ev_tp = 0
-        for a, b in windows:
-            hits = [ea for ea, eb in alert_events if not (eb < a or ea > b)]
-            if hits:
-                s_ev_tp += 1
-                ttds.append(float(max(0, min(hits) - a)))
-        s_ev_fn = len(windows) - s_ev_tp
-        s_ev_fp = sum(1 for ea, eb in alert_events if not any(not (eb < a or ea > b) for a, b in windows))
+        event = _nab_alert_starts(y, pred)
+        s_ev_tp = len(event["latencies"])
+        s_ev_fp = event["outside"] + event["duplicate"]
         ev_tp += s_ev_tp
         ev_fp += s_ev_fp
-        ev_fn += s_ev_fn
+        ev_fn += event["episodes"] - s_ev_tp
+        ttds.extend(event["latencies"])
+        covered += event["overlap"]
+        pages += event["alerts"]
+        repeats += event["duplicate"]
+        outside_starts += event["outside"]
 
         # Estimate asset-days (NAB is predominantly 5-min sampling -> 288 points/day)
         asset_days = max(0.1, n / 288.0)
@@ -549,9 +566,9 @@ def run_nab_streaming_tsbad_evaluation(
             "series_id": s["series_id"],
             "domain": s.get("domain"),
             "n_points": n,
-            "anomaly_windows": len(windows),
+            "anomaly_windows": event["episodes"],
             "unadjusted_point_f1": round(2 * tp / max(1, 2 * tp + fp + fn), 4),
-            "event_recall": round(s_ev_tp / max(1, len(windows)), 4) if windows else None,
+            "event_recall": round(s_ev_tp / event["episodes"], 4) if event["episodes"] else None,
             "event_false_alerts": s_ev_fp,
             "pr_auc": round(prauc, 4),
             "vus_pr": vus,
@@ -568,7 +585,9 @@ def run_nab_streaming_tsbad_evaluation(
 
     return {
         "series_evaluated": len(heldout_series),
-        "val_selected_threshold": round(th, 4),
+        "val_selected_threshold": round(th, 4) if th is not None else None,
+        "calibration_status": "selected" if th is not None else "abstain_no_feasible_positive_alert",
+        "calibration_fpr_budget": 0.05,
         "point_adjusted_f1_prohibited": True,
         "unadjusted_point_metrics": {
             "tp": tot_tp, "fp": tot_fp, "tn": tot_tn, "fn": tot_fn,
@@ -578,6 +597,9 @@ def run_nab_streaming_tsbad_evaluation(
         },
         "event_level_metrics": {
             "event_tp": ev_tp, "event_fp": ev_fp, "event_fn": ev_fn,
+            "matching": "first_new_alert_start_in_each_contiguous_truth_episode",
+            "total_alert_starts": pages, "starts_outside_truth": outside_starts,
+            "repeat_starts_inside_detected_episode": repeats, "episodes_with_any_overlap": covered,
             "event_precision": round(ev_prec, 4),
             "event_recall": round(ev_rec, 4),
             "event_f1": round(2 * ev_prec * ev_rec / max(1e-9, ev_prec + ev_rec), 4),
@@ -585,6 +607,7 @@ def run_nab_streaming_tsbad_evaluation(
         "mean_pr_auc": round(float(np.mean([p["pr_auc"] for p in with_anoms])), 4) if with_anoms else 0.0,
         "mean_vus_pr": round(float(np.mean([p["vus_pr"] for p in with_anoms])), 4) if with_anoms else 0.0,
         "false_alerts_per_asset_day": round(ev_fp / max(0.1, total_asset_days), 4),
+        "asset_day_basis": "estimate only: 288 samples/day, minimum 0.1 day per series",
         "median_time_to_detection_steps": round(float(np.median(ttds)), 2) if ttds else None,
         "worst_stream": worst,
         "mean_runtime_ms_per_series": round(total_ms / max(1, len(heldout_series)), 2),

@@ -29,6 +29,8 @@ from collections.abc import Iterable
 from statistics import median
 from typing import Any
 
+from backend.evaluation.observed_spans import Span, SpanKey, SpanRow, observe_spans
+
 MAX_LOG_ROWS = 500_000
 MAX_SPAN_ROWS = 500_000
 MAX_TEMPLATES_PER_SERVICE = 4096
@@ -339,11 +341,25 @@ def extract_enriched_trace_features(
     ``rows`` yields ``(trace_id, span_id, parent_span_id, service_name,
     operation_name, start_time_seconds, duration_us, status_code)``.
     """
+    return _trace_features(rows, inject_time, candidate_services, max_rows, observed=False)
+
+
+def extract_observed_trace_features(
+    rows: Iterable[SpanRow], *, inject_time: float,
+    candidate_services: set[str] | None = None, max_rows: int = MAX_SPAN_ROWS,
+) -> dict[str, Any]:
+    """Score measured spans only. Exclusive latency is conditional on observed children."""
+    if type(inject_time) not in (float, int) or not -253402300799 <= inject_time <= 253402300799:
+        raise ValueError("invalid trace boundary")
+    return _trace_features(rows, inject_time, candidate_services, max_rows, observed=True)
+
+
+def _legacy_spans(
+    rows: Iterable[SpanRow], max_rows: int,
+) -> tuple[dict[SpanKey, Span], int, int]:
     # Store compact per-span records indexed by (trace_id, span_id)
     # tuple: (service, parent_id, operation, start_s, dur_us, is_err)
     spans: dict[tuple[str, str], tuple[str, str | None, str, float, float, bool | None]] = {}
-    children_dur_sum: dict[tuple[str, str], float] = defaultdict(float)
-    parent_has_failing_child: set[tuple[str, str]] = set()
 
     total_rows = 0
     non_null_status = 0
@@ -364,8 +380,32 @@ def extract_enriched_trace_features(
             pid_clean = None
         spans[(tid, sid)] = (svc, pid_clean, str(op or ""), start_s, d_us, is_err)
 
+    return spans, total_rows, non_null_status
+
+
+def _trace_features(
+    rows: Iterable[SpanRow], inject_time: float, candidate_services: set[str] | None,
+    max_rows: int, *, observed: bool,
+) -> dict[str, Any]:
+    counters: dict[str, int] = {}
+    if observed:
+        data = observe_spans(rows, max_rows=max_rows)
+        spans = data.spans
+        children_dur_sum = data.child_wall_us
+        parent_has_failing_child = data.overlapping_failed_child
+        total_rows = non_null_status = 0
+        for svc, _, _, _, _, is_err in spans.values():
+            if candidate_services is None or svc in candidate_services:
+                total_rows += 1
+                non_null_status += is_err is not None
+        counters = data.counts
+    else:
+        spans, total_rows, non_null_status = _legacy_spans(rows, max_rows)
+        children_dur_sum = defaultdict(float)
+        parent_has_failing_child = set()
+
     if not spans:
-        return {"status_code_coverage": 0.0, "edges": [], "edges_v2": [], "service_stats": {}}
+        return {**({"observation_counts": counters} if observed else {}), "status_code_coverage": 0.0, "edges": [], "edges_v2": [], "service_stats": {}}
 
     # Pass 2: link parent-child spans within the exact same traceID
     edge_counts: dict[tuple[str, str], list[int]] = defaultdict(lambda: [0, 0, 0, 0])  # pre_n, post_n, pre_err, post_err
@@ -377,9 +417,10 @@ def extract_enriched_trace_features(
         parent = spans.get(pkey)
         if parent is None:
             continue
-        children_dur_sum[pkey] += d_us
-        if is_err is True:
-            parent_has_failing_child.add(pkey)
+        if not observed:
+            children_dur_sum[pkey] += d_us
+            if is_err is True:
+                parent_has_failing_child.add(pkey)
         caller = parent[0]
         if caller != svc:
             if candidate_services is None or (caller in candidate_services and svc in candidate_services):
@@ -554,6 +595,7 @@ def extract_enriched_trace_features(
     return {
         "status_code_coverage": round(non_null_status / max(1, total_rows), 4),
         "total_spans_processed": total_rows,
+        **({"observation_counts": counters} if observed else {}),
         "edges": [[caller, callee] for caller, callee in sorted(edge_counts)],
         "edges_v2": edges_v2,
         "service_stats": service_stats,

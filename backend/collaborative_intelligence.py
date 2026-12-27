@@ -566,11 +566,18 @@ def forecast_observable_escalation(
     started = time.perf_counter()
     # Group events into 5-min buckets per (asset, source) independently of central analyze()
     window = timedelta(minutes=5)
-    start_ts = until.astimezone(UTC) - 48 * window
+    if until.tzinfo is None or until.utcoffset() is None:
+        raise ValueError("forecast as_of must be timezone-aware")
+    end_ts = until.astimezone(UTC)
+    start_ts = end_ts - 48 * window
+    admitted_refs: set[str] = set()
     buckets: dict[tuple[str, str], dict[int, list[AnySecurityEvent]]] = defaultdict(lambda: defaultdict(list))
     for ev in events:
+        if ev.tenant != tenant:
+            raise ValueError("cross-tenant forecast evidence rejected")
         obs = ev.observed.astimezone(UTC)
-        if start_ts <= obs < until.astimezone(UTC):
+        if start_ts <= obs < end_ts:
+            admitted_refs.add(f"event:{ev.source}:{ev.event_id}")
             idx = int((obs - start_ts) // window)
             buckets[(ev.asset, ev.source)][idx].append(ev)
 
@@ -579,7 +586,10 @@ def forecast_observable_escalation(
     insufficient_series: list[str] = []
 
     for (asset, source), bmap in sorted(buckets.items()):
-        key = f"{asset}:{source}"
+        # Colon is both a valid identifier character and the display separator.
+        # '%' is outside Identifier's alphabet, so this encoding is unambiguous
+        # and ordinary asset:source keys retain their existing spelling.
+        key = f"{asset.replace(':', '%3A')}:{source.replace(':', '%3A')}"
         # Build explicit None-preserving series across 48 slots so missing data is never zero-filled!
         rec_series: list[float | None] = [float(len(bmap[i])) if i in bmap else None for i in range(48)]
         fail_series: list[float | None] = [
@@ -588,6 +598,7 @@ def forecast_observable_escalation(
         fc_rec = forecast_series(rec_series, horizons=(1, 3, 6), lower_bound=0.0)
         fc_fail = forecast_series(fail_series, horizons=(1, 3, 6), lower_bound=0.0)
         forecasts_out[key] = {
+            "asset": asset, "source": source,
             "records": fc_rec,
             "failures": fc_fail,
             "predicts_zero_day_attacks": False,
@@ -609,18 +620,18 @@ def forecast_observable_escalation(
         agent_id="predictive_intelligence",
         investigation_id=investigation_id,
         tenant=tenant,
-        input_evidence_refs=tuple(sorted(f"event:{e.source}:{e.event_id}" for e in events[:80])),
+        input_evidence_refs=tuple(sorted(admitted_refs)[:80]),
         observations=({"series_evaluated": len(forecasts_out), "empirical_forecasts": empirical_count, "drift_series": drift_detected_series},),
         hypotheses=(),
         counterevidence=(),
         confidence=0.80 if empirical_count > 0 else 0.25,
         confidence_limitations=tuple(conf_lims),
-        missing_information=(("fewer_than_24_historical_windows",) if empirical_count == 0 else ()),
+        missing_information=(("insufficient_observed_forecast_windows",) if empirical_count == 0 else ()),
         recommended_next_step=(
             "Monitor regime-shifting streams with widened conformal intervals."
             if drift_detected_series else "Retain rolling-origin forecast baselines for escalation monitoring."
         ),
-        execution_status="completed" if forecasts_out else "abstained",
+        execution_status="completed" if empirical_count else "abstained",
         audit_id=audit_id,
         duration_ms=round(duration_ms, 3),
     )

@@ -47,6 +47,7 @@ from backend.evaluation.causal_rca_engine import CausalEngineConfig, rank_causal
 from backend.evaluation.enriched_rca_features import (  # noqa: E402
     extract_enriched_log_features,
     extract_enriched_trace_features,
+    extract_observed_trace_features,
 )
 
 HF_BASE = "https://huggingface.co/datasets/cdreetz/OpenRCA/resolve/main"
@@ -69,6 +70,10 @@ PRE_TRACE_CAP = 100_000
 POST_TRACE_CAP = 100_000
 PRE_LOG_CAP = 75_000
 POST_LOG_CAP = 75_000
+
+
+class _UnmeasuredSpan(tuple):
+    """Historical feature only: client-inferred peer, or duration missing in source."""
 
 
 def _git_sha() -> str:
@@ -115,6 +120,7 @@ def _extract_bank_date_cases(
     date_dir: Path,
     *,
     fetch: Callable[[str, Path], str] = _download_file,
+    include_observed_traces: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
     file_shas: dict[str, str] = {}
     m_path = date_dir / "metric_container.csv"
@@ -183,6 +189,8 @@ def _extract_bank_date_cases(
             sid = str(row.get("span_id") or "")
             pid = str(row.get("parent_id") or "") or None
             item = (tid, sid, pid, svc, "", ts, dur_us, None)
+            if include_observed_traces and not row.get("duration"):
+                item = _UnmeasuredSpan(item)
             for ci, (w0, inj, w1) in enumerate(windows):
                 if w0 <= ts < inj:
                     pre_traces[ci].append(item)
@@ -212,6 +220,10 @@ def _extract_bank_date_cases(
             "candidates": cands,
             "series": series,
             "log_v2": log_v2,
+            **({"observed_trace": extract_observed_trace_features(
+                (r for r in combined_traces if not isinstance(r, _UnmeasuredSpan)),
+                inject_time=c["inject_time"], candidate_services=cand_set,
+            )} if include_observed_traces else {}),
             "trace_v2": trace_v2,
             "telemetry_counts": {
                 "metric_series": len(series),
@@ -230,6 +242,7 @@ def _extract_telecom_date_cases(
     date_dir: Path,
     *,
     fetch: Callable[[str, Path], str] = _download_file,
+    include_observed_traces: bool = False,
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
     file_shas: dict[str, str] = {}
     metric_files = ("metric_container.csv", "metric_middleware.csv", "metric_node.csv", "metric_service.csv")
@@ -304,11 +317,12 @@ def _extract_telecom_date_cases(
                 st = 200 if succ_raw == "true" else (500 if succ_raw == "false" else None)
 
                 item = (tid, sid, pid, svc, op, ts, dur_us, st)
-                # Standard OTel peer/datastore attribution: when a client span specifies a downstream
-                # peer/datastore (`dsName`), emit the downstream peer child span so caller self-time
-                # excludes wait-on-datastore and leaf errors attribute to the failing datastore!
+                if include_observed_traces and not row.get("elapsedTime"):
+                    item = _UnmeasuredSpan(item)
+                # Historical v2 inferred a downstream span from a client peer name. Keep
+                # it for the frozen comparator only: it is not measured service evidence.
                 peer_item = (
-                    (tid, f"{sid}:peer", sid, ds_name, op, ts, dur_us, st)
+                    _UnmeasuredSpan((tid, f"{sid}:peer", sid, ds_name, op, ts, dur_us, st))
                     if (ds_name and ds_name != svc and ds_name.lower() != "null")
                     else None
                 )
@@ -345,6 +359,10 @@ def _extract_telecom_date_cases(
             "candidates": cands,
             "series": series,
             "log_v2": None,
+            **({"observed_trace": extract_observed_trace_features(
+                (r for r in combined_traces if not isinstance(r, _UnmeasuredSpan)),
+                inject_time=c["inject_time"], candidate_services=cand_set,
+            )} if include_observed_traces else {}),
             "trace_v2": trace_v2,
             "telemetry_counts": {
                 "metric_series": len(series),

@@ -7,11 +7,21 @@ Each tick owns a fresh database session; streaming never holds a transaction.
 import asyncio
 import json
 import time
-from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable
+from contextlib import aclosing, asynccontextmanager
 from threading import Lock
 from uuid import UUID
 from weakref import WeakKeyDictionary
+
+from sqlalchemy import and_, func, select, text
+from sqlalchemy.engine import make_url
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from starlette.responses import JSONResponse, StreamingResponse
+from starlette.types import Receive, Scope, Send
+
+from backend.models import RevokedIdentity, UIEvent, UIEventWatermark
+from backend.postgres_transport import postgres_tls_options
 
 
 class StreamCapacity:
@@ -41,15 +51,36 @@ class StreamCapacity:
 STREAM_CAPACITY = StreamCapacity()
 
 
-from sqlalchemy import and_, func, select, text
-from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+class IncidentStreamResponse(StreamingResponse):
+    """Own a slot only while ASGI is actually sending this response."""
 
-from backend.models import RevokedIdentity, UIEvent, UIEventWatermark
+    def __init__(self, events: AsyncGenerator[str, None], capacity: StreamCapacity):
+        self._events = events
+        self._capacity = capacity
+        super().__init__(
+            events, media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no"},
+        )
 
-from backend.postgres_transport import postgres_tls_options
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if not self._capacity.claim():
+            await JSONResponse(
+                {"detail": "incident event stream capacity exhausted"}, status_code=503,
+                headers={"Retry-After": "3"},
+            )(scope, receive, send)
+            return
+        try:
+            # A disconnect may precede the very first iterator step, or may
+            # interrupt a body send while the iterator is paused at a yield.
+            async with aclosing(self._events):
+                await super().__call__(scope, receive, send)
+        finally:
+            self._capacity.release()
+
 
 UI_EVENT_NOTIFY_CHANNEL = "opsblaze_ui_events"
+# LISTEN is only a latency optimization; a delayed setup must not stall snapshot polling.
+_LISTEN_TIMEOUT_SECONDS = 2.0
 
 
 def _asyncpg_dsn(url: str) -> str:
@@ -86,75 +117,81 @@ class _PGEventNotifier:
         self._conn = None
         self._dsn: str | None = None
         self._subscribers: dict[str, set[asyncio.Event]] = {}
-        self._total = 0
 
-    def _on_notify(self, _conn, _pid: int, _channel: str, payload: str) -> None:
-        for wake in list(self._subscribers.get(payload, ())):
-            wake.set()
+    @property
+    def _total(self) -> int:
+        return sum(map(len, self._subscribers.values()))
+
+    def _on_notify(self, conn, _pid: int, _channel: str, payload: str) -> None:
+        if self._conn is conn:
+            for wake in self._subscribers.get(payload, ()):
+                wake.set()
 
     def _on_terminate(self, conn) -> None:
-        if self._conn is conn:
-            self._conn = None
-            self._dsn = None
-        for bucket in list(self._subscribers.values()):
-            for wake in list(bucket):
+        if self._conn is not conn:
+            return
+        self._conn = self._dsn = None
+        for bucket in self._subscribers.values():
+            for wake in bucket:
                 wake.set()
+
+    async def _register(self, dsn: str, key: str, wake: asyncio.Event) -> bool:
+        import asyncpg
+
+        async with asyncio.timeout(_LISTEN_TIMEOUT_SECONDS), self._lock:
+            if self._conn is not None and not self._conn.is_closed():
+                if self._dsn != dsn:
+                    # Do not evict a live listener for another database. Its
+                    # notifications are advisory; this stream falls back to polling.
+                    return False
+            else:
+                self._conn = self._dsn = None
+                tls = postgres_tls_options(make_url(dsn))
+                conn = await asyncpg.connect(_asyncpg_dsn(dsn), **tls)
+                # Keep the connection private until LISTEN is actually installed.
+                # Cancellation at any await before publication releases ownership.
+                try:
+                    await conn.add_listener(UI_EVENT_NOTIFY_CHANNEL, self._on_notify)
+                    conn.add_termination_listener(self._on_terminate)
+                    if conn.is_closed():
+                        raise ConnectionError("notification connection closed during setup")
+                    self._conn, self._dsn = conn, dsn
+                finally:
+                    if self._conn is not conn:
+                        conn.terminate()
+            self._subscribers.setdefault(key, set()).add(wake)
+            return True
 
     @asynccontextmanager
     async def subscribe(self, dsn: str, key: str) -> AsyncIterator[asyncio.Event | None]:
-        import asyncpg
-
         wake = asyncio.Event()
-        async with self._lock:
-            self._subscribers.setdefault(key, set()).add(wake)
-            self._total += 1
-            try:
-                if self._conn is None or self._conn.is_closed() or self._dsn != dsn:
-                    if self._conn is not None and not self._conn.is_closed():
-                        try:
-                            await self._conn.close()
-                        except Exception:
-                            pass
-                    # Normalize the dialect only after validating the original
-                    # URL before this direct TCP connection.
-                    url = make_url(dsn)
-                    tls = postgres_tls_options(url)
-                    self._conn = await asyncpg.connect(_asyncpg_dsn(dsn), **tls)
-                    self._dsn = dsn
-                    await self._conn.add_listener(UI_EVENT_NOTIFY_CHANNEL, self._on_notify)
-                    if hasattr(self._conn, "add_termination_listener"):
-                        self._conn.add_termination_listener(self._on_terminate)
-            except Exception:
-                bucket = self._subscribers.get(key)
-                if bucket is not None:
-                    bucket.discard(wake)
-                    if not bucket:
-                        del self._subscribers[key]
-                self._total = max(0, self._total - 1)
-                wake = None
         try:
-            yield wake
+            registered = await self._register(dsn, key, wake)
+        except Exception:
+            # A missed wake cannot lose an event: the stream always polls the
+            # durable tenant-scoped event page. Task cancellation must propagate.
+            registered = False
+        try:
+            yield wake if registered else None
         finally:
-            if wake is not None:
-                async with self._lock:
-                    bucket = self._subscribers.get(key)
-                    if bucket is not None:
-                        bucket.discard(wake)
-                        if not bucket:
-                            del self._subscribers[key]
-                    self._total = max(0, self._total - 1)
-                    if self._total == 0 and self._conn is not None:
-                        conn = self._conn
-                        self._conn = None
-                        self._dsn = None
-                        try:
-                            await conn.remove_listener(UI_EVENT_NOTIFY_CHANNEL, self._on_notify)
-                        except Exception:
-                            pass
-                        try:
+            if registered:
+                # No await before detaching. Cancellation cannot leave a phantom
+                # subscriber, and another stream may open while the old link closes.
+                bucket = self._subscribers[key]
+                bucket.remove(wake)
+                if not bucket:
+                    del self._subscribers[key]
+                if not self._subscribers and self._conn is not None:
+                    conn = self._conn
+                    self._conn = self._dsn = None
+                    try:
+                        async with asyncio.timeout(_LISTEN_TIMEOUT_SECONDS):
                             await conn.close()
-                        except Exception:
-                            pass
+                    except asyncio.CancelledError:
+                        conn.terminate()
+                        raise
+                    except Exception:
+                        conn.terminate()
 
 
 _LOOP_NOTIFIERS: WeakKeyDictionary[asyncio.AbstractEventLoop, _PGEventNotifier] = WeakKeyDictionary()
@@ -281,7 +318,7 @@ async def stream_incident_events(
     max_ticks: int = 30,
     actor_id: str | None = None,
     token_expires_at: int | None = None,
-) -> AsyncIterator[str]:
+) -> AsyncGenerator[str, None]:
     """Bound each stream lifetime so a reconnect can recover missed events."""
     bind = sessions.kw.get("bind")
     pg_dsn: str | None = None

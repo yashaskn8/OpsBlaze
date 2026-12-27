@@ -1,0 +1,46 @@
+{
+  "catalogue_sha256": "b54a2a67a08c820e48f19f8a5179c2aaaa161f78d0cf1a557ffe04b385625edb",
+  "files": {
+    "Bank/telemetry/2021_03_09/log/log_service.csv": {
+      "blob_oid": "04cd2225f3c070ea335643c651c12de3df67c2d1",
+      "bytes": 375183054,
+      "sha256": "ddbce54377f1e3a8cc8aef3da48fbfcea9b09c845ca4f61116fc7980df379f23"
+    },
+    "Bank/telemetry/2021_03_09/metric/metric_container.csv": {
+      "blob_oid": "d731d65bec79aacf292047463a34aec686659529",
+      "bytes": 83866542,
+      "sha256": "7bc517bc31904212e02c28cfefa06d4c01096017913463bfdae72035c5ab98ca"
+    },
+    "Bank/telemetry/2021_03_09/trace/trace_span.csv": {
+      "blob_oid": "e74bf784cbf6767367b54b72877664533a3706c0",
+      "bytes": 2377970111,
+      "sha256": "a102bf1b4aaf7d1eb0c54d3f90a0dee516e6a74797b21f85740ceb5cee0cc050"
+    },
+    "Telecom/telemetry/2020_05_26/metric/metric_container.csv": {
+      "blob_oid": "7a70dc057fc97781f6d1c356a07add695cb3cdcc",
+      "bytes": 2017925,
+      "sha256": null
+    },
+    "Telecom/telemetry/2020_05_26/metric/metric_middleware.csv": {
+      "blob_oid": "51e66afe4038f6112f55c4b9d454f74b113afff4",
+      "bytes": 7186317,
+      "sha256": null
+    },
+    "Telecom/telemetry/2020_05_26/metric/metric_node.csv": {
+      "blob_oid": "20eb22f520930ae0f5bab24e349688ed73ea7873",
+      "bytes": 21262436,
+      "sha256": "8374318f95676f7948ac3abb4d6300a628f5feb43c33038a3a4a7e92e7bc40fd"
+    },
+    "Telecom/telemetry/2020_05_26/metric/metric_service.csv": {
+      "blob_oid": "e808626d32e483570c205cb0b2c9b2b90b29f4bb",
+      "bytes": 11806043,
+      "sha256": "f0430f25afd4261975dbe917a9a127151f084f4433bdcc0edb71f76273f0bfeb"
+    },
+    "Telecom/telemetry/2020_05_26/trace/trace_span.csv": {
+      "blob_oid": "bc34a811ff2ee21741aa92870584ffef4d0570ec",
+      "bytes": 1123661161,
+      "sha256": "a38ffacac124ce339a5625353b110b00cb460b336e64455a6d8a634f1b9c6c59"
+    }
+  },
+  "revision": "7a29a7c3600cc07b7760a6c5097d36ac8573f039"
+}

@@ -3,12 +3,37 @@
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from backend.security_ingest import AnySecurityEvent
+
+
+def unique_observations(
+    events: Iterable[AnySecurityEvent], *, tenant: str | None = None
+) -> Iterator[AnySecurityEvent]:
+    """Collapse identical deliveries, reject conflicting or mixed-tenant evidence.
+
+    Check the entire observation before discarding unrelated/missing facts: the
+    same reference cannot appear as both a failed and successful login.
+    """
+    seen = {}
+    for index, event in enumerate(events):
+        if index >= 50_000:
+            raise ValueError("identity correlation input exceeds 50,000 observations")
+        if tenant is None:
+            tenant = event.tenant
+        if event.tenant != tenant:
+            raise PermissionError("cross-tenant identity evidence rejected")
+        key = (event.source, event.event_id)
+        if key in seen:
+            if seen[key] != event:
+                raise ValueError("conflicting observations for one identity evidence reference")
+            continue
+        seen[key] = event
+        yield event
 
 
 def credential_pattern_times(
@@ -22,16 +47,8 @@ def credential_pattern_times(
     unrelated subjects, protective revocation, and failed changes do not qualify.
     """
     groups = defaultdict(list)
-    seen = {}
-    tenant = None
     max_window = timedelta(minutes=5)
-    for index, event in enumerate(events):
-        if index >= 50000:
-            raise ValueError("identity correlation input exceeds 50,000 observations")
-        if tenant is None:
-            tenant = event.tenant
-        if event.tenant != tenant:
-            raise PermissionError("cross-tenant identity evidence rejected")
+    for event in unique_observations(events):
         principal = getattr(event, "principal_hash", None)
         if not principal:
             continue
@@ -45,24 +62,8 @@ def credential_pattern_times(
             or (event.kind == "cloud" and event.action == "iam_change")
             or (event.kind == "kubernetes" and event.action == "rbac_change")
         )
-        key = (event.tenant, event.source, event.event_id)
         if not (failure or change):
             continue
-        fact = (
-            event.asset,
-            principal,
-            event.observed,
-            event.kind,
-            event.action,
-            event.outcome,
-        )
-        if key in seen:
-            if seen[key] != fact:
-                raise ValueError(
-                    "conflicting observations for one identity evidence reference"
-                )
-            continue
-        seen[key] = fact
         groups[event.tenant, event.asset, principal].append(
             (event.observed, int(change))
         )
