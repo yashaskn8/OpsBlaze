@@ -1,0 +1,435 @@
+{
+  "candidate_source": "4c808b5591334de9e21d116b76fde20054e44bcb",
+  "historical": {
+    "authority_effects": false,
+    "candidate_sha256": "bc6c35a28a0d97a84e3894a5fe8a8e2e18443b1d0de909d413a0caec2fd3e099",
+    "external_production_acceptance": false,
+    "incumbent_sha256": "818c4f129926ce76c95874273178d796b2c13d590aa1ef6fc37d726e11a6b799",
+    "kind": "historical",
+    "manifest_sha256": "c040c3bd79a7e9e38b91410acfc5eb3e81202de47d7384f92534ede764da45e1",
+    "oracle": "poetry-core 2.5.0 Version + independent event transition sweep against original public advisory endpoints; candidate uses a separately implemented standard version comparator. This is applicability to published ranges, not field incident truth.",
+    "scores": {
+      "all_snapshots": {
+        "candidate": {
+          "role01": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": 1.0,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 1.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 238,
+            "positive_truth": 31,
+            "selective_sensitivity": 1.0,
+            "selective_specificity": 1.0,
+            "tn": 207,
+            "tp": 31,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": 1.0,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 1.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 238,
+            "positive_truth": 31,
+            "selective_sensitivity": 1.0,
+            "selective_specificity": 1.0,
+            "tn": 207,
+            "tp": 31,
+            "unknown_truth": 0
+          }
+        },
+        "incumbent": {
+          "role01": {
+            "abstain_negative": 207,
+            "abstain_positive": 31,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 0.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 0,
+            "positive_truth": 31,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 207,
+            "abstain_positive": 31,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 0.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 0,
+            "positive_truth": 31,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          }
+        },
+        "role01_common_decision_count": 0,
+        "role01_common_paired_wins_losses": [
+          0,
+          0
+        ],
+        "role07_common_decision_count": 0,
+        "role07_common_paired_wins_losses": [
+          0,
+          0
+        ]
+      },
+      "unique_advisory_package_version": {
+        "candidate": {
+          "role01": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": 1.0,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 1.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 238,
+            "positive_truth": 31,
+            "selective_sensitivity": 1.0,
+            "selective_specificity": 1.0,
+            "tn": 207,
+            "tp": 31,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": 1.0,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 1.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 238,
+            "positive_truth": 31,
+            "selective_sensitivity": 1.0,
+            "selective_specificity": 1.0,
+            "tn": 207,
+            "tp": 31,
+            "unknown_truth": 0
+          }
+        },
+        "incumbent": {
+          "role01": {
+            "abstain_negative": 207,
+            "abstain_positive": 31,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 0.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 0,
+            "positive_truth": 31,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 207,
+            "abstain_positive": 31,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 0.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 0,
+            "positive_truth": 31,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          }
+        },
+        "role01_common_decision_count": 0,
+        "role01_common_paired_wins_losses": [
+          0,
+          0
+        ],
+        "role07_common_decision_count": 0,
+        "role07_common_paired_wins_losses": [
+          0,
+          0
+        ]
+      }
+    },
+    "source_ledger_sha256": "f0b6e1d8f6ed5f5d531165e1a3e7cefcda904276a07cc34ecb69ffe9bed93c8d"
+  },
+  "incumbent_source": "65b81e3f7af367855e64201b6735d490c800125b",
+  "locked": {
+    "authority_effects": false,
+    "candidate_sha256": "deab8f6dfb334bdd76c67090bc5f656b329d89f4747428efb92822c20bd535fd",
+    "external_production_acceptance": false,
+    "incumbent_sha256": "981123be7163c21b0ac715259ee20197446d32ccf094804e982e01290c4b53c3",
+    "kind": "locked",
+    "manifest_sha256": "1df80d0fdf1e715e64da1a7549f730706782dc55eb28193fcfaf0d34e2deac6b",
+    "oracle": "poetry-core 2.5.0 Version + independent event transition sweep against original public advisory endpoints; candidate uses a separately implemented standard version comparator. This is applicability to published ranges, not field incident truth.",
+    "scores": {
+      "all_snapshots": {
+        "candidate": {
+          "role01": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 2,
+            "negative_truth": 2,
+            "nonabstained_on_known": 2,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": 1.0,
+            "tn": 2,
+            "tp": 0,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 2,
+            "negative_truth": 2,
+            "nonabstained_on_known": 2,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": 1.0,
+            "tn": 2,
+            "tp": 0,
+            "unknown_truth": 0
+          }
+        },
+        "incumbent": {
+          "role01": {
+            "abstain_negative": 2,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 2,
+            "negative_truth": 2,
+            "nonabstained_on_known": 0,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 2,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 2,
+            "negative_truth": 2,
+            "nonabstained_on_known": 0,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          }
+        },
+        "role01_common_decision_count": 0,
+        "role01_common_paired_wins_losses": [
+          0,
+          0
+        ],
+        "role07_common_decision_count": 0,
+        "role07_common_paired_wins_losses": [
+          0,
+          0
+        ]
+      },
+      "unique_advisory_package_version": {
+        "candidate": {
+          "role01": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 1,
+            "negative_truth": 1,
+            "nonabstained_on_known": 1,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": 1.0,
+            "tn": 1,
+            "tp": 0,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 1,
+            "negative_truth": 1,
+            "nonabstained_on_known": 1,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": 1.0,
+            "tn": 1,
+            "tp": 0,
+            "unknown_truth": 0
+          }
+        },
+        "incumbent": {
+          "role01": {
+            "abstain_negative": 1,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 1,
+            "negative_truth": 1,
+            "nonabstained_on_known": 0,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 1,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 1,
+            "negative_truth": 1,
+            "nonabstained_on_known": 0,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          }
+        },
+        "role01_common_decision_count": 0,
+        "role01_common_paired_wins_losses": [
+          0,
+          0
+        ],
+        "role07_common_decision_count": 0,
+        "role07_common_paired_wins_losses": [
+          0,
+          0
+        ]
+      }
+    },
+    "source_ledger_sha256": "f0b6e1d8f6ed5f5d531165e1a3e7cefcda904276a07cc34ecb69ffe9bed93c8d"
+  },
+  "months": [
+    "2025-02",
+    "2025-05",
+    "2025-08"
+  ],
+  "publisher_revision": "73565a8da3077644e48f7d4cfb2d0ba4f3aa7212",
+  "separate_time_cohorts": "Fixed current locks are not deployments. Historical packages selected from all public PyPI names in the three months, by closest real publisher release upload within 180 days on each side of the advisory publication, before applicability adjudication. Do not pool the cohorts.",
+  "source_selection": {
+    "arm_inputs": {
+      "historical": {
+        "n": 238,
+        "sha256": "c040c3bd79a7e9e38b91410acfc5eb3e81202de47d7384f92534ede764da45e1"
+      },
+      "locked": {
+        "n": 2,
+        "sha256": "1df80d0fdf1e715e64da1a7549f730706782dc55eb28193fcfaf0d34e2deac6b"
+      }
+    },
+    "counts": {
+      "all_reviewed": 800,
+      "no_release_after": 10,
+      "no_release_prior": 4,
+      "public_release_metadata_unavailable": 8,
+      "pypi_advisory_packages": 140,
+      "withdrawn": 6
+    },
+    "locks": {
+      "requirements-runtime.lock": {
+        "entries": 55,
+        "sha256": "7dcaa67eba396fed2104d1b5295279fe0cc2d43a62d43869b6f14bd8eae142ab"
+      },
+      "requirements-titan-linux.lock": {
+        "entries": 56,
+        "sha256": "27ee927599cb7b9a0433ea09cfd138fd3d206ba5e82ca6a3d3be9c3092981e5b"
+      }
+    },
+    "metadata_note": "Severity 0 and false known-exploited are neutral study fields; no severity, exploitation, deployment, or field detection claims. Artifact hash identifies a real allowed published file, not a production installation.",
+    "public_timeline_sha256": "734278abc5e0a01e4a5be8af162075a4c14fb121e3afd48038c7b8eb35f7a83b"
+  }
+}

@@ -1,0 +1,972 @@
+{
+  "dev": {
+    "label_sha256": {
+      "machine-1-3": "755d57179625682172ae85f9483749cff576ff3282d0af294271a40ab6ea7b28",
+      "machine-2-3": "5768ce5280cb5ce4bee6d8bb3c7105819574d5e82f7d517d61495efa9d4f566e",
+      "machine-3-3": "4e2c657f613759f11f167c5540d047723d41d8a3c76467fa4daafcc8a7112035"
+    },
+    "limits": "Fixed public machine cohorts; intervals resample designated machines, not independent enterprises; conditional delay excludes events missed by either arm. No time-unit inference; all samples included, no point adjustment.",
+    "machines": {
+      "machine-1-3": {
+        "conditioned": {
+          "accuracy": 0.9482344007087711,
+          "all_alert_starts": 53,
+          "average_precision": 0.16674609594386086,
+          "carried_in": 0,
+          "duplicate_starts_within_episode": 11,
+          "episodes": 12,
+          "f1": 0.16926201760324983,
+          "false_starts_outside_truth": 36,
+          "fn": 692,
+          "fnr": 0.847001223990208,
+          "fp": 535,
+          "fpr": 0.023376736869702,
+          "mean_alert_dwell_samples": 12.452830188679245,
+          "median_alert_dwell_samples": 3.0,
+          "new_start_delays_samples": [
+            16,
+            69,
+            13,
+            26,
+            7,
+            53
+          ],
+          "overlap_delays_samples": [
+            16,
+            69,
+            13,
+            26,
+            7,
+            53
+          ],
+          "p95_alert_dwell_samples": 61.59999999999994,
+          "precision": 0.1893939393939394,
+          "recall": 0.15299877600979192,
+          "roc_auc": 0.7607002875515928,
+          "tn": 22351,
+          "total_alert_samples": 660,
+          "tp": 125
+        },
+        "marginal": {
+          "accuracy": 0.9389528751634815,
+          "all_alert_starts": 8,
+          "average_precision": 0.1421772039691543,
+          "carried_in": 0,
+          "duplicate_starts_within_episode": 3,
+          "episodes": 12,
+          "f1": 0.07064868336544637,
+          "false_starts_outside_truth": 1,
+          "fn": 762,
+          "fnr": 0.9326805385556916,
+          "fp": 685,
+          "fpr": 0.029930962160272655,
+          "mean_alert_dwell_samples": 92.5,
+          "median_alert_dwell_samples": 1.5,
+          "new_start_delays_samples": [
+            7,
+            80,
+            21,
+            52
+          ],
+          "overlap_delays_samples": [
+            7,
+            80,
+            21,
+            52
+          ],
+          "p95_alert_dwell_samples": 474.2499999999996,
+          "precision": 0.07432432432432433,
+          "recall": 0.06731946144430845,
+          "roc_auc": 0.7355208312051934,
+          "tn": 22201,
+          "total_alert_samples": 740,
+          "tp": 55
+        }
+      },
+      "machine-2-3": {
+        "conditioned": {
+          "accuracy": 0.7384440035459496,
+          "all_alert_starts": 274,
+          "average_precision": 0.6010394312980936,
+          "carried_in": 3,
+          "duplicate_starts_within_episode": 0,
+          "episodes": 10,
+          "f1": 0.07328746634759198,
+          "false_starts_outside_truth": 269,
+          "fn": 24,
+          "fnr": 0.08921933085501858,
+          "fp": 6172,
+          "fpr": 0.26353543979504696,
+          "mean_alert_dwell_samples": 23.419708029197082,
+          "median_alert_dwell_samples": 4.0,
+          "new_start_delays_samples": [
+            1,
+            4,
+            5,
+            0,
+            5
+          ],
+          "overlap_delays_samples": [
+            0,
+            1,
+            4,
+            5,
+            0,
+            0,
+            5,
+            0
+          ],
+          "p95_alert_dwell_samples": 83.99999999999932,
+          "precision": 0.03817983481377591,
+          "recall": 0.9107806691449815,
+          "roc_auc": 0.9349743967441166,
+          "tn": 17248,
+          "total_alert_samples": 6417,
+          "tp": 245
+        },
+        "marginal": {
+          "accuracy": 0.9120688927350247,
+          "all_alert_starts": 124,
+          "average_precision": 0.675994198649223,
+          "carried_in": 1,
+          "duplicate_starts_within_episode": 0,
+          "episodes": 10,
+          "f1": 0.17830374753451678,
+          "false_starts_outside_truth": 120,
+          "fn": 43,
+          "fnr": 0.15985130111524162,
+          "fp": 2040,
+          "fpr": 0.08710503842869342,
+          "mean_alert_dwell_samples": 18.274193548387096,
+          "median_alert_dwell_samples": 4.0,
+          "new_start_delays_samples": [
+            5,
+            6,
+            3,
+            2
+          ],
+          "overlap_delays_samples": [
+            5,
+            6,
+            0,
+            3,
+            2
+          ],
+          "p95_alert_dwell_samples": 88.39999999999998,
+          "precision": 0.0997352162400706,
+          "recall": 0.8401486988847584,
+          "roc_auc": 0.941181400575875,
+          "tn": 21380,
+          "total_alert_samples": 2266,
+          "tp": 226
+        }
+      },
+      "machine-3-3": {
+        "conditioned": {
+          "accuracy": 0.9708897607897734,
+          "all_alert_starts": 34,
+          "average_precision": 0.16490269497419915,
+          "carried_in": 0,
+          "duplicate_starts_within_episode": 8,
+          "episodes": 26,
+          "f1": 0.1686746987951807,
+          "false_starts_outside_truth": 24,
+          "fn": 562,
+          "fnr": 0.8892405063291139,
+          "fp": 128,
+          "fpr": 0.005548090676606996,
+          "mean_alert_dwell_samples": 5.823529411764706,
+          "median_alert_dwell_samples": 2.0,
+          "new_start_delays_samples": [
+            210,
+            15
+          ],
+          "overlap_delays_samples": [
+            210,
+            15
+          ],
+          "p95_alert_dwell_samples": 23.849999999999977,
+          "precision": 0.35353535353535354,
+          "recall": 0.11075949367088607,
+          "roc_auc": 0.8505644244047956,
+          "tn": 22943,
+          "total_alert_samples": 198,
+          "tp": 70
+        },
+        "marginal": {
+          "accuracy": 0.9596675526304688,
+          "all_alert_starts": 45,
+          "average_precision": 0.09611761072396766,
+          "carried_in": 0,
+          "duplicate_starts_within_episode": 5,
+          "episodes": 26,
+          "f1": 0.14028776978417265,
+          "false_starts_outside_truth": 38,
+          "fn": 554,
+          "fnr": 0.8765822784810127,
+          "fp": 402,
+          "fpr": 0.017424472281218847,
+          "mean_alert_dwell_samples": 10.666666666666666,
+          "median_alert_dwell_samples": 4.0,
+          "new_start_delays_samples": [
+            56,
+            15
+          ],
+          "overlap_delays_samples": [
+            56,
+            15
+          ],
+          "p95_alert_dwell_samples": 37.39999999999999,
+          "precision": 0.1625,
+          "recall": 0.12341772151898735,
+          "roc_auc": 0.7020562967701793,
+          "tn": 22669,
+          "total_alert_samples": 480,
+          "tp": 78
+        }
+      }
+    },
+    "methods": [
+      "marginal",
+      "conditioned"
+    ],
+    "new_start_paired_episode_coverage": {
+      "both": 8,
+      "conditioned_only": 5,
+      "marginal_only": 2,
+      "neither": 33
+    },
+    "paired_common_event_median_delay_change_samples": -0.5,
+    "paired_machine_cluster": {
+      "f1": {
+        "paired_delta_ci95": [
+          -0.09694791688944397,
+          0.08661877634749088
+        ],
+        "total_replicates": 27,
+        "valid_replicates": 27
+      },
+      "false_starts_per_1000_observations": {
+        "paired_delta_ci95": [
+          -0.14273861255255998,
+          5.246561250009319
+        ],
+        "total_replicates": 27,
+        "valid_replicates": 27
+      },
+      "fpr": {
+        "paired_delta_ci95": [
+          -0.010729428699818935,
+          0.1373910041876003
+        ],
+        "total_replicates": 27,
+        "valid_replicates": 27
+      },
+      "macro_machine_ap": {
+        "paired_delta_ci95": [
+          -0.053391307830531656,
+          0.059204909257201066
+        ],
+        "total_replicates": 27,
+        "valid_replicates": 27
+      },
+      "macro_machine_roc_auc": {
+        "paired_delta_ci95": [
+          0.0005933958735092116,
+          0.12178691552216926
+        ],
+        "total_replicates": 27,
+        "valid_replicates": 27
+      },
+      "precision": {
+        "paired_delta_ci95": [
+          -0.06277506115464077,
+          0.14930143345216862
+        ],
+        "total_replicates": 27,
+        "valid_replicates": 27
+      },
+      "recall": {
+        "paired_delta_ci95": [
+          -0.003158364091258147,
+          0.08429674590979518
+        ],
+        "total_replicates": 27,
+        "valid_replicates": 27
+      }
+    },
+    "prediction_sha256": {
+      "machine-1-3": "4c323638aea66f037273efed81197957dab124d37d1eede5b23b246b4eeef01a",
+      "machine-2-3": "1e5d7ae121cf18bb1c803df0e839093713680973975cca3b120fead50eac0eb6",
+      "machine-3-3": "918dab01cf3b17d70836dee60984d4f9123344e63f2c505f8a326c7ec7d58ce0"
+    },
+    "promotion_eligible": false,
+    "publisher_revision": "7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4",
+    "real_world_effect_authorized": false,
+    "split": "dev",
+    "summary": {
+      "conditioned": {
+        "all_alert_starts": 361,
+        "carried_in": 3,
+        "duplicate_starts_within_episode": 19,
+        "episodes": 48,
+        "f1": 0.09785388635605471,
+        "false_starts_outside_truth": 329,
+        "fn": 1278,
+        "fp": 6835,
+        "fpr": 0.09851968231546478,
+        "macro_machine_ap": 0.3108960740720512,
+        "macro_machine_roc_auc": 0.848746369566835,
+        "mean_alert_dwell_samples": 20.15235457063712,
+        "median_alert_dwell_samples": 4.0,
+        "median_new_start_delay_samples": 13.0,
+        "new_start_episodes": 13,
+        "overlap_episodes": 16,
+        "p95_alert_dwell_samples": 67.0,
+        "precision": 0.06048109965635739,
+        "recall": 0.2561117578579744,
+        "tn": 62542,
+        "total_alert_samples": 7275,
+        "tp": 440
+      },
+      "marginal": {
+        "all_alert_starts": 177,
+        "carried_in": 1,
+        "duplicate_starts_within_episode": 8,
+        "episodes": 48,
+        "f1": 0.1379707916986933,
+        "false_starts_outside_truth": 159,
+        "fn": 1359,
+        "fp": 3127,
+        "fpr": 0.04507257448433919,
+        "macro_machine_ap": 0.3047630044474483,
+        "macro_machine_roc_auc": 0.7929195095170826,
+        "mean_alert_dwell_samples": 19.694915254237287,
+        "median_alert_dwell_samples": 4.0,
+        "median_new_start_delay_samples": 11.0,
+        "new_start_episodes": 10,
+        "overlap_episodes": 11,
+        "p95_alert_dwell_samples": 85.79999999999995,
+        "precision": 0.1029833620195066,
+        "recall": 0.2089639115250291,
+        "tn": 66250,
+        "total_alert_samples": 3486,
+        "tp": 359
+      }
+    }
+  },
+  "held": {
+    "label_sha256": {
+      "machine-1-4": "a470a3f7b66ec3d080fc5ee3d9565e0f3bfcfa16a1650259f771736327fa9a8b",
+      "machine-1-5": "e7e2e611e12b5e9e2558ed955ad271f1f408fbdd7fbbfdfc72eb745ade567815",
+      "machine-2-4": "c26a6dabfd2ab4aec34c40919100e13e52e17ad0e6b702dd038f582b2c633b01",
+      "machine-2-5": "9966e4092bece4e0ef60ef54d85396c49c22da64334aad82a9fc2f3842d2ef15",
+      "machine-3-4": "5c1f09b85c53d1936eff1e044c5f7413b07f10fd641934b4aba9b2669485b7be",
+      "machine-3-5": "8a17a0dff8cc0062124997d665a2055cc1c08daffffb9a63ccfd21f7d10bea8f"
+    },
+    "limits": "Fixed public machine cohorts; intervals resample designated machines, not independent enterprises; conditional delay excludes events missed by either arm. No time-unit inference; all samples included, no point adjustment.",
+    "machines": {
+      "machine-1-4": {
+        "conditioned": {
+          "accuracy": 0.9260977770278821,
+          "all_alert_starts": 54,
+          "average_precision": 0.1994569625078707,
+          "carried_in": 1,
+          "duplicate_starts_within_episode": 2,
+          "episodes": 12,
+          "f1": 0.2620050547598989,
+          "false_starts_outside_truth": 44,
+          "fn": 409,
+          "fnr": 0.5680555555555555,
+          "fp": 1343,
+          "fpr": 0.058424326793404965,
+          "mean_alert_dwell_samples": 30.62962962962963,
+          "median_alert_dwell_samples": 6.0,
+          "new_start_delays_samples": [
+            20,
+            14,
+            8,
+            4,
+            127,
+            38,
+            6,
+            7
+          ],
+          "overlap_delays_samples": [
+            20,
+            14,
+            8,
+            4,
+            127,
+            38,
+            6,
+            7,
+            0
+          ],
+          "p95_alert_dwell_samples": 123.14999999999995,
+          "precision": 0.18802902055622733,
+          "recall": 0.43194444444444446,
+          "roc_auc": 0.8749662248710622,
+          "tn": 21644,
+          "total_alert_samples": 1654,
+          "tp": 311
+        },
+        "marginal": {
+          "accuracy": 0.9414940734804066,
+          "all_alert_starts": 30,
+          "average_precision": 0.2059376994685579,
+          "carried_in": 2,
+          "duplicate_starts_within_episode": 10,
+          "episodes": 12,
+          "f1": 0.14751075599262448,
+          "false_starts_outside_truth": 10,
+          "fn": 600,
+          "fnr": 0.8333333333333334,
+          "fp": 787,
+          "fpr": 0.03423674250663419,
+          "mean_alert_dwell_samples": 30.233333333333334,
+          "median_alert_dwell_samples": 2.0,
+          "new_start_delays_samples": [
+            14,
+            17,
+            71,
+            13,
+            10,
+            12,
+            127,
+            38,
+            12,
+            7
+          ],
+          "overlap_delays_samples": [
+            14,
+            17,
+            71,
+            13,
+            0,
+            12,
+            127,
+            38,
+            12,
+            7,
+            0
+          ],
+          "p95_alert_dwell_samples": 37.39999999999992,
+          "precision": 0.13230429988974643,
+          "recall": 0.16666666666666666,
+          "roc_auc": 0.8806226828690613,
+          "tn": 22200,
+          "total_alert_samples": 907,
+          "tp": 120
+        }
+      },
+      "machine-1-5": {
+        "conditioned": {
+          "accuracy": 0.9211170167889986,
+          "all_alert_starts": 333,
+          "average_precision": 0.40518517670150583,
+          "carried_in": 4,
+          "duplicate_starts_within_episode": 0,
+          "episodes": 7,
+          "f1": 0.0842311459353575,
+          "false_starts_outside_truth": 330,
+          "fn": 14,
+          "fnr": 0.14,
+          "fp": 1856,
+          "fpr": 0.07862407862407862,
+          "mean_alert_dwell_samples": 5.831831831831832,
+          "median_alert_dwell_samples": 2.0,
+          "new_start_delays_samples": [
+            4,
+            1,
+            4
+          ],
+          "overlap_delays_samples": [
+            4,
+            0,
+            0,
+            1,
+            0,
+            4,
+            0
+          ],
+          "p95_alert_dwell_samples": 22.59999999999991,
+          "precision": 0.044284243048403706,
+          "recall": 0.86,
+          "roc_auc": 0.9491205625688384,
+          "tn": 21750,
+          "total_alert_samples": 1942,
+          "tp": 86
+        },
+        "marginal": {
+          "accuracy": 0.9678140555133722,
+          "all_alert_starts": 107,
+          "average_precision": 0.26052531870562873,
+          "carried_in": 1,
+          "duplicate_starts_within_episode": 1,
+          "episodes": 7,
+          "f1": 0.10968494749124855,
+          "false_starts_outside_truth": 101,
+          "fn": 53,
+          "fnr": 0.53,
+          "fp": 710,
+          "fpr": 0.030077099042616285,
+          "mean_alert_dwell_samples": 7.074766355140187,
+          "median_alert_dwell_samples": 3.0,
+          "new_start_delays_samples": [
+            6,
+            9,
+            1,
+            6,
+            3
+          ],
+          "overlap_delays_samples": [
+            6,
+            9,
+            0,
+            1,
+            6,
+            3
+          ],
+          "p95_alert_dwell_samples": 24.89999999999992,
+          "precision": 0.062087186261558784,
+          "recall": 0.47,
+          "roc_auc": 0.9028374142167246,
+          "tn": 22896,
+          "total_alert_samples": 757,
+          "tp": 47
+        }
+      },
+      "machine-2-4": {
+        "conditioned": {
+          "accuracy": 0.9238465110388788,
+          "all_alert_starts": 32,
+          "average_precision": 0.3148711665259069,
+          "carried_in": 0,
+          "duplicate_starts_within_episode": 2,
+          "episodes": 20,
+          "f1": 0.296411856474259,
+          "false_starts_outside_truth": 27,
+          "fn": 1314,
+          "fnr": 0.7756788665879575,
+          "fp": 490,
+          "fpr": 0.02227779040691066,
+          "mean_alert_dwell_samples": 27.1875,
+          "median_alert_dwell_samples": 3.5,
+          "new_start_delays_samples": [
+            19,
+            7,
+            7
+          ],
+          "overlap_delays_samples": [
+            19,
+            7,
+            7
+          ],
+          "p95_alert_dwell_samples": 72.49999999999997,
+          "precision": 0.4367816091954023,
+          "recall": 0.2243211334120425,
+          "roc_auc": 0.7880161666022089,
+          "tn": 21505,
+          "total_alert_samples": 870,
+          "tp": 380
+        },
+        "marginal": {
+          "accuracy": 0.9212714762125881,
+          "all_alert_starts": 89,
+          "average_precision": 0.444228874063201,
+          "carried_in": 0,
+          "duplicate_starts_within_episode": 21,
+          "episodes": 20,
+          "f1": 0.33273703041144903,
+          "false_starts_outside_truth": 59,
+          "fn": 1229,
+          "fnr": 0.7255017709563164,
+          "fp": 636,
+          "fpr": 0.02891566265060241,
+          "mean_alert_dwell_samples": 12.370786516853933,
+          "median_alert_dwell_samples": 2.0,
+          "new_start_delays_samples": [
+            1,
+            21,
+            6,
+            3,
+            1,
+            17,
+            3,
+            3,
+            2
+          ],
+          "overlap_delays_samples": [
+            1,
+            21,
+            6,
+            3,
+            1,
+            17,
+            3,
+            3,
+            2
+          ],
+          "p95_alert_dwell_samples": 52.799999999999926,
+          "precision": 0.4223433242506812,
+          "recall": 0.2744982290436836,
+          "roc_auc": 0.8784324976724077,
+          "tn": 21359,
+          "total_alert_samples": 1101,
+          "tp": 465
+        }
+      },
+      "machine-2-5": {
+        "conditioned": {
+          "accuracy": 0.9463464055046646,
+          "all_alert_starts": 15,
+          "average_precision": 0.2729576250082505,
+          "carried_in": 1,
+          "duplicate_starts_within_episode": 0,
+          "episodes": 21,
+          "f1": 0.19709412507896398,
+          "false_starts_outside_truth": 14,
+          "fn": 824,
+          "fnr": 0.8408163265306122,
+          "fp": 447,
+          "fpr": 0.019683825795939934,
+          "mean_alert_dwell_samples": 40.2,
+          "median_alert_dwell_samples": 17.0,
+          "new_start_delays_samples": [
+            9
+          ],
+          "overlap_delays_samples": [
+            9,
+            0
+          ],
+          "p95_alert_dwell_samples": 129.8999999999997,
+          "precision": 0.25870646766169153,
+          "recall": 0.15918367346938775,
+          "roc_auc": 0.9285088803234535,
+          "tn": 22262,
+          "total_alert_samples": 603,
+          "tp": 156
+        },
+        "marginal": {
+          "accuracy": 0.9476550297606484,
+          "all_alert_starts": 15,
+          "average_precision": 0.19388350534199103,
+          "carried_in": 1,
+          "duplicate_starts_within_episode": 0,
+          "episodes": 21,
+          "f1": 0.19896640826873385,
+          "false_starts_outside_truth": 14,
+          "fn": 826,
+          "fnr": 0.8428571428571429,
+          "fp": 414,
+          "fpr": 0.018230657448588667,
+          "mean_alert_dwell_samples": 37.86666666666667,
+          "median_alert_dwell_samples": 14.0,
+          "new_start_delays_samples": [
+            8
+          ],
+          "overlap_delays_samples": [
+            8,
+            0
+          ],
+          "p95_alert_dwell_samples": 127.19999999999969,
+          "precision": 0.2711267605633803,
+          "recall": 0.15714285714285714,
+          "roc_auc": 0.8900909555772636,
+          "tn": 22295,
+          "total_alert_samples": 568,
+          "tp": 154
+        }
+      },
+      "machine-3-4": {
+        "conditioned": {
+          "accuracy": 0.15510617638367036,
+          "all_alert_starts": 16,
+          "average_precision": 0.29535816115605623,
+          "carried_in": 7,
+          "duplicate_starts_within_episode": 0,
+          "episodes": 8,
+          "f1": 0.08812138333257392,
+          "false_starts_outside_truth": 15,
+          "fn": 10,
+          "fnr": 0.01023541453428864,
+          "fp": 20003,
+          "fpr": 0.8808014090708939,
+          "mean_alert_dwell_samples": 1310.625,
+          "median_alert_dwell_samples": 1.0,
+          "new_start_delays_samples": [
+            10
+          ],
+          "overlap_delays_samples": [
+            10,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p95_alert_dwell_samples": 5242.5,
+          "precision": 0.04611349546971864,
+          "recall": 0.9897645854657113,
+          "roc_auc": 0.8688986721003154,
+          "tn": 2707,
+          "total_alert_samples": 20970,
+          "tp": 967
+        },
+        "marginal": {
+          "accuracy": 0.8879132013340651,
+          "all_alert_starts": 300,
+          "average_precision": 0.32811101244895735,
+          "carried_in": 1,
+          "duplicate_starts_within_episode": 30,
+          "episodes": 8,
+          "f1": 0.2696011004126547,
+          "false_starts_outside_truth": 263,
+          "fn": 487,
+          "fnr": 0.4984646878198567,
+          "fp": 2168,
+          "fpr": 0.09546455306032585,
+          "mean_alert_dwell_samples": 8.86,
+          "median_alert_dwell_samples": 3.0,
+          "new_start_delays_samples": [
+            9,
+            1,
+            1,
+            1,
+            0,
+            11,
+            10
+          ],
+          "overlap_delays_samples": [
+            9,
+            1,
+            1,
+            1,
+            0,
+            0,
+            11,
+            10
+          ],
+          "p95_alert_dwell_samples": 32.05000000000001,
+          "precision": 0.18434913468773514,
+          "recall": 0.5015353121801432,
+          "roc_auc": 0.8898682917133706,
+          "tn": 20542,
+          "total_alert_samples": 2658,
+          "tp": 490
+        }
+      },
+      "machine-3-5": {
+        "conditioned": {
+          "accuracy": 0.6150436874762568,
+          "all_alert_starts": 150,
+          "average_precision": 0.02857087950655002,
+          "carried_in": 5,
+          "duplicate_starts_within_episode": 0,
+          "episodes": 11,
+          "f1": 0.06519065190651907,
+          "false_starts_outside_truth": 148,
+          "fn": 108,
+          "fnr": 0.2535211267605634,
+          "fp": 9012,
+          "fpr": 0.3873629916183108,
+          "mean_alert_dwell_samples": 62.2,
+          "median_alert_dwell_samples": 8.0,
+          "new_start_delays_samples": [
+            32,
+            64
+          ],
+          "overlap_delays_samples": [
+            32,
+            0,
+            64,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p95_alert_dwell_samples": 119.64999999999995,
+          "precision": 0.03408360128617363,
+          "recall": 0.7464788732394366,
+          "roc_auc": 0.6806169778899775,
+          "tn": 14253,
+          "total_alert_samples": 9330,
+          "tp": 318
+        },
+        "marginal": {
+          "accuracy": 0.5638428095057195,
+          "all_alert_starts": 141,
+          "average_precision": 0.026887755231336737,
+          "carried_in": 5,
+          "duplicate_starts_within_episode": 1,
+          "episodes": 11,
+          "f1": 0.0596960596960597,
+          "false_starts_outside_truth": 138,
+          "fn": 98,
+          "fnr": 0.2300469483568075,
+          "fp": 10235,
+          "fpr": 0.4399312271652697,
+          "mean_alert_dwell_samples": 74.91489361702128,
+          "median_alert_dwell_samples": 8.0,
+          "new_start_delays_samples": [
+            25,
+            58
+          ],
+          "overlap_delays_samples": [
+            25,
+            0,
+            58,
+            0,
+            0,
+            0,
+            0
+          ],
+          "p95_alert_dwell_samples": 69.0,
+          "precision": 0.03105178453090978,
+          "recall": 0.7699530516431925,
+          "roc_auc": 0.6540850518974582,
+          "tn": 13030,
+          "total_alert_samples": 10563,
+          "tp": 328
+        }
+      }
+    },
+    "methods": [
+      "marginal",
+      "conditioned"
+    ],
+    "new_start_paired_episode_coverage": {
+      "both": 16,
+      "conditioned_only": 2,
+      "marginal_only": 18,
+      "neither": 43
+    },
+    "paired_common_event_median_delay_change_samples": 0.5,
+    "paired_machine_cluster": {
+      "f1": {
+        "paired_delta_ci95": [
+          -0.16281564368695908,
+          0.03430400180716185
+        ],
+        "total_replicates": 46656,
+        "valid_replicates": 46656
+      },
+      "false_starts_per_1000_observations": {
+        "paired_delta_ci95": [
+          -5.093856415163369,
+          4.767865430865952
+        ],
+        "total_replicates": 46656,
+        "valid_replicates": 46656
+      },
+      "fpr": {
+        "paired_delta_ci95": [
+          -0.018226721934170048,
+          0.39945034463099266
+        ],
+        "total_replicates": 46656,
+        "valid_replicates": 46656
+      },
+      "macro_machine_ap": {
+        "paired_delta_ci95": [
+          -0.0580387651998685,
+          0.07897001756671707
+        ],
+        "total_replicates": 46656,
+        "valid_replicates": 46656
+      },
+      "macro_machine_roc_auc": {
+        "paired_delta_ci95": [
+          -0.04193198707825596,
+          0.031712935698521405
+        ],
+        "total_replicates": 46656,
+        "valid_replicates": 46656
+      },
+      "precision": {
+        "paired_delta_ci95": [
+          -0.17697463045985612,
+          0.020077497638127897
+        ],
+        "total_replicates": 46656,
+        "valid_replicates": 46656
+      },
+      "recall": {
+        "paired_delta_ci95": [
+          -0.025762511104530678,
+          0.36757575757575756
+        ],
+        "total_replicates": 46656,
+        "valid_replicates": 46656
+      }
+    },
+    "prediction_sha256": {
+      "machine-1-4": "174e409b414358fd4491531ecf81ba49021a25de3d8787d3d089e0a3ffacca11",
+      "machine-1-5": "e730f5b2b9993a9b82d007ed0a8eb2457af23ddb8bd2287da1bbaafc25cd57c7",
+      "machine-2-4": "926037f212c58132157ec4ffb800e95581121849a762b232f8f89de490a6e196",
+      "machine-2-5": "036f2bea407c219f1f4e0c30817a07ede16204cf22b64182c782af5465af7feb",
+      "machine-3-4": "0995f245590953326da34ecdec95404d63dff86eb732ead7d932db3eab7b082b",
+      "machine-3-5": "92c862b18884c068299c835576df771eccac84ea4a89dcee12449009cb96267f"
+    },
+    "promotion_eligible": false,
+    "publisher_revision": "7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4",
+    "real_world_effect_authorized": false,
+    "split": "held",
+    "summary": {
+      "conditioned": {
+        "all_alert_starts": 600,
+        "carried_in": 18,
+        "duplicate_starts_within_episode": 4,
+        "episodes": 79,
+        "f1": 0.11016738687726618,
+        "false_starts_outside_truth": 578,
+        "fn": 2679,
+        "fp": 33151,
+        "fpr": 0.2414986304563203,
+        "macro_machine_ap": 0.25273332856769004,
+        "macro_machine_roc_auc": 0.8483545807259759,
+        "mean_alert_dwell_samples": 58.94833333333333,
+        "median_alert_dwell_samples": 3.0,
+        "median_new_start_delay_samples": 8.5,
+        "new_start_episodes": 18,
+        "overlap_episodes": 36,
+        "p95_alert_dwell_samples": 57.0,
+        "precision": 0.06271028301620063,
+        "recall": 0.4529303655299163,
+        "tn": 104121,
+        "total_alert_samples": 35369,
+        "tp": 2218
+      },
+      "marginal": {
+        "all_alert_starts": 682,
+        "carried_in": 10,
+        "duplicate_starts_within_episode": 63,
+        "episodes": 79,
+        "f1": 0.14955013752272622,
+        "false_starts_outside_truth": 585,
+        "fn": 3293,
+        "fp": 14950,
+        "fpr": 0.10890786176350603,
+        "macro_machine_ap": 0.24326236087661213,
+        "macro_machine_roc_auc": 0.8493228156577143,
+        "mean_alert_dwell_samples": 24.272727272727273,
+        "median_alert_dwell_samples": 3.5,
+        "median_new_start_delay_samples": 8.5,
+        "new_start_episodes": 34,
+        "overlap_episodes": 43,
+        "p95_alert_dwell_samples": 46.899999999999864,
+        "precision": 0.0968950102694213,
+        "recall": 0.32754747804778434,
+        "tn": 122322,
+        "total_alert_samples": 16554,
+        "tp": 1604
+      }
+    }
+  },
+  "manifest_sha256": "b9f586b5e0b1a17c3d6d5baac16f2f3f7b86c6f3210dba42750bc02849a6b267",
+  "published_source_revision": "7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4",
+  "scope": "Every preregistered development and held observation. Results are independent public machine transfer, not field performance or deployment. No model/threshold selected on label outcomes."
+}
