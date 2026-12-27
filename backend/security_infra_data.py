@@ -33,12 +33,14 @@ from backend.security_ingest import AnySecurityEvent
 from backend.security_rca import graph_pin
 from backend.supply_chain_intel import (
     CloudConfigObservation,
+    MAX_ADVISORY_PAIRS,
     RepoLensExposureSource,
     PreparedDigestManifest,
     ServiceAccountRecord,
     SoftwareComponent,
     TrustedAdvisoryRecord,
     advisory_applicability,
+    advisory_pair_count,
     artifact_digest_pin,
     correlate_exposures,
     detect_rapid_supply_chain_churn,
@@ -223,7 +225,9 @@ def assess_threat_intelligence(
     matched_threats: list[dict[str, Any]] = []
     unresolved_applicability: list[dict[str, Any]] = []
     hypotheses: list[dict[str, Any]] = []
-    for adv in validated_advisories:
+    pair_count = advisory_pair_count(comps, validated_advisories)
+    join_omitted = pair_count > MAX_ADVISORY_PAIRS
+    for adv in (() if join_omitted else validated_advisories):
         adv_ref = _advisory_ref(adv)
         for comp in comp_by_pkg.get(package_identity(adv.ecosystem, adv.package), ()):
             state = advisory_applicability(comp, adv)
@@ -311,6 +315,11 @@ def assess_threat_intelligence(
         if not admitted_advisory_refs and validated_advisories:
             conf = min(conf, 0.45)
 
+    if join_omitted:
+        missing_info.append("advisory_inventory_join_budget_exceeded")
+        conf_lims.append("advisory_applicability_unavailable_due_to_join_budget")
+        if not churn_alerts and not digest_mismatches:
+            status, conf = "abstained", 0.0
     if unresolved_applicability:
         conf_lims.append("unresolved_advisory_version_applicability")
         if not hypotheses and not churn_alerts and not digest_mismatches:
@@ -318,6 +327,9 @@ def assess_threat_intelligence(
     duration_ms = (time.perf_counter() - started) * 1000.0
     payload = {
         "unresolved_applicability": unresolved_applicability,
+        "advisory_join": {"candidate_pairs": pair_count, "limit": MAX_ADVISORY_PAIRS,
+                          "status": "abstained_budget" if join_omitted else "assessed" if comps and admitted_advisory_refs else "missing_authoritative_counterpart"},
+        "advisory_applicability_complete": bool(comps and admitted_advisory_refs) and not join_omitted and not unresolved_applicability,
         "validated_advisories_count": len(validated_advisories),
         "rejected_advisories": rejected_advisories,
         "quarantined_advisories": quarantined_advisories,
@@ -339,7 +351,11 @@ def assess_threat_intelligence(
         confidence_limitations=tuple(conf_lims),
         missing_information=tuple(missing_info),
         recommended_next_step=(
-            "Cross-reference active KEV/supply-chain matches with Exposure Management and endpoint telemetry."
+            "Narrow the approved inventory/advisory scope before assessing package applicability."
+            if join_omitted
+            else "Resolve package version applicability before drawing a vulnerability conclusion."
+            if unresolved_applicability and not hypotheses
+            else "Cross-reference active KEV/supply-chain matches with Exposure Management and endpoint telemetry."
             if (matched_threats or churn_alerts or digest_mismatches)
             else "Acquire the missing advisory or SBOM counterpart before drawing a vulnerability conclusion."
             if status == "abstained" and missing_info
@@ -793,6 +809,8 @@ def analyze_exposure_posture(
     conf_lims: list[str] = []
     if exposure["unresolved_applicability"]:
         conf_lims.append("unresolved_advisory_version_applicability")
+    if exposure["advisory_join"]["status"] == "abstained_budget":
+        conf_lims.append("advisory_applicability_unavailable_due_to_join_budget")
     if repolens_bundle is not None:
         ok, reason = verify_repolens_bundle(repolens_bundle, expected_tenant=tenant)
         if not ok:
@@ -838,7 +856,7 @@ def analyze_exposure_posture(
     refs = tuple(sorted({ev for f in exposure["findings"] for ev in f.get("citations", [])}))
     has_inputs = bool(components or advisories or service_accounts or cloud_configs or repolens_bundle)
     status: Literal["completed", "abstained"] = "completed" if has_inputs else "abstained"
-    if exposure["unresolved_applicability"] and not exposure["findings"]:
+    if (exposure["unresolved_applicability"] or exposure["advisory_join"]["status"] == "abstained_budget") and not exposure["findings"]:
         status = "abstained"
     if not has_inputs:
         conf_lims.append("no_inventory_or_exposure_inputs_supplied")

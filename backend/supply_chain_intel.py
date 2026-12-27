@@ -18,11 +18,15 @@ from typing import Any, Literal, TypeVar
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend.agent_evidence_admission import utc_instant
-from backend.package_applicability import Applicability, package_identity, parse_pypi_version, pypi_interval_match
+from backend.package_applicability import (
+    Applicability, package_identity, parse_pypi_version, pypi_interval_match, valid_pypi_name,
+)
 from backend.vulnerability_intelligence import OsvAffectedRange
 
 _ID_RE = r"^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,127}$"
 _SHA256_RE = r"^[0-9a-f]{64}$"
+# Match cardinality is not bounded by record cardinality: avoid quadratic join output.
+MAX_ADVISORY_PAIRS = 4096
 _CVE_OR_OSV_RE = re.compile(r"^(CVE-\d{4}-\d{4,7}|GHSA-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}|OSV-[A-Za-z0-9_-]{4,64})$")
 
 
@@ -38,6 +42,12 @@ class SoftwareComponent(BaseModel):
     artifact_sha256: str = Field(pattern=_SHA256_RE)
     signed_provenance: bool = False
     deployed_at: datetime
+
+    @model_validator(mode="after")
+    def _check_package_identity(self) -> SoftwareComponent:
+        if self.ecosystem == "pypi" and not valid_pypi_name(self.package):
+            raise ValueError("invalid PyPI distribution name")
+        return self
 
 
 class TrustedAdvisoryRecord(BaseModel):
@@ -59,6 +69,11 @@ class TrustedAdvisoryRecord(BaseModel):
 
     @model_validator(mode="after")
     def _check_applicability_contract(self) -> TrustedAdvisoryRecord:
+        if self.ecosystem == "pypi":
+            if not valid_pypi_name(self.package):
+                raise ValueError("invalid PyPI distribution name")
+            if any(parse_pypi_version(version) is None for version in self.affected_versions):
+                raise ValueError("invalid explicit PyPI affected version")
         if not self.affected_versions and not self.pypi_ranges:
             raise ValueError("advisory requires explicit versions or bounded PyPI ranges")
         if any(not 0 < len(version) <= 64 for version in self.affected_versions):
@@ -68,22 +83,29 @@ class TrustedAdvisoryRecord(BaseModel):
         for rng in self.pypi_ranges:
             if pypi_interval_match("1", rng.introduced, rng.fixed, rng.last_affected) == "unknown":
                 raise ValueError("invalid or unsupported PyPI advisory range")
-        if utc_instant(self.published_at) is None:
-            raise ValueError("advisory publication timestamp must be timezone-aware")
         return self
 
 
 def advisory_applicability(component: SoftwareComponent, advisory: TrustedAdvisoryRecord) -> Applicability:
+    if component.ecosystem != advisory.ecosystem:
+        return "not_affected"
+    if component.ecosystem == "pypi" and not (
+            valid_pypi_name(component.package) and valid_pypi_name(advisory.package)):
+        return "unknown"
     if package_identity(component.ecosystem, component.package) != package_identity(advisory.ecosystem, advisory.package):
         return "not_affected"
-    if component.version in advisory.affected_versions:
-        return "affected"
+    # Unzoned input may cross the typed admission boundary to be counted and
+    # quarantined, but it cannot support direct applicability either.
+    if utc_instant(advisory.published_at) is None:
+        return "unknown"
     if component.ecosystem != "pypi":
-        return "not_affected"
+        return "affected" if component.version in advisory.affected_versions else "not_affected"
     version = parse_pypi_version(component.version)
-    if version is not None and any(version == parse_pypi_version(v) for v in advisory.affected_versions):
+    if version is None:
+        return "unknown"
+    if any(version == parse_pypi_version(v) for v in advisory.affected_versions):
         return "affected"
-    if version is None or version.local is not None:
+    if version.local is not None:
         return "unknown"
     results = {pypi_interval_match(component.version, r.introduced, r.fixed, r.last_affected)
                for r in advisory.pypi_ranges}
@@ -92,6 +114,11 @@ def advisory_applicability(component: SoftwareComponent, advisory: TrustedAdviso
     if "unknown" in results or any(parse_pypi_version(v) is None for v in advisory.affected_versions):
         return "unknown"
     return "not_affected"
+
+
+def advisory_pair_count(components: list[SoftwareComponent], advisories: list[TrustedAdvisoryRecord]) -> int:
+    available = Counter(package_identity(c.ecosystem, c.package) for c in components)
+    return sum(available[package_identity(a.ecosystem, a.package)] for a in advisories)
 
 
 class ServiceAccountRecord(BaseModel):
@@ -175,6 +202,8 @@ class PreparedDigestManifest:
         for key, value in (expected or {}).items():
             if (not isinstance(key, tuple) or len(key) != 3 or not all(isinstance(part, str) for part in key)):
                 raise ValueError("invalid artifact digest key")
+            if key[0] == "pypi" and (not valid_pypi_name(key[1]) or parse_pypi_version(key[2]) is None):
+                continue
             canonical = (*package_identity(key[0], key[1]), key[2])
             valid = value if isinstance(value, str) and re.fullmatch(_SHA256_RE, value) else None
             if canonical in self._pins and self._pins[canonical] != valid:
@@ -183,6 +212,9 @@ class PreparedDigestManifest:
                 self._pins[canonical] = valid
 
     def pin(self, component: SoftwareComponent) -> ArtifactDigestPin | None:
+        if component.ecosystem == "pypi" and (not valid_pypi_name(component.package)
+                                             or parse_pypi_version(component.version) is None):
+            return None
         key = (*package_identity(component.ecosystem, component.package), component.version)
         value = self._pins.get(key)
         return ArtifactDigestPin(*key, value) if value is not None else None
@@ -392,6 +424,8 @@ def correlate_exposures(
     sa_list = unique_exposure_records(sa_list)
     cc_list = unique_exposure_records(cc_list)
     remediated = remediated_keys or set()
+    pair_count = advisory_pair_count(components, advisories)
+    join_omitted = pair_count > MAX_ADVISORY_PAIRS
     adv_index: dict[tuple[str, str], list[TrustedAdvisoryRecord]] = {}
     for adv in advisories:
         adv_index.setdefault(package_identity(adv.ecosystem, adv.package), []).append(adv)
@@ -415,7 +449,7 @@ def correlate_exposures(
                     evidence=(f"sha256_mismatch:{comp.package}@{comp.version}",),
                     citations=(exposure_source_ref(comp), exposure_source_ref(pin)),
                 ))
-        for adv in adv_index.get(package_identity(comp.ecosystem, comp.package), ()):
+        for adv in (() if join_omitted else adv_index.get(package_identity(comp.ecosystem, comp.package), ())):
             state = advisory_applicability(comp, adv)
             if state == "unknown":
                 unresolved_applicability.append({"asset": comp.asset, "advisory_id": adv.advisory_id,
@@ -489,6 +523,9 @@ def correlate_exposures(
         "priority_counts": dict(Counter(f.priority for f in findings if f.remediation_status == "open")),
         "rapid_churn_alerts": churn_alerts,
         "unresolved_applicability": unresolved_applicability,
+        "advisory_join": {"candidate_pairs": pair_count, "limit": MAX_ADVISORY_PAIRS,
+                          "status": "abstained_budget" if join_omitted else "assessed" if components and advisories else "missing_counterpart"},
+        "advisory_applicability_complete": bool(components and advisories) and not join_omitted and not unresolved_applicability,
         "provenance_checks": provenance_checks,
         "findings": [
             {

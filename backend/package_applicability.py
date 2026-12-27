@@ -14,8 +14,12 @@ Applicability = Literal["affected", "not_affected", "unknown"]
 _PYPI_NAME = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?")
 
 
+def valid_pypi_name(name: str) -> bool:
+    return isinstance(name, str) and 0 < len(name) <= 128 and _PYPI_NAME.fullmatch(name) is not None
+
+
 def package_identity(ecosystem: str, name: str) -> tuple[str, str]:
-    if ecosystem.lower() == "pypi" and _PYPI_NAME.fullmatch(name):
+    if ecosystem.lower() == "pypi" and valid_pypi_name(name):
         return ecosystem, re.sub(r"[-_.]+", "-", name.lower())
     return ecosystem, name
 
