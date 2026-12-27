@@ -1,0 +1,32 @@
+{
+  "change": "Bind bucket_currency and Counter explicitly through call parameters; same loop calls, same scoring/authority/currency separation. No suppressions.",
+  "git_diff_check": "pass",
+  "only_changed_source_file": "backend/security_app_finance.py",
+  "owner_whole_ruff": {
+    "command": "ruff check --no-cache backend scripts migrations tests --select F,W,B023,ISC004",
+    "owner_byte_equal_controls": 7,
+    "owner_tests_passed": 25,
+    "result": "PASS",
+    "reviewer": "W3",
+    "scope": "exact successor, same strict scope",
+    "version": "0.17.8"
+  },
+  "parent": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+  "scope_limitation": "Prior ba0 whole repository scan covered every unchanged file; same-policy independent scan of changed file covers sole executable delta. Not a new whole Bandit execution on successor. Original ba0 strict lint failure remains preserved. No reset of W6 cumulative original 2832 source. Full native E5/browser/field/cumulative gates not certified.",
+  "source": "dc497d573f6395f5085d6bcf97c4a35a020e124d",
+  "tree": "e7a97bb3e8cd808cf78aa433503f566b758ed243",
+  "w5_independent_scoped_bandit": {
+    "after_findings": 0,
+    "after_loc": 874,
+    "before_findings": 0,
+    "before_loc": 873,
+    "command": "bandit -q -ll -ii -f json backend/security_app_finance.py",
+    "errors": 0,
+    "sha256": "5730980b77213a11a9d0610ba86c4e94f9d041b58487751052733375d99081c4",
+    "suppressions": 0
+  },
+  "w5_independent_scoped_ruff": {
+    "command": "ruff check --no-cache backend/security_app_finance.py --select F,W,B023,ISC004",
+    "result": "PASS"
+  }
+}

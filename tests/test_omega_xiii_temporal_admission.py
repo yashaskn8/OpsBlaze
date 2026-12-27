@@ -9,6 +9,7 @@ from backend.agentic_defense import AgenticDefenseControlPlane, ExecutionBudget
 from backend.evaluation.banking_reference_env import (
     build_banking_qualification_fixtures,
 )
+from backend.security_app_finance import compute_transaction_integrity_digest
 from backend.security_infra_data import RepoLensEvidenceBundle, RepoLensFinding
 from backend.supply_chain_intel import SoftwareComponent, TrustedAdvisoryRecord
 
@@ -32,6 +33,14 @@ def _observations(at):
         ]
         for name in names
     }
+    # Changing the timestamp changes the signed transaction representation.
+    # For an aware test timestamp, preserve an otherwise valid transaction so
+    # this fixture isolates cutoff admission, rather than testing a bad digest.
+    if at.utcoffset() is not None:
+        row = inputs["financial_transactions"][0]
+        inputs["financial_transactions"] = [row.model_copy(update={
+            "integrity_sha256": compute_transaction_integrity_digest(row.model_dump(mode="json"))
+        })]
     inputs["components"] = [
         SoftwareComponent(
             tenant=TENANT,

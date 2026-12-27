@@ -21,6 +21,8 @@
   "new_single_direct_local_cli_diagnostic": {
     "command_scope": "Pinned official Temporal CLI1.11.0 (server1.33.0) private loopback, no E5 or SDK gate modification, polling TCP then genuine gRPC readiness with a separate 15s observation cap. 5s remains nominal pass criterion. Child stop confirmed.",
     "interpretation": "Intermittent startup and scheduler jitter demonstrated; does not establish startup-time root cause or full E5 pass. No repeated E5 in this wave.",
+    "launch_arguments": "temporal server start-dev --headless --ip 127.0.0.1 --port <fresh disposable loopback port>",
+    "pinned_cli_sha256": "0b7d64209a7783f271bddabfb2065bd6022c7137edbd7b0d9acab5f023509c7b",
     "result": {
       "affinity": [
         6
@@ -41,7 +43,9 @@
       "utc": "2026-12-27T15:59:57.013419+00:00",
       "wall_s_including_shutdown": 5.49,
       "warnings": 0
-    }
+    },
+    "sampling": "monotonic wall clock, bounded 50ms local TCP probes, 0.5s bounded connect and 0.25s health RPC, nominal5s readiness criterion; separate 15s max observation followed by termination of only child process; no app workflow or network beyond loopback.",
+    "sdk": "temporalio 1.37.0"
   },
   "previous_native_e5_receipts": [
     {

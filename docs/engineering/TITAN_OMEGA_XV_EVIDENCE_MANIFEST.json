@@ -134,7 +134,7 @@
         "W6"
       ],
       "state": "all 20 source-inspected, actual measured partial role scope, not production qualification",
-      "sha256": "ce1ac187f3bf912acd958291caa1fc3c1e56e3eb471ca57f47fcc99d113285e7"
+      "sha256": "109bb19b45552a1eaf10ded19e314be229f5b6896eb5d3a8b06556ce22aadd1c"
     },
     {
       "file": "TITAN_OMEGA_XV_JOINT_ABLATION.json",
@@ -199,7 +199,7 @@
         "W6"
       ],
       "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
-      "sha256": "ab6dfe1e3219ad5f6b8364f6681ef51b0b94a057e65f54527cf710a715dfa07b"
+      "sha256": "0e4a980e551db55d3a253c2ec397b796b622555fe6900ef9f4f9e7fde81bbade"
     },
     {
       "file": "TITAN_OMEGA_XV_CODE_QUALITY_REPORT.json",
@@ -207,8 +207,8 @@
         "W5",
         "W6"
       ],
-      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
-      "sha256": "573b119ac016365bf490332fa22318ab84b292a25836624b7c002692cb5d1385"
+      "state": "whole ba0 scan complete and lexical successor scoped; preserve all findings and historical lint red",
+      "sha256": "0497bebb37da578a2d614d14b9d9827623f6705589edc92aff23f2da03a4694e"
     },
     {
       "file": "TITAN_OMEGA_XV_DEFENSIVE_SCAN.json",
@@ -216,8 +216,8 @@
         "W5",
         "W6"
       ],
-      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
-      "sha256": "181d33c634c9893b5f1be93e2d80db22a87d91e62592d023653757bfcbc43e68"
+      "state": "whole ba0 scan complete and lexical successor scoped; preserve all findings and historical lint red",
+      "sha256": "a62beec286bc1ca0d03afa46546c428fb21f34a7c04df713a0e8c336bb958937"
     },
     {
       "file": "TITAN_OMEGA_XV_REMEDIATION_LEDGER.json",
@@ -225,8 +225,8 @@
         "W5",
         "W6"
       ],
-      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
-      "sha256": "4ea31bf1a5919ac77808532e8f93a6be6b146463136a0684b747f32faca4e1e1"
+      "state": "whole ba0 scan complete and lexical successor scoped; preserve all findings and historical lint red",
+      "sha256": "99af2b34aef92617c7e253c00a9ccbec2375bc1dd384dd056a548bed64a9fd4d"
     },
     {
       "file": "TITAN_OMEGA_XV_POST_REMEDIATION_RESCAN.json",
@@ -234,16 +234,16 @@
         "W5",
         "W6"
       ],
-      "state": "populated actual scoped/baseline scan and remediations; final integrated scan and qualification pending",
-      "sha256": "99682a44b22fe64197476bd8bffb4c1439e88c6918a1baf6e95b77a90d58c11c"
+      "state": "whole ba0 scan complete and lexical successor scoped; preserve all findings and historical lint red",
+      "sha256": "c2dc07606890a7f831726beb2775aee525aebb347e736a3e8237e28ad31938fe"
     },
     {
       "file": "TITAN_OMEGA_XV_CUMULATIVE_REGRESSION.json",
       "owners": [
         "W6"
       ],
-      "state": "historical still in progress, final merged first-pass 91/92 separate",
-      "sha256": "7109db75541e04ed8237df6047509f7f97a38497024d0735b353699879024e54"
+      "state": "historic and final ba0 primary populations both in progress; final focus162/163, red preserved",
+      "sha256": "ca14c07f88cd0b969b898b00c3eaaed9b0fbd920731c87d36fff420440b3abb3"
     },
     {
       "file": "TITAN_OMEGA_XV_ATOMIC_REQUIREMENTS.json",
@@ -270,7 +270,7 @@
         "W6"
       ],
       "state": "provisional accountability; final source/cumulative/rescan unresolved",
-      "sha256": "992ac424910b435b6a575eb0bc2f01522edfb0cbec23d6afd9d1bc2fb02fbd92"
+      "sha256": "3bf93d556e7ff86ab49e67e9353402d5fafc81ba2d2d06467ca9b93486e87c71"
     }
   ],
   "intake_validation": {
@@ -289,7 +289,7 @@
   "limitation": "Prior exact-source focused and archived measurements are not automatically credited to the new collective architecture. The original 2605-node cumulative run is ongoing; native E5 and packaged browser qualification remain red; new independent studies pending.",
   "atomic_evidence_overlay": {
     "path": "docs/engineering/TITAN_OMEGA_XV_ATOMIC_EVIDENCE_UPDATES.jsonl",
-    "sha256": "075dc7485f07359ceb53d808f8bd73e749a5a52cc65374bffa0db999cbdb1dfb",
+    "sha256": "2411e931a31a1fcd105b30e64e40b6615299f6e9a02f64ed64081c5a2d94204f",
     "semantics": "Apply entries by requirement_id in their observed order; append evidence, and only explicit independently reviewed dispositions close rows. Keep original 682-row requirement denominator unchanged."
   },
   "latest_measured_evidence": [
@@ -336,8 +336,62 @@
     {
       "path": "docs/engineering/OMEGA_XV_WAZUH_EXPOSED_ENVELOPE_DIAGNOSTIC.json",
       "sha256": "db42779b6c27b5d802df51a8d21b6b08dd0d4ca89639324ddb7409921a6d3c7a"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_FINAL_CHANGED_CONTRACTS.json",
+      "sha256": "9f2430631dae25b90cdf326e7c6e0a49c8b3969b84429592c4d58823aaac1075"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_FINAL_PRIORITY_GATE.json",
+      "sha256": "a73d18636f2f0f1d01bec592c9b2e7dda021d8ce85764b27719fa950fbe87923"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_EXACT_BA0_STATIC_RECEIPT.json",
+      "sha256": "313c640c9e04ac3ef336b16a4fb4ce5ff8acd2998f7650ad82dbaf9b5ae56e1b"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_LEXICAL_SUCCESSOR_STATIC_RECEIPT.json",
+      "sha256": "6f6561f5d27596a961f16a8878deec1dc7c9b6566da707f957c80dc6e68ebed9"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_FINAL_FULL_SUITE_PARTITION.json",
+      "sha256": "d2655faf498e536d500ee9bfb12b300107905d117f84c01e718a63f8eba63120"
     }
   ],
   "all_named_artifacts_present": true,
-  "qualification_complete": false
+  "qualification_complete": false,
+  "final_source_freeze": {
+    "local_commit": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+    "tree": "2ee7b1259a7504244318931bcffe137a391dffda",
+    "status": "ba0 exact complete-suite ongoing; focus162/163 red retained, exact static scan complete; lexical successor independently equivalent scoped, development checkpoint only"
+  },
+  "independent_requirement_audits": [
+    {
+      "path": "docs/engineering/OMEGA_XV_W1_FINAL_ACCOUNTABILITY.jsonl",
+      "sha256": "f36e75bcec2413768e0907c51872dc8a0215ea00485be61ac53d3072a49d2e92",
+      "scoped_records": 130
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_W2_FINAL_TARGET_AUDIT.jsonl",
+      "sha256": "e983664ca79cb53aa7c0042f188b7b071b31bb1d8625ba85402c614fdd8c138f",
+      "scoped_records": 51,
+      "scoped_dispositions": {
+        "partial": 34,
+        "achieved": 4,
+        "not_achieved": 12,
+        "inconclusive": 1
+      }
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_W4_FINAL_REQUIREMENT_AUDIT.json",
+      "sha256": "613838cbeeb0418b23936ddc7b61d7952ac55d35dc8285489f914c64a4932caf",
+      "scoped_records": 20
+    }
+  ],
+  "lexical_successor": {
+    "worker_commit": "dc497d573f6395f5085d6bcf97c4a35a020e124d",
+    "scope": "one file, 11 insertions / 10 deletions",
+    "independent_role_bytes_sha256": "2f12ab118d51292a56e0cdde318182c167e06180592b6701859f2f7fb1a802af",
+    "cumulative_on_ba0_not_successor": true
+  }
 }

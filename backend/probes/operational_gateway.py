@@ -577,8 +577,9 @@ async def invoke_operational_probe(
     if isinstance(reserved, ProbeResult):
         return reserved
 
+    deadline_scope = asyncio.timeout(max(0.5, reserved.timeout_ms / 1000.0 + 0.5))
     try:
-        async with asyncio.timeout(max(0.5, reserved.timeout_ms / 1000.0 + 0.5)):
+        async with deadline_scope:
             payload, validity, observed_ts = await _collect_operational_payload(
                 sessions, catalog_id, target_cfg, collected, reserved.timeout_ms,
             )
@@ -588,6 +589,10 @@ async def invoke_operational_probe(
             _unavailable(catalog_id, "CANCELLED"), "INVALID", collected, collected,
         ))
         raise
+    except TimeoutError:
+        # Distinguish a bounded collection deadline from an unexpected implementation failure.
+        reason = "COLLECTION_TIMEOUT" if deadline_scope.expired() else "COLLECTION_FAILED"
+        payload, validity, observed_ts = _unavailable(catalog_id, reason), "INVALID", collected
     except Exception:  # noqa: BLE001 - collection failure becomes an explicit UNAVAILABLE observation
         payload, validity, observed_ts = _unavailable(catalog_id, "COLLECTION_FAILED"), "INVALID", collected
     return await _publish(

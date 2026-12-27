@@ -1,19 +1,116 @@
 {
   "all_green": false,
-  "as_of_utc": "2026-12-27T16:21:49.895389+00:00",
-  "current_campaign_complete_primary_suite": null,
-  "current_campaign_final_source_frozen": false,
+  "as_of_utc": "2026-12-27T16:43:21.769059+00:00",
+  "current_campaign_complete_primary_suite": false,
+  "current_campaign_final_source_frozen": true,
+  "final_candidate_first_pass": {
+    "as_of_utc": "2026-12-27T16:43:21.769059+00:00",
+    "candidate": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+    "does_not_imply_production_acceptance": true,
+    "not_yet_settled": 2669,
+    "plan_sha256": "d2655faf498e536d500ee9bfb12b300107905d117f84c01e718a63f8eba63120",
+    "primary_complete": false,
+    "primary_population": 2832,
+    "primary_sorted_ids_sha256": "506517c233b55dd935233caaa00885fa6a66e4c01da029d3b45ee4b32257868d",
+    "settled_counts": {
+      "failed": 1,
+      "passed": 162
+    },
+    "shards": {
+      "focus": {
+        "collection_verified": true,
+        "committed_phase_prefix_bytes": 125798,
+        "committed_phase_prefix_sha256": "02261e742a1616a453cc2ed319055a2de1a610c00d64d59108cce1c57060b168",
+        "complete": true,
+        "junit_sha256": "2ffa488cf933803151be1abc74514e2fcd72c2a21b1ba3f9e1a694546e70d0d1",
+        "last_phase_utc": "2026-12-27T16:41:02.172952+00:00",
+        "nonpass_nodes": {
+          "tests/test_runtime_causal_integration.py::test_runtime_diagnostics_require_scoped_corroboration[503-True-False-0-api-sqlite_schema]": "failed"
+        },
+        "not_yet_settled": 0,
+        "pytest_exit": 1,
+        "roster": 163,
+        "roster_sha256": "56ab36f2e49dca4191339d2b68647bf0440f6d681ca7a901f28b5a2c7d28faa7",
+        "settled": {
+          "failed": 1,
+          "passed": 162
+        },
+        "started_unsettled": [],
+        "started_utc": "2026-12-27T16:35:06+00:00"
+      },
+      "ordinary-a": {
+        "complete": false,
+        "nonpass_nodes": {},
+        "not_yet_settled": 539,
+        "roster": 539,
+        "roster_sha256": "8c3ad1b2b54b2833089c410261436575dfd883f00d0d9472931e8fd7f1822b90",
+        "settled": {},
+        "started_unsettled": [],
+        "started_utc": "2026-12-27T16:42:55+00:00"
+      },
+      "ordinary-b": {
+        "complete": false,
+        "nonpass_nodes": {},
+        "not_yet_settled": 682,
+        "roster": 682,
+        "roster_sha256": "de3eea590084e9620f452dbf19fc8bf7ff9b47c6d31661eec9361f7b71c971e9",
+        "settled": {},
+        "started_unsettled": [],
+        "started_utc": "2026-12-27T16:42:51+00:00"
+      },
+      "ordinary-c": {
+        "complete": false,
+        "nonpass_nodes": {},
+        "not_yet_settled": 660,
+        "roster": 660,
+        "roster_sha256": "af727e69359690615e376646feb55ef85abf45b068b84a4fa55dbefab2cff632",
+        "settled": {},
+        "started_unsettled": [],
+        "started_utc": null
+      },
+      "ordinary-d": {
+        "complete": false,
+        "nonpass_nodes": {},
+        "not_yet_settled": 708,
+        "roster": 708,
+        "roster_sha256": "25cb67619da1904b40c7ed4b9da9e5867c797805ceb141e6c6f507d4a9fecf3c",
+        "settled": {},
+        "started_unsettled": [],
+        "started_utc": null
+      },
+      "pg": {
+        "complete": false,
+        "nonpass_nodes": {},
+        "not_yet_settled": 63,
+        "roster": 63,
+        "roster_sha256": "d750debdad32a60d1f109351307870dcfd575344d0a2b788549ae32d442dc63c",
+        "settled": {},
+        "started_unsettled": [],
+        "started_utc": "2026-12-27T16:42:55+00:00"
+      },
+      "temporal": {
+        "complete": false,
+        "nonpass_nodes": {},
+        "not_yet_settled": 17,
+        "roster": 17,
+        "roster_sha256": "1fccfe508a303e1bb3bb9fbcc56044de6d9e13fa32bf83234416b728bb891e5e",
+        "settled": {},
+        "started_unsettled": [],
+        "started_utc": null
+      }
+    },
+    "supplemental_sdk_and_shadow_excluded_from_primary_denominator": true,
+    "tree": "2ee7b1259a7504244318931bcffe137a391dffda"
+  },
   "historical_exact_source": {
-    "as_of_utc": "2026-12-27T16:21:49.895389+00:00",
+    "as_of_utc": "2026-12-27T16:43:23.635009+00:00",
     "categories": {
       "core": {
-        "complete_phase_log_prefix_bytes": 545418,
-        "complete_phase_log_prefix_sha256": "7ce863dfdf23bbcd5e8e20547a34030e0ec775dac57a224a0a5ed4ab6da69265",
+        "complete_phase_log_prefix_bytes": 1123601,
+        "complete_phase_log_prefix_sha256": "93af4b00a4941d7c9c2a0566587dd32ac567a5a586601fdd9687bddaca2610df",
         "final_pytest_session_reported": false,
-        "in_progress": [
-          "tests/test_model_advisory.py::test_unusable_context_cannot_spend_or_call[bad_digest]"
-        ],
-        "last_phase_utc": "2026-12-27T16:21:48.864817+00:00",
+        "in_progress": [],
+        "last_phase_utc": "2026-12-27T16:43:10.479578+00:00",
         "nonpasses": {
           "tests/test_advisory_routes.py::test_stalled_advisory_settles_timeout_under_the_investigation_deadline": "failed",
           "tests/test_api_and_domain_coverage.py::test_api_endpoints_happy_and_error_branches": "failed",
@@ -21,16 +118,17 @@
           "tests/test_defensive_runtime_hardening.py::test_r02_ambiguous_or_conflicting_health_never_confirms_no_fault": "failed",
           "tests/test_defensive_runtime_hardening.py::test_r05_r06_r07_r09_concurrency_cancellation_revocation_abandoned_recovery": "failed",
           "tests/test_dispatcher.py::test_stalled_ack_does_not_block_remaining_batch": "failed",
-          "tests/test_dispatcher.py::test_stalled_temporal_delivery_leaves_retry_pending_and_batch_continues": "failed"
+          "tests/test_dispatcher.py::test_stalled_temporal_delivery_leaves_retry_pending_and_batch_continues": "failed",
+          "tests/test_openapi_contract.py::test_http_security_headers_and_sse_cache_control": "failed"
         },
-        "not_started": 1722,
+        "not_started": 920,
         "population": {
           "nodes": 2528,
           "sha256": "93dbd454500441477f53ca392087397b1c55f09c4806d31027d31a82dd03e804"
         },
         "settled_counts": {
-          "failed": 7,
-          "passed": 798
+          "failed": 8,
+          "passed": 1600
         }
       },
       "pg": {
@@ -83,19 +181,19 @@
     "final_qualification": false,
     "git_source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
     "git_tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a",
-    "not_yet_settled": 1723,
+    "not_yet_settled": 920,
     "primary_population": 2605,
     "primary_sorted_node_ids_sha256": "ce4d3a2524b8972fab946ba967e1f34bc26b45fe089de72fd84ba8aa849a0a7b",
     "scope": "Time-stamped partial primary ledger. Reruns, focused checks and subtests aren't new primary tests. No provisional pass or coverage is assigned to uncompleted nodes; use final cumulative receipt for closure.",
     "settled_unique_counts": {
-      "failed": 17,
-      "passed": 865
+      "failed": 18,
+      "passed": 1667
     }
   },
-  "historical_full_snapshot_sha256": "b0438e8f20cf4a0d2e9bf124b7bd29a0b51b268b54a1cea4413bb2cfa859419b",
+  "historical_full_snapshot_sha256": "303d799d6efa449f4a866ed9ed13e09d2f9e06e8e5da3eae4190115cbc8e6e75",
   "limitations": [
-    "Earlier natively qualified and ordinary historical first-pass outcomes preserved even if later reruns pass. Current changed-surface gates cannot be rolled into the older full denominator. Historical standalone Temporal/PG failures and packaged browser remain unqualified. Repository-wide branch coverage incomplete.",
-    "Final cumulative campaign source and its all-node qualification not yet available."
+    "Original failures, slow native gates and first-pass gaps are retained, not replaced by later changed or isolated checks. Pending is not pass. Full external production acceptance, browser restart reliability and generalization are not established.",
+    "Selected changes include separately exposed controlled fixtures. Mandatory final-source ordinary and native node IDs are fixed; supplemental SDK and shadow CI contracts are listed separately. No claim to global production-readiness or completed branch coverage before verified completion."
   ],
   "new_scoped_mixed_sources_file": "OMEGA_XV_MERGED_FIRST_PASS_QUALIFICATION.json",
   "new_source_focused_results": {
@@ -111,5 +209,5 @@
     }
   },
   "production_grade_accepted": false,
-  "status": "IN_PROGRESS"
+  "status": "IN_PROGRESS - keep exact-source populations separate"
 }

@@ -1,5 +1,13 @@
 {
   "all_current_role_field_accuracy_established": false,
+  "audited_source_defect_disposition": {
+    "02": "Unresolved original duplicate-delivery corruption confusion (central event admission separately safe).",
+    "04": "Unresolved original unsupported AI attribution, direct time/change context scope.",
+    "06": "Unresolved same-modality repeated FIM ransomware indicator.",
+    "14": "Unresolved original posture-behavior confusion and time-ambiguous legacy config citation.",
+    "15": "Separate controlled candidate cb4bc3b removes unsupported raw-volume suspicion; independent integration gate requested, field generalization not established.",
+    "18": "Uncalibrated estimates and direct graph input pin validation remain limitations."
+  },
   "external_production_acceptance": false,
   "externally_production_qualified_responsibilities": 0,
   "historical_matrix": {
@@ -88,6 +96,8 @@
   "independent_new_isolation": {
     "candidate_actual_investigations": 42,
     "integrated_final_candidate_pending": false,
+    "integrated_review_receipt": "14a4fbee96e7c55eea5b666bf920ac5112b7b37c",
+    "integrated_review_source": "710a925f6bf14d1cf2868704fab57026909082ea",
     "integrated_update_note": "Independent W6 exposed 710a925 comparison reported; exact final gate and receipt remain separate.",
     "isolated_domain_roles_assessed": 7,
     "isolated_executions": 98,
@@ -108,12 +118,17 @@
       "bank_case": "bank-10-financial-transaction-anomaly",
       "correct_and_answered_integrated": 8,
       "correct_and_answered_previous": 5,
+      "independent_receipt": "docs/engineering/TITAN_OMEGA_XV_COLLECTIVE_INTELLIGENCE_EVALUATION.json",
+      "independent_receipt_commit": "14a4fbee96e7c55eea5b666bf920ac5112b7b37c",
+      "input_compatibility": "Same 14 explicitly authored reference input incidents; three financial typed defaults changed materialized wire (unknown attestations now null). This is not asserted to be a byte-identical materialized input population.",
       "integrated_review": "abstained_two_source_category_disagreements",
       "interpretation": "Operational reconciliation and separately evidenced suspicion can coexist; stricter selective review negative coverage transfer is preserved. No held tuning or automatic claim of appropriate abstention.",
       "ordinary_triage_remains_suspicious": true,
       "other_correct_review_gains": 4,
       "previous_c0_review": "positive",
+      "source": "710a925f6bf14d1cf2868704fab57026909082ea",
       "source_short": "710a925",
+      "tree": "7299523731b89a0b467c5c04fb56c4d994ef26ef",
       "unique_exposed_cases": 14
     },
     "source": "39aa3a7fbdd124d3d42ab9ad1b796a0dfc5f9610",
@@ -1720,7 +1735,8 @@
     },
     {
       "additional_evidence": [
-        "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json"
+        "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json",
+        "docs/engineering/omega_xv_data_protection/provenance-controls.json"
       ],
       "adjudicated_field_correct_abstention": null,
       "adjudicated_field_correct_completion": null,
@@ -1838,6 +1854,36 @@
       "qualification_disposition": "PARTIAL",
       "real_world_effect_authorized": false,
       "role": "data_protection",
+      "separate_later_source_remediation": {
+        "actual_structured_positive_findings_and_reviews_after": [
+          1,
+          1
+        ],
+        "actual_structured_positive_findings_and_reviews_before": [
+          1,
+          1
+        ],
+        "all_effect_authorized": false,
+        "baseline_source": "710a925f6bf14d1cf2868704fab57026909082ea",
+        "candidate_source": "cb4bc3b90f4272d87e2436f2c84378c3f96ae4b8",
+        "candidate_tests": {
+          "executed": 6,
+          "passed": 6,
+          "wall_seconds": 1.82
+        },
+        "candidate_tree": "ddc972095efbccbf6e10d6ba583480b9439df551",
+        "evidence": "docs/engineering/omega_xv_data_protection/provenance-controls.json",
+        "evidence_commit": "9e726ec3ce2d9a0805bea60ef295fd414b97c0b5",
+        "existing_structured_banking_positive_controls_preserved": 2,
+        "independent_review_requested": true,
+        "new_pair_scope": "Three authored provenance controls, exact direct role and integrated review; not field accuracy.",
+        "remaining_limitation": "Independent verifier ownership checks do not rederive every DLP authorization predicate; arbitrary forged role-output semantic validation remains incomplete. No representative external DLP corpus/field claim.",
+        "status": "Source-level defect remediated in separate controlled candidate; independent integration adjudication separate. Old source issue recorded above for historical traceability.",
+        "unsupported_raw_or_authorized_backup_dlp_reviews_new": 0,
+        "unsupported_raw_or_authorized_backup_dlp_reviews_old": 2,
+        "unsupported_raw_or_authorized_backup_suspicious_findings_new": 0,
+        "unsupported_raw_or_authorized_backup_suspicious_findings_old": 2
+      },
       "source_review": {
         "input_requirements": "Privacy-minimized typed data access and explicit policy/destination, owner-scoped event refs and correlated network flow context.",
         "line_on_w3_source": 1007,
@@ -2054,12 +2100,17 @@
         "bank_case": "bank-10-financial-transaction-anomaly",
         "correct_and_answered_integrated": 8,
         "correct_and_answered_previous": 5,
+        "independent_receipt": "docs/engineering/TITAN_OMEGA_XV_COLLECTIVE_INTELLIGENCE_EVALUATION.json",
+        "independent_receipt_commit": "14a4fbee96e7c55eea5b666bf920ac5112b7b37c",
+        "input_compatibility": "Same 14 explicitly authored reference input incidents; three financial typed defaults changed materialized wire (unknown attestations now null). This is not asserted to be a byte-identical materialized input population.",
         "integrated_review": "abstained_two_source_category_disagreements",
         "interpretation": "Operational reconciliation and separately evidenced suspicion can coexist; stricter selective review negative coverage transfer is preserved. No held tuning or automatic claim of appropriate abstention.",
         "ordinary_triage_remains_suspicious": true,
         "other_correct_review_gains": 4,
         "previous_c0_review": "positive",
+        "source": "710a925f6bf14d1cf2868704fab57026909082ea",
         "source_short": "710a925",
+        "tree": "7299523731b89a0b467c5c04fb56c4d994ef26ef",
         "unique_exposed_cases": 14
       },
       "number": 16,

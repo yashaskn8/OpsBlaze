@@ -1,0 +1,191 @@
+{
+  "added_low_context": {
+    "changed_scope_findings": {
+      "B404": 5,
+      "B603": 8,
+      "B607": 6
+    },
+    "delta": 16,
+    "disposition": "New low B404/B603/B607 around shell-free local Git process calls in offline study scripts. Source reviewed fixed subcommands, owned repository, pinned paths/tree; one helper passes explicitly constructed pinned arguments. Trusted local executable/PATH remains an assumption; no new B101 and no medium/high increase.",
+    "final_total": 638,
+    "prior_total": 622,
+    "sha256": "a6965ce707a3b6812d556daeec184c126187f3b390a4e2ac6a42b2f7b6875678"
+  },
+  "bandit_exit": 1,
+  "dependency_equivalence": {
+    "frontend": {
+      "git_object": "c5803e502fa85f8d36ea29e8b88471a0b556a992",
+      "matches": true
+    },
+    "frontend/package-lock.json": {
+      "git_object": "ce3d26888ea26d9f3ab6b5639e9f6ee92e7810b1",
+      "matches": true
+    },
+    "requirements-build.lock": {
+      "matches": true,
+      "sha256": "a43ceef9ce5a0064f2cc05a6a6048060e800fd1c587783c19384aa2a304c53fe"
+    },
+    "requirements-runtime.lock": {
+      "matches": true,
+      "sha256": "0a5f517d086abe2ec2db6c2d440711d926c7fb8dc21a7e5408172f48f7a2f230"
+    },
+    "requirements-titan-linux.lock": {
+      "matches": true,
+      "sha256": "9bfb1cf54da2040d9be5097034e005bc976109383194f5c110962d44919b9b1f"
+    }
+  },
+  "exact_command": "bandit -q -r backend scripts migrations -ll -ii -f json",
+  "finished_remaining_guards": "Sun Dec 27 16:36:44 UTC 2026",
+  "overall": "PARTIAL: whole matched defensive scan completed; B310 removed, four previously adjudicated remain, no new medium/high. Compile/static secret/migration/native-source/architecture/dependency equivalence pass. Whole strict lint failed 4 B023; W3 lexical successor awaiting recheck. No claim complete cumulative/native/browser or external acceptance.",
+  "prior_published_tree": "d49c7463136668db4a418839fc34e26ed59fcc42",
+  "scan_delta": {
+    "added": [],
+    "final": {
+      "errors": 0,
+      "files": 484,
+      "findings": [
+        [
+          "B104",
+          "scripts/render_kubernetes_backend.py",
+          7,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B108",
+          "scripts/qualify_security_ingest.py",
+          237,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B108",
+          "scripts/render_kubernetes_backend.py",
+          42,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B314",
+          "scripts/index_ci_evidence.py",
+          54,
+          "MEDIUM",
+          "HIGH"
+        ]
+      ],
+      "loc": 98230,
+      "low_before_filter": 638,
+      "nosec": 0,
+      "sha256": "8dae4987fd205b4a108eb5a9160ce09cd3ed9bdca55d72395b6c2de1a5e2d425"
+    },
+    "prior": {
+      "errors": 0,
+      "files": 463,
+      "findings": [
+        [
+          "B104",
+          "scripts/render_kubernetes_backend.py",
+          7,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B108",
+          "scripts/qualify_security_ingest.py",
+          237,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B108",
+          "scripts/render_kubernetes_backend.py",
+          42,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B310",
+          "scripts/prepare_release_chronology.py",
+          61,
+          "MEDIUM",
+          "HIGH"
+        ],
+        [
+          "B314",
+          "scripts/index_ci_evidence.py",
+          54,
+          "MEDIUM",
+          "HIGH"
+        ]
+      ],
+      "loc": 94444,
+      "low_before_filter": 622,
+      "nosec": 0,
+      "sha256": "fc8714c647f3e462af0d110dade4ae13496754bd2fbc398dc753b6a592ee55c4"
+    },
+    "removed": [
+      [
+        "B310",
+        "scripts/prepare_release_chronology.py",
+        61,
+        "MEDIUM",
+        "HIGH"
+      ]
+    ]
+  },
+  "scanner": "Bandit1.9.4",
+  "source_git": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+  "source_tree": "2ee7b1259a7504244318931bcffe137a391dffda",
+  "started": "Sun Dec 27 16:30:45 UTC 2026",
+  "static_guards": {
+    "architecture": {
+      "broken": 0,
+      "dependencies": 655,
+      "exit": 0,
+      "files": 243,
+      "kept": 6,
+      "sha256": "404288d4606188b0bdc648a3f0efd877e542414a73909cdf325ac9ca303eecde",
+      "status": "PASS"
+    },
+    "compile": {
+      "exit": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "PASS"
+    },
+    "migrations": {
+      "count": 64,
+      "exit": 0,
+      "sha256": "a54731e132ad369833032dadb4fa2376b41e2638fcfcfde50ae4ad9ed7692075",
+      "single_head": "0064_durable_agentic_defense",
+      "status": "PASS"
+    },
+    "ruff": {
+      "command": "ruff check --no-cache backend scripts migrations tests --select F,W,B023,ISC004",
+      "errors": 4,
+      "exit": 1,
+      "file": "backend/security_app_finance.py",
+      "lines": [
+        741,
+        752,
+        753,
+        754
+      ],
+      "meaning": "Synchronous closures captured currency/counterparties within per-currency loop; original strict lint failure preserved. No observed delayed callback/cross-currency exploit. Owner W3 correction pending exact successor.",
+      "rule": "B023",
+      "sha256": "62f33cabafe05c5093db0ab5b35f0eb071fdaaf31cd22e5874421c7a7b65c94d",
+      "status": "FAIL"
+    },
+    "secret-scan": {
+      "exit": 0,
+      "sha256": "b3ee1a5987b9fe836042bb18fab4c487ba562612ae1af97f9f385723898c13b4",
+      "status": "PASS",
+      "tracked_paths": 1291
+    },
+    "service-units": {
+      "exit": 0,
+      "meaning": "Static source checks; not native host deployment certificate",
+      "sha256": "fe91bf466eaace01db3735dec0692b561deee1f1c0bf0f9e63a0c3b14099b11c",
+      "status": "PASS"
+    }
+  }
+}

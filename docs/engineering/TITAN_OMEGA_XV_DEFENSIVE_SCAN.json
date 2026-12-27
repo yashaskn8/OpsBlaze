@@ -84,8 +84,153 @@
     "unchanged_runtime_blob": "5148c82b51d6323a0f9b629948dadec5be21fe6b",
     "unchanged_titan_blob": "7746e6d82adab9976ae3151caae3084a39e68a51"
   },
+  "equivalent_combined_result": {
+    "added_low_context": {
+      "changed_scope_findings": {
+        "B404": 5,
+        "B603": 8,
+        "B607": 6
+      },
+      "delta": 16,
+      "disposition": "New low B404/B603/B607 around shell-free local Git process calls in offline study scripts. Source reviewed fixed subcommands, owned repository, pinned paths/tree; one helper passes explicitly constructed pinned arguments. Trusted local executable/PATH remains an assumption; no new B101 and no medium/high increase.",
+      "final_total": 638,
+      "prior_total": 622,
+      "sha256": "a6965ce707a3b6812d556daeec184c126187f3b390a4e2ac6a42b2f7b6875678"
+    },
+    "bandit_exit": 1,
+    "scan_delta": {
+      "added": [],
+      "final": {
+        "errors": 0,
+        "files": 484,
+        "findings": [
+          [
+            "B104",
+            "scripts/render_kubernetes_backend.py",
+            7,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B108",
+            "scripts/qualify_security_ingest.py",
+            237,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B108",
+            "scripts/render_kubernetes_backend.py",
+            42,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B314",
+            "scripts/index_ci_evidence.py",
+            54,
+            "MEDIUM",
+            "HIGH"
+          ]
+        ],
+        "loc": 98230,
+        "low_before_filter": 638,
+        "nosec": 0,
+        "sha256": "8dae4987fd205b4a108eb5a9160ce09cd3ed9bdca55d72395b6c2de1a5e2d425"
+      },
+      "prior": {
+        "errors": 0,
+        "files": 463,
+        "findings": [
+          [
+            "B104",
+            "scripts/render_kubernetes_backend.py",
+            7,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B108",
+            "scripts/qualify_security_ingest.py",
+            237,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B108",
+            "scripts/render_kubernetes_backend.py",
+            42,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B310",
+            "scripts/prepare_release_chronology.py",
+            61,
+            "MEDIUM",
+            "HIGH"
+          ],
+          [
+            "B314",
+            "scripts/index_ci_evidence.py",
+            54,
+            "MEDIUM",
+            "HIGH"
+          ]
+        ],
+        "loc": 94444,
+        "low_before_filter": 622,
+        "nosec": 0,
+        "sha256": "fc8714c647f3e462af0d110dade4ae13496754bd2fbc398dc753b6a592ee55c4"
+      },
+      "removed": [
+        [
+          "B310",
+          "scripts/prepare_release_chronology.py",
+          61,
+          "MEDIUM",
+          "HIGH"
+        ]
+      ]
+    },
+    "scanner": "Bandit1.9.4",
+    "source_git": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+    "source_tree": "2ee7b1259a7504244318931bcffe137a391dffda"
+  },
   "exact_local_equivalent_source": "ff9919660e2cae2b75faba2ec0c8cc9037cc491d",
   "exit": 1,
+  "qualified_lexical_scope_successor": {
+    "change": "Bind bucket_currency and Counter explicitly through call parameters; same loop calls, same scoring/authority/currency separation. No suppressions.",
+    "git_diff_check": "pass",
+    "only_changed_source_file": "backend/security_app_finance.py",
+    "owner_whole_ruff": {
+      "command": "ruff check --no-cache backend scripts migrations tests --select F,W,B023,ISC004",
+      "owner_byte_equal_controls": 7,
+      "owner_tests_passed": 25,
+      "result": "PASS",
+      "reviewer": "W3",
+      "scope": "exact successor, same strict scope",
+      "version": "0.17.8"
+    },
+    "parent": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+    "scope_limitation": "Prior ba0 whole repository scan covered every unchanged file; same-policy independent scan of changed file covers sole executable delta. Not a new whole Bandit execution on successor. Original ba0 strict lint failure remains preserved. No reset of W6 cumulative original 2832 source. Full native E5/browser/field/cumulative gates not certified.",
+    "source": "dc497d573f6395f5085d6bcf97c4a35a020e124d",
+    "tree": "e7a97bb3e8cd808cf78aa433503f566b758ed243",
+    "w5_independent_scoped_bandit": {
+      "after_findings": 0,
+      "after_loc": 874,
+      "before_findings": 0,
+      "before_loc": 873,
+      "command": "bandit -q -ll -ii -f json backend/security_app_finance.py",
+      "errors": 0,
+      "sha256": "5730980b77213a11a9d0610ba86c4e94f9d041b58487751052733375d99081c4",
+      "suppressions": 0
+    },
+    "w5_independent_scoped_ruff": {
+      "command": "ruff check --no-cache backend/security_app_finance.py --select F,W,B023,ISC004",
+      "result": "PASS"
+    }
+  },
   "recorded_utc": "2026-12-27T16:24:37.755945+00:00",
   "scope": "Internal owned-source and disposable local tests only. No production certification; promotion_eligible=false; real_world_effect_authorized=false.",
   "tool": "Bandit1.9.4"

@@ -28,6 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.agentic_contracts import AgentOutput
 from backend.agent_evidence_admission import AsOfEvidence
+from backend.identity_evidence import unique_observations
 from backend.package_applicability import package_identity
 from backend.security_ingest import AnySecurityEvent
 from backend.security_rca import graph_pin
@@ -1020,10 +1021,13 @@ def analyze_data_protection(
     if any(d.tenant != tenant for d in d_obs):
         raise PermissionError("ASI03: cross-tenant data access record rejected")
 
-    large_net_egress = [
-        e for e in events
-        if e.kind == "network" and (e.bytes_sent or 0) >= 50_000_000
-    ]
+    # A delivery count is not a count of network observations. Fail closed if
+    # a direct invocation contains conflicting or ambiguous source references.
+    large_net_egress = sorted(
+        (e for e in unique_observations(events, tenant=tenant)
+         if e.kind == "network" and (e.bytes_sent or 0) >= 50_000_000),
+        key=lambda e: (e.asset, e.source, e.event_id),
+    )
     refs = tuple(sorted(
         {f"data:{d.asset}:{d.event_id}" for d in d_obs}
         | {f"event:{e.source}:{e.event_id}" for e in large_net_egress}
@@ -1072,30 +1076,39 @@ def analyze_data_protection(
                 "citations": [cite],
             })
 
-    # Fallback network egress correlation when no structured data access record covers that asset
-    covered = {f["asset"] for f in findings}
-    for ev in large_net_egress:
-        if ev.asset in covered:
-            continue
-        cite = f"event:{ev.source}:{ev.event_id}"
-        findings.append({
-            "asset": ev.asset,
-            "dataset_id": "inferred-network-egress",
-            "data_classification": "unknown",
-            "principal_hash": getattr(ev, "principal_hash", None) or "unknown",
-            "category": "suspicious_observation",
-            "signals": ["abnormal_outbound_data_transfer"],
-            "bytes_transferred": ev.bytes_sent or 0,
-            "rows_accessed": 0,
-            "citations": [cite],
-        })
-
-    has_inputs = bool(d_obs or large_net_egress)
-    status: Literal["completed", "abstained"] = "completed" if has_inputs else "abstained"
-    conf = min(0.92, round(0.55 + 0.14 * min(3, len(findings)), 3)) if has_inputs else 0.0
+    # Report every observed large-volume flow as unqualified context. A byte
+    # counter alone cannot establish data contents, an unauthorized destination
+    # or a link to an access record. Neither an authorized access on the same
+    # asset nor an unrelated suspicious access proves this particular flow.
+    unattributed_egress_context = [{
+        "asset": ev.asset, "source": ev.source,
+        "category": "insufficient_evidence",
+        "observation": "large_network_volume_observed",
+        "bytes_sent_reported": ev.bytes_sent,
+        "dataset_classification": "unknown",
+        "destination_authorization": "unknown",
+        "data_access_flow_link": "not_established",
+        "citations": [f"event:{ev.source}:{ev.event_id}"],
+    } for ev in large_net_egress]
+    # Unlinked volume is not a security finding and cannot generate a data
+    # access recommendation. Preserve independently supported structured
+    # observations, even if an additional volume question remains unresolved.
+    missing_info: list[str] = []
+    conf_lims: list[str] = []
+    if not d_obs:
+        missing_info.append("data_access_audit_absent")
+        conf_lims.append("no_structured_data_access_telemetry_in_scope")
+    if unattributed_egress_context:
+        missing_info.append("flow_to_data_access_destination_authorization_link_absent")
+        conf_lims.append("network_volume_alone_does_not_establish_unauthorized_data_transfer")
+    status: Literal["completed", "abstained"] = (
+        "completed" if findings or (d_obs and not unattributed_egress_context) else "abstained"
+    )
+    conf = min(0.92, round(0.55 + 0.14 * min(3, len(findings)), 3)) if status == "completed" else 0.0
     duration_ms = (time.perf_counter() - started) * 1000.0
     payload = {
         "findings": findings,
+        "unattributed_egress_context": unattributed_egress_context,
         "records_evaluated": len(d_obs),
         "privacy_preserving_pseudonymized": True,
         "effect_authorized": False,
@@ -1105,15 +1118,17 @@ def analyze_data_protection(
         investigation_id=investigation_id,
         tenant=tenant,
         input_evidence_refs=refs,
-        observations=tuple(findings),
+        observations=tuple(findings + unattributed_egress_context),
         hypotheses=tuple(hypotheses),
         counterevidence=tuple(counterevidence),
         confidence=conf,
-        confidence_limitations=(() if has_inputs else ("no_data_access_telemetry_in_window",)),
-        missing_information=(() if has_inputs else ("data_access_audit_absent",)),
+        confidence_limitations=tuple(conf_lims),
+        missing_information=tuple(missing_info),
         recommended_next_step=(
-            "Validate data movement authorization and correlate with identity & network egress."
-            if findings else "No unauthorized sensitive data movement detected."
+            "Validate the supported structured data-access observations against authorization records."
+            if findings else "Collect flow-bound data access, destination and authorization observations before attributing the network volume."
+            if unattributed_egress_context else "No supported unauthorized data movement in assessed structured records."
+            if d_obs else "Collect structured data-access observations."
         ),
         execution_status=status,
         audit_id=audit_id,
@@ -1142,6 +1157,7 @@ def triage_alerts_independently(
     by_asset_cats: dict[str, set[str]] = defaultdict(set)
     by_asset_sigs: dict[str, set[str]] = defaultdict(set)
     by_asset_cites: dict[str, set[str]] = defaultdict(set)
+    by_asset_category_cites: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
 
     for ev in events:
         sig = (ev.asset, ev.source, ev.action, ev.outcome)
@@ -1150,7 +1166,9 @@ def triage_alerts_independently(
             op_assets.add(ev.asset)
             by_asset_cats[ev.asset].add("operational_failure")
             by_asset_sigs[ev.asset].add("service_degradation" if ev.action != "saturation" else "resource_saturation")
-            by_asset_cites[ev.asset].add(f"event:{ev.source}:{ev.event_id}")
+            ref = f"event:{ev.source}:{ev.event_id}"
+            by_asset_cites[ev.asset].add(ref)
+            by_asset_category_cites[ev.asset]["operational_failure"].add(ref)
 
     for domain_name, items in domain_findings.items():
         for item in items:
@@ -1164,7 +1182,13 @@ def triage_alerts_independently(
             for s in item.get("signals") or ():
                 by_asset_sigs[asset].add(str(s))
             for c in item.get("citations") or ():
-                by_asset_cites[asset].add(str(c))
+                if isinstance(c, str):
+                    by_asset_cites[asset].add(c)
+                    by_asset_category_cites[asset][cat].add(c)
+                elif isinstance(c, (tuple, list)) and len(c) == 2 and all(isinstance(v, str) for v in c):
+                    ref = f"event:{c[0]}:{c[1]}"
+                    by_asset_cites[asset].add(ref)
+                    by_asset_category_cites[asset][cat].add(ref)
 
     # Anti-suppression invariant: preserve conflicts whenever an asset has BOTH operational & security signals
     preserved_conflicts: list[dict[str, Any]] = []
@@ -1210,6 +1234,10 @@ def triage_alerts_independently(
             "priority_score": round(prio_score, 2),
             "signals": sorted(by_asset_sigs[asset]),
             "citations": sorted(by_asset_cites[asset])[:25],
+            "citations_by_category": {
+                category: sorted(by_asset_category_cites[asset][category])[:25]
+                for category in sorted(cats)
+            },
             "escalation_recommended": prio_score >= 4.0 or conflict,
         })
 

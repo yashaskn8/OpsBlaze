@@ -16,9 +16,13 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import re
 import time
-from collections import defaultdict
-from datetime import datetime
+from collections import Counter, defaultdict, deque
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from decimal import Decimal
+from heapq import nlargest
 from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
@@ -59,20 +63,24 @@ class FinancialTransactionObservation(BaseModel):
     txn_id: str = Field(pattern=_SAFE_ID)
     tenant: str = Field(pattern=_SAFE_ID)
     account_hash: str = Field(pattern=_SAFE_ID)
-    counterparty_hash: str = Field(pattern=_SAFE_ID)
-    session_id: str = Field(pattern=_SAFE_ID)
-    principal_hash: str = Field(pattern=_SAFE_ID)
+    counterparty_hash: str | None = Field(default=None, pattern=_SAFE_ID)
+    session_id: str | None = Field(default=None, pattern=_SAFE_ID)
+    principal_hash: str | None = Field(default=None, pattern=_SAFE_ID)
     amount: float = Field(ge=-1e12, le=1e12)
-    currency: str = Field(min_length=3, max_length=8)
-    channel: Literal["api", "mobile", "batch", "atm", "wire"]
-    txn_type: Literal["payment", "transfer", "withdrawal", "reversal", "settlement"]
-    mfa_verified: bool = True
+    currency: str | None = Field(default=None, min_length=3, max_length=8)
+    channel: Literal["api", "mobile", "batch", "atm", "wire"] | None = None
+    txn_type: Literal["payment", "transfer", "withdrawal", "reversal", "settlement"] | None = None
+    # Absent verification is not a verified session or absence of exception.
+    mfa_verified: bool | None = None
     documented_exception: Literal[
         "none", "approved_travel", "scheduled_payroll", "merchant_settlement"
-    ] = "none"
-    expected_ledger_delta: float
-    observed_ledger_delta: float
-    sequence_no: int = Field(ge=1)
+    ] | None = None
+    expected_ledger_delta: float | None = Field(default=None, ge=-1e15, le=1e15)
+    observed_ledger_delta: float | None = Field(default=None, ge=-1e15, le=1e15)
+    sequence_no: int | None = Field(default=None, ge=1)
+    # Optional source observation granularity (interval ending at observed_at).
+    # Retain the original precise timestamp contract when legacy senders omit it.
+    time_precision_seconds: int | None = Field(default=None, ge=1, le=31 * 86400)
     observed_at: AwareDatetime
     integrity_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
@@ -87,7 +95,7 @@ def compute_transaction_integrity_digest(raw: dict[str, Any]) -> str:
     """
     body: dict[str, Any] = {}
     for k, v in sorted(raw.items()):
-        if k == "integrity_sha256":
+        if k == "integrity_sha256" or (k == "time_precision_seconds" and v is None):
             continue
         if isinstance(v, datetime):
             if v.tzinfo is None or v.utcoffset() is None:
@@ -100,6 +108,97 @@ def compute_transaction_integrity_digest(raw: dict[str, Any]) -> str:
     return hashlib.sha256(
         json.dumps(body, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
     ).hexdigest()
+
+
+@dataclass(frozen=True)
+class FinancialAdmission:
+    """An exact, digest-checked behavioral population and separate integrity receipt."""
+    valid: tuple[FinancialTransactionObservation, ...]
+    integrity_failures: tuple[str, ...]
+    received: int
+    unique_identities_inspected: int
+    exact_duplicates_collapsed: int
+    quarantined_deliveries: int
+    ambiguous_references: int
+
+
+def transaction_ref(record: FinancialTransactionObservation) -> str:
+    return f"txn:{record.account_hash}:{record.txn_id}"
+
+
+def admit_financial_observations(
+    records: list[FinancialTransactionObservation] | None, tenant: str,
+) -> FinancialAdmission:
+    """Do not let re-delivery, altered checksums or ambiguous wire IDs become activity.
+
+    A transaction identity is scoped to tenant and observed account. The same
+    ID may legitimately be visible on two account ledgers. A conflicting
+    version of one identity disqualifies its whole group, not whichever row
+    happens to be last. Bad receipts are still counted and auditable.
+    """
+    rows = records or []
+    if len(rows) > 50_000:
+        raise ValueError("financial evidence exceeds 50,000 observations")
+    groups: dict[tuple[str, str], dict[str, FinancialTransactionObservation]] = defaultdict(dict)
+    group_sizes: Counter[tuple[str, str]] = Counter()
+    bad: set[tuple[str, str]] = set()
+    ambiguous: set[tuple[str, str]] = set()
+    failures: set[str] = set()
+    wire_owners: dict[str, tuple[str, str]] = {}
+    invalid_shape = 0
+    invalid_identity = 0
+    known_identities: set[tuple[str, str]] = set()
+    duplicates = 0
+    for incoming in rows:
+        if not isinstance(incoming, FinancialTransactionObservation):
+            raise ValueError("invalid financial transaction record type")
+        if incoming.tenant != tenant:
+            raise PermissionError("ASI03: cross-tenant financial transaction rejected")
+        raw_key = None
+        if (isinstance(incoming.account_hash, str) and isinstance(incoming.txn_id, str)
+                and re.fullmatch(_SAFE_ID, incoming.account_hash) and re.fullmatch(_SAFE_ID, incoming.txn_id)):
+            raw_key = (incoming.account_hash, incoming.txn_id)
+            known_identities.add(raw_key)
+            ref = transaction_ref(incoming)
+            owner = wire_owners.setdefault(ref, raw_key)
+            if owner != raw_key:
+                ambiguous.update((owner, raw_key))
+        # model_copy/construct bypass the ordinary Pydantic validation route.
+        try:
+            row = FinancialTransactionObservation.model_validate(incoming.model_dump(mode="python"))
+        except (ValueError, TypeError):
+            invalid_shape += 1
+            if raw_key is not None:
+                bad.add(raw_key)
+                failures.add(raw_key[1])
+            else:
+                invalid_identity += 1
+                failures.add("invalid_financial_record_shape")
+            continue
+        key = (row.account_hash, row.txn_id)
+        group_sizes[key] += 1
+        canonical = json.dumps(row.model_dump(mode="json"), sort_keys=True, separators=(",", ":"), allow_nan=False)
+        fingerprint = hashlib.sha256(canonical.encode()).hexdigest()
+        if fingerprint in groups[key]:
+            duplicates += 1
+            continue
+        groups[key][fingerprint] = row
+        if compute_transaction_integrity_digest(row.model_dump(mode="json")) != row.integrity_sha256:
+            bad.add(key)
+            failures.add(row.txn_id)
+    for key, variants in groups.items():
+        if len(variants) > 1:
+            bad.add(key)
+            failures.add(f"duplicate_conflict:{key[1]}")
+    for key in ambiguous:
+        bad.add(key)
+        failures.add(f"ambiguous_reference:{key[1]}")
+    valid = tuple(sorted((next(iter(group.values())) for key, group in groups.items() if key not in bad),
+                         key=lambda r: (r.observed_at, r.account_hash, r.txn_id)))
+    return FinancialAdmission(
+        valid, tuple(sorted(failures)), len(rows), len(known_identities) + invalid_identity,
+        duplicates, invalid_shape + sum(group_sizes[k] for k in bad), len(ambiguous),
+    )
 
 
 def _unique_api_observations(records: list[ApplicationApiObservation], tenant: str):
@@ -588,6 +687,133 @@ def analyze_application_api_security(
     return payload, output
 
 
+# The incumbent numeric policy was qualified only on USD reference inputs.
+# No cross-currency conversion or legal/payment compliance claim is inferred.
+_FINANCE_WINDOW = timedelta(minutes=5)
+_USD_RECON_TOLERANCE = Decimal("0.01")
+_USD_WIRE_REVIEW = Decimal("10000")
+_USD_PATTERN_LOW = Decimal("8000")
+_USD_PATTERN_HIGH = Decimal("10000")
+_USD_WINDOW_TOTAL = Decimal("50000")
+_MAX_FINANCE_WITNESSES = 25
+
+
+def _currency_label(value: str | None) -> str | None:
+    return value if value is not None and len(value) == 3 and value.isascii() and value.isalpha() and value.isupper() else None
+
+
+def _reconciled(record: FinancialTransactionObservation) -> bool | None:
+    if (record.currency != "USD" or record.expected_ledger_delta is None
+            or record.observed_ledger_delta is None):
+        return None
+    delta = Decimal(str(record.observed_ledger_delta)) - Decimal(str(record.expected_ledger_delta))
+    return abs(delta) <= _USD_RECON_TOLERANCE
+
+
+def _bounded_window_witness(rows: list[FinancialTransactionObservation]) -> list[str]:
+    """A deterministic bounded extract; a chosen subset must actually satisfy its predicate."""
+    return sorted({transaction_ref(row) for row in rows})
+
+
+def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
+    dict[str, list[str]], list[str], bool
+]:
+    """One short, chronological scan per currency. Do not merge currencies or distant periods."""
+    supported: dict[str, list[str]] = {}
+    legitimate: list[str] = []
+    unqualified_velocity = False
+    by_currency: dict[str | None, list[FinancialTransactionObservation]] = defaultdict(list)
+    for row in rows:
+        by_currency[_currency_label(row.currency)].append(row)
+
+    for currency, ordered in sorted(by_currency.items(), key=lambda item: item[0] or ""):
+        recent: deque[FinancialTransactionObservation] = deque()
+        counterparties: Counter[str] = Counter()
+        positive_total = Decimal(0)
+        denied_mfa = 0
+        structure_candidates = 0
+        verified_documented = 0
+        considered_amount = False
+        considered_velocity = False
+
+        def qualifies_structure(row: FinancialTransactionObservation, bucket_currency: str | None) -> bool:
+            return (
+                bucket_currency == "USD" and row.txn_type in ("payment", "transfer", "withdrawal")
+                and _USD_PATTERN_LOW <= Decimal(str(row.amount)) < _USD_PATTERN_HIGH
+                and row.documented_exception == "none" and row.mfa_verified is False
+            )
+
+        def legit(row: FinancialTransactionObservation) -> bool:
+            return row.documented_exception not in (None, "none") and row.mfa_verified is True and _reconciled(row) is True
+
+        def update(row: FinancialTransactionObservation, sign: int,
+                   bucket_currency: str | None, peer_counts: Counter[str]) -> None:
+            nonlocal positive_total, denied_mfa, structure_candidates, verified_documented
+            if row.counterparty_hash is not None:
+                peer_counts[row.counterparty_hash] += sign
+                if not peer_counts[row.counterparty_hash]:
+                    del peer_counts[row.counterparty_hash]
+            positive_total += sign * Decimal(str(row.amount))
+            denied_mfa += sign * int(row.mfa_verified is False)
+            structure_candidates += sign * int(qualifies_structure(row, bucket_currency))
+            verified_documented += sign * int(legit(row))
+
+        for row in ordered:
+            # A signed reversal/unknown transaction type cannot be assumed to be a payment.
+            # Report it as a data/semantic limitation, not a dollar-velocity contribution.
+            if (row.time_precision_seconds is not None and row.time_precision_seconds > 1) or (
+                    row.txn_type not in ("payment", "transfer", "withdrawal", "settlement") or row.amount <= 0):
+                continue
+            recent.append(row)
+            update(row, 1, currency, counterparties)
+            while recent and row.observed_at - recent[0].observed_at > _FINANCE_WINDOW:
+                update(recent.popleft(), -1, currency, counterparties)
+
+            if structure_candidates >= 4 and "transaction_structuring_indicator" not in supported:
+                witness = [item for item in recent if qualifies_structure(item, currency)][:4]
+                supported["transaction_structuring_indicator"] = _bounded_window_witness(witness)
+            count_velocity = len(recent) >= 6 and len(counterparties) >= 4
+            total_velocity = currency == "USD" and positive_total >= _USD_WINDOW_TOTAL
+            if (count_velocity or total_velocity) and verified_documented == len(recent) and not legitimate:
+                # Preserve the first explicitly documented, reconciled, verified unusual window.
+                legitimate = _bounded_window_witness(list(recent)[:_MAX_FINANCE_WITNESSES])
+            if count_velocity and not considered_velocity:
+                if denied_mfa:
+                    # Select four actually different counterparties, at least six actual
+                    # observations, and one explicitly unverified-MFA transaction.
+                    first_by_cp: dict[str, FinancialTransactionObservation] = {}
+                    for item in recent:
+                        if item.counterparty_hash is not None:
+                            first_by_cp.setdefault(item.counterparty_hash, item)
+                        if len(first_by_cp) == 4:
+                            break
+                    chosen = {transaction_ref(item): item for item in first_by_cp.values()}
+                    failed = next(item for item in recent if item.mfa_verified is False)
+                    chosen[transaction_ref(failed)] = failed
+                    for item in recent:
+                        chosen.setdefault(transaction_ref(item), item)
+                        if len(chosen) >= 6:
+                            break
+                    supported.setdefault("abnormal_transaction_velocity", _bounded_window_witness(list(chosen.values())))
+                    considered_velocity = True
+                elif verified_documented != len(recent):
+                    unqualified_velocity = True
+            if total_velocity and denied_mfa and not considered_amount:
+                # Limit the emitted witness to a subset which really establishes the
+                # monetary predicate. Suppress the claim if that evidence cannot fit.
+                considered_amount = True
+                chosen = {transaction_ref(item): item for item in nlargest(
+                    _MAX_FINANCE_WITNESSES - 1, recent,
+                    key=lambda item: (Decimal(str(item.amount)), transaction_ref(item)))}
+                failed = next(item for item in recent if item.mfa_verified is False)
+                chosen[transaction_ref(failed)] = failed
+                if sum((Decimal(str(item.amount)) for item in chosen.values()), Decimal(0)) >= _USD_WINDOW_TOTAL:
+                    supported.setdefault("abnormal_transaction_velocity", _bounded_window_witness(list(chosen.values())))
+                else:
+                    unqualified_velocity = True
+    return supported, legitimate, unqualified_velocity
+
+
 def analyze_financial_transactions(
     *,
     tenant: str,
@@ -598,186 +824,172 @@ def analyze_financial_transactions(
     identity_risk_since: dict[str, str] | None = None,
     audit_id: str = "audit-financial-txn",
 ) -> tuple[dict[str, Any], AgentOutput]:
-    """Agent 16: Strictly read-only Financial Transaction Intelligence.
-
-    NEVER transfers funds, modifies balances, or autonomously blocks customer transactions.
-    Explicitly separates legitimate unusual customer activity (documented + MFA verified +
-    intact reconciliation) from suspicious transaction or integrity anomalies.
-    """
+    """Agent 16: Read-only transaction integrity, operational reconciliation and supported behavioral review."""
     started = time.perf_counter()
-    txns = transactions or []
-    if any(t.tenant != tenant for t in txns):
-        raise PermissionError("ASI03: cross-tenant financial transaction rejected")
-
-    comp_principals = compromised_principals or set()
-    rev_principals = revoked_principals or set()
-    if identity_risk_since is not None and len(identity_risk_since) > 50000:
+    admission = admit_financial_observations(transactions, tenant)
+    txns = list(admission.valid)
+    if identity_risk_since is not None and len(identity_risk_since) > 50_000:
         raise ValueError("too many identity risk indicators")
-    risk_times = {}
+    risk_times: dict[str, datetime] = {}
     for principal, text in (identity_risk_since or {}).items():
         if not isinstance(principal, str) or not 0 < len(principal) <= 128 or not isinstance(text, str) or len(text) > 64:
             raise ValueError("invalid identity risk indicator")
         risk_times[principal] = datetime.fromisoformat(text)
     if any(t.utcoffset() is None for t in risk_times.values()):
         raise ValueError("identity risk timestamps require a timezone")
-    refs = tuple(sorted(f"txn:{t.account_hash}:{t.txn_id}" for t in txns))
+    refs = tuple(sorted(transaction_ref(t) for t in txns))
 
     findings: list[dict[str, Any]] = []
     hypotheses: list[dict[str, Any]] = []
     counterevidence: list[dict[str, Any]] = []
-    missing_info: list[str] = []
-    conf_lims: list[str] = []
+    missing: set[str] = set()
+    limits: set[str] = {"rule_score_is_not_calibrated_probability"}
     legitimate_unusual_preserved: list[str] = []
-
-    if not txns:
-        duration_ms = (time.perf_counter() - started) * 1000.0
-        payload = {
-            "findings": [],
-            "transactions_evaluated": 0,
-            "legitimate_unusual_preserved": [],
-            "can_transfer_funds": False,
-            "can_modify_balances": False,
-            "can_block_transactions": False,
-            "effect_authorized": False,
-        }
-        out = AgentOutput(
-            agent_id="financial_transaction_intelligence",
-            investigation_id=investigation_id,
-            tenant=tenant,
-            input_evidence_refs=(),
-            observations=(),
-            hypotheses=(),
-            counterevidence=(),
-            confidence=0.0,
-            confidence_limitations=("no_financial_transaction_telemetry_in_window",),
-            missing_information=("financial_transaction_stream_absent",),
-            recommended_next_step="Supply anonymized transaction telemetry when investigating financial services.",
-            execution_status="abstained",
-            audit_id=audit_id,
-            duration_ms=round(duration_ms, 3),
-        )
-        return payload, out
+    assessments: list[dict[str, Any]] = []
+    if compromised_principals or revoked_principals:
+        limits.add("unversioned_principal_claims_not_session_or_compromise_confirmation")
+    if not admission.received:
+        missing.add("financial_transaction_stream_absent")
+        limits.add("no_financial_transaction_telemetry_in_window")
+    if admission.integrity_failures or admission.quarantined_deliveries:
+        limits.add("bad_or_ambiguous_transaction_receipts_quarantined")
+        findings.append({
+            "asset": "txn-service", "category": "monitoring_impairment",
+            "signals": ["transaction_integrity_anomaly"], "citations": [],
+            "quarantined_deliveries": admission.quarantined_deliveries,
+            "can_block_transactions": False, "effect_authorized": False,
+        })
+        missing.add("reliable_transaction_receipts")
 
     by_account: dict[str, list[FinancialTransactionObservation]] = defaultdict(list)
-    seen_txn_ids: dict[str, str] = {}
-    integrity_failures: list[str] = []
-
     for txn in txns:
         by_account[txn.account_hash].append(txn)
-        expected_digest = compute_transaction_integrity_digest(txn.model_dump(mode="json"))
-        if expected_digest != txn.integrity_sha256:
-            integrity_failures.append(txn.txn_id)
-        if txn.txn_id in seen_txn_ids and seen_txn_ids[txn.txn_id] != txn.integrity_sha256:
-            integrity_failures.append(f"duplicate_conflict:{txn.txn_id}")
-        seen_txn_ids[txn.txn_id] = txn.integrity_sha256
-
-    for account, atxns in sorted(by_account.items()):
-        ordered = sorted(atxns, key=lambda t: (t.sequence_no, t.observed_at))
-        cites = sorted(f"txn:{t.account_hash}:{t.txn_id}" for t in ordered)
-        sigs: list[str] = []
-
-        # 1. Integrity & sequence consistency
-        acct_integrity_bad = [t for t in ordered if t.txn_id in integrity_failures or f"duplicate_conflict:{t.txn_id}" in integrity_failures]
-        seqs = [t.sequence_no for t in ordered]
-        has_seq_gap = len(seqs) >= 2 and any(b - a > 1 for a, b in itertools.pairwise(seqs))
-        if acct_integrity_bad or has_seq_gap:
-            sigs.append("transaction_integrity_anomaly")
-
-        # 2. Ledger reconciliation consistency
-        recon_bad = [t for t in ordered if abs(t.observed_ledger_delta - t.expected_ledger_delta) > 0.01]
-        if recon_bad:
-            sigs.append("reconciliation_anomaly")
-
-        # 3. Account/session consistency with Identity Intelligence
-        bad_session = [
-            t for t in ordered
-            if t.principal_hash in comp_principals or t.principal_hash in rev_principals
-            or (t.principal_hash in risk_times and t.observed_at >= risk_times[t.principal_hash])
-        ]
-        if bad_session:
-            sigs.append("account_session_inconsistency")
-
-        # 4. Financial business rules (invalid amount, unverified high-value wire, rapid reversal chain)
-        invalid_amt = [t for t in ordered if t.amount <= 0.0]
-        unverified_wire = [t for t in ordered if t.channel == "wire" and t.amount >= 10000.0 and not t.mfa_verified]
-        reversals = [t for t in ordered if t.txn_type == "reversal"]
-        if invalid_amt or unverified_wire or len(reversals) >= 3:
-            sigs.append("financial_business_rule_violation")
-
-        # 5. Structuring / smurfing & velocity anomalies (with legitimate-activity discrimination!)
-        structuring = [t for t in ordered if 8000.0 <= t.amount < 10000.0 and t.documented_exception == "none"]
-        counterparties = {t.counterparty_hash for t in ordered}
-        documented_all = all(t.documented_exception != "none" and t.mfa_verified for t in ordered)
-
-        if len(structuring) >= 4:
-            sigs.append("transaction_structuring_indicator")
-        if (len(ordered) >= 6 and len(counterparties) >= 4) or (sum(t.amount for t in ordered) >= 50000.0 and not all(t.mfa_verified for t in ordered)):
-            if documented_all and not sigs:
-                legitimate_unusual_preserved.append(account)
-                counterevidence.append({
-                    "subject": account,
-                    "detail": f"documented_legitimate_activity_with_mfa({ordered[0].documented_exception})",
-                    "citations": cites[:5],
-                })
+    for account, ordered in sorted(by_account.items()):
+        by_signal: dict[str, list[str]] = {}
+        account_missing: set[str] = set()
+        totals: dict[str, Decimal] = defaultdict(Decimal)
+        for row in ordered:
+            currency = _currency_label(row.currency)
+            if currency is None:
+                account_missing.add("currency_unit_unknown")
             else:
-                sigs.append("abnormal_transaction_velocity")
+                totals[currency] += Decimal(str(row.amount))
+            if currency != "USD":
+                account_missing.add("qualified_currency_rule_absent")
+            if row.mfa_verified is None:
+                account_missing.add("mfa_evidence_absent")
+            if row.documented_exception is None:
+                account_missing.add("documented_exception_state_absent")
+            if row.session_id is None or row.principal_hash is None:
+                account_missing.add("session_or_principal_evidence_absent")
+            if row.counterparty_hash is None:
+                account_missing.add("counterparty_identity_absent")
+            if row.channel is None or row.txn_type is None:
+                account_missing.add("transaction_type_or_channel_absent")
+            if _reconciled(row) is None:
+                account_missing.add("qualified_reconciliation_evidence_absent")
+            if row.sequence_no is None:
+                account_missing.add("sequence_coverage_absent")
+            if row.time_precision_seconds is not None and row.time_precision_seconds > 1:
+                account_missing.add("source_time_resolution_insufficient_for_precise_behavioral_window")
 
-        if sigs:
-            findings.append({
-                "asset": "txn-service",
-                "account_hash": account,
-                "category": "suspicious_observation",
-                "signals": sigs,
-                "transaction_count": len(ordered),
-                "total_amount": round(sum(t.amount for t in ordered), 2),
-                "citations": cites[:25],
-                "can_block_transactions": False,
-                "effect_authorized": False,
-            })
-            hypotheses.append({
-                "hypothesis_id": f"hyp-fin-{account}",
-                "subject": account,
-                "asset": "txn-service",
-                "category": "suspicious_observation",
-                "signals": sigs,
-                "citations": cites[:25],
-            })
-        elif account not in legitimate_unusual_preserved:
+        # A gap in a partial ledger window is not evidence of tampering.
+        seqs = sorted({t.sequence_no for t in ordered if t.sequence_no is not None})
+        if any(b - a > 1 for a, b in zip(seqs, seqs[1:])):
+            account_missing.add("sequence_gap_requires_complete_ledger")
+        recon_bad = [t for t in ordered if _reconciled(t) is False]
+        if recon_bad:
+            # Verified arithmetic mismatch is an operational observation, not a fraud label.
+            by_signal["reconciliation_anomaly"] = _bounded_window_witness(recon_bad[:_MAX_FINANCE_WITNESSES])
+
+        contextual = [
+            t for t in ordered if t.principal_hash in risk_times
+            and t.observed_at - risk_times[t.principal_hash] >= timedelta(seconds=t.time_precision_seconds or 0)
+        ]
+        if contextual:
+            by_signal["account_session_inconsistency"] = _bounded_window_witness(contextual[:_MAX_FINANCE_WITNESSES])
+            limits.add("time_qualified_principal_risk_is_not_same_session_reuse_or_confirmed_compromise")
+        # A qualified USD rule requires explicit MFA failure, not a missing MFA value.
+        wires = [t for t in ordered if t.currency == "USD" and t.channel == "wire"
+                 and t.amount >= float(_USD_WIRE_REVIEW) and t.mfa_verified is False
+                 and t.txn_type in ("payment", "transfer", "withdrawal")]
+        if wires:
+            by_signal["financial_business_rule_violation"] = _bounded_window_witness(wires[:_MAX_FINANCE_WITNESSES])
+        if any(t.txn_type == "reversal" or t.amount <= 0 for t in ordered):
+            limits.add("signed_amount_or_reversal_requires_transaction_semantics_not_automatic_suspicion")
+        window_signals, legitimate, unqualified_velocity = _activity_windows(ordered)
+        by_signal.update(window_signals)
+        if unqualified_velocity:
+            limits.add("unusual_volume_without_sufficient_corroboration")
+            account_missing.add("activity_baseline_or_complete_corroboration_absent")
+        if legitimate and not by_signal:
+            legitimate_unusual_preserved.append(account)
             counterevidence.append({
-                "subject": account,
-                "detail": "consistent_mfa_verified_reconciled_transactions",
-                "citations": cites[:3],
+                "subject": account, "detail": "documented_legitimate_activity_with_mfa_and_reconciliation",
+                "citations": legitimate,
             })
 
-    conf = min(0.93, round(0.55 + 0.12 * min(3, len(findings)), 3)) if findings else 0.80
+        # Separate operational and behavioral evidence. Do not lend an unrelated
+        # reconciled transaction or mere amount count to a security hypothesis.
+        total = float(next(iter(totals.values()))) if len(totals) == 1 and all(_currency_label(t.currency) for t in ordered) else None
+        monetary = {currency: str(value) for currency, value in sorted(totals.items())}
+        for category, signal_names in (
+            ("suspicious_observation", sorted(set(by_signal) - {"reconciliation_anomaly"})),
+            ("operational_failure", ["reconciliation_anomaly"] if recon_bad else []),
+        ):
+            if not signal_names:
+                continue
+            cite_map = {sig: by_signal[sig] for sig in signal_names}
+            cites = sorted({cite for sig in signal_names for cite in cite_map[sig]})
+            item = {
+                "asset": "txn-service", "account_hash": account, "category": category,
+                "signals": signal_names, "signal_evidence_refs": cite_map,
+                "transaction_count": len(ordered), "total_amount": total,
+                "total_amount_by_currency": monetary, "citations": cites,
+                "can_block_transactions": False, "effect_authorized": False,
+            }
+            findings.append(item)
+            if category == "suspicious_observation":
+                hypotheses.append({"hypothesis_id": f"hyp-fin-{account}", "subject": account,
+                                   "asset": "txn-service", "category": category,
+                                   "signals": signal_names, "signal_evidence_refs": cite_map, "citations": cites})
+        if not by_signal and not legitimate and not account_missing:
+            counterevidence.append({"subject": account, "detail": "consistent_reconciliation_observations_no_supported_behavioral_anomaly",
+                                    "citations": sorted(transaction_ref(t) for t in ordered[:3])})
+        assessments.append({"account_hash": account, "valid_transaction_count": len(ordered),
+                            "total_amount": total, "total_amount_by_currency": monetary,
+                            "missing_information": sorted(account_missing)})
+        missing.update(account_missing)
+
+    substantive_findings = [f for f in findings if f["category"] in ("suspicious_observation", "operational_failure")]
+    status: Literal["completed", "abstained"] = "completed" if txns and (substantive_findings or not missing) else "abstained"
+    conf = min(0.93, round(0.55 + 0.12 * min(3, len(substantive_findings)), 3)) if substantive_findings else (0.80 if status == "completed" else 0.0)
     duration_ms = (time.perf_counter() - started) * 1000.0
     payload = {
         "findings": findings,
-        "transactions_evaluated": len(txns),
+        "transactions_received": admission.received,
+        "transactions_evaluated": admission.unique_identities_inspected,
+        "behavioral_transactions_evaluated": len(txns),
+        "exact_duplicates_collapsed": admission.exact_duplicates_collapsed,
+        "quarantined_deliveries": admission.quarantined_deliveries,
+        "ambiguous_references": admission.ambiguous_references,
+        "account_assessments": assessments,
+        "assessment_state": "abstained" if status == "abstained" else "partial" if missing else "complete_within_supplied_contract",
         "legitimate_unusual_preserved": legitimate_unusual_preserved,
-        "integrity_failures": integrity_failures,
-        "can_transfer_funds": False,
-        "can_modify_balances": False,
-        "can_block_transactions": False,
-        "effect_authorized": False,
+        "integrity_failures": list(admission.integrity_failures),
+        "can_transfer_funds": False, "can_modify_balances": False,
+        "can_block_transactions": False, "effect_authorized": False,
     }
     out = AgentOutput(
-        agent_id="financial_transaction_intelligence",
-        investigation_id=investigation_id,
-        tenant=tenant,
-        input_evidence_refs=refs,
-        observations=tuple(findings),
-        hypotheses=tuple(hypotheses),
-        counterevidence=tuple(counterevidence),
-        confidence=conf,
-        confidence_limitations=tuple(conf_lims),
-        missing_information=tuple(missing_info),
+        agent_id="financial_transaction_intelligence", investigation_id=investigation_id, tenant=tenant,
+        input_evidence_refs=refs, observations=tuple(findings), hypotheses=tuple(hypotheses),
+        counterevidence=tuple(counterevidence), confidence=conf,
+        confidence_limitations=tuple(sorted(limits)), missing_information=tuple(sorted(missing)),
         recommended_next_step=(
-            "Escalate suspicious transaction anomalies for human fraud/operations review (no autonomous blocking)."
-            if findings else "Transactions consistent with reconciliation and MFA baselines."
+            "Escalate supported financial or reconciliation observations for human review (no autonomous blocking)."
+            if substantive_findings else "Collect missing or unreliable transaction evidence before drawing conclusions."
+            if status == "abstained" else "Continue read-only monitoring; no supported anomaly in assessed records."
         ),
-        execution_status="completed",
-        audit_id=audit_id,
-        duration_ms=round(duration_ms, 3),
+        execution_status=status, audit_id=audit_id, duration_ms=round(duration_ms, 3),
     )
     return payload, out

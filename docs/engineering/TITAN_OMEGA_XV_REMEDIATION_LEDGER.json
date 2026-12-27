@@ -1,6 +1,139 @@
 {
   "baseline_published": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
   "baseline_tree": "d49c7463136668db4a418839fc34e26ed59fcc42",
+  "final_equivalent_scan": {
+    "bandit_exit": 1,
+    "overall": "PARTIAL: whole matched defensive scan completed; B310 removed, four previously adjudicated remain, no new medium/high. Compile/static secret/migration/native-source/architecture/dependency equivalence pass. Whole strict lint failed 4 B023; W3 lexical successor awaiting recheck. No claim complete cumulative/native/browser or external acceptance.",
+    "scan_delta": {
+      "added": [],
+      "final": {
+        "errors": 0,
+        "files": 484,
+        "findings": [
+          [
+            "B104",
+            "scripts/render_kubernetes_backend.py",
+            7,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B108",
+            "scripts/qualify_security_ingest.py",
+            237,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B108",
+            "scripts/render_kubernetes_backend.py",
+            42,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B314",
+            "scripts/index_ci_evidence.py",
+            54,
+            "MEDIUM",
+            "HIGH"
+          ]
+        ],
+        "loc": 98230,
+        "low_before_filter": 638,
+        "nosec": 0,
+        "sha256": "8dae4987fd205b4a108eb5a9160ce09cd3ed9bdca55d72395b6c2de1a5e2d425"
+      },
+      "prior": {
+        "errors": 0,
+        "files": 463,
+        "findings": [
+          [
+            "B104",
+            "scripts/render_kubernetes_backend.py",
+            7,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B108",
+            "scripts/qualify_security_ingest.py",
+            237,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B108",
+            "scripts/render_kubernetes_backend.py",
+            42,
+            "MEDIUM",
+            "MEDIUM"
+          ],
+          [
+            "B310",
+            "scripts/prepare_release_chronology.py",
+            61,
+            "MEDIUM",
+            "HIGH"
+          ],
+          [
+            "B314",
+            "scripts/index_ci_evidence.py",
+            54,
+            "MEDIUM",
+            "HIGH"
+          ]
+        ],
+        "loc": 94444,
+        "low_before_filter": 622,
+        "nosec": 0,
+        "sha256": "fc8714c647f3e462af0d110dade4ae13496754bd2fbc398dc753b6a592ee55c4"
+      },
+      "removed": [
+        [
+          "B310",
+          "scripts/prepare_release_chronology.py",
+          61,
+          "MEDIUM",
+          "HIGH"
+        ]
+      ]
+    },
+    "source_git": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+    "source_tree": "2ee7b1259a7504244318931bcffe137a391dffda"
+  },
+  "qualified_lexical_scope_successor": {
+    "change": "Bind bucket_currency and Counter explicitly through call parameters; same loop calls, same scoring/authority/currency separation. No suppressions.",
+    "git_diff_check": "pass",
+    "only_changed_source_file": "backend/security_app_finance.py",
+    "owner_whole_ruff": {
+      "command": "ruff check --no-cache backend scripts migrations tests --select F,W,B023,ISC004",
+      "owner_byte_equal_controls": 7,
+      "owner_tests_passed": 25,
+      "result": "PASS",
+      "reviewer": "W3",
+      "scope": "exact successor, same strict scope",
+      "version": "0.17.8"
+    },
+    "parent": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+    "scope_limitation": "Prior ba0 whole repository scan covered every unchanged file; same-policy independent scan of changed file covers sole executable delta. Not a new whole Bandit execution on successor. Original ba0 strict lint failure remains preserved. No reset of W6 cumulative original 2832 source. Full native E5/browser/field/cumulative gates not certified.",
+    "source": "dc497d573f6395f5085d6bcf97c4a35a020e124d",
+    "tree": "e7a97bb3e8cd808cf78aa433503f566b758ed243",
+    "w5_independent_scoped_bandit": {
+      "after_findings": 0,
+      "after_loc": 874,
+      "before_findings": 0,
+      "before_loc": 873,
+      "command": "bandit -q -ll -ii -f json backend/security_app_finance.py",
+      "errors": 0,
+      "sha256": "5730980b77213a11a9d0610ba86c4e94f9d041b58487751052733375d99081c4",
+      "suppressions": 0
+    },
+    "w5_independent_scoped_ruff": {
+      "command": "ruff check --no-cache backend/security_app_finance.py --select F,W,B023,ISC004",
+      "result": "PASS"
+    }
+  },
   "recorded_utc": "2026-12-27T16:24:37.882986+00:00",
   "rows": [
     {
@@ -214,6 +347,28 @@
       "id": "W5-BROWSER",
       "result": "Prior exact 53e alternate signed Chromium156 gate stopped before page launch; previous Node72/build green, separate after-readiness smoke only",
       "status": "OPEN; full accessibility/layout acceptance not demonstrated"
+    },
+    {
+      "finding": {
+        "command": "ruff check --no-cache backend scripts migrations tests --select F,W,B023,ISC004",
+        "errors": 4,
+        "exit": 1,
+        "file": "backend/security_app_finance.py",
+        "lines": [
+          741,
+          752,
+          753,
+          754
+        ],
+        "meaning": "Synchronous closures captured currency/counterparties within per-currency loop; original strict lint failure preserved. No observed delayed callback/cross-currency exploit. Owner W3 correction pending exact successor.",
+        "rule": "B023",
+        "sha256": "62f33cabafe05c5093db0ab5b35f0eb071fdaaf31cd22e5874421c7a7b65c94d",
+        "status": "FAIL"
+      },
+      "id": "W5-FINAL-RUFF-B023",
+      "source": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "status": "Owner full strict Ruff passed on exact successor, W5 independently same-rule finance scope Ruff/Bandit passed. W6 independent successor regression separately required; original ba0 result preserved.",
+      "verification": "Exact full lint four failures, other static checks passed; quality failure not attributed to proven cross-currency runtime error."
     }
   ],
   "scope": "Internal owned-source and disposable local tests only. No production certification; promotion_eligible=false; real_world_effect_authorized=false."

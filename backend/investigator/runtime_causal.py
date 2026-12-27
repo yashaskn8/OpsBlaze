@@ -40,7 +40,7 @@ from backend.investigator.evidence_model import (
     named_dependency_edges,
 )
 from backend.models import DecisionAssessment, Evidence, HypothesisStep, Incident, ProbeCall
-from backend.probes.gateway import ProbeDenied
+from backend.probes.gateway import ProbeDenied, ProbeResult
 from backend.probes.operational_gateway import (
     BLOCKED_INCIDENT_STATES,
     OPS_KIND,
@@ -507,6 +507,18 @@ def _report_to_workbench_hypotheses(
     return out
 
 
+def _health_collection_timed_out(result: ProbeResult | None) -> bool:
+    """Recognize the gateway's explicit, non-authorizing timeout receipt."""
+    if result is None or result.outcome != "UNAVAILABLE" or result.evidence_id is None:
+        return False
+    try:
+        receipt = json.loads(result.excerpt)
+    except ValueError:
+        return False
+    return (isinstance(receipt, dict) and receipt.get("kind") == OPS_KIND["ops.health"]
+            and receipt.get("status") == "UNAVAILABLE" and receipt.get("why") == "COLLECTION_TIMEOUT")
+
+
 def _select_adaptive_queue(
     health_excerpt: str,
     target_cfg: OperationalTargetConfig,
@@ -723,7 +735,7 @@ async def inspect_operational_incident(
         if health_res is not None and health_res.outcome == "DENIED":
             probe_denied = True
 
-    async def _evaluate_persisted() -> tuple[InvestigationReport, list[str]]:
+    async def _evaluate_persisted() -> tuple[InvestigationReport, list[str], bool]:
         now_utc = datetime.now(UTC)
         async with sessions() as session:
             ev_rows = list(
@@ -744,10 +756,21 @@ async def inspect_operational_incident(
             recs, now=now_utc, onset_time=None,
             runtime_diagnostics_service=source.service if source is not None else None,
         )
-        return rep, corrupted
+        # A returned marker is insufficient unless it resolves to the current
+        # incident's verified persisted timeout receipt.
+        verified_timeout = bool(health_res is not None and health_res.evidence_id is not None
+                                and any(r.evidence_id == str(health_res.evidence_id)
+                                        and r.source_id == "ops.health"
+                                        and r.source_kind == "service_health"
+                                        and r.availability == "UNAVAILABLE"
+                                        and r.payload.get("why") == "COLLECTION_TIMEOUT"
+                                        for r in recs))
+        return rep, corrupted, verified_timeout
 
-    if not probe_denied and not target_changed and health_res is not None and health_res.outcome == "OK":
-        interim_report, _ = await _evaluate_persisted()
+    timed_out_health = _health_collection_timed_out(health_res)
+    if (not probe_denied and not target_changed and health_res is not None
+            and (health_res.outcome == "OK" or timed_out_health)):
+        interim_report, interim_corrupted, verified_timeout = await _evaluate_persisted()
         healthy_early_stop = (
             strategy != "FIXED_RUNBOOK"
             and interim_report.decision == "NO_FAULT_CONFIRMED"
@@ -766,7 +789,16 @@ async def inspect_operational_incident(
             and all(rc["ordinal_score"] >= 4.5 for rc in interim_report.root_causes)
         )
 
-        if not healthy_early_stop and not stale_early_stop and not already_sufficient:
+        if timed_out_health:
+            # An unavailable health observation is not evidence of service failure.
+            # Query at most the independently registered read-only runtime witness,
+            # only if the persisted evidence passed provenance checks. Its result
+            # alone cannot confirm a process/schema fault. The normal gateway still
+            # enforces tenant, revision, consent, capability, budget and cancellation.
+            next_probes = (["ops.runtime"] if verified_timeout and not interim_corrupted
+                           and target_cfg.runtime_diagnostics is not None
+                           and "ops.runtime" not in already_probed else [])
+        elif not healthy_early_stop and not stale_early_stop and not already_sufficient:
             if strategy == "FIXED_RUNBOOK":
                 order = FIXED_OPS_PROBE_ORDER[1:]
                 if target_cfg.runtime_diagnostics is not None:
@@ -777,47 +809,49 @@ async def inspect_operational_incident(
                     p for p in _select_adaptive_queue(health_res.excerpt, target_cfg, lesson_rules)
                     if p not in already_probed
                 ]
+        else:
+            next_probes = []
 
-            for probe_id in next_probes:
-                if step_no >= max_probes:
-                    break
-                next_step = step_no + 1
-                try:
-                    res = await invoke_operational_probe(
-                        sessions, tenant_id, incident_id, next_step, probe_id, target_cfg,
-                    )
-                except ProbeDenied as exc:
-                    if "registration changed" in str(exc):
-                        target_changed = True
-                    elif "no longer investigable" in str(exc):
-                        return "ABSTAINED"
-                    else:
-                        probe_denied = True
-                    break
-                step_no = next_step
-                last_probe_id = probe_id
-                already_probed.add(probe_id)
-                if res.evidence_id is not None:
-                    collected_evidence_ids.append(str(res.evidence_id))
-                if res.outcome == "DENIED":
+        for probe_id in next_probes:
+            if step_no >= max_probes:
+                break
+            next_step = step_no + 1
+            try:
+                res = await invoke_operational_probe(
+                    sessions, tenant_id, incident_id, next_step, probe_id, target_cfg,
+                )
+            except ProbeDenied as exc:
+                if "registration changed" in str(exc):
+                    target_changed = True
+                elif "no longer investigable" in str(exc):
+                    return "ABSTAINED"
+                else:
                     probe_denied = True
+                break
+            step_no = next_step
+            last_probe_id = probe_id
+            already_probed.add(probe_id)
+            if res.evidence_id is not None:
+                collected_evidence_ids.append(str(res.evidence_id))
+            if res.outcome == "DENIED":
+                probe_denied = True
+                break
+            if strategy != "FIXED_RUNBOOK":
+                cur_report, _, _ = await _evaluate_persisted()
+                deps_done = (
+                    not target_cfg.dependencies
+                    or probe_id == "ops.dependencies"
+                    or bool(cur_report.dependency_edges)
+                )
+                if (
+                    cur_report.decision == "RECOMMEND_RECOVERY"
+                    and deps_done
+                    and all(rc["ordinal_score"] >= 4.5 for rc in cur_report.root_causes)
+                    and step_no >= 2
+                ):
                     break
-                if strategy != "FIXED_RUNBOOK":
-                    cur_report, _ = await _evaluate_persisted()
-                    deps_done = (
-                        not target_cfg.dependencies
-                        or probe_id == "ops.dependencies"
-                        or bool(cur_report.dependency_edges)
-                    )
-                    if (
-                        cur_report.decision == "RECOMMEND_RECOVERY"
-                        and deps_done
-                        and all(rc["ordinal_score"] >= 4.5 for rc in cur_report.root_causes)
-                        and step_no >= 2
-                    ):
-                        break
 
-    final_report, corrupted = await _evaluate_persisted()
+    final_report, corrupted, _ = await _evaluate_persisted()
     elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
 
     # R06: Re-verify target registration & consent right before publishing authoritative results.

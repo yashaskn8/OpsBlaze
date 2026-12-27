@@ -1,0 +1,72 @@
+{
+  "actual_selection_sha256": "56ab36f2e49dca4191339d2b68647bf0440f6d681ca7a901f28b5a2c7d28faa7",
+  "affected_files": [
+    "tests/test_archived_auth_evidence_kind.py",
+    "tests/test_archived_ssh_envelope.py",
+    "tests/test_bounded_http_transport_contract.py",
+    "tests/test_causal_change_witness.py",
+    "tests/test_causal_log_witness.py",
+    "tests/test_collective_category_provenance.py",
+    "tests/test_collective_evaluation_integrity.py",
+    "tests/test_data_protection_egress_context.py",
+    "tests/test_direct_forecast_guard.py",
+    "tests/test_financial_role_evidence.py",
+    "tests/test_omega_xiii_temporal_admission.py",
+    "tests/test_operational_reservation_integrity.py",
+    "tests/test_past_window_isolation.py",
+    "tests/test_release_chronology_publisher_boundary.py",
+    "tests/test_runtime_causal_integration.py",
+    "tests/test_runtime_health_degradation.py"
+  ],
+  "errors": 0,
+  "exact_source": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+  "failed": 1,
+  "failure": {
+    "actual": "INSUFFICIENT_EVIDENCE",
+    "assertion": "tests/test_runtime_causal_integration.py:202",
+    "both_governed_probe_calls_present": true,
+    "both_probe_outcomes_and_evidence_freshness_known": false,
+    "corroborated_cause_of_failure": null,
+    "expected": "READ_ONLY_RECOMMENDATION",
+    "node": "tests/test_runtime_causal_integration.py::test_runtime_diagnostics_require_scoped_corroboration[503-True-False-0-api-sqlite_schema]",
+    "total_junit_seconds": 20.779
+  },
+  "historical_710_missing_runtime_parameter_in_final_source": "passed",
+  "launcher_note": {
+    "captured_pytest_exit": 1,
+    "captured_session_finish_utc": "2026-12-27T16:41:02.283931+00:00",
+    "junit_sha256": "2ffa488cf933803151be1abc74514e2fcd72c2a21b1ba3f9e1a694546e70d0d1",
+    "outer_launcher_issue": "A legitimate post-test source-file edit to the orchestration helper during the existing shell process invalidated its remaining input offset, so it did not emit the wrapper completion sentinel. Original pytest result and coverage were already recorded by the runner. No test rerun. Remaining wrappers parsed independently using bash -n; no further in-place edits while running.",
+    "outer_launcher_nonzero": true,
+    "pytest_run_completed": true,
+    "recovered_at_utc": "2026-12-27T16:42:41.040772+00:00"
+  },
+  "lexical_successor": {
+    "all_equivalent": true,
+    "included_in_full_primary": false,
+    "remaining_counts": {
+      "FURB157": 4,
+      "RUF007": 1,
+      "TRY004": 1
+    },
+    "ruff_scoped_B023_baseline_to_candidate": [
+      4,
+      0
+    ],
+    "same_byte_digest": "2f12ab118d51292a56e0cdde318182c167e06180592b6701859f2f7fb1a802af",
+    "same_unchanged_controls": 7,
+    "source": "dc497d573f6395f5085d6bcf97c4a35a020e124d",
+    "tree": "e7a97bb3e8cd808cf78aa433503f566b758ed243",
+    "whole_config_file_diagnostics_baseline_to_candidate": [
+      10,
+      6
+    ]
+  },
+  "no_retry": true,
+  "passed": 162,
+  "primary_tests": 163,
+  "priority_scope_junit_sha256": "2ffa488cf933803151be1abc74514e2fcd72c2a21b1ba3f9e1a694546e70d0d1",
+  "publication_and_production_acceptance": false,
+  "skipped": 0,
+  "tree": "2ee7b1259a7504244318931bcffe137a391dffda"
+}

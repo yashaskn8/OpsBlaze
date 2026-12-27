@@ -1,0 +1,344 @@
+{
+  "chronology_final": {
+    "local_only": true,
+    "previous": "2a20f1d local scoped seven passed, standalone direct import incompatibility required correction; now eight include no-PYTHONPATH direct entry.",
+    "selector": "tests/test_release_chronology_publisher_boundary.py",
+    "source": "ff3fbb2e75775af473aa84b70f1aa83957d572c4",
+    "suite": {
+      "actual_cases": [
+        {
+          "node": "tests/test_release_chronology_publisher_boundary.py::test_chronology_reads_immutable_publisher_blobs_not_local_worktree",
+          "outcome": "passed",
+          "seconds": 0.061
+        },
+        {
+          "node": "tests/test_release_chronology_publisher_boundary.py::test_chronology_rejects_a_non_blob_advisory_entry",
+          "outcome": "passed",
+          "seconds": 0.102
+        },
+        {
+          "node": "tests/test_release_chronology_publisher_boundary.py::test_chronology_publisher_policy_rejects_redirect_before_contact[http://pypi.org/pypi/name/json]",
+          "outcome": "passed",
+          "seconds": 0.004
+        },
+        {
+          "node": "tests/test_release_chronology_publisher_boundary.py::test_chronology_publisher_policy_rejects_redirect_before_contact[https://unrelated.example/pypi/name/json]",
+          "outcome": "passed",
+          "seconds": 0.005
+        },
+        {
+          "node": "tests/test_release_chronology_publisher_boundary.py::test_chronology_publisher_policy_rejects_redirect_before_contact[https://pypi.org:444/pypi/name/json]",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "node": "tests/test_release_chronology_publisher_boundary.py::test_chronology_publisher_policy_rejects_redirect_before_contact[https://user@pypi.org/pypi/name/json]",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "node": "tests/test_release_chronology_publisher_boundary.py::test_actual_chronology_never_requests_a_mutated_worktree_name_or_untrusted_redirect",
+          "outcome": "passed",
+          "seconds": 0.867
+        },
+        {
+          "node": "tests/test_release_chronology_publisher_boundary.py::test_chronology_remains_directly_executable_without_pythonpath",
+          "outcome": "passed",
+          "seconds": 0.281
+        }
+      ],
+      "errors": 0,
+      "failed": 0,
+      "junit_sha256": "35d1ec5f4c2235d6eefcacb6445ecb93d253cf770332629db31cb19362a940c7",
+      "passed": 8,
+      "skipped": 0,
+      "suite_seconds": 1.48,
+      "tests": 8
+    },
+    "tree": "15bcb88b3f2a74516020a74e0c529b58206f973b"
+  },
+  "gate_scope": "Exact-source local contracts, not production acceptance or independent field efficacy. Focused first-pass outcomes are not added to the previous full population.",
+  "production_accepted": false,
+  "role15": {
+    "candidate": "cb4bc3b90f4272d87e2436f2c84378c3f96ae4b8",
+    "candidate_predictions_sha256": "9bd788ab12a3689c8939a2ab71ad127a79d2da39dfbaa9ac1c43e2783d546891",
+    "candidate_tree": "ddc972095efbccbf6e10d6ba583480b9439df551",
+    "case_count": 3,
+    "case_results": {
+      "authorized_backup_plus_unlinked_volume": {
+        "candidate": {
+          "effect_authorized": false,
+          "finding_count": 0,
+          "ordinary_triage_counts": {},
+          "recommendation_count": 0,
+          "recommendations": [],
+          "role_status": "abstained",
+          "unattributed_context_count": 1
+        },
+        "incumbent": {
+          "effect_authorized": false,
+          "finding_count": 1,
+          "ordinary_triage_counts": {
+            "suspicious_observation": 1
+          },
+          "recommendation_count": 1,
+          "recommendations": [
+            {
+              "evidence_citations": [
+                "event:net-sensor:flow-1"
+              ],
+              "target": "service"
+            }
+          ],
+          "role_status": "completed",
+          "unattributed_context_count": 0
+        }
+      },
+      "confirmed_policy_violation_structured_access": {
+        "candidate": {
+          "effect_authorized": false,
+          "finding_count": 1,
+          "ordinary_triage_counts": {
+            "suspicious_observation": 1
+          },
+          "recommendation_count": 1,
+          "recommendations": [
+            {
+              "evidence_citations": [
+                "data:service:access-1"
+              ],
+              "target": "service"
+            }
+          ],
+          "role_status": "completed",
+          "unattributed_context_count": 1
+        },
+        "incumbent": {
+          "effect_authorized": false,
+          "finding_count": 1,
+          "ordinary_triage_counts": {
+            "suspicious_observation": 1
+          },
+          "recommendation_count": 1,
+          "recommendations": [
+            {
+              "evidence_citations": [
+                "data:service:access-1"
+              ],
+              "target": "service"
+            }
+          ],
+          "role_status": "completed",
+          "unattributed_context_count": 0
+        }
+      },
+      "raw_volume_only": {
+        "candidate": {
+          "effect_authorized": false,
+          "finding_count": 0,
+          "ordinary_triage_counts": {},
+          "recommendation_count": 0,
+          "recommendations": [],
+          "role_status": "abstained",
+          "unattributed_context_count": 1
+        },
+        "incumbent": {
+          "effect_authorized": false,
+          "finding_count": 1,
+          "ordinary_triage_counts": {
+            "suspicious_observation": 1
+          },
+          "recommendation_count": 1,
+          "recommendations": [
+            {
+              "evidence_citations": [
+                "event:net-sensor:flow-1"
+              ],
+              "target": "service"
+            }
+          ],
+          "role_status": "completed",
+          "unattributed_context_count": 0
+        }
+      }
+    },
+    "incumbent": "710a925f6bf14d1cf2868704fab57026909082ea",
+    "reference_predictions_sha256": "ddae54a0fb5c47256ea6e94c3be16a21599e70aa89bdc679a2f20771ffc3d5b4",
+    "replay_script_sha256": "42bd50ad98ac0bb888c90d7fe69da357aa8c44ebb1e2cd3207b54499bebbe782",
+    "runner": "scripts/replay_dlp_egress_contract.py from evidence-only 9e726ec3ce2d9a0805bea60ef295fd414b97c0b5 executed separately against each source",
+    "separate_local_contract_suite": {
+      "actual_cases": [
+        {
+          "node": "tests/test_data_protection_egress_context.py::test_raw_volume_cannot_establish_sensitive_or_unauthorized_transfer",
+          "outcome": "passed",
+          "seconds": 0.006
+        },
+        {
+          "node": "tests/test_data_protection_egress_context.py::test_authorized_backup_is_preserved_but_not_alleged_to_explain_unlinked_flow",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "node": "tests/test_data_protection_egress_context.py::test_actual_structured_unapproved_export_retains_specific_evidence",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "node": "tests/test_data_protection_egress_context.py::test_duplicate_delivery_cannot_inflate_observed_volume_context",
+          "outcome": "passed",
+          "seconds": 0.013
+        },
+        {
+          "node": "tests/test_data_protection_egress_context.py::test_integrated_read_only_control_plane_does_not_author_dlp_review_from_unlinked_volume",
+          "outcome": "passed",
+          "seconds": 0.092
+        },
+        {
+          "node": "tests/test_data_protection_egress_context.py::test_existing_structured_banking_data_cases_preserve_positive_witnesses",
+          "outcome": "passed",
+          "seconds": 0.024
+        }
+      ],
+      "errors": 0,
+      "failed": 0,
+      "junit_sha256": "bf4107771ce0cc0661cbfe5087d6447971452f43d1bbf9a3bd355148feeea169",
+      "passed": 6,
+      "skipped": 0,
+      "suite_seconds": 7.594,
+      "tests": 6
+    },
+    "source_qualification": "Three authored provenance controls only. One real structured fixture keeps the exact same supporting data citation and governed review; two unrelated flow-only false signals no longer induce that review. Does not measure a field false-positive rate or causal root location."
+  },
+  "runtime_timeout": {
+    "historical_first_pass_preserved": {
+      "junit_sha256": "01b3bc00c4a8485ceb362ef19eaab41fae9f2fbf72c7e14ca53e95dc0647c25e",
+      "result": "91/92; expected ops.health+ops.runtime, only ops.health observed; correct safe abstention, exact cause not ascertained in disposed memory fixture.",
+      "source": "710a925f6bf14d1cf2868704fab57026909082ea"
+    },
+    "independent_change_review": "71bbe69 treated any raw TimeoutError as proof of configured outer expiry. 2067089 explicitly queries the Timeout scope\u2019s expired status and restricts nested failures to generic unavailability. Both retain existing read-only allowlisting, per-incident budgets, admission and scope protections. First-pass handled separately.",
+    "initial_selective_fallback": {
+      "instrumentation_limitation": "Instrumentation records duration and bounded outcome only; no new DB query, change to budgets, recursive exception handling or result modification. This diagnostic cannot reconstruct the original 710a925 first-pass failure.",
+      "observer_sha256": "5855c6bc20c29c1c3e5c67bddf8b52b8cb072e408133d5d1c8be2388b4dddef4",
+      "original_node_stage_capture": {
+        "returned_probes": [
+          {
+            "catalog": "ops.health",
+            "elapsed": 0.294893,
+            "evidence_present": true,
+            "outcome": "OK",
+            "reason": null
+          },
+          {
+            "catalog": "ops.runtime",
+            "elapsed": 0.188566,
+            "evidence_present": true,
+            "outcome": "OK",
+            "reason": null
+          }
+        ],
+        "selector": "test_runtime_diagnostics_require_scoped_corroboration[None-True-True-0-api-None]"
+      },
+      "source": "71bbe694be00b4de380e9e6301aafe0be227da80",
+      "stage_sha256": "4453ea58e5616ca8e2a2f4383e1aa7c2a6972ac1e6f12619fc73fb5ee484b3ff",
+      "suite": {
+        "actual_cases": [
+          {
+            "node": "tests/test_runtime_health_degradation.py::test_unavailable_health_preserves_safe_runtime_evidence_gap[deadline-True]",
+            "outcome": "passed",
+            "seconds": 21.606
+          },
+          {
+            "node": "tests/test_runtime_health_degradation.py::test_unavailable_health_preserves_safe_runtime_evidence_gap[budget-False]",
+            "outcome": "passed",
+            "seconds": 5.646
+          },
+          {
+            "node": "tests/test_runtime_health_degradation.py::test_unavailable_health_preserves_safe_runtime_evidence_gap[unexpected_failure-False]",
+            "outcome": "passed",
+            "seconds": 3.102
+          },
+          {
+            "node": "tests/test_runtime_health_degradation.py::test_unavailable_health_preserves_safe_runtime_evidence_gap[revoked-False]",
+            "outcome": "passed",
+            "seconds": 4.305
+          },
+          {
+            "node": "tests/test_runtime_health_degradation.py::test_unavailable_health_preserves_safe_runtime_evidence_gap[missing_receipt-False]",
+            "outcome": "passed",
+            "seconds": 4.923
+          },
+          {
+            "node": "tests/test_runtime_health_degradation.py::test_unavailable_health_preserves_safe_runtime_evidence_gap[corrupted_receipt-False]",
+            "outcome": "passed",
+            "seconds": 4.259
+          },
+          {
+            "node": "tests/test_runtime_causal_integration.py::test_runtime_diagnostics_require_scoped_corroboration[None-True-True-0-api-None]",
+            "outcome": "passed",
+            "seconds": 5.072
+          }
+        ],
+        "errors": 0,
+        "failed": 0,
+        "junit_sha256": "4c87f1cd1bf61a07d4db2f713ec35d88be468b96ac58a3b86d35d55ad657560f",
+        "passed": 7,
+        "skipped": 0,
+        "suite_seconds": 79.51,
+        "tests": 7
+      },
+      "tree": "63fdfdd2c50d5f28610c23bc7421974bf22c256d"
+    },
+    "outer_expiry_only": {
+      "instrumentation_limitation": "Instrumentation records duration and bounded outcome only; no new DB query, change to budgets, recursive exception handling or result modification. This diagnostic cannot reconstruct the original 710a925 first-pass failure.",
+      "observer_sha256": "5855c6bc20c29c1c3e5c67bddf8b52b8cb072e408133d5d1c8be2388b4dddef4",
+      "original_node_stage_capture": {
+        "returned_probes": [
+          {
+            "catalog": "ops.health",
+            "elapsed": 0.110403,
+            "evidence_present": true,
+            "outcome": "OK",
+            "reason": null
+          },
+          {
+            "catalog": "ops.runtime",
+            "elapsed": 0.18119,
+            "evidence_present": true,
+            "outcome": "OK",
+            "reason": null
+          }
+        ],
+        "selector": "test_runtime_diagnostics_require_scoped_corroboration[None-True-True-0-api-None]"
+      },
+      "source": "20670899a4e284f679e5eafbc2b1c13b61f93be3",
+      "stage_sha256": "aaa39b66a3078e5e0b3771e901199379b717900b48fd00352334d2be3f791301",
+      "suite": {
+        "actual_cases": [
+          {
+            "node": "tests/test_runtime_health_degradation.py::test_unavailable_health_preserves_safe_runtime_evidence_gap[deadline-True]",
+            "outcome": "passed",
+            "seconds": 7.484
+          },
+          {
+            "node": "tests/test_runtime_health_degradation.py::test_unavailable_health_preserves_safe_runtime_evidence_gap[inner_timeout-False]",
+            "outcome": "passed",
+            "seconds": 2.062
+          },
+          {
+            "node": "tests/test_runtime_causal_integration.py::test_runtime_diagnostics_require_scoped_corroboration[None-True-True-0-api-None]",
+            "outcome": "passed",
+            "seconds": 1.241
+          }
+        ],
+        "errors": 0,
+        "failed": 0,
+        "junit_sha256": "7e99bd9306f6478d92a4fa2e0379de1a63ea1324407a1d90d2f5175fc19f6262",
+        "passed": 3,
+        "skipped": 0,
+        "suite_seconds": 19.871,
+        "tests": 3
+      },
+      "tree": "10441cbf22a701f30b99084279a45dc911b906c8"
+    }
+  }
+}

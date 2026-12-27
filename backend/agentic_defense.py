@@ -69,6 +69,7 @@ from backend.controlled_response import (
 from backend.security_app_finance import (
     ApplicationApiObservation,
     FinancialTransactionObservation,
+    admit_financial_observations,
     analyze_application_api_security,
     analyze_financial_transactions,
     analyze_identity_domain,
@@ -460,8 +461,9 @@ def _bind_primary_records(
     """Primary roster projected once from the same admitted records read by agents."""
     results: list[GraphEvidenceBinding] = []
 
-    def bind(ref: str, canonical: str, asset: str | None, modality: str, observed: datetime | None = None) -> None:
-        results.append(GraphEvidenceBinding(ref, canonical, asset, modality, observed))
+    def bind(ref: str, canonical: str, asset: str | None, modality: str,
+             observed: datetime | None = None, source_id: str | None = None) -> None:
+        results.append(GraphEvidenceBinding(ref, canonical, asset, modality, observed, source_id))
 
     def content_id(record: BaseModel) -> str:
         body = json.dumps(record.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
@@ -469,10 +471,13 @@ def _bind_primary_records(
 
     for event in events:
         ref = f"event:{event.source}:{event.event_id}"
-        bind(ref, ref, event.asset, event.kind, event.observed)
+        bind(ref, ref, event.asset, event.kind, event.observed, event.source)
     for row in api_observations:
         bind(f"api:{row.service}:{row.event_id}", content_id(row), row.service, "api", row.observed_at)
-    for row in transactions:
+    for row in admit_financial_observations(transactions, tenant).valid:
+        # Only unambiguous, digest-valid transaction records confer behavioral
+        # citation authority. The role independently receives all receipts
+        # for a separate integrity diagnosis.
         # The legacy financial contract uses a fixed analytical subject, not a
         # resolved deployment identity. Do not infer any other application's ownership.
         bind(f"txn:{row.account_hash}:{row.txn_id}", content_id(row), "txn-service", "finance", row.observed_at)
@@ -1184,16 +1189,21 @@ class AgenticDefenseControlPlane:
                     cites, "suspicious_observation",
                 )
             for item in fin_res.get("findings") or ():
-                cites = tuple(item.get("citations") or ()) or tuple(f"signal:{s}" for s in item["signals"])
+                category = item.get("category")
+                cites = tuple(c for c in (item.get("citations") or ()) if isinstance(c, str) and c)
+                if category not in ("suspicious_observation", "operational_failure") or not cites:
+                    continue
                 _add(
                     "financial_transaction_review", item["asset"], "fraud_ops", "high",
                     "Escalate financial transaction/reconciliation anomaly to human fraud & settlement review (no autonomous blocking).",
-                    cites, "suspicious_observation",
+                    cites, category,
                 )
             if not abstained:
                 for p in triage.get("prioritized_queue") or ():
                     if p["primary_category"] == "operational_failure" and any(s in p["signals"] for s in ("service_degradation", "resource_saturation")):
-                        cites = tuple(p.get("citations") or ()) or tuple(f"signal:{s}" for s in p["signals"])
+                        cites = tuple((p.get("citations_by_category") or {}).get("operational_failure") or ())
+                        if not cites:
+                            continue
                         _add(
                             "controlled_service_restoration_review", p["asset"], "service_ops", "medium",
                             "Review operational degradation evidence and execute approved service restoration runbook.",
@@ -1310,6 +1320,24 @@ class AgenticDefenseControlPlane:
         # Every exact exposure source must also exist in the sealed roster.
         exposure_sources = {ref: row for ref, row in exposure_sources.items() if ref in authoritative_refs}
 
+        # One bounded same-input review, after adversarial critique and before
+        # independent verification. No new data/tool request, recursion or
+        # analytical enrollment. The shared investigation stop gate applies.
+        collective_review = evidence_graph.review_assets(
+            cutoff=until,
+            role_statuses={role: rec.status for role, rec in exec_records.items()
+                           if role not in ("independent_verification", "recovery_outcome_verification")},
+            freshness_status=telemetry_health.get("freshness_status", "UNKNOWN"),
+            check_active=None if stopped_on_arrival else _check_running,
+        )
+        audit.record(
+            tenant=tenant, agent_role="control_plane", action="collective_review",
+            status=collective_review["status"],
+            detail={"nodes_examined": collective_review["nodes_examined"],
+                    "assets_reviewed": len(collective_review["assets"]),
+                    "effect_authorized": False},
+        )
+
         verification = _run_agent_isolated(
             "independent_verification",
             "adjudicate_investigation_evidence",
@@ -1332,6 +1360,8 @@ class AgenticDefenseControlPlane:
                 allowed_roles=allowed_roles,
                 confirmed_incident_count=triage.get("category_counts", {}).get("confirmed_security_incident", 0),
                 quarantined_injection_attempts=int(telemetry_health.get("quarantined_untrusted_inputs", 0)),
+                telemetry_freshness_status=telemetry_health.get("freshness_status", "UNKNOWN"),
+                collective_review=collective_review,
                 audit_id=aid,
             ),
         ) or {"verdict": "REJECTED", "investigation_rejected": True, "audit_chain_valid": audit.verify_chain(), "effect_authorized": False}
@@ -1363,6 +1393,15 @@ class AgenticDefenseControlPlane:
             # Defect A FIX: real execution count derived strictly from AgentExecutionRecord!
             "agents_invoked": execution_accounting["actually_executed_count"],
             "execution_accounting": execution_accounting,
+            "investigation_profile": {
+                "name": "extended_19" if include_extended_agents else "core_12",
+                "selected_roles": sorted(active_roster),
+                "omitted_roles": {role: "not_selected_by_profile" for role in sorted(
+                    set(ALL_ANALYTICAL_AGENT_CONTRACTS) - set(active_roster))},
+                "isolated_executor_is_not_an_analytical_role": True,
+                "handoff_scope": "authenticated_audit_summary_not_proof_of_recipient_use",
+            },
+            "collective_review": collective_review,
             "concurrency_telemetry": {
                 "max_workers": max_workers,
                 "parallel_stage_ms": parallel_stage_ms,
@@ -1436,7 +1475,16 @@ class AgenticDefenseControlPlane:
         if not events:
             raise ValueError("stream requires at least one event")
 
-        ordered = sorted(events, key=lambda e: (e.observed, e.source, e.event_id))
+        # Admit once across the entire bounded submission. Otherwise equal
+        # source/event identities may land in different windows and escape the
+        # local duplicate/conflict guard. Retain exclusion counts for review.
+        self.kill_switch.assert_active(tenant)
+        if any(event.tenant != tenant for event in events):
+            raise AgentTrustViolation("ASI03: cross-tenant stream telemetry rejected")
+        ordered, stream_admission = _admit_observations(
+            events, until=until, enrolled=kwargs.get("enrolled_sources"),
+            revoked=kwargs.get("revoked_sources"),
+        )
         window_summaries: list[dict[str, Any]] = []
         all_assets: set[str] = set()
         total_recs = 0
@@ -1462,6 +1510,11 @@ class AgenticDefenseControlPlane:
         return {
             "tenant": tenant,
             "mode": "bounded_windowed_stream",
+            "stream_admission": stream_admission,
+            "stream_state": "admitted_windows_processed" if ordered else "no_admitted_observations",
+            "window_profile": "extended_19" if include_extended_agents else "core_12",
+            "window_scope": "independent ordered partitions at the requested cutoff; no cross-window fusion",
+            "total_events_received": len(events),
             "total_events_processed": len(ordered),
             "window_size": window_size,
             "windows_processed": len(window_summaries),

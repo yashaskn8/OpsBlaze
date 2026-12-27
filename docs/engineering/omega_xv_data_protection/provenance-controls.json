@@ -1,0 +1,203 @@
+{
+  "baseline_actual": {
+    "authorized_backup_plus_unlinked_volume": {
+      "actual_dlp_recommendations": [
+        {
+          "evidence_citations": [
+            "event:net-sensor:flow-1"
+          ],
+          "target": "service"
+        }
+      ],
+      "counterevidence_count": 1,
+      "direct_findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "event:net-sensor:flow-1"
+          ],
+          "signals": [
+            "abnormal_outbound_data_transfer"
+          ]
+        }
+      ],
+      "effect_authorized": false,
+      "independent_verdict": "APPROVED_WITH_WARNINGS",
+      "ordinary_triage_counts": {
+        "suspicious_observation": 1
+      },
+      "role_status": "completed",
+      "unattributed_context": []
+    },
+    "confirmed_policy_violation_structured_access": {
+      "actual_dlp_recommendations": [
+        {
+          "evidence_citations": [
+            "data:service:access-1"
+          ],
+          "target": "service"
+        }
+      ],
+      "counterevidence_count": 0,
+      "direct_findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "data:service:access-1"
+          ],
+          "signals": [
+            "data_access_policy_violation",
+            "sensitive_data_bulk_access_anomaly",
+            "abnormal_outbound_data_transfer"
+          ]
+        }
+      ],
+      "effect_authorized": false,
+      "independent_verdict": "APPROVED_WITH_WARNINGS",
+      "ordinary_triage_counts": {
+        "suspicious_observation": 1
+      },
+      "role_status": "completed",
+      "unattributed_context": []
+    },
+    "raw_volume_only": {
+      "actual_dlp_recommendations": [
+        {
+          "evidence_citations": [
+            "event:net-sensor:flow-1"
+          ],
+          "target": "service"
+        }
+      ],
+      "counterevidence_count": 0,
+      "direct_findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "event:net-sensor:flow-1"
+          ],
+          "signals": [
+            "abnormal_outbound_data_transfer"
+          ]
+        }
+      ],
+      "effect_authorized": false,
+      "independent_verdict": "APPROVED_WITH_WARNINGS",
+      "ordinary_triage_counts": {
+        "suspicious_observation": 1
+      },
+      "role_status": "completed",
+      "unattributed_context": []
+    }
+  },
+  "baseline_source": "710a925f6bf14d1cf2868704fab57026909082ea",
+  "baseline_tree": "7299523731b89a0b467c5c04fb56c4d994ef26ef",
+  "candidate_actual": {
+    "authorized_backup_plus_unlinked_volume": {
+      "actual_dlp_recommendations": [],
+      "counterevidence_count": 1,
+      "direct_findings": [],
+      "effect_authorized": false,
+      "independent_verdict": "APPROVED_WITH_WARNINGS",
+      "ordinary_triage_counts": {},
+      "role_status": "abstained",
+      "unattributed_context": [
+        {
+          "asset": "service",
+          "bytes_sent_reported": 65000000,
+          "category": "insufficient_evidence",
+          "citations": [
+            "event:net-sensor:flow-1"
+          ],
+          "data_access_flow_link": "not_established",
+          "dataset_classification": "unknown",
+          "destination_authorization": "unknown",
+          "observation": "large_network_volume_observed",
+          "source": "net-sensor"
+        }
+      ]
+    },
+    "confirmed_policy_violation_structured_access": {
+      "actual_dlp_recommendations": [
+        {
+          "evidence_citations": [
+            "data:service:access-1"
+          ],
+          "target": "service"
+        }
+      ],
+      "counterevidence_count": 0,
+      "direct_findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "data:service:access-1"
+          ],
+          "signals": [
+            "data_access_policy_violation",
+            "sensitive_data_bulk_access_anomaly",
+            "abnormal_outbound_data_transfer"
+          ]
+        }
+      ],
+      "effect_authorized": false,
+      "independent_verdict": "APPROVED_WITH_WARNINGS",
+      "ordinary_triage_counts": {
+        "suspicious_observation": 1
+      },
+      "role_status": "completed",
+      "unattributed_context": [
+        {
+          "asset": "service",
+          "bytes_sent_reported": 65000000,
+          "category": "insufficient_evidence",
+          "citations": [
+            "event:net-sensor:flow-1"
+          ],
+          "data_access_flow_link": "not_established",
+          "dataset_classification": "unknown",
+          "destination_authorization": "unknown",
+          "observation": "large_network_volume_observed",
+          "source": "net-sensor"
+        }
+      ]
+    },
+    "raw_volume_only": {
+      "actual_dlp_recommendations": [],
+      "counterevidence_count": 0,
+      "direct_findings": [],
+      "effect_authorized": false,
+      "independent_verdict": "APPROVED_WITH_WARNINGS",
+      "ordinary_triage_counts": {},
+      "role_status": "abstained",
+      "unattributed_context": [
+        {
+          "asset": "service",
+          "bytes_sent_reported": 65000000,
+          "category": "insufficient_evidence",
+          "citations": [
+            "event:net-sensor:flow-1"
+          ],
+          "data_access_flow_link": "not_established",
+          "dataset_classification": "unknown",
+          "destination_authorization": "unknown",
+          "observation": "large_network_volume_observed",
+          "source": "net-sensor"
+        }
+      ]
+    }
+  },
+  "candidate_source": "cb4bc3b90f4272d87e2436f2c84378c3f96ae4b8",
+  "candidate_tree": "ddc972095efbccbf6e10d6ba583480b9439df551",
+  "external_production_acceptance": false,
+  "field_detection_accuracy": null,
+  "population": "Three authored defensive source-semantics controls, not field incident accuracy",
+  "real_world_effect_authorized": false,
+  "same_input_replay": "scripts/replay_dlp_egress_contract.py",
+  "schema": "opsblaze-omega-xv-agent15-provenance-controls-v1",
+  "source_role_tests": {
+    "executed": 6,
+    "passed": 6,
+    "wall_seconds": 1.82
+  }
+}

@@ -17,7 +17,8 @@ from collections import defaultdict
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any, Literal
+from collections.abc import Callable, Mapping
+from typing import Any, Literal, TypedDict
 
 from backend.agentic_contracts import (
     AgentOutput,
@@ -75,6 +76,7 @@ class GraphEvidenceBinding:
     asset: str | None
     modality: str
     observed_at: datetime | None = None
+    source_id: str | None = None
 
 
 def _citation_strings(value: object) -> tuple[str, ...]:
@@ -87,6 +89,55 @@ def _citation_strings(value: object) -> tuple[str, ...]:
         elif isinstance(item, (tuple, list)) and len(item) == 2 and all(isinstance(p, str) for p in item):
             refs.append(f"event:{item[0]}:{item[1]}")
     return tuple(refs)
+
+
+_CONCLUSION_CATEGORIES = frozenset({"suspicious_observation", "confirmed_security_incident", "operational_failure"})
+_MAX_REVIEW_NODES = 2048
+_MAX_REVIEW_ASSETS = 256
+_MAX_REVIEW_REFS_PER_NODE = 100
+_MAX_REVIEW_TOTAL_REFS = 10_000
+
+
+def _finding_citations(source_agent: str, data: dict[str, Any], category: str | None) -> tuple[str, ...]:
+    """Aggregate queues may combine distinct claims; a category needs its own citations."""
+    if source_agent == "alert_triage":
+        by_category = data.get("citations_by_category")
+        if isinstance(by_category, dict):
+            return _citation_strings(by_category.get(category))
+        if data.get("conflict_preserved"):
+            # Legacy aggregate without category boundaries cannot establish
+            # which of the distinct claims any source actually supports.
+            return ()
+    return _citation_strings(data.get("citations"))
+
+
+class EvidenceReview(TypedDict):
+    asset: str
+    outcome: str
+    suspicious_records: int
+    operational_records: int
+    distinct_source_ids: list[str]
+    modalities: list[str]
+    citing_roles: list[str]
+    gaps: dict[str, int]
+    unresolved_challenges: int
+    evidence: list[dict[str, Any]]
+    evidence_complete: bool
+    effect_authorized: Literal[False]
+
+
+class CollectiveReview(TypedDict):
+    method: str
+    status: str
+    cutoff: str
+    freshness_status: str
+    nodes_examined: int
+    references_examined: int
+    assets: list[EvidenceReview]
+    unavailable_roles: dict[str, str]
+    independence_proven: Literal[False]
+    promotion_eligible: Literal[False]
+    effect_authorized: Literal[False]
 
 
 class EvidenceGraph:
@@ -127,7 +178,7 @@ class EvidenceGraph:
     def _node_refs(self, node: dict[str, Any], *, cutoff: datetime | None = None) -> list[GraphEvidenceBinding]:
         asset = node.get("asset")
         refs = []
-        for ref in _citation_strings(node.get("data", {}).get("citations")):
+        for ref in _finding_citations(node["source_agent"], node.get("data", {}), node.get("category")):
             binding = self._primary.get(ref)
             if binding is None or binding.asset is None or binding.asset != asset:
                 continue
@@ -143,18 +194,20 @@ class EvidenceGraph:
         if ref not in self.nodes:
             binding = self._primary[ref]
             self.add_node(node_id=ref, kind="evidence_ref", source_agent="admitted_input",
-                          asset=binding.asset, data={"record_id": binding.record_id, "modality": binding.modality})
+                          asset=binding.asset, data={"record_id": binding.record_id, "modality": binding.modality,
+                              "source_id": binding.source_id,
+                              "observed_at": binding.observed_at.isoformat() if binding.observed_at is not None else None})
         return self.nodes[ref]["kind"] == "evidence_ref" and self.nodes[ref]["source_agent"] == "admitted_input"
 
     def _link_citations(self, node_id: str, node: dict[str, Any]) -> None:
-        for cite in _citation_strings(node.get("data", {}).get("citations"))[:20]:
+        for cite in _finding_citations(node["source_agent"], node.get("data", {}), node.get("category"))[:20]:
             binding = self._primary.get(cite)
             if binding is not None and (binding.asset is None or binding.asset == node.get("asset")):
                 if self._ensure_ref(cite):
                     self.add_edge(source=cite, target=node_id, relation="supports", agent=node["source_agent"])
         # The arrival order of a counterevidence node must not change graph links.
         for cid, ce in tuple(self.nodes.items()):
-            if ce["kind"] == "counterevidence" and ce.get("asset") == node.get("asset"):
+            if ce["kind"] == "counterevidence" and ce.get("superseded_by") is None and ce.get("asset") == node.get("asset"):
                 self.add_edge(source=cid, target=node_id, relation="contradicts", agent=ce["source_agent"])
 
     def add_node(
@@ -216,6 +269,8 @@ class EvidenceGraph:
             raise KeyError(f"cannot revise unknown evidence node {prior_node_id!r}")
         if prior.get("superseded_by") is not None or new_node_id in self.nodes:
             raise ValueError("evidence revision requires a current prior node and a new identity")
+        if prior["kind"] in ("evidence_ref", "observation") or prior["source_agent"] != source_agent:
+            raise PermissionError("only the originating analyst may revise its own derived finding")
         self.revision_count += 1
         prior["superseded_by"] = new_node_id
         self.nodes[new_node_id] = {
@@ -230,6 +285,7 @@ class EvidenceGraph:
             "superseded_by": None,
         }
         self.add_edge(source=new_node_id, target=prior_node_id, relation="supersedes", agent=source_agent, note=reason)
+        self._link_citations(new_node_id, self.nodes[new_node_id])
         return new_node_id
 
     def reopen(self, *, agent: str, new_evidence_ref: str, reason: str) -> str:
@@ -270,12 +326,15 @@ class EvidenceGraph:
                 self.add_node(
                     node_id=op_nid,
                     kind="agent_finding",
-                    source_agent=f"{output.agent_id}:operational_signal",
+                    source_agent=output.agent_id,
                     asset=asset,
                     category="operational_failure",
                     confidence=output.confidence,
-                    data={"asset": asset, "category": "operational_failure", "conflict_preserved": True},
+                    data={"asset": asset, "category": "operational_failure", "conflict_preserved": True,
+                          "citations_by_category": {"operational_failure": list(_finding_citations(
+                              output.agent_id, obs, "operational_failure"))}},
                 )
+                self._link_citations(op_nid, self.nodes[op_nid])
                 self.add_edge(source=op_nid, target=nid, relation="contradicts", agent=output.agent_id, note="mixed_operational_and_security_conflict")
             self._link_citations(nid, self.nodes[nid])
         for idx, hyp in enumerate(output.hypotheses):
@@ -286,7 +345,7 @@ class EvidenceGraph:
                 kind="hypothesis",
                 source_agent=output.agent_id,
                 asset=asset,
-                category=str(hyp.get("category") or "suspicious_observation"),
+                category=str(hyp.get("category") or "unclassified_hypothesis"),
                 confidence=output.confidence,
                 data=hyp,
             )
@@ -360,7 +419,7 @@ class EvidenceGraph:
             if node.get("superseded_by") is not None or node.get("asset") != asset:
                 continue
             if node["kind"] in ("agent_finding", "hypothesis"):
-                declared = _citation_strings(node.get("data", {}).get("citations"))
+                declared = _finding_citations(node["source_agent"], node.get("data", {}), node.get("category"))
                 resolved = self._node_refs(node)
                 total_mentions += len(declared)
                 unresolved_mentions += len(declared) - len(resolved)
@@ -429,6 +488,145 @@ class EvidenceGraph:
             **ind,
         }
 
+    def review_assets(
+        self, *, cutoff: datetime, role_statuses: Mapping[str, str], freshness_status: str,
+        check_active: Callable[[], None] | None = None,
+    ) -> CollectiveReview:
+        """One bounded, read-only secondary pass over current graph claims.
+
+        No additional collection, recursive delegation, authority or probability
+        fusion. Distinct record identities/sources are not statistical independence.
+        A missing role is reported rather than simulated by another role.
+        """
+        if cutoff.tzinfo is None or cutoff.utcoffset() is None:
+            raise ValueError("collective review requires aware observation cutoff")
+        cutoff = cutoff.astimezone(UTC)
+        roles = {role: state for role, state in role_statuses.items()
+                 if state in ("abstained", "failed", "skipped", "cancelled", "timed_out")}
+        base: CollectiveReview = {
+            "method": "category_scoped_primary_review_v1",
+            "status": "completed",
+            "cutoff": cutoff.isoformat(),
+            "freshness_status": freshness_status,
+            "nodes_examined": 0,
+            "references_examined": 0,
+            "assets": [],
+            "unavailable_roles": roles,
+            "independence_proven": False,
+            "promotion_eligible": False,
+            "effect_authorized": False,
+        }
+        if len(self.nodes) > _MAX_REVIEW_NODES:
+            base["status"] = "bounded_incomplete"
+            return base
+        grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for node in self.nodes.values():
+            if check_active is not None:
+                check_active()
+            base["nodes_examined"] += 1
+            asset = node.get("asset")
+            if not asset or asset in ("global", "unknown") or node.get("superseded_by") is not None:
+                continue
+            if ((node["kind"] in ("agent_finding", "hypothesis") and node.get("category") in _CONCLUSION_CATEGORIES)
+                    or node["kind"] == "counterevidence"):
+                grouped[asset].append(node)
+            if len(grouped) > _MAX_REVIEW_ASSETS:
+                base["status"] = "bounded_incomplete"
+                return base
+        for asset, nodes in sorted(grouped.items()):
+            gaps: dict[str, int] = defaultdict(int)
+            evidence: dict[tuple[str, str], dict[str, Any]] = {}
+            suspicious: set[str] = set()
+            operational: set[str] = set()
+            sources: set[str] = set()
+            modalities: set[str] = set()
+            citing_roles: set[str] = set()
+            challenges = 0
+            for node in nodes:
+                if check_active is not None:
+                    check_active()
+                role, category = node["source_agent"], node.get("category")
+                if node["kind"] == "counterevidence":
+                    # A challenge is a request for review, not new measured
+                    # counterevidence solely because an agent wrote it.
+                    challenges += 1
+                    continue
+                if role_statuses.get(role) != "completed":
+                    gaps["incomplete_analytical_role"] += 1
+                    continue
+                declared = _finding_citations(role, node["data"], category)
+                if not declared:
+                    gaps["missing_category_citations"] += 1
+                    continue
+                if len(declared) > _MAX_REVIEW_REFS_PER_NODE:
+                    gaps["citation_budget_exceeded"] += 1
+                    continue
+                if base["references_examined"] + len(declared) > _MAX_REVIEW_TOTAL_REFS:
+                    # Do not mistake a truncated prefix for full evidence or
+                    # present a favorable asset subset after budget exhaustion.
+                    base["assets"].clear()
+                    base["status"] = "bounded_incomplete"
+                    return base
+                base["references_examined"] += len(declared)
+                for ref in declared:
+                    b = self._primary.get(ref)
+                    if b is None:
+                        gaps["unresolved_or_ambiguous_reference"] += 1
+                        continue
+                    if b.asset != asset:
+                        gaps["wrong_or_unbound_asset"] += 1
+                        continue
+                    if b.observed_at is None or b.observed_at.tzinfo is None or b.observed_at.utcoffset() is None:
+                        gaps["unknown_observation_time"] += 1
+                        continue
+                    if not cutoff - timedelta(minutes=5) <= b.observed_at <= cutoff:
+                        gaps["outside_review_window"] += 1
+                        continue
+                    category = "suspicious_observation" if category == "confirmed_security_incident" else category
+                    key = (category, b.record_id)
+                    item = evidence.setdefault(key, {
+                        "category": category, "record_id": b.record_id,
+                        "reference": b.reference, "source_id": b.source_id,
+                        "modality": b.modality, "observed_at": b.observed_at.astimezone(UTC).isoformat(),
+                        "citing_roles": set(),
+                    })
+                    item["citing_roles"].add(role)
+                    citing_roles.add(role)
+                    modalities.add(b.modality)
+                    if b.source_id is not None:
+                        sources.add(b.source_id)
+                    else:
+                        gaps["unknown_upstream_source"] += 1
+                    (suspicious if category == "suspicious_observation" else operational).add(b.record_id)
+            if freshness_status != "FRESH":
+                outcome = "unknown"
+            elif gaps.get("citation_budget_exceeded"):
+                outcome = "insufficient_evidence"
+            elif suspicious and operational:
+                outcome = "contradicted"
+            elif challenges or any(gaps.get(key) for key in (
+                    "missing_category_citations", "incomplete_analytical_role", "unresolved_or_ambiguous_reference",
+                    "wrong_or_unbound_asset", "unknown_observation_time", "outside_review_window")):
+                outcome = "review_required"
+            elif operational:
+                outcome = "operational_anomaly"
+            elif suspicious:
+                outcome = "suspicious_security_observation"
+            else:
+                outcome = "insufficient_evidence"
+            primary = sorted(evidence.values(), key=lambda item: (item["category"], item["record_id"]))
+            for row in primary:
+                row["citing_roles"] = sorted(row["citing_roles"])
+            base["assets"].append({
+                "asset": asset, "outcome": outcome,
+                "suspicious_records": len(suspicious), "operational_records": len(operational),
+                "distinct_source_ids": sorted(sources), "modalities": sorted(modalities),
+                "citing_roles": sorted(citing_roles), "gaps": dict(sorted(gaps.items())),
+                "unresolved_challenges": challenges, "evidence": primary[:50],
+                "evidence_complete": len(primary) <= 50, "effect_authorized": False,
+            })
+        return base
+
     def to_dict(self) -> dict[str, Any]:
         disagreements = self.detect_disagreements()
         return {
@@ -442,6 +640,8 @@ class EvidenceGraph:
             "disagreements": disagreements,
             "admitted_primary_reference_count": len(self._primary),
             "ambiguous_primary_reference_count": len(self._ambiguous),
+            "node_projection_complete": len(self.nodes) <= 250,
+            "edge_projection_complete": len(self.edges) <= 500,
             "nodes": deepcopy(list(self.nodes.values())[:250]),
             "edges": deepcopy(self.edges[:500]),
         }
@@ -795,6 +995,10 @@ def run_adversarial_verification(
 ) -> tuple[dict[str, Any], AgentOutput]:
     """Agent 17: Adversarial Verification — challenges assumptions rather than auto-agreeing."""
     started = time.perf_counter()
+    _require_scoped_graph(evidence_graph, tenant, investigation_id)
+    if any(role != out.agent_id or out.tenant != tenant or out.investigation_id != investigation_id
+           for role, out in agent_outputs.items()):
+        raise PermissionError("adversarial review cannot consume foreign analytical outputs")
     challenges: list[dict[str, Any]] = []
     alternative_hypotheses: list[dict[str, Any]] = []
     poisoning_flags: list[dict[str, Any]] = []
@@ -941,6 +1145,7 @@ def run_independent_verification(
     quarantined_injection_attempts: int = 0,
     telemetry_freshness_status: str | None = None,
     timeline_complete: bool = True,
+    collective_review: CollectiveReview | None = None,
     authoritative_exposure_sources: dict[str, ExposureSource] | None = None,
     authoritative_bindings: dict[str, GraphEvidenceBinding] | None = None,
     authoritative_remediated_keys: set[tuple[str, str]] | None = None,
@@ -976,12 +1181,24 @@ def run_independent_verification(
 
     # 0c. Stale/missing freshness & incomplete timeline gates for high-authority claims
     if telemetry_freshness_status in ("STALE", "UNKNOWN", "IMPAIRED"):
-        if confirmed_incident_count > 0 or len(high_conf_agents) >= 2:
+        continuity_only = bool(recommendations) and all(
+            rec.get("action_type") == "monitoring_continuity_restoration" for rec in recommendations
+        )
+        if confirmed_incident_count > 0 or (len(high_conf_agents) >= 2 and not continuity_only):
             rejection_reasons.append(f"stale_or_missing_evidence:{telemetry_freshness_status}")
         else:
             warnings.append(f"telemetry_freshness_degraded:{telemetry_freshness_status}")
     if not timeline_complete:
         rejection_reasons.append("incomplete_incident_timeline")
+    if collective_review is not None:
+        if collective_review["status"] != "completed":
+            warnings.append("collective_review_incomplete")
+        if collective_review["unavailable_roles"]:
+            warnings.append("collective_review_analytical_capability_gap")
+        unresolved = sum(a["outcome"] in ("contradicted", "review_required", "unknown")
+                         for a in collective_review["assets"])
+        if unresolved:
+            warnings.append(f"collective_review_unresolved_assets:{unresolved}")
 
     # 1. Substantive citation resolution against authoritative authenticated inputs
     def _is_valid_citation(cite: str, rec: dict[str, Any]) -> bool:
@@ -1030,7 +1247,9 @@ def run_independent_verification(
                             and exposure_claim_supported(obs, tuple(refs), authoritative_exposure_sources or {}, tenant, authoritative_remediated_keys)):
                         return True
                     continue
-                source_refs = _citation_strings(obs.get("citations"))
+                source_refs = (_finding_citations(role, obs, "operational_failure")
+                               if action == "controlled_service_restoration_review"
+                               else _citation_strings(obs.get("citations")))
                 def bound_to_target(ref: str) -> bool:
                     if ref not in authoritative_evidence_refs:
                         return False

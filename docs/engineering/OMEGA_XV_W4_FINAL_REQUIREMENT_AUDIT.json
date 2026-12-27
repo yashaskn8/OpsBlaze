@@ -1,0 +1,1344 @@
+{
+  "brief_sha256": "90c0bfcdbd1081c53c9887b33795e25e3a5157f0d84327f59635033ca04c51f4",
+  "evidence_refs": {
+    "SSO": {
+      "repository_path": "docs/engineering/OMEGA_XIV_SSO_SHARD_0005.json",
+      "revision": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "sha256": "7abd66af19a63065d2b7bb97c3be68745a7546013d279964c0a32ae61c51b98a"
+    },
+    "SSO_strata": {
+      "repository_path": "docs/engineering/OMEGA_XIV_SSO_SHARD_0005_WARM_STRATA.json",
+      "revision": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "sha256": "efaae8055fe88466d156d2a9721bd02c7575b5cc7809da12a08f9e444196d472"
+    },
+    "W4_metrics": {
+      "repository_path": "docs/engineering/OMEGA_XV_W4_METRICS_UNCERTAINTY.json",
+      "revision": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "sha256": "d3b7c66f306a9faa26a72e5a3d1f8d8843603086520e20fac090c0ef83462351"
+    },
+    "W4_rows": {
+      "repository_path": "docs/engineering/OMEGA_XV_W4_REQUIREMENT_ROWS.json",
+      "revision": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "sha256": "302dfee2090eff69cc975ca85c48c6aedb8d65f10bcc7077cd4c68eea27b6848"
+    },
+    "Wazuh_exposed": {
+      "repository_path": "docs/engineering/OMEGA_XV_WAZUH_EXPOSED_ENVELOPE_DIAGNOSTIC.json",
+      "revision": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "sha256": "db42779b6c27b5d802df51a8d21b6b08dd0d4ca89639324ddb7409921a6d3c7a"
+    },
+    "Wazuh_first": {
+      "local_review_commit": "cf36d0f",
+      "note": "W4 aggregate already summarizes original failed transfer; independently authored standalone first receipt can be copied from W6 evidence-only after final gate.",
+      "repository_path": "docs/engineering/OMEGA_XV_AUTH_PRODUCER_FIXTURE_REPLAY.json",
+      "sha256": "0e9d4e3a53a8f5406085641148860849ae55c12a8017037f967bd2d33be558b4",
+      "standalone_in_ba0": false
+    },
+    "Wazuh_protocol": {
+      "repository_path": "docs/engineering/OMEGA_XV_W4_WAZUH_PROTOCOL.json",
+      "revision": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "sha256": "3e413b1e5b93b9b1f56fb3e35d81aac107fa18a7f4b2b4b724d7ff2491987320"
+    },
+    "forecast": {
+      "repository_path": "docs/engineering/OMEGA_XV_UCI_DUAL_FORECAST_HELD_ADJUDICATION.json",
+      "revision": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "sha256": "8d7ffdd89f4c6e57f3d6ab9c7d2a089e8bd71565ea7225790ce3bd9c35d7334e"
+    },
+    "role_advisory": {
+      "repository_path": "docs/engineering/OMEGA_XV_ROLE_ADVISORY_APPLICABILITY.json",
+      "revision": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "sha256": "2af4e13fcf5e194b734c1b7c85e8712b6edf6259a01d6de2bc7be22fd4a6a123"
+    },
+    "roles": {
+      "repository_path": "docs/engineering/TITAN_OMEGA_XV_INDIVIDUAL_AGENT_QUALIFICATION.json",
+      "revision": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "sha256": "109bb19b45552a1eaf10ded19e314be229f5b6896eb5d3a8b06556ce22aadd1c"
+    }
+  },
+  "line_reviews": [
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "Expanded role-specific populations materially beyond 14 banking fixtures. Real publisher applicability and physical prediction studies are valid for their defined tasks.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles",
+        "role_advisory",
+        "forecast",
+        "SSO",
+        "Wazuh_first"
+      ],
+      "original_line": 629,
+      "original_requirement": "Build appropriately representative qualification populations containing the observations each analytical role requires.",
+      "remaining_limit": "Not representative field-labeled populations for every runtime responsibility; forecasting study not runtime Role10 acceptance.",
+      "requirement_id": "XV-L0629",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "Multiple concrete scope-specific metrics recorded, including negative transfer.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles",
+        "forecast",
+        "role_advisory"
+      ],
+      "original_line": 631,
+      "original_requirement": "Measure:",
+      "remaining_limit": "Composite requirement includes every metric on each role; no blanket closure.",
+      "requirement_id": "XV-L0631",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "Each advisory role made 238 correct known-range decisions; field-correct completion null for all20.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles",
+        "role_advisory"
+      ],
+      "original_line": 633,
+      "original_requirement": "- Correct completion.",
+      "remaining_limit": "Provider range truth is not production or other-role field correctness.",
+      "requirement_id": "XV-L0633",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "Advisory candidate 0 wrong among238 per role; scoped defensive evaluation distinguishes unknown and actual misses.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles",
+        "role_advisory",
+        "Wazuh_first"
+      ],
+      "original_line": 634,
+      "original_requirement": "- Incorrect completion.",
+      "remaining_limit": "All-role adjudicated field incorrect completion not available.",
+      "requirement_id": "XV-L0634",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "Two affirmative Wazuh nonfinal records abstained correctly; sparse Role10 abstentions not force-labeled errors; cold incumbent abstention explicitly tracked.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles",
+        "Wazuh_first",
+        "forecast"
+      ],
+      "original_line": 635,
+      "original_requirement": "- Correct abstention.",
+      "remaining_limit": "No comprehensive adjudicated field correctness for all abstentions.",
+      "requirement_id": "XV-L0635",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "Seven explicit Wazuh binary outcomes abstained at first frozen run, SSO misses retained. Historical role invocation states separated from correctness.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles",
+        "Wazuh_first",
+        "SSO"
+      ],
+      "original_line": 636,
+      "original_requirement": "- Incorrect abstention.",
+      "remaining_limit": "No comparable field ground-truth across all role abstentions.",
+      "requirement_id": "XV-L0636",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "Typed archive distinctions and standards-based envelope correction independently tested. Existing advisory authority separation preserved.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles",
+        "W4_metrics",
+        "Wazuh_exposed"
+      ],
+      "original_line": 637,
+      "original_requirement": "- Evidence correctness.",
+      "remaining_limit": "Global evidence correctness and final integrated qualification belong to W3/W6.",
+      "requirement_id": "XV-L0637",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "238 actual applicability decisions each Role01/07; dual physical forecast & provider archive studies extend domain evidence.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles",
+        "role_advisory",
+        "forecast",
+        "SSO",
+        "Wazuh_first"
+      ],
+      "original_line": 638,
+      "original_requirement": "- Domain coverage.",
+      "remaining_limit": "No all-role domain coverage; Role10 candidate is research-only.",
+      "requirement_id": "XV-L0638",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "Measured future-period point gains, but native uncertainty/cost and cold superiority fail; SSH first transfer identical; exposed parser normalization not unseen performance.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "forecast",
+        "SSO",
+        "Wazuh_first",
+        "Wazuh_exposed",
+        "role_advisory"
+      ],
+      "original_line": 639,
+      "original_requirement": "- Generalization.",
+      "remaining_limit": "Only scoped populations, no enterprise/general field acceptance.",
+      "requirement_id": "XV-L0639",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "20 source/contract reviews; 7 isolated domain roles/98 isolated executions on 14 original cases; controlled historical ablations.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles"
+      ],
+      "original_line": 640,
+      "original_requirement": "- Individual contribution.",
+      "remaining_limit": "Not every current role independently adjudicated for field contribution.",
+      "requirement_id": "XV-L0640",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "Historical and exposed comparative arms provide controlled contribution evidence.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles"
+      ],
+      "original_line": 641,
+      "original_requirement": "- Collaborative contribution.",
+      "remaining_limit": "Current final collaboration-wide causal contribution and representative field evidence are not established by W4; W1/W6 own joint scope.",
+      "requirement_id": "XV-L0641",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "SUPPORTED_W4_SCOPE",
+      "assessment": "Explicit missingness, cold fallback, and interval abstention retained; no forced unsupported model promotion.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "forecast",
+        "roles",
+        "role_advisory"
+      ],
+      "original_line": 643,
+      "original_requirement": "Do not force predictions when evidence is absent.",
+      "remaining_limit": "Global all-role behavior remains integrated qualification question.",
+      "requirement_id": "XV-L0643",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "SUPPORTED_W4_SCOPE",
+      "assessment": "Correct coverage vs zero answered advisory baseline distinguished from selective accuracy. Cold comparator abstention separate from accuracy, Wazuh unknown not FP/TN, historical role statuses not field labels.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "forecast",
+        "roles",
+        "role_advisory",
+        "Wazuh_first"
+      ],
+      "original_line": 645,
+      "original_requirement": "Do not penalize justified abstention as though it were an implementation defect.",
+      "remaining_limit": "No global adjudication of every abstention.",
+      "requirement_id": "XV-L0645",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL",
+      "assessment": "All twenty assessed for scope/contract; task-specific public range data and physical forecasting evidence correctly limited.",
+      "assigned_worker_in_master": [
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles",
+        "role_advisory",
+        "forecast"
+      ],
+      "original_line": 647,
+      "original_requirement": "Require each component's qualification to match its documented responsibilities.",
+      "remaining_limit": "No role-wide external acceptance; field correct completion/abstention null all20.",
+      "requirement_id": "XV-L0647",
+      "section": 12
+    },
+    {
+      "W4_recommended_disposition": "PARTIAL_OBJECTIVE_NOT_GLOBALLY_MET",
+      "assessment": "Significant paired native and gap point error improvements; gap interval proper score improves. Native interval score/coverage observed worse, gap undercoverage, cold same naive, 9.32x process CPU. No promotion.",
+      "assigned_worker_in_master": [
+        "W4",
+        "W6"
+      ],
+      "evidence_refs": [
+        "forecast",
+        "W4_metrics",
+        "W4_rows"
+      ],
+      "original_line": 866,
+      "original_requirement": "| Forecasting | Improve proper error and uncertainty metrics together |",
+      "remaining_limit": "Joint error+uncertainty improvement not uniform; no field or model-promotion qualification.",
+      "requirement_id": "XV-L0866",
+      "section": 19
+    },
+    {
+      "W4_recommended_disposition": "SUPPORTED_LOCAL_ASSESSMENT_ONLY",
+      "assessment": "20/20 reviewed source and responsibilities; 0/20 externally production qualified.",
+      "assigned_worker_in_master": [
+        "W1",
+        "W3",
+        "W6"
+      ],
+      "evidence_refs": [
+        "roles"
+      ],
+      "original_line": 869,
+      "original_requirement": "| Runtime responsibility coverage | 20/20 individually assessed |",
+      "remaining_limit": "Representative per-role field metrics remain partial and cannot be inferred from invocation or review.",
+      "requirement_id": "XV-L0869",
+      "section": 19
+    },
+    {
+      "W4_recommended_disposition": "SUPPORTED_W4_SCOPE",
+      "assessment": "Paired dependence-sensitive CIs, exact sample sizes, missing truth, latency/cost measures, negative transfer and uncertainty are reported.",
+      "assigned_worker_in_master": [
+        "W2",
+        "W4",
+        "W6"
+      ],
+      "evidence_refs": [
+        "forecast",
+        "W4_metrics",
+        "W4_rows",
+        "Wazuh_first"
+      ],
+      "original_line": 874,
+      "original_requirement": "Report confidence intervals, sample counts, evaluation limitations and negative-transfer results.",
+      "remaining_limit": "W2/W6 own broader campaign metric completeness.",
+      "requirement_id": "XV-L0874",
+      "section": 19
+    },
+    {
+      "W4_recommended_disposition": "SUPPORTED_W4_SCOPE",
+      "assessment": "Preregistered frozen predictor, independent held join and preserved original negatives; no observed W4 held re-selection or denominator manipulation.",
+      "assigned_worker_in_master": [
+        "W2",
+        "W4",
+        "W6"
+      ],
+      "evidence_refs": [
+        "forecast",
+        "Wazuh_protocol",
+        "Wazuh_first"
+      ],
+      "original_line": 876,
+      "original_requirement": "Do not manipulate benchmarks to achieve these targets.",
+      "remaining_limit": "Not universal proof for every other workstream.",
+      "requirement_id": "XV-L0876",
+      "section": 19
+    },
+    {
+      "W4_recommended_disposition": "SUPPORTED_W4_SCOPE",
+      "assessment": "First Wazuh independent transfer remains no gain; later normalization 5/9 explicitly exposed diagnostic; previous PRSA remains rejected.",
+      "assigned_worker_in_master": [
+        "W2",
+        "W4",
+        "W6"
+      ],
+      "evidence_refs": [
+        "Wazuh_first",
+        "Wazuh_exposed",
+        "forecast"
+      ],
+      "original_line": 878,
+      "original_requirement": "Do not claim that improvements on exposed populations establish unseen performance.",
+      "remaining_limit": "No field claim from exposed results.",
+      "requirement_id": "XV-L0878",
+      "section": 19
+    },
+    {
+      "W4_recommended_disposition": "SUPPORTED_NO_PROMOTION",
+      "assessment": "Mixed proper score coverage and computational tradeoffs preserve production incumbent; archived exposure does not authorize effects.",
+      "assigned_worker_in_master": [
+        "W6",
+        "root"
+      ],
+      "evidence_refs": [
+        "forecast",
+        "W4_metrics"
+      ],
+      "original_line": 889,
+      "original_requirement": "- Improve forecasting coverage through excessively wide intervals.",
+      "remaining_limit": "Research-only method remains unqualified for replacement, not all system promotion rules assessed here.",
+      "requirement_id": "XV-L0889",
+      "section": 20
+    }
+  ],
+  "link_recommendation": {
+    "add_research_only_evidence": "docs/engineering/OMEGA_XV_UCI_DUAL_FORECAST_HELD_ADJUDICATION.json",
+    "note": "Independent paired physical forecast study, no deployment/Role10 field qualification or production replacement. Keep existing null field correctness and PARTIAL disposition.",
+    "path": "docs/engineering/TITAN_OMEGA_XV_INDIVIDUAL_AGENT_QUALIFICATION.json",
+    "role_number": 10
+  },
+  "measured": {
+    "advisory": {
+      "authority_effects": false,
+      "historical_roles": {
+        "candidate": {
+          "role01": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": 1.0,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 1.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 238,
+            "positive_truth": 31,
+            "selective_sensitivity": 1.0,
+            "selective_specificity": 1.0,
+            "tn": 207,
+            "tp": 31,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": 1.0,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 1.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 238,
+            "positive_truth": 31,
+            "selective_sensitivity": 1.0,
+            "selective_specificity": 1.0,
+            "tn": 207,
+            "tp": 31,
+            "unknown_truth": 0
+          }
+        },
+        "incumbent": {
+          "role01": {
+            "abstain_negative": 207,
+            "abstain_positive": 31,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 0.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 0,
+            "positive_truth": 31,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 207,
+            "abstain_positive": 31,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": 0.0,
+            "n": 238,
+            "negative_truth": 207,
+            "nonabstained_on_known": 0,
+            "positive_truth": 31,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          }
+        },
+        "role01_common_decision_count": 0,
+        "role01_common_paired_wins_losses": [
+          0,
+          0
+        ],
+        "role07_common_decision_count": 0,
+        "role07_common_paired_wins_losses": [
+          0,
+          0
+        ]
+      },
+      "independent_oracle": "poetry-core 2.5.0 Version + independent event transition sweep against original public advisory endpoints; candidate uses a separately implemented standard version comparator. This is applicability to published ranges, not field incident truth.",
+      "interpretation": "Each of Role01 and07 answered all238 historical package/version range decisions correctly (31 positive207 negative). Incumbent answered none, so zero common answered cases; correct coverage gain, not paired answered-accuracy gain. Shared roster cannot be counted as 476 independent incidents. Separate two lock snapshots both negative, one unique. No field compromise inference; preserve applicability and authorization.",
+      "locked_roles": {
+        "candidate": {
+          "role01": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 2,
+            "negative_truth": 2,
+            "nonabstained_on_known": 2,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": 1.0,
+            "tn": 2,
+            "tp": 0,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 0,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": 1.0,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 1.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 2,
+            "negative_truth": 2,
+            "nonabstained_on_known": 2,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": 1.0,
+            "tn": 2,
+            "tp": 0,
+            "unknown_truth": 0
+          }
+        },
+        "incumbent": {
+          "role01": {
+            "abstain_negative": 2,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 2,
+            "negative_truth": 2,
+            "nonabstained_on_known": 0,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          },
+          "role07": {
+            "abstain_negative": 2,
+            "abstain_positive": 0,
+            "accuracy_among_known_decisions": null,
+            "confirmed_precision": null,
+            "decision_coverage_on_known": 0.0,
+            "fn": 0,
+            "fp": 0,
+            "fraction_all_known_positives_detected": null,
+            "n": 2,
+            "negative_truth": 2,
+            "nonabstained_on_known": 0,
+            "positive_truth": 0,
+            "selective_sensitivity": null,
+            "selective_specificity": null,
+            "tn": 0,
+            "tp": 0,
+            "unknown_truth": 0
+          }
+        },
+        "role01_common_decision_count": 0,
+        "role01_common_paired_wins_losses": [
+          0,
+          0
+        ],
+        "role07_common_decision_count": 0,
+        "role07_common_paired_wins_losses": [
+          0,
+          0
+        ]
+      }
+    },
+    "defensive_transfer": {
+      "SSO": {
+        "annotated_positives": 13,
+        "hybrid_fp": 1198,
+        "hybrid_precision": 0.0008340283569641367,
+        "hybrid_recall": 0.07692307692307693,
+        "hybrid_tp": 1,
+        "incumbent_fp": 556,
+        "incumbent_tp": 0,
+        "interpretation": "same privacy-synthesized provider, rare positives; all13 nonwarm, warm recall undefined; false review burden worsens, candidate rejected",
+        "population": 1650000
+      },
+      "Wazuh_exposed": {
+        "W4_scoped_pass": 83,
+        "W6_exact_envelope_pass": 22,
+        "binary_abstentions": 4,
+        "both_failure_detected": 4,
+        "both_nonfinal_abstained": 2,
+        "both_success_detected": 1,
+        "headers_parsed": 49,
+        "promotion_eligible": false,
+        "scope": "EXPOSED input-normalization diagnosis with same old/new outcome parsers; unknown38 not FP/TN, no fresh generalization or attacker detection claim"
+      },
+      "Wazuh_initial": {
+        "both_binary_abstentions": 7,
+        "both_failure_detected": 2,
+        "both_nonfinal_abstained": 2,
+        "both_success_detected": 0,
+        "explicit_failures": 8,
+        "explicit_success": 1,
+        "fresh_gain": false,
+        "literal_rows": 49,
+        "nonfinal": 2,
+        "unknown_no_comparable_label": 38
+      }
+    },
+    "forecast": {
+      "all_native_gap_observed_targets_answered_by_both": true,
+      "base_source": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
+      "candidate_cpu_ratio": 9.320406367587037,
+      "candidate_source": "17724401db86c57eab05ebc9ac743a45cd4d3e12",
+      "cpu_cost": {
+        "calls_per_arm": 435,
+        "candidate_cpu_s": 337.8219327119997,
+        "incumbent_cpu_s": 36.24540812799974
+      },
+      "fixed_slots_per_scenario": 435,
+      "inference": "18 contiguous dataset-week blocks, 2000 paired resamples. Native/gap MASE reductions exclude zero. Gap Winkler reduction and coverage increment exclude zero but coverage remains 75.81%, below 90% nominal. Native width decreases but observed Winkler and coverage deteriorate, CIs include zero. Cold MASE exactly persistence; candidate 435 points issued (434 observed), 433 bands issued (432 observed); no incumbent or persistence interval comparator. Raw MAE/RMSE only within common physical channels, not mixed-unit global raw score. Empirical intervals not calibrated compromise probabilities or coverage guarantee. Candidate 9.32x process CPU, not latency SLA. No promotion.",
+      "missing_truth_per_scenario": 1,
+      "observed_per_scenario": 434,
+      "overall_paired": {
+        "cold18": {
+          "fixed_slots": 435,
+          "methods": {
+            "candidate": {
+              "intervals_with_observed_target": 432,
+              "issued_intervals": 433,
+              "issued_points": 435,
+              "points_with_observed_target": 434
+            },
+            "incumbent": {
+              "intervals_with_observed_target": 0,
+              "issued_intervals": 0,
+              "issued_points": 0,
+              "points_with_observed_target": 0
+            },
+            "persistence": {
+              "intervals_with_observed_target": 0,
+              "issued_intervals": 0,
+              "issued_points": 435,
+              "points_with_observed_target": 434
+            }
+          },
+          "missing_targets": 1,
+          "observed_targets": 434,
+          "paired": {
+            "candidate_vs_incumbent": {
+              "hit": {
+                "candidate": null,
+                "delta": null,
+                "incumbent": null,
+                "n": 0,
+                "paired_week_block": null
+              },
+              "mase": {
+                "candidate": null,
+                "delta": null,
+                "incumbent": null,
+                "n": 0,
+                "paired_week_block": null
+              },
+              "width": {
+                "candidate": null,
+                "delta": null,
+                "incumbent": null,
+                "n": 0,
+                "paired_week_block": null
+              },
+              "winkler": {
+                "candidate": null,
+                "delta": null,
+                "incumbent": null,
+                "n": 0,
+                "paired_week_block": null
+              }
+            },
+            "candidate_vs_persistence": {
+              "hit": {
+                "candidate": null,
+                "delta": null,
+                "n": 0,
+                "paired_week_block": null,
+                "persistence": null
+              },
+              "mase": {
+                "candidate": 2.083532568724604,
+                "delta": 0.0,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    0.0,
+                    0.0
+                  ],
+                  "replicates": 2000
+                },
+                "persistence": 2.083532568724604
+              },
+              "width": {
+                "candidate": null,
+                "delta": null,
+                "n": 0,
+                "paired_week_block": null,
+                "persistence": null
+              },
+              "winkler": {
+                "candidate": null,
+                "delta": null,
+                "n": 0,
+                "paired_week_block": null,
+                "persistence": null
+              }
+            }
+          },
+          "scale_unavailable_observed": 0
+        },
+        "gap_stress": {
+          "fixed_slots": 435,
+          "methods": {
+            "candidate": {
+              "intervals_with_observed_target": 434,
+              "issued_intervals": 435,
+              "issued_points": 435,
+              "points_with_observed_target": 434
+            },
+            "incumbent": {
+              "intervals_with_observed_target": 434,
+              "issued_intervals": 435,
+              "issued_points": 435,
+              "points_with_observed_target": 434
+            },
+            "persistence": {
+              "intervals_with_observed_target": 0,
+              "issued_intervals": 0,
+              "issued_points": 435,
+              "points_with_observed_target": 434
+            }
+          },
+          "missing_targets": 1,
+          "observed_targets": 434,
+          "paired": {
+            "candidate_vs_incumbent": {
+              "hit": {
+                "candidate": 0.7580645161290323,
+                "delta": 0.05990783410138245,
+                "incumbent": 0.6981566820276498,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    0.025881417378084436,
+                    0.10781913552715779
+                  ],
+                  "replicates": 2000
+                }
+              },
+              "mase": {
+                "candidate": 2.4340501024519217,
+                "delta": -0.442808126863373,
+                "incumbent": 2.8768582293152947,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    -0.7546017303244248,
+                    -0.26042858138134284
+                  ],
+                  "replicates": 2000
+                }
+              },
+              "width": {
+                "candidate": 7.502642434870753,
+                "delta": -0.12704056861808422,
+                "incumbent": 7.629683003488838,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    -0.6681899080774572,
+                    0.520746466501292
+                  ],
+                  "replicates": 2000
+                }
+              },
+              "winkler": {
+                "candidate": 21.52410518126752,
+                "delta": -2.6746053544092554,
+                "incumbent": 24.198710535676774,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    -4.796142925864436,
+                    -0.2730820424126787
+                  ],
+                  "replicates": 2000
+                }
+              }
+            },
+            "candidate_vs_persistence": {
+              "hit": {
+                "candidate": null,
+                "delta": null,
+                "n": 0,
+                "paired_week_block": null,
+                "persistence": null
+              },
+              "mase": {
+                "candidate": 2.4340501024519217,
+                "delta": -0.963178583028478,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    -1.4516064676982845,
+                    -0.7418806489669404
+                  ],
+                  "replicates": 2000
+                },
+                "persistence": 3.3972286854803997
+              },
+              "width": {
+                "candidate": null,
+                "delta": null,
+                "n": 0,
+                "paired_week_block": null,
+                "persistence": null
+              },
+              "winkler": {
+                "candidate": null,
+                "delta": null,
+                "n": 0,
+                "paired_week_block": null,
+                "persistence": null
+              }
+            }
+          },
+          "scale_unavailable_observed": 0
+        },
+        "native": {
+          "fixed_slots": 435,
+          "methods": {
+            "candidate": {
+              "intervals_with_observed_target": 434,
+              "issued_intervals": 435,
+              "issued_points": 435,
+              "points_with_observed_target": 434
+            },
+            "incumbent": {
+              "intervals_with_observed_target": 434,
+              "issued_intervals": 435,
+              "issued_points": 435,
+              "points_with_observed_target": 434
+            },
+            "persistence": {
+              "intervals_with_observed_target": 0,
+              "issued_intervals": 0,
+              "issued_points": 435,
+              "points_with_observed_target": 434
+            }
+          },
+          "missing_targets": 1,
+          "observed_targets": 434,
+          "paired": {
+            "candidate_vs_incumbent": {
+              "hit": {
+                "candidate": 0.8732718894009217,
+                "delta": -0.018433179723502224,
+                "incumbent": 0.8917050691244239,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    -0.04909589562569214,
+                    0.012345679012345678
+                  ],
+                  "replicates": 2000
+                }
+              },
+              "mase": {
+                "candidate": 1.5723644163706962,
+                "delta": -0.43257076035966757,
+                "incumbent": 2.004935176730364,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    -0.6898284980038399,
+                    -0.19982771680295713
+                  ],
+                  "replicates": 2000
+                }
+              },
+              "width": {
+                "candidate": 7.613591952175114,
+                "delta": -0.7026294728107798,
+                "incumbent": 8.316221424985894,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    -1.1855922328205546,
+                    -0.10976143162287344
+                  ],
+                  "replicates": 2000
+                }
+              },
+              "winkler": {
+                "candidate": 16.082888512401546,
+                "delta": 0.9973934552969652,
+                "incumbent": 15.08549505710458,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    -0.8188031904352587,
+                    3.3780305857167896
+                  ],
+                  "replicates": 2000
+                }
+              }
+            },
+            "candidate_vs_persistence": {
+              "hit": {
+                "candidate": null,
+                "delta": null,
+                "n": 0,
+                "paired_week_block": null,
+                "persistence": null
+              },
+              "mase": {
+                "candidate": 1.5723644163706962,
+                "delta": -0.5111681523539076,
+                "n": 434,
+                "paired_week_block": {
+                  "per_dataset_week_counts": {
+                    "appliances": 5,
+                    "traffic": 13
+                  },
+                  "percentile95": [
+                    -0.7859376873577711,
+                    -0.3511222066380565
+                  ],
+                  "replicates": 2000
+                },
+                "persistence": 2.083532568724604
+              },
+              "width": {
+                "candidate": null,
+                "delta": null,
+                "n": 0,
+                "paired_week_block": null,
+                "persistence": null
+              },
+              "winkler": {
+                "candidate": null,
+                "delta": null,
+                "n": 0,
+                "paired_week_block": null,
+                "persistence": null
+              }
+            }
+          },
+          "scale_unavailable_observed": 0
+        }
+      },
+      "per_dataset_point_MASE": {
+        "appliances": {
+          "gap_stress": [
+            2.876,
+            2.829
+          ],
+          "intervals_include_zero": true,
+          "native": [
+            2.244,
+            1.978
+          ]
+        },
+        "traffic": {
+          "gap_stress": [
+            2.88,
+            1.551
+          ],
+          "native": [
+            1.469,
+            0.663
+          ]
+        }
+      },
+      "promotion_eligible": false,
+      "slots_total": 1305
+    },
+    "role_coverage": {
+      "externally_qualified": 0,
+      "field_correct_abstention_null_count": 20,
+      "field_correct_completion_null_count": 20,
+      "historical_fixture_matrix": {
+        "exact_fault_isolation": 19,
+        "historical_not_rerun_final": true,
+        "policy_runs": 322,
+        "unique_cases": 14
+      },
+      "interpretation": "Source review/controlled qualification assessed 20/20, not 20 production-qualified; role field correctness denominator absent. The 322 historical invocations and 140+42 real comparative investigations reuse 14 cases and are not independent outcomes. Role10 current historical status abstained14; prior source completed14 is a different field. RCA current13 abstained; prior8 abstained.",
+      "isolation_coverage": {
+        "candidate_actual_investigations": 42,
+        "integrated_final_candidate_pending": false,
+        "integrated_review_receipt": "14a4fbee96e7c55eea5b666bf920ac5112b7b37c",
+        "integrated_review_source": "710a925f6bf14d1cf2868704fab57026909082ea",
+        "integrated_update_note": "Independent W6 exposed 710a925 comparison reported; exact final gate and receipt remain separate.",
+        "isolated_domain_roles_assessed": 7,
+        "isolated_executions": 98,
+        "original_actual_investigations": 140,
+        "original_cases": 14,
+        "receipt": "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json",
+        "receipt_commit": "6430d9dc25dabb27535a099fc06a2d7f20bca491",
+        "scope": "Measured old source seven distinct domain-role removals/isolations; not 182 unique unseen incidents or 20 current individually labeled roles.",
+        "sha256": "9d2d1439eea44a2f1ba3993ea69209c3567d6ab193e874ce8e3da67c0e5a2e84",
+        "source_candidate": "710a925f6bf14d1cf2868704fab57026909082ea",
+        "source_incumbent": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e"
+      },
+      "reviewed_responsibilities": 20,
+      "role_statuses": {
+        "adversarial_verification": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "completed": 14
+          },
+          "prior_status_over_14": {
+            "completed": 14
+          }
+        },
+        "alert_triage": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "completed": 14
+          },
+          "prior_status_over_14": {
+            "completed": 14
+          }
+        },
+        "application_api_security": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 11,
+            "completed": 3
+          },
+          "prior_status_over_14": {
+            "abstained": 11,
+            "completed": 3
+          }
+        },
+        "business_impact_intelligence": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 3,
+            "completed": 11
+          },
+          "prior_status_over_14": {
+            "abstained": 3,
+            "completed": 11
+          }
+        },
+        "cloud_security": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 11,
+            "completed": 3
+          },
+          "prior_status_over_14": {
+            "abstained": 11,
+            "completed": 3
+          }
+        },
+        "controlled_response_executor": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": null,
+          "prior_status_over_14": null
+        },
+        "data_protection": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 11,
+            "completed": 3
+          },
+          "prior_status_over_14": {
+            "abstained": 11,
+            "completed": 3
+          }
+        },
+        "endpoint_intelligence": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 13,
+            "completed": 1
+          },
+          "prior_status_over_14": {
+            "abstained": 13,
+            "completed": 1
+          }
+        },
+        "exposure_management": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 12,
+            "completed": 2
+          },
+          "prior_status_over_14": {
+            "abstained": 12,
+            "completed": 2
+          }
+        },
+        "financial_transaction_intelligence": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 11,
+            "completed": 3
+          },
+          "prior_status_over_14": {
+            "abstained": 11,
+            "completed": 3
+          }
+        },
+        "identity_intelligence": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 6,
+            "completed": 8
+          },
+          "prior_status_over_14": {
+            "abstained": 6,
+            "completed": 8
+          }
+        },
+        "incident_correlation": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "completed": 14
+          },
+          "prior_status_over_14": {
+            "completed": 14
+          }
+        },
+        "independent_verification": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "completed": 14
+          },
+          "prior_status_over_14": {
+            "completed": 14
+          }
+        },
+        "network_intelligence": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 11,
+            "completed": 3
+          },
+          "prior_status_over_14": {
+            "abstained": 11,
+            "completed": 3
+          }
+        },
+        "predictive_intelligence": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 14
+          },
+          "prior_status_over_14": {
+            "completed": 14
+          }
+        },
+        "rca_investigation": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 13,
+            "completed": 1
+          },
+          "prior_status_over_14": {
+            "abstained": 8,
+            "completed": 6
+          }
+        },
+        "recovery_outcome_verification": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "completed": 14
+          },
+          "prior_status_over_14": {
+            "completed": 14
+          }
+        },
+        "response_recommendation": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "completed": 14
+          },
+          "prior_status_over_14": {
+            "completed": 14
+          }
+        },
+        "telemetry_integrity": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "completed": 14
+          },
+          "prior_status_over_14": {
+            "completed": 14
+          }
+        },
+        "threat_intelligence": {
+          "disposition": "PARTIAL",
+          "field_abstention": null,
+          "field_completion": null,
+          "frozen_status_over_14": {
+            "abstained": 14
+          },
+          "prior_status_over_14": {
+            "abstained": 14
+          }
+        }
+      }
+    }
+  },
+  "prior_W4_custom_rows_sha256": "302dfee2090eff69cc975ca85c48c6aedb8d65f10bcc7077cd4c68eea27b6848",
+  "scope": "Read-only W4 objective audit of exact ba0e868 integrated candidate evidence; no new tests, model changes or source edits. Recommendations supplement W3/W6/root, not global automatic closure.",
+  "source_revision": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+  "source_tree": "2ee7b1259a7504244318931bcffe137a391dffda"
+}
