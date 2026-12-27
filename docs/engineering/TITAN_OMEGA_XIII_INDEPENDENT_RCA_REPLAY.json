@@ -1,0 +1,74 @@
+{
+  "scope": "RAW_INPUT_DIGEST_AND_RANK_RECEIPT_RECONCILIATION, NOT AN INDEPENDENT SCORER IMPLEMENTATION",
+  "source_receipt_sha256": "b7eef189da307da4308177437aec010d218fb267441f09b76031ff7468b95450",
+  "raw_files_verified": 16,
+  "raw_bytes_verified": 286678391,
+  "case_count": 43,
+  "date_folds": 5,
+  "metrics": {
+    "baro_style": {
+      "forced_top1": 7,
+      "actionable_top1": 7,
+      "actionable_top3": 16,
+      "actionable_mrr": 0.33144785226333573,
+      "answered": 43,
+      "actionable_wins_vs_v4": 3,
+      "actionable_losses_vs_v4": 4
+    },
+    "v4": {
+      "forced_top1": 11,
+      "actionable_top1": 8,
+      "actionable_top3": 18,
+      "actionable_mrr": 0.31051284798374595,
+      "answered": 31,
+      "actionable_wins_vs_v4": 0,
+      "actionable_losses_vs_v4": 0
+    },
+    "v5": {
+      "forced_top1": 11,
+      "actionable_top1": 10,
+      "actionable_top3": 22,
+      "actionable_mrr": 0.39212458764830316,
+      "answered": 38,
+      "actionable_wins_vs_v4": 3,
+      "actionable_losses_vs_v4": 1
+    },
+    "v6_directional_peers": {
+      "forced_top1": 10,
+      "actionable_top1": 8,
+      "actionable_top3": 18,
+      "actionable_mrr": 0.3103111280590438,
+      "answered": 31,
+      "actionable_wins_vs_v4": 0,
+      "actionable_losses_vs_v4": 0
+    },
+    "v7_guarded_shortlist": {
+      "forced_top1": 12,
+      "actionable_top1": 9,
+      "actionable_top3": 18,
+      "actionable_mrr": 0.32214075496049016,
+      "answered": 31,
+      "actionable_wins_vs_v4": 1,
+      "actionable_losses_vs_v4": 0
+    },
+    "v7_pairwise_date_crossfit": {
+      "forced_top1": 12,
+      "actionable_top1": 12,
+      "actionable_top3": 23,
+      "actionable_mrr": 0.4436386011929176,
+      "answered": 42,
+      "actionable_wins_vs_v4": 4,
+      "actionable_losses_vs_v4": 0
+    },
+    "v8_capacity_witness": {
+      "forced_top1": 11,
+      "actionable_top1": 8,
+      "actionable_top3": 18,
+      "actionable_mrr": 0.31051284798374595,
+      "answered": 31,
+      "actionable_wins_vs_v4": 0,
+      "actionable_losses_vs_v4": 0
+    }
+  },
+  "limits": "Exposed retrospective metrics-only, injection-time-informed historical localization. Later dates can train earlier test-date folds. No whole-system holdout. No prospective or production claim."
+}

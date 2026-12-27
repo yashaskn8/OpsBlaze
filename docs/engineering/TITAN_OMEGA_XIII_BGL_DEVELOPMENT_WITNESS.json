@@ -1,0 +1,359 @@
+{
+  "schema": "opsblaze/bgl-window-only-development-witness-v1",
+  "split": "Only original 7,247 earliest development windows. Expanding 40% fit/20% tune/20% inner-test and 60% fit/20% tune/20% inner-test. Disjoint inner test cohorts. Original outer validation and final endpoint not scored.",
+  "input_development_id_sha256": "94239a6a5a57b4a869cdbf353413b7b906de8785324ffa1e4578489b0fe0294e",
+  "supervision": "Window annotations only; no line labels. No node/timestamp identifiers enter classifiers. A positive window provides one latent witness; benign windows provide counterevidence; three deterministic refits.",
+  "selection": "Incumbent or four fixed models. Validation constraints: no TP or precision loss and no FP increase; maximize TP then minimize FP, baseline wins exact ties.",
+  "folds": [
+    {
+      "train": 2899,
+      "val": 1449,
+      "test": 1450,
+      "test_id_sha256": "4ed3a505c341645c57c2b6d43880da8bae42b221f9cb5e410e579c2a5ab6d1db",
+      "train_max": 3737983,
+      "validation_max": 3744000,
+      "test_min": 3744006,
+      "test_max": 3750235,
+      "incumbent": {
+        "name": "gradient_boosted_tfidf",
+        "validation": {
+          "tp": 58,
+          "fp": 27,
+          "tn": 1364,
+          "fn": 0,
+          "precision": 0.6823529411764706,
+          "recall": 1.0,
+          "f1": 0.8111888111888111,
+          "fpr": 0.019410496046010063
+        },
+        "test": {
+          "tp": 172,
+          "fp": 13,
+          "tn": 1264,
+          "fn": 1,
+          "precision": 0.9297297297297298,
+          "recall": 0.9942196531791907,
+          "f1": 0.9608938547486033,
+          "fpr": 0.010180109631949883
+        },
+        "ap": 0.9945004606662732
+      },
+      "validation_policies_meeting_incumbent_bounds": [
+        {
+          "name": "incumbent",
+          "threshold": 0.00024557952432423095,
+          "validation": {
+            "tp": 58,
+            "fp": 27,
+            "tn": 1364,
+            "fn": 0,
+            "precision": 0.6823529411764706,
+            "recall": 1.0,
+            "f1": 0.8111888111888111,
+            "fpr": 0.019410496046010063
+          }
+        },
+        {
+          "name": "context_and_witness",
+          "threshold": 0.007962011149504799,
+          "validation": {
+            "tp": 58,
+            "fp": 26,
+            "tn": 1365,
+            "fn": 0,
+            "precision": 0.6904761904761905,
+            "recall": 1.0,
+            "f1": 0.8169014084507042,
+            "fpr": 0.018691588785046728
+          }
+        }
+      ],
+      "selected": {
+        "name": "context_and_witness",
+        "threshold": 0.007962011149504799,
+        "validation": {
+          "tp": 58,
+          "fp": 26,
+          "tn": 1365,
+          "fn": 0,
+          "precision": 0.6904761904761905,
+          "recall": 1.0,
+          "f1": 0.8169014084507042,
+          "fpr": 0.018691588785046728
+        }
+      },
+      "witness_policy_test": {
+        "tp": 173,
+        "fp": 12,
+        "tn": 1265,
+        "fn": 0,
+        "precision": 0.9351351351351351,
+        "recall": 1.0,
+        "f1": 0.9664804469273743,
+        "fpr": 0.009397024275646046
+      },
+      "witness_policy_ap": 0.9963385825338241,
+      "raw_witness_ranking_ap": 0.9999999999999999,
+      "incumbent_error_structure": {
+        "fn": {
+          "n": 1,
+          "at_least_one_unseen_signature": 1,
+          "median_unique_observations": 10.0,
+          "over_twelve_unique_observations": 0
+        },
+        "fp": {
+          "n": 13,
+          "at_least_one_unseen_signature": 11,
+          "median_unique_observations": 4.0,
+          "over_twelve_unique_observations": 0
+        },
+        "tp": {
+          "n": 172,
+          "at_least_one_unseen_signature": 128,
+          "median_unique_observations": 4.0,
+          "over_twelve_unique_observations": 53
+        },
+        "tn": {
+          "n": 1264,
+          "at_least_one_unseen_signature": 227,
+          "median_unique_observations": 3.0,
+          "over_twelve_unique_observations": 176
+        }
+      },
+      "selected_error_structure": {
+        "fn": {
+          "n": 0,
+          "at_least_one_unseen_signature": 0,
+          "median_unique_observations": null,
+          "over_twelve_unique_observations": 0
+        },
+        "fp": {
+          "n": 12,
+          "at_least_one_unseen_signature": 10,
+          "median_unique_observations": 4.0,
+          "over_twelve_unique_observations": 0
+        },
+        "tp": {
+          "n": 173,
+          "at_least_one_unseen_signature": 129,
+          "median_unique_observations": 4.0,
+          "over_twelve_unique_observations": 53
+        },
+        "tn": {
+          "n": 1265,
+          "at_least_one_unseen_signature": 228,
+          "median_unique_observations": 3.0,
+          "over_twelve_unique_observations": 176
+        }
+      }
+    },
+    {
+      "train": 4348,
+      "val": 1450,
+      "test": 1449,
+      "test_id_sha256": "64baf5265aba18fe970850f5e3d3f172f0f0f002d4241b32bb45a99261129220",
+      "train_max": 3744000,
+      "validation_max": 3750235,
+      "test_min": 3750244,
+      "test_max": 3757146,
+      "incumbent": {
+        "name": "gradient_boosted_tfidf",
+        "validation": {
+          "tp": 172,
+          "fp": 3,
+          "tn": 1274,
+          "fn": 1,
+          "precision": 0.9828571428571429,
+          "recall": 0.9942196531791907,
+          "f1": 0.9885057471264368,
+          "fpr": 0.0023492560689115116
+        },
+        "test": {
+          "tp": 189,
+          "fp": 1,
+          "tn": 1252,
+          "fn": 7,
+          "precision": 0.9947368421052631,
+          "recall": 0.9642857142857143,
+          "f1": 0.9792746113989638,
+          "fpr": 0.0007980845969672786
+        },
+        "ap": 0.9982583703123263
+      },
+      "validation_policies_meeting_incumbent_bounds": [
+        {
+          "name": "incumbent",
+          "threshold": 0.13237492402252846,
+          "validation": {
+            "tp": 172,
+            "fp": 3,
+            "tn": 1274,
+            "fn": 1,
+            "precision": 0.9828571428571429,
+            "recall": 0.9942196531791907,
+            "f1": 0.9885057471264368,
+            "fpr": 0.0023492560689115116
+          }
+        },
+        {
+          "name": "witness",
+          "threshold": 0.9586978292194546,
+          "validation": {
+            "tp": 173,
+            "fp": 0,
+            "tn": 1277,
+            "fn": 0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "fpr": 0.0
+          }
+        },
+        {
+          "name": "equal_context",
+          "threshold": 0.4951262205557732,
+          "validation": {
+            "tp": 173,
+            "fp": 2,
+            "tn": 1275,
+            "fn": 0,
+            "precision": 0.9885714285714285,
+            "recall": 1.0,
+            "f1": 0.9942528735632183,
+            "fpr": 0.0015661707126076742
+          }
+        },
+        {
+          "name": "context_or_witness",
+          "threshold": 0.9756498174781527,
+          "validation": {
+            "tp": 173,
+            "fp": 1,
+            "tn": 1276,
+            "fn": 0,
+            "precision": 0.9942528735632183,
+            "recall": 1.0,
+            "f1": 0.9971181556195965,
+            "fpr": 0.0007830853563038371
+          }
+        },
+        {
+          "name": "context_and_witness",
+          "threshold": 0.07816060532236124,
+          "validation": {
+            "tp": 173,
+            "fp": 3,
+            "tn": 1274,
+            "fn": 0,
+            "precision": 0.9829545454545454,
+            "recall": 1.0,
+            "f1": 0.9914040114613181,
+            "fpr": 0.0023492560689115116
+          }
+        }
+      ],
+      "selected": {
+        "name": "witness",
+        "threshold": 0.9586978292194546,
+        "validation": {
+          "tp": 173,
+          "fp": 0,
+          "tn": 1277,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "fpr": 0.0
+        }
+      },
+      "witness_policy_test": {
+        "tp": 163,
+        "fp": 0,
+        "tn": 1253,
+        "fn": 33,
+        "precision": 1.0,
+        "recall": 0.8316326530612245,
+        "f1": 0.9080779944289693,
+        "fpr": 0.0
+      },
+      "witness_policy_ap": 0.9999999999999999,
+      "raw_witness_ranking_ap": 0.9999999999999999,
+      "incumbent_error_structure": {
+        "fn": {
+          "n": 7,
+          "at_least_one_unseen_signature": 7,
+          "median_unique_observations": 1.0,
+          "over_twelve_unique_observations": 0
+        },
+        "fp": {
+          "n": 1,
+          "at_least_one_unseen_signature": 0,
+          "median_unique_observations": 4.0,
+          "over_twelve_unique_observations": 0
+        },
+        "tp": {
+          "n": 189,
+          "at_least_one_unseen_signature": 158,
+          "median_unique_observations": 19.0,
+          "over_twelve_unique_observations": 110
+        },
+        "tn": {
+          "n": 1252,
+          "at_least_one_unseen_signature": 256,
+          "median_unique_observations": 3.0,
+          "over_twelve_unique_observations": 133
+        }
+      },
+      "selected_error_structure": {
+        "fn": {
+          "n": 33,
+          "at_least_one_unseen_signature": 33,
+          "median_unique_observations": 1.0,
+          "over_twelve_unique_observations": 1
+        },
+        "fp": {
+          "n": 0,
+          "at_least_one_unseen_signature": 0,
+          "median_unique_observations": null,
+          "over_twelve_unique_observations": 0
+        },
+        "tp": {
+          "n": 163,
+          "at_least_one_unseen_signature": 132,
+          "median_unique_observations": 33.0,
+          "over_twelve_unique_observations": 109
+        },
+        "tn": {
+          "n": 1253,
+          "at_least_one_unseen_signature": 256,
+          "median_unique_observations": 3.0,
+          "over_twelve_unique_observations": 133
+        }
+      }
+    }
+  ],
+  "pooled_inner_test_windows": 2899,
+  "pooled_incumbent": {
+    "tp": 361,
+    "fp": 14,
+    "tn": 2516,
+    "fn": 8,
+    "precision": 0.9626666666666667,
+    "recall": 0.978319783197832,
+    "f1": 0.9704301075268817,
+    "fpr": 0.005533596837944664
+  },
+  "pooled_policy": {
+    "tp": 336,
+    "fp": 12,
+    "tn": 2518,
+    "fn": 33,
+    "precision": 0.9655172413793104,
+    "recall": 0.9105691056910569,
+    "f1": 0.9372384937238494,
+    "fpr": 0.0047430830039525695
+  },
+  "limits": "Development forensics only, not qualified for the known full-archive endpoint, original frozen XII cases or any external stream. Roots of errors are descriptive associations, not causal proof.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false
+}

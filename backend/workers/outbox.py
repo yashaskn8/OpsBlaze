@@ -165,6 +165,12 @@ async def acknowledge_claims(
                     .where(
                         OutboxEntry.id == claim[0],
                         OutboxEntry.incident_id == UUID(claim[2]),
+                        # Carry tenant ownership through the final write, not
+                        # just the earlier claim. Stale/mixed envelopes fail closed.
+                        select(Incident.id).where(
+                            Incident.id == OutboxEntry.incident_id,
+                            Incident.tenant_id == claim[1],
+                        ).correlate(OutboxEntry).exists(),
                         OutboxEntry.kind == claim[3],
                         OutboxEntry.delivered_at.is_(None),
                         OutboxEntry.dead_lettered_at.is_(None),

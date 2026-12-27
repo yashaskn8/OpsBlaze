@@ -31,10 +31,114 @@
     },
     "NAB_TRANSFER": {
       "mean_ap": {
-        "delta": 0.07736394580892958,
+        "delta": 0.07860195056441358,
         "percentile_95": [
-          0.04455789977717321,
-          0.1158740650272877
+          0.045845810461912315,
+          0.1164604033929821
+        ],
+        "valid_resamples": 10000
+      },
+      "event_recall": {
+        "delta": 0.2272727272727273,
+        "percentile_95": [
+          0.078125,
+          0.3968312324929971
+        ],
+        "valid_resamples": 10000
+      },
+      "false_alert_starts_per_asset": {
+        "delta": 35.375,
+        "percentile_95": [
+          -80.95937500000001,
+          127.08437499999997
+        ],
+        "valid_resamples": 10000
+      }
+    },
+    "NAB_RANK_TRANSFER": {
+      "mean_ap": {
+        "delta": 0.047427045472205914,
+        "percentile_95": [
+          0.025308221892328724,
+          0.07036042484975026
+        ],
+        "valid_resamples": 10000
+      },
+      "event_recall": {
+        "delta": 0.10606060606060608,
+        "percentile_95": [
+          -0.05002118644067799,
+          0.2702702702702703
+        ],
+        "valid_resamples": 10000
+      },
+      "false_alert_starts_per_asset": {
+        "delta": -49.666666666666664,
+        "percentile_95": [
+          -145.13020833333334,
+          19.208333333333332
+        ],
+        "valid_resamples": 10000
+      }
+    },
+    "NAB_REGIME_REPLAY:high_recall": {
+      "mean_ap": {
+        "delta": 0.06238629278713062,
+        "percentile_95": [
+          0.035373259131957095,
+          0.09130653405678635
+        ],
+        "valid_resamples": 10000
+      },
+      "event_recall": {
+        "delta": -0.045454545454545525,
+        "percentile_95": [
+          -0.1466666666666666,
+          0.06153846153846154
+        ],
+        "valid_resamples": 10000
+      },
+      "false_alert_starts_per_asset": {
+        "delta": -95.91666666666667,
+        "percentile_95": [
+          -191.628125,
+          -25.91458333333336
+        ],
+        "valid_resamples": 10000
+      }
+    },
+    "NAB_REGIME_REPLAY:low_page": {
+      "mean_ap": {
+        "delta": 0.06238629278713062,
+        "percentile_95": [
+          0.035373259131957095,
+          0.09130653405678635
+        ],
+        "valid_resamples": 10000
+      },
+      "event_recall": {
+        "delta": -0.045454545454545525,
+        "percentile_95": [
+          -0.1466666666666666,
+          0.06153846153846154
+        ],
+        "valid_resamples": 10000
+      },
+      "false_alert_starts_per_asset": {
+        "delta": -95.20833333333333,
+        "percentile_95": [
+          -190.87604166666665,
+          -25.24895833333335
+        ],
+        "valid_resamples": 10000
+      }
+    },
+    "NAB_INCIDENT_POLICY:preserve_all_events": {
+      "mean_ap": {
+        "delta": 0.07860195056441358,
+        "percentile_95": [
+          0.045845810461912315,
+          0.1164604033929821
         ],
         "valid_resamples": 10000
       },
@@ -47,36 +151,36 @@
         "valid_resamples": 10000
       },
       "false_alert_starts_per_asset": {
-        "delta": 47.75,
+        "delta": -33.08333333333333,
         "percentile_95": [
-          -70.41666666666667,
-          142.79375
+          -136.921875,
+          44.91770833333332
         ],
         "valid_resamples": 10000
       }
     },
-    "NAB_RANK_TRANSFER": {
+    "NAB_INCIDENT_POLICY:preserve_90pct": {
       "mean_ap": {
-        "delta": 0.04602403617077852,
+        "delta": 0.07860195056441358,
         "percentile_95": [
-          0.023766176463137174,
-          0.0687910765483432
+          0.045845810461912315,
+          0.1164604033929821
         ],
         "valid_resamples": 10000
       },
       "event_recall": {
-        "delta": 0.12121212121212122,
+        "delta": 0.1969696969696969,
         "percentile_95": [
-          -0.016956458211572236,
-          0.2787066055930566
+          0.0625,
+          0.34375
         ],
         "valid_resamples": 10000
       },
       "false_alert_starts_per_asset": {
-        "delta": -49.5,
+        "delta": -54.666666666666664,
         "percentile_95": [
-          -144.54166666666666,
-          19.375
+          -156.0,
+          20.752083333333303
         ],
         "valid_resamples": 10000
       }

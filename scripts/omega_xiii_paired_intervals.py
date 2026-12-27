@@ -85,6 +85,11 @@ def main():
         data[label] = json.loads(
             (args.reports / f"TITAN_OMEGA_XIII_{label}.json").read_text()
         )
+    for label in ("NAB_REGIME_REPLAY", "NAB_INCIDENT_POLICY"):
+        item = json.loads((args.reports / f"TITAN_OMEGA_XIII_{label}.json").read_text())
+        data.update(
+            {f"{label}:{name}": profile for name, profile in item["profiles"].items()}
+        )
     baseline = data["NAB_RECOVERY"]["baseline"]["per_stream"]
     result = {
         "scope": "EXPOSED descriptive paired bootstrap, 24 historical series as clusters, 10000 draws, seed 730013. Within-series dependence retained. Correlation across related series, post-hoc design and selection uncertainty are not accounted for. No population generalization or qualification.",

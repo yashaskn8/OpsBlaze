@@ -1,0 +1,155 @@
+{
+  "after": [
+    {
+      "auxiliary_future_finance_excluded": 0,
+      "case": "past_payment_linked",
+      "effect": false,
+      "finance_flag": true,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": true,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": 0,
+      "case": "payment_before_link",
+      "effect": false,
+      "finance_flag": false,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": true,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": 1,
+      "case": "future_payment_linked",
+      "effect": false,
+      "finance_flag": false,
+      "finance_input": 0,
+      "future_excluded": 0,
+      "identity_pattern": true,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": 0,
+      "case": "payment_after_revoke_only",
+      "effect": false,
+      "finance_flag": false,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": false,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": 0,
+      "case": "revoked_source",
+      "effect": false,
+      "finance_flag": false,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": false,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": 0,
+      "case": "duplicate_auth",
+      "effect": false,
+      "finance_flag": false,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": false,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": 0,
+      "case": "future_change",
+      "effect": false,
+      "finance_flag": false,
+      "finance_input": 1,
+      "future_excluded": 1,
+      "identity_pattern": false,
+      "verification": "APPROVED_WITH_WARNINGS"
+    }
+  ],
+  "after_correct": 7,
+  "before": [
+    {
+      "auxiliary_future_finance_excluded": null,
+      "case": "past_payment_linked",
+      "effect": false,
+      "finance_flag": true,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": true,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": null,
+      "case": "payment_before_link",
+      "effect": false,
+      "finance_flag": false,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": true,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": null,
+      "case": "future_payment_linked",
+      "effect": false,
+      "finance_flag": true,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": true,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": null,
+      "case": "payment_after_revoke_only",
+      "effect": false,
+      "finance_flag": true,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": false,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": null,
+      "case": "revoked_source",
+      "effect": false,
+      "finance_flag": false,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": false,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": null,
+      "case": "duplicate_auth",
+      "effect": false,
+      "finance_flag": false,
+      "finance_input": 1,
+      "future_excluded": 0,
+      "identity_pattern": false,
+      "verification": "APPROVED_WITH_WARNINGS"
+    },
+    {
+      "auxiliary_future_finance_excluded": null,
+      "case": "future_change",
+      "effect": false,
+      "finance_flag": false,
+      "finance_input": 1,
+      "future_excluded": 1,
+      "identity_pattern": false,
+      "verification": "APPROVED_WITH_WARNINGS"
+    }
+  ],
+  "before_correct": 5,
+  "candidate_components": {
+    "auxiliary_admission_source_file_sha256": "63adb13d04af85f133a1712ca6ee128f87121f6e3bc57ac1989fc541a4fa916c",
+    "finance": "7ede8f65c97e13396dca94a5e7e69b2677f71b28"
+  },
+  "command": "PYTHONPATH=<frozen revision checkout> python scripts/qualify_omega_xiii_temporal_handoff.py --output <report.json>",
+  "effect_authorized": false,
+  "scope": "Seven developer-authored, exposed, inert extended-agent handoff controls; no real accounts, effects or claim of population accuracy."
+}

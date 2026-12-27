@@ -1,4 +1,5 @@
 """Stream the pinned research corpus into local five-minute observations; never publish raw logs."""
+
 import argparse
 import gzip
 import hashlib
@@ -48,19 +49,36 @@ def main():
         with path.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != SHARDS[path.name]:
                 raise ValueError(f"unexpected input bytes for {path.name}")
-        for batch in pq.ParquetFile(path).iter_batches(columns=["timestamp"], batch_size=65536, use_threads=False):
+        for batch in pq.ParquetFile(path).iter_batches(
+            columns=["timestamp"], batch_size=65536, use_threads=False
+        ):
             keys.update(np.unique(batch.column(0).to_numpy() // 300).tolist())
     ordered = sorted(keys)
     first_validation = ordered[len(ordered) // 2]
     train_counts = Counter()
-    columns = ["timestamp", "type", "component", "level", "content", "node", "label", "anomaly"]
+    columns = [
+        "timestamp",
+        "type",
+        "component",
+        "level",
+        "content",
+        "node",
+        "label",
+        "anomaly",
+    ]
     for path in paths:
         seen = 0
-        for batch in pq.ParquetFile(path).iter_batches(columns=columns, batch_size=16384, use_threads=False):
+        for batch in pq.ParquetFile(path).iter_batches(
+            columns=columns, batch_size=16384, use_threads=False
+        ):
             values = [col.to_pylist() for col in batch.columns]
-            for stamp, typ, comp, level, msg, node, annotation, anomaly in zip(*values, strict=True):
+            for stamp, typ, comp, level, msg, node, annotation, anomaly in zip(
+                *values, strict=True
+            ):
                 if anomaly not in (0, 1) or (annotation != "-") != bool(anomaly):
-                    raise ValueError("inconsistent parallel annotations: refusing ambiguous replay")
+                    raise ValueError(
+                        "inconsistent parallel annotations: refusing ambiguous replay"
+                    )
                 key = int(stamp) // 300
                 rec = buckets.get(key)
                 if rec is None:
@@ -79,13 +97,37 @@ def main():
             if seen % 524288 == 0:
                 print(path.name, seen, "rows processed", flush=True)
     with gzip.open(args.local_cache, "wt", compresslevel=1) as out:
-        json.dump({"schema": 1, "buckets": [
-            {"id": k, "lines": r.lines, "label_is_anomaly": r.anomaly, "distinct_nodes_capped": len(r.nodes),
-             "distinct_templates": len(r.templates), "templates": r.templates.most_common(),
-             "subsystems": r.subsystems, "components": r.components, "levels": r.levels}
-            for k, r in sorted(buckets.items())],
-            "dev_line_counts": [[t, y, n] for (t, y), n in sorted(train_counts.items())]}, out)
-    print("completed streamed observations", len(buckets), "windows", sum(r.lines for r in buckets.values()), "rows", flush=True)
+        json.dump(
+            {
+                "schema": 1,
+                "buckets": [
+                    {
+                        "id": k,
+                        "lines": r.lines,
+                        "label_is_anomaly": r.anomaly,
+                        "distinct_nodes_capped": len(r.nodes),
+                        "distinct_templates": len(r.templates),
+                        "templates": r.templates.most_common(),
+                        "subsystems": r.subsystems,
+                        "components": r.components,
+                        "levels": r.levels,
+                    }
+                    for k, r in sorted(buckets.items())
+                ],
+                "dev_line_counts": [
+                    [t, y, n] for (t, y), n in sorted(train_counts.items())
+                ],
+            },
+            out,
+        )
+    print(
+        "completed streamed observations",
+        len(buckets),
+        "windows",
+        sum(r.lines for r in buckets.values()),
+        "rows",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

@@ -121,6 +121,10 @@ def evaluate():
                 "future_excluded": report["telemetry_integrity"]
                 .get("primary_event_admission", {})
                 .get("future"),
+                "auxiliary_future_finance_excluded": report["telemetry_integrity"]
+                .get("auxiliary_time_admission", {})
+                .get("financial_transactions", {})
+                .get("future"),
                 "effect": report["effect_authorized"],
             }
         )

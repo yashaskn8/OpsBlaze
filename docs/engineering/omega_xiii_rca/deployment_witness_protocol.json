@@ -1,0 +1,51 @@
+{
+  "frozen_before_held_predictions_utc": "2026-12-27T07:53:00.065679+00:00",
+  "scope": "internal first-later-public-date metric-only check, not externally protected; prior public exposure cannot be excluded",
+  "deployment_workbook_sha256": "6af1fac2779fbbe4c5767f6f282a7c753c3f500db7d78eefadd9e53508e1be35",
+  "deployment_source": "https://github.com/microsoft/OpenRCA#-faq",
+  "deployment_witness_revision": "DEPLOYMENT_WITNESS_V1_FROZEN",
+  "no_retuning": true,
+  "precommitted_primary": "v9 static ownership witness vs frozen v4: rank-first count, no large-entity or benchmark-specific weights. Fixed top3/abstention. If winner is a workload, promote its shortlisted host ONLY when host and at least two independently observed children (including that workload) show sustained deviations >=3 baseline robust-scale units, earliest-three and complete-post medians same sign. If winner is a host, a shortlisted workload may lead only when host and at least one observed sibling are both stable (<1 unit for every usable KPI) and that child is the only anomalous measured sibling; multiple qualifying candidates force no-op. Use all 4 Telecom metric families, five-minimum finite samples on both sides; no fit or use of 19 seen later outcomes. Secondary frozen methods: published RCAEval BARO as-is, and a generic guard that moves its proposed first component only if already in the v4 top three and supported. Unchanged v4 abstentions.",
+  "design": "Select the chronologically first Telecom record date strictly after 2020-05-24; include every incident without inspecting its root or fault class. No model fitting. Bank lacks vertical deployment mapping and is out of scope. Only explicit named host-workload pairs permitted; omit blanks and merged cells rather than guess relationships.",
+  "dataset_revision": "7a29a7c3600cc07b7760a6c5097d36ac8573f039",
+  "license_scope": "upstream directly distributes telemetry for research/evaluation, code MIT; do not assume a commercial license for the extracted raw corpus, and do not redistribute it",
+  "date_blocks": [
+    {
+      "system": "Telecom",
+      "held_date": "2020_05_25",
+      "held_case_ids": [
+        "openrca_telecom_2020_05_25_019",
+        "openrca_telecom_2020_05_25_020",
+        "openrca_telecom_2020_05_25_021"
+      ],
+      "eligible_training_dates": [
+        "Telecom/2020_04_11",
+        "Telecom/2020_05_22",
+        "Telecom/2020_05_23"
+      ],
+      "record_sha256": "a98aa504db6604d6008dc815d3a30babb96caedc199bffcaf70b6677da2f65e2",
+      "metric_sources": {
+        "metric_container.csv": {
+          "bytes": 2066982,
+          "sha256": null,
+          "git_blob_oid": "5957bad5bdff82f80a2a67818c910d24f552f365"
+        },
+        "metric_middleware.csv": {
+          "bytes": 7187621,
+          "sha256": null,
+          "git_blob_oid": "be166a64aa2571768b82a7e9c15c999cb1827031"
+        },
+        "metric_node.csv": {
+          "bytes": 21148616,
+          "sha256": "4de5c28bcb77e69e47f9e2241bd8f48b65d40103ec8d4941647f3c2c5bb8803a",
+          "git_blob_oid": "1960a3ce416e243a8f670f25aa6933d4c55d83ef"
+        },
+        "metric_service.csv": {
+          "bytes": 11770978,
+          "sha256": "acb0bb54294c3d11a9455ad0125aa31a24552f3b8e7db773488f802a9f1c5f20",
+          "git_blob_oid": "972e08f90c7a04f701dc4ef2af9e7277216a1b24"
+        }
+      }
+    }
+  ]
+}

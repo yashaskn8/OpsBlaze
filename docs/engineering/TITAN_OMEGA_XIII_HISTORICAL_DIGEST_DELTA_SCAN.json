@@ -1,0 +1,82 @@
+{
+  "base_sha": "6dd7343be0dd7064a999221a9450c3bb3bfd8f13",
+  "tip_sha": "66b4850cb834362039b02c2036439fc03a805052",
+  "started_utc": "2026-12-27T07:58:55.484883+00:00",
+  "scope": "All existing changed production/test/script Python files between the stated commits. Unchanged dependencies use the previous full audit only if the lock blob identity is unchanged. Not a whole-tree rescan.",
+  "changed_tree_paths": [
+    "docs/engineering/TITAN_OMEGA_XIII_DEFENSE_WORKER_RECEIPT.json",
+    "docs/engineering/TITAN_OMEGA_XIII_DETECTOR_INTEGRATION_PARITY.json",
+    "docs/engineering/TITAN_OMEGA_XIII_DETECTOR_REPLAY_GUIDE.md",
+    "docs/engineering/TITAN_OMEGA_XIII_EXTERNAL_SMD.json",
+    "docs/engineering/TITAN_OMEGA_XIII_INDEPENDENT_CHECKPOINT.json",
+    "docs/engineering/TITAN_OMEGA_XIII_RBA_LOGIN_TRANSFER.json",
+    "docs/engineering/TITAN_OMEGA_XIII_W1_EVIDENCE.json",
+    "docs/engineering/omega_xiii_rca/openrca_fixed_inputs.json",
+    "scripts/openrca_input_integrity.py",
+    "scripts/run_titan_omega_xi_openrca.py",
+    "tests/test_omega_xiii_causal.py"
+  ],
+  "unchanged_dependency_lock_files": {
+    "requirements-runtime.lock": "0fe003fec9b2f3c8e95c92dd77f1b8aa1e8ba42b",
+    "requirements-build.lock": "501052e0d94c1ac0a614ff395199553748a14c21",
+    "requirements-titan-linux.lock": "5bcd225dddeee6eda80a1b744c51663c13d837b1",
+    "frontend/package-lock.json": "ce3d26888ea26d9f3ab6b5639e9f6ee92e7810b1"
+  },
+  "python_source_blobs": {
+    "scripts/openrca_input_integrity.py": "cbcf3858023c840dc2ee23b15be9d389e9c16c37",
+    "scripts/run_titan_omega_xi_openrca.py": "0f569480ac2490a43eeb73e5a6295c5a1c3d5a57",
+    "tests/test_omega_xiii_causal.py": "d898fd91366fa1b7674fe111e6502bece0748175"
+  },
+  "deleted_python_source_paths": [],
+  "ruff": {
+    "command": [
+      "ruff",
+      "check",
+      "--select",
+      "F,W,B023,ISC004",
+      "scripts/openrca_input_integrity.py",
+      "scripts/run_titan_omega_xi_openrca.py",
+      "tests/test_omega_xiii_causal.py"
+    ],
+    "exit_status": 0,
+    "wall_seconds": 0.418,
+    "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": "All checks passed!"
+  },
+  "compile": {
+    "command": [
+      "python",
+      "-m",
+      "compileall",
+      "-q",
+      "scripts/openrca_input_integrity.py",
+      "scripts/run_titan_omega_xi_openrca.py",
+      "tests/test_omega_xiii_causal.py"
+    ],
+    "exit_status": 0,
+    "wall_seconds": 1.232,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "bandit": {
+    "command": [
+      "bandit",
+      "-q",
+      "-ll",
+      "-ii",
+      "-f",
+      "json",
+      "scripts/openrca_input_integrity.py",
+      "scripts/run_titan_omega_xi_openrca.py"
+    ],
+    "exit_status": 0,
+    "wall_seconds": 0.582,
+    "stdout_sha256": "4bfde0a8c41f951f3cebfdc7ab2b7f0d9318f5ceb66747ffc236e893cfad60bd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "scan_errors": [],
+    "loc": 654,
+    "results": []
+  },
+  "completed_utc": "2026-12-27T07:59:01.101522+00:00"
+}

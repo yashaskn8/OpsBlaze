@@ -1,0 +1,53 @@
+{
+  "observed_utc": "2026-12-27T07:22:21.923557+00:00",
+  "checks": {
+    "requirements-build.lock": {
+      "exit_status": 0,
+      "stdout_sha256": "2ca580b6aeec441150dbc4fb53768869117f25407557a29f9893e5fdadcc6e68",
+      "tool": "pip-audit 2.10.1",
+      "command": "pip-audit -r requirements-build.lock --no-deps --disable-pip -f json --progress-spinner off --timeout 10 --cache-dir <isolated cache>",
+      "lock_sha256": "a43ceef9ce5a0064f2cc05a6a6048060e800fd1c587783c19384aa2a304c53fe",
+      "scanned": 31,
+      "skipped": 0,
+      "known_advisories": 0
+    },
+    "requirements-titan-linux.lock": {
+      "exit_status": 0,
+      "stdout_sha256": "af8086e895cdb7df33e1e1a36ca538f767e760652ee90e34e64a61c03acb13bf",
+      "tool": "pip-audit 2.10.1",
+      "command": "pip-audit -r requirements-titan-linux.lock --no-deps --disable-pip -f json --progress-spinner off --timeout 10 --cache-dir <isolated cache>",
+      "lock_sha256": "27ee927599cb7b9a0433ea09cfd138fd3d206ba5e82ca6a3d3be9c3092981e5b",
+      "scanned": 56,
+      "skipped": 0,
+      "known_advisories": 0
+    },
+    "js-all": {
+      "exit_status": 0,
+      "stdout_sha256": "44033ae4ef22b406ddd96f1c9ba0978225a2d80253c1f309c3adfdf0c479ab4a",
+      "tool": "npm 11.21.3",
+      "command": "npm --prefix frontend audit --json --fetch-timeout=25000 --fetch-retries=0",
+      "lock_sha256": "1e4b253523c0be72dc2a5293c56f38dee90d235599242c6b1cbaf5cc91471696",
+      "metadata": {
+        "vulnerabilities": {
+          "info": 0,
+          "low": 0,
+          "moderate": 0,
+          "high": 0,
+          "critical": 0,
+          "total": 0
+        },
+        "dependencies": {
+          "prod": 6,
+          "dev": 161,
+          "optional": 53,
+          "peer": 0,
+          "peerOptional": 0,
+          "total": 166
+        }
+      }
+    }
+  },
+  "scope": "Supplemental to identical runtime baseline and post-remediation audit: include release build Python, Linux ML/observability pins, and frontend dev/optional inventory. No application systems scanned or source uploaded. Checks do not establish absence of unknown vulnerabilities.",
+  "limits": "Release and Linux extra locks overlap runtime; counts are not additive. Out-of-repo services and manually installed tools not covered.",
+  "promotion_eligible": false
+}

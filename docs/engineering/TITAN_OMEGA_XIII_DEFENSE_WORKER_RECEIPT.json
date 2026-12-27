@@ -1,0 +1,64 @@
+{
+  "archive_evaluation_completed_utc": "2026-12-27T07:43:57.934013Z",
+  "corrections_before_final_regression": "One intermediate five-suite run produced 79 passed/1 failed: requiring mapped MITRE taxonomy at Level 3 erased genuine multi-domain evidence; repaired by reserving the taxonomy requirement for Level 4 and reran. This is distinct from the negative transfer on the independent Elastic fixtures.",
+  "cross_worker_peer_checks": {
+    "identity_to_finance": "Seven real entry-point inert controls on b94a476 vs combined W3/W4 admission changes; 5/7 \u2192 7/7. See TITAN_OMEGA_XIII_TEMPORAL_HANDOFF_REVIEW.json.",
+    "openstack": "Genuine 2,069 sessions; zero per-VM adjacent time reversals but 2/414 validation and 198/623 evaluation VM starts precede the latest preceding-split completion. No chronological independence claim. W1 corrected packet bounds, manifest validation and documentation.",
+    "recovery_verifier": "Read-only peer review identified a persistent old same-name control lost during rollback; W3 restored before-image, scope, stale and duplicate checks in its independent commit and regression evidence."
+  },
+  "effect_authorized": false,
+  "first_observed_runtime_utc": "2026-12-27T06:48:01Z",
+  "initial_main": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
+  "integrated_tests_scope": "Separate cumulative qualification ledger at immutable 0c9ebcbbcb2d1fa80306402e703e36ca1d1ac9ae: W4 assigned disjoint regular-1 CPU5 and regular-3 CPU4 by independent qualification worker. These are not counted as separate full-suite passes in this file.",
+  "primary_implementation_commit": "8ee37dba19289c85b8a76a0a8135cc91558c8dac",
+  "primary_implementation_completion_utc": "2026-12-27T07:09:00Z",
+  "promotion_eligible": false,
+  "reproduce": {
+    "frozen_message_transfer": "PYTHONPATH=. python scripts/qualify_omega_xiii_windows_auth.py --prefix <verified-16777216-byte-gzip-prefix> --output <report.json>",
+    "preregistered_ato": "PYTHONPATH=. python scripts/qualify_omega_xiii_rba.py --validation <verified-0000.parquet> --held-apart <verified-0009.parquet> --output <report.json>"
+  },
+  "resource_observations": {
+    "archive_eval_interpreter": "Python 3.12; RBA optional environment PyArrow 25.0.1 and NumPy 2.3.5. Only public data accessed under study licenses.",
+    "host_memory_gib": 9.7,
+    "logical_cpu_ids": "0\u20138, nproc=9",
+    "parallelism": "Serial archive replays, BLAS/OMP one thread; at most one other scoped pytest or archive evaluation active in this worker. Network range retrieval is I/O-concurrent. No claim that all nine logical CPUs were dedicated to this worker."
+  },
+  "scope": "OMEGA XIII worker 4: passive archived defensive observation, identity and finance evidence, nonauthorizing offline risk triage; no external effect or production deployment.",
+  "scope_receipts": [
+    {
+      "exact_source": "8ee37dba19289c85b8a76a0a8135cc91558c8dac",
+      "passed": 80,
+      "seconds": 168.35,
+      "stdout_sha256": "9e4a438430543421a5bcce3464755baacd6d6b3f96f7012ad141a60b042f8e5e",
+      "suite": "W4 primary 5 scoped files",
+      "warnings": 1
+    },
+    {
+      "command": "OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_omega_xiii_defense.py tests/test_omega_xiii_windows_auth.py tests/test_omega_xiii_login_risk.py tests/test_titan_omega_xi.py tests/test_titan_omega_xii.py tests/test_agentic_defense_and_supply_chain.py tests/test_security_pipeline.py",
+      "exact_source": "d395943b59736961fad9727fa1a274bc3a1c9579",
+      "passed": 99,
+      "seconds": 126.07,
+      "stdout_sha256": "337f8b1dc68a2abe1b5370b002ee6fce38241441446507e57ad3f20c1e2ff431",
+      "suite": "seven files including 18 Windows/SSO contract cases added after the 81-case finance-revocation rerun",
+      "warnings": 1
+    }
+  ],
+  "secondary_evidence_utc": "2026-12-27T07:46:05.895552Z",
+  "selection": "The same labels, scopes and rare outcomes were retained including negative findings. Never conflate message extraction with intrusion detection, or reviewer referral with confirmed compromise.",
+  "ssoreplay_interpretation": {
+    "abstention": "All nine labeled later attempts were successful logons (independent check of two archived boolean columns), but none had two prior successful contexts retained under the frozen bounded history rule. Earlier validation had only 2 eligible among 18 successful positive annotations. Aggregate eligible coverage 113459/1650000 held-apart. The data do not distinguish missing prior platform history from discarded state on an individual failed case; do not claim all nine were first-time customers.",
+    "delta": "At the primary validation workload limit, 517 vs 693 false referrals, 176 fewer (25.4%). Both missed all 9 held-apart provider-marked takeovers. No detection or operational accuracy improvement. Candidate must not be promoted.",
+    "future_work": "On a genuinely fresh provider/time cohort, preregister cold-start-aware characterization and an evaluation with longer available observation history. Do not tune against these nine now-exposed cases.",
+    "result_sha256": "e3a24bd6add7ee0960a560364754f184c274790d8c161ad59873d2a5dbdf931c",
+    "review_burden_caveat": "False review referrals use the data owner labels as targets; this is a research diagnostic, not adjudications in current operations. The comparator exercises a scope-constrained threshold, not a generalized production false-positive rate.",
+    "scope": "3,290,000 records from two publicly released non-overlapping time slices of one privacy-synthesized SSO dataset, not a banking or future deployment. 98,864 pseudonyms occur in both shards; histories were deliberately reset.",
+    "verified_source_label_counts": {
+      "held_apart_successful_true": 9,
+      "validation_successful_true": 18
+    }
+  },
+  "worker_configuration": {
+    "requested_agent_model_effort": "GPT-6.2 Astra / Ultra (parent-assigned); this worker cannot attest backend scheduling or provider capacity.",
+    "role": "W4 defensive intelligence and independently reviewed cross-agent evidence"
+  }
+}

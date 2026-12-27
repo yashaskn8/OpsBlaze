@@ -7,6 +7,7 @@ from httpx import ASGITransport, AsyncClient
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.sdk.trace.sampling import ALWAYS_ON
 from sqlalchemy import select
 
 from backend.api import app
@@ -21,7 +22,7 @@ from backend.trace_refs import read_trace, store_trace_ref
 
 @pytest.fixture
 def spans(monkeypatch):
-    provider = TracerProvider()
+    provider = TracerProvider(sampler=ALWAYS_ON)
     exporter = InMemorySpanExporter()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     monkeypatch.setattr("backend.telemetry.TRACER", provider.get_tracer("test"))
@@ -156,7 +157,7 @@ async def test_collector_outage_and_recovery_keep_authoritative_lineage_usable(
         def shutdown(self):
             return None
 
-    provider = TracerProvider()
+    provider = TracerProvider(sampler=ALWAYS_ON)
     exporter = LoopbackHTTPExporter()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     monkeypatch.setattr("backend.telemetry.TRACER", provider.get_tracer("outage-test"))

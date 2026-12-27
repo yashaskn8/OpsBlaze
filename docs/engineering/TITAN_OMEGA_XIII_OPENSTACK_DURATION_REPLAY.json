@@ -1,0 +1,104 @@
+{
+  "source_hashes": {
+    "openstack_normal2.log": "3c51741dcea1fb0731d1f86588b12587707e7abea01e725ee16c9441b8b68db7",
+    "openstack_normal1.log": "4e4d47347bdae198056bb3b0a8a755e1cb0100d6c6a30bbd4058684234769199",
+    "openstack_abnormal.log": "7ab718fbb2f2b804893955cecf37ad9533cfa0efaf5b03009474d5bb019b6af4",
+    "anomaly_labels.txt": "92610786e4458ac561c231e1e0df4d427525ae42fd92393ca22228d30fc95303"
+  },
+  "population_hash": "c14f65aed5c69ea331c7808db799526615cc4495ea3322e97e46fb288d701141",
+  "method": "Per-template normal duration median/MAD and observed transition timing. Median/MAD use only normal development VMs. The publication motivated numeric parameters; no benchmark-specific template identifiers selected.",
+  "source_publication": "https://www.flux.utah.edu/paper/du-ccs17/paper.pdf",
+  "training_vms": 1032,
+  "validation_normal_vms": 413,
+  "parameter_coverage": {
+    "training_vms_with_measured_duration": 1031,
+    "training_supported_templates": 5,
+    "test_vms_with_measured_duration": 622
+  },
+  "threshold_policy": "Smallest representable threshold above the max normal calibration score (0 observed calibration FP). This does not promise 0 FPR on new data, especially with temporal shifts.",
+  "validation": {
+    "transition_timing": {
+      "index": 0,
+      "threshold": 3.8268205896122183,
+      "validation": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 413,
+        "fn": 0,
+        "p": 1.0,
+        "r": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0
+      },
+      "validation_ap": 1.0
+    },
+    "typed_duration": {
+      "index": 1,
+      "threshold": 17.380697228106662,
+      "validation": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 413,
+        "fn": 0,
+        "p": 1.0,
+        "r": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0
+      },
+      "validation_ap": 1.0
+    },
+    "either_evidence": {
+      "index": 2,
+      "threshold": 17.380697228106662,
+      "validation": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 413,
+        "fn": 0,
+        "p": 1.0,
+        "r": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0
+      },
+      "validation_ap": 1.0
+    }
+  },
+  "chosen": "transition_timing",
+  "candidate": {
+    "tp": 3,
+    "fp": 3,
+    "tn": 617,
+    "fn": 0,
+    "p": 0.5,
+    "r": 1.0,
+    "f1": 0.6666666666666666,
+    "fpr": 0.004838709677419355
+  },
+  "candidate_ap": 0.7,
+  "prior_timing": {
+    "tp": 1,
+    "fp": 0,
+    "tn": 620,
+    "fn": 2,
+    "p": 1.0,
+    "r": 0.3333333333333333,
+    "f1": 0.5,
+    "fpr": 0.0
+  },
+  "original_incumbent": {
+    "n": 623,
+    "positives": 3,
+    "negatives": 620,
+    "tp": 1,
+    "fp": 2,
+    "tn": 618,
+    "fn": 2,
+    "precision": 0.3333,
+    "recall": 0.3333,
+    "f1": 0.3333,
+    "fpr": 0.0032,
+    "pr_auc": 0.3869
+  },
+  "split_note": "All four true fault VMs occur before normal training. Three exposed evaluation positives are insufficient for generalization.",
+  "promotion_eligible": false
+}

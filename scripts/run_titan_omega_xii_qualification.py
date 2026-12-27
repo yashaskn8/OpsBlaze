@@ -17,7 +17,6 @@ import subprocess
 import sys
 import time
 import tracemalloc
-import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -26,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from scripts.historical_evidence_io import ADVISORY_BYTES, STRUCTURED_SAMPLE_BYTES, read_source
 from backend.entity_resolution import evaluate_entity_resolution_suite  # noqa: E402
 from backend.historical_incident_engine import (  # noqa: E402
     CompromiseAssessmentInput,
@@ -119,7 +119,7 @@ def run_loghub2k_parsing_eval() -> dict[str, Any]:
     by_ds: dict[str, Any] = {}
     for name, url in urls.items():
         try:
-            raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "OpsBlaze-OMEGA-XII/1.0"}), timeout=25).read()
+            raw = read_source(url, agent="OpsBlaze-OMEGA-XII/1.0", timeout=25, limit=STRUCTURED_SAMPLE_BYTES)
             sha = hashlib.sha256(raw).hexdigest()
             reader = csv.DictReader(io.StringIO(raw.decode("utf-8", errors="ignore")))
             lines, gts = [], []
@@ -129,6 +129,8 @@ def run_loghub2k_parsing_eval() -> dict[str, Any]:
                 if content and eid:
                     lines.append(content)
                     gts.append(eid)
+            if len(lines) != 2000:
+                raise ValueError("incomplete LogHub-2k structured sample")
             res = evaluate_log_parsers_on_ground_truth(lines, gts)
             by_ds[name] = {"url": url, "sha256": sha, **res}
         except Exception as exc:
@@ -152,7 +154,7 @@ def run_expanded_vulnerability_qualification() -> dict[str, Any]:
         osv_id = fx["osv_id"]
         url = f"https://api.osv.dev/v1/vulns/{osv_id}"
         try:
-            raw_bytes = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "OpsBlaze-OMEGA-XII/1.0"}), timeout=25).read()
+            raw_bytes = read_source(url, agent="OpsBlaze-OMEGA-XII/1.0", timeout=25, limit=ADVISORY_BYTES)
             raw_json = json.loads(raw_bytes.decode("utf-8"))
             sha = hashlib.sha256(raw_bytes).hexdigest()
             specs = osv_json_to_advisory_spec(raw_json, known_exploited=bool(fx["kev"]))

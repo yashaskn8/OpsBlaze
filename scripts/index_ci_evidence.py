@@ -4,7 +4,7 @@ import argparse
 import json
 import re
 from collections import defaultdict
-from hashlib import file_digest
+from hashlib import sha256
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -17,6 +17,49 @@ SUITES = {
 }
 
 
+MAX_JUNIT_BYTES = 16 * 1024 * 1024
+
+
+class _JUnitTree(ElementTree.TreeBuilder):
+    """Reject pathological shape before creating an unbounded object graph."""
+    def __init__(self):
+        super().__init__()
+        self.depth = self.nodes = 0
+
+    def start(self, tag, attrs):
+        self.depth += 1
+        self.nodes += 1
+        if self.depth > 32 or self.nodes > 200_000:
+            raise ValueError("JUnit XML nesting or element limit exceeded")
+        return super().start(tag, attrs)
+
+    def end(self, tag):
+        self.depth -= 1
+        return super().end(tag)
+
+
+def read_junit(report: Path):
+    with report.open("rb") as stream:
+        raw = stream.read(MAX_JUNIT_BYTES+1)
+    if not raw or len(raw)>MAX_JUNIT_BYTES:
+        raise ValueError("JUnit report is empty or exceeds byte limit")
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError("JUnit reports must be UTF-8") from None
+    # JUnit from our test harness needs no DTD, entity declarations or alternate encoding.
+    # Check the exact bounded buffer being parsed and hashed, not a separately opened file.
+    if "\x00" in text or "<!DOCTYPE" in text or "<!ENTITY" in text:
+        raise ValueError("unsupported JUnit XML declaration")
+    parser = ElementTree.XMLParser(target=_JUnitTree())
+    try:
+        parser.feed(text)
+        root=parser.close()
+    except ElementTree.ParseError:
+        raise ValueError("invalid or truncated JUnit XML report") from None
+    return sha256(raw).hexdigest(), root
+
+
 def index_reports(omega: dict, reports: Path, source_commit: str) -> dict:
     if not re.fullmatch(r"[a-f0-9]{40}", source_commit):
         raise ValueError("evidence requires a full source commit")
@@ -24,10 +67,7 @@ def index_reports(omega: dict, reports: Path, source_commit: str) -> dict:
     suite_results = []
     for filename, suite_label in SUITES.items():
         report = reports / filename
-        with report.open("rb") as stream:
-            digest = file_digest(stream, "sha256").hexdigest()
-            stream.seek(0)
-            suites = ElementTree.parse(stream).getroot()
+        digest, suites = read_junit(report)
         tests = suites.findall("./testsuite") if suites.tag == "testsuites" else [suites]
         if len(tests) != 1:
             raise ValueError(f"{filename}: expected one test suite")

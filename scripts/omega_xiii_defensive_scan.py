@@ -17,6 +17,19 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 
+def failed_checks(checks, mutable_workflow_refs):
+    """Missing tools or malformed results must never be reported as a clean scan."""
+    failures = []
+    for name, result in checks.items():
+        if (result.get("exit_status") != 0 or result.get("scan_output_unavailable")
+            or result.get("dependency_advisories_unavailable") or result.get("files_with_scan_errors")
+            or result.get("findings") or result.get("vulnerabilities", {}).get("total", 0)):
+            failures.append(name)
+    if mutable_workflow_refs:
+        failures.append("immutable_workflow_actions")
+    return failures
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--root", type=Path, default=Path.cwd())
@@ -113,9 +126,13 @@ def main():
                                "npm optional lookup covers runtime advisory database, not dev dependencies or unknown vulnerabilities.",
                                "Migration head integrity is not a live PostgreSQL role or RLS exercise.",
                                "No live infrastructure, real effects, hostile payloads, or external system scans."]}
+    failures = failed_checks(checks, workflows)
+    summary["failed_or_inconclusive_checks"] = failures
+    summary["gate_passed"] = not failures
     args.output.parent.mkdir(parents=True,exist_ok=True)
     args.output.write_text(json.dumps(summary,indent=2,sort_keys=True)+"\n")
+    return int(bool(failures))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

@@ -10,7 +10,7 @@ export function validOidcAuthority(authority: string): boolean {
   try {
     const url = new URL(authority);
     return authority.startsWith("https://") && url.protocol === "https:" && Boolean(url.hostname)
-      && !url.username && !url.password;
+      && url.port !== "0" && !url.username && !url.password;
   } catch {
     return false;
   }

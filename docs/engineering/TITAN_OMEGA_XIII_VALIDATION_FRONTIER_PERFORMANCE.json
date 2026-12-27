@@ -1,0 +1,86 @@
+{
+  "method": "Compare original main and repaired shared percentile selection on identical seeded mathematical fixtures, three measurements per size in the same interpreter/CPU affinity; process CPU time limits influence of unrelated concurrent workers. Seed 20261227, Bernoulli anomaly rate 0.12, score Uniform(0,1)+0.75*label, floor .95, max FPR .015. This is runtime engineering evidence, not classifier accuracy or production latency.",
+  "input_regime": "2048,8192,32768 validation rows, mostly unique scores. Exact same thresholds on every paired run.",
+  "results": [
+    {
+      "cases": 2048,
+      "same_cutoff": 0.8143246426135331,
+      "before_cpu_seconds": [
+        0.5814281470000005,
+        0.22526459300000035,
+        0.29559205600000027
+      ],
+      "after_cpu_seconds": [
+        0.2738039999999984,
+        0.02041563000000224,
+        0.07980844699999778
+      ],
+      "before_wall_seconds": [
+        2.580104042999892,
+        0.9896323319999283,
+        1.2334495299999162
+      ],
+      "after_wall_seconds": [
+        1.3202393199999278,
+        0.11607453200031159,
+        0.35311771600026987
+      ],
+      "median_cpu_ratio": 3.7037690509127246
+    },
+    {
+      "cases": 8192,
+      "same_cutoff": 0.7914741081510389,
+      "before_cpu_seconds": [
+        1.4316603280000013,
+        1.3368659899999997,
+        0.5808258650000013
+      ],
+      "after_cpu_seconds": [
+        0.29851562399999665,
+        0.24485033500000242,
+        0.11087375500000007
+      ],
+      "before_wall_seconds": [
+        6.275270593999949,
+        5.845697826999867,
+        2.451274431999991
+      ],
+      "after_wall_seconds": [
+        2.126653587000419,
+        1.1769085589999122,
+        0.48596131099975537
+      ],
+      "median_cpu_ratio": 5.459931226967635
+    },
+    {
+      "cases": 32768,
+      "same_cutoff": 0.8010886678681204,
+      "before_cpu_seconds": [
+        19.601431854999998,
+        28.825442624999994,
+        21.799274440999994
+      ],
+      "after_cpu_seconds": [
+        0.5428135149999989,
+        0.3605287680000018,
+        0.13211269199999975
+      ],
+      "before_wall_seconds": [
+        78.24309920199994,
+        158.5724469089996,
+        141.79687545699971
+      ],
+      "after_wall_seconds": [
+        2.4994524399999136,
+        1.590396662999865,
+        0.7592294330002005
+      ],
+      "median_cpu_ratio": 60.46472951917082
+    }
+  ],
+  "parity_tests": "5 pytest configurations x 4 array lengths, including tied scores, recall fallback, and FPR fallback.",
+  "code": "backend.telemetry_intelligence.select_threshold_on_val",
+  "baseline": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
+  "repair": "364125a",
+  "approved_for_live_rollout": false
+}

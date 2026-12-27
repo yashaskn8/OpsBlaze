@@ -1,0 +1,5483 @@
+{
+  "benchmark": "public, injection-time-informed component diagnosis, metrics only",
+  "external_production_qualified": false,
+  "folds": [
+    {
+      "first_held_observation_epoch": 1615047420.0,
+      "held_case_ids": [
+        "openrca_bank_2021_03_07_009",
+        "openrca_bank_2021_03_07_010",
+        "openrca_bank_2021_03_07_011",
+        "openrca_bank_2021_03_07_012",
+        "openrca_bank_2021_03_07_013",
+        "openrca_bank_2021_03_07_014",
+        "openrca_bank_2021_03_07_055",
+        "openrca_bank_2021_03_07_056",
+        "openrca_bank_2021_03_07_073",
+        "openrca_bank_2021_03_07_074",
+        "openrca_bank_2021_03_07_075",
+        "openrca_bank_2021_03_07_076",
+        "openrca_bank_2021_03_07_077",
+        "openrca_bank_2021_03_07_078",
+        "openrca_bank_2021_03_07_091",
+        "openrca_bank_2021_03_07_112"
+      ],
+      "held_date": "2021_03_07",
+      "last_training_observation_epoch": 1615045560.0,
+      "system": "Bank",
+      "train_case_ids": [
+        "openrca_bank_2021_03_04_000",
+        "openrca_bank_2021_03_04_001",
+        "openrca_bank_2021_03_04_003",
+        "openrca_bank_2021_03_04_045",
+        "openrca_bank_2021_03_04_046",
+        "openrca_bank_2021_03_04_047",
+        "openrca_bank_2021_03_04_048",
+        "openrca_bank_2021_03_04_049",
+        "openrca_bank_2021_03_04_050",
+        "openrca_bank_2021_03_04_051",
+        "openrca_bank_2021_03_04_052",
+        "openrca_bank_2021_03_04_068",
+        "openrca_bank_2021_03_04_069",
+        "openrca_bank_2021_03_04_133",
+        "openrca_bank_2021_03_04_134",
+        "openrca_bank_2021_03_04_135",
+        "openrca_bank_2021_03_06_002",
+        "openrca_bank_2021_03_06_004",
+        "openrca_bank_2021_03_06_005",
+        "openrca_bank_2021_03_06_006",
+        "openrca_bank_2021_03_06_007",
+        "openrca_bank_2021_03_06_008",
+        "openrca_bank_2021_03_06_053",
+        "openrca_bank_2021_03_06_054",
+        "openrca_bank_2021_03_06_070",
+        "openrca_bank_2021_03_06_071",
+        "openrca_bank_2021_03_06_072",
+        "openrca_telecom_2020_04_11_000",
+        "openrca_telecom_2020_04_11_001",
+        "openrca_telecom_2020_04_11_002",
+        "openrca_telecom_2020_04_11_003",
+        "openrca_telecom_2020_04_11_004",
+        "openrca_telecom_2020_04_11_005",
+        "openrca_telecom_2020_05_22_006",
+        "openrca_telecom_2020_05_22_007",
+        "openrca_telecom_2020_05_22_008",
+        "openrca_telecom_2020_05_22_009",
+        "openrca_telecom_2020_05_23_010",
+        "openrca_telecom_2020_05_23_011",
+        "openrca_telecom_2020_05_23_012",
+        "openrca_telecom_2020_05_23_013",
+        "openrca_telecom_2020_05_23_014",
+        "openrca_telecom_2020_05_23_015"
+      ],
+      "weights": {
+        "boundary": 0.19405687407991176,
+        "corroboration": 0.05231163708521624,
+        "early_level": 0.077345720390271,
+        "early_local": 0.0948713307373408,
+        "errors": 0.0,
+        "latency": 0.0,
+        "prevalence": 0.6641996839893646,
+        "rank_anchor": 1.2854688187438752,
+        "rate": -0.08950107964442332,
+        "resource": 0.16938673326584927,
+        "sustained_level": 0.11004892171799911,
+        "sustained_local": 0.12049620683441263,
+        "traffic": -0.03594253156586159,
+        "transient": 0.23025097317154822
+      }
+    },
+    {
+      "first_held_observation_epoch": 1590255120.0,
+      "held_case_ids": [
+        "openrca_telecom_2020_05_24_016",
+        "openrca_telecom_2020_05_24_017",
+        "openrca_telecom_2020_05_24_018"
+      ],
+      "held_date": "2020_05_24",
+      "last_training_observation_epoch": 1590181020.0,
+      "system": "Telecom",
+      "train_case_ids": [
+        "openrca_telecom_2020_04_11_000",
+        "openrca_telecom_2020_04_11_001",
+        "openrca_telecom_2020_04_11_002",
+        "openrca_telecom_2020_04_11_003",
+        "openrca_telecom_2020_04_11_004",
+        "openrca_telecom_2020_04_11_005",
+        "openrca_telecom_2020_05_22_006",
+        "openrca_telecom_2020_05_22_007",
+        "openrca_telecom_2020_05_22_008",
+        "openrca_telecom_2020_05_22_009",
+        "openrca_telecom_2020_05_23_010",
+        "openrca_telecom_2020_05_23_011",
+        "openrca_telecom_2020_05_23_012",
+        "openrca_telecom_2020_05_23_013",
+        "openrca_telecom_2020_05_23_014",
+        "openrca_telecom_2020_05_23_015"
+      ],
+      "weights": {
+        "boundary": -0.3017430560670467,
+        "corroboration": -0.023262979109006376,
+        "early_level": -0.11344435459365561,
+        "early_local": -0.084704715388302,
+        "errors": 0.0,
+        "latency": 0.0,
+        "prevalence": 0.5515342697685088,
+        "rank_anchor": 1.3014104888044344,
+        "rate": -0.18596900594233248,
+        "resource": 0.00728413067003829,
+        "sustained_level": 0.17892787980206654,
+        "sustained_local": 0.1916596967413619,
+        "traffic": 0.11033721208928329,
+        "transient": 0.005077916975619174
+      }
+    }
+  ],
+  "paired_vs_v4": {
+    "baro_style": {
+      "actionable_top1_negative_transfer_ids": [
+        "openrca_bank_2021_03_07_010",
+        "openrca_bank_2021_03_07_056",
+        "openrca_bank_2021_03_07_075",
+        "openrca_bank_2021_03_07_076"
+      ],
+      "actionable_top1_positive_transfer_ids": [
+        "openrca_telecom_2020_05_24_018"
+      ],
+      "negative_transfer_ids": [
+        "openrca_bank_2021_03_07_009",
+        "openrca_bank_2021_03_07_010",
+        "openrca_bank_2021_03_07_056",
+        "openrca_bank_2021_03_07_075",
+        "openrca_bank_2021_03_07_076",
+        "openrca_telecom_2020_05_24_017"
+      ],
+      "positive_transfer_ids": [
+        "openrca_telecom_2020_05_24_018"
+      ]
+    },
+    "v4": {
+      "actionable_top1_negative_transfer_ids": [],
+      "actionable_top1_positive_transfer_ids": [],
+      "negative_transfer_ids": [],
+      "positive_transfer_ids": []
+    },
+    "v5": {
+      "actionable_top1_negative_transfer_ids": [],
+      "actionable_top1_positive_transfer_ids": [
+        "openrca_bank_2021_03_07_014",
+        "openrca_bank_2021_03_07_112"
+      ],
+      "negative_transfer_ids": [
+        "openrca_bank_2021_03_07_009",
+        "openrca_telecom_2020_05_24_017"
+      ],
+      "positive_transfer_ids": [
+        "openrca_bank_2021_03_07_014",
+        "openrca_bank_2021_03_07_112"
+      ]
+    },
+    "v6_directional_peers": {
+      "actionable_top1_negative_transfer_ids": [],
+      "actionable_top1_positive_transfer_ids": [],
+      "negative_transfer_ids": [],
+      "positive_transfer_ids": []
+    },
+    "v7_forward_fit": {
+      "actionable_top1_negative_transfer_ids": [],
+      "actionable_top1_positive_transfer_ids": [
+        "openrca_bank_2021_03_07_009",
+        "openrca_telecom_2020_05_24_017"
+      ],
+      "negative_transfer_ids": [],
+      "positive_transfer_ids": []
+    },
+    "v7_forward_guarded": {
+      "actionable_top1_negative_transfer_ids": [],
+      "actionable_top1_positive_transfer_ids": [],
+      "negative_transfer_ids": [],
+      "positive_transfer_ids": []
+    },
+    "v8_capacity_witness": {
+      "actionable_top1_negative_transfer_ids": [],
+      "actionable_top1_positive_transfer_ids": [],
+      "negative_transfer_ids": [],
+      "positive_transfer_ids": []
+    }
+  },
+  "per_case": {
+    "baro_style": [
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_009",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "MG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 967,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "IG01",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_010",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 970,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis01",
+        "top3": [
+          "Redis01",
+          "apache01",
+          "Tomcat02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_011",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 10,
+        "root": "MG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 930,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "Mysql02",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_012",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 908,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "IG01",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_013",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 5,
+        "root": "apache02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 924,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis01",
+        "top3": [
+          "Redis01",
+          "Tomcat01",
+          "Tomcat02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_014",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 876,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_055",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 977,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "Redis01",
+          "Mysql01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_056",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 922,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "Tomcat01",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_073",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Redis02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 911,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Redis01",
+          "IG01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_074",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 4,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 952,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Mysql02",
+          "Mysql01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_075",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 11,
+        "root": "Tomcat03",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 971,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Redis01",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_076",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 929,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Mysql02",
+        "top3": [
+          "Mysql02",
+          "IG02",
+          "Redis02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_077",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 946,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Mysql02",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_078",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 7,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 887,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Mysql02",
+          "Redis02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_091",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "high memory usage",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 945,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis01",
+        "top3": [
+          "Redis01",
+          "IG01",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_112",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2021_03_07",
+        "fault": "JVM Out of Memory (OOM) Heap",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 895,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "Mysql02",
+          "Tomcat02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_016",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2020_05_24",
+        "fault": "db close",
+        "in_candidates": true,
+        "rank": 18,
+        "root": "db_007",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1538,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "db_004",
+        "top3": [
+          "db_004",
+          "db_001",
+          "db_005"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_017",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 8,
+        "root": "docker_003",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "db_002",
+        "top3": [
+          "db_002",
+          "db_003",
+          "db_004"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_018",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_BASELINE",
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "docker_006",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "docker_006",
+        "top3": [
+          "docker_006",
+          "os_018",
+          "db_006"
+        ]
+      }
+    ],
+    "v4": [
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_009",
+        "confidence": 0.3628,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "MG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 967,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "MG02",
+        "top3": [
+          "MG02",
+          "Tomcat02",
+          "MG01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_010",
+        "confidence": 0.7858,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 970,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "Redis01",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_011",
+        "confidence": 0.5196,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "MG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 930,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_012",
+        "confidence": 0.6302,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 908,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_013",
+        "confidence": 0.3651,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 4,
+        "root": "apache02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 924,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "Tomcat04",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_014",
+        "confidence": 0.4446,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 876,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "IG01",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_055",
+        "confidence": 0.6394,
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 977,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis01",
+        "top3": [
+          "Redis01",
+          "Tomcat01",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_056",
+        "confidence": 0.5724,
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 922,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_073",
+        "confidence": 0.6776,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Redis02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 911,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Tomcat04",
+          "apache02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_074",
+        "confidence": 0.747,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 952,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_075",
+        "confidence": 0.5203,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat03",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 971,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat03",
+        "top3": [
+          "Tomcat03",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_076",
+        "confidence": 0.4617,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 929,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "Tomcat03",
+          "Redis02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_077",
+        "confidence": 0.7096,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 946,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "apache01",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_078",
+        "confidence": 0.4838,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 887,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Mysql02",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_091",
+        "confidence": 0.6492,
+        "date": "2021_03_07",
+        "fault": "high memory usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 945,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Tomcat04",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_112",
+        "confidence": 0.4039,
+        "date": "2021_03_07",
+        "fault": "JVM Out of Memory (OOM) Heap",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 895,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "MG02",
+        "top3": [
+          "MG02",
+          "Tomcat02",
+          "Mysql01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_016",
+        "confidence": 0.3733,
+        "date": "2020_05_24",
+        "fault": "db close",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "db_007",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1538,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_020",
+        "top3": [
+          "os_020",
+          "db_004",
+          "os_003"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_017",
+        "confidence": 0.3558,
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "docker_003",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "docker_003",
+        "top3": [
+          "docker_003",
+          "db_007",
+          "os_009"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_018",
+        "confidence": 0.4188,
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "docker_006",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_011",
+        "top3": [
+          "os_011",
+          "os_018",
+          "docker_006"
+        ]
+      }
+    ],
+    "v5": [
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_009",
+        "confidence": 0.394,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 5,
+        "root": "MG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 967,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "apache01",
+          "MG01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_010",
+        "confidence": 0.8223,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 970,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "Redis01",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_011",
+        "confidence": 0.5789,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "MG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 930,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "Tomcat02",
+          "MG01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_012",
+        "confidence": 0.4118,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 5,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 908,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis01",
+        "top3": [
+          "Redis01",
+          "Mysql02",
+          "Tomcat02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_013",
+        "confidence": 0.4,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 4,
+        "root": "apache02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 924,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "apache01",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_014",
+        "confidence": 0.3684,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 876,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "Mysql02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_055",
+        "confidence": 0.6721,
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 977,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis01",
+        "top3": [
+          "Redis01",
+          "IG02",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_056",
+        "confidence": 0.458,
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 922,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "Tomcat02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_073",
+        "confidence": 0.8143,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Redis02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 911,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Tomcat04",
+          "Tomcat02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_074",
+        "confidence": 0.8007,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 952,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_075",
+        "confidence": 0.5349,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat03",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 971,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat03",
+        "top3": [
+          "Tomcat03",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_076",
+        "confidence": 0.5265,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 929,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "Redis02",
+          "Tomcat03"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_077",
+        "confidence": 0.7999,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 946,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Redis01",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_078",
+        "confidence": 0.4639,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 887,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Mysql02",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_091",
+        "confidence": 0.4797,
+        "date": "2021_03_07",
+        "fault": "high memory usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 945,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Tomcat04",
+          "apache01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_112",
+        "confidence": 0.437,
+        "date": "2021_03_07",
+        "fault": "JVM Out of Memory (OOM) Heap",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 895,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "MG02",
+          "Mysql01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_016",
+        "confidence": 0.4357,
+        "date": "2020_05_24",
+        "fault": "db close",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "db_007",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1538,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "db_004",
+        "top3": [
+          "db_004",
+          "os_022",
+          "db_007"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_017",
+        "confidence": 0.364,
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 5,
+        "root": "docker_003",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "db_007",
+        "top3": [
+          "db_007",
+          "os_019",
+          "redis_003"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_018",
+        "confidence": 0.5091,
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 13,
+        "root": "docker_006",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_018",
+        "top3": [
+          "os_018",
+          "os_011",
+          "os_015"
+        ]
+      }
+    ],
+    "v6_directional_peers": [
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_009",
+        "confidence": 0.3628,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "MG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 967,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "MG02",
+        "top3": [
+          "MG02",
+          "Tomcat02",
+          "MG01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_010",
+        "confidence": 0.7895,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 970,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "Redis01",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_011",
+        "confidence": 0.5196,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "MG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 930,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_012",
+        "confidence": 0.6302,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 908,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_013",
+        "confidence": 0.3577,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 7,
+        "root": "apache02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 924,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "Tomcat04",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_014",
+        "confidence": 0.4446,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 876,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "IG01",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_055",
+        "confidence": 0.6607,
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 977,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis01",
+        "top3": [
+          "Redis01",
+          "Tomcat01",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_056",
+        "confidence": 0.5354,
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 922,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_073",
+        "confidence": 0.6851,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Redis02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 911,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Tomcat04",
+          "MG01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_074",
+        "confidence": 0.7491,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 952,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_075",
+        "confidence": 0.5203,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat03",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 971,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat03",
+        "top3": [
+          "Tomcat03",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_076",
+        "confidence": 0.4779,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 929,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "Tomcat03",
+          "Redis02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_077",
+        "confidence": 0.7096,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 946,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "apache01",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_078",
+        "confidence": 0.4838,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 887,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Mysql02",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_091",
+        "confidence": 0.6492,
+        "date": "2021_03_07",
+        "fault": "high memory usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 945,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Tomcat04",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_112",
+        "confidence": 0.4039,
+        "date": "2021_03_07",
+        "fault": "JVM Out of Memory (OOM) Heap",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 895,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "MG02",
+        "top3": [
+          "MG02",
+          "Tomcat02",
+          "Mysql01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_016",
+        "confidence": 0.3733,
+        "date": "2020_05_24",
+        "fault": "db close",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "db_007",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1538,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_020",
+        "top3": [
+          "os_020",
+          "db_004",
+          "os_003"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_017",
+        "confidence": 0.3558,
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "docker_003",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "docker_003",
+        "top3": [
+          "docker_003",
+          "db_007",
+          "os_009"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_018",
+        "confidence": 0.4233,
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 5,
+        "root": "docker_006",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_011",
+        "top3": [
+          "os_011",
+          "os_018",
+          "redis_003"
+        ]
+      }
+    ],
+    "v7_forward_fit": [
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_009",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 1,
+        "rank_margin": 0.706575132304592,
+        "root": "MG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 967,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "MG02",
+        "top3": [
+          "MG02",
+          "Tomcat02",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_010",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 1,
+        "rank_margin": 0.6198657662096058,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 970,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "IG02",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_011",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 3,
+        "rank_margin": 0.35591235419010936,
+        "root": "MG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 930,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "MG01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_012",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "rank_margin": 0.29256135546358497,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 908,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_013",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 7,
+        "rank_margin": 0.46190715333743293,
+        "root": "apache02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 924,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "apache01",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_014",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "rank_margin": 0.5452536250873037,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 876,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "IG01",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_055",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 2,
+        "rank_margin": 0.01862503953139072,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 977,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis01",
+        "top3": [
+          "Redis01",
+          "Tomcat01",
+          "Mysql01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_056",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 1,
+        "rank_margin": 0.7181620093344492,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 922,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_073",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "rank_margin": 0.7789009596724722,
+        "root": "Redis02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 911,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Tomcat04",
+          "apache02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_074",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 2,
+        "rank_margin": 0.47584408832805714,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 952,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_075",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "rank_margin": 0.7526035829655167,
+        "root": "Tomcat03",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 971,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat03",
+        "top3": [
+          "Tomcat03",
+          "Mysql02",
+          "Redis02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_076",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "rank_margin": 0.7183430609150556,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 929,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "Redis02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_077",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "rank_margin": 0.44517461577370143,
+        "root": "IG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 946,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Mysql02",
+          "apache01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_078",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 5,
+        "rank_margin": 0.4282065769824924,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 887,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Mysql02",
+          "apache01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_091",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "high memory usage",
+        "in_candidates": true,
+        "rank": 2,
+        "rank_margin": 0.5077711823676955,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 945,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Tomcat04",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_112",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2021_03_07",
+        "fault": "JVM Out of Memory (OOM) Heap",
+        "in_candidates": true,
+        "rank": 2,
+        "rank_margin": 0.5312498674183689,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 895,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "MG02",
+        "top3": [
+          "MG02",
+          "Tomcat02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_016",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2020_05_24",
+        "fault": "db close",
+        "in_candidates": true,
+        "rank": 13,
+        "rank_margin": 0.29231476372529774,
+        "root": "db_007",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1538,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_020",
+        "top3": [
+          "os_020",
+          "os_002",
+          "os_022"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_017",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 1,
+        "rank_margin": 0.3793019593399384,
+        "root": "docker_003",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "docker_003",
+        "top3": [
+          "docker_003",
+          "db_007",
+          "os_009"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_018",
+        "confidence": 0.0,
+        "confidence_kind": "UNCALIBRATED_MARGIN_ONLY",
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 4,
+        "rank_margin": 0.5132887606608734,
+        "root": "docker_006",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_011",
+        "top3": [
+          "os_011",
+          "os_018",
+          "docker_007"
+        ]
+      }
+    ],
+    "v7_forward_guarded": [
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_009",
+        "confidence": 0.3628,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "MG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 967,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "MG02",
+        "top3": [
+          "MG02",
+          "Tomcat02",
+          "MG01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_010",
+        "confidence": 0.7858,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 970,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "Redis01",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_011",
+        "confidence": 0.5196,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "MG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 930,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_012",
+        "confidence": 0.6302,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 908,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_013",
+        "confidence": 0.3651,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 4,
+        "root": "apache02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 924,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "Tomcat04",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_014",
+        "confidence": 0.4446,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 876,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "IG01",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_055",
+        "confidence": 0.6394,
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 977,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis01",
+        "top3": [
+          "Redis01",
+          "Tomcat01",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_056",
+        "confidence": 0.5724,
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 922,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_073",
+        "confidence": 0.6776,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Redis02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 911,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Tomcat04",
+          "apache02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_074",
+        "confidence": 0.747,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 952,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_075",
+        "confidence": 0.5203,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat03",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 971,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat03",
+        "top3": [
+          "Tomcat03",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_076",
+        "confidence": 0.4617,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 929,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "Tomcat03",
+          "Redis02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_077",
+        "confidence": 0.7096,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 946,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "apache01",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_078",
+        "confidence": 0.4838,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 887,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Mysql02",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_091",
+        "confidence": 0.6492,
+        "date": "2021_03_07",
+        "fault": "high memory usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 945,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Tomcat04",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_112",
+        "confidence": 0.4039,
+        "date": "2021_03_07",
+        "fault": "JVM Out of Memory (OOM) Heap",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 895,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "MG02",
+        "top3": [
+          "MG02",
+          "Tomcat02",
+          "Mysql01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_016",
+        "confidence": 0.3733,
+        "date": "2020_05_24",
+        "fault": "db close",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "db_007",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1538,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_020",
+        "top3": [
+          "os_020",
+          "db_004",
+          "os_003"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_017",
+        "confidence": 0.3558,
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "docker_003",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "docker_003",
+        "top3": [
+          "docker_003",
+          "db_007",
+          "os_009"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_018",
+        "confidence": 0.4188,
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "docker_006",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_011",
+        "top3": [
+          "os_011",
+          "os_018",
+          "docker_006"
+        ]
+      }
+    ],
+    "v8_capacity_witness": [
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_009",
+        "confidence": 0.3628,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "MG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 967,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "MG02",
+        "top3": [
+          "MG02",
+          "Tomcat02",
+          "MG01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_010",
+        "confidence": 0.7858,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 970,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "Redis01",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_011",
+        "confidence": 0.5196,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "MG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 930,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_012",
+        "confidence": 0.6302,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 908,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_013",
+        "confidence": 0.3651,
+        "date": "2021_03_07",
+        "fault": "network latency",
+        "in_candidates": true,
+        "rank": 4,
+        "root": "apache02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 924,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat02",
+        "top3": [
+          "Tomcat02",
+          "Tomcat04",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_014",
+        "confidence": 0.4446,
+        "date": "2021_03_07",
+        "fault": "network packet loss",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 876,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "IG01",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_055",
+        "confidence": 0.6394,
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 977,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis01",
+        "top3": [
+          "Redis01",
+          "Tomcat01",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_056",
+        "confidence": 0.5724,
+        "date": "2021_03_07",
+        "fault": "high disk I/O read usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 922,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat01",
+        "top3": [
+          "Tomcat01",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_073",
+        "confidence": 0.6776,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Redis02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 911,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Tomcat04",
+          "apache02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_074",
+        "confidence": 0.747,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 952,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "IG02",
+          "Tomcat04"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_075",
+        "confidence": 0.5203,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "Tomcat03",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 971,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Tomcat03",
+        "top3": [
+          "Tomcat03",
+          "IG02",
+          "Mysql02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_076",
+        "confidence": 0.4617,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 929,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG02",
+        "top3": [
+          "IG02",
+          "Tomcat03",
+          "Redis02"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_077",
+        "confidence": 0.7096,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "IG01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 946,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "apache01",
+          "Redis01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_078",
+        "confidence": 0.4838,
+        "date": "2021_03_07",
+        "fault": "high CPU usage",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "Tomcat01",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 887,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "Redis02",
+        "top3": [
+          "Redis02",
+          "Mysql02",
+          "Tomcat01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_091",
+        "confidence": 0.6492,
+        "date": "2021_03_07",
+        "fault": "high memory usage",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat04",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 945,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "IG01",
+        "top3": [
+          "IG01",
+          "Tomcat04",
+          "IG02"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 18,
+        "case_id": "openrca_bank_2021_03_07_112",
+        "confidence": 0.4039,
+        "date": "2021_03_07",
+        "fault": "JVM Out of Memory (OOM) Heap",
+        "in_candidates": true,
+        "rank": 2,
+        "root": "Tomcat02",
+        "system": "Bank",
+        "telemetry_counts": {
+          "metric_series": 895,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "MG02",
+        "top3": [
+          "MG02",
+          "Tomcat02",
+          "Mysql01"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_016",
+        "confidence": 0.3733,
+        "date": "2020_05_24",
+        "fault": "db close",
+        "in_candidates": true,
+        "rank": 6,
+        "root": "db_007",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1538,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_020",
+        "top3": [
+          "os_020",
+          "db_004",
+          "os_003"
+        ]
+      },
+      {
+        "abstain": true,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_017",
+        "confidence": 0.3558,
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 1,
+        "root": "docker_003",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "docker_003",
+        "top3": [
+          "docker_003",
+          "db_007",
+          "os_009"
+        ]
+      },
+      {
+        "abstain": false,
+        "candidate_count": 55,
+        "case_id": "openrca_telecom_2020_05_24_018",
+        "confidence": 0.4188,
+        "date": "2020_05_24",
+        "fault": "CPU fault",
+        "in_candidates": true,
+        "rank": 3,
+        "root": "docker_006",
+        "system": "Telecom",
+        "telemetry_counts": {
+          "metric_series": 1548,
+          "post_logs": 0,
+          "post_traces": 0,
+          "pre_logs": 0,
+          "pre_traces": 0
+        },
+        "top1": "os_011",
+        "top3": [
+          "os_011",
+          "os_018",
+          "docker_006"
+        ]
+      }
+    ]
+  },
+  "protocol_sha256": "4dae71c8859c0bb1555d25295dfa626f0abb1b752d3e96e7c9033f3b64d31769",
+  "raw_input_receipts": [
+    {
+      "eligible_training_dates": [
+        "Bank/2021_03_04",
+        "Bank/2021_03_06",
+        "Telecom/2020_04_11",
+        "Telecom/2020_05_22",
+        "Telecom/2020_05_23"
+      ],
+      "held_case_ids": [
+        "openrca_bank_2021_03_07_009",
+        "openrca_bank_2021_03_07_010",
+        "openrca_bank_2021_03_07_011",
+        "openrca_bank_2021_03_07_012",
+        "openrca_bank_2021_03_07_013",
+        "openrca_bank_2021_03_07_014",
+        "openrca_bank_2021_03_07_055",
+        "openrca_bank_2021_03_07_056",
+        "openrca_bank_2021_03_07_073",
+        "openrca_bank_2021_03_07_074",
+        "openrca_bank_2021_03_07_075",
+        "openrca_bank_2021_03_07_076",
+        "openrca_bank_2021_03_07_077",
+        "openrca_bank_2021_03_07_078",
+        "openrca_bank_2021_03_07_091",
+        "openrca_bank_2021_03_07_112"
+      ],
+      "held_date": "2021_03_07",
+      "metric_sources": {
+        "metric_container.csv": {
+          "bytes": 84638758,
+          "git_blob_oid": "770ec2e97a069f31fcc3a6a9c9be732b10d25601",
+          "sha256": "56e7b482592cec731f3a5b7c1ccbe2cef5876d5cab1a2950d8acda4a8a7adffc"
+        }
+      },
+      "record_sha256": "eea788a8c6d07d5d9567067d1e740fe71f3221d8357f0e12e1c643c42cbd15f7",
+      "system": "Bank"
+    },
+    {
+      "eligible_training_dates": [
+        "Telecom/2020_04_11",
+        "Telecom/2020_05_22",
+        "Telecom/2020_05_23"
+      ],
+      "held_case_ids": [
+        "openrca_telecom_2020_05_24_016",
+        "openrca_telecom_2020_05_24_017",
+        "openrca_telecom_2020_05_24_018"
+      ],
+      "held_date": "2020_05_24",
+      "metric_sources": {
+        "metric_container.csv": {
+          "bytes": 2108741,
+          "git_blob_oid": "542d6f2026956865c47b022de3911df8a887dc98",
+          "sha256": null
+        },
+        "metric_middleware.csv": {
+          "bytes": 7187868,
+          "git_blob_oid": "803df228c894face5c3f72461e72567a99989bf3",
+          "sha256": null
+        },
+        "metric_node.csv": {
+          "bytes": 21117936,
+          "git_blob_oid": "a7f449e4e171e846c00e54d90717e0d26b1cd522",
+          "sha256": "8fb7353d3606dca7ebc711944d3f6ce95eed3d8e77dda364c6d2168cbd7a4ddc"
+        },
+        "metric_service.csv": {
+          "bytes": 11757247,
+          "git_blob_oid": "7e9d1b57afacc97adda2e6133b47baf7d1fa8631",
+          "sha256": "939dcb60a6808165c6dbeb9a95e14a40de3af4ff18e894d10fce97eeb98e96a7"
+        }
+      },
+      "record_sha256": "a98aa504db6604d6008dc815d3a30babb96caedc199bffcaf70b6677da2f65e2",
+      "system": "Telecom"
+    }
+  ],
+  "scope": "internal first-later-public-date metric-only check, not externally protected; prior public exposure cannot be excluded",
+  "seconds": 961.9,
+  "summaries": {
+    "baro_style": {
+      "by_date": {
+        "2020_05_24": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.3333333333333333,
+          "actionable_mrr_all_cases": 0.39351851851851855,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 3,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.39351851851851855,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        },
+        "2021_03_07": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.125,
+          "actionable_mrr_all_cases": 0.35106872294372293,
+          "actionable_top1_all_cases": 0.125,
+          "actionable_top1_hits": 2,
+          "actionable_top3_all_cases": 0.5,
+          "actionable_top3_hits": 8,
+          "answered": 16,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.35106872294372293,
+          "forced_top1": 0.125,
+          "forced_top1_hits": 2,
+          "forced_top3": 0.5,
+          "forced_top3_hits": 8,
+          "n": 16
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.5625,
+          "actionable_top1_all_cases": 0.5,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.5,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.5625,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.5,
+          "forced_top3_hits": 1,
+          "n": 2
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.3333333333333333,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.3333333333333333,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "db close": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.05555555555555555,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.05555555555555555,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.0,
+          "forced_top3_hits": 0,
+          "n": 1
+        },
+        "high CPU usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.3333333333333333,
+          "actionable_mrr_all_cases": 0.4972943722943723,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 2,
+          "actionable_top3_all_cases": 0.5,
+          "actionable_top3_hits": 3,
+          "answered": 6,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.4972943722943723,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 2,
+          "forced_top3": 0.5,
+          "forced_top3_hits": 3,
+          "n": 6
+        },
+        "high disk I/O read usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.3333333333333333,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.5,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.3333333333333333,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.5,
+          "forced_top3_hits": 1,
+          "n": 2
+        },
+        "high memory usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.16666666666666666,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.0,
+          "forced_top3_hits": 0,
+          "n": 1
+        },
+        "network latency": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.2111111111111111,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 3,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.2111111111111111,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        },
+        "network packet loss": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.27777777777777773,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.6666666666666666,
+          "actionable_top3_hits": 2,
+          "answered": 3,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.27777777777777773,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.6666666666666666,
+          "forced_top3_hits": 2,
+          "n": 3
+        }
+      },
+      "combined": {
+        "abstentions": 0,
+        "accuracy_among_answered": 0.15789473684210525,
+        "actionable_mrr_all_cases": 0.35777132224500646,
+        "actionable_top1_all_cases": 0.15789473684210525,
+        "actionable_top1_hits": 3,
+        "actionable_top3_all_cases": 0.47368421052631576,
+        "actionable_top3_hits": 9,
+        "answered": 19,
+        "candidate_recall": 1.0,
+        "confidently_wrong_at_0_8": null,
+        "coverage": 1.0,
+        "forced_mrr": 0.35777132224500646,
+        "forced_top1": 0.15789473684210525,
+        "forced_top1_hits": 3,
+        "forced_top3": 0.47368421052631576,
+        "forced_top3_hits": 9,
+        "n": 19
+      },
+      "system": {
+        "Bank": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.125,
+          "actionable_mrr_all_cases": 0.35106872294372293,
+          "actionable_top1_all_cases": 0.125,
+          "actionable_top1_hits": 2,
+          "actionable_top3_all_cases": 0.5,
+          "actionable_top3_hits": 8,
+          "answered": 16,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.35106872294372293,
+          "forced_top1": 0.125,
+          "forced_top1_hits": 2,
+          "forced_top3": 0.5,
+          "forced_top3_hits": 8,
+          "n": 16
+        },
+        "Telecom": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.3333333333333333,
+          "actionable_mrr_all_cases": 0.39351851851851855,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 3,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.39351851851851855,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        }
+      }
+    },
+    "v4": {
+      "by_date": {
+        "2020_05_24": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.6666666666666666,
+          "forced_top3_hits": 2,
+          "n": 3
+        },
+        "2021_03_07": {
+          "abstentions": 4,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.5208333333333334,
+          "actionable_top1_all_cases": 0.375,
+          "actionable_top1_hits": 6,
+          "actionable_top3_all_cases": 0.6875,
+          "actionable_top3_hits": 11,
+          "answered": 12,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.75,
+          "forced_mrr": 0.6510416666666666,
+          "forced_top1": 0.4375,
+          "forced_top1_hits": 7,
+          "forced_top3": 0.875,
+          "forced_top3_hits": 14,
+          "n": 16
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.5,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.5,
+          "forced_mrr": 0.6666666666666666,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 2,
+          "n": 2
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "abstentions": 1,
+          "accuracy_among_answered": null,
+          "actionable_mrr_all_cases": 0.0,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 0,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "db close": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.16666666666666666,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.0,
+          "forced_top3_hits": 0,
+          "n": 1
+        },
+        "high CPU usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.6666666666666666,
+          "actionable_mrr_all_cases": 0.8055555555555555,
+          "actionable_top1_all_cases": 0.6666666666666666,
+          "actionable_top1_hits": 4,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 6,
+          "answered": 6,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.8055555555555555,
+          "forced_top1": 0.6666666666666666,
+          "forced_top1_hits": 4,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 6,
+          "n": 6
+        },
+        "high disk I/O read usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.75,
+          "actionable_top1_all_cases": 0.5,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 2,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.75,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 2,
+          "n": 2
+        },
+        "high memory usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.5,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "network latency": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.3888888888888889,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.47222222222222227,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        },
+        "network packet loss": {
+          "abstentions": 2,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.1111111111111111,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.3333333333333333,
+          "forced_mrr": 0.5555555555555555,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 3,
+          "n": 3
+        }
+      },
+      "combined": {
+        "abstentions": 5,
+        "accuracy_among_answered": 0.42857142857142855,
+        "actionable_mrr_all_cases": 0.46491228070175444,
+        "actionable_top1_all_cases": 0.3157894736842105,
+        "actionable_top1_hits": 6,
+        "actionable_top3_all_cases": 0.631578947368421,
+        "actionable_top3_hits": 12,
+        "answered": 14,
+        "candidate_recall": 1.0,
+        "confidently_wrong_at_0_8": 0,
+        "coverage": 0.7368421052631579,
+        "forced_mrr": 0.6271929824561403,
+        "forced_top1": 0.42105263157894735,
+        "forced_top1_hits": 8,
+        "forced_top3": 0.8421052631578947,
+        "forced_top3_hits": 16,
+        "n": 19
+      },
+      "system": {
+        "Bank": {
+          "abstentions": 4,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.5208333333333334,
+          "actionable_top1_all_cases": 0.375,
+          "actionable_top1_hits": 6,
+          "actionable_top3_all_cases": 0.6875,
+          "actionable_top3_hits": 11,
+          "answered": 12,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.75,
+          "forced_mrr": 0.6510416666666666,
+          "forced_top1": 0.4375,
+          "forced_top1_hits": 7,
+          "forced_top3": 0.875,
+          "forced_top3_hits": 14,
+          "n": 16
+        },
+        "Telecom": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.6666666666666666,
+          "forced_top3_hits": 2,
+          "n": 3
+        }
+      }
+    },
+    "v5": {
+      "by_date": {
+        "2020_05_24": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.13675213675213674,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.20341880341880345,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        },
+        "2021_03_07": {
+          "abstentions": 2,
+          "accuracy_among_answered": 0.5714285714285714,
+          "actionable_mrr_all_cases": 0.6322916666666667,
+          "actionable_top1_all_cases": 0.5,
+          "actionable_top1_hits": 8,
+          "actionable_top3_all_cases": 0.75,
+          "actionable_top3_hits": 12,
+          "answered": 14,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 1,
+          "coverage": 0.875,
+          "forced_mrr": 0.665625,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 8,
+          "forced_top3": 0.8125,
+          "forced_top3_hits": 13,
+          "n": 16
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.038461538461538464,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.5,
+          "forced_mrr": 0.13846153846153847,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.0,
+          "forced_top3_hits": 0,
+          "n": 2
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "abstentions": 0,
+          "accuracy_among_answered": 1.0,
+          "actionable_mrr_all_cases": 1.0,
+          "actionable_top1_all_cases": 1.0,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 1.0,
+          "forced_top1": 1.0,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "db close": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.3333333333333333,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.3333333333333333,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "high CPU usage": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.8,
+          "actionable_mrr_all_cases": 0.75,
+          "actionable_top1_all_cases": 0.6666666666666666,
+          "actionable_top1_hits": 4,
+          "actionable_top3_all_cases": 0.8333333333333334,
+          "actionable_top3_hits": 5,
+          "answered": 5,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 1,
+          "coverage": 0.8333333333333334,
+          "forced_mrr": 0.8055555555555555,
+          "forced_top1": 0.6666666666666666,
+          "forced_top1_hits": 4,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 6,
+          "n": 6
+        },
+        "high disk I/O read usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.6666666666666666,
+          "actionable_top1_all_cases": 0.5,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 2,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.6666666666666666,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 2,
+          "n": 2
+        },
+        "high memory usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.5,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "network latency": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.3333333333333333,
+          "actionable_mrr_all_cases": 0.5277777777777778,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.6666666666666666,
+          "actionable_top3_hits": 2,
+          "answered": 3,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.5277777777777778,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.6666666666666666,
+          "forced_top3_hits": 2,
+          "n": 3
+        },
+        "network packet loss": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.39999999999999997,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.4666666666666666,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        }
+      },
+      "combined": {
+        "abstentions": 3,
+        "accuracy_among_answered": 0.5,
+        "actionable_mrr_all_cases": 0.5540485829959515,
+        "actionable_top1_all_cases": 0.42105263157894735,
+        "actionable_top1_hits": 8,
+        "actionable_top3_all_cases": 0.6842105263157895,
+        "actionable_top3_hits": 13,
+        "answered": 16,
+        "candidate_recall": 1.0,
+        "confidently_wrong_at_0_8": 1,
+        "coverage": 0.8421052631578947,
+        "forced_mrr": 0.5926450742240216,
+        "forced_top1": 0.42105263157894735,
+        "forced_top1_hits": 8,
+        "forced_top3": 0.7368421052631579,
+        "forced_top3_hits": 14,
+        "n": 19
+      },
+      "system": {
+        "Bank": {
+          "abstentions": 2,
+          "accuracy_among_answered": 0.5714285714285714,
+          "actionable_mrr_all_cases": 0.6322916666666667,
+          "actionable_top1_all_cases": 0.5,
+          "actionable_top1_hits": 8,
+          "actionable_top3_all_cases": 0.75,
+          "actionable_top3_hits": 12,
+          "answered": 14,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 1,
+          "coverage": 0.875,
+          "forced_mrr": 0.665625,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 8,
+          "forced_top3": 0.8125,
+          "forced_top3_hits": 13,
+          "n": 16
+        },
+        "Telecom": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.13675213675213674,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.20341880341880345,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        }
+      }
+    },
+    "v6_directional_peers": {
+      "by_date": {
+        "2020_05_24": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.12222222222222223,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.45555555555555555,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        },
+        "2021_03_07": {
+          "abstentions": 4,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.5208333333333334,
+          "actionable_top1_all_cases": 0.375,
+          "actionable_top1_hits": 6,
+          "actionable_top3_all_cases": 0.6875,
+          "actionable_top3_hits": 11,
+          "answered": 12,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.75,
+          "forced_mrr": 0.6443452380952381,
+          "forced_top1": 0.4375,
+          "forced_top1_hits": 7,
+          "forced_top3": 0.875,
+          "forced_top3_hits": 14,
+          "n": 16
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.1,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.5,
+          "forced_mrr": 0.6,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.5,
+          "forced_top3_hits": 1,
+          "n": 2
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "abstentions": 1,
+          "accuracy_among_answered": null,
+          "actionable_mrr_all_cases": 0.0,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 0,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "db close": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.16666666666666666,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.0,
+          "forced_top3_hits": 0,
+          "n": 1
+        },
+        "high CPU usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.6666666666666666,
+          "actionable_mrr_all_cases": 0.8055555555555555,
+          "actionable_top1_all_cases": 0.6666666666666666,
+          "actionable_top1_hits": 4,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 6,
+          "answered": 6,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.8055555555555555,
+          "forced_top1": 0.6666666666666666,
+          "forced_top1_hits": 4,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 6,
+          "n": 6
+        },
+        "high disk I/O read usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.75,
+          "actionable_top1_all_cases": 0.5,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 2,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.75,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 2,
+          "n": 2
+        },
+        "high memory usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.5,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "network latency": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.3888888888888889,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.4365079365079365,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        },
+        "network packet loss": {
+          "abstentions": 2,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.1111111111111111,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.3333333333333333,
+          "forced_mrr": 0.5555555555555555,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 3,
+          "n": 3
+        }
+      },
+      "combined": {
+        "abstentions": 5,
+        "accuracy_among_answered": 0.42857142857142855,
+        "actionable_mrr_all_cases": 0.45789473684210524,
+        "actionable_top1_all_cases": 0.3157894736842105,
+        "actionable_top1_hits": 6,
+        "actionable_top3_all_cases": 0.5789473684210527,
+        "actionable_top3_hits": 11,
+        "answered": 14,
+        "candidate_recall": 1.0,
+        "confidently_wrong_at_0_8": 0,
+        "coverage": 0.7368421052631579,
+        "forced_mrr": 0.6145363408521303,
+        "forced_top1": 0.42105263157894735,
+        "forced_top1_hits": 8,
+        "forced_top3": 0.7894736842105263,
+        "forced_top3_hits": 15,
+        "n": 19
+      },
+      "system": {
+        "Bank": {
+          "abstentions": 4,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.5208333333333334,
+          "actionable_top1_all_cases": 0.375,
+          "actionable_top1_hits": 6,
+          "actionable_top3_all_cases": 0.6875,
+          "actionable_top3_hits": 11,
+          "answered": 12,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.75,
+          "forced_mrr": 0.6443452380952381,
+          "forced_top1": 0.4375,
+          "forced_top1_hits": 7,
+          "forced_top3": 0.875,
+          "forced_top3_hits": 14,
+          "n": 16
+        },
+        "Telecom": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.12222222222222223,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.45555555555555555,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        }
+      }
+    },
+    "v7_forward_fit": {
+      "by_date": {
+        "2020_05_24": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.3333333333333333,
+          "actionable_mrr_all_cases": 0.4423076923076923,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 3,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.4423076923076923,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        },
+        "2021_03_07": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.4666666666666667,
+          "actionable_mrr_all_cases": 0.6151785714285715,
+          "actionable_top1_all_cases": 0.4375,
+          "actionable_top1_hits": 7,
+          "actionable_top3_all_cases": 0.8125,
+          "actionable_top3_hits": 13,
+          "answered": 15,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 0.9375,
+          "forced_mrr": 0.6464285714285715,
+          "forced_top1": 0.4375,
+          "forced_top1_hits": 7,
+          "forced_top3": 0.875,
+          "forced_top3_hits": 14,
+          "n": 16
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.625,
+          "actionable_top1_all_cases": 0.5,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.5,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.625,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.5,
+          "forced_top3_hits": 1,
+          "n": 2
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.5,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "db close": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.07692307692307693,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.07692307692307693,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.0,
+          "forced_top3_hits": 0,
+          "n": 1
+        },
+        "high CPU usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.6666666666666666,
+          "actionable_mrr_all_cases": 0.7833333333333333,
+          "actionable_top1_all_cases": 0.6666666666666666,
+          "actionable_top1_hits": 4,
+          "actionable_top3_all_cases": 0.8333333333333334,
+          "actionable_top3_hits": 5,
+          "answered": 6,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.7833333333333333,
+          "forced_top1": 0.6666666666666666,
+          "forced_top1_hits": 4,
+          "forced_top3": 0.8333333333333334,
+          "forced_top3_hits": 5,
+          "n": 6
+        },
+        "high disk I/O read usage": {
+          "abstentions": 1,
+          "accuracy_among_answered": 1.0,
+          "actionable_mrr_all_cases": 0.5,
+          "actionable_top1_all_cases": 0.5,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.5,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 0.5,
+          "forced_mrr": 0.75,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 2,
+          "n": 2
+        },
+        "high memory usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.5,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "network latency": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.3333333333333333,
+          "actionable_mrr_all_cases": 0.4920634920634921,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.6666666666666666,
+          "actionable_top3_hits": 2,
+          "answered": 3,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.4920634920634921,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.6666666666666666,
+          "forced_top3_hits": 2,
+          "n": 3
+        },
+        "network packet loss": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.3333333333333333,
+          "actionable_mrr_all_cases": 0.5555555555555555,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 3,
+          "answered": 3,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.5555555555555555,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 3,
+          "n": 3
+        }
+      },
+      "combined": {
+        "abstentions": 1,
+        "accuracy_among_answered": 0.4444444444444444,
+        "actionable_mrr_all_cases": 0.5878831694621168,
+        "actionable_top1_all_cases": 0.42105263157894735,
+        "actionable_top1_hits": 8,
+        "actionable_top3_all_cases": 0.7368421052631579,
+        "actionable_top3_hits": 14,
+        "answered": 18,
+        "candidate_recall": 1.0,
+        "confidently_wrong_at_0_8": null,
+        "coverage": 0.9473684210526315,
+        "forced_mrr": 0.614198958935801,
+        "forced_top1": 0.42105263157894735,
+        "forced_top1_hits": 8,
+        "forced_top3": 0.7894736842105263,
+        "forced_top3_hits": 15,
+        "n": 19
+      },
+      "system": {
+        "Bank": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.4666666666666667,
+          "actionable_mrr_all_cases": 0.6151785714285715,
+          "actionable_top1_all_cases": 0.4375,
+          "actionable_top1_hits": 7,
+          "actionable_top3_all_cases": 0.8125,
+          "actionable_top3_hits": 13,
+          "answered": 15,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 0.9375,
+          "forced_mrr": 0.6464285714285715,
+          "forced_top1": 0.4375,
+          "forced_top1_hits": 7,
+          "forced_top3": 0.875,
+          "forced_top3_hits": 14,
+          "n": 16
+        },
+        "Telecom": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.3333333333333333,
+          "actionable_mrr_all_cases": 0.4423076923076923,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 3,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": null,
+          "coverage": 1.0,
+          "forced_mrr": 0.4423076923076923,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        }
+      }
+    },
+    "v7_forward_guarded": {
+      "by_date": {
+        "2020_05_24": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.6666666666666666,
+          "forced_top3_hits": 2,
+          "n": 3
+        },
+        "2021_03_07": {
+          "abstentions": 4,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.5208333333333334,
+          "actionable_top1_all_cases": 0.375,
+          "actionable_top1_hits": 6,
+          "actionable_top3_all_cases": 0.6875,
+          "actionable_top3_hits": 11,
+          "answered": 12,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.75,
+          "forced_mrr": 0.6510416666666666,
+          "forced_top1": 0.4375,
+          "forced_top1_hits": 7,
+          "forced_top3": 0.875,
+          "forced_top3_hits": 14,
+          "n": 16
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.5,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.5,
+          "forced_mrr": 0.6666666666666666,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 2,
+          "n": 2
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "abstentions": 1,
+          "accuracy_among_answered": null,
+          "actionable_mrr_all_cases": 0.0,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 0,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "db close": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.16666666666666666,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.0,
+          "forced_top3_hits": 0,
+          "n": 1
+        },
+        "high CPU usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.6666666666666666,
+          "actionable_mrr_all_cases": 0.8055555555555555,
+          "actionable_top1_all_cases": 0.6666666666666666,
+          "actionable_top1_hits": 4,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 6,
+          "answered": 6,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.8055555555555555,
+          "forced_top1": 0.6666666666666666,
+          "forced_top1_hits": 4,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 6,
+          "n": 6
+        },
+        "high disk I/O read usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.75,
+          "actionable_top1_all_cases": 0.5,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 2,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.75,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 2,
+          "n": 2
+        },
+        "high memory usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.5,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "network latency": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.3888888888888889,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.47222222222222227,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        },
+        "network packet loss": {
+          "abstentions": 2,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.1111111111111111,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.3333333333333333,
+          "forced_mrr": 0.5555555555555555,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 3,
+          "n": 3
+        }
+      },
+      "combined": {
+        "abstentions": 5,
+        "accuracy_among_answered": 0.42857142857142855,
+        "actionable_mrr_all_cases": 0.46491228070175444,
+        "actionable_top1_all_cases": 0.3157894736842105,
+        "actionable_top1_hits": 6,
+        "actionable_top3_all_cases": 0.631578947368421,
+        "actionable_top3_hits": 12,
+        "answered": 14,
+        "candidate_recall": 1.0,
+        "confidently_wrong_at_0_8": 0,
+        "coverage": 0.7368421052631579,
+        "forced_mrr": 0.6271929824561403,
+        "forced_top1": 0.42105263157894735,
+        "forced_top1_hits": 8,
+        "forced_top3": 0.8421052631578947,
+        "forced_top3_hits": 16,
+        "n": 19
+      },
+      "system": {
+        "Bank": {
+          "abstentions": 4,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.5208333333333334,
+          "actionable_top1_all_cases": 0.375,
+          "actionable_top1_hits": 6,
+          "actionable_top3_all_cases": 0.6875,
+          "actionable_top3_hits": 11,
+          "answered": 12,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.75,
+          "forced_mrr": 0.6510416666666666,
+          "forced_top1": 0.4375,
+          "forced_top1_hits": 7,
+          "forced_top3": 0.875,
+          "forced_top3_hits": 14,
+          "n": 16
+        },
+        "Telecom": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.6666666666666666,
+          "forced_top3_hits": 2,
+          "n": 3
+        }
+      }
+    },
+    "v8_capacity_witness": {
+      "by_date": {
+        "2020_05_24": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.6666666666666666,
+          "forced_top3_hits": 2,
+          "n": 3
+        },
+        "2021_03_07": {
+          "abstentions": 4,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.5208333333333334,
+          "actionable_top1_all_cases": 0.375,
+          "actionable_top1_hits": 6,
+          "actionable_top3_all_cases": 0.6875,
+          "actionable_top3_hits": 11,
+          "answered": 12,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.75,
+          "forced_mrr": 0.6510416666666666,
+          "forced_top1": 0.4375,
+          "forced_top1_hits": 7,
+          "forced_top3": 0.875,
+          "forced_top3_hits": 14,
+          "n": 16
+        }
+      },
+      "by_fault": {
+        "CPU fault": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.5,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.5,
+          "forced_mrr": 0.6666666666666666,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 2,
+          "n": 2
+        },
+        "JVM Out of Memory (OOM) Heap": {
+          "abstentions": 1,
+          "accuracy_among_answered": null,
+          "actionable_mrr_all_cases": 0.0,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 0,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "db close": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.0,
+          "actionable_top3_hits": 0,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.16666666666666666,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 0.0,
+          "forced_top3_hits": 0,
+          "n": 1
+        },
+        "high CPU usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.6666666666666666,
+          "actionable_mrr_all_cases": 0.8055555555555555,
+          "actionable_top1_all_cases": 0.6666666666666666,
+          "actionable_top1_hits": 4,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 6,
+          "answered": 6,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.8055555555555555,
+          "forced_top1": 0.6666666666666666,
+          "forced_top1_hits": 4,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 6,
+          "n": 6
+        },
+        "high disk I/O read usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.75,
+          "actionable_top1_all_cases": 0.5,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 2,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.75,
+          "forced_top1": 0.5,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 2,
+          "n": 2
+        },
+        "high memory usage": {
+          "abstentions": 0,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.5,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 1.0,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 1.0,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.0,
+          "forced_top1_hits": 0,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 1,
+          "n": 1
+        },
+        "network latency": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.3888888888888889,
+          "actionable_top1_all_cases": 0.3333333333333333,
+          "actionable_top1_hits": 1,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.47222222222222227,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.3333333333333333,
+          "forced_top3_hits": 1,
+          "n": 3
+        },
+        "network packet loss": {
+          "abstentions": 2,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.1111111111111111,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 1,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.3333333333333333,
+          "forced_mrr": 0.5555555555555555,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 1.0,
+          "forced_top3_hits": 3,
+          "n": 3
+        }
+      },
+      "combined": {
+        "abstentions": 5,
+        "accuracy_among_answered": 0.42857142857142855,
+        "actionable_mrr_all_cases": 0.46491228070175444,
+        "actionable_top1_all_cases": 0.3157894736842105,
+        "actionable_top1_hits": 6,
+        "actionable_top3_all_cases": 0.631578947368421,
+        "actionable_top3_hits": 12,
+        "answered": 14,
+        "candidate_recall": 1.0,
+        "confidently_wrong_at_0_8": 0,
+        "coverage": 0.7368421052631579,
+        "forced_mrr": 0.6271929824561403,
+        "forced_top1": 0.42105263157894735,
+        "forced_top1_hits": 8,
+        "forced_top3": 0.8421052631578947,
+        "forced_top3_hits": 16,
+        "n": 19
+      },
+      "system": {
+        "Bank": {
+          "abstentions": 4,
+          "accuracy_among_answered": 0.5,
+          "actionable_mrr_all_cases": 0.5208333333333334,
+          "actionable_top1_all_cases": 0.375,
+          "actionable_top1_hits": 6,
+          "actionable_top3_all_cases": 0.6875,
+          "actionable_top3_hits": 11,
+          "answered": 12,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.75,
+          "forced_mrr": 0.6510416666666666,
+          "forced_top1": 0.4375,
+          "forced_top1_hits": 7,
+          "forced_top3": 0.875,
+          "forced_top3_hits": 14,
+          "n": 16
+        },
+        "Telecom": {
+          "abstentions": 1,
+          "accuracy_among_answered": 0.0,
+          "actionable_mrr_all_cases": 0.16666666666666666,
+          "actionable_top1_all_cases": 0.0,
+          "actionable_top1_hits": 0,
+          "actionable_top3_all_cases": 0.3333333333333333,
+          "actionable_top3_hits": 1,
+          "answered": 2,
+          "candidate_recall": 1.0,
+          "confidently_wrong_at_0_8": 0,
+          "coverage": 0.6666666666666666,
+          "forced_mrr": 0.5,
+          "forced_top1": 0.3333333333333333,
+          "forced_top1_hits": 1,
+          "forced_top3": 0.6666666666666666,
+          "forced_top3_hits": 2,
+          "n": 3
+        }
+      }
+    }
+  },
+  "verified_held_sha256": {
+    "Bank/2021_03_07": {
+      "metric_container.csv": "56e7b482592cec731f3a5b7c1ccbe2cef5876d5cab1a2950d8acda4a8a7adffc"
+    },
+    "Telecom/2020_05_24": {
+      "metric_container.csv": "54cf7f8e5c40281651e73e579a78b2ac25146c09752f40bf9219d0916f848c16",
+      "metric_middleware.csv": "f2164ae65b3661c95423222743a0e865649843af99268b5fcc8f95ffa3960993",
+      "metric_node.csv": "8fb7353d3606dca7ebc711944d3f6ce95eed3d8e77dda364c6d2168cbd7a4ddc",
+      "metric_service.csv": "939dcb60a6808165c6dbeb9a95e14a40de3af4ff18e894d10fce97eeb98e96a7"
+    }
+  }
+}

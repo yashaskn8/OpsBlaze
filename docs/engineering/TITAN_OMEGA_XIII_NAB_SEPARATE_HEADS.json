@@ -1,0 +1,121 @@
+{
+  "source_revision": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
+  "population": "Exposed original 24 NAB series. New explicitly separated interfaces; prior single-state results UNCHANGED. No deployment or blind validation.",
+  "training": "Identical locked high-recall occupancy learner fitted on 23 development-only series. Optimize separate point head on 11 independent validation series, no evaluation labels.",
+  "point_selector": "Pick highest validation unadjusted point F1 under <=3.5% pooled point FPR, then higher validation precision. Distinct raw, trailing-864 rank, linear blend, geometric consensus and minimum consensus scores; exact attainables, ties move together. No page release grace applied to individual classifications.",
+  "point_validation_candidates": [
+    {
+      "method": "raw_probability",
+      "index": 0,
+      "threshold": 0.647066091088326,
+      "validation": {
+        "tp": 498,
+        "fp": 1071,
+        "tn": 29878,
+        "fn": 2048,
+        "p": 0.3173996175908222,
+        "r": 0.19560094265514533,
+        "f1": 0.24204131227217496,
+        "fpr": 0.03460531842708973
+      }
+    },
+    {
+      "method": "prior_rank",
+      "index": 1,
+      "threshold": 0.9875346260387812,
+      "validation": {
+        "tp": 360,
+        "fp": 1044,
+        "tn": 29905,
+        "fn": 2186,
+        "p": 0.2564102564102564,
+        "r": 0.14139827179890024,
+        "f1": 0.18227848101265823,
+        "fpr": 0.03373291544153285
+      }
+    },
+    {
+      "method": "weighted_rank",
+      "index": 2,
+      "threshold": 0.892300212345212,
+      "validation": {
+        "tp": 627,
+        "fp": 1083,
+        "tn": 29866,
+        "fn": 1919,
+        "p": 0.36666666666666664,
+        "r": 0.2462686567164179,
+        "f1": 0.29464285714285715,
+        "fpr": 0.03499305308733723
+      }
+    },
+    {
+      "method": "geometric_consensus",
+      "index": 3,
+      "threshold": 0.7712925028598943,
+      "validation": {
+        "tp": 620,
+        "fp": 1072,
+        "tn": 29877,
+        "fn": 1926,
+        "p": 0.3664302600472813,
+        "r": 0.24351924587588375,
+        "f1": 0.292590844738084,
+        "fpr": 0.03463762964877702
+      }
+    },
+    {
+      "method": "minimum_consensus",
+      "index": 4,
+      "threshold": 0.647066091088326,
+      "validation": {
+        "tp": 498,
+        "fp": 1071,
+        "tn": 29878,
+        "fn": 2048,
+        "p": 0.3173996175908222,
+        "r": 0.19560094265514533,
+        "f1": 0.24204131227217496,
+        "fpr": 0.03460531842708973
+      }
+    }
+  ],
+  "selected_point_head": "weighted_rank",
+  "point_confusion": {
+    "tp": 3098,
+    "fp": 13143,
+    "tn": 216852,
+    "fn": 21821,
+    "p": 0.19075180099747552,
+    "r": 0.12432280589108713,
+    "f1": 0.15053449951409134,
+    "fpr": 0.057144720537402986
+  },
+  "point_pooled_ap": 0.133775918780186,
+  "paging_head": {
+    "description": "Frozen preserve_90pct two-channel policy; verified identical historical state confusion and starts before reporting. These metrics are emitted alert STARTS only.",
+    "event_windows": 66,
+    "event_windows_with_alert_start": 61,
+    "false_alert_starts": 1298,
+    "observed_asset_days": 1379.6597222222224,
+    "false_alert_starts_per_asset_day": 0.9408116937046674,
+    "median_detection_latency_seconds": 31500.0
+  },
+  "previous_uniform_alert_state": {
+    "tp": 8254,
+    "fp": 51019,
+    "tn": 178976,
+    "fn": 16665,
+    "p": 0.13925396048791186,
+    "r": 0.33123319555359365,
+    "f1": 0.1960756366400608,
+    "fpr": 0.22182656144698798
+  },
+  "head_disagreement": {
+    "page_state_on_point_classification_off": 45815,
+    "point_classification_on_page_state_off": 2783
+  },
+  "interpretation": "The point confusion is not the precision of notifications. The unchanged paging state has its own larger point FPR if interpreted as an anomaly class. Do not market the two heads as one improved classifier.",
+  "qualification": "Exposure and repeated family design prohibit fresh claims. Independent external validation of each head and operator burden needed.",
+  "promotion_eligible": false
+}

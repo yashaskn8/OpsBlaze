@@ -31,11 +31,14 @@ from backend.security_ingest import AnySecurityEvent
 from backend.security_rca import graph_pin
 from backend.supply_chain_intel import (
     CloudConfigObservation,
+    RepoLensExposureSource,
     ServiceAccountRecord,
     SoftwareComponent,
     TrustedAdvisoryRecord,
+    artifact_digest_pin,
     correlate_exposures,
     detect_rapid_supply_chain_churn,
+    exposure_source_ref,
     validate_untrusted_advisory,
 )
 
@@ -116,6 +119,13 @@ def verify_repolens_bundle(bundle: RepoLensEvidenceBundle, *, expected_tenant: s
     return True, "verified"
 
 
+def repolens_exposure_source(bundle: RepoLensEvidenceBundle, finding: RepoLensFinding) -> RepoLensExposureSource:
+    return RepoLensExposureSource(
+        bundle.tenant, finding.asset, finding.category, bundle.bundle_sha256,
+        finding.finding_id, finding.evidence_ref, finding.package, finding.advisory_id,
+    )
+
+
 def _fast_median(vals: list[float]) -> float:
     s = sorted(vals)
     n = len(s)
@@ -155,6 +165,7 @@ def assess_threat_intelligence(
         raise PermissionError("ASI03: cross-tenant component rejected in threat_intelligence")
 
     validated_advisories: list[TrustedAdvisoryRecord] = list(advisories or [])
+    admitted_advisory_refs = {exposure_source_ref(a) for a in validated_advisories}
     rejected_advisories: list[dict[str, Any]] = []
     quarantined_advisories: list[dict[str, Any]] = []
     stale_advisories: list[str] = []
@@ -176,6 +187,12 @@ def assess_threat_intelligence(
         except Exception as exc:
             rejected_advisories.append({"index": idx, "reason": str(exc)})
 
+    def _advisory_ref(advisory: TrustedAdvisoryRecord) -> str:
+        ref = exposure_source_ref(advisory)
+        # A self-reported digest only protects consistency; it does not
+        # authenticate the publisher or let raw input become authority.
+        return ref if ref in admitted_advisory_refs else f"unverified:{ref}"
+
     # Advisory freshness & provenance inspection
     ref_until = until.astimezone(UTC)
     for adv in validated_advisories:
@@ -191,6 +208,7 @@ def assess_threat_intelligence(
     matched_threats: list[dict[str, Any]] = []
     hypotheses: list[dict[str, Any]] = []
     for adv in validated_advisories:
+        adv_ref = _advisory_ref(adv)
         matches = [
             c for c in comp_by_pkg.get((adv.ecosystem, adv.package.lower()), ())
             if c.version in adv.affected_versions
@@ -212,22 +230,23 @@ def assess_threat_intelligence(
                 "severity_score": adv.severity_score,
                 "threat_class": threat_class,
                 "freshness": "stale" if adv.advisory_id in stale_advisories else "fresh",
-                "citations": [f"advisory:{adv.source_feed}:{adv.advisory_id}", f"sbom:{comp.asset}:{comp.package}@{comp.version}"],
+                "advisory_support": "admitted_typed_record" if adv_ref in admitted_advisory_refs else "raw_schema_and_self_digest_only",
+                "citations": [adv_ref, exposure_source_ref(comp)],
             })
             hypotheses.append({
                 "hypothesis_id": f"hyp-ti-{comp.asset}-{adv.advisory_id}",
                 "asset": comp.asset,
                 "category": "suspicious_observation",
                 "threat_class": threat_class,
-                "citations": [f"advisory:{adv.source_feed}:{adv.advisory_id}"],
+                "citations": [adv_ref, exposure_source_ref(comp)],
             })
 
     churn_alerts = detect_rapid_supply_chain_churn(comps)
     digest_mismatches: list[dict[str, Any]] = []
     if expected_digests is not None:
         for comp in comps:
-            exp = expected_digests.get((comp.ecosystem, comp.package.lower(), comp.version))
-            if exp is not None and exp != comp.artifact_sha256:
+            pin = artifact_digest_pin(comp, expected_digests)
+            if pin is not None and pin.expected_sha256 != comp.artifact_sha256:
                 digest_mismatches.append({
                     "asset": comp.asset,
                     "package": comp.package,
@@ -236,8 +255,8 @@ def assess_threat_intelligence(
                 })
 
     refs = tuple(sorted(
-        {f"advisory:{a.source_feed}:{a.advisory_id}" for a in validated_advisories}
-        | {f"sbom:{c.asset}:{c.package}@{c.version}" for c in comps}
+        {_advisory_ref(a) for a in validated_advisories}
+        | {exposure_source_ref(c) for c in comps}
     ))
     missing_info: list[str] = []
     conf_lims: list[str] = []
@@ -247,12 +266,26 @@ def assess_threat_intelligence(
         status: Literal["completed", "abstained"] = "abstained"
         conf = 0.0
     else:
+        if not validated_advisories:
+            missing_info.append("advisory_counterpart_absent")
+        if not comps:
+            missing_info.append("sbom_inventory_counterpart_absent")
+        if not admitted_advisory_refs and validated_advisories:
+            conf_lims.append("advisory_publisher_not_authenticated_from_raw_payload")
         status = "completed"
         if stale_advisories:
             conf_lims.append(f"stale_advisories:{','.join(sorted(stale_advisories))}")
         if rejected_advisories or quarantined_advisories:
             conf_lims.append("untrusted_or_malformed_advisories_filtered")
         conf = min(0.92, round(0.65 + 0.08 * min(3, len(matched_threats)) - (0.15 if stale_advisories else 0.0), 3))
+        if missing_info:
+            conf_lims.append("vulnerability_inventory_join_incomplete")
+            # Inventory-only provenance/churn findings remain useful. Missing
+            # either half is not a negative vulnerability match or healthy state.
+            if not churn_alerts and not digest_mismatches:
+                status, conf = "abstained", 0.0
+        if not admitted_advisory_refs and validated_advisories:
+            conf = min(conf, 0.45)
 
     duration_ms = (time.perf_counter() - started) * 1000.0
     payload = {
@@ -279,6 +312,8 @@ def assess_threat_intelligence(
         recommended_next_step=(
             "Cross-reference active KEV/supply-chain matches with Exposure Management and endpoint telemetry."
             if (matched_threats or churn_alerts or digest_mismatches)
+            else "Acquire the missing advisory or SBOM counterpart before drawing a vulnerability conclusion."
+            if status == "abstained" and missing_info
             else "No matched vulnerability advisories in current SBOM window."
         ),
         execution_status=status,
@@ -747,6 +782,7 @@ def analyze_exposure_posture(
                     "current_version": None,
                     "fixed_version": None,
                     "evidence": [f"repolens:{repolens_bundle.repo_id}:{rf.evidence_ref}"],
+                    "citations": [exposure_source_ref(repolens_exposure_source(repolens_bundle, rf))],
                     "remediation_status": "open",
                     "effect_authorized": False,
                 })
@@ -768,7 +804,7 @@ def analyze_exposure_posture(
         "optional_dependency": True,
     }
 
-    refs = tuple(sorted({ev for f in exposure["findings"] for ev in f.get("evidence", [])}))
+    refs = tuple(sorted({ev for f in exposure["findings"] for ev in f.get("citations", [])}))
     has_inputs = bool(components or advisories or service_accounts or cloud_configs or repolens_bundle)
     status: Literal["completed", "abstained"] = "completed" if has_inputs else "abstained"
     if not has_inputs:

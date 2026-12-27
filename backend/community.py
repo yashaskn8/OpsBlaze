@@ -3,16 +3,14 @@
 import argparse
 from pathlib import Path
 
-import uvicorn
-from fastapi import Request
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-
-from backend.api import app
-from backend.settings import get_settings
-
-
 def workbench_application(frontend_dir: Path):
+    # Do not load the heavyweight API/ML graph until startup checks succeed.
+    from fastapi import Request
+    from fastapi.responses import FileResponse
+    from fastapi.staticfiles import StaticFiles
+
+    from backend.api import app
+
     async def oidc_callback(_request: Request) -> FileResponse:
         return FileResponse(frontend_dir / "index.html", media_type="text/html")
 
@@ -30,10 +28,14 @@ def main() -> None:
         parser.error("port must be between 1 and 65535")
     if not (args.frontend_dir / "index.html").is_file():
         parser.error("the frontend build is missing index.html")
+    from backend.settings import get_settings
+
     try:
         get_settings()
     except ValueError as exc:
         parser.error(str(exc))
+
+    import uvicorn
 
     uvicorn.run(workbench_application(args.frontend_dir), host="127.0.0.1", port=args.port, proxy_headers=False)
 

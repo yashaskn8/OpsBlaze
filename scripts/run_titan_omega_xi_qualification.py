@@ -31,7 +31,6 @@ import subprocess
 import sys
 import time
 import tracemalloc
-import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -363,9 +362,8 @@ def run_w2_vulnerability_evaluation() -> dict[str, Any]:
         osv_id = fx["osv_id"]
         url = f"https://api.osv.dev/v1/vulns/{osv_id}"
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "OpsBlaze-OMEGA-XI/1.0"})
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                raw_bytes = resp.read()
+            from scripts.historical_evidence_io import ADVISORY_BYTES, read_source
+            raw_bytes = read_source(url, agent="OpsBlaze-OMEGA-XI/1.0", timeout=30, limit=ADVISORY_BYTES)
             raw_json = json.loads(raw_bytes.decode("utf-8"))
             sha = hashlib.sha256(raw_bytes).hexdigest()
             specs = osv_json_to_advisory_spec(raw_json, known_exploited=bool(fx["kev"]))

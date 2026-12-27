@@ -1,0 +1,86 @@
+{
+  "frozen_before_held_predictions_utc": "2026-12-27T07:23:12.928862+00:00",
+  "scope": "internal first-later-public-date metric-only check, not externally protected; prior public exposure cannot be excluded",
+  "candidate_revision": "237f364",
+  "no_retuning": true,
+  "precommitted_primary": "v7 supported shortlist vs frozen v4: forced Top1, fixed Top3 and fixed coverage; report v5/v6/raw v7/v8/BARO comparators",
+  "design": "take earliest date strictly later than most recent frozen evaluation date separately for each system; ALL benchmark incidents that day, with no root/fault filters. Fit only on original split dates strictly before held date globally (prevents Bank 2021 data training a Telecom 2020 test).",
+  "dataset_revision": "7a29a7c3600cc07b7760a6c5097d36ac8573f039",
+  "license_scope": "upstream directly distributes telemetry for research/evaluation, code MIT; do not assume a commercial license for the extracted raw corpus, and do not redistribute it",
+  "date_blocks": [
+    {
+      "system": "Bank",
+      "held_date": "2021_03_07",
+      "held_case_ids": [
+        "openrca_bank_2021_03_07_009",
+        "openrca_bank_2021_03_07_010",
+        "openrca_bank_2021_03_07_011",
+        "openrca_bank_2021_03_07_012",
+        "openrca_bank_2021_03_07_013",
+        "openrca_bank_2021_03_07_014",
+        "openrca_bank_2021_03_07_055",
+        "openrca_bank_2021_03_07_056",
+        "openrca_bank_2021_03_07_073",
+        "openrca_bank_2021_03_07_074",
+        "openrca_bank_2021_03_07_075",
+        "openrca_bank_2021_03_07_076",
+        "openrca_bank_2021_03_07_077",
+        "openrca_bank_2021_03_07_078",
+        "openrca_bank_2021_03_07_091",
+        "openrca_bank_2021_03_07_112"
+      ],
+      "eligible_training_dates": [
+        "Bank/2021_03_04",
+        "Bank/2021_03_06",
+        "Telecom/2020_04_11",
+        "Telecom/2020_05_22",
+        "Telecom/2020_05_23"
+      ],
+      "record_sha256": "eea788a8c6d07d5d9567067d1e740fe71f3221d8357f0e12e1c643c42cbd15f7",
+      "metric_sources": {
+        "metric_container.csv": {
+          "bytes": 84638758,
+          "sha256": "56e7b482592cec731f3a5b7c1ccbe2cef5876d5cab1a2950d8acda4a8a7adffc",
+          "git_blob_oid": "770ec2e97a069f31fcc3a6a9c9be732b10d25601"
+        }
+      }
+    },
+    {
+      "system": "Telecom",
+      "held_date": "2020_05_24",
+      "held_case_ids": [
+        "openrca_telecom_2020_05_24_016",
+        "openrca_telecom_2020_05_24_017",
+        "openrca_telecom_2020_05_24_018"
+      ],
+      "eligible_training_dates": [
+        "Telecom/2020_04_11",
+        "Telecom/2020_05_22",
+        "Telecom/2020_05_23"
+      ],
+      "record_sha256": "a98aa504db6604d6008dc815d3a30babb96caedc199bffcaf70b6677da2f65e2",
+      "metric_sources": {
+        "metric_container.csv": {
+          "bytes": 2108741,
+          "sha256": null,
+          "git_blob_oid": "542d6f2026956865c47b022de3911df8a887dc98"
+        },
+        "metric_middleware.csv": {
+          "bytes": 7187868,
+          "sha256": null,
+          "git_blob_oid": "803df228c894face5c3f72461e72567a99989bf3"
+        },
+        "metric_node.csv": {
+          "bytes": 21117936,
+          "sha256": "8fb7353d3606dca7ebc711944d3f6ce95eed3d8e77dda364c6d2168cbd7a4ddc",
+          "git_blob_oid": "a7f449e4e171e846c00e54d90717e0d26b1cd522"
+        },
+        "metric_service.csv": {
+          "bytes": 11757247,
+          "sha256": "939dcb60a6808165c6dbeb9a95e14a40de3af4ff18e894d10fce97eeb98e96a7",
+          "git_blob_oid": "7e9d1b57afacc97adda2e6133b47baf7d1fa8631"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "public_sample_sha256": "3fe74103c0b02a28514534e2a47257a3f770135ca61afd425bbd3b9d6a31fe26",
+  "parquet_shard_sha256": [
+    "d4d09771c98b9d0e6d7aade32aaec67ad032b0c7ca0669f2ce0f717715e2633a",
+    "d36c5e685fe321b7101d3e50c59cdbfff1d4e1e1df991ad4ba64e315d48bf415"
+  ],
+  "sample_rows": 2000,
+  "sample_unique_tuples": 1999,
+  "matched_rows_allowing_multiplicity": 2000,
+  "unmatched_rows": 0,
+  "key_fields": [
+    "timestamp",
+    "node",
+    "level",
+    "component",
+    "content",
+    "label"
+  ],
+  "scope": "Local academic provenance check only. No raw data or per-row locations exported. Exact tuple overlap does not prove equivalent chronology, splits or license rights; do not call either independent of the other.",
+  "promotion_eligible": false
+}

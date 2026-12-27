@@ -1,0 +1,43 @@
+{
+  "status": "PASS_EXPOSED_REPLAY_TRADEOFF_NOT_PROMOTED",
+  "dataset_commit": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
+  "series_files_sha_verified": 58,
+  "replayed_assets": 24,
+  "labels_sha256": "1e1fbc4601321aad8d0f8b3784c8134299379f68f6c1f7777565f8ffd57ab6b1",
+  "research_output_sha256": "9c4de0f7ed1d2f07b3368b04058d0a4684a21902e93d1d58f1f23405abcb39bf",
+  "frontier_rows_independently_checked": 234023,
+  "frontier_archive_sha256": "dc7e1b822f74b4266ede00fdcb026709298e49a49f4b791d42dc18c883d5374b",
+  "comparison": {
+    "baseline": {
+      "tn": 226816,
+      "fp": 3179,
+      "false_alert_starts": 2610,
+      "tp": 445,
+      "fn": 24474,
+      "event_windows": 66,
+      "event_windows_with_alert_start": 48,
+      "median_latency_seconds": 22350.0,
+      "false_alert_starts_per_asset_day": 1.891770817079493
+    },
+    "candidate": {
+      "tn": 225420,
+      "fp": 4575,
+      "false_alert_starts": 521,
+      "fn": 23926,
+      "tp": 993,
+      "event_windows": 66,
+      "event_windows_with_alert_start": 37,
+      "median_latency_seconds": 36600.0,
+      "false_alert_starts_per_asset_day": 0.3776293470108873
+    }
+  },
+  "source": "Unmodified baseline method _streaming_series_scores and candidate observe. Independent datetime labels, event start logic, denominators and operating point recheck. No fitting, no external systems.",
+  "limitations": "Same exposed assets, event-time sorting; latency since first sampled window point. Detects fewer windows and higher point FPR despite fewer false alert starts.",
+  "evidence_alignment": {
+    "scoring_receipt_at_start_reconstructed_from_first_commit": "7d63b59e9d22a699b37c0f233a46167f2e1075ed0f03976426eaf3ce1082a47a",
+    "first_commit": "c1b2f4aa7860f04adef5d7694012e166166ac84c",
+    "committed_frontier_sha256": "b73b18c47e61b19383ad1fa3265c844d14bb818fc7bf9616258f6875be7264fc",
+    "both_frontiers_identical_decompressed_sha256": "d72f953118ffaa1041a7cc4951c74f2bb62a46ac2362e907ad2b457a4c59ec5f",
+    "notes": "Research receipt metadata and gzip container changed during the independent full recalculation. Start/end thresholds, compared measurements, stream IDs and decompressed frontier bytes agree."
+  }
+}

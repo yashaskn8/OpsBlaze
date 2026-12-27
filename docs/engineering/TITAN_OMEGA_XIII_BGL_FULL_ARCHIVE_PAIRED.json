@@ -1,0 +1,379 @@
+{
+  "schema": "opsblaze/full-bgl-paired-replay-v1",
+  "rows": 4747963,
+  "nonempty_five_minute_windows": 14494,
+  "cohorts": [
+    {
+      "n": 7247,
+      "lines": 3390294,
+      "positive": 640,
+      "first": 3726128,
+      "last": 3757146,
+      "id_sha256": "94239a6a5a57b4a869cdbf353413b7b906de8785324ffa1e4578489b0fe0294e"
+    },
+    {
+      "n": 2898,
+      "lines": 291500,
+      "positive": 167,
+      "first": 3757149,
+      "last": 3769244,
+      "id_sha256": "4684dc22651ff8b5e5f2260b55a9fbe4adc7f5ac8bc9ebbb5d5daab806567d8a"
+    },
+    {
+      "n": 4349,
+      "lines": 1066169,
+      "positive": 247,
+      "first": 3769245,
+      "last": 3787968,
+      "id_sha256": "ca1059ea2b57148765bd45fb6a652cd57852f9637a7e905c4e17b1147e345bb3"
+    }
+  ],
+  "incumbent": {
+    "selected": "gradient_boosted_tfidf",
+    "candidates": {
+      "regularized_logistic_tfidf": {
+        "threshold": 0.3652317392262951,
+        "validation": {
+          "tp": 166,
+          "fp": 37,
+          "tn": 2694,
+          "fn": 1,
+          "precision": 0.8177339901477833,
+          "recall": 0.9940119760479041,
+          "f1": 0.8972972972972973,
+          "fpr": 0.013548150860490663
+        }
+      },
+      "gradient_boosted_tfidf": {
+        "threshold": 0.36907642807930136,
+        "validation": {
+          "tp": 165,
+          "fp": 17,
+          "tn": 2714,
+          "fn": 2,
+          "precision": 0.9065934065934066,
+          "recall": 0.9880239520958084,
+          "f1": 0.9455587392550143,
+          "fpr": 0.006224826071036251
+        }
+      },
+      "calibrated_heterogeneous_ensemble": {
+        "threshold": 0.4721470480155531,
+        "validation": {
+          "tp": 165,
+          "fp": 19,
+          "tn": 2712,
+          "fn": 2,
+          "precision": 0.8967391304347826,
+          "recall": 0.9880239520958084,
+          "f1": 0.9401709401709402,
+          "fpr": 0.006957158549981692
+        }
+      }
+    },
+    "test": {
+      "tp": 233,
+      "fp": 11,
+      "tn": 4091,
+      "fn": 14,
+      "precision": 0.9549180327868853,
+      "recall": 0.9433198380566802,
+      "f1": 0.9490835030549898,
+      "fpr": 0.002681618722574354
+    },
+    "test_ap": 0.987795853751236
+  },
+  "candidate": {
+    "channels": [
+      "NB ratio token/bigram logistic, strongest line",
+      "development count posterior with lexical fallback, strongest line",
+      "incumbent supervised whole-window context probability"
+    ],
+    "development": {
+      "annotated_development_rows": 3390294,
+      "unique_annotated_pairs": 15253,
+      "unique_development_signatures": 15252,
+      "word_features": 8192
+    },
+    "candidates": [
+      {
+        "weights": [
+          1,
+          0,
+          0
+        ],
+        "threshold": 0.0398166218297368,
+        "validation": {
+          "tp": 166,
+          "fp": 1,
+          "tn": 2730,
+          "fn": 1,
+          "precision": 0.9940119760479041,
+          "recall": 0.9940119760479041,
+          "f1": 0.9940119760479041,
+          "fpr": 0.0003661662394727206
+        },
+        "validation_ap": 0.9994345526781124
+      },
+      {
+        "weights": [
+          0,
+          1,
+          0
+        ],
+        "threshold": 0.002416001044563459,
+        "validation": {
+          "tp": 167,
+          "fp": 1,
+          "tn": 2730,
+          "fn": 0,
+          "precision": 0.9940476190476191,
+          "recall": 1.0,
+          "f1": 0.9970149253731343,
+          "fpr": 0.0003661662394727206
+        },
+        "validation_ap": 0.9999285005694343
+      },
+      {
+        "weights": [
+          0,
+          0,
+          1
+        ],
+        "threshold": 0.9981543997701872,
+        "validation": {
+          "tp": 118,
+          "fp": 5,
+          "tn": 2726,
+          "fn": 49,
+          "precision": 0.959349593495935,
+          "recall": 0.7065868263473054,
+          "f1": 0.8137931034482758,
+          "fpr": 0.001830831197363603
+        },
+        "validation_ap": 0.9715573328293815
+      },
+      {
+        "weights": [
+          1,
+          1,
+          0
+        ],
+        "threshold": 0.0398166218297368,
+        "validation": {
+          "tp": 166,
+          "fp": 1,
+          "tn": 2730,
+          "fn": 1,
+          "precision": 0.9940119760479041,
+          "recall": 0.9940119760479041,
+          "f1": 0.9940119760479041,
+          "fpr": 0.0003661662394727206
+        },
+        "validation_ap": 0.9995009814955064
+      },
+      {
+        "weights": [
+          0,
+          1,
+          1
+        ],
+        "threshold": 0.518985510799962,
+        "validation": {
+          "tp": 166,
+          "fp": 1,
+          "tn": 2730,
+          "fn": 1,
+          "precision": 0.9940119760479041,
+          "recall": 0.9940119760479041,
+          "f1": 0.9940119760479041,
+          "fpr": 0.0003661662394727206
+        },
+        "validation_ap": 0.9989692846045072
+      },
+      {
+        "weights": [
+          1,
+          0,
+          1
+        ],
+        "threshold": 0.518985510799962,
+        "validation": {
+          "tp": 166,
+          "fp": 1,
+          "tn": 2730,
+          "fn": 1,
+          "precision": 0.9940119760479041,
+          "recall": 0.9940119760479041,
+          "f1": 0.9940119760479041,
+          "fpr": 0.0003661662394727206
+        },
+        "validation_ap": 0.9987216127202193
+      },
+      {
+        "weights": [
+          1,
+          1,
+          1
+        ],
+        "threshold": 0.3592625478098869,
+        "validation": {
+          "tp": 166,
+          "fp": 1,
+          "tn": 2730,
+          "fn": 1,
+          "precision": 0.9940119760479041,
+          "recall": 0.9940119760479041,
+          "f1": 0.9940119760479041,
+          "fpr": 0.0003661662394727206
+        },
+        "validation_ap": 0.9987581250613909
+      }
+    ],
+    "selected": {
+      "weights": [
+        0,
+        1,
+        0
+      ],
+      "threshold": 0.002416001044563459,
+      "validation": {
+        "tp": 167,
+        "fp": 1,
+        "tn": 2730,
+        "fn": 0,
+        "precision": 0.9940476190476191,
+        "recall": 1.0,
+        "f1": 0.9970149253731343,
+        "fpr": 0.0003661662394727206
+      },
+      "validation_ap": 0.9999285005694343
+    },
+    "test": {
+      "tp": 246,
+      "fp": 27,
+      "tn": 4075,
+      "fn": 1,
+      "precision": 0.9010989010989011,
+      "recall": 0.9959514170040485,
+      "f1": 0.9461538461538461,
+      "fpr": 0.006582155046318869
+    },
+    "test_ap": 0.9967640032609145
+  },
+  "paired_decisions_sha256": "bab9cf0e245aa4f335d9051db701bb92cfbbaa4785ff74b1793352d6b0f1e949",
+  "paired_changes": {
+    "both_correct": 4301,
+    "both_wrong": 5,
+    "recovered_fn": 14,
+    "added_fn": 1,
+    "recovered_fp": 6,
+    "added_fp": 22
+  },
+  "changed_cases": {
+    "recovered_fn": [
+      3770071,
+      3771317,
+      3771319,
+      3771338,
+      3771343,
+      3772449,
+      3774144,
+      3774413,
+      3774431,
+      3775288,
+      3778795,
+      3779052,
+      3779083,
+      3781191
+    ],
+    "added_fn": [
+      3782832
+    ],
+    "recovered_fp": [
+      3771223,
+      3771638,
+      3779905,
+      3779906,
+      3780363,
+      3781997
+    ],
+    "added_fp": [
+      3771318,
+      3771320,
+      3771321,
+      3771322,
+      3772432,
+      3772435,
+      3772438,
+      3772441,
+      3772444,
+      3772447,
+      3772450,
+      3772453,
+      3773593,
+      3773897,
+      3773906,
+      3773937,
+      3774236,
+      3774435,
+      3774436,
+      3774437,
+      3777624,
+      3777625
+    ]
+  },
+  "uncertainty": {
+    "bootstrap_unit": "UTC days with observations; 1000 paired resamples, seed 13",
+    "n_days": 66,
+    "percentile_95ci_delta": {
+      "precision": [
+        -0.12270456877667286,
+        0.005560322898709645
+      ],
+      "recall": [
+        0.01810357211262218,
+        0.09812636375304835
+      ],
+      "f1": [
+        -0.03879223914699794,
+        0.024875896254442937
+      ],
+      "fpr": [
+        -0.00026580253395278806,
+        0.00961811383142611
+      ]
+    }
+  },
+  "source": {
+    "original": "https://github.com/logpai/loghub",
+    "derived": "https://huggingface.co/datasets/logfit-project/BGL/tree/09a26419fc644a2f96e96d18080397f0e212c8a6",
+    "license": "HF other; original LogHub academic/research restrictions. No raw data redistributed.",
+    "sha256": [
+      "d4d09771c98b9d0e6d7aade32aaec67ad032b0c7ca0669f2ce0f717715e2633a",
+      "d36c5e685fe321b7101d3e50c59cdbfff1d4e1e1df991ad4ba64e315d48bf415"
+    ],
+    "shard_rows": [
+      2373982,
+      2373981
+    ],
+    "shard_bytes": [
+      63010057,
+      60936461
+    ]
+  },
+  "methods": "All nonempty five-minute Unix timestamp buckets across both shards sorted chronologically. First 50% for fitting, next 20% for selection, final 30% once for scoring. XII supervised candidate ballot preserves model recipes, feature construction, validation threshold policy and tie order. Report compares same case IDs and score opportunity. Candidate may use additional historical line annotations; neither model observes current labels. Code frozen before test results.",
+  "limits": [
+    "Different construction from XII frozen 1790 cases; exact incident overlap unverified; never splice these percentages into XII headline.",
+    "One historical HPC system, shared text signatures and temporal dependence across chronological cohorts. Neither unseen environment, independent external qualification, nor prospective live deployment.",
+    "Observational research only. No autonomous actions, runtime model replacement or rollout."
+  ],
+  "versions": {
+    "python": "3.12.16",
+    "sklearn": "1.10.0",
+    "numpy": "2.5.5"
+  },
+  "observed_utc": "2026-12-27T07:17:07.856066+00:00",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false
+}

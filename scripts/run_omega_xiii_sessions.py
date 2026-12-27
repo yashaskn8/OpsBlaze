@@ -22,6 +22,29 @@ from backend.evaluation.session_features import job_features
 from backend.telemetry_intelligence import run_hadoop_generalization
 from scripts.run_omega_xiii_nab import counts, frontier
 
+PUBLISHER_HASHES = {
+    "hadoop_loghub/hadoop_train": "9f927a080013c27dead4d66f9be5e3510d0a070d79e5228cb96c8adc23090917",
+    "hadoop_loghub/hadoop_test_normal": "95c59fd2e76b54330b99262ea9a22909f94637e3dc059e55f403f74f59c2fcc6",
+    "hadoop_loghub/hadoop_test_abnormal": "6c772e45128e0f1c75218aec4840d009545d1e06706bf73d6476384f227accd6",
+    "openstack_loghub/openstack_train": "536b677fe334eb718eb8651f325631c4ea99681a06706292969b4b38a003cb12",
+    "openstack_loghub/openstack_test_normal": "560f62db7cbb3ecaff2d631dc32e8fd8c5a57387866bc6f12894b073a3804b05",
+    "openstack_loghub/openstack_test_abnormal": "d112e3592a48d36404688e532bfa8f6b9231cf3edf569071a6bb6d0925a686ef",
+    "openstack_parisakalaki/openstack_train": "882fde5f9ee88fc6c04bda5d16cb181b501918698915ace1a657d50036ffd518",
+    "openstack_parisakalaki/openstack_test_normal": "9fd7c4dc982879a62dfe96e3eacb88f9ca58f60bf63e840e9db127302447c000",
+    "openstack_parisakalaki/openstack_test_abnormal": "031f6dfc48fe54ab596b4cb84f556b5f96b2c3803aabd2d6389e754577d72666",
+}
+
+
+def publisher_digest(path: Path) -> str:
+    expected = PUBLISHER_HASHES.get(f"{path.parent.name}/{path.name}")
+    if expected is None or path.stat().st_size > 32 * 1024**2:
+        raise ValueError("unexpected or oversized publisher sequence input")
+    with path.open("rb") as f:
+        observed = hashlib.file_digest(f, "sha256").hexdigest()
+    if observed != expected:
+        raise ValueError("publisher sequence file differs from its pinned source")
+    return observed
+
 
 def digest(s):
     return hashlib.sha256(s.encode()).hexdigest()
@@ -56,7 +79,7 @@ def hadoop(root):
         ("hadoop_test_abnormal", 1),
     ]:
         p = root / filename
-        manifest[filename] = hashlib.sha256(p.read_bytes()).hexdigest()
+        manifest[filename] = publisher_digest(p)
         for name, seq in read_rows(p):
             if name in seen:
                 raise ValueError("repeated container identity")
@@ -169,7 +192,7 @@ def os_audit(root):
             byfile[name] = {
                 "VMs": len(rows),
                 "distinct_complete_token_traces": len({tuple(v) for _, v in rows}),
-                "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
+                "sha256": publisher_digest(p),
             }
         data[corpus] = byfile
     return {
@@ -224,6 +247,13 @@ def main():
                 ]
             },
         }
+    out["related_replay_artifacts"] = [
+        "TITAN_OMEGA_XIII_OPENSTACK_TIMING_REPLAY.json",
+        "TITAN_OMEGA_XIII_OPENSTACK_REFERENCE_REPLAY.json",
+        "TITAN_OMEGA_XIII_OPENSTACK_DURATION_REPLAY.json",
+        "TITAN_OMEGA_XIII_HADOOP_REFERENCE_REPLAY.json",
+        "TITAN_OMEGA_XIII_HADOOP_FAULT_FAMILY_REPLAY.json",
+    ]
     args.out.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n")
 
 

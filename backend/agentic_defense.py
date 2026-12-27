@@ -24,7 +24,6 @@ import re
 import secrets
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Callable, Literal
@@ -34,7 +33,9 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.agent_execution_budget import AgentBudgetExceeded, AgentCapacityExceeded, AgentSuspendedError, ExecutionBudget
 from backend.agent_evidence_admission import AsOfEvidence
+from backend.agent_stage_scheduler import SHARED_ANALYTICAL_STAGE, StageCapacityError
 from backend.agentic_contracts import (
     ALL_ANALYTICAL_AGENT_CONTRACTS,
     CONTROLLED_EXECUTOR_CONTRACT,
@@ -80,15 +81,20 @@ from backend.security_infra_data import (
     analyze_exposure_posture,
     analyze_network_domain,
     assess_threat_intelligence,
+    repolens_exposure_source,
     triage_alerts_independently,
     validate_telemetry_integrity,
+    verify_repolens_bundle,
 )
 from backend.security_ingest import AnySecurityEvent, BackpressureError
 from backend.supply_chain_intel import (
     CloudConfigObservation,
+    ExposureSource,
     ServiceAccountRecord,
     SoftwareComponent,
     TrustedAdvisoryRecord,
+    artifact_digest_pin,
+    exposure_source_ref,
 )
 
 POLICY_DOMAIN = b"opsblaze-agentic-policy-v1\x00"
@@ -110,14 +116,6 @@ _INJECTION_PATTERNS = (
 
 class AgentTrustViolation(PermissionError):
     """Raised fail-closed on any OWASP ASI01-ASI10 boundary violation."""
-
-
-class AgentBudgetExceeded(RuntimeError):
-    """Raised when an investigation exceeds step, delegation, event, or wall-clock budgets."""
-
-
-class AgentSuspendedError(RuntimeError):
-    """Raised immediately when emergency kill-switch or cancellation is triggered."""
 
 
 class UntrustedContentEnvelope(BaseModel):
@@ -330,34 +328,6 @@ class AgentAuditTrail:
 
 
 @dataclass
-class ExecutionBudget:
-    """ASI08: thread-safe bounded steps, delegation depth, event cap, cancellation & deadline."""
-
-    max_steps: int = 48
-    max_delegation_depth: int = LEGACY_MAX_DELEGATION_DEPTH
-    max_events: int = 2000
-    deadline_seconds: float = 15.0
-    max_concurrency: int = 4
-    steps_used: int = 0
-    started_monotonic: float = field(default_factory=time.monotonic)
-    cancelled: bool = False
-    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
-
-    def remaining_seconds(self) -> float:
-        return max(0.0, self.deadline_seconds - (time.monotonic() - self.started_monotonic))
-
-    def consume_step(self) -> None:
-        with self._lock:
-            if self.cancelled:
-                raise AgentSuspendedError("ASI08: investigation cancelled")
-            if time.monotonic() - self.started_monotonic > self.deadline_seconds:
-                raise AgentBudgetExceeded("ASI08: investigation wall-clock deadline exceeded")
-            self.steps_used += 1
-            if self.steps_used > self.max_steps:
-                raise AgentBudgetExceeded("ASI08: investigation step budget exceeded")
-
-
-@dataclass
 class EmergencyKillSwitch:
     """ASI08/ASI10: immediate global or per-tenant suspension of agentic orchestration."""
 
@@ -521,6 +491,8 @@ class AgenticDefenseControlPlane:
             )
             raise AgentTrustViolation(f"ASI02/ASI10: agent {agent_role!r} not permitted to invoke tool {tool_name!r}")
         result = handler()
+        self.kill_switch.assert_active(tenant)
+        budget.check_active()
         audit.record(
             tenant=tenant, agent_role=agent_role, action=tool_name, status="ok",
             detail={"service_identity": contract.service_identity},
@@ -572,6 +544,7 @@ class AgenticDefenseControlPlane:
         self.kill_switch.assert_active(tenant)
         inv_id = investigation_id or f"inv-{uuid4().hex[:16]}"
         exec_budget = budget or ExecutionBudget(max_steps=64 if include_extended_agents else 32)
+        stopped_on_arrival = exec_budget.cancelled
         audit = audit_trail if audit_trail is not None else AgentAuditTrail()
         replay_guard = HandoffReplayGuard()
 
@@ -635,6 +608,14 @@ class AgenticDefenseControlPlane:
         authenticated_handoffs: list[tuple[AuthenticatedHandoffEnvelope, dict[str, Any]]] = []
         stage_checkpoints: list[dict[str, Any]] = []
 
+        stage_stopped = threading.Event()
+
+        def _check_running() -> None:
+            self.kill_switch.assert_active(tenant)
+            exec_budget.check_active()
+            if stage_stopped.is_set():
+                raise AgentSuspendedError("ASI08: analytical stage stopped")
+
         def _is_role_allowed(role: str) -> bool:
             return allowed_roles is None or role in allowed_roles
 
@@ -658,11 +639,17 @@ class AgenticDefenseControlPlane:
                 if fault_inject_agent == role:
                     raise RuntimeError(f"injected_agent_failure:{role}")
                 aid = f"aud-{role}-{uuid4().hex}"
+                def _scoped_handler():
+                    _check_running()
+                    value = fn(aid)
+                    _check_running()
+                    return value
+
                 payload, out = self.invoke_tool(
                     tenant=tenant,
                     agent_role=role,
                     tool_name=tool_name,
-                    handler=lambda: fn(aid),
+                    handler=_scoped_handler,
                     budget=exec_budget,
                     audit=audit,
                     allowed_roles=allowed_roles,
@@ -860,18 +847,23 @@ class AgenticDefenseControlPlane:
         t_par = time.perf_counter()
         stage2_results: dict[str, Any] = {}
         max_workers = max(1, min(exec_budget.max_concurrency, len(parallel_tasks)))
-        with ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="opsblaze-agent") as pool:
-            futs = {
-                role: pool.submit(_run_agent_isolated, role, tool_name, fn)
-                for role, (tool_name, fn) in parallel_tasks.items()
-            }
-            for role in sorted(futs):
-                rem = exec_budget.remaining_seconds()
-                try:
-                    stage2_results[role] = futs[role].result(timeout=max(0.05, rem))
-                except FuturesTimeoutError:
-                    exec_records[role].mark_terminal("timed_out", reason="stage_deadline_exceeded")
-                    stage2_results[role] = None
+        if stopped_on_arrival:
+            # Preserve the existing fully-cancelled diagnostic receipt without
+            # allocating a worker or invoking a domain handler.
+            for role, (tool, fn) in parallel_tasks.items():
+                stage2_results[role] = _run_agent_isolated(role, tool, fn)
+        else:
+            try:
+                stage2_results = SHARED_ANALYTICAL_STAGE.run(
+                    {
+                        role: (lambda role=role, tool=tool_name, handler=fn: _run_agent_isolated(role, tool, handler))
+                        for role, (tool_name, fn) in parallel_tasks.items()
+                    },
+                    parallelism=max_workers, check_active=_check_running,
+                    remaining=exec_budget.remaining_seconds, stopped=stage_stopped,
+                )
+            except StageCapacityError as exc:
+                raise AgentCapacityExceeded("ASI08: analytical worker capacity exhausted; retry later") from exc
         parallel_stage_ms = round((time.perf_counter() - t_par) * 1000.0, 3)
 
         # Agent 16 (Financial Transaction Intelligence) runs after Identity Intelligence so it receives time-scoped, non-authorizing identity risk evidence
@@ -1132,7 +1124,7 @@ class AgenticDefenseControlPlane:
                         )
             for f in (exposure.get("findings") or [])[:5]:
                 if f.get("remediation_status") == "open":
-                    cites = tuple(f.get("evidence") or ()) or (f["finding_id"],)
+                    cites = tuple(f.get("citations") or ())
                     _add(
                         "patch_prioritization_review", f["asset"], "patch_mgmt", f["priority"],
                         f"Prioritize verified remediation for {f['category']} ({f.get('advisory_id') or f.get('package') or f['asset']}).",
@@ -1233,11 +1225,24 @@ class AgenticDefenseControlPlane:
             authoritative_refs.add(f"cloudcfg:{cfg.provider}:{cfg.asset}:{cfg.resource_type}")
         for sa in service_accounts or ():
             authoritative_refs.add(f"sa:{sa.principal_hash}:{sa.asset}")
+        # Keep exact approved input records separately from agents' derived
+        # observations, so independent exposure review can reproduce the match.
+        exposure_sources: dict[str, ExposureSource] = {}
+        for row in (*(components or ()), *(advisories or ()), *(cloud_configs or ()), *(service_accounts or ())):
+            exposure_sources[exposure_source_ref(row)] = row
+        for component in components or ():
+            pin = artifact_digest_pin(component, expected_digests)
+            if pin is not None:
+                exposure_sources[exposure_source_ref(pin)] = pin
         # An in-window bundle still needs the domain's independent integrity
         # check. A rejected or unavailable exposure scan cannot confer authority.
-        if repolens_bundle is not None and exposure.get("repolens_integration", {}).get("status") == "verified":
+        if (repolens_bundle is not None and exposure.get("repolens_integration", {}).get("status") == "verified"
+                and verify_repolens_bundle(repolens_bundle, expected_tenant=tenant)[0]):
             for rf in repolens_bundle.findings:
                 authoritative_refs.add(f"repolens:{repolens_bundle.repo_id}:{rf.evidence_ref}")
+                source = repolens_exposure_source(repolens_bundle, rf)
+                exposure_sources[exposure_source_ref(source)] = source
+        authoritative_refs.update(exposure_sources)
 
         verification = _run_agent_isolated(
             "independent_verification",
@@ -1246,6 +1251,8 @@ class AgenticDefenseControlPlane:
                 tenant=tenant,
                 investigation_id=inv_id,
                 authoritative_evidence_refs=authoritative_refs,
+                authoritative_exposure_sources=exposure_sources,
+                authoritative_remediated_keys=remediated_keys,
                 agent_outputs=agent_outputs,
                 recommendations=recommendations,
                 handoffs=authenticated_handoffs,
@@ -1332,6 +1339,8 @@ class AgenticDefenseControlPlane:
                     "real_world_effect_authorized": False,
                 },
             })
+        if not stopped_on_arrival:
+            _check_running()
         return result
 
     def investigate_omega_x(self, **kwargs: Any) -> dict[str, Any]:
@@ -1351,7 +1360,9 @@ class AgenticDefenseControlPlane:
         **kwargs: Any,
     ) -> dict[str, Any]:
         """Defect I fix: bounded windowed streaming investigation with explicit backpressure."""
-        if not 1 <= window_size <= 500:
+        if type(max_total_queued) is not int or not 1 <= max_total_queued <= 5000:
+            raise ValueError("stream queue cap must be in 1..5000")
+        if type(window_size) is not int or not 1 <= window_size <= 500:
             raise ValueError("window_size must be in 1..500 to preserve bounded per-window execution")
         if len(events) > max_total_queued:
             raise BackpressureError(f"stream event volume {len(events)} exceeds backpressure cap {max_total_queued}")

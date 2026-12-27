@@ -8,6 +8,7 @@ import pytest
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.sdk.trace.sampling import ALWAYS_ON
 from pydantic import ValidationError
 
 from backend.schemas import IncidentCreate
@@ -22,7 +23,7 @@ async def test_redteam_collected_spans_correlate_incident_without_sensitive_labe
     sessions_fixture, monkeypatch,
 ):
     exporter = InMemorySpanExporter()
-    provider = TracerProvider()
+    provider = TracerProvider(sampler=ALWAYS_ON)
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     monkeypatch.setattr(
         "backend.telemetry.TRACER", provider.get_tracer("opsblaze"),
@@ -93,7 +94,7 @@ def test_redteam_tracing_endpoint_only_allows_tls_or_loopback_development():
 
 def test_redteam_trace_exception_text_not_automatically_exported(monkeypatch):
     exporter = InMemorySpanExporter()
-    provider = TracerProvider()
+    provider = TracerProvider(sampler=ALWAYS_ON)
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     monkeypatch.setattr("backend.telemetry.TRACER", provider.get_tracer("opsblaze"))
     try:
@@ -117,7 +118,7 @@ def test_redteam_activity_span_contains_only_attempt_delay_and_safe_identity(mon
     from backend.workflows import activities
 
     exporter = InMemorySpanExporter()
-    provider = TracerProvider()
+    provider = TracerProvider(sampler=ALWAYS_ON)
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     monkeypatch.setattr("backend.telemetry.TRACER", provider.get_tracer("opsblaze"))
     started = datetime.now(UTC)
@@ -155,8 +156,8 @@ async def test_redteam_admission_parent_correlates_dispatch_and_projection_witho
     from backend.trace_refs import admission_parent
     from backend.workflows import activities
 
-    api = TracerProvider()
-    worker = TracerProvider()
+    api = TracerProvider(sampler=ALWAYS_ON)
+    worker = TracerProvider(sampler=ALWAYS_ON)
     api_export = InMemorySpanExporter()
     worker_export = InMemorySpanExporter()
     api.add_span_processor(SimpleSpanProcessor(api_export))

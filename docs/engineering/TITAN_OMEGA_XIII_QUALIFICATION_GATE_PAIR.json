@@ -1,0 +1,71 @@
+{
+  "before": {
+    "cases": {
+      "2994_iid_zero_false_alarms_upper_bound": 0.001,
+      "2995_iid_zero_false_alarms_upper_bound": 0.001,
+      "array_vector_masking_invalid_values": {
+        "accepted": true,
+        "result": {
+          "block_size": 10,
+          "ci_high": 0.0,
+          "ci_low": 0.0,
+          "metric": "f1",
+          "resamples": 0
+        }
+      },
+      "nonfinite_single_class_score": {
+        "accepted": true,
+        "result": {
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 1,
+          "negatives": 0,
+          "positives": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "tn": 0,
+          "tp": 1
+        }
+      },
+      "truncated_confusion_case": {
+        "accepted": true,
+        "result": {
+          "f1": 0.0,
+          "fn": 0,
+          "fp": 0,
+          "fpr": 0.0,
+          "n": 2,
+          "negatives": 1,
+          "positives": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "tn": 1,
+          "tp": 0
+        }
+      }
+    },
+    "revision": "757900dbf4c6c4ab808cdf2a596dd2321f047117"
+  },
+  "after": {
+    "cases": {
+      "2994_iid_zero_false_alarms_upper_bound": 0.00100007816984667,
+      "2995_iid_zero_false_alarms_upper_bound": 0.0009997444209011422,
+      "array_vector_masking_invalid_values": {
+        "accepted": false,
+        "type": "ValueError"
+      },
+      "nonfinite_single_class_score": {
+        "accepted": false,
+        "type": "ValueError"
+      },
+      "truncated_confusion_case": {
+        "accepted": false,
+        "type": "ValueError"
+      }
+    },
+    "revision": "e9e086edeec99ee3a532fed1df7758b1de9d5c8b"
+  },
+  "scope": "Replayed the same synthetic accounting controls directly against imported methods. This demonstrates invalid input rejection and numeric boundary fidelity, not efficacy or a field rate."
+}

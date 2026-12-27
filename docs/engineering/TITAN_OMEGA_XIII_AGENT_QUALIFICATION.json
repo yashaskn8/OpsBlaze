@@ -16,7 +16,12 @@
     "bank-14-mixed-operational-and-security"
   ],
   "command": "python -m scripts.qualify_omega_xiii_agents",
-  "evaluated_checkout_base": "d0a301d7134034ec19bf097cecc43ec1814b66b9",
+  "companion_evidence_files": [
+    "TITAN_OMEGA_XIII_AGENT_COMPARISONS.json",
+    "TITAN_OMEGA_XIII_EXPANDED_RECOMMENDATION_QUALIFICATION.json",
+    "TITAN_OMEGA_XIII_AGENT_RESOURCE_RECOVERY.json"
+  ],
+  "evaluated_checkout_base": "8e63b89b61a1722d0b0a1559516491cc309429a6",
   "external_production_acceptance": false,
   "fixture_source_sha256": "43065937a14bd121f68a91da27a55cd02cd32a22c934b05e5e733fde573168b0",
   "promotion_eligible": false,
@@ -51,7 +56,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.2195,
+      "median_observed_wall_ms": 0.1375,
       "missing": 14,
       "name": "Threat Intelligence Agent",
       "number": 1,
@@ -91,7 +96,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.1725,
+      "median_observed_wall_ms": 0.128,
       "missing": 1,
       "name": "Telemetry Integrity Agent",
       "number": 2,
@@ -130,7 +135,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.11699999999999999,
+      "median_observed_wall_ms": 0.135,
       "missing": 0,
       "name": "Alert Triage Agent",
       "number": 3,
@@ -169,7 +174,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.22799999999999998,
+      "median_observed_wall_ms": 0.217,
       "missing": 0,
       "name": "Network Intelligence Agent",
       "number": 4,
@@ -209,7 +214,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.16999999999999998,
+      "median_observed_wall_ms": 0.192,
       "missing": 1,
       "name": "Identity Intelligence Agent",
       "number": 5,
@@ -249,7 +254,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.16199999999999998,
+      "median_observed_wall_ms": 0.127,
       "missing": 1,
       "name": "Endpoint Intelligence Agent",
       "number": 6,
@@ -289,7 +294,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.4085,
+      "median_observed_wall_ms": 0.2105,
       "missing": 12,
       "name": "Exposure Management Agent",
       "number": 7,
@@ -329,7 +334,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.5335,
+      "median_observed_wall_ms": 0.379,
       "missing": 2,
       "name": "RCA Investigation Agent",
       "number": 8,
@@ -369,7 +374,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.28400000000000003,
+      "median_observed_wall_ms": 0.27,
       "missing": 0,
       "name": "Incident Correlation Agent",
       "number": 9,
@@ -408,7 +413,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.30700000000000005,
+      "median_observed_wall_ms": 0.255,
       "missing": 14,
       "name": "Predictive Intelligence Agent",
       "number": 10,
@@ -447,7 +452,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.267,
+      "median_observed_wall_ms": 0.20900000000000002,
       "missing": 0,
       "name": "Response Recommendation Agent",
       "number": 11,
@@ -486,7 +491,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.657,
+      "median_observed_wall_ms": 1.0655000000000001,
       "missing": 0,
       "name": "Independent Verification Agent",
       "number": 12,
@@ -524,7 +529,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.133,
+      "median_observed_wall_ms": 0.1905,
       "missing": 11,
       "name": "Application and API Security Agent",
       "number": 13,
@@ -563,7 +568,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.1125,
+      "median_observed_wall_ms": 0.11699999999999999,
       "missing": 11,
       "name": "Cloud Security Agent",
       "number": 14,
@@ -602,7 +607,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.0775,
+      "median_observed_wall_ms": 0.1985,
       "missing": 11,
       "name": "Data Protection Agent",
       "number": 15,
@@ -641,7 +646,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.2015,
+      "median_observed_wall_ms": 0.176,
       "missing": 11,
       "name": "Financial Transaction Intelligence Agent",
       "number": 16,
@@ -680,7 +685,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.1145,
+      "median_observed_wall_ms": 0.1365,
       "missing": 0,
       "name": "Adversarial Verification Agent",
       "number": 17,
@@ -718,7 +723,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.15000000000000002,
+      "median_observed_wall_ms": 0.1495,
       "missing": 0,
       "name": "Business Impact Intelligence Agent",
       "number": 18,
@@ -765,7 +770,7 @@
         "sender_named_in_handoff": false,
         "status": "failed"
       },
-      "median_observed_wall_ms": 0.0695,
+      "median_observed_wall_ms": 0.08449999999999999,
       "missing": 14,
       "name": "Recovery and Outcome Verification Agent",
       "number": 20,

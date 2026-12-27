@@ -1,4 +1,5 @@
 {
+  "data_revision": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
   "population": "EXPOSED follow-up using identical 24 historical series. Prior streaming outcomes already known. No test series used for fitting, smoothing choice, or threshold.",
   "train_assets": [
     "artificialWithAnomaly/art_daily_jumpsdown.csv",
@@ -65,252 +66,258 @@
     "realTweets/Twitter_volume_UPS.csv"
   ],
   "training": "HistGradientBoosting on 19 prefix-only residual and persistence features across 23 development assets; no asset/domain ID, length, label-derived or timestamp-derived features",
-  "selection": "11 disjoint validation assets; 4 EW smoothing factors and 100 score quantiles; maximize harmonic mean of point F1 and event-window recall subject to validation point FPR <=5% and false starts <=2/asset-day.",
+  "selection": "11 disjoint validation assets; 4 EW smoothing factors and 100 score quantiles; maximize harmonic mean of point F1 and event-window recall subject to the stated validation budgets.",
+  "online_rank": false,
+  "actual_validation_budgets": {
+    "point_fpr": 0.05,
+    "false_alert_starts_per_day": 2
+  },
+  "calibration_note": "Rank variant blends 85% trailing 864-point within-asset score rank and 15% global probability; neither uses future values or outcomes.",
   "smoothing": 0.25,
   "validation": {
-    "point_f1": 0.26421547669944423,
+    "point_f1": 0.2625053441641727,
     "event_recall": 0.85,
-    "false_alert_starts_per_day": 0.6433857062411269,
-    "point_fpr": 0.04891918963456008,
-    "utility": 0.40312338123285313
+    "false_alert_starts_per_day": 0.6319646582013436,
+    "point_fpr": 0.04904843452130925,
+    "utility": 0.4011298349441807
   },
   "candidate": {
-    "tp": 6279,
-    "fp": 35411,
-    "tn": 194584,
-    "fn": 18640,
-    "p": 0.1506116574718158,
-    "r": 0.2519764035474939,
-    "f1": 0.18853308111516462,
-    "fpr": 0.15396421661340465,
-    "threshold": 0.6270259453050752,
+    "tp": 6142,
+    "fp": 34240,
+    "tn": 195755,
+    "fn": 18777,
+    "p": 0.15209746916943193,
+    "r": 0.24647859063365304,
+    "f1": 0.18811350515306044,
+    "fpr": 0.1488728015826431,
+    "threshold": 0.6268746233372609,
     "per_stream": [
       {
         "id": "realAWSCloudwatch/ec2_network_in_257a54.csv",
         "points": 4032,
         "windows": 1,
         "hits": 1,
-        "false_alert_starts": 27,
-        "ap": 0.14210125890301098,
-        "local_buffered_pr_proxy": 0.1379
+        "false_alert_starts": 24,
+        "ap": 0.13685577051762618,
+        "local_buffered_pr_proxy": 0.136
       },
       {
         "id": "realAWSCloudwatch/ec2_network_in_5abac7.csv",
         "points": 4730,
         "windows": 2,
         "hits": 2,
-        "false_alert_starts": 23,
-        "ap": 0.3079627540654645,
-        "local_buffered_pr_proxy": 0.304
+        "false_alert_starts": 16,
+        "ap": 0.315306463738974,
+        "local_buffered_pr_proxy": 0.31
       },
       {
         "id": "realAWSCloudwatch/elb_request_count_8c0756.csv",
         "points": 4032,
         "windows": 2,
         "hits": 2,
-        "false_alert_starts": 15,
-        "ap": 0.21063100739524263,
-        "local_buffered_pr_proxy": 0.2103
+        "false_alert_starts": 12,
+        "ap": 0.20666098530715257,
+        "local_buffered_pr_proxy": 0.2114
       },
       {
         "id": "realAWSCloudwatch/grok_asg_anomaly.csv",
         "points": 4621,
         "windows": 3,
-        "hits": 2,
-        "false_alert_starts": 31,
-        "ap": 0.20792207213539268,
-        "local_buffered_pr_proxy": 0.1798
+        "hits": 3,
+        "false_alert_starts": 26,
+        "ap": 0.2231623140375304,
+        "local_buffered_pr_proxy": 0.251
       },
       {
         "id": "realAWSCloudwatch/iio_us-east-1_i-a2eb1cd9_NetworkIn.csv",
         "points": 1243,
         "windows": 2,
         "hits": 0,
-        "false_alert_starts": 17,
-        "ap": 0.07137712051645455,
-        "local_buffered_pr_proxy": 0.0844
+        "false_alert_starts": 21,
+        "ap": 0.07262315695183998,
+        "local_buffered_pr_proxy": 0.0862
       },
       {
         "id": "realAWSCloudwatch/rds_cpu_utilization_cc0c53.csv",
         "points": 4032,
         "windows": 2,
         "hits": 2,
-        "false_alert_starts": 20,
-        "ap": 0.5248771948604686,
-        "local_buffered_pr_proxy": 0.5427
+        "false_alert_starts": 15,
+        "ap": 0.5198581550229378,
+        "local_buffered_pr_proxy": 0.534
       },
       {
         "id": "realAWSCloudwatch/rds_cpu_utilization_e47b3b.csv",
         "points": 4032,
         "windows": 2,
         "hits": 2,
-        "false_alert_starts": 34,
-        "ap": 0.2489640014324957,
-        "local_buffered_pr_proxy": 0.2905
+        "false_alert_starts": 27,
+        "ap": 0.2617845278470033,
+        "local_buffered_pr_proxy": 0.2946
       },
       {
         "id": "realKnownCause/ambient_temperature_system_failure.csv",
         "points": 7267,
         "windows": 2,
         "hits": 2,
-        "false_alert_starts": 152,
-        "ap": 0.18123582526644583,
-        "local_buffered_pr_proxy": 0.1529
+        "false_alert_starts": 140,
+        "ap": 0.18286889543748758,
+        "local_buffered_pr_proxy": 0.1544
       },
       {
         "id": "realKnownCause/cpu_utilization_asg_misconfiguration.csv",
         "points": 18050,
         "windows": 1,
         "hits": 1,
-        "false_alert_starts": 18,
-        "ap": 0.3003626442972468,
-        "local_buffered_pr_proxy": 0.3081
+        "false_alert_starts": 17,
+        "ap": 0.2842746322879538,
+        "local_buffered_pr_proxy": 0.2914
       },
       {
         "id": "realKnownCause/ec2_request_latency_system_failure.csv",
         "points": 4032,
         "windows": 3,
         "hits": 3,
-        "false_alert_starts": 5,
-        "ap": 0.18013618653384356,
-        "local_buffered_pr_proxy": 0.1708
+        "false_alert_starts": 6,
+        "ap": 0.19080133225293106,
+        "local_buffered_pr_proxy": 0.1752
       },
       {
         "id": "realKnownCause/machine_temperature_system_failure.csv",
         "points": 22695,
         "windows": 4,
         "hits": 4,
-        "false_alert_starts": 326,
-        "ap": 0.12870314142523617,
-        "local_buffered_pr_proxy": 0.1365
+        "false_alert_starts": 298,
+        "ap": 0.13151333486860034,
+        "local_buffered_pr_proxy": 0.1412
       },
       {
         "id": "realKnownCause/nyc_taxi.csv",
         "points": 10320,
         "windows": 5,
         "hits": 5,
-        "false_alert_starts": 40,
-        "ap": 0.22172017555426476,
-        "local_buffered_pr_proxy": 0.2137
+        "false_alert_starts": 37,
+        "ap": 0.2199378022855344,
+        "local_buffered_pr_proxy": 0.2161
       },
       {
         "id": "realKnownCause/rogue_agent_key_hold.csv",
         "points": 1882,
         "windows": 2,
         "hits": 1,
-        "false_alert_starts": 23,
-        "ap": 0.08663591946936425,
-        "local_buffered_pr_proxy": 0.1119
+        "false_alert_starts": 17,
+        "ap": 0.08450722920247776,
+        "local_buffered_pr_proxy": 0.1097
       },
       {
         "id": "realKnownCause/rogue_agent_key_updown.csv",
         "points": 5315,
         "windows": 2,
         "hits": 2,
-        "false_alert_starts": 42,
-        "ap": 0.10305447037490356,
-        "local_buffered_pr_proxy": 0.1088
+        "false_alert_starts": 43,
+        "ap": 0.10464708101956446,
+        "local_buffered_pr_proxy": 0.1107
       },
       {
         "id": "realTweets/Twitter_volume_AAPL.csv",
         "points": 15902,
         "windows": 4,
         "hits": 4,
-        "false_alert_starts": 340,
-        "ap": 0.21313845505149664,
-        "local_buffered_pr_proxy": 0.1867
+        "false_alert_starts": 329,
+        "ap": 0.21857905885942913,
+        "local_buffered_pr_proxy": 0.1845
       },
       {
         "id": "realTweets/Twitter_volume_AMZN.csv",
         "points": 15831,
         "windows": 4,
         "hits": 4,
-        "false_alert_starts": 355,
-        "ap": 0.18150026066153602,
-        "local_buffered_pr_proxy": 0.2092
+        "false_alert_starts": 312,
+        "ap": 0.18246475624080039,
+        "local_buffered_pr_proxy": 0.1635
       },
       {
         "id": "realTweets/Twitter_volume_CRM.csv",
         "points": 15902,
         "windows": 3,
         "hits": 3,
-        "false_alert_starts": 317,
-        "ap": 0.25305392945017996,
-        "local_buffered_pr_proxy": 0.244
+        "false_alert_starts": 269,
+        "ap": 0.25943972813900024,
+        "local_buffered_pr_proxy": 0.2504
       },
       {
         "id": "realTweets/Twitter_volume_CVS.csv",
         "points": 15853,
         "windows": 3,
         "hits": 3,
-        "false_alert_starts": 129,
-        "ap": 0.17530351073996878,
-        "local_buffered_pr_proxy": 0.1975
+        "false_alert_starts": 119,
+        "ap": 0.17380986358295109,
+        "local_buffered_pr_proxy": 0.1948
       },
       {
         "id": "realTweets/Twitter_volume_FB.csv",
         "points": 15833,
         "windows": 2,
         "hits": 2,
-        "false_alert_starts": 292,
-        "ap": 0.11822043096204256,
-        "local_buffered_pr_proxy": 0.1366
+        "false_alert_starts": 295,
+        "ap": 0.11857624029119973,
+        "local_buffered_pr_proxy": 0.1162
       },
       {
         "id": "realTweets/Twitter_volume_GOOG.csv",
         "points": 15842,
         "windows": 3,
         "hits": 3,
-        "false_alert_starts": 259,
-        "ap": 0.13916308361344412,
-        "local_buffered_pr_proxy": 0.1583
+        "false_alert_starts": 235,
+        "ap": 0.1319366382645926,
+        "local_buffered_pr_proxy": 0.1247
       },
       {
         "id": "realTweets/Twitter_volume_IBM.csv",
         "points": 15893,
         "windows": 2,
         "hits": 2,
-        "false_alert_starts": 305,
-        "ap": 0.14154126527271477,
-        "local_buffered_pr_proxy": 0.1302
+        "false_alert_starts": 276,
+        "ap": 0.1376423721733785,
+        "local_buffered_pr_proxy": 0.1282
       },
       {
         "id": "realTweets/Twitter_volume_KO.csv",
         "points": 15851,
         "windows": 3,
         "hits": 3,
-        "false_alert_starts": 361,
-        "ap": 0.1152246335813947,
-        "local_buffered_pr_proxy": 0.1295
+        "false_alert_starts": 345,
+        "ap": 0.11593896945376503,
+        "local_buffered_pr_proxy": 0.1291
       },
       {
         "id": "realTweets/Twitter_volume_PFE.csv",
         "points": 15858,
         "windows": 4,
         "hits": 4,
-        "false_alert_starts": 307,
-        "ap": 0.1572766843541617,
-        "local_buffered_pr_proxy": 0.1549
+        "false_alert_starts": 283,
+        "ap": 0.16107010484051285,
+        "local_buffered_pr_proxy": 0.1585
       },
       {
         "id": "realTweets/Twitter_volume_UPS.csv",
         "points": 15866,
         "windows": 5,
         "hits": 5,
-        "false_alert_starts": 318,
-        "ap": 0.19124479108774056,
-        "local_buffered_pr_proxy": 0.2169
+        "false_alert_starts": 297,
+        "ap": 0.1968035185128867,
+        "local_buffered_pr_proxy": 0.2133
       }
     ],
-    "mean_ap": 0.1917229507085214,
-    "mean_local_buffered_pr_proxy": 0.19650416666666667,
-    "pooled_ap": 0.14666828862994036,
+    "mean_ap": 0.1929609554640054,
+    "mean_local_buffered_pr_proxy": 0.1952125,
+    "pooled_ap": 0.1464194932383458,
     "event_windows": 66,
-    "event_windows_with_alert_start": 62,
-    "false_alert_starts": 3756,
+    "event_windows_with_alert_start": 63,
+    "false_alert_starts": 3459,
     "observed_asset_days": 1379.6597222222224,
-    "false_alert_starts_per_asset_day": 2.722410417222443,
-    "median_detection_latency_seconds": 22200.0
+    "false_alert_starts_per_asset_day": 2.5071399449340865,
+    "median_detection_latency_seconds": 23700.0
   },
   "model_family": "experimental; not serving default",
   "promotion_eligible": false,

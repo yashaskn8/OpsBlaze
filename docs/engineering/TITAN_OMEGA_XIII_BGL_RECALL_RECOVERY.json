@@ -101,5 +101,10 @@
   "original_research_targets_satisfied": "UNMEASURED on exact frozen cases",
   "unseen_generalization_measured": false,
   "promotion_eligible": false,
-  "command": "python scripts/run_omega_xiii_bgl.py <BGL_2k.log_structured.csv> --out <report>"
+  "command": "python scripts/run_omega_xiii_bgl.py <BGL_2k.log_structured.csv> --out <report>",
+  "related_replay_artifacts": [
+    "TITAN_OMEGA_XIII_BGL_FULL_ARCHIVE_PAIRED.json",
+    "TITAN_OMEGA_XIII_BGL_CONTEXT_GUARD.json",
+    "TITAN_OMEGA_XIII_BGL_FULL_ARCHIVE_LINEAGE.json"
+  ]
 }

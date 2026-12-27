@@ -1,0 +1,216 @@
+{
+  "source": "https://github.com/NetManAIOps/OmniAnomaly/tree/7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4/ServerMachineDataset",
+  "nab_revision": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
+  "selection": "First machine by numeric identifier from each of the three SMD groups. All 38 physical metrics, no chosen fault dimensions. Each machine scored from cold start on its supplied test segment. No SMD model fit, threshold search, interpretation-label read, warm-start, or exclusions.",
+  "bridge": "Fixed 7-of-38 simultaneous channels for incumbent and candidate separately on each output. The seventh-largest score is the continuous machine score. This is a new multivariate task, not a directly comparable NAB number; alternative bridges were not searched.",
+  "decision_hashes_before_smd_labels": {
+    "machine-1-1": "2b382a747b7c576a57317d8fc386492c16b9d21ccf4052dadbc3d2437c64ff3b",
+    "machine-2-1": "4e248fa366e56cd5aa44fc5380a52a6dafe6616b93cc099a78a94d2ccff72d0f",
+    "machine-3-1": "199e7aa099571e6895bc88f0e36a107c0b60a2ab4354a3bc418e77eeb8458fed"
+  },
+  "units": "One machine observation; time anonymized. No invented per-day or seconds. Alerts are starts in independently published machine-level contiguous positive runs. Cold-start points remain in all denominators.",
+  "population": "Newly evaluated public SMD subset, not known-private, production-blind or universal transfer. Previously published data and potential incidental pretraining exposure.",
+  "machines": {
+    "machine-1-1": {
+      "n": 28479,
+      "incumbent": {
+        "point": {
+          "tp": 15,
+          "fp": 12,
+          "tn": 25773,
+          "fn": 2679,
+          "p": 0.5555555555555556,
+          "r": 0.005567928730512249,
+          "f1": 0.011025358324145534,
+          "fpr": 0.0004653868528214078
+        },
+        "point_ap": 0.1217846244721175,
+        "ranges": 8,
+        "ranges_with_new_page": 3,
+        "false_pages": 11,
+        "false_pages_per_10000_observations": 3.862495171881035,
+        "detected_latency_samples": [
+          458,
+          402,
+          1
+        ]
+      },
+      "candidate": {
+        "point": {
+          "tp": 779,
+          "fp": 3293,
+          "tn": 22492,
+          "fn": 1915,
+          "p": 0.19130648330058939,
+          "r": 0.28916109873793616,
+          "f1": 0.23026899201891812,
+          "fpr": 0.12770990886174133
+        },
+        "point_ap": 0.17065083594501174,
+        "ranges": 8,
+        "ranges_with_new_page": 5,
+        "false_pages": 240,
+        "false_pages_per_10000_observations": 84.27262193194986,
+        "detected_latency_samples": [
+          126,
+          187,
+          0,
+          264,
+          55
+        ]
+      }
+    },
+    "machine-2-1": {
+      "n": 23694,
+      "incumbent": {
+        "point": {
+          "tp": 8,
+          "fp": 7,
+          "tn": 22517,
+          "fn": 1162,
+          "p": 0.5333333333333333,
+          "r": 0.006837606837606838,
+          "f1": 0.01350210970464135,
+          "fpr": 0.00031077961285739657
+        },
+        "point_ap": 0.06999458295497223,
+        "ranges": 13,
+        "ranges_with_new_page": 5,
+        "false_pages": 5,
+        "false_pages_per_10000_observations": 2.1102388790411073,
+        "detected_latency_samples": [
+          45,
+          3,
+          5,
+          6,
+          8
+        ]
+      },
+      "candidate": {
+        "point": {
+          "tp": 89,
+          "fp": 1906,
+          "tn": 20618,
+          "fn": 1081,
+          "p": 0.04461152882205514,
+          "r": 0.07606837606837606,
+          "f1": 0.05624012638230648,
+          "fpr": 0.08462084887231397
+        },
+        "point_ap": 0.055636876138420596,
+        "ranges": 13,
+        "ranges_with_new_page": 8,
+        "false_pages": 206,
+        "false_pages_per_10000_observations": 86.94184181649362,
+        "detected_latency_samples": [
+          16,
+          50,
+          158,
+          2,
+          9,
+          7,
+          9,
+          194
+        ]
+      }
+    },
+    "machine-3-1": {
+      "n": 28700,
+      "incumbent": {
+        "point": {
+          "tp": 20,
+          "fp": 90,
+          "tn": 28302,
+          "fn": 288,
+          "p": 0.18181818181818182,
+          "r": 0.06493506493506493,
+          "f1": 0.09569377990430622,
+          "fpr": 0.0031699070160608623
+        },
+        "point_ap": 0.04624518687160877,
+        "ranges": 4,
+        "ranges_with_new_page": 3,
+        "false_pages": 90,
+        "false_pages_per_10000_observations": 31.358885017421603,
+        "detected_latency_samples": [
+          3,
+          3,
+          1
+        ]
+      },
+      "candidate": {
+        "point": {
+          "tp": 88,
+          "fp": 3654,
+          "tn": 24738,
+          "fn": 220,
+          "p": 0.02351683591662213,
+          "r": 0.2857142857142857,
+          "f1": 0.04345679012345679,
+          "fpr": 0.128698224852071
+        },
+        "point_ap": 0.020153835224225734,
+        "ranges": 4,
+        "ranges_with_new_page": 2,
+        "false_pages": 299,
+        "false_pages_per_10000_observations": 104.18118466898954,
+        "detected_latency_samples": [
+          0,
+          14
+        ]
+      }
+    }
+  },
+  "promotion_eligible": false,
+  "sha256": {
+    "test/machine-1-1": "bdb801d8d52ce6b0c4a20c310edf31b5cee9bc82eb84fb38e7d4a19309b16ddb",
+    "test/machine-2-1": "2d103661799271be958227907950a1c76803356442d60a4070671cc0abbefb20",
+    "test/machine-3-1": "b110b204ba4919250351eba7aa253d73ab54af0cf18e272b9b284de5fa7df88d",
+    "test_label/machine-1-1": "cddf33441ae480c6074e173c897d4715eb893f24a7078d3d3e1b79b200c7cd19",
+    "test_label/machine-2-1": "416dd20a447f38b8d9394382293ed44f509c1c3f99c4aa2fbff179498626dbdc",
+    "test_label/machine-3-1": "549348a9c63ed922e85157885bcb21289a8c9f5af94b50147a21cb7b928220ec"
+  },
+  "pooled": {
+    "incumbent": {
+      "point": {
+        "tp": 43,
+        "fp": 109,
+        "tn": 76592,
+        "fn": 4129,
+        "p": 0.28289473684210525,
+        "r": 0.010306807286673058,
+        "f1": 0.019888991674375578,
+        "fpr": 0.0014211027235629262
+      },
+      "pooled_ap": 0.06799305567478954,
+      "ranges": 25,
+      "ranges_with_new_page": 11,
+      "false_pages": 106
+    },
+    "candidate": {
+      "point": {
+        "tp": 956,
+        "fp": 8853,
+        "tn": 67848,
+        "fn": 3216,
+        "p": 0.09746151493526353,
+        "r": 0.22914669223394055,
+        "f1": 0.13675702739432086,
+        "fpr": 0.11542222396057418
+      },
+      "pooled_ap": 0.0841743117882165,
+      "ranges": 25,
+      "ranges_with_new_page": 15,
+      "false_pages": 745
+    }
+  },
+  "measured_resources": {
+    "elapsed_wall_seconds": 253.431,
+    "process_cpu_seconds": 183.968,
+    "peak_rss_kib": 260364,
+    "affinity_logical_cpu": [
+      0
+    ]
+  },
+  "interpretation": "Reject as an operational machine alert policy: sensitivity and point F1 improve, but precision and false page burden regress substantially. Do not retune on these 3 exposed machines."
+}

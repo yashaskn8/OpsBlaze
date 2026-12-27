@@ -4,6 +4,7 @@ import pytest
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.sdk.trace.sampling import ALWAYS_ON
 
 from backend.evaluation.shadow_coverage import coverage, main
 from backend.evaluation.shadow_route_audit import trace_audit
@@ -64,7 +65,7 @@ def test_coverage_cli(tmp_path, monkeypatch, capsys, records, expected):
 
 @pytest.fixture
 def tracer_exporter():
-    provider = TracerProvider()
+    provider = TracerProvider(sampler=ALWAYS_ON)
     exporter = InMemorySpanExporter()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     try:

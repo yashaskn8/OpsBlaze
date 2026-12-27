@@ -370,32 +370,21 @@ def select_threshold_on_val(
         return 0.5
     y_arr = np.asarray(y_val, dtype=int)
     s_arr = np.asarray(scores_val, dtype=float)
-    n_neg = max(1, int(np.sum(y_arr == 0)))
-
-    best_th = float(ths[0])
-    best_obj = -1.0
-    # First pass: maximize F1 subject to recall >= min_recall and fpr <= max_fpr
-    for p, r, t in zip(prec[:-1], rec[:-1], ths):
-        fpr = float(np.sum((s_arr >= t) & (y_arr == 0))) / n_neg
-        if r >= min_recall and fpr <= max_fpr:
-            f1 = 2 * p * r / max(1e-9, p + r)
-            if f1 > best_obj:
-                best_obj = float(f1)
-                best_th = float(t)
-    if best_obj >= 0.0:
-        return best_th
-    # Fallback: maximize F1 subject to recall >= min_recall
-    for p, r, t in zip(prec[:-1], rec[:-1], ths):
-        if r >= min_recall:
-            f1 = 2 * p * r / max(1e-9, p + r)
-            if f1 > best_obj:
-                best_obj = float(f1)
-                best_th = float(t)
-    if best_obj >= 0.0:
-        return best_th
-    # Final fallback: overall best F1 on validation
-    f1s = [2 * p * r / max(1e-9, p + r) for p, r in zip(prec[:-1], rec[:-1])]
-    return float(ths[int(np.argmax(f1s))])
+    # For each ascending unique threshold, all negatives at or above it are
+    # false positives. Binary search preserves inclusive score ties without
+    # constructing one whole validation-sized mask per candidate threshold.
+    negatives = np.sort(s_arr[y_arr == 0])
+    false_positives = len(negatives) - np.searchsorted(negatives, ths, side="left")
+    fpr = false_positives / max(1, len(negatives))
+    precision, recall = prec[:-1], rec[:-1]
+    f1 = 2 * precision * recall / np.maximum(1e-9, precision + recall)
+    recall_ok = recall >= min_recall
+    # Preserve the historical fallbacks and first-in-ascending-order tie break.
+    for eligible in (recall_ok & (fpr <= max_fpr), recall_ok):
+        indexes = np.flatnonzero(eligible)
+        if indexes.size:
+            return float(ths[indexes[np.argmax(f1[indexes])]])
+    return float(ths[np.argmax(f1)])
 
 
 # ---------------------------------------------------------------------------
@@ -669,6 +658,36 @@ def _bounded_log_lines(path: Path) -> Iterator[str]:
             yield line.rstrip("\r\n")
 
 
+def _openstack_input_files(root: Path) -> tuple[Path, list[Path]]:
+    """Discover a bounded archival corpus without following nested links."""
+    if not root.is_dir() or root.is_symlink():
+        raise ValueError("expected a local archive directory")
+    labels: list[Path] = []
+    logs: list[Path] = []
+    todo = [root]
+    scanned = byte_count = 0
+    while todo:
+        for entry in todo.pop().iterdir():
+            scanned += 1
+            if scanned > 10000:
+                raise ValueError("archive directory exceeds the entry budget")
+            if entry.is_symlink():
+                raise ValueError("archive must not contain filesystem links")
+            if entry.is_dir():
+                todo.append(entry)
+            elif entry.name in ("anomaly_labels.txt", "abnormal_label.txt") and entry.is_file():
+                labels.append(entry)
+            elif entry.suffix == ".log" and entry.is_file():
+                size = entry.stat().st_size
+                byte_count += size
+                if size > 256 * 1024**2 or byte_count > 512 * 1024**2 or len(logs) >= 64:
+                    raise ValueError("archival log collection exceeds the input budget")
+                logs.append(entry)
+    if len(labels) != 1 or labels[0].stat().st_size > 1_000_000:
+        raise ValueError("one explicit bounded VM-label manifest is required")
+    return labels[0], sorted(logs)
+
+
 def parse_raw_openstack_sessions(openstack_dir: str | Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """Parse archival logs into VM sessions in their stable input-file observation order.
 
@@ -676,13 +695,11 @@ def parse_raw_openstack_sessions(openstack_dir: str | Path) -> tuple[list[dict[s
     event transitions, and timing durations (fixing the 150-char truncation & UUID leakage bug).
     """
     root = Path(openstack_dir)
-    manifests = [file for name in ("anomaly_labels.txt", "abnormal_label.txt") for file in root.rglob(name)]
-    if len(manifests) != 1 or not manifests[0].is_file() or manifests[0].stat().st_size > 1_000_000:
-        raise ValueError("one explicit bounded VM-label manifest is required")
+    manifest, log_files = _openstack_input_files(root)
     header = "The following VM instances have injected anomalies as observed in openstack_abnormal.log."
     uuid = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
     abn_ids: set[str] = set()
-    for index, raw in enumerate(_bounded_log_lines(manifests[0])):
+    for index, raw in enumerate(_bounded_log_lines(manifest)):
         line = raw.strip()
         if not line or (index == 0 and line == header):
             continue
@@ -696,15 +713,19 @@ def parse_raw_openstack_sessions(openstack_dir: str | Path) -> tuple[list[dict[s
     drain = DrainStyleParser(depth=4, sim_th=0.6)
     sessions: dict[str, dict[str, Any]] = {}
 
-    log_files = sorted(p for p in root.rglob("*.log") if p.is_file())
+    total_events = total_lines = 0
     for lf in log_files:
         is_abn_file = "abnormal" in lf.name.lower()
-        if lf.stat().st_size > 256 * 1024 * 1024:
-            raise ValueError("archival log exceeds the per-file budget")
         for line_no, raw in enumerate(_bounded_log_lines(lf)):
+            total_lines += 1
+            if total_lines > 4_000_000:
+                raise ValueError("archival log exceeds line budget")
             m = _OS_INST_RE.search(raw)
             if not m:
                 continue
+            total_events += 1
+            if total_events > 2_000_000:
+                raise ValueError("archival log exceeds event budget")
             inst_id = m.group(1).lower()
             # Extract clean semantic payload after `]` so UUID/timestamp prefixes never corrupt templates
             idx_inst = raw.find(m.group(0))
@@ -712,9 +733,13 @@ def parse_raw_openstack_sessions(openstack_dir: str | Path) -> tuple[list[dict[s
             tmpl = drain.parse(payload)
             dur_m = _OS_DUR_RE.search(raw)
             dur_val = float(dur_m.group(1)) if dur_m else None
+            if dur_val is not None and (not math.isfinite(dur_val) or dur_val > 1e12):
+                raise ValueError("archival elapsed measurement exceeds numeric budget")
 
             sess = sessions.get(inst_id)
             if sess is None:
+                if len(sessions) >= 50000:
+                    raise ValueError("archival session count exceeds budget")
                 sess = {
                     "instance_id": inst_id,
                     "source_file": lf.name,
@@ -727,6 +752,8 @@ def parse_raw_openstack_sessions(openstack_dir: str | Path) -> tuple[list[dict[s
                 sessions[inst_id] = sess
             if inst_id in abn_ids:
                 sess["label_is_anomaly"] = True
+            if len(sess["templates"]) >= 16384:
+                raise ValueError("archival session exceeds per-instance event budget")
             sess["templates"].append(tmpl)
             if dur_val is not None:
                 sess["durations"].append(dur_val)

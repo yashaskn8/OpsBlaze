@@ -946,5 +946,13 @@
   "frontier_sha256": "b73b18c47e61b19383ad1fa3265c844d14bb818fc7bf9616258f6875be7264fc",
   "data_revision": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
   "command": "python scripts/run_omega_xiii_nab.py <NAB-data-checkout> --out <report> --frontier <frontier.csv.gz>",
-  "published_at_utc": "2026-12-27T07:15:41.335396+00:00"
+  "published_at_utc": "2026-12-27T07:15:41.335396+00:00",
+  "related_replay_artifacts": [
+    "TITAN_OMEGA_XIII_NAB_TRANSFER.json",
+    "TITAN_OMEGA_XIII_NAB_RANK_TRANSFER.json",
+    "TITAN_OMEGA_XIII_NAB_REGIME_REPLAY.json",
+    "TITAN_OMEGA_XIII_NAB_INCIDENT_POLICY.json",
+    "TITAN_OMEGA_XIII_NAB_SEPARATE_HEADS.json",
+    "TITAN_OMEGA_XIII_NAB_PAIRED_UNCERTAINTY.json"
+  ]
 }

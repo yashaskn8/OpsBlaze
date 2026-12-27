@@ -1,0 +1,548 @@
+{
+  "source_revision": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
+  "population": "ONLY the original 23 DEV assets (all previously used to fit various methods). Fourfold grouped leave-one-domain-out cross-validation; each assessment domain is absent from that fold's fit AND calibration. Not a fresh or blind evaluation.",
+  "original_validation_assets_used": 0,
+  "original_evaluation_assets_used": 0,
+  "fit_policy": "Exact same shared HGB occupancy fitting routine per fold for both arms; 0.25 causal EWMA; exact attainable calibration point F1 maximum at <=3.5% point FPR. No model-family or parameter search. Assessment disclosed once.",
+  "prespecified_gate": "Require strictly higher aggregate point F1, strictly fewer normal FP, no TP loss, no event-hit loss, and no increase in false starts before proposing any further external evaluation.",
+  "representation": "19 previous features vs 19 plus 9 bounded historical-analog context and next-difference features. Analog chosen without seeing query's next value; no timestamps, asset IDs or domain IDs in classifier features.",
+  "folds": [
+    {
+      "split": {
+        "train": [
+          "realAWSCloudwatch/ec2_disk_write_bytes_c0d644.csv",
+          "realAWSCloudwatch/ec2_disk_write_bytes_1ef3de.csv",
+          "realAWSCloudwatch/ec2_cpu_utilization_77c1ca.csv",
+          "realAWSCloudwatch/ec2_cpu_utilization_24ae8d.csv",
+          "realAdExchange/exchange-4_cpm_results.csv",
+          "realAdExchange/exchange-3_cpc_results.csv",
+          "realAdExchange/exchange-2_cpc_results.csv",
+          "realTraffic/occupancy_6005.csv",
+          "realTraffic/TravelTime_387.csv",
+          "realTraffic/speed_6005.csv"
+        ],
+        "calibration": [
+          "realAWSCloudwatch/ec2_cpu_utilization_825cc2.csv",
+          "realAdExchange/exchange-2_cpm_results.csv",
+          "realTraffic/TravelTime_451.csv"
+        ],
+        "assessment": [
+          "artificialNoAnomaly/art_daily_small_noise.csv",
+          "artificialNoAnomaly/art_noisy.csv",
+          "artificialWithAnomaly/art_daily_nojump.csv",
+          "artificialWithAnomaly/art_daily_jumpsdown.csv",
+          "artificialNoAnomaly/art_flatline.csv",
+          "artificialWithAnomaly/art_daily_jumpsup.csv",
+          "artificialNoAnomaly/art_daily_perfect_square_wave.csv",
+          "artificialWithAnomaly/art_daily_flatmiddle.csv",
+          "artificialWithAnomaly/art_increase_spike_density.csv",
+          "artificialWithAnomaly/art_load_balancer_spikes.csv"
+        ]
+      },
+      "domain": "artificial",
+      "models": {
+        "incumbent_representation": {
+          "threshold": 0.7192007971541371,
+          "calibration": {
+            "tp": 191,
+            "fp": 39,
+            "tn": 7057,
+            "fn": 531,
+            "p": 0.8304347826086956,
+            "r": 0.26454293628808867,
+            "f1": 0.4012605042016807,
+            "fpr": 0.005496054114994363
+          },
+          "assessment": {
+            "tp": 182,
+            "fp": 1048,
+            "tn": 36854,
+            "fn": 2236,
+            "p": 0.14796747967479676,
+            "r": 0.07526881720430108,
+            "f1": 0.09978070175438597,
+            "fpr": 0.027650255923170282,
+            "average_precision": 0.10170461862905521,
+            "event_hits": 4,
+            "event_windows": 6,
+            "false_alert_starts": 97,
+            "asset_days": 139.96527777777774,
+            "recurrence_diagnostic": {
+              "well_supported_recurrence": {
+                "normal_fp": 783,
+                "positive_fn": 1989,
+                "normal": 33033,
+                "positive": 2101
+              },
+              "other": {
+                "normal_fp": 265,
+                "positive_fn": 247,
+                "normal": 4869,
+                "positive": 317
+              }
+            }
+          }
+        },
+        "augmented_recurrence": {
+          "threshold": 0.6555235611751927,
+          "calibration": {
+            "tp": 188,
+            "fp": 220,
+            "tn": 6876,
+            "fn": 534,
+            "p": 0.46078431372549017,
+            "r": 0.26038781163434904,
+            "f1": 0.3327433628318584,
+            "fpr": 0.03100338218714769
+          },
+          "assessment": {
+            "tp": 564,
+            "fp": 5161,
+            "tn": 32741,
+            "fn": 1854,
+            "p": 0.09851528384279476,
+            "r": 0.23325062034739455,
+            "f1": 0.13852388554586761,
+            "fpr": 0.13616695688881852,
+            "average_precision": 0.11497430571647832,
+            "event_hits": 6,
+            "event_windows": 6,
+            "false_alert_starts": 220,
+            "asset_days": 139.96527777777774,
+            "recurrence_diagnostic": {
+              "well_supported_recurrence": {
+                "normal_fp": 3535,
+                "positive_fn": 1752,
+                "normal": 33033,
+                "positive": 2101
+              },
+              "other": {
+                "normal_fp": 1626,
+                "positive_fn": 102,
+                "normal": 4869,
+                "positive": 317
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "split": {
+        "train": [
+          "artificialWithAnomaly/art_daily_jumpsdown.csv",
+          "artificialNoAnomaly/art_flatline.csv",
+          "artificialWithAnomaly/art_daily_jumpsup.csv",
+          "artificialNoAnomaly/art_daily_perfect_square_wave.csv",
+          "artificialWithAnomaly/art_daily_flatmiddle.csv",
+          "artificialWithAnomaly/art_increase_spike_density.csv",
+          "artificialWithAnomaly/art_load_balancer_spikes.csv",
+          "realAdExchange/exchange-4_cpm_results.csv",
+          "realAdExchange/exchange-3_cpc_results.csv",
+          "realAdExchange/exchange-2_cpc_results.csv",
+          "realTraffic/occupancy_6005.csv",
+          "realTraffic/TravelTime_387.csv",
+          "realTraffic/speed_6005.csv"
+        ],
+        "calibration": [
+          "artificialNoAnomaly/art_daily_small_noise.csv",
+          "artificialNoAnomaly/art_noisy.csv",
+          "artificialWithAnomaly/art_daily_nojump.csv",
+          "realAdExchange/exchange-2_cpm_results.csv",
+          "realTraffic/TravelTime_451.csv"
+        ],
+        "assessment": [
+          "realAWSCloudwatch/ec2_cpu_utilization_825cc2.csv",
+          "realAWSCloudwatch/ec2_disk_write_bytes_c0d644.csv",
+          "realAWSCloudwatch/ec2_disk_write_bytes_1ef3de.csv",
+          "realAWSCloudwatch/ec2_cpu_utilization_77c1ca.csv",
+          "realAWSCloudwatch/ec2_cpu_utilization_24ae8d.csv"
+        ]
+      },
+      "domain": "realAWSCloudwatch",
+      "models": {
+        "incumbent_representation": {
+          "threshold": 0.6347144319025656,
+          "calibration": {
+            "tp": 107,
+            "fp": 520,
+            "tn": 14580,
+            "fn": 675,
+            "p": 0.17065390749601275,
+            "r": 0.13682864450127877,
+            "f1": 0.15188076650106458,
+            "fpr": 0.03443708609271523
+          },
+          "assessment": {
+            "tp": 800,
+            "fp": 1748,
+            "tn": 17084,
+            "fn": 1226,
+            "p": 0.3139717425431711,
+            "r": 0.39486673247778875,
+            "f1": 0.34980323567993005,
+            "fpr": 0.09282073067119796,
+            "average_precision": 0.32525134274969925,
+            "event_hits": 8,
+            "event_windows": 8,
+            "false_alert_starts": 132,
+            "asset_days": 72.41319444444444,
+            "recurrence_diagnostic": {
+              "well_supported_recurrence": {
+                "normal_fp": 1401,
+                "positive_fn": 1100,
+                "normal": 16576,
+                "positive": 1659
+              },
+              "other": {
+                "normal_fp": 347,
+                "positive_fn": 126,
+                "normal": 2256,
+                "positive": 367
+              }
+            }
+          }
+        },
+        "augmented_recurrence": {
+          "threshold": 0.6386421211795716,
+          "calibration": {
+            "tp": 105,
+            "fp": 511,
+            "tn": 14589,
+            "fn": 677,
+            "p": 0.17045454545454544,
+            "r": 0.13427109974424553,
+            "f1": 0.15021459227467812,
+            "fpr": 0.03384105960264901
+          },
+          "assessment": {
+            "tp": 608,
+            "fp": 2312,
+            "tn": 16520,
+            "fn": 1418,
+            "p": 0.20821917808219179,
+            "r": 0.30009871668311944,
+            "f1": 0.24585523655479175,
+            "fpr": 0.12276975361087511,
+            "average_precision": 0.24758908222873627,
+            "event_hits": 7,
+            "event_windows": 8,
+            "false_alert_starts": 142,
+            "asset_days": 72.41319444444444,
+            "recurrence_diagnostic": {
+              "well_supported_recurrence": {
+                "normal_fp": 2037,
+                "positive_fn": 1249,
+                "normal": 16576,
+                "positive": 1659
+              },
+              "other": {
+                "normal_fp": 275,
+                "positive_fn": 169,
+                "normal": 2256,
+                "positive": 367
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "split": {
+        "train": [
+          "artificialWithAnomaly/art_daily_jumpsdown.csv",
+          "artificialNoAnomaly/art_flatline.csv",
+          "artificialWithAnomaly/art_daily_jumpsup.csv",
+          "artificialNoAnomaly/art_daily_perfect_square_wave.csv",
+          "artificialWithAnomaly/art_daily_flatmiddle.csv",
+          "artificialWithAnomaly/art_increase_spike_density.csv",
+          "artificialWithAnomaly/art_load_balancer_spikes.csv",
+          "realAWSCloudwatch/ec2_disk_write_bytes_c0d644.csv",
+          "realAWSCloudwatch/ec2_disk_write_bytes_1ef3de.csv",
+          "realAWSCloudwatch/ec2_cpu_utilization_77c1ca.csv",
+          "realAWSCloudwatch/ec2_cpu_utilization_24ae8d.csv",
+          "realTraffic/occupancy_6005.csv",
+          "realTraffic/TravelTime_387.csv",
+          "realTraffic/speed_6005.csv"
+        ],
+        "calibration": [
+          "artificialNoAnomaly/art_daily_small_noise.csv",
+          "artificialNoAnomaly/art_noisy.csv",
+          "artificialWithAnomaly/art_daily_nojump.csv",
+          "realAWSCloudwatch/ec2_cpu_utilization_825cc2.csv",
+          "realTraffic/TravelTime_451.csv"
+        ],
+        "assessment": [
+          "realAdExchange/exchange-2_cpm_results.csv",
+          "realAdExchange/exchange-4_cpm_results.csv",
+          "realAdExchange/exchange-3_cpc_results.csv",
+          "realAdExchange/exchange-2_cpc_results.csv"
+        ]
+      },
+      "domain": "realAdExchange",
+      "models": {
+        "incumbent_representation": {
+          "threshold": 0.7076341918145278,
+          "calibration": {
+            "tp": 204,
+            "fp": 158,
+            "tn": 17169,
+            "fn": 759,
+            "p": 0.56353591160221,
+            "r": 0.2118380062305296,
+            "f1": 0.30792452830188677,
+            "fpr": 0.009118716454088995
+          },
+          "assessment": {
+            "tp": 37,
+            "fp": 10,
+            "tn": 5777,
+            "fn": 605,
+            "p": 0.7872340425531915,
+            "r": 0.05763239875389408,
+            "f1": 0.10740203193033382,
+            "fpr": 0.0017280110592707793,
+            "average_precision": 0.2120828061394845,
+            "event_hits": 3,
+            "event_windows": 10,
+            "false_alert_starts": 7,
+            "asset_days": 274.41666666666663,
+            "recurrence_diagnostic": {
+              "well_supported_recurrence": {
+                "normal_fp": 8,
+                "positive_fn": 473,
+                "normal": 4793,
+                "positive": 492
+              },
+              "other": {
+                "normal_fp": 2,
+                "positive_fn": 132,
+                "normal": 994,
+                "positive": 150
+              }
+            }
+          }
+        },
+        "augmented_recurrence": {
+          "threshold": 0.7030512301646035,
+          "calibration": {
+            "tp": 205,
+            "fp": 162,
+            "tn": 17165,
+            "fn": 758,
+            "p": 0.55858310626703,
+            "r": 0.21287642782969884,
+            "f1": 0.3082706766917293,
+            "fpr": 0.009349570035205172
+          },
+          "assessment": {
+            "tp": 39,
+            "fp": 71,
+            "tn": 5716,
+            "fn": 603,
+            "p": 0.35454545454545455,
+            "r": 0.06074766355140187,
+            "f1": 0.10372340425531915,
+            "fpr": 0.012268878520822533,
+            "average_precision": 0.2039053124181846,
+            "event_hits": 3,
+            "event_windows": 10,
+            "false_alert_starts": 13,
+            "asset_days": 274.41666666666663,
+            "recurrence_diagnostic": {
+              "well_supported_recurrence": {
+                "normal_fp": 56,
+                "positive_fn": 472,
+                "normal": 4793,
+                "positive": 492
+              },
+              "other": {
+                "normal_fp": 15,
+                "positive_fn": 131,
+                "normal": 994,
+                "positive": 150
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "split": {
+        "train": [
+          "artificialWithAnomaly/art_daily_jumpsdown.csv",
+          "artificialNoAnomaly/art_flatline.csv",
+          "artificialWithAnomaly/art_daily_jumpsup.csv",
+          "artificialNoAnomaly/art_daily_perfect_square_wave.csv",
+          "artificialWithAnomaly/art_daily_flatmiddle.csv",
+          "artificialWithAnomaly/art_increase_spike_density.csv",
+          "artificialWithAnomaly/art_load_balancer_spikes.csv",
+          "realAWSCloudwatch/ec2_disk_write_bytes_c0d644.csv",
+          "realAWSCloudwatch/ec2_disk_write_bytes_1ef3de.csv",
+          "realAWSCloudwatch/ec2_cpu_utilization_77c1ca.csv",
+          "realAWSCloudwatch/ec2_cpu_utilization_24ae8d.csv",
+          "realAdExchange/exchange-4_cpm_results.csv",
+          "realAdExchange/exchange-3_cpc_results.csv",
+          "realAdExchange/exchange-2_cpc_results.csv"
+        ],
+        "calibration": [
+          "artificialNoAnomaly/art_daily_small_noise.csv",
+          "artificialNoAnomaly/art_noisy.csv",
+          "artificialWithAnomaly/art_daily_nojump.csv",
+          "realAWSCloudwatch/ec2_cpu_utilization_825cc2.csv",
+          "realAdExchange/exchange-2_cpm_results.csv"
+        ],
+        "assessment": [
+          "realTraffic/TravelTime_451.csv",
+          "realTraffic/occupancy_6005.csv",
+          "realTraffic/TravelTime_387.csv",
+          "realTraffic/speed_6005.csv"
+        ]
+      },
+      "domain": "realTraffic",
+      "models": {
+        "incumbent_representation": {
+          "threshold": 0.7709725594696568,
+          "calibration": {
+            "tp": 152,
+            "fp": 104,
+            "tn": 16740,
+            "fn": 756,
+            "p": 0.59375,
+            "r": 0.16740088105726872,
+            "f1": 0.2611683848797251,
+            "fpr": 0.006174305390643553
+          },
+          "assessment": {
+            "tp": 65,
+            "fp": 56,
+            "tn": 8542,
+            "fn": 879,
+            "p": 0.5371900826446281,
+            "r": 0.06885593220338983,
+            "f1": 0.12206572769953052,
+            "fpr": 0.0065131425913003025,
+            "average_precision": 0.22647896511389715,
+            "event_hits": 3,
+            "event_windows": 6,
+            "false_alert_starts": 7,
+            "asset_days": 153.36111111111111,
+            "recurrence_diagnostic": {
+              "well_supported_recurrence": {
+                "normal_fp": 28,
+                "positive_fn": 665,
+                "normal": 6912,
+                "positive": 675
+              },
+              "other": {
+                "normal_fp": 28,
+                "positive_fn": 214,
+                "normal": 1686,
+                "positive": 269
+              }
+            }
+          }
+        },
+        "augmented_recurrence": {
+          "threshold": 0.6597127390530133,
+          "calibration": {
+            "tp": 172,
+            "fp": 293,
+            "tn": 16551,
+            "fn": 736,
+            "p": 0.36989247311827955,
+            "r": 0.1894273127753304,
+            "f1": 0.25054624908958484,
+            "fpr": 0.017394918071716933
+          },
+          "assessment": {
+            "tp": 155,
+            "fp": 240,
+            "tn": 8358,
+            "fn": 789,
+            "p": 0.3924050632911392,
+            "r": 0.1641949152542373,
+            "f1": 0.2315160567587752,
+            "fpr": 0.027913468248429867,
+            "average_precision": 0.24948921677283822,
+            "event_hits": 6,
+            "event_windows": 6,
+            "false_alert_starts": 49,
+            "asset_days": 153.36111111111111,
+            "recurrence_diagnostic": {
+              "well_supported_recurrence": {
+                "normal_fp": 191,
+                "positive_fn": 616,
+                "normal": 6912,
+                "positive": 675
+              },
+              "other": {
+                "normal_fp": 49,
+                "positive_fn": 173,
+                "normal": 1686,
+                "positive": 269
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "aggregate": {
+    "incumbent_representation": {
+      "tp": 1084,
+      "fp": 2862,
+      "tn": 68257,
+      "fn": 4946,
+      "p": 0.2747085656360872,
+      "r": 0.17976782752902157,
+      "f1": 0.21732157177225342,
+      "fpr": 0.04024241060757322,
+      "event_hits": 18,
+      "event_windows": 30,
+      "false_alert_starts": 243,
+      "mean_domain_average_precision": 0.21637943315803404
+    },
+    "augmented_recurrence": {
+      "tp": 1366,
+      "fp": 7784,
+      "tn": 63335,
+      "fn": 4664,
+      "p": 0.1492896174863388,
+      "r": 0.22653399668325042,
+      "f1": 0.17997364953886694,
+      "fpr": 0.10945035785092591,
+      "event_hits": 22,
+      "event_windows": 30,
+      "false_alert_starts": 424,
+      "mean_domain_average_precision": 0.20398947928405936
+    }
+  },
+  "dev_gate_pass": false,
+  "production_promotion": false,
+  "limitations": [
+    "Prior development data is already exposed. Leave-domain-out grouping tests only within these four DEV domains.",
+    "Per-fold assessment thresholds differ; aggregate counts sum disjoint complete assets. Mean AP is macro by domain.",
+    "No retuning on assessment outcomes, no claim of repairing the separate historical or external cohorts."
+  ],
+  "frozen_code_commit": "0ff3f6d71dd808a27ca717b30d7085e36cd00199",
+  "raw_output_sha256": "fd20af05a034deabec6e48e5e176551ff5515d9755d3a38754954743cd683ab7",
+  "runtime": {
+    "wall_seconds": 154.634,
+    "user_seconds": 92.135,
+    "system_seconds": 14.575,
+    "affinity": [
+      0
+    ],
+    "thread_limits": 1,
+    "focused_tests_passed": 11,
+    "strict_ruff": "PASS"
+  },
+  "observed_diagnostics": {
+    "development_rows": 77149,
+    "development_positive_window_points": 6030,
+    "development_normal_points": 71119,
+    "precise_finding": "FP increased in every withheld domain despite calibration FPR within 3.5%. In the prespecified well-supported recurrence partition, 2220 to 5819 normal FP on 61314 normals; other partition 642 to 1965 FP on 9805 normals. Context familiarity alone is not reliably normality; adding it to a supervised tree did not transport the calibration.",
+    "decision": "REJECT candidate. Preserve the independently tested bounded feature primitive as research code only; no serving default, threshold retune, external transfer rerun, or positive accuracy claim."
+  }
+}

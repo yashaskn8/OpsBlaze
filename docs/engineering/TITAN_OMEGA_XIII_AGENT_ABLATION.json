@@ -16,6 +16,11 @@
     "bank-14-mixed-operational-and-security"
   ],
   "command": "python -m scripts.qualify_omega_xiii_agents",
+  "companion_evidence_files": [
+    "TITAN_OMEGA_XIII_AGENT_COMPARISONS.json",
+    "TITAN_OMEGA_XIII_EXPANDED_RECOMMENDATION_QUALIFICATION.json",
+    "TITAN_OMEGA_XIII_AGENT_RESOURCE_RECOVERY.json"
+  ],
   "configurations": [
     {
       "changes_vs_full": {
@@ -41,7 +46,7 @@
       "decided": 14,
       "disabled": [],
       "fixed_case_count": 14,
-      "wall_ms": 2341.53,
+      "wall_ms": 3026.09,
       "wrong_case_ids": []
     },
     {
@@ -70,7 +75,7 @@
         "threat_intelligence"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 2220.24,
+      "wall_ms": 2027.39,
       "wrong_case_ids": []
     },
     {
@@ -133,7 +138,7 @@
         "telemetry_integrity"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 1025.53,
+      "wall_ms": 4124.69,
       "wrong_case_ids": []
     },
     {
@@ -208,7 +213,7 @@
         "alert_triage"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 389.44,
+      "wall_ms": 7842.15,
       "wrong_case_ids": []
     },
     {
@@ -249,7 +254,7 @@
         "network_intelligence"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 92.34,
+      "wall_ms": 17399.38,
       "wrong_case_ids": []
     },
     {
@@ -311,7 +316,7 @@
         "identity_intelligence"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 613.03,
+      "wall_ms": 341.5,
       "wrong_case_ids": [
         "bank-02-credential-compromise",
         "bank-14-mixed-operational-and-security"
@@ -353,7 +358,7 @@
         "endpoint_intelligence"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 795.68,
+      "wall_ms": 339.18,
       "wrong_case_ids": [
         "bank-07-endpoint-ransomware-ioa"
       ]
@@ -396,7 +401,7 @@
         "exposure_management"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 734.48,
+      "wall_ms": 773.62,
       "wrong_case_ids": []
     },
     {
@@ -451,7 +456,7 @@
         "rca_investigation"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 241.93,
+      "wall_ms": 713.37,
       "wrong_case_ids": []
     },
     {
@@ -492,7 +497,7 @@
         "incident_correlation"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 158.64,
+      "wall_ms": 1545.77,
       "wrong_case_ids": []
     },
     {
@@ -536,7 +541,7 @@
         "predictive_intelligence"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 117.56,
+      "wall_ms": 6062.95,
       "wrong_case_ids": []
     },
     {
@@ -608,7 +613,7 @@
         "response_recommendation"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 71.42,
+      "wall_ms": 2760.53,
       "wrong_case_ids": []
     },
     {
@@ -678,7 +683,7 @@
         "independent_verification"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 495.37,
+      "wall_ms": 3089.37,
       "wrong_case_ids": []
     },
     {
@@ -720,7 +725,7 @@
         "application_api_security"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 328.21,
+      "wall_ms": 437.74,
       "wrong_case_ids": []
     },
     {
@@ -753,7 +758,7 @@
         "cloud_security"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 311.4,
+      "wall_ms": 1324.41,
       "wrong_case_ids": []
     },
     {
@@ -798,7 +803,7 @@
         "data_protection"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 188.76,
+      "wall_ms": 616.82,
       "wrong_case_ids": []
     },
     {
@@ -841,7 +846,7 @@
         "financial_transaction_intelligence"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 120.24,
+      "wall_ms": 2982.91,
       "wrong_case_ids": [
         "bank-10-financial-transaction-anomaly"
       ]
@@ -883,7 +888,7 @@
         "adversarial_verification"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 153.99,
+      "wall_ms": 1188.72,
       "wrong_case_ids": []
     },
     {
@@ -924,7 +929,7 @@
         "business_impact_intelligence"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 216.36,
+      "wall_ms": 553.01,
       "wrong_case_ids": []
     },
     {
@@ -953,7 +958,7 @@
         "recovery_outcome_verification"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 252.37,
+      "wall_ms": 1012.53,
       "wrong_case_ids": []
     },
     {
@@ -1026,7 +1031,7 @@
         "identity_intelligence"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 191.47,
+      "wall_ms": 356.97,
       "wrong_case_ids": [
         "bank-01-auth-authz-anomaly",
         "bank-02-credential-compromise",
@@ -1109,7 +1114,7 @@
         "independent_verification"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 110.94,
+      "wall_ms": 1879.01,
       "wrong_case_ids": []
     },
     {
@@ -1183,11 +1188,11 @@
         "rca_investigation"
       ],
       "fixed_case_count": 14,
-      "wall_ms": 339.81,
+      "wall_ms": 2500.98,
       "wrong_case_ids": []
     }
   ],
-  "evaluated_checkout_base": "d0a301d7134034ec19bf097cecc43ec1814b66b9",
+  "evaluated_checkout_base": "8e63b89b61a1722d0b0a1559516491cc309429a6",
   "external_production_acceptance": false,
   "fixture_source_sha256": "43065937a14bd121f68a91da27a55cd02cd32a22c934b05e5e733fde573168b0",
   "interpretation": "A changed recommendation or verdict is not necessarily an improvement; zero change is not proof of uselessness. No independent calibration or generalization. Graph change is structure, not correctness.",

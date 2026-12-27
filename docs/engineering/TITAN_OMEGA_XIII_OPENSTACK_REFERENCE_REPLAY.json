@@ -1,0 +1,105 @@
+{
+  "source_hashes": {
+    "openstack_normal2.log": "3c51741dcea1fb0731d1f86588b12587707e7abea01e725ee16c9441b8b68db7",
+    "openstack_normal1.log": "4e4d47347bdae198056bb3b0a8a755e1cb0100d6c6a30bbd4058684234769199",
+    "openstack_abnormal.log": "7ab718fbb2f2b804893955cecf37ad9533cfa0efaf5b03009474d5bb019b6af4",
+    "anomaly_labels.txt": "92610786e4458ac561c231e1e0df4d427525ae42fd92393ca22228d30fc95303"
+  },
+  "test_id_sha256": "c14f65aed5c69ea331c7808db799526615cc4495ea3322e97e46fb288d701141",
+  "method": "Exact normal development trajectory and transition-timing signature k-nearest references; no test labels used in fit/threshold/model selection.",
+  "selection": "Require zero validation FP, maximize validation F1, break ties with validation average precision. Only one positive for validation.",
+  "validation": [
+    {
+      "method": "nearest_normal",
+      "column": 0,
+      "threshold": 1.3087161770003517,
+      "validation": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 413,
+        "fn": 0,
+        "p": 1.0,
+        "r": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0
+      },
+      "ap": 1.0
+    },
+    {
+      "method": "median_5_normal",
+      "column": 1,
+      "threshold": 1.3286907906051222,
+      "validation": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 413,
+        "fn": 0,
+        "p": 1.0,
+        "r": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0
+      },
+      "ap": 1.0
+    },
+    {
+      "method": "unseen_and_timing",
+      "column": 2,
+      "threshold": 1.5181494800638116,
+      "validation": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 413,
+        "fn": 0,
+        "p": 1.0,
+        "r": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0
+      },
+      "ap": 1.0
+    }
+  ],
+  "chosen": "nearest_normal",
+  "candidate": {
+    "tp": 1,
+    "fp": 4,
+    "tn": 616,
+    "fn": 2,
+    "p": 0.2,
+    "r": 0.3333333333333333,
+    "f1": 0.25,
+    "fpr": 0.0064516129032258064
+  },
+  "candidate_ap": 0.30277777777777776,
+  "prior_incumbent": {
+    "n": 623,
+    "positives": 3,
+    "negatives": 620,
+    "tp": 1,
+    "fp": 2,
+    "tn": 618,
+    "fn": 2,
+    "precision": 0.3333,
+    "recall": 0.3333,
+    "f1": 0.3333,
+    "fpr": 0.0032,
+    "pr_auc": 0.3869
+  },
+  "prior_timing_candidate": {
+    "tp": 1,
+    "fp": 0,
+    "tn": 620,
+    "fn": 2,
+    "p": 1.0,
+    "r": 0.3333333333333333,
+    "f1": 0.5,
+    "fpr": 0.0
+  },
+  "temporal_audit": {
+    "validation_starts_before_latest_training_completion": 2,
+    "evaluation_starts_before_latest_validation_completion": 198,
+    "interpretation": "Not chronological qualification; historical file order retained solely to pair the original 623 cases."
+  },
+  "positive_before_training": 4,
+  "qualification": "Three exposed test positives; not a forward-time or adequately independently labeled population.",
+  "promotion_eligible": false
+}

@@ -17,7 +17,7 @@ from collections import defaultdict, deque
 from dataclasses import dataclass, replace
 from typing import Any
 
-from backend.evaluation.causal_evidence_contract import resolve_metric_entity, validate_metric_input, validate_modal_input
+from backend.evaluation.causal_evidence_contract import resolve_metric_entity, validate_decision_evidence, validate_metric_input, validate_modal_input
 from backend.evaluation.multimodal_rca import (
     _indicator_channel,
     _indicator_service,
@@ -790,6 +790,7 @@ def rank_causal_case(
         if not candidates:
             validate_metric_input(candidates, series_by_column)
         validate_modal_input(log_summary, trace_summary, log_v2, trace_v2)
+        validate_decision_evidence((log_summary, log_v2), (trace_summary, trace_v2), change_services, candidates)
     if not candidates:
         return {
             "ranking": [],

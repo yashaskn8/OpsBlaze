@@ -20,6 +20,7 @@ def _gaps(events: Sequence[Event]) -> list[tuple[tuple[str, str], float]]:
         if (
             not isinstance(template, str)
             or not 0 < len(template) <= 1024
+            or any(c in template for c in ("\0", "\n", "\r"))
             or not isinstance(time, Real)
             or isinstance(time, bool)
             or not math.isfinite(time)

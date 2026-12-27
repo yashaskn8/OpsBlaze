@@ -1,11 +1,14 @@
 {
   "base_main_sha": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
   "candidate_freeze": {
+    "guarded_shortlist": "237f364",
+    "later_public_date_preregistration": "0066bfa",
     "timeline": "v6 and v7 fixed before all-five-date validation. Unsupported-winner guard independently requested after a missing-telemetry counterexample, not to improve a leaderboard. v8 proposed from gauge-vs-counter and qualified-denominator analysis before inspecting its own results. Guarded shortlist proposed after seeing unconstrained metrics-only Top3 regression; no hidden-qualification claim.",
     "unsupported_winner_guard": "4309cb0",
     "v6_v7": "6ce9a57e0cc50db9f80fbe9c8652281512c2d97e",
     "v8_capacity": "fcccf3e"
   },
+  "code_provenance": "Initial raw development passes on a changing local checkout hashed source at exit, not launch. For attributable final metric verification rerun from a read-only git archive. Do not use early exit hashes to attest executing source; exact final replay receipts state provenance.",
   "commands": [
     "git ls-remote origin refs/heads/main",
     "python scripts/run_titan_omega_xii_openrca.py --no-write",
@@ -15,6 +18,16 @@
     "python scripts/report_omega_xiii_causal.py",
     "python -m pytest -q tests/test_omega_xiii_causal.py tests/test_omega_ix_causal_engine.py"
   ],
+  "frozen_source_file_sha256": {
+    "backend/evaluation/capacity_witness.py": "eab8242c66c175d3b4dc013d45d3fb761b9b57e0d8c1b0018a97b9f1d65c6257",
+    "backend/evaluation/causal_evidence_contract.py": "73edf344aee9f0d13caa3ad995ff5478044ecbc65bb60415ed3be745fc384dd9",
+    "backend/evaluation/causal_rca_engine.py": "3f17c035da8b99c53f0431b3d69ad46cb7c0966eeb279a34b15de2318e39db35",
+    "backend/evaluation/relative_causal_ranker.py": "3bca6c82ecee1bc05fa10e671fb696e353e4bae91a7280f4d5e7d1e6f6e9df29",
+    "backend/evaluation/shortlist_policy.py": "ae73c7c644c3d5888c2f1d72f021aa944a5a47b0df86e402d22c4ff78a33f770",
+    "scripts/forward_omega_xiii_causal.py": "7a5690e1c3fa302b48b775304b12c47aa7d7b12248cb437f6e0b2184abae3783",
+    "scripts/replay_omega_xiii_causal.py": "361d8d8699aa67e0cfc090cb58092afd02155f4a79b0b2b9ce793f614c21741e"
+  },
+  "frozen_source_git": "601ec9d57e9525d6be44d1a9fd547b0f0f6ed0a8",
   "investigation_started_utc": "2026-12-27T06:46:45Z",
   "method_ledger": {
     "baro": "Local BARO-inspired robust univariate comparator. Original BARO includes Bayesian online change detection; this comparison is not an official upstream execution.",
@@ -24,6 +37,16 @@
     "v7": "Fourteen bounded relative early/sustained/transient/boundary/rate/peer/corroboration/semantic/anchor signals; per-case pairwise contrasts and fixed regularization. Unobserved winners or winners with no positive observed signal return incumbent with abstention. Novelty: operational integration, not a new RankNet research result.",
     "v8": "Physical plausibility tie-break: typed fraction/percentage or exact co-owned, unit- and sensor-matched constant capacity denominator. Requires complete 15+10 window, stable prehistory, >=4/5 initial bins >=80%, median >=85% and >=25 point jump, unique supporting entity. Refuses chronic, untyped counters, disappearance, ambiguous joins and fleet-wide saturation. Preserves incumbent abstention; witness is temporal association, not proof."
   },
+  "observed_acquisition_defect": {
+    "affected": "legacy XI/XII consumer could accept an interrupted download even with incorrect expected SHA; frozen Telecom optional file catch allowed partial-input scoring.",
+    "expected_bytes": 84110809,
+    "expected_sha256": "02990d27fa4680e9116ff3086e180beff919254031b7214c6c37d965eba55e41",
+    "hardening": "Guaranteed length plus independently pinned SHA checks before commit, frozen record cache verification and fail-closed missing frozen Telecom sources. Rejected file excluded from every reported replay.",
+    "observed_short_bytes": 83029238,
+    "observed_short_sha256": "853efc9e209027e82007f20e0e8a374dfea014da296c27d32fc303408270ede5",
+    "sample_frozen_name": "Bank/telemetry/2021_03_06/metric/metric_container.csv"
+  },
+  "post_freeze_safety_changes": "Known field types at the opt-in multimodal boundary are validated before numeric conversion (e.g., strings cannot masquerade as flags/counts). This is an input admissibility hardening change; no weights or selection thresholds are tuned against the held cases.",
   "primary_research": [
     {
       "source": "https://github.com/microsoft/OpenRCA",
@@ -48,6 +71,7 @@
   ],
   "protocol": {
     "acceptance": "Do not replace production incumbent without meaningful non-regression on frozen full scope, preserved safety/coverage, held-out external confirmation and an authorized release decision.",
+    "historical_full_sources": "Bank container metrics/service logs/spans; Telecom container/middleware/node/service metrics and spans (no Telecom logs). Original per-case caps: 100000 pre and 100000 post spans, 75000 pre and 75000 post logs. Metric timelines can omit missing bins; early retained samples need not mean consecutive minutes.",
     "observation": "Known injection timestamp, 15 pre/10 post minutes, 60s metric bins. Native XI extraction for full raw replay. Metrics ablation counts only candidates actually observed in that modality; do not compare its scores with the full-population denominator as a cross-modality lift.",
     "separation": "Never infer an unseen result from a reused benchmark, even with disjoint training dates. Same systems, sensors and fault types can recur. No intervention causality established.",
     "shortlist": "Guarded challenger may move a supported suggestion within the existing displayed three only, conserving v4 Top3 and abstention coverage. Outside proposals or abstentions keep its prior order.",
@@ -64,13 +88,25 @@
   "remaining_risks": [
     "Few system/date blocks and strong within-enterprise correlation; case-wise uncertainty may overstate external precision.",
     "Non-unit-bearing, sparse or ambiguous sensors cannot substantiate saturation; cannot recover invisible machine-level root from a downstream symptom without topology and source coverage.",
-    "No score here establishes root cause under real interventions, live SRE safety, incident discovery, MTTR improvement or protected production accuracy."
+    "No score here establishes root cause under real interventions, live SRE safety, incident discovery, MTTR improvement or protected production accuracy.",
+    "Indirect service characteristics (sensor inventory/cardinality, the frozen incumbent tie-break and repeated deployments) can persist even without component identifiers as trained features."
   ],
   "rerun_notes": [
     "Commands document the reproduction interfaces; the fresh_raw_evaluations keys, rather than these command examples, identify which populations are actually complete in this report.",
     "Initial system Python lacked pytest; reran using the project's verified ML/dev virtual environment. Public archive download exceeded connector size; partial range responses rejected until complete SHA verification. Official Xet client needed optional SOCKS support before successful verified downloads. No token, vendor deployment or paid API needed.",
     "Public archive and frozen source digests authorize the input set; use separately obtained raw inputs. No label and no case identity reaches the inference algorithm."
   ],
+  "retrieval_interpretation": {
+    "development_only": "A correctly scored entity ranking is not a causal proof. A guard cannot retrieve components outside the incumbent top three. Report all rejected and new first choices, stratify held-out vs development, and preserve failed telecom examples. Do not select routes or category thresholds from these diagnostics.",
+    "partial_rosters": "Independent replay on Bank 2021-03-04: only 8/16 multimodal candidate fingerprints equaled the corresponding metric-only fingerprints. Never graft a metric-only rank or preserve candidate population by cardinality alone.",
+    "source_attribution": "Microsoft OpenRCA FAQ explicitly identifies parent/child span latency as a useful network-fault signal. Telecom supplies a fixed 61-entity workbook, but only 20 explicit host/workload mappings. Do not infer missing service/DB ownership. Bank has no vertical deployment metadata. Source: https://github.com/microsoft/OpenRCA#-faq"
+  },
+  "runtime_provenance": {
+    "capture_script_sha256": "361d8d8699aa67e0cfc090cb58092afd02155f4a79b0b2b9ce793f614c21741e",
+    "immutable_metrics_capture_git": "601ec9d57e9525d6be44d1a9fd547b0f0f6ed0a8",
+    "reliable_comparison": "Case-specific cohort fingerprints are checked when comparing the published-method adapter and the frozen incumbent.",
+    "validation": "Fresh rerun from immutable git archive matched every case, component rank, top predictions, abstention decision and reported confidence for six raw methods versus the provisional working-tree replay. Do not use its previously mutable exit-time script digest as proof."
+  },
   "task_configuration": {
     "host_logical_cores": 9,
     "host_ram_gib_approx": 9.7,

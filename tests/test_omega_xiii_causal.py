@@ -1,9 +1,10 @@
 """Causal scorer controls and independent benchmark accounting, without service identity priors."""
 
 import pytest
+
 from backend.evaluation.causal_rca_engine import (
-    _directional_peer_residual,
     CausalEngineConfig,
+    _directional_peer_residual,
     rank_causal_case,
 )
 from scripts.qualify_omega_xiii_causal import measure, paired
@@ -194,8 +195,8 @@ def test_date_crossfit_never_trains_on_target_date():
 
 def test_unsupported_winner_abstains_without_reordering_incumbent():
     from backend.evaluation.relative_causal_ranker import (
-        EvidenceRanker,
         N_FEATURES,
+        EvidenceRanker,
         candidate_features,
     )
 
@@ -312,6 +313,7 @@ def test_exact_roster_hash_mismatch_is_not_paired_despite_same_size():
 
 def test_proof_builder_rejects_missing_source_digest_or_date_leak():
     import copy
+
     from scripts.report_omega_xiii_causal import (
         PROOFS,
         read,
@@ -329,3 +331,296 @@ def test_proof_builder_rejects_missing_source_digest_or_date_leak():
     f["train_case_ids"].append(f["test_case_ids"][0])
     with pytest.raises(ValueError, match="leakage"):
         validate_source_population(changed)
+
+
+def test_local_leaf_errors_outrank_a_larger_remote_symptom_storm():
+    # Observational fixture; proves direction handling, not real causal identification.
+    c = ["caller", "store"]
+    root = {
+        "novel_err_idf_score": 12,
+        "novel_err_unique_count": 5,
+        "local_internal_err_delta": 24,
+    }
+    remote = {
+        "novel_err_idf_score": 18,
+        "novel_err_unique_count": 1,
+        "remote_client_err_delta": 100,
+        "local_internal_err_delta": 0,
+    }
+    base = {"pre_spans": 120, "post_spans": 110, "local_leaf_pre_errors": 0}
+    for names in (c, ["replacement_1", "replacement_2"]):
+        caller, store = names
+        out = rank_causal_case(
+            candidates=names,
+            series_by_column={},
+            log_v2={caller: remote, store: root},
+            trace_v2={
+                "service_stats": {
+                    store: {
+                        **base,
+                        "local_leaf_post_errors": 25,
+                        "propagated_post_errors": 0,
+                    },
+                    caller: {
+                        **base,
+                        "local_leaf_post_errors": 0,
+                        "propagated_post_errors": 25,
+                    },
+                }
+            },
+            config=CausalEngineConfig.omega_xiii_v6(),
+        )
+        assert out["ranking"] == [store, caller] and out["abstain"] is False
+
+
+def test_forward_holdout_checks_length_and_content_for_git_and_lfs(tmp_path):
+    import hashlib
+
+    from scripts.forward_omega_xiii_causal import verified_held_sha
+
+    file = tmp_path / "metric.csv"
+    data = b"ts,value\n0,1\n"
+    file.write_bytes(data)
+    size = len(data)
+    strong = hashlib.sha256(data).hexdigest()
+    git = hashlib.sha1(
+        b"blob " + str(size).encode() + b"\0" + data, usedforsecurity=False
+    ).hexdigest()
+    assert (
+        verified_held_sha(
+            file, {"bytes": size, "sha256": strong, "git_blob_oid": "pointer-not-raw"}
+        )
+        == strong
+    )
+    assert (
+        verified_held_sha(file, {"bytes": size, "sha256": None, "git_blob_oid": git})
+        == strong
+    )
+    for k, bad in (("bytes", size + 1), ("git_blob_oid", "other")):
+        receipt = {"bytes": size, "sha256": None, "git_blob_oid": git, k: bad}
+        with pytest.raises(ValueError):
+            verified_held_sha(file, receipt)
+
+
+def test_baseline_without_calibrator_does_not_get_a_zero_confidently_wrong_claim():
+    from scripts.qualify_omega_xiii_causal import measure
+    from scripts.report_omega_xiii_causal import PROOFS, compact, read
+
+    o = compact(read(PROOFS / "replay_metrics_all5.json"))
+    assert measure(o["per_case"]["baro_style"])["confidently_wrong_at_0_8"] is None
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        {"log_drop_ratio": "NaN"},
+        {"novel_err_unique_count": True},
+        {"anomalous_traffic_drop": "false"},
+        {"first_novel_err_onset_s": "Infinity"},
+    ],
+)
+def test_text_and_booleans_are_never_coerced_to_ranking_evidence(row):
+    with pytest.raises(ValueError, match="RCA evidence"):
+        rank_causal_case(
+            candidates=["a"],
+            series_by_column={},
+            log_v2={"a": row},
+            config=CausalEngineConfig.omega_xiii_v6(),
+        )
+
+
+def test_unbound_change_cannot_be_used_as_correlated_local_evidence():
+    with pytest.raises(ValueError, match="outside candidate"):
+        rank_causal_case(
+            candidates=["a"],
+            series_by_column={},
+            change_services={"absent"},
+            config=CausalEngineConfig.omega_xiii_v6(),
+        )
+
+
+def test_json_exponent_overflow_is_rejected_not_qualified(tmp_path):
+    from scripts.report_omega_xiii_causal import read
+
+    p = tmp_path / "bad.json"
+    p.write_text('{"weight":1e9999}')
+    with pytest.raises(ValueError, match="finite"):
+        read(p)
+
+
+def test_negative_span_count_is_not_evidence():
+    with pytest.raises(ValueError, match="evidence count"):
+        rank_causal_case(
+            candidates=["a"],
+            series_by_column={},
+            trace_v2={"service_stats": {"a": {"post_spans": -1}}},
+            config=CausalEngineConfig.omega_xiii_v6(),
+        )
+
+
+def test_frozen_download_rejects_truncation_and_misreported_digest_without_overwriting(
+    tmp_path, monkeypatch
+):
+    import hashlib
+
+    from scripts import openrca_input_integrity as io
+
+    expected = b"complete"
+    sha = hashlib.sha256(expected).hexdigest()
+    monkeypatch.setattr(
+        io, "_known", lambda: {"fixture": {"sha256": sha, "bytes": len(expected)}}
+    )
+    url = io.PREFIX + "fixture"
+    dest = tmp_path / "metric.csv"
+    dest.write_bytes(b"previous")
+    for body, reported in ((b"short", sha), (b"wrong!!!", sha), (expected, "wrong")):
+
+        def fetch(_url, path, content=body, claim=reported):
+            path.write_bytes(content)
+            return claim
+
+        with pytest.raises(io.OpenRCAInputError):
+            io.checked_fetch(fetch, url, dest)
+        assert dest.read_bytes() == b"previous" and list(tmp_path.iterdir()) == [dest]
+
+    def complete(_url, path):
+        path.write_bytes(expected)
+        return sha
+
+    assert (
+        io.checked_fetch(complete, url, dest) == sha and dest.read_bytes() == expected
+    )
+
+
+def test_frozen_telecom_day_never_swallows_missing_source_and_record_cache_is_checked(
+    tmp_path,
+):
+    from scripts.openrca_input_integrity import OpenRCAInputError
+    from scripts.run_titan_omega_xi_openrca import (
+        _extract_telecom_date_cases,
+        _load_records_for_date,
+    )
+
+    def unavailable(_url, _path):
+        raise OSError("temporarily missing")
+
+    with pytest.raises(OpenRCAInputError, match="unavailable"):
+        _extract_telecom_date_cases("2020_05_22", [], tmp_path, fetch=unavailable)
+    (tmp_path / "Telecom_record.csv").write_text("header,only\n")
+    with pytest.raises(OpenRCAInputError, match="length"):
+        _load_records_for_date("Telecom", "2020_05_22", tmp_path)
+
+
+@pytest.mark.parametrize(
+    "trace",
+    [
+        {"edges_v2": [True]},
+        {"edges_v2": {}},
+        {"edges": [("a",)]},
+        {"edges": [({}, "b")]},
+        {"edges_v2": [{"caller": "a", "callee": False}]},
+        {"edges_v2": [{"caller": "a", "callee": "b", "lat_ratio": "hot"}]},
+        {"edges_v2": [{"caller": "a", "callee": "b", "lat_ratio": -1}]},
+        {"edges_v2": [{"caller": "a", "callee": "b", "call_drop_ratio": 1.1}]},
+        {"edges_v2": [{"caller": "a", "callee": "b", "post_err_calls": True}]},
+        {
+            "edges_v2": [
+                {"caller": "a", "callee": "b", "post_err_calls": 2, "post_calls": 1}
+            ]
+        },
+        {
+            "edges_v2": [
+                {"caller": "a", "callee": "b", "post_calls": 1},
+                {"caller": "a", "callee": "b", "post_calls": 3},
+            ]
+        },
+        {"service_stats": {"a": {"pre_p90_us": "100"}}},
+        {"service_stats": {"a": {"post_p90_us": -1}}},
+    ],
+)
+def test_research_scorer_rejects_ambiguous_directed_telemetry(trace):
+    with pytest.raises(ValueError, match="RCA"):
+        rank_causal_case(
+            candidates=["a", "b"],
+            series_by_column={},
+            trace_summary=trace,
+            config=CausalEngineConfig.omega_xiii_v6(),
+        )
+
+
+def test_research_scorer_preserves_repeated_trace_and_real_postincident_growth():
+    import copy
+
+    edge = {
+        "caller": "a",
+        "callee": "external",
+        "post_calls": 9,
+        "pre_calls": 3,
+        "call_drop_ratio": -2,
+    }
+    trace = {
+        "service_stats": {"a": {"pre_p90_us": 0.0, "post_p90_us": 2}},
+        "edges": [["a", "external"]],
+        "edges_v2": [edge],
+    }
+
+    def rank(x):
+        return rank_causal_case(
+            candidates=["a"],
+            series_by_column={},
+            trace_v2=x,
+            config=CausalEngineConfig.omega_xiii_v6(),
+        )
+
+    twice = copy.deepcopy(trace)
+    twice["edges_v2"].append(dict(edge))
+    original = copy.deepcopy(twice)
+    assert rank(trace)["ranking"] == rank(twice)["ranking"]
+    assert twice == original
+    with pytest.raises(ValueError, match="count"):
+        rank_causal_case(
+            candidates=["a"],
+            series_by_column={},
+            log_summary={"a": {"novel_post_error_samples": "3"}},
+            config=CausalEngineConfig.omega_xiii_v6(),
+        )
+
+
+def test_deployment_witness_requires_independent_siblings_and_a_measured_source():
+    from backend.evaluation.deployment_witness import reorder
+
+    for host, one, two in (("host", "one", "two"), ("renamed_7", "x_0", "y_0")):
+        edges = [(host, one), (host, two)]
+        hot = ([10.0] * 8, [30.0] * 8)
+        quiet = ([10.0] * 8, [10.0] * 8)
+        three = [one, host, two]
+        x = {key + "_latency": hot for key in (host, one, two)}
+        assert reorder(three, x, edges)[0] == [host, one, two]
+        x.pop(host + "_latency")
+        assert reorder(three, x, edges) == (three, None)
+        x[host + "_latency"] = quiet
+        x[two + "_latency"] = quiet
+        assert reorder([host, one, two], x, edges)[0] == [one, host, two]
+        x.pop(two + "_latency")
+        assert reorder([host, one, two], x, edges) == ([host, one, two], None)
+        with pytest.raises(ValueError, match="ownership"):
+            reorder(three, x, [*edges, ("ambiguous", one)])
+        with pytest.raises(ValueError, match="layer"):
+            reorder(three, x, [*edges, (one, "deeper")])
+
+
+def test_shortlist_qualification_rejects_same_cardinality_membership_drift(
+    tmp_path, monkeypatch
+):
+    import json
+    from scripts import report_omega_xiii_causal as report
+
+    path = report.PROOFS / "shortlist_exposed_metric_43.json"
+    obj = report.read(path)
+    monkeypatch.setattr(report, "ROOT", tmp_path)
+    p = tmp_path / "study.json"
+    row = obj["per_case"]["baro_guarded"][0]
+    row["top3"] = [*row["top3"][:-1], "different-observed-or-unobserved-entity"]
+    p.write_text(json.dumps(obj))
+    with pytest.raises(ValueError, match="conserved"):
+        report.qualify_shortlist(p, "exposed_metric_43", 43)

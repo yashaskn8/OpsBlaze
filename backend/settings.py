@@ -1,11 +1,13 @@
 import os
 import stat
 from functools import lru_cache
+from io import StringIO
 from pathlib import Path
 from typing import Literal
 
+from dotenv import dotenv_values
 from pydantic import Field, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, DotEnvSettingsSource, SettingsConfigDict
 
 from backend.release_profile import COMMUNITY_PROFILE, ReleaseProfile
 
@@ -99,21 +101,67 @@ class Settings(BaseSettings):
         return enabled
 
 
+MAX_CREDENTIAL_FILE_BYTES = 1024 * 1024
+
+
+def _read_private_credentials(path: Path) -> dict[str, str | None]:
+    """Read the same bounded regular file whose permissions and identity were verified."""
+    try:
+        listed = path.lstat()
+        if not stat.S_ISREG(listed.st_mode) or listed.st_nlink != 1:
+            raise ValueError("credentials file must be regular and have one link")
+        # O_NONBLOCK prevents a replaced special file from blocking the open.
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        with os.fdopen(os.open(path, flags), "rb") as source:
+            verified = os.fstat(source.fileno())
+            if (not os.path.samestat(listed, verified)
+                    or not stat.S_ISREG(verified.st_mode) or verified.st_nlink != 1):
+                raise ValueError("credentials file changed or is not regular")
+            if os.name == "posix" and (verified.st_uid != os.geteuid() or verified.st_mode & 0o077):
+                raise ValueError("credentials file must be owned by the process user and private")
+            if verified.st_size > MAX_CREDENTIAL_FILE_BYTES:
+                raise ValueError("credentials file exceeds size limit")
+            raw = source.read(MAX_CREDENTIAL_FILE_BYTES + 1)
+            after = os.fstat(source.fileno())
+            if (after.st_size, after.st_mtime_ns, after.st_ctime_ns, after.st_nlink) != (
+                verified.st_size, verified.st_mtime_ns, verified.st_ctime_ns, verified.st_nlink
+            ):
+                raise ValueError("credentials file changed during read")
+    except OSError:
+        raise ValueError("OPSBLAZE_CREDENTIALS_FILE must name an existing local file") from None
+    if len(raw) > MAX_CREDENTIAL_FILE_BYTES:
+        raise ValueError("credentials file exceeds size limit")
+    try:
+        contents = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("credentials file must be UTF-8") from None
+    # Same dotenv interpolation/parser as Pydantic's ordinary dotenv source.
+    return dict(dotenv_values(stream=StringIO(contents)))
+
+
 @lru_cache
 def get_settings() -> Settings:
     credentials_file = os.environ.get("OPSBLAZE_CREDENTIALS_FILE")
     if not credentials_file:
         return Settings()
-    path = Path(credentials_file)
+    loaded = _read_private_credentials(Path(credentials_file))
+
+    class PrivateSettings(Settings):
+        @classmethod
+        def settings_customise_sources(cls, settings_cls, init_settings, env_settings,
+                                       dotenv_settings, file_secret_settings):
+            # Keep process-environment > explicitly supplied credentials > local .env.
+            # DotEnvSettingsSource retains Pydantic's normal coercion and JSON parsing.
+            private = DotEnvSettingsSource(settings_cls, env_file=None)
+            private.env_vars = {name if private.case_sensitive else name.lower(): value
+                                for name, value in loaded.items()}
+            return init_settings, env_settings, private, dotenv_settings, file_secret_settings
+
     try:
-        info = path.lstat()
-    except OSError as exc:
-        raise ValueError("OPSBLAZE_CREDENTIALS_FILE must name an existing local file") from exc
-    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-        raise ValueError("credentials file must be regular and have one link")
-    if os.name == "posix" and (info.st_uid != os.geteuid() or info.st_mode & 0o077):
-        raise ValueError("credentials file must be owned by the process user and private")
-    return Settings(_env_file=(".env", path))
+        return PrivateSettings()
+    finally:
+        # Do not retain unrecognized dotenv entries in the temporary subclass closure.
+        loaded.clear()
 
 
 def require_external_inference() -> None:

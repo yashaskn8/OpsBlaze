@@ -183,7 +183,12 @@ def archive_audit() -> dict[str, Any]:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--out", type=Path, default=OUT)
+    p.add_argument(
+        "--out",
+        type=Path,
+        default=DOCS / "TITAN_OMEGA_XIII_ARCHIVED_RANK_AUDIT.json",
+        help="separate archive-only scorecard, never overwrite measured raw causal evidence",
+    )
     args = p.parse_args()
     start = time.monotonic()
     result = archive_audit()

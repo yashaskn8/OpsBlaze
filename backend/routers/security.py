@@ -15,9 +15,10 @@ from uuid import UUID
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from fastapi import Depends, FastAPI, HTTPException
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
 from sqlalchemy import select
 
+from backend.agent_execution_budget import AgentCapacityExceeded
 from backend.agentic_defense import (
     AGENT_CONTRACTS,
     ALL_ANALYTICAL_AGENT_CONTRACTS,
@@ -64,7 +65,7 @@ class SecurityAnalyzeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     events: list[dict[str, Any]] = Field(min_length=1, max_length=500)
-    as_of: datetime | None = None
+    as_of: AwareDatetime | None = None
     graph: DependencyGraphInput | None = None
 
 
@@ -151,7 +152,7 @@ class SecurityInvestigateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     events: list[dict[str, Any]] = Field(min_length=1, max_length=500)
-    as_of: datetime | None = None
+    as_of: AwareDatetime | None = None
     graph: DependencyGraphInput | None = None
     untrusted_notes: list[dict[str, str]] = Field(default_factory=list, max_length=20)
 
@@ -229,7 +230,7 @@ class DurableInvestigationRequest(BaseModel):
 
     idempotency_key: str = Field(min_length=4, max_length=128)
     events: list[dict[str, Any]] = Field(min_length=1, max_length=500)
-    as_of: datetime | None = None
+    as_of: AwareDatetime | None = None
     graph: DependencyGraphInput | None = None
     untrusted_notes: list[dict[str, str]] = Field(default_factory=list, max_length=20)
     max_steps: int = Field(default=32, ge=1, le=64)
@@ -297,6 +298,8 @@ async def run_durable_agentic_investigation_route(
         raise HTTPException(423, str(exc)) from exc
     except AgentTrustViolation as exc:
         raise HTTPException(403, str(exc)) from exc
+    except AgentCapacityExceeded as exc:
+        raise HTTPException(503, "Analytical capacity unavailable; retry later") from exc
     except (AgentBudgetExceeded, ValueError) as exc:
         raise HTTPException(422, str(exc)) from exc
 
@@ -339,7 +342,7 @@ class OmegaXInvestigateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     events: list[dict[str, Any]] = Field(min_length=1, max_length=500)
-    as_of: datetime | None = None
+    as_of: AwareDatetime | None = None
     graph: DependencyGraphInput | None = None
     freshness_report: dict[str, Any] | None = None
     untrusted_notes: list[dict[str, str]] = Field(default_factory=list, max_length=20)
@@ -463,6 +466,8 @@ async def run_omega_x_investigation(
         raise HTTPException(423, str(exc)) from exc
     except AgentTrustViolation as exc:
         raise HTTPException(403, str(exc)) from exc
+    except AgentCapacityExceeded as exc:
+        raise HTTPException(503, "Analytical capacity unavailable; retry later") from exc
     except (AgentBudgetExceeded, ValueError) as exc:
         raise HTTPException(422, str(exc)) from exc
 

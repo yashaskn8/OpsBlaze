@@ -8,6 +8,7 @@ except the explicitly wrong control subject fixed. No external calls or effect a
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 from collections import Counter
 from datetime import UTC, datetime
@@ -54,6 +55,15 @@ def measure() -> dict:
         # The verifier bounds displayed refs. This small paired probe cannot
         # use a silently truncated set as a stand-in for the complete inputs.
         assert len(refs) < 100
+        extra_verifier_inputs = {}
+        if "authoritative_exposure_sources" in inspect.signature(run_independent_verification).parameters:
+            # Source records come from the fixed fixture, not from the agent's
+            # description of a finding. Prior checkouts lack this parameter.
+            from backend.supply_chain_intel import exposure_source_ref
+
+            source_records = {exposure_source_ref(row): row for row in (*fx.cloud_configs, *fx.service_accounts)}
+            assert source_records.keys() <= refs
+            extra_verifier_inputs["authoritative_exposure_sources"] = source_records
         assert all(
             o.get("asset") != outside for x in outputs.values() for o in x.observations
         )
@@ -75,6 +85,7 @@ def measure() -> dict:
                     handoff_verify_key=b"",
                     adversarial_report={},
                     audit_chain_valid=True,
+                    **extra_verifier_inputs,
                 )
                 accepted = not v["investigation_rejected"]
                 key = (

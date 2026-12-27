@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import hashlib
 import json
 import math
 import shutil
@@ -32,7 +31,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 from collections import defaultdict, deque
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -42,6 +40,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+
+from scripts.openrca_input_integrity import check_cached, checked_fetch, frozen_day  # noqa: E402
 
 from backend.evaluation.causal_rca_engine import CausalEngineConfig, rank_causal_case  # noqa: E402
 from backend.evaluation.enriched_rca_features import (  # noqa: E402
@@ -79,25 +79,16 @@ def _git_sha() -> str:
 
 
 def _download_file(url: str, dest: Path) -> str:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "OpsBlaze-OMEGA-XI/1.0"})
-    h = hashlib.sha256()
-    with urllib.request.urlopen(req, timeout=180) as resp, dest.open("wb") as fh:
-        while True:
-            chunk = resp.read(1 << 20)
-            if not chunk:
-                break
-            fh.write(chunk)
-            h.update(chunk)
-    return h.hexdigest()
+    from scripts.historical_evidence_io import download_source
+    return download_source(url, dest, agent="OpsBlaze-OMEGA-XI/1.0", timeout=180)
 
 
 def _load_records_for_date(system: str, date_str: str, tmp_dir: Path) -> tuple[list[dict[str, Any]], str]:
     rec_path = tmp_dir / f"{system}_record.csv"
     if not rec_path.exists():
-        rec_sha = _download_file(f"{HF_BASE}/{system}/record.csv", rec_path)
+        rec_sha = checked_fetch(_download_file, f"{HF_BASE}/{system}/record.csv", rec_path, stream_computes_sha=True)
     else:
-        rec_sha = hashlib.sha256(rec_path.read_bytes()).hexdigest()
+        rec_sha = check_cached(f"{HF_BASE}/{system}/record.csv", rec_path)
     target_prefix = date_str.replace("_", "-")
     rows = []
     with rec_path.open("r", encoding="utf-8-sig", newline="") as fh:
@@ -129,9 +120,9 @@ def _extract_bank_date_cases(
     m_path = date_dir / "metric_container.csv"
     l_path = date_dir / "log_service.csv"
     t_path = date_dir / "trace_span.csv"
-    file_shas["metric_container.csv"] = fetch(f"{HF_BASE}/Bank/telemetry/{date_str}/metric/metric_container.csv", m_path)
-    file_shas["log_service.csv"] = fetch(f"{HF_BASE}/Bank/telemetry/{date_str}/log/log_service.csv", l_path)
-    file_shas["trace_span.csv"] = fetch(f"{HF_BASE}/Bank/telemetry/{date_str}/trace/trace_span.csv", t_path)
+    file_shas["metric_container.csv"] = checked_fetch(fetch, f"{HF_BASE}/Bank/telemetry/{date_str}/metric/metric_container.csv", m_path, stream_computes_sha=fetch is _download_file)
+    file_shas["log_service.csv"] = checked_fetch(fetch, f"{HF_BASE}/Bank/telemetry/{date_str}/log/log_service.csv", l_path, stream_computes_sha=fetch is _download_file)
+    file_shas["trace_span.csv"] = checked_fetch(fetch, f"{HF_BASE}/Bank/telemetry/{date_str}/trace/trace_span.csv", t_path, stream_computes_sha=fetch is _download_file)
 
     windows = [(c["inject_time"] - PRE_S, c["inject_time"], c["inject_time"] + POST_S) for c in cases]
     m_bins: list[dict[str, dict[int, list[float]]]] = [defaultdict(lambda: defaultdict(list)) for _ in cases]
@@ -246,17 +237,19 @@ def _extract_telecom_date_cases(
     for mf in metric_files:
         p = date_dir / mf
         try:
-            file_shas[mf] = fetch(f"{HF_BASE}/Telecom/telemetry/{date_str}/metric/{mf}", p)
+            file_shas[mf] = checked_fetch(fetch, f"{HF_BASE}/Telecom/telemetry/{date_str}/metric/{mf}", p, stream_computes_sha=fetch is _download_file)
             m_paths.append(p)
         except Exception:
-            pass
+            if frozen_day("Telecom", date_str):
+                raise
     t_path = date_dir / "trace_span.csv"
     has_trace = False
     try:
-        file_shas["trace_span.csv"] = fetch(f"{HF_BASE}/Telecom/telemetry/{date_str}/trace/trace_span.csv", t_path)
+        file_shas["trace_span.csv"] = checked_fetch(fetch, f"{HF_BASE}/Telecom/telemetry/{date_str}/trace/trace_span.csv", t_path, stream_computes_sha=fetch is _download_file)
         has_trace = True
     except Exception:
-        pass
+        if frozen_day("Telecom", date_str):
+            raise
 
     windows = [(c["inject_time"] - PRE_S, c["inject_time"], c["inject_time"] + POST_S) for c in cases]
     m_bins: list[dict[str, dict[int, list[float]]]] = [defaultdict(lambda: defaultdict(list)) for _ in cases]

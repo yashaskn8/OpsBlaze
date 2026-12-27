@@ -117,6 +117,11 @@ def main():
         "promotion_eligible": False,
         "command": "python scripts/run_omega_xiii_bgl.py <BGL_2k.log_structured.csv> --out <report>",
     }
+    out["related_replay_artifacts"] = [
+        "TITAN_OMEGA_XIII_BGL_FULL_ARCHIVE_PAIRED.json",
+        "TITAN_OMEGA_XIII_BGL_CONTEXT_GUARD.json",
+        "TITAN_OMEGA_XIII_BGL_FULL_ARCHIVE_LINEAGE.json",
+    ]
     a.out.write_text(json.dumps(out, indent=2, allow_nan=False) + "\n")
     print(out["incumbent"], actual)
 

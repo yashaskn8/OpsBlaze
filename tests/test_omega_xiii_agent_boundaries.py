@@ -260,6 +260,10 @@ def test_non_authorizing_recommendation_requires_target_bound_support(
         ("undefined_action", "system", ["event:monitor:one"], False),
         (None, None, ["event:monitor:one"], False),
         ("monitor_and_escalate", None, ["event:monitor:one"], True),
+        ("monitor", None, ["event:monitor:one"], True),
+        ("monitor", None, ["event:monitor:absent"], False),
+        ("monitor", "system", ["event:monitor:one"], True),
+        ("monitor", "different", ["event:monitor:one"], False),
         ("monitor_and_escalate", "different", ["event:monitor:one"], False),
         ("monitor_and_escalate", "system", ["event:monitor:one"], True),
         (

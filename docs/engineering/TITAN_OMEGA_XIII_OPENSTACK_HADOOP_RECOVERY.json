@@ -332,5 +332,12 @@
   },
   "raw_archive_failure": "The three official LogHub Zenodo raw downloads returned HTTP 403 here. No access restriction bypassed.",
   "promotion_eligible": false,
-  "real_world_effect_authorized": false
+  "real_world_effect_authorized": false,
+  "related_replay_artifacts": [
+    "TITAN_OMEGA_XIII_OPENSTACK_TIMING_REPLAY.json",
+    "TITAN_OMEGA_XIII_OPENSTACK_REFERENCE_REPLAY.json",
+    "TITAN_OMEGA_XIII_OPENSTACK_DURATION_REPLAY.json",
+    "TITAN_OMEGA_XIII_HADOOP_REFERENCE_REPLAY.json",
+    "TITAN_OMEGA_XIII_HADOOP_FAULT_FAMILY_REPLAY.json"
+  ]
 }

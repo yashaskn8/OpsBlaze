@@ -1,0 +1,108 @@
+{
+  "status": "SCOPED_CHECKPOINT_PASS_NOT_FULL_RELEASE",
+  "source_revision": "6b599db40c2000333d53b83f5be881370f27d97e",
+  "backend": {
+    "tests": 232,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "elapsed_seconds": 510.093,
+    "sha256": "c033a0b3cc9cfade33cedd7ab75f570dd88723808228510b4092e39d287f4702"
+  },
+  "exact_backend_files": [
+    "tests/test_omega_xiii_agent_boundaries.py",
+    "tests/test_omega_xiii_causal.py",
+    "tests/test_omega_xiii_defense.py",
+    "tests/test_omega_xiii_detection_guards.py",
+    "tests/test_omega_xiii_exemplar_detector.py",
+    "tests/test_omega_xiii_preconditions.py",
+    "tests/test_omega_xiii_statistics.py",
+    "tests/test_omega_xiii_streaming.py",
+    "tests/test_omega_xiii_temporal_admission.py",
+    "tests/test_oidc_auth.py",
+    "tests/test_oidc_provider_preflight.py",
+    "tests/test_investigation_contracts.py",
+    "tests/test_durable_agentic_defense.py",
+    "tests/test_adversarial_invariants.py"
+  ],
+  "selection": "pytest -o addopts= -m \"not integration and not pg_e2e\" on the enumerated files; no tests artificially marked or thresholds altered.",
+  "node_inventory_sha256": "feb5d27f88275664afa824f710d85aaf42f3a16d5f38b5e8c51c679a9539e2ae",
+  "per_stage_ledger_sha256": "0bb23b5ac8e1dbf516aeb60282b19f43ad676b918c1458bef3763b7d25d29860",
+  "frontend": {
+    "node_test_files": [
+      "frontend/tests/transport.test.mjs",
+      "frontend/tests/oidcAuthority.test.mjs",
+      "frontend/tests/api.test.mjs"
+    ],
+    "pass": 21,
+    "fail": 0,
+    "skip": 0,
+    "stdout_sha256": "67ab1f18911b4875f1d720c8bfe28acffd6f6c47f839d1566ad382db4bed4340"
+  },
+  "baseline": {
+    "revision": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
+    "optional_sdk_contracts": {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 101.611,
+      "sha256": "8228f778992c2c82f7b8a46a2bc455fd3f9554437c2d08cb53ecdc0551941a93"
+    },
+    "native_pg_selected": {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 106.277,
+      "sha256": "fc2c03e225f7214a014e055d57a203c116d2ee3aa672f087b72eeb83eddea67d"
+    },
+    "native_pg_fixture": "Private PostgreSQL 17.12 (signed Debian distribution), dedicated migrated DB on authenticated IPv4 loopback only; independent read/projector/monitor roles. All 64 migrations completed and alembic check reported no upgrade operations. No production or network-wide test.",
+    "native_pg_selected_files": [
+      "test_pg_monitoring_run.py",
+      "test_pg_monitoring_store.py",
+      "test_pg_outbox_lease.py",
+      "test_pg_projector_role.py",
+      "test_pg_redrive_concurrency.py"
+    ],
+    "baseline_frontend_pass": 69,
+    "baseline_frontend_build_exit": 0,
+    "socks_environment_earlier_reproduction": {
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 20.191,
+      "sha256": "a5c2a636d4aa65a79b64e1be3916ea2c3bae9a5c1dd3269463b0fa330a046a1a"
+    },
+    "socks_environment_same_nodes_after_install": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 6.936,
+      "sha256": "42debd419cfd7431f560fc09231d568f453eb04bbfc6c268f9d2668fd3081f89"
+    },
+    "environment_change": "Add socksio==1.0.0 locally for configured outbound SOCKS transport; no project source or tests changed.",
+    "wallclock_failing_node_isolated_repeat": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 10.758,
+      "sha256": "9507aeab8bafd36849fc404227f6d410dd9e63b5e43006f349a7149031d6e669"
+    },
+    "wallclock_failing_node": "tests/test_advisory_routes.py::test_stalled_advisory_settles_timeout_under_the_investigation_deadline",
+    "caution": "The earlier full-suite failure remains counted; the same source passed independently, consistent with contention but not proven."
+  },
+  "verified_native_temporal_build": {
+    "release": "temporalio/cli@v1.11.0",
+    "source_sdk": "temporalio==1.37.0",
+    "official_archive_sha256": "aa4f18975ef08c367052549568e06f94038a6c3755c4581fa1556f5eb62fa24f",
+    "sdk_cache_matches_release_sha256": "0b7d64209a7783f271bddabfb2065bd6022c7137edbd7b0d9acab5f023509c7b"
+  },
+  "qualification_limits": [
+    "Default full-suite and later source SHA are separate.",
+    "No external acceptance or authorization for real effects."
+  ]
+}

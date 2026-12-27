@@ -1,0 +1,108 @@
+{
+  "normal_only_boundary": {
+    "threshold": 0.8649580836965688,
+    "calibration_normals": 2,
+    "validation": {
+      "tp": 6,
+      "fp": 0,
+      "tn": 2,
+      "fn": 2,
+      "p": 1.0,
+      "r": 0.75,
+      "f1": 0.8571428571428571,
+      "fpr": 0.0
+    },
+    "evaluation": {
+      "tp": 8,
+      "fp": 0,
+      "tn": 4,
+      "fn": 6,
+      "p": 1.0,
+      "r": 0.5714285714285714,
+      "f1": 0.7272727272727273,
+      "fpr": 0.0
+    },
+    "caveat": "Only two validation normal jobs; no prospective FPR guarantee."
+  },
+  "population": "Same 18 exposed physical test jobs; no frozen XII equivalence. No other job data used for fitting.",
+  "development_families": {
+    "normal": 5,
+    "machine_down": 15,
+    "disk_full": 5,
+    "network_disconnection": 2
+  },
+  "family_source_sha256": {
+    "disk_full": "7ba2f2d68baafc2c1808882400130945e6fac141b57fa00cb6b37d3e426947c9",
+    "machine_down": "67bd0a27086f6e9373e57f480a8526789b481a8a1c303db950bf8db838e878d5",
+    "network_disconnection": "f377427d312a38cafc75de10ee2741ebd63544e49f00ecb50281329bac3e2e60"
+  },
+  "method": "Incomplete term frequencies may behave differently from aggregated token counts; use presence and within-job support of motifs across per-container sequences. Two models use publisher fault-family labels only for dev.",
+  "val_trials": {
+    "family_nb": {
+      "threshold": 1.0000000000000002,
+      "val_f1": 0.0,
+      "val_ap": 0.840079365079365
+    },
+    "family_lr": {
+      "threshold": 0.9594274231620389,
+      "val_f1": 0.8571428571428571,
+      "val_ap": 0.9472222222222222
+    },
+    "relative_exemplar": {
+      "threshold": 0.4993567162490755,
+      "val_f1": 0.8571428571428571,
+      "val_ap": 0.9472222222222222
+    }
+  },
+  "selected": "family_lr",
+  "candidate": {
+    "tp": 6,
+    "fp": 0,
+    "tn": 4,
+    "fn": 8,
+    "p": 1.0,
+    "r": 0.42857142857142855,
+    "f1": 0.6,
+    "fpr": 0.0
+  },
+  "candidate_ap": 0.9846415489272632,
+  "evaluation_ids": [
+    "application_1445062781478_0011",
+    "application_1445062781478_0019",
+    "application_1445076437777_0002",
+    "application_1445144423722_0024",
+    "application_1445175094696_0003",
+    "application_1445087491445_0003",
+    "application_1445144423722_0022",
+    "application_1445182159119_0001",
+    "application_1445182159119_0020",
+    "application_1445062781478_0020",
+    "application_1445062781478_0014",
+    "application_1445062781478_0015",
+    "application_1445094324383_0003",
+    "application_1445062781478_0017",
+    "application_1445182159119_0019",
+    "application_1445076437777_0001",
+    "application_1445182159119_0014",
+    "application_1445175094696_0002"
+  ],
+  "incumbent": {
+    "method": "regularized_logistic_tfidf",
+    "evaluation": {
+      "n": 18,
+      "positives": 14,
+      "negatives": 4,
+      "tp": 14,
+      "fp": 4,
+      "tn": 0,
+      "fn": 0,
+      "precision": 0.7778,
+      "recall": 1.0,
+      "f1": 0.875,
+      "fpr": 1.0,
+      "pr_auc": 0.9032
+    },
+    "representation_limit": "Existing XII classifier on numeric event tokens + job size; raw severity and durations absent for both algorithms."
+  },
+  "production_promotion": false
+}

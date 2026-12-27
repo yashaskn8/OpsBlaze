@@ -27,6 +27,7 @@ from backend.security_correlation import correlate_incidents
 from backend.security_forecasting import forecast_series
 from backend.security_ingest import AnySecurityEvent
 from backend.security_rca import rank as rca_rank
+from backend.supply_chain_intel import ExposureSource, exposure_claim_supported
 
 NodeKind = Literal[
     "observation",
@@ -784,6 +785,8 @@ def run_independent_verification(
     quarantined_injection_attempts: int = 0,
     telemetry_freshness_status: str | None = None,
     timeline_complete: bool = True,
+    authoritative_exposure_sources: dict[str, ExposureSource] | None = None,
+    authoritative_remediated_keys: set[tuple[str, str]] | None = None,
     audit_id: str = "audit-indep-verify",
 ) -> tuple[dict[str, Any], AgentOutput]:
     """Agent 12: Substantive Independent Verification with full rejection authority (Defect F + OMEGA XI W4)."""
@@ -839,7 +842,7 @@ def run_independent_verification(
             return (all(isinstance(value, str) for value in cites)
                     and expected == set(cites) and cite in expected
                     and cite in authoritative_evidence_refs)
-        if action == "monitor_and_escalate":
+        if action in ("monitor", "monitor_and_escalate"):
             # Legacy informational summary (never an executable action).
             # Without a named subject it may only quote a primary input.
             if cite not in authoritative_evidence_refs:
@@ -860,17 +863,21 @@ def run_independent_verification(
             for obs in record.observations:
                 if obs.get("asset") != target:
                     continue
+                if action == "patch_prioritization_review":
+                    # A complete, single finding's input set must independently
+                    # satisfy its actual predicate. A feed/kev/pkg explanation,
+                    # or an unrelated true citation, cannot establish it.
+                    refs = rec.get("evidence_citations") or ()
+                    if (isinstance(refs, (tuple, list)) and cite in refs
+                            and all(isinstance(ref, str) and ref in authoritative_evidence_refs for ref in refs)
+                            and exposure_claim_supported(obs, tuple(refs), authoritative_exposure_sources or {}, tenant, authoritative_remediated_keys)):
+                        return True
+                    continue
                 source_refs = obs.get("citations") or ()
                 if cite in authoritative_evidence_refs and (cite in source_refs or cite in (obs.get("evidence") or ())):
                     return True
                 if cite.startswith("signal:") and cite[7:] in (obs.get("signals") or ()):
                     if any(ref in authoritative_evidence_refs for ref in source_refs):
-                        return True
-                # Exposure summaries carry finding-level evidence tokens (feed,
-                # version or config facts). They are not unrelated agents' raw events.
-                if role == "exposure_management" and cite in (obs.get("evidence") or ()):
-                    if cite.startswith(("feed:", "kev:", "pkg:", "sha256_mismatch:", "stale_credential_",
-                                        "privileged_account_", "wildcard_iam_", "public_unencrypted_", "audit_logging_")):
                         return True
         return False
 

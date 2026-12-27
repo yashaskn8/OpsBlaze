@@ -1,0 +1,296 @@
+{
+  "converted_revision": "1a695b2438c77898b31010b3d42808d9a5bd5098",
+  "effect_authorized": false,
+  "frozen_comparator_commit": "cc56291770b322e0bcc2e50516b037421d9443ee",
+  "frozen_comparator_sha256": "77f50efd55ae18ddc781087c43f32e12377fda7e19935ade5f280dec80ee8682",
+  "held_apart": {
+    "distinct_days": 24,
+    "distinct_pseudonyms": 554044,
+    "eligible_with_history": 113459,
+    "first_epoch": 1598709125.615,
+    "history_evictions": 539834,
+    "last_epoch": 1600676175.624,
+    "positive_annotations": 9,
+    "positive_annotations_with_history": 0,
+    "rows": 1650000
+  },
+  "license": "CC BY 4.0 original release; attribution; aggregate research results only, no raw data redistributed.",
+  "limitations": [
+    "User overlap is reported; this is a held-apart time slice of one synthesized provider estate, not a different provider or prospective deployment.",
+    "Most first-seen or sparse-history users cannot be scored. Population alerts and uncertainty may be highly unstable for rare positives.",
+    "Daily-block bootstrap captures only within-slice variability. Wilson sensitivity treats records as independent and can be optimistic. No actual production review cost, global false-positive rate, or field success measured.",
+    "Generic novelty comparator is not a tuned implementation of Freeman et al. and not OpsBlaze's deployed incident engine."
+  ],
+  "measurements": {
+    "corroborated_context": {
+      "1": {
+        "held_apart": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            0.2733808358117623,
+            0.3542398457823102
+          ],
+          "false_referrals_per_1000_other_attempts": 0.3133350424335648,
+          "fn": 9,
+          "fp": 517,
+          "precision": 0.0,
+          "recall_including_abstentions": 0.0,
+          "recall_wilson_iid_sensitivity": [
+            0.0,
+            0.2991450484195441
+          ],
+          "reviewed": 517,
+          "tn": 1649474,
+          "tp": 0
+        },
+        "threshold": 4.0010809898376465,
+        "validation": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            0.4304390331095627,
+            0.5456977677068503
+          ],
+          "false_referrals_per_1000_other_attempts": 0.48902975764368145,
+          "fn": 17,
+          "fp": 802,
+          "precision": 0.0012453300124533001,
+          "recall_including_abstentions": 0.05555555555555555,
+          "recall_wilson_iid_sensitivity": [
+            0.009875190978303097,
+            0.25757300781872594
+          ],
+          "reviewed": 803,
+          "tn": 1639180,
+          "tp": 1
+        },
+        "validation_budget_per_1000": 1
+      },
+      "10": {
+        "held_apart": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            6.963148424524679,
+            8.239318128442488
+          ],
+          "false_referrals_per_1000_other_attempts": 7.613374860832574,
+          "fn": 9,
+          "fp": 12562,
+          "precision": 0.0,
+          "recall_including_abstentions": 0.0,
+          "recall_wilson_iid_sensitivity": [
+            0.0,
+            0.2991450484195441
+          ],
+          "reviewed": 12562,
+          "tn": 1637429,
+          "tp": 0
+        },
+        "threshold": 1.75046706199646,
+        "validation": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            8.878346486201293,
+            10.26606575630959
+          ],
+          "false_referrals_per_1000_other_attempts": 9.63608137162481,
+          "fn": 17,
+          "fp": 15803,
+          "precision": 6.327512022272843e-05,
+          "recall_including_abstentions": 0.05555555555555555,
+          "recall_wilson_iid_sensitivity": [
+            0.009875190978303097,
+            0.25757300781872594
+          ],
+          "reviewed": 15804,
+          "tn": 1624179,
+          "tp": 1
+        },
+        "validation_budget_per_1000": 10
+      },
+      "5": {
+        "held_apart": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            3.337203399415801,
+            4.068027097799868
+          ],
+          "false_referrals_per_1000_other_attempts": 3.7091111406062214,
+          "fn": 9,
+          "fp": 6120,
+          "precision": 0.0,
+          "recall_including_abstentions": 0.0,
+          "recall_wilson_iid_sensitivity": [
+            0.0,
+            0.2991450484195441
+          ],
+          "reviewed": 6120,
+          "tn": 1643871,
+          "tp": 0
+        },
+        "threshold": 2.0016160011291504,
+        "validation": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            4.483585013813431,
+            5.366544183989647
+          ],
+          "false_referrals_per_1000_other_attempts": 4.971396027517375,
+          "fn": 17,
+          "fp": 8153,
+          "precision": 0.0001226391954868776,
+          "recall_including_abstentions": 0.05555555555555555,
+          "recall_wilson_iid_sensitivity": [
+            0.009875190978303097,
+            0.25757300781872594
+          ],
+          "reviewed": 8154,
+          "tn": 1631829,
+          "tp": 1
+        },
+        "validation_budget_per_1000": 5
+      }
+    },
+    "country_only": {
+      "1": {
+        "held_apart": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            0.36345734187173134,
+            0.4813298916450405
+          ],
+          "false_referrals_per_1000_other_attempts": 0.42000229092158686,
+          "fn": 9,
+          "fp": 693,
+          "precision": 0.0,
+          "recall_including_abstentions": 0.0,
+          "recall_wilson_iid_sensitivity": [
+            0.0,
+            0.2991450484195441
+          ],
+          "reviewed": 693,
+          "tn": 1649298,
+          "tp": 0
+        },
+        "threshold": 0.5714285969734192,
+        "validation": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            0.7179735480773332,
+            0.8504428957081771
+          ],
+          "false_referrals_per_1000_other_attempts": 0.7884232875726684,
+          "fn": 17,
+          "fp": 1293,
+          "precision": 0.0007727975270479134,
+          "recall_including_abstentions": 0.05555555555555555,
+          "recall_wilson_iid_sensitivity": [
+            0.009875190978303097,
+            0.25757300781872594
+          ],
+          "reviewed": 1294,
+          "tn": 1638689,
+          "tp": 1
+        },
+        "validation_budget_per_1000": 1
+      },
+      "10": {
+        "held_apart": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            0.9693709419301987,
+            1.2435938696106854
+          ],
+          "false_referrals_per_1000_other_attempts": 1.1084908947988201,
+          "fn": 9,
+          "fp": 1829,
+          "precision": 0.0,
+          "recall_including_abstentions": 0.0,
+          "recall_wilson_iid_sensitivity": [
+            0.0,
+            0.2991450484195441
+          ],
+          "reviewed": 1829,
+          "tn": 1648162,
+          "tp": 0
+        },
+        "threshold": 0.125,
+        "validation": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            1.6784044828435334,
+            2.0977378662500086
+          ],
+          "false_referrals_per_1000_other_attempts": 1.898801328307262,
+          "fn": 17,
+          "fp": 3114,
+          "precision": 0.00032102728731942215,
+          "recall_including_abstentions": 0.05555555555555555,
+          "recall_wilson_iid_sensitivity": [
+            0.009875190978303097,
+            0.25757300781872594
+          ],
+          "reviewed": 3115,
+          "tn": 1636868,
+          "tp": 1
+        },
+        "validation_budget_per_1000": 10
+      },
+      "5": {
+        "held_apart": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            0.9693709419301987,
+            1.2435938696106854
+          ],
+          "false_referrals_per_1000_other_attempts": 1.1084908947988201,
+          "fn": 9,
+          "fp": 1829,
+          "precision": 0.0,
+          "recall_including_abstentions": 0.0,
+          "recall_wilson_iid_sensitivity": [
+            0.0,
+            0.2991450484195441
+          ],
+          "reviewed": 1829,
+          "tn": 1648162,
+          "tp": 0
+        },
+        "threshold": 0.125,
+        "validation": {
+          "false_referrals_per_1000_day_bootstrap_95_sensitivity": [
+            1.6784044828435334,
+            2.0977378662500086
+          ],
+          "false_referrals_per_1000_other_attempts": 1.898801328307262,
+          "fn": 17,
+          "fp": 3114,
+          "precision": 0.00032102728731942215,
+          "recall_including_abstentions": 0.05555555555555555,
+          "recall_wilson_iid_sensitivity": [
+            0.009875190978303097,
+            0.25757300781872594
+          ],
+          "reviewed": 3115,
+          "tn": 1636868,
+          "tp": 1
+        },
+        "validation_budget_per_1000": 5
+      }
+    }
+  },
+  "mirror_sha256_of_complete_files": [
+    "39a882c7e6d732985a92197b737c266e70051e504921a24cf86a557116f4a703",
+    "9ac7bd022242220bef6b107067d31c2704a3c9eab18c3138b9c5b641cb0de8e6"
+  ],
+  "overlap_in_user_pseudonyms": 98864,
+  "population": "First (0000) and last (0009) of 10 files in the mirror's partial conversion. Each shard starts with cold history. Not all 33M attempts. Source depositor zip digest not independently compared because direct access failed. The mirror metadata does not replace original CC BY attribution.",
+  "promotion_eligible": false,
+  "raw_mirror_revision": "933d3a43ceba49f4e16bdb1ec5a8482667312391",
+  "selection": "Primary budget 1 false referral per 1,000 other validation attempts. Supplemental sensitivity at 5 and 10. Entire tied score groups move together. Thresholds fixed before applying held-apart labels. No threshold can imply compromise. Abstentions and failures remain in full positive denominator.",
+  "source": "https://github.com/das-group/rba-dataset",
+  "source_author": "Stephan Wiefling, Paul Ren\u00e9 J\u00f8rgensen, Sigurd Thunem and Luigi Lo Iacono, Pump Up Password Security! Evaluating and Enhancing Risk-Based Authentication on a Real-World Large-Scale Online Service (ACM TOPS, 2022).",
+  "source_deposit": "https://doi.org/10.5281/zenodo.6782156",
+  "source_mirror": "https://huggingface.co/datasets/ersindemirel94/rba-dataset",
+  "study": "https://doi.org/10.1145/3546069",
+  "target": "Research provider's Is Account Takeover annotation carried into its privacy-synthesized data, not direct access to incident dossiers. Is Attack IP, RTT, raw IP, label, user agent text and later outcomes are not classifier inputs. Login Successful is known before retrospective triage; this is not a pre-login forecast or prevention system.",
+  "validation": {
+    "distinct_days": 23,
+    "distinct_pseudonyms": 511842,
+    "eligible_with_history": 161895,
+    "first_epoch": 1580733810.772,
+    "history_evictions": 491107,
+    "last_epoch": 1582618014.333,
+    "positive_annotations": 18,
+    "positive_annotations_with_history": 2,
+    "rows": 1640000
+  }
+}

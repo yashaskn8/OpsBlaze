@@ -1,0 +1,273 @@
+{
+  "population": "Identical 55 labeled jobs and identical 18 evaluation IDs. Only 4 evaluation normals. Not original missing XII 16 jobs or an unseen qualification.",
+  "data_hashes": {
+    "hadoop_train": "9f927a080013c27dead4d66f9be5e3510d0a070d79e5228cb96c8adc23090917",
+    "hadoop_test_normal": "95c59fd2e76b54330b99262ea9a22909f94637e3dc059e55f403f74f59c2fcc6",
+    "hadoop_test_abnormal": "6c772e45128e0f1c75218aec4840d009545d1e06706bf73d6476384f227accd6"
+  },
+  "ids": {
+    "dev": [
+      "application_1445175094696_0005",
+      "application_1445182159119_0012",
+      "application_1445062781478_0016",
+      "application_1445144423722_0021",
+      "application_1445087491445_0005",
+      "application_1445094324383_0001",
+      "application_1445062781478_0013",
+      "application_1445094324383_0002",
+      "application_1445076437777_0003",
+      "application_1445182159119_0003",
+      "application_1445182159119_0016",
+      "application_1445182159119_0015",
+      "application_1445087491445_0006",
+      "application_1445087491445_0008",
+      "application_1445087491445_0001",
+      "application_1445062781478_0018",
+      "application_1445182159119_0013",
+      "application_1445182159119_0002",
+      "application_1445094324383_0004",
+      "application_1445175094696_0004",
+      "application_1445087491445_0004",
+      "application_1445087491445_0010",
+      "application_1445144423722_0023",
+      "application_1445094324383_0005",
+      "application_1445076437777_0004",
+      "application_1445182159119_0011",
+      "application_1445087491445_0009"
+    ],
+    "validation": [
+      "application_1445087491445_0007",
+      "application_1445076437777_0005",
+      "application_1445182159119_0004",
+      "application_1445182159119_0005",
+      "application_1445087491445_0002",
+      "application_1445175094696_0001",
+      "application_1445182159119_0017",
+      "application_1445062781478_0012",
+      "application_1445182159119_0018",
+      "application_1445144423722_0020"
+    ],
+    "evaluation": [
+      "application_1445062781478_0011",
+      "application_1445062781478_0019",
+      "application_1445076437777_0002",
+      "application_1445144423722_0024",
+      "application_1445175094696_0003",
+      "application_1445087491445_0003",
+      "application_1445144423722_0022",
+      "application_1445182159119_0001",
+      "application_1445182159119_0020",
+      "application_1445062781478_0020",
+      "application_1445062781478_0014",
+      "application_1445062781478_0015",
+      "application_1445094324383_0003",
+      "application_1445062781478_0017",
+      "application_1445182159119_0019",
+      "application_1445076437777_0001",
+      "application_1445182159119_0014",
+      "application_1445175094696_0002"
+    ]
+  },
+  "method": "Fit development-only, IDF-weighted 1/2/3-gram container signatures and nearest normal containers. Exclude each training job's own reference containers. Aggregate one outcome per physical job. Validation selects classifier/operating point under 5% validation FPR.",
+  "trials": [
+    {
+      "method": "worst_3_containers",
+      "threshold": 0.35093257222083074,
+      "f1": 0.6666666666666666,
+      "validation": {
+        "tp": 4,
+        "fp": 0,
+        "tn": 2,
+        "fn": 4,
+        "p": 1.0,
+        "r": 0.5,
+        "f1": 0.6666666666666666,
+        "fpr": 0.0
+      },
+      "ap": 0.9085317460317461
+    },
+    {
+      "method": "90th_percentile_container",
+      "threshold": 0.2629848818026403,
+      "f1": 0.5454545454545454,
+      "validation": {
+        "tp": 3,
+        "fp": 0,
+        "tn": 2,
+        "fn": 5,
+        "p": 1.0,
+        "r": 0.375,
+        "f1": 0.5454545454545454,
+        "fpr": 0.0
+      },
+      "ap": 0.8701388888888889
+    },
+    {
+      "method": "multiple_instance_logistic",
+      "threshold": 0.6795925105072566,
+      "f1": 0.7692307692307693,
+      "validation": {
+        "tp": 5,
+        "fp": 0,
+        "tn": 2,
+        "fn": 3,
+        "p": 1.0,
+        "r": 0.625,
+        "f1": 0.7692307692307693,
+        "fpr": 0.0
+      },
+      "ap": 0.9159722222222222
+    }
+  ],
+  "chosen": "multiple_instance_logistic",
+  "incumbent": {
+    "method": "regularized_logistic_tfidf",
+    "evaluation": {
+      "n": 18,
+      "positives": 14,
+      "negatives": 4,
+      "tp": 14,
+      "fp": 4,
+      "tn": 0,
+      "fn": 0,
+      "precision": 0.7778,
+      "recall": 1.0,
+      "f1": 0.875,
+      "fpr": 1.0,
+      "pr_auc": 0.9032
+    },
+    "representation_limit": "Existing XII classifier on numeric event tokens + job size; raw severity and durations absent for both algorithms."
+  },
+  "prior_sparse_candidate": {
+    "tp": 11,
+    "fp": 1,
+    "tn": 3,
+    "fn": 3,
+    "p": 0.9166666666666666,
+    "r": 0.7857142857142857,
+    "f1": 0.8461538461538461,
+    "fpr": 0.25
+  },
+  "candidate": {
+    "tp": 7,
+    "fp": 0,
+    "tn": 4,
+    "fn": 7,
+    "p": 1.0,
+    "r": 0.5,
+    "f1": 0.6666666666666666,
+    "fpr": 0.0
+  },
+  "ap": 0.8912380103556574,
+  "evaluation_predictions": [
+    {
+      "id": "application_1445062781478_0011",
+      "predicted": 0,
+      "actual": 0,
+      "score": 0.4259269308091914
+    },
+    {
+      "id": "application_1445062781478_0019",
+      "predicted": 0,
+      "actual": 0,
+      "score": 0.434872420513139
+    },
+    {
+      "id": "application_1445076437777_0002",
+      "predicted": 0,
+      "actual": 0,
+      "score": 0.6489755498427996
+    },
+    {
+      "id": "application_1445144423722_0024",
+      "predicted": 0,
+      "actual": 0,
+      "score": 0.5819478214797633
+    },
+    {
+      "id": "application_1445175094696_0003",
+      "predicted": 1,
+      "actual": 1,
+      "score": 0.9825347071391423
+    },
+    {
+      "id": "application_1445087491445_0003",
+      "predicted": 1,
+      "actual": 1,
+      "score": 0.6800397280807593
+    },
+    {
+      "id": "application_1445144423722_0022",
+      "predicted": 1,
+      "actual": 1,
+      "score": 0.8660381653329665
+    },
+    {
+      "id": "application_1445182159119_0001",
+      "predicted": 0,
+      "actual": 1,
+      "score": 0.22127007971396348
+    },
+    {
+      "id": "application_1445182159119_0020",
+      "predicted": 1,
+      "actual": 1,
+      "score": 0.7066260074238628
+    },
+    {
+      "id": "application_1445062781478_0020",
+      "predicted": 0,
+      "actual": 1,
+      "score": 0.42547065574241866
+    },
+    {
+      "id": "application_1445062781478_0014",
+      "predicted": 0,
+      "actual": 1,
+      "score": 0.5286898237594359
+    },
+    {
+      "id": "application_1445062781478_0015",
+      "predicted": 0,
+      "actual": 1,
+      "score": 0.5451135481118223
+    },
+    {
+      "id": "application_1445094324383_0003",
+      "predicted": 0,
+      "actual": 1,
+      "score": 0.40827487370296933
+    },
+    {
+      "id": "application_1445062781478_0017",
+      "predicted": 1,
+      "actual": 1,
+      "score": 0.817951657312835
+    },
+    {
+      "id": "application_1445182159119_0019",
+      "predicted": 1,
+      "actual": 1,
+      "score": 0.8890302083270072
+    },
+    {
+      "id": "application_1445076437777_0001",
+      "predicted": 0,
+      "actual": 1,
+      "score": 3.726218802302543e-121
+    },
+    {
+      "id": "application_1445182159119_0014",
+      "predicted": 1,
+      "actual": 1,
+      "score": 0.7844288560764394
+    },
+    {
+      "id": "application_1445175094696_0002",
+      "predicted": 0,
+      "actual": 1,
+      "score": 0.521675185111406
+    }
+  ],
+  "promotion_eligible": false
+}

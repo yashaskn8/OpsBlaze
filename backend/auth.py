@@ -48,12 +48,19 @@ def configured_identity(settings: Settings) -> bool:
     values = (settings.oidc_issuer, settings.oidc_audience, settings.oidc_jwks_url)
     if any(not isinstance(value, str) or not value for value in values):
         return False
+    # Reject ambiguous spelling *before* urlparse silently removes whitespace
+    # and loses empty query/fragment delimiters. Match browser discovery policy.
+    for raw in (settings.oidc_issuer, settings.oidc_jwks_url):
+        if (len(raw) > 1024 or not raw.startswith("https://")
+                or any(ord(ch) <= 32 or ord(ch) == 127 or ch in "?#;\\" for ch in raw)):
+            return False
     try:
         issuer = urlparse(settings.oidc_issuer)
         jwks = urlparse(settings.oidc_jwks_url)
         if (
             issuer.scheme != "https" or jwks.scheme != "https"
             or not issuer.hostname or issuer.hostname != jwks.hostname
+            or issuer.port == 0 or jwks.port == 0
             or (issuer.port or 443) != (jwks.port or 443)
             or any(
                 (uri.username, uri.password, uri.params, uri.query, uri.fragment)
@@ -61,8 +68,6 @@ def configured_identity(settings: Settings) -> bool:
                 for uri in (issuer, jwks)
             )
             or not jwks.path.startswith("/")
-            or len(settings.oidc_issuer) > 1024
-            or len(settings.oidc_jwks_url) > 1024
             or len(settings.oidc_audience) > 256
         ):
             return False
@@ -72,7 +77,7 @@ def configured_identity(settings: Settings) -> bool:
             raw = uri.path
             lower = raw.lower()
             if (
-                "\\" in raw or "%2f" in lower or "%5c" in lower
+                "\\" in raw or "%2f" in lower or "%5c" in lower or "%2e" in lower
                 or any(segment in {".", ".."} for segment in raw.split("/"))
             ):
                 return False
@@ -140,6 +145,12 @@ def verify_bearer(token: str, settings: Settings) -> Principal:
     return Principal(tenant_id, f"oidc:{pseudonym}", frozenset(roles), expires)
 
 
+def _matches_local_credential(supplied: str, configured: str) -> bool:
+    # Settings already constrain the stored value. compare_digest on strings
+    # rejects non-ASCII with TypeError; invalid HTTP input is a denial, not 500.
+    return len(supplied) <= 8192 and supplied.isascii() and secrets.compare_digest(supplied, configured)
+
+
 async def get_principal(
     x_tenant_id: str | None = Header(default=None),
     x_opsblaze_token: str | None = Header(default=None),
@@ -168,13 +179,16 @@ async def get_principal(
         # Recheck the authoritative DB deny-list on every production call,
         # and close the read transaction before endpoint mutations begin.
         try:
-            revoked = await session.get(
-                RevokedIdentity, (actor.tenant_id, actor.subject)
-            )
-        except Exception as exc:
-            raise HTTPException(503, "identity revocation store unavailable") from exc
-        finally:
-            await session.rollback()
+            try:
+                revoked = await session.get(
+                    RevokedIdentity, (actor.tenant_id, actor.subject)
+                )
+            finally:
+                await session.rollback()
+        except Exception:
+            # A failed cleanup also leaves authorization state indeterminate.
+            # Never return an actor or expose driver details on either failure.
+            raise HTTPException(503, "identity revocation store unavailable") from None
         if revoked is not None:
             raise HTTPException(403, "identity access revoked")
         return actor
@@ -185,7 +199,7 @@ async def get_principal(
         raise HTTPException(422, "X-Tenant-Id and X-OpsBlaze-Token required")
     if TENANT_PATTERN.fullmatch(x_tenant_id) is None:
         raise HTTPException(422, "invalid tenant identifier")
-    if not secrets.compare_digest(x_opsblaze_token, settings.local_token):
+    if not _matches_local_credential(x_opsblaze_token, settings.local_token):
         raise HTTPException(401, "invalid local API token")
     return Principal(
         tenant_id=x_tenant_id,
@@ -225,7 +239,7 @@ def local_reviewer(
         or secrets.compare_digest(settings.review_token, settings.local_token)
     ):
         raise HTTPException(503, "distinct local reviewer credential is not configured")
-    if reviewer_token is None or not secrets.compare_digest(
+    if reviewer_token is None or not _matches_local_credential(
         reviewer_token, settings.review_token
     ):
         raise HTTPException(403, "reviewer credential required")

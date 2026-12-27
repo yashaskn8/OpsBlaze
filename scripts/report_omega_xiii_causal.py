@@ -48,8 +48,14 @@ def read(path: Path) -> dict[str, Any]:
     def reject(v: str) -> None:
         raise ValueError(f"nonfinite JSON number: {v}")
 
+    def finite_float(v: str) -> float:
+        number = float(v)
+        if not math.isfinite(number):
+            raise ValueError("evaluation float outside finite range")
+        return number
+
     with path.open(encoding="utf-8") as f:
-        return json.load(f, parse_constant=reject)
+        return json.load(f, parse_constant=reject, parse_float=finite_float)
 
 
 def write(path: Path, data: dict[str, Any]) -> None:
@@ -137,6 +143,14 @@ def compact(raw: dict[str, Any]) -> dict[str, Any]:
             "per_case",
         )
     }
+    # Historical BARO-inspired ranking has no calibrated confidence measurement.
+    # The legacy comparator emits a zero placeholder; never report zero high-confidence misses as evidence.
+    payload["per_case"] = dict(payload["per_case"])
+    if "baro_style" in payload["per_case"]:
+        payload["per_case"]["baro_style"] = [
+            dict(r, confidence_kind="UNCALIBRATED_BASELINE")
+            for r in payload["per_case"]["baro_style"]
+        ]
     baseline = payload["per_case"]["v4"]
     if "v7_pairwise_date_crossfit" in payload["per_case"]:
         challenger = payload["per_case"]["v7_pairwise_date_crossfit"]
@@ -182,6 +196,62 @@ def conditional_sign(n_wins: int, n_losses: int) -> float:
     )
 
 
+def score_sensitivity(
+    vals: list[dict[str, Any]], incumbent_answered: int
+) -> dict[str, Any]:
+    """Descriptive decision quality, not a calibrated probability of correctness."""
+    if all("rank_margin" in r for r in vals):
+        key = "rank_margin"
+        kind = "uncalibrated rank margin"
+        measured = vals
+    else:
+        key = "confidence"
+        kind = "incumbent heuristic confidence"
+        measured = [
+            r
+            for r in vals
+            if not str(r.get("confidence_kind", "")).startswith("UNCALIBRATED")
+        ]
+    out = {
+        "score_kind": kind,
+        "recorded": len(measured),
+        "not_comparable": len(vals) - len(measured),
+        "bands": [],
+    }
+    for i, (lo, hi) in enumerate(((0.0, 0.4), (0.4, 0.6), (0.6, 0.8), (0.8, 1.0))):
+        subset = [
+            r
+            for r in measured
+            if lo <= r[key] and (r[key] < hi or i == 3 and r[key] == 1.0)
+        ]
+        answered = [r for r in subset if not r["abstain"]]
+        out["bands"].append(
+            {
+                "from": lo,
+                "to": hi,
+                "upper_inclusive": i == 3,
+                "n": len(subset),
+                "answered": len(answered),
+                "correct_first_among_answered": sum(r["rank"] == 1 for r in answered),
+            }
+        )
+    if key == "rank_margin":
+        eligible = sorted(
+            [r for r in measured if not r["abstain"]],
+            key=lambda r: (-r[key], r["case_id"]),
+        )
+        kept = eligible[:incumbent_answered]
+        out["at_incumbent_answer_count"] = {
+            "requested": incumbent_answered,
+            "actual": len(kept),
+            "n": len(vals),
+            "top1_hits": sum(r["rank"] == 1 for r in kept),
+            "top3_hits": sum(r["rank"] is not None and r["rank"] <= 3 for r in kept),
+            "note": "Post-hoc matched-coverage diagnostic, not a learned or deployed threshold. No root label used to select this subset.",
+        }
+    return out
+
+
 def summary(payload: dict[str, Any]) -> dict[str, Any]:
     rows = payload["per_case"]
     baseline = rows["v4"]
@@ -194,6 +264,9 @@ def summary(payload: dict[str, Any]) -> dict[str, Any]:
         )
         result[name] = {
             "combined": measure(vals),
+            "decision_score_sensitivity": score_sensitivity(
+                vals, sum(not r["abstain"] for r in baseline)
+            ),
             "per_system": data["right"]["system"],
             "per_fault_observed": {
                 k: {
@@ -275,6 +348,169 @@ def summary(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def additional_checks() -> dict[str, Any]:
+    output: dict[str, Any] = {}
+    late = PROOFS / "later_public_date_results.json"
+    if late.exists():
+        x = read(late)
+        regpath = PROOFS / "later_public_date_protocol.json"
+        reg = read(regpath)
+        ids = {i for b in reg["date_blocks"] for i in b["held_case_ids"]}
+        if (
+            x["protocol_sha256"] != digest(regpath)
+            or {r["case_id"] for r in x["per_case"]["v4"]} != ids
+        ):
+            raise ValueError("later-date receipt or test IDs mismatch")
+        for f in x["folds"]:
+            if f["last_training_observation_epoch"] >= f[
+                "first_held_observation_epoch"
+            ] or set(f["train_case_ids"]) & set(f["held_case_ids"]):
+                raise ValueError("chronological leakage in reported follow-up")
+        models = {}
+        for name, vals in x["per_case"].items():
+            comp = paired(x["per_case"]["v4"], vals)
+            models[name] = {
+                "combined": comp["right"]["combined"],
+                "by_system": comp["right"]["system"],
+                "gained_top1": comp["positive_transfer_ids"],
+                "lost_top1": comp["negative_transfer_ids"],
+            }
+        output["later_public_dates"] = {
+            "scope": reg["scope"],
+            "proof": str(late.relative_to(ROOT)),
+            "proof_sha256": digest(late),
+            "protocol_sha256": digest(regpath),
+            "methods": models,
+            "release_qualified": False,
+        }
+    baro = PROOFS / "official_rcaeval_baro.json"
+    if baro.exists():
+        raw = read(baro)
+        pinned = read(PROOFS / "rcaeval_baro_source.json")
+        historical = read(PROOFS / "replay_metrics_all5.json")["per_case"]["v4"]
+        if raw["upstream"] != pinned:
+            raise ValueError("altered official baseline source")
+        # Aggregator also compares cohort/population consistency; upstream comparison uses
+        # the same validated metric sensor extraction, independent of the ranking outputs.
+        if any(
+            not r.get("candidate_set_sha256") for r in (*historical, *raw["per_case"])
+        ):
+            raise ValueError(
+                "official comparison requires verified candidate roster fingerprints for both methods"
+            )
+        result = paired(historical, raw["per_case"])
+        output["official_published_metric_baseline"] = {
+            "scope": raw["scope"],
+            "source": pinned,
+            "proof": str(baro.relative_to(ROOT)),
+            "proof_sha256": digest(baro),
+            "method": raw["component_aggregation"],
+            "combined": result["right"]["combined"],
+            "by_system": result["right"]["system"],
+            "release_qualified": False,
+        }
+    for name, cohort in (
+        ("exposed_metric_43", 43),
+        ("secondary_seen_19", 19),
+        ("next_telecom_3", 3),
+        ("exposed_telecom_full_16", 16),
+    ):
+        path = PROOFS / ("shortlist_" + name + ".json")
+        if path.is_file():
+            output[name] = qualify_shortlist(path, name, cohort)
+    return output
+
+
+def qualify_shortlist(path: Path, scope: str, expected_n: int) -> dict[str, Any]:
+    """Derive all headline numbers from predictions, never trust a copied result table."""
+    raw = read(path)
+    if (
+        raw.get("scope") != scope
+        or raw.get("serving_or_external_qualified") is not False
+    ):
+        raise ValueError("shortlist scope mismatch")
+    rows = raw["per_case"]
+    base = rows["v4"]
+    if len(base) != expected_n or len({x["case_id"] for x in base}) != expected_n:
+        raise ValueError("incomplete shortlist case population")
+    reference = {r["case_id"]: r for r in base}
+    for case in base:
+        if not case.get("candidate_set_sha256"):
+            raise ValueError("missing case candidate-set fingerprint")
+    if scope in ("next_telecom_3", "secondary_seen_19"):
+        protocol = PROOFS / (
+            "deployment_witness_protocol.json"
+            if scope == "next_telecom_3"
+            else "later_public_date_protocol.json"
+        )
+        if digest(protocol) != raw["protocol_sha256"]:
+            raise ValueError("shortlist later-date protocol changed")
+        ids = {x for b in read(protocol)["date_blocks"] for x in b["held_case_ids"]}
+        if ids != set(reference):
+            raise ValueError("shortlist later-date cases changed")
+    verified = {}
+    for k, values in rows.items():
+        stats = paired(base, values)
+        conserved = "guarded" in k or "deployment_witness" in k
+        for r in values:
+            x = reference[r["case_id"]]
+            if r.get("candidate_set_sha256") != x["candidate_set_sha256"]:
+                raise ValueError("shortlist evaluation roster drift")
+            if conserved and (
+                set(x["top3"]) != set(r["top3"])
+                or r["abstain"] != x["abstain"]
+                or (x["root"] not in x["top3"] and x["rank"] != r["rank"])
+                or (
+                    x["root"] in x["top3"]
+                    and r["rank"] != r["top3"].index(x["root"]) + 1
+                )
+            ):
+                raise ValueError("shortlist or coverage was not conserved")
+        measure_ = stats["right"]["combined"]
+        verified[k] = {
+            "combined": measure_,
+            "by_system": stats["right"]["system"],
+            "forced_gains": stats["positive_transfer_ids"],
+            "forced_losses": stats["negative_transfer_ids"],
+            "guarded_membership_and_coverage_checked": conserved,
+        }
+    missed = {}
+    # Diagnostics only on the original exposed development population: ground-truth
+    # fault categories belong here, never at inference time.
+    if scope == "exposed_metric_43":
+        bare = {r["case_id"]: r for r in rows["official_baro"]}
+        for system in sorted({r["system"] for r in base}):
+            group = [r for r in base if r["system"] == system]
+            lost = [r for r in group if r["root"] not in r["top3"]]
+            rescued = [r for r in lost if r["root"] in bare[r["case_id"]]["top3"]]
+            by_fault = {}
+            for r in group:
+                item = by_fault.setdefault(r["fault"], {"n": 0, "v4_top3_missing": 0})
+                item["n"] += 1
+                item["v4_top3_missing"] += int(r["root"] not in r["top3"])
+            missed[system] = {
+                "n": len(group),
+                "root_observed_but_absent_from_v4_top3": sum(
+                    r["in_candidates"] for r in lost
+                ),
+                "not_observed_as_candidate": sum(not r["in_candidates"] for r in group),
+                "v4_top3_misses": len(lost),
+                "bare_published_baro_recovers_from_these": len(rescued),
+                "neither_top3_contains_root": len(lost) - len(rescued),
+                "by_fault": by_fault,
+            }
+    return {
+        "scope": scope,
+        "missed_shortlist_development_only": missed or None,
+        "proof": str(path.relative_to(ROOT)),
+        "sha256": digest(path),
+        "recomputed_from": expected_n,
+        "methods": verified,
+        "external_production_qualified": False,
+        "qualification_note": "Case-level comparisons on known incident times, not calibrated causal claims. Exposed 43 and secondary-seen 19 are not prospective. Only next_telecom_3 was time-selected before this proposal's outcomes; same public system is not independently protected.",
+    }
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
@@ -310,6 +546,7 @@ def main() -> None:
         "independent_unseen_or_production_qualified": False,
         "frozen_protocol": fixed,
         "fresh_raw_evaluations": replay,
+        "additional_measured_checks": additional_checks(),
         "single_date_development_diagnostics": diagnostics,
         "frozen_prediction_reanalysis": archive_audit(),
         "data_classes": {

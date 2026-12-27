@@ -1,0 +1,97 @@
+{
+  "files": {
+    "Bank/record.csv": {
+      "bytes": 8668,
+      "sha256": "eea788a8c6d07d5d9567067d1e740fe71f3221d8357f0e12e1c643c42cbd15f7"
+    },
+    "Bank/telemetry/2021_03_04/log/log_service.csv": {
+      "bytes": 214194991,
+      "sha256": "66e45f613e8a515eb7c6b4d6a1fdc59ed729c999ec190eef8bf842dffcd02e4d"
+    },
+    "Bank/telemetry/2021_03_04/metric/metric_container.csv": {
+      "bytes": 86066591,
+      "sha256": "5029de2cf5290101434059bbe06a31cd39c2b407d0125a46846000f3f72e791d"
+    },
+    "Bank/telemetry/2021_03_04/trace/trace_span.csv": {
+      "bytes": 1256254711,
+      "sha256": "b0babcbd67be0e68b7970151733cfa4d9e1ae60668e15a0f32281362a2a8f545"
+    },
+    "Bank/telemetry/2021_03_06/log/log_service.csv": {
+      "bytes": 328804568,
+      "sha256": "d0e6f8b7595cf35f5581ffad647dff953bceaa8e7e1b2bb7b3b412b181d0888f"
+    },
+    "Bank/telemetry/2021_03_06/metric/metric_container.csv": {
+      "bytes": 84110809,
+      "sha256": "02990d27fa4680e9116ff3086e180beff919254031b7214c6c37d965eba55e41"
+    },
+    "Bank/telemetry/2021_03_06/trace/trace_span.csv": {
+      "bytes": 2632745307,
+      "sha256": "eb5b405a47b425b4629abab6f1a2bd4b296c01d6d4c487d45e5344ea755120bb"
+    },
+    "Telecom/record.csv": {
+      "bytes": 3030,
+      "sha256": "a98aa504db6604d6008dc815d3a30babb96caedc199bffcaf70b6677da2f65e2"
+    },
+    "Telecom/telemetry/2020_04_11/metric/metric_container.csv": {
+      "bytes": 2118854,
+      "sha256": "b7764731a86364cdd2d16f63fb14bc0e48571f0079b6df424171cb13de371249"
+    },
+    "Telecom/telemetry/2020_04_11/metric/metric_middleware.csv": {
+      "bytes": 7186364,
+      "sha256": "cc30f8a6a20b984dbb190e64ddeb6a8fc8559ff13f6ff1b06eab01ac221d48a8"
+    },
+    "Telecom/telemetry/2020_04_11/metric/metric_node.csv": {
+      "bytes": 21179793,
+      "sha256": "cccab03a25d59345e16d27d66d63debf8d227194f3ff46dcd82a2188eaa40893"
+    },
+    "Telecom/telemetry/2020_04_11/metric/metric_service.csv": {
+      "bytes": 11777056,
+      "sha256": "a8af8349c6419e98333f586d4584e20a330544ed11136670eecdf6167f4a8d2b"
+    },
+    "Telecom/telemetry/2020_04_11/trace/trace_span.csv": {
+      "bytes": 1165827254,
+      "sha256": "4a75e1ac9430d7b19b14f77dd985bef9e3252c46b59c8b2afa5dae9bcda788dd"
+    },
+    "Telecom/telemetry/2020_05_22/metric/metric_container.csv": {
+      "bytes": 1622035,
+      "sha256": "bf67700166da651a89ada2d33b8cea5191c36d494e34e81d9c6a36fffae383f8"
+    },
+    "Telecom/telemetry/2020_05_22/metric/metric_middleware.csv": {
+      "bytes": 6686539,
+      "sha256": "2b6e9d17896d863320134a0da2e0779ec12f285465598184493bb6b5287b3b16"
+    },
+    "Telecom/telemetry/2020_05_22/metric/metric_node.csv": {
+      "bytes": 12937905,
+      "sha256": "0d5ddced052c1414f6d20b34f5639aed84d94dcc816ece19c9d4014e8416399b"
+    },
+    "Telecom/telemetry/2020_05_22/metric/metric_service.csv": {
+      "bytes": 10976584,
+      "sha256": "c494d91320de75c5a6a526aa3cd4c878a285279f133721f102762f5b0969cf3b"
+    },
+    "Telecom/telemetry/2020_05_22/trace/trace_span.csv": {
+      "bytes": 1038540562,
+      "sha256": "573c1ea84043355702ed7b992d08e47a4f34dd6cdf9b505bacccf2e7bd40e6f1"
+    },
+    "Telecom/telemetry/2020_05_23/metric/metric_container.csv": {
+      "bytes": 1946498,
+      "sha256": "2b6aa2f29bc545820640945f8843dbd53d89c01f0691db0427580d24aa89f74e"
+    },
+    "Telecom/telemetry/2020_05_23/metric/metric_middleware.csv": {
+      "bytes": 7188932,
+      "sha256": "bf0ebbeca499922067b3da3fc222dc3ebcb3cf31bd189c8e93cfcc5bf3f92b2e"
+    },
+    "Telecom/telemetry/2020_05_23/metric/metric_node.csv": {
+      "bytes": 21115243,
+      "sha256": "9fd796c099f19eb1948c9b99456afd2209a98ede80feeba6685d7517f3954e15"
+    },
+    "Telecom/telemetry/2020_05_23/metric/metric_service.csv": {
+      "bytes": 11753490,
+      "sha256": "7775ed2c5b3dcec49e050f17820eb1d944a77e4ceec741e4bcb2a7c07725fc0a"
+    },
+    "Telecom/telemetry/2020_05_23/trace/trace_span.csv": {
+      "bytes": 1143167239,
+      "sha256": "eb2ad376183da9e22676df562530c6da736c2a3580d4007455c95cd9c2c10994"
+    }
+  },
+  "source_scope": "Only the frozen historical 43-case population. Hashes match both original XI and XII reports; byte lengths measured on the independently hash-verified raw inputs."
+}

@@ -291,6 +291,13 @@
       "route_handler": "update_incident_coordination"
     }
   ],
+  "integrated_rescan": {
+    "authoritative_final_source_snapshot": "6dd7343be0dd7064a999221a9450c3bb3bfd8f13",
+    "broader_scripts_migrations_bandit_exit": 1,
+    "core_exit_status": 0,
+    "note": "Keep first-stage and full integrated measurements separate; contextual diagnostics and prior failures are explicitly adjudicated in the linked report.",
+    "report": "TITAN_OMEGA_XIII_INTEGRATED_DEFENSIVE_RESCAN.json"
+  },
   "method": "Same script, command filters, tracked root paths and dependency lock. Added source files scanned on repair tree. No scan of external systems or live account.",
   "mutable_external_workflow_action_refs": [],
   "observed_utc": "2026-12-27T07:04:14.057058+00:00",

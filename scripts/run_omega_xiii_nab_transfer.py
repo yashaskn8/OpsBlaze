@@ -87,6 +87,25 @@ def val_utility(rows, index, threshold):
     }
 
 
+def fit_occupancy_model(train):
+    """Fit the shared occupancy learner strictly on complete development assets."""
+    model = HistGradientBoostingClassifier(
+        max_iter=60,
+        max_leaf_nodes=12,
+        min_samples_leaf=80,
+        learning_rate=0.07,
+        l2_regularization=2,
+        class_weight="balanced",
+        random_state=42,
+        early_stopping=False,
+    )
+    model.fit(
+        np.concatenate([r["x"] for r in train]),
+        np.concatenate([r["truth"] for r in train]),
+    )
+    return model
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("nab", type=Path)
@@ -113,20 +132,7 @@ def main():
     valids = [s for i, s in enumerate(ids) if i % 3 == 2]
     train = [read_series(args.nab, k, labels[k]) for k in trainids]
     validation = [read_series(args.nab, k, labels[k]) for k in valids]
-    model = HistGradientBoostingClassifier(
-        max_iter=60,
-        max_leaf_nodes=12,
-        min_samples_leaf=80,
-        learning_rate=0.07,
-        l2_regularization=2,
-        class_weight="balanced",
-        random_state=42,
-        early_stopping=False,
-    )
-    model.fit(
-        np.concatenate([r["x"] for r in train]),
-        np.concatenate([r["truth"] for r in train]),
-    )
+    model = fit_occupancy_model(train)
     alphas = (1.0, 0.25, 0.08, 0.025)
 
     def predict(row):

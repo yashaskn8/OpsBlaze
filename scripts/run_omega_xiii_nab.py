@@ -326,6 +326,14 @@ def main():
         with args.frontier.open("rb") as saved:
             out["frontier_sha256"] = hashlib.file_digest(saved, "sha256").hexdigest()
 
+    out["related_replay_artifacts"] = [
+        "TITAN_OMEGA_XIII_NAB_TRANSFER.json",
+        "TITAN_OMEGA_XIII_NAB_RANK_TRANSFER.json",
+        "TITAN_OMEGA_XIII_NAB_REGIME_REPLAY.json",
+        "TITAN_OMEGA_XIII_NAB_INCIDENT_POLICY.json",
+        "TITAN_OMEGA_XIII_NAB_SEPARATE_HEADS.json",
+        "TITAN_OMEGA_XIII_NAB_PAIRED_UNCERTAINTY.json",
+    ]
     out["data_revision"] = revision
     out["command"] = (
         "python scripts/run_omega_xiii_nab.py <NAB-data-checkout> --out <report> --frontier <frontier.csv.gz>"

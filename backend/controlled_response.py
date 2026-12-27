@@ -16,8 +16,9 @@ import hashlib
 import json
 import time
 from collections import defaultdict, deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
+from threading import RLock
 from typing import Any, Literal
 
 from cryptography.exceptions import InvalidSignature
@@ -347,7 +348,22 @@ class SandboxTargetState:
     last_action_id: str | None = None
 
 
-@dataclass
+@dataclass(frozen=True)
+class _RollbackBaseline:
+    """One bounded pre-operation snapshot per simulated target."""
+    operation_key: str
+    action_type: str
+    controls: tuple[str, ...]
+    contained: bool
+    healthy: bool
+    continuity_slo_ok: bool
+
+    def matches(self, state: SandboxTargetState) -> bool:
+        return (self.controls == tuple(state.active_controls) and self.contained == state.contained
+                and self.healthy == state.healthy and self.continuity_slo_ok == state.continuity_slo_ok)
+
+
+@dataclass(frozen=True)
 class ResponseEffectReceipt:
     effect_id: str
     tenant: str
@@ -383,7 +399,10 @@ class IsolatedContainmentSandbox:
     """Authorized isolated sandbox target environment with deterministic fault-injection hooks."""
 
     def __init__(self) -> None:
+        self._state_lock = RLock()
         self._targets: dict[tuple[str, str], SandboxTargetState] = {}
+        self._prior: dict[tuple[str, str], _RollbackBaseline] = {}
+        self._rolled_back: dict[tuple[str, str], str] = {}
         self._inflight: set[tuple[str, str]] = set()
         self._applied_idempotency: dict[tuple[str, str], int] = {}
 
@@ -396,25 +415,40 @@ class IsolatedContainmentSandbox:
         healthy: bool = True,
         version: int = 1,
     ) -> SandboxTargetState:
-        st = SandboxTargetState(tenant=tenant, target_asset=target_asset, owner=owner, healthy=healthy, version=version)
-        self._targets[(tenant, target_asset)] = st
-        return st
+        with self._state_lock:
+            st = SandboxTargetState(tenant=tenant, target_asset=target_asset, owner=owner, healthy=healthy, version=version)
+            self._targets[(tenant, target_asset)] = st
+            self._prior.pop((tenant, target_asset), None)
+            self._rolled_back.pop((tenant, target_asset), None)
+            return st
 
-    def observe_read_only(self, *, tenant: str, target_asset: str) -> dict[str, Any] | None:
-        st = self._targets.get((tenant, target_asset))
-        if st is None:
-            return None
-        return {
-            "tenant": st.tenant,
-            "target_asset": st.target_asset,
-            "owner": st.owner,
-            "version": st.version,
-            "healthy": st.healthy,
-            "contained": st.contained,
-            "active_controls": list(st.active_controls),
-            "fence": st.fence,
-            "continuity_slo_ok": st.continuity_slo_ok,
-        }
+    def observe_read_only(
+        self, *, tenant: str, target_asset: str, operation_key: str | None = None,
+    ) -> dict[str, Any] | None:
+        with self._state_lock:
+            st = self._targets.get((tenant, target_asset))
+            if st is None:
+                return None
+            pre = self._prior.get((tenant, target_asset))
+            return {
+                "tenant": st.tenant,
+                "target_asset": st.target_asset,
+                "owner": st.owner,
+                "version": st.version,
+                "healthy": st.healthy,
+                "contained": st.contained,
+                "active_controls": list(st.active_controls),
+                "fence": st.fence,
+                "continuity_slo_ok": st.continuity_slo_ok,
+                # Answer an exact-scope question; never reveal the stored operation key.
+                **({
+                    "operation_matches": st.last_action_id == operation_key,
+                    "rollback_restored": bool(
+                        pre and pre.operation_key == operation_key and pre.matches(st)
+                        and self._rolled_back.get((tenant, target_asset)) == operation_key
+                    ),
+                } if operation_key is not None else {}),
+            }
 
     def apply_action(
         self,
@@ -430,72 +464,81 @@ class IsolatedContainmentSandbox:
             "none", "lost_ack", "partial_completion", "uncertain_timeout", "postcondition_unhealthy"
         ] = "none",
     ) -> tuple[str, int | None, str]:
-        key = (tenant, target_asset)
-        if key in self._inflight:
-            raise ResponsePreconditionError("concurrent_conflicting_request_in_flight")
-        st = self._targets.get(key)
-        if st is None:
-            raise ResponsePreconditionError("unknown_sandbox_target")
-        if st.owner != expected_owner:
-            raise ResponsePreconditionError("target_ownership_mismatch")
-        if (tenant, idempotency_key) in self._applied_idempotency:
-            return "CONFIRMED", self._applied_idempotency[(tenant, idempotency_key)], "idempotent_replay_exact"
-        if st.version != expected_version:
-            raise ResponsePreconditionError(f"target_version_conflict:expected={expected_version},actual={st.version}")
-        if fence <= st.fence:
-            raise ResponsePreconditionError(f"stale_fence:provided={fence},current={st.fence}")
+        with self._state_lock:
+            key = (tenant, target_asset)
+            if key in self._inflight:
+                raise ResponsePreconditionError("concurrent_conflicting_request_in_flight")
+            st = self._targets.get(key)
+            if st is None:
+                raise ResponsePreconditionError("unknown_sandbox_target")
+            if st.owner != expected_owner:
+                raise ResponsePreconditionError("target_ownership_mismatch")
+            if (tenant, idempotency_key) in self._applied_idempotency:
+                return "CONFIRMED", self._applied_idempotency[(tenant, idempotency_key)], "idempotent_replay_exact"
+            if st.version != expected_version:
+                raise ResponsePreconditionError(f"target_version_conflict:expected={expected_version},actual={st.version}")
+            if fence <= st.fence:
+                raise ResponsePreconditionError(f"stale_fence:provided={fence},current={st.fence}")
 
-        self._inflight.add(key)
-        try:
-            if inject_fault == "uncertain_timeout":
-                return "UNKNOWN", None, "provider_timeout_uncertain_outcome"
-            if inject_fault == "partial_completion":
-                st.active_controls.append(f"partial:{action_type}")
+            self._inflight.add(key)
+            try:
+                if inject_fault == "uncertain_timeout":
+                    return "UNKNOWN", None, "provider_timeout_uncertain_outcome"
+                self._prior[key] = _RollbackBaseline(
+                    idempotency_key, action_type, tuple(st.active_controls), st.contained, st.healthy, st.continuity_slo_ok,
+                )
+                self._rolled_back.pop(key, None)
+                if inject_fault == "partial_completion":
+                    st.last_action_id = idempotency_key
+                    st.active_controls.append(f"partial:{action_type}")
+                    st.version += 1
+                    st.fence = fence
+                    st.healthy = False
+                    st.continuity_slo_ok = False
+                    return "PARTIAL_COMPLETION", st.version, "partial_containment_applied_requires_rollback"
+
+                st.contained = True
+                if action_type not in st.active_controls:
+                    st.active_controls.append(action_type)
                 st.version += 1
                 st.fence = fence
-                st.healthy = False
-                st.continuity_slo_ok = False
-                return "PARTIAL_COMPLETION", st.version, "partial_containment_applied_requires_rollback"
+                st.last_action_id = idempotency_key
+                st.healthy = inject_fault != "postcondition_unhealthy"
+                st.continuity_slo_ok = st.healthy
+                self._applied_idempotency[(tenant, idempotency_key)] = st.version
 
-            st.contained = True
-            if action_type not in st.active_controls:
-                st.active_controls.append(action_type)
-            st.version += 1
-            st.fence = fence
-            st.last_action_id = idempotency_key
-            st.healthy = inject_fault != "postcondition_unhealthy"
-            st.continuity_slo_ok = st.healthy
-            self._applied_idempotency[(tenant, idempotency_key)] = st.version
-
-            if inject_fault == "lost_ack":
-                # Effect succeeded in sandbox, but acknowledgment was lost in transit -> UNKNOWN until reconciled!
-                return "UNKNOWN", None, "lost_acknowledgment_effect_may_have_applied"
-            return "CONFIRMED", st.version, "sandbox_containment_applied"
-        finally:
-            self._inflight.discard(key)
+                if inject_fault == "lost_ack":
+                    # Effect succeeded in sandbox, but acknowledgment was lost in transit -> UNKNOWN until reconciled!
+                    return "UNKNOWN", None, "lost_acknowledgment_effect_may_have_applied"
+                return "CONFIRMED", st.version, "sandbox_containment_applied"
+            finally:
+                self._inflight.discard(key)
 
     def rollback_action(
-        self,
-        *,
-        tenant: str,
-        target_asset: str,
-        action_type: str,
-        inject_recovery_failure: bool = False,
+        self, *, tenant: str, target_asset: str, action_type: str, operation_key: str,
+        fence: int, expected_version: int, inject_recovery_failure: bool = False,
     ) -> tuple[bool, int, str]:
-        st = self._targets.get((tenant, target_asset))
-        if st is None:
-            raise ResponsePreconditionError("unknown_sandbox_target_for_rollback")
-        if inject_recovery_failure:
-            st.healthy = False
-            st.continuity_slo_ok = False
+        with self._state_lock:
+            key = (tenant, target_asset)
+            st = self._targets.get(key)
+            prior = self._prior.get(key)
+            if st is None or prior is None:
+                raise ResponsePreconditionError("no_observed_operation_for_rollback")
+            if (st.last_action_id != operation_key or prior.operation_key != operation_key
+                    or prior.action_type != action_type or st.fence != fence or st.version != expected_version):
+                raise ResponsePreconditionError("rollback_operation_superseded_or_not_applied")
+            if inject_recovery_failure:
+                st.healthy = False
+                st.continuity_slo_ok = False
+                st.version += 1
+                return False, st.version, "rollback_recovery_failed_manual_intervention_required"
+            # Restore the actual before-image, including independently installed
+            # controls; never assume rollback means zero controls or a healthy target.
+            st.active_controls = list(prior.controls)
+            st.contained, st.healthy, st.continuity_slo_ok = prior.contained, prior.healthy, prior.continuity_slo_ok
             st.version += 1
-            return False, st.version, "rollback_recovery_failed_manual_intervention_required"
-        st.active_controls = [c for c in st.active_controls if c not in (action_type, f"partial:{action_type}")]
-        st.contained = bool(st.active_controls)
-        st.healthy = True
-        st.continuity_slo_ok = True
-        st.version += 1
-        return True, st.version, "rollback_completed_cleanly"
+            self._rolled_back[key] = operation_key
+            return True, st.version, "rollback_completed_cleanly"
 
 
 class ControlledDefensiveResponseExecutor:
@@ -560,7 +603,10 @@ class ControlledDefensiveResponseExecutor:
         prior_eid = self._idem_to_effect.get((grant.tenant, idempotency_key))
         if prior_eid is not None:
             prior = self.receipts[prior_eid]
-            if prior.target_asset != grant.target_asset or prior.action_type != grant.action_type:
+            if (prior.target_asset != grant.target_asset or prior.action_type != grant.action_type
+                    or prior.grant_id != grant.grant_id or prior.investigation_id != grant.investigation_id
+                    or prior.recommendation_id != grant.recommendation_id
+                    or prior.expected_version != expected_version or prior.fence != fence):
                 raise ResponsePreconditionError("idempotency_key_reused_for_different_intent")
             return prior
 
@@ -644,19 +690,27 @@ class ControlledDefensiveResponseExecutor:
         receipt = self.receipts.get(effect_id)
         if receipt is None or receipt.tenant != tenant:
             raise ResponsePreconditionError("unknown_effect_receipt_for_rollback")
+        if receipt.state == "ROLLED_BACK":
+            # Exact duplicate is an observation of the original receipt, not a new mutation.
+            return receipt
         ok, new_ver, detail = self.sandbox.rollback_action(
             tenant=tenant,
             target_asset=receipt.target_asset,
-            action_type=receipt.action_type,
+            action_type=receipt.action_type, operation_key=receipt.idempotency_key, fence=receipt.fence,
+            expected_version=receipt.observed_version if receipt.observed_version is not None else receipt.expected_version + 1,
             inject_recovery_failure=inject_recovery_failure,
         )
         ref_iso = (now or datetime.now(UTC)).astimezone(UTC).isoformat()
         new_state: Literal["ROLLED_BACK", "NEEDS_REVIEW"] = "ROLLED_BACK" if ok else "NEEDS_REVIEW"
-        receipt.state = new_state
-        receipt.observed_version = new_ver
-        receipt.detail = detail
-        receipt.updated_at = ref_iso
-        return receipt
+        transition = replace(
+            receipt, state=new_state, observed_version=new_ver, detail=detail, updated_at=ref_iso,
+            receipt_sha256=self._hash_receipt({
+                "previous_receipt_sha256": receipt.receipt_sha256, "effect_id": effect_id,
+                "state": new_state, "observed_version": new_ver, "detail": detail, "updated_at": ref_iso,
+            }),
+        )
+        self.receipts[effect_id] = transition
+        return transition
 
 
 def verify_recovery_and_outcomes(
@@ -669,6 +723,9 @@ def verify_recovery_and_outcomes(
 ) -> tuple[dict[str, Any], AgentOutput]:
     """Agent 20: Independent Recovery & Outcome Verification (never trusts executor self-report)."""
     started = time.perf_counter()
+
+    if receipt is not None and (receipt.tenant != tenant or receipt.investigation_id != investigation_id):
+        raise PermissionError("ASI03: cross-tenant or cross-investigation recovery receipt rejected")
 
     if receipt is None or sandbox is None:
         duration_ms = (time.perf_counter() - started) * 1000.0
@@ -704,10 +761,16 @@ def verify_recovery_and_outcomes(
         )
         return payload, out
 
-    if receipt.tenant != tenant:
-        raise PermissionError("ASI03: cross-tenant effect receipt rejected by recovery_outcome_verification")
-
-    observed = sandbox.observe_read_only(tenant=tenant, target_asset=receipt.target_asset)
+    observed = sandbox.observe_read_only(
+        tenant=tenant, target_asset=receipt.target_asset, operation_key=receipt.idempotency_key,
+    )
+    # The presence/absence of a control is not evidence that THIS application
+    # or rollback caused it. Fence and last applied operation must match.
+    operation_bound = bool(
+        observed and observed.get("operation_matches") is True
+        and observed["fence"] == receipt.fence and receipt.precondition_passed is True
+        and receipt.environment in ("simulator", "authorized_isolated_sandbox")
+    )
     if observed is None:
         lifecycle = "CLOSURE_DENIED"
         independently_verified = False
@@ -718,7 +781,8 @@ def verify_recovery_and_outcomes(
         residual_risk = "high_target_unobservable"
     elif receipt.state == "ROLLED_BACK":
         rollback_verified = (
-            receipt.action_type not in observed["active_controls"]
+            operation_bound and observed["version"] == receipt.observed_version
+            and observed.get("rollback_restored") is True
             and observed["healthy"] is True
             and observed["continuity_slo_ok"] is True
         )
@@ -733,7 +797,8 @@ def verify_recovery_and_outcomes(
         actually_applied = receipt.action_type in observed["active_controls"]
         healthy = bool(observed["healthy"])
         continuity_ok = bool(observed["continuity_slo_ok"])
-        if receipt.state == "UNKNOWN" and actually_applied and healthy and continuity_ok:
+        if (receipt.state == "UNKNOWN" and operation_bound and actually_applied
+                and observed["version"] == receipt.expected_version + 1 and healthy and continuity_ok):
             lifecycle = "INDEPENDENTLY_VERIFIED"
             independently_verified = True
             service_recovered = True
@@ -747,18 +812,24 @@ def verify_recovery_and_outcomes(
             rollback_verified = False
             closure_ok = False
             residual_risk = "high_uncertain_or_partial_containment_rollback_recommended"
-    else:
-        # receipt.state == "CONFIRMED"
+    elif receipt.state == "CONFIRMED":
         control_present = receipt.action_type in observed["active_controls"]
         version_matches = observed["version"] == receipt.observed_version
         healthy = bool(observed["healthy"])
         continuity_ok = bool(observed["continuity_slo_ok"])
-        independently_verified = control_present and version_matches and healthy and continuity_ok
+        independently_verified = operation_bound and control_present and version_matches and healthy and continuity_ok
         lifecycle = "INDEPENDENTLY_VERIFIED" if independently_verified else "CLOSURE_DENIED"
         service_recovered = healthy
         rollback_verified = False
         closure_ok = independently_verified
         residual_risk = "low_containment_and_continuity_verified" if independently_verified else "high_postcondition_failed"
+
+    else:
+        # PREPARED, SENT and FAILED never constitute independent outcome verification.
+        lifecycle, residual_risk = "CLOSURE_DENIED", "high_no_verified_terminal_operation"
+        independently_verified = rollback_verified = closure_ok = False
+        service_recovered = bool(observed["healthy"])
+        continuity_ok = bool(observed["continuity_slo_ok"])
 
     prov_sha = hashlib.sha256(
         json.dumps(
@@ -780,10 +851,13 @@ def verify_recovery_and_outcomes(
         "target_asset": receipt.target_asset,
         "action_type": receipt.action_type,
         "receipt_state": receipt.state,
+        "observed_operation_bound": operation_bound,
         "lifecycle_stage": lifecycle,
         "action_requested": True,
         "action_accepted": receipt.precondition_passed,
-        "action_executed": receipt.state in ("CONFIRMED", "PARTIAL_COMPLETION", "ROLLED_BACK") or lifecycle == "INDEPENDENTLY_VERIFIED",
+        "executor_reported_execution": receipt.state in ("CONFIRMED", "PARTIAL_COMPLETION", "ROLLED_BACK"),
+        "action_executed": operation_bound and (receipt.state in ("CONFIRMED", "PARTIAL_COMPLETION", "ROLLED_BACK")
+                                                or lifecycle == "INDEPENDENTLY_VERIFIED"),
         "independently_verified": independently_verified,
         "service_recovered": service_recovered,
         "business_continuity_validated": continuity_ok,

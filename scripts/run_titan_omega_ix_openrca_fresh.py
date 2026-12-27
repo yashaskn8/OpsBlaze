@@ -22,7 +22,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
@@ -57,17 +56,8 @@ def _git_sha() -> str:
 
 
 def _download_file(url: str, dest: Path) -> str:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "OpsBlaze-Research/1.0"})
-    h = hashlib.sha256()
-    with urllib.request.urlopen(req, timeout=120) as resp, dest.open("wb") as fh:
-        while True:
-            chunk = resp.read(1 << 20)
-            if not chunk:
-                break
-            fh.write(chunk)
-            h.update(chunk)
-    return h.hexdigest()
+    from scripts.historical_evidence_io import download_source
+    return download_source(url, dest, agent="OpsBlaze-Research/1.0", timeout=120)
 
 
 def _load_records_for_date(system: str, date_str: str, tmp_dir: Path) -> tuple[list[dict[str, Any]], str]:

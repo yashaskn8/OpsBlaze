@@ -184,3 +184,30 @@ def test_optional_bundle_must_pass_both_time_and_existing_integrity_gate():
         got = _run(repolens_bundle=bundle)
         refs = got["agent_outputs"]["independent_verification"]["input_evidence_refs"]
         assert ("repolens:repo:evidence-one" in refs) is accepted
+
+
+def test_http_investigation_models_reject_unzoned_cutoffs_before_local_conversion():
+    from pydantic import ValidationError
+    from backend.routers.security import (
+        OmegaXInvestigateRequest,
+        SecurityAnalyzeRequest,
+        SecurityInvestigateRequest,
+        DurableInvestigationRequest,
+    )
+
+    for model in (
+        OmegaXInvestigateRequest,
+        SecurityAnalyzeRequest,
+        SecurityInvestigateRequest,
+        DurableInvestigationRequest,
+    ):
+        values = {"events": [{}], "as_of": "2026-04-15T12:00:00"}
+        if model is DurableInvestigationRequest:
+            values["idempotency_key"] = "ordinary-request"
+        with pytest.raises(ValidationError) as err:
+            model.model_validate(values)
+        assert any(
+            e["loc"] == ("as_of",) and e["type"] == "timezone_aware"
+            for e in err.value.errors()
+        )
+        model.model_validate({**values, "as_of": "2026-04-15T17:30:00+05:30"})

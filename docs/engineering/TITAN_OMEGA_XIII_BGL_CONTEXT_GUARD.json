@@ -1,0 +1,312 @@
+{
+  "schema": "opsblaze/bgl-selective-context-guard-v1",
+  "source": "TITAN_OMEGA_XIII_BGL_FULL_ARCHIVE_PAIRED.json",
+  "corpus_lines": 4747963,
+  "operating_rules": "Baseline, or a 1/2/3 distinct-UTC-day historical observation guard with Wilson support >=.80/.95 and optional all-observations-normal clearance. Unknown or disputed signatures defer to selected XII model. Fixed before this policy's test; no per-case heldout content used to design it.",
+  "fit": "Earliest half only: dated template presence and historic positive/normal line counts. No evaluation label/token/group identifiers in inference.",
+  "selection": "Choose only candidates with TP >= incumbent, FP <= incumbent and precision >= incumbent on middle chronological validation. Maximize TP then minimize FP; incumbent wins ties.",
+  "validation_candidates": [
+    {
+      "policy": null,
+      "validation": {
+        "tp": 165,
+        "fp": 17,
+        "tn": 2714,
+        "fn": 2,
+        "precision": 0.9065934065934066,
+        "recall": 0.9880239520958084,
+        "f1": 0.9455587392550143,
+        "fpr": 0.006224826071036251
+      }
+    },
+    {
+      "policy": {
+        "days": 1,
+        "margin": 0.8,
+        "allow_clear": false
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 17,
+        "tn": 2714,
+        "fn": 1,
+        "precision": 0.907103825136612,
+        "recall": 0.9940119760479041,
+        "f1": 0.9485714285714286,
+        "fpr": 0.006224826071036251
+      }
+    },
+    {
+      "policy": {
+        "days": 1,
+        "margin": 0.8,
+        "allow_clear": true
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 3,
+        "tn": 2728,
+        "fn": 1,
+        "precision": 0.9822485207100592,
+        "recall": 0.9940119760479041,
+        "f1": 0.9880952380952381,
+        "fpr": 0.0010984987184181618
+      }
+    },
+    {
+      "policy": {
+        "days": 1,
+        "margin": 0.95,
+        "allow_clear": false
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 17,
+        "tn": 2714,
+        "fn": 1,
+        "precision": 0.907103825136612,
+        "recall": 0.9940119760479041,
+        "f1": 0.9485714285714286,
+        "fpr": 0.006224826071036251
+      }
+    },
+    {
+      "policy": {
+        "days": 1,
+        "margin": 0.95,
+        "allow_clear": true
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 8,
+        "tn": 2723,
+        "fn": 1,
+        "precision": 0.9540229885057471,
+        "recall": 0.9940119760479041,
+        "f1": 0.9736070381231672,
+        "fpr": 0.0029293299157817647
+      }
+    },
+    {
+      "policy": {
+        "days": 2,
+        "margin": 0.8,
+        "allow_clear": false
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 17,
+        "tn": 2714,
+        "fn": 1,
+        "precision": 0.907103825136612,
+        "recall": 0.9940119760479041,
+        "f1": 0.9485714285714286,
+        "fpr": 0.006224826071036251
+      }
+    },
+    {
+      "policy": {
+        "days": 2,
+        "margin": 0.8,
+        "allow_clear": true
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 3,
+        "tn": 2728,
+        "fn": 1,
+        "precision": 0.9822485207100592,
+        "recall": 0.9940119760479041,
+        "f1": 0.9880952380952381,
+        "fpr": 0.0010984987184181618
+      }
+    },
+    {
+      "policy": {
+        "days": 2,
+        "margin": 0.95,
+        "allow_clear": false
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 17,
+        "tn": 2714,
+        "fn": 1,
+        "precision": 0.907103825136612,
+        "recall": 0.9940119760479041,
+        "f1": 0.9485714285714286,
+        "fpr": 0.006224826071036251
+      }
+    },
+    {
+      "policy": {
+        "days": 2,
+        "margin": 0.95,
+        "allow_clear": true
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 8,
+        "tn": 2723,
+        "fn": 1,
+        "precision": 0.9540229885057471,
+        "recall": 0.9940119760479041,
+        "f1": 0.9736070381231672,
+        "fpr": 0.0029293299157817647
+      }
+    },
+    {
+      "policy": {
+        "days": 3,
+        "margin": 0.8,
+        "allow_clear": false
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 17,
+        "tn": 2714,
+        "fn": 1,
+        "precision": 0.907103825136612,
+        "recall": 0.9940119760479041,
+        "f1": 0.9485714285714286,
+        "fpr": 0.006224826071036251
+      }
+    },
+    {
+      "policy": {
+        "days": 3,
+        "margin": 0.8,
+        "allow_clear": true
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 6,
+        "tn": 2725,
+        "fn": 1,
+        "precision": 0.9651162790697675,
+        "recall": 0.9940119760479041,
+        "f1": 0.9793510324483776,
+        "fpr": 0.0021969974368363236
+      }
+    },
+    {
+      "policy": {
+        "days": 3,
+        "margin": 0.95,
+        "allow_clear": false
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 17,
+        "tn": 2714,
+        "fn": 1,
+        "precision": 0.907103825136612,
+        "recall": 0.9940119760479041,
+        "f1": 0.9485714285714286,
+        "fpr": 0.006224826071036251
+      }
+    },
+    {
+      "policy": {
+        "days": 3,
+        "margin": 0.95,
+        "allow_clear": true
+      },
+      "validation": {
+        "tp": 166,
+        "fp": 9,
+        "tn": 2722,
+        "fn": 1,
+        "precision": 0.9485714285714286,
+        "recall": 0.9940119760479041,
+        "f1": 0.9707602339181286,
+        "fpr": 0.0032954961552544857
+      }
+    }
+  ],
+  "selected": {
+    "policy": {
+      "days": 1,
+      "margin": 0.8,
+      "allow_clear": true
+    },
+    "validation": {
+      "tp": 166,
+      "fp": 3,
+      "tn": 2728,
+      "fn": 1,
+      "precision": 0.9822485207100592,
+      "recall": 0.9940119760479041,
+      "f1": 0.9880952380952381,
+      "fpr": 0.0010984987184181618
+    }
+  },
+  "development_window_count": 7247,
+  "validation_window_count": 2898,
+  "evaluation_window_count": 4349,
+  "evaluation_id_sha256": "ca1059ea2b57148765bd45fb6a652cd57852f9637a7e905c4e17b1147e345bb3",
+  "incumbent_model": "gradient_boosted_tfidf",
+  "incumbent": {
+    "tp": 233,
+    "fp": 11,
+    "tn": 4091,
+    "fn": 14,
+    "precision": 0.9549180327868853,
+    "recall": 0.9433198380566802,
+    "f1": 0.9490835030549898,
+    "fpr": 0.002681618722574354
+  },
+  "context_guard": {
+    "tp": 233,
+    "fp": 10,
+    "tn": 4092,
+    "fn": 14,
+    "precision": 0.9588477366255144,
+    "recall": 0.9433198380566802,
+    "f1": 0.9510204081632653,
+    "fpr": 0.0024378352023403218
+  },
+  "paired_differences": {
+    "recovered_fn": 0,
+    "added_fn": 0,
+    "recovered_fp": 1,
+    "added_fp": 0
+  },
+  "changed_case_ids": {
+    "recovered_fn": [],
+    "added_fn": [],
+    "recovered_fp": [
+      3771638
+    ],
+    "added_fp": []
+  },
+  "paired_digest": "6e26b1521eb91eb0ec54f1497ee1321b71eda6ad81277222ead798c73827af2f",
+  "uncertainty": {
+    "bootstrap_unit": "UTC days with observations; 1000 paired resamples, seed 13",
+    "n_days": 66,
+    "percentile_95ci_delta": {
+      "precision": [
+        0.0,
+        0.012487266077428012
+      ],
+      "recall": [
+        0.0,
+        0.0
+      ],
+      "f1": [
+        0.0,
+        0.006301408650234865
+      ],
+      "fpr": [
+        -0.0008164315347455683,
+        0.0
+      ]
+    }
+  },
+  "limitations": [
+    "Previously exposed evaluation interval. This second-wave policy was frozen before its own evaluation but is not a pristine blind claim. No case-level heldback inspection was used in constructing it.",
+    "Same historical HPC environment; does not replace original missing 1790-window frozen cohort, external validation, operational shadow measurement or deployment."
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false
+}

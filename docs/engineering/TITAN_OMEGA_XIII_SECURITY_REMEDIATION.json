@@ -114,6 +114,127 @@
     ]
   },
   "schema": "opsblaze/defensive-remediation-v1",
+  "second_wave": {
+    "additional_advisory_scope": "TITAN_OMEGA_XIII_EXPANDED_DEPENDENCY_REVIEW.json",
+    "candidate_qualification": [
+      {
+        "command": "python -m pytest -q tests/test_omega_xiii_identity_and_outbox.py tests/test_oidc_auth.py tests/test_dispatcher.py",
+        "exit": 0,
+        "passed": 80,
+        "scope": "Local development fixtures and mock clients, including tenant-aware outbox compare-and-set; not a live IDP, PostgreSQL deployment or Temporal activity.",
+        "wall_seconds": 907.69
+      },
+      {
+        "after_exit": 0,
+        "after_passed": 39,
+        "after_seconds": 87.11,
+        "command": "python -m pytest -q tests/test_settings_boundary.py tests/test_omega_xiii_credential_source.py tests/test_release_profiles.py tests/test_local_only_inference.py",
+        "deadline_unchanged": true,
+        "failure": "Both previously existing 20-second startup deadline cases timed out on eager community import.",
+        "initial_counts": {
+          "failed": 2,
+          "passed": 37
+        },
+        "initial_exit": 1
+      },
+      {
+        "command": "python -m pytest -q tests/test_omega_xiii_revocation_cleanup.py tests/test_omega_xiii_context_guard.py tests/test_omega_xiii_credential_source.py",
+        "exit": 0,
+        "passed": 6,
+        "seconds": 47.11
+      },
+      {
+        "command": "node --experimental-strip-types --test --test-concurrency=1 frontend/tests/*.test.mjs",
+        "exit": 0,
+        "failed": 0,
+        "passed": 72,
+        "skipped": 0
+      },
+      {
+        "command": "python -m pytest -q tests/test_omega_xiii_validation_frontier.py",
+        "exit": 0,
+        "passed": 5,
+        "timing_artifact": "TITAN_OMEGA_XIII_VALIDATION_FRONTIER_PERFORMANCE.json"
+      },
+      {
+        "command": "python -m pytest -q tests/test_omega_xiii_exemplar_detector.py tests/test_omega_xiii_defensive_scan.py",
+        "exit": 0,
+        "passed": 7
+      }
+    ],
+    "deployment": "No release or production/effect approval. Independent integrated qualification remains authoritative.",
+    "fixes": [
+      {
+        "after": "Add a correlated tenant ownership check to the same conditional final UPDATE. Local DB test: mismatched tenant cannot acknowledge, correct current claim succeeds once, duplicate acknowledgment loses.",
+        "before": "Stored incident ID, kind and attempt were required to acknowledge a claim, but the final UPDATE ignored the tenant encoded in that claim.",
+        "files": [
+          "backend/workers/outbox.py"
+        ],
+        "id": "TENANT-ACK"
+      },
+      {
+        "after": "Check operator-supplied raw issuer/JWKS spellings before normalization; maintain HTTPS same-origin pin and reject port 0 consistently. Treat malformed bootstrap credentials as denial at dependency level; existing request middleware already rejects invalid identity headers.",
+        "before": "The server URL parser could discard an empty query/fragment or whitespace before validation and accepted port 0 as if default. Browser and API disagreed on encoded dot path.",
+        "files": [
+          "backend/auth.py",
+          "frontend/src/oidcAuthority.ts"
+        ],
+        "id": "OIDC-SPELLING"
+      },
+      {
+        "after": "Treat either lookup or rollback failure as controlled 503 with no actor or driver detail exposed.",
+        "before": "A cleanup failure after the revocation lookup could overwrite the intended denial/unavailability behavior.",
+        "files": [
+          "backend/auth.py"
+        ],
+        "id": "AUTH-STORE-CLEANUP"
+      },
+      {
+        "after": "Check the identity, ownership, mode, link count and stable metadata of the descriptor actually read; reject unexpected file type, changes, oversize or undecodable input. Keep process env > private credentials > local .env, with JSON coercion preserved. File capped at 1 MiB and parsed without a second path open.",
+        "before": "Metadata was checked by pathname; the settings library reopened the name for reading. The private credentials source had no explicit size bound.",
+        "files": [
+          "backend/settings.py"
+        ],
+        "id": "CREDENTIAL-FILE"
+      },
+      {
+        "after": "Defer API/server imports until argument and settings validation; unchanged suite passes, including checks through the actual community launcher.",
+        "before": "Community CLI eagerly imported full API graph before rejecting invalid runtime configuration, and both 20-second process checks timed out under shared load.",
+        "files": [
+          "backend/community.py"
+        ],
+        "id": "STARTUP-FAIL-FAST"
+      },
+      {
+        "after": "Persist failed/inconclusive names and return nonzero for any unavailable tool, unparseable scan, unscanned source, qualifying finding or mutable external action.",
+        "before": "A report could be written while failed or inconclusive subchecks left the process exit code at zero.",
+        "files": [
+          "scripts/omega_xiii_defensive_scan.py"
+        ],
+        "id": "DEFENSIVE-SCANNER-GATE"
+      }
+    ],
+    "integrated_final_rescan": "TITAN_OMEGA_XIII_INTEGRATED_DEFENSIVE_RESCAN.json",
+    "resource_observations": "Worker pinned bounded CPU tasks to logical CPU 5 or 6 on the shared 9-core host. Test timings reflect concurrent workers and are not production latency. No external system probes, production token or action effects.",
+    "supplemental_artifact_boundary_fixes": {
+      "change": "5aa6bb0",
+      "commands": [
+        "python -m pytest -q tests/test_omega_xiii_bounded_artifacts.py tests/test_index_ci_evidence.py"
+      ],
+      "exact_scope": "All five scientific artifact source sites replaced by shared bounded reader; no production fetch introduced; fixed initial origins, HTTPS redirects, response-size/shape checks, known short response refusal, atomically published CSV temp file and complete 2k-row validation. JUnit index rejects invalid/oversize input, DTD/entity declaration, excessive depth/count; hash uses same bytes. Normal output identity preserved in CLI test.",
+      "exit_status": 0,
+      "no_network_fixtures": true,
+      "passed": 21,
+      "runtime_and_user_entrypoint_evidence": "TITAN_OMEGA_XIII_SECURITY_REMEDIATION.json",
+      "sources": [
+        "https://docs.python.org/3/library/xml.html",
+        "https://docs.python.org/3/library/urllib.request.html",
+        "https://docs.python.org/3/library/tempfile.html"
+      ]
+    },
+    "tested_source_tip": "1991a2ae93345ea82bafb683c802e8f371473475",
+    "tested_utc": "2026-12-27T07:34:10.704671+00:00"
+  },
   "started_utc": "2026-12-27T06:47:52Z",
   "testing": [
     {

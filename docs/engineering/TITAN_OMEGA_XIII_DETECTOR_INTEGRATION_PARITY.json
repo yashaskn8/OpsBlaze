@@ -1,0 +1,46 @@
+{
+  "integrated_commit": "0c9ebcbbcb2d1fa80306402e703e36ca1d1ac9ae",
+  "scope": "True workload replays on isolated temporary output files from the combined root code, including vectorized threshold selection, validated binary metric inputs and hardened archive parser. No remote write or deployment.",
+  "method": "Run the BGL, Hadoop and uncached OpenStack commands in the field guide against this integrated checkout and compare the named report fields using canonical JSON with sorted keys and compact separators.",
+  "observed": {
+    "BGL": {
+      "compared_fields": [
+        "incumbent",
+        "candidate",
+        "groups",
+        "failures"
+      ],
+      "preintegration_selected_fields_sha256": "52c7e25a1a733be30142b35d347d3bd5e37716091976273643492574d47dce88",
+      "postintegration_selected_fields_sha256": "52c7e25a1a733be30142b35d347d3bd5e37716091976273643492574d47dce88",
+      "identical": true
+    },
+    "Hadoop": {
+      "compared_fields": [
+        "incumbent",
+        "candidate",
+        "candidates",
+        "ids"
+      ],
+      "preintegration_selected_fields_sha256": "9952aa444a6d91a2688e8b989c756ebe6b3781ef166dcf9be7180da6e76da947",
+      "postintegration_selected_fields_sha256": "9952aa444a6d91a2688e8b989c756ebe6b3781ef166dcf9be7180da6e76da947",
+      "identical": true
+    },
+    "OpenStack": {
+      "compared_fields": [
+        "winner",
+        "test_id_sha256",
+        "validation",
+        "incumbent",
+        "candidate",
+        "candidate_ap",
+        "temporal_audit",
+        "error_or_positive"
+      ],
+      "preintegration_selected_fields_sha256": "c4c6238eb9ac735af451abe38f0aa7d2525e5ff925776baee22ae64e1f718b2b",
+      "postintegration_selected_fields_sha256": "c4c6238eb9ac735af451abe38f0aa7d2525e5ff925776baee22ae64e1f718b2b",
+      "identical": true
+    }
+  },
+  "result": "PASS",
+  "production_qualified": false
+}

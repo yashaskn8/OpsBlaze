@@ -227,11 +227,12 @@ def test_signed_window_inference_connects_to_trace_and_coverage(approval):
     from opentelemetry.sdk.trace.export.in_memory_span_exporter import (
         InMemorySpanExporter,
     )
+    from opentelemetry.sdk.trace.sampling import ALWAYS_ON
 
     from backend.evaluation.shadow_coverage import coverage
     from backend.evaluation.shadow_route_audit import trace_audit
 
-    provider = TracerProvider()
+    provider = TracerProvider(sampler=ALWAYS_ON)
     exporter = InMemorySpanExporter()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     tracer = provider.get_tracer('opsblaze')

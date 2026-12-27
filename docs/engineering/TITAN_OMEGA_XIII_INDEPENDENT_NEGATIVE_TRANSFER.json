@@ -1,0 +1,89 @@
+{
+  "smd": {
+    "raw": {
+      "machine-1-1": {
+        "rows": 28479,
+        "positives": 2694,
+        "events": 8
+      },
+      "machine-2-1": {
+        "rows": 23694,
+        "positives": 1170,
+        "events": 13
+      },
+      "machine-3-1": {
+        "rows": 28700,
+        "positives": 308,
+        "events": 4
+      }
+    },
+    "totals": {
+      "incumbent": {
+        "tp": 43,
+        "fp": 109,
+        "tn": 76592,
+        "fn": 4129,
+        "ranges": 25,
+        "ranges_with_new_page": 11,
+        "false_pages": 106
+      },
+      "candidate": {
+        "tp": 956,
+        "fp": 8853,
+        "tn": 67848,
+        "fn": 3216,
+        "ranges": 25,
+        "ranges_with_new_page": 15,
+        "false_pages": 745
+      }
+    },
+    "population": "three exposed public machines; no field claims",
+    "qualifier": "six source digests and publisher labels checked; decision-mask replay not repeated"
+  },
+  "rba": {
+    "raw": {
+      "validation": {
+        "rows": 1640000,
+        "source_positive": 18,
+        "positive_and_successful": 18,
+        "primary": {
+          "country_only": {
+            "tp": 1,
+            "fp": 1293,
+            "tn": 1638689,
+            "fn": 17
+          },
+          "corroborated_context": {
+            "tp": 1,
+            "fp": 802,
+            "tn": 1639180,
+            "fn": 17
+          }
+        }
+      },
+      "held_apart": {
+        "rows": 1650000,
+        "source_positive": 9,
+        "positive_and_successful": 9,
+        "primary": {
+          "country_only": {
+            "tp": 0,
+            "fp": 693,
+            "tn": 1649298,
+            "fn": 9
+          },
+          "corroborated_context": {
+            "tp": 0,
+            "fp": 517,
+            "tn": 1649474,
+            "fn": 9
+          }
+        }
+      }
+    },
+    "qualifier": "raw labels independently counted; score history and decisions not replayed",
+    "population": "two disjoint public privacy-synthesized SSO shards, not private enterprise"
+  },
+  "promotion_eligible": false,
+  "model_or_threshold_fit": false
+}

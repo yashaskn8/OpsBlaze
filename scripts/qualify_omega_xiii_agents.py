@@ -224,6 +224,11 @@ def run(out_dir: Path, *, timing: bool = True) -> None:
         )
 
     common = {
+        "companion_evidence_files": [
+            "TITAN_OMEGA_XIII_AGENT_COMPARISONS.json",
+            "TITAN_OMEGA_XIII_EXPANDED_RECOMMENDATION_QUALIFICATION.json",
+            "TITAN_OMEGA_XIII_AGENT_RESOURCE_RECOVERY.json",
+        ],
         "scope": "EXPOSED, fixed synthetic fixtures from existing banking_reference_env; no raw enterprise telemetry or hidden holdout.",
         "command": "python -m scripts.qualify_omega_xiii_agents",
         "case_ids": ids,

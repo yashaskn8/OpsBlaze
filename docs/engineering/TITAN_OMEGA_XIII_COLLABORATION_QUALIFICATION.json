@@ -16,7 +16,12 @@
     "bank-14-mixed-operational-and-security"
   ],
   "command": "python -m scripts.qualify_omega_xiii_agents",
-  "evaluated_checkout_base": "d0a301d7134034ec19bf097cecc43ec1814b66b9",
+  "companion_evidence_files": [
+    "TITAN_OMEGA_XIII_AGENT_COMPARISONS.json",
+    "TITAN_OMEGA_XIII_EXPANDED_RECOMMENDATION_QUALIFICATION.json",
+    "TITAN_OMEGA_XIII_AGENT_RESOURCE_RECOVERY.json"
+  ],
+  "evaluated_checkout_base": "8e63b89b61a1722d0b0a1559516491cc309429a6",
   "external_production_acceptance": false,
   "fixed_configurations": 23,
   "fixture_source_sha256": "43065937a14bd121f68a91da27a55cd02cd32a22c934b05e5e733fde573168b0",

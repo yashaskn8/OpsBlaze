@@ -1,0 +1,416 @@
+{
+  "worker": "W1 operational anomaly detection and evidence recovery",
+  "initial_main": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
+  "started_utc": "2026-12-27T06:47:25Z",
+  "receipt_utc": "2026-12-27T07:44:09.626968+00:00",
+  "worker_dispatch": {
+    "model": "gpt-6.2-astra",
+    "reasoning_effort": "ultra",
+    "parallel_team_workers": 6,
+    "scope": "Requested dispatch setting. No claim about hidden physical model compute."
+  },
+  "configuration": {
+    "host_cpu_count": 9,
+    "worker_affinity": "0,1 for experiment processes; one BLAS/OpenMP thread per numerical process",
+    "host_memory_GiB_approximately": 9.7,
+    "locked_packages": {
+      "scikit-learn": "1.10.0",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1"
+    },
+    "method_freeze": [
+      "c1b2f4a",
+      "333cd48",
+      "fca4d52",
+      "43dc3f8",
+      "4828825",
+      "c19952d"
+    ]
+  },
+  "verification": {
+    "focused_tests": "24 passed with repository-locked dependencies, 1 sklearn C deprecation warning. New SMD transfer adds no runtime dependency. Full repository suite independently run by W6.",
+    "strict_ruff": "Full project configuration applied to W1 new Python files; inherited preexisting module is scoped to surgical edits.",
+    "exact_frontier_rows": 234023,
+    "frontier_sha256": "b73b18c47e61b19383ad1fa3265c844d14bb818fc7bf9616258f6875be7264fc",
+    "frontier_conservation": "Every row checked: fixed positive and negative denominators, strictly decreasing thresholds including no-alert sentinel.",
+    "execution_commands": "TITAN_OMEGA_XIII_DETECTOR_REPLAY_GUIDE.md",
+    "integrated_BGL_Hadoop_OpenStack": "PASS on combined 0c9ebcbbcb2d1fa80306402e703e36ca1d1ac9ae; canonical comparisons bound in DETECTOR_INTEGRATION_PARITY",
+    "uncached_XII_VM_reproduced": true
+  },
+  "research_references": [
+    "https://github.com/numenta/NAB",
+    "https://github.com/logpai/loghub",
+    "https://doi.org/10.1145/3660768",
+    "https://www.flux.utah.edu/paper/du-ccs17/paper.pdf",
+    "https://www.ijcai.org/proceedings/2019/0658.pdf",
+    "https://ntrs.nasa.gov/citations/20210008188",
+    "https://github.com/TheDatumOrg/VUS"
+  ],
+  "metric_scope": {
+    "applicability": "Public historical data, no production qualification. Models use development-only fitting/selection. Family design followed exposed outcomes and is disclosed.",
+    "data_limitations": [
+      "No valid reconstruction of original frozen 161 NAB segments, 1790 BGL windows, or 16 Hadoop jobs.",
+      "All 4 independently labeled OpenStack positive lifecycles precede the original normal development slice.",
+      "New Hadoop replay has 18 test physical jobs and only 4 negatives.",
+      "NAB source windows differ from machine-label event definitions; asset-cluster bootstrap is descriptive.",
+      "UCR original ZIP and archival mirror connection timed out; original-author-linked public Kaggle telemetry API returned 404. No claims from these sources."
+    ],
+    "publication": "Only aggregate metrics, anonymous case IDs, input identities and authored methods; no raw logs or weights committed."
+  },
+  "results": {
+    "NAB_uniform_states": {
+      "NAB_TRANSFER": {
+        "tp": 6142,
+        "fp": 34240,
+        "tn": 195755,
+        "fn": 18777,
+        "p": 0.15209746916943193,
+        "r": 0.24647859063365304,
+        "f1": 0.18811350515306044,
+        "fpr": 0.1488728015826431,
+        "threshold": 0.6268746233372609,
+        "mean_ap": 0.1929609554640054,
+        "mean_local_buffered_pr_proxy": 0.1952125,
+        "pooled_ap": 0.1464194932383458,
+        "event_windows": 66,
+        "event_windows_with_alert_start": 63,
+        "false_alert_starts": 3459,
+        "observed_asset_days": 1379.6597222222224,
+        "false_alert_starts_per_asset_day": 2.5071399449340865,
+        "median_detection_latency_seconds": 23700.0
+      },
+      "NAB_RANK_TRANSFER": {
+        "tp": 2836,
+        "fp": 11907,
+        "tn": 218088,
+        "fn": 22083,
+        "p": 0.19236247710777996,
+        "r": 0.11380874031863236,
+        "f1": 0.14300842115879178,
+        "fpr": 0.05177069066718842,
+        "threshold": 0.9120781700914637,
+        "mean_ap": 0.16178605037179775,
+        "mean_local_buffered_pr_proxy": 0.1646375,
+        "pooled_ap": 0.13185185412915817,
+        "event_windows": 66,
+        "event_windows_with_alert_start": 55,
+        "false_alert_starts": 1418,
+        "observed_asset_days": 1379.6597222222224,
+        "false_alert_starts_per_asset_day": 1.0277896623060234,
+        "median_detection_latency_seconds": 36900.0
+      },
+      "NAB_REGIME_REPLAY:high_recall": {
+        "tp": 4189,
+        "fp": 18801,
+        "tn": 211194,
+        "fn": 20730,
+        "p": 0.1822096563723358,
+        "r": 0.16810465909546932,
+        "f1": 0.1748731971028408,
+        "fpr": 0.08174525533163765,
+        "threshold": 0.9296519820903494,
+        "mean_ap": 0.17674529768672245,
+        "mean_local_buffered_pr_proxy": 0.1726875,
+        "pooled_ap": 0.14012102200323312,
+        "event_windows": 66,
+        "event_windows_with_alert_start": 45,
+        "false_alert_starts": 308,
+        "observed_asset_days": 1379.6597222222224,
+        "false_alert_starts_per_asset_day": 0.2232434527434804,
+        "median_detection_latency_seconds": 54300.0
+      },
+      "NAB_REGIME_REPLAY:low_page": {
+        "tp": 3298,
+        "fp": 13455,
+        "tn": 216540,
+        "fn": 21621,
+        "p": 0.1968602638333433,
+        "r": 0.13234881014486938,
+        "f1": 0.15828373968132078,
+        "fpr": 0.05850127176677754,
+        "threshold": 0.9296519820903494,
+        "mean_ap": 0.17674529768672245,
+        "mean_local_buffered_pr_proxy": 0.1726875,
+        "pooled_ap": 0.14012102200323312,
+        "event_windows": 66,
+        "event_windows_with_alert_start": 45,
+        "false_alert_starts": 325,
+        "observed_asset_days": 1379.6597222222224,
+        "false_alert_starts_per_asset_day": 0.2355653316286725,
+        "median_detection_latency_seconds": 54300.0
+      },
+      "NAB_INCIDENT_POLICY:preserve_all_events": {
+        "tp": 7779,
+        "fp": 48029,
+        "tn": 181966,
+        "fn": 17140,
+        "p": 0.13938861811926606,
+        "r": 0.3121714354508608,
+        "f1": 0.19272362406629753,
+        "fpr": 0.20882627883214852,
+        "threshold": 0.6268746233372609,
+        "mean_ap": 0.1929609554640054,
+        "mean_local_buffered_pr_proxy": 0.1952125,
+        "pooled_ap": 0.1464194932383458,
+        "event_windows": 66,
+        "event_windows_with_alert_start": 62,
+        "false_alert_starts": 1816,
+        "observed_asset_days": 1379.6597222222224,
+        "false_alert_starts_per_asset_day": 1.3162665915005207,
+        "median_detection_latency_seconds": 30300.0
+      },
+      "NAB_INCIDENT_POLICY:preserve_90pct": {
+        "tp": 8254,
+        "fp": 51019,
+        "tn": 178976,
+        "fn": 16665,
+        "p": 0.13925396048791186,
+        "r": 0.33123319555359365,
+        "f1": 0.1960756366400608,
+        "fpr": 0.22182656144698798,
+        "threshold": 0.6268746233372609,
+        "mean_ap": 0.1929609554640054,
+        "mean_local_buffered_pr_proxy": 0.1952125,
+        "pooled_ap": 0.1464194932383458,
+        "event_windows": 66,
+        "event_windows_with_alert_start": 61,
+        "false_alert_starts": 1298,
+        "observed_asset_days": 1379.6597222222224,
+        "false_alert_starts_per_asset_day": 0.9408116937046674,
+        "median_detection_latency_seconds": 31500.0
+      }
+    },
+    "NAB_distinct_heads": {
+      "point_confusion": {
+        "tp": 3098,
+        "fp": 13143,
+        "tn": 216852,
+        "fn": 21821,
+        "p": 0.19075180099747552,
+        "r": 0.12432280589108713,
+        "f1": 0.15053449951409134,
+        "fpr": 0.057144720537402986
+      },
+      "paging": {
+        "description": "Frozen preserve_90pct two-channel policy; verified identical historical state confusion and starts before reporting. These metrics are emitted alert STARTS only.",
+        "event_windows": 66,
+        "event_windows_with_alert_start": 61,
+        "false_alert_starts": 1298,
+        "observed_asset_days": 1379.6597222222224,
+        "false_alert_starts_per_asset_day": 0.9408116937046674,
+        "median_detection_latency_seconds": 31500.0
+      },
+      "uniform_policy_was_not_redefined": true
+    },
+    "OpenStack": {
+      "paired_XII": {
+        "n": 623,
+        "positives": 3,
+        "negatives": 620,
+        "tp": 1,
+        "fp": 2,
+        "tn": 618,
+        "fn": 2,
+        "precision": 0.3333,
+        "recall": 0.3333,
+        "f1": 0.3333,
+        "fpr": 0.0032,
+        "pr_auc": 0.3869
+      },
+      "strict_timing": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 620,
+        "fn": 2,
+        "p": 1.0,
+        "r": 0.3333333333333333,
+        "f1": 0.5,
+        "fpr": 0.0
+      },
+      "normal_endpoint": {
+        "tp": 3,
+        "fp": 3,
+        "tn": 617,
+        "fn": 0,
+        "p": 0.5,
+        "r": 1.0,
+        "f1": 0.6666666666666666,
+        "fpr": 0.004838709677419355
+      },
+      "reference_negative_transfer": {
+        "tp": 1,
+        "fp": 4,
+        "tn": 616,
+        "fn": 2,
+        "p": 0.2,
+        "r": 0.3333333333333333,
+        "f1": 0.25,
+        "fpr": 0.0064516129032258064
+      }
+    },
+    "Hadoop": {
+      "paired_incumbent": {
+        "method": "regularized_logistic_tfidf",
+        "evaluation": {
+          "n": 18,
+          "positives": 14,
+          "negatives": 4,
+          "tp": 14,
+          "fp": 4,
+          "tn": 0,
+          "fn": 0,
+          "precision": 0.7778,
+          "recall": 1.0,
+          "f1": 0.875,
+          "fpr": 1.0,
+          "pr_auc": 0.9032
+        },
+        "representation_limit": "Existing XII classifier on numeric event tokens + job size; raw severity and durations absent for both algorithms."
+      },
+      "sparse_candidate": {
+        "tp": 11,
+        "fp": 1,
+        "tn": 3,
+        "fn": 3,
+        "p": 0.9166666666666666,
+        "r": 0.7857142857142857,
+        "f1": 0.8461538461538461,
+        "fpr": 0.25
+      },
+      "normal_reference": {
+        "tp": 7,
+        "fp": 0,
+        "tn": 4,
+        "fn": 7,
+        "p": 1.0,
+        "r": 0.5,
+        "f1": 0.6666666666666666,
+        "fpr": 0.0
+      },
+      "family_calibration": {
+        "threshold": 0.8649580836965688,
+        "calibration_normals": 2,
+        "validation": {
+          "tp": 6,
+          "fp": 0,
+          "tn": 2,
+          "fn": 2,
+          "p": 1.0,
+          "r": 0.75,
+          "f1": 0.8571428571428571,
+          "fpr": 0.0
+        },
+        "evaluation": {
+          "tp": 8,
+          "fp": 0,
+          "tn": 4,
+          "fn": 6,
+          "p": 1.0,
+          "r": 0.5714285714285714,
+          "f1": 0.7272727272727273,
+          "fpr": 0.0
+        },
+        "caveat": "Only two validation normal jobs; no prospective FPR guarantee."
+      }
+    },
+    "BGL_sample": {
+      "paired_incumbent": {
+        "model": "regularized_logistic_tfidf",
+        "score": {
+          "n": 250,
+          "positives": 23,
+          "negatives": 227,
+          "tp": 20,
+          "fp": 6,
+          "tn": 221,
+          "fn": 3,
+          "precision": 0.7692,
+          "recall": 0.8696,
+          "f1": 0.8163,
+          "fpr": 0.0264,
+          "pr_auc": 0.793
+        }
+      },
+      "candidate": {
+        "model": "development-line char n-gram logistic + max line pooling",
+        "validation_threshold": 0.4851572981039252,
+        "validation": {
+          "tp": 6,
+          "fp": 0,
+          "tn": 151,
+          "fn": 9,
+          "p": 1.0,
+          "r": 0.4,
+          "f1": 0.5714285714285714,
+          "fpr": 0.0
+        },
+        "evaluation": {
+          "tp": 17,
+          "fp": 0,
+          "tn": 227,
+          "fn": 6,
+          "p": 1.0,
+          "r": 0.7391304347826086,
+          "f1": 0.85,
+          "fpr": 0.0
+        }
+      },
+      "external_raw_not_independent": "W5 confirmed all 2000 sampled rows occur in the 4,747,963-row archive; see full archive/guard W5 reports."
+    },
+    "SMD_external_first_pass": {
+      "incumbent": {
+        "point": {
+          "tp": 43,
+          "fp": 109,
+          "tn": 76592,
+          "fn": 4129,
+          "p": 0.28289473684210525,
+          "r": 0.010306807286673058,
+          "f1": 0.019888991674375578,
+          "fpr": 0.0014211027235629262
+        },
+        "pooled_ap": 0.06799305567478954,
+        "ranges": 25,
+        "ranges_with_new_page": 11,
+        "false_pages": 106
+      },
+      "candidate": {
+        "point": {
+          "tp": 956,
+          "fp": 8853,
+          "tn": 67848,
+          "fn": 3216,
+          "p": 0.09746151493526353,
+          "r": 0.22914669223394055,
+          "f1": 0.13675702739432086,
+          "fpr": 0.11542222396057418
+        },
+        "pooled_ap": 0.0841743117882165,
+        "ranges": 25,
+        "ranges_with_new_page": 15,
+        "false_pages": 745
+      }
+    }
+  },
+  "artifacts": {
+    "BGL_RECALL_RECOVERY": "8839e28f956e1fa97e905c8a8dd32a7b249d9e1bd6e5e7480a1eda92f01f5dfe",
+    "NAB_RECOVERY": "9c4de0f7ed1d2f07b3368b04058d0a4684a21902e93d1d58f1f23405abcb39bf",
+    "NAB_TRANSFER": "e2dfa7647698c20a1bd4da168c0d25e97347ca41180b64590878d0dfdf069038",
+    "NAB_RANK_TRANSFER": "c061d0ad5ae81cf5bf8ef0454762da89a415efb22d3488690151173a22694f4e",
+    "NAB_REGIME_REPLAY": "787151feb866d3e5d8f4b6e506735d7bc492aecdcf7471e3317a30b36211d4a6",
+    "NAB_INCIDENT_POLICY": "8e8512b2cbe1b468a90d0a73114e517f596de2c26fbac3dc63c18208d072ebdb",
+    "NAB_SEPARATE_HEADS": "5c3aaed71e2ba9b7d43c05e3ab4655897e5bd9109bc860a434b2ae2daa4a4cf2",
+    "NAB_PAIRED_UNCERTAINTY": "3ed2da5f625117d3737c5b864e9fce1f7583bcf89dfaab49c35548f0c0362b07",
+    "OPENSTACK_HADOOP_RECOVERY": "252892b1fd4a012ff42b0dd559c7b7c0e7567830be711ed9006023527ee4b290",
+    "OPENSTACK_TIMING_REPLAY": "ff256d101f1fa75c4e2d43d9d5a1bbb13e6327ea5021ec90d2fdb9b7a7dca945",
+    "OPENSTACK_REFERENCE_REPLAY": "0ad20e778b7761ef3823a761340dc20206b05c14719dc919b26310b8ae19a49b",
+    "OPENSTACK_DURATION_REPLAY": "ba1ff6c32826e0b917741a489006d0e0a458bbcd2d25950578e99950b744b7fc",
+    "HADOOP_REFERENCE_REPLAY": "617d869d1353d3e51fb5e3c4d5b44d8e4cd20ed466e8eba81c3b604ce0990f00",
+    "HADOOP_FAULT_FAMILY_REPLAY": "fbfbdc83936de5e0d0d70a69bedab8b9a5d8234b323e54d65ceb80d2fb73db54",
+    "DETECTOR_INTEGRATION_PARITY": "2a09fd73d3d535d5cb23dff4f1d321fe3f6533f9c2ac3828513d7b7bd267a5f3",
+    "EXTERNAL_SMD": "9cc3ed24dc5dbee05c9570d13e1b3247a57426d004cba6cf100d130dd8430463"
+  },
+  "serving_default_changed": false,
+  "production_qualified": false,
+  "authority_expanded": false
+}

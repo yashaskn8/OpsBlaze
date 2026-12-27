@@ -1,0 +1,10 @@
+{
+  "revision": "9a0a23d439a9a0cc966e45681f943ddd366dfad3",
+  "repo": "https://github.com/phamquiluan/RCAEval",
+  "license": "MIT",
+  "sha256": {
+    "LICENSE": "9f2c6bb71f29569d5547e52b207bdf10743fbc1943fbe3b5ae200041f3d787e6",
+    "RCAEval/io/time_series.py": "4f61b167ff1b469c670639df77c6200ffcd24ac44ac968383d6ada681996565c",
+    "RCAEval/e2e/baro.py": "cb2bfa7a3ce6753dd6a7c86ef6fb951e1b6975bf0e04a07297a7b469fe2efc63"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "opsblaze/external-qualification-integrity-block-v1",
+  "dataset": "https://huggingface.co/datasets/logfit-project/Thunderbird",
+  "revision": "6b4a6401591e85a534c401a49355553631133bd0",
+  "shard": "data/train-00000-of-00074.parquet",
+  "expected_bytes": 42704132,
+  "observed_partial_bytes": 7394798,
+  "partial_sha256_not_the_source": "392849d2d8ddff8b325e1203ffb9c6b958f54d4b2a351a2796527552ef4999aa",
+  "protocol_commit": "3a2d822",
+  "status": "INCONCLUSIVE_INPUT_NOT_VERIFIED",
+  "checked_utc": "2026-12-27T07:35:17.284408+00:00",
+  "checks": [
+    "Original pinned public transfer terminated short of LFS byte size; rejected.",
+    "Range-resume response advertised the required offsets, but was truncated. Subsequent bounded ordinary public reads timed out.",
+    "A separately addressed GitHub Thunderbird 2k CSV download was also incomplete (306 rows read, one incomplete); no substitute or label-based adaptation."
+  ],
+  "evaluated_windows": null,
+  "incumbent_metrics": null,
+  "candidate_metrics": null,
+  "conclusion": "The new source was not scored. No claim of external generalization, zero false alarms or independent validation. Reproduce the frozen checked selection when the verified complete shard is available.",
+  "production_eligible": false,
+  "real_world_effect_authorized": false
+}

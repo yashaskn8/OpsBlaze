@@ -1,0 +1,113 @@
+{
+  "artifact": "https://s3.amazonaws.com/botsdataset/botsv1/json-by-sourcetype/botsv1.WinEventLog-Security.json.gz",
+  "bounded_header_revision": {
+    "counts": {
+      "all": 57356,
+      "eligible": 2275,
+      "eligible_correct": 2275,
+      "eligible_decided": 2275,
+      "failure_tn": 57356
+    },
+    "failure_fp_per_1000_examined": 0.0,
+    "failure_fpr_over_nonfailure_codes": 0.0,
+    "failure_fpr_timeblock_bootstrap_95_sensitivity": [
+      0.0,
+      0.0
+    ],
+    "failure_fpr_wilson_95_iid_sensitivity": [
+      0,
+      6.697e-05
+    ],
+    "failure_recall_wilson_95_iid_sensitivity": null,
+    "logon_decision_coverage_wilson_95_iid_sensitivity": [
+      0.99831429,
+      1.0
+    ],
+    "record_weighted_accuracy_on_eligible": 1.0,
+    "represented_five_minute_blocks": 33
+  },
+  "contiguous_compressed_prefix_bytes": 16777216,
+  "effect_authorized": false,
+  "frozen_classifier_commit": "1bfc8d2de29cb01981337f4abb545786fc61dfbe",
+  "frozen_classifier_sha256": "d4ec805cb58191864ddea74e312f7e118057aa3ecc57e1e33057ef0353fe519c",
+  "frozen_windows_extractor": {
+    "counts": {
+      "all": 57356,
+      "eligible": 2275,
+      "eligible_correct": 2275,
+      "eligible_decided": 2275,
+      "failure_tn": 57356
+    },
+    "failure_fp_per_1000_examined": 0.0,
+    "failure_fpr_over_nonfailure_codes": 0.0,
+    "failure_fpr_timeblock_bootstrap_95_sensitivity": [
+      0.0,
+      0.0
+    ],
+    "failure_fpr_wilson_95_iid_sensitivity": [
+      0,
+      6.697e-05
+    ],
+    "failure_recall_wilson_95_iid_sensitivity": null,
+    "logon_decision_coverage_wilson_95_iid_sensitivity": [
+      0.99831429,
+      1.0
+    ],
+    "record_weighted_accuracy_on_eligible": 1.0,
+    "represented_five_minute_blocks": 33
+  },
+  "license": "CC0-1.0; only aggregate measurements redistributed",
+  "limitations": [
+    "Contiguous byte prefix, not all events or necessarily chronological. Uses English provider rendering only.",
+    "CI sensitivity only: events and time blocks are not independent representative estates. A zero observed FP count does not establish zero FPR.",
+    "No confirmed intrusions, production alert labels, or complete asset exposure time: no incident precision, calibrated compromise probability, or operational alerts/day claimed.",
+    "No comparison to Windows event-code lookup as a predictive model: lookup is the reference decoder. The result tests text-only interoperability, not anomaly discrimination."
+  ],
+  "performance_population": {
+    "complete_records": 57356,
+    "observed_time_span_hours": 2.715,
+    "reference_counts": {
+      "success": 2275,
+      "unclassified": 55081
+    },
+    "repeated_host_channel_record_keys": 17,
+    "source_hosts": 1757,
+    "source_windows_record_ids": 57339,
+    "unique_seconds": 9743
+  },
+  "prefix_sha256": "dab50f11f443e7411816ee47d0b727693449592dd4dcfab257f7a92f696aecc3",
+  "previous_posix_extractor": {
+    "counts": {
+      "all": 57356,
+      "eligible": 2275,
+      "failure_tn": 57356
+    },
+    "failure_fp_per_1000_examined": 0.0,
+    "failure_fpr_over_nonfailure_codes": 0.0,
+    "failure_fpr_timeblock_bootstrap_95_sensitivity": [
+      0.0,
+      0.0
+    ],
+    "failure_fpr_wilson_95_iid_sensitivity": [
+      0,
+      6.697e-05
+    ],
+    "failure_recall_wilson_95_iid_sensitivity": null,
+    "logon_decision_coverage_wilson_95_iid_sensitivity": [
+      0,
+      0.00168571
+    ],
+    "record_weighted_accuracy_on_eligible": 0.0,
+    "represented_five_minute_blocks": 33
+  },
+  "promotion_eligible": false,
+  "reference": "Security audit provider event codes 4624 and 4625 designate successful and failed logon reports. All other codes count as non-4625 controls, not proof of benign actors; rendered text and event code are two representations of the same event, not independent indicators of compromise.",
+  "reference_documentation": [
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624",
+    "https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625"
+  ],
+  "scope": "Exposed after one frozen evaluation; publisher's forensic competition environment, not a production bank, prospective attack test, or randomized event sample.",
+  "source": "https://github.com/splunk/botsv1/tree/f2ce34ca1e98d25a4ddb78f6fc32efe1b5800e05",
+  "source_etag": "e5d60a04b6fe22700129856f9107c40a-240",
+  "total_compressed_bytes": 4021886837
+}
