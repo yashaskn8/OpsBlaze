@@ -96,7 +96,8 @@
         "W6",
         "W1"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "measured interim 14-case controlled scope; final candidate pending",
+      "sha256": "c8034577c82b6f0a24016903de12d509a9ec9966819669fe8691a79bc18a05ac"
     },
     {
       "file": "TITAN_OMEGA_XV_AGENT_DEPENDENCY_GRAPH.json",
@@ -136,7 +137,8 @@
         "W6",
         "W3"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "measured interim 14-case controlled scope; final candidate pending",
+      "sha256": "259302f0ad15b71627ba5b5890ed6b6d4696ecf126f57b1edd40bfcffa68e874"
     },
     {
       "file": "TITAN_OMEGA_XV_EVIDENCE_FUSION_COMPARISON.json",
@@ -144,7 +146,8 @@
         "W1",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "measured interim 14-case controlled scope; final candidate pending",
+      "sha256": "514833d98c3b7c83912ed30bb7a5b736de5782c1d45b179bc8e1c349624794b9"
     },
     {
       "file": "TITAN_OMEGA_XV_DISAGREEMENT_QUALIFICATION.json",
@@ -270,7 +273,7 @@
   "limitation": "Prior exact-source focused and archived measurements are not automatically credited to the new collective architecture. The original 2605-node cumulative run is ongoing; native E5 and packaged browser qualification remain red; new independent studies pending.",
   "atomic_evidence_overlay": {
     "path": "docs/engineering/TITAN_OMEGA_XV_ATOMIC_EVIDENCE_UPDATES.jsonl",
-    "sha256": "7f57972680f7eccf1a633b0c64d649aff6f8e437f046c3e5d4b85c33e7e798a6",
+    "sha256": "4dfdaa2467da5d8be14fc70b18acb6ed6e6d61428937d874fdd6366a6434373f",
     "semantics": "Apply entries by requirement_id in their observed order; append evidence, and only explicit independently reviewed dispositions close rows. Keep original 682-row requirement denominator unchanged."
   },
   "latest_measured_evidence": [
