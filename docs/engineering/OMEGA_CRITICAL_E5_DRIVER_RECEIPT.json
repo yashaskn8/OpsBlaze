@@ -1,0 +1,132 @@
+{
+  "baseline_git": "65b81e3f7af367855e64201b6735d490c800125b",
+  "control": {
+    "commands": [
+      "pytest -q tests/test_e5_drive_ownership.py (two ownership controls on unmodified source)",
+      "pytest -q tests/test_e5_drive_ownership.py tests/test_dispatcher.py tests/test_omega_xiii_identity_and_outbox.py (same two ownership controls + existing tests)",
+      "pytest -q tests/test_e5_drive_ownership.py tests/test_worker_heartbeat.py -m \"not pg_e2e\" (four ownership tests + existing readiness; one native deselected)"
+    ],
+    "driver": "run_e5_with_temporal with real SQLite admission/claim/delivery/ack; fake Temporal transport, six fixed projection observations before terminal state; not native E5",
+    "elapsed_pytest_s": [
+      17.64,
+      22.5,
+      178.45
+    ],
+    "guardrails": [
+      "Production dispatcher remains unrestricted by default; optional scope only narrows eligible rows and requires a tenant.",
+      "Same durable lease, ordering, actual reviewer decision and result confirmation; no implicit workflow success.",
+      "Same 30s drive deadline; sample projections every 50ms rather than 5ms. This changes the measurement cadence; no latency, throughput, or primary E5 accuracy improvement is inferred.",
+      "A claimed delivery failure retains its existing >=40s single-item lease and cannot be retried past a 30s trial by shortening authority."
+    ],
+    "post": {
+      "count": 35,
+      "error": 0,
+      "failure": 0,
+      "junit_sha256": "27424d7a0f3095bd802f3462196eb1da11110a9de9c25dba87552bca7157fa3b",
+      "skipped": 0
+    },
+    "post_additional_and_readiness": {
+      "count": 11,
+      "error": 0,
+      "failure": 0,
+      "junit_sha256": "7512b41600a89e745221c28b2e2a203555151677a35bb26413bb7eb60189c0e5",
+      "skipped": 0
+    },
+    "post_observations": [
+      "One due intent caused 1 dispatch call over the same 6 reads.",
+      "Only the targeted workflow was sent; neighbor row kept attempt 0 and no ACK.",
+      "An incident-specific claim requires its tenant, cannot cross tenants, cannot shorten an active lease, and does not forge an ACK.",
+      "An upstream timeout is preserved as the same exception, not classified as a trial deadline."
+    ],
+    "pre": {
+      "count": 2,
+      "error": 0,
+      "failure": 2,
+      "junit_sha256": "6647032660a41bf6089e76f701d14b91fcfe5632076e31543b60fb74d279a9bd",
+      "skipped": 0
+    },
+    "pre_observations": [
+      "One due intent caused 6 dispatch calls over 6 observed reads.",
+      "Another same-tenant incident was actually claimed, started and acknowledged by the target trial."
+    ]
+  },
+  "independent_w3_lock_review": {
+    "pip_audit": "2.10.1; --disable-pip --no-deps -s pypi, complete pinned requirements",
+    "provenance": {
+      "commit": "4c808b5591334de9e21d116b76fde20054e44bcb",
+      "locksha256": {
+        "requirements-build.lock": "a43ceef9ce5a0064f2cc05a6a6048060e800fd1c587783c19384aa2a304c53fe",
+        "requirements-runtime.lock": "0a5f517d086abe2ec2db6c2d440711d926c7fb8dc21a7e5408172f48f7a2f230",
+        "requirements-titan-linux.lock": "9bfb1cf54da2040d9be5097034e005bc976109383194f5c110962d44919b9b1f"
+      },
+      "package": "packaging",
+      "provenance_source": "https://pypi.org/pypi/packaging/26.4/json",
+      "requires_dist": null,
+      "version": "26.4",
+      "wheel_and_sdist": {
+        "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2": "packaging-26.4-py3-none-any.whl",
+        "c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a": "packaging-26.4.tar.gz"
+      }
+    },
+    "runtime": {
+      "findings": 0,
+      "pinned_count": 55,
+      "scan_json_sha256": "8886dd3c194488858159ec1757f7ee14293974b13ee02191c63e36fac8daf300",
+      "skipped": 0
+    },
+    "scope": "Known advisories only; build lock and frontend did not change on W3 commit. Not an exploit test.",
+    "source_commit": "4c808b5591334de9e21d116b76fde20054e44bcb",
+    "titan_linux": {
+      "findings": 0,
+      "pinned_count": 57,
+      "scan_json_sha256": "09af46c6c52d1850d3bc255e6316506ecada168066c4596071daf6c90be09f20",
+      "skipped": 0
+    }
+  },
+  "native_stages": {
+    "cancelled_probe": "Original failure passed the deliberately stalled 503 and zero pool checked-out assertion; second immediate healthy request returned 503 rather than 200. No proven pool leak or second response detail.",
+    "cumulative_git": "65b81e3f7af367855e64201b6735d490c800125b",
+    "cumulative_junit_sha256": "cc7cd01d407e19c73a1e2fc8a94c3f3bc9313c6beb0cc6fd0b8fdcf76c6c45c8",
+    "e5": "41.667s total. SDK ephemeral server did not start in 5s: connection refused BEFORE the trial. Earlier unrelated 212.877s E5 with a 30s driver timeout remains unexplained.",
+    "standalone_control": {
+      "cli": "1.11.0",
+      "limit": "One fresh localhost server, started via SDK and shut down. Not an E5 run; intermittent readiness and host-resource causality are not proven by one success.",
+      "observation": {
+        "affinity": "7",
+        "end_s": 2.273,
+        "first_tcp_accept_s": 0.991,
+        "grpc_completed_s": 2.138,
+        "grpc_serving": true,
+        "last_refusal_s": 0.94,
+        "sdk_default_deadline_s": 5,
+        "sdk_ready_s": 2.119,
+        "tcp_probes": 16,
+        "timeout_changed": false,
+        "utc": "2026-12-27T15:19:04.314570+00:00"
+      },
+      "sdk": "1.37.0"
+    }
+  },
+  "recorded_utc": "2026-12-27T15:24:25.017970+00:00",
+  "scope": "LOCAL_ENGINEERING_ONLY; no production, comparative accuracy, or complete native qualification claim",
+  "source_git": "3f17753ffb712e1ad9f9f05d3acef8d5b9bfae50",
+  "static_scan": {
+    "command": "bandit -ll -ii -f json backend/benchmarks/paired_simulator.py backend/workers/dispatcher.py backend/workers/outbox.py",
+    "new": {
+      "errors": 0,
+      "loc": 491,
+      "medium_severity_confidence_or_higher": 0,
+      "nosec": 0,
+      "scan_json_sha256": "78619d2caf834a66c2f7ff9e8cbb2370590f1e8512928976c8111c5525153cdb"
+    },
+    "old": {
+      "errors": 0,
+      "loc": 456,
+      "medium_severity_confidence_or_higher": 0,
+      "nosec": 0,
+      "scan_json_sha256": "ec16d5cf704a00b3fb802213b328024aa0631a77141c7baf9e8a64d74eee9205"
+    },
+    "ruff": "F,W,B023,ISC004 pass for changed source and test; no whole-repository rescan claim for this checkpoint",
+    "version": "1.9.4"
+  }
+}

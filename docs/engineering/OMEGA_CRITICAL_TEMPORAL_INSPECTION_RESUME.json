@@ -1,0 +1,108 @@
+{
+  "authorization_boundaries": [
+    "Only modern deterministic simulator runbook and genuine attempt >1. Missing completed receipt => normal investigation, no automatic success.",
+    "Requires same tenant and target, INVESTIGATING state, eligible pinned policy and probe budget, PROPOSED v1 plan, step2 decision/evidence, current integrity/digests, nonrevoked creator and healthy evidence links. Incident row fenced during check.",
+    "Invalid receipt fails closed. Never projects approval-ready, decides a plan, grants an approval, invokes an effect, resets a lease, or changes any timeout.",
+    "Original read-only current_plan_evidence_is_intact moved intact to a non-effect module; malformed non-string evidence IDs return false instead of invalid unhashable set conversion."
+  ],
+  "engineering": {
+    "after": {
+      "errors": 0,
+      "json_sha256": "71e8568c12150bf6f652f1775cb9d4208165d545f6d8e26e56c131a394c1b80b",
+      "loc": 603,
+      "nosec": 0,
+      "qualifying_findings": 0
+    },
+    "bandit_equivalent_scope": "backend/plans.py + backend/workflows/activities.py, with extracted backend/plan_evidence.py added after refactor; Bandit1.9.4 medium severity and confidence",
+    "before": {
+      "errors": 0,
+      "json_sha256": "b6d1f774ec0a7b3d0890e83ee7102c01c4eefb362d2cccb11357b374ab287277",
+      "loc": 554,
+      "nosec": 0,
+      "qualifying_findings": 0
+    },
+    "lint": "Ruff F,W,B023,ISC004 passed. 6/6 import contracts kept; no forbidden effect dependency from inspector.",
+    "native_pg_test": "tests/test_temporal_inspection_resume.py::test_postgres_retry_reuses_durable_review_without_reentering_probes; deliberately not claimed here."
+  },
+  "new_native_evidence": {
+    "disposable_readonly_snapshot": {
+      "applied_effects": 0,
+      "approval_grants": 0,
+      "effect_receipts": 0,
+      "evidence_field_deltas_s": [
+        14.101,
+        19.013
+      ],
+      "evidence_rows": 2,
+      "incident": {
+        "phase_field_delta_s": 5.42,
+        "state": "INVESTIGATING",
+        "version": 2
+      },
+      "outcomes": 0,
+      "plan": {
+        "created_field_delta_s": 19.11,
+        "state": "PROPOSED",
+        "version": 1
+      },
+      "source": "W6 separately copied stopped isolated PostgreSQL data; read-only aggregate. Field deltas are relative to incident.created_at, not directly measured commit or activity-completion times.",
+      "start_outbox": {
+        "acknowledged": true,
+        "attempts": 1,
+        "delivered_field_delta_s": 4.386
+      }
+    },
+    "limitation": "Temporal activity-not-found-on-completion warning is not an activity history. No confirmed commit time, attempt number, or proof why AWAITING_APPROVAL was not projected; not evidence of deadlock.",
+    "nodes": {
+      "E5": "Temporal started. 59.659s total. Original 30s drive timeout sampled on projection session __aexit__.",
+      "cancelled_readiness": "unchanged replay passed; no established pool leak.",
+      "simulator_recovery": "SDK 5s startup failed again, connection refused.",
+      "two_dispatcher_handoff": "unchanged replay passed"
+    },
+    "w6_junit_sha256": "d10102cc6435d84136adb90f069afa861abc3d8ed68a0bcec08df1561f760868",
+    "w6_replay_source": "65b81e3f7af367855e64201b6735d490c800125b"
+  },
+  "paired_control": {
+    "baseline": {
+      "collected_in_junit": 1,
+      "failed": 1,
+      "junit_sha256": "37c839a7f43b0d7c2e3c9ebde85cd95b9a79f561ac2aa1062bd206e9d69399db",
+      "passed": 0,
+      "sdk_activity_retry_measurement": {
+        "retry_probe_calls": 2,
+        "retry_sql_statements": 20
+      }
+    },
+    "candidate_with_plans": {
+      "collected_in_junit": 31,
+      "failed": 0,
+      "junit_sha256": "ea22eed193fca6947cb2470886f4e6fbf4fcece7fcad6a6236e63f995f219ffc",
+      "passed": 31,
+      "sdk_activity_retry_measurement": {
+        "retry_probe_calls": 0,
+        "retry_sql_statements": 9
+      }
+    },
+    "commands": [
+      "pytest -q tests/test_temporal_inspection_resume.py (one original matched control)",
+      "pytest -q tests/test_temporal_inspection_resume.py tests/test_plans.py (candidate + plan regression, 31 pass)",
+      "pytest -q tests/test_temporal_inspection_resume.py -m \"not pg_e2e\" -o junit_family=xunit1 (post-commit exact 2 pass, 1 PG-only deselected)"
+    ],
+    "exact_final": {
+      "collected_in_junit": 2,
+      "failed": 0,
+      "junit_sha256": "670b42654f4807fa32af1d2aebe813f0cc3915a63ecae327bf74421ad167a40b",
+      "passed": 2,
+      "sdk_activity_retry_measurement": {
+        "retry_probe_calls": 0,
+        "retry_sql_statements": 9
+      }
+    },
+    "meaning": "20 to 9 SQL statements; two repeated gateway reads to zero; no duplicated durable probe, execution, outcome or authorization either before or after. Not a measurement of activity wall-time or E5 throughput.",
+    "population": "Same admitted local simulator target, valid completed read-only inspection, then SDK ActivityEnvironment attempt 2, real SQLite transaction/evidence/plan records. First fixed-runbook probe pair produced a valid proposed plan without effect or approval. First matched test uses observed database statements, not timing thresholds."
+  },
+  "parent_git": "9b89e344649091870afed4dec9a18c7a2503e1b9",
+  "recorded_utc": "2026-12-27T15:38:24.858141+00:00",
+  "scope": "Read-only lost-activity-result engineering control. No production promotion or full-native recovery claim.",
+  "source_git": "ea9b29871dd374f63d09b75f048d7893ce59c4a4"
+}

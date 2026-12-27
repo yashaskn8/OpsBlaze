@@ -1,0 +1,38 @@
+{
+  "aggregate_sha256": "0fe23bdfcd3c428743cba29aea633806f59492b77e2226a6b9f80cbfa0ff37bd",
+  "archive_sha256": "b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4",
+  "candidate_vs_persistence_mase_on_jointly_supported_slots": {
+    "cold18": {
+      "candidate": 2.121216748985007,
+      "n": 4869,
+      "persistence": 2.069622332776042
+    },
+    "gap_stress": {
+      "candidate": 3.239994604808736,
+      "n": 4869,
+      "persistence": 2.785954249652219
+    },
+    "native": {
+      "candidate": 2.460268373838631,
+      "n": 4869,
+      "persistence": 2.069622332776042
+    }
+  },
+  "deterministic_prediction_sha256": "28e7ceffdc47fdbfdf806ea6c251284bd8f17417d4a15e882552b77369a6e160",
+  "history_sha256": "0187926d4037d6f872fd40afdcd0319fdb09d7dd6d3ffdda56371d9026c28efb",
+  "no_production_promotion": true,
+  "prediction_resource_observation": {
+    "cpu_s": 552.380249307,
+    "maxrss_kib": 25724,
+    "wall_s": 611.8376567779997
+  },
+  "predictor_model_files_sha256": {
+    "backend/evaluation/causal_forecast_mixture.py": "83f862085a9d878be59a80acf31d674cdf8c63ff2049c8ac70d356690ef8d4f3",
+    "backend/security_forecasting.py": "a05ae17dc86b4312a5ebb76883f29827ef6381e2bd49829fb18b227ea8eadbfd",
+    "scripts/qualify_omega_xiv_prsa_forecast.py": "1d1fdd960747cf8699035778301c5e68ceedc72f461b9efe0e1334abd7369a38"
+  },
+  "predictor_model_revision": "bd9c412709da3f7addc8ef3dda79bf5b86a5f7e3",
+  "public_dataset_doi": "10.24432/C5RK5G",
+  "raw_prediction_sha256": "355b9c5e4dd5f20cc8b233f6f657042548b4078cbf6c39023dc63906ce03f3f5",
+  "truth_sha256": "68d2312da267f25d15cd69a7dafd0990227f533e78350a73eb683edace780516"
+}

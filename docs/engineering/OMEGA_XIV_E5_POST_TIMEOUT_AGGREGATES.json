@@ -1,0 +1,56 @@
+{
+  "approval_grant": {
+    "count": 0
+  },
+  "effect_receipt": {
+    "count": 0
+  },
+  "evidence": {
+    "count": 2
+  },
+  "incident": {
+    "count": 1,
+    "status_projection_counts": {
+      "INVESTIGATING": 1
+    }
+  },
+  "incident_plan": {
+    "count": 1
+  },
+  "last_incident_aggregate": {
+    "probe_used": 2,
+    "projection_version": 2,
+    "seconds_create_to_phase": 5.420416,
+    "state": "INVESTIGATING"
+  },
+  "min_max_evidence_seconds_after_incident_create": [
+    14.101271,
+    19.013385
+  ],
+  "outbox": [
+    {
+      "attempt": 1,
+      "count": 1,
+      "dead_lettered": 0,
+      "delivered": 1,
+      "kind": "START_WORKFLOW",
+      "min_seconds_after_incident_create": 0.0,
+      "min_seconds_to_delivery": 4.386067
+    }
+  ],
+  "outcome_revision": {
+    "count": 0
+  },
+  "plan_state": [
+    {
+      "decided": false,
+      "seconds_from_incident_creation": 19.109734,
+      "state": "PROPOSED",
+      "version": 1
+    }
+  ],
+  "scope": "Aggregate only on copied disposable test cluster after failed unchanged PG subset; read-only transaction. State after all tests, not a step-by-step capture. No tenant, incident or account identifiers retained.",
+  "simulator_applied_effect": {
+    "count": 0
+  }
+}

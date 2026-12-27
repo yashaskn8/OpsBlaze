@@ -1,0 +1,62 @@
+{
+  "archive_sha256": "b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4",
+  "creator": "Song Chen",
+  "dev": [
+    "Gucheng",
+    "Dongsi",
+    "Dingling",
+    "Changping",
+    "Huairou",
+    "Shunyi"
+  ],
+  "dev_projection": {
+    "Changping": {
+      "dev_projection_sha256": "6640f509d130c1faf46e86c22a43692d5281903e9dd55393a7aa133d7b3ec6a0",
+      "original_member_sha256": "a2e21402a6d95fb7043f87959e6e3dcbecb957aac356a6f8028a85b047c772e7",
+      "rows": 4332
+    },
+    "Dingling": {
+      "dev_projection_sha256": "54562a3983c1877c9cc80ac2806f8933e43890612d2fed1748aca5738f66b01e",
+      "original_member_sha256": "3d8dff81f18a80d9f455876a785642bffe1e9b9924ec1e6b7ce8cca790432eeb",
+      "rows": 4332
+    },
+    "Dongsi": {
+      "dev_projection_sha256": "5cc474a874bd86665ac410957f1fc47d18cb011546eb1105efbd4d87e18b07f9",
+      "original_member_sha256": "9c0020214425e5ee2a64d42f97a1f632e1d8f6b53ad50edd85a686cc7999f27e",
+      "rows": 4332
+    },
+    "Gucheng": {
+      "dev_projection_sha256": "a34ac2819c8188716cb5e380ee2cdc404e7e7b45deaede7c575622384d50a877",
+      "original_member_sha256": "10ae48801ea55869fee56a48b885fb1127859c130551888d71673f34216ba951",
+      "rows": 4332
+    },
+    "Huairou": {
+      "dev_projection_sha256": "9159d9bed67e322401179e187c59f38a2b85eb4269a84f70ed4e571c0c2b2f5d",
+      "original_member_sha256": "812dcbe848b3ba2c2d25731064797bff803c46eb0c602156a1fa044df136dc26",
+      "rows": 4332
+    },
+    "Shunyi": {
+      "dev_projection_sha256": "c9f5a60fa46736511a955d9955da740fd66cce669b28091e4abdbeb0c40092b2",
+      "original_member_sha256": "520b59e4ead3b0cfe7f1ed673e30275de8441e999db6f413d5172d2277b8c15a",
+      "rows": 4332
+    }
+  },
+  "dev_range_local": [
+    "2015-02-24T01:00:00",
+    "2015-08-23T12:00:00"
+  ],
+  "doi": "10.24432/C5RK5G",
+  "held": [
+    "Aotizhongxin",
+    "Wanshouxigong",
+    "Nongzhanguan",
+    "Guanyuan",
+    "Tiantan",
+    "Wanliu"
+  ],
+  "held_measurement_rows_exported": 0,
+  "inner_sha256": "d1b9261c54132f04c374f762f1e5e512af19f95c95fd6bfa1e8ac7e927e3b0b8",
+  "license": "CC BY 4.0",
+  "separation": "Station split from archive filenames alone; no held CSV opened by development projection. Held station 2016 forecast output will be frozen by W6 before future truth scoring. Local UTC+08.",
+  "source": "UCI Machine Learning Repository, Beijing Multi-Site Air Quality, dataset 501"
+}

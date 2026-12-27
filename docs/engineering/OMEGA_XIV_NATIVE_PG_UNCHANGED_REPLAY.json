@@ -1,0 +1,53 @@
+{
+  "conclusion": "The first E5 failed before Temporal started; the unchanged retry progressed to the original 30-second drive budget and timed out. The simulator retry still failed at unmodified Temporal startup. The two previously failing readiness/failover nodes passed unchanged. Both complete conflicting runs are retained; no waiver or hypothesis is a pass.",
+  "first_pass": {
+    "count": 60,
+    "failed": 4,
+    "junit_sha256": "cc7cd01d407e19c73a1e2fc8a94c3f3bc9313c6beb0cc6fd0b8fdcf76c6c45c8",
+    "passed": 56
+  },
+  "partial_incident_state": {
+    "clock_semantics": "Rows were counted in a read-only copy of the disposable database after the run. The PROPOSED plan row and two evidence rows existed at inspection. plan.created_at (+19.109734 seconds relative to incident.created_at) is a PostgreSQL transaction timestamp from server_default now(), not an observed commit timestamp. Evidence and phase offsets likewise are stored columns, not driver-relative monotonic measurements. Actual commit time, visibility time, phase duration and activity worker completion are not established. No diagnosis of deadlock or exclusive cause follows.",
+    "receipt_sha256": "ad158c725b2437a295113a498993f5683a53a1d6abee662ea9463186b8eff69b"
+  },
+  "published_source": "65b81e3f7af367855e64201b6735d490c800125b",
+  "source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a",
+  "unchanged_four_failure_replay": {
+    "cases": [
+      {
+        "class": "tests.test_local_benchmarks",
+        "failed_stage": "bounded durable trial drive",
+        "name": "test_postgres_temporal_e5_counts_only_authorized_witnessed_recovery",
+        "outcome": "failed",
+        "seconds": 59.659
+      },
+      {
+        "class": "tests.test_pg_temporal_e2e",
+        "failed_stage": "ephemeral service startup",
+        "name": "test_postgres_temporal_simulator_recovery",
+        "outcome": "failed",
+        "seconds": 43.721
+      },
+      {
+        "class": "tests.test_pg_two_worker_failover",
+        "failed_stage": null,
+        "name": "test_two_dispatchers_then_worker_handoff_preserves_one_effect",
+        "outcome": "passed",
+        "seconds": 84.48
+      },
+      {
+        "class": "tests.test_worker_heartbeat",
+        "failed_stage": null,
+        "name": "test_readiness_releases_postgres_connection_after_cancelled_probe",
+        "outcome": "passed",
+        "seconds": 1.939
+      }
+    ],
+    "end": "2026-12-27T15:23:20+00:00",
+    "failed": 2,
+    "junit_sha256": "d10102cc6435d84136adb90f069afa861abc3d8ed68a0bcec08df1561f760868",
+    "passed": 2,
+    "start": "2026-12-27T15:19:05+00:00"
+  }
+}

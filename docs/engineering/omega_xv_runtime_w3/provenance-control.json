@@ -1,0 +1,23 @@
+{
+  "schema": "opsblaze-graph-provenance-receipt-v1",
+  "population": "same authored defensive provenance controls, no field efficacy",
+  "baseline_source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "candidate_source": "e57ebcebab1317884e64e79ab13393faabd716d4",
+  "command": "cd <revision-checkout> && PYTHONPATH=<revision-checkout> python <replay-script>/scripts/replay_runtime_graph_contract.py",
+  "baseline": {
+    "claimed_unique_records": 2,
+    "effect_authorized": false,
+    "graph_only_incident_groups": 1,
+    "invented_citation_nodes": 2,
+    "outcome_with_unauthenticated_boolean": "independently_confirmed_incident",
+    "wrong_owner_recommendation_rejected": false
+  },
+  "candidate": {
+    "claimed_unique_records": 0,
+    "effect_authorized": false,
+    "graph_only_incident_groups": 0,
+    "invented_citation_nodes": 0,
+    "outcome_with_unauthenticated_boolean": "insufficient_evidence",
+    "wrong_owner_recommendation_rejected": true
+  }
+}

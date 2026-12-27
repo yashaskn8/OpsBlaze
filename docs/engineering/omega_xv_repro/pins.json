@@ -1,0 +1,13 @@
+{
+  "historical": {
+    "candidate": "bc6c35a28a0d97a84e3894a5fe8a8e2e18443b1d0de909d413a0caec2fd3e099",
+    "incumbent": "818c4f129926ce76c95874273178d796b2c13d590aa1ef6fc37d726e11a6b799",
+    "input": "c040c3bd79a7e9e38b91410acfc5eb3e81202de47d7384f92534ede764da45e1"
+  },
+  "locked": {
+    "candidate": "deab8f6dfb334bdd76c67090bc5f656b329d89f4747428efb92822c20bd535fd",
+    "incumbent": "981123be7163c21b0ac715259ee20197446d32ccf094804e982e01290c4b53c3",
+    "input": "1df80d0fdf1e715e64da1a7549f730706782dc55eb28193fcfaf0d34e2deac6b"
+  },
+  "role_harness_sha256": "63bd2eae298e24858895b60bc3d083a9986e8e1b575fcc96ffdef4166f6877c7"
+}

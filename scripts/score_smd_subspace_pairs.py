@@ -64,14 +64,22 @@ def evaluate(y, score, pred):
     }
 
 
-def score_pairs(label_dir, pred_dir, pins):
-    if set(pins) != set(IDS):
+def score_pairs(
+    label_dir, pred_dir, pins, *, machine_ids=IDS, methods=("marginal", "subspace")
+):
+    if (
+        len(machine_ids) != len(set(machine_ids))
+        or len(methods) != 2
+        or len(set(methods)) != 2
+    ):
+        raise ValueError("nonunique evaluation arms or machine roster")
+    if set(pins) != set(machine_ids):
         raise ValueError("missing or unexpected machine")
-    for k in IDS:
+    for k in machine_ids:
         if sha(pred_dir / (k + ".npy")) != pins[k]:
             raise ValueError("predictions changed before label scoring")
     results = {}
-    for k in IDS:
+    for k in machine_ids:
         matrix = np.load(pred_dir / (k + ".npy"), allow_pickle=False)
         labels = np.loadtxt(label_dir / (k + ".txt"), dtype=float)
         if (
@@ -85,10 +93,10 @@ def score_pairs(label_dir, pred_dir, pins):
             m: evaluate(
                 labels.astype(bool), matrix[:, i], matrix[:, i + 2].astype(bool)
             )
-            for i, m in enumerate(("marginal", "subspace"))
+            for i, m in enumerate(methods)
         }
     summary = {}
-    for m in ("marginal", "subspace"):
+    for m in methods:
         group = [v[m] for v in results.values()]
         totals = {
             key: sum(r[key] for r in group)
@@ -121,10 +129,10 @@ def score_pairs(label_dir, pred_dir, pins):
         "machines": results,
         "summary": summary,
         "prediction_sha256": pins,
-        "label_sha256": {k: sha(label_dir / (k + ".txt")) for k in IDS},
+        "label_sha256": {k: sha(label_dir / (k + ".txt")) for k in machine_ids},
         "promotion_eligible": False,
         "real_world_effect_authorized": False,
-        "limits": "Only three held machines. Preserve per-machine differences. No time units, population transfer or cross-machine score comparability assumed.",
+        "limits": f"Only {len(machine_ids)} designated machines. Preserve per-machine differences. No time units, population transfer or cross-machine score comparability assumed.",
     }
 
 
