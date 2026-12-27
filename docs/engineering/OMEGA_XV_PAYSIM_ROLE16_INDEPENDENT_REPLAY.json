@@ -1,0 +1,106 @@
+{
+  "candidate_source": "719b6856",
+  "class_labels_accessed_by_this_evaluator": false,
+  "incumbent_source": "ff9919660e2cae2b75faba2ec0c8cc9037cc491d",
+  "independent_replay_on_same_pinned_projection": {
+    "candidate": {
+      "receipt_sha256": "ff0f374084004d21ecb03566b8de9e9461695a28807f02075ae37e521dc98216",
+      "result": {
+        "actual_role_replays": [
+          {
+            "account_assessment_sha256": "22ca86ee86500f5aa59fac21f720e79381c9539c7dd32787657f3f97b2e1c67d",
+            "account_count": 5000,
+            "all_findings": 0,
+            "amount_total_available": 0,
+            "assessment_state": "abstained",
+            "citation_roster_sha256": "2fac814eda56a08f5aaf570d5e7b5037784e2a7495350b2c3983c6b1935a4b60",
+            "confidence": 0.0,
+            "delivery_copies": 1,
+            "digest_valid_behavior_population": 5000,
+            "effect_authorized": false,
+            "execution_status": "abstained",
+            "integrity_and_amount_authority": false,
+            "integrity_failures": 0,
+            "missing_information": [
+              "currency_unit_unknown",
+              "documented_exception_state_absent",
+              "mfa_evidence_absent",
+              "qualified_currency_rule_absent",
+              "qualified_reconciliation_evidence_absent",
+              "sequence_coverage_absent",
+              "session_or_principal_evidence_absent",
+              "source_time_resolution_insufficient_for_precise_behavioral_window",
+              "transaction_type_or_channel_absent"
+            ],
+            "quarantined": 0,
+            "received": 5000,
+            "replays_collapsed": 0,
+            "suspicious_findings": 0,
+            "unique_citation_refs": 5000,
+            "unique_identities_inspected": 5000
+          },
+          {
+            "account_assessment_sha256": "22ca86ee86500f5aa59fac21f720e79381c9539c7dd32787657f3f97b2e1c67d",
+            "account_count": 5000,
+            "all_findings": 0,
+            "amount_total_available": 0,
+            "assessment_state": "abstained",
+            "citation_roster_sha256": "2fac814eda56a08f5aaf570d5e7b5037784e2a7495350b2c3983c6b1935a4b60",
+            "confidence": 0.0,
+            "delivery_copies": 3,
+            "digest_valid_behavior_population": 5000,
+            "effect_authorized": false,
+            "execution_status": "abstained",
+            "integrity_and_amount_authority": false,
+            "integrity_failures": 0,
+            "missing_information": [
+              "currency_unit_unknown",
+              "documented_exception_state_absent",
+              "mfa_evidence_absent",
+              "qualified_currency_rule_absent",
+              "qualified_reconciliation_evidence_absent",
+              "sequence_coverage_absent",
+              "session_or_principal_evidence_absent",
+              "source_time_resolution_insufficient_for_precise_behavioral_window",
+              "transaction_type_or_channel_absent"
+            ],
+            "quarantined": 0,
+            "received": 15000,
+            "replays_collapsed": 10000,
+            "suspicious_findings": 0,
+            "unique_citation_refs": 5000,
+            "unique_identities_inspected": 5000
+          }
+        ],
+        "arm": "candidate",
+        "input_sha256": "6a8e985e45b3a3ea73ae10588f45b1b9a05ab42f4c23cad7d23adf2eaf47d76f",
+        "representation": "complete_projection_with_explicit_unknowns",
+        "role_called": true,
+        "schema_admitted": 5000,
+        "schema_rejected": 0,
+        "scope": "intake and missingness only, no fraud labels",
+        "unique_source_rows": 5000
+      }
+    },
+    "incumbent": {
+      "receipt_sha256": "1d59621cf914966b296481671577f99d3801ed74239feeca74c890c75c038d92",
+      "result": {
+        "arm": "incumbent",
+        "input_sha256": "6a8e985e45b3a3ea73ae10588f45b1b9a05ab42f4c23cad7d23adf2eaf47d76f",
+        "representation": "unsupported_missing_attestations",
+        "role_called": false,
+        "schema_admitted": 0,
+        "schema_rejected": 5000,
+        "scope": "intake and missingness only, no fraud labels",
+        "unique_source_rows": 5000
+      }
+    }
+  },
+  "limitations": "Source is a synthetic financial archive and explicit source-truth fields are missing. Prior unsupported representation is an abstention, not a fraud false negative. Duplicate-delivery invariance and role intake only. No active transactions, third parties, financial actions or fraud detection outcome.",
+  "projection_owner": "W3",
+  "promotion_eligible": false,
+  "publisher": "ealaxi/paysim1 v2; Edgar Lopez-Rojas; CC BY-SA 4.0; synthetic transaction generator.",
+  "publisher_archive_sha256_reported_by_producer": "f7eef9ffad5cfa64a034143a5c9b30491d189420b273d5ad5723ca40b596613d",
+  "real_world_effect_authorized": false,
+  "replay_harness_sha256": "cf13045b87f13919eda97998fd9328e4eff2162196d5b8fd103cd227d1266ca2"
+}

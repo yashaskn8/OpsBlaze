@@ -215,13 +215,13 @@ def score(base, base_sha, cand, cand_sha, rca, source):
         )
     }
     review_rows = {}
-    for cid in labels:
+    for cid, expected in labels.items():
         r = named["full_candidate"][cid]
         assets = r["collective_review"]["assets"]
         review_rows[cid] = {
             "incident_readout": review_decision(r),
             "triage_endpoint": r["triage_suspicious"],
-            "expected_suspicious": labels[cid],
+            "expected_suspicious": expected,
             "fixture_expects_runtime_abstention": controls[cid],
             "actual_runtime_abstention": r["abstained"],
             "asset_count": len(assets),

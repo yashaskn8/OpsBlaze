@@ -1,0 +1,823 @@
+{
+  "cases": [
+    {
+      "case_id": "openrca_bank_2021_03_09_015",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_016",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_017",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_018",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_019",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_020",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 6,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_021",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_022",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_023",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_024",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_057",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_058",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 9,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 9,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_059",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_060",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_079",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_080",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_081",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_082",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_083",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_092",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_113",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_022",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 7,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "system": "telecom",
+      "v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_023",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "system": "telecom",
+      "v4": {
+        "abstain": false,
+        "rank": 23,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 23,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_024",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "system": "telecom",
+      "v4": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_025",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 46,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "system": "telecom",
+      "v4": {
+        "abstain": true,
+        "rank": 46,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": true,
+        "rank": 18,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_026",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 10,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "system": "telecom",
+      "v4": {
+        "abstain": true,
+        "rank": 12,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_027",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "system": "telecom",
+      "v4": {
+        "abstain": false,
+        "rank": 11,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 16,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_028",
+      "in_candidate_set": true,
+      "observed_v4": {
+        "abstain": true,
+        "rank": 5,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "system": "telecom",
+      "v4": {
+        "abstain": true,
+        "rank": 21,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 14,
+        "ranked_count": 55
+      }
+    }
+  ],
+  "catalogue_sha256": "b54a2a67a08c820e48f19f8a5179c2aaaa161f78d0cf1a557ffe04b385625edb",
+  "method_source": "e9fd102409eac3c058b2db25be3f1701fd986701",
+  "metrics": {
+    "all": {
+      "observed_v4": {
+        "actionable_top1": 9,
+        "actionable_top3": 12,
+        "answered": 17,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.5294117647058824,
+        "coverage": 0.6071428571428571,
+        "descriptive_top1_wilson_95": [
+          0.29531569982795375,
+          0.641873107655321
+        ],
+        "forced_top1": 13,
+        "forced_top3": 18,
+        "forced_top5": 22,
+        "mrr": 0.5961562161096322
+      },
+      "v4": {
+        "actionable_top1": 9,
+        "actionable_top3": 13,
+        "answered": 18,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.5,
+        "coverage": 0.6428571428571429,
+        "descriptive_top1_wilson_95": [
+          0.29531569982795375,
+          0.641873107655321
+        ],
+        "forced_top1": 13,
+        "forced_top3": 18,
+        "forced_top5": 21,
+        "mrr": 0.5862448800336999
+      },
+      "v5": {
+        "actionable_top1": 12,
+        "actionable_top3": 17,
+        "answered": 23,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.5217391304347826,
+        "coverage": 0.8214285714285714,
+        "descriptive_top1_wilson_95": [
+          0.26508547124123694,
+          0.6092921437253123
+        ],
+        "forced_top1": 12,
+        "forced_top3": 19,
+        "forced_top5": 22,
+        "mrr": 0.5726057995662033
+      }
+    },
+    "bank": {
+      "observed_v4": {
+        "actionable_top1": 9,
+        "actionable_top3": 12,
+        "answered": 15,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.6,
+        "coverage": 0.7142857142857143,
+        "descriptive_top1_wilson_95": [
+          0.4087865377511576,
+          0.7924898863143551
+        ],
+        "forced_top1": 13,
+        "forced_top3": 17,
+        "forced_top5": 19,
+        "mrr": 0.7322751322751323
+      },
+      "v4": {
+        "actionable_top1": 9,
+        "actionable_top3": 12,
+        "answered": 15,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.6,
+        "coverage": 0.7142857142857143,
+        "descriptive_top1_wilson_95": [
+          0.4087865377511576,
+          0.7924898863143551
+        ],
+        "forced_top1": 13,
+        "forced_top3": 17,
+        "forced_top5": 19,
+        "mrr": 0.7322751322751323
+      },
+      "v5": {
+        "actionable_top1": 12,
+        "actionable_top3": 15,
+        "answered": 18,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.6666666666666666,
+        "coverage": 0.8571428571428571,
+        "descriptive_top1_wilson_95": [
+          0.3654655436930671,
+          0.7553003107462404
+        ],
+        "forced_top1": 12,
+        "forced_top3": 17,
+        "forced_top5": 19,
+        "mrr": 0.6928571428571428
+      }
+    },
+    "telecom": {
+      "observed_v4": {
+        "actionable_top1": 0,
+        "actionable_top3": 0,
+        "answered": 2,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": 0.0,
+        "coverage": 0.2857142857142857,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 1,
+        "forced_top5": 3,
+        "mrr": 0.1877994676131322
+      },
+      "v4": {
+        "actionable_top1": 0,
+        "actionable_top3": 1,
+        "answered": 3,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": 0.0,
+        "coverage": 0.42857142857142855,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 1,
+        "forced_top5": 2,
+        "mrr": 0.1481541233094028
+      },
+      "v5": {
+        "actionable_top1": 0,
+        "actionable_top3": 2,
+        "answered": 5,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": 0.0,
+        "coverage": 0.7142857142857143,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 2,
+        "forced_top5": 3,
+        "mrr": 0.2118517696933846
+      }
+    }
+  },
+  "numeric_calibration": "Not estimable from these sealed native predictions (only ordered rankings and abstentions, no numeric confidences).",
+  "official_input_digests": {
+    "Bank/telemetry/2021_03_09/log/log_service.csv": {
+      "bytes": 375183054,
+      "independent_verification": "native hash of full verified public source, before outcomes",
+      "sha256": "ddbce54377f1e3a8cc8aef3da48fbfcea9b09c845ca4f61116fc7980df379f23"
+    },
+    "Bank/telemetry/2021_03_09/metric/metric_container.csv": {
+      "bytes": 83866542,
+      "independent_verification": "earlier metric-only cohort, identical revision and size",
+      "sha256": "7bc517bc31904212e02c28cfefa06d4c01096017913463bfdae72035c5ab98ca"
+    },
+    "Bank/telemetry/2021_03_09/trace/trace_span.csv": {
+      "bytes": 2377970111,
+      "independent_verification": "native hash of full verified public source, before outcomes",
+      "sha256": "a102bf1b4aaf7d1eb0c54d3f90a0dee516e6a74797b21f85740ceb5cee0cc050"
+    },
+    "Telecom/telemetry/2020_05_26/metric/metric_container.csv": {
+      "bytes": 2017925,
+      "independent_verification": "earlier metric-only cohort, identical revision and size",
+      "sha256": "15d9fc93a29a5226ba75143d24ffcc9e54167809df2381d8359686b3de4c26e9"
+    },
+    "Telecom/telemetry/2020_05_26/metric/metric_middleware.csv": {
+      "bytes": 7186317,
+      "independent_verification": "earlier metric-only cohort, identical revision and size",
+      "sha256": "9db71e4c4b3d2d032bcf473dc42fa497184d538b0c99f2c0067bf4dd665d756a"
+    },
+    "Telecom/telemetry/2020_05_26/metric/metric_node.csv": {
+      "bytes": 21262436,
+      "independent_verification": "earlier metric-only cohort, identical revision and size",
+      "sha256": "8374318f95676f7948ac3abb4d6300a628f5feb43c33038a3a4a7e92e7bc40fd"
+    },
+    "Telecom/telemetry/2020_05_26/metric/metric_service.csv": {
+      "bytes": 11806043,
+      "independent_verification": "earlier metric-only cohort, identical revision and size",
+      "sha256": "f0430f25afd4261975dbe917a9a127151f084f4433bdcc0edb71f76273f0bfeb"
+    },
+    "Telecom/telemetry/2020_05_26/trace/trace_span.csv": {
+      "bytes": 1123661161,
+      "independent_verification": "native hash of full verified public source, before outcomes",
+      "sha256": "a38ffacac124ce339a5625353b110b00cb460b336e64455a6d8a634f1b9c6c59"
+    }
+  },
+  "paired": {
+    "observed_v4->v4": {
+      "forced_top1_reversals": 0,
+      "forced_top1_wins": 0
+    },
+    "observed_v4->v5": {
+      "forced_top1_reversals": 2,
+      "forced_top1_wins": 1
+    },
+    "v4->v5": {
+      "forced_top1_reversals": 2,
+      "forced_top1_wins": 1
+    }
+  },
+  "predictions_sha256": {
+    "bank": "73a0f5737153900d797f92c9ba5b85734962e5ef3cd490209c7503a02225679c",
+    "telecom": "3e4acb4c45bc8089ea01637d03635aa6581df09253b98ec268f17f0efd68ac7b"
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "scope": "Previously designated public DEV dates. Injection-time informed. Methods share case-level candidate inputs. No held-population or production claim.",
+  "source_record_sha256": {
+    "bank": "eea788a8c6d07d5d9567067d1e740fe71f3221d8357f0e12e1c643c42cbd15f7",
+    "telecom": "a98aa504db6604d6008dc815d3a30babb96caedc199bffcaf70b6677da2f65e2"
+  }
+}

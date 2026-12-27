@@ -168,16 +168,16 @@ def score(hist, pred, truth, pin):
             raise ValueError("unmatched stress input or persistence")
         y = number_or_null(ys[key[:4]]["actual"])
         week = datetime.fromisoformat(o).date().isocalendar()[:2]
-        row = dict(
-            dataset=ds,
-            channel=c,
-            scenario=s,
-            origin=o,
-            h=h,
-            scale=scale,
-            y=y,
-            week=week,
-        )
+        row = {
+            "dataset": ds,
+            "channel": c,
+            "scenario": s,
+            "origin": o,
+            "h": h,
+            "scale": scale,
+            "y": y,
+            "week": week,
+        }
         ct = tuple(v[m + "_cpu_seconds"] for m in MS[:2])
         ck = ds, o, c, s
         if any(not valid(a) or a < 0 for a in ct) or (ck in cost and cost[ck] != ct):

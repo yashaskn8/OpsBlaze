@@ -44,7 +44,7 @@
       },
       "cohort": "published suffix 4/5 temporal transfer; now exposed",
       "family": "SMD",
-      "limits": "Full earlier population, state-conditioned temporal challenger: higher recall but false alarms and time under alert increase. Separate unseen suffixes 6/7 study is open.",
+      "limits": "Full earlier population, state-conditioned temporal challenger: higher recall but false alarms and time under alert increase. Separate unseen suffixes 6/7 study is reported separately.",
       "references": [
         {
           "file": "OMEGA_XV_SMD_TEMPORAL_TRANSFER_RESULTS.json",
@@ -267,7 +267,7 @@
       ],
       "cohort": "28 DEV incidents, metric-only ablation independently adjudicated by W6",
       "family": "enterprise_RCA",
-      "limits": "Not native full modalities. Telecom seven sealed, Bank full replay ongoing. Numeric confidence unavailable from primary receipt.",
+      "limits": "Not native full modalities. The full native matched cohort has its own separate result entry, not interchangeable.",
       "methods": [
         "v4",
         "v5",
@@ -300,13 +300,449 @@
         20,
         15
       ]
+    },
+    {
+      "calibration": "Not estimable from these sealed native predictions (only ordered rankings and abstentions, no numeric confidences).",
+      "catalogue_sha256": "b54a2a67a08c820e48f19f8a5179c2aaaa161f78d0cf1a557ffe04b385625edb",
+      "cohort": "Predeclared disjoint DEV, 21 Bank and 7 Telecom. All 28 roots in roster does not mean 100% accuracy. No protected or production claim.",
+      "disposition": "NO TOP-1 IMPROVEMENT: measured-span v4 13/28 equals v4, 0 forced Top-1 wins/reversals. Coverage and actionable Top-3 regress; better MRR and Top-5 insufficient for promotion. v5 loses one net Top-1 while adding one Top-3. All three 0/7 Telecom Top-1. Small, correlated date cohorts.",
+      "family": "enterprise_RCA_native",
+      "method_source": "e9fd102409eac3c058b2db25be3f1701fd986701",
+      "native_matched_metrics": {
+        "all": {
+          "observed_v4": {
+            "actionable_top1": 9,
+            "actionable_top3": 12,
+            "answered": 17,
+            "candidate_recall_count": 28,
+            "cases": 28,
+            "correct_among_answered": 0.5294117647058824,
+            "coverage": 0.6071428571428571,
+            "descriptive_top1_wilson_95": [
+              0.29531569982795375,
+              0.641873107655321
+            ],
+            "forced_top1": 13,
+            "forced_top3": 18,
+            "forced_top5": 22,
+            "mrr": 0.5961562161096322
+          },
+          "v4": {
+            "actionable_top1": 9,
+            "actionable_top3": 13,
+            "answered": 18,
+            "candidate_recall_count": 28,
+            "cases": 28,
+            "correct_among_answered": 0.5,
+            "coverage": 0.6428571428571429,
+            "descriptive_top1_wilson_95": [
+              0.29531569982795375,
+              0.641873107655321
+            ],
+            "forced_top1": 13,
+            "forced_top3": 18,
+            "forced_top5": 21,
+            "mrr": 0.5862448800336999
+          },
+          "v5": {
+            "actionable_top1": 12,
+            "actionable_top3": 17,
+            "answered": 23,
+            "candidate_recall_count": 28,
+            "cases": 28,
+            "correct_among_answered": 0.5217391304347826,
+            "coverage": 0.8214285714285714,
+            "descriptive_top1_wilson_95": [
+              0.26508547124123694,
+              0.6092921437253123
+            ],
+            "forced_top1": 12,
+            "forced_top3": 19,
+            "forced_top5": 22,
+            "mrr": 0.5726057995662033
+          }
+        },
+        "bank": {
+          "observed_v4": {
+            "actionable_top1": 9,
+            "actionable_top3": 12,
+            "answered": 15,
+            "candidate_recall_count": 21,
+            "cases": 21,
+            "correct_among_answered": 0.6,
+            "coverage": 0.7142857142857143,
+            "descriptive_top1_wilson_95": [
+              0.4087865377511576,
+              0.7924898863143551
+            ],
+            "forced_top1": 13,
+            "forced_top3": 17,
+            "forced_top5": 19,
+            "mrr": 0.7322751322751323
+          },
+          "v4": {
+            "actionable_top1": 9,
+            "actionable_top3": 12,
+            "answered": 15,
+            "candidate_recall_count": 21,
+            "cases": 21,
+            "correct_among_answered": 0.6,
+            "coverage": 0.7142857142857143,
+            "descriptive_top1_wilson_95": [
+              0.4087865377511576,
+              0.7924898863143551
+            ],
+            "forced_top1": 13,
+            "forced_top3": 17,
+            "forced_top5": 19,
+            "mrr": 0.7322751322751323
+          },
+          "v5": {
+            "actionable_top1": 12,
+            "actionable_top3": 15,
+            "answered": 18,
+            "candidate_recall_count": 21,
+            "cases": 21,
+            "correct_among_answered": 0.6666666666666666,
+            "coverage": 0.8571428571428571,
+            "descriptive_top1_wilson_95": [
+              0.3654655436930671,
+              0.7553003107462404
+            ],
+            "forced_top1": 12,
+            "forced_top3": 17,
+            "forced_top5": 19,
+            "mrr": 0.6928571428571428
+          }
+        },
+        "telecom": {
+          "observed_v4": {
+            "actionable_top1": 0,
+            "actionable_top3": 0,
+            "answered": 2,
+            "candidate_recall_count": 7,
+            "cases": 7,
+            "correct_among_answered": 0.0,
+            "coverage": 0.2857142857142857,
+            "descriptive_top1_wilson_95": [
+              5.551115123125783e-17,
+              0.35433043506668743
+            ],
+            "forced_top1": 0,
+            "forced_top3": 1,
+            "forced_top5": 3,
+            "mrr": 0.1877994676131322
+          },
+          "v4": {
+            "actionable_top1": 0,
+            "actionable_top3": 1,
+            "answered": 3,
+            "candidate_recall_count": 7,
+            "cases": 7,
+            "correct_among_answered": 0.0,
+            "coverage": 0.42857142857142855,
+            "descriptive_top1_wilson_95": [
+              5.551115123125783e-17,
+              0.35433043506668743
+            ],
+            "forced_top1": 0,
+            "forced_top3": 1,
+            "forced_top5": 2,
+            "mrr": 0.1481541233094028
+          },
+          "v5": {
+            "actionable_top1": 0,
+            "actionable_top3": 2,
+            "answered": 5,
+            "candidate_recall_count": 7,
+            "cases": 7,
+            "correct_among_answered": 0.0,
+            "coverage": 0.7142857142857143,
+            "descriptive_top1_wilson_95": [
+              5.551115123125783e-17,
+              0.35433043506668743
+            ],
+            "forced_top1": 0,
+            "forced_top3": 2,
+            "forced_top5": 3,
+            "mrr": 0.2118517696933846
+          }
+        }
+      },
+      "paired": {
+        "observed_v4->v4": {
+          "forced_top1_reversals": 0,
+          "forced_top1_wins": 0
+        },
+        "observed_v4->v5": {
+          "forced_top1_reversals": 2,
+          "forced_top1_wins": 1
+        },
+        "v4->v5": {
+          "forced_top1_reversals": 2,
+          "forced_top1_wins": 1
+        }
+      },
+      "predictions_sha256": {
+        "bank": "73a0f5737153900d797f92c9ba5b85734962e5ef3cd490209c7503a02225679c",
+        "telecom": "3e4acb4c45bc8089ea01637d03635aa6581df09253b98ec268f17f0efd68ac7b"
+      },
+      "receipt": {
+        "file": "OMEGA_XV_OPENRCA_NATIVE_FULL_MATCHED_DEV.json",
+        "reviewer_commit": "7ee22af",
+        "sha256": "0c07d0921bee3ee35fc07c83909a6b6d0fde46d99773cbf8c6cd507694e38ab8"
+      }
+    },
+    {
+      "cohort": "Three development machines (suffix 6; 81,158 test rows) and three separate replication machines (suffix 7; 76,098 rows); all 157,256 rows included. Per-host fit to nominal history, not zero-shot transfer.",
+      "disposition": "Do not promote. On replication unadjusted point F1 rises (10.09% to 21.30%) and point FPR falls (13.03% to 3.36%) but false incident starts increase from 221 to 236, median detection delay increases from 7 to 10 samples, and macro average precision drops from .5073 to .4085. Only three machines per split. No tuning permitted on either exposed split.",
+      "family": "SMD_new_joint_support",
+      "manifest_sha256": "c32db9a273886314ca92bf592e1888a8b19f472758a6385e45c8214690318c11",
+      "model_source": "fdd04e691f2f69633175f6a2576ee108e335810c",
+      "protocol_sha256": "dcad209202e0c2b93cffd59c30d2fdf1e47021f7723085b8f951567808fd7936",
+      "receipt": {
+        "file": "OMEGA_XV_SMD_NONLINEAR_TRANSFER_ADJUDICATION.json",
+        "reviewer_commit": "cb0e8b42655087d0a4f5a2473ae4cf929cb69e4e",
+        "sha256": "667991e0e03ea7bfb14e62f7265462abb052aea6d1064ce821753311e9178394"
+      },
+      "splits": {
+        "dev": {
+          "limits": "Only 3 designated machines. Preserve per-machine differences. No time units, population transfer or cross-machine score comparability assumed.",
+          "median_delay_delta_common_hits_samples": 1.0,
+          "new_start_paired_events": {
+            "both": 12,
+            "forest_only": 5,
+            "marginal_only": 5,
+            "neither": 27
+          },
+          "paired_machine_bootstrap": {
+            "f1": {
+              "paired_delta_ci95": [
+                0.01744941547731945,
+                0.04161659339715981
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "false_starts_per_1000_observations": {
+              "paired_delta_ci95": [
+                -7.046257274343819,
+                -1.5249490381680721
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "fpr": {
+              "paired_delta_ci95": [
+                -0.04797776777527267,
+                0.01622347947686958
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "macro_machine_ap": {
+              "paired_delta_ci95": [
+                -0.22031135079114597,
+                0.13816661884409168
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "macro_machine_roc_auc": {
+              "paired_delta_ci95": [
+                -0.06305922478347137,
+                0.03822661694173136
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "precision": {
+              "paired_delta_ci95": [
+                -0.00413403387604734,
+                0.020391883455277142
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "recall": {
+              "paired_delta_ci95": [
+                0.0011823236576184067,
+                0.2112760565852937
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            }
+          },
+          "summary": {
+            "isolation_forest": {
+              "all_alert_starts": 239,
+              "carried_in": 32,
+              "duplicate_starts_within_episode": 2,
+              "episodes": 49,
+              "f1": 0.3521209808886268,
+              "false_starts_outside_truth": 220,
+              "false_starts_per_1000_samples": 2.7107617240444566,
+              "fn": 250,
+              "fp": 18429,
+              "fpr": 0.24302405317016562,
+              "macro_machine_ap": 0.5749436974586577,
+              "macro_machine_roc_auc": 0.9026581033711784,
+              "mean_dwell_samples": 98.34728033472804,
+              "median_new_start_delay_samples": 3.0,
+              "new_start_episodes": 17,
+              "overlap_episodes": 44,
+              "precision": 0.21595405232929163,
+              "recall": 0.9530604581299287,
+              "tn": 57403,
+              "tp": 5076
+            },
+            "marginal": {
+              "all_alert_starts": 599,
+              "carried_in": 35,
+              "duplicate_starts_within_episode": 39,
+              "episodes": 49,
+              "f1": 0.32869481765834935,
+              "false_starts_outside_truth": 543,
+              "false_starts_per_1000_samples": 6.690652800709727,
+              "fn": 531,
+              "fp": 19055,
+              "fpr": 0.25127914336955376,
+              "macro_machine_ap": 0.5960268079358063,
+              "macro_machine_roc_auc": 0.9101780943227175,
+              "mean_dwell_samples": 39.81636060100167,
+              "median_new_start_delay_samples": 7.0,
+              "new_start_episodes": 17,
+              "overlap_episodes": 47,
+              "precision": 0.2010482180293501,
+              "recall": 0.9003004130679685,
+              "tn": 56777,
+              "tp": 4795
+            }
+          }
+        },
+        "replication": {
+          "limits": "Only 3 designated machines. Preserve per-machine differences. No time units, population transfer or cross-machine score comparability assumed.",
+          "median_delay_delta_common_hits_samples": 4.5,
+          "new_start_paired_events": {
+            "both": 10,
+            "forest_only": 3,
+            "marginal_only": 1,
+            "neither": 24
+          },
+          "paired_machine_bootstrap": {
+            "f1": {
+              "paired_delta_ci95": [
+                -0.06012331865409771,
+                0.20528771133175513
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "false_starts_per_1000_observations": {
+              "paired_delta_ci95": [
+                0.08310184324156608,
+                0.3060814550660079
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "fpr": {
+              "paired_delta_ci95": [
+                -0.21121419875830094,
+                0.007521114818554044
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "macro_machine_ap": {
+              "paired_delta_ci95": [
+                -0.2914204784074678,
+                0.13008694436539084
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "macro_machine_roc_auc": {
+              "paired_delta_ci95": [
+                -0.0635203051902607,
+                0.08261663090257576
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "precision": {
+              "paired_delta_ci95": [
+                -0.1670019796281872,
+                0.15293600505933438
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            },
+            "recall": {
+              "paired_delta_ci95": [
+                -0.006492525982791139,
+                0.02980105434919041
+              ],
+              "total_replicates": 27,
+              "valid_replicates": 27
+            }
+          },
+          "summary": {
+            "isolation_forest": {
+              "all_alert_starts": 251,
+              "carried_in": 1,
+              "duplicate_starts_within_episode": 2,
+              "episodes": 38,
+              "f1": 0.21295279912184412,
+              "false_starts_outside_truth": 236,
+              "false_starts_per_1000_samples": 3.1012641593734394,
+              "fn": 2570,
+              "fp": 2449,
+              "fpr": 0.03361748273826683,
+              "macro_machine_ap": 0.40853300407327736,
+              "macro_machine_roc_auc": 0.8136315517740503,
+              "mean_dwell_samples": 12.46215139442231,
+              "median_new_start_delay_samples": 10.0,
+              "new_start_episodes": 13,
+              "overlap_episodes": 14,
+              "precision": 0.21707161125319693,
+              "recall": 0.2089873807325331,
+              "tn": 70400,
+              "tp": 679
+            },
+            "marginal": {
+              "all_alert_starts": 238,
+              "carried_in": 2,
+              "duplicate_starts_within_episode": 6,
+              "episodes": 38,
+              "f1": 0.10093179276928811,
+              "false_starts_outside_truth": 221,
+              "false_starts_per_1000_samples": 2.904149911955636,
+              "fn": 2572,
+              "fp": 9489,
+              "fpr": 0.13025573446444014,
+              "macro_machine_ap": 0.5072823960411521,
+              "macro_machine_roc_auc": 0.8071753475561794,
+              "mean_dwell_samples": 42.714285714285715,
+              "median_new_start_delay_samples": 7.0,
+              "new_start_episodes": 11,
+              "overlap_episodes": 13,
+              "precision": 0.06659453078890419,
+              "recall": 0.20837180670975686,
+              "tn": 63360,
+              "tp": 677
+            }
+          }
+        }
+      }
     }
   ],
-  "new_studies_pending": [
-    "native_Bank_and_Telecom_28_DEV",
-    "SMD_suffix_6_and_7"
-  ],
+  "new_studies_pending": [],
   "promotion_eligible": false,
   "real_world_effect_authorized": false,
-  "revision_for_recovered_baselines": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e"
+  "revision_for_recovered_baselines": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
+  "unmeasured_candidates": [
+    "Prespecified strict fanout d12681c: no full paired accuracy measured.",
+    "Separate observed-span-only retention budget: preregistered protocol, not a measured gain."
+  ]
 }

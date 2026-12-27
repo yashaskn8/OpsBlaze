@@ -1,0 +1,248 @@
+{
+  "command": "python -m scripts.qualify_omega_xv_collaboration_paths <new_output_directory>",
+  "fixture_definition_sha256": "43065937a14bd121f68a91da27a55cd02cd32a22c934b05e5e733fde573168b0",
+  "limits": [
+    "signed triage-to-RCA receipt is made after RCA executes; not a consumed request",
+    "threat/predictive outputs alone do not establish independent downstream contribution"
+  ],
+  "observed_stage_paths": [
+    {
+      "audit_handoffs": [
+        [
+          "alert_triage",
+          "rca_investigation"
+        ],
+        [
+          "response_recommendation",
+          "independent_verification"
+        ]
+      ],
+      "case": "bank-07-endpoint-ransomware-ioa",
+      "profile": "core_12",
+      "stages": [
+        "telemetry_integrity",
+        "parallel_domain_intelligence"
+      ]
+    },
+    {
+      "audit_handoffs": [
+        [
+          "alert_triage",
+          "rca_investigation"
+        ],
+        [
+          "response_recommendation",
+          "independent_verification"
+        ]
+      ],
+      "case": "bank-07-endpoint-ransomware-ioa",
+      "profile": "extended_19",
+      "stages": [
+        "telemetry_integrity",
+        "parallel_domain_intelligence"
+      ]
+    },
+    {
+      "audit_handoffs": [
+        [
+          "alert_triage",
+          "rca_investigation"
+        ],
+        [
+          "response_recommendation",
+          "independent_verification"
+        ]
+      ],
+      "case": "bank-09-monitoring-disruption",
+      "profile": "core_12",
+      "stages": [
+        "telemetry_integrity",
+        "parallel_domain_intelligence"
+      ]
+    },
+    {
+      "audit_handoffs": [
+        [
+          "alert_triage",
+          "rca_investigation"
+        ],
+        [
+          "response_recommendation",
+          "independent_verification"
+        ]
+      ],
+      "case": "bank-09-monitoring-disruption",
+      "profile": "extended_19",
+      "stages": [
+        "telemetry_integrity",
+        "parallel_domain_intelligence"
+      ]
+    },
+    {
+      "audit_handoffs": [
+        [
+          "alert_triage",
+          "rca_investigation"
+        ],
+        [
+          "response_recommendation",
+          "independent_verification"
+        ]
+      ],
+      "case": "bank-11-operational-dependency-outage",
+      "profile": "core_12",
+      "stages": [
+        "telemetry_integrity",
+        "parallel_domain_intelligence"
+      ]
+    },
+    {
+      "audit_handoffs": [
+        [
+          "alert_triage",
+          "rca_investigation"
+        ],
+        [
+          "response_recommendation",
+          "independent_verification"
+        ]
+      ],
+      "case": "bank-11-operational-dependency-outage",
+      "profile": "extended_19",
+      "stages": [
+        "telemetry_integrity",
+        "parallel_domain_intelligence"
+      ]
+    },
+    {
+      "audit_handoffs": [
+        [
+          "alert_triage",
+          "rca_investigation"
+        ],
+        [
+          "response_recommendation",
+          "independent_verification"
+        ]
+      ],
+      "case": "bank-14-mixed-operational-and-security",
+      "profile": "core_12",
+      "stages": [
+        "telemetry_integrity",
+        "parallel_domain_intelligence"
+      ]
+    },
+    {
+      "audit_handoffs": [
+        [
+          "alert_triage",
+          "rca_investigation"
+        ],
+        [
+          "response_recommendation",
+          "independent_verification"
+        ]
+      ],
+      "case": "bank-14-mixed-operational-and-security",
+      "profile": "extended_19",
+      "stages": [
+        "telemetry_integrity",
+        "parallel_domain_intelligence"
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "entry": "POST /v1/security/investigate",
+      "limitation": "no explicit freshness_report input",
+      "profile": "core_12",
+      "source": "backend/routers/security.py:run_agentic_investigation"
+    },
+    {
+      "entry": "POST /v1/security/omega-x/investigate",
+      "limitation": "limited request auxiliary record types",
+      "profile": "extended_19",
+      "source": "backend/routers/security.py:run_omega_x_investigation"
+    },
+    {
+      "entry": "POST /v1/security/investigations/durable",
+      "limitation": "default durable route cannot select extended evidence schema",
+      "profile": "core_12",
+      "source": "backend/routers/security.py:run_durable_agentic_investigation_route"
+    },
+    {
+      "entry": "AgenticDefenseWorkflow -> execute_durable_agentic_investigation",
+      "limitation": "activity passes events/graph/freshness/notes, not every extended auxiliary stream",
+      "profile": "core_12 default, extended when requested",
+      "source": "backend/workflows/agentic_defense.py; backend/workflows/agentic_activities.py"
+    },
+    {
+      "entry": "AgenticDefenseControlPlane.investigate_stream_windows",
+      "limitation": "global admission but separate window investigations, no cross-window fusion",
+      "profile": "extended_19 default, core_12 selectable",
+      "source": "backend/agentic_defense.py"
+    },
+    {
+      "entry": "Agent20/Component19 simulator path",
+      "limitation": "isolated executor is not a graph analytical participant; no action without receipt/sandbox",
+      "profile": "outcome verification only when extended",
+      "source": "backend/controlled_response.py:verify_recovery_and_outcomes"
+    }
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "scope": "owned, previously exposed bank path controls; not held intelligence efficacy",
+  "source_commit": "b9e7a75fa087d202c3076db037d967528dcbd836",
+  "static_read_dependencies": [
+    [
+      "telemetry_integrity",
+      "downstream domain readers",
+      "admission/freshness properties"
+    ],
+    [
+      "identity_intelligence",
+      "financial_transaction_intelligence",
+      "identity_risk_since; no new provider access"
+    ],
+    [
+      "network/identity/endpoint/application/cloud/data/financial",
+      "alert_triage",
+      "actual domain findings"
+    ],
+    [
+      "domain graph",
+      "incident_correlation",
+      "resolved recent category-bound observations; not independence"
+    ],
+    [
+      "domain graph",
+      "rca_investigation",
+      "disagreements/alternative missing-topology review; same underlying observations"
+    ],
+    [
+      "triage/exposure/RCA",
+      "business_impact_intelligence",
+      "affected assets and dependencies"
+    ],
+    [
+      "domain/triage/exposure/business impact",
+      "response_recommendation",
+      "read-only finding/ranking inputs"
+    ],
+    [
+      "graph and earlier output",
+      "adversarial_verification",
+      "challenge only; no extra primary observation"
+    ],
+    [
+      "bounded shared graph review and actual freshness",
+      "independent_verification",
+      "same-input gaps, scoped evidence, warnings"
+    ],
+    [
+      "simulator receipt and sandbox",
+      "recovery_outcome_verification",
+      "actual outcome observations; not agent consensus"
+    ]
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "all_green": false,
+  "as_of_utc": "2026-12-27T16:10:29.948640+00:00",
+  "current_campaign_complete_primary_suite": null,
+  "current_campaign_final_source_frozen": false,
+  "historical_exact_source": {
+    "as_of_utc": "2026-12-27T16:10:29.948640+00:00",
+    "categories": {
+      "core": {
+        "complete_phase_log_prefix_bytes": 522187,
+        "complete_phase_log_prefix_sha256": "df421acccf3fd88e13c068afb7d3564fd771989435a0539a5432a2caf73ff46a",
+        "final_pytest_session_reported": false,
+        "in_progress": [
+          "tests/test_ml_engine_and_governance.py::test_full_ml_lifecycle_json_serialization_signed_release_drift_and_rollback"
+        ],
+        "last_phase_utc": "2026-12-27T16:05:22.688496+00:00",
+        "nonpasses": {
+          "tests/test_advisory_routes.py::test_stalled_advisory_settles_timeout_under_the_investigation_deadline": "failed",
+          "tests/test_api_and_domain_coverage.py::test_api_endpoints_happy_and_error_branches": "failed",
+          "tests/test_defensive_runtime_hardening.py::test_r01_bounded_http_rejects_oversized_incomplete_malformed_and_timeout": "failed",
+          "tests/test_defensive_runtime_hardening.py::test_r02_ambiguous_or_conflicting_health_never_confirms_no_fault": "failed",
+          "tests/test_defensive_runtime_hardening.py::test_r05_r06_r07_r09_concurrency_cancellation_revocation_abandoned_recovery": "failed",
+          "tests/test_dispatcher.py::test_stalled_ack_does_not_block_remaining_batch": "failed",
+          "tests/test_dispatcher.py::test_stalled_temporal_delivery_leaves_retry_pending_and_batch_continues": "failed"
+        },
+        "not_started": 1758,
+        "population": {
+          "nodes": 2528,
+          "sha256": "93dbd454500441477f53ca392087397b1c55f09c4806d31027d31a82dd03e804"
+        },
+        "settled_counts": {
+          "failed": 7,
+          "passed": 762
+        }
+      },
+      "pg": {
+        "complete_phase_log_prefix_bytes": 40767,
+        "complete_phase_log_prefix_sha256": "51065f2ba775d884e231c9f544b5865b63ecf7a5d27ccc55850cbee1561ab32e",
+        "final_pytest_session_reported": true,
+        "in_progress": [],
+        "last_phase_utc": "2026-12-27T15:16:23.740883+00:00",
+        "nonpasses": {
+          "tests/test_local_benchmarks.py::test_postgres_temporal_e5_counts_only_authorized_witnessed_recovery": "failed",
+          "tests/test_pg_temporal_e2e.py::test_postgres_temporal_simulator_recovery": "failed",
+          "tests/test_pg_two_worker_failover.py::test_two_dispatchers_then_worker_handoff_preserves_one_effect": "failed",
+          "tests/test_worker_heartbeat.py::test_readiness_releases_postgres_connection_after_cancelled_probe": "failed"
+        },
+        "not_started": 0,
+        "population": {
+          "nodes": 60,
+          "sha256": "8bb59354693dc62b0a4f7cc4a16dadd831b8da2dc1913acc4255a2892b40e100"
+        },
+        "settled_counts": {
+          "failed": 4,
+          "passed": 56
+        }
+      },
+      "temporal": {
+        "complete_phase_log_prefix_bytes": 11986,
+        "complete_phase_log_prefix_sha256": "c131a2d9475688f8558402f6d4245fe4a8e4abb0ec9bffc5075c2ae74160c247",
+        "final_pytest_session_reported": true,
+        "in_progress": [],
+        "last_phase_utc": "2026-12-27T15:09:50.589671+00:00",
+        "nonpasses": {
+          "tests/test_adversarial_invariants.py::test_adv_06_temporal_conflicting_signals_and_activity_retries": "failed",
+          "tests/test_temporal_mtls.py::test_disposable_temporal_mtls": "failed",
+          "tests/test_temporal_worker_restart.py::test_worker_restart_during_investigating_and_executing_states[INVESTIGATING]": "failed",
+          "tests/test_temporal_worker_restart.py::test_worker_restart_replays_approval_signal_without_duplicate_actions[approve-VERIFIED]": "failed",
+          "tests/test_temporal_worker_restart.py::test_worker_restart_replays_approval_signal_without_duplicate_actions[cancel-CANCELLED]": "failed",
+          "tests/test_temporal_workflow.py::test_native_activity_failures_keep_retry_policy_and_redact_history[True-1-2]": "failed"
+        },
+        "not_started": 0,
+        "population": {
+          "nodes": 17,
+          "sha256": "1fccfe508a303e1bb3bb9fbcc56044de6d9e13fa32bf83234416b728bb891e5e"
+        },
+        "settled_counts": {
+          "failed": 6,
+          "passed": 11
+        }
+      }
+    },
+    "final_qualification": false,
+    "git_source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+    "git_tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a",
+    "not_yet_settled": 1759,
+    "primary_population": 2605,
+    "primary_sorted_node_ids_sha256": "ce4d3a2524b8972fab946ba967e1f34bc26b45fe089de72fd84ba8aa849a0a7b",
+    "scope": "Time-stamped partial primary ledger. Reruns, focused checks and subtests aren't new primary tests. No provisional pass or coverage is assigned to uncompleted nodes; use final cumulative receipt for closure.",
+    "settled_unique_counts": {
+      "failed": 17,
+      "passed": 829
+    }
+  },
+  "historical_full_snapshot_sha256": "9eb7a69088ff52cf76e634af8dfdb83f4f5466d2789ddd8261cc96a52357b2ae",
+  "limitations": [
+    "Earlier natively qualified and ordinary historical first-pass outcomes preserved even if later reruns pass. Current changed-surface gates cannot be rolled into the older full denominator. Historical standalone Temporal/PG failures and packaged browser remain unqualified. Repository-wide branch coverage incomplete.",
+    "Final cumulative campaign source and its all-node qualification not yet available."
+  ],
+  "new_source_focused_results": {
+    "w1_category_provenance": {
+      "commit": "c0c92ce62db8d0e37ec8a67ec1d76fa97abae6a9",
+      "junit_sha256": "7ad72d094670f0253bc04d5d7839474080b5ec68295a0dd658db481620c72b6f",
+      "passed": 6
+    },
+    "w2_causal_witness": {
+      "commit": "c6c52b65d987986ce88c97ab291a908b218aaf15",
+      "junit_sha256": "709e370fa71bea2e96ce0a8996370de8c2858a66ab3fe8c02640a6a2a9c9524b",
+      "passed": 15
+    }
+  },
+  "production_grade_accepted": false,
+  "status": "IN_PROGRESS"
+}

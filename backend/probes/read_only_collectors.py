@@ -241,11 +241,12 @@ def collect_log_evidence(
     """Normalize and redact bounded structured application log summaries."""
     collected = (ingested_at or datetime.now(UTC)).astimezone(UTC)
     observed = (observed_at or collected).astimezone(UTC)
-    total = len(entries)
+    source_total = len(entries)
+    total = min(source_total, 500)
     error_count = 0
     categories: dict[str, int] = {}
     first_error_dt: datetime | None = None
-    for entry in entries[:500]:
+    for entry in entries[:total]:
         level = str(entry.get("level", "")).upper()
         if level in {"ERROR", "CRITICAL", "FATAL"}:
             error_count += 1
@@ -265,6 +266,8 @@ def collect_log_evidence(
         freshness_window_seconds=freshness_window_seconds,
         payload={
             "total_lines": total,
+            "source_line_count": source_total,
+            "truncated": source_total > total,
             "error_count": error_count,
             "error_ratio": error_ratio,
             "error_categories": dict(sorted(categories.items())),

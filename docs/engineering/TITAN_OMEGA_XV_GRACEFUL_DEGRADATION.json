@@ -1,0 +1,1116 @@
+{
+  "command": "python -m scripts.qualify_omega_xv_collaboration_paths <new_output_directory>",
+  "fixture_definition_sha256": "43065937a14bd121f68a91da27a55cd02cd32a22c934b05e5e733fde573168b0",
+  "monitoring_impairment_cases": [
+    {
+      "abstention": {
+        "abstained": true,
+        "freshness_status": "IMPAIRED",
+        "missing_or_stale_sources": [
+          "edr-monitor-1",
+          "idp-1"
+        ],
+        "reason": "missing_or_stale_telemetry_sources",
+        "uncertainty_level": "high"
+      },
+      "active_review": {
+        "corroborating_roles": [],
+        "freshness_status": "IMPAIRED",
+        "gap_counts": {},
+        "independence_proven": false,
+        "method": "category_scoped_primary_review_v1",
+        "nodes_examined": 4,
+        "operational_record_asset_pairs": 0,
+        "outcome_counts": {},
+        "references_examined": 0,
+        "source_identity_counts_by_asset": [],
+        "status": "completed",
+        "suspicious_record_asset_pairs": 0,
+        "unavailable_roles": {
+          "endpoint_intelligence": "abstained",
+          "exposure_management": "abstained",
+          "identity_intelligence": "abstained",
+          "network_intelligence": "abstained",
+          "predictive_intelligence": "abstained",
+          "rca_investigation": "abstained",
+          "threat_intelligence": "abstained"
+        }
+      },
+      "actual_invocations": 12,
+      "authenticated_audit_handoffs": [
+        [
+          "alert_triage",
+          "rca_investigation"
+        ],
+        [
+          "response_recommendation",
+          "independent_verification"
+        ]
+      ],
+      "case_id": "bank-09-monitoring-disruption",
+      "disagreement_types": {},
+      "effect_authorized": false,
+      "elapsed_ms": 10.1,
+      "full_graph_counts": {
+        "edge_projection_complete": true,
+        "edges": 0,
+        "node_projection_complete": true,
+        "nodes": 4
+      },
+      "injected_local_failure": null,
+      "profile": {
+        "handoff_scope": "authenticated_audit_summary_not_proof_of_recipient_use",
+        "isolated_executor_is_not_an_analytical_role": true,
+        "name": "core_12",
+        "omitted_roles": {
+          "adversarial_verification": "not_selected_by_profile",
+          "application_api_security": "not_selected_by_profile",
+          "business_impact_intelligence": "not_selected_by_profile",
+          "cloud_security": "not_selected_by_profile",
+          "data_protection": "not_selected_by_profile",
+          "financial_transaction_intelligence": "not_selected_by_profile",
+          "recovery_outcome_verification": "not_selected_by_profile"
+        },
+        "selected_roles": [
+          "alert_triage",
+          "endpoint_intelligence",
+          "exposure_management",
+          "identity_intelligence",
+          "incident_correlation",
+          "independent_verification",
+          "network_intelligence",
+          "predictive_intelligence",
+          "rca_investigation",
+          "response_recommendation",
+          "telemetry_integrity",
+          "threat_intelligence"
+        ]
+      },
+      "promotion_eligible": false,
+      "recommendation_count": 1,
+      "roles": {
+        "alert_triage": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.088,
+          "missing_information_count": 0,
+          "observation_count": 0,
+          "status": "completed",
+          "tool_calls": [
+            "triage_alerts_independently"
+          ]
+        },
+        "endpoint_intelligence": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.369,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_endpoint_domain"
+          ]
+        },
+        "exposure_management": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.293,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_exposure_posture"
+          ]
+        },
+        "identity_intelligence": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.753,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_identity_domain"
+          ]
+        },
+        "incident_correlation": {
+          "declared_reference_count": 1,
+          "duration_ms": 0.118,
+          "missing_information_count": 0,
+          "observation_count": 0,
+          "status": "completed",
+          "tool_calls": [
+            "correlate_cross_domain_incidents"
+          ]
+        },
+        "independent_verification": {
+          "declared_reference_count": 3,
+          "duration_ms": 0.601,
+          "missing_information_count": 0,
+          "observation_count": 1,
+          "status": "completed",
+          "tool_calls": [
+            "adjudicate_investigation_evidence"
+          ]
+        },
+        "network_intelligence": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.469,
+          "missing_information_count": 0,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_network_domain"
+          ]
+        },
+        "predictive_intelligence": {
+          "declared_reference_count": 1,
+          "duration_ms": 0.366,
+          "missing_information_count": 1,
+          "observation_count": 1,
+          "status": "abstained",
+          "tool_calls": [
+            "forecast_observable_escalation"
+          ]
+        },
+        "rca_investigation": {
+          "declared_reference_count": 1,
+          "duration_ms": 0.96,
+          "missing_information_count": 2,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "investigate_root_cause"
+          ]
+        },
+        "response_recommendation": {
+          "declared_reference_count": 2,
+          "duration_ms": 0.666,
+          "missing_information_count": 0,
+          "observation_count": 1,
+          "status": "completed",
+          "tool_calls": [
+            "rank_impact_aware_recommendations"
+          ]
+        },
+        "telemetry_integrity": {
+          "declared_reference_count": 1,
+          "duration_ms": 0.247,
+          "missing_information_count": 1,
+          "observation_count": 1,
+          "status": "completed",
+          "tool_calls": [
+            "validate_telemetry_integrity"
+          ]
+        },
+        "threat_intelligence": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.153,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "assess_threat_intelligence"
+          ]
+        }
+      },
+      "stage_checkpoints": [
+        "telemetry_integrity",
+        "parallel_domain_intelligence"
+      ],
+      "triage": {},
+      "verification_verdict": "APPROVED_WITH_WARNINGS",
+      "verification_warnings": [
+        "telemetry_freshness_degraded:IMPAIRED",
+        "collective_review_analytical_capability_gap"
+      ],
+      "visible_edge_relations": {}
+    },
+    {
+      "abstention": {
+        "abstained": true,
+        "freshness_status": "IMPAIRED",
+        "missing_or_stale_sources": [
+          "edr-monitor-1",
+          "idp-1"
+        ],
+        "reason": "missing_or_stale_telemetry_sources",
+        "uncertainty_level": "high"
+      },
+      "active_review": {
+        "corroborating_roles": [],
+        "freshness_status": "IMPAIRED",
+        "gap_counts": {},
+        "independence_proven": false,
+        "method": "category_scoped_primary_review_v1",
+        "nodes_examined": 5,
+        "operational_record_asset_pairs": 0,
+        "outcome_counts": {},
+        "references_examined": 0,
+        "source_identity_counts_by_asset": [],
+        "status": "completed",
+        "suspicious_record_asset_pairs": 0,
+        "unavailable_roles": {
+          "application_api_security": "abstained",
+          "business_impact_intelligence": "abstained",
+          "cloud_security": "abstained",
+          "data_protection": "abstained",
+          "endpoint_intelligence": "abstained",
+          "exposure_management": "abstained",
+          "financial_transaction_intelligence": "abstained",
+          "identity_intelligence": "abstained",
+          "network_intelligence": "abstained",
+          "predictive_intelligence": "abstained",
+          "rca_investigation": "abstained",
+          "threat_intelligence": "abstained"
+        }
+      },
+      "actual_invocations": 19,
+      "authenticated_audit_handoffs": [
+        [
+          "alert_triage",
+          "rca_investigation"
+        ],
+        [
+          "response_recommendation",
+          "independent_verification"
+        ]
+      ],
+      "case_id": "bank-09-monitoring-disruption",
+      "disagreement_types": {},
+      "effect_authorized": false,
+      "elapsed_ms": 33.04,
+      "full_graph_counts": {
+        "edge_projection_complete": true,
+        "edges": 0,
+        "node_projection_complete": true,
+        "nodes": 5
+      },
+      "injected_local_failure": null,
+      "profile": {
+        "handoff_scope": "authenticated_audit_summary_not_proof_of_recipient_use",
+        "isolated_executor_is_not_an_analytical_role": true,
+        "name": "extended_19",
+        "omitted_roles": {},
+        "selected_roles": [
+          "adversarial_verification",
+          "alert_triage",
+          "application_api_security",
+          "business_impact_intelligence",
+          "cloud_security",
+          "data_protection",
+          "endpoint_intelligence",
+          "exposure_management",
+          "financial_transaction_intelligence",
+          "identity_intelligence",
+          "incident_correlation",
+          "independent_verification",
+          "network_intelligence",
+          "predictive_intelligence",
+          "rca_investigation",
+          "recovery_outcome_verification",
+          "response_recommendation",
+          "telemetry_integrity",
+          "threat_intelligence"
+        ]
+      },
+      "promotion_eligible": false,
+      "recommendation_count": 1,
+      "roles": {
+        "adversarial_verification": {
+          "declared_reference_count": 16,
+          "duration_ms": 0.142,
+          "missing_information_count": 0,
+          "observation_count": 1,
+          "status": "completed",
+          "tool_calls": [
+            "challenge_hypotheses_and_assumptions"
+          ]
+        },
+        "alert_triage": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.42,
+          "missing_information_count": 0,
+          "observation_count": 0,
+          "status": "completed",
+          "tool_calls": [
+            "triage_alerts_independently"
+          ]
+        },
+        "application_api_security": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.278,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_application_api_security"
+          ]
+        },
+        "business_impact_intelligence": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.116,
+          "missing_information_count": 0,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "assess_business_impact"
+          ]
+        },
+        "cloud_security": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.079,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_cloud_security"
+          ]
+        },
+        "data_protection": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.311,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_data_protection"
+          ]
+        },
+        "endpoint_intelligence": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.141,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_endpoint_domain"
+          ]
+        },
+        "exposure_management": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.173,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_exposure_posture"
+          ]
+        },
+        "financial_transaction_intelligence": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.348,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_financial_transactions"
+          ]
+        },
+        "identity_intelligence": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.658,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_identity_domain"
+          ]
+        },
+        "incident_correlation": {
+          "declared_reference_count": 1,
+          "duration_ms": 0.203,
+          "missing_information_count": 0,
+          "observation_count": 0,
+          "status": "completed",
+          "tool_calls": [
+            "correlate_cross_domain_incidents"
+          ]
+        },
+        "independent_verification": {
+          "declared_reference_count": 3,
+          "duration_ms": 1.303,
+          "missing_information_count": 0,
+          "observation_count": 1,
+          "status": "completed",
+          "tool_calls": [
+            "adjudicate_investigation_evidence"
+          ]
+        },
+        "network_intelligence": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.165,
+          "missing_information_count": 0,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "analyze_network_domain"
+          ]
+        },
+        "predictive_intelligence": {
+          "declared_reference_count": 1,
+          "duration_ms": 0.179,
+          "missing_information_count": 1,
+          "observation_count": 1,
+          "status": "abstained",
+          "tool_calls": [
+            "forecast_observable_escalation"
+          ]
+        },
+        "rca_investigation": {
+          "declared_reference_count": 1,
+          "duration_ms": 0.257,
+          "missing_information_count": 2,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "investigate_root_cause"
+          ]
+        },
+        "recovery_outcome_verification": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.082,
+          "missing_information_count": 1,
+          "observation_count": 1,
+          "status": "completed",
+          "tool_calls": [
+            "verify_recovery_and_outcomes"
+          ]
+        },
+        "response_recommendation": {
+          "declared_reference_count": 2,
+          "duration_ms": 0.288,
+          "missing_information_count": 0,
+          "observation_count": 1,
+          "status": "completed",
+          "tool_calls": [
+            "rank_impact_aware_recommendations"
+          ]
+        },
+        "telemetry_integrity": {
+          "declared_reference_count": 1,
+          "duration_ms": 0.111,
+          "missing_information_count": 1,
+          "observation_count": 1,
+          "status": "completed",
+          "tool_calls": [
+            "validate_telemetry_integrity"
+          ]
+        },
+        "threat_intelligence": {
+          "declared_reference_count": 0,
+          "duration_ms": 0.15,
+          "missing_information_count": 1,
+          "observation_count": 0,
+          "status": "abstained",
+          "tool_calls": [
+            "assess_threat_intelligence"
+          ]
+        }
+      },
+      "stage_checkpoints": [
+        "telemetry_integrity",
+        "parallel_domain_intelligence"
+      ],
+      "triage": {},
+      "verification_verdict": "APPROVED_WITH_WARNINGS",
+      "verification_warnings": [
+        "telemetry_freshness_degraded:IMPAIRED",
+        "collective_review_analytical_capability_gap",
+        "adversarial_challenges_open:1"
+      ],
+      "visible_edge_relations": {}
+    }
+  ],
+  "nominal_endpoint_case": {
+    "abstention": {
+      "abstained": false,
+      "freshness_status": "FRESH",
+      "missing_or_stale_sources": [],
+      "reason": "insufficient_rca_corroboration",
+      "uncertainty_level": "elevated"
+    },
+    "active_review": {
+      "corroborating_roles": [
+        "alert_triage",
+        "endpoint_intelligence"
+      ],
+      "freshness_status": "FRESH",
+      "gap_counts": {},
+      "independence_proven": false,
+      "method": "category_scoped_primary_review_v1",
+      "nodes_examined": 10,
+      "operational_record_asset_pairs": 0,
+      "outcome_counts": {
+        "suspicious_security_observation": 1
+      },
+      "references_examined": 6,
+      "source_identity_counts_by_asset": [
+        1
+      ],
+      "status": "completed",
+      "suspicious_record_asset_pairs": 2,
+      "unavailable_roles": {
+        "application_api_security": "abstained",
+        "cloud_security": "abstained",
+        "data_protection": "abstained",
+        "exposure_management": "abstained",
+        "financial_transaction_intelligence": "abstained",
+        "identity_intelligence": "abstained",
+        "network_intelligence": "abstained",
+        "predictive_intelligence": "abstained",
+        "rca_investigation": "abstained",
+        "threat_intelligence": "abstained"
+      }
+    },
+    "actual_invocations": 19,
+    "authenticated_audit_handoffs": [
+      [
+        "alert_triage",
+        "rca_investigation"
+      ],
+      [
+        "response_recommendation",
+        "independent_verification"
+      ]
+    ],
+    "case_id": "bank-07-endpoint-ransomware-ioa",
+    "disagreement_types": {},
+    "effect_authorized": false,
+    "elapsed_ms": 9.799,
+    "full_graph_counts": {
+      "edge_projection_complete": true,
+      "edges": 7,
+      "node_projection_complete": true,
+      "nodes": 10
+    },
+    "injected_local_failure": null,
+    "profile": {
+      "handoff_scope": "authenticated_audit_summary_not_proof_of_recipient_use",
+      "isolated_executor_is_not_an_analytical_role": true,
+      "name": "extended_19",
+      "omitted_roles": {},
+      "selected_roles": [
+        "adversarial_verification",
+        "alert_triage",
+        "application_api_security",
+        "business_impact_intelligence",
+        "cloud_security",
+        "data_protection",
+        "endpoint_intelligence",
+        "exposure_management",
+        "financial_transaction_intelligence",
+        "identity_intelligence",
+        "incident_correlation",
+        "independent_verification",
+        "network_intelligence",
+        "predictive_intelligence",
+        "rca_investigation",
+        "recovery_outcome_verification",
+        "response_recommendation",
+        "telemetry_integrity",
+        "threat_intelligence"
+      ]
+    },
+    "promotion_eligible": false,
+    "recommendation_count": 2,
+    "roles": {
+      "adversarial_verification": {
+        "declared_reference_count": 16,
+        "duration_ms": 0.123,
+        "missing_information_count": 0,
+        "observation_count": 0,
+        "status": "completed",
+        "tool_calls": [
+          "challenge_hypotheses_and_assumptions"
+        ]
+      },
+      "alert_triage": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.136,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "triage_alerts_independently"
+        ]
+      },
+      "application_api_security": {
+        "declared_reference_count": 0,
+        "duration_ms": 1.021,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_application_api_security"
+        ]
+      },
+      "business_impact_intelligence": {
+        "declared_reference_count": 1,
+        "duration_ms": 0.392,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "assess_business_impact"
+        ]
+      },
+      "cloud_security": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.244,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_cloud_security"
+        ]
+      },
+      "data_protection": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.242,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_data_protection"
+        ]
+      },
+      "endpoint_intelligence": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.406,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "analyze_endpoint_domain"
+        ]
+      },
+      "exposure_management": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.203,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_exposure_posture"
+        ]
+      },
+      "financial_transaction_intelligence": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.105,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_financial_transactions"
+        ]
+      },
+      "identity_intelligence": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.132,
+        "missing_information_count": 0,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_identity_domain"
+        ]
+      },
+      "incident_correlation": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.81,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "correlate_cross_domain_incidents"
+        ]
+      },
+      "independent_verification": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.465,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "adjudicate_investigation_evidence"
+        ]
+      },
+      "network_intelligence": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.141,
+        "missing_information_count": 0,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_network_domain"
+        ]
+      },
+      "predictive_intelligence": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.311,
+        "missing_information_count": 1,
+        "observation_count": 1,
+        "status": "abstained",
+        "tool_calls": [
+          "forecast_observable_escalation"
+        ]
+      },
+      "rca_investigation": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.631,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "abstained",
+        "tool_calls": [
+          "investigate_root_cause"
+        ]
+      },
+      "recovery_outcome_verification": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.26,
+        "missing_information_count": 1,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "verify_recovery_and_outcomes"
+        ]
+      },
+      "response_recommendation": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.274,
+        "missing_information_count": 0,
+        "observation_count": 2,
+        "status": "completed",
+        "tool_calls": [
+          "rank_impact_aware_recommendations"
+        ]
+      },
+      "telemetry_integrity": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.168,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "validate_telemetry_integrity"
+        ]
+      },
+      "threat_intelligence": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.151,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "assess_threat_intelligence"
+        ]
+      }
+    },
+    "stage_checkpoints": [
+      "telemetry_integrity",
+      "parallel_domain_intelligence"
+    ],
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification_verdict": "APPROVED_WITH_WARNINGS",
+    "verification_warnings": [
+      "collective_review_analytical_capability_gap"
+    ],
+    "visible_edge_relations": {
+      "supports": 7
+    }
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "remaining_limitation": "another permitted role continuing is not evidence it recovered the missing modality; no synthesized agent verdicts.",
+  "same_endpoint_case_with_owned_failure_hook": {
+    "abstention": {
+      "abstained": false,
+      "freshness_status": "FRESH",
+      "missing_or_stale_sources": [],
+      "reason": "insufficient_rca_corroboration",
+      "uncertainty_level": "elevated"
+    },
+    "active_review": {
+      "corroborating_roles": [],
+      "freshness_status": "FRESH",
+      "gap_counts": {},
+      "independence_proven": false,
+      "method": "category_scoped_primary_review_v1",
+      "nodes_examined": 7,
+      "operational_record_asset_pairs": 0,
+      "outcome_counts": {},
+      "references_examined": 0,
+      "source_identity_counts_by_asset": [],
+      "status": "completed",
+      "suspicious_record_asset_pairs": 0,
+      "unavailable_roles": {
+        "application_api_security": "abstained",
+        "cloud_security": "abstained",
+        "data_protection": "abstained",
+        "endpoint_intelligence": "failed",
+        "exposure_management": "abstained",
+        "financial_transaction_intelligence": "abstained",
+        "identity_intelligence": "abstained",
+        "network_intelligence": "abstained",
+        "predictive_intelligence": "abstained",
+        "rca_investigation": "abstained",
+        "threat_intelligence": "abstained"
+      }
+    },
+    "actual_invocations": 19,
+    "authenticated_audit_handoffs": [
+      [
+        "alert_triage",
+        "rca_investigation"
+      ],
+      [
+        "response_recommendation",
+        "independent_verification"
+      ]
+    ],
+    "case_id": "bank-07-endpoint-ransomware-ioa",
+    "disagreement_types": {},
+    "effect_authorized": false,
+    "elapsed_ms": 5.997,
+    "full_graph_counts": {
+      "edge_projection_complete": true,
+      "edges": 1,
+      "node_projection_complete": true,
+      "nodes": 7
+    },
+    "injected_local_failure": "endpoint_intelligence",
+    "profile": {
+      "handoff_scope": "authenticated_audit_summary_not_proof_of_recipient_use",
+      "isolated_executor_is_not_an_analytical_role": true,
+      "name": "extended_19",
+      "omitted_roles": {},
+      "selected_roles": [
+        "adversarial_verification",
+        "alert_triage",
+        "application_api_security",
+        "business_impact_intelligence",
+        "cloud_security",
+        "data_protection",
+        "endpoint_intelligence",
+        "exposure_management",
+        "financial_transaction_intelligence",
+        "identity_intelligence",
+        "incident_correlation",
+        "independent_verification",
+        "network_intelligence",
+        "predictive_intelligence",
+        "rca_investigation",
+        "recovery_outcome_verification",
+        "response_recommendation",
+        "telemetry_integrity",
+        "threat_intelligence"
+      ]
+    },
+    "promotion_eligible": false,
+    "recommendation_count": 0,
+    "roles": {
+      "adversarial_verification": {
+        "declared_reference_count": 15,
+        "duration_ms": 0.107,
+        "missing_information_count": 0,
+        "observation_count": 0,
+        "status": "completed",
+        "tool_calls": [
+          "challenge_hypotheses_and_assumptions"
+        ]
+      },
+      "alert_triage": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.101,
+        "missing_information_count": 0,
+        "observation_count": 0,
+        "status": "completed",
+        "tool_calls": [
+          "triage_alerts_independently"
+        ]
+      },
+      "application_api_security": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.659,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_application_api_security"
+        ]
+      },
+      "business_impact_intelligence": {
+        "declared_reference_count": 1,
+        "duration_ms": 0.128,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "assess_business_impact"
+        ]
+      },
+      "cloud_security": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.242,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_cloud_security"
+        ]
+      },
+      "data_protection": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.094,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_data_protection"
+        ]
+      },
+      "endpoint_intelligence": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.011,
+        "missing_information_count": 0,
+        "observation_count": 0,
+        "status": "failed",
+        "tool_calls": [
+          "analyze_endpoint_domain"
+        ]
+      },
+      "exposure_management": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.146,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_exposure_posture"
+        ]
+      },
+      "financial_transaction_intelligence": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.14,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_financial_transactions"
+        ]
+      },
+      "identity_intelligence": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.113,
+        "missing_information_count": 0,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_identity_domain"
+        ]
+      },
+      "incident_correlation": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.398,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "correlate_cross_domain_incidents"
+        ]
+      },
+      "independent_verification": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.715,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "adjudicate_investigation_evidence"
+        ]
+      },
+      "network_intelligence": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.127,
+        "missing_information_count": 0,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "analyze_network_domain"
+        ]
+      },
+      "predictive_intelligence": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.163,
+        "missing_information_count": 1,
+        "observation_count": 1,
+        "status": "abstained",
+        "tool_calls": [
+          "forecast_observable_escalation"
+        ]
+      },
+      "rca_investigation": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.27,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "abstained",
+        "tool_calls": [
+          "investigate_root_cause"
+        ]
+      },
+      "recovery_outcome_verification": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.084,
+        "missing_information_count": 1,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "verify_recovery_and_outcomes"
+        ]
+      },
+      "response_recommendation": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.138,
+        "missing_information_count": 0,
+        "observation_count": 0,
+        "status": "completed",
+        "tool_calls": [
+          "rank_impact_aware_recommendations"
+        ]
+      },
+      "telemetry_integrity": {
+        "declared_reference_count": 2,
+        "duration_ms": 0.125,
+        "missing_information_count": 0,
+        "observation_count": 1,
+        "status": "completed",
+        "tool_calls": [
+          "validate_telemetry_integrity"
+        ]
+      },
+      "threat_intelligence": {
+        "declared_reference_count": 0,
+        "duration_ms": 0.256,
+        "missing_information_count": 1,
+        "observation_count": 0,
+        "status": "abstained",
+        "tool_calls": [
+          "assess_threat_intelligence"
+        ]
+      }
+    },
+    "stage_checkpoints": [
+      "telemetry_integrity",
+      "parallel_domain_intelligence"
+    ],
+    "triage": {},
+    "verification_verdict": "APPROVED_WITH_WARNINGS",
+    "verification_warnings": [
+      "collective_review_analytical_capability_gap"
+    ],
+    "visible_edge_relations": {
+      "supports": 1
+    }
+  },
+  "scope": "owned, previously exposed bank path controls; not held intelligence efficacy",
+  "source_commit": "b9e7a75fa087d202c3076db037d967528dcbd836"
+}

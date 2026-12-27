@@ -1,0 +1,259 @@
+{
+  "independent_evaluation_tests": {
+    "errors": 0,
+    "exact_source": "a3a65f9a3a3028680f964fa3cca99ae431fcbf74",
+    "failed": 0,
+    "invocation_suffix": "-m pytest -q tests/test_collective_evaluation_integrity.py",
+    "junit_sha256": "947f105f1c177ad89587fca8661b16ff7e08fb8e58c70fc041a3fb84c6b07936",
+    "nodes": [
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_selective_readout_keeps_unsupported_cases_undecided[states0-None]",
+        "outcome": "passed",
+        "seconds": 0.015
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_selective_readout_keeps_unsupported_cases_undecided[states1-None]",
+        "outcome": "passed",
+        "seconds": 0.006
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_selective_readout_keeps_unsupported_cases_undecided[states2-None]",
+        "outcome": "passed",
+        "seconds": 0.009
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_selective_readout_keeps_unsupported_cases_undecided[states3-None]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_selective_readout_keeps_unsupported_cases_undecided[states4-None]",
+        "outcome": "passed",
+        "seconds": 0.016
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_selective_readout_keeps_unsupported_cases_undecided[states5-False]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_selective_readout_keeps_unsupported_cases_undecided[states6-True]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_stated_independence_and_unknown_new_class_cannot_implicitly_pass",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_unanswered_records_remain_in_denominator_and_are_not_true_negatives",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_reciprocal_rank_aggregation_rejects_foreign_or_duplicate_rank_entities",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_identical_ranking_does_not_create_another_family_vote_or_strong_quorum",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_duplicate_time_slots_require_finite_consensus[values0-None]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_duplicate_time_slots_require_finite_consensus[values1-2]",
+        "outcome": "passed",
+        "seconds": 0.01
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_duplicate_time_slots_require_finite_consensus[values2-None]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_duplicate_time_slots_require_finite_consensus[values3-2.1]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_collective_evaluation_integrity::test_unpinned_or_duplicate_forecast_rows_cannot_enter_truth_matching",
+        "outcome": "passed",
+        "seconds": 0.032
+      }
+    ],
+    "passed": 16,
+    "skipped": 0
+  },
+  "promotion_eligible": false,
+  "scope": "Separate immutable scoped experiments; overlapping cases across other suites do not add to unique primary totals. No field acceptance, exploit or external target testing.",
+  "w1_category_bound_evidence": {
+    "errors": 0,
+    "exact_source": "c0c92ce62db8d0e37ec8a67ec1d76fa97abae6a9",
+    "failed": 0,
+    "invocation_suffix": "-m pytest -q tests/test_collective_category_provenance.py",
+    "junit_sha256": "7ad72d094670f0253bc04d5d7839474080b5ec68295a0dd658db481620c72b6f",
+    "nodes": [
+      {
+        "node": "tests.test_collective_category_provenance::test_mixed_triage_preserves_category_specific_primary_support_and_identity",
+        "outcome": "passed",
+        "seconds": 0.01
+      },
+      {
+        "node": "tests.test_collective_category_provenance::test_ambiguous_old_wrong_asset_and_duplicate_aliases_do_not_become_independent_votes",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_collective_category_provenance::test_revision_cannot_amend_other_role_or_admitted_evidence_and_relinks_new_citations",
+        "outcome": "passed",
+        "seconds": 0.011
+      },
+      {
+        "node": "tests.test_collective_category_provenance::test_same_input_secondary_review_is_bounded_and_missing_not_healthy",
+        "outcome": "passed",
+        "seconds": 0.032
+      },
+      {
+        "node": "tests.test_collective_category_provenance::test_adversarial_review_rejects_foreign_graph_before_using_any_claims",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_collective_category_provenance::test_existing_bank_monitoring_disruption_uses_real_freshness_and_allows_continuity_only",
+        "outcome": "passed",
+        "seconds": 1.37
+      }
+    ],
+    "passed": 6,
+    "skipped": 0
+  },
+  "w2_causal_timing": {
+    "errors": 0,
+    "exact_source": "c6c52b65d987986ce88c97ab291a908b218aaf15",
+    "failed": 0,
+    "invocation_suffix": "-m pytest -q tests/test_causal_change_witness.py",
+    "junit_sha256": "709e370fa71bea2e96ce0a8996370de8c2858a66ab3fe8c02640a6a2a9c9524b",
+    "nodes": [
+      {
+        "node": "tests.test_causal_change_witness::test_repeated_temporal_evidence_cannot_establish_configuration_fault[1]",
+        "outcome": "passed",
+        "seconds": 0.004
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_repeated_temporal_evidence_cannot_establish_configuration_fault[2]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_repeated_temporal_evidence_cannot_establish_configuration_fault[8]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_latest_admissible_change_is_cited_independently_of_row_order[2026-01-01T14:00:00+00:00]",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_latest_admissible_change_is_cited_independently_of_row_order[2026-01-01T10:00:00+00:00]",
+        "outcome": "passed",
+        "seconds": 0.004
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_latest_admissible_change_is_cited_independently_of_row_order[2026-01-01T12:00:15+00:00]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_latest_admissible_change_is_cited_independently_of_row_order[2026-01-01T12:00:00+00:00]",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_latest_admissible_change_is_cited_independently_of_row_order[2026-01-01T11:59:45]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_latest_admissible_change_is_cited_independently_of_row_order[invalid]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_change_after_collector_observation_is_not_a_temporal_witness",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_context_without_observed_incident_onset_is_not_proof_of_precedence",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_direct_mismatch_survives_repeated_polls_without_inflating_ordinal_strength",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_tied_time_selects_stable_measured_receipt_with_newest_eligible_time",
+        "outcome": "passed",
+        "seconds": 0.004
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_unobserved_or_naive_onset_is_not_precedence[onset0]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_causal_change_witness::test_unobserved_or_naive_onset_is_not_precedence[onset1]",
+        "outcome": "passed",
+        "seconds": 0.004
+      }
+    ],
+    "passed": 15,
+    "skipped": 0
+  },
+  "w5_owned_loopback_http": {
+    "errors": 0,
+    "exact_source": "2e8502c4e4b42931d97546e1e16a8dc1ca09a4c3",
+    "failed": 1,
+    "failure_detail": "Valid plain HTTP response did not arrive under unchanged deadline; returned TIMEOUT, status_code=None, timeout_stage=headers. No claim of TLS work on a plaintext request, proof of host causation, or overall latency reliability. No rerun counted.",
+    "invocation_suffix": "-m pytest -q tests/test_bounded_http_transport_contract.py",
+    "junit_sha256": "f694c6727d84c810b0b56d3070e8b9b4b6538f8c84f676410cc9e03f68d10d9f",
+    "nodes": [
+      {
+        "node": "tests.test_bounded_http_transport_contract::test_plain_http_never_loads_a_tls_trust_store",
+        "outcome": "failed",
+        "seconds": 3.654
+      },
+      {
+        "node": "tests.test_bounded_http_transport_contract::test_unsolicited_compressed_content_is_rejected_before_decoding",
+        "outcome": "passed",
+        "seconds": 0.838
+      },
+      {
+        "node": "tests.test_bounded_http_transport_contract::test_https_context_singleflight_is_off_loop_and_survives_cancellation",
+        "outcome": "passed",
+        "seconds": 0.548
+      },
+      {
+        "node": "tests.test_bounded_http_transport_contract::test_verified_https_does_not_accept_an_untrusted_loopback_certificate",
+        "outcome": "passed",
+        "seconds": 2.781
+      },
+      {
+        "node": "tests.test_bounded_http_transport_contract::test_transport_timeout_reports_setup_stage_without_creating_an_http_client",
+        "outcome": "passed",
+        "seconds": 0.002
+      }
+    ],
+    "passed": 4,
+    "skipped": 0
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "baseline": "Frozen NormalSubspace.scores[:,0], fitted median/scale, EWMA 0.2.",
+  "candidate": "IsolationForest n_estimators=100 max_samples=256 seed=2026 n_jobs=1; current standardized levels clipped [-8,8] plus means of up to eight real observed levels and absolute first differences (initial no transitions -> zero). Past-only independent stream resets; missing/invalid fails closed; no imputation. Score negative sklearn score_samples followed by same causal EWMA .2.",
+  "max_rows": 50000,
+  "measurements": 38,
+  "min_rows": 384,
+  "publisher": "https://github.com/NetManAIOps/OmniAnomaly",
+  "revision": "7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4",
+  "schema": "All test rows. Float64 (n,4): marginal score, forest score, marginal flag, forest flag. Only W6 joins labels after all six prediction files pinned. Report both triplets, per-machine and pooled raw point and event metrics/uncertainty/latency, no point adjustment. No automatically accepted tradeoff.",
+  "scope": "Research only: three machines per split, same source, each host gets separate nominal history. No serving, no production acceptance/authorization.",
+  "source_blob_oids": {
+    "ServerMachineDataset/test/machine-1-6.txt": "345df3517fa084e52c8958709a3cb68ff0f376fb",
+    "ServerMachineDataset/test/machine-1-7.txt": "f717524daf4167710f1cacf81aeaed43b220fabe",
+    "ServerMachineDataset/test/machine-2-6.txt": "a7973287dcd76c15ef068ab63fbb95156559ff11",
+    "ServerMachineDataset/test/machine-2-7.txt": "db7058cc2e31c0f456e2b6aa0b0bc206e724e7bc",
+    "ServerMachineDataset/test/machine-3-6.txt": "d074b9c2bad837079fc2eda5356a6a4d0ad6dde3",
+    "ServerMachineDataset/test/machine-3-7.txt": "4deaedf4f43b736d5fc13f0b4b7d50863a71fdd4",
+    "ServerMachineDataset/train/machine-1-6.txt": "52c895f51cd4cac94b3800c98cda8b5bf5ceaede",
+    "ServerMachineDataset/train/machine-1-7.txt": "b0f9440d017fb64821604d2efca1300ebf507161",
+    "ServerMachineDataset/train/machine-2-6.txt": "0cef966acf151b747c40c15a902b81bd6710cde5",
+    "ServerMachineDataset/train/machine-2-7.txt": "c695bfc4b42d688680d0825b577a97809c7c1831",
+    "ServerMachineDataset/train/machine-3-6.txt": "bd86ae5dd7c9393b56a4b614f95232c79ccfc299",
+    "ServerMachineDataset/train/machine-3-7.txt": "af5f4b0c9f67306e312a94e49eb19149d7ff45f8"
+  },
+  "split_fit": "Each machine labels excluded, fit earliest floor(2*n_train/3) official nominal rows, calibrate chronological remaining third 99th percentile higher threshold per arm and use strict >. No model, feature, threshold or machine tuning.",
+  "splits": {
+    "dev": [
+      "machine-1-6",
+      "machine-2-6",
+      "machine-3-6"
+    ],
+    "replication": [
+      "machine-1-7",
+      "machine-2-7",
+      "machine-3-7"
+    ]
+  },
+  "tree": "21290ec4209d64b0045278c54877f4ac4eb3488d"
+}

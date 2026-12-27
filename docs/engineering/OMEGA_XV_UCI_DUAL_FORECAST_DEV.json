@@ -1,0 +1,748 @@
+{
+  "appliances": {
+    "cold18": {
+      "all": {
+        "candidate": {
+          "MASE": 2.8264171822919337,
+          "empirical_coverage": 0.7931034482758621,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.609658111451944,
+          "normalized_Winkler": 30.216325712380193,
+          "normalized_interval_width": 5.058021659719445,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "incumbent": {
+          "MASE": null,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 0,
+          "normalized_RMSE": null,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 348,
+          "point_issued": 0,
+          "rows": 348
+        },
+        "persistence": {
+          "MASE": 2.8264171822919337,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.609658111451944,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        }
+      },
+      "candidate_methods": {
+        "persistence": 348
+      },
+      "candidate_vs_persistence": {
+        "candidate": {
+          "MASE": 2.8264171822919337,
+          "empirical_coverage": 0.7931034482758621,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.609658111451944,
+          "normalized_Winkler": 30.216325712380193,
+          "normalized_interval_width": 5.058021659719445,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "persistence": {
+          "MASE": 2.8264171822919337,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.609658111451944,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        }
+      },
+      "paired_bands": {
+        "candidate": {
+          "MASE": null,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 0,
+          "normalized_RMSE": null,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 0,
+          "point_issued": 0,
+          "rows": 0
+        },
+        "incumbent": {
+          "MASE": null,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 0,
+          "normalized_RMSE": null,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 0,
+          "point_issued": 0,
+          "rows": 0
+        }
+      },
+      "paired_points": {
+        "candidate": {
+          "MASE": null,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 0,
+          "normalized_RMSE": null,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 0,
+          "point_issued": 0,
+          "rows": 0
+        },
+        "incumbent": {
+          "MASE": null,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 0,
+          "normalized_RMSE": null,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 0,
+          "point_issued": 0,
+          "rows": 0
+        }
+      },
+      "roster": 348
+    },
+    "gap_stress": {
+      "all": {
+        "candidate": {
+          "MASE": 3.698551045149469,
+          "empirical_coverage": 0.7816091954022989,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 7.706423257344875,
+          "normalized_Winkler": 37.253504188417736,
+          "normalized_interval_width": 10.370407019972793,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "incumbent": {
+          "MASE": 3.803462455954093,
+          "empirical_coverage": 0.7270114942528736,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 7.8137907163775076,
+          "normalized_Winkler": 39.229801860519395,
+          "normalized_interval_width": 8.358850529785524,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "persistence": {
+          "MASE": 3.8814133909654585,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 348,
+          "normalized_RMSE": 7.890172831449779,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        }
+      },
+      "candidate_methods": {
+        "daily": 18,
+        "persistence": 291,
+        "ridge": 39
+      },
+      "candidate_vs_persistence": {
+        "candidate": {
+          "MASE": 3.698551045149469,
+          "empirical_coverage": 0.7816091954022989,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 7.706423257344875,
+          "normalized_Winkler": 37.253504188417736,
+          "normalized_interval_width": 10.370407019972793,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "persistence": {
+          "MASE": 3.8814133909654585,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 348,
+          "normalized_RMSE": 7.890172831449779,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        }
+      },
+      "paired_bands": {
+        "candidate": {
+          "MASE": 3.698551045149469,
+          "empirical_coverage": 0.7816091954022989,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 7.706423257344875,
+          "normalized_Winkler": 37.253504188417736,
+          "normalized_interval_width": 10.370407019972793,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "incumbent": {
+          "MASE": 3.803462455954093,
+          "empirical_coverage": 0.7270114942528736,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 7.8137907163775076,
+          "normalized_Winkler": 39.229801860519395,
+          "normalized_interval_width": 8.358850529785524,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        }
+      },
+      "paired_points": {
+        "candidate": {
+          "MASE": 3.698551045149469,
+          "empirical_coverage": 0.7816091954022989,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 7.706423257344875,
+          "normalized_Winkler": 37.253504188417736,
+          "normalized_interval_width": 10.370407019972793,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "incumbent": {
+          "MASE": 3.803462455954093,
+          "empirical_coverage": 0.7270114942528736,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 7.8137907163775076,
+          "normalized_Winkler": 39.229801860519395,
+          "normalized_interval_width": 8.358850529785524,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        }
+      },
+      "roster": 348
+    },
+    "native": {
+      "all": {
+        "candidate": {
+          "MASE": 2.615750964457384,
+          "empirical_coverage": 0.8879310344827587,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.406526339260002,
+          "normalized_Winkler": 27.160290741492357,
+          "normalized_interval_width": 9.816995580202004,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "incumbent": {
+          "MASE": 2.7086477007072824,
+          "empirical_coverage": 0.8620689655172413,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.553169127727402,
+          "normalized_Winkler": 28.22920762999422,
+          "normalized_interval_width": 8.023966661045216,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "persistence": {
+          "MASE": 2.8264171822919337,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.609658111451944,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        }
+      },
+      "candidate_methods": {
+        "daily": 19,
+        "persistence": 282,
+        "ridge": 47
+      },
+      "candidate_vs_persistence": {
+        "candidate": {
+          "MASE": 2.615750964457384,
+          "empirical_coverage": 0.8879310344827587,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.406526339260002,
+          "normalized_Winkler": 27.160290741492357,
+          "normalized_interval_width": 9.816995580202004,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "persistence": {
+          "MASE": 2.8264171822919337,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.609658111451944,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        }
+      },
+      "paired_bands": {
+        "candidate": {
+          "MASE": 2.615750964457384,
+          "empirical_coverage": 0.8879310344827587,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.406526339260002,
+          "normalized_Winkler": 27.160290741492357,
+          "normalized_interval_width": 9.816995580202004,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "incumbent": {
+          "MASE": 2.7086477007072824,
+          "empirical_coverage": 0.8620689655172413,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.553169127727402,
+          "normalized_Winkler": 28.22920762999422,
+          "normalized_interval_width": 8.023966661045216,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        }
+      },
+      "paired_points": {
+        "candidate": {
+          "MASE": 2.615750964457384,
+          "empirical_coverage": 0.8879310344827587,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.406526339260002,
+          "normalized_Winkler": 27.160290741492357,
+          "normalized_interval_width": 9.816995580202004,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        },
+        "incumbent": {
+          "MASE": 2.7086477007072824,
+          "empirical_coverage": 0.8620689655172413,
+          "interval_issued": 348,
+          "mase_samples": 348,
+          "normalized_RMSE": 6.553169127727402,
+          "normalized_Winkler": 28.22920762999422,
+          "normalized_interval_width": 8.023966661045216,
+          "observed_targets": 348,
+          "point_issued": 348,
+          "rows": 348
+        }
+      },
+      "roster": 348
+    }
+  },
+  "traffic": {
+    "cold18": {
+      "all": {
+        "candidate": {
+          "MASE": 2.615114667145811,
+          "empirical_coverage": 0.7931034482758621,
+          "interval_issued": 29,
+          "mase_samples": 86,
+          "normalized_RMSE": 3.877623548158468,
+          "normalized_Winkler": 14.229755949500937,
+          "normalized_interval_width": 6.363018817975006,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 138
+        },
+        "incumbent": {
+          "MASE": null,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 0,
+          "normalized_RMSE": null,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 86,
+          "point_issued": 0,
+          "rows": 138
+        },
+        "persistence": {
+          "MASE": 2.615114667145811,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 86,
+          "normalized_RMSE": 3.877623548158468,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 138
+        }
+      },
+      "candidate_methods": {
+        "persistence": 138
+      },
+      "candidate_vs_persistence": {
+        "candidate": {
+          "MASE": 2.615114667145811,
+          "empirical_coverage": 0.7931034482758621,
+          "interval_issued": 29,
+          "mase_samples": 86,
+          "normalized_RMSE": 3.877623548158468,
+          "normalized_Winkler": 14.229755949500937,
+          "normalized_interval_width": 6.363018817975006,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 86
+        },
+        "persistence": {
+          "MASE": 2.615114667145811,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 86,
+          "normalized_RMSE": 3.877623548158468,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 86
+        }
+      },
+      "paired_bands": {
+        "candidate": {
+          "MASE": null,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 0,
+          "normalized_RMSE": null,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 0,
+          "point_issued": 0,
+          "rows": 0
+        },
+        "incumbent": {
+          "MASE": null,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 0,
+          "normalized_RMSE": null,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 0,
+          "point_issued": 0,
+          "rows": 0
+        }
+      },
+      "paired_points": {
+        "candidate": {
+          "MASE": null,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 0,
+          "normalized_RMSE": null,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 0,
+          "point_issued": 0,
+          "rows": 0
+        },
+        "incumbent": {
+          "MASE": null,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 0,
+          "normalized_RMSE": null,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 0,
+          "point_issued": 0,
+          "rows": 0
+        }
+      },
+      "roster": 138
+    },
+    "gap_stress": {
+      "all": {
+        "candidate": {
+          "MASE": 2.383116459186246,
+          "empirical_coverage": 0.6744186046511628,
+          "interval_issued": 86,
+          "mase_samples": 86,
+          "normalized_RMSE": 3.6506721594964326,
+          "normalized_Winkler": 23.469311737245686,
+          "normalized_interval_width": 6.611052276229397,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 138
+        },
+        "incumbent": {
+          "MASE": 1.6150105392487408,
+          "empirical_coverage": 0.7692307692307693,
+          "interval_issued": 13,
+          "mase_samples": 13,
+          "normalized_RMSE": 2.0111980749233815,
+          "normalized_Winkler": 12.653526870095032,
+          "normalized_interval_width": 4.688257088619277,
+          "observed_targets": 86,
+          "point_issued": 13,
+          "rows": 138
+        },
+        "persistence": {
+          "MASE": 4.8613615697223915,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 86,
+          "normalized_RMSE": 5.650058847959635,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 138
+        }
+      },
+      "candidate_methods": {
+        "daily": 33,
+        "persistence": 33,
+        "ridge": 32,
+        "weekly": 40
+      },
+      "candidate_vs_persistence": {
+        "candidate": {
+          "MASE": 2.383116459186246,
+          "empirical_coverage": 0.6744186046511628,
+          "interval_issued": 86,
+          "mase_samples": 86,
+          "normalized_RMSE": 3.6506721594964326,
+          "normalized_Winkler": 23.469311737245686,
+          "normalized_interval_width": 6.611052276229397,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 86
+        },
+        "persistence": {
+          "MASE": 4.8613615697223915,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 86,
+          "normalized_RMSE": 5.650058847959635,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 86
+        }
+      },
+      "paired_bands": {
+        "candidate": {
+          "MASE": 3.021276932220599,
+          "empirical_coverage": 0.5384615384615384,
+          "interval_issued": 13,
+          "mase_samples": 13,
+          "normalized_RMSE": 4.215923812001039,
+          "normalized_Winkler": 29.189712097585698,
+          "normalized_interval_width": 4.808957040329502,
+          "observed_targets": 13,
+          "point_issued": 13,
+          "rows": 13
+        },
+        "incumbent": {
+          "MASE": 1.6150105392487408,
+          "empirical_coverage": 0.7692307692307693,
+          "interval_issued": 13,
+          "mase_samples": 13,
+          "normalized_RMSE": 2.0111980749233815,
+          "normalized_Winkler": 12.653526870095032,
+          "normalized_interval_width": 4.688257088619277,
+          "observed_targets": 13,
+          "point_issued": 13,
+          "rows": 13
+        }
+      },
+      "paired_points": {
+        "candidate": {
+          "MASE": 3.021276932220599,
+          "empirical_coverage": 0.5384615384615384,
+          "interval_issued": 13,
+          "mase_samples": 13,
+          "normalized_RMSE": 4.215923812001039,
+          "normalized_Winkler": 29.189712097585698,
+          "normalized_interval_width": 4.808957040329502,
+          "observed_targets": 13,
+          "point_issued": 13,
+          "rows": 13
+        },
+        "incumbent": {
+          "MASE": 1.6150105392487408,
+          "empirical_coverage": 0.7692307692307693,
+          "interval_issued": 13,
+          "mase_samples": 13,
+          "normalized_RMSE": 2.0111980749233815,
+          "normalized_Winkler": 12.653526870095032,
+          "normalized_interval_width": 4.688257088619277,
+          "observed_targets": 13,
+          "point_issued": 13,
+          "rows": 13
+        }
+      },
+      "roster": 138
+    },
+    "native": {
+      "all": {
+        "candidate": {
+          "MASE": 0.8649418127721937,
+          "empirical_coverage": 0.9418604651162791,
+          "interval_issued": 86,
+          "mase_samples": 86,
+          "normalized_RMSE": 1.6509966997666405,
+          "normalized_Winkler": 9.037673204009558,
+          "normalized_interval_width": 6.315729960254979,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 138
+        },
+        "incumbent": {
+          "MASE": 2.854386241752242,
+          "empirical_coverage": 0.7692307692307693,
+          "interval_issued": 26,
+          "mase_samples": 26,
+          "normalized_RMSE": 4.229801450818663,
+          "normalized_Winkler": 11.717664970151496,
+          "normalized_interval_width": 7.81979990873767,
+          "observed_targets": 86,
+          "point_issued": 26,
+          "rows": 138
+        },
+        "persistence": {
+          "MASE": 2.615114667145811,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 86,
+          "normalized_RMSE": 3.877623548158468,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 138
+        }
+      },
+      "candidate_methods": {
+        "daily": 33,
+        "persistence": 4,
+        "ridge": 34,
+        "weekly": 67
+      },
+      "candidate_vs_persistence": {
+        "candidate": {
+          "MASE": 0.8649418127721937,
+          "empirical_coverage": 0.9418604651162791,
+          "interval_issued": 86,
+          "mase_samples": 86,
+          "normalized_RMSE": 1.6509966997666405,
+          "normalized_Winkler": 9.037673204009558,
+          "normalized_interval_width": 6.315729960254979,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 86
+        },
+        "persistence": {
+          "MASE": 2.615114667145811,
+          "empirical_coverage": null,
+          "interval_issued": 0,
+          "mase_samples": 86,
+          "normalized_RMSE": 3.877623548158468,
+          "normalized_Winkler": null,
+          "normalized_interval_width": null,
+          "observed_targets": 86,
+          "point_issued": 86,
+          "rows": 86
+        }
+      },
+      "paired_bands": {
+        "candidate": {
+          "MASE": 0.6500705735570153,
+          "empirical_coverage": 0.9615384615384616,
+          "interval_issued": 26,
+          "mase_samples": 26,
+          "normalized_RMSE": 1.1189918560186123,
+          "normalized_Winkler": 8.086154934319577,
+          "normalized_interval_width": 5.635251966712499,
+          "observed_targets": 26,
+          "point_issued": 26,
+          "rows": 26
+        },
+        "incumbent": {
+          "MASE": 2.854386241752242,
+          "empirical_coverage": 0.7692307692307693,
+          "interval_issued": 26,
+          "mase_samples": 26,
+          "normalized_RMSE": 4.229801450818663,
+          "normalized_Winkler": 11.717664970151496,
+          "normalized_interval_width": 7.81979990873767,
+          "observed_targets": 26,
+          "point_issued": 26,
+          "rows": 26
+        }
+      },
+      "paired_points": {
+        "candidate": {
+          "MASE": 0.6500705735570153,
+          "empirical_coverage": 0.9615384615384616,
+          "interval_issued": 26,
+          "mase_samples": 26,
+          "normalized_RMSE": 1.1189918560186123,
+          "normalized_Winkler": 8.086154934319577,
+          "normalized_interval_width": 5.635251966712499,
+          "observed_targets": 26,
+          "point_issued": 26,
+          "rows": 26
+        },
+        "incumbent": {
+          "MASE": 2.854386241752242,
+          "empirical_coverage": 0.7692307692307693,
+          "interval_issued": 26,
+          "mase_samples": 26,
+          "normalized_RMSE": 4.229801450818663,
+          "normalized_Winkler": 11.717664970151496,
+          "normalized_interval_width": 7.81979990873767,
+          "observed_targets": 26,
+          "point_issued": 26,
+          "rows": 26
+        }
+      },
+      "roster": 138
+    }
+  }
+}

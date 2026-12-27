@@ -1,0 +1,56 @@
+{
+  "schema": "omega-xv-common-mode-graph-evidence-v1",
+  "scope": "W1 graph/role subsection for W5 aggregate; owned exposed engineering controls",
+  "source_runtime": "43d6ed913644a886e4362d4617b2277138ed9c75",
+  "execution_script_revision": "b9e7a75fa087d202c3076db037d967528dcbd836",
+  "common_mode_findings": [
+    {
+      "id": "W1-CM-01",
+      "mechanism": "Category collapse and default classification create false security corroboration across shared graph readers.",
+      "pre_fix": {"existing_case": "bank-11-operational-dependency-outage", "source": "c0c92ce62db8d0e37ec8a67ec1d76fa97abae6a9", "triage_operational_assets": 3, "triage_suspicious_assets": 0, "incorrect_security_disagreements": 2, "ledger_suspicious_records": 2, "ledger_operational_records": 2, "ledger_review": "contradicted"},
+      "post_fix": {"same_case_extended": true, "graph_disagreements": 0, "review_suspicious_record_asset_pairs": 0, "review_operational_record_asset_pairs": 4, "outcome": "operational_anomaly"},
+      "remedy": "Category-specific citation groups, primary record alias collapse, no implicit security label on unclassified RCA hypotheses.",
+      "evidence": "TITAN_OMEGA_XV_DISAGREEMENT_QUALIFICATION.json",
+      "limit": "Known existing case corrected; not accuracy generalization or external qualification."
+    },
+    {
+      "id": "W1-CM-02",
+      "mechanism": "Identical or conflicting observations may straddle independent stream chunks and bypass per-window identity admission.",
+      "control": {"received": 4, "admitted": 1, "exact_duplicate": 1, "conflicting": 2, "windows_executed": 1, "window_size": 1},
+      "remedy": "Preflight tenant on entire bounded submission, then normalize/resolve observation identities before chunking.",
+      "evidence": "tests/test_collective_category_provenance.py::test_window_boundary_never_turns_same_identity_into_independent_observations",
+      "limit": "Window investigations still do not perform cross-window fusion; no timing or efficacy assertion."
+    },
+    {
+      "id": "W1-CM-03",
+      "mechanism": "An absent specialized role cannot be replaced by shared upstream evidence or correlated agreement.",
+      "case": "bank-07-endpoint-ransomware-ioa",
+      "nominal_extended": {"recommendations": 2, "suspicious_record_asset_pairs": 2},
+      "owned_endpoint_failure_hook": {"recommendations": 0, "suspicious_record_asset_pairs": 0, "endpoint_status": "failed", "investigation_returned": true},
+      "remedy": "Expose actual missing outputs and unavailable role status to independent review; no invented substitute evidence.",
+      "evidence": "TITAN_OMEGA_XV_GRACEFUL_DEGRADATION.json",
+      "limit": "Missing sole-domain information is not recovered. Safe degradation, not compensation or accuracy benefit."
+    },
+    {
+      "id": "W1-CM-04",
+      "mechanism": "Distinct source names/modalities do not guarantee statistical independence; raw and derived claims share observations and models.",
+      "remedy": "Distinct reference identity and category partition; expose source and time or unknown, do not average confidence, don't count duplicated agents. One bounded secondary same-input review; explicit missingness/contradiction.",
+      "measured_control": "Same two alias references, two citing analysts share one admitted observation; count remains one and wrong/expired/unbound references remain gaps in focused test.",
+      "evidence": "tests/test_collective_category_provenance.py::test_ambiguous_old_wrong_asset_and_duplicate_aliases_do_not_become_independent_votes",
+      "limit": "No calibrated probabilistic fusion or external source independence established."
+    }
+  ],
+  "w6_complementary_common_mode_finding": {
+    "reviewer": "W6, independent matched metric-only RCA study",
+    "reported_cases": 28,
+    "repeating_same_v4_ranking_changed_uncorrected_orderings": 28,
+    "changed_uncorrected_winners": 4,
+    "grouped_deduplicated_ordering_changes": 0,
+    "uncorrected_top1": 10,
+    "corrected_top1": 8,
+    "limit": "W6 owns exact corresponding score receipt; correction improved duplicate invariance but reduced Top1. No accuracy promotion."
+  },
+  "focused_qualification": {"cases": 67, "passed": 67, "failed": 0, "elapsed_wall_seconds": 88.09, "strict_ruff": "passed"},
+  "real_world_effect_authorized": false,
+  "promotion_eligible": false
+}

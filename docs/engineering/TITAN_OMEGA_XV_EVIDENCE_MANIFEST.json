@@ -88,7 +88,8 @@
         "W1",
         "W3"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "measured W1 exact source, 9 owned controlled paths; integrated gate pending",
+      "sha256": "c3737025c8c792ae56457149b9294d01007cfe40d2e8f5493495f7c7d2d53efb"
     },
     {
       "file": "TITAN_OMEGA_XV_COLLECTIVE_INTELLIGENCE_EVALUATION.json",
@@ -96,7 +97,7 @@
         "W6",
         "W1"
       ],
-      "state": "measured interim 14-case controlled scope; final candidate pending",
+      "state": "182 real controlled invocations, 14 distinct incidents; no superiority against extended19",
       "sha256": "c8034577c82b6f0a24016903de12d509a9ec9966819669fe8691a79bc18a05ac"
     },
     {
@@ -105,7 +106,8 @@
         "W1",
         "W3"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "measured/static W1 actual path audit; integrated gate pending",
+      "sha256": "218e6c40cb89a77d23581e6a7ebb861ffc73a2ed35f1bf0a1a8b9a955892af87"
     },
     {
       "file": "TITAN_OMEGA_XV_COMMON_MODE_FAILURE_ANALYSIS.json",
@@ -137,7 +139,7 @@
         "W6",
         "W3"
       ],
-      "state": "measured interim 14-case controlled scope; final candidate pending",
+      "state": "measured first candidate 14-fixture role arms; final integrated ablation pending",
       "sha256": "259302f0ad15b71627ba5b5890ed6b6d4696ecf126f57b1edd40bfcffa68e874"
     },
     {
@@ -146,7 +148,7 @@
         "W1",
         "W6"
       ],
-      "state": "measured interim 14-case controlled scope; final candidate pending",
+      "state": "measured first candidate and exposed RCA rank study; final integrated comparison pending",
       "sha256": "514833d98c3b7c83912ed30bb7a5b736de5782c1d45b179bc8e1c349624794b9"
     },
     {
@@ -155,7 +157,8 @@
         "W1",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "measured actual Bank11 correction and contradiction controls; integrated gate pending",
+      "sha256": "107298e16a6bfae5cb0c876dbfd7abc09831bd7ab201af1ddc1123d89bdd3fc6"
     },
     {
       "file": "TITAN_OMEGA_XV_GRACEFUL_DEGRADATION.json",
@@ -164,7 +167,8 @@
         "W3",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "measured controlled endpoint failure; no fabricated substitute",
+      "sha256": "4274d73ec9096863ccc80321aaabc852e6da85913fb32af657b8a4c85ab8a5f6"
     },
     {
       "file": "TITAN_OMEGA_XV_INTELLIGENCE_BOTTLENECKS.json",
@@ -172,8 +176,8 @@
         "W2",
         "W4"
       ],
-      "state": "measured partial checkpoint; SMD and full RCA pending",
-      "sha256": "b9e36462fa683e3b40e3119193734335d6fe9fc5a315ace2221c8f8f3c9701ca"
+      "state": "measured SMD and RCA plus known remaining engine weaknesses",
+      "sha256": "ef3a92636d4b66f01845eea4325d827f7112e5b6c8b71b03b4bc1f37fff46459"
     },
     {
       "file": "TITAN_OMEGA_XV_ACCURACY_COMPARISON.json",
@@ -182,8 +186,8 @@
         "W4",
         "W6"
       ],
-      "state": "measured partial checkpoint; SMD and full RCA pending",
-      "sha256": "5742fc8bb6ab0c799488be3f11002622a0b8efe732bf052d728f7d9cfa26f145"
+      "state": "measured SMD and native RCA, tradeoffs; final all-system qualification incomplete",
+      "sha256": "52961d6efffeb527c77d72f8cd7b334f1aeaac322896acb7a0b4ce25a99f935c"
     },
     {
       "file": "TITAN_OMEGA_XV_NATIVE_RELIABILITY.json",
@@ -230,7 +234,8 @@
       "owners": [
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "historical live primary 846/2605, final-source cumulative still pending",
+      "sha256": "4b9fc688bd96a71f1dbd0540c4ad7317aa20e2475fe68275ae5d9c55cc10f7fa"
     },
     {
       "file": "TITAN_OMEGA_XV_ATOMIC_REQUIREMENTS.json",
@@ -273,7 +278,7 @@
   "limitation": "Prior exact-source focused and archived measurements are not automatically credited to the new collective architecture. The original 2605-node cumulative run is ongoing; native E5 and packaged browser qualification remain red; new independent studies pending.",
   "atomic_evidence_overlay": {
     "path": "docs/engineering/TITAN_OMEGA_XV_ATOMIC_EVIDENCE_UPDATES.jsonl",
-    "sha256": "4dfdaa2467da5d8be14fc70b18acb6ed6e6d61428937d874fdd6366a6434373f",
+    "sha256": "075dc7485f07359ceb53d808f8bd73e749a5a52cc65374bffa0db999cbdb1dfb",
     "semantics": "Apply entries by requirement_id in their observed order; append evidence, and only explicit independently reviewed dispositions close rows. Keep original 682-row requirement denominator unchanged."
   },
   "latest_measured_evidence": [
@@ -284,6 +289,26 @@
     {
       "path": "docs/engineering/OMEGA_XV_LIVE_CAUSAL_WITNESS.md",
       "sha256": "35bcc66632dc536630c8a6b49af52768a963c79406e0d65b19fb987c7c65e5db"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_SMD_NONLINEAR_TRANSFER_ADJUDICATION.json",
+      "sha256": "667991e0e03ea7bfb14e62f7265462abb052aea6d1064ce821753311e9178394"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_OPENRCA_NATIVE_FULL_MATCHED_DEV.json",
+      "sha256": "0c07d0921bee3ee35fc07c83909a6b6d0fde46d99773cbf8c6cd507694e38ab8"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_UCI_DUAL_FORECAST_HELD_ADJUDICATION.json",
+      "sha256": "8d7ffdd89f4c6e57f3d6ab9c7d2a089e8bd71565ea7225790ce3bd9c35d7334e"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_PAYSIM_ROLE16_INDEPENDENT_REPLAY.json",
+      "sha256": "f3e6823ee20830f852331a77cb2ffbe03df71b1f2c70c20a1ebe51cc5e5ea2d0"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_INDEPENDENT_CHANGED_SURFACE_GATES.json",
+      "sha256": "7eb67812701f6f5271b3c94425bc208008792f4f653d3f634a31f63f4843a9e2"
     }
   ]
 }

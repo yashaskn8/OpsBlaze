@@ -10,10 +10,10 @@ import json
 import subprocess
 import time
 from pathlib import Path
+from typing import Any
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from pydantic import TypeAdapter
-from typing import Any
 
 from backend.agentic_contracts import ALL_ANALYTICAL_AGENT_CONTRACTS
 from backend.agentic_defense import (
@@ -52,19 +52,19 @@ def digest(obj):
 
 
 def kwargs(f, graph):
-    return dict(
-        tenant=TENANT,
-        until=FIXED_TIME,
-        graph=graph,
-        events=f.events,
-        api_observations=f.api_observations,
-        data_observations=f.data_observations,
-        financial_transactions=f.financial_transactions,
-        cloud_configs=f.cloud_configs,
-        service_accounts=f.service_accounts,
-        freshness_report=f.freshness_report,
-        asset_criticality=BANKING_ASSET_CRITICALITY,
-    )
+    return {
+        "tenant": TENANT,
+        "until": FIXED_TIME,
+        "graph": graph,
+        "events": f.events,
+        "api_observations": f.api_observations,
+        "data_observations": f.data_observations,
+        "financial_transactions": f.financial_transactions,
+        "cloud_configs": f.cloud_configs,
+        "service_accounts": f.service_accounts,
+        "freshness_report": f.freshness_report,
+        "asset_criticality": BANKING_ASSET_CRITICALITY,
+    }
 
 
 def extract(r):

@@ -360,37 +360,47 @@ def _infer_service_fault_signals(
             fault_support[fault].extend(evidence_ids)
             fault_strength[fault] = 6.0
 
+    # Error category strings and overlapping collector snapshots do not identify
+    # independent observations. Keep each receipt, but award this modality only
+    # once per local mechanism. Other typed sources may still corroborate it.
+    log_weights: dict[FaultClass, float] = {
+        "application_failure": 3.5, "configuration_mismatch": 3.5,
+        "database_contention": 2.5, "resource_pressure": 3.0,
+    }
+    log_signals: set[FaultClass] = set()
     for rec in by_kind.get("application_logs", []):
         p = rec.payload
         err_ratio = float(p.get("error_ratio", 0.0))
         err_count = int(p.get("error_count", 0))
-        cats = {k.lower(): v for k, v in (p.get("error_categories") or {}).items()}
+        counts = p.get("error_categories")
+        cats = [k.lower() for k, count in counts.items()
+                if isinstance(k, str) and type(count) is int and 0 < count <= err_count
+                ] if isinstance(counts, dict) else []
         if err_count == 0 and int(p.get("total_lines", 0)) > 0:
-            fault_counter["application_failure"].append(rec.evidence_id)
-            fault_counter["configuration_mismatch"].append(rec.evidence_id)
+            if p.get("truncated") is not True:
+                fault_counter["application_failure"].append(rec.evidence_id)
+                fault_counter["configuration_mismatch"].append(rec.evidence_id)
             continue
         if err_count > 0 and err_ratio >= 0.05:
             degraded_ids.append(rec.evidence_id)
-            matched_specific = False
+            found: set[FaultClass] = set()
+            remote_symptom = False
             for cat in cats:
                 if any(tok in cat for tok in ("config", "schema", "version", "mismatch")):
-                    fault_support["configuration_mismatch"].append(rec.evidence_id)
-                    fault_strength["configuration_mismatch"] += 3.5
-                    matched_specific = True
+                    found.add("configuration_mismatch")
                 elif any(tok in cat for tok in ("lock", "deadlock", "db_timeout", "postgres", "sql")):
-                    fault_support["database_contention"].append(rec.evidence_id)
-                    fault_strength["database_contention"] += 2.5
-                    matched_specific = True
+                    found.add("database_contention")
                 elif any(tok in cat for tok in ("upstream", "downstream", "connect_refused", "dep_unavailable")):
-                    # Logged dependency error is downstream symptom unless no dep exists.
-                    matched_specific = True
+                    remote_symptom = True
                 elif any(tok in cat for tok in ("oom", "pool_exhausted", "queue_full", "overload", "throttle")):
-                    fault_support["resource_pressure"].append(rec.evidence_id)
-                    fault_strength["resource_pressure"] += 3.0
-                    matched_specific = True
-            if not matched_specific:
-                fault_support["application_failure"].append(rec.evidence_id)
-                fault_strength["application_failure"] += 3.5
+                    found.add("resource_pressure")
+            if not found and not remote_symptom:
+                found.add("application_failure")
+            for fault in found:
+                fault_support[fault].append(rec.evidence_id)
+            log_signals.update(found)
+    for fault in log_signals:
+        fault_strength[fault] += log_weights[fault]
 
     for rec in by_kind.get("postgresql_observation", []):
         p = rec.payload
