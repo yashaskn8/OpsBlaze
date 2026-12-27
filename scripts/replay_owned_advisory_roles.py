@@ -64,8 +64,9 @@ def replay(data: dict[str, Any], *, arm: str) -> list[dict[str, Any]]:
                       components=[component], advisories=[advisory])
         threat, t_out = assess_threat_intelligence(until=cutoff, **common)
         exposure, e_out = analyze_exposure_posture(**common)
-        assert not any((threat["effect_authorized"], exposure["effect_authorized"],
-                        t_out.effect_authorized, e_out.effect_authorized))
+        if any(flag is not False for flag in (threat["effect_authorized"], exposure["effect_authorized"],
+                                              t_out.effect_authorized, e_out.effect_authorized)):
+            raise RuntimeError("advisory replay requires explicit read-only authority from both roles")
         threat_match = bool(threat["matched_threats"])
         exposure_match = any(f["category"] == "known_vulnerability_exposure" for f in exposure["findings"])
         # When a nonmatching explicit list accompanies unrepresentable ranges,

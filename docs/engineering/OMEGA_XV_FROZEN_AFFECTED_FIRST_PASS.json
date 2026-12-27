@@ -1,0 +1,436 @@
+{
+  "focused": {
+    "count": 66,
+    "errors": 0,
+    "failures": 0,
+    "junit_sha256": "0c59d950182308bd0133f7533f8b48764864bac2d0acde19459b03635a267597",
+    "skips": 0,
+    "tests": [
+      {
+        "node": "tests.test_runtime_graph_bound_evidence::test_agent_outputs_never_manufacture_primary_evidence_or_promote_live_boolean",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_runtime_graph_bound_evidence::test_ambiguous_aliases_quarantined_and_node_collisions_or_cyclic_revisions_rejected",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_runtime_graph_bound_evidence::test_counterevidence_edges_and_nested_data_preserved_under_ingestion_order",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_runtime_graph_bound_evidence::test_correlation_requires_current_asset_bound_observation_and_counts_underlying_records",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_runtime_graph_bound_evidence::test_actual_verifier_rechecks_owner_despite_agent_assertion[a-True]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_runtime_graph_bound_evidence::test_actual_verifier_rechecks_owner_despite_agent_assertion[b-False]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_runtime_graph_bound_evidence::test_legacy_seven_state_simulation_explicit_and_independent_stress_remain_valid",
+        "outcome": "passed",
+        "seconds": 0.011
+      },
+      {
+        "node": "tests.test_runtime_advisory_identity_bounds::test_malformed_pypi_distribution_is_never_applicability_evidence[not a distribution]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_runtime_advisory_identity_bounds::test_malformed_pypi_distribution_is_never_applicability_evidence[-bad]",
+        "outcome": "passed",
+        "seconds": 0.004
+      },
+      {
+        "node": "tests.test_runtime_advisory_identity_bounds::test_malformed_pypi_distribution_is_never_applicability_evidence[bad-]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_runtime_advisory_identity_bounds::test_malformed_pypi_distribution_is_never_applicability_evidence[.bad]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_runtime_advisory_identity_bounds::test_malformed_pypi_distribution_is_never_applicability_evidence[bad/package]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_runtime_advisory_identity_bounds::test_invalid_explicit_versions_cannot_match_the_exact_string_fast_path",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_runtime_advisory_identity_bounds::test_many_packages_do_not_create_unbounded_cartesian_findings_or_false_safety",
+        "outcome": "passed",
+        "seconds": 0.045
+      },
+      {
+        "node": "tests.test_runtime_advisory_identity_bounds::test_unzoned_typed_advisory_may_be_counted_but_never_supports_direct_applicability",
+        "outcome": "passed",
+        "seconds": 0.005
+      },
+      {
+        "node": "tests.test_temporal_inspection_resume::test_retry_reuses_only_a_fully_valid_durable_review_result",
+        "outcome": "passed",
+        "retry_probe_calls": 0,
+        "retry_sql_statements": 9,
+        "seconds": 0.607
+      },
+      {
+        "node": "tests.test_temporal_inspection_resume::test_resume_refuses_changed_scope_evidence_policy_and_status",
+        "outcome": "passed",
+        "seconds": 0.691
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_role_range_and_exposure_independent_verifier_share_exact_applicability[0.9-not_affected]",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_role_range_and_exposure_independent_verifier_share_exact_applicability[1.0-affected]",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_role_range_and_exposure_independent_verifier_share_exact_applicability[1.2.0-affected]",
+        "outcome": "passed",
+        "seconds": 0.004
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_role_range_and_exposure_independent_verifier_share_exact_applicability[2.0.dev1-affected]",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_role_range_and_exposure_independent_verifier_share_exact_applicability[2.0rc1-affected]",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_role_range_and_exposure_independent_verifier_share_exact_applicability[2.0-not_affected]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_role_range_and_exposure_independent_verifier_share_exact_applicability[2.0.post1-not_affected]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_role_range_and_exposure_independent_verifier_share_exact_applicability[1.2+patched-unknown]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_role_range_and_exposure_independent_verifier_share_exact_applicability[latest-unknown]",
+        "outcome": "passed",
+        "seconds": 0.039
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_distinct_package_names_and_explicit_python_versions",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_unrepresentable_advisory_boundaries_rejected[ranges0]",
+        "outcome": "passed",
+        "seconds": 0.007
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_unrepresentable_advisory_boundaries_rejected[ranges1]",
+        "outcome": "passed",
+        "seconds": 0.009
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_unrepresentable_advisory_boundaries_rejected[ranges2]",
+        "outcome": "passed",
+        "seconds": 0.004
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_unrepresentable_advisory_boundaries_rejected[ranges3]",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_unrepresentable_advisory_boundaries_rejected[ranges4]",
+        "outcome": "passed",
+        "seconds": 0.006
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_future_advisories_and_components_do_not_leak_on_direct_role",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_repeated_deliveries_dont_inflate_matches_and_real_full_pipeline_accepts_bound_range",
+        "outcome": "passed",
+        "seconds": 0.018
+      },
+      {
+        "node": "tests.test_runtime_advisory_applicability::test_namespace_churn_separation_and_window_equivalence",
+        "outcome": "passed",
+        "seconds": 0.109
+      },
+      {
+        "node": "tests.test_application_api_evidence_boundaries::test_refused_sensitive_request_is_not_evidence_of_access_or_policy_failure",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_application_api_evidence_boundaries::test_many_distinct_denials_do_not_become_policy_violations",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_application_api_evidence_boundaries::test_positive_policy_assessment_is_bound_to_actual_service_and_cited",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_application_api_evidence_boundaries::test_operational_outage_not_promoted_by_ordinary_denial",
+        "outcome": "passed",
+        "seconds": 0.004
+      },
+      {
+        "node": "tests.test_application_api_evidence_boundaries::test_distinct_denied_objects_on_one_service_are_required_for_enumeration_cue",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_application_api_evidence_boundaries::test_structured_coverage_does_not_duplicate_edge_gateway_signal",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_application_api_evidence_boundaries::test_reference_conflict_rejected_in_either_order",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_application_api_evidence_boundaries::test_nearest_rank_p95_no_false_latency_risk_at_twenty_observations",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_e5_drive_ownership::test_drive_only_claims_trial_work_once_while_projection_lags[already-delivered]",
+        "outcome": "passed",
+        "seconds": 1.383
+      },
+      {
+        "node": "tests.test_e5_drive_ownership::test_drive_only_claims_trial_work_once_while_projection_lags[same-tenant-neighbor]",
+        "outcome": "passed",
+        "seconds": 1.028
+      },
+      {
+        "node": "tests.test_e5_drive_ownership::test_scoped_claim_requires_own_tenant_and_cannot_shorten_current_lease",
+        "outcome": "passed",
+        "seconds": 5.078
+      },
+      {
+        "node": "tests.test_e5_drive_ownership::test_dependency_timeout_is_not_mislabeled_as_trial_deadline",
+        "outcome": "passed",
+        "seconds": 17.009
+      },
+      {
+        "node": "tests.test_monitoring_history::test_latest_point_compared_only_to_earlier_window",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_monitoring_history::test_invalid_history_rejected[gap]",
+        "outcome": "passed",
+        "seconds": 0.009
+      },
+      {
+        "node": "tests.test_monitoring_history::test_invalid_history_rejected[extra]",
+        "outcome": "passed",
+        "seconds": 0.057
+      },
+      {
+        "node": "tests.test_monitoring_history::test_invalid_history_rejected[reorder]",
+        "outcome": "passed",
+        "seconds": 0.141
+      },
+      {
+        "node": "tests.test_monitoring_history::test_invalid_history_rejected[nan]",
+        "outcome": "passed",
+        "seconds": 0.099
+      },
+      {
+        "node": "tests.test_monitoring_history::test_invalid_history_rejected[histogram]",
+        "outcome": "passed",
+        "seconds": 0.05
+      },
+      {
+        "node": "tests.test_monitoring_history::test_invalid_history_rejected[warning]",
+        "outcome": "passed",
+        "seconds": 0.18
+      },
+      {
+        "node": "tests.test_monitoring_history::test_invalid_history_rejected[multi]",
+        "outcome": "passed",
+        "seconds": 0.165
+      },
+      {
+        "node": "tests.test_monitoring_history::test_invalid_history_rejected[bad_timestamp]",
+        "outcome": "passed",
+        "seconds": 0.02
+      },
+      {
+        "node": "tests.test_monitoring_history::test_invalid_history_rejected[inf]",
+        "outcome": "passed",
+        "seconds": 0.009
+      },
+      {
+        "node": "tests.test_monitoring_history::test_empty_history_is_not_normal",
+        "outcome": "passed",
+        "seconds": 0.032
+      },
+      {
+        "node": "tests.test_monitoring_history::test_bad_grid_end[True]",
+        "outcome": "passed",
+        "seconds": 0.01
+      },
+      {
+        "node": "tests.test_monitoring_history::test_bad_grid_end[1]",
+        "outcome": "passed",
+        "seconds": 0.148
+      },
+      {
+        "node": "tests.test_monitoring_history::test_bad_grid_end[7201]",
+        "outcome": "passed",
+        "seconds": 0.005
+      },
+      {
+        "node": "tests.test_monitoring_history::test_bad_grid_end[7200.0]",
+        "outcome": "passed",
+        "seconds": 0.002
+      },
+      {
+        "node": "tests.test_monitoring_history::test_finite_inputs_with_unrepresentable_intermediate_cannot_report_normal[baseline0-1e308]",
+        "outcome": "passed",
+        "seconds": 0.001
+      },
+      {
+        "node": "tests.test_monitoring_history::test_finite_inputs_with_unrepresentable_intermediate_cannot_report_normal[baseline1-1e308]",
+        "outcome": "passed",
+        "seconds": 0.004
+      },
+      {
+        "node": "tests.test_monitoring_history::test_finite_inputs_with_unrepresentable_intermediate_cannot_report_normal[baseline2-1e308]",
+        "outcome": "passed",
+        "seconds": 0.005
+      },
+      {
+        "node": "tests.test_monitoring_history::test_duplicate_keeps_count_but_cannot_supply_missing_grid_timestamp",
+        "outcome": "passed",
+        "seconds": 0.009
+      }
+    ]
+  },
+  "frozen_prediction_compatibility": {
+    "historical": "bc6c35a28a0d97a84e3894a5fe8a8e2e18443b1d0de909d413a0caec2fd3e099",
+    "locked": "deab8f6dfb334bdd76c67090bc5f656b329d89f4747428efb92822c20bd535fd"
+  },
+  "interpretation": "77 distinct nonnative tests passed. The real PostgreSQL repeat-inspection test succeeds (nine SQL statements, no duplicate probe calls). First native E5 fails before the workflow starts; it cannot validate the changed driver. Any diagnostic retry and old cumulative suite are distinct. No external production acceptance.",
+  "native_postgresql_temporal": {
+    "count": 2,
+    "errors": 0,
+    "failures": 1,
+    "junit_sha256": "c1df55eaa5455676ce5a5b106bb9fea2d239b9aab6911352cd41ae2a76087a21",
+    "skips": 0,
+    "tests": [
+      {
+        "node": "tests.test_local_benchmarks::test_postgres_temporal_e5_counts_only_authorized_witnessed_recovery",
+        "outcome": "failed",
+        "seconds": 44.261,
+        "stage": "SDK_LIMIT_5S_EPHEMERAL_SERVER_START"
+      },
+      {
+        "node": "tests.test_temporal_inspection_resume::test_postgres_retry_reuses_durable_review_without_reentering_probes",
+        "outcome": "passed",
+        "retry_probe_calls": 0,
+        "retry_sql_statements": 9,
+        "seconds": 2.144
+      }
+    ]
+  },
+  "original_cutoff_and_contribution_contracts": {
+    "count": 11,
+    "errors": 0,
+    "failures": 0,
+    "junit_sha256": "23146daf3bc3c4d50f2eb5d0098c7b8f807fed9a8e37557beb3b0a0ebd8ad977",
+    "skips": 0,
+    "tests": [
+      {
+        "node": "tests.test_omega_xiii_temporal_admission::test_future_and_unzoned_auxiliary_data_match_empty_investigation[at0-future]",
+        "outcome": "passed",
+        "seconds": 0.057
+      },
+      {
+        "node": "tests.test_omega_xiii_temporal_admission::test_future_and_unzoned_auxiliary_data_match_empty_investigation[at1-invalid_time]",
+        "outcome": "passed",
+        "seconds": 0.119
+      },
+      {
+        "node": "tests.test_omega_xiii_temporal_admission::test_temporal_receipts_include_cutoff_instant_across_offsets",
+        "outcome": "passed",
+        "seconds": 0.009
+      },
+      {
+        "node": "tests.test_omega_xiii_temporal_admission::test_exact_cutoff_is_admitted_and_present_in_domain_and_authority",
+        "outcome": "passed",
+        "seconds": 3.42
+      },
+      {
+        "node": "tests.test_omega_xiii_temporal_admission::test_optional_bundle_must_pass_both_time_and_existing_integrity_gate",
+        "outcome": "passed",
+        "seconds": 0.934
+      },
+      {
+        "node": "tests.test_omega_xiii_temporal_admission::test_http_investigation_models_reject_unzoned_cutoffs_before_local_conversion",
+        "outcome": "passed",
+        "seconds": 9.896
+      },
+      {
+        "node": "tests.test_runtime_evidence_contributions::test_four_role_opinions_do_not_become_four_independent_modalities",
+        "outcome": "passed",
+        "seconds": 0.003
+      },
+      {
+        "node": "tests.test_runtime_evidence_contributions::test_role_graph_scope_and_time_checked_and_refs_bounded_after_sorting[investigate_root_cause]",
+        "outcome": "passed",
+        "seconds": 0.026
+      },
+      {
+        "node": "tests.test_runtime_evidence_contributions::test_role_graph_scope_and_time_checked_and_refs_bounded_after_sorting[correlate_cross_domain_incidents]",
+        "outcome": "passed",
+        "seconds": 0.039
+      },
+      {
+        "node": "tests.test_runtime_evidence_contributions::test_predictive_redelivery_is_idempotent_and_conflicting_or_ambiguous_refs_rejected",
+        "outcome": "passed",
+        "seconds": 0.512
+      },
+      {
+        "node": "tests.test_runtime_evidence_contributions::test_orchestrator_retains_only_unambiguous_references_before_dispatch",
+        "outcome": "passed",
+        "seconds": 0.001
+      }
+    ]
+  },
+  "source_revision": "53e879d2993805aec50a466204dcd3c34e64d7ab",
+  "tree": "d4f712b881784fdd3940ce13d40f93c4132d1967"
+}

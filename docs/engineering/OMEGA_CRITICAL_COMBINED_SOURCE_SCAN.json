@@ -1,0 +1,147 @@
+{
+  "architecture_population": "239 files, 651 dependencies, 6 contracts kept",
+  "asof_utc": "2026-12-27T15:44:13.482740+00:00",
+  "bandit_1_9_4_command": "bandit -q -r backend scripts migrations -ll -ii -f json",
+  "bandit_exit": 1,
+  "baseline_git": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "context": [
+    "B314: bounded publisher JUnit parser rejects DTD/entities/oversized material.",
+    "B108: private temporary local qualification database/socket.",
+    "B104/B108: review-only Kubernetes ClusterIP/service and bounded scratch volume."
+  ],
+  "dependency_equivalence": {
+    "frontend_tree": "c5803e502fa85f8d36ea29e8b88471a0b556a992",
+    "locked_sha256": {
+      "requirements-build.lock": "a43ceef9ce5a0064f2cc05a6a6048060e800fd1c587783c19384aa2a304c53fe",
+      "requirements-runtime.lock": "0a5f517d086abe2ec2db6c2d440711d926c7fb8dc21a7e5408172f48f7a2f230",
+      "requirements-titan-linux.lock": "9bfb1cf54da2040d9be5097034e005bc976109383194f5c110962d44919b9b1f"
+    },
+    "npm_audited_packages": 166,
+    "npm_known_advisories": 0,
+    "package_lock_blob": "ce3d26888ea26d9f3ab6b5639e9f6ee92e7810b1",
+    "python_audit": {
+      "build_pinned": 31,
+      "build_source": "956fd81d26ff257e5a8879ee01641ae75aa1f101; same exact lock bytes",
+      "known_advisories": 0,
+      "runtime_pinned": 55,
+      "runtime_titan_source": "4c808b5591334de9e21d116b76fde20054e44bcb; same exact lock bytes",
+      "skips": 0,
+      "titan_linux_pinned": 57
+    }
+  },
+  "frozen_git": "53e879d2993805aec50a466204dcd3c34e64d7ab",
+  "frozen_tree": "d4f712b881784fdd3940ce13d40f93c4132d1967",
+  "low_additions": {
+    "counts": {
+      "B101": 1,
+      "B404": 1,
+      "B603": 3,
+      "B607": 3
+    },
+    "interpretation": "B404/B603/B607: fixed shell-free Git argument lists, pinned source revision and limited paths, explicit 30s timeouts, rely on locally trusted PATH. B101: standalone advisory-replay authority sanity check would disappear under optimized Python; measured standard-interpreter runs retained that check. A separate post-freeze correction is being qualified.",
+    "json_sha256": "b58018279d38c2e9cb99670c20bcde12bc7031c5a98dd6cb44d106b063dbb049"
+  },
+  "other_gates": {
+    "architecture.log": {
+      "result": "Contracts: 6 kept, 0 broken.",
+      "sha256": "70616b223e64e5c0fa6809a0e2887b0b903800bb1b1817acf50bf0f38ae95adf"
+    },
+    "migrations.log": {
+      "result": "Verified 64 migrations; head: 0064_durable_agentic_defense",
+      "sha256": "a54731e132ad369833032dadb4fa2376b41e2638fcfcfde50ae4ad9ed7692075"
+    },
+    "ruff.log": {
+      "result": "All checks passed!",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "secret-scan.log": {
+      "result": "Checked 1161 tracked paths",
+      "sha256": "7647eb83422bef08afc6255e4b3ec63bdcb54c1d67c3152679bee96984150627"
+    },
+    "service-units.log": {
+      "result": "Native service unit source checks PASS (not a host deployment certificate)",
+      "sha256": "fe91bf466eaace01db3735dec0692b561deee1f1c0bf0f9e63a0c3b14099b11c"
+    }
+  },
+  "qualification": "Internal static tests only. Known advisories are time-bound. No certification, external effects, exhaustive vulnerability coverage, or native/browser pass inferred.",
+  "same_scope": {
+    "added": [],
+    "candidate": {
+      "errors": 0,
+      "files": 447,
+      "loc": 92460,
+      "low_before_filter": 609,
+      "nosec": 0,
+      "results": [
+        [
+          "B104",
+          "scripts/render_kubernetes_backend.py",
+          7,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B108",
+          "scripts/qualify_security_ingest.py",
+          237,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B108",
+          "scripts/render_kubernetes_backend.py",
+          42,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B314",
+          "scripts/index_ci_evidence.py",
+          54,
+          "MEDIUM",
+          "HIGH"
+        ]
+      ],
+      "sha256": "dfdda8f23df506516f328e937a2dc4a8d7a40371ce0fe358f3f6a22eedbf4d68"
+    },
+    "prior": {
+      "errors": 0,
+      "files": 438,
+      "loc": 91155,
+      "low_before_filter": 601,
+      "nosec": 0,
+      "results": [
+        [
+          "B104",
+          "scripts/render_kubernetes_backend.py",
+          7,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B108",
+          "scripts/qualify_security_ingest.py",
+          237,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B108",
+          "scripts/render_kubernetes_backend.py",
+          42,
+          "MEDIUM",
+          "MEDIUM"
+        ],
+        [
+          "B314",
+          "scripts/index_ci_evidence.py",
+          54,
+          "MEDIUM",
+          "HIGH"
+        ]
+      ],
+      "sha256": "88e630a7962c1e88365679d73a8a22c33665be1f7e5008a46a21dcfc91d804f1"
+    },
+    "removed": []
+  }
+}

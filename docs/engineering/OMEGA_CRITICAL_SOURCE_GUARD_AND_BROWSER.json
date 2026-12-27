@@ -1,0 +1,46 @@
+{
+  "asof": "2026-12-27T15:47:51.426357+00:00",
+  "delta_scan": {
+    "after_bandit_all_levels": 0,
+    "before": "single B101 LOW/HIGH scripts/replay_owned_advisory_roles.py line 67",
+    "json_sha256": "5bdfa52fa10d9eccfa64a90f4ad7de49414d39463f696c89e1aeda18163cc378",
+    "nosec": 0,
+    "parser_errors": 0,
+    "ruff": "Pass"
+  },
+  "meaning": "Only offline advisory evidence exporter fails closed on non-False output even under optimized Python; no runtime authority/scoring/data or native code change.",
+  "normal_after": {
+    "errors": 0,
+    "failed": 0,
+    "sha256": "bfebc27f7281b70bc86878cd0cc75ff6d35f302108178686feb5267abc105239",
+    "total": 25
+  },
+  "optimized_after": {
+    "errors": 0,
+    "failed": 0,
+    "sha256": "a90707c64822c8baa1538f405ff138a480ebb4ae531759c3935d3ca7877ebd81",
+    "total": 7
+  },
+  "optimized_before": {
+    "errors": 0,
+    "failed": 6,
+    "sha256": "c9269649c14bc44a552867c5a3b30c04f149a574ecb625fd06ca10cedc83e495",
+    "total": 7
+  },
+  "ordered_separate_delta": "1f809d8f0c5171c8656c21227a7200b8136c110e",
+  "packaged_browser": {
+    "binary_sha256": "b1e32173f639e0eee91aae2fef4c370c623e3a26a7c9ba68a20349657ff41933",
+    "bundle_manifest_sha256": "68f97ff2125e717b9b31f34f322a4efe98c6173bb7a444fc060c1b470d5e3b6a",
+    "diagnostics_sha256": "f59743d503d164172142d672cd0b5ec2955ea8e321f4d865804653561fa53b10",
+    "exit": 1,
+    "finished": "Sun Dec 27 15:47:14 UTC 2026",
+    "frontend": "c5803e502fa85f8d36ea29e8b88471a0b556a992",
+    "safe_log_sha256": "bdb946bdbf0992bc379798aa5409504feea4cf7a77857777101fa6d5453fa506",
+    "source": "53e879d2993805aec50a466204dcd3c34e64d7ab",
+    "started": "Sun Dec 27 15:46:30 UTC 2026",
+    "status": "FAILED before browser launch. Unchanged 20s fixture port-readiness deadline. No page, geometry, sign-in or axe coverage from this run. Signed Debian alternate, not pinned Playwright browser.",
+    "version": "Chromium 156.0.8078.79"
+  },
+  "qualification_source": "53e879d2993805aec50a466204dcd3c34e64d7ab",
+  "scan_receipt_sha256": "7c63d3476a07ca2102d25e309e3d2e972451b38f7dc9747802c98eb1511f6579"
+}

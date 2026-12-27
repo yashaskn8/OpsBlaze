@@ -1,0 +1,18 @@
+{
+  "case_name": "test_postgres_temporal_e5_counts_only_authorized_witnessed_recovery",
+  "case_seconds": 17.581,
+  "count": 1,
+  "diagnostic_helper_sha256": "ba7428aedea79d41c51dc0e512875a1c87dedb900054da8df746b0560b34d8fd",
+  "drive_history_events_observed": 0,
+  "end_utc": "2026-12-27T15:45:00+00:00",
+  "explanation_of_absence": "The optional post-drive diagnostic never ran because service startup failed. Zero observed events is absence of a workflow here, not evidence of a successful empty history.",
+  "failed": 1,
+  "failure_stage": "Temporal SDK ephemeral service failed to accept its own local connection within 5 seconds; driver and workflow were not reached.",
+  "interpretation": "First final-source E5 and diagnostic both failed before drive. On the previous published 65b snapshot one separate retry did reach the 30-second driver and timed out. Native end-to-end recovery remains unqualified; no proof of cause or external acceptance.",
+  "junit_sha256": "3ee9b36959f347f7de422b8b839421c5c4a54f8d0e853d0cc41e2b6aa3cfe7b0",
+  "mode": "Separate one-node diagnostic retry, original source and product deadlines; a test-only optional hook observes only a genuine post-drive TimeoutError and rethrows it. No threshold or timeout changed. Native PG first-pass test was not repeated.",
+  "primary_receipt_sha256": "eadb72431852baad8db0f18d7078eb791a2b2f29bc20c5387de43c829fe84c90",
+  "source_revision": "53e879d2993805aec50a466204dcd3c34e64d7ab",
+  "start_utc": "2026-12-27T15:44:25+00:00",
+  "tree": "d4f712b881784fdd3940ce13d40f93c4132d1967"
+}
