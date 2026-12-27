@@ -1,0 +1,63 @@
+{
+  "baseline_artifacts": "TITAN_OMEGA_XV_ACCURACY_COMPARISON.json",
+  "issues": [
+    {
+      "action_or_limit": "Compare prespecified nonlinear nominal joint support on untouched suffixes 6/7; no test-label fits.",
+      "category": "algorithm/shift",
+      "evidence": "Conditioned residuals overreact to shifted regimes; higher recall coexists with lengthened false-alert episodes. This is an inference from the paired transfer, not a unique causal proof.",
+      "scope": "SMD"
+    },
+    {
+      "action_or_limit": "Reject F1/event overlap as sole ground; no fresh streams remain in archive.",
+      "category": "insufficient generalization/calibration",
+      "evidence": "Scoring point occupancy versus new starts answers different questions. In 24 exposed streams repaired implementation recorded high start burden and low macro AP.",
+      "scope": "NAB"
+    },
+    {
+      "action_or_limit": "Preserve incumbent; no holdout remains among 35 public runs.",
+      "category": "operating tradeoff",
+      "evidence": "15/15 overlap with only 11/15 newly started candidate events and a large false-start increase.",
+      "scope": "SKAB"
+    },
+    {
+      "action_or_limit": "Generalization needs independently held logs, not a new threshold on the same windows.",
+      "category": "representation/shift",
+      "evidence": "High-precision context guard removes only 1 FP and still misses 14; lexical exemplars on previously exposed window population cannot prove unseen signature recall.",
+      "scope": "BGL"
+    },
+    {
+      "action_or_limit": "No runtime promotion; independently gather legitimate new workload cohorts.",
+      "category": "operating tradeoff",
+      "evidence": "Out-of-signature HGB recovers positives but triples observed FPR; archive is a lab classification, not live VM incident detection.",
+      "scope": "OpenStack"
+    },
+    {
+      "action_or_limit": "Evaluate a new provenance-preserving per-job representation before fitting new rules.",
+      "category": "information loss/small denominator",
+      "evidence": "Numeric event token and job-size archive strips raw duration/severity. Four evaluation negatives cannot resolve a low-FPR operating point.",
+      "scope": "Hadoop"
+    },
+    {
+      "action_or_limit": "Keep exact legacy comparators. Independently predeclare measured-only queue; do not assert missing valid replacement count.",
+      "category": "input/retention",
+      "evidence": "Frozen Telecom historical span budget consumed 1.4M slots across 14 windows, of which 874525 independently observed span identities remained on replay; synthetic peers and missing durations are not physical remote observations.",
+      "scope": "RCA observed collection"
+    },
+    {
+      "action_or_limit": "c6c52b6 caps each deployment mechanism and cites actual receipt for latest eligible change. 11/12 fail before; all 15 pass after, independently replayed; governed entrypoint suite 65/65 incl zero effect receipts. Not benchmark accuracy.",
+      "category": "integration/common-mode",
+      "evidence": "Repeated observations of one unchanged deployment alone triggered RECOMMEND_RECOVERY; 4 independent polls of same direct finding inflated ordinal score 4.5 to 18. Live path substituted wall clock for unavailable incident onset.",
+      "scope": "RCA investigator"
+    }
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "research_references": {
+    "SMD_source": "https://github.com/NetManAIOps/OmniAnomaly/tree/7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4",
+    "isolation_forest": "https://doi.org/10.1109/ICDM.2008.17",
+    "multilayer_RCA": "https://github.com/elastisys/MicroRCA",
+    "typed_identity": "https://opentelemetry.io/docs/specs/otel/entities/data-model/"
+  },
+  "revision": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
+  "scope": "Known failures, not evidence of security, root cause or absolute completeness. No cross-archive accuracy averaging."
+}

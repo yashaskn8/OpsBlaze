@@ -1,0 +1,312 @@
+{
+  "committed_archive_reanalysis_not_fresh_evaluation": true,
+  "families": [
+    {
+      "baseline_and_candidate": {
+        "conditioned": {
+          "duplicate_starts_within_episode": 4,
+          "episodes": 79,
+          "f1": 0.11016738687726618,
+          "false_starts_outside_truth": 578,
+          "fn": 2679,
+          "fp": 33151,
+          "fpr": 0.2414986304563203,
+          "macro_machine_ap": 0.25273332856769004,
+          "macro_machine_roc_auc": 0.8483545807259759,
+          "mean_alert_dwell_samples": 58.94833333333333,
+          "median_new_start_delay_samples": 8.5,
+          "new_start_episodes": 18,
+          "overlap_episodes": 36,
+          "precision": 0.06271028301620063,
+          "recall": 0.4529303655299163,
+          "tn": 104121,
+          "tp": 2218
+        },
+        "marginal": {
+          "duplicate_starts_within_episode": 63,
+          "episodes": 79,
+          "f1": 0.14955013752272622,
+          "false_starts_outside_truth": 585,
+          "fn": 3293,
+          "fp": 14950,
+          "fpr": 0.10890786176350603,
+          "macro_machine_ap": 0.24326236087661213,
+          "macro_machine_roc_auc": 0.8493228156577143,
+          "mean_alert_dwell_samples": 24.272727272727273,
+          "median_new_start_delay_samples": 8.5,
+          "new_start_episodes": 34,
+          "overlap_episodes": 43,
+          "precision": 0.0968950102694213,
+          "recall": 0.32754747804778434,
+          "tn": 122322,
+          "tp": 1604
+        }
+      },
+      "cohort": "published suffix 4/5 temporal transfer; now exposed",
+      "family": "SMD",
+      "limits": "Full earlier population, state-conditioned temporal challenger: higher recall but false alarms and time under alert increase. Separate unseen suffixes 6/7 study is open.",
+      "references": [
+        {
+          "file": "OMEGA_XV_SMD_TEMPORAL_TRANSFER_RESULTS.json",
+          "sha256": "17184e87f76a4d32421bd7b97eee39057c5006e5bf8bf005f6a5faa3b4c484c5"
+        }
+      ]
+    },
+    {
+      "cohort": "24 previously evaluated streams, not all 58 as test",
+      "count_crosscheck": {
+        "detected": 49,
+        "events": 66,
+        "fn": 24397,
+        "fp": 3634,
+        "outside": 2894,
+        "pages": 3195,
+        "repeats": 252,
+        "tn": 226361,
+        "tp": 522
+      },
+      "family": "NAB",
+      "limits": "This calibrated accounting policy differs from the older 56/66-event policy. No same-operating-point comparison or fresh test here.",
+      "references": [
+        {
+          "file": "OMEGA_XIV_NAB_COUNT_CROSSCHECK.json",
+          "sha256": "2a6ddb68e2de6dcfe8ecba36018912619979838cd4bd83233187207660ea2792"
+        },
+        {
+          "file": "OMEGA_XIV_NAB_ACCOUNTING.json",
+          "sha256": "94742dd4caebcd651c5ca6dbf5188b3bff3e3514c681426e7218fd32003c5106"
+        }
+      ],
+      "score_summary": {
+        "event_level_metrics": {
+          "episodes_with_any_overlap": 49,
+          "event_f1": 0.0301,
+          "event_fn": 17,
+          "event_fp": 3146,
+          "event_precision": 0.0153,
+          "event_recall": 0.7424,
+          "event_tp": 49,
+          "matching": "first_new_alert_start_in_each_contiguous_truth_episode",
+          "repeat_starts_inside_detected_episode": 252,
+          "starts_outside_truth": 2894,
+          "total_alert_starts": 3195
+        },
+        "mean_pr_auc": 0.1144,
+        "median_time_to_new_alert_seconds": 21300.0,
+        "outside_starts_per_observed_asset_day": 2.097618676102702
+      }
+    },
+    {
+      "cluster_f1_delta_interval": [
+        0.2716652086461763,
+        0.42810448591998895
+      ],
+      "cohort": "14 held-aside experiments from one apparatus, now exposed",
+      "family": "SKAB",
+      "incumbent_and_candidate": {
+        "candidate": {
+          "events": 15,
+          "f1": 0.6556726217743167,
+          "false_starts": 556,
+          "fn": 947,
+          "fp": 3563,
+          "fpr": 0.36777456647398843,
+          "new_start_events": 11,
+          "overlap_events": 15,
+          "precision": 0.546519027618684,
+          "recall": 0.8193092921198245,
+          "tn": 6125,
+          "tp": 4294
+        },
+        "incumbent": {
+          "events": 15,
+          "f1": 0.30471518124829655,
+          "false_starts": 94,
+          "fn": 4123,
+          "fp": 979,
+          "fpr": 0.10105284888521883,
+          "new_start_events": 15,
+          "overlap_events": 15,
+          "precision": 0.5331425846447305,
+          "recall": 0.213318069070788,
+          "tn": 8709,
+          "tp": 1118
+        }
+      },
+      "limits": "Higher F1 and overlap sensitivity do not offset excess false starts and loss of fresh event starts under no-regression policy.",
+      "references": [
+        {
+          "file": "OMEGA_XIV_SKAB_PAIRED_RESULTS.json",
+          "sha256": "e0aead71a9293c615d989cc20d2c361849e514f843bfe5392972e4d1e66f711c"
+        }
+      ]
+    },
+    {
+      "cohort": "identical exposed nonempty five-minute evaluation windows",
+      "family": "BGL",
+      "incumbent_and_candidate": {
+        "context_guard": {
+          "f1": 0.9510204081632653,
+          "fn": 14,
+          "fp": 10,
+          "fpr": 0.0024378352023403218,
+          "precision": 0.9588477366255144,
+          "recall": 0.9433198380566802,
+          "tn": 4092,
+          "tp": 233
+        },
+        "incumbent": {
+          "f1": 0.9490835030549898,
+          "fn": 14,
+          "fp": 11,
+          "fpr": 0.002681618722574354,
+          "precision": 0.9549180327868853,
+          "recall": 0.9433198380566802,
+          "tn": 4091,
+          "tp": 233
+        }
+      },
+      "limits": [
+        "Previously exposed evaluation interval. This second-wave policy was frozen before its own evaluation but is not a pristine blind claim. No case-level heldback inspection was used in constructing it.",
+        "Same historical HPC environment; does not replace original missing 1790-window frozen cohort, external validation, operational shadow measurement or deployment."
+      ],
+      "n": 4349,
+      "references": [
+        {
+          "file": "TITAN_OMEGA_XIII_BGL_CONTEXT_GUARD.json",
+          "sha256": "35418694865e32c3121abb112182fccca9422914f77b2e7208bce3a4773816ca"
+        }
+      ]
+    },
+    {
+      "cohort": "386 grouped lab archive observations; not live VM faults",
+      "family": "OpenStack",
+      "incumbent_and_candidate": {
+        "hgb": {
+          "f1": 0.9762845849802372,
+          "fn": 6,
+          "fp": 6,
+          "fpr": 0.045112781954887216,
+          "precision": 0.9762845849802372,
+          "recall": 0.9762845849802372,
+          "tn": 127,
+          "tp": 247
+        },
+        "logistic": {
+          "f1": 0.9655172413793104,
+          "fn": 15,
+          "fp": 2,
+          "fpr": 0.015037593984962405,
+          "precision": 0.9916666666666667,
+          "recall": 0.9407114624505929,
+          "tn": 131,
+          "tp": 238
+        }
+      },
+      "limits": "Group-held F1 rises but FPR also rises; live task remains separate. No generalization/promotion.",
+      "references": [
+        {
+          "file": "OMEGA_XIV_OPENSTACK_SIGNATURE_RESULTS.json",
+          "sha256": "7bb514fa9dfac3422a8dc2aa5892387d74fd400faf8eb39d645520deacbed4c9"
+        }
+      ]
+    },
+    {
+      "candidate": {
+        "f1": 0.6666666666666666,
+        "fn": 7,
+        "fp": 0,
+        "fpr": 0.0,
+        "p": 1.0,
+        "r": 0.5,
+        "tn": 4,
+        "tp": 7
+      },
+      "cohort": "Identical 55 labeled jobs and identical 18 evaluation IDs. Only 4 evaluation normals. Not original missing XII 16 jobs or an unseen qualification.",
+      "family": "Hadoop",
+      "incumbent": {
+        "f1": 0.875,
+        "fn": 0,
+        "fp": 4,
+        "fpr": 1.0,
+        "n": 18,
+        "negatives": 4,
+        "positives": 14,
+        "pr_auc": 0.9032,
+        "precision": 0.7778,
+        "recall": 1.0,
+        "tn": 0,
+        "tp": 14
+      },
+      "limits": "4/4 negatives false alerted by incumbent, and candidate misses 7/14 positives. F1 cannot establish operational relevance in 18 exposed jobs.",
+      "references": [
+        {
+          "file": "TITAN_OMEGA_XIII_HADOOP_REFERENCE_REPLAY.json",
+          "sha256": "617d869d1353d3e51fb5e3c4d5b44d8e4cd20ed466e8eba81c3b604ce0990f00"
+        }
+      ]
+    },
+    {
+      "actionable_top1": [
+        9,
+        10,
+        8,
+        5
+      ],
+      "answered": [
+        23,
+        25,
+        23,
+        28
+      ],
+      "bank_top1_n21": [
+        9,
+        11,
+        9,
+        5
+      ],
+      "cohort": "28 DEV incidents, metric-only ablation independently adjudicated by W6",
+      "family": "enterprise_RCA",
+      "limits": "Not native full modalities. Telecom seven sealed, Bank full replay ongoing. Numeric confidence unavailable from primary receipt.",
+      "methods": [
+        "v4",
+        "v5",
+        "guarded_BARO",
+        "standalone_BARO"
+      ],
+      "mrr": [
+        0.52429,
+        0.54904,
+        0.53619,
+        0.38902
+      ],
+      "outcome_sha256": "baa795f22defccb30c4ccb99f1a0812c695b593a42f4a614947d930d49fc3871",
+      "predictions_sha256": "3e10608f092e4460c06c61955c07eaa2e3049abaf7cb13dec34c3af4e3e2d9a4",
+      "telecom_top1_n7": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "top1": [
+        9,
+        11,
+        9,
+        5
+      ],
+      "top3": [
+        20,
+        17,
+        20,
+        15
+      ]
+    }
+  ],
+  "new_studies_pending": [
+    "native_Bank_and_Telecom_28_DEV",
+    "SMD_suffix_6_and_7"
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "revision_for_recovered_baselines": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e"
+}

@@ -169,7 +169,8 @@
         "W2",
         "W4"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "measured partial checkpoint; SMD and full RCA pending",
+      "sha256": "b9e36462fa683e3b40e3119193734335d6fe9fc5a315ace2221c8f8f3c9701ca"
     },
     {
       "file": "TITAN_OMEGA_XV_ACCURACY_COMPARISON.json",
@@ -178,7 +179,8 @@
         "W4",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "measured partial checkpoint; SMD and full RCA pending",
+      "sha256": "5742fc8bb6ab0c799488be3f11002622a0b8efe732bf052d728f7d9cfa26f145"
     },
     {
       "file": "TITAN_OMEGA_XV_NATIVE_RELIABILITY.json",
