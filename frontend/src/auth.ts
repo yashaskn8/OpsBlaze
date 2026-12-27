@@ -1,3 +1,4 @@
+import { validOidcAuthority } from "./oidcAuthority.ts";
 import type { UserManager } from "oidc-client-ts";
 
 const authority = (import.meta.env.VITE_OIDC_AUTHORITY || "").trim();
@@ -5,15 +6,7 @@ const clientId = (import.meta.env.VITE_OIDC_CLIENT_ID || "").trim();
 const scope = (import.meta.env.VITE_OIDC_SCOPE || "").trim();
 
 export const usingOidc = Boolean(authority || clientId || scope);
-const valid = usingOidc && Boolean(authority && clientId && scope)
-  && (() => {
-    try {
-      const url = new URL(authority);
-      return url.protocol === "https:" && !url.username && !url.password && !url.hash;
-    } catch {
-      return false;
-    }
-  })();
+const valid = usingOidc && Boolean(authority && clientId && scope) && validOidcAuthority(authority);
 
 export const hasOidcConfig = valid;
 let managerPromise: Promise<UserManager | null> | null = null;

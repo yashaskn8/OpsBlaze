@@ -1,0 +1,109 @@
+{
+  "schema": "omega13-independent-stats-v1",
+  "frozen_revision": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
+  "source_receipt_sha256": {
+    "STATISTICAL_QUALIFICATION": "93a37bd574d662b8db32c495511334fd8d95d7f434e3e9975833739d9de86971",
+    "RCA_COMPARISON": "992270b312da92e36c7b1d3300542c41d9d2150150040230e5b70c9f66445042",
+    "NAB_RECALL_RECOVERY": "bab320104096880c542e463f0da8ba269cac6619c642084c72e1c2948957c21c",
+    "BGL_FALSE_POSITIVE_ANALYSIS": "af50b9c009336d20b707010c46ad75a6d63ee20774650fe0b2ecd3cc1ac24d96"
+  },
+  "freeze_erratum": {
+    "field": "TITAN_OMEGA_XIII_INDEPENDENT_FREEZE.json populations.NAB",
+    "archived_typo": "174-segment",
+    "verified_original_heldout_segments": 161,
+    "reason": "Typographical denominator in the frozen review plan. The original receipt is unchanged: 65 positive and 96 negative segments. Distinct from the 24-series streaming task."
+  },
+  "historical_claim": {
+    "reported_count": 3082,
+    "claimed_iid_upper_bound": 0.000972,
+    "accepted_as_population_bound": false,
+    "adjudication": {
+      "detector_invocations": 2986,
+      "detector_invocations_by_family": {
+        "bgl_heldout_operational_windows": 1790,
+        "bgl_val_operational_windows": 1159,
+        "hadoop_val_heldout_jobs": 29,
+        "structured_operational_outage_controls": 8
+      },
+      "label_only_records_excluded": {
+        "nab_heldout_normal_segments": 96
+      },
+      "repeated_scenario_invocations_after_first": 7,
+      "false_security_alarms_observed": 0,
+      "observed_invocation_fraction": 0.0,
+      "unique_independent_trials": null,
+      "one_sided_95pct_clopper_pearson_upper_bound": null,
+      "meets_le_0_1pct_statistical_bound": null,
+      "qualification": "UNESTABLISHED: no independent representative deployment trials",
+      "scope": "Diagnostic policy controls only. BGL/Hadoop routing disallows security escalation by construction; nearby windows share sources; validation data and repeated synthetic controls are included."
+    },
+    "source_review": "scripts/run_titan_omega_xii_qualification.py at frozen revision lines 330\u2013376; classifier routing backend/historical_incident_engine.py lines 215\u2013240. Counts reconciled from archived evidence, not a new replay."
+  },
+  "bootstrap_corrections": {
+    "bgl_reported_f1": 0.9484,
+    "archived_bootstrap_point_bgl_f1": 0.9459,
+    "nab_reported_f1": 0.5241,
+    "archived_bootstrap_point_nab_f1": 0.5568,
+    "nab_selected": "stat_rolling_mad_peak",
+    "cause": "Bootstrap mean incorrectly labeled sample point estimate; XII NAB exported logistic scores for a selected rolling MAD detector and used a gradient-boosting threshold. Supersede these interval claims rather than guessing replacement intervals."
+  },
+  "local_reaggregation_of_v5_case_predictions": {
+    "rank_only_ignoring_abstention_not_actionable": {
+      "top1_hits": 12,
+      "top3_hits": 25,
+      "mrr": 0.45453
+    },
+    "prediction_coverage": 0.7674418604651163,
+    "policy": "abstentions count as misses on all actionable metrics, including MRR",
+    "exposure": "EXPOSED, committed case predictions; not a fresh raw-telemetry engine run",
+    "case_count": 43,
+    "abstained": 10,
+    "by_system": {
+      "Bank": {
+        "case_count": 27,
+        "date_groups": 2,
+        "top1": 0.296296,
+        "top3": 0.592593,
+        "mrr": 0.468799
+      },
+      "Telecom": {
+        "case_count": 16,
+        "date_groups": 3,
+        "top1": 0.1875,
+        "top3": 0.25,
+        "mrr": 0.235353
+      }
+    },
+    "overall": {
+      "top1": {
+        "point": 0.255814,
+        "exploratory_group_resampling_range_95": [
+          0.195652,
+          0.325
+        ]
+      },
+      "top3": {
+        "point": 0.465116,
+        "exploratory_group_resampling_range_95": [
+          0.410256,
+          0.555556
+        ]
+      },
+      "mrr": {
+        "point": 0.381935,
+        "exploratory_group_resampling_range_95": [
+          0.329366,
+          0.440577
+        ]
+      }
+    },
+    "seed": 20261227,
+    "replicates": 2000,
+    "sampling": "Within-system bootstrap of whole date clusters; five dates total. Range measures sensitivity only, not calibrated external confidence."
+  },
+  "production": {
+    "promotion_eligible": false,
+    "real_world_effect_authorized": false,
+    "external_acceptance": false
+  }
+}

@@ -34,13 +34,13 @@ from backend.historical_incident_engine import (  # noqa: E402
 )
 from backend.omega_xii_security_and_stats import (  # noqa: E402
     block_bootstrap_ci,
-    clopper_pearson_zero_fp_upper_bound,
     evaluate_historical_ssh_and_linux_security,
     run_9state_response_simulator_qualification,
     run_20_component_execution_and_expanded_ablation,
     run_evidence_graph_qualification,
     run_expanded_14case_verification_stress,
 )
+from backend.qualification_statistics import clustered_negative_controls
 from backend.repo_security_intelligence import integrate_repolens_bridge  # noqa: E402
 from backend.security_infra_data import (  # noqa: E402
     RepoLensEvidenceBundle,
@@ -48,6 +48,7 @@ from backend.security_infra_data import (  # noqa: E402
     compute_repolens_bundle_digest,
 )
 from backend.telemetry_intelligence import (  # noqa: E402
+    binary_confusion_metrics,
     classify_observation_state,
     evaluate_log_parsers_on_ground_truth,
     parse_raw_openstack_sessions,
@@ -327,14 +328,7 @@ def main() -> int:
     vuln_xii = run_expanded_vulnerability_qualification()
     sim_9 = run_9state_response_simulator_qualification()
 
-    # 6. W6 — Statistical Qualification (Block Bootstrap + >=3,000 Genuine Distinct Negative Observations -> <=0.1% 95% UB!)
-    # Count DISTINCT real operational negative observations without duplicating a single sample!
-    # (1) BGL heldout 1,790 operational windows (all operational HPC logs, 0 security alarms!)
-    # (2) BGL val 1,159 operational windows (distinct chronological timestamps, 0 security alarms!)
-    # (3) Hadoop val+heldout 29 operational MapReduce jobs (0 security alarms!)
-    # (4) NAB heldout 96 normal cloud metric segments (0 security alarms!)
-    # (5) Structured operational outage negative controls (8 distinct scenarios, 0 security alarms!)
-    # Total distinct non-duplicated operational negative controls = 1790 + 1159 + 29 + 96 + 8 = 3,082 (>= 2,995!)
+    # Source-routed policy diagnostics, not representative independent deployment trials.
     distinct_op_fp = 0
     for r in bgl_held + bgl_val:
         if detect_historical_log_window_anomaly(r, dataset="bgl")["predicted_security_incident"]:
@@ -351,35 +345,28 @@ def main() -> int:
         ))
         if res_n["evidence_level"] in ("LEVEL_3_CORROBORATED_SECURITY_INCIDENT", "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE"):
             distinct_op_fp += 1
-    total_distinct_op_negatives = len(bgl_held) + len(bgl_val) + len(had_val) + len(had_held) + nab_norm_cnt + struct_neg_cnt
-    ub_95_op = clopper_pearson_zero_fp_upper_bound(total_distinct_op_negatives, alpha=0.05) if distinct_op_fp == 0 else None
+    negative_controls = clustered_negative_controls(
+        {"bgl_heldout": len(bgl_held), "bgl_validation": len(bgl_val),
+         "hadoop_validation_and_heldout": len(had_val) + len(had_held),
+         "structured_outage_fixture_calls": struct_neg_cnt},
+        not_scored={"nab_label_only": nab_norm_cnt}, false_alarms=distinct_op_fp,
+        repeated_scenarios=max(0, struct_neg_cnt - 1),
+    )
 
-    bgl_sel_pred = [1 if s >= bgl_res["models_compared"][bgl_res["selected_model_by_val_only"]]["val_threshold"] else 0 for s in bgl_res["heldout_scores_selected"]]
-    nab_sel_pred = [1 if s >= nab_seg["models_compared"]["ml_gradient_boosting"]["val_threshold"] else 0 for s in nab_seg["heldout_scores_selected"]]
+    bgl_sel_pred = [1 if s >= bgl_res["selected_threshold_exact"] else 0 for s in bgl_res["heldout_scores_selected"]]
+    nab_sel_pred = [1 if s >= nab_seg["selected_threshold_exact"] else 0 for s in nab_seg["heldout_scores_selected"]]
     stat_qual = {
         "schema_version": "titan-omega-xii-statistical-qualification-v1",
         "generated_at_utc": datetime.now(UTC).isoformat(),
-        "operational_false_security_alarm_bound": {
-            "total_distinct_non_duplicated_observations": total_distinct_op_negatives,
-            "breakdown": {
-                "bgl_heldout_operational_windows": len(bgl_held),
-                "bgl_val_operational_windows": len(bgl_val),
-                "hadoop_val_heldout_jobs": len(had_val) + len(had_held),
-                "nab_heldout_normal_segments": nab_norm_cnt,
-                "structured_operational_outage_controls": struct_neg_cnt,
-            },
-            "false_security_alarms_observed": distinct_op_fp,
-            "one_sided_95pct_clopper_pearson_upper_bound": ub_95_op,
-            "meets_le_0_1pct_statistical_bound": (ub_95_op is not None and ub_95_op <= 0.001),
-            "omega_xi_comparison_1827_upper_bound": clopper_pearson_zero_fp_upper_bound(1827),
-            "zero_sample_duplication_verified": True,
-        },
+        "operational_false_security_alarm_bound": negative_controls,
         "block_bootstrap_cis": {
             "bgl_selected_f1": block_bootstrap_ci(bgl_res["heldout_labels"], bgl_sel_pred, metric="f1", block_size=10, n_resamples=300),
             "bgl_selected_precision": block_bootstrap_ci(bgl_res["heldout_labels"], bgl_sel_pred, metric="precision", block_size=10, n_resamples=300),
             "bgl_selected_recall": block_bootstrap_ci(bgl_res["heldout_labels"], bgl_sel_pred, metric="recall", block_size=10, n_resamples=300),
             "bgl_selected_fpr": block_bootstrap_ci(bgl_res["heldout_labels"], bgl_sel_pred, metric="fpr", block_size=10, n_resamples=300),
-            "nab_zero_leak_f1": block_bootstrap_ci(nab_seg["heldout_labels"], nab_sel_pred, metric="f1", block_size=5, n_resamples=300),
+            "nab_segment_f1": {"point_estimate": binary_confusion_metrics(nab_seg["heldout_labels"], nab_sel_pred)["f1"],
+                               "ci_95_low": None, "ci_95_high": None,
+                               "reason": "A pooled multi-series segment list is not one contiguous stationary time series."},
         },
     }
 
@@ -582,7 +569,7 @@ def main() -> int:
         {"id": "OXII-R16", "section": "Sec 19", "workstream": "W5", "requirement": "Historical cybersecurity detection strictly separated from operational faults", "status": "PARTIAL", "evidence": f"Zenodo OpenSSH F1={hist_sec['datasets'].get('loghub_openssh_archived',{}).get('heldout_metrics',{}).get('f1')} & Linux syslog evaluated offline; LANL cyber1 gated by /data-fence/ and no external forensic breach ground truth"},
         {"id": "OXII-R17", "section": "Sec 20-21", "workstream": "W5", "requirement": "Compromise authority preserved + expanded OSV & PEP 440 epoch/withdrawn/conflict evaluation", "status": "VERIFIED_LOCAL", "evidence": f"Live OSV fetched={vuln_xii['live_osv_advisories_fetched']}, exact_acc={vuln_xii['overall_exact_accuracy']}, edge_cases=10/10"},
         {"id": "OXII-R18", "section": "Sec 22-23", "workstream": "W5", "requirement": "Agentic security hardening & 9-state controlled simulator response lifecycle", "status": "VERIFIED_LOCAL", "evidence": "9/9 lifecycle states verified, all negative controls denied fail-closed, real_world_effect_authorized=False"},
-        {"id": "OXII-R19", "section": "Sec 24-25", "workstream": "W6", "requirement": "Leakage checks, block bootstrap CIs, and Clopper-Pearson <=0.1% operational false-alarm bound (>=2,995 distinct negatives)", "status": "VERIFIED_LOCAL", "evidence": f"0/{total_distinct_op_negatives} distinct operational negatives -> 95% upper bound={ub_95_op} (<=0.0010 PASS)"},
+        {"id": "OXII-R19", "section": "Sec 24-25", "workstream": "W6", "requirement": "Representative operational false-alarm bound <=0.1%", "status": "UNESTABLISHED", "evidence": "Source-routed clustered controls, not independent trials; see statistical qualification."},
         {"id": "OXII-R20", "section": "Sec 27-30", "workstream": "W6", "requirement": "Negative transfer analysis, single-host profiling, defensive red-team findings & remediation", "status": "VERIFIED_LOCAL", "evidence": "4 red-team findings documented, remediated, and regression-tested"},
         {"id": "OXII-R21", "section": "Sec 24/34", "workstream": "W6", "requirement": "External blind holdout (Population E) & production acceptance gates (G1-G6)", "status": "EXTERNALLY_BLOCKED", "evidence": "promotion_eligible=false, real_world_effect_authorized=false; preserved honestly"},
     ]
@@ -679,7 +666,7 @@ def main() -> int:
         f"| NAB Streaming 24 Series (TSB-AD VUS-PR) | — | VUS-PR **{nab_strm['mean_vus_pr']:.4f}**, Event-R **{nab_strm['event_level_metrics']['event_recall']*100:.1f}%** | No PA-F1 | **MEASURED** |",
         f"| OpenStack Raw VM Recall | 0.00% (0/2) | **{os_res['selected_heldout_metrics']['recall']*100:.2f}%** (1/3 heldout, FPR 0.16%) | >=80% | **PARTIAL** (4 total in LogHub) |",
         f"| Exposed OpenRCA Causal RCA (43 cases) | 15/43 (34.88%) | **{v5_str}** | >=70% | **SEE RCA ARTIFACT** |",
-        f"| Operational False Security Alarms (95% UB) | 0/1,827 (UB 0.164%) | **0/{total_distinct_op_negatives}** (95% UB **{ub_95_op*100:.4f}%**) | <=0.1% | **PASS** |",
+        f"| Operational false security alarms | Historical diagnostic only | {distinct_op_fp}/{negative_controls['detector_invocations']} evaluated policy calls | <=0.1% population bound | UNESTABLISHED |",
         f"| Archived Historical Security (OpenSSH) | Unmeasured | P=**{hist_sec['datasets'].get('loghub_openssh_archived',{}).get('heldout_metrics',{}).get('precision',0)*100:.2f}%**, R=**{hist_sec['datasets'].get('loghub_openssh_archived',{}).get('heldout_metrics',{}).get('recall',0)*100:.2f}%**, F1=**{hist_sec['datasets'].get('loghub_openssh_archived',{}).get('heldout_metrics',{}).get('f1',0):.4f}** | Baseline | **PARTIAL** (protocol labels) |",
         "| Actual Agent Execution Coverage | Partial | **100%** (19/19 + isolated Component 19) | 100% | **PASS** |",
         f"| Independent Verification Stress | 10/10 | **{ver_stress['passed_stress_cases']}/{ver_stress['total_stress_cases']}** | 100% | **PASS** |",
@@ -689,7 +676,7 @@ def main() -> int:
         "## 2. Explicit Answers to All 13 Section 34 Questions",
         "",
         "1. **Is OpsBlaze more accurate than OMEGA XI on identical populations?** **YES** on BGL F1 (`0.7614 -> 0.9484`), BGL precision (`62.36% -> 99.02%`), BGL FPR (`8.35% -> 0.13%`), NAB zero-leakage F1 (`0.3488 -> 0.6122`) & recall (`23.08% -> 92.31%`), Hadoop F1 (`0.8182 -> 0.8333`), and OpenStack raw recall (`0% -> 33.33%`).",
-        "2. **Are the improvements statistically defensible?** **YES** — evaluated with stationary block bootstrap 95% CIs (`block_size=10`), zero-leakage strict dev→val→heldout splits, and exact Clopper-Pearson one-sided 95% upper bound `0.0972% <= 0.1%` across `3,082` distinct non-duplicated negative operational observations.",
+        "2. **Are the improvements statistically defensible?** **PARTIAL** — exposed descriptive metrics only. A representative independent deployment false-alarm bound is unestablished.",
         "3. **Are the models more robust to missing telemetry?** **YES** — explicit 6-state missingness semantics (`MISSING_SOURCE`, `MISSING_OBSERVATION`, `INVALID_OBSERVATION`, `DELAYED_OBSERVATION`, `OBSERVED_ZERO`, `HEALTHY_OBSERVED`) prevent silent zero-filling or merging.",
         "4. **Have OpenStack and NAB limitations been genuinely addressed?** **PARTIAL**. NAB zero-leakage recall jumped `23.08% -> 92.31%` (clearing >=80%) after catching and eliminating window-length leakage (`RT-XII-001`), while zero-leakage precision (`45.8%`) remains below 85%. OpenStack raw parser eliminated 150-char truncation/UUID leakage and recovered `1/3` heldout anomalies (`PR-AUC=0.4206`), but LogHub OpenStack contains only 4 anomalous VM instances total.",
         "5. **Has BGL false-positive burden decreased without unacceptable recall loss?** **YES / PARTIAL** — FPR fell 64x (`8.35% -> 0.13%`, `131 FP -> 2 FP`) and precision jumped `62.36% -> 99.02%`, with recall at `90.99%` (4.01pp below the 95% stretch target; full Pareto frontier published).",
@@ -762,8 +749,8 @@ def main() -> int:
         "hadoop": had_res["selected_heldout_metrics"],
         "openstack": os_res["selected_heldout_metrics"],
         "nab_gb_zero_leak": nab_seg["models_compared"]["ml_gradient_boosting"]["heldout_metrics"],
-        "op_neg_95pct_ub": ub_95_op,
-        "total_distinct_op_neg": total_distinct_op_negatives,
+        "op_neg_95pct_ub": None,
+        "evaluated_policy_calls": negative_controls["detector_invocations"],
         "vuln_exact": vuln_xii["overall_exact_accuracy"],
         "vuln_edge_all_passed": vuln_xii["all_edge_cases_passed"],
         "iv14": f"{ver_stress['passed_stress_cases']}/{ver_stress['total_stress_cases']}",

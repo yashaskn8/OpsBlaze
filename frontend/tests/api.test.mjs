@@ -253,3 +253,25 @@ test("a split delimiter does not allow an over-limit incident frame", async () =
   assert.equal(reads, 1);
   assert.equal(stream.locked, false);
 });
+
+test("one transport chunk can carry many bounded frames without a chunk-sized text allocation", async (t) => {
+  const bytes = new TextEncoder().encode(("data: " + "é".repeat(1500) + "\r\n\r\n").repeat(31));
+  const lengths = [];
+  const decode = TextDecoder.prototype.decode;
+  t.mock.method(TextDecoder.prototype, "decode", function (input, options) {
+    lengths.push(input.byteLength);
+    return decode.call(this, input, options);
+  });
+  const body = new ReadableStream({ start(c) { c.enqueue(bytes); c.close(); } });
+  let delivered = 0;
+  await consumeIncidentStream(body, new AbortController().signal, {
+    onOpen: async () => {},
+    onFrame: async lines => {
+      assert.deepEqual(lines, ["data: " + "é".repeat(1500)]);
+      delivered++;
+    },
+    onClose: () => {},
+  });
+  assert.equal(delivered, 31);
+  assert.ok(lengths.length > 1 && Math.max(...lengths) <= 16_384);
+});

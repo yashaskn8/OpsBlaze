@@ -1,0 +1,87 @@
+{
+  "base_main_sha": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
+  "candidate_freeze": {
+    "timeline": "v6 and v7 fixed before all-five-date validation. Unsupported-winner guard independently requested after a missing-telemetry counterexample, not to improve a leaderboard. v8 proposed from gauge-vs-counter and qualified-denominator analysis before inspecting its own results. Guarded shortlist proposed after seeing unconstrained metrics-only Top3 regression; no hidden-qualification claim.",
+    "unsupported_winner_guard": "4309cb0",
+    "v6_v7": "6ce9a57e0cc50db9f80fbe9c8652281512c2d97e",
+    "v8_capacity": "fcccf3e"
+  },
+  "commands": [
+    "git ls-remote origin refs/heads/main",
+    "python scripts/run_titan_omega_xii_openrca.py --no-write",
+    "OPENBLAS_NUM_THREADS=1 taskset -c 2,3 python scripts/replay_omega_xiii_causal.py --data-dir VERIFIED_DATA --scope metrics --out metrics.json",
+    "OPENBLAS_NUM_THREADS=1 taskset -c 2,3 python scripts/replay_omega_xiii_causal.py --data-dir VERIFIED_DATA --scope full --out full.json",
+    "python scripts/report_omega_xiii_causal.py --snapshot metrics.json --snapshot full.json",
+    "python scripts/report_omega_xiii_causal.py",
+    "python -m pytest -q tests/test_omega_xiii_causal.py tests/test_omega_ix_causal_engine.py"
+  ],
+  "investigation_started_utc": "2026-12-27T06:46:45Z",
+  "method_ledger": {
+    "baro": "Local BARO-inspired robust univariate comparator. Original BARO includes Bayesian online change detection; this comparison is not an official upstream execution.",
+    "v4": "Existing multimodal incumbent, untouched default; unique root entity component ranking, not incident-to-explanation language generation.",
+    "v5": "Existing early-window common-mode candidate: recomputed on paired raw inputs, not accepted merely because it has a higher version.",
+    "v6": "Bounded leave-one-entity-out, direction-aware common-mode suppression: three other measured entities, opposite/unchanged counts as zero same-direction evidence; never drop more than half of local shift. Preserves v4 wiring apart from peer correction. Nonparametric, not a causal discovery claim.",
+    "v7": "Fourteen bounded relative early/sustained/transient/boundary/rate/peer/corroboration/semantic/anchor signals; per-case pairwise contrasts and fixed regularization. Unobserved winners or winners with no positive observed signal return incumbent with abstention. Novelty: operational integration, not a new RankNet research result.",
+    "v8": "Physical plausibility tie-break: typed fraction/percentage or exact co-owned, unit- and sensor-matched constant capacity denominator. Requires complete 15+10 window, stable prehistory, >=4/5 initial bins >=80%, median >=85% and >=25 point jump, unique supporting entity. Refuses chronic, untyped counters, disappearance, ambiguous joins and fleet-wide saturation. Preserves incumbent abstention; witness is temporal association, not proof."
+  },
+  "primary_research": [
+    {
+      "source": "https://github.com/microsoft/OpenRCA",
+      "use": "task scope, raw data and incident records; original OpenRCA endpoint is broader than this component-localization subset"
+    },
+    {
+      "source": "https://arxiv.org/abs/2405.09330",
+      "use": "BARO robust anomaly evidence, reporting local approximation separately"
+    },
+    {
+      "source": "https://arxiv.org/abs/2206.05871",
+      "use": "CIRCA intervention-recognition motivates separating shared symptoms from local evidence; no claim of reproducing CIRCA"
+    },
+    {
+      "source": "https://github.com/phamquiluan/RCAEval",
+      "use": "published benchmark and limitations of comparing methods across systems/modality constraints"
+    },
+    {
+      "source": "https://www.microsoft.com/en-us/research/wp-content/uploads/2005/08/icml_ranking.pdf",
+      "use": "fixed regularized, identity-free pairwise ranking objective, independently implemented"
+    }
+  ],
+  "protocol": {
+    "acceptance": "Do not replace production incumbent without meaningful non-regression on frozen full scope, preserved safety/coverage, held-out external confirmation and an authorized release decision.",
+    "observation": "Known injection timestamp, 15 pre/10 post minutes, 60s metric bins. Native XI extraction for full raw replay. Metrics ablation counts only candidates actually observed in that modality; do not compare its scores with the full-population denominator as a cross-modality lift.",
+    "separation": "Never infer an unseen result from a reused benchmark, even with disjoint training dates. Same systems, sensors and fault types can recur. No intervention causality established.",
+    "shortlist": "Guarded challenger may move a supported suggestion within the existing displayed three only, conserving v4 Top3 and abstention coverage. Outside proposals or abstentions keep its prior order.",
+    "training": "v7 supervised pairwise logistic, L2 0.10, 80 epochs fixed; each incident equal total training mass; exactly one entire incident date withheld per fold. No labels, entities-as-features, file paths, IDs or fold membership in inference; the v4 ordinal anchor is computed from telemetry. Earlier/later date folds are NOT a strict forward deployment test.",
+    "uncertainty": "No calibrated probabilities. Report forced and abstention-as-miss Top1/Top3/MRR, coverage, per-system and date breakdowns, preserved and reversed wins. Raw rank margin is not probability; confidently-wrong not measurable where one is unavailable."
+  },
+  "raw_source": {
+    "benchmark": "Microsoft OpenRCA, Bank and Telecom; 5 previously exposed dates; 27+16 incidents",
+    "integrity": "All locally evaluated input bytes must match repository-frozen original dataset_file_sha256 for that exact modality and day. No raw data or model weights trained on these cases are deployed. Check source licensing separately before redistributing raw telemetry.",
+    "mirror_git_revision": "7a29a7c3600cc07b7760a6c5097d36ac8573f039",
+    "source": "https://github.com/microsoft/OpenRCA",
+    "verified_mirror": "https://huggingface.co/datasets/cdreetz/OpenRCA/tree/7a29a7c3600cc07b7760a6c5097d36ac8573f039"
+  },
+  "remaining_risks": [
+    "Few system/date blocks and strong within-enterprise correlation; case-wise uncertainty may overstate external precision.",
+    "Non-unit-bearing, sparse or ambiguous sensors cannot substantiate saturation; cannot recover invisible machine-level root from a downstream symptom without topology and source coverage.",
+    "No score here establishes root cause under real interventions, live SRE safety, incident discovery, MTTR improvement or protected production accuracy."
+  ],
+  "rerun_notes": [
+    "Commands document the reproduction interfaces; the fresh_raw_evaluations keys, rather than these command examples, identify which populations are actually complete in this report.",
+    "Initial system Python lacked pytest; reran using the project's verified ML/dev virtual environment. Public archive download exceeded connector size; partial range responses rejected until complete SHA verification. Official Xet client needed optional SOCKS support before successful verified downloads. No token, vendor deployment or paid API needed.",
+    "Public archive and frozen source digests authorize the input set; use separately obtained raw inputs. No label and no case identity reaches the inference algorithm."
+  ],
+  "task_configuration": {
+    "host_logical_cores": 9,
+    "host_ram_gib_approx": 9.7,
+    "local_cpu_affinity": [
+      2,
+      3
+    ],
+    "model_requested": "GPT-6.2 Astra",
+    "openblas_threads": 1,
+    "raw_data_mode": "on-disk, public source; temporary benchmarking files outside repository; scripts use local bytes, no sentinels or synthetic fallbacks",
+    "reasoning_effort_requested": "ultra"
+  },
+  "worker": "OMEGA XIII causal intelligence, sections 4 and 9; six concurrent workers on campaign, W2 isolated checkout; no remote branch, no deployment"
+}

@@ -313,7 +313,7 @@ def validate_telemetry_integrity(
         freshness_unknown = True
     else:
         missing_or_stale = sorted(set(freshness_report.get("missing_or_stale_sources") or []))
-        explicit_checked = bool(freshness_report.get("checked", True))
+        explicit_checked = freshness_report.get("checked") is True
         if missing_or_stale:
             freshness_status = "IMPAIRED"
             all_fresh = False

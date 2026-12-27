@@ -14,9 +14,10 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict, deque
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
+from backend.evaluation.causal_evidence_contract import resolve_metric_entity, validate_metric_input, validate_modal_input
 from backend.evaluation.multimodal_rca import (
     _indicator_channel,
     _indicator_service,
@@ -55,6 +56,8 @@ class CausalEngineConfig:
     enable_boundary_step_contrast: bool = False
     # TITAN OMEGA XII v5 fleet-peer KPI-family specificity & SNR-gated dual-horizon onset
     enable_peer_kpi_specificity: bool = False
+    # OMEGA XIII challenger only: compare directional shifts to other measured entities.
+    enable_directional_peer_control: bool = False
 
     @classmethod
     def omega_x_v3(
@@ -132,6 +135,11 @@ class CausalEngineConfig:
             enable_boundary_step_contrast=True,
             enable_peer_kpi_specificity=True,
         )
+
+    @classmethod
+    def omega_xiii_v6(cls) -> CausalEngineConfig:
+        """Experimental challenger; the incumbent and v5 remain reproducible."""
+        return replace(cls.omega_xi_v4(), enable_directional_peer_control=True)
 
 
 def tarjan_scc(nodes: list[str], adj: dict[str, set[str]]) -> list[list[str]]:
@@ -572,6 +580,48 @@ def _kpi_family_key(col: str, svc: str) -> str:
     return suffix
 
 
+def _directional_peer_residual(
+    records: list[tuple[str, str, str, float, int, int]],
+) -> list[tuple[str, str, str, float, int]]:
+    """Suppress common-mode signals only with at least three *other* measured entities.
+
+    Unlike positive-only pooling, unchanged peers supply genuine observations with
+    score zero. Opposite directions are not corroborating evidence of common drift.
+    One peer contributes at most one score per family/direction despite many sensors.
+    Leave-one-entity-out medians use sorted rank indices (not quadratic pair tables).
+    Half the local shift is retained: propagated symptoms do not refute a local cause.
+    """
+    peers: dict[str, dict[str, dict[int, float]]] = defaultdict(dict)
+    for svc, _col, family, score, _onset, sign in records:
+        directions = peers[family].setdefault(svc, {})
+        if sign:
+            directions[sign] = max(score, directions.get(sign, 0.0))
+    reference: dict[tuple[str, int, str], float] = {}
+    for family, members in peers.items():
+        if len(members) < 4:
+            continue
+        for sign in (-1, 1):
+            values = sorted(
+                (directions.get(sign, 0.0), svc) for svc, directions in members.items()
+            )
+            n = len(values) - 1
+            lo, hi = (n - 1) // 2, n // 2
+            for i, (_, svc) in enumerate(values):
+                reference[family, sign, svc] = 0.5 * (
+                    values[lo + (i <= lo)][0] + values[hi + (i <= hi)][0]
+                )
+    return [
+        (
+            svc,
+            col,
+            family,
+            score - 0.5 * min(score, reference.get((family, sign, svc), 0.0)),
+            onset,
+        )
+        for svc, col, family, score, onset, sign in records
+    ]
+
+
 def compute_metric_signals(
     candidates: list[str],
     series_by_column: dict[str, tuple[list[float], list[float]]],
@@ -581,26 +631,30 @@ def compute_metric_signals(
     enable_trend_detrended_shift: bool = False,
     enable_boundary_step_contrast: bool = False,
     enable_peer_kpi_specificity: bool = False,
+    enable_directional_peer_control: bool = False,
 ) -> tuple[dict[str, tuple[float, int, str]], dict[str, int]]:
     """Compute per-service sustained-shift metric best scores & anomalous column counts."""
     metric_best: dict[str, tuple[float, int, str]] = {}
     anomalous_cols_per_svc: dict[str, int] = defaultdict(int)
     kpi_counts_per_svc: dict[str, int] = defaultdict(int)
+    if enable_directional_peer_control:
+        validate_metric_input(candidates, series_by_column)
     cand_set = set(candidates)
 
     if enable_kpi_specificity_normalization:
         for col, (pre, post) in series_by_column.items():
             if len(pre) >= 5 and len(post) >= 5:
-                svc = _indicator_service(col, candidates)
+                svc = resolve_metric_entity(col, cand_set) if enable_directional_peer_control else _indicator_service(col, candidates)
                 if svc in cand_set:
                     kpi_counts_per_svc[svc] += 1
 
     # Collect per-column scores so v5 fleet-peer KPI-family normalization can cancel common-mode fleet drift!
     col_records: list[tuple[str, str, str, float, int]] = []
+    signed_records: list[tuple[str,str,str,float,int,int]] = []
     for col, (raw_pre, raw_post) in series_by_column.items():
         if len(raw_pre) < 5 or len(raw_post) < 5:
             continue
-        svc = _indicator_service(col, candidates)
+        svc = resolve_metric_entity(col, cand_set) if enable_directional_peer_control else _indicator_service(col, candidates)
         if svc not in cand_set:
             continue
 
@@ -668,7 +722,14 @@ def compute_metric_signals(
             drift_pen = 1.0 / (1.0 + 0.25 * max(0.0, drift_ratio - 2.0))
             sc *= bonf_factor * drift_pen
 
-        col_records.append((svc, col, _kpi_family_key(col, svc), sc, onset))
+        record = (svc, col, _kpi_family_key(col, svc), sc, onset)
+        col_records.append(record)
+        if enable_directional_peer_control:
+            diff = sorted(post)[len(post)//2] - sorted(pre)[len(pre)//2]
+            signed_records.append((*record, (diff>0) - (diff<0)))
+
+    if enable_directional_peer_control:
+        col_records = _directional_peer_residual(signed_records)
 
     # OMEGA XII v5: Cross-entity fleet-peer KPI-family specificity (CIRCA/RCD local-intervention principle)
     # Cancels common-mode fleet drift when >=3 peer entities share the same KPI family!
@@ -723,6 +784,12 @@ def rank_causal_case(
 ) -> dict[str, Any]:
     """Run the modular large-mesh causal RCA engine with competing hypotheses & calibration."""
     cfg = config or CausalEngineConfig()
+    if cfg.enable_directional_peer_control:
+        if precomputed_metrics is not None:
+            raise ValueError("v6 requires source metrics, not unbound precomputed scores")
+        if not candidates:
+            validate_metric_input(candidates, series_by_column)
+        validate_modal_input(log_summary, trace_summary, log_v2, trace_v2)
     if not candidates:
         return {
             "ranking": [],
@@ -747,6 +814,7 @@ def rank_causal_case(
             enable_trend_detrended_shift=cfg.enable_trend_detrended_shift,
             enable_boundary_step_contrast=cfg.enable_boundary_step_contrast,
             enable_peer_kpi_specificity=cfg.enable_peer_kpi_specificity,
+            enable_directional_peer_control=cfg.enable_directional_peer_control,
         )
 
     use_log_src = (log_v2 if (cfg.enable_v2_features and log_v2) else log_summary) if cfg.use_logs_and_traces else None

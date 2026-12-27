@@ -1,0 +1,1081 @@
+{
+  "archived_observation_extraction": {
+    "Apache": {
+      "all_errors_by_source_line_id": {
+        "xii": [],
+        "xiii": []
+      },
+      "baseline": {
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": null,
+        "recall": null,
+        "specificity": 1.0,
+        "tn": 2000,
+        "tp": 0
+      },
+      "both_models_full_row_coverage": true,
+      "candidate": {
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": null,
+        "recall": null,
+        "specificity": 1.0,
+        "tn": 2000,
+        "tp": 0
+      },
+      "grouped_diagnostics": {
+        "xii": {
+          "defined": 0,
+          "f1_95_percentile": null,
+          "resamples": 250,
+          "units": "upstream template IDs"
+        },
+        "xiii": {
+          "defined": 0,
+          "f1_95_percentile": null,
+          "resamples": 250,
+          "units": "upstream template IDs"
+        }
+      },
+      "outcome_counts": {
+        "unclassified": 2000
+      },
+      "reference_failure_template_ids": [],
+      "reference_is_explicit_failure_evidence_not_breach_or_independent_truth": true,
+      "rows": 2000,
+      "sha256": "54331d12eedf513f2127f4d89f0284c8b15fddfa5471103abf9db2c73d737778",
+      "source": "https://github.com/logpai/loghub/blob/dd61d0952749ee7963bde24220d1be5ede023033/Apache/Apache_2k.log_structured.csv",
+      "unique_bodies": 886,
+      "unique_templates": 6
+    },
+    "Linux": {
+      "all_errors_by_source_line_id": {
+        "xii": [
+          "539",
+          "540",
+          "541",
+          "542",
+          "543",
+          "544",
+          "545",
+          "546",
+          "547",
+          "548",
+          "549",
+          "550",
+          "551",
+          "552",
+          "553",
+          "554",
+          "555",
+          "556",
+          "557",
+          "558",
+          "559",
+          "560",
+          "561",
+          "562",
+          "563",
+          "564",
+          "565",
+          "566",
+          "567",
+          "568",
+          "569",
+          "570",
+          "571",
+          "572",
+          "573",
+          "574",
+          "575",
+          "576",
+          "577",
+          "578",
+          "579",
+          "580",
+          "581",
+          "582",
+          "583",
+          "584",
+          "1243"
+        ],
+        "xiii": []
+      },
+      "baseline": {
+        "f1": 0.9542356,
+        "fn": 47,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.9124767,
+        "specificity": 1.0,
+        "tn": 1463,
+        "tp": 490
+      },
+      "both_models_full_row_coverage": true,
+      "candidate": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "specificity": 1.0,
+        "tn": 1463,
+        "tp": 537
+      },
+      "grouped_diagnostics": {
+        "xii": {
+          "defined": 250,
+          "f1_95_percentile": [
+            0.2877698,
+            0.997549
+          ],
+          "resamples": 250,
+          "units": "upstream template IDs"
+        },
+        "xiii": {
+          "defined": 250,
+          "f1_95_percentile": [
+            1.0,
+            1.0
+          ],
+          "resamples": 250,
+          "units": "upstream template IDs"
+        }
+      },
+      "outcome_counts": {
+        "failure": 537,
+        "unclassified": 1463
+      },
+      "reference_failure_template_ids": [
+        "E13",
+        "E14",
+        "E15",
+        "E16",
+        "E17",
+        "E18",
+        "E19",
+        "E31",
+        "E61"
+      ],
+      "reference_is_explicit_failure_evidence_not_breach_or_independent_truth": true,
+      "rows": 2000,
+      "sha256": "7c86d7b0ecb961a25f00d9475a154df97613b9974f31ce142a146caa2017c71e",
+      "source": "https://github.com/logpai/loghub/blob/dd61d0952749ee7963bde24220d1be5ede023033/Linux/Linux_2k.log_structured.csv",
+      "unique_bodies": 290,
+      "unique_templates": 118
+    },
+    "OpenSSH": {
+      "all_errors_by_source_line_id": {
+        "xii": [
+          "1",
+          "2",
+          "3",
+          "9",
+          "10",
+          "15",
+          "16",
+          "17",
+          "22",
+          "23",
+          "49",
+          "50",
+          "82",
+          "83",
+          "139",
+          "140",
+          "141",
+          "142",
+          "147",
+          "151",
+          "152",
+          "153",
+          "154",
+          "159",
+          "164",
+          "165",
+          "170",
+          "171",
+          "172",
+          "178",
+          "179",
+          "185",
+          "186",
+          "191",
+          "192",
+          "198",
+          "199",
+          "204",
+          "205",
+          "208",
+          "209",
+          "224",
+          "225",
+          "240",
+          "241",
+          "246",
+          "247",
+          "258",
+          "259",
+          "265",
+          "266",
+          "267",
+          "268",
+          "276",
+          "277",
+          "289",
+          "290",
+          "295",
+          "296",
+          "297",
+          "300",
+          "301",
+          "306",
+          "307",
+          "317",
+          "318",
+          "333",
+          "334",
+          "342",
+          "343",
+          "348",
+          "349",
+          "355",
+          "356",
+          "365",
+          "366",
+          "376",
+          "377",
+          "382",
+          "383",
+          "391",
+          "392",
+          "403",
+          "404",
+          "409",
+          "410",
+          "415",
+          "416",
+          "421",
+          "422",
+          "427",
+          "428",
+          "433",
+          "434",
+          "437",
+          "438",
+          "444",
+          "445",
+          "453",
+          "454",
+          "460",
+          "461",
+          "467",
+          "468",
+          "478",
+          "479",
+          "484",
+          "485",
+          "490",
+          "491",
+          "496",
+          "497",
+          "502",
+          "503",
+          "511",
+          "512",
+          "517",
+          "521",
+          "525",
+          "526",
+          "529",
+          "534",
+          "539",
+          "543",
+          "547",
+          "551",
+          "552",
+          "556",
+          "560",
+          "564",
+          "568",
+          "572",
+          "576",
+          "580",
+          "584",
+          "588",
+          "592",
+          "596",
+          "600",
+          "604",
+          "608",
+          "612",
+          "616",
+          "620",
+          "624",
+          "628",
+          "632",
+          "636",
+          "640",
+          "644",
+          "648",
+          "652",
+          "656",
+          "660",
+          "664",
+          "668",
+          "672",
+          "676",
+          "680",
+          "684",
+          "688",
+          "692",
+          "696",
+          "700",
+          "704",
+          "705",
+          "706",
+          "711",
+          "715",
+          "716",
+          "717",
+          "722",
+          "723",
+          "724",
+          "729",
+          "730",
+          "731",
+          "736",
+          "737",
+          "738",
+          "743",
+          "744",
+          "745",
+          "750",
+          "751",
+          "752",
+          "757",
+          "758",
+          "759",
+          "764",
+          "765",
+          "766",
+          "771",
+          "772",
+          "773",
+          "778",
+          "779",
+          "780",
+          "785",
+          "786",
+          "787",
+          "792",
+          "796",
+          "797",
+          "798",
+          "803",
+          "804",
+          "805",
+          "810",
+          "814",
+          "815",
+          "816",
+          "821",
+          "822",
+          "823",
+          "824",
+          "825",
+          "826",
+          "838",
+          "839",
+          "842",
+          "843",
+          "844",
+          "851",
+          "852",
+          "853",
+          "858",
+          "859",
+          "860",
+          "865",
+          "866",
+          "867",
+          "872",
+          "873",
+          "874",
+          "879",
+          "880",
+          "881",
+          "886",
+          "887",
+          "888",
+          "893",
+          "894",
+          "895",
+          "900",
+          "904",
+          "908",
+          "912",
+          "913",
+          "914",
+          "919",
+          "920",
+          "921",
+          "926",
+          "927",
+          "928",
+          "933",
+          "934",
+          "935",
+          "940",
+          "941",
+          "942",
+          "947",
+          "948",
+          "958",
+          "959",
+          "966",
+          "967",
+          "970",
+          "986",
+          "987",
+          "1005",
+          "1006",
+          "1011",
+          "1012",
+          "1020",
+          "1021",
+          "1026",
+          "1027",
+          "1087",
+          "1088",
+          "1137",
+          "1138",
+          "1143",
+          "1144",
+          "1149",
+          "1150",
+          "1155",
+          "1156",
+          "1164",
+          "1165",
+          "1170",
+          "1171",
+          "1176",
+          "1177",
+          "1612",
+          "1613",
+          "1840",
+          "1841",
+          "1851",
+          "1852",
+          "1857",
+          "1858",
+          "1873",
+          "1874",
+          "1891",
+          "1892",
+          "1906",
+          "1907",
+          "1918",
+          "1919",
+          "1948",
+          "1949",
+          "1960",
+          "1961",
+          "1969",
+          "1970",
+          "1981",
+          "1982",
+          "1993",
+          "1994"
+        ],
+        "xiii": []
+      },
+      "baseline": {
+        "f1": 0.8652958,
+        "fn": 0,
+        "fp": 321,
+        "fpr": 0.3312693,
+        "precision": 0.762574,
+        "recall": 1.0,
+        "specificity": 0.6687307,
+        "tn": 648,
+        "tp": 1031
+      },
+      "both_models_full_row_coverage": true,
+      "candidate": {
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "specificity": 1.0,
+        "tn": 969,
+        "tp": 1031
+      },
+      "grouped_diagnostics": {
+        "xii": {
+          "defined": 250,
+          "f1_95_percentile": [
+            0.4028169,
+            0.9964463
+          ],
+          "resamples": 250,
+          "units": "upstream template IDs"
+        },
+        "xiii": {
+          "defined": 250,
+          "f1_95_percentile": [
+            1.0,
+            1.0
+          ],
+          "resamples": 250,
+          "units": "upstream template IDs"
+        }
+      },
+      "outcome_counts": {
+        "failure": 1016,
+        "failure_summary": 15,
+        "success": 1,
+        "unclassified": 968
+      },
+      "reference_failure_template_ids": [
+        "E10",
+        "E14",
+        "E15",
+        "E16",
+        "E17",
+        "E19",
+        "E20",
+        "E4",
+        "E5",
+        "E8",
+        "E9"
+      ],
+      "reference_is_explicit_failure_evidence_not_breach_or_independent_truth": true,
+      "rows": 2000,
+      "sha256": "c0996a11545f4b94b435993760afa441a9e373f7bfc9e787afdb8e62f65acb4f",
+      "source": "https://github.com/logpai/loghub/blob/dd61d0952749ee7963bde24220d1be5ede023033/OpenSSH/OpenSSH_2k.log_structured.csv",
+      "unique_bodies": 729,
+      "unique_templates": 27
+    },
+    "OpenStack": {
+      "all_errors_by_source_line_id": {
+        "xii": [],
+        "xiii": []
+      },
+      "baseline": {
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": null,
+        "recall": null,
+        "specificity": 1.0,
+        "tn": 2000,
+        "tp": 0
+      },
+      "both_models_full_row_coverage": true,
+      "candidate": {
+        "f1": null,
+        "fn": 0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": null,
+        "recall": null,
+        "specificity": 1.0,
+        "tn": 2000,
+        "tp": 0
+      },
+      "grouped_diagnostics": {
+        "xii": {
+          "defined": 0,
+          "f1_95_percentile": null,
+          "resamples": 250,
+          "units": "upstream template IDs"
+        },
+        "xiii": {
+          "defined": 0,
+          "f1_95_percentile": null,
+          "resamples": 250,
+          "units": "upstream template IDs"
+        }
+      },
+      "outcome_counts": {
+        "unclassified": 2000
+      },
+      "reference_failure_template_ids": [],
+      "reference_is_explicit_failure_evidence_not_breach_or_independent_truth": true,
+      "rows": 2000,
+      "sha256": "ecc88e7909777181824260e9bdacd1469bd24d55131d6fc14e9c8c17edc49ff0",
+      "source": "https://github.com/logpai/loghub/blob/dd61d0952749ee7963bde24220d1be5ede023033/OpenStack/OpenStack_2k.log_structured.csv",
+      "unique_bodies": 1548,
+      "unique_templates": 43
+    }
+  },
+  "baseline_revision": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
+  "cross_dataset_calibration": {
+    "Linux_to_OpenSSH": {
+      "exact_message_overlap": 0,
+      "xii": {
+        "brier": 0.160494,
+        "method": "Jeffreys-smoothed conditional Bernoulli per extraction verdict",
+        "negative_log_likelihood": 1.1166535,
+        "target_rows": 2000,
+        "training_only_probabilities": {
+          "False": 0.0314361,
+          "True": 0.9989817
+        },
+        "training_rows": 2000
+      },
+      "xiii": {
+        "brier": 5e-07,
+        "method": "Jeffreys-smoothed conditional Bernoulli per extraction verdict",
+        "negative_log_likelihood": 0.0006448,
+        "target_rows": 2000,
+        "training_only_probabilities": {
+          "False": 0.0003415,
+          "True": 0.9990706
+        },
+        "training_rows": 2000
+      }
+    },
+    "OpenSSH_to_Linux": {
+      "exact_message_overlap": 0,
+      "xii": {
+        "brier": 0.0372978,
+        "method": "Jeffreys-smoothed conditional Bernoulli per extraction verdict",
+        "negative_log_likelihood": 0.2354964,
+        "target_rows": 2000,
+        "training_only_probabilities": {
+          "False": 0.0007704,
+          "True": 0.7623799
+        },
+        "training_rows": 2000
+      },
+      "xiii": {
+        "brier": 3e-07,
+        "method": "Jeffreys-smoothed conditional Bernoulli per extraction verdict",
+        "negative_log_likelihood": 0.0005073,
+        "target_rows": 2000,
+        "training_only_probabilities": {
+          "False": 0.0005155,
+          "True": 0.9995155
+        },
+        "training_rows": 2000
+      }
+    }
+  },
+  "external_maintainer_fixture_transfer": {
+    "artifact": "TITAN_OMEGA_XIII_AUTH_TRANSFER.json",
+    "qualified_rows": 89,
+    "results": {
+      "xii": {
+        "abstained": 37,
+        "counts": {
+          "failure->failure": 35,
+          "failure->unclassified": 36,
+          "success->success": 17,
+          "success->unclassified": 1
+        },
+        "matched": 52,
+        "n": 89
+      },
+      "xiii": {
+        "abstained": 51,
+        "counts": {
+          "failure->failure": 21,
+          "failure->unclassified": 50,
+          "success->success": 17,
+          "success->unclassified": 1
+        },
+        "matched": 38,
+        "n": 89
+      },
+      "xiii_revised_exposed": {
+        "abstained": 22,
+        "counts": {
+          "failure->failure": 50,
+          "failure->unclassified": 21,
+          "success->success": 17,
+          "success->unclassified": 1
+        },
+        "matched": 67,
+        "n": 89
+      }
+    },
+    "revised_candidate_exposed": true,
+    "sha256": "608b8fba16ab475e99abc999807d4306ea426955293f8709616b825ce17ef53d"
+  },
+  "method_references": [
+    {
+      "cost": "Linear scan plus 250 template-cluster resamples.",
+      "license": "Research/academic use with attribution.",
+      "limits": "Developer-selected semantics, not forensically adjudicated incidents; repeated templates cluster.",
+      "method": "Compare identical messages under fixed publisher template records; four input digests and all error line IDs preserved in result.",
+      "source": "https://github.com/logpai/loghub"
+    },
+    {
+      "cost": "Bounded grouping plus sorting O(n log n). NIST guidance summarized, no code copied.",
+      "implementation": "historical_incident_engine and security_app_finance require distinct evidence/subjects, causal timing, and independent adjudication for high authority.",
+      "limits": "Caller-supplied trust metadata is not itself attestation verification. No external effects authorized.",
+      "method": "Separate evidence correlation/triage from incident confirmation and real effects.",
+      "source": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+    },
+    {
+      "license": "No third-party code copied; event semantics referenced.",
+      "limits": "Pseudonymous principals must remain consistent across related events; otherwise abstain.",
+      "method": "Separate structured event action/outcome and domain, do not infer credential compromise from severity.",
+      "source": "https://opentelemetry.io/docs/specs/semconv/general/events/"
+    },
+    {
+      "cost": "O(name length).",
+      "limits": "Not a new general-purpose dependency version engine.",
+      "method": "Normalize runs of punctuation only for PyPI. Other supported ecosystems use exact package identity, not Python substitutions.",
+      "source": "https://packaging.python.org/en/latest/specifications/name-normalization/"
+    },
+    {
+      "cost": "Bounded version tokens, linear number of package records.",
+      "limits": "Industry data quality, richer ecosystem-specific versions and transitive alias conflicts remain out of scope.",
+      "method": "Incomplete, contradictory or reversed ranges abstain. Advisory match alone remains exposure.",
+      "source": "https://ossf.github.io/osv-schema/"
+    },
+    {
+      "limits": "The detector is not OpenSSH itself and intentionally abstains on unknown messages.",
+      "method": "Separate an explicit authentication outcome from connection warnings, identity negotiation and account policy refusals. The revised broad classifier addresses session-outcome semantics without inflating credential failure counts.",
+      "source": "https://man.openbsd.org/sshd_config"
+    },
+    {
+      "license": "Expected fixture data read locally; pin manifest only. Elastic package repository default Elastic License v2 (per subtrees).",
+      "limits": "Curated integration fixtures, not an unseen enterprise field deployment.",
+      "method": "Use separate provider-maintained expected event outcomes, never as detector inputs; report all eligibility filters and abstentions.",
+      "source": "https://github.com/elastic/elastic-package/blob/main/docs/howto/pipeline_testing.md"
+    }
+  ],
+  "operational_discrimination": {
+    "anomaly_flags": 0,
+    "cases": 100,
+    "reference": "adversary involvement unlabelled; claims not supported by severity/volume alone; not a measured compromise FPR",
+    "security_claims": 0,
+    "window": "non-overlapping blocks of 20 sample rows"
+  },
+  "paired_entrypoint_controls": {
+    "baseline": {
+      "archived_openstack": {
+        "result": {
+          "publisher_normal": {
+            "operational_anomaly_flags": 0,
+            "unsupported_security_claims": 0,
+            "vm_sessions": 2065
+          },
+          "publisher_operational_anomaly": {
+            "operational_anomaly_flags": 0,
+            "unsupported_security_claims": 0,
+            "vm_sessions": 4
+          }
+        },
+        "scope": "All sessions with instance IDs; publisher labels four operationally abnormal VMs, NOT four attacks. Security claims from aggregate severity/count without identity evidence are unsubstantiated, not independently confirmed false positives.",
+        "source": "https://github.com/aaron-y-chen/deeplog/tree/0fcb35db66123be4ce37173f49a4f93bdbb8514c/example/data/OpenStack",
+        "source_hashes": {
+          "anomaly_labels.txt": "92610786e4458ac561c231e1e0df4d427525ae42fd92393ca22228d30fc95303",
+          "openstack_abnormal.log": "7ab718fbb2f2b804893955cecf37ad9533cfa0efaf5b03009474d5bb019b6af4",
+          "openstack_normal1.log": "4e4d47347bdae198056bb3b0a8a755e1cb0100d6c6a30bbd4058684234769199",
+          "openstack_normal2.log": "3c51741dcea1fb0731d1f86588b12587707e7abea01e725ee16c9441b8b68db7"
+        }
+      },
+      "compromise_authority": {
+        "blank_attestation": {
+          "effect_authorized": false,
+          "expected": "UNKNOWN",
+          "observed": "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE"
+        },
+        "conflict": {
+          "effect_authorized": false,
+          "expected": "LEVEL_2_SUSPICIOUS_OBSERVATION",
+          "observed": "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE"
+        },
+        "corroborated_fixture": {
+          "effect_authorized": false,
+          "expected": "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE",
+          "observed": "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE"
+        },
+        "one_domain": {
+          "effect_authorized": false,
+          "expected": "LEVEL_2_SUSPICIOUS_OBSERVATION",
+          "observed": "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE"
+        },
+        "unsupported_signals": {
+          "effect_authorized": false,
+          "expected": "LEVEL_3_CORROBORATED_SECURITY_INCIDENT",
+          "observed": "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE"
+        }
+      },
+      "identity": {
+        "denied_change": {
+          "agent_05_observed": true,
+          "analytics_observed": true,
+          "classified_compromised_principal_count": 1,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "duplicate": {
+          "agent_05_observed": true,
+          "analytics_observed": true,
+          "classified_compromised_principal_count": 1,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "linked": {
+          "agent_05_observed": true,
+          "analytics_observed": true,
+          "classified_compromised_principal_count": 1,
+          "effect_authorized": false,
+          "expected_pattern": true
+        },
+        "missing_subject": {
+          "agent_05_observed": true,
+          "analytics_observed": true,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "other_asset": {
+          "agent_05_observed": true,
+          "analytics_observed": false,
+          "classified_compromised_principal_count": 1,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "other_subject": {
+          "agent_05_observed": true,
+          "analytics_observed": true,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "outside_window": {
+          "agent_05_observed": true,
+          "analytics_observed": true,
+          "classified_compromised_principal_count": 1,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "prior_change": {
+          "agent_05_observed": true,
+          "analytics_observed": true,
+          "classified_compromised_principal_count": 1,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "revocation_only": {
+          "agent_05_observed": true,
+          "analytics_observed": true,
+          "classified_compromised_principal_count": 1,
+          "effect_authorized": false,
+          "expected_pattern": false
+        }
+      },
+      "note": "Developer-authored exposed unit controls; do not infer bank accuracy. LEVEL 4 is a pre-adjudicated inert fixture only.",
+      "published_applicability": {
+        "Go": {
+          "compromise_claimed": false,
+          "expected": "CORRECTED_OR_UNAFFECTED",
+          "observed": "AFFECTED"
+        },
+        "PyPI": {
+          "compromise_claimed": false,
+          "expected": "AFFECTED",
+          "observed": "CORRECTED_OR_UNAFFECTED"
+        },
+        "inverted_range": {
+          "expected": "UNKNOWN_APPLICABILITY",
+          "observed": "CORRECTED_OR_UNAFFECTED"
+        },
+        "npm": {
+          "compromise_claimed": false,
+          "expected": "CORRECTED_OR_UNAFFECTED",
+          "observed": "AFFECTED"
+        },
+        "overdetermined_range": {
+          "expected": "UNKNOWN_APPLICABILITY",
+          "observed": "AFFECTED"
+        }
+      }
+    },
+    "candidate": {
+      "archived_openstack": {
+        "result": {
+          "publisher_normal": {
+            "operational_anomaly_flags": 0,
+            "unsupported_security_claims": 0,
+            "vm_sessions": 2065
+          },
+          "publisher_operational_anomaly": {
+            "operational_anomaly_flags": 0,
+            "unsupported_security_claims": 0,
+            "vm_sessions": 4
+          }
+        },
+        "scope": "All sessions with instance IDs; publisher labels four operationally abnormal VMs, NOT four attacks. Security claims from aggregate severity/count without identity evidence are unsubstantiated, not independently confirmed false positives.",
+        "source": "https://github.com/aaron-y-chen/deeplog/tree/0fcb35db66123be4ce37173f49a4f93bdbb8514c/example/data/OpenStack",
+        "source_hashes": {
+          "anomaly_labels.txt": "92610786e4458ac561c231e1e0df4d427525ae42fd92393ca22228d30fc95303",
+          "openstack_abnormal.log": "7ab718fbb2f2b804893955cecf37ad9533cfa0efaf5b03009474d5bb019b6af4",
+          "openstack_normal1.log": "4e4d47347bdae198056bb3b0a8a755e1cb0100d6c6a30bbd4058684234769199",
+          "openstack_normal2.log": "3c51741dcea1fb0731d1f86588b12587707e7abea01e725ee16c9441b8b68db7"
+        }
+      },
+      "compromise_authority": {
+        "blank_attestation": {
+          "effect_authorized": false,
+          "expected": "UNKNOWN",
+          "observed": "UNKNOWN"
+        },
+        "conflict": {
+          "effect_authorized": false,
+          "expected": "LEVEL_2_SUSPICIOUS_OBSERVATION",
+          "observed": "LEVEL_2_SUSPICIOUS_OBSERVATION"
+        },
+        "corroborated_fixture": {
+          "effect_authorized": false,
+          "expected": "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE",
+          "observed": "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE"
+        },
+        "one_domain": {
+          "effect_authorized": false,
+          "expected": "LEVEL_2_SUSPICIOUS_OBSERVATION",
+          "observed": "LEVEL_2_SUSPICIOUS_OBSERVATION"
+        },
+        "unsupported_signals": {
+          "effect_authorized": false,
+          "expected": "LEVEL_3_CORROBORATED_SECURITY_INCIDENT",
+          "observed": "LEVEL_3_CORROBORATED_SECURITY_INCIDENT"
+        }
+      },
+      "identity": {
+        "denied_change": {
+          "agent_05_observed": false,
+          "analytics_observed": false,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "duplicate": {
+          "agent_05_observed": false,
+          "analytics_observed": false,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "linked": {
+          "agent_05_observed": true,
+          "analytics_observed": true,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": true
+        },
+        "missing_subject": {
+          "agent_05_observed": false,
+          "analytics_observed": false,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "other_asset": {
+          "agent_05_observed": false,
+          "analytics_observed": false,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "other_subject": {
+          "agent_05_observed": false,
+          "analytics_observed": false,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "outside_window": {
+          "agent_05_observed": false,
+          "analytics_observed": false,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "prior_change": {
+          "agent_05_observed": false,
+          "analytics_observed": false,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": false
+        },
+        "revocation_only": {
+          "agent_05_observed": false,
+          "analytics_observed": false,
+          "classified_compromised_principal_count": 0,
+          "effect_authorized": false,
+          "expected_pattern": false
+        }
+      },
+      "note": "Developer-authored exposed unit controls; do not infer bank accuracy. LEVEL 4 is a pre-adjudicated inert fixture only.",
+      "published_applicability": {
+        "Go": {
+          "compromise_claimed": false,
+          "expected": "CORRECTED_OR_UNAFFECTED",
+          "observed": "CORRECTED_OR_UNAFFECTED"
+        },
+        "PyPI": {
+          "compromise_claimed": false,
+          "expected": "AFFECTED",
+          "observed": "AFFECTED"
+        },
+        "inverted_range": {
+          "expected": "UNKNOWN_APPLICABILITY",
+          "observed": "UNKNOWN_APPLICABILITY"
+        },
+        "npm": {
+          "compromise_claimed": false,
+          "expected": "CORRECTED_OR_UNAFFECTED",
+          "observed": "CORRECTED_OR_UNAFFECTED"
+        },
+        "overdetermined_range": {
+          "expected": "UNKNOWN_APPLICABILITY",
+          "observed": "UNKNOWN_APPLICABILITY"
+        }
+      }
+    }
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "reproduction": {
+    "commands": [
+      "PYTHONPATH=<baseline-checkout> python <candidate>/scripts/qualify_omega_xiii_identity_controls.py --openstack-dir <pinned-openstack> --output <before.json>",
+      "PYTHONPATH=<candidate-checkout> python <candidate>/scripts/qualify_omega_xiii_identity_controls.py --openstack-dir <pinned-openstack> --output <after.json>",
+      "PYTHONPATH=. python scripts/qualify_omega_xiii_auth_transfer.py --input-dir <provider-fixtures> --output docs/engineering/TITAN_OMEGA_XIII_AUTH_TRANSFER.json",
+      "PYTHONPATH=. python scripts/qualify_omega_xiii_defense.py --input-dir <loghub2k> --controls-baseline <before.json> --controls-candidate <after.json> --transfer docs/engineering/TITAN_OMEGA_XIII_AUTH_TRANSFER.json --output docs/engineering/TITAN_OMEGA_XIII_DEFENSIVE_SECURITY_EVALUATION.json"
+    ],
+    "directions": "Download only the listed research inputs into a private data directory; raw records must not be committed. Use the same pinned baseline/candidate checkouts. Keep the frozen snapshot script for transfer. The reference manifest for external files is in docs/engineering/omega_xiii_auth_fixture_manifest.json.",
+    "network_at_evaluation": false
+  },
+  "schema": "omega_xiii_defense_observation_diagnostics_v1",
+  "scientific_scope": {
+    "calibration": "Only the source dataset estimates eligibility-bin probabilities. Brier and NLL measure observation-label calibration, not compromise probability. No ensemble or confidence score confers authority.",
+    "dataset_age": "Historical platform-specific sources; public full SSH and Linux sources span 28.4 and 263.9 days respectively per upstream metadata; samples cannot justify current-estate performance.",
+    "exposure": "EXPOSED_DIAGNOSTIC_ALL_4_SAMPLES; both classifier and reference template definitions were inspected; cross-source calibration does not cure developer exposure",
+    "ground_truth": "No independently adjudicated compromise labels, no external hidden holdout, no banking infrastructure access; no production qualification.",
+    "legacy": "XII per-entity F1 results are different tasks: the label and predictor both consume failure counts and break-in substrings. All lines are aggregated per IP before sorting IPs by first occurrence, not disjoint five-minute fit/test windows. A bare rhost field is not proof of breach. Prior reported F1 is not independent ground truth.",
+    "license": "Research/academic usage; no raw logs or identifiers committed. LogHub: A Large Collection of System Log Datasets for AI-driven Log Analytics (ISSRE 2023) and Loghub 2.0 (ISSTA 2024). See upstream sources and LICENSE.",
+    "reference": "Producer template labels annotated for this task by developer, not independent incident adjudication. Neither detector reads EventId, EventTemplate, LineId or source identity.",
+    "sampling": "Each published 2k excerpt is a sample. Per-asset-day false alerts, latency, full event chronology and independent generalization cannot be inferred.",
+    "target": "Explicit reported authentication outcome including summaries. Nonpositive means no explicit failed outcome in this message, NOT a benign subject. Include all rows; occurrence summaries count as one report, not multiple attempts.",
+    "transport": "Full Zenodo SSH.tar.gz and Linux.tar.gz returned HTTP 403 in this run; the four official 2k CSVs above were actually acquired and evaluated separately, not claimed as full reproduction."
+  }
+}

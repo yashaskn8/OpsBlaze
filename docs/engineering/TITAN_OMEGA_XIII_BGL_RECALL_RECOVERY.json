@@ -1,0 +1,105 @@
+{
+  "dataset_source": "https://github.com/logpai/loghub/blob/dd61d0952749ee7963bde24220d1be5ede023033/BGL/BGL_2k.log_structured.csv",
+  "source_sha256": "3fe74103c0b02a28514534e2a47257a3f770135ca61afd425bbd3b9d6a31fe26",
+  "population": "EXPOSED alternative: LogHub 2k sampled lines in nonempty 5-minute windows, not continuous logs or the 1790 original frozen windows",
+  "frozen_source_sha_expected": "cf071aa69b6afd2ca01274a8014029d413ce8da6e0b9d42227d5cee5b63e9329",
+  "frozen_status": "No frozen file or reproducible construction in supplied Git checkout; official full archive download returned HTTP 403. Cannot claim the original 20 FN improved.",
+  "groups": [
+    {
+      "n": 415,
+      "first_bucket": 3726128,
+      "last_bucket": 3740561,
+      "id_sha256": "5ac24fc7325c4a390723112c4a8f909a3b3d7eb79a01d0dafec054a14ba8407d"
+    },
+    {
+      "n": 166,
+      "first_bucket": 3740562,
+      "last_bucket": 3759868,
+      "id_sha256": "931cf4caf35bb1c1834cc179dd0abae7e769375e5cf66a4ceeb22547958115b7"
+    },
+    {
+      "n": 250,
+      "first_bucket": 3760092,
+      "last_bucket": 3787670,
+      "id_sha256": "31995a161eda476da1b86178d2c97dd252f98c8d42a1446e1f09d363386407d8"
+    }
+  ],
+  "incumbent": {
+    "model": "regularized_logistic_tfidf",
+    "score": {
+      "n": 250,
+      "positives": 23,
+      "negatives": 227,
+      "tp": 20,
+      "fp": 6,
+      "tn": 221,
+      "fn": 3,
+      "precision": 0.7692,
+      "recall": 0.8696,
+      "f1": 0.8163,
+      "fpr": 0.0264,
+      "pr_auc": 0.793
+    }
+  },
+  "candidate": {
+    "model": "development-line char n-gram logistic + max line pooling",
+    "validation_threshold": 0.4851572981039252,
+    "validation": {
+      "tp": 6,
+      "fp": 0,
+      "tn": 151,
+      "fn": 9,
+      "p": 1.0,
+      "r": 0.4,
+      "f1": 0.5714285714285714,
+      "fpr": 0.0
+    },
+    "evaluation": {
+      "tp": 17,
+      "fp": 0,
+      "tn": 227,
+      "fn": 6,
+      "p": 1.0,
+      "r": 0.7391304347826086,
+      "f1": 0.85,
+      "fpr": 0.0
+    }
+  },
+  "additional_supervision": "Candidate uses development line annotations rather than only window labels; no test labels used for model fitting or thresholding.",
+  "failures": [
+    {
+      "case_id": "3768432",
+      "outcome": "FN",
+      "score": 0.070796
+    },
+    {
+      "case_id": "3771665",
+      "outcome": "FN",
+      "score": 0.070796
+    },
+    {
+      "case_id": "3773704",
+      "outcome": "FN",
+      "score": 0.070796
+    },
+    {
+      "case_id": "3775252",
+      "outcome": "FN",
+      "score": 0.230103
+    },
+    {
+      "case_id": "3779089",
+      "outcome": "FN",
+      "score": 0.230103
+    },
+    {
+      "case_id": "3781191",
+      "outcome": "FN",
+      "score": 0.425885
+    }
+  ],
+  "original_research_targets_satisfied": "UNMEASURED on exact frozen cases",
+  "unseen_generalization_measured": false,
+  "promotion_eligible": false,
+  "command": "python scripts/run_omega_xiii_bgl.py <BGL_2k.log_structured.csv> --out <report>"
+}

@@ -1,0 +1,112 @@
+{
+  "source": "https://github.com/aaron-y-chen/deeplog/tree/0fcb35db66123be4ce37173f49a4f93bdbb8514c/example/data/OpenStack",
+  "hashes": {
+    "openstack_normal2.log": "3c51741dcea1fb0731d1f86588b12587707e7abea01e725ee16c9441b8b68db7",
+    "openstack_normal1.log": "4e4d47347bdae198056bb3b0a8a755e1cb0100d6c6a30bbd4058684234769199",
+    "openstack_abnormal.log": "7ab718fbb2f2b804893955cecf37ad9533cfa0efaf5b03009474d5bb019b6af4",
+    "anomaly_labels.txt": "92610786e4458ac561c231e1e0df4d427525ae42fd92393ca22228d30fc95303"
+  },
+  "training": "First 50% of XII normal VM IDs only; label-independent event-time/transition fit.",
+  "evaluation": "Same file-derived XII population order, not claimed globally chronological; VM-level annotations only.",
+  "temporal_audit": {
+    "validation_starts_before_latest_training_completion": 2,
+    "evaluation_starts_before_latest_validation_completion": 198,
+    "interpretation": "Not chronological qualification; historical file order retained solely to pair the original 623 cases."
+  },
+  "validation": {
+    "transition_tail": {
+      "th": 5.460668646839294,
+      "validation_f1": 1.0,
+      "validation": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 413,
+        "fn": 0,
+        "p": 1.0,
+        "r": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0
+      }
+    },
+    "total_span": {
+      "th": 3.9582509463394278,
+      "validation_f1": 1.0,
+      "validation": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 413,
+        "fn": 0,
+        "p": 1.0,
+        "r": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0
+      }
+    },
+    "combined": {
+      "th": 9.880458054717183,
+      "validation_f1": 1.0,
+      "validation": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 413,
+        "fn": 0,
+        "p": 1.0,
+        "r": 1.0,
+        "f1": 1.0,
+        "fpr": 0.0
+      }
+    }
+  },
+  "winner": "transition_tail",
+  "split_n": [
+    1032,
+    414,
+    623
+  ],
+  "test_id_sha256": "c14f65aed5c69ea331c7808db799526615cc4495ea3322e97e46fb288d701141",
+  "incumbent": {
+    "n": 623,
+    "positives": 3,
+    "negatives": 620,
+    "tp": 1,
+    "fp": 2,
+    "tn": 618,
+    "fn": 2,
+    "precision": 0.3333,
+    "recall": 0.3333,
+    "f1": 0.3333,
+    "fpr": 0.0032,
+    "pr_auc": 0.3869
+  },
+  "candidate": {
+    "tp": 1,
+    "fp": 0,
+    "tn": 620,
+    "fn": 2,
+    "p": 1.0,
+    "r": 0.3333333333333333,
+    "f1": 0.5,
+    "fpr": 0.0
+  },
+  "candidate_ap": 0.7,
+  "error_or_positive": [
+    {
+      "case_id_sha256": "87beaf793551ae3e71e2f13a1c2ca659ea2910bc392d17ac8b85842239a2c8ef",
+      "actual": 1,
+      "predicted": 0
+    },
+    {
+      "case_id_sha256": "944319ca024996b084e27ef26c1b62d11a2f13603db697253edc7b7b628a3778",
+      "actual": 1,
+      "predicted": 1
+    },
+    {
+      "case_id_sha256": "986a159f6baba177ca56fd2c6ba0bde8690075acfba5bed712f6b55522e6884f",
+      "actual": 1,
+      "predicted": 0
+    }
+  ],
+  "upper_generalization_limit": "Only four true annotated positive VM instances in full corpus, one validation and three exposed evaluation positives. No evidence of adequate unseen positive population.",
+  "external_qualification": false,
+  "promotion_eligible": false
+}

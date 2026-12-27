@@ -47,6 +47,7 @@ from backend.controlled_response import (
     sign_response_authorization,
     verify_recovery_and_outcomes,
 )
+from backend.evaluation.metric_contract import binary_vectors
 from backend.security_ingest import SecurityEventV2
 from backend.telemetry_intelligence import binary_confusion_metrics
 
@@ -57,9 +58,12 @@ from backend.telemetry_intelligence import binary_confusion_metrics
 
 def clopper_pearson_zero_fp_upper_bound(n_negatives: int, *, alpha: float = 0.05) -> float:
     """Exact one-sided (1-alpha) Clopper-Pearson upper bound when 0 false positives occur in N trials: 1 - alpha^(1/N)."""
-    if n_negatives <= 0:
-        return 1.0
-    return round(1.0 - (alpha ** (1.0 / n_negatives)), 6)
+    if type(n_negatives) is not int or not 1 <= n_negatives <= 2**63 - 1:
+        raise ValueError("positive signed 64-bit trial count required")
+    if type(alpha) not in (int, float) or not 0 < alpha < 1:
+        raise ValueError("alpha must be strictly between zero and one")
+    # Never round before comparing a confidence bound to a release criterion.
+    return -math.expm1(math.log(alpha) / n_negatives)
 
 
 def block_bootstrap_ci(
@@ -71,45 +75,46 @@ def block_bootstrap_ci(
     n_resamples: int = 300,
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Stationary moving-block bootstrap CI for temporally dependent observations."""
-    n = len(y_true)
-    if n < 4:
-        return {"metric": metric, "ci_low": 0.0, "ci_high": 0.0, "block_size": block_size, "resamples": 0}
+    """Moving-block percentile interval for an already time-ordered single series."""
+    yt, yp = binary_vectors(y_true, y_pred)
+    n = len(yt)
+    if (metric not in {"f1", "fpr", "precision", "recall"}
+            or type(block_size) is not int or block_size < 1
+            or type(n_resamples) is not int or not 1 <= n_resamples <= 10000
+            or n * n_resamples > 100_000_000
+            or type(seed) is not int or seed < 0):
+        raise ValueError("unsupported metric or invalid/budget-exceeding resampling configuration")
     rng = np.random.default_rng(seed)
-    yt = np.asarray(y_true, dtype=int)
-    yp = np.asarray(y_pred, dtype=int)
     eff_block = max(1, min(block_size, n // 3))
     n_blocks = int(math.ceil(n / eff_block))
     max_start = max(1, n - eff_block + 1)
 
-    vals: list[float] = []
-    for _ in range(n_resamples):
-        starts = rng.integers(0, max_start, size=n_blocks)
-        idx = np.concatenate([np.arange(s, s + eff_block) for s in starts])[:n]
-        y_b = yt[idx]
-        p_b = yp[idx]
-        tp = int(np.sum((y_b == 1) & (p_b == 1)))
-        fp = int(np.sum((y_b == 0) & (p_b == 1)))
-        fn = int(np.sum((y_b == 1) & (p_b == 0)))
-        tn = int(np.sum((y_b == 0) & (p_b == 0)))
-        if metric == "precision":
-            v = tp / max(1, tp + fp)
-        elif metric == "recall":
-            v = tp / max(1, tp + fn)
-        elif metric == "fpr":
-            v = fp / max(1, fp + tn)
-        else:
-            pr = tp / max(1, tp + fp)
-            rc = tp / max(1, tp + fn)
-            v = 2 * pr * rc / max(1e-9, pr + rc)
-        vals.append(float(v))
+    def rate(actual: np.ndarray, predicted: np.ndarray) -> float | None:
+        tp = int(np.sum((actual == 1) & (predicted == 1)))
+        fp = int(np.sum((actual == 0) & (predicted == 1)))
+        fn = int(np.sum((actual == 1) & (predicted == 0)))
+        tn = len(actual) - tp - fp - fn
+        num, den = {"precision": (tp, tp + fp), "recall": (tp, tp + fn),
+                    "fpr": (fp, fp + tn), "f1": (2 * tp, 2 * tp + fp + fn)}[metric]
+        return num / den if den else None
+
+    point = rate(yt, yp)
+    vals = []
+    if n >= 4 and point is not None:
+        for _ in range(n_resamples):
+            starts = rng.integers(0, max_start, size=n_blocks)
+            idx = (starts[:, None] + np.arange(eff_block)).reshape(-1)[:n]
+            value = rate(yt[idx], yp[idx])
+            if value is not None:
+                vals.append(value)
     return {
         "metric": metric,
-        "point_estimate": round(float(np.mean(vals)), 4),
-        "ci_95_low": round(float(np.percentile(vals, 2.5)), 4),
-        "ci_95_high": round(float(np.percentile(vals, 97.5)), 4),
+        "point_estimate": None if point is None else round(point, 4),
+        "ci_95_low": round(float(np.percentile(vals, 2.5)), 4) if vals else None,
+        "ci_95_high": round(float(np.percentile(vals, 97.5)), 4) if vals else None,
         "block_size": eff_block,
-        "resamples": n_resamples,
+        "resamples": len(vals),
+        "requested_resamples": n_resamples,
     }
 
 
@@ -125,8 +130,8 @@ _SSH_ACCEPT_RE = re.compile(r"Accepted (?:password|publickey)", re.IGNORECASE)
 def evaluate_historical_ssh_and_linux_security(omega_xii_dataset_dir: Path) -> dict[str, Any]:
     """Offline evaluation of archived Zenodo LogHub OpenSSH & Linux security authentication logs.
 
-    Groups events chronologically by (source_ip, 5-minute window) using strictly observable
-    authentication telemetry. Clearly documents that LogHub SSH/Linux logs do not ship with
+    Legacy reproduction: aggregate all sampled lines per IP, order groups by first seen,
+    then split groups. These are NOT time-disjoint five-minute windows. Clearly documents that LogHub SSH/Linux logs do not ship with
     external forensic compromise ground truth (labels reflect observable brute-force/break-in
     protocol indicators vs clean auth sessions, NEVER promoted to LEVEL 4 confirmed compromise!).
     """
@@ -151,7 +156,7 @@ def evaluate_historical_ssh_and_linux_security(omega_xii_dataset_dir: Path) -> d
         raw_lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()[:max_lines]
         sha = hashlib.sha256(path.read_bytes()).hexdigest()
 
-        # Group chronologically into bounded per-source-IP session chunks (50 lines per chunk or per IP)
+        # Reproduce the historical full-prefix, per-IP aggregation without relabeling it as streaming.
         ip_stats: dict[str, dict[str, Any]] = defaultdict(lambda: {"lines": 0, "fail": 0, "invalid_user": 0, "breakin": 0, "accept": 0, "first_idx": 10**9})
         for idx, ln in enumerate(raw_lines):
             m_ip = _SSH_IP_RE.search(ln)
@@ -175,8 +180,7 @@ def evaluate_historical_ssh_and_linux_security(omega_xii_dataset_dir: Path) -> d
         test_ips = ordered[split:]
 
         # Observable protocol-attack reference indicator (sustained brute-force >=10 failures OR break-in indicator + >=5 failures)
-        # Detector runs strictly on independent rate/entropy features (failure_ratio, invalid_user_count, burst_size)
-        # fitted via threshold from dev_ips!
+        # Labels and features share failure counts: this measures exposed proxy agreement, not independent attacks.
         def _ref_label(st: dict[str, Any]) -> int:
             return 1 if (st["fail"] >= 10 or (st["breakin"] >= 1 and st["fail"] >= 5)) else 0
 
@@ -203,6 +207,8 @@ def evaluate_historical_ssh_and_linux_security(omega_xii_dataset_dir: Path) -> d
         boot = block_bootstrap_ci(test_y, test_p, metric="f1", block_size=5, n_resamples=200)
 
         out["datasets"][label] = {
+            "reference_quality": "derived_proxy_shares_features_no_independent_compromise_labels",
+            "split_semantics": "disjoint_IP_entities_ordered_by_first_occurrence_not_time_disjoint",
             "source_file": path.name,
             "file_sha256": sha,
             "lines_analyzed": len(raw_lines),

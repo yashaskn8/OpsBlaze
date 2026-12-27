@@ -1,0 +1,149 @@
+{
+  "base": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
+  "changes": [
+    {
+      "after_bounded_sites": 22,
+      "before_sites": 22,
+      "evidence": {
+        "\"\"1\"\"": {
+          "expected": null,
+          "observed": null
+        },
+        "\"1\"": {
+          "expected": 1,
+          "observed": 1
+        },
+        "0": {
+          "expected": 0,
+          "observed": 0
+        },
+        "1": {
+          "expected": 1,
+          "observed": 1
+        },
+        "1\"": {
+          "expected": null,
+          "observed": null
+        },
+        "2147483647": {
+          "expected": 2147483647,
+          "observed": 2147483647
+        },
+        "2147483648": {
+          "expected": null,
+          "observed": null
+        },
+        "\uff11": {
+          "expected": null,
+          "observed": null
+        }
+      },
+      "files": [
+        "backend/api.py",
+        "backend/routers/operations.py",
+        "backend/preconditions.py"
+      ],
+      "id": "API-CAS",
+      "implementation": "Single bounded revision and lifecycle-state precondition parser. Permit bare compatibility token or exactly one balanced strong entity tag. Numeric grammar is ASCII decimal only, at most ten digits, PostgreSQL integer upper bound 2147483647; preserve established status semantics and tighter coordination field bound.",
+      "root_cause": "22 routes separately stripped unbalanced quotes and normalized numeric preconditions inconsistently, with no consistently enforced integer range."
+    },
+    {
+      "files": [
+        "frontend/src/auth.ts",
+        "frontend/src/oidcAuthority.ts"
+      ],
+      "id": "FRONTEND-OIDC",
+      "implementation": "Validate absolute HTTPS authority before constructing discovery configuration. Reject credentials, fragment/query, ambiguous separators/dot segments, and overlong/invalid inputs. Preserve legitimate issuer paths. Never relax backend signature/issuer/audience checks.",
+      "root_cause": "OIDC configuration validity was not checked at the discovery boundary; HTTPS prefix alone does not establish a structurally valid issuer."
+    },
+    {
+      "files": [
+        "frontend/src/incidentStream.ts",
+        "frontend/tests/api.test.mjs"
+      ],
+      "id": "FRONTEND-SSE",
+      "implementation": "Decode at most 16 KiB per slice with streaming TextDecoder; retain existing line, event and buffer limits, UTF-8/CRLF semantics and stop handling. Valid batched-event regression exercises client entry point.",
+      "root_cause": "One oversized network chunk could be decoded into unbounded text before frame limits executed, including large batches of individually valid messages."
+    }
+  ],
+  "limitations": [
+    "Not a per-line review or proof of comprehensive security. No real identity provider, PostgreSQL deployment, Temporal cluster, live credentials or effects exercised by this worker. Runtime advisory lookups are point-in-time and omit unknown vulnerabilities and development-only dependency coverage. No active target scanning."
+  ],
+  "other_inspected_boundaries": [
+    "API authenticated request boundaries and optimistic concurrency",
+    "issuer/audience validation; tenant authorization matrix",
+    "database pool, monitoring preflight and observer role checks",
+    "scheduled outbox ownership and transaction boundaries",
+    "workflow retries and observation/simulation boundary",
+    "CI immutable uses, tracked-inventory patterns, migration head, native service configuration",
+    "frontend trust boundary and streamed observability reader"
+  ],
+  "promotion_eligible": false,
+  "qualification": "Manual review found the three issues above. Bandit and Ruff returned no relevant findings before or after; this is not a measured reduction in their findings. First-stage scan commands, versions, diagnostics and coverage limits are in paired reports. Integrated independent QA evaluates the subsequent final code tree.",
+  "real_world_effect_authorized": false,
+  "recorded_utc": "2026-12-27T07:09:35.611604+00:00",
+  "research": [
+    {
+      "application": "Apply explicit validation at input and authentication boundaries.",
+      "url": "https://asvs.owasp.org/"
+    },
+    {
+      "application": "Concrete entity-tag syntax informed API CAS handling; application contract intentionally permits one token, not all HTTP If-Match forms.",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+    },
+    {
+      "application": "Require HTTPS issuer, no query/fragment; application rejects ambiguous forms before discovery.",
+      "url": "https://openid.net/specs/openid-connect-discovery-1_0.html"
+    },
+    {
+      "application": "Review, fix root causes, and retain repeatable independent checks.",
+      "url": "https://pages.nist.gov/nccoe-devsecops/example-implementation-1-2/appendix-c.html"
+    },
+    {
+      "application": "Pinned runtime advisory audit limitations.",
+      "url": "https://github.com/pypa/pip-audit"
+    }
+  ],
+  "resources": {
+    "gpu": "not used",
+    "host_memory_gib_approx": 9.7,
+    "observed_host_cpus": 9,
+    "production_or_effects": "none",
+    "worker_test_cpu_affinity": [
+      5
+    ]
+  },
+  "schema": "opsblaze/defensive-remediation-v1",
+  "started_utc": "2026-12-27T06:47:52Z",
+  "testing": [
+    {
+      "command": "python -m pytest -q tests/test_omega_xiii_preconditions.py tests/test_api_authorization_matrix.py tests/test_openapi_contract.py tests/test_request_body_boundary.py tests/test_oidc_auth.py tests/test_api_and_domain_coverage.py tests/test_branch_closure.py",
+      "elapsed_s": 520.25,
+      "exit": 0,
+      "passed": 118,
+      "suite": "API authorization, OpenAPI, body validation, OIDC, domain, coverage, and new precondition contracts",
+      "warnings": [
+        "FastAPI TestClient/Starlette httpx deprecation"
+      ]
+    },
+    {
+      "command": "node --experimental-strip-types --test --test-concurrency=1 frontend/tests/*.test.mjs",
+      "exit": 0,
+      "passed": 71,
+      "suite": "Frontend full initial after OIDC checks"
+    },
+    {
+      "details": "Safe synthetic local UTF-8 payload containing many valid messages; no external target or service.",
+      "exit": 0,
+      "passed": 18,
+      "suite": "Frontend API, stream and OIDC regression after bounded streaming change"
+    },
+    {
+      "command": "python -m pytest -q tests/test_omega_xiii_exemplar_detector.py",
+      "exit": 0,
+      "passed": 2,
+      "suite": "Supervised-detector API, single-class bounds and selected-model invariance under final annotation permutation"
+    }
+  ],
+  "worker": "5, requested GPT-6.2 Astra ultra"
+}

@@ -22,18 +22,22 @@ export async function consumeIncidentStream(
     while (!signal.aborted) {
       const { done, value } = await reader.read();
       if (done || signal.aborted) return;
-      pending += decoder.decode(value, { stream: true });
-      let boundary = /\r?\n\r?\n/.exec(pending);
-      while (boundary && !signal.aborted) {
-        if (boundary.index > maxFrameLength) throw new Error("invalid event stream");
-        const frame = pending.slice(0, boundary.index);
-        pending = pending.slice(boundary.index + boundary[0].length);
-        await handlers.onFrame(frame.split(/\r?\n/));
-        boundary = /\r?\n\r?\n/.exec(pending);
-      }
-      // Up to three trailing characters may belong to a split CRLF delimiter.
-      if (pending.length > maxFrameLength && pending.replace(/\r?\n\r?$|\r$/u, "").length > maxFrameLength) {
-        throw new Error("invalid event stream");
+      // A single browser chunk may contain many complete events. Bound each
+      // decode before allocating a string, while preserving valid streams of any length.
+      for (let offset = 0; offset < value.byteLength && !signal.aborted; offset += maxFrameLength) {
+        pending += decoder.decode(value.subarray(offset, offset + maxFrameLength), { stream: true });
+        let boundary = /\r?\n\r?\n/.exec(pending);
+        while (boundary && !signal.aborted) {
+          if (boundary.index > maxFrameLength) throw new Error("invalid event stream");
+          const frame = pending.slice(0, boundary.index);
+          pending = pending.slice(boundary.index + boundary[0].length);
+          await handlers.onFrame(frame.split(/\r?\n/));
+          boundary = /\r?\n\r?\n/.exec(pending);
+        }
+        // Up to three trailing characters may belong to a split CRLF delimiter.
+        if (pending.length > maxFrameLength && pending.replace(/\r?\n\r?$|\r$/u, "").length > maxFrameLength) {
+          throw new Error("invalid event stream");
+        }
       }
     }
   } finally {

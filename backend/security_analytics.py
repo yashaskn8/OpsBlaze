@@ -15,6 +15,7 @@ from pathlib import Path
 
 import asyncpg
 
+from backend.identity_evidence import credential_pattern_assets
 from backend.evaluation.security_model import load_release, shadow_score
 from backend.security_correlation import correlate_incidents
 from backend.security_forecasting import forecast_series
@@ -176,15 +177,14 @@ def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current
 
     # 4. Authentication anomalies, privilege changes & credential compromise pattern
     if kind == "identity":
-        has_priv = any(e.action == "privilege" for e in latest)
-        has_revoke = any(e.action == "token_revoke" for e in latest)
+        has_priv = any(e.action == "privilege" and e.outcome == "success" for e in latest)
         if has_priv:
             add("privilege_change")
         auth_failures = sum(e.action in ("login", "mfa_challenge") and e.outcome == "failure" for e in latest)
         if auth_failures >= 5 or (len(latest) >= 4 and auth_failures / len(latest) >= 0.5):
             add("authentication_anomaly")
-            if has_priv or has_revoke:
-                add("credential_compromise_pattern")
+        if credential_pattern_assets(latest):
+            add("credential_compromise_pattern")
 
     # 5. DNS tunneling, NXDOMAIN storm & DNS amplification
     if kind == "dns":

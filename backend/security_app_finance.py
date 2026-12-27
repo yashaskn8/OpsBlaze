@@ -14,15 +14,17 @@ Safety invariants:
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import time
 from collections import defaultdict
 from datetime import datetime
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from backend.agentic_contracts import AgentOutput
+from backend.identity_evidence import credential_pattern_times
 from backend.security_ingest import AnySecurityEvent
 from backend.supply_chain_intel import ServiceAccountRecord
 
@@ -32,7 +34,7 @@ _SAFE_ID = r"^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,127}$"
 class ApplicationApiObservation(BaseModel):
     """Privacy-minimized application & API gateway defensive telemetry record."""
 
-    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True, allow_inf_nan=False)
 
     event_id: str = Field(pattern=_SAFE_ID)
     tenant: str = Field(pattern=_SAFE_ID)
@@ -46,13 +48,13 @@ class ApplicationApiObservation(BaseModel):
     latency_ms: float = Field(ge=0.0, le=3600000.0)
     object_id_hash: str | None = Field(default=None, pattern=_SAFE_ID)
     authz_decision: Literal["allow", "deny", "policy_violation"] = "allow"
-    observed_at: datetime
+    observed_at: AwareDatetime
 
 
 class FinancialTransactionObservation(BaseModel):
     """Anonymized/synthetic financial transaction telemetry record (read-only analysis)."""
 
-    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
+    model_config = ConfigDict(extra="forbid", strict=True, frozen=True, allow_inf_nan=False)
 
     txn_id: str = Field(pattern=_SAFE_ID)
     tenant: str = Field(pattern=_SAFE_ID)
@@ -71,7 +73,7 @@ class FinancialTransactionObservation(BaseModel):
     expected_ledger_delta: float
     observed_ledger_delta: float
     sequence_no: int = Field(ge=1)
-    observed_at: datetime
+    observed_at: AwareDatetime
     integrity_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
@@ -143,7 +145,12 @@ def analyze_identity_domain(
         missing_info.append("identity_provider_events_absent_while_api_active")
         conf_lims.append("no_direct_idp_corroboration")
 
-    compromised_principals: set[str] = set()
+    pattern_times = credential_pattern_times(all_relevant)
+    pattern_assets = {asset for asset, _ in pattern_times}
+    pattern_principals = {principal for _, principal in pattern_times}
+    risk_since: dict[str, datetime] = {}
+    for (_, principal), observed in pattern_times.items():
+        risk_since[principal] = min(observed, risk_since.get(principal, observed))
     revoked_principals: set[str] = set()
 
     # Principal-centric session & multi-IP anomaly analysis
@@ -153,7 +160,7 @@ def analyze_identity_domain(
         auth_fails = [e for e in ordered if e.action in ("login", "mfa_challenge") and e.outcome == "failure"]
         auth_ok = [e for e in ordered if e.action in ("login", "mfa_challenge") and e.outcome == "success"]
         priv_changes = [e for e in ordered if e.action in ("privilege", "iam_change", "rbac_change")]
-        revokes = [e for e in ordered if e.action == "token_revoke"]
+        revokes = [e for e in ordered if e.action == "token_revoke" and e.outcome == "success"]
         if revokes:
             revoked_principals.add(principal)
 
@@ -161,15 +168,20 @@ def analyze_identity_domain(
         p_cites = sorted({f"event:{e.source}:{e.event_id}" for e in ordered})
         if len(auth_fails) >= 5 or (len(auth_fails) + len(auth_ok) >= 4 and len(auth_fails) / (len(auth_fails) + len(auth_ok)) >= 0.5):
             p_signals.append("authentication_anomaly")
-        if priv_changes:
+        if any(e.outcome == "success" for e in priv_changes):
             p_signals.append("privilege_change")
         if len(ips) >= 3:
             p_signals.append("session_anomaly")
-        if revokes and any(e.observed > revokes[0].observed and e.outcome == "success" for e in ordered):
-            p_signals.append("session_reuse_after_revocation")
-        if ("authentication_anomaly" in p_signals and (priv_changes or revokes or "session_anomaly" in p_signals)):
+        if revokes:
+            # A v2 IDP event identifies the principal, not the revoked token or
+            # session. A later login or payment can belong to a new session.
+            counterevidence.append({
+                "subject": principal,
+                "detail": "token_revocation_observed_no_session_reuse_established",
+                "citations": sorted({f"event:{e.source}:{e.event_id}" for e in revokes}),
+            })
+        if principal in pattern_principals:
             p_signals.append("credential_compromise_pattern")
-            compromised_principals.add(principal)
 
         # Cross-correlate with API authorization violations for this principal
         p_api_violations = [
@@ -201,14 +213,13 @@ def analyze_identity_domain(
         signals: list[str] = []
         auth_fails = [e for e in aevs if e.kind == "identity" and e.action in ("login", "mfa_challenge") and e.outcome == "failure"]
         id_only = [e for e in aevs if e.kind == "identity"]
-        has_priv = any(e.action == "privilege" for e in id_only)
-        has_revoke = any(e.action == "token_revoke" for e in id_only)
+        has_priv = any(e.action == "privilege" and e.outcome == "success" for e in id_only)
         if has_priv:
             signals.append("privilege_change")
         if len(auth_fails) >= 5 or (len(id_only) >= 4 and len(auth_fails) / len(id_only) >= 0.5):
             signals.append("authentication_anomaly")
-            if has_priv or has_revoke:
-                signals.append("credential_compromise_pattern")
+        if asset in pattern_assets:
+            signals.append("credential_compromise_pattern")
         if any(e.action in ("iam_change", "rbac_change", "config_change") for e in aevs):
             signals.append("unusual_config_change")
         if any(e.kind in ("cloud", "kubernetes") and (e.action == "policy_violation" or (e.action in ("iam_change", "rbac_change") and e.outcome == "failure")) for e in aevs):
@@ -218,12 +229,15 @@ def analyze_identity_domain(
         for hyp in hypotheses:
             if hyp["subject"] in asset_principals:
                 for sig in hyp["signals"]:
+                    if sig == "credential_compromise_pattern":
+                        # Already attributed to the corroborated asset above.
+                        continue
                     if sig not in signals:
                         signals.append(sig)
         if signals:
             findings.append({
                 "asset": asset,
-                "source": sorted({e.source for e in aevs})[0],
+                "source": min({e.source for e in aevs}),
                 "sources": sorted({e.source for e in aevs}),
                 "category": "suspicious_observation",
                 "signals": signals,
@@ -274,7 +288,10 @@ def analyze_identity_domain(
     payload = {
         "signals": findings,
         "service_account_alerts": sa_alerts,
-        "compromised_principals": sorted(compromised_principals),
+        # An observed pattern is a lead, never a confirmed identity compromise.
+        "compromised_principals": [],
+        "credential_risk_principals": sorted(pattern_principals),
+        "identity_risk_since": {p: t.isoformat() for p, t in sorted(risk_since.items())},
         "revoked_principals": sorted(revoked_principals),
         "identity_telemetry_gaps": missing_info,
         "effect_authorized": False,
@@ -484,6 +501,7 @@ def analyze_financial_transactions(
     transactions: list[FinancialTransactionObservation] | None = None,
     compromised_principals: set[str] | None = None,
     revoked_principals: set[str] | None = None,
+    identity_risk_since: dict[str, str] | None = None,
     audit_id: str = "audit-financial-txn",
 ) -> tuple[dict[str, Any], AgentOutput]:
     """Agent 16: Strictly read-only Financial Transaction Intelligence.
@@ -499,6 +517,15 @@ def analyze_financial_transactions(
 
     comp_principals = compromised_principals or set()
     rev_principals = revoked_principals or set()
+    if identity_risk_since is not None and len(identity_risk_since) > 50000:
+        raise ValueError("too many identity risk indicators")
+    risk_times = {}
+    for principal, text in (identity_risk_since or {}).items():
+        if not isinstance(principal, str) or not 0 < len(principal) <= 128 or not isinstance(text, str) or len(text) > 64:
+            raise ValueError("invalid identity risk indicator")
+        risk_times[principal] = datetime.fromisoformat(text)
+    if any(t.utcoffset() is None for t in risk_times.values()):
+        raise ValueError("identity risk timestamps require a timezone")
     refs = tuple(sorted(f"txn:{t.account_hash}:{t.txn_id}" for t in txns))
 
     findings: list[dict[str, Any]] = []
@@ -558,7 +585,7 @@ def analyze_financial_transactions(
         # 1. Integrity & sequence consistency
         acct_integrity_bad = [t for t in ordered if t.txn_id in integrity_failures or f"duplicate_conflict:{t.txn_id}" in integrity_failures]
         seqs = [t.sequence_no for t in ordered]
-        has_seq_gap = len(seqs) >= 2 and any(b - a > 1 for a, b in zip(seqs, seqs[1:], strict=False))
+        has_seq_gap = len(seqs) >= 2 and any(b - a > 1 for a, b in itertools.pairwise(seqs))
         if acct_integrity_bad or has_seq_gap:
             sigs.append("transaction_integrity_anomaly")
 
@@ -571,6 +598,7 @@ def analyze_financial_transactions(
         bad_session = [
             t for t in ordered
             if t.principal_hash in comp_principals or t.principal_hash in rev_principals
+            or (t.principal_hash in risk_times and t.observed_at >= risk_times[t.principal_hash])
         ]
         if bad_session:
             sigs.append("account_session_inconsistency")

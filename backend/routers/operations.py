@@ -15,6 +15,7 @@ from backend.incident_coordination import (
     CoordinationEdit,
     edit_coordination,
 )
+from backend.preconditions import revision_precondition
 from backend.settings import Settings, get_settings
 
 READINESS_DATABASE_TIMEOUT_SECONDS = 3
@@ -130,12 +131,10 @@ async def acknowledge_experience_dead_letter(
 
     if entry_id < 1 or entry_id > (1 << 63) - 1:
         raise HTTPException(422, "invalid dead-letter identifier")
-    version = if_match.strip('"')
-    if not version.isdecimal() or not 0 < len(version) <= 10:
-        raise HTTPException(400, "If-Match must be the delivery attempt count")
+    version = revision_precondition(if_match, "If-Match must be the delivery attempt count")
     try:
         row = await acknowledge_projection_dead_letter(
-            session, tenant_id, entry_id, int(version), operator_identity,
+            session, tenant_id, entry_id, version, operator_identity,
         )
     except DeadLetterConflict as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -166,12 +165,10 @@ async def redrive_experience_dead_letter(
 
     if not 1 <= entry_id <= (1 << 63) - 1:
         raise HTTPException(422, "invalid dead-letter identifier")
-    version = if_match.strip('"')
-    if not version.isdecimal() or not 0 < len(version) <= 10:
-        raise HTTPException(400, "If-Match must be the delivery attempt count")
+    version = revision_precondition(if_match, "If-Match must be the delivery attempt count")
     try:
         row = await redrive_projection_dead_letter(
-            session, tenant_id, entry_id, int(version),
+            session, tenant_id, entry_id, version,
             security_admin, request.reason,
         )
     except DeadLetterConflict as exc:
@@ -241,12 +238,10 @@ async def update_incident_coordination(
 ) -> dict:
     from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-    version = if_match.strip('"')
-    if not version.isascii() or not version.isdecimal() or len(version) > 4:
-        raise HTTPException(422, "If-Match must be a coordination revision")
+    version = revision_precondition(if_match, "If-Match must be a coordination revision", digits=4, status=422)
     try:
         async with asyncio.timeout(5):
-            result = await edit_coordination(session, tenant_id, incident_id, operator, int(version), request)
+            result = await edit_coordination(session, tenant_id, incident_id, operator, version, request)
     except (CoordinationConflict, IntegrityError) as exc:
         raise HTTPException(409, "coordination conflict; reload before retrying") from exc
     except (SQLAlchemyError, TimeoutError) as exc:

@@ -1,0 +1,98 @@
+{
+  "schema": "opsblaze/bgl-exposed-exemplar-v1",
+  "input_sha256": "3fe74103c0b02a28514534e2a47257a3f770135ca61afd425bbd3b9d6a31fe26",
+  "dataset": "LogHub BGL 2k structured CSV, immutable dd61d0952749ee7963bde24220d1be5ede023033; academic/research license, source data not redistributed",
+  "cohorts": [
+    {
+      "windows": 415,
+      "id_sha256": "5ac24fc7325c4a390723112c4a8f909a3b3d7eb79a01d0dafec054a14ba8407d"
+    },
+    {
+      "windows": 166,
+      "id_sha256": "931cf4caf35bb1c1834cc179dd0abae7e769375e5cf66a4ceeb22547958115b7"
+    },
+    {
+      "windows": 250,
+      "id_sha256": "31995a161eda476da1b86178d2c97dd252f98c8d42a1446e1f09d363386407d8"
+    }
+  ],
+  "features": "Level, Component and sanitized Content only, no identity, timestamp, generated templates or label in scoring",
+  "training_supervision": "line labels on earlier development windows; max line score per nonempty five-minute window",
+  "validation_candidates": [
+    {
+      "analyzer": "word",
+      "threshold": 0.3826628774404526,
+      "metrics": {
+        "tp": 5,
+        "fp": 0,
+        "tn": 151,
+        "fn": 10,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5,
+        "fpr": 0.0
+      },
+      "average_precision": 0.8641604010025064
+    },
+    {
+      "analyzer": "char_wb",
+      "threshold": 0.23306363821029663,
+      "metrics": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 151,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714285714285714,
+        "fpr": 0.0
+      },
+      "average_precision": 0.8285714285714285
+    }
+  ],
+  "selected": {
+    "analyzer": "char_wb",
+    "threshold": 0.23306363821029663,
+    "validation_average_precision": 0.8285714285714285
+  },
+  "evaluation": {
+    "tp": 17,
+    "fp": 0,
+    "tn": 227,
+    "fn": 6,
+    "precision": 1.0,
+    "recall": 0.7391304347826086,
+    "f1": 0.85,
+    "fpr": 0.0
+  },
+  "evaluation_average_precision": 0.9628110473065354,
+  "error_cases": [
+    {
+      "bucket": 3768432,
+      "outcome": "FN"
+    },
+    {
+      "bucket": 3771665,
+      "outcome": "FN"
+    },
+    {
+      "bucket": 3773704,
+      "outcome": "FN"
+    },
+    {
+      "bucket": 3775252,
+      "outcome": "FN"
+    },
+    {
+      "bucket": 3779089,
+      "outcome": "FN"
+    },
+    {
+      "bucket": 3781191,
+      "outcome": "FN"
+    }
+  ],
+  "evaluation_claim": "EXPOSED diagnostic sample, excludes empty windows. No independent or full-corpus qualification.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false
+}

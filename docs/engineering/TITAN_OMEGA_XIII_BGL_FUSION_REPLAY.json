@@ -1,0 +1,220 @@
+{
+  "schema": "opsblaze/bgl-exposed-fusion-v1",
+  "source_sha256": "3fe74103c0b02a28514534e2a47257a3f770135ca61afd425bbd3b9d6a31fe26",
+  "cohorts": [
+    {
+      "windows": 415,
+      "id_sha256": "5ac24fc7325c4a390723112c4a8f909a3b3d7eb79a01d0dafec054a14ba8407d"
+    },
+    {
+      "windows": 166,
+      "id_sha256": "931cf4caf35bb1c1834cc179dd0abae7e769375e5cf66a4ceeb22547958115b7"
+    },
+    {
+      "windows": 250,
+      "id_sha256": "31995a161eda476da1b86178d2c97dd252f98c8d42a1446e1f09d363386407d8"
+    }
+  ],
+  "models": [
+    "development-supervised NB log-ratio n-grams with regularized logistic, strongest line",
+    "whole-window distinct-message TFIDF logistic context",
+    "paired abnormal-minus-normal nearest exemplar"
+  ],
+  "fit_data": "415 earlier windows, development line annotations for two channels, development window annotations for one",
+  "validation": "166 later windows. Frozen 7 nonnegative equal-weight combinations; maximize F1 under FPR <=0.2%, tie-break average precision then simplicity.",
+  "validation_candidates": [
+    {
+      "weights": [
+        1,
+        0,
+        0
+      ],
+      "validation": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 151,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714285714285714,
+        "fpr": 0.0
+      },
+      "threshold": 0.1176340748918474,
+      "validation_ap": 0.6571428571428571
+    },
+    {
+      "weights": [
+        0,
+        1,
+        0
+      ],
+      "validation": {
+        "tp": 5,
+        "fp": 0,
+        "tn": 151,
+        "fn": 10,
+        "precision": 1.0,
+        "recall": 0.3333333333333333,
+        "f1": 0.5,
+        "fpr": 0.0
+      },
+      "threshold": 0.5956312904274214,
+      "validation_ap": 0.9529761904761904
+    },
+    {
+      "weights": [
+        0,
+        0,
+        1
+      ],
+      "validation": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 151,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714285714285714,
+        "fpr": 0.0
+      },
+      "threshold": 0.6165318191051483,
+      "validation_ap": 0.8285714285714285
+    },
+    {
+      "weights": [
+        1,
+        1,
+        0
+      ],
+      "validation": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 151,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714285714285714,
+        "fpr": 0.0
+      },
+      "threshold": 0.32712346533665526,
+      "validation_ap": 0.9624999999999999
+    },
+    {
+      "weights": [
+        1,
+        0,
+        1
+      ],
+      "validation": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 151,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714285714285714,
+        "fpr": 0.0
+      },
+      "threshold": 0.36683874915361503,
+      "validation_ap": 0.8999999999999999
+    },
+    {
+      "weights": [
+        0,
+        1,
+        1
+      ],
+      "validation": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 151,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714285714285714,
+        "fpr": 0.0
+      },
+      "threshold": 0.552020020107104,
+      "validation_ap": 0.9624999999999999
+    },
+    {
+      "weights": [
+        1,
+        1,
+        1
+      ],
+      "validation": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 151,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.4,
+        "f1": 0.5714285714285714,
+        "fpr": 0.0
+      },
+      "threshold": 0.4072247050353518,
+      "validation_ap": 0.9294117647058824
+    }
+  ],
+  "selected": {
+    "weights": [
+      1,
+      1,
+      0
+    ],
+    "validation": {
+      "tp": 6,
+      "fp": 0,
+      "tn": 151,
+      "fn": 9,
+      "precision": 1.0,
+      "recall": 0.4,
+      "f1": 0.5714285714285714,
+      "fpr": 0.0
+    },
+    "threshold": 0.32712346533665526,
+    "validation_ap": 0.9624999999999999
+  },
+  "evaluation": {
+    "tp": 17,
+    "fp": 0,
+    "tn": 227,
+    "fn": 6,
+    "precision": 1.0,
+    "recall": 0.7391304347826086,
+    "f1": 0.85,
+    "fpr": 0.0
+  },
+  "evaluation_ap": 0.9597308488612837,
+  "error_cases": [
+    {
+      "bucket": 3768432,
+      "outcome": "FN"
+    },
+    {
+      "bucket": 3771665,
+      "outcome": "FN"
+    },
+    {
+      "bucket": 3773704,
+      "outcome": "FN"
+    },
+    {
+      "bucket": 3775252,
+      "outcome": "FN"
+    },
+    {
+      "bucket": 3779089,
+      "outcome": "FN"
+    },
+    {
+      "bucket": 3781191,
+      "outcome": "FN"
+    }
+  ],
+  "research": "Wang and Manning (2012) log-count ratios; adapted to historical logs, not an SVM reproduction: https://aclanthology.org/P12-2018/",
+  "limits": "Previously exposed cohort; not an independent validation, 23 positive windows; additional supervised development line annotations. No replacement for the missing frozen XII corpus or unseen environment.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false
+}

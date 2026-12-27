@@ -34,6 +34,7 @@ import tempfile
 import time
 import urllib.request
 from collections import defaultdict, deque
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -121,14 +122,16 @@ def _extract_bank_date_cases(
     date_str: str,
     cases: list[dict[str, Any]],
     date_dir: Path,
+    *,
+    fetch: Callable[[str, Path], str] = _download_file,
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
     file_shas: dict[str, str] = {}
     m_path = date_dir / "metric_container.csv"
     l_path = date_dir / "log_service.csv"
     t_path = date_dir / "trace_span.csv"
-    file_shas["metric_container.csv"] = _download_file(f"{HF_BASE}/Bank/telemetry/{date_str}/metric/metric_container.csv", m_path)
-    file_shas["log_service.csv"] = _download_file(f"{HF_BASE}/Bank/telemetry/{date_str}/log/log_service.csv", l_path)
-    file_shas["trace_span.csv"] = _download_file(f"{HF_BASE}/Bank/telemetry/{date_str}/trace/trace_span.csv", t_path)
+    file_shas["metric_container.csv"] = fetch(f"{HF_BASE}/Bank/telemetry/{date_str}/metric/metric_container.csv", m_path)
+    file_shas["log_service.csv"] = fetch(f"{HF_BASE}/Bank/telemetry/{date_str}/log/log_service.csv", l_path)
+    file_shas["trace_span.csv"] = fetch(f"{HF_BASE}/Bank/telemetry/{date_str}/trace/trace_span.csv", t_path)
 
     windows = [(c["inject_time"] - PRE_S, c["inject_time"], c["inject_time"] + POST_S) for c in cases]
     m_bins: list[dict[str, dict[int, list[float]]]] = [defaultdict(lambda: defaultdict(list)) for _ in cases]
@@ -234,6 +237,8 @@ def _extract_telecom_date_cases(
     date_str: str,
     cases: list[dict[str, Any]],
     date_dir: Path,
+    *,
+    fetch: Callable[[str, Path], str] = _download_file,
 ) -> tuple[list[dict[str, Any]], dict[str, str]]:
     file_shas: dict[str, str] = {}
     metric_files = ("metric_container.csv", "metric_middleware.csv", "metric_node.csv", "metric_service.csv")
@@ -241,14 +246,14 @@ def _extract_telecom_date_cases(
     for mf in metric_files:
         p = date_dir / mf
         try:
-            file_shas[mf] = _download_file(f"{HF_BASE}/Telecom/telemetry/{date_str}/metric/{mf}", p)
+            file_shas[mf] = fetch(f"{HF_BASE}/Telecom/telemetry/{date_str}/metric/{mf}", p)
             m_paths.append(p)
         except Exception:
             pass
     t_path = date_dir / "trace_span.csv"
     has_trace = False
     try:
-        file_shas["trace_span.csv"] = _download_file(f"{HF_BASE}/Telecom/telemetry/{date_str}/trace/trace_span.csv", t_path)
+        file_shas["trace_span.csv"] = fetch(f"{HF_BASE}/Telecom/telemetry/{date_str}/trace/trace_span.csv", t_path)
         has_trace = True
     except Exception:
         pass

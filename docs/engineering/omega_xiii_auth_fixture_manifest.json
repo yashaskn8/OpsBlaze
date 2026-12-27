@@ -1,0 +1,135 @@
+{
+  "files": {
+    "test-5424.log-expected.json": {
+      "bytes": 24523,
+      "git_blob": "a13e6c45d1c92230f373f35500ccb80df21740c7"
+    },
+    "test-account-session-journald.json-expected.json": {
+      "bytes": 18851,
+      "git_blob": "dce404121cc784a2c367d6dd567678bfce208881"
+    },
+    "test-auth-debian11-preserve-original.json-expected.json": {
+      "bytes": 44334,
+      "git_blob": "1821aceedd71738168f365c27ac3c177b39b8bd3"
+    },
+    "test-auth-debian11.json-expected.json": {
+      "bytes": 43048,
+      "git_blob": "7ffd03ce4074bb130a94f2a649ef1086bd23192f"
+    },
+    "test-auth-rhel79.log-expected.json": {
+      "bytes": 3781,
+      "git_blob": "3677d1aeb2569c3e852bc4a001153b7f28e869f4"
+    },
+    "test-auth-ubuntu1204.log-expected.json": {
+      "bytes": 172176,
+      "git_blob": "904a1dd2659a282a211d8f97c0134ca2e5de9c4f"
+    },
+    "test-auth.log-expected.json": {
+      "bytes": 18647,
+      "git_blob": "b481912acc62abeed3e0b915569f0372d68418a6"
+    },
+    "test-gpasswd.log-expected.json": {
+      "bytes": 2893,
+      "git_blob": "12d425ae0154b4e91d1363ffc290fe3e96881b17"
+    },
+    "test-host-syslog-processor.json-expected.json": {
+      "bytes": 7366,
+      "git_blob": "4d54340f041f52adc73927381e5d883a8006041a"
+    },
+    "test-iam-fail-in-name.log-expected.json": {
+      "bytes": 2818,
+      "git_blob": "314234f446cda8da2cecaf59aa64a3aa77db9b75"
+    },
+    "test-iam-modify-actions.log-expected.json": {
+      "bytes": 17697,
+      "git_blob": "210e0fa2c236f43523477e617200f3bbd870d69a"
+    },
+    "test-iam-systemctl.log-expected.json": {
+      "bytes": 22029,
+      "git_blob": "52cf72365f15445cdb4d13860a49ac90e2dc4398"
+    },
+    "test-multiline.log-expected.json": {
+      "bytes": 1691,
+      "git_blob": "95acc68c37f476f523b99d4a2e19140c51f228f5"
+    },
+    "test-pam-account.log-expected.json": {
+      "bytes": 22425,
+      "git_blob": "53bf5e37b2e8f978c40e6182bdc3d6b4c1a59db3"
+    },
+    "test-pam-chauthtok-actor.json-expected.json": {
+      "bytes": 4465,
+      "git_blob": "2338d317bc54971c90068a18e0fef0480f8a49e9"
+    },
+    "test-pam-chauthtok-iso8601.log-expected.json": {
+      "bytes": 5427,
+      "git_blob": "40f97ffd5711cfc958f5a0cfbc269d51e5e37857"
+    },
+    "test-pam-extraction.log-expected.json": {
+      "bytes": 7315,
+      "git_blob": "9cd1dc0e0418c5bb18b0aee21c6b847f6d02b57f"
+    },
+    "test-pam-faillock-lockout.log-expected.json": {
+      "bytes": 9333,
+      "git_blob": "45399d586c2741ccf5faef2a764548137953829a"
+    },
+    "test-pam-faillock.log-expected.json": {
+      "bytes": 1355,
+      "git_blob": "690188574ee38ba82e0fb21580ebbea9f772d918"
+    },
+    "test-pam-sessions.log-expected.json": {
+      "bytes": 39264,
+      "git_blob": "bc60032ffc82c63d37efa4738c56a3e17948a21c"
+    },
+    "test-rfc5424-header.log-expected.json": {
+      "bytes": 8002,
+      "git_blob": "6770e78b8949b2f5fa7226606088d5e5e40e9681"
+    },
+    "test-secure-rhel7.log-expected.json": {
+      "bytes": 11279,
+      "git_blob": "80607ca56ba3a7da49fbdef0ea4c9e8ab3ad3dfc"
+    },
+    "test-sshd-auth-errors.log-expected.json": {
+      "bytes": 63122,
+      "git_blob": "ac1144caab284278d9c6b9096e6839511e0ca0e3"
+    },
+    "test-sshd-pam-access-denied.log-expected.json": {
+      "bytes": 7871,
+      "git_blob": "88017eb629af0d4d4534afb5fd2ac6f1323d7922"
+    },
+    "test-sudo-no-tty.log-expected.json": {
+      "bytes": 1608,
+      "git_blob": "9147003b977eb4186b6bc94f9cefbf2c07cf3252"
+    },
+    "test-sudo-optional-fields.log-expected.json": {
+      "bytes": 26971,
+      "git_blob": "41d7753c7bd67b291b08a8a90d4e778d0861a51e"
+    },
+    "test-sudo-outcome.log-expected.json": {
+      "bytes": 14201,
+      "git_blob": "82f45a6ee0c51c3096e0cd5d7d75ae4fe93a43e7"
+    },
+    "test-sudo-user-padding.json-expected.json": {
+      "bytes": 3539,
+      "git_blob": "402f82fbe7c0c8e3c2ce0e4e244770c04d26c664"
+    },
+    "test-timestamp.log-expected.json": {
+      "bytes": 2249,
+      "git_blob": "cb028feb77c8993dc8676a81ad923968e23dd0f7"
+    },
+    "test-unix-chkpwd.log-expected.json": {
+      "bytes": 1283,
+      "git_blob": "6b14aba3d9566980770fb99d17f4b87c56462ee8"
+    },
+    "test-userdel.log-expected.json": {
+      "bytes": 6420,
+      "git_blob": "4d009ea5fc52c254444b81834d25ea9cf9cebff3"
+    },
+    "test-usermod-group.log-expected.json": {
+      "bytes": 2770,
+      "git_blob": "690ffb1df1595a714027ffe7d5cbe1714b18c077"
+    }
+  },
+  "path": "packages/system/data_stream/auth/_dev/test/pipeline",
+  "reference": "d7d6f39dfe611c2f7c63a0c95a96a8ae7fb9ae9f",
+  "repository": "https://github.com/elastic/integrations"
+}

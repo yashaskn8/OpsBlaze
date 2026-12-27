@@ -1,0 +1,24 @@
+{
+  "status": "MATCHED_PROVIDER_AUTH_OUTCOME_EXTRACTION_NOT_COMPROMISE",
+  "provided_fixtures": 32,
+  "rows_in_provider_fixtures": 396,
+  "unique_eligible_body_label_pairs": 79,
+  "scored": {
+    "xii": {
+      "total": 89,
+      "correct": 52,
+      "abstain": 37
+    },
+    "xiii": {
+      "total": 89,
+      "correct": 38,
+      "abstain": 51
+    },
+    "xiii_revised_exposed": {
+      "total": 89,
+      "correct": 67,
+      "abstain": 22
+    }
+  },
+  "limits": "Frozen candidate lost comparator coverage on initial transfer. Revised results use exposed rows, not independent validation. No enterprise compromise labels."
+}

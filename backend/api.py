@@ -25,6 +25,7 @@ from backend.docs_ui import CONTENT_POLICY, browser_content_policy, register_doc
 from backend.events import notify_ui_event
 from backend.evidence_reporting import read_evidence_lifecycle, record_evidence_access
 from backend.handoff import DEFAULT_HANDOFF_STEPS, HandoffReason
+from backend.preconditions import revision_precondition, state_precondition
 from backend.release_profile import release_profile
 from backend.request_limits import RequestBodyLimit
 from backend.routers.a2a import register_a2a_routes
@@ -227,11 +228,9 @@ async def cancel_incident(
 ) -> IncidentView:
     from backend.services import VersionConflict, request_cancellation
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the status version")
+    version = revision_precondition(if_match, "If-Match must be the status version")
     try:
-        incident = await request_cancellation(session, tenant_id, incident_id, int(version))
+        incident = await request_cancellation(session, tenant_id, incident_id, version)
     except VersionConflict as exc:
         raise HTTPException(409, str(exc)) from exc
     if incident is None:
@@ -248,11 +247,9 @@ async def acknowledge_incident_review(
 ) -> IncidentView:
     from backend.services import VersionConflict, acknowledge_review
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the status version")
+    version = revision_precondition(if_match, "If-Match must be the status version")
     try:
-        incident = await acknowledge_review(session, tenant_id, incident_id, int(version))
+        incident = await acknowledge_review(session, tenant_id, incident_id, version)
     except VersionConflict as exc:
         raise HTTPException(409, str(exc)) from exc
     if incident is None:
@@ -601,10 +598,7 @@ async def trigger_manual_investigation(
 
     from backend.models import Incident, OutboxEntry, UIEvent
 
-    raw_version = if_match.strip('"')
-    if not raw_version.isdecimal() or not 0 < len(raw_version) <= 10:
-        raise HTTPException(400, "If-Match must be the integer status_version")
-    expected_version = int(raw_version)
+    expected_version = revision_precondition(if_match, "If-Match must be the integer status_version")
     async with session.begin():
         incident = await session.scalar(
             select(Incident)
@@ -768,12 +762,10 @@ async def decide_incident_plan(
 ) -> dict:
     from backend.plans import PlanConflict, decide_plan
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the plan version")
+    version = revision_precondition(if_match, "If-Match must be the plan version")
     try:
         plan = await decide_plan(
-            session, tenant_id, plan_id, int(version), payload.decision,
+            session, tenant_id, plan_id, version, payload.decision,
             decided_by=reviewer_identity,
             review_epoch=settings.review_epoch,
             reason=payload.reason,
@@ -892,12 +884,10 @@ async def report_outcome_dispute(
 ) -> dict:
     from backend.outcomes import OutcomeConflict, dispute_outcome
 
-    revision = if_match.strip('"')
-    if not revision.isdecimal():
-        raise HTTPException(400, "If-Match must be the outcome revision")
+    revision = revision_precondition(if_match, "If-Match must be the outcome revision")
     try:
         row = await dispute_outcome(
-            session, tenant_id, outcome_id, int(revision), payload.reason,
+            session, tenant_id, outcome_id, revision, payload.reason,
             reviewer_id=reviewer_identity,
         )
     except OutcomeConflict as exc:
@@ -939,11 +929,9 @@ async def update_tenant_experience_consent(
 
     from backend.experiences import ConsentConflict, set_tenant_consent
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the tenant consent epoch")
+    version = revision_precondition(if_match, "If-Match must be the tenant consent epoch")
     try:
-        await set_tenant_consent(session, tenant_id, int(version), payload.allow)
+        await set_tenant_consent(session, tenant_id, version, payload.allow)
     except ConsentConflict as exc:
         raise HTTPException(409, str(exc)) from exc
     except IntegrityError as exc:
@@ -963,12 +951,10 @@ async def update_experience_consent(
 ) -> dict:
     from backend.experiences import ConsentConflict, set_consent
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the consent epoch")
+    version = revision_precondition(if_match, "If-Match must be the consent epoch")
     try:
         consent = await set_consent(
-            session, tenant_id, incident_id, int(version), payload.allow
+            session, tenant_id, incident_id, version, payload.allow
         )
     except ConsentConflict as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -1037,11 +1023,9 @@ async def quarantine_experience(
 ) -> dict:
     from backend.experiences import ConsentConflict, quarantine_capsule
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the source consent epoch")
+    version = revision_precondition(if_match, "If-Match must be the source consent epoch")
     try:
-        row = await quarantine_capsule(session, tenant_id, capsule_id, int(version))
+        row = await quarantine_capsule(session, tenant_id, capsule_id, version)
     except ConsentConflict as exc:
         raise HTTPException(409, str(exc)) from exc
     if row is None:
@@ -1236,12 +1220,10 @@ async def submit_improvement(
 ) -> dict:
     from backend.learning.failures import FailureConflict, submit_candidate
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the candidate version")
+    version = revision_precondition(if_match, "If-Match must be the candidate version")
     try:
         candidate = await submit_candidate(
-            session, tenant_id, candidate_id, int(version),
+            session, tenant_id, candidate_id, version,
             reviewer_id=reviewer_identity[:64],
         )
     except FailureConflict as exc:
@@ -1341,11 +1323,9 @@ async def validate_lesson(
 ) -> dict:
     from backend.memory.lessons import LessonConflict, validate_draft
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the lesson version")
+    version = revision_precondition(if_match, "If-Match must be the lesson version")
     try:
-        lesson = await validate_draft(session, tenant_id, lesson_id, int(version))
+        lesson = await validate_draft(session, tenant_id, lesson_id, version)
     except LessonConflict as exc:
         raise HTTPException(409, str(exc)) from exc
     if lesson is None:
@@ -1364,12 +1344,10 @@ async def approve_repolens_lesson(
 ) -> dict:
     from backend.memory.lessons import LessonConflict, activate_repolens_lesson
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the lesson version")
+    version = revision_precondition(if_match, "If-Match must be the lesson version")
     try:
         lesson = await activate_repolens_lesson(
-            session, tenant_id, lesson_id, int(version), reviewer_id=reviewer_identity,
+            session, tenant_id, lesson_id, version, reviewer_id=reviewer_identity,
         )
     except LessonConflict as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -1388,11 +1366,9 @@ async def revoke_operational_lesson(
 ) -> dict:
     from backend.memory.lessons import LessonConflict, revoke_lesson
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the lesson version")
+    version = revision_precondition(if_match, "If-Match must be the lesson version")
     try:
-        lesson = await revoke_lesson(session, tenant_id, lesson_id, int(version))
+        lesson = await revoke_lesson(session, tenant_id, lesson_id, version)
     except LessonConflict as exc:
         raise HTTPException(409, str(exc)) from exc
     if lesson is None:
@@ -1509,7 +1485,7 @@ async def review_evaluation_manifest(
 ) -> dict:
     from backend.evaluation.smoke import EvaluationConflict, record_evaluation_review
 
-    expected_state = if_match.strip('"')
+    expected_state = state_precondition(if_match)
     try:
         manifest = await record_evaluation_review(
             session, tenant_id, manifest_id, expected_state,
@@ -1696,10 +1672,7 @@ async def request_operator_handoff(
 
     from backend.models import Evidence, Incident, OutboxEntry, UIEvent
 
-    raw_version = if_match.strip('"')
-    if not raw_version.isdecimal() or not 0 < len(raw_version) <= 10:
-        raise HTTPException(400, "If-Match must be the integer status_version")
-    expected_version = int(raw_version)
+    expected_version = revision_precondition(if_match, "If-Match must be the integer status_version")
     body = payload or HandoffRequest()
     note = body.note.strip()
     if len(note) < 8:
@@ -1849,12 +1822,10 @@ async def update_lab_adapter_enablement(
 ) -> dict:
     from backend.adapters.conformance import set_lab_adapter_enablement
 
-    raw = if_match.strip('"')
-    if not raw.isdecimal():
-        raise HTTPException(400, "If-Match must be the adapter enablement version")
+    raw = revision_precondition(if_match, "If-Match must be the adapter enablement version")
     try:
         row = await set_lab_adapter_enablement(
-            session, adapter_id, int(raw), payload.enabled,
+            session, adapter_id, raw, payload.enabled,
             security_admin, payload.reason,
         )
     except PermissionError as exc:
@@ -1953,12 +1924,10 @@ async def rehearse_policy_rollout(
 ) -> dict:
     from backend.policy.registry import PolicyConflict, rehearse_simulator_canary
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the rollout version")
+    version = revision_precondition(if_match, "If-Match must be the rollout version")
     try:
         report = await rehearse_simulator_canary(
-            session, tenant_id, rollout_id, int(version),
+            session, tenant_id, rollout_id, version,
             payload.incident_ids, inject_unsafe=payload.inject_unsafe,
         )
     except PolicyConflict as exc:
@@ -1979,12 +1948,10 @@ async def stop_policy_rollout(
 ) -> dict:
     from backend.policy.registry import PolicyConflict, stop_rollout
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be the rollout version")
+    version = revision_precondition(if_match, "If-Match must be the rollout version")
     try:
         rollout = await stop_rollout(
-            session, tenant_id, rollout_id, int(version),
+            session, tenant_id, rollout_id, version,
             "PAUSED" if action == "pause" else "ROLLED_BACK",
         )
     except PolicyConflict as exc:
@@ -2235,12 +2202,10 @@ async def review_failure(
 ) -> dict:
     from backend.learning.failures import FailureConflict, review_classification
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be classification version")
+    version = revision_precondition(if_match, "If-Match must be classification version")
     try:
         case = await review_classification(
-            session, tenant_id, case_id, int(version),
+            session, tenant_id, case_id, version,
             payload.corrected_code, payload.first_bad_step, payload.reason,
             reviewer_id=reviewer_identity,
         )
@@ -2509,12 +2474,10 @@ async def revoke_plan_approval(
 ) -> dict:
     from backend.plans import PlanConflict, revoke_approval
 
-    version = if_match.strip('"')
-    if not version.isdecimal():
-        raise HTTPException(400, "If-Match must be approval version")
+    version = revision_precondition(if_match, "If-Match must be approval version")
     try:
         approval = await revoke_approval(
-            session, tenant_id, approval_id, int(version),
+            session, tenant_id, approval_id, version,
             reviewer_identity, payload.reason,
         )
     except PlanConflict as exc:

@@ -1,0 +1,1409 @@
+{
+  "admission": "All producer-labeled authentication success/failure rows with nonempty message in every -expected.json file; frozen before downloading fixtures. Preserve all exclusions, abstentions and matched pairs.",
+  "all_eligible": {
+    "xii": {
+      "abstained": 37,
+      "accuracy_all_rows_including_abstention_as_not_correct": 0.5842696629213483,
+      "accuracy_when_decided": 1.0,
+      "all_missed_or_abstained": [
+        {
+          "expected": "failure",
+          "file": "test-account-session-journald.json-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-account-session-journald.json-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-auth.log-expected.json",
+          "index": 10,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 7,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 8,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 11,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 8,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 10,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 13,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 17,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "success",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 18,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 20,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 29,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 30,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 31,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 32,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-unix-chkpwd.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        }
+      ],
+      "counts": {
+        "failure->failure": 35,
+        "failure->unclassified": 36,
+        "success->success": 17,
+        "success->unclassified": 1
+      },
+      "coverage": 0.5842696629213483,
+      "matched": 52,
+      "n": 89
+    },
+    "xiii": {
+      "abstained": 51,
+      "accuracy_all_rows_including_abstention_as_not_correct": 0.42696629213483145,
+      "accuracy_when_decided": 1.0,
+      "all_missed_or_abstained": [
+        {
+          "expected": "failure",
+          "file": "test-account-session-journald.json-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-account-session-journald.json-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-auth-debian11-preserve-original.json-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-auth-debian11.json-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-auth.log-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-auth.log-expected.json",
+          "index": 10,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 7,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 8,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 11,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-chauthtok-actor.json-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-chauthtok-iso8601.log-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 7,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 8,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 10,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 13,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 15,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 17,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "success",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 18,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 20,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 22,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 23,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 27,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 29,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 30,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 31,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 32,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 34,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 35,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 36,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-unix-chkpwd.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        }
+      ],
+      "counts": {
+        "failure->failure": 21,
+        "failure->unclassified": 50,
+        "success->success": 17,
+        "success->unclassified": 1
+      },
+      "coverage": 0.42696629213483145,
+      "matched": 38,
+      "n": 89
+    },
+    "xiii_revised_exposed": {
+      "abstained": 22,
+      "accuracy_all_rows_including_abstention_as_not_correct": 0.7528089887640449,
+      "accuracy_when_decided": 1.0,
+      "all_missed_or_abstained": [
+        {
+          "expected": "failure",
+          "file": "test-auth.log-expected.json",
+          "index": 10,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 8,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 13,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 17,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "success",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 18,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 20,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 22,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 23,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 29,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 30,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 32,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 34,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 36,
+          "predicted": "unclassified"
+        }
+      ],
+      "counts": {
+        "failure->failure": 50,
+        "failure->unclassified": 21,
+        "success->success": 17,
+        "success->unclassified": 1
+      },
+      "coverage": 0.7528089887640449,
+      "matched": 67,
+      "n": 89
+    }
+  },
+  "counts": {
+    "no_binary_outcome": 4,
+    "not_authentication_category": 303,
+    "provider_records": 396
+  },
+  "deduplicated": {
+    "xii": {
+      "abstained": 35,
+      "accuracy_all_rows_including_abstention_as_not_correct": 0.5569620253164557,
+      "accuracy_when_decided": 1.0,
+      "all_missed_or_abstained": [
+        {
+          "expected": "failure",
+          "file": "test-account-session-journald.json-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-account-session-journald.json-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-auth.log-expected.json",
+          "index": 10,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 7,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 8,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 11,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 8,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 13,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 17,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "success",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 18,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 20,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 29,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 30,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 31,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 32,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-unix-chkpwd.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        }
+      ],
+      "counts": {
+        "failure->failure": 29,
+        "failure->unclassified": 34,
+        "success->success": 15,
+        "success->unclassified": 1
+      },
+      "coverage": 0.5569620253164557,
+      "matched": 44,
+      "n": 79
+    },
+    "xiii": {
+      "abstained": 48,
+      "accuracy_all_rows_including_abstention_as_not_correct": 0.3924050632911392,
+      "accuracy_when_decided": 1.0,
+      "all_missed_or_abstained": [
+        {
+          "expected": "failure",
+          "file": "test-account-session-journald.json-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-account-session-journald.json-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-auth-debian11-preserve-original.json-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-auth.log-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-auth.log-expected.json",
+          "index": 10,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 7,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 8,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 11,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-chauthtok-actor.json-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-chauthtok-iso8601.log-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 7,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 8,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 13,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 15,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 17,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "success",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 18,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 20,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 22,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 23,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 27,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 29,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 30,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 31,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 32,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 34,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 35,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 36,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 2,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-pam-access-denied.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-unix-chkpwd.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        }
+      ],
+      "counts": {
+        "failure->failure": 16,
+        "failure->unclassified": 47,
+        "success->success": 15,
+        "success->unclassified": 1
+      },
+      "coverage": 0.3924050632911392,
+      "matched": 31,
+      "n": 79
+    },
+    "xiii_revised_exposed": {
+      "abstained": 22,
+      "accuracy_all_rows_including_abstention_as_not_correct": 0.7215189873417721,
+      "accuracy_when_decided": 1.0,
+      "all_missed_or_abstained": [
+        {
+          "expected": "failure",
+          "file": "test-auth.log-expected.json",
+          "index": 10,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-account.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 1,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 3,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 4,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 5,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock-lockout.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-pam-faillock.log-expected.json",
+          "index": 0,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 6,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 8,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 13,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 17,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "success",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 18,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 20,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 22,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 23,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 29,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 30,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 32,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 34,
+          "predicted": "unclassified"
+        },
+        {
+          "expected": "failure",
+          "file": "test-sshd-auth-errors.log-expected.json",
+          "index": 36,
+          "predicted": "unclassified"
+        }
+      ],
+      "counts": {
+        "failure->failure": 42,
+        "failure->unclassified": 21,
+        "success->success": 15,
+        "success->unclassified": 1
+      },
+      "coverage": 0.7215189873417721,
+      "matched": 57,
+      "n": 79
+    }
+  },
+  "duplicates": 10,
+  "frozen_before_fixture_access": true,
+  "frozen_parser_sha256": "31af2620a4bb57eba6561e42cbfcd8c1a3a1ad45eb7b1c09b73794d80df4d51a",
+  "license": "Upstream Elastic License 2.0 by default unless otherwise noted. Expected JSON read locally only; no raw records redistributed.",
+  "limit": "Producer-generated integration test expectations; not real enterprise compromise labels or protected external production acceptance. Syntax and semantics can differ by OS/service. Do not tune on this result and call it unseen.",
+  "parser_freeze_revision": "392d1d09d022862a5020ac0a89da0c73af7708bb",
+  "producer_fixture_semantics": "https://github.com/elastic/elastic-package/blob/main/docs/howto/pipeline_testing.md",
+  "qualified_rows": 89,
+  "qualified_unique_body_label_pairs": 79,
+  "revised_candidate_status": "EXPOSED after diagnosis. New policy-denial extractor separates denied account access from explicit failed credential messages, with no promotion authority. This is not a new hidden evaluation.",
+  "source": "https://github.com/elastic/integrations/tree/d7d6f39dfe611c2f7c63a0c95a96a8ae7fb9ae9f/packages/system/data_stream/auth/_dev/test/pipeline"
+}

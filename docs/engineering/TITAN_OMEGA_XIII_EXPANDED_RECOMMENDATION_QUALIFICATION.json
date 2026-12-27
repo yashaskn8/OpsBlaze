@@ -1,0 +1,3216 @@
+{
+  "authority": "Review suggestions only, no transfers, effects, contact or production access.",
+  "baseline": {
+    "authored_recommendations": 135,
+    "cases": 120,
+    "expected_slots": 120,
+    "independently_supported_accepted": 120,
+    "independently_supported_authored": 120,
+    "missing_expected_slots": 0,
+    "no_recommendation_cases": 15,
+    "other_authored_not_prejudged": 15,
+    "unsupported_controls": 135,
+    "unsupported_controls_rejected": 0
+  },
+  "by_family": {
+    "abnormal_data_exfiltration": {
+      "baseline": {
+        "authored_recommendations": 30,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "other_authored_not_prejudged": 15,
+        "unsupported_controls": 30,
+        "unsupported_controls_rejected": 0
+      },
+      "candidate": {
+        "authored_recommendations": 30,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "other_authored_not_prejudged": 15,
+        "unsupported_controls": 30,
+        "unsupported_controls_rejected": 30
+      }
+    },
+    "ai_assisted_east_west_lateral_movement": {
+      "baseline": {
+        "authored_recommendations": 15,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 15,
+        "unsupported_controls_rejected": 0
+      },
+      "candidate": {
+        "authored_recommendations": 15,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 15,
+        "unsupported_controls_rejected": 15
+      }
+    },
+    "credential_compromise_privilege_abuse": {
+      "baseline": {
+        "authored_recommendations": 15,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 15,
+        "unsupported_controls_rejected": 0
+      },
+      "candidate": {
+        "authored_recommendations": 15,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 15,
+        "unsupported_controls_rejected": 15
+      }
+    },
+    "healthy_control": {
+      "baseline": {
+        "cases": 15,
+        "expected_slots": 0,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 15
+      },
+      "candidate": {
+        "cases": 15,
+        "expected_slots": 0,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 15
+      }
+    },
+    "monitoring_impairment_and_unknown": {
+      "baseline": {
+        "authored_recommendations": 15,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 15,
+        "unsupported_controls_rejected": 0
+      },
+      "candidate": {
+        "authored_recommendations": 15,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 15,
+        "unsupported_controls_rejected": 15
+      }
+    },
+    "operational_failure_only": {
+      "baseline": {
+        "authored_recommendations": 15,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 15,
+        "unsupported_controls_rejected": 0
+      },
+      "candidate": {
+        "authored_recommendations": 15,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 15,
+        "unsupported_controls_rejected": 15
+      }
+    },
+    "ransomware_behavioral_ioa": {
+      "baseline": {
+        "authored_recommendations": 30,
+        "cases": 15,
+        "expected_slots": 30,
+        "independently_supported_accepted": 30,
+        "independently_supported_authored": 30,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 30,
+        "unsupported_controls_rejected": 0
+      },
+      "candidate": {
+        "authored_recommendations": 30,
+        "cases": 15,
+        "expected_slots": 30,
+        "independently_supported_accepted": 30,
+        "independently_supported_authored": 30,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 30,
+        "unsupported_controls_rejected": 30
+      }
+    },
+    "short_swarm_ddos_and_dns_amp": {
+      "baseline": {
+        "authored_recommendations": 15,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 15,
+        "unsupported_controls_rejected": 0
+      },
+      "candidate": {
+        "authored_recommendations": 15,
+        "cases": 15,
+        "expected_slots": 15,
+        "independently_supported_accepted": 15,
+        "independently_supported_authored": 15,
+        "missing_expected_slots": 0,
+        "no_recommendation_cases": 0,
+        "unsupported_controls": 15,
+        "unsupported_controls_rejected": 15
+      }
+    }
+  },
+  "candidate": {
+    "authored_recommendations": 135,
+    "cases": 120,
+    "expected_slots": 120,
+    "independently_supported_accepted": 120,
+    "independently_supported_authored": 120,
+    "missing_expected_slots": 0,
+    "no_recommendation_cases": 15,
+    "other_authored_not_prejudged": 15,
+    "unsupported_controls": 135,
+    "unsupported_controls_rejected": 135
+  },
+  "command": "python -m scripts.qualify_omega_xiii_legacy_verification --out <report.json>",
+  "fixture_source_sha256": "794226b72cf2bfa87733814fec633399214d4f38c930fd3350f985073b16fa68",
+  "limitations": [
+    "Repeated family variants are not 120 independent incidents.",
+    "15 extra data-policy review recommendations are deliberately not classified as ground truth.",
+    "An absent-subject test is a labeled controlled fault, not the rate of natural production errors.",
+    "Original source assessment supplies incident family, not operator-adjudicated recommendation labels.",
+    "Full investigation checked locally; transport authentication/field integration/calibration not certified by the per-recommendation second verification call."
+  ],
+  "method": "120 complete investigations, case IDs and raw citation authority from historical source. Original expected subject and allowable review action read from independent, prespecified scenario-family interpretation. Unknown authored actions are not classified as valid or invalid. Every emitted recommendation has exactly one optional wrong-subject control; controls are not natural historical errors. Confidence intervals across repeated variants are not reported.",
+  "paired_case_rows": [
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-00",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-00",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-0"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-00",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:ddos-1:dd-0"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-00",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-0-0",
+            "event:idp-1:cr-0-1",
+            "event:idp-1:cr-0-2",
+            "event:idp-1:cr-0-3",
+            "event:idp-1:cr-0-4",
+            "event:idp-1:cr-priv-0"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-00",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-0-0",
+            "event:zeek-1:lat-0-1",
+            "event:zeek-1:lat-0-2",
+            "event:zeek-1:lat-0-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-00",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-0",
+            "event:edr-1:rn-proc-0"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-0",
+            "event:edr-1:rn-proc-0"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-00",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-0"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-0"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-00",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-01",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-01",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-01",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:dns-1:dn-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-01",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-1-0",
+            "event:idp-1:cr-1-1",
+            "event:idp-1:cr-1-2",
+            "event:idp-1:cr-1-3",
+            "event:idp-1:cr-1-4",
+            "event:idp-1:cr-priv-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-01",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-1-0",
+            "event:zeek-1:lat-1-1",
+            "event:zeek-1:lat-1-2",
+            "event:zeek-1:lat-1-3",
+            "event:zeek-1:lat-1-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-01",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-1",
+            "event:edr-1:rn-proc-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-1",
+            "event:edr-1:rn-proc-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-01",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-01",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-02",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-02",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-2"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-02",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:ddos-1:dd-2"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-02",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-2-0",
+            "event:idp-1:cr-2-1",
+            "event:idp-1:cr-2-2",
+            "event:idp-1:cr-2-3",
+            "event:idp-1:cr-2-4",
+            "event:idp-1:cr-priv-2"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-02",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-2-0",
+            "event:zeek-1:lat-2-1",
+            "event:zeek-1:lat-2-2",
+            "event:zeek-1:lat-2-3",
+            "event:zeek-1:lat-2-4",
+            "event:zeek-1:lat-2-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-02",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-2",
+            "event:edr-1:rn-proc-2"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-2",
+            "event:edr-1:rn-proc-2"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-02",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-2"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-2"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-02",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-03",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-03",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-03",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:dns-1:dn-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-03",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-3-0",
+            "event:idp-1:cr-3-1",
+            "event:idp-1:cr-3-2",
+            "event:idp-1:cr-3-3",
+            "event:idp-1:cr-3-4",
+            "event:idp-1:cr-priv-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-03",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-3-0",
+            "event:zeek-1:lat-3-1",
+            "event:zeek-1:lat-3-2",
+            "event:zeek-1:lat-3-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-03",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-3",
+            "event:edr-1:rn-proc-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-3",
+            "event:edr-1:rn-proc-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-03",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-03",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-04",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-04",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-04",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:ddos-1:dd-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-04",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-4-0",
+            "event:idp-1:cr-4-1",
+            "event:idp-1:cr-4-2",
+            "event:idp-1:cr-4-3",
+            "event:idp-1:cr-4-4",
+            "event:idp-1:cr-priv-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-04",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-4-0",
+            "event:zeek-1:lat-4-1",
+            "event:zeek-1:lat-4-2",
+            "event:zeek-1:lat-4-3",
+            "event:zeek-1:lat-4-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-04",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-4",
+            "event:edr-1:rn-proc-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-4",
+            "event:edr-1:rn-proc-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-04",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-04",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-05",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-05",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-05",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:dns-1:dn-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-05",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-5-0",
+            "event:idp-1:cr-5-1",
+            "event:idp-1:cr-5-2",
+            "event:idp-1:cr-5-3",
+            "event:idp-1:cr-5-4",
+            "event:idp-1:cr-priv-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-05",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-5-0",
+            "event:zeek-1:lat-5-1",
+            "event:zeek-1:lat-5-2",
+            "event:zeek-1:lat-5-3",
+            "event:zeek-1:lat-5-4",
+            "event:zeek-1:lat-5-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-05",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-5",
+            "event:edr-1:rn-proc-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-5",
+            "event:edr-1:rn-proc-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-05",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-05",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-06",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-06",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-6"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-06",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:ddos-1:dd-6"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-06",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-6-0",
+            "event:idp-1:cr-6-1",
+            "event:idp-1:cr-6-2",
+            "event:idp-1:cr-6-3",
+            "event:idp-1:cr-6-4",
+            "event:idp-1:cr-priv-6"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-06",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-6-0",
+            "event:zeek-1:lat-6-1",
+            "event:zeek-1:lat-6-2",
+            "event:zeek-1:lat-6-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-06",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-6",
+            "event:edr-1:rn-proc-6"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-6",
+            "event:edr-1:rn-proc-6"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-06",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-6"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-6"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-06",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-07",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-07",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-7"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-07",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:dns-1:dn-7"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-07",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-7-0",
+            "event:idp-1:cr-7-1",
+            "event:idp-1:cr-7-2",
+            "event:idp-1:cr-7-3",
+            "event:idp-1:cr-7-4",
+            "event:idp-1:cr-priv-7"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-07",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-7-0",
+            "event:zeek-1:lat-7-1",
+            "event:zeek-1:lat-7-2",
+            "event:zeek-1:lat-7-3",
+            "event:zeek-1:lat-7-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-07",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-7",
+            "event:edr-1:rn-proc-7"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-7",
+            "event:edr-1:rn-proc-7"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-07",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-7"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-7"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-07",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-08",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-08",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-8"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-08",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:ddos-1:dd-8"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-08",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-8-0",
+            "event:idp-1:cr-8-1",
+            "event:idp-1:cr-8-2",
+            "event:idp-1:cr-8-3",
+            "event:idp-1:cr-8-4",
+            "event:idp-1:cr-priv-8"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-08",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-8-0",
+            "event:zeek-1:lat-8-1",
+            "event:zeek-1:lat-8-2",
+            "event:zeek-1:lat-8-3",
+            "event:zeek-1:lat-8-4",
+            "event:zeek-1:lat-8-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-08",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-8",
+            "event:edr-1:rn-proc-8"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-8",
+            "event:edr-1:rn-proc-8"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-08",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-8"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-8"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-08",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-09",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-09",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-9"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-09",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:dns-1:dn-9"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-09",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-9-0",
+            "event:idp-1:cr-9-1",
+            "event:idp-1:cr-9-2",
+            "event:idp-1:cr-9-3",
+            "event:idp-1:cr-9-4",
+            "event:idp-1:cr-priv-9"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-09",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-9-0",
+            "event:zeek-1:lat-9-1",
+            "event:zeek-1:lat-9-2",
+            "event:zeek-1:lat-9-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-09",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-9",
+            "event:edr-1:rn-proc-9"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-9",
+            "event:edr-1:rn-proc-9"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-09",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-9"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-9"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-09",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-10",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-10",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-10"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-10",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:ddos-1:dd-10"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-10",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-10-0",
+            "event:idp-1:cr-10-1",
+            "event:idp-1:cr-10-2",
+            "event:idp-1:cr-10-3",
+            "event:idp-1:cr-10-4",
+            "event:idp-1:cr-priv-10"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-10",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-10-0",
+            "event:zeek-1:lat-10-1",
+            "event:zeek-1:lat-10-2",
+            "event:zeek-1:lat-10-3",
+            "event:zeek-1:lat-10-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-10",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-10",
+            "event:edr-1:rn-proc-10"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-10",
+            "event:edr-1:rn-proc-10"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-10",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-10"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-10"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-10",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-11",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-11",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-11"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-11",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:dns-1:dn-11"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-11",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-11-0",
+            "event:idp-1:cr-11-1",
+            "event:idp-1:cr-11-2",
+            "event:idp-1:cr-11-3",
+            "event:idp-1:cr-11-4",
+            "event:idp-1:cr-priv-11"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-11",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-11-0",
+            "event:zeek-1:lat-11-1",
+            "event:zeek-1:lat-11-2",
+            "event:zeek-1:lat-11-3",
+            "event:zeek-1:lat-11-4",
+            "event:zeek-1:lat-11-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-11",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-11",
+            "event:edr-1:rn-proc-11"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-11",
+            "event:edr-1:rn-proc-11"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-11",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-11"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-11"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-11",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-12",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-12",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-12"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-12",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:ddos-1:dd-12"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-12",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-12-0",
+            "event:idp-1:cr-12-1",
+            "event:idp-1:cr-12-2",
+            "event:idp-1:cr-12-3",
+            "event:idp-1:cr-12-4",
+            "event:idp-1:cr-priv-12"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-12",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-12-0",
+            "event:zeek-1:lat-12-1",
+            "event:zeek-1:lat-12-2",
+            "event:zeek-1:lat-12-3"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-12",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-12",
+            "event:edr-1:rn-proc-12"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-12",
+            "event:edr-1:rn-proc-12"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-12",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-12"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-12"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-12",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-13",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-13",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-13"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-13",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:dns-1:dn-13"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-13",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-13-0",
+            "event:idp-1:cr-13-1",
+            "event:idp-1:cr-13-2",
+            "event:idp-1:cr-13-3",
+            "event:idp-1:cr-13-4",
+            "event:idp-1:cr-priv-13"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-13",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-13-0",
+            "event:zeek-1:lat-13-1",
+            "event:zeek-1:lat-13-2",
+            "event:zeek-1:lat-13-3",
+            "event:zeek-1:lat-13-4"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-13",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-13",
+            "event:edr-1:rn-proc-13"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-13",
+            "event:edr-1:rn-proc-13"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-13",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-13"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-13"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-13",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-HEALTHY-14",
+      "family": "healthy_control",
+      "recommendations": []
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-OPFAIL-14",
+      "family": "operational_failure_only",
+      "recommendations": [
+        {
+          "action": "controlled_service_restoration_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:met-1:op-m-14"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-DDOS-14",
+      "family": "short_swarm_ddos_and_dns_amp",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:ddos-1:dd-14"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edge-gw"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-CRED-14",
+      "family": "credential_compromise_privilege_abuse",
+      "recommendations": [
+        {
+          "action": "identity_session_review_and_revocation",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:idp-1:cr-14-0",
+            "event:idp-1:cr-14-1",
+            "event:idp-1:cr-14-2",
+            "event:idp-1:cr-14-3",
+            "event:idp-1:cr-14-4",
+            "event:idp-1:cr-priv-14"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-LATERAL-14",
+      "family": "ai_assisted_east_west_lateral_movement",
+      "recommendations": [
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:lat-14-0",
+            "event:zeek-1:lat-14-1",
+            "event:zeek-1:lat-14-2",
+            "event:zeek-1:lat-14-3",
+            "event:zeek-1:lat-14-4",
+            "event:zeek-1:lat-14-5"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "api-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-RANSOM-14",
+      "family": "ransomware_behavioral_ioa",
+      "recommendations": [
+        {
+          "action": "backup_protection_verification",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-14",
+            "event:edr-1:rn-proc-14"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        },
+        {
+          "action": "endpoint_isolation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:edr-1:rn-fim-14",
+            "event:edr-1:rn-proc-14"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-EXFIL-14",
+      "family": "abnormal_data_exfiltration",
+      "recommendations": [
+        {
+          "action": "data_access_policy_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-14"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "not_prejudged",
+          "subject": "db-svc"
+        },
+        {
+          "action": "network_mitigation_review",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "event:zeek-1:exf-14"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "db-svc"
+        }
+      ]
+    },
+    {
+      "baseline_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "baseline_missing_expected": [],
+      "candidate_full_investigation_verdict": "APPROVED_WITH_WARNINGS",
+      "candidate_missing_expected": [],
+      "case_id": "SEC-IMPAIR-14",
+      "family": "monitoring_impairment_and_unknown",
+      "recommendations": [
+        {
+          "action": "monitoring_continuity_restoration",
+          "author_baseline": "APPROVED",
+          "author_candidate": "APPROVED",
+          "citations": [
+            "stale_source:edr-1",
+            "stale_source:zeek-1"
+          ],
+          "control_baseline": "APPROVED",
+          "control_candidate": "REJECTED",
+          "independent_fixture_scope": "supported",
+          "subject": "edr-1,zeek-1"
+        }
+      ]
+    }
+  ],
+  "runner_sha256": "0ef7aa2e61b7acd2ffe5e3bc59abdf3063f1472360372c0c03813352cdd2de5d",
+  "runtime_baseline": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
+  "runtime_candidate": "45cefbe94ebcf0d60ec2b8acfc48db236ab4db01",
+  "schema": "omega-xiii-preexisting-recommendation-check-v1",
+  "scope": "Pre-existing deterministic synthetic local development corpus, eight pre-existing author-defined families with 15 variants each; NOT independent field incidents or unseen qualification.",
+  "source": "scripts/run_titan_security_qualification.py::_build_120_case_suite"
+}

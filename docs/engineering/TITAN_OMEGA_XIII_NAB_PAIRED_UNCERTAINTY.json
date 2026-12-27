@@ -1,0 +1,86 @@
+{
+  "scope": "EXPOSED descriptive paired bootstrap, 24 historical series as clusters, 10000 draws, seed 730013. Within-series dependence retained. Correlation across related series, post-hoc design and selection uncertainty are not accounted for. No population generalization or qualification.",
+  "no_positive_series": "per-series AP undefined and omitted; no-positive-only resamples undefined for AP or event recall, never reclassified as zero.",
+  "units": "Changes are candidate minus incumbent; false starts per asset are counts, not rates per asset-day.",
+  "paired_intervals": {
+    "NAB_RECOVERY": {
+      "mean_ap": {
+        "delta": 0.049554806695301656,
+        "percentile_95": [
+          0.024574180276281,
+          0.07815211462636976
+        ],
+        "valid_resamples": 10000
+      },
+      "event_recall": {
+        "delta": -0.16666666666666674,
+        "percentile_95": [
+          -0.296875,
+          -0.06349206349206349
+        ],
+        "valid_resamples": 10000
+      },
+      "false_alert_starts_per_asset": {
+        "delta": -87.04166666666667,
+        "percentile_95": [
+          -171.87604166666665,
+          -23.040625000000013
+        ],
+        "valid_resamples": 10000
+      }
+    },
+    "NAB_TRANSFER": {
+      "mean_ap": {
+        "delta": 0.07736394580892958,
+        "percentile_95": [
+          0.04455789977717321,
+          0.1158740650272877
+        ],
+        "valid_resamples": 10000
+      },
+      "event_recall": {
+        "delta": 0.21212121212121215,
+        "percentile_95": [
+          0.06349206349206349,
+          0.3835616438356164
+        ],
+        "valid_resamples": 10000
+      },
+      "false_alert_starts_per_asset": {
+        "delta": 47.75,
+        "percentile_95": [
+          -70.41666666666667,
+          142.79375
+        ],
+        "valid_resamples": 10000
+      }
+    },
+    "NAB_RANK_TRANSFER": {
+      "mean_ap": {
+        "delta": 0.04602403617077852,
+        "percentile_95": [
+          0.023766176463137174,
+          0.0687910765483432
+        ],
+        "valid_resamples": 10000
+      },
+      "event_recall": {
+        "delta": 0.12121212121212122,
+        "percentile_95": [
+          -0.016956458211572236,
+          0.2787066055930566
+        ],
+        "valid_resamples": 10000
+      },
+      "false_alert_starts_per_asset": {
+        "delta": -49.5,
+        "percentile_95": [
+          -144.54166666666666,
+          19.375
+        ],
+        "valid_resamples": 10000
+      }
+    }
+  },
+  "real_world_effect_authorized": false
+}

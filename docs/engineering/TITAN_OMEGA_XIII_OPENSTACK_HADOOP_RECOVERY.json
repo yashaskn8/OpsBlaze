@@ -1,0 +1,336 @@
+{
+  "source": "https://github.com/ait-aecid/anomaly-detection-log-datasets/tree/5296693689e855576689ee0b98ea497bf7d8f513",
+  "source_publication": "https://doi.org/10.1145/3660768",
+  "data_policy": "Offline analysis only; no raw log or event sequence redistributed.",
+  "hadoop": {
+    "actual_jobs": 55,
+    "containers": 978,
+    "data_hashes": {
+      "hadoop_train": "9f927a080013c27dead4d66f9be5e3510d0a070d79e5228cb96c8adc23090917",
+      "hadoop_test_normal": "95c59fd2e76b54330b99262ea9a22909f94637e3dc059e55f403f74f59c2fcc6",
+      "hadoop_test_abnormal": "6c772e45128e0f1c75218aec4840d009545d1e06706bf73d6476384f227accd6"
+    },
+    "primary_metric_unit": "one physical MapReduce application, not container; newly pinned job split, not original missing frozen JSONL",
+    "split_method": "stratify binary target; within each class deterministic hash of job ID using salt job-v1; 50/20/30. No ID is an inference feature.",
+    "ids": {
+      "dev": [
+        "application_1445175094696_0005",
+        "application_1445182159119_0012",
+        "application_1445062781478_0016",
+        "application_1445144423722_0021",
+        "application_1445087491445_0005",
+        "application_1445094324383_0001",
+        "application_1445062781478_0013",
+        "application_1445094324383_0002",
+        "application_1445076437777_0003",
+        "application_1445182159119_0003",
+        "application_1445182159119_0016",
+        "application_1445182159119_0015",
+        "application_1445087491445_0006",
+        "application_1445087491445_0008",
+        "application_1445087491445_0001",
+        "application_1445062781478_0018",
+        "application_1445182159119_0013",
+        "application_1445182159119_0002",
+        "application_1445094324383_0004",
+        "application_1445175094696_0004",
+        "application_1445087491445_0004",
+        "application_1445087491445_0010",
+        "application_1445144423722_0023",
+        "application_1445094324383_0005",
+        "application_1445076437777_0004",
+        "application_1445182159119_0011",
+        "application_1445087491445_0009"
+      ],
+      "validation": [
+        "application_1445087491445_0007",
+        "application_1445076437777_0005",
+        "application_1445182159119_0004",
+        "application_1445182159119_0005",
+        "application_1445087491445_0002",
+        "application_1445175094696_0001",
+        "application_1445182159119_0017",
+        "application_1445062781478_0012",
+        "application_1445182159119_0018",
+        "application_1445144423722_0020"
+      ],
+      "evaluation": [
+        "application_1445062781478_0011",
+        "application_1445062781478_0019",
+        "application_1445076437777_0002",
+        "application_1445144423722_0024",
+        "application_1445175094696_0003",
+        "application_1445087491445_0003",
+        "application_1445144423722_0022",
+        "application_1445182159119_0001",
+        "application_1445182159119_0020",
+        "application_1445062781478_0020",
+        "application_1445062781478_0014",
+        "application_1445062781478_0015",
+        "application_1445094324383_0003",
+        "application_1445062781478_0017",
+        "application_1445182159119_0019",
+        "application_1445076437777_0001",
+        "application_1445182159119_0014",
+        "application_1445175094696_0002"
+      ]
+    },
+    "incumbent": {
+      "method": "regularized_logistic_tfidf",
+      "evaluation": {
+        "n": 18,
+        "positives": 14,
+        "negatives": 4,
+        "tp": 14,
+        "fp": 4,
+        "tn": 0,
+        "fn": 0,
+        "precision": 0.7778,
+        "recall": 1.0,
+        "f1": 0.875,
+        "fpr": 1.0,
+        "pr_auc": 0.9032
+      },
+      "representation_limit": "Existing XII classifier on numeric event tokens + job size; raw severity and durations absent for both algorithms."
+    },
+    "candidates": {
+      "logistic": {
+        "val": {
+          "tp": 6,
+          "fp": 0,
+          "tn": 2,
+          "fn": 2,
+          "p": 1.0,
+          "r": 0.75,
+          "f1": 0.8571428571428571,
+          "fpr": 0.0
+        },
+        "threshold": 0.5945597726412271,
+        "f1": 0.8571428571428571
+      },
+      "extra_trees": {
+        "val": {
+          "tp": 6,
+          "fp": 0,
+          "tn": 2,
+          "fn": 2,
+          "p": 1.0,
+          "r": 0.75,
+          "f1": 0.8571428571428571,
+          "fpr": 0.0
+        },
+        "threshold": 0.94,
+        "f1": 0.8571428571428571
+      }
+    },
+    "candidate": {
+      "method": "logistic",
+      "evaluation": {
+        "tp": 11,
+        "fp": 1,
+        "tn": 3,
+        "fn": 3,
+        "p": 0.9166666666666666,
+        "r": 0.7857142857142857,
+        "f1": 0.8461538461538461,
+        "fpr": 0.25
+      },
+      "ap": 0.9403445877185372,
+      "predictions": [
+        {
+          "job": "application_1445062781478_0011",
+          "label": 0,
+          "score": 0.23469294958440146,
+          "predicted": 0
+        },
+        {
+          "job": "application_1445062781478_0019",
+          "label": 0,
+          "score": 0.22721670536289684,
+          "predicted": 0
+        },
+        {
+          "job": "application_1445076437777_0002",
+          "label": 0,
+          "score": 0.17822973476128187,
+          "predicted": 0
+        },
+        {
+          "job": "application_1445144423722_0024",
+          "label": 0,
+          "score": 0.7933564527957958,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445175094696_0003",
+          "label": 1,
+          "score": 0.9999990714264337,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445087491445_0003",
+          "label": 1,
+          "score": 0.8548715434003158,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445144423722_0022",
+          "label": 1,
+          "score": 0.8668976793825769,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445182159119_0001",
+          "label": 1,
+          "score": 0.2025139957709181,
+          "predicted": 0
+        },
+        {
+          "job": "application_1445182159119_0020",
+          "label": 1,
+          "score": 0.9003504127990598,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445062781478_0020",
+          "label": 1,
+          "score": 0.23704657688076053,
+          "predicted": 0
+        },
+        {
+          "job": "application_1445062781478_0014",
+          "label": 1,
+          "score": 0.7187675263106004,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445062781478_0015",
+          "label": 1,
+          "score": 0.6426447153213063,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445094324383_0003",
+          "label": 1,
+          "score": 0.6193402247693374,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445062781478_0017",
+          "label": 1,
+          "score": 0.9957820015482806,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445182159119_0019",
+          "label": 1,
+          "score": 0.5486706521453929,
+          "predicted": 0
+        },
+        {
+          "job": "application_1445076437777_0001",
+          "label": 1,
+          "score": 0.7827283767502834,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445182159119_0014",
+          "label": 1,
+          "score": 0.8618081089844798,
+          "predicted": 1
+        },
+        {
+          "job": "application_1445175094696_0002",
+          "label": 1,
+          "score": 0.6066866044840417,
+          "predicted": 1
+        }
+      ]
+    },
+    "limitations": "Tiny number of normal jobs. Historical exposed replay only, not unseen or independent production evidence."
+  },
+  "openstack": {
+    "source_counts": {
+      "openstack_loghub": {
+        "openstack_train": {
+          "VMs": 19,
+          "distinct_complete_token_traces": 3,
+          "sha256": "536b677fe334eb718eb8651f325631c4ea99681a06706292969b4b38a003cb12"
+        },
+        "openstack_test_normal": {
+          "VMs": 1852,
+          "distinct_complete_token_traces": 24,
+          "sha256": "560f62db7cbb3ecaff2d631dc32e8fd8c5a57387866bc6f12894b073a3804b05"
+        },
+        "openstack_test_abnormal": {
+          "VMs": 198,
+          "distinct_complete_token_traces": 12,
+          "sha256": "d112e3592a48d36404688e532bfa8f6b9231cf3edf569071a6bb6d0925a686ef"
+        }
+      },
+      "openstack_parisakalaki": {
+        "openstack_train": {
+          "VMs": 50,
+          "distinct_complete_token_traces": 24,
+          "sha256": "882fde5f9ee88fc6c04bda5d16cb181b501918698915ace1a657d50036ffd518"
+        },
+        "openstack_test_normal": {
+          "VMs": 4895,
+          "distinct_complete_token_traces": 385,
+          "sha256": "9fd7c4dc982879a62dfe96e3eacb88f9ca58f60bf63e840e9db127302447c000"
+        },
+        "openstack_test_abnormal": {
+          "VMs": 651,
+          "distinct_complete_token_traces": 197,
+          "sha256": "031f6dfc48fe54ab596b4cb84f556b5f96b2c3803aabd2d6389e754577d72666"
+        }
+      }
+    },
+    "label_adjudication": "AIT openstack_parse.py lines 29-34 and 65-70 assigns Anomaly to ALL VMs in fault-run source logs. 198 LogHub VMs in their positive file are not the original four independently marked VMs. These source labels cannot establish instance-level recall. The second corpus also labels source runs, not independently adjudicated VM outcomes.",
+    "result": "UNMEASURED on adequate independently labeled VM population",
+    "original_xii": "1 of 3 positive heldback VMs, FP 2 of 620; preserved archived result, not evidence from these replacement labels.",
+    "original_raw_paired_replay": {
+      "artifact": "TITAN_OMEGA_XIII_OPENSTACK_TIMING_REPLAY.json",
+      "sha256": "ff256d101f1fa75c4e2d43d9d5a1bbb13e6327ea5021ec90d2fdb9b7a7dca945",
+      "incumbent": {
+        "n": 623,
+        "positives": 3,
+        "negatives": 620,
+        "tp": 1,
+        "fp": 2,
+        "tn": 618,
+        "fn": 2,
+        "precision": 0.3333,
+        "recall": 0.3333,
+        "f1": 0.3333,
+        "fpr": 0.0032,
+        "pr_auc": 0.3869
+      },
+      "candidate": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 620,
+        "fn": 2,
+        "p": 1.0,
+        "r": 0.3333333333333333,
+        "f1": 0.5,
+        "fpr": 0.0
+      },
+      "candidate_ap": 0.7,
+      "split_n": [
+        1032,
+        414,
+        623
+      ],
+      "temporal_audit": {
+        "validation_starts_before_latest_training_completion": 2,
+        "evaluation_starts_before_latest_validation_completion": 198,
+        "interpretation": "Not chronological qualification; historical file order retained solely to pair the original 623 cases."
+      },
+      "upper_generalization_limit": "Only four true annotated positive VM instances in full corpus, one validation and three exposed evaluation positives. No evidence of adequate unseen positive population."
+    }
+  },
+  "raw_archive_failure": "The three official LogHub Zenodo raw downloads returned HTTP 403 here. No access restriction bypassed.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false
+}

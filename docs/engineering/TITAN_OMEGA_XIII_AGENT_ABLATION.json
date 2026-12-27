@@ -1,0 +1,1200 @@
+{
+  "case_ids": [
+    "bank-01-auth-authz-anomaly",
+    "bank-02-credential-compromise",
+    "bank-03-suspicious-data-access",
+    "bank-04-abnormal-outbound-data",
+    "bank-05-cloud-config-anomaly",
+    "bank-06-privilege-change",
+    "bank-07-endpoint-ransomware-ioa",
+    "bank-08-traffic-ddos-anomaly",
+    "bank-09-monitoring-disruption",
+    "bank-10-financial-transaction-anomaly",
+    "bank-11-operational-dependency-outage",
+    "bank-12-legitimate-unusual-payroll",
+    "bank-13-normal-operations",
+    "bank-14-mixed-operational-and-security"
+  ],
+  "command": "python -m scripts.qualify_omega_xiii_agents",
+  "configurations": [
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [],
+        "citations_verified": [],
+        "disagreements": [],
+        "graph_nodes": [],
+        "rca_state": [],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "full",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [],
+      "fixed_case_count": 14,
+      "wall_ms": 2341.53,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [],
+        "citations_verified": [],
+        "disagreements": [],
+        "graph_nodes": [],
+        "rca_state": [],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "without_threat_intelligence",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "threat_intelligence"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 2220.24,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [
+          "bank-09-monitoring-disruption"
+        ],
+        "business_impact_assessments": [],
+        "citations_checked": [
+          "bank-09-monitoring-disruption"
+        ],
+        "citations_verified": [
+          "bank-09-monitoring-disruption"
+        ],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-09-monitoring-disruption"
+        ],
+        "suspicious": [],
+        "verified": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-12-legitimate-unusual-payroll",
+          "bank-13-normal-operations"
+        ]
+      },
+      "configuration": "without_telemetry_integrity",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "telemetry_integrity"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 1025.53,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-04-abnormal-outbound-data",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage"
+        ],
+        "citations_checked": [
+          "bank-11-operational-dependency-outage"
+        ],
+        "citations_verified": [
+          "bank-11-operational-dependency-outage"
+        ],
+        "disagreements": [
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "graph_nodes": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-11-operational-dependency-outage"
+        ],
+        "suspicious": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-12-legitimate-unusual-payroll",
+          "bank-13-normal-operations",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "verified": [
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ]
+      },
+      "configuration": "without_alert_triage",
+      "confusion": {
+        "abstained": 14,
+        "fn": 0,
+        "fp": 0,
+        "tn": 0,
+        "tp": 0
+      },
+      "decided": 0,
+      "disabled": [
+        "alert_triage"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 389.44,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [
+          "bank-04-abnormal-outbound-data",
+          "bank-08-traffic-ddos-anomaly"
+        ],
+        "citations_verified": [
+          "bank-04-abnormal-outbound-data",
+          "bank-08-traffic-ddos-anomaly"
+        ],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-04-abnormal-outbound-data",
+          "bank-08-traffic-ddos-anomaly"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-04-abnormal-outbound-data",
+          "bank-08-traffic-ddos-anomaly"
+        ],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "without_network_intelligence",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "network_intelligence"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 92.34,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise"
+        ],
+        "citations_checked": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "citations_verified": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-12-legitimate-unusual-payroll",
+          "bank-13-normal-operations",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "suspicious": [
+          "bank-02-credential-compromise",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "verified": []
+      },
+      "configuration": "without_identity_intelligence",
+      "confusion": {
+        "abstained": 0,
+        "fn": 2,
+        "fp": 0,
+        "tn": 4,
+        "tp": 8
+      },
+      "decided": 14,
+      "disabled": [
+        "identity_intelligence"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 613.03,
+      "wrong_case_ids": [
+        "bank-02-credential-compromise",
+        "bank-14-mixed-operational-and-security"
+      ]
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [
+          "bank-07-endpoint-ransomware-ioa"
+        ],
+        "citations_verified": [
+          "bank-07-endpoint-ransomware-ioa"
+        ],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-07-endpoint-ransomware-ioa"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-07-endpoint-ransomware-ioa"
+        ],
+        "suspicious": [
+          "bank-07-endpoint-ransomware-ioa"
+        ],
+        "verified": []
+      },
+      "configuration": "without_endpoint_intelligence",
+      "confusion": {
+        "abstained": 0,
+        "fn": 1,
+        "fp": 0,
+        "tn": 4,
+        "tp": 9
+      },
+      "decided": 14,
+      "disabled": [
+        "endpoint_intelligence"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 795.68,
+      "wrong_case_ids": [
+        "bank-07-endpoint-ransomware-ioa"
+      ]
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change"
+        ],
+        "citations_verified": [
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change"
+        ],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change"
+        ],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "without_exposure_management",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "exposure_management"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 734.48,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [],
+        "citations_verified": [],
+        "disagreements": [
+          "bank-11-operational-dependency-outage"
+        ],
+        "graph_nodes": [
+          "bank-03-suspicious-data-access",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "rca_state": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-12-legitimate-unusual-payroll",
+          "bank-13-normal-operations",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": [
+          "bank-11-operational-dependency-outage"
+        ]
+      },
+      "configuration": "without_rca_investigation",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "rca_investigation"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 241.93,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [],
+        "citations_verified": [],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "rca_state": [],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "without_incident_correlation",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "incident_correlation"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 158.64,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [],
+        "citations_verified": [],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-12-legitimate-unusual-payroll",
+          "bank-13-normal-operations",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "rca_state": [],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "without_predictive_intelligence",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "predictive_intelligence"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 117.56,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "citations_verified": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-09-monitoring-disruption"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "suspicious": [],
+        "verified": [
+          "bank-09-monitoring-disruption"
+        ]
+      },
+      "configuration": "without_response_recommendation",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "response_recommendation"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 71.42,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "citations_verified": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "disagreements": [],
+        "graph_nodes": [],
+        "rca_state": [],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-12-legitimate-unusual-payroll",
+          "bank-13-normal-operations",
+          "bank-14-mixed-operational-and-security"
+        ]
+      },
+      "configuration": "without_independent_verification",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "independent_verification"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 495.37,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [
+          "bank-01-auth-authz-anomaly",
+          "bank-11-operational-dependency-outage"
+        ],
+        "citations_checked": [
+          "bank-01-auth-authz-anomaly"
+        ],
+        "citations_verified": [
+          "bank-01-auth-authz-anomaly"
+        ],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-01-auth-authz-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-13-normal-operations"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-01-auth-authz-anomaly"
+        ],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "without_application_api_security",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "application_api_security"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 328.21,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [],
+        "citations_verified": [],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-03-suspicious-data-access",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change"
+        ],
+        "rca_state": [],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "without_cloud_security",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "cloud_security"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 311.4,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-08-traffic-ddos-anomaly"
+        ],
+        "citations_verified": [
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-08-traffic-ddos-anomaly"
+        ],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-08-traffic-ddos-anomaly"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-08-traffic-ddos-anomaly"
+        ],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "without_data_protection",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "data_protection"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 188.76,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [
+          "bank-10-financial-transaction-anomaly"
+        ],
+        "citations_checked": [
+          "bank-10-financial-transaction-anomaly"
+        ],
+        "citations_verified": [
+          "bank-10-financial-transaction-anomaly"
+        ],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-10-financial-transaction-anomaly",
+          "bank-12-legitimate-unusual-payroll",
+          "bank-13-normal-operations"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-10-financial-transaction-anomaly"
+        ],
+        "suspicious": [
+          "bank-10-financial-transaction-anomaly"
+        ],
+        "verified": []
+      },
+      "configuration": "without_financial_transaction_intelligence",
+      "confusion": {
+        "abstained": 0,
+        "fn": 1,
+        "fp": 0,
+        "tn": 4,
+        "tp": 9
+      },
+      "decided": 14,
+      "disabled": [
+        "financial_transaction_intelligence"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 120.24,
+      "wrong_case_ids": [
+        "bank-10-financial-transaction-anomaly"
+      ]
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [],
+        "citations_verified": [],
+        "disagreements": [
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "graph_nodes": [
+          "bank-09-monitoring-disruption",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "rca_state": [],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": [
+          "bank-09-monitoring-disruption",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ]
+      },
+      "configuration": "without_adversarial_verification",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "adversarial_verification"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 153.99,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "citations_checked": [],
+        "citations_verified": [],
+        "disagreements": [],
+        "graph_nodes": [],
+        "rca_state": [],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "without_business_impact_intelligence",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "business_impact_intelligence"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 216.36,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [],
+        "citations_verified": [],
+        "disagreements": [],
+        "graph_nodes": [],
+        "rca_state": [],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": []
+      },
+      "configuration": "without_recovery_outcome_verification",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "recovery_outcome_verification"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 252.37,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage"
+        ],
+        "citations_checked": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-10-financial-transaction-anomaly",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "citations_verified": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-10-financial-transaction-anomaly",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "disagreements": [],
+        "graph_nodes": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-12-legitimate-unusual-payroll",
+          "bank-13-normal-operations",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "rca_state": [],
+        "recommendations": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-10-financial-transaction-anomaly",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "suspicious": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-10-financial-transaction-anomaly",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "verified": []
+      },
+      "configuration": "joint_domain",
+      "confusion": {
+        "abstained": 0,
+        "fn": 4,
+        "fp": 0,
+        "tn": 4,
+        "tp": 6
+      },
+      "decided": 14,
+      "disabled": [
+        "application_api_security",
+        "financial_transaction_intelligence",
+        "identity_intelligence"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 191.47,
+      "wrong_case_ids": [
+        "bank-01-auth-authz-anomaly",
+        "bank-02-credential-compromise",
+        "bank-10-financial-transaction-anomaly",
+        "bank-14-mixed-operational-and-security"
+      ]
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [],
+        "citations_checked": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "citations_verified": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "disagreements": [
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "graph_nodes": [
+          "bank-09-monitoring-disruption",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "rca_state": [],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-12-legitimate-unusual-payroll",
+          "bank-13-normal-operations",
+          "bank-14-mixed-operational-and-security"
+        ]
+      },
+      "configuration": "joint_review",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "adversarial_verification",
+        "independent_verification"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 110.94,
+      "wrong_case_ids": []
+    },
+    {
+      "changes_vs_full": {
+        "abstained": [],
+        "business_impact_assessments": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "citations_checked": [],
+        "citations_verified": [],
+        "disagreements": [
+          "bank-11-operational-dependency-outage"
+        ],
+        "graph_nodes": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "rca_state": [
+          "bank-01-auth-authz-anomaly",
+          "bank-02-credential-compromise",
+          "bank-03-suspicious-data-access",
+          "bank-04-abnormal-outbound-data",
+          "bank-05-cloud-config-anomaly",
+          "bank-06-privilege-change",
+          "bank-07-endpoint-ransomware-ioa",
+          "bank-08-traffic-ddos-anomaly",
+          "bank-09-monitoring-disruption",
+          "bank-10-financial-transaction-anomaly",
+          "bank-11-operational-dependency-outage",
+          "bank-12-legitimate-unusual-payroll",
+          "bank-13-normal-operations",
+          "bank-14-mixed-operational-and-security"
+        ],
+        "recommendations": [],
+        "suspicious": [],
+        "verified": [
+          "bank-11-operational-dependency-outage"
+        ]
+      },
+      "configuration": "joint_synthesis",
+      "confusion": {
+        "abstained": 0,
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10
+      },
+      "decided": 14,
+      "disabled": [
+        "business_impact_intelligence",
+        "incident_correlation",
+        "rca_investigation"
+      ],
+      "fixed_case_count": 14,
+      "wall_ms": 339.81,
+      "wrong_case_ids": []
+    }
+  ],
+  "evaluated_checkout_base": "d0a301d7134034ec19bf097cecc43ec1814b66b9",
+  "external_production_acceptance": false,
+  "fixture_source_sha256": "43065937a14bd121f68a91da27a55cd02cd32a22c934b05e5e733fde573168b0",
+  "interpretation": "A changed recommendation or verdict is not necessarily an improvement; zero change is not proof of uselessness. No independent calibration or generalization. Graph change is structure, not correctness.",
+  "method": "23 fixed policies on identical 14 inputs. Only allowed_role set varies: no source is removed and no label enters prediction.",
+  "metric": "Actual triage suspicious_observation vs existing fixture annotation; missing/ablated triage counted as abstained, never correct.",
+  "negative_transfer": "See per-case changed signals and wrong_case_ids; no external data to determine whether changed recommendations helped operators.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "scope": "EXPOSED, fixed synthetic fixtures from existing banking_reference_env; no raw enterprise telemetry or hidden holdout."
+}

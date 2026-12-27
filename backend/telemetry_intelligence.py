@@ -22,6 +22,8 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter, defaultdict
+from collections.abc import Iterator
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -32,6 +34,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, precision_recall_curve
 from sklearn.neighbors import LocalOutlierFactor
 from sklearn.preprocessing import StandardScaler
+
+from backend.evaluation.metric_contract import binary_vectors, finite_scores
 
 ObservationState = Literal[
     "MISSING_OBSERVATION",
@@ -322,10 +326,12 @@ def evaluate_log_parsers_on_ground_truth(
 # ---------------------------------------------------------------------------
 
 def binary_confusion_metrics(y_true: list[int], y_pred: list[int], y_scores: list[float] | None = None) -> dict[str, Any]:
-    tp = sum(1 for y, p in zip(y_true, y_pred) if y == 1 and p == 1)
-    fp = sum(1 for y, p in zip(y_true, y_pred) if y == 0 and p == 1)
-    fn = sum(1 for y, p in zip(y_true, y_pred) if y == 1 and p == 0)
-    tn = sum(1 for y, p in zip(y_true, y_pred) if y == 0 and p == 0)
+    actual, predicted = binary_vectors(y_true, y_pred)
+    scores = finite_scores(y_scores, len(actual)) if y_scores is not None else None
+    tp = int(np.count_nonzero((actual == 1) & (predicted == 1)))
+    fp = int(np.count_nonzero((actual == 0) & (predicted == 1)))
+    fn = int(np.count_nonzero((actual == 1) & (predicted == 0)))
+    tn = len(actual) - tp - fp - fn
     prec = tp / max(1, tp + fp)
     rec = tp / max(1, tp + fn)
     f1 = 2 * prec * rec / max(1e-9, prec + rec)
@@ -340,8 +346,14 @@ def binary_confusion_metrics(y_true: list[int], y_pred: list[int], y_scores: lis
         "f1": round(f1, 4),
         "fpr": round(fpr, 4),
     }
-    if y_scores is not None and (tp + fn) > 0 and (tn + fp) > 0:
-        out["pr_auc"] = round(float(average_precision_score(y_true, y_scores)), 4)
+    # Keep the established zero-division display convention, but explicitly
+    # identify unmeasurable rates. A missing denominator is not a measured zero.
+    undefined = [name for name, denominator in (("precision", tp + fp), ("recall", tp + fn),
+                 ("f1", 2 * tp + fp + fn), ("fpr", fp + tn)) if not denominator]
+    if undefined:
+        out["undefined_metrics"] = undefined
+    if scores is not None and (tp + fn) > 0 and (tn + fp) > 0:
+        out["pr_auc"] = round(float(average_precision_score(actual, scores)), 4)
     return out
 
 
@@ -628,6 +640,7 @@ def run_bgl_precision_recovery(
         },
         "models_compared": candidates,
         "selected_model_by_val_only": selected_name,
+        "selected_threshold_exact": {"regularized_logistic_tfidf": th_lr, "gradient_boosted_tfidf": th_hgb, "calibrated_heterogeneous_ensemble": th_ens}[selected_name],
         "selected_heldout_metrics": candidates[selected_name]["heldout"],
         "pareto_frontier": pareto,
         "zero_label_leakage_verified": True,
@@ -647,21 +660,38 @@ _OS_DUR_RE = re.compile(r"(?:Took|time:)\s+(\d+(?:\.\d+)?)", re.IGNORECASE)
 _OS_TS_RE = re.compile(r"(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\.\d+)")
 
 
-def parse_raw_openstack_sessions(openstack_dir: Any) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Parse raw Zenodo LogHub OpenStack logs into full chronological VM instance sessions.
+def _bounded_log_lines(path: Path) -> Iterator[str]:
+    """Raw log iteration must not require reading an entire file into RAM."""
+    with path.open(encoding="utf-8", errors="strict") as stream:
+        while line := stream.readline(65537):
+            if len(line) > 65536:
+                raise ValueError("archival log line exceeds the input budget")
+            yield line.rstrip("\r\n")
+
+
+def parse_raw_openstack_sessions(openstack_dir: str | Path) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Parse archival logs into VM sessions in their stable input-file observation order.
 
     Returns (normal_sessions, abnormal_sessions) preserving complete template sequences,
     event transitions, and timing durations (fixing the 150-char truncation & UUID leakage bug).
     """
-    from pathlib import Path
     root = Path(openstack_dir)
-    label_file = next(root.rglob("anomaly_labels.txt"), None) or next(root.rglob("abnormal_label.txt"), None)
+    manifests = [file for name in ("anomaly_labels.txt", "abnormal_label.txt") for file in root.rglob(name)]
+    if len(manifests) != 1 or not manifests[0].is_file() or manifests[0].stat().st_size > 1_000_000:
+        raise ValueError("one explicit bounded VM-label manifest is required")
+    header = "The following VM instances have injected anomalies as observed in openstack_abnormal.log."
+    uuid = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
     abn_ids: set[str] = set()
-    if label_file and label_file.is_file():
-        for ln in label_file.read_text(encoding="utf-8", errors="ignore").splitlines():
-            m = re.search(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}", ln)
-            if m:
-                abn_ids.add(m.group(0).lower())
+    for index, raw in enumerate(_bounded_log_lines(manifests[0])):
+        line = raw.strip()
+        if not line or (index == 0 and line == header):
+            continue
+        if not uuid.fullmatch(line) or line.lower() in abn_ids:
+            raise ValueError("invalid or duplicate VM identity in label manifest")
+        abn_ids.add(line.lower())
+
+    if not abn_ids:
+        raise ValueError("VM-label manifest contains no annotated VM identities")
 
     drain = DrainStyleParser(depth=4, sim_th=0.6)
     sessions: dict[str, dict[str, Any]] = {}
@@ -669,7 +699,9 @@ def parse_raw_openstack_sessions(openstack_dir: Any) -> tuple[list[dict[str, Any
     log_files = sorted(p for p in root.rglob("*.log") if p.is_file())
     for lf in log_files:
         is_abn_file = "abnormal" in lf.name.lower()
-        for line_no, raw in enumerate(lf.read_text(encoding="utf-8", errors="ignore").splitlines()):
+        if lf.stat().st_size > 256 * 1024 * 1024:
+            raise ValueError("archival log exceeds the per-file budget")
+        for line_no, raw in enumerate(_bounded_log_lines(lf)):
             m = _OS_INST_RE.search(raw)
             if not m:
                 continue
@@ -690,7 +722,7 @@ def parse_raw_openstack_sessions(openstack_dir: Any) -> tuple[list[dict[str, Any
                     "templates": [],
                     "durations": [],
                     "levels": Counter(),
-                    "label_is_anomaly": (inst_id in abn_ids) or (is_abn_file and not abn_ids),
+                    "label_is_anomaly": inst_id in abn_ids,
                 }
                 sessions[inst_id] = sess
             if inst_id in abn_ids:
@@ -703,6 +735,8 @@ def parse_raw_openstack_sessions(openstack_dir: Any) -> tuple[list[dict[str, Any
                     sess["levels"][lvl] += 1
                     break
 
+    if abn_ids.difference(sessions):
+        raise ValueError("one or more annotated VM identities are missing from the corpus")
     all_sess = sorted(sessions.values(), key=lambda s: s["first_order"])
     normals = [s for s in all_sess if not s["label_is_anomaly"]]
     abnormals = [s for s in all_sess if s["label_is_anomaly"]]
@@ -713,8 +747,8 @@ def run_openstack_sequence_recovery(
     normal_sessions: list[dict[str, Any]],
     abnormal_sessions: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Evaluate 5 sequence anomaly methods on chronological OpenStack VM instance lifecycles."""
-    # Strict chronological split: first 50% normals for train (unsupervised normal model!),
+    """Evaluate five methods on archived file-order VM lifecycles, not a forward-time test."""
+    # Stable XII within-class file order (not global chronology): first 50% normals for train,
     # next 20% normals + first 30% abnormals for validation threshold selection,
     # final 30% normals + final 70% abnormals for held-out evaluation!
     n_norm = len(normal_sessions)

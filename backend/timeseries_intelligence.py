@@ -271,6 +271,7 @@ def run_nab_segment_recovery(
     xi_metrics = binary_confusion_metrics(y_test, xi_pred)
 
     models: dict[str, Any] = {}
+    score_sets = {}
 
     # 1. Pure statistical detectors (single-feature val-thresholded)
     stat_indices = {
@@ -285,6 +286,7 @@ def run_nab_segment_recovery(
         sv = X_val[:, idx].tolist()
         st = X_test[:, idx].tolist()
         th = select_threshold_on_val(y_val, sv, min_recall=0.80, max_fpr=0.25)
+        score_sets[name] = (sv, st, th)
         models[name] = {
             "val_threshold": round(th, 4),
             "val_metrics": binary_confusion_metrics(y_val, [1 if x >= th else 0 for x in sv], sv),
@@ -297,6 +299,7 @@ def run_nab_segment_recovery(
     iv = (-iso.decision_function(Xv)).tolist()
     it = (-iso.decision_function(Xt)).tolist()
     th_iso = select_threshold_on_val(y_val, iv, min_recall=0.80, max_fpr=0.20)
+    score_sets["ml_isolation_forest"] = (iv, it, th_iso)
     models["ml_isolation_forest"] = {
         "val_threshold": round(th_iso, 4),
         "val_metrics": binary_confusion_metrics(y_val, [1 if x >= th_iso else 0 for x in iv], iv),
@@ -309,6 +312,7 @@ def run_nab_segment_recovery(
     lv = lr.predict_proba(Xv)[:, 1].tolist()
     lt = lr.predict_proba(Xt)[:, 1].tolist()
     th_lr = select_threshold_on_val(y_val, lv, min_recall=0.80, max_fpr=0.15)
+    score_sets["ml_regularized_logistic"] = (lv, lt, th_lr)
     models["ml_regularized_logistic"] = {
         "val_threshold": round(th_lr, 4),
         "val_metrics": binary_confusion_metrics(y_val, [1 if x >= th_lr else 0 for x in lv], lv),
@@ -321,6 +325,7 @@ def run_nab_segment_recovery(
     gv = gb.predict_proba(Xv)[:, 1].tolist()
     gt = gb.predict_proba(Xt)[:, 1].tolist()
     th_gb = select_threshold_on_val(y_val, gv, min_recall=0.80, max_fpr=0.15)
+    score_sets["ml_gradient_boosting"] = (gv, gt, th_gb)
     models["ml_gradient_boosting"] = {
         "val_threshold": round(th_gb, 4),
         "val_metrics": binary_confusion_metrics(y_val, [1 if x >= th_gb else 0 for x in gv], gv),
@@ -333,6 +338,7 @@ def run_nab_segment_recovery(
     hv = hgb.predict_proba(Xv)[:, 1].tolist()
     ht = hgb.predict_proba(Xt)[:, 1].tolist()
     th_hgb = select_threshold_on_val(y_val, hv, min_recall=0.80, max_fpr=0.15)
+    score_sets["ml_hist_gradient_boosting"] = (hv, ht, th_hgb)
     models["ml_hist_gradient_boosting"] = {
         "val_threshold": round(th_hgb, 4),
         "val_metrics": binary_confusion_metrics(y_val, [1 if x >= th_hgb else 0 for x in hv], hv),
@@ -343,6 +349,7 @@ def run_nab_segment_recovery(
     ev = [0.40 * a + 0.35 * b + 0.25 * c for a, b, c in zip(lv, gv, hv)]
     et = [0.40 * a + 0.35 * b + 0.25 * c for a, b, c in zip(lt, gt, ht)]
     th_ens = select_threshold_on_val(y_val, ev, min_recall=0.80, max_fpr=0.15)
+    score_sets["validation_selected_ensemble"] = (ev, et, th_ens)
     models["validation_selected_ensemble"] = {
         "val_threshold": round(th_ens, 4),
         "val_metrics": binary_confusion_metrics(y_val, [1 if x >= th_ens else 0 for x in ev], ev),
@@ -350,8 +357,7 @@ def run_nab_segment_recovery(
     }
 
     best_name = max(models.items(), key=lambda kv: kv[1]["val_metrics"]["f1"])[0]
-    sel_val_scores = ev if best_name == "validation_selected_ensemble" else (gv if best_name == "ml_gradient_boosting" else lv)
-    sel_test_scores = et if best_name == "validation_selected_ensemble" else (gt if best_name == "ml_gradient_boosting" else lt)
+    sel_val_scores, sel_test_scores, exact_threshold = score_sets[best_name]
 
     return {
         "omega_xi_baseline_heldout": xi_metrics,
@@ -360,6 +366,7 @@ def run_nab_segment_recovery(
         "selected_heldout_metrics": models[best_name]["heldout_metrics"],
         "val_scores_selected": sel_val_scores,
         "heldout_scores_selected": sel_test_scores,
+        "selected_threshold_exact": float(exact_threshold),
         "val_labels": y_val,
         "heldout_labels": y_test,
     }

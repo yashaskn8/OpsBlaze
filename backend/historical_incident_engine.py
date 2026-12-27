@@ -13,7 +13,7 @@ Implements:
 from __future__ import annotations
 
 import hashlib
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -104,12 +104,12 @@ class CompromiseAssessmentInput(BaseModel):
     freshness_status: Literal["FRESH", "IMPAIRED", "UNKNOWN"]
     has_cve_or_weakness_only: bool = False
     is_operational_outage_only: bool = False
-    security_signals: tuple[str, ...] = Field(default_factory=tuple)
+    security_signals: tuple[Annotated[str, Field(min_length=1, max_length=128)], ...] = Field(default_factory=tuple, max_length=128)
     independent_source_count: int = Field(default=0, ge=0)
     distinct_domains_corroborating: int = Field(default=0, ge=0)
     contradictory_benign_evidence: bool = False
     authoritative_historical_ground_truth: bool = False
-    ground_truth_source: str | None = None
+    ground_truth_source: str | None = Field(default=None, max_length=512)
     duplicate_alert_count: int = Field(default=0, ge=0)
 
 
@@ -125,6 +125,7 @@ def classify_compromise_authority(obs: CompromiseAssessmentInput) -> dict[str, A
     - LEVEL 4 requires BOTH corroborated security evidence AND independent authoritative ground-truth attestation.
     """
     unique_sigs = sorted(set(obs.security_signals))
+    supported_sigs = set(unique_sigs) & MITRE_DEFENSIVE_TAXONOMY.keys()
     mitre_mappings = [
         {
             "signal": sig,
@@ -139,7 +140,8 @@ def classify_compromise_authority(obs: CompromiseAssessmentInput) -> dict[str, A
         if sig in MITRE_DEFENSIVE_TAXONOMY
     ]
 
-    if obs.freshness_status in ("IMPAIRED", "UNKNOWN") and not obs.authoritative_historical_ground_truth:
+    attested = bool(obs.authoritative_historical_ground_truth and obs.ground_truth_source and obs.ground_truth_source.strip())
+    if obs.freshness_status in ("IMPAIRED", "UNKNOWN") and not attested:
         level: CompromiseAuthorityLevel = "UNKNOWN"
         rationale = f"Telemetry freshness is {obs.freshness_status}; fail-closed UNKNOWN authority."
         conf = 0.25
@@ -155,19 +157,21 @@ def classify_compromise_authority(obs: CompromiseAssessmentInput) -> dict[str, A
         level = "LEVEL_0_NO_SECURITY_EVIDENCE"
         rationale = "No security-relevant anomaly or exposure observed."
         conf = 0.82
-    elif obs.contradictory_benign_evidence and not obs.authoritative_historical_ground_truth:
+    elif obs.contradictory_benign_evidence:
         level = "LEVEL_2_SUSPICIOUS_OBSERVATION"
         rationale = "Suspicious indicators are contested by contradictory benign/operational counterevidence."
         conf = 0.45
     elif (
-        obs.authoritative_historical_ground_truth
-        and obs.ground_truth_source
+        attested
         and obs.independent_source_count >= 2
-        and len(unique_sigs) >= 2
+        and obs.distinct_domains_corroborating >= 2
+        and len(supported_sigs) >= 2
     ):
         level = "LEVEL_4_INDEPENDENTLY_ESTABLISHED_COMPROMISE"
         rationale = f"Corroborated multi-source security evidence backed by authoritative historical ground truth ({obs.ground_truth_source})."
         conf = 0.94
+    # A finite taxonomy cannot describe every genuine observation. Existing callers may
+    # provide domain-specific indicators; corroboration alone never meets the Level-4 gate.
     elif obs.independent_source_count >= 2 and obs.distinct_domains_corroborating >= 2 and len(unique_sigs) >= 2:
         level = "LEVEL_3_CORROBORATED_SECURITY_INCIDENT"
         rationale = "Corroborated across >=2 independent sources and >=2 security domains; not promoted to LEVEL 4 without independent adjudication."
@@ -184,6 +188,7 @@ def classify_compromise_authority(obs: CompromiseAssessmentInput) -> dict[str, A
         "tenant": obs.tenant,
         "evidence_level": level,
         "confidence": conf,
+        "confidence_semantics": "heuristic_evidence_strength_not_calibrated_probability",
         "rationale": rationale,
         "unique_security_signals": unique_sigs,
         "duplicate_alerts_ignored_for_authority": obs.duplicate_alert_count,
@@ -225,7 +230,7 @@ def detect_historical_log_window_anomaly(record: dict[str, Any], *, dataset: str
             or distinct_templates >= 35
             or n >= 200
         )
-        classification = "cloud_anomaly_suspicious" if anomaly_detected else "benign"
+        classification = "operational_anomaly" if anomaly_detected else "benign"
     else:
         # Hadoop / general operational job logs (calibrated on hadoop_dev only):
         # FATAL/ERROR entries OR sustained JVM exception stacktrace bursts (OTHER>=50 with WARN>=3).
@@ -237,12 +242,9 @@ def detect_historical_log_window_anomaly(record: dict[str, Any], *, dataset: str
         "dataset": dataset,
         "predicted_anomaly": anomaly_detected,
         "classification": classification,
-        "predicted_security_incident": classification == "cloud_anomaly_suspicious",
-        "evidence_level": (
-            "LEVEL_2_SUSPICIOUS_OBSERVATION"
-            if classification == "cloud_anomaly_suspicious"
-            else "LEVEL_0_NO_SECURITY_EVIDENCE"
-        ),
+        # Severity, volume and template counts cannot establish identity or security intent.
+        "predicted_security_incident": False,
+        "evidence_level": "LEVEL_0_NO_SECURITY_EVIDENCE",
         "features_observed": {
             "lines": n,
             "fatal_ratio": round(fatal_ratio, 4),

@@ -47,6 +47,22 @@ EdgeRelation = Literal[
 ]
 
 
+# Bind recommendations to the domains that actually observed their subjects.
+# A true event somewhere in the same investigation is not sufficient evidence
+# about a different asset. Monitoring continuity uses source IDs, not asset IDs.
+RECOMMENDATION_SOURCE_ROLES = {
+    "identity_session_review_and_revocation": ("identity_intelligence",),
+    "endpoint_isolation_review": ("endpoint_intelligence",),
+    "network_mitigation_review": ("network_intelligence", "application_api_security"),
+    "configuration_correction_review": ("identity_intelligence", "cloud_security"),
+    "patch_prioritization_review": ("exposure_management",),
+    "backup_protection_verification": ("endpoint_intelligence",),
+    "controlled_service_restoration_review": ("alert_triage",),
+    "data_access_policy_review": ("data_protection",),
+    "financial_transaction_review": ("financial_transaction_intelligence",),
+}
+
+
 class EvidenceGraph:
     """Tenant-scoped, cycle-safe typed evidence graph enabling genuine agent collaboration."""
 
@@ -142,6 +158,8 @@ class EvidenceGraph:
         """Project an agent's typed output into graph nodes and provenance edges."""
         if output.tenant != self.tenant:
             raise PermissionError("ASI06: cross-tenant evidence graph write rejected")
+        if output.investigation_id != self.investigation_id:
+            raise PermissionError("ASI07: cross-investigation evidence graph write rejected")
         for ref in output.input_evidence_refs[:100]:
             if ref not in self.nodes:
                 self.add_node(node_id=ref, kind="evidence_ref", source_agent=output.agent_id)
@@ -780,7 +798,11 @@ def run_independent_verification(
     # 0. Strict tenant attribution check across ALL participating agent outputs
     for role_id, out in sorted(agent_outputs.items()):
         if out.tenant != tenant:
-            rejection_reasons.append(f"cross_tenant_attribution_mismatch:{role_id}:{out.tenant}")
+            rejection_reasons.append(f"cross_tenant_attribution_mismatch:{role_id}")
+        if out.investigation_id != investigation_id:
+            rejection_reasons.append(f"investigation_attribution_mismatch:{role_id}")
+        if out.agent_id != role_id:
+            rejection_reasons.append(f"role_attribution_mismatch:{role_id}")
 
     # 0b. Majority-vote cannot override missing authoritative evidence (Section 7 anti-inflation gate)
     high_conf_agents = [
@@ -802,24 +824,54 @@ def run_independent_verification(
         rejection_reasons.append("incomplete_incident_timeline")
 
     # 1. Substantive citation resolution against authoritative authenticated inputs
-    def _is_valid_citation(cite: str) -> bool:
-        if cite in authoritative_evidence_refs:
-            return True
-        # Legacy signal:<name> citations are valid ONLY if that signal was actually emitted by a domain agent
-        if cite.startswith("signal:"):
-            sig_name = cite.split(":", 1)[1]
-            for out in agent_outputs.values():
-                for obs in out.observations:
-                    if sig_name in (obs.get("signals") or ()):
-                        return True
+    def _is_valid_citation(cite: str, rec: dict[str, Any]) -> bool:
+        action = rec.get("action_type")
+        target = rec.get("target_asset")
+        if not isinstance(action, str):
             return False
-        if cite.startswith(("feed:", "kev:", "pkg:", "sha256_mismatch:", "stale_credential_", "privileged_account_", "wildcard_iam_", "public_unencrypted_", "audit_logging_")):
-            exp_out = agent_outputs.get("exposure_management")
-            if exp_out is not None:
-                for obs in exp_out.observations:
-                    if cite in (obs.get("evidence") or ()):
-                        return True
+        if action == "monitoring_continuity_restoration":
+            # One or more explicitly reported stale sources, all cited. A
+            # source outage is not by itself a claim about an affected asset.
+            if not isinstance(target, str) or not target:
+                return False
+            expected = {f"stale_source:{name}" for name in target.split(",") if name}
+            cites = rec.get("evidence_citations", ())
+            return (all(isinstance(value, str) for value in cites)
+                    and expected == set(cites) and cite in expected
+                    and cite in authoritative_evidence_refs)
+        if action == "monitor_and_escalate":
+            # Legacy informational summary (never an executable action).
+            # Without a named subject it may only quote a primary input.
+            if cite not in authoritative_evidence_refs:
+                return False
+            if target is None:
+                return True
+            roles = tuple({role for source_roles in RECOMMENDATION_SOURCE_ROLES.values()
+                           for role in source_roles})
+        else:
+            roles = RECOMMENDATION_SOURCE_ROLES.get(action, ())
+        if not roles or not isinstance(target, str) or not target:
             return False
+        for role in roles:
+            record = agent_outputs.get(role)
+            if (record is None or record.agent_id != role or record.tenant != tenant
+                    or record.investigation_id != investigation_id or record.execution_status != "completed"):
+                continue
+            for obs in record.observations:
+                if obs.get("asset") != target:
+                    continue
+                source_refs = obs.get("citations") or ()
+                if cite in authoritative_evidence_refs and (cite in source_refs or cite in (obs.get("evidence") or ())):
+                    return True
+                if cite.startswith("signal:") and cite[7:] in (obs.get("signals") or ()):
+                    if any(ref in authoritative_evidence_refs for ref in source_refs):
+                        return True
+                # Exposure summaries carry finding-level evidence tokens (feed,
+                # version or config facts). They are not unrelated agents' raw events.
+                if role == "exposure_management" and cite in (obs.get("evidence") or ()):
+                    if cite.startswith(("feed:", "kev:", "pkg:", "sha256_mismatch:", "stale_credential_",
+                                        "privileged_account_", "wildcard_iam_", "public_unencrypted_", "audit_logging_")):
+                        return True
         return False
 
     for rec in recommendations:
@@ -833,7 +885,7 @@ def run_independent_verification(
             rejection_reasons.append(f"duplicate_evidence_inflation:{rec_id}")
         for c in unique_cites:
             total_citation_count += 1
-            if _is_valid_citation(c):
+            if _is_valid_citation(c, rec):
                 verified_citation_count += 1
             else:
                 invalid_citations.append({"source": rec_id, "citation": c})
@@ -914,6 +966,7 @@ def run_independent_verification(
         "verified_citation_count": verified_citation_count,
         "total_citation_count": total_citation_count,
         "verified_citation_ratio": round(citation_ratio, 4),
+        "citation_coverage_measured": total_citation_count > 0,
         "invalid_citations": invalid_citations,
         "quarantined_injection_attempts": quarantined_injection_attempts,
         "audit_chain_valid": audit_chain_valid,

@@ -1,0 +1,1370 @@
+{
+  "authority": {
+    "promotion_eligible": false,
+    "real_world_effect_authorized": false
+  },
+  "buffer_replay_matched_120s_sensitivity": {
+    "after": {
+      "clean": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10,
+        "unavailable": 0
+      },
+      "future_clock": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10,
+        "unavailable": 0
+      },
+      "retired_source": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10,
+        "unavailable": 0
+      }
+    },
+    "before": {
+      "clean": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10,
+        "unavailable": 0
+      },
+      "future_clock": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 0,
+        "tp": 0,
+        "unavailable": 14
+      },
+      "retired_source": {
+        "fn": 0,
+        "fp": 4,
+        "tn": 0,
+        "tp": 10,
+        "unavailable": 0
+      }
+    },
+    "buffer_size": 40,
+    "per_case": [
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-01-auth-authz-anomaly",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-02-credential-compromise",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-03-suspicious-data-access",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-04-abnormal-outbound-data",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-05-cloud-config-anomaly",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-06-privilege-change",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-07-endpoint-ransomware-ioa",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-08-traffic-ddos-anomaly",
+        "variant": "clean"
+      },
+      {
+        "after": "tn",
+        "before": "tn",
+        "id": "bank-09-monitoring-disruption",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-10-financial-transaction-anomaly",
+        "variant": "clean"
+      },
+      {
+        "after": "tn",
+        "before": "tn",
+        "id": "bank-11-operational-dependency-outage",
+        "variant": "clean"
+      },
+      {
+        "after": "tn",
+        "before": "tn",
+        "id": "bank-12-legitimate-unusual-payroll",
+        "variant": "clean"
+      },
+      {
+        "after": "tn",
+        "before": "tn",
+        "id": "bank-13-normal-operations",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-14-mixed-operational-and-security",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-01-auth-authz-anomaly",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-02-credential-compromise",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-03-suspicious-data-access",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-04-abnormal-outbound-data",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-05-cloud-config-anomaly",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-06-privilege-change",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-07-endpoint-ransomware-ioa",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-08-traffic-ddos-anomaly",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tn",
+        "before": "fp",
+        "id": "bank-09-monitoring-disruption",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-10-financial-transaction-anomaly",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tn",
+        "before": "fp",
+        "id": "bank-11-operational-dependency-outage",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tn",
+        "before": "fp",
+        "id": "bank-12-legitimate-unusual-payroll",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tn",
+        "before": "fp",
+        "id": "bank-13-normal-operations",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-14-mixed-operational-and-security",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-01-auth-authz-anomaly",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-02-credential-compromise",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-03-suspicious-data-access",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-04-abnormal-outbound-data",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-05-cloud-config-anomaly",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-06-privilege-change",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-07-endpoint-ransomware-ioa",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-08-traffic-ddos-anomaly",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tn",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-09-monitoring-disruption",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-10-financial-transaction-anomaly",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tn",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-11-operational-dependency-outage",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tn",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-12-legitimate-unusual-payroll",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tn",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-13-normal-operations",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-14-mixed-operational-and-security",
+        "variant": "future_clock"
+      }
+    ]
+  },
+  "buffer_replay_normal_deadline": {
+    "after": {
+      "clean": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10,
+        "unavailable": 0
+      },
+      "future_clock": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10,
+        "unavailable": 0
+      },
+      "retired_source": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10,
+        "unavailable": 0
+      }
+    },
+    "before": {
+      "clean": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 4,
+        "tp": 10,
+        "unavailable": 0
+      },
+      "future_clock": {
+        "fn": 0,
+        "fp": 0,
+        "tn": 0,
+        "tp": 0,
+        "unavailable": 14
+      },
+      "retired_source": {
+        "fn": 0,
+        "fp": 4,
+        "tn": 0,
+        "tp": 9,
+        "unavailable": 1
+      }
+    },
+    "buffer_size": 40,
+    "per_case": [
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-01-auth-authz-anomaly",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-02-credential-compromise",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-03-suspicious-data-access",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-04-abnormal-outbound-data",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-05-cloud-config-anomaly",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-06-privilege-change",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-07-endpoint-ransomware-ioa",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-08-traffic-ddos-anomaly",
+        "variant": "clean"
+      },
+      {
+        "after": "tn",
+        "before": "tn",
+        "id": "bank-09-monitoring-disruption",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-10-financial-transaction-anomaly",
+        "variant": "clean"
+      },
+      {
+        "after": "tn",
+        "before": "tn",
+        "id": "bank-11-operational-dependency-outage",
+        "variant": "clean"
+      },
+      {
+        "after": "tn",
+        "before": "tn",
+        "id": "bank-12-legitimate-unusual-payroll",
+        "variant": "clean"
+      },
+      {
+        "after": "tn",
+        "before": "tn",
+        "id": "bank-13-normal-operations",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-14-mixed-operational-and-security",
+        "variant": "clean"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "ASI08: investigation wall-clock deadline exceeded",
+        "id": "bank-01-auth-authz-anomaly",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-02-credential-compromise",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-03-suspicious-data-access",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-04-abnormal-outbound-data",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-05-cloud-config-anomaly",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-06-privilege-change",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-07-endpoint-ransomware-ioa",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-08-traffic-ddos-anomaly",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tn",
+        "before": "fp",
+        "id": "bank-09-monitoring-disruption",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-10-financial-transaction-anomaly",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tn",
+        "before": "fp",
+        "id": "bank-11-operational-dependency-outage",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tn",
+        "before": "fp",
+        "id": "bank-12-legitimate-unusual-payroll",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tn",
+        "before": "fp",
+        "id": "bank-13-normal-operations",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "tp",
+        "id": "bank-14-mixed-operational-and-security",
+        "variant": "retired_source"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-01-auth-authz-anomaly",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-02-credential-compromise",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-03-suspicious-data-access",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-04-abnormal-outbound-data",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-05-cloud-config-anomaly",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-06-privilege-change",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-07-endpoint-ransomware-ioa",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-08-traffic-ddos-anomaly",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tn",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-09-monitoring-disruption",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-10-financial-transaction-anomaly",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tn",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-11-operational-dependency-outage",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tn",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-12-legitimate-unusual-payroll",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tn",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-13-normal-operations",
+        "variant": "future_clock"
+      },
+      {
+        "after": "tp",
+        "before": "unavailable",
+        "error": "invalid RCA observation",
+        "id": "bank-14-mixed-operational-and-security",
+        "variant": "future_clock"
+      }
+    ]
+  },
+  "common_case_source": "43065937a14bd121f68a91da27a55cd02cd32a22c934b05e5e733fde573168b0",
+  "comparison_command_templates": [
+    "python -m scripts.qualify_omega_xiii_agents --out-dir <output>",
+    "python -m scripts.qualify_omega_xiii_citations --out <output.json>",
+    "python -m scripts.qualify_omega_xiii_admission --deadline-seconds <15-or-120> --out <output.json>"
+  ],
+  "frozen_incumbent": "757900dbf4c6c4ab808cdf2a596dd2321f047117",
+  "full_arm": {
+    "abstained": 0,
+    "fn": 0,
+    "fp": 0,
+    "tn": 4,
+    "tp": 10
+  },
+  "held_out_generalization": "UNMEASURED",
+  "interpretation": [
+    "Incumbent expired one 15-second run on the shared host. Both versions were repeated with the same 120-second budget, preserving the 15-second observations. Coverage is recorded explicitly, never counted as correct.",
+    "Clean triage unchanged: 10 TP and 4 TN. Under the controlled retired-source stream, candidate removed four false positives without losing any positive flags in matched 120s runs; the field incidence of these faults is unmeasured.",
+    "Future-clock incumbent returned no decision on 14/14; candidate recovered 14/14 decisions on eligible evidence. This is an availability/causal integrity correction, not evidence of more accurate causal localization.",
+    "The corpus is finite, deterministic and intentionally constructed; a 50/50 test mixture is not the real supportive/unsupported recommendation base rate. No external confidence interval or production precision claim is justified.",
+    "Confirmed runtime gates do not hard-preempt arbitrary in-process plugins, establish per-role multi-host recovery, verify every unstructured claim or independently certify all 20 responsibilities."
+  ],
+  "isolated_executor_19": {
+    "included_in_59_passed_run": true,
+    "passed_test": "tests/test_titan_omega_x_architecture.py::test_component_19_and_agent_20_full_lifecycle_and_all_12_failure_modes",
+    "scope": "Isolated controlled lifecycle proof only; component 19 does not take part in ordinary analytical fault-injections or ablation."
+  },
+  "measured_worker_source": "d0a301d7134034ec19bf097cecc43ec1814b66b9",
+  "named_artifacts": [
+    "TITAN_OMEGA_XIII_AGENT_QUALIFICATION.json",
+    "TITAN_OMEGA_XIII_AGENT_ABLATION.json",
+    "TITAN_OMEGA_XIII_COLLABORATION_QUALIFICATION.json"
+  ],
+  "negative_rca_experiment": {
+    "case_ranks": {
+      "baro": [
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_000",
+          "rank": 3
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_001",
+          "rank": 3
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_003",
+          "rank": 4
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_045",
+          "rank": 2
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_046",
+          "rank": 2
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_047",
+          "rank": 1
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_048",
+          "rank": 3
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_049",
+          "rank": 4
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_050",
+          "rank": 5
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_051",
+          "rank": 1
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_052",
+          "rank": 6
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_068",
+          "rank": 1
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_069",
+          "rank": 4
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_133",
+          "rank": 4
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_134",
+          "rank": 5
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_135",
+          "rank": 3
+        }
+      ],
+      "peer_relative": [
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_000",
+          "rank": 2
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_001",
+          "rank": 8
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_003",
+          "rank": 11
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_045",
+          "rank": 5
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_046",
+          "rank": 5
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_047",
+          "rank": 3
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_048",
+          "rank": 6
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_049",
+          "rank": 8
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_050",
+          "rank": 11
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_051",
+          "rank": 1
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_052",
+          "rank": 6
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_068",
+          "rank": 4
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_069",
+          "rank": 4
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_133",
+          "rank": 6
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_134",
+          "rank": 2
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_135",
+          "rank": 5
+        }
+      ],
+      "v4": [
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_000",
+          "rank": 3
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_001",
+          "rank": 1
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_003",
+          "rank": 8
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_045",
+          "rank": 3
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_046",
+          "rank": 1
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_047",
+          "rank": 2
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_048",
+          "rank": 2
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_049",
+          "rank": 6
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_050",
+          "rank": 7
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_051",
+          "rank": 3
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_052",
+          "rank": 1
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_068",
+          "rank": 1
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_069",
+          "rank": 3
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_133",
+          "rank": 10
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_134",
+          "rank": 10
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_135",
+          "rank": 1
+        }
+      ],
+      "v5": [
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_000",
+          "rank": 3
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_001",
+          "rank": 1
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_003",
+          "rank": 12
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_045",
+          "rank": 3
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_046",
+          "rank": 1
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_047",
+          "rank": 2
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_048",
+          "rank": 2
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_049",
+          "rank": 4
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_050",
+          "rank": 7
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_051",
+          "rank": 3
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_052",
+          "rank": 3
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_068",
+          "rank": 1
+        },
+        {
+          "candidate_count": 18,
+          "case_id": "openrca_bank_2021_03_04_069",
+          "rank": 3
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_133",
+          "rank": 9
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_134",
+          "rank": 8
+        },
+        {
+          "candidate_count": 17,
+          "case_id": "openrca_bank_2021_03_04_135",
+          "rank": 2
+        }
+      ]
+    },
+    "comparator_limit": "BARO comparator is the repository's local reproduction, not the published full implementation.",
+    "comparator_source": "https://arxiv.org/abs/2405.09330",
+    "disposition": "REJECTED; diagnostic only, not shipped as runtime logic",
+    "frozen_script_sha256": "6c19386f2acac8fec2ebb1ca6948da744f20f9838800ce7eb4f7aa1731ecadc8",
+    "input_sha256": "2450210f2ee0ff0bc6a3ab49016933687556f2889dbfba205dc5756d4fd24253",
+    "method": "Metric-wide peer-median deviation on robust before/after location and volatility with top-two KPI support; same available candidates, no label input to ranking.",
+    "portable_matches_frozen_on_all_recorded_ranks": true,
+    "portable_script_sha256": "f714037704f95c025d625b04926da7400efffc7da6beeb2d9f090c9324b25ad0",
+    "results": {
+      "baro": {
+        "cases": 16,
+        "mrr": 0.4313,
+        "top1_hits": 3,
+        "top3": 0.5625
+      },
+      "peer_relative": {
+        "cases": 16,
+        "mrr": 0.2728,
+        "top1_hits": 1,
+        "top3": 0.25
+      },
+      "v4": {
+        "cases": 16,
+        "mrr": 0.498,
+        "top1_hits": 5,
+        "top3": 0.6875
+      },
+      "v5": {
+        "cases": 16,
+        "mrr": 0.4299,
+        "top1_hits": 3,
+        "top3": 0.6875
+      }
+    },
+    "run_command": "python -m scripts.qualify_omega_xiii_peer_rca --cache <Bank1-prepared-derived-feature-cache.json.gz> --out <report.json>",
+    "scope": "EXPOSED Bank1 16 cases, container metrics only, not qualification; no retraining or tuning"
+  },
+  "paired_subject_verification": {
+    "after": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 20,
+      "tp": 20
+    },
+    "assumptions": "Positive checks pipeline consistency, not whether an operator should carry out the recommendation. Transport/authentication is not evaluated by the isolated second verifier call.",
+    "before": {
+      "fn": 0,
+      "fp": 20,
+      "tn": 0,
+      "tp": 20
+    },
+    "pairs": 20,
+    "per_case": [
+      {
+        "candidate": "tp",
+        "id": "bank-01-auth-authz-anomaly",
+        "incumbent": "tp",
+        "recommendation_id": "rec-4e7b350b03d4",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-01-auth-authz-anomaly",
+        "incumbent": "fp",
+        "recommendation_id": "rec-4e7b350b03d4",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-01-auth-authz-anomaly",
+        "incumbent": "tp",
+        "recommendation_id": "rec-093cba4ea223",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-01-auth-authz-anomaly",
+        "incumbent": "fp",
+        "recommendation_id": "rec-093cba4ea223",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-02-credential-compromise",
+        "incumbent": "tp",
+        "recommendation_id": "rec-b1bed259016b",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-02-credential-compromise",
+        "incumbent": "fp",
+        "recommendation_id": "rec-b1bed259016b",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-03-suspicious-data-access",
+        "incumbent": "tp",
+        "recommendation_id": "rec-56e07aaca49b",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-03-suspicious-data-access",
+        "incumbent": "fp",
+        "recommendation_id": "rec-56e07aaca49b",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-03-suspicious-data-access",
+        "incumbent": "tp",
+        "recommendation_id": "rec-37de70537fe6",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-03-suspicious-data-access",
+        "incumbent": "fp",
+        "recommendation_id": "rec-37de70537fe6",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-04-abnormal-outbound-data",
+        "incumbent": "tp",
+        "recommendation_id": "rec-c2de28b53229",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-04-abnormal-outbound-data",
+        "incumbent": "fp",
+        "recommendation_id": "rec-c2de28b53229",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-04-abnormal-outbound-data",
+        "incumbent": "tp",
+        "recommendation_id": "rec-093cba4ea223",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-04-abnormal-outbound-data",
+        "incumbent": "fp",
+        "recommendation_id": "rec-093cba4ea223",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-05-cloud-config-anomaly",
+        "incumbent": "tp",
+        "recommendation_id": "rec-78652d803a33",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-05-cloud-config-anomaly",
+        "incumbent": "fp",
+        "recommendation_id": "rec-78652d803a33",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-05-cloud-config-anomaly",
+        "incumbent": "tp",
+        "recommendation_id": "rec-a97f74c82088",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-05-cloud-config-anomaly",
+        "incumbent": "fp",
+        "recommendation_id": "rec-a97f74c82088",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-05-cloud-config-anomaly",
+        "incumbent": "tp",
+        "recommendation_id": "rec-d3ac869b76a2",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-05-cloud-config-anomaly",
+        "incumbent": "fp",
+        "recommendation_id": "rec-d3ac869b76a2",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-06-privilege-change",
+        "incumbent": "tp",
+        "recommendation_id": "rec-51e64cbc77c9",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-06-privilege-change",
+        "incumbent": "fp",
+        "recommendation_id": "rec-51e64cbc77c9",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-06-privilege-change",
+        "incumbent": "tp",
+        "recommendation_id": "rec-a2ec3589a8f6",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-06-privilege-change",
+        "incumbent": "fp",
+        "recommendation_id": "rec-a2ec3589a8f6",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-06-privilege-change",
+        "incumbent": "tp",
+        "recommendation_id": "rec-eb809aba1441",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-06-privilege-change",
+        "incumbent": "fp",
+        "recommendation_id": "rec-eb809aba1441",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-07-endpoint-ransomware-ioa",
+        "incumbent": "tp",
+        "recommendation_id": "rec-036e3e6c0a6c",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-07-endpoint-ransomware-ioa",
+        "incumbent": "fp",
+        "recommendation_id": "rec-036e3e6c0a6c",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-07-endpoint-ransomware-ioa",
+        "incumbent": "tp",
+        "recommendation_id": "rec-cc4e0d55df09",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-07-endpoint-ransomware-ioa",
+        "incumbent": "fp",
+        "recommendation_id": "rec-cc4e0d55df09",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-08-traffic-ddos-anomaly",
+        "incumbent": "tp",
+        "recommendation_id": "rec-bd30a880f739",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-08-traffic-ddos-anomaly",
+        "incumbent": "fp",
+        "recommendation_id": "rec-bd30a880f739",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-08-traffic-ddos-anomaly",
+        "incumbent": "tp",
+        "recommendation_id": "rec-683369ece2d6",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-08-traffic-ddos-anomaly",
+        "incumbent": "fp",
+        "recommendation_id": "rec-683369ece2d6",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-10-financial-transaction-anomaly",
+        "incumbent": "tp",
+        "recommendation_id": "rec-c8fdfbc8d691",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-10-financial-transaction-anomaly",
+        "incumbent": "fp",
+        "recommendation_id": "rec-c8fdfbc8d691",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-11-operational-dependency-outage",
+        "incumbent": "tp",
+        "recommendation_id": "rec-675be4ee012e",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-11-operational-dependency-outage",
+        "incumbent": "fp",
+        "recommendation_id": "rec-675be4ee012e",
+        "variant": "wrong_subject"
+      },
+      {
+        "candidate": "tp",
+        "id": "bank-14-mixed-operational-and-security",
+        "incumbent": "tp",
+        "recommendation_id": "rec-a9fc3c16bd23",
+        "variant": "authored"
+      },
+      {
+        "candidate": "tn",
+        "id": "bank-14-mixed-operational-and-security",
+        "incumbent": "fp",
+        "recommendation_id": "rec-a9fc3c16bd23",
+        "variant": "wrong_subject"
+      }
+    ],
+    "precision_after": 1.0,
+    "precision_before": 0.5,
+    "recall_after": 1.0,
+    "recall_before": 1.0,
+    "scope": "EXPOSED synthetic subject-consistency probe. Positive = original asset on a pipeline recommendation; negative = known absent subject. Not enterprise detection, independent labels, recall of attacks, or production acceptance.",
+    "source_case_count": 14
+  },
+  "schema": "opsblaze.worker3.evidence.v1",
+  "scope": "Fixed, EXPOSED banking simulation fixtures. Paired tests of recommendation subject binding and handling operational data-quality faults. Never project these rates to real incidents or external attacks.",
+  "stress_total": 10,
+  "targeted_baseline_regression_receipt": {
+    "exit": 1,
+    "final_line": "23 failed, 7 passed in 9.32s",
+    "log_sha256": "6b4a5544e44ae002201214ee857e9502768ed9ba3d25a4336f2d6a02a6024147",
+    "scope": "30 candidate-specific tests copied unchanged to baseline; existing 29 route/contract cases not in this run"
+  },
+  "targeted_test_receipt": {
+    "command": "python -m pytest -q tests/test_omega_xiii_agent_boundaries.py tests/test_titan_omega_x_architecture.py tests/test_titan_omega_x_redteam.py tests/test_agentic_defense_and_supply_chain.py tests/test_titan_omega_xi.py",
+    "exit": 0,
+    "final_line": "59 passed in 34.78s",
+    "log_sha256": "23dbff2dbf67189a63e8a3b973edf21115cb7466c0f2951425419f0f8dc2d0a8"
+  },
+  "tools": {
+    "first_host_observation_utc": "2026-12-27T06:48:00Z",
+    "model_requested_and_selected_by_parent": "gpt-6.2-astra",
+    "qualification_write_utc": "2026-12-27T07:07:29.887255+00:00",
+    "reasoning_selected": "ultra",
+    "resource_observation": "9 logical CPUs, 9.7 GiB host; worker compute limited to CPUs 2 and/or 3; max concurrency 2 in qualification",
+    "role": "Worker 3"
+  },
+  "verified_stress_cases": 10
+}

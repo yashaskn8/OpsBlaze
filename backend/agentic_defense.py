@@ -34,6 +34,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.agent_evidence_admission import AsOfEvidence
 from backend.agentic_contracts import (
     ALL_ANALYTICAL_AGENT_CONTRACTS,
     CONTROLLED_EXECUTOR_CONTRACT,
@@ -432,6 +433,40 @@ class DefensiveRecommendation(BaseModel):
     effect_authorized: Literal[False] = False
 
 
+def _admit_observations(
+    events: list[AnySecurityEvent], *, until: datetime, enrolled: set[str] | None, revoked: set[str] | None,
+) -> tuple[list[AnySecurityEvent], dict[str, int]]:
+    """Admit one causal, scoped observation per source ID, independent of replay order.
+
+    Integrity analysis still sees the original records. Conflicting values for
+    a source/event identity disqualify the entire group, never first/last wins.
+    This concerns normalized telemetry, not enrollment of a live provider.
+    """
+    records: dict[tuple[str, str], AnySecurityEvent] = {}
+    conflicts: set[tuple[str, str]] = set()
+    excluded = {"future": 0, "untrusted_source": 0, "duplicate": 0, "conflicting": 0}
+    if until.tzinfo is None or until.utcoffset() is None:
+        raise ValueError("timezone-aware investigation cutoff required")
+    by_key: dict[tuple[str, str], int] = {}
+    for event in events:
+        if event.observed > until:
+            excluded["future"] += 1
+            continue
+        if (revoked and event.source in revoked) or (enrolled is not None and event.source not in enrolled):
+            excluded["untrusted_source"] += 1
+            continue
+        key = (event.source, event.event_id)
+        by_key[key] = by_key.get(key, 0) + 1
+        if key not in records:
+            records[key] = event
+        elif event != records[key]:
+            conflicts.add(key)
+    accepted = [event for key, event in records.items() if key not in conflicts]
+    excluded["conflicting"] = sum(by_key[key] for key in conflicts)
+    excluded["duplicate"] = sum(count - 1 for key, count in by_key.items() if key not in conflicts)
+    return accepted, {"received": len(events), "admitted": len(accepted), **excluded}
+
+
 class AgenticDefenseControlPlane:
     """Hardened bounded concurrent orchestrator for all 19 analytical defensive agents.
 
@@ -540,10 +575,37 @@ class AgenticDefenseControlPlane:
         audit = audit_trail if audit_trail is not None else AgentAuditTrail()
         replay_guard = HandoffReplayGuard()
 
-        if len(events) > exec_budget.max_events:
-            raise AgentBudgetExceeded(f"ASI08: event count {len(events)} exceeds budget {exec_budget.max_events}")
-        if any(e.tenant != tenant for e in events):
+        # Bound auxiliary streams too. They feed the same investigation and must
+        # never be allowed to bypass the event budget or its tenant boundary.
+        scoped_streams = (events, components, service_accounts, cloud_configs,
+                          api_observations, financial_transactions, data_observations)
+        record_count = sum(len(rows) for rows in (*scoped_streams, untrusted_notes,
+                                                   advisories, raw_untrusted_advisories) if rows)
+        if repolens_bundle is not None:
+            record_count += len(repolens_bundle.findings)
+        if record_count > exec_budget.max_events:
+            raise AgentBudgetExceeded(f"ASI08: event count {record_count} exceeds budget {exec_budget.max_events}")
+        if any(row.tenant != tenant for rows in scoped_streams if rows for row in rows):
             raise AgentTrustViolation("ASI03: cross-tenant telemetry rejected")
+        if repolens_bundle is not None and repolens_bundle.tenant != tenant:
+            raise AgentTrustViolation("ASI03: cross-tenant repository evidence rejected")
+
+        # One causal view for every timestamped investigation input. Reuse the
+        # admitted lists for both domain readers and authoritative citations.
+        # Untimed inventory/policy inputs remain caller-supplied context.
+        as_of = AsOfEvidence(until)
+        api_observations = as_of.admit("api_observations", api_observations, lambda x: x.observed_at)
+        financial_transactions = as_of.admit("financial_transactions", financial_transactions, lambda x: x.observed_at)
+        data_observations = as_of.admit("data_observations", data_observations, lambda x: x.observed_at)
+        cloud_configs = as_of.admit("cloud_configs", cloud_configs, lambda x: x.observed_at)
+        components = as_of.admit("components", components, lambda x: x.deployed_at)
+        advisories = as_of.admit("advisories", advisories, lambda x: x.published_at)
+        raw_untrusted_advisories = as_of.admit(
+            "raw_untrusted_advisories", raw_untrusted_advisories,
+            lambda x: x.get("published_at") if isinstance(x, dict) else None,
+        )
+        bundles = as_of.admit("repolens_bundle", [repolens_bundle] if repolens_bundle else (), lambda x: x.generated_at)
+        repolens_bundle = next(iter(bundles), None)
 
         allowed_roles: frozenset[str] | None = None
         policy_id: str | None = None
@@ -595,7 +657,7 @@ class AgenticDefenseControlPlane:
             try:
                 if fault_inject_agent == role:
                     raise RuntimeError(f"injected_agent_failure:{role}")
-                aid = f"aud-{role}-{len(audit.entries) + 1}"
+                aid = f"aud-{role}-{uuid4().hex}"
                 payload, out = self.invoke_tool(
                     tenant=tenant,
                     agent_role=role,
@@ -605,6 +667,19 @@ class AgenticDefenseControlPlane:
                     audit=audit,
                     allowed_roles=allowed_roles,
                 )
+                # Validate at dispatch, before publication to sibling agents.
+                # A typed dataclass/model alone does not bind the result to its invocation.
+                if (not isinstance(out, AgentOutput) or out.tenant != tenant
+                        or out.investigation_id != inv_id or out.agent_id != role
+                        or out.audit_id != aid or out.effect_authorized is not False
+                        or out.execution_status not in ("completed", "abstained")):
+                    audit.record(tenant=tenant, agent_role=role, action=tool_name, status="denied_result_scope", detail={"audit_id": aid})
+                    raise AgentTrustViolation("ASI07: agent output does not match its invocation")
+                self.kill_switch.assert_active(tenant)
+                if exec_budget.cancelled:
+                    raise AgentSuspendedError("ASI08: investigation cancelled before result publication")
+                if not exec_budget.remaining_seconds():
+                    raise AgentBudgetExceeded("ASI08: investigation wall-clock deadline exceeded before publication")
                 dur = (time.perf_counter() - t0) * 1000.0
                 rec.audit_ids.append(aid)
                 rec.mark_terminal(out.execution_status, duration_ms=dur)
@@ -620,8 +695,8 @@ class AgenticDefenseControlPlane:
             except Exception as exc:
                 # Safe per-agent failure isolation: never crashes sibling domain agents!
                 dur = (time.perf_counter() - t0) * 1000.0
-                rec.mark_terminal("failed", duration_ms=dur, reason=str(exc))
-                audit.record(tenant=tenant, agent_role=role, action=tool_name, status="failed_isolated", detail={"error": str(exc)[:160]})
+                rec.mark_terminal("failed", duration_ms=dur, reason=type(exc).__name__)
+                audit.record(tenant=tenant, agent_role=role, action=tool_name, status="failed_isolated", detail={"error_type": type(exc).__name__})
                 return None
 
         # =========================================================================
@@ -657,6 +732,11 @@ class AgenticDefenseControlPlane:
             "quarantined_untrusted_inputs": 0,
             "corrupted_event_count": 0,
         }
+        # All later stages, including authoritative citation resolution, consume
+        # this view. Seeing an integrity problem must not legitimize the input.
+        events, admission = _admit_observations(events, until=until, enrolled=enrolled_sources, revoked=revoked_sources)
+        telemetry_health["primary_event_admission"] = admission
+        telemetry_health["auxiliary_time_admission"] = as_of.counts
         missing_or_stale = list(telemetry_health.get("missing_or_stale_sources") or [])
         if "telemetry_integrity" in agent_outputs:
             evidence_graph.ingest_agent_output(agent_outputs["telemetry_integrity"])
@@ -794,7 +874,7 @@ class AgenticDefenseControlPlane:
                     stage2_results[role] = None
         parallel_stage_ms = round((time.perf_counter() - t_par) * 1000.0, 3)
 
-        # Agent 16 (Financial Transaction Intelligence) runs after Identity Intelligence so it receives compromised/revoked principals
+        # Agent 16 (Financial Transaction Intelligence) runs after Identity Intelligence so it receives time-scoped, non-authorizing identity risk evidence
         id_res = stage2_results.get("identity_intelligence") or {"signals": [], "compromised_principals": [], "revoked_principals": []}
         fin_res: dict[str, Any] = {"findings": [], "transactions_evaluated": 0, "legitimate_unusual_preserved": [], "can_transfer_funds": False, "can_modify_balances": False, "can_block_transactions": False, "effect_authorized": False}
         if include_extended_agents:
@@ -805,8 +885,7 @@ class AgenticDefenseControlPlane:
                     tenant=tenant,
                     investigation_id=inv_id,
                     transactions=financial_transactions,
-                    compromised_principals=set(id_res.get("compromised_principals") or ()),
-                    revoked_principals=set(id_res.get("revoked_principals") or ()),
+                    identity_risk_since=id_res.get("identity_risk_since") or {},
                     audit_id=aid,
                 ),
             ) or fin_res
@@ -889,7 +968,7 @@ class AgenticDefenseControlPlane:
                 evidence_graph.ingest_agent_output(agent_outputs[r])
 
         # Authenticated handoff: alert_triage -> rca_investigation
-        if _is_role_allowed("alert_triage") and _is_role_allowed("rca_investigation"):
+        if "alert_triage" in agent_outputs and "rca_investigation" in agent_outputs:
             h_payload = {"prioritized_assets": triage.get("prioritized_assets", []), "incident_count": corr_out.get("incident_count", 0)}
             h_env = sign_authenticated_handoff(
                 tenant=tenant,
@@ -1119,7 +1198,7 @@ class AgenticDefenseControlPlane:
             ) or adversarial_report
 
         # Authenticated handoff: response_recommendation -> independent_verification
-        if _is_role_allowed("response_recommendation") and _is_role_allowed("independent_verification"):
+        if "response_recommendation" in agent_outputs and _is_role_allowed("independent_verification"):
             vh_payload = {"triage": triage.get("category_counts", {}), "exposure_open": exposure.get("open_findings", 0), "rec_count": len(recommendations)}
             vh_env = sign_authenticated_handoff(
                 tenant=tenant,
@@ -1154,7 +1233,9 @@ class AgenticDefenseControlPlane:
             authoritative_refs.add(f"cloudcfg:{cfg.provider}:{cfg.asset}:{cfg.resource_type}")
         for sa in service_accounts or ():
             authoritative_refs.add(f"sa:{sa.principal_hash}:{sa.asset}")
-        if repolens_bundle is not None:
+        # An in-window bundle still needs the domain's independent integrity
+        # check. A rejected or unavailable exposure scan cannot confer authority.
+        if repolens_bundle is not None and exposure.get("repolens_integration", {}).get("status") == "verified":
             for rf in repolens_bundle.findings:
                 authoritative_refs.add(f"repolens:{repolens_bundle.repo_id}:{rf.evidence_ref}")
 
