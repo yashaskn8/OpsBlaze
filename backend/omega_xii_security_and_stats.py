@@ -38,7 +38,7 @@ from backend.agentic_contracts import (
     sign_authenticated_handoff,
 )
 from backend.agentic_defense import AgenticDefenseControlPlane, ExecutionBudget
-from backend.collaborative_intelligence import EvidenceGraph, run_independent_verification
+from backend.collaborative_intelligence import EvidenceGraph, GraphEvidenceBinding, run_independent_verification
 from backend.controlled_response import (
     ControlledDefensiveResponseExecutor,
     IsolatedContainmentSandbox,
@@ -230,7 +230,14 @@ def evaluate_historical_ssh_and_linux_security(omega_xii_dataset_dir: Path) -> d
 
 def run_evidence_graph_qualification() -> dict[str, Any]:
     """Qualify Section 17 EvidenceGraph invariants: anti-double-counting & 7-state explicit outcomes."""
-    eg = EvidenceGraph(tenant="t-eg", investigation_id="inv-eg-01")
+    eg = EvidenceGraph(tenant="t-eg", investigation_id="inv-eg-01", simulation_only=True)
+    fixture_bindings = [
+        ("event:idp:ev-001", "acct-api", "identity"), ("event:idp:ev-10", "pay-svc", "identity"),
+        ("txn:ledger:ev-11", "pay-svc", "finance"), ("event:net:ev-20", "db-01", "network"),
+        ("event:met:ev-21", "db-01", "metric"), ("event:met:ev-30", "cache-01", "metric"),
+    ]
+    eg.bind_primary_evidence([GraphEvidenceBinding(ref, ref, asset, modality)
+                              for ref, asset, modality in fixture_bindings])
     # 5 distinct agents ALL cite the EXACT SAME underlying observation ref `event:idp:ev-001`!
     for role in ("identity_intelligence", "network_intelligence", "endpoint_intelligence", "cloud_security", "alert_triage"):
         eg.add_node(
@@ -282,6 +289,7 @@ def run_evidence_graph_qualification() -> dict[str, Any]:
         "schema_version": "titan-omega-xii-evidence-graph-qual-v1",
         "five_agents_one_ref_counted_as_one": anti_dc["unique_independent_evidence_count"] == 1,
         "all_seven_outcomes_verified": passed,
+        "confirmation_fixture_simulated_only": confirmed_out["human_confirmation_simulated"],
         "anti_double_counting_case": anti_dc,
         "outcomes_verified": {
             "suspicious_security_observation": anti_dc["outcome"],
@@ -359,6 +367,7 @@ def run_expanded_14case_verification_stress() -> dict[str, Any]:
 
     # Case 14: Falsely aggregated agent agreement (5 agents repeating 1 single observation ref -> NOT corroborated!)
     eg14 = EvidenceGraph(tenant=tenant, investigation_id=inv_id)
+    eg14.bind_primary_evidence([GraphEvidenceBinding("event:idp:ev-001", "event:idp:ev-001", "auth-gw", "identity")])
     for role in ("identity_intelligence", "network_intelligence", "endpoint_intelligence", "cloud_security", "data_protection"):
         eg14.add_node(node_id=f"f:{role}", kind="agent_finding", source_agent=role, asset="auth-gw", category="suspicious_observation", data={"citations": ["event:idp:ev-001"]})
     out14 = eg14.determine_asset_outcome("auth-gw")

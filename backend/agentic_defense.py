@@ -52,6 +52,7 @@ from backend.agentic_contracts import (
 )
 from backend.collaborative_intelligence import (
     EvidenceGraph,
+    GraphEvidenceBinding,
     correlate_cross_domain_incidents,
     forecast_observable_escalation,
     investigate_root_cause,
@@ -448,6 +449,64 @@ def _admit_observations(
     return accepted, {"received": len(events), "admitted": len(accepted), **excluded}
 
 
+def _bind_primary_records(
+    *, events: list[AnySecurityEvent], components: list[SoftwareComponent],
+    advisories: list[TrustedAdvisoryRecord], service_accounts: list[ServiceAccountRecord] | None,
+    cloud_configs: list[CloudConfigObservation], api_observations: list[ApplicationApiObservation],
+    transactions: list[FinancialTransactionObservation], data_observations: list[DataAccessObservation],
+    expected_digests: dict[tuple[str, str, str], str] | None, repolens_bundle: RepoLensEvidenceBundle | None,
+    tenant: str,
+) -> list[GraphEvidenceBinding]:
+    """Primary roster projected once from the same admitted records read by agents."""
+    results: list[GraphEvidenceBinding] = []
+
+    def bind(ref: str, canonical: str, asset: str | None, modality: str, observed: datetime | None = None) -> None:
+        results.append(GraphEvidenceBinding(ref, canonical, asset, modality, observed))
+
+    def content_id(record: BaseModel) -> str:
+        body = json.dumps(record.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(body.encode()).hexdigest()
+
+    for event in events:
+        ref = f"event:{event.source}:{event.event_id}"
+        bind(ref, ref, event.asset, event.kind, event.observed)
+    for row in api_observations:
+        bind(f"api:{row.service}:{row.event_id}", content_id(row), row.service, "api", row.observed_at)
+    for row in transactions:
+        # The legacy financial contract uses a fixed analytical subject, not a
+        # resolved deployment identity. Do not infer any other application's ownership.
+        bind(f"txn:{row.account_hash}:{row.txn_id}", content_id(row), "txn-service", "finance", row.observed_at)
+    for row in data_observations:
+        bind(f"data:{row.asset}:{row.event_id}", content_id(row), row.asset, "data", row.observed_at)
+    for row in advisories:
+        canonical = exposure_source_ref(row)
+        bind(canonical, canonical, None, "advisory", row.published_at)
+        bind(f"advisory:{row.source_feed}:{row.advisory_id}", canonical, None, "advisory", row.published_at)
+    manifest = PreparedDigestManifest(expected_digests)
+    for row in components:
+        canonical = exposure_source_ref(row)
+        bind(canonical, canonical, row.asset, "inventory", row.deployed_at)
+        bind(f"sbom:{row.asset}:{row.package}@{row.version}", canonical, row.asset, "inventory", row.deployed_at)
+        pin = artifact_digest_pin(row, manifest)
+        if pin is not None:
+            ref = exposure_source_ref(pin)
+            bind(ref, ref, None, "artifact_pin")
+    for row in cloud_configs:
+        canonical = exposure_source_ref(row)
+        bind(canonical, canonical, row.asset, "cloud_config", row.observed_at)
+        bind(f"cloudcfg:{row.provider}:{row.asset}:{row.resource_type}", canonical, row.asset, "cloud_config", row.observed_at)
+    for row in service_accounts or ():
+        canonical = exposure_source_ref(row)
+        bind(canonical, canonical, row.asset, "service_account")
+        bind(f"sa:{row.principal_hash}:{row.asset}", canonical, row.asset, "service_account")
+    if repolens_bundle is not None and verify_repolens_bundle(repolens_bundle, expected_tenant=tenant)[0]:
+        for finding in repolens_bundle.findings:
+            canonical = exposure_source_ref(repolens_exposure_source(repolens_bundle, finding))
+            bind(canonical, canonical, finding.asset, "repolens", repolens_bundle.generated_at)
+            bind(f"repolens:{repolens_bundle.repo_id}:{finding.evidence_ref}", canonical, finding.asset, "repolens", repolens_bundle.generated_at)
+    return results
+
+
 class AgenticDefenseControlPlane:
     """Hardened bounded concurrent orchestrator for all 19 analytical defensive agents.
 
@@ -736,6 +795,13 @@ class AgenticDefenseControlPlane:
         telemetry_health["primary_event_admission"] = admission
         telemetry_health["auxiliary_time_admission"] = as_of.counts
         missing_or_stale = list(telemetry_health.get("missing_or_stale_sources") or [])
+        evidence_graph.bind_primary_evidence(_bind_primary_records(
+            events=events, components=components, advisories=advisories,
+            service_accounts=service_accounts, cloud_configs=cloud_configs,
+            api_observations=api_observations, transactions=financial_transactions,
+            data_observations=data_observations, expected_digests=expected_digests,
+            repolens_bundle=repolens_bundle, tenant=tenant,
+        ))
         if "telemetry_integrity" in agent_outputs:
             evidence_graph.ingest_agent_output(agent_outputs["telemetry_integrity"])
         stage_checkpoints.append({"stage": "telemetry_integrity", "completed_at": datetime.now(UTC).isoformat()})
@@ -1219,23 +1285,11 @@ class AgenticDefenseControlPlane:
             )
             authenticated_handoffs.append((vh_env, vh_payload))
 
-        # Build authoritative set of valid evidence references directly from authenticated inputs
-        authoritative_refs: set[str] = {f"event:{e.source}:{e.event_id}" for e in events}
+        # Reuse the same authoritative roster, including ambiguity removal.
+        # Source-outage reporting remains a dedicated read-only review contract.
+        authoritative_bindings = evidence_graph.primary_bindings()
+        authoritative_refs = set(authoritative_bindings)
         authoritative_refs.update(f"stale_source:{s}" for s in missing_or_stale)
-        for a in api_observations or ():
-            authoritative_refs.add(f"api:{a.service}:{a.event_id}")
-        for t in financial_transactions or ():
-            authoritative_refs.add(f"txn:{t.account_hash}:{t.txn_id}")
-        for d in data_observations or ():
-            authoritative_refs.add(f"data:{d.asset}:{d.event_id}")
-        for adv in advisories or ():
-            authoritative_refs.add(f"advisory:{adv.source_feed}:{adv.advisory_id}")
-        for comp in components or ():
-            authoritative_refs.add(f"sbom:{comp.asset}:{comp.package}@{comp.version}")
-        for cfg in cloud_configs or ():
-            authoritative_refs.add(f"cloudcfg:{cfg.provider}:{cfg.asset}:{cfg.resource_type}")
-        for sa in service_accounts or ():
-            authoritative_refs.add(f"sa:{sa.principal_hash}:{sa.asset}")
         # Keep exact approved input records separately from agents' derived
         # observations, so independent exposure review can reproduce the match.
         exposure_sources: dict[str, ExposureSource] = {}
@@ -1251,10 +1305,10 @@ class AgenticDefenseControlPlane:
         if (repolens_bundle is not None and exposure.get("repolens_integration", {}).get("status") == "verified"
                 and verify_repolens_bundle(repolens_bundle, expected_tenant=tenant)[0]):
             for rf in repolens_bundle.findings:
-                authoritative_refs.add(f"repolens:{repolens_bundle.repo_id}:{rf.evidence_ref}")
                 source = repolens_exposure_source(repolens_bundle, rf)
                 exposure_sources[exposure_source_ref(source)] = source
-        authoritative_refs.update(exposure_sources)
+        # Every exact exposure source must also exist in the sealed roster.
+        exposure_sources = {ref: row for ref, row in exposure_sources.items() if ref in authoritative_refs}
 
         verification = _run_agent_isolated(
             "independent_verification",
@@ -1264,6 +1318,7 @@ class AgenticDefenseControlPlane:
                 investigation_id=inv_id,
                 authoritative_evidence_refs=authoritative_refs,
                 authoritative_exposure_sources=exposure_sources,
+                authoritative_bindings=authoritative_bindings,
                 authoritative_remediated_keys=remediated_keys,
                 agent_outputs=agent_outputs,
                 recommendations=recommendations,

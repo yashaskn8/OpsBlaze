@@ -14,6 +14,8 @@ from __future__ import annotations
 import hashlib
 import time
 from collections import defaultdict
+from copy import deepcopy
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
@@ -65,17 +67,95 @@ RECOMMENDATION_SOURCE_ROLES = {
 }
 
 
+@dataclass(frozen=True)
+class GraphEvidenceBinding:
+    """Identity and subject projected from admitted input, never from agent prose."""
+    reference: str
+    record_id: str
+    asset: str | None
+    modality: str
+    observed_at: datetime | None = None
+
+
+def _citation_strings(value: object) -> tuple[str, ...]:
+    if not isinstance(value, (list, tuple)):
+        return ()
+    refs = []
+    for item in value:
+        if isinstance(item, str):
+            refs.append(item)
+        elif isinstance(item, (tuple, list)) and len(item) == 2 and all(isinstance(p, str) for p in item):
+            refs.append(f"event:{item[0]}:{item[1]}")
+    return tuple(refs)
+
+
 class EvidenceGraph:
     """Tenant-scoped, cycle-safe typed evidence graph enabling genuine agent collaboration."""
 
-    def __init__(self, *, tenant: str, investigation_id: str) -> None:
+    def __init__(self, *, tenant: str, investigation_id: str, simulation_only: bool = False) -> None:
         self.tenant = tenant
+        self._simulation_only = simulation_only
+        self._primary: dict[str, GraphEvidenceBinding] = {}
+        self._ambiguous: set[str] = set()
+        self._bindings_sealed = False
         self.investigation_id = investigation_id
         self.nodes: dict[str, dict[str, Any]] = {}
         self.edges: list[dict[str, Any]] = []
         self._edge_keys: set[tuple[str, str, str]] = set()
         self.revision_count: int = 0
         self.reopened_count: int = 0
+
+    def bind_primary_evidence(self, bindings: list[GraphEvidenceBinding]) -> None:
+        """Bind aliases to exact records. Conflicting serializations lose authority."""
+        if self._bindings_sealed:
+            raise ValueError("primary evidence roster is immutable after binding")
+        self._bindings_sealed = True
+        for binding in bindings:
+            ref = binding.reference
+            if ref in self._ambiguous:
+                continue
+            prior = self._primary.get(ref)
+            if prior is not None and prior != binding:
+                self._ambiguous.add(ref)
+                self._primary.pop(ref, None)
+            else:
+                self._primary[ref] = binding
+
+    def primary_bindings(self) -> dict[str, GraphEvidenceBinding]:
+        return dict(self._primary)
+
+    def _node_refs(self, node: dict[str, Any], *, cutoff: datetime | None = None) -> list[GraphEvidenceBinding]:
+        asset = node.get("asset")
+        refs = []
+        for ref in _citation_strings(node.get("data", {}).get("citations")):
+            binding = self._primary.get(ref)
+            if binding is None or binding.asset is None or binding.asset != asset:
+                continue
+            if cutoff is not None and (binding.observed_at is None or not (
+                    cutoff - timedelta(minutes=5) <= binding.observed_at <= cutoff)):
+                continue
+            refs.append(binding)
+        return refs
+
+    def _ensure_ref(self, ref: str) -> bool:
+        if ref not in self._primary:
+            return False
+        if ref not in self.nodes:
+            binding = self._primary[ref]
+            self.add_node(node_id=ref, kind="evidence_ref", source_agent="admitted_input",
+                          asset=binding.asset, data={"record_id": binding.record_id, "modality": binding.modality})
+        return self.nodes[ref]["kind"] == "evidence_ref" and self.nodes[ref]["source_agent"] == "admitted_input"
+
+    def _link_citations(self, node_id: str, node: dict[str, Any]) -> None:
+        for cite in _citation_strings(node.get("data", {}).get("citations"))[:20]:
+            binding = self._primary.get(cite)
+            if binding is not None and (binding.asset is None or binding.asset == node.get("asset")):
+                if self._ensure_ref(cite):
+                    self.add_edge(source=cite, target=node_id, relation="supports", agent=node["source_agent"])
+        # The arrival order of a counterevidence node must not change graph links.
+        for cid, ce in tuple(self.nodes.items()):
+            if ce["kind"] == "counterevidence" and ce.get("asset") == node.get("asset"):
+                self.add_edge(source=cid, target=node_id, relation="contradicts", agent=ce["source_agent"])
 
     def add_node(
         self,
@@ -88,22 +168,28 @@ class EvidenceGraph:
         confidence: float | None = None,
         data: dict[str, Any] | None = None,
     ) -> str:
-        self.nodes[node_id] = {
+        value = {
             "node_id": node_id,
             "kind": kind,
             "source_agent": source_agent,
             "asset": asset,
             "category": category,
             "confidence": confidence,
-            "data": dict(data or {}),
+            "data": deepcopy(data or {}),
             "revision": 1,
             "superseded_by": None,
         }
+        existing = self.nodes.get(node_id)
+        if existing is not None and existing != value:
+            raise ValueError("evidence node identity already assigned")
+        self.nodes[node_id] = value
         return node_id
 
     def add_edge(self, *, source: str, target: str, relation: EdgeRelation, agent: str, note: str = "") -> None:
         if source == target:
             return
+        if source not in self.nodes or target not in self.nodes:
+            raise KeyError("evidence edge requires existing endpoints")
         key = (source, target, relation)
         if key in self._edge_keys:
             return
@@ -128,6 +214,8 @@ class EvidenceGraph:
         prior = self.nodes.get(prior_node_id)
         if prior is None:
             raise KeyError(f"cannot revise unknown evidence node {prior_node_id!r}")
+        if prior.get("superseded_by") is not None or new_node_id in self.nodes:
+            raise ValueError("evidence revision requires a current prior node and a new identity")
         self.revision_count += 1
         prior["superseded_by"] = new_node_id
         self.nodes[new_node_id] = {
@@ -137,7 +225,7 @@ class EvidenceGraph:
             "asset": prior.get("asset"),
             "category": updated_data.get("category", prior.get("category")),
             "confidence": updated_data.get("confidence", prior.get("confidence")),
-            "data": dict(updated_data),
+            "data": deepcopy(updated_data),
             "revision": int(prior.get("revision", 1)) + 1,
             "superseded_by": None,
         }
@@ -163,8 +251,7 @@ class EvidenceGraph:
         if output.investigation_id != self.investigation_id:
             raise PermissionError("ASI07: cross-investigation evidence graph write rejected")
         for ref in output.input_evidence_refs[:100]:
-            if ref not in self.nodes:
-                self.add_node(node_id=ref, kind="evidence_ref", source_agent=output.agent_id)
+            self._ensure_ref(ref)
         for idx, obs in enumerate(output.observations):
             asset = str(obs.get("asset") or obs.get("subject") or "global")
             nid = f"obs:{output.agent_id}:{asset}:{idx}"
@@ -190,12 +277,9 @@ class EvidenceGraph:
                     data={"asset": asset, "category": "operational_failure", "conflict_preserved": True},
                 )
                 self.add_edge(source=op_nid, target=nid, relation="contradicts", agent=output.agent_id, note="mixed_operational_and_security_conflict")
-            for cite in (obs.get("citations") or ())[:20]:
-                if cite not in self.nodes:
-                    self.add_node(node_id=cite, kind="evidence_ref", source_agent=output.agent_id)
-                self.add_edge(source=cite, target=nid, relation="supports", agent=output.agent_id)
+            self._link_citations(nid, self.nodes[nid])
         for idx, hyp in enumerate(output.hypotheses):
-            hid = str(hyp.get("hypothesis_id") or f"hyp:{output.agent_id}:{idx}")
+            hid = f"hyp:{output.agent_id}:{idx}"  # Caller-provided IDs cannot overwrite another node.
             asset = str(hyp.get("asset") or hyp.get("subject") or "global")
             self.add_node(
                 node_id=hid,
@@ -206,10 +290,7 @@ class EvidenceGraph:
                 confidence=output.confidence,
                 data=hyp,
             )
-            for cite in (hyp.get("citations") or ())[:20]:
-                if cite not in self.nodes:
-                    self.add_node(node_id=cite, kind="evidence_ref", source_agent=output.agent_id)
-                self.add_edge(source=cite, target=hid, relation="supports", agent=output.agent_id)
+            self._link_citations(hid, self.nodes[hid])
         for idx, ce in enumerate(output.counterevidence):
             asset = str(ce.get("asset") or ce.get("subject") or "global")
             cid = f"ce:{output.agent_id}:{asset}:{idx}"
@@ -270,29 +351,35 @@ class EvidenceGraph:
     def count_independent_evidence(self, asset: str) -> dict[str, Any]:
         """Section 17 anti-double-counting rule: N agents citing 1 underlying observation = 1 evidence ref."""
         citing_agents: set[str] = set()
-        unique_evidence_refs: set[str] = set()
+        unique_records: set[str] = set()
+        unique_refs: set[str] = set()
         duplicate_citation_mentions = 0
-        seen_mentions: list[str] = []
+        unresolved_mentions = 0
+        total_mentions = 0
         for node in self.nodes.values():
             if node.get("superseded_by") is not None or node.get("asset") != asset:
                 continue
             if node["kind"] in ("agent_finding", "hypothesis"):
-                citing_agents.add(str(node["source_agent"]))
-                cites = (node.get("data") or {}).get("citations") or ()
-                for c in cites:
-                    cs = str(c)
-                    seen_mentions.append(cs)
-                    if cs in unique_evidence_refs:
+                declared = _citation_strings(node.get("data", {}).get("citations"))
+                resolved = self._node_refs(node)
+                total_mentions += len(declared)
+                unresolved_mentions += len(declared) - len(resolved)
+                if resolved:
+                    citing_agents.add(str(node["source_agent"]))
+                for binding in resolved:
+                    unique_refs.add(binding.reference)
+                    if binding.record_id in unique_records:
                         duplicate_citation_mentions += 1
                     else:
-                        unique_evidence_refs.add(cs)
+                        unique_records.add(binding.record_id)
         return {
             "asset": asset,
             "citing_agents_count": len(citing_agents),
-            "total_citation_mentions": len(seen_mentions),
-            "unique_independent_evidence_count": len(unique_evidence_refs),
+            "total_citation_mentions": total_mentions,
+            "unique_independent_evidence_count": len(unique_records),
             "duplicate_citation_mentions_collapsed": duplicate_citation_mentions,
-            "unique_evidence_refs": sorted(unique_evidence_refs),
+            "unresolved_or_not_asset_bound_mentions": unresolved_mentions,
+            "unique_evidence_refs": sorted(unique_refs),
         }
 
     def determine_asset_outcome(
@@ -305,26 +392,30 @@ class EvidenceGraph:
         """Emit explicit 7-state Section 17 outcome without majority-vote promotion."""
         ind = self.count_independent_evidence(asset)
         disagreements = [d for d in self.detect_disagreements() if d.get("asset") == asset]
-        cats: set[str] = set()
+        suspicious_records: set[str] = set()
+        operational_records: set[str] = set()
         for node in self.nodes.values():
             if node.get("superseded_by") is not None or node.get("asset") != asset:
                 continue
             if node["kind"] in ("agent_finding", "hypothesis") and node.get("category"):
-                cats.add(str(node["category"]))
+                category = str(node["category"])
+                records = {b.record_id for b in self._node_refs(node)}
+                if category in ("suspicious_observation", "confirmed_security_incident"):
+                    suspicious_records.update(records)
+                elif category == "operational_failure":
+                    operational_records.update(records)
 
         if freshness_unknown:
             outcome = "unknown"
         elif disagreements:
             outcome = "contradicted"
-        elif ind["unique_independent_evidence_count"] == 0:
-            outcome = "insufficient_evidence"
-        elif "operational_failure" in cats and "suspicious_observation" not in cats and "confirmed_security_incident" not in cats:
+        elif operational_records and not suspicious_records:
             outcome = "operational_anomaly"
-        elif independent_human_confirmation and ind["unique_independent_evidence_count"] >= 2:
+        elif self._simulation_only and independent_human_confirmation and len(suspicious_records) >= 2:
             outcome = "independently_confirmed_incident"
-        elif "suspicious_observation" in cats and ind["unique_independent_evidence_count"] >= 2:
+        elif len(suspicious_records) >= 2:
             outcome = "supported"
-        elif "suspicious_observation" in cats:
+        elif suspicious_records:
             outcome = "suspicious_security_observation"
         else:
             outcome = "insufficient_evidence"
@@ -333,6 +424,8 @@ class EvidenceGraph:
             "asset": asset,
             "outcome": outcome,
             "majority_vote_override_blocked": True,
+            "human_confirmation_simulated": bool(self._simulation_only and independent_human_confirmation),
+            "suspicious_observation_records": len(suspicious_records),
             **ind,
         }
 
@@ -347,8 +440,10 @@ class EvidenceGraph:
             "reopened_count": self.reopened_count,
             "disagreement_count": len(disagreements),
             "disagreements": disagreements,
-            "nodes": list(self.nodes.values())[:250],
-            "edges": self.edges[:500],
+            "admitted_primary_reference_count": len(self._primary),
+            "ambiguous_primary_reference_count": len(self._ambiguous),
+            "nodes": deepcopy(list(self.nodes.values())[:250]),
+            "edges": deepcopy(self.edges[:500]),
         }
 
 
@@ -394,22 +489,29 @@ def correlate_cross_domain_incidents(
     base = correlate_incidents(window_events, tenant=tenant, graph=graph)
 
     # Enrich each incident with deterministic identity, lifecycle status & cross-domain agent evidence
-    findings_by_asset: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    findings_by_asset: dict[str, list[tuple[dict[str, Any], list[GraphEvidenceBinding]]]] = defaultdict(list)
     for node in evidence_graph.nodes.values():
-        if node["kind"] == "agent_finding" and node.get("asset"):
-            findings_by_asset[str(node["asset"])].append(node)
+        if node["kind"] != "agent_finding" or not node.get("asset") or node.get("superseded_by") is not None:
+            continue
+        resolved = evidence_graph._node_refs(node, cutoff=until)
+        if resolved:
+            findings_by_asset[str(node["asset"])].append((node, resolved))
 
     competing_groupings: list[dict[str, Any]] = []
     for inc in base["incidents"]:
         fp_src = f"{tenant}:{','.join(inc['assets'])}:{inc['start']}:{len(inc['evidence_citations'])}"
         inc["deterministic_incident_id"] = f"inc-{hashlib.sha256(fp_src.encode()).hexdigest()[:12]}"
         inc["lifecycle_state"] = "under_investigation"
+        incident_refs = set(_citation_strings(inc["evidence_citations"]))
         linked_domains = sorted({
             n["source_agent"]
             for a in inc["assets"]
-            for n in findings_by_asset.get(a, ())
+            for n, bindings in findings_by_asset.get(a, ())
+            if any(binding.reference in incident_refs or binding.modality in ("api", "finance", "data", "cloud_config")
+                   for binding in bindings)
         })
         inc["corroborating_domains"] = linked_domains
+        inc["corroborating_domain_is_not_independent_evidence"] = True
         if len(inc["assets"]) > 1 and not inc["verified_edges"]:
             competing_groupings.append({
                 "incident_id": inc["deterministic_incident_id"],
@@ -422,28 +524,37 @@ def correlate_cross_domain_incidents(
     for asset, fnodes in sorted(findings_by_asset.items()):
         if asset in existing_assets or asset == "global":
             continue
-        domains = sorted({n["source_agent"] for n in fnodes})
-        if len(domains) >= 1:
-            cites = sorted({c for n in fnodes for c in (n["data"].get("citations") or ())})
-            fp_src = f"{tenant}:{asset}:{','.join(domains)}"
+        # Synthetic graph-only incident groups require at least one real
+        # recent bound observation, and a security/operational finding.
+        suspicious = [(n, refs) for n, refs in fnodes
+                      if n.get("category") in ("suspicious_observation", "operational_failure", "confirmed_security_incident")]
+        domains = sorted({n["source_agent"] for n, _ in suspicious})
+        bindings = {binding.record_id: binding for _, refs in suspicious for binding in refs}
+        if domains and bindings:
+            cites = sorted({b.reference for _, refs in suspicious for b in refs})
+            modalities = sorted({b.modality for b in bindings.values()})
+            observed = sorted(b.observed_at for b in bindings.values() if b.observed_at is not None)
+            fp_src = f"{tenant}:{asset}:{','.join(sorted(bindings))}"
             base["incidents"].append({
                 "incident_id": f"corr-{len(base['incidents']) + 1:03d}",
                 "deterministic_incident_id": f"inc-{hashlib.sha256(fp_src.encode()).hexdigest()[:12]}",
                 "lifecycle_state": "under_investigation",
                 "assets": [asset],
                 "sources": domains,
-                "kinds": ["cross_domain"],
+                "kinds": modalities,
                 "corroborating_domains": domains,
+                "independent_observation_count": len(bindings),
+                "corroborating_domain_is_not_independent_evidence": True,
                 "verified_edges": [],
-                "start": until.astimezone(UTC).isoformat(),
-                "end": until.astimezone(UTC).isoformat(),
-                "raw_alert_count": len(fnodes),
+                "start": observed[0].astimezone(UTC).isoformat(),
+                "end": observed[-1].astimezone(UTC).isoformat(),
+                "raw_alert_count": len(bindings),
                 "deduplicated_signatures": [],
                 "evidence_citations": cites,
                 "timeline": [],
-                "confidence": min(0.90, round(0.45 + 0.15 * len(domains), 3)),
-                "uncertainty": ["single_domain_only"] if len(domains) < 2 else [],
-                "explanation": f"Cross-domain findings on {asset} from {domains}.",
+                "confidence": min(0.80, round(0.45 + 0.10 * len(modalities), 3)),
+                "uncertainty": ["single_observed_modality"] if len(modalities) < 2 else ["correlation_not_causal_attribution"],
+                "explanation": f"Bound observations on {asset}; agent agreement is not independent telemetry.",
             })
     base["incident_count"] = len(base["incidents"])
     base["competing_groupings"] = competing_groupings
@@ -831,6 +942,7 @@ def run_independent_verification(
     telemetry_freshness_status: str | None = None,
     timeline_complete: bool = True,
     authoritative_exposure_sources: dict[str, ExposureSource] | None = None,
+    authoritative_bindings: dict[str, GraphEvidenceBinding] | None = None,
     authoritative_remediated_keys: set[tuple[str, str]] | None = None,
     audit_id: str = "audit-indep-verify",
 ) -> tuple[dict[str, Any], AgentOutput]:
@@ -918,11 +1030,18 @@ def run_independent_verification(
                             and exposure_claim_supported(obs, tuple(refs), authoritative_exposure_sources or {}, tenant, authoritative_remediated_keys)):
                         return True
                     continue
-                source_refs = obs.get("citations") or ()
-                if cite in authoritative_evidence_refs and (cite in source_refs or cite in (obs.get("evidence") or ())):
+                source_refs = _citation_strings(obs.get("citations"))
+                def bound_to_target(ref: str) -> bool:
+                    if ref not in authoritative_evidence_refs:
+                        return False
+                    if authoritative_bindings is None:  # Legacy direct fixtures without source records.
+                        return True
+                    binding = authoritative_bindings.get(ref)
+                    return binding is not None and binding.asset == target
+                if bound_to_target(cite) and (cite in source_refs or cite in (obs.get("evidence") or ())):
                     return True
                 if cite.startswith("signal:") and cite[7:] in (obs.get("signals") or ()):
-                    if any(ref in authoritative_evidence_refs for ref in source_refs):
+                    if any(bound_to_target(ref) for ref in source_refs):
                         return True
         return False
 
@@ -935,6 +1054,11 @@ def run_independent_verification(
         if len(cites) > len(unique_cites):
             duplicate_citation_count += len(cites) - len(unique_cites)
             rejection_reasons.append(f"duplicate_evidence_inflation:{rec_id}")
+        if authoritative_bindings is not None:
+            bound_ids = [authoritative_bindings[c].record_id for c in unique_cites if c in authoritative_bindings]
+            if len(set(bound_ids)) != len(bound_ids):
+                duplicate_citation_count += len(bound_ids) - len(set(bound_ids))
+                rejection_reasons.append(f"duplicate_evidence_alias_inflation:{rec_id}")
         for c in unique_cites:
             total_citation_count += 1
             if _is_valid_citation(c, rec):

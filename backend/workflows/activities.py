@@ -156,6 +156,16 @@ async def inspect_incident_read_only(
                 strategy=op_strategy,
                 allow_memory=allow_memory,
             )
+        if (decision is not None and decision.route == "RUNBOOK" and not reuse_legacy_advice
+                and activity.in_activity() and activity.info().attempt > 1):
+            # A retry can follow loss of a successful activity completion. Recover
+            # a verified durable result before re-entering the investigation.
+            from backend.plan_evidence import resume_committed_inspection
+
+            async with sessions() as session:
+                retained = await resume_committed_inspection(session, tenant_id, source_id)
+            if retained is not None:
+                return retained
         preloaded_lessons = None
         if (
             allow_memory

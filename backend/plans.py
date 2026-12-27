@@ -1,8 +1,6 @@
 
 """Typed simulator plan proposal, operator decision, and execution boundary."""
 
-import hashlib
-import json
 from datetime import UTC, datetime, timedelta
 from uuid import NAMESPACE_URL, UUID, uuid5
 
@@ -19,127 +17,25 @@ from backend.lineage_projection import replace_record_edges
 from backend.models import (
     ApprovalGrant,
     ApprovalRevocation,
-    DecisionAssessment,
     EffectReceipt,
-    Evidence,
     Incident,
     IncidentPlan,
     OutboxEntry,
     PolicyAssignment,
-    ProbeCall,
     RevokedIdentity,
-    SimulatorTarget,
     UIEvent,
 )
 from backend.outcomes import adjudicate_simulator
 from backend.plan_proposals import (
     PlanConflict,
-    digest_plan,
+    digest_plan as digest_plan,
 )
 from backend.plan_proposals import (
     propose_simulator_plan as propose_simulator_plan,
 )
 from backend.policy.constants import INCUMBENT_POLICY_ID
-from backend.probes.gateway import classify_evidence_freshness, evidence_links_intact
+from backend.plan_evidence import current_plan_evidence_is_intact
 from backend.settings import get_settings
-
-
-async def current_plan_evidence_is_intact(
-    session: AsyncSession, plan: IncidentPlan,
-) -> bool:
-    """Recheck durable evidence and assessment before approval and first effect."""
-    ids = plan.evidence_ids
-    if not isinstance(ids, list) or len(ids) != 2 or len(set(ids)) != 2:
-        return False
-    try:
-        refs = [UUID(value) for value in ids]
-    except (ValueError, TypeError, AttributeError):
-        return False
-    if not await evidence_links_intact(session, plan.incident_id, refs):
-        return False
-    # A denied tool call after the original assessment invalidates permission
-    # to act; a stale positive assessment cannot hide it.
-    denied = await session.scalar(
-        select(ProbeCall.id).where(
-            ProbeCall.incident_id == plan.incident_id,
-            ProbeCall.outcome == "DENIED",
-        ).limit(1)
-    )
-    if denied is not None:
-        return False
-
-    expected_digest = digest_plan(
-        plan.tenant_id, plan.incident_id, plan.target_id,
-        plan.expected_version, ids,
-    )
-    if plan.plan_digest != expected_digest:
-        return False
-    incident = await session.scalar(
-        select(Incident).where(
-            Incident.id == plan.incident_id,
-            Incident.tenant_id == plan.tenant_id,
-        )
-    )
-    if incident is None or incident.target_id != plan.target_id:
-        return False
-    if incident.created_by is not None and await session.get(
-        RevokedIdentity, (plan.tenant_id, incident.created_by)
-    ) is not None:
-        return False
-    evidence_snapshot = hashlib.sha256(
-        json.dumps(ids, separators=(",", ":"), sort_keys=False).encode()
-    ).hexdigest()
-    assessment = await session.scalar(
-        select(DecisionAssessment).where(
-            DecisionAssessment.tenant_id == plan.tenant_id,
-            DecisionAssessment.incident_id == plan.incident_id,
-            DecisionAssessment.step_no == 2,
-        )
-    )
-    if (
-        assessment is None or assessment.outcome != "PROPOSED"
-        or assessment.reason != "ACCEPTED"
-        or assessment.evidence_digest != evidence_snapshot
-    ):
-        return False
-    items = (await session.scalars(
-        select(Evidence).where(
-            Evidence.id.in_(refs),
-            Evidence.tenant_id == plan.tenant_id,
-            Evidence.incident_id == plan.incident_id,
-        )
-    )).all()
-    if len(items) != 2:
-        return False
-    now = datetime.now(UTC)
-    if (
-        {row.source for row in items} != {"simulator.health", "simulator.version"}
-        or any(
-            classify_evidence_freshness(row, now=now) != "FRESH"
-            or row.source_version != "simulator-v1"
-            or row.classification != "INTERNAL"
-            or row.target_id != plan.target_id
-            or row.target_version != plan.expected_version
-            or hashlib.sha256(row.redacted_excerpt.encode()).hexdigest() != row.sha256
-            for row in items
-        )
-    ):
-        return False
-    target = await session.get(
-        SimulatorTarget, (plan.tenant_id, plan.target_id)
-    )
-    if (
-        target is None or target.version != plan.expected_version
-        or target.healthy
-    ):
-        return False
-    observed = {row.source: row.redacted_excerpt for row in items}
-    # Check the exact typed observation, not only its self-reported hash.
-    return (
-        observed["simulator.health"] == '{"healthy":false}'
-        and observed["simulator.version"]
-            == json.dumps({"version": plan.expected_version}, separators=(",", ":"))
-    )
 
 
 async def decide_plan(
