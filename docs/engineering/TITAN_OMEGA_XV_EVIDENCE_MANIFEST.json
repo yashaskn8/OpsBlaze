@@ -1,0 +1,269 @@
+{
+  "schema": 1,
+  "stage": "active campaign checkpoint, not final report",
+  "observed_at_utc": "2026-12-27T15:56:56Z",
+  "brief_sha256": "90c0bfcdbd1081c53c9887b33795e25e3a5157f0d84327f59635033ca04c51f4",
+  "published_baseline": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
+  "published_baseline_tree": "d49c7463136668db4a418839fc34e26ed59fcc42",
+  "worker_execution": {
+    "simultaneous_status_observed": 6,
+    "observed_twice_by": [
+      "root",
+      "W6"
+    ],
+    "requested_model": "gpt-6.2-astra",
+    "requested_reasoning_effort": "ultra",
+    "model_attestation": "Original launches used these selected values; current status check establishes liveness and same workers, not an independent model identity or per-core utilization attestation.",
+    "allocation_plan": {
+      "W1": [
+        4
+      ],
+      "W2": [
+        1,
+        2
+      ],
+      "W3": [
+        3
+      ],
+      "W4": [
+        5
+      ],
+      "W5": [
+        6,
+        7
+      ],
+      "W6": [
+        0,
+        8
+      ]
+    },
+    "allocation_is_not_saturation_measurement": true
+  },
+  "baseline_evidence": [
+    {
+      "path": "docs/engineering/OMEGA_XV_FINAL_SOURCE_GATE.md",
+      "sha256": "9490bd4834db174b8a30455df109390dc45b5e976f8c2202a8ef2a0113588263"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_FROZEN_AFFECTED_FIRST_PASS.json",
+      "sha256": "eadb72431852baad8db0f18d7078eb791a2b2f29bc20c5387de43c829fe84c90"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_NATIVE_E5_DIAGNOSTIC_RETRY.json",
+      "sha256": "f201db1ebe8d40855c5169f83268c1e0cc6097c2c1ab982f4e43b33674e527e2"
+    },
+    {
+      "path": "docs/engineering/OMEGA_CRITICAL_COMBINED_SOURCE_SCAN.json",
+      "sha256": "7c63d3476a07ca2102d25e309e3d2e972451b38f7dc9747802c98eb1511f6579"
+    },
+    {
+      "path": "docs/engineering/OMEGA_CRITICAL_SOURCE_GUARD_AND_BROWSER.json",
+      "sha256": "d4ac374392e3f13273d7433a3c44f0844cd05448fc838c2c1599b5ca1dcccfe7"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XIV_ONGOING_CUMULATIVE_CHECKPOINT.json",
+      "sha256": "2714768cfc4d97230df2665e82fd5833af589772d9920a4d8a07526231c639f7"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_RCA_INDEX_LOOP_ADJUDICATION.json",
+      "sha256": "9599bd47c82e33033f6bac0c933fcd579d884af2d83a3b68b3111ba0758f80ff"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_ROLE_ADVISORY_APPLICABILITY.json",
+      "sha256": "2af4e13fcf5e194b734c1b7c85e8712b6edf6259a01d6de2bc7be22fd4a6a123"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_SMD_TEMPORAL_TRANSFER_RESULTS.json",
+      "sha256": "17184e87f76a4d32421bd7b97eee39057c5006e5bf8bf005f6a5faa3b4c484c5"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_PRSA_PAIRED_FORECAST_RESULTS.json",
+      "sha256": "0fe23bdfcd3c428743cba29aea633806f59492b77e2226a6b9f80cbfa0ff37bd"
+    }
+  ],
+  "artifact_registry": [
+    {
+      "file": "TITAN_OMEGA_XV_AGENT_COLLABORATION_MATRIX.json",
+      "owners": [
+        "W1",
+        "W3"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_COLLECTIVE_INTELLIGENCE_EVALUATION.json",
+      "owners": [
+        "W6",
+        "W1"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_AGENT_DEPENDENCY_GRAPH.json",
+      "owners": [
+        "W1",
+        "W3"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_COMMON_MODE_FAILURE_ANALYSIS.json",
+      "owners": [
+        "W1",
+        "W5"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_FAILURE_MODE_ANALYSIS.json",
+      "owners": [
+        "W5",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_INDIVIDUAL_AGENT_QUALIFICATION.json",
+      "owners": [
+        "W3",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_JOINT_ABLATION.json",
+      "owners": [
+        "W6",
+        "W3"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_EVIDENCE_FUSION_COMPARISON.json",
+      "owners": [
+        "W1",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_DISAGREEMENT_QUALIFICATION.json",
+      "owners": [
+        "W1",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_GRACEFUL_DEGRADATION.json",
+      "owners": [
+        "W1",
+        "W3",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_INTELLIGENCE_BOTTLENECKS.json",
+      "owners": [
+        "W2",
+        "W4"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_ACCURACY_COMPARISON.json",
+      "owners": [
+        "W2",
+        "W4",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_NATIVE_RELIABILITY.json",
+      "owners": [
+        "W5",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_CODE_QUALITY_REPORT.json",
+      "owners": [
+        "W5",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_DEFENSIVE_SCAN.json",
+      "owners": [
+        "W5",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_REMEDIATION_LEDGER.json",
+      "owners": [
+        "W5",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_POST_REMEDIATION_RESCAN.json",
+      "owners": [
+        "W5",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_CUMULATIVE_REGRESSION.json",
+      "owners": [
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_ATOMIC_REQUIREMENTS.json",
+      "owners": [
+        "root",
+        "W6"
+      ],
+      "state": "intake populated"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_EVIDENCE_MANIFEST.json",
+      "owners": [
+        "root",
+        "W6"
+      ],
+      "state": "live evidence registry"
+    },
+    {
+      "file": "TITAN_OMEGA_XV_FINAL_REPORT.md",
+      "owners": [
+        "root",
+        "W6"
+      ],
+      "state": "pending, do not fabricate completion"
+    }
+  ],
+  "intake_validation": {
+    "logical_lines": 1149,
+    "nonblank_records": 766,
+    "requirements": 682,
+    "context_records": 84,
+    "original_nonblank_line_equality": true,
+    "unique_ids": true,
+    "all_rows_assigned": true,
+    "deterministic_initial_builder": true,
+    "ruff": "pass"
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "limitation": "Prior exact-source focused and archived measurements are not automatically credited to the new collective architecture. The original 2605-node cumulative run is ongoing; native E5 and packaged browser qualification remain red; new independent studies pending."
+}

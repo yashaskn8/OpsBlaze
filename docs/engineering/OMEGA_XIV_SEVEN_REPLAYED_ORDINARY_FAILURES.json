@@ -1,0 +1,50 @@
+{
+  "conclusion": "Do not extrapolate replay outcomes to other first-pass failures. Five reran green; two remain red and red evidence is preserved. No hardware-only or production-acceptance claim.",
+  "coverage_instrumentation": "enabled, backend source and branches, unchanged product deadlines/controls, separate full checkout/small test process; no waiver or replacement",
+  "first_pass_population_selection": "Seven fully settled failed ordinary test nodes at replay launch. All still count as original failures. Subsequent failures, if any, were not part of this selection.",
+  "junit_sha256": "8c5a2261efb67ffbc7fb571c9a0403c12e024595c14878141199fe1b7f9ad6ed",
+  "original_failures": 7,
+  "replay_failed": 2,
+  "replay_passed": 5,
+  "source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+  "tests": [
+    {
+      "node": "tests/test_advisory_routes.py::test_stalled_advisory_settles_timeout_under_the_investigation_deadline",
+      "replay": "passed",
+      "test_total_seconds": 1.849
+    },
+    {
+      "node": "tests/test_api_and_domain_coverage.py::test_api_endpoints_happy_and_error_branches",
+      "replay": "passed",
+      "test_total_seconds": 12.342
+    },
+    {
+      "evidence": "First no-length oversized stream returned TIMEOUT instead of OVERSIZED under 1-second total deadline. No invalid body acceptance was evidenced. This is not the later truncated-body case.",
+      "node": "tests/test_defensive_runtime_hardening.py::test_r01_bounded_http_rejects_oversized_incomplete_malformed_and_timeout",
+      "replay": "failed",
+      "test_total_seconds": 1.789
+    },
+    {
+      "node": "tests/test_defensive_runtime_hardening.py::test_r02_ambiguous_or_conflicting_health_never_confirms_no_fault",
+      "replay": "passed",
+      "test_total_seconds": 24.776
+    },
+    {
+      "evidence": "Unrelated FAST probe returned OK but took 2.824733993 seconds while SLOW target was deliberately held, versus <0.8 seconds (line 324). Later revocation/cancellation assertions were not reached; the measured failure is not cancellation latency or an authorization violation.",
+      "node": "tests/test_defensive_runtime_hardening.py::test_r05_r06_r07_r09_concurrency_cancellation_revocation_abandoned_recovery",
+      "replay": "failed",
+      "test_total_seconds": 16.142
+    },
+    {
+      "node": "tests/test_dispatcher.py::test_stalled_temporal_delivery_leaves_retry_pending_and_batch_continues",
+      "replay": "passed",
+      "test_total_seconds": 9.524
+    },
+    {
+      "node": "tests/test_dispatcher.py::test_stalled_ack_does_not_block_remaining_batch",
+      "replay": "passed",
+      "test_total_seconds": 7.681
+    }
+  ],
+  "tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a"
+}
