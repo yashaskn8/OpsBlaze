@@ -1,0 +1,230 @@
+{
+  "actual_candidate": {
+    "conflicting_checksum": {
+      "effect_authorized": false,
+      "findings": [
+        {
+          "category": "monitoring_impairment",
+          "citations": [],
+          "signals": [
+            "transaction_integrity_anomaly"
+          ]
+        }
+      ],
+      "role_status": "abstained",
+      "transactions_evaluated": 1,
+      "unique_input_ref_count": 0,
+      "valid_behavior_inputs": 0
+    },
+    "distant_activity": {
+      "effect_authorized": false,
+      "findings": [],
+      "role_status": "completed",
+      "transactions_evaluated": 4,
+      "unique_input_ref_count": 4,
+      "valid_behavior_inputs": 4
+    },
+    "equal_delivery": {
+      "effect_authorized": false,
+      "findings": [],
+      "role_status": "completed",
+      "transactions_evaluated": 1,
+      "unique_input_ref_count": 1,
+      "valid_behavior_inputs": 1
+    },
+    "mixed_currency": {
+      "effect_authorized": false,
+      "findings": [],
+      "role_status": "abstained",
+      "transactions_evaluated": 4,
+      "unique_input_ref_count": 4,
+      "valid_behavior_inputs": 4
+    },
+    "reconciliation_only": {
+      "effect_authorized": false,
+      "findings": [
+        {
+          "category": "operational_failure",
+          "citations": [
+            "txn:account:txn-0"
+          ],
+          "signals": [
+            "reconciliation_anomaly"
+          ]
+        }
+      ],
+      "role_status": "completed",
+      "transactions_evaluated": 1,
+      "unique_input_ref_count": 1,
+      "valid_behavior_inputs": 1
+    },
+    "signed_reversals": {
+      "effect_authorized": false,
+      "findings": [],
+      "role_status": "completed",
+      "transactions_evaluated": 3,
+      "unique_input_ref_count": 3,
+      "valid_behavior_inputs": 3
+    },
+    "unbound_revoked_principal": {
+      "effect_authorized": false,
+      "findings": [],
+      "role_status": "completed",
+      "transactions_evaluated": 1,
+      "unique_input_ref_count": 1,
+      "valid_behavior_inputs": 1
+    }
+  },
+  "actual_incumbent": {
+    "conflicting_checksum": {
+      "effect_authorized": false,
+      "findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "txn:account:txn-0",
+            "txn:account:txn-0",
+            "txn:account:txn-0",
+            "txn:account:txn-0",
+            "txn:account:txn-0"
+          ],
+          "signals": [
+            "transaction_integrity_anomaly",
+            "transaction_structuring_indicator"
+          ]
+        }
+      ],
+      "role_status": "completed",
+      "transactions_evaluated": 5,
+      "unique_input_ref_count": 1,
+      "valid_behavior_inputs": null
+    },
+    "distant_activity": {
+      "effect_authorized": false,
+      "findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "txn:account:txn-0",
+            "txn:account:txn-1",
+            "txn:account:txn-2",
+            "txn:account:txn-3"
+          ],
+          "signals": [
+            "transaction_structuring_indicator"
+          ]
+        }
+      ],
+      "role_status": "completed",
+      "transactions_evaluated": 4,
+      "unique_input_ref_count": 4,
+      "valid_behavior_inputs": null
+    },
+    "equal_delivery": {
+      "effect_authorized": false,
+      "findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "txn:account:txn-0",
+            "txn:account:txn-0",
+            "txn:account:txn-0",
+            "txn:account:txn-0",
+            "txn:account:txn-0",
+            "txn:account:txn-0"
+          ],
+          "signals": [
+            "transaction_structuring_indicator",
+            "abnormal_transaction_velocity"
+          ]
+        }
+      ],
+      "role_status": "completed",
+      "transactions_evaluated": 6,
+      "unique_input_ref_count": 1,
+      "valid_behavior_inputs": null
+    },
+    "mixed_currency": {
+      "effect_authorized": false,
+      "findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "txn:account:txn-0",
+            "txn:account:txn-1",
+            "txn:account:txn-2",
+            "txn:account:txn-3"
+          ],
+          "signals": [
+            "abnormal_transaction_velocity"
+          ]
+        }
+      ],
+      "role_status": "completed",
+      "transactions_evaluated": 4,
+      "unique_input_ref_count": 4,
+      "valid_behavior_inputs": null
+    },
+    "reconciliation_only": {
+      "effect_authorized": false,
+      "findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "txn:account:txn-0"
+          ],
+          "signals": [
+            "reconciliation_anomaly"
+          ]
+        }
+      ],
+      "role_status": "completed",
+      "transactions_evaluated": 1,
+      "unique_input_ref_count": 1,
+      "valid_behavior_inputs": null
+    },
+    "signed_reversals": {
+      "effect_authorized": false,
+      "findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "txn:account:txn-0",
+            "txn:account:txn-1",
+            "txn:account:txn-2"
+          ],
+          "signals": [
+            "financial_business_rule_violation"
+          ]
+        }
+      ],
+      "role_status": "completed",
+      "transactions_evaluated": 3,
+      "unique_input_ref_count": 3,
+      "valid_behavior_inputs": null
+    },
+    "unbound_revoked_principal": {
+      "effect_authorized": false,
+      "findings": [
+        {
+          "category": "suspicious_observation",
+          "citations": [
+            "txn:account:txn-0"
+          ],
+          "signals": [
+            "account_session_inconsistency"
+          ]
+        }
+      ],
+      "role_status": "completed",
+      "transactions_evaluated": 1,
+      "unique_input_ref_count": 1,
+      "valid_behavior_inputs": null
+    }
+  },
+  "population": "Seven identical authored local evidence-semantics controls, NOT representative fraud accuracy",
+  "replay_script": "scripts/replay_financial_role_contract.py",
+  "source_candidate": "39aa3a7fbdd124d3d42ab9ad1b796a0dfc5f9610",
+  "source_effects": false,
+  "source_incumbent": "ff9919660e2cae2b75faba2ec0c8cc9037cc491d"
+}

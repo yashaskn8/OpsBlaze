@@ -141,7 +141,14 @@ def extract(r):
 def run(mode, outfile, prefix=None):
     prior = {}
     if prefix is not None:
-        for line in prefix.read_text().splitlines():
+        raw_prefix = prefix.read_bytes()
+        if (
+            mode != "reference"
+            or hashlib.sha256(raw_prefix).hexdigest()
+            != "93704623f6cc6e7de498e5a6b1ee61d070871fe01f0f18ad5cf010bb57b6fb18"
+        ):
+            raise ValueError("only the previously sealed ten-row partial is reusable")
+        for line in raw_prefix.splitlines():
             r = json.loads(line)
             k = (r["configuration"], r["case_id"])
             if k in prior:
@@ -239,6 +246,8 @@ def run(mode, outfile, prefix=None):
                     + "\n"
                 )
                 fh.flush()
+        if prior:
+            raise ValueError("unconsumed partial references")
 
 
 if __name__ == "__main__":

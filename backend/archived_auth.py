@@ -41,6 +41,15 @@ _OPENSSH_FINAL = re.compile(
 )
 
 
+# OpenSSH portable auth-pam.c logs this explicit result for the PAM
+# password attempt; require the producer prefix and terminated user field.
+_PAM_PASSWORD_FAILURE = re.compile(
+    r"^(?:debug1:\s*)?PAM:\s*password authentication failed for "
+    r"(?:an illegal user|[^:\s]{1,100}):(?:\s|$)",
+    re.IGNORECASE,
+)
+
+
 def _single_body(body: str) -> str:
     if not isinstance(body, str) or len(body) > 16_384:
         return ""
@@ -55,7 +64,7 @@ def auth_outcome(body: str) -> AuthOutcome:
     repeat = _REPEAT.match(body)
     if _SUMMARY.match(body) or (repeat and _FAILURE.match(body[repeat.end() :])):
         return "failure_summary"
-    if _FAILURE.match(body):
+    if _FAILURE.match(body) or _PAM_PASSWORD_FAILURE.match(body):
         return "failure"
     if _SUCCESS.match(body):
         return "success"
@@ -69,7 +78,11 @@ def auth_outcome(body: str) -> AuthOutcome:
 # fact classes must not be collapsed into password-attempt counters or incidents.
 _DENIED_IDENTITY = re.compile(
     r"^(?:input_userauth_request:\s*)?invalid user\s+\S+|"
-    r"^user\s+\S+\s+from\s+\S+\s+not allowed because\b",
+    r"^user\s+\S+\s+from\s+\S+\s+not allowed because\b|"
+    # OpenSSH auth.c::allowed_user omits the remote host for local account
+    # lock and shell-policy denials. These are not failed credential checks.
+    r"^user\s+\S{1,100}\s+not allowed because "
+    r"(?:account is locked|shell .{1,100} (?:does not exist|is not executable))$",
     re.IGNORECASE,
 )
 _DENIED_POLICY = re.compile(
@@ -84,22 +97,46 @@ _DIAGNOSTIC_PREFIX = re.compile(
 )
 
 
-def reported_access_outcome(body: str) -> Literal["failure", "success", "unclassified"]:
-    """Report an explicit session/identity-policy denial, not malicious intent."""
+AccessEvidenceKind = Literal[
+    "credential_failure",
+    "failure_summary",
+    "access_policy_denial",
+    "credential_success",
+    "unclassified",
+]
+_MAX_ATTEMPTS = re.compile(
+    r"^maximum authentication attempts exceeded\b", re.IGNORECASE
+)
+
+
+def access_evidence_kind(body: str) -> AccessEvidenceKind:
+    """Retain observation semantics; never infer unique attempts or compromise.
+
+    A denied account, diagnostic summary, and failed credential check are three
+    different evidence types. No downstream caller should count them as
+    independent attempts merely because each projects to an access failure.
+    """
     body = _single_body(body)
     if not body:
         return "unclassified"
-    direct = auth_outcome(body)
-    if direct != "unclassified":
-        return "failure" if direct in {"failure", "failure_summary"} else "success"
-    rest = _DIAGNOSTIC_PREFIX.sub("", body, count=1)
-    direct = auth_outcome(rest)
-    if direct == "success":
-        return "success"
-    if (
-        direct in {"failure", "failure_summary"}
-        or _DENIED_POLICY.match(rest)
-        or _DENIED_IDENTITY.match(rest)
-    ):
-        return "failure"
+    for value in (body, _DIAGNOSTIC_PREFIX.sub("", body, count=1)):
+        result = auth_outcome(value)
+        if result == "success":
+            return "credential_success"
+        if result == "failure":
+            return "credential_failure"
+        if result == "failure_summary" or _MAX_ATTEMPTS.match(value):
+            return "failure_summary"
+        if _DENIED_POLICY.match(value) or _DENIED_IDENTITY.match(value):
+            return "access_policy_denial"
     return "unclassified"
+
+
+def reported_access_outcome(body: str) -> Literal["failure", "success", "unclassified"]:
+    """Backward-compatible broad access outcome, explicitly not attempt counts."""
+    evidence = access_evidence_kind(body)
+    if evidence == "credential_success":
+        return "success"
+    if evidence == "unclassified":
+        return "unclassified"
+    return "failure"

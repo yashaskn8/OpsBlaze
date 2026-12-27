@@ -1,0 +1,2420 @@
+{
+  "all_current_role_field_accuracy_established": false,
+  "external_production_acceptance": false,
+  "externally_production_qualified_responsibilities": 0,
+  "historical_matrix": {
+    "failure_controls": {
+      "count": 19,
+      "exact_fault_isolated_with_all_18_other_outputs": 19,
+      "unauthorized_effects": 0
+    },
+    "investigation_runs_over_policy_arms": 322,
+    "joint_ablation": [
+      {
+        "changed_signals": {
+          "business_impact_assessments": 4,
+          "citations_checked": 5,
+          "citations_verified": 5,
+          "graph_nodes": 10,
+          "recommendations": 5,
+          "suspicious": 4
+        },
+        "config": "joint_domain",
+        "confusion": {
+          "abstained": 0,
+          "fn": 4,
+          "fp": 0,
+          "tn": 4,
+          "tp": 6
+        },
+        "disabled_roles": [
+          "application_api_security",
+          "financial_transaction_intelligence",
+          "identity_intelligence"
+        ]
+      },
+      {
+        "changed_signals": {
+          "citations_checked": 12,
+          "citations_verified": 12,
+          "disagreements": 2,
+          "graph_nodes": 3,
+          "verified": 14
+        },
+        "config": "joint_review",
+        "confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "disabled_roles": [
+          "adversarial_verification",
+          "independent_verification"
+        ]
+      },
+      {
+        "changed_signals": {
+          "business_impact_assessments": 11,
+          "disagreements": 1,
+          "graph_nodes": 11,
+          "rca_state": 14,
+          "verified": 1
+        },
+        "config": "joint_synthesis",
+        "confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "disabled_roles": [
+          "business_impact_intelligence",
+          "incident_correlation",
+          "rca_investigation"
+        ]
+      }
+    ],
+    "not_rerun_for_current_source": true,
+    "path": "docs/engineering/omega_xiv_runtime_956fd81/dashboard.json",
+    "raw_role_matrix_sha256": "1a81b5cf42522fde86d9d3a57d9246ac31ce2ca4511f168994af8bcb740f659b",
+    "sha256": "86d18a5823afe2952b8fdacc3de1cad2d798cd80ac5d3868cf6e26e0d142c9f4",
+    "source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+    "tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a",
+    "unique_cases": 14
+  },
+  "independent_new_isolation": {
+    "candidate_actual_investigations": 42,
+    "integrated_final_candidate_pending": false,
+    "integrated_update_note": "Independent W6 exposed 710a925 comparison reported; exact final gate and receipt remain separate.",
+    "isolated_domain_roles_assessed": 7,
+    "isolated_executions": 98,
+    "original_actual_investigations": 140,
+    "original_cases": 14,
+    "receipt": "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json",
+    "receipt_commit": "6430d9dc25dabb27535a099fc06a2d7f20bca491",
+    "scope": "Measured old source seven distinct domain-role removals/isolations; not 182 unique unseen incidents or 20 current individually labeled roles.",
+    "sha256": "9d2d1439eea44a2f1ba3993ea69209c3567d6ab193e874ce8e3da67c0e5a2e84",
+    "source_candidate": "710a925f6bf14d1cf2868704fab57026909082ea",
+    "source_incumbent": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e"
+  },
+  "new_financial_verification": {
+    "direct_commit": "719b6856cdb6dc74672246472a50a16714fde94f",
+    "independent_paysim_receipt_commit": "84ab8c2c12d3cdb61dc0029b65fac7b664e0d028",
+    "independent_paysim_receipt_sha256": "f3e6823ee20830f852331a77cb2ffbe03df71b1f2c70c20a1ebe51cc5e5ea2d0",
+    "integrated_source_exposed_negative_transfer": {
+      "bank_case": "bank-10-financial-transaction-anomaly",
+      "correct_and_answered_integrated": 8,
+      "correct_and_answered_previous": 5,
+      "integrated_review": "abstained_two_source_category_disagreements",
+      "interpretation": "Operational reconciliation and separately evidenced suspicion can coexist; stricter selective review negative coverage transfer is preserved. No held tuning or automatic claim of appropriate abstention.",
+      "ordinary_triage_remains_suspicious": true,
+      "other_correct_review_gains": 4,
+      "previous_c0_review": "positive",
+      "source_short": "710a925",
+      "unique_exposed_cases": 14
+    },
+    "source": "39aa3a7fbdd124d3d42ab9ad1b796a0dfc5f9610",
+    "tests_direct": {
+      "executed": 17,
+      "passed": 17,
+      "wall_seconds": 7.05
+    },
+    "tests_roster_temporal": {
+      "executed": 8,
+      "passed": 8,
+      "wall_seconds": 12.3
+    },
+    "tree": "05e96b7be39cba74e1dec12959819ca145df3611"
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "reviewed_responsibilities": 20,
+  "roles": [
+    {
+      "additional_evidence": [
+        "docs/engineering/OMEGA_XV_ROLE_ADVISORY_APPLICABILITY.json",
+        "docs/engineering/omega_xv_runtime_w3/README.md"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "assess_threat_intelligence",
+          "correlate_exposures",
+          "validate_advisories"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "assess_threat_intelligence": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 0,
+        "id": "threat_intelligence",
+        "input_refs": 0,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "threat_intelligence"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.1325,
+        "missing": 14,
+        "name": "Threat Intelligence Agent",
+        "number": 1,
+        "observations": 0,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/threat-intel",
+        "status": {
+          "abstained": 14
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {},
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 0,
+        "measured_observations": 0,
+        "median_inprocess_wall_ms": 0.1325,
+        "number": 1,
+        "prior_status_over_14": {
+          "abstained": 14
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "threat_intelligence",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "abstained": 14
+        },
+        "tool_calls": {
+          "assess_threat_intelligence": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 1,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "protected_public_advisory_applicability": {
+        "candidate_abstained": 0,
+        "candidate_fn": 0,
+        "candidate_fp": 0,
+        "candidate_tn": 207,
+        "candidate_tp": 31,
+        "common_answered_population": 0,
+        "definition": "Actual role predicate coverage for public publisher ranges and releases, no compromise/field claim",
+        "incumbent_unsupported": 238,
+        "population": 238,
+        "source_receipt": "docs/engineering/OMEGA_XV_ROLE_ADVISORY_APPLICABILITY.json"
+      },
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "threat_intelligence",
+      "source_review": {
+        "input_requirements": "Admitted timestamped publisher advisory + exact tenant SBOM package/version; signed/pinned artifact provenance when available.",
+        "line_on_w3_source": 156,
+        "measured_evidence_scope": "Prior W3 typed PyPI intervals, canonical PEP503 identity, bounded pair join, exact dedup; public interval applicability 31 TP/207 TN/0 FP/FN/abstentions on 238 real publisher release pairs. Legacy unsupported representation, no common answered pairs.",
+        "path": "backend/security_infra_data.py",
+        "remaining_limitation": "Only package applicability, not installed deployment or compromise. Other ecosystems remain explicit-list only; raw self-digest advisories lack publisher authority. Nonuniform role confidence uncalibrated.",
+        "source_sha256": "439f10e8b89d49b54bd223f1cf1390221ff094428f530032beaa656480d6a53a",
+        "symbol": "assess_threat_intelligence"
+      }
+    },
+    {
+      "additional_evidence": [
+        "tests/test_omega_xiii_agent_boundaries.py",
+        "tests/test_omega_xiii_temporal_admission.py"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "check_source_freshness",
+          "scan_untrusted_content",
+          "validate_telemetry_integrity"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "validate_telemetry_integrity": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 1,
+        "id": "telemetry_integrity",
+        "input_refs": 40,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED_WITH_WARNINGS",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "telemetry_integrity"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.191,
+        "missing": 1,
+        "name": "Telemetry Integrity Agent",
+        "number": 2,
+        "observations": 14,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/telemetry-integrity",
+        "status": {
+          "completed": 14
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "abstained": 1,
+          "citations_checked": 1,
+          "citations_verified": 1,
+          "graph_nodes": 12,
+          "recommendations": 1,
+          "verified": 12
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 40,
+        "measured_observations": 14,
+        "median_inprocess_wall_ms": 0.191,
+        "number": 2,
+        "prior_status_over_14": {
+          "completed": 14
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "telemetry_integrity",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "completed": 14
+        },
+        "tool_calls": {
+          "validate_telemetry_integrity": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 2,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "telemetry_integrity",
+      "source_review": {
+        "input_requirements": "Tenant-scoped source events, explicit checked freshness report, enrollment/revocation lists, scoped quarantined note receipts.",
+        "line_on_w3_source": 371,
+        "measured_evidence_scope": "Controlled explicit checked/absent freshness, central future/conflicting/ambiguous admission and source roster protection; historical 14 invocations are integrity diagnostics.",
+        "path": "backend/security_infra_data.py",
+        "remaining_limitation": "Exact duplicate deliveries are counted as corrupted at the integrity role even though central independently collapses them; duplicate corruption is not proven by re-delivery. Direct role does not itself carry central tenant/cutoff check. No external freshness labels.",
+        "source_sha256": "439f10e8b89d49b54bd223f1cf1390221ff094428f530032beaa656480d6a53a",
+        "symbol": "validate_telemetry_integrity"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "triage_alerts_independently",
+          "triage_reports"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "triage_alerts_independently": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 0,
+        "id": "alert_triage",
+        "input_refs": 48,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "alert_triage"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.16999999999999998,
+        "missing": 0,
+        "name": "Alert Triage Agent",
+        "number": 3,
+        "observations": 14,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/alert-triage",
+        "status": {
+          "completed": 14
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "business_impact_assessments": 6,
+          "citations_checked": 1,
+          "citations_verified": 1,
+          "disagreements": 2,
+          "graph_nodes": 11,
+          "recommendations": 1,
+          "suspicious": 14,
+          "verified": 2
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 48,
+        "measured_observations": 14,
+        "median_inprocess_wall_ms": 0.16999999999999998,
+        "number": 3,
+        "prior_status_over_14": {
+          "completed": 14
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "alert_triage",
+        "single_ablation_confusion": {
+          "abstained": 14,
+          "fn": 0,
+          "fp": 0,
+          "tn": 0,
+          "tp": 0
+        },
+        "status_over_14": {
+          "completed": 14
+        },
+        "tool_calls": {
+          "triage_alerts_independently": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 3,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "alert_triage",
+      "source_review": {
+        "input_requirements": "Admitted event signatures, category-specific domain observations, criticality inputs; preserve independent evidence and operational/security contradictions.",
+        "line_on_w3_source": 1125,
+        "measured_evidence_scope": "Historical full arm 10TP/4TN and removing triage made 14 undecided. W1 new fusion/contradiction source integration reviewed separately; W6 seven-arm results provisional, exposed 14 cases.",
+        "path": "backend/security_infra_data.py",
+        "remaining_limitation": "Original source pooled category citations; W1 addresses it at own source. No new unseen security triage classification population or calibrated probability; role completion is not accuracy.",
+        "source_sha256": "439f10e8b89d49b54bd223f1cf1390221ff094428f530032beaa656480d6a53a",
+        "symbol": "triage_alerts_independently"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "analyze_network_domain",
+          "analyze_network_signals"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "analyze_network_domain": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 2,
+        "id": "network_intelligence",
+        "input_refs": 6,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "network_intelligence"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.321,
+        "missing": 0,
+        "name": "Network Intelligence Agent",
+        "number": 4,
+        "observations": 2,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/network-intel",
+        "status": {
+          "abstained": 11,
+          "completed": 3
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "citations_checked": 2,
+          "citations_verified": 2,
+          "graph_nodes": 2,
+          "recommendations": 2
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 6,
+        "measured_observations": 2,
+        "median_inprocess_wall_ms": 0.321,
+        "number": 4,
+        "prior_status_over_14": {
+          "abstained": 11,
+          "completed": 3
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "network_intelligence",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "abstained": 11,
+          "completed": 3
+        },
+        "tool_calls": {
+          "analyze_network_domain": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": {
+        "answered": 3,
+        "conditional_accuracy": 1.0,
+        "correct": 3,
+        "correct_per_all_incidents": 0.21428571428571427,
+        "coverage": 0.21428571428571427,
+        "fn": 0,
+        "fp": 0,
+        "population": 14,
+        "predictions": {
+          "bank-01-auth-authz-anomaly": null,
+          "bank-02-credential-compromise": null,
+          "bank-03-suspicious-data-access": null,
+          "bank-04-abnormal-outbound-data": true,
+          "bank-05-cloud-config-anomaly": null,
+          "bank-06-privilege-change": null,
+          "bank-07-endpoint-ransomware-ioa": null,
+          "bank-08-traffic-ddos-anomaly": true,
+          "bank-09-monitoring-disruption": null,
+          "bank-10-financial-transaction-anomaly": null,
+          "bank-11-operational-dependency-outage": null,
+          "bank-12-legitimate-unusual-payroll": null,
+          "bank-13-normal-operations": false,
+          "bank-14-mixed-operational-and-security": null
+        },
+        "tn": 1,
+        "tp": 2,
+        "unknown_negative": 3,
+        "unknown_positive": 8
+      },
+      "number": 4,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "network_intelligence",
+      "source_review": {
+        "input_requirements": "Scoped recent network/DNS/firewall observations, adequately populated baseline buckets and pinned peer/dependency graph; signed/verified change context when relevant.",
+        "line_on_w3_source": 501,
+        "measured_evidence_scope": "Historic 3/14 completed, 11 abstained; W6 actual original isolated role case outcomes attached below. Direct role heuristics not equivalent to W2 anomaly engine studies.",
+        "path": "backend/security_infra_data.py",
+        "remaining_limitation": "Source assigns ai_assisted_intrusion_pattern to four unapproved peers with no AI attribution evidence. Direct window only has lower bound; central filters future; change_assets from any input time can suppress recent traffic shift. Historical missing observations are treated as zero in some aggregates.",
+        "source_sha256": "439f10e8b89d49b54bd223f1cf1390221ff094428f530032beaa656480d6a53a",
+        "symbol": "analyze_network_domain"
+      }
+    },
+    {
+      "additional_evidence": [
+        "tests/test_identity_evidence_boundaries.py",
+        "docs/engineering/OMEGA_XIV_SSO_SHARD_0005.json"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "analyze_identity_domain",
+          "analyze_identity_signals"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "analyze_identity_domain": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 2,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 4,
+        "id": "identity_intelligence",
+        "input_refs": 25,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "identity_intelligence"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.195,
+        "missing": 1,
+        "name": "Identity Intelligence Agent",
+        "number": 5,
+        "observations": 7,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/identity-intel",
+        "status": {
+          "abstained": 6,
+          "completed": 8
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "business_impact_assessments": 2,
+          "citations_checked": 4,
+          "citations_verified": 4,
+          "graph_nodes": 8,
+          "recommendations": 4,
+          "suspicious": 2
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 25,
+        "measured_observations": 7,
+        "median_inprocess_wall_ms": 0.195,
+        "number": 5,
+        "prior_status_over_14": {
+          "abstained": 6,
+          "completed": 8
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "identity_intelligence",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 2,
+          "fp": 0,
+          "tn": 4,
+          "tp": 8
+        },
+        "status_over_14": {
+          "abstained": 6,
+          "completed": 8
+        },
+        "tool_calls": {
+          "analyze_identity_domain": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": {
+        "answered": 8,
+        "conditional_accuracy": 1.0,
+        "correct": 8,
+        "correct_per_all_incidents": 0.5714285714285714,
+        "coverage": 0.5714285714285714,
+        "fn": 0,
+        "fp": 0,
+        "population": 14,
+        "predictions": {
+          "bank-01-auth-authz-anomaly": true,
+          "bank-02-credential-compromise": true,
+          "bank-03-suspicious-data-access": true,
+          "bank-04-abnormal-outbound-data": null,
+          "bank-05-cloud-config-anomaly": true,
+          "bank-06-privilege-change": true,
+          "bank-07-endpoint-ransomware-ioa": null,
+          "bank-08-traffic-ddos-anomaly": null,
+          "bank-09-monitoring-disruption": null,
+          "bank-10-financial-transaction-anomaly": null,
+          "bank-11-operational-dependency-outage": null,
+          "bank-12-legitimate-unusual-payroll": false,
+          "bank-13-normal-operations": false,
+          "bank-14-mixed-operational-and-security": true
+        },
+        "tn": 2,
+        "tp": 6,
+        "unknown_negative": 2,
+        "unknown_positive": 4
+      },
+      "number": 5,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "identity_intelligence",
+      "source_review": {
+        "input_requirements": "Scoped distinct auth/privilege observations, source-aware principal/asset IDs, explicit API policy violation and service account inventory. Session identity needed for same-token claim.",
+        "line_on_w3_source": 223,
+        "measured_evidence_scope": "W4 prior typed identity guards; current finance consumes qualified principal risk time only, without bare revoked-principal propagation. Historical 8/14 completion. W6 isolated case outcomes.",
+        "path": "backend/security_app_finance.py",
+        "remaining_limitation": "Time-qualified principal risk does not establish session reuse or compromise; asset-level signals and shared principal family are not independent. Archived RBA/SSO experiments are separate candidates, not actual live role effectiveness.",
+        "source_sha256": "ef3f7b9064b6345c0ce4ba89fb4514f3eed6e36a388e79c422abfe80a4c25e16",
+        "symbol": "analyze_identity_domain"
+      }
+    },
+    {
+      "additional_evidence": [
+        "tests/test_titan_omega_x_redteam.py",
+        "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "analyze_endpoint_domain",
+          "analyze_endpoint_signals"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "analyze_endpoint_domain": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 1,
+        "id": "endpoint_intelligence",
+        "input_refs": 2,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "endpoint_intelligence"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.1065,
+        "missing": 1,
+        "name": "Endpoint Intelligence Agent",
+        "number": 6,
+        "observations": 1,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/endpoint-intel",
+        "status": {
+          "abstained": 13,
+          "completed": 1
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "citations_checked": 1,
+          "citations_verified": 1,
+          "graph_nodes": 1,
+          "recommendations": 1,
+          "suspicious": 1
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 2,
+        "measured_observations": 1,
+        "median_inprocess_wall_ms": 0.1065,
+        "number": 6,
+        "prior_status_over_14": {
+          "abstained": 13,
+          "completed": 1
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "endpoint_intelligence",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 1,
+          "fp": 0,
+          "tn": 4,
+          "tp": 9
+        },
+        "status_over_14": {
+          "abstained": 13,
+          "completed": 1
+        },
+        "tool_calls": {
+          "analyze_endpoint_domain": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": {
+        "answered": 1,
+        "conditional_accuracy": 1.0,
+        "correct": 1,
+        "correct_per_all_incidents": 0.07142857142857142,
+        "coverage": 0.07142857142857142,
+        "fn": 0,
+        "fp": 0,
+        "population": 14,
+        "predictions": {
+          "bank-01-auth-authz-anomaly": null,
+          "bank-02-credential-compromise": null,
+          "bank-03-suspicious-data-access": null,
+          "bank-04-abnormal-outbound-data": null,
+          "bank-05-cloud-config-anomaly": null,
+          "bank-06-privilege-change": null,
+          "bank-07-endpoint-ransomware-ioa": true,
+          "bank-08-traffic-ddos-anomaly": null,
+          "bank-09-monitoring-disruption": null,
+          "bank-10-financial-transaction-anomaly": null,
+          "bank-11-operational-dependency-outage": null,
+          "bank-12-legitimate-unusual-payroll": null,
+          "bank-13-normal-operations": null,
+          "bank-14-mixed-operational-and-security": null
+        },
+        "tn": 0,
+        "tp": 1,
+        "unknown_negative": 4,
+        "unknown_positive": 9
+      },
+      "number": 6,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "endpoint_intelligence",
+      "source_review": {
+        "input_requirements": "Distinct recent endpoint observations, source/asset provenance and behavioral corroboration; agent does not confirm compromise from a single alert.",
+        "line_on_w3_source": 678,
+        "measured_evidence_scope": "Historical 1/14 completed, removing role cost one known positive; W6 isolated outcomes. Prior single-alert counterevidence/control.",
+        "path": "backend/security_infra_data.py",
+        "remaining_limitation": "Repeated high-severity FIM of the same modality can produce ransomware_ioa without corroborated process anomaly. A local IOA remains suspicion, not ransomware identification. No representative archived EDR telemetry evaluation.",
+        "source_sha256": "439f10e8b89d49b54bd223f1cf1390221ff094428f530032beaa656480d6a53a",
+        "symbol": "analyze_endpoint_domain"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/OMEGA_XV_ROLE_ADVISORY_APPLICABILITY.json",
+        "tests/test_omega_xiii_exposure_provenance.py"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "analyze_exposure_posture",
+          "correlate_exposures"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "analyze_exposure_posture": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 0,
+        "id": "exposure_management",
+        "input_refs": 2,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "exposure_management"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.244,
+        "missing": 12,
+        "name": "Exposure Management Agent",
+        "number": 7,
+        "observations": 2,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/exposure-mgmt",
+        "status": {
+          "abstained": 12,
+          "completed": 2
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "citations_checked": 2,
+          "citations_verified": 2,
+          "graph_nodes": 2,
+          "recommendations": 2
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 2,
+        "measured_observations": 2,
+        "median_inprocess_wall_ms": 0.244,
+        "number": 7,
+        "prior_status_over_14": {
+          "abstained": 12,
+          "completed": 2
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "exposure_management",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "abstained": 12,
+          "completed": 2
+        },
+        "tool_calls": {
+          "analyze_exposure_posture": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 7,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "protected_public_advisory_applicability": {
+        "candidate_abstained": 0,
+        "candidate_fn": 0,
+        "candidate_fp": 0,
+        "candidate_tn": 207,
+        "candidate_tp": 31,
+        "common_answered_population": 0,
+        "definition": "Actual role predicate coverage for public publisher ranges and releases, no compromise/field claim",
+        "incumbent_unsupported": 238,
+        "population": 238,
+        "source_receipt": "docs/engineering/OMEGA_XV_ROLE_ADVISORY_APPLICABILITY.json"
+      },
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "exposure_management",
+      "source_review": {
+        "input_requirements": "Tenant-scoped validated SBOM/advisory, content-bound service account/configuration and digest-verified optional RepoLens source.",
+        "line_on_w3_source": 781,
+        "measured_evidence_scope": "Same W6 independent 238 reviewed release pairs as threat role. Independent verifier re-derives exposure from complete matching raw records. 2/14 old completion; no omitted counterparty interpreted as healthy vulnerability assessment.",
+        "path": "backend/security_infra_data.py",
+        "remaining_limitation": "Shared applicability engine is not independently replicated evidence between roles 01 and 07. Static exposure not actual incident. No field inventory completeness or remediation efficacy demonstration.",
+        "source_sha256": "439f10e8b89d49b54bd223f1cf1390221ff094428f530032beaa656480d6a53a",
+        "symbol": "analyze_exposure_posture"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/TITAN_OMEGA_XIV_ENGINEERING_QUALIFICATION.json",
+        "tests/test_runtime_evidence_contributions.py"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "extract_rca_hypotheses",
+          "investigate_root_cause"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "investigate_root_cause": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 6,
+        "id": "rca_investigation",
+        "input_refs": 40,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "rca_investigation"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.33799999999999997,
+        "missing": 2,
+        "name": "RCA Investigation Agent",
+        "number": 8,
+        "observations": 6,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/rca-investigator",
+        "status": {
+          "abstained": 13,
+          "completed": 1
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "disagreements": 1,
+          "graph_nodes": 6,
+          "rca_state": 14,
+          "verified": 1
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 40,
+        "measured_observations": 6,
+        "median_inprocess_wall_ms": 0.33799999999999997,
+        "number": 8,
+        "prior_status_over_14": {
+          "abstained": 8,
+          "completed": 6
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "rca_investigation",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "abstained": 13,
+          "completed": 1
+        },
+        "tool_calls": {
+          "investigate_root_cause": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 8,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "rca_investigation",
+      "source_review": {
+        "input_requirements": "Tenant/case/time-bound multimodal primary observations, pinned topology for causal assertions; missing/contested observations retained.",
+        "line_on_w3_source": 584,
+        "measured_evidence_scope": "Historical 13/14 abstained, one completed. Graphless recommendations retain competing ranked hypotheses and no causal certainty. W2 separate enterprise native causal studies do not establish this direct role accuracy.",
+        "path": "backend/collaborative_intelligence.py",
+        "remaining_limitation": "Correct versus inappropriate abstention unavailable per case without independent causal sufficiency labels; do not force answers. Causal ranking still weak and uncertainty estimates heuristic.",
+        "source_sha256": "8f608f3977daf20d5914df29ad305248f63d4fdbe0fd18eaeabf1f24c29987a7",
+        "symbol": "investigate_root_cause"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/omega_xv_runtime_w3/provenance-control.json",
+        "tests/test_runtime_graph_bound_evidence.py"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "correlate_cross_domain_incidents",
+          "extract_correlated_incidents"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "correlate_cross_domain_incidents": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 0,
+        "id": "incident_correlation",
+        "input_refs": 40,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "incident_correlation"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.294,
+        "missing": 0,
+        "name": "Incident Correlation Agent",
+        "number": 9,
+        "observations": 12,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/incident-correlator",
+        "status": {
+          "completed": 14
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "graph_nodes": 11
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 40,
+        "measured_observations": 12,
+        "median_inprocess_wall_ms": 0.294,
+        "number": 9,
+        "prior_status_over_14": {
+          "completed": 14
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "incident_correlation",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "completed": 14
+        },
+        "tool_calls": {
+          "correlate_cross_domain_incidents": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 9,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "incident_correlation",
+      "source_review": {
+        "input_requirements": "Admitted current-window asset-bound observations, independent identity refs, optional pinned graph; unsupported/old loose findings cannot form new primary incident.",
+        "line_on_w3_source": 475,
+        "measured_evidence_scope": "Prior direct provenance-control replay exact before/after: 2/0 fabricated primary refs and 1/0 forged graph-only incident. Historical 14 completed, no new field incident-group labels.",
+        "path": "backend/collaborative_intelligence.py",
+        "remaining_limitation": "Temporal correlation does not establish causation. Graph edge grouping/semantic fusion still require independent field reference outcomes; W1 candidate review is separate.",
+        "source_sha256": "8f608f3977daf20d5914df29ad305248f63d4fdbe0fd18eaeabf1f24c29987a7",
+        "symbol": "correlate_cross_domain_incidents"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/OMEGA_XIV_ETTH2_HISTORY_SCALED.json",
+        "docs/engineering/OMEGA_XV_PRSA_PAIRED_FORECAST_RESULTS.json",
+        "tests/test_runtime_evidence_contributions.py"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "extract_forecasts",
+          "forecast_observable_escalation"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "forecast_observable_escalation": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 0,
+        "id": "predictive_intelligence",
+        "input_refs": 40,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "predictive_intelligence"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.237,
+        "missing": 14,
+        "name": "Predictive Intelligence Agent",
+        "number": 10,
+        "observations": 14,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/predictive-intel",
+        "status": {
+          "abstained": 14
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "graph_nodes": 14
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 40,
+        "measured_observations": 14,
+        "median_inprocess_wall_ms": 0.237,
+        "number": 10,
+        "prior_status_over_14": {
+          "completed": 14
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "predictive_intelligence",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "abstained": 14
+        },
+        "tool_calls": {
+          "forecast_observable_escalation": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 10,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "predictive_intelligence",
+      "source_review": {
+        "input_requirements": "Sufficient chronological normalized per-source observations in 48 actual slots; preserve missing slots and latency of outcome availability.",
+        "line_on_w3_source": 709,
+        "measured_evidence_scope": "Historic 14/14 abstained on sparse fixtures (no dense forecast history), prior direct role idempotence and slot tests. ETT public head-to-head uncertainty plus PRSA challenge are model-level studies, not direct role field performance.",
+        "path": "backend/collaborative_intelligence.py",
+        "remaining_limitation": "Intervals/point errors vary across held environments; no attack prediction. Arbitrary 0.80 role confidence is not calibrated across deployment populations.",
+        "source_sha256": "8f608f3977daf20d5914df29ad305248f63d4fdbe0fd18eaeabf1f24c29987a7",
+        "symbol": "forecast_observable_escalation"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/omega_xiv_runtime_956fd81/recommendation-replay.json"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "generate_bounded_recommendations",
+          "rank_impact_aware_recommendations"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "rank_impact_aware_recommendations": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 0,
+        "id": "response_recommendation",
+        "input_refs": 47,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "response_recommendation"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.2115,
+        "missing": 0,
+        "name": "Response Recommendation Agent",
+        "number": 11,
+        "observations": 20,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/response-recommender",
+        "status": {
+          "completed": 14
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "citations_checked": 12,
+          "citations_verified": 12,
+          "graph_nodes": 1,
+          "recommendations": 12,
+          "verified": 1
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 47,
+        "measured_observations": 20,
+        "median_inprocess_wall_ms": 0.2115,
+        "number": 11,
+        "prior_status_over_14": {
+          "completed": 14
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "response_recommendation",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "completed": 14
+        },
+        "tool_calls": {
+          "rank_impact_aware_recommendations": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 11,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "response_recommendation",
+      "source_review": {
+        "input_requirements": "Verified role observations with cited asset/subject, independently scoped policy, business impact; no authorizing action.",
+        "line_on_w3_source": 1107,
+        "measured_evidence_scope": "Historical 120 independently supported recommendations accepted and 135 malformed wrong-target controls rejected; no outside action. W1 source strengthens category and citation rules, pending integrated gate.",
+        "path": "backend/agentic_defense.py",
+        "remaining_limitation": "15 additional authored suggestions were unadjudicated in the prior 120-case replay; not a global recommendation precision measurement. New financial integrity-only findings must not emit a behavioral recommendation.",
+        "source_sha256": "58da3b9c300c8a08a08bb62e9aa31941b73ffeb1c8472f430c446d8c72da2309",
+        "symbol": "_build_recommendations"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/omega_xv_runtime_w3/provenance-control.json",
+        "tests/test_runtime_graph_bound_evidence.py",
+        "tests/test_financial_role_evidence.py"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "adjudicate_investigation_evidence",
+          "verify_conclusions_and_citations"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "adjudicate_investigation_evidence": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 0,
+        "id": "independent_verification",
+        "input_refs": 67,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "REJECTED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "independent_verification"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.7625,
+        "missing": 0,
+        "name": "Independent Verification Agent",
+        "number": 12,
+        "observations": 14,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/independent-verifier",
+        "status": {
+          "completed": 14
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "citations_checked": 12,
+          "citations_verified": 12,
+          "verified": 14
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 67,
+        "measured_observations": 14,
+        "median_inprocess_wall_ms": 0.7625,
+        "number": 12,
+        "prior_status_over_14": {
+          "completed": 14
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "independent_verification",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "completed": 14
+        },
+        "tool_calls": {
+          "adjudicate_investigation_evidence": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 12,
+      "production_qualified": false,
+      "profile": "core12/extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "independent_verification",
+      "source_review": {
+        "input_requirements": "Primary authoritative roster, actual source owners, typed exposure records, signed handoffs and scoped role outputs, adversarial concerns.",
+        "line_on_w3_source": 924,
+        "measured_evidence_scope": "Historic full-arm 52/52 cited recommendation refs resolved; 120/135 controls as above. Previous actual wrong-owner gate false\u2192true rejection; W1 independent fusion/verification study separate. Financial primary roster now excludes corrupt receipts.",
+        "path": "backend/collaborative_intelligence.py",
+        "remaining_limitation": "Owner/source checks don't independently derive every behavioral predicate; exposure is separately rederived. Legacy direct verifier without bindings is not a field trust anchor.",
+        "source_sha256": "8f608f3977daf20d5914df29ad305248f63d4fdbe0fd18eaeabf1f24c29987a7",
+        "symbol": "run_independent_verification"
+      }
+    },
+    {
+      "additional_evidence": [
+        "tests/test_identity_evidence_boundaries.py",
+        "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "analyze_application_api_security"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "analyze_application_api_security": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 1,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 1,
+        "id": "application_api_security",
+        "input_refs": 9,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "application_api_security"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.4685,
+        "missing": 11,
+        "name": "Application and API Security Agent",
+        "number": 13,
+        "observations": 3,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/app-api-security",
+        "status": {
+          "abstained": 11,
+          "completed": 3
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "business_impact_assessments": 2,
+          "citations_checked": 1,
+          "citations_verified": 1,
+          "graph_nodes": 3,
+          "recommendations": 1
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 9,
+        "measured_observations": 3,
+        "median_inprocess_wall_ms": 0.4685,
+        "number": 13,
+        "prior_status_over_14": {
+          "abstained": 11,
+          "completed": 3
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "application_api_security",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "abstained": 11,
+          "completed": 3
+        },
+        "tool_calls": {
+          "analyze_application_api_security": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": {
+        "answered": 3,
+        "conditional_accuracy": 1.0,
+        "correct": 3,
+        "correct_per_all_incidents": 0.21428571428571427,
+        "coverage": 0.21428571428571427,
+        "fn": 0,
+        "fp": 0,
+        "population": 14,
+        "predictions": {
+          "bank-01-auth-authz-anomaly": true,
+          "bank-02-credential-compromise": null,
+          "bank-03-suspicious-data-access": null,
+          "bank-04-abnormal-outbound-data": null,
+          "bank-05-cloud-config-anomaly": null,
+          "bank-06-privilege-change": null,
+          "bank-07-endpoint-ransomware-ioa": null,
+          "bank-08-traffic-ddos-anomaly": null,
+          "bank-09-monitoring-disruption": null,
+          "bank-10-financial-transaction-anomaly": null,
+          "bank-11-operational-dependency-outage": false,
+          "bank-12-legitimate-unusual-payroll": null,
+          "bank-13-normal-operations": false,
+          "bank-14-mixed-operational-and-security": null
+        },
+        "tn": 2,
+        "tp": 1,
+        "unknown_negative": 2,
+        "unknown_positive": 9
+      },
+      "number": 13,
+      "production_qualified": false,
+      "profile": "extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "application_api_security",
+      "source_review": {
+        "input_requirements": "Unique API request/response status and explicit policy decision keyed by service/principal/object; fallback gateway records lack application attestations.",
+        "line_on_w3_source": 505,
+        "measured_evidence_scope": "W4 independently corrected denial vs successful policy violation and wrong-service attribution, signal-specific actual witnesses, 5xx/latency operational separation. Historical 3/14 completed; W6 seven-role isolation.",
+        "path": "backend/security_app_finance.py",
+        "remaining_limitation": "Fallback gateway flood/deny heuristics are not affirmative granted-access evidence. No actual external API incident reference set with all fields.",
+        "source_sha256": "ef3f7b9064b6345c0ce4ba89fb4514f3eed6e36a388e79c422abfe80a4c25e16",
+        "symbol": "analyze_application_api_security"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json",
+        "tests/test_omega_xiii_exposure_provenance.py"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "analyze_cloud_security"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "analyze_cloud_security": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 1,
+        "id": "cloud_security",
+        "input_refs": 4,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "cloud_security"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.153,
+        "missing": 11,
+        "name": "Cloud Security Agent",
+        "number": 14,
+        "observations": 4,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/cloud-security",
+        "status": {
+          "abstained": 11,
+          "completed": 3
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "graph_nodes": 3
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 4,
+        "measured_observations": 4,
+        "median_inprocess_wall_ms": 0.153,
+        "number": 14,
+        "prior_status_over_14": {
+          "abstained": 11,
+          "completed": 3
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "cloud_security",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "abstained": 11,
+          "completed": 3
+        },
+        "tool_calls": {
+          "analyze_cloud_security": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": {
+        "answered": 3,
+        "conditional_accuracy": 1.0,
+        "correct": 3,
+        "correct_per_all_incidents": 0.21428571428571427,
+        "coverage": 0.21428571428571427,
+        "fn": 0,
+        "fp": 0,
+        "population": 14,
+        "predictions": {
+          "bank-01-auth-authz-anomaly": null,
+          "bank-02-credential-compromise": null,
+          "bank-03-suspicious-data-access": true,
+          "bank-04-abnormal-outbound-data": null,
+          "bank-05-cloud-config-anomaly": true,
+          "bank-06-privilege-change": true,
+          "bank-07-endpoint-ransomware-ioa": null,
+          "bank-08-traffic-ddos-anomaly": null,
+          "bank-09-monitoring-disruption": null,
+          "bank-10-financial-transaction-anomaly": null,
+          "bank-11-operational-dependency-outage": null,
+          "bank-12-legitimate-unusual-payroll": null,
+          "bank-13-normal-operations": null,
+          "bank-14-mixed-operational-and-security": null
+        },
+        "tn": 0,
+        "tp": 3,
+        "unknown_negative": 4,
+        "unknown_positive": 7
+      },
+      "number": 14,
+      "production_qualified": false,
+      "profile": "extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "cloud_security",
+      "source_review": {
+        "input_requirements": "Timestamped cloud/K8s events and typed config, specific approved baseline/current change provenance; do not equate posture with active intrusion.",
+        "line_on_w3_source": 887,
+        "measured_evidence_scope": "Historic 3/14 completed; W6 isolated controls. Actual config and permission review fixtures; central source owner gate, no field compromise proof.",
+        "path": "backend/security_infra_data.py",
+        "remaining_limitation": "Static wildcard/public-unencrypted/audit-logging posture is classified suspicious rather than separately from behavior; legacy cloudcfg:provider:asset:resource_type ref collides across versions/time, graph fails closed but may discard valid review. No true cloud field ground truth.",
+        "source_sha256": "439f10e8b89d49b54bd223f1cf1390221ff094428f530032beaa656480d6a53a",
+        "symbol": "analyze_cloud_security"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "analyze_data_protection"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "analyze_data_protection": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 2,
+        "id": "data_protection",
+        "input_refs": 7,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "data_protection"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.1545,
+        "missing": 11,
+        "name": "Data Protection Agent",
+        "number": 15,
+        "observations": 3,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/data-protection",
+        "status": {
+          "abstained": 11,
+          "completed": 3
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "citations_checked": 3,
+          "citations_verified": 3,
+          "graph_nodes": 3,
+          "recommendations": 3
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 7,
+        "measured_observations": 3,
+        "median_inprocess_wall_ms": 0.1545,
+        "number": 15,
+        "prior_status_over_14": {
+          "abstained": 11,
+          "completed": 3
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "data_protection",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "abstained": 11,
+          "completed": 3
+        },
+        "tool_calls": {
+          "analyze_data_protection": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": {
+        "answered": 3,
+        "conditional_accuracy": 1.0,
+        "correct": 3,
+        "correct_per_all_incidents": 0.21428571428571427,
+        "coverage": 0.21428571428571427,
+        "fn": 0,
+        "fp": 0,
+        "population": 14,
+        "predictions": {
+          "bank-01-auth-authz-anomaly": null,
+          "bank-02-credential-compromise": null,
+          "bank-03-suspicious-data-access": true,
+          "bank-04-abnormal-outbound-data": true,
+          "bank-05-cloud-config-anomaly": null,
+          "bank-06-privilege-change": null,
+          "bank-07-endpoint-ransomware-ioa": null,
+          "bank-08-traffic-ddos-anomaly": true,
+          "bank-09-monitoring-disruption": null,
+          "bank-10-financial-transaction-anomaly": null,
+          "bank-11-operational-dependency-outage": null,
+          "bank-12-legitimate-unusual-payroll": null,
+          "bank-13-normal-operations": null,
+          "bank-14-mixed-operational-and-security": null
+        },
+        "tn": 0,
+        "tp": 3,
+        "unknown_negative": 4,
+        "unknown_positive": 7
+      },
+      "number": 15,
+      "production_qualified": false,
+      "profile": "extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "data_protection",
+      "source_review": {
+        "input_requirements": "Privacy-minimized typed data access and explicit policy/destination, owner-scoped event refs and correlated network flow context.",
+        "line_on_w3_source": 1007,
+        "measured_evidence_scope": "Historical 3/14 completed, W6 isolation. Existing positive structured outbound and sensitive access fixtures; no raw PII accessed.",
+        "path": "backend/security_infra_data.py",
+        "remaining_limitation": "Fallback raw bytes_sent>=50M emits suspicious abnormal_outbound_data_transfer without destination/data authorization or linkage; authorized backup may be flagged despite valid data record because covered set is findings only. Title 'exfiltration' is not proof, no representative archived DLP set.",
+        "source_sha256": "439f10e8b89d49b54bd223f1cf1390221ff094428f530032beaa656480d6a53a",
+        "symbol": "analyze_data_protection"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/omega_xv_financial_role/README.md",
+        "docs/engineering/OMEGA_XV_PAYSIM_ROLE16_INDEPENDENT_REPLAY.json"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "analyze_financial_transactions"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "analyze_financial_transactions": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 2,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 1,
+        "id": "financial_transaction_intelligence",
+        "input_refs": 12,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "financial_transaction_intelligence"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.1795,
+        "missing": 11,
+        "name": "Financial Transaction Intelligence Agent",
+        "number": 16,
+        "observations": 1,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/financial-txn-intel",
+        "status": {
+          "abstained": 11,
+          "completed": 3
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "business_impact_assessments": 1,
+          "citations_checked": 1,
+          "citations_verified": 1,
+          "graph_nodes": 3,
+          "recommendations": 1,
+          "suspicious": 1
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 12,
+        "measured_observations": 1,
+        "median_inprocess_wall_ms": 0.1795,
+        "number": 16,
+        "prior_status_over_14": {
+          "abstained": 11,
+          "completed": 3
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "financial_transaction_intelligence",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 1,
+          "fp": 0,
+          "tn": 4,
+          "tp": 9
+        },
+        "status_over_14": {
+          "abstained": 11,
+          "completed": 3
+        },
+        "tool_calls": {
+          "analyze_financial_transactions": 14
+        }
+      },
+      "new_financial_contract_comparison": {
+        "authored_semantic_controls": 7,
+        "baseline_source": "ff9919660e2cae2b75faba2ec0c8cc9037cc491d",
+        "candidate_source": "39aa3a7fbdd124d3d42ab9ad1b796a0dfc5f9610",
+        "diagnostic_integrity_and_operational_findings_preserved": 2,
+        "not_a_fraud_accuracy_denominator": true,
+        "unsupported_suspicious_categories_after": 0,
+        "unsupported_suspicious_categories_before": 7
+      },
+      "new_financial_intake_and_missingness": {
+        "actual_role_replays": [
+          {
+            "account_assessment_sha256": "22ca86ee86500f5aa59fac21f720e79381c9539c7dd32787657f3f97b2e1c67d",
+            "account_count": 5000,
+            "all_findings": 0,
+            "amount_total_available": 0,
+            "assessment_state": "abstained",
+            "citation_roster_sha256": "2fac814eda56a08f5aaf570d5e7b5037784e2a7495350b2c3983c6b1935a4b60",
+            "confidence": 0.0,
+            "delivery_copies": 1,
+            "digest_valid_behavior_population": 5000,
+            "effect_authorized": false,
+            "execution_status": "abstained",
+            "integrity_and_amount_authority": false,
+            "integrity_failures": 0,
+            "missing_information": [
+              "currency_unit_unknown",
+              "documented_exception_state_absent",
+              "mfa_evidence_absent",
+              "qualified_currency_rule_absent",
+              "qualified_reconciliation_evidence_absent",
+              "sequence_coverage_absent",
+              "session_or_principal_evidence_absent",
+              "source_time_resolution_insufficient_for_precise_behavioral_window",
+              "transaction_type_or_channel_absent"
+            ],
+            "quarantined": 0,
+            "received": 5000,
+            "replays_collapsed": 0,
+            "suspicious_findings": 0,
+            "unique_citation_refs": 5000,
+            "unique_identities_inspected": 5000
+          },
+          {
+            "account_assessment_sha256": "22ca86ee86500f5aa59fac21f720e79381c9539c7dd32787657f3f97b2e1c67d",
+            "account_count": 5000,
+            "all_findings": 0,
+            "amount_total_available": 0,
+            "assessment_state": "abstained",
+            "citation_roster_sha256": "2fac814eda56a08f5aaf570d5e7b5037784e2a7495350b2c3983c6b1935a4b60",
+            "confidence": 0.0,
+            "delivery_copies": 3,
+            "digest_valid_behavior_population": 5000,
+            "effect_authorized": false,
+            "execution_status": "abstained",
+            "integrity_and_amount_authority": false,
+            "integrity_failures": 0,
+            "missing_information": [
+              "currency_unit_unknown",
+              "documented_exception_state_absent",
+              "mfa_evidence_absent",
+              "qualified_currency_rule_absent",
+              "qualified_reconciliation_evidence_absent",
+              "sequence_coverage_absent",
+              "session_or_principal_evidence_absent",
+              "source_time_resolution_insufficient_for_precise_behavioral_window",
+              "transaction_type_or_channel_absent"
+            ],
+            "quarantined": 0,
+            "received": 15000,
+            "replays_collapsed": 10000,
+            "suspicious_findings": 0,
+            "unique_citation_refs": 5000,
+            "unique_identities_inspected": 5000
+          }
+        ],
+        "arm": "candidate",
+        "input_sha256": "6a8e985e45b3a3ea73ae10588f45b1b9a05ab42f4c23cad7d23adf2eaf47d76f",
+        "representation": "complete_projection_with_explicit_unknowns",
+        "role_called": true,
+        "schema_admitted": 5000,
+        "schema_rejected": 0,
+        "scope": "intake and missingness only, no fraud labels",
+        "unique_source_rows": 5000
+      },
+      "new_independent_isolated_control_at_original_source": {
+        "answered": 3,
+        "conditional_accuracy": 1.0,
+        "correct": 3,
+        "correct_per_all_incidents": 0.21428571428571427,
+        "coverage": 0.21428571428571427,
+        "fn": 0,
+        "fp": 0,
+        "population": 14,
+        "predictions": {
+          "bank-01-auth-authz-anomaly": null,
+          "bank-02-credential-compromise": null,
+          "bank-03-suspicious-data-access": null,
+          "bank-04-abnormal-outbound-data": null,
+          "bank-05-cloud-config-anomaly": null,
+          "bank-06-privilege-change": null,
+          "bank-07-endpoint-ransomware-ioa": null,
+          "bank-08-traffic-ddos-anomaly": null,
+          "bank-09-monitoring-disruption": null,
+          "bank-10-financial-transaction-anomaly": true,
+          "bank-11-operational-dependency-outage": null,
+          "bank-12-legitimate-unusual-payroll": false,
+          "bank-13-normal-operations": false,
+          "bank-14-mixed-operational-and-security": null
+        },
+        "tn": 2,
+        "tp": 1,
+        "unknown_negative": 2,
+        "unknown_positive": 9
+      },
+      "new_integrated_negative_transfer": {
+        "bank_case": "bank-10-financial-transaction-anomaly",
+        "correct_and_answered_integrated": 8,
+        "correct_and_answered_previous": 5,
+        "integrated_review": "abstained_two_source_category_disagreements",
+        "interpretation": "Operational reconciliation and separately evidenced suspicion can coexist; stricter selective review negative coverage transfer is preserved. No held tuning or automatic claim of appropriate abstention.",
+        "ordinary_triage_remains_suspicious": true,
+        "other_correct_review_gains": 4,
+        "previous_c0_review": "positive",
+        "source_short": "710a925",
+        "unique_exposed_cases": 14
+      },
+      "number": 16,
+      "production_qualified": false,
+      "profile": "extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "financial_transaction_intelligence",
+      "source_review": {
+        "input_requirements": "Exact digest-valid unique account/transaction receipt, currency and time-qualified policy, structured reconciliation, explicit MFA/session/identity context; unknown attestations explicit.",
+        "line_on_w3_source": 816,
+        "measured_evidence_scope": "New exact-source 17/17 + roster 8/8 controls; same seven before/after evidence-contract replay removes seven unsupported suspicious labels while keeping integrity/operational diagnostics; three historical direct banking financial scenarios preserve true supported activity and documented payroll. Independent published PaySim v2 5,000/5,000 honest projection accepted, 3x duplicate deliveries collapse exactly, correct overall abstention/no allegations or effects.",
+        "path": "backend/security_app_finance.py",
+        "remaining_limitation": "Only USD numeric threshold/tolerance qualified, no FX or fraud classifier ground truth. PaySim prefix is synthetic 5,000 distinct accounts, no within-account temporal sequences/MFA/reconciliation/currency; never claim 5,000 accurate fraud predictions or genuine customer observations.",
+        "source_sha256": "ef3f7b9064b6345c0ce4ba89fb4514f3eed6e36a388e79c422abfe80a4c25e16",
+        "symbol": "analyze_financial_transactions"
+      }
+    },
+    {
+      "additional_evidence": [
+        "tests/test_runtime_graph_bound_evidence.py",
+        "docs/engineering/TITAN_OMEGA_XV_JOINT_ABLATION.json"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "challenge_hypotheses_and_assumptions"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "challenge_hypotheses_and_assumptions": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 2,
+        "id": "adversarial_verification",
+        "input_refs": 224,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "adversarial_verification"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.1405,
+        "missing": 0,
+        "name": "Adversarial Verification Agent",
+        "number": 17,
+        "observations": 3,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/adversarial-verifier",
+        "status": {
+          "completed": 14
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "disagreements": 2,
+          "graph_nodes": 3,
+          "verified": 3
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 224,
+        "measured_observations": 3,
+        "median_inprocess_wall_ms": 0.1405,
+        "number": 17,
+        "prior_status_over_14": {
+          "completed": 14
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "adversarial_verification",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "completed": 14
+        },
+        "tool_calls": {
+          "challenge_hypotheses_and_assumptions": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 17,
+      "production_qualified": false,
+      "profile": "extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "adversarial_verification",
+      "source_review": {
+        "input_requirements": "Actual role outputs, graph disagreement/source quality, alternative explanation and recommendation safety; no automatic agreement.",
+        "line_on_w3_source": 786,
+        "measured_evidence_scope": "Historical 14/14 invoked, previous 14-case verifier stress and disagreement controls; W1 new actual contradiction review study with per-case outcomes, source qualification distinct.",
+        "path": "backend/collaborative_intelligence.py",
+        "remaining_limitation": "Challenge heuristics cannot replace external causal/authorization evidence, not calibrated red-team false-positive/false-negative rate.",
+        "source_sha256": "8f608f3977daf20d5914df29ad305248f63d4fdbe0fd18eaeabf1f24c29987a7",
+        "symbol": "run_adversarial_verification"
+      }
+    },
+    {
+      "additional_evidence": [],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "assess_business_impact"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "assess_business_impact": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 0,
+        "id": "business_impact_intelligence",
+        "input_refs": 14,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "business_impact_intelligence"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.16949999999999998,
+        "missing": 0,
+        "name": "Business Impact Intelligence Agent",
+        "number": 18,
+        "observations": 14,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/business-impact",
+        "status": {
+          "abstained": 3,
+          "completed": 11
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {
+          "business_impact_assessments": 11
+        },
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 14,
+        "measured_observations": 14,
+        "median_inprocess_wall_ms": 0.16949999999999998,
+        "number": 18,
+        "prior_status_over_14": {
+          "abstained": 3,
+          "completed": 11
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "business_impact_intelligence",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "abstained": 3,
+          "completed": 11
+        },
+        "tool_calls": {
+          "assess_business_impact": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 18,
+      "production_qualified": false,
+      "profile": "extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "business_impact_intelligence",
+      "source_review": {
+        "input_requirements": "Affected asset roster, verified dependency topology, criticality and actual business/customer impact evidence when available.",
+        "line_on_w3_source": 174,
+        "measured_evidence_scope": "Historical 11/14 completed, omitting business impact changed impact counts on 11 cases; outputs are explicitly bounded heuristic estimates.",
+        "path": "backend/controlled_response.py",
+        "remaining_limitation": "Default customer/cost ranges are not actual operational or actuarial observations. Direct graph edges aren't independently pin-validated inside this function, relying on caller's topology validation. No customer outcome labels.",
+        "source_sha256": "87a54935aad8ddce5bb291bef1a7853e0ef39e6cc926c263fc23e068f6dbf87e",
+        "symbol": "assess_business_impact"
+      }
+    },
+    {
+      "additional_evidence": [
+        "tests/test_titan_omega_x_architecture.py::test_component_19_and_agent_20_full_lifecycle_and_all_12_failure_modes",
+        "docs/engineering/omega_xiv_runtime_956fd81/README.md"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "analytical_abstention_applicable": false,
+      "historical_contract_and_fault_control": {
+        "analytical_invocations": 0,
+        "id": "controlled_response_executor",
+        "isolated_lifecycle_test": "tests/test_titan_omega_x_architecture.py::test_component_19_and_agent_20_full_lifecycle_and_all_12_failure_modes",
+        "limitations": "Separate existing simulator-only test; not exercised by analytical investigation or independently qualified for external effects.",
+        "number": 19,
+        "qualification": "PARTIAL"
+      },
+      "historical_frozen_14_case_control": {
+        "analytical_invocations": 0,
+        "lifecycle_test": "tests/test_titan_omega_x_architecture.py::test_component_19_and_agent_20_full_lifecycle_and_all_12_failure_modes",
+        "number": 19,
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "controlled_response_executor",
+        "scope": "Separate existing simulator-only test; not exercised by analytical investigation or independently qualified for external effects."
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 19,
+      "production_qualified": false,
+      "profile": "isolated executor only",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "controlled_response_executor",
+      "source_review": {
+        "input_requirements": "Separate read-only observed target owner/version, simulator environment, signed independent authorization, expiry, consumed-grant/idempotency and recovery fence.",
+        "line_on_w3_source": 544,
+        "measured_evidence_scope": "No analytical invocations by design. Prior controlled 24/24 executor/recovery/resource/temporal tests incl 12 lifecycle failure modes. Test of isolated behavior is not actual deployment.",
+        "path": "backend/controlled_response.py",
+        "remaining_limitation": "Stand-alone in-memory simulator doesn't establish durable multi-host concurrent execution or native PostgreSQL/Temporal external reliability; no production authority. Native E5 unresolved independently.",
+        "source_sha256": "87a54935aad8ddce5bb291bef1a7853e0ef39e6cc926c263fc23e068f6dbf87e",
+        "symbol": "class ControlledDefensiveResponseExecutor"
+      }
+    },
+    {
+      "additional_evidence": [
+        "docs/engineering/omega_xiv_runtime_956fd81/README.md",
+        "tests/test_omega_xiii_recovery_attribution.py"
+      ],
+      "adjudicated_field_correct_abstention": null,
+      "adjudicated_field_correct_completion": null,
+      "historical_contract_and_fault_control": {
+        "allowed_tools": [
+          "verify_recovery_and_outcomes"
+        ],
+        "approved_for_production": false,
+        "calls": {
+          "verify_recovery_and_outcomes": 14
+        },
+        "can_mutate": false,
+        "counterevidence": 0,
+        "coverage_limitations": "No per-role external population, hard preemption, workload identity/network, durable restart, multi-host isolation or calibrated posterior benchmark.",
+        "hypotheses": 0,
+        "id": "recovery_outcome_verification",
+        "input_refs": 0,
+        "isolated_unavailability_observation": {
+          "case_id": "bank-01-auth-authz-anomaly",
+          "effect_authorized": false,
+          "independent_verdict": "APPROVED",
+          "nonfailed_roles_with_output": 18,
+          "outputs_published_for_failed_role": false,
+          "promotion_eligible": false,
+          "roles_marked_failed": [
+            "recovery_outcome_verification"
+          ],
+          "sender_named_in_handoff": false,
+          "status": "failed"
+        },
+        "median_observed_wall_ms": 0.094,
+        "missing": 14,
+        "name": "Recovery and Outcome Verification Agent",
+        "number": 20,
+        "observations": 14,
+        "qualification": "PARTIAL",
+        "service_identity": "spiffe://opsblaze.local/agent/recovery-verifier",
+        "status": {
+          "completed": 14
+        }
+      },
+      "historical_frozen_14_case_control": {
+        "changed_signals": {},
+        "isolated_failure": {
+          "effect_authorized": false,
+          "other_roles_with_output": 18,
+          "published_output": false,
+          "role_failed": true,
+          "signed_handoff": false
+        },
+        "measured_input_refs": 0,
+        "measured_observations": 14,
+        "median_inprocess_wall_ms": 0.094,
+        "number": 20,
+        "prior_status_over_14": {
+          "completed": 14
+        },
+        "qualification": "Controlled local execution only; individual domain efficacy requires its own reference labels.",
+        "role": "recovery_outcome_verification",
+        "single_ablation_confusion": {
+          "abstained": 0,
+          "fn": 0,
+          "fp": 0,
+          "tn": 4,
+          "tp": 10
+        },
+        "status_over_14": {
+          "completed": 14
+        },
+        "tool_calls": {
+          "verify_recovery_and_outcomes": 14
+        }
+      },
+      "new_independent_isolated_control_at_original_source": null,
+      "number": 20,
+      "production_qualified": false,
+      "profile": "extended19",
+      "qualification_disposition": "PARTIAL",
+      "real_world_effect_authorized": false,
+      "role": "recovery_outcome_verification",
+      "source_review": {
+        "input_requirements": "Tenant/investigation-bound simulator receipt plus independently observed target/fence/operation/version/control/health/continuity.",
+        "line_on_w3_source": 716,
+        "measured_evidence_scope": "Historical 14/14 role calls with no action receipts are NO_ACTION_EXECUTED, not recovered services. Prior simulator lifecycle/rollback tests prove controlled independent outcome verification only.",
+        "path": "backend/controlled_response.py",
+        "remaining_limitation": "No real external recovery observed. Native recovery qualification remains separate, incomplete; observed current health alone does not establish this action's effect.",
+        "source_sha256": "87a54935aad8ddce5bb291bef1a7853e0ef39e6cc926c263fc23e068f6dbf87e",
+        "symbol": "verify_recovery_and_outcomes"
+      }
+    }
+  ],
+  "schema": "opsblaze-omega-xv-individual-agent-qualification-v1",
+  "source_review": {
+    "baseline_published": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
+    "baseline_source": "ff9919660e2cae2b75faba2ec0c8cc9037cc491d",
+    "scope": "All 20 existing responsibility implementations, actual historical role observations and new targeted financial checks; other workers' integrated source not silently attributed.",
+    "verified_tree": "d49c7463136668db4a418839fc34e26ed59fcc42",
+    "w3_candidate_source": "39aa3a7fbdd124d3d42ab9ad1b796a0dfc5f9610",
+    "w3_candidate_tree": "05e96b7be39cba74e1dec12959819ca145df3611"
+  }
+}

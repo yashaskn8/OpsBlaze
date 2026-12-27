@@ -1,0 +1,7 @@
+# Independent operational evidence-ownership and body-boundary gate
+
+Separate verified changes on prior `ff99196`/published `7d1e950` source, with unchanged original deadlines and TLS default. Neither rejected performance candidate `2e8502c` nor rejected outer-cancellation candidate `4d674ec` is promoted here.
+
+- Raw-only `10e2ca00f964ff86a1a4c37def52df0d73900d86`: unsolicited non-identity encoding rejected before decoded allocation; raw bounded body accounting and explicit timeout phase metadata. W5 3/3 focused; W6 independent 3/3, JUnit SHA-256 `9a885c5e8a6aebdd46ae31e1c6b61baf845296507671e699e3c6e594071e79e6`. No TLS-cache, proxy or deadline policy change.
+- Ownership-only `e3f64ae21ea4a3e98ce8080cf773956669e346e8`: centralized late terminal evidence validation and scoped abandoned-record recovery after genuine controlled mismatched-tenant and cross-incident fixture failures. W5 16/16 local; W6 2/2 independently in a fresh PostgreSQL 17.12 cluster with full migrations/drift checks, restricted runtime, original budgets, server shutdown; tenant-integrity control 6.276s, abandoned recovery 1.898s, JUnit SHA-256 `d797b1c971c6be52505aad07db9cbe46e2304a488ea1eaebc126fefcac93a0b3`. These are internal-corruption/availability controls, not observed external leakage.
+- Original native E5 startup and in-drive timeout remain unresolved; new outer deadline candidate invalidated in-memory SQLite on cancellation and was rejected. No production action or authority change; no release acceptance.

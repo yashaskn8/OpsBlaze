@@ -1,0 +1,67 @@
+{
+  "admission": "All INI test sections, stable file/section ordinal. Single-record producer rule ID only; no executing fixture commands, repetition, or active systems. Rule semantics from pinned publisher rules, not derived from sample text. Multi-rule, frequency, unsupported schema, unlisted rule IDs are unknown and explicitly counted; no cherry-picking. Binary outcome comparison includes abstentions as not correct. Nonfinal class checks for false final-result assertions. Separate outcome classification and granular evidence kind; producer rule grouping is not authoritative real-world credential result or compromise label.",
+  "binary_rule_ids": {
+    "affirmative_nonfinal": [
+      5701,
+      5704,
+      5706,
+      5717,
+      5721,
+      5722,
+      5723,
+      5724,
+      5739,
+      64255
+    ],
+    "failure": [
+      5710,
+      5716,
+      5718,
+      5728,
+      5738,
+      5755,
+      5758,
+      64251,
+      64253,
+      64254,
+      64260
+    ],
+    "success": [
+      5715,
+      64256
+    ]
+  },
+  "effect_authorized": false,
+  "envelope": "Apply equivalent bounded RFC3164/optional SSH daemon tag extraction to both algorithms; otherwise leave input anchored as body with no attempted heuristic substring recovery.",
+  "label_source": [
+    {
+      "git_blob": "bc28bf7eaf7c252b41799053ad332cf165c246cf",
+      "path": "rules/0095-sshd_rules.xml"
+    },
+    {
+      "git_blob": "a33bbba1d131a6dfac64c09e4b1677f6eea0fc4a",
+      "path": "rules/0685-macos-sshd_rules.xml"
+    }
+  ],
+  "parser_source": "5a0f3d2b092fb68b1bad4599385ce8e0fbf83ca8 (primary OpenSSH auth.c bare local-policy denial variants and auth-pam.c explicit PAM password failure, not Wazuh labels); incumbent published 7d1e950.",
+  "preregistration": "W4 frozen before fixture values/rule-case join",
+  "producer": "wazuh/wazuh-ruleset@908c90b74b49ed04ee53b0367b55bb28e3c628ee (GPLv2 producer test examples, read locally only; aggregate result)",
+  "promotion_eligible": false,
+  "schema_correction_before_scored_predictions": {
+    "correction": "Preserve all literal log rows within all sections, including duplicate keys/messages. Each single log-1-pass row receives its existing explicit section rule outcome if in frozen ID sets; log-N>1 and fail assertions have unknown expected outcome, never interpreted as opposite label or expanded. All remain in denominator. Stable global ordinal by file, section and original line order.",
+    "observation": "Initial configparser strict import stopped at intentionally repeated log N pass/fail keys. No ordinal output or score was produced. Only key names/value shape/section counts examined to recover producer schema; no rule IDs or message bodies inspected.",
+    "unchanged": "Both parser algorithms, vendor source pins, label ID sets, and envelope normalization unchanged."
+  },
+  "sources": [
+    {
+      "bytes": 4843,
+      "git_blob": "7098e66fc749972c49f289b2a5c4fcf05f357a97",
+      "path": "tools/rules-testing/tests/sshd.ini"
+    },
+    {
+      "bytes": 3921,
+      "git_blob": "fee459d3ada04b0a54200449a8ee245b1e03ba37",
+      "path": "tools/rules-testing/tests/macos-sshd.ini"
+    }
+  ]
+}

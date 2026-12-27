@@ -6,7 +6,7 @@ import asyncio
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
@@ -21,6 +21,7 @@ class BoundedResponse:
     status_code: int | None
     body: dict[str, Any] | None
     error: str | None  # None | TRANSPORT | TIMEOUT | OVERSIZED | MALFORMED
+    timeout_stage: Literal["transport_setup", "headers", "body", "cleanup"] | None = None
 
 
 async def fetch_bounded_json(
@@ -28,33 +29,44 @@ async def fetch_bounded_json(
 ) -> BoundedResponse:
     """GET `url`, reading at most `max_bytes` of decoded content within one total deadline.
 
+    Only identity-encoded bodies are accepted, matching the requested encoding.
+
     Oversized, incomplete, non-JSON or non-object bodies are reported explicitly instead of
     being truncated into an apparently valid prefix. The connection is closed on every exit
     path (success, oversize, timeout, transport error, cancellation).
     """
     status: int | None = None
+    stage: Literal["transport_setup", "headers", "body", "cleanup"] = "transport_setup"
     try:
         async with asyncio.timeout(timeout_s):
             async with httpx.AsyncClient(
                 follow_redirects=False, trust_env=False, timeout=timeout_s,
                 limits=httpx.Limits(max_connections=1, max_keepalive_connections=0),
             ) as client:
+                stage = "headers"
                 async with client.stream(
                     "GET", url, headers={"Accept": "application/json", "Accept-Encoding": "identity"},
                 ) as resp:
                     status = resp.status_code
+                    stage = "body"
                     declared = resp.headers.get("content-length", "")
                     if declared.isdigit() and int(declared) > max_bytes:
+                        stage = "cleanup"
                         return BoundedResponse(status, None, "OVERSIZED")
+                    # Do not decompress unsolicited encodings: HTTPX's
+                    # decoded chunk size does not bound decoder allocation.
+                    if resp.headers.get("content-encoding", "identity").strip().lower() != "identity":
+                        stage = "cleanup"
+                        return BoundedResponse(status, None, "MALFORMED")
                     buf = bytearray()
-                    async for chunk in resp.aiter_bytes(chunk_size=1024):
-                        buf += chunk
-                        if len(buf) > max_bytes:
+                    async for chunk in resp.aiter_raw():
+                        if len(chunk) > max_bytes - len(buf):
+                            stage = "cleanup"
                             return BoundedResponse(status, None, "OVERSIZED")
-    except TimeoutError:
-        return BoundedResponse(status, None, "TIMEOUT")
-    except httpx.TimeoutException:
-        return BoundedResponse(status, None, "TIMEOUT")
+                        buf.extend(chunk)
+                    stage = "cleanup"
+    except (TimeoutError, httpx.TimeoutException):
+        return BoundedResponse(status, None, "TIMEOUT", stage)
     except httpx.HTTPError:
         # Includes incomplete bodies (RemoteProtocolError) and connection failures.
         return BoundedResponse(status, None, "TRANSPORT")

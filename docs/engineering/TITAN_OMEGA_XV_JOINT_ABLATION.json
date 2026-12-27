@@ -8,9 +8,50 @@
       "independent_verification"
     ]
   },
-  "candidate_predictions_sha256": "3fdee6feae674c16550e515d8b2dca291c8a5353d910e1337935af48830f60ce",
+  "candidate_predictions_sha256": "fa91fe569195e9ee3e60bd4dbe186f495394f7dd7706147da535b6b16615d81c",
+  "earlier_exact_candidate_receipt": {
+    "new_qualifying_candidate_executions": 42,
+    "path": "docs/engineering/omega_xv_collective_c0c92ce/TITAN_OMEGA_XV_JOINT_ABLATION.json",
+    "reused_reference_executions": 140,
+    "sha256": "259302f0ad15b71627ba5b5890ed6b6d4696ecf126f57b1edd40bfcffa68e874",
+    "source": "c0c92ce62db8d0e37ec8a67ec1d76fa97abae6a9"
+  },
   "effect_authorized": false,
   "external_production_acceptance": false,
+  "input_matching": {
+    "common_explicit_authored": 14,
+    "exact_materialized_identical": 11,
+    "materialization_changed": [
+      {
+        "candidate_all": "674b29e04179a82dd3d320c4a8f52e81c226c770c8c52cfa972797a490fac680",
+        "changed_after_schema": [
+          "financial_transactions"
+        ],
+        "common_explicit": "c98776d552ce90bc12225e7bf9fdbdd01d7b383de7e49feab4e0aac2af00ea48",
+        "id": "bank-10-financial-transaction-anomaly",
+        "incumbent_all": "10a5d2724dd01e35dc3a86f636f6fcfa5101295551fdc3c5cf9f84d45abbe512"
+      },
+      {
+        "candidate_all": "9f210d8a5da20fbb0316f65b4197b8ac3155bb8334523734882b538fbbbeb96c",
+        "changed_after_schema": [
+          "financial_transactions"
+        ],
+        "common_explicit": "380d567e5661650ec28adac41411d0f8ea754efbea225b7d303f8f33024d7105",
+        "id": "bank-12-legitimate-unusual-payroll",
+        "incumbent_all": "c0b6622baf408b8c2dbcb49006a90273f94ed3952d5fe1cfee92a5d481928fa6"
+      },
+      {
+        "candidate_all": "19ab8f041c97601b270c5691de60d7c4110928451bae2e198be6b194054123a6",
+        "changed_after_schema": [
+          "financial_transactions"
+        ],
+        "common_explicit": "c6e92e6a932421d82c0e0c906a52b775651a9a574b0f3fc6bcf5e59e5ccd4f50",
+        "id": "bank-13-normal-operations",
+        "incumbent_all": "46737638a4d8016bb7072ad4f73ec2d1af03ffaca1c5a13c1193b5d7d3e55da2"
+      }
+    ],
+    "note": "Three finance fixture representations can legitimately acquire new default schema fields; those changes are explicitly recorded and are part of the candidate intervention, not new measurements."
+  },
   "isolated_domains": {
     "application_api_security": {
       "answered": 3,
@@ -234,12 +275,11 @@
     "candidate_fusion->candidate_plus_contradiction": {
       "abstained": [],
       "disagreements": [
-        "bank-11-operational-dependency-outage",
         "bank-14-mixed-operational-and-security"
       ],
       "graph_nodes": [
         "bank-09-monitoring-disruption",
-        "bank-11-operational-dependency-outage",
+        "bank-10-financial-transaction-anomaly",
         "bank-14-mixed-operational-and-security"
       ],
       "recommendations": [],
@@ -331,8 +371,14 @@
     },
     "extended19->full_candidate": {
       "abstained": [],
-      "disagreements": [],
-      "graph_nodes": [],
+      "disagreements": [
+        "bank-10-financial-transaction-anomaly",
+        "bank-11-operational-dependency-outage"
+      ],
+      "graph_nodes": [
+        "bank-10-financial-transaction-anomaly",
+        "bank-11-operational-dependency-outage"
+      ],
       "recommendations": [],
       "triage_suspicious": [],
       "verification": [
@@ -435,7 +481,7 @@
   "outcomes_source": "backend/evaluation/banking_reference_env.py at base; expected_suspicious_detected and expected_abstained distinct contracts.",
   "prior_23_configuration_control": "docs/engineering/omega_xiv_runtime_956fd81/TITAN_OMEGA_XIII_AGENT_ABLATION.json (different revision, separate known controls)",
   "reference_predictions_sha256": "414a77c7ad9f5a6bb0acaccc07be8681669676f35500bb19be438ab71d4b33c3",
-  "source_candidate": "c0c92ce62db8d0e37ec8a67ec1d76fa97abae6a9",
+  "source_candidate": "710a925f6bf14d1cf2868704fab57026909082ea",
   "source_incumbent": "7d1e950f3bfcc6b3f8ba281b72876cfacef26a6e",
   "status": "PARTIAL",
   "study": "Published pre-existing synthetic banking fixtures, fixed before improvements. Baseline 140 native runs (10 per case), candidate 42 (3 per case); only 14 unique incidents and no field labels. All seven grouped conditions are distinguishable; native unfused domains have no collective scalar, so a conservative secondary rule is labeled. No posterior probability, independent sensors, verified compromise, or effect."

@@ -133,7 +133,7 @@ def grouped_compare(a, b):
     return delta
 
 
-def score(base, base_sha, cand, cand_sha, rca, source):
+def score(base, base_sha, cand, cand_sha, rca, source, wire_pair=None):
     fixtures = build_banking_qualification_fixtures(tenant=TENANT, until=FIXED_TIME)
     labels = {f.scenario_id: f.expected_suspicious_detected for f in fixtures}
     controls = {f.scenario_id: f.expected_abstained for f in fixtures}
@@ -142,10 +142,50 @@ def score(base, base_sha, cand, cand_sha, rca, source):
     configs = PRIMARY + tuple("domain_only_" + d for d in DOMAINS)
     cases = load(base, base_sha, configs, labels) | load(cand, cand_sha, NEW, labels)
     named = {k: {cid: cases[k, cid] for cid in labels} for k in (*configs, *NEW)}
+    materialized_changed = []
+    if wire_pair is not None:
+        lhs, rhs = wire_pair
+        if (
+            lhs["fixture_source_git_blob"] != "8cc0869307da38cb1edec19e8b8e8abd17d68229"
+            or rhs["fixture_source_git_blob"] != lhs["fixture_source_git_blob"]
+            or set(lhs["cases"]) != set(labels)
+            or set(rhs["cases"]) != set(labels)
+        ):
+            raise ValueError("not the same immutable fixture source/population")
+        for cid in labels:
+            a, b = lhs["cases"][cid], rhs["cases"][cid]
+            if (
+                a["explicit"] != b["explicit"]
+                or a["explicit_by_channel"] != b["explicit_by_channel"]
+            ):
+                raise ValueError(
+                    "explicitly supplied evidence changed; no paired claim"
+                )
+            if a["all"] != b["all"]:
+                materialized_changed.append(
+                    {
+                        "id": cid,
+                        "incumbent_all": a["all"],
+                        "candidate_all": b["all"],
+                        "common_explicit": a["explicit"],
+                        "changed_after_schema": [
+                            k
+                            for k in a["full_by_channel"]
+                            if a["full_by_channel"][k] != b["full_by_channel"].get(k)
+                        ],
+                    }
+                )
     for cfg, rows in named.items():
         for cid, row in rows.items():
-            if row["input_sha256"] != named["isolated_triage"][cid]["input_sha256"]:
-                raise ValueError("different raw input across execution arms")
+            expected_input = (
+                wire_pair[1 if cfg in NEW else 0]["cases"][cid]["all"]
+                if wire_pair is not None
+                else named["isolated_triage"][cid]["input_sha256"]
+            )
+            if row["input_sha256"] != expected_input:
+                raise ValueError(
+                    "different raw input across same-version execution arms"
+                )
     arms = {}
     for cfg in PRIMARY:
         out = named[cfg]
@@ -243,6 +283,14 @@ def score(base, base_sha, cand, cand_sha, rca, source):
         "external_production_acceptance": False,
         "effect_authorized": False,
     }
+    caps["input_matching"] = {
+        "exact_materialized_identical": len(labels) - len(materialized_changed),
+        "common_explicit_authored": len(labels),
+        "materialization_changed": materialized_changed,
+        "note": "Three finance fixture representations can legitimately acquire new default schema fields; those changes are explicitly recorded and are part of the candidate intervention, not new measurements."
+        if materialized_changed
+        else "Exact materialized inputs matched.",
+    }
     art_collective = {
         **caps,
         "matched_arms": arms,
@@ -300,9 +348,16 @@ if __name__ == "__main__":
         p.add_argument(k, type=Path)
     for k in ("base_sha", "candidate_sha", "candidate_source"):
         p.add_argument(k)
+    p.add_argument("--wire-pair", type=Path, nargs=2)
     a = p.parse_args()
     out = score(
-        a.base, a.base_sha, a.candidate, a.candidate_sha, a.rca, a.candidate_source
+        a.base,
+        a.base_sha,
+        a.candidate,
+        a.candidate_sha,
+        a.rca,
+        a.candidate_source,
+        tuple(json.loads(p.read_bytes()) for p in a.wire_pair) if a.wire_pair else None,
     )
     a.out.mkdir(exist_ok=True, parents=True)
     for key, data in out.items():

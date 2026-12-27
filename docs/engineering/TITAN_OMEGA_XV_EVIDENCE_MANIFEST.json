@@ -97,8 +97,8 @@
         "W6",
         "W1"
       ],
-      "state": "182 real controlled invocations, 14 distinct incidents; no superiority against extended19",
-      "sha256": "c8034577c82b6f0a24016903de12d509a9ec9966819669fe8691a79bc18a05ac"
+      "state": "measured final candidate 42 new invocations, 14/14 triage unchanged; strict review8/14, 1 negative transfer; source not promoted",
+      "sha256": "eeee5d1f5a703badddc0c88d6a314b1b5de6699f97a0a4e53e130328f7779303"
     },
     {
       "file": "TITAN_OMEGA_XV_AGENT_DEPENDENCY_GRAPH.json",
@@ -131,7 +131,8 @@
         "W3",
         "W6"
       ],
-      "state": "pending, do not fabricate completion"
+      "state": "all 20 source-inspected, actual measured partial role scope, not production qualification",
+      "sha256": "ce1ac187f3bf912acd958291caa1fc3c1e56e3eb471ca57f47fcc99d113285e7"
     },
     {
       "file": "TITAN_OMEGA_XV_JOINT_ABLATION.json",
@@ -139,8 +140,8 @@
         "W6",
         "W3"
       ],
-      "state": "measured first candidate 14-fixture role arms; final integrated ablation pending",
-      "sha256": "259302f0ad15b71627ba5b5890ed6b6d4696ecf126f57b1edd40bfcffa68e874"
+      "state": "measured original and final candidate arms, controlled 14 cases; no baseline duplication",
+      "sha256": "9d2d1439eea44a2f1ba3993ea69209c3567d6ab193e874ce8e3da67c0e5a2e84"
     },
     {
       "file": "TITAN_OMEGA_XV_EVIDENCE_FUSION_COMPARISON.json",
@@ -148,8 +149,8 @@
         "W1",
         "W6"
       ],
-      "state": "measured first candidate and exposed RCA rank study; final integrated comparison pending",
-      "sha256": "514833d98c3b7c83912ed30bb7a5b736de5782c1d45b179bc8e1c349624794b9"
+      "state": "measured rank fusion negative and final candidate review coverage; no superiority",
+      "sha256": "69786a5c9fd01bb6d69549dd3f6d703eba6d7ec792dc3a88001cb2f3591672ed"
     },
     {
       "file": "TITAN_OMEGA_XV_DISAGREEMENT_QUALIFICATION.json",
@@ -234,7 +235,7 @@
       "owners": [
         "W6"
       ],
-      "state": "historical live primary 846/2605, final-source cumulative still pending",
+      "state": "historical still in progress, final merged first-pass 91/92 separate",
       "sha256": "4b9fc688bd96a71f1dbd0540c4ad7317aa20e2475fe68275ae5d9c55cc10f7fa"
     },
     {
@@ -309,6 +310,22 @@
     {
       "path": "docs/engineering/OMEGA_XV_INDEPENDENT_CHANGED_SURFACE_GATES.json",
       "sha256": "7eb67812701f6f5271b3c94425bc208008792f4f653d3f634a31f63f4843a9e2"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_COMBINED_COLLECTIVE_CANDIDATE_GATE.md",
+      "sha256": "be8e250ea125215971d75aaa20baf3f2ea45fcf23e58093291fef1830646309b"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_ORIGIN_AND_BODY_BOUNDARY_GATE.md",
+      "sha256": "1eb5dd65d40cdba7e2521e5c3564f5c940fbe26d78d68cd5ef0bc83d48404421"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_W4_METRICS_UNCERTAINTY.json",
+      "sha256": "d3b7c66f306a9faa26a72e5a3d1f8d8843603086520e20fac090c0ef83462351"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_WAZUH_EXPOSED_ENVELOPE_DIAGNOSTIC.json",
+      "sha256": "db42779b6c27b5d802df51a8d21b6b08dd0d4ca89639324ddb7409921a6d3c7a"
     }
   ]
 }

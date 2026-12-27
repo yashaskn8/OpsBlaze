@@ -377,13 +377,6 @@ async def _collect_operational_payload(
         return bad
 
 
-async def _existing_result(session: AsyncSession, call_row: ProbeCall | None) -> ProbeResult:
-    if call_row is None or call_row.evidence_id is None:
-        return ProbeResult("UNAVAILABLE", None, "")
-    ev = await session.get(Evidence, call_row.evidence_id)
-    return ProbeResult(call_row.outcome, call_row.evidence_id, ev.redacted_excerpt if ev is not None else "")
-
-
 async def _reserve(
     sessions: async_sessionmaker[AsyncSession], tenant_id: str, incident_id: UUID, step_no: int,
     catalog_id: str, cfg: OperationalTargetConfig, observed: datetime,
@@ -490,6 +483,7 @@ async def _replay_recorded(
         ev is None or ev.tenant_id != tenant_id or ev.incident_id != incident_id
         or ev.target_id != incident.target_id or ev.source != catalog_id
         or ev.source_version != OPS_SOURCE_VERSION or ev.classification != "INTERNAL"
+        or (recorded.outcome == "OK") != (ev.validity == "VALID")
     ):
         raise ProbeDenied("recorded operational probe evidence failed integrity checks")
     if classify_evidence_freshness(ev) == "EXPIRED":
@@ -511,16 +505,26 @@ async def _publish(
             incident = await session.scalar(
                 select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
             )
-            call_row = await session.get(ProbeCall, resv.call_id, with_for_update=True)
-            if call_row is None or call_row.outcome != "RESERVED":
-                return await _existing_result(session, call_row)  # already terminal: no duplicate evidence
+            if incident is None or incident.target_id != cfg.target_id or cfg.tenant_id != tenant_id:
+                raise ProbeDenied("operational reservation ownership mismatch")
+            call_row = await session.scalar(select(ProbeCall).where(
+                ProbeCall.id == resv.call_id, ProbeCall.incident_id == incident_id,
+            ).with_for_update())
+            if call_row is None:
+                return ProbeResult("UNAVAILABLE", None, "")
+            if call_row.step_no != resv.step_no or call_row.catalog_id != catalog_id:
+                raise ProbeDenied("operational reservation identity mismatch")
+            if call_row.outcome != "RESERVED":
+                return await _replay_recorded(session, call_row, incident, tenant_id, incident_id, catalog_id)
+            if call_row.evidence_id is not None:
+                raise ProbeDenied("nonterminal operational reservation already has evidence")
             cap = await session.scalar(select(ProbeCapability).where(
                 ProbeCapability.tenant_id == tenant_id, ProbeCapability.incident_id == incident_id,
                 ProbeCapability.catalog_id == catalog_id,
-            ))
+            ).with_for_update())
             current = get_operational_target(tenant_id, cfg.target_id)
             why = None
-            if incident is None or incident.status_projection in BLOCKED_INCIDENT_STATES:
+            if incident.status_projection in BLOCKED_INCIDENT_STATES:
                 why = "INCIDENT_CLOSED"
             elif cap is None or cap.revoked_at is not None or utc(cap.expires_at) <= pub_now:
                 why = "AUTHORITY_REVOKED"
@@ -638,8 +642,12 @@ async def _terminalize_abandoned(
             incident = await session.scalar(
                 select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
             )
-            row = await session.get(ProbeCall, call_id, with_for_update=True)
-            if incident is None or row is None or row.outcome != "RESERVED" or row.catalog_id not in OPS_KIND:
+            if incident is None:
+                return False
+            row = await session.scalar(select(ProbeCall).where(
+                ProbeCall.id == call_id, ProbeCall.incident_id == incident_id,
+            ).with_for_update())
+            if row is None or row.outcome != "RESERVED" or row.catalog_id not in OPS_KIND or row.evidence_id is not None:
                 return False
             stamp = utc(row.created_at)
             excerpt, _ = _build_excerpt(
