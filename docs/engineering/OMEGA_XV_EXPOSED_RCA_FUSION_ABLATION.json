@@ -1,0 +1,2507 @@
+{
+  "cases": [
+    {
+      "case_id": "openrca_bank_2021_03_09_015",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_016",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_017",
+      "guarded_baro_v4": {
+        "abstain": true,
+        "rank": 8,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": false,
+        "rank": 8,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": false,
+        "rank": 8,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": false,
+        "rank": 9,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": false,
+        "rank": 8,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 8,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 12,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_018",
+      "guarded_baro_v4": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 5,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 5,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_019",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_020",
+      "guarded_baro_v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_021",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 8,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 8,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_022",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_023",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_024",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_057",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_058",
+      "guarded_baro_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 8,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_059",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_060",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_079",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_080",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_081",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_082",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_083",
+      "guarded_baro_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_092",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 7,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 7,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_bank_2021_03_09_113",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      },
+      "roster_sha256": "bb78d5bb776359f33d2039c4647b3c839b76d2aa78b24d0bf9944786663e0406",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "system": "bank",
+      "v4": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 2,
+        "ranked_count": 18
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 1,
+        "ranked_count": 18
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 18
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_022",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 14,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 1,
+        "ranked_count": 55
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 55
+      },
+      "system": "telecom",
+      "v4": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 55
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 4,
+        "ranked_count": 55
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 14,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_023",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 34,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 9,
+        "ranked_count": 55
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 9,
+        "ranked_count": 55
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 5,
+        "ranked_count": 55
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 5,
+        "ranked_count": 55
+      },
+      "system": "telecom",
+      "v4": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 6,
+        "ranked_count": 55
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 4,
+        "ranked_count": 55
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 34,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_024",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 55
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 19,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 6,
+        "ranked_count": 55
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 6,
+        "ranked_count": 55
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 7,
+        "ranked_count": 55
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 8,
+        "ranked_count": 55
+      },
+      "system": "telecom",
+      "v4": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": true,
+        "rank": 6,
+        "ranked_count": 55
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 8,
+        "ranked_count": 55
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 19,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_025",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 46,
+        "ranked_count": 55
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 20,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 32,
+        "ranked_count": 55
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 32,
+        "ranked_count": 55
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 35,
+        "ranked_count": 55
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 39,
+        "ranked_count": 55
+      },
+      "system": "telecom",
+      "v4": {
+        "abstain": false,
+        "rank": 46,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 27,
+        "ranked_count": 55
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 39,
+        "ranked_count": 55
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 20,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_026",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 55
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 17,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 7,
+        "ranked_count": 55
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 7,
+        "ranked_count": 55
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 5,
+        "ranked_count": 55
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 8,
+        "ranked_count": 55
+      },
+      "system": "telecom",
+      "v4": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 6,
+        "ranked_count": 55
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 6,
+        "ranked_count": 55
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 17,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_027",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 12,
+        "ranked_count": 55
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 5,
+        "ranked_count": 55
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 7,
+        "ranked_count": 55
+      },
+      "system": "telecom",
+      "v4": {
+        "abstain": false,
+        "rank": 12,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 9,
+        "ranked_count": 55
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 10,
+        "ranked_count": 55
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 5,
+        "ranked_count": 55
+      }
+    },
+    {
+      "case_id": "openrca_telecom_2020_05_26_028",
+      "guarded_baro_v4": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "in_candidate_set": true,
+      "published_baro": {
+        "abstain": false,
+        "rank": 16,
+        "ranked_count": 55
+      },
+      "roster_sha256": "48156fe5a34c901e1526dac84bd5c4705e6904b1550563a4596d2de9a92a56af",
+      "rrf_balanced": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 55
+      },
+      "rrf_balanced_clone_v4": {
+        "abstain": true,
+        "rank": 4,
+        "ranked_count": 55
+      },
+      "rrf_plain": {
+        "abstain": true,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "rrf_plain_clone_v4": {
+        "abstain": true,
+        "rank": 2,
+        "ranked_count": 55
+      },
+      "system": "telecom",
+      "v4": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "v5": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "without_baro": {
+        "abstain": false,
+        "rank": 3,
+        "ranked_count": 55
+      },
+      "without_v4_v5": {
+        "abstain": false,
+        "rank": 16,
+        "ranked_count": 55
+      }
+    }
+  ],
+  "clone_and_disagreement": {
+    "bank": {
+      "families_top1_disagree": 18,
+      "rrf_balanced": {
+        "rankings_changed_on_extra_v4_vote": 0,
+        "winners_changed_on_extra_v4_vote": 0
+      },
+      "rrf_plain": {
+        "rankings_changed_on_extra_v4_vote": 21,
+        "winners_changed_on_extra_v4_vote": 3
+      }
+    },
+    "telecom": {
+      "families_top1_disagree": 7,
+      "rrf_balanced": {
+        "rankings_changed_on_extra_v4_vote": 0,
+        "winners_changed_on_extra_v4_vote": 0
+      },
+      "rrf_plain": {
+        "rankings_changed_on_extra_v4_vote": 7,
+        "winners_changed_on_extra_v4_vote": 1
+      }
+    }
+  },
+  "input_sha256": "3e10608f092e4460c06c61955c07eaa2e3049abaf7cb13dec34c3af4e3e2d9a4",
+  "metrics": {
+    "all": {
+      "guarded_baro_v4": {
+        "actionable_top1": 8,
+        "actionable_top3": 17,
+        "answered": 23,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.34782608695652173,
+        "coverage": 0.8214285714285714,
+        "descriptive_top1_wilson_95": [
+          0.17933246922494958,
+          0.5066115681914238
+        ],
+        "forced_top1": 9,
+        "forced_top3": 20,
+        "forced_top5": 23,
+        "mrr": 0.5361930641821946
+      },
+      "published_baro": {
+        "actionable_top1": 5,
+        "actionable_top3": 15,
+        "answered": 28,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.17857142857142858,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          0.07878501945604277,
+          0.35591424789342946
+        ],
+        "forced_top1": 5,
+        "forced_top3": 15,
+        "forced_top5": 18,
+        "mrr": 0.38902330669109747
+      },
+      "rrf_balanced": {
+        "actionable_top1": 2,
+        "actionable_top3": 2,
+        "answered": 3,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.6666666666666666,
+        "coverage": 0.10714285714285714,
+        "descriptive_top1_wilson_95": [
+          0.15253996056669092,
+          0.4705928843329571
+        ],
+        "forced_top1": 8,
+        "forced_top3": 20,
+        "forced_top5": 23,
+        "mrr": 0.5098887471655329
+      },
+      "rrf_balanced_clone_v4": {
+        "actionable_top1": 2,
+        "actionable_top3": 2,
+        "answered": 3,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.6666666666666666,
+        "coverage": 0.10714285714285714,
+        "descriptive_top1_wilson_95": [
+          0.15253996056669092,
+          0.4705928843329571
+        ],
+        "forced_top1": 8,
+        "forced_top3": 20,
+        "forced_top5": 23,
+        "mrr": 0.5098887471655329
+      },
+      "rrf_plain": {
+        "actionable_top1": 2,
+        "actionable_top3": 2,
+        "answered": 3,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.6666666666666666,
+        "coverage": 0.10714285714285714,
+        "descriptive_top1_wilson_95": [
+          0.2070582950773768,
+          0.5416969348557219
+        ],
+        "forced_top1": 10,
+        "forced_top3": 19,
+        "forced_top5": 25,
+        "mrr": 0.5702097505668934
+      },
+      "rrf_plain_clone_v4": {
+        "actionable_top1": 2,
+        "actionable_top3": 2,
+        "answered": 3,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.6666666666666666,
+        "coverage": 0.10714285714285714,
+        "descriptive_top1_wilson_95": [
+          0.2070582950773768,
+          0.5416969348557219
+        ],
+        "forced_top1": 10,
+        "forced_top3": 21,
+        "forced_top5": 23,
+        "mrr": 0.5771487441130299
+      },
+      "v4": {
+        "actionable_top1": 9,
+        "actionable_top3": 17,
+        "answered": 23,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.391304347826087,
+        "coverage": 0.8214285714285714,
+        "descriptive_top1_wilson_95": [
+          0.17933246922494958,
+          0.5066115681914238
+        ],
+        "forced_top1": 9,
+        "forced_top3": 20,
+        "forced_top5": 23,
+        "mrr": 0.5242883022774327
+      },
+      "v5": {
+        "actionable_top1": 10,
+        "actionable_top3": 15,
+        "answered": 25,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.4,
+        "coverage": 0.8928571428571429,
+        "descriptive_top1_wilson_95": [
+          0.2356568654157959,
+          0.5759095570340281
+        ],
+        "forced_top1": 11,
+        "forced_top3": 17,
+        "forced_top5": 21,
+        "mrr": 0.5490410052910053
+      },
+      "without_baro": {
+        "actionable_top1": 11,
+        "actionable_top3": 18,
+        "answered": 28,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.39285714285714285,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          0.2356568654157959,
+          0.5759095570340281
+        ],
+        "forced_top1": 11,
+        "forced_top3": 18,
+        "forced_top5": 23,
+        "mrr": 0.5595467032967033
+      },
+      "without_v4_v5": {
+        "actionable_top1": 5,
+        "actionable_top3": 15,
+        "answered": 28,
+        "candidate_recall_count": 28,
+        "cases": 28,
+        "correct_among_answered": 0.17857142857142858,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          0.07878501945604277,
+          0.35591424789342946
+        ],
+        "forced_top1": 5,
+        "forced_top3": 15,
+        "forced_top5": 18,
+        "mrr": 0.38902330669109747
+      }
+    },
+    "bank": {
+      "guarded_baro_v4": {
+        "actionable_top1": 8,
+        "actionable_top3": 14,
+        "answered": 16,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.5,
+        "coverage": 0.7619047619047619,
+        "descriptive_top1_wilson_95": [
+          0.24469968925375957,
+          0.6345344563069328
+        ],
+        "forced_top1": 9,
+        "forced_top3": 17,
+        "forced_top5": 20,
+        "mrr": 0.6527777777777778
+      },
+      "published_baro": {
+        "actionable_top1": 5,
+        "actionable_top3": 15,
+        "answered": 21,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.23809523809523808,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          0.10628013022636465,
+          0.4509117368295076
+        ],
+        "forced_top1": 5,
+        "forced_top3": 15,
+        "forced_top5": 17,
+        "mrr": 0.4937074829931973
+      },
+      "rrf_balanced": {
+        "actionable_top1": 2,
+        "actionable_top3": 2,
+        "answered": 3,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.6666666666666666,
+        "coverage": 0.14285714285714285,
+        "descriptive_top1_wilson_95": [
+          0.20751011368564493,
+          0.5912134622488425
+        ],
+        "forced_top1": 8,
+        "forced_top3": 18,
+        "forced_top5": 20,
+        "mrr": 0.6146825396825397
+      },
+      "rrf_balanced_clone_v4": {
+        "actionable_top1": 2,
+        "actionable_top3": 2,
+        "answered": 3,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.6666666666666666,
+        "coverage": 0.14285714285714285,
+        "descriptive_top1_wilson_95": [
+          0.20751011368564493,
+          0.5912134622488425
+        ],
+        "forced_top1": 8,
+        "forced_top3": 18,
+        "forced_top5": 20,
+        "mrr": 0.6146825396825397
+      },
+      "rrf_plain": {
+        "actionable_top1": 2,
+        "actionable_top3": 2,
+        "answered": 3,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.6666666666666666,
+        "coverage": 0.14285714285714285,
+        "descriptive_top1_wilson_95": [
+          0.24469968925375957,
+          0.6345344563069328
+        ],
+        "forced_top1": 9,
+        "forced_top3": 17,
+        "forced_top5": 20,
+        "mrr": 0.66005291005291
+      },
+      "rrf_plain_clone_v4": {
+        "actionable_top1": 2,
+        "actionable_top3": 2,
+        "answered": 3,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.6666666666666666,
+        "coverage": 0.14285714285714285,
+        "descriptive_top1_wilson_95": [
+          0.2834400610153417,
+          0.6763046541715557
+        ],
+        "forced_top1": 10,
+        "forced_top3": 19,
+        "forced_top5": 20,
+        "mrr": 0.6924603174603174
+      },
+      "v4": {
+        "actionable_top1": 9,
+        "actionable_top3": 14,
+        "answered": 16,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.5625,
+        "coverage": 0.7619047619047619,
+        "descriptive_top1_wilson_95": [
+          0.24469968925375957,
+          0.6345344563069328
+        ],
+        "forced_top1": 9,
+        "forced_top3": 17,
+        "forced_top5": 20,
+        "mrr": 0.6369047619047619
+      },
+      "v5": {
+        "actionable_top1": 10,
+        "actionable_top3": 14,
+        "answered": 19,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.5263157894736842,
+        "coverage": 0.9047619047619048,
+        "descriptive_top1_wilson_95": [
+          0.3236953458284443,
+          0.7165599389846583
+        ],
+        "forced_top1": 11,
+        "forced_top3": 16,
+        "forced_top5": 19,
+        "mrr": 0.6757936507936508
+      },
+      "without_baro": {
+        "actionable_top1": 11,
+        "actionable_top3": 17,
+        "answered": 21,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.5238095238095238,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          0.3236953458284443,
+          0.7165599389846583
+        ],
+        "forced_top1": 11,
+        "forced_top3": 17,
+        "forced_top5": 20,
+        "mrr": 0.6865079365079365
+      },
+      "without_v4_v5": {
+        "actionable_top1": 5,
+        "actionable_top3": 15,
+        "answered": 21,
+        "candidate_recall_count": 21,
+        "cases": 21,
+        "correct_among_answered": 0.23809523809523808,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          0.10628013022636465,
+          0.4509117368295076
+        ],
+        "forced_top1": 5,
+        "forced_top3": 15,
+        "forced_top5": 17,
+        "mrr": 0.4937074829931973
+      }
+    },
+    "telecom": {
+      "guarded_baro_v4": {
+        "actionable_top1": 0,
+        "actionable_top3": 3,
+        "answered": 7,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": 0.0,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 3,
+        "forced_top5": 3,
+        "mrr": 0.18643892339544513
+      },
+      "published_baro": {
+        "actionable_top1": 0,
+        "actionable_top3": 0,
+        "answered": 7,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": 0.0,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 0,
+        "forced_top5": 1,
+        "mrr": 0.07497077778479813
+      },
+      "rrf_balanced": {
+        "actionable_top1": 0,
+        "actionable_top3": 0,
+        "answered": 0,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": null,
+        "coverage": 0.0,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 2,
+        "forced_top5": 3,
+        "mrr": 0.19550736961451246
+      },
+      "rrf_balanced_clone_v4": {
+        "actionable_top1": 0,
+        "actionable_top3": 0,
+        "answered": 0,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": null,
+        "coverage": 0.0,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 2,
+        "forced_top5": 3,
+        "mrr": 0.19550736961451246
+      },
+      "rrf_plain": {
+        "actionable_top1": 0,
+        "actionable_top3": 0,
+        "answered": 0,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": null,
+        "coverage": 0.0,
+        "descriptive_top1_wilson_95": [
+          0.02567962434474355,
+          0.5131278292743189
+        ],
+        "forced_top1": 1,
+        "forced_top3": 2,
+        "forced_top5": 5,
+        "mrr": 0.3006802721088435
+      },
+      "rrf_plain_clone_v4": {
+        "actionable_top1": 0,
+        "actionable_top3": 0,
+        "answered": 0,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": null,
+        "coverage": 0.0,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 2,
+        "forced_top5": 3,
+        "mrr": 0.23121402407116692
+      },
+      "v4": {
+        "actionable_top1": 0,
+        "actionable_top3": 3,
+        "answered": 7,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": 0.0,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 3,
+        "forced_top5": 3,
+        "mrr": 0.18643892339544513
+      },
+      "v5": {
+        "actionable_top1": 0,
+        "actionable_top3": 1,
+        "answered": 6,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": 0.0,
+        "coverage": 0.8571428571428571,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 1,
+        "forced_top5": 2,
+        "mrr": 0.16878306878306878
+      },
+      "without_baro": {
+        "actionable_top1": 0,
+        "actionable_top3": 1,
+        "answered": 7,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": 0.0,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 1,
+        "forced_top5": 3,
+        "mrr": 0.17866300366300367
+      },
+      "without_v4_v5": {
+        "actionable_top1": 0,
+        "actionable_top3": 0,
+        "answered": 7,
+        "candidate_recall_count": 7,
+        "cases": 7,
+        "correct_among_answered": 0.0,
+        "coverage": 1.0,
+        "descriptive_top1_wilson_95": [
+          5.551115123125783e-17,
+          0.35433043506668743
+        ],
+        "forced_top1": 0,
+        "forced_top3": 0,
+        "forced_top5": 1,
+        "mrr": 0.07497077778479813
+      }
+    }
+  },
+  "offline_arm": "Exploratory readout, not a runtime Core12 or extended19 integration or independent signals.",
+  "paired": {
+    "guarded_baro_v4->published_baro": {
+      "forced_top1_reversals": 5,
+      "forced_top1_wins": 1
+    },
+    "guarded_baro_v4->rrf_balanced": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 2
+    },
+    "guarded_baro_v4->rrf_balanced_clone_v4": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 2
+    },
+    "guarded_baro_v4->rrf_plain": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 4
+    },
+    "guarded_baro_v4->rrf_plain_clone_v4": {
+      "forced_top1_reversals": 2,
+      "forced_top1_wins": 3
+    },
+    "guarded_baro_v4->v4": {
+      "forced_top1_reversals": 2,
+      "forced_top1_wins": 2
+    },
+    "guarded_baro_v4->v5": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 5
+    },
+    "guarded_baro_v4->without_baro": {
+      "forced_top1_reversals": 2,
+      "forced_top1_wins": 4
+    },
+    "guarded_baro_v4->without_v4_v5": {
+      "forced_top1_reversals": 5,
+      "forced_top1_wins": 1
+    },
+    "published_baro->rrf_balanced": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 6
+    },
+    "published_baro->rrf_balanced_clone_v4": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 6
+    },
+    "published_baro->rrf_plain": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 8
+    },
+    "published_baro->rrf_plain_clone_v4": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 8
+    },
+    "published_baro->v4": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 7
+    },
+    "published_baro->v5": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 9
+    },
+    "published_baro->without_baro": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 9
+    },
+    "published_baro->without_v4_v5": {
+      "forced_top1_reversals": 0,
+      "forced_top1_wins": 0
+    },
+    "rrf_balanced->rrf_balanced_clone_v4": {
+      "forced_top1_reversals": 0,
+      "forced_top1_wins": 0
+    },
+    "rrf_balanced->rrf_plain": {
+      "forced_top1_reversals": 0,
+      "forced_top1_wins": 2
+    },
+    "rrf_balanced->rrf_plain_clone_v4": {
+      "forced_top1_reversals": 1,
+      "forced_top1_wins": 3
+    },
+    "rrf_balanced->v4": {
+      "forced_top1_reversals": 2,
+      "forced_top1_wins": 3
+    },
+    "rrf_balanced->v5": {
+      "forced_top1_reversals": 1,
+      "forced_top1_wins": 4
+    },
+    "rrf_balanced->without_baro": {
+      "forced_top1_reversals": 1,
+      "forced_top1_wins": 4
+    },
+    "rrf_balanced->without_v4_v5": {
+      "forced_top1_reversals": 6,
+      "forced_top1_wins": 3
+    },
+    "rrf_balanced_clone_v4->rrf_plain": {
+      "forced_top1_reversals": 0,
+      "forced_top1_wins": 2
+    },
+    "rrf_balanced_clone_v4->rrf_plain_clone_v4": {
+      "forced_top1_reversals": 1,
+      "forced_top1_wins": 3
+    },
+    "rrf_balanced_clone_v4->v4": {
+      "forced_top1_reversals": 2,
+      "forced_top1_wins": 3
+    },
+    "rrf_balanced_clone_v4->v5": {
+      "forced_top1_reversals": 1,
+      "forced_top1_wins": 4
+    },
+    "rrf_balanced_clone_v4->without_baro": {
+      "forced_top1_reversals": 1,
+      "forced_top1_wins": 4
+    },
+    "rrf_balanced_clone_v4->without_v4_v5": {
+      "forced_top1_reversals": 6,
+      "forced_top1_wins": 3
+    },
+    "rrf_plain->rrf_plain_clone_v4": {
+      "forced_top1_reversals": 2,
+      "forced_top1_wins": 2
+    },
+    "rrf_plain->v4": {
+      "forced_top1_reversals": 3,
+      "forced_top1_wins": 2
+    },
+    "rrf_plain->v5": {
+      "forced_top1_reversals": 2,
+      "forced_top1_wins": 3
+    },
+    "rrf_plain->without_baro": {
+      "forced_top1_reversals": 2,
+      "forced_top1_wins": 3
+    },
+    "rrf_plain->without_v4_v5": {
+      "forced_top1_reversals": 8,
+      "forced_top1_wins": 3
+    },
+    "rrf_plain_clone_v4->v4": {
+      "forced_top1_reversals": 1,
+      "forced_top1_wins": 0
+    },
+    "rrf_plain_clone_v4->v5": {
+      "forced_top1_reversals": 1,
+      "forced_top1_wins": 2
+    },
+    "rrf_plain_clone_v4->without_baro": {
+      "forced_top1_reversals": 0,
+      "forced_top1_wins": 1
+    },
+    "rrf_plain_clone_v4->without_v4_v5": {
+      "forced_top1_reversals": 8,
+      "forced_top1_wins": 3
+    },
+    "v4->v5": {
+      "forced_top1_reversals": 1,
+      "forced_top1_wins": 3
+    },
+    "v4->without_baro": {
+      "forced_top1_reversals": 0,
+      "forced_top1_wins": 2
+    },
+    "v4->without_v4_v5": {
+      "forced_top1_reversals": 7,
+      "forced_top1_wins": 3
+    },
+    "v5->without_baro": {
+      "forced_top1_reversals": 1,
+      "forced_top1_wins": 1
+    },
+    "v5->without_v4_v5": {
+      "forced_top1_reversals": 9,
+      "forced_top1_wins": 3
+    },
+    "without_baro->without_v4_v5": {
+      "forced_top1_reversals": 9,
+      "forced_top1_wins": 3
+    }
+  },
+  "predictions_sha256": {
+    "bank": "ebd3409ccc8d376ab9946875efde516497bbeacbb365e09eb45b01cf80c77806",
+    "telecom": "4fe63b6305ceffb10e10b599248675ba4efa3dd48ccbefca6c443151e7357b61"
+  },
+  "preregistration": "cf93c56f004bc194fbecb4560135af64fa89201d",
+  "prespecified_paired_top1": {
+    "all": {
+      "guarded_baro_v4": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 2,
+        "ties": 23,
+        "wins": 3
+      },
+      "published_baro": {
+        "exact_two_sided_p": 0.5078125,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 6,
+        "ties": 19,
+        "wins": 3
+      },
+      "rrf_balanced_clone_v4": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 28,
+        "wins": 0
+      },
+      "rrf_plain": {
+        "exact_two_sided_p": 0.5,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 26,
+        "wins": 2
+      },
+      "rrf_plain_clone_v4": {
+        "exact_two_sided_p": 0.625,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 1,
+        "ties": 24,
+        "wins": 3
+      },
+      "v4": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 2,
+        "ties": 23,
+        "wins": 3
+      },
+      "v5": {
+        "exact_two_sided_p": 0.375,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 1,
+        "ties": 23,
+        "wins": 4
+      },
+      "without_baro": {
+        "exact_two_sided_p": 0.375,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 1,
+        "ties": 23,
+        "wins": 4
+      },
+      "without_v4_v5": {
+        "exact_two_sided_p": 0.5078125,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 6,
+        "ties": 19,
+        "wins": 3
+      }
+    },
+    "bank": {
+      "guarded_baro_v4": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 2,
+        "ties": 16,
+        "wins": 3
+      },
+      "published_baro": {
+        "exact_two_sided_p": 0.5078125,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 6,
+        "ties": 12,
+        "wins": 3
+      },
+      "rrf_balanced_clone_v4": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 21,
+        "wins": 0
+      },
+      "rrf_plain": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 20,
+        "wins": 1
+      },
+      "rrf_plain_clone_v4": {
+        "exact_two_sided_p": 0.625,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 1,
+        "ties": 17,
+        "wins": 3
+      },
+      "v4": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 2,
+        "ties": 16,
+        "wins": 3
+      },
+      "v5": {
+        "exact_two_sided_p": 0.375,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 1,
+        "ties": 16,
+        "wins": 4
+      },
+      "without_baro": {
+        "exact_two_sided_p": 0.375,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 1,
+        "ties": 16,
+        "wins": 4
+      },
+      "without_v4_v5": {
+        "exact_two_sided_p": 0.5078125,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 6,
+        "ties": 12,
+        "wins": 3
+      }
+    },
+    "telecom": {
+      "guarded_baro_v4": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 7,
+        "wins": 0
+      },
+      "published_baro": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 7,
+        "wins": 0
+      },
+      "rrf_balanced_clone_v4": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 7,
+        "wins": 0
+      },
+      "rrf_plain": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 6,
+        "wins": 1
+      },
+      "rrf_plain_clone_v4": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 7,
+        "wins": 0
+      },
+      "v4": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 7,
+        "wins": 0
+      },
+      "v5": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 7,
+        "wins": 0
+      },
+      "without_baro": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 7,
+        "wins": 0
+      },
+      "without_v4_v5": {
+        "exact_two_sided_p": 1,
+        "inference_limit": "Within-incident paired descriptive sign test. Only two system-days; shared incidents and observability preclude an independent site generalization.",
+        "reversals": 0,
+        "ties": 7,
+        "wins": 0
+      }
+    }
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "scope": "Previously designated public DEV dates. Injection-time informed. Methods share case-level candidate inputs. No held-population or production claim.",
+  "source_record_sha256": {
+    "bank": "eea788a8c6d07d5d9567067d1e740fe71f3221d8357f0e12e1c643c42cbd15f7",
+    "telecom": "a98aa504db6604d6008dc815d3a30babb96caedc199bffcaf70b6677da2f65e2"
+  }
+}

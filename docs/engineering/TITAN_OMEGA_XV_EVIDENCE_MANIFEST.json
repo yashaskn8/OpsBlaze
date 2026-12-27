@@ -265,5 +265,20 @@
   },
   "promotion_eligible": false,
   "real_world_effect_authorized": false,
-  "limitation": "Prior exact-source focused and archived measurements are not automatically credited to the new collective architecture. The original 2605-node cumulative run is ongoing; native E5 and packaged browser qualification remain red; new independent studies pending."
+  "limitation": "Prior exact-source focused and archived measurements are not automatically credited to the new collective architecture. The original 2605-node cumulative run is ongoing; native E5 and packaged browser qualification remain red; new independent studies pending.",
+  "atomic_evidence_overlay": {
+    "path": "docs/engineering/TITAN_OMEGA_XV_ATOMIC_EVIDENCE_UPDATES.jsonl",
+    "sha256": "7f57972680f7eccf1a633b0c64d649aff6f8e437f046c3e5d4b85c33e7e798a6",
+    "semantics": "Apply entries by requirement_id in their observed order; append evidence, and only explicit independently reviewed dispositions close rows. Keep original 682-row requirement denominator unchanged."
+  },
+  "latest_measured_evidence": [
+    {
+      "path": "docs/engineering/OMEGA_XV_EXPOSED_RCA_FUSION_ABLATION.json",
+      "sha256": "036845b2ce306e86e9bcb40210809084ba4366dd65e8e3045b34936ea9507c48"
+    },
+    {
+      "path": "docs/engineering/OMEGA_XV_LIVE_CAUSAL_WITNESS.md",
+      "sha256": "35bcc66632dc536630c8a6b49af52768a963c79406e0d65b19fb987c7c65e5db"
+    }
+  ]
 }

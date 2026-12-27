@@ -230,9 +230,20 @@ async def test_governed_causal_runtime_persists_hypotheses_recommendations_and_r
         assert route.context_features["target_kind"] == "operational"
         assert route.context_features["selected_strategy"] == "CAUSAL_OPERATIONAL"
 
+        # There is no trusted symptom-onset timestamp on this admitted incident.
+        # Observe the actual governed call while preserving the real analyzer.
+        from backend.investigator import runtime_causal
+        analyze = runtime_causal.analyze_operational_evidence
+        onsets = []
+        def checked_analyze(records, **kwargs):
+            onsets.append(kwargs.get("onset_time"))
+            return analyze(records, **kwargs)
+        monkeypatch.setattr(runtime_causal, "analyze_operational_evidence", checked_analyze)
+
         outcome = await inspect_operational_incident(sessions_fixture, "t-ops", inc.id)
         # Always hands off to human review; external effects remain disabled.
         assert outcome == "ABSTAINED"
+        assert onsets and all(value is None for value in onsets)
 
         # Replay/retry idempotency: running a second time reuses persisted ProbeCalls without extra budget!
         async with sessions_fixture() as session:

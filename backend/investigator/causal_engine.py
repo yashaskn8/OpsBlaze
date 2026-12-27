@@ -208,12 +208,12 @@ class InvestigationReport:
 
 
 def _parse_iso(ts: str | None) -> datetime | None:
-    if not isinstance(ts, str) or not ts:
+    if not isinstance(ts, str) or not 0 < len(ts) <= 64:
         return None
     try:
         dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-        return dt.astimezone(UTC) if dt.tzinfo is not None else dt.replace(tzinfo=UTC)
-    except ValueError:
+        return dt.astimezone(UTC) if dt.tzinfo is not None else None
+    except (ValueError, OverflowError):
         return None
 
 
@@ -311,8 +311,7 @@ def _infer_service_fault_signals(
     latest_http_health: datetime | None = None
     degraded_ids: list[str] = []
     earliest_onset_offset: float | None = None
-    change_precedes_onset = False
-    change_ts: datetime | None = None
+    change_witness: tuple[datetime, str] | None = None
 
     # Repeated health polls can observe the same signal, not independent
     # corroboration. Retain the receipts and use the strongest health signal
@@ -408,23 +407,32 @@ def _infer_service_fault_signals(
             healthy_ids.append(rec.evidence_id)
             fault_counter["database_contention"].append(rec.evidence_id)
 
+    # Repeated collection of a single mechanism is not additional independent
+    # fault evidence. Keep all audit citations but contribute at most its
+    # strongest observed signal. Timing alone never reaches the attribution bar.
+    config_strength = 0.0
+    known_onset = onset_time if (onset_time is not None and onset_time.tzinfo is not None
+                                 and onset_time.utcoffset() is not None and onset_time <= now) else None
     for rec in by_kind.get("deployment_config_change", []):
         p = rec.payload
         if p.get("config_mismatch") is True:
             degraded_ids.append(rec.evidence_id)
             fault_support["configuration_mismatch"].append(rec.evidence_id)
-            fault_strength["configuration_mismatch"] += 4.5
-        elif p.get("change_detected") is True:
-            c_ts = _parse_iso(p.get("changed_at"))
-            change_ts = c_ts
-            ref_onset = onset_time or now
-            if c_ts is not None and timedelta(seconds=-30) <= (ref_onset - c_ts) <= timedelta(seconds=900):
-                change_precedes_onset = True
-                # Temporal precedence alone is NOT causation; it adds modest support only when corroborated.
+            config_strength = max(config_strength, 4.5)
+        elif p.get("change_detected") is True and known_onset is not None:
+            stamp = _parse_iso(p.get("changed_at"))
+            if (stamp is not None and stamp <= rec.observed_at
+                    and timedelta(0) < known_onset - stamp <= timedelta(minutes=15)):
+                # Stable tie-break for two independent receipts with equal times;
+                # invalid, future or stale payload times can never replace this.
+                candidate = (stamp, rec.evidence_id)
+                if change_witness is None or candidate > change_witness:
+                    change_witness = candidate
                 fault_support["configuration_mismatch"].append(rec.evidence_id)
-                fault_strength["configuration_mismatch"] += 1.5
+                config_strength = max(config_strength, 1.5)
         elif p.get("config_mismatch") is False and p.get("change_detected") is False:
             fault_counter["configuration_mismatch"].append(rec.evidence_id)
+    fault_strength["configuration_mismatch"] += config_strength
 
     for rec in by_kind.get("resource_queue_metrics", []):
         p = rec.payload
@@ -489,8 +497,7 @@ def _infer_service_fault_signals(
                                  if latest_http_health is None or observed_at >= latest_http_health],
         "degraded_ids": degraded_ids,
         "earliest_onset_offset": earliest_onset_offset,
-        "change_precedes_onset": change_precedes_onset,
-        "change_ts": change_ts,
+        "change_witness": change_witness,
     }
 
 
@@ -695,11 +702,13 @@ def analyze_operational_evidence(
             final_score = round(base_score + caller_boost, 4)
             if role == "SYMPTOM":
                 final_score = round(base_score * 0.45, 4)
-            if sig["change_precedes_onset"] and primary_fault == "configuration_mismatch":
+            witness = sig["change_witness"]
+            if witness is not None and primary_fault == "configuration_mismatch":
                 temporal_relations.append({
                     "relation": "CHANGE_PRECEDED_DEGRADATION",
                     "service": svc,
-                    "changed_at": sig["change_ts"].isoformat() if sig["change_ts"] else None,
+                    "changed_at": witness[0].isoformat(),
+                    "evidence_id": witness[1],
                 })
                 precedence = "change_preceded_degradation"
             elif corroborating_callers and role == "ROOT_CAUSE":

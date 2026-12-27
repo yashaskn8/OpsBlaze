@@ -740,7 +740,8 @@ async def inspect_operational_incident(
         )
         source = target_cfg.runtime_diagnostics
         rep = analyze_operational_evidence(
-            recs, now=now_utc, onset_time=now_utc,
+            # Admission and probe time are not verified degradation onset.
+            recs, now=now_utc, onset_time=None,
             runtime_diagnostics_service=source.service if source is not None else None,
         )
         return rep, corrupted
