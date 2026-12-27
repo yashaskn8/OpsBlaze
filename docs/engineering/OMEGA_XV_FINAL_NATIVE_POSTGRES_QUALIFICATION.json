@@ -1,0 +1,355 @@
+{
+  "actual_node_ids": {
+    "tests/test_advisory_comparison.py::test_native_advisory_comparison_preserves_controls": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 16.266
+    },
+    "tests/test_advisory_routes.py::test_native_advisory_workflow_pins_model_before_use_and_replays": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 36.646
+    },
+    "tests/test_advisory_usage.py::test_native_usage_report_preserves_zero_unknown_and_tenant_scope": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.022
+    },
+    "tests/test_b2_reservation_invariants.py::test_b2_checks_expiry_after_waiting_for_postgres_lock[renew]": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.229
+    },
+    "tests/test_b2_reservation_invariants.py::test_b2_checks_expiry_after_waiting_for_postgres_lock[reserve]": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 0.487
+    },
+    "tests/test_b2_reservation_invariants.py::test_b2_concurrent_simulator_retries_return_the_committed_effect": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.816
+    },
+    "tests/test_b2_reservation_invariants.py::test_b2_contention_times_out_without_mutating_the_reservation[renew]": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.232
+    },
+    "tests/test_b2_reservation_invariants.py::test_b2_contention_times_out_without_mutating_the_reservation[reserve]": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.831
+    },
+    "tests/test_data_inventory.py::test_postgres_inventory_matches_migrated_public_tables": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 0.781
+    },
+    "tests/test_evaluation_smoke.py::test_parallel_postgres_evaluation_registration_returns_one_frozen_manifest": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.597
+    },
+    "tests/test_evaluation_smoke.py::test_postgres_registration_waits_for_candidate_invalidation": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 5.957
+    },
+    "tests/test_events_sse.py::test_native_retention_commit_cannot_be_reported_as_an_empty_event_page": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.829
+    },
+    "tests/test_experience_edge_migration.py::test_postgresql_experience_projection_and_downgrade": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.185
+    },
+    "tests/test_failure_proposals.py::test_concurrent_first_cases_share_cluster": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 3.71
+    },
+    "tests/test_incident_register_pagination.py::test_native_incident_register_pages_past_fifty_and_holds_admission_boundary": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 4.12
+    },
+    "tests/test_lineage_recovery.py::test_native_recovery_checkpoints_only_committed_pages": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 3.77
+    },
+    "tests/test_local_benchmarks.py::test_postgres_e4_memory_ablation_uses_scoped_retrieval_and_controls": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 60.943
+    },
+    "tests/test_local_benchmarks.py::test_postgres_temporal_e5_counts_only_authorized_witnessed_recovery": {
+      "result": "failed",
+      "stage": "local Temporal SDK ephemeral dev-server startup, unchanged 5s deadline, before workflow drive",
+      "total_junit_seconds": 28.166
+    },
+    "tests/test_maintenance.py::test_native_maintenance_scrubs_only_expired_evidence": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 0.597
+    },
+    "tests/test_manual_investigation.py::test_manual_investigation_dispatches_only_the_current_observation": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 13.424
+    },
+    "tests/test_model_advisory.py::test_native_b4_budget_reservations_survive_competing_transactions": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.446
+    },
+    "tests/test_operational_audit_pagination.py::test_native_audit_pages_keep_scope_and_exact_tie_order": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.649
+    },
+    "tests/test_operational_reservation_integrity.py::test_native_abandoned_recovery_cannot_rebind_another_incident": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.24
+    },
+    "tests/test_operational_reservation_integrity.py::test_native_late_terminal_result_has_the_same_tenant_integrity_checks": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.75
+    },
+    "tests/test_paired_replay.py::test_native_replay_report_reads_state_and_arms_in_one_query": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 0.858
+    },
+    "tests/test_pg_event_listener_native.py::test_shared_postgres_listener_wakes_only_committed_matching_key": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.564
+    },
+    "tests/test_pg_monitoring_run.py::test_restricted_source_and_atomic_run": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.833
+    },
+    "tests/test_pg_monitoring_store.py::test_native_history_bounds_order_and_authorization": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.289
+    },
+    "tests/test_pg_monitoring_store.py::test_native_monitoring_ingest_replay_and_tenant_isolation": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.606
+    },
+    "tests/test_pg_outbox_lease.py::test_postgres_concurrent_claim_lease_and_stale_ack": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 0.427
+    },
+    "tests/test_pg_projector_role.py::test_restricted_projector_can_capture_but_cannot_mutate_recovery": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 18.051
+    },
+    "tests/test_pg_redrive_concurrency.py::test_two_administrators_cannot_create_duplicate_redrive_intents": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.603
+    },
+    "tests/test_pg_temporal_e2e.py::test_active_capacity_is_atomic_under_parallel_admissions": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 3.74
+    },
+    "tests/test_pg_temporal_e2e.py::test_capture_cannot_remain_eligible_when_outcome_disputed_concurrently": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.65
+    },
+    "tests/test_pg_temporal_e2e.py::test_failure_case_not_trusted_after_concurrent_outcome_dispute": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.669
+    },
+    "tests/test_pg_temporal_e2e.py::test_failure_review_serializes_with_outcome_dispute": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 5.105
+    },
+    "tests/test_pg_temporal_e2e.py::test_idp_event_replay_concurrency_revokes_once_without_duplicated_audit": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.864
+    },
+    "tests/test_pg_temporal_e2e.py::test_lesson_validation_cannot_outlive_concurrent_outcome_reversal": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.682
+    },
+    "tests/test_pg_temporal_e2e.py::test_native_handoff_completes_waiting_workflow_and_retries_safely": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 21.306
+    },
+    "tests/test_pg_temporal_e2e.py::test_parallel_dispatchers_do_not_reorder_same_incident_signals": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 3.959
+    },
+    "tests/test_pg_temporal_e2e.py::test_parallel_effect_preparation_creates_one_immutable_receipt": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 4.729
+    },
+    "tests/test_pg_temporal_e2e.py::test_parallel_outcome_witnesses_and_disputes_serialize_by_incident": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 3.898
+    },
+    "tests/test_pg_temporal_e2e.py::test_parallel_postgres_admission_is_one_logical_incident": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 4.476
+    },
+    "tests/test_pg_temporal_e2e.py::test_parallel_postgres_probe_retries_reserve_one_budget_slot": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.743
+    },
+    "tests/test_pg_temporal_e2e.py::test_parallel_target_reservations_are_epoch_fenced": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 5.088
+    },
+    "tests/test_pg_temporal_e2e.py::test_postgres_approval_revoke_and_dispatch_race_is_serialized": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.897
+    },
+    "tests/test_pg_temporal_e2e.py::test_postgres_racing_sent_checkpoint_only_calls_adapter_once": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 5.735
+    },
+    "tests/test_pg_temporal_e2e.py::test_postgres_temporal_simulator_recovery": {
+      "result": "failed",
+      "stage": "local Temporal SDK ephemeral dev-server startup, unchanged 5s deadline, before workflow drive",
+      "total_junit_seconds": 54.749
+    },
+    "tests/test_pg_temporal_e2e.py::test_security_revocation_serializes_with_new_reviewer_grant": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.777
+    },
+    "tests/test_pg_two_worker_failover.py::test_two_dispatchers_then_worker_handoff_preserves_one_effect": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 37.777
+    },
+    "tests/test_policy_drafts.py::test_native_policy_registration_and_rollout_control_are_serialized": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.792
+    },
+    "tests/test_policy_drafts.py::test_native_policy_registration_waits_for_candidate_invalidation": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 0.517
+    },
+    "tests/test_probes.py::test_native_probe_capability_expiry_includes_incident_lock_wait[False]": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.242
+    },
+    "tests/test_probes.py::test_native_probe_capability_expiry_includes_incident_lock_wait[True]": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 0.77
+    },
+    "tests/test_probes.py::test_native_probe_rate_counts_simultaneous_incidents_once": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.511
+    },
+    "tests/test_probes.py::test_native_probe_target_slots_survive_across_sessions_and_release": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 1.411
+    },
+    "tests/test_reconciler.py::test_native_reconciliation_pages_advance_past_unavailable_status": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 0.779
+    },
+    "tests/test_retention.py::test_expired_evidence_is_unavailable_before_scrub[True]": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 7.21
+    },
+    "tests/test_routing.py::test_postgres_memory_statement_failure_preserves_the_router_fallback": {
+      "result": "failed",
+      "stage": "owned shared fixture reached governed global admission cap; target behavior not exercised",
+      "total_junit_seconds": 0.963
+    },
+    "tests/test_shadow_drift_and_recovery.py::test_pg_monitoring_run_idempotent_recovery_after_restart": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 2.302
+    },
+    "tests/test_temporal_inspection_resume.py::test_postgres_retry_reuses_durable_review_without_reentering_probes": {
+      "result": "failed",
+      "stage": "owned shared fixture reached governed global admission cap; target behavior not exercised",
+      "total_junit_seconds": 0.481
+    },
+    "tests/test_workbench.py::test_postgres_workbench_uses_one_snapshot_during_concurrent_update": {
+      "result": "failed",
+      "stage": "owned shared fixture reached governed global admission cap; target behavior not exercised",
+      "total_junit_seconds": 0.079
+    },
+    "tests/test_worker_heartbeat.py::test_readiness_releases_postgres_connection_after_cancelled_probe": {
+      "result": "passed",
+      "stage": "passed substrate",
+      "total_junit_seconds": 0.974
+    }
+  },
+  "counts": {
+    "errors": 0,
+    "failures": 5,
+    "passed": 58,
+    "skipped": 0,
+    "tests": 63
+  },
+  "do_not_infer": "No native workflow recovery, E5 effect success, production outage or new security efficacy is shown by an SDK startup timeout.",
+  "governed_ci_selector": "All 63 exact frozen pytest items marked pg_e2e (including dual-marked integration items here only). Strict required-tests plugin, disposable PostgreSQL 17.12 with migrations, no remote production effect.",
+  "junit_sha256": "32ae213d8d50d3b2f9430639b8a10999d1efc0a175c9b96d05ee9c398dc0393c",
+  "shared_fixture_audit": {
+    "active_definition_source": "backend/lifecycle.py ACTIVE_STATES joined to backend/services.py admission predicate",
+    "allowed_conclusion": "Post-run snapshot contains exactly 100 active synthetic incidents; all three blocked tests saw the native global limit exception before their intended target contract. Admission enforced its limit. Posthoc snapshot cannot reconstruct the contributions of every earlier test or a unique precipitating test.",
+    "global_cap_in_final_source": 100,
+    "observation": {
+      "active": 100,
+      "active_tenant_count": 71,
+      "all_in_final_states": 5,
+      "all_incidents": 105,
+      "by_status": {
+        "AWAITING_APPROVAL": 2,
+        "DISPATCH_PENDING": 98,
+        "NEEDS_REVIEW": 3,
+        "VERIFIED": 2
+      },
+      "native_e5_declared_prefix_incident_count": 0,
+      "snapshot_time": "2026-12-27T22:23:15.259764+05:30"
+    },
+    "observation_sha256": "eb8c7749e27009208607a9463d6f9a8a91edff43925beaaeb65274724845f9a3",
+    "original_and_copy_stopped": true,
+    "recommended_followup": "Isolate disposable test fixtures and entrypoint lifecycle while retaining the real global limit; do not loosen authorization/deadlines or relabel failures.",
+    "source": "Copy of stopped final native test cluster, started read-only on isolated local loopback, then stopped. Only aggregate counts from the synthetic incident table; no identifiers or payloads exported. No test re-executed."
+  },
+  "source": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+  "suite_junit_seconds": 442.383,
+  "tree": "2ee7b1259a7504244318931bcffe137a391dffda"
+}

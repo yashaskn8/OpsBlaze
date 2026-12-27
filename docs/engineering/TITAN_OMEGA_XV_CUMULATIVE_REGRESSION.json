@@ -1,20 +1,20 @@
 {
   "all_green": false,
-  "as_of_utc": "2026-12-27T16:51:46.858878+00:00",
+  "as_of_utc": "2026-12-27T16:53:49.228956+00:00",
   "current_campaign_complete_primary_suite": false,
   "current_campaign_final_source_frozen": true,
   "final_candidate_first_pass": {
-    "as_of_utc": "2026-12-27T16:51:46.858878+00:00",
+    "as_of_utc": "2026-12-27T16:53:49.228956+00:00",
     "candidate": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
     "does_not_imply_production_acceptance": true,
-    "not_yet_settled": 2402,
+    "not_yet_settled": 2209,
     "plan_sha256": "d2655faf498e536d500ee9bfb12b300107905d117f84c01e718a63f8eba63120",
     "primary_complete": false,
     "primary_population": 2832,
     "primary_sorted_ids_sha256": "506517c233b55dd935233caaa00885fa6a66e4c01da029d3b45ee4b32257868d",
     "settled_counts": {
-      "failed": 5,
-      "passed": 425
+      "failed": 9,
+      "passed": 614
     },
     "shards": {
       "focus": {
@@ -58,40 +58,42 @@
       },
       "ordinary-b": {
         "collection_verified": true,
-        "committed_phase_prefix_bytes": 9773,
-        "committed_phase_prefix_sha256": "8bcf9cd3b01be17e1686480682227a082e9491a53cdfc64eae1b50fa044d42d1",
+        "committed_phase_prefix_bytes": 94044,
+        "committed_phase_prefix_sha256": "65c6054a6ac5bc9975005f8391797d8826b8ebe8359f445c480030223a10416e",
         "complete": false,
-        "last_phase_utc": "2026-12-27T16:51:25.051453+00:00",
+        "last_phase_utc": "2026-12-27T16:53:45.529915+00:00",
         "nonpass_nodes": {},
-        "not_yet_settled": 668,
+        "not_yet_settled": 542,
         "roster": 682,
         "roster_sha256": "de3eea590084e9620f452dbf19fc8bf7ff9b47c6d31661eec9361f7b71c971e9",
         "settled": {
-          "passed": 14
+          "passed": 140
         },
         "started_unsettled": [
-          "tests/test_advisory_comparison.py::test_advisory_comparison_freezes_inputs_and_retains_the_losing_arm"
+          "tests/test_idp_events.py::test_idp_revocation_is_idempotent_and_revokes_pending_grant"
         ],
         "started_utc": "2026-12-27T16:42:51+00:00"
       },
       "ordinary-c": {
         "collection_verified": true,
-        "committed_phase_prefix_bytes": 10284,
-        "committed_phase_prefix_sha256": "42ee44fde14650da7f76457c9c161322ba237e3b2453496040e09a5a932bf958",
+        "committed_phase_prefix_bytes": 40001,
+        "committed_phase_prefix_sha256": "90ab4b02da3f052220d8cf9afd0155bc9b7d3a2f55eafa09050720e86e108263",
         "complete": false,
-        "last_phase_utc": "2026-12-27T16:51:46.380810+00:00",
+        "last_phase_utc": "2026-12-27T16:52:33.539862+00:00",
         "nonpass_nodes": {
           "tests/test_advisory_routes.py::test_stalled_advisory_settles_timeout_under_the_investigation_deadline": "failed",
           "tests/test_advisory_routes.py::test_stalled_version_probe_is_cancelled_at_the_investigation_deadline": "failed"
         },
-        "not_yet_settled": 645,
+        "not_yet_settled": 605,
         "roster": 660,
         "roster_sha256": "af727e69359690615e376646feb55ef85abf45b068b84a4fa55dbefab2cff632",
         "settled": {
           "failed": 2,
-          "passed": 13
+          "passed": 53
         },
-        "started_unsettled": [],
+        "started_unsettled": [
+          "tests/test_critical_coverage.py::test_evolution_and_monitoring_worker_branches"
+        ],
         "started_utc": "2026-12-27T16:45:57+00:00"
       },
       "ordinary-d": {
@@ -106,40 +108,53 @@
       },
       "pg": {
         "collection_verified": true,
-        "committed_phase_prefix_bytes": 36392,
-        "committed_phase_prefix_sha256": "977299b99d442d1e5e1c64dab74870b4fb71829145706cc26389dad5772c6bc8",
-        "complete": false,
-        "last_phase_utc": "2026-12-27T16:51:45.816984+00:00",
+        "committed_phase_prefix_bytes": 42957,
+        "committed_phase_prefix_sha256": "b11194bfd42588f36c928cc1953e79a89f5680373e3e2dab2c2ea9eb07f7cb8b",
+        "complete": true,
+        "junit_sha256": "32ae213d8d50d3b2f9430639b8a10999d1efc0a175c9b96d05ee9c398dc0393c",
+        "last_phase_utc": "2026-12-27T16:52:02.986313+00:00",
         "nonpass_nodes": {
           "tests/test_local_benchmarks.py::test_postgres_temporal_e5_counts_only_authorized_witnessed_recovery": "failed",
-          "tests/test_pg_temporal_e2e.py::test_postgres_temporal_simulator_recovery": "failed"
+          "tests/test_pg_temporal_e2e.py::test_postgres_temporal_simulator_recovery": "failed",
+          "tests/test_routing.py::test_postgres_memory_statement_failure_preserves_the_router_fallback": "failed",
+          "tests/test_temporal_inspection_resume.py::test_postgres_retry_reuses_durable_review_without_reentering_probes": "failed",
+          "tests/test_workbench.py::test_postgres_workbench_uses_one_snapshot_during_concurrent_update": "failed"
         },
-        "not_yet_settled": 10,
+        "not_yet_settled": 0,
+        "pytest_exit": 1,
         "roster": 63,
         "roster_sha256": "d750debdad32a60d1f109351307870dcfd575344d0a2b788549ae32d442dc63c",
         "settled": {
-          "failed": 2,
-          "passed": 51
+          "failed": 5,
+          "passed": 58
         },
-        "started_unsettled": [
-          "tests/test_probes.py::test_native_probe_target_slots_survive_across_sessions_and_release"
-        ],
+        "started_unsettled": [],
         "started_utc": "2026-12-27T16:42:55+00:00"
       },
       "temporal": {
+        "collection_verified": true,
+        "committed_phase_prefix_bytes": 11988,
+        "committed_phase_prefix_sha256": "0eca94944065ef9545de57405cac8ed820da4e90704b78c14e17e59b32d7a715",
         "complete": false,
-        "nonpass_nodes": {},
-        "not_yet_settled": 17,
+        "last_phase_utc": "2026-12-27T16:53:40.664078+00:00",
+        "nonpass_nodes": {
+          "tests/test_temporal_workflow.py::test_native_activity_failures_keep_retry_policy_and_redact_history[True-1-2]": "failed"
+        },
+        "not_yet_settled": 0,
         "roster": 17,
         "roster_sha256": "1fccfe508a303e1bb3bb9fbcc56044de6d9e13fa32bf83234416b728bb891e5e",
-        "settled": {},
+        "settled": {
+          "failed": 1,
+          "passed": 16
+        },
         "started_unsettled": [],
-        "started_utc": null
+        "started_utc": "2026-12-27T16:52:12+00:00"
       }
     },
     "supplemental_sdk_and_shadow_excluded_from_primary_denominator": true,
     "tree": "2ee7b1259a7504244318931bcffe137a391dffda"
   },
+  "final_pg_separate_adjudication": "OMEGA_XV_FINAL_NATIVE_POSTGRES_QUALIFICATION.json",
   "final_sdk_supplemental": {
     "a2a": {
       "errors": 0,
@@ -159,14 +174,14 @@
     }
   },
   "historical_exact_source": {
-    "as_of_utc": "2026-12-27T16:51:47.215613+00:00",
+    "as_of_utc": "2026-12-27T16:53:49.857051+00:00",
     "categories": {
       "core": {
-        "complete_phase_log_prefix_bytes": 1162261,
-        "complete_phase_log_prefix_sha256": "56960e7a305917d8a05265a8088acd9e83054072bf3652442659519f550754e3",
+        "complete_phase_log_prefix_bytes": 1264146,
+        "complete_phase_log_prefix_sha256": "6e94cd7a4e585b834ecae552b972e835dc58e27d24e09e4ab94c30feacd091a1",
         "final_pytest_session_reported": false,
         "in_progress": [],
-        "last_phase_utc": "2026-12-27T16:51:42.885996+00:00",
+        "last_phase_utc": "2026-12-27T16:53:43.505584+00:00",
         "nonpasses": {
           "tests/test_advisory_routes.py::test_stalled_advisory_settles_timeout_under_the_investigation_deadline": "failed",
           "tests/test_api_and_domain_coverage.py::test_api_endpoints_happy_and_error_branches": "failed",
@@ -177,14 +192,14 @@
           "tests/test_dispatcher.py::test_stalled_temporal_delivery_leaves_retry_pending_and_batch_continues": "failed",
           "tests/test_openapi_contract.py::test_http_security_headers_and_sse_cache_control": "failed"
         },
-        "not_started": 862,
+        "not_started": 716,
         "population": {
           "nodes": 2528,
           "sha256": "93dbd454500441477f53ca392087397b1c55f09c4806d31027d31a82dd03e804"
         },
         "settled_counts": {
           "failed": 8,
-          "passed": 1658
+          "passed": 1804
         }
       },
       "pg": {
@@ -237,16 +252,16 @@
     "final_qualification": false,
     "git_source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
     "git_tree": "8ae2ef6b67f0f53e9a0403f76e1057eb0d27244a",
-    "not_yet_settled": 862,
+    "not_yet_settled": 716,
     "primary_population": 2605,
     "primary_sorted_node_ids_sha256": "ce4d3a2524b8972fab946ba967e1f34bc26b45fe089de72fd84ba8aa849a0a7b",
     "scope": "Time-stamped partial primary ledger. Reruns, focused checks and subtests aren't new primary tests. No provisional pass or coverage is assigned to uncompleted nodes; use final cumulative receipt for closure.",
     "settled_unique_counts": {
       "failed": 18,
-      "passed": 1725
+      "passed": 1871
     }
   },
-  "historical_full_snapshot_sha256": "0ce77d47183b86eb43d9239c0592add25b09794e66e3d2fc3a0d4f8d8c97e953",
+  "historical_full_snapshot_sha256": "ba710508722c73ab638b2a86ebb28bdb090e5eef962cd589d4d784ba2676bb02",
   "limitations": [
     "Original failures, slow native gates and first-pass gaps are retained, not replaced by later changed or isolated checks. Pending is not pass. Full external production acceptance, browser restart reliability and generalization are not established.",
     "Selected changes include separately exposed controlled fixtures. Mandatory final-source ordinary and native node IDs are fixed; supplemental SDK and shadow CI contracts are listed separately. No claim to global production-readiness or completed branch coverage before verified completion."

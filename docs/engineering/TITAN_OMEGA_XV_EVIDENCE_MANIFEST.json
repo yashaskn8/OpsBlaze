@@ -243,7 +243,7 @@
         "W6"
       ],
       "state": "historic and final ba0 primary populations both in progress; final focus162/163, red preserved",
-      "sha256": "e82a06d8059698424d7bb41c6c2ef21d0eda7e9eb2ac2cc6fb97aabefa2b4fec"
+      "sha256": "9477b10b3ae4226be8992720702e3388da63c72f8fb8fbc0a4bd8d80c1524ed2"
     },
     {
       "file": "TITAN_OMEGA_XV_ATOMIC_REQUIREMENTS.json",
@@ -270,7 +270,7 @@
         "W6"
       ],
       "state": "provisional accountability; final source/cumulative/rescan unresolved",
-      "sha256": "affc03b3b7aa145b2a5e81f6799683888a4387363a6fb5493f4037009032ac5f"
+      "sha256": "afddfb236349adfb31efb80ec8647c42c21337aa6aa318f06ff6b97105e02bc8"
     }
   ],
   "intake_validation": {
@@ -398,17 +398,18 @@
   "current_cumulative": {
     "historical": {
       "total": 2605,
-      "executed": 1743,
-      "passed": 1725,
+      "executed": 1889,
+      "passed": 1871,
       "failed": 18,
-      "pending": 862
+      "pending": 716
     },
     "final_ba0": {
       "total": 2832,
-      "executed": 430,
-      "passed": 425,
-      "failed": 5,
-      "pending": 2402
-    }
+      "executed": 623,
+      "passed": 614,
+      "failed": 9,
+      "pending": 2209
+    },
+    "note": "Snapshot before further standalone native closure; use latest machine-readable cumulative receipt."
   }
 }
