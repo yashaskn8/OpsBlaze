@@ -165,10 +165,10 @@ async def _deliver_and_ack(
 
 async def dispatch_once(
     client: Client, sessions: async_sessionmaker[AsyncSession],
-    *, tenant_filter: str | None = None,
+    *, tenant_filter: str | None = None, incident_filter: UUID | None = None,
 ) -> bool:
     try:
-        intent = await claim_intent(sessions, tenant_filter=tenant_filter)
+        intent = await claim_intent(sessions, tenant_filter=tenant_filter, incident_filter=incident_filter)
     except Exception as exc:
         # PostgreSQL may be temporarily unreachable. A claim failure must
         # not terminate the dispatcher or invent a successful delivery.

@@ -13,9 +13,13 @@ import re
 from collections import Counter
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any, Literal
+from typing import Any, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from backend.agent_evidence_admission import utc_instant
+from backend.package_applicability import Applicability, package_identity, parse_pypi_version, pypi_interval_match
+from backend.vulnerability_intelligence import OsvAffectedRange
 
 _ID_RE = r"^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,127}$"
 _SHA256_RE = r"^[0-9a-f]{64}$"
@@ -44,12 +48,50 @@ class TrustedAdvisoryRecord(BaseModel):
     source_feed: Literal["cisa_kev", "osv", "vendor_official"]
     ecosystem: Literal["pypi", "npm", "golang", "deb", "rpm", "container", "binary"]
     package: str = Field(min_length=1, max_length=128)
-    affected_versions: tuple[str, ...] = Field(min_length=1, max_length=64)
+    affected_versions: tuple[str, ...] = Field(default_factory=tuple, max_length=64)
+    pypi_ranges: tuple[OsvAffectedRange, ...] = Field(default_factory=tuple, max_length=64)
     fixed_version: str | None = Field(default=None, max_length=64)
     severity_score: float = Field(ge=0.0, le=10.0)
     known_exploited: bool = False
     published_at: datetime
     source_digest: str = Field(pattern=_SHA256_RE)
+
+
+    @model_validator(mode="after")
+    def _check_applicability_contract(self) -> TrustedAdvisoryRecord:
+        if not self.affected_versions and not self.pypi_ranges:
+            raise ValueError("advisory requires explicit versions or bounded PyPI ranges")
+        if any(not 0 < len(version) <= 64 for version in self.affected_versions):
+            raise ValueError("invalid explicit affected version")
+        if self.pypi_ranges and self.ecosystem != "pypi":
+            raise ValueError("ordered PyPI ranges require the PyPI ecosystem")
+        for rng in self.pypi_ranges:
+            if pypi_interval_match("1", rng.introduced, rng.fixed, rng.last_affected) == "unknown":
+                raise ValueError("invalid or unsupported PyPI advisory range")
+        if utc_instant(self.published_at) is None:
+            raise ValueError("advisory publication timestamp must be timezone-aware")
+        return self
+
+
+def advisory_applicability(component: SoftwareComponent, advisory: TrustedAdvisoryRecord) -> Applicability:
+    if package_identity(component.ecosystem, component.package) != package_identity(advisory.ecosystem, advisory.package):
+        return "not_affected"
+    if component.version in advisory.affected_versions:
+        return "affected"
+    if component.ecosystem != "pypi":
+        return "not_affected"
+    version = parse_pypi_version(component.version)
+    if version is not None and any(version == parse_pypi_version(v) for v in advisory.affected_versions):
+        return "affected"
+    if version is None or version.local is not None:
+        return "unknown"
+    results = {pypi_interval_match(component.version, r.introduced, r.fixed, r.last_affected)
+               for r in advisory.pypi_ranges}
+    if "affected" in results:
+        return "affected"
+    if "unknown" in results or any(parse_pypi_version(v) is None for v in advisory.affected_versions):
+        return "unknown"
+    return "not_affected"
 
 
 class ServiceAccountRecord(BaseModel):
@@ -111,16 +153,44 @@ ExposureSource = (
 def exposure_source_ref(source: ExposureSource) -> str:
     """Content-bound input handle, distinct from an agent's derived explanation tokens."""
     body = source.model_dump(mode="json") if isinstance(source, BaseModel) else asdict(source)
+    if isinstance(source, TrustedAdvisoryRecord) and not source.pypi_ranges:
+        body.pop("pypi_ranges", None)  # Preserve the existing record digest format.
     digest = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     return f"exposure_record:{type(source).__name__}:{digest}"
 
 
-def artifact_digest_pin(component: SoftwareComponent, expected_digests: dict[tuple[str, str, str], str] | None) -> ArtifactDigestPin | None:
-    key = (component.ecosystem, component.package.lower(), component.version)
-    value = (expected_digests or {}).get(key)
-    if not isinstance(value, str) or re.fullmatch(_SHA256_RE, value) is None:
-        return None
-    return ArtifactDigestPin(*key, value)
+_Record = TypeVar("_Record", bound=ExposureSource)
+
+
+def unique_exposure_records(records: list[_Record]) -> list[_Record]:
+    """One record per exact bound representation, in reproducible order."""
+    by_ref = {exposure_source_ref(record): record for record in records}
+    return [by_ref[ref] for ref in sorted(by_ref)]
+
+
+class PreparedDigestManifest:
+    """Normalize trusted pin keys once, quarantining ambiguous canonical identities."""
+    def __init__(self, expected: dict[tuple[str, str, str], str] | None) -> None:
+        self._pins: dict[tuple[str, str, str], str | None] = {}
+        for key, value in (expected or {}).items():
+            if (not isinstance(key, tuple) or len(key) != 3 or not all(isinstance(part, str) for part in key)):
+                raise ValueError("invalid artifact digest key")
+            canonical = (*package_identity(key[0], key[1]), key[2])
+            valid = value if isinstance(value, str) and re.fullmatch(_SHA256_RE, value) else None
+            if canonical in self._pins and self._pins[canonical] != valid:
+                self._pins[canonical] = None
+            else:
+                self._pins[canonical] = valid
+
+    def pin(self, component: SoftwareComponent) -> ArtifactDigestPin | None:
+        key = (*package_identity(component.ecosystem, component.package), component.version)
+        value = self._pins.get(key)
+        return ArtifactDigestPin(*key, value) if value is not None else None
+
+
+def artifact_digest_pin(component: SoftwareComponent, expected_digests: dict[tuple[str, str, str], str] | PreparedDigestManifest | None) -> ArtifactDigestPin | None:
+    manifest = expected_digests if isinstance(expected_digests, PreparedDigestManifest) else PreparedDigestManifest(expected_digests)
+    return manifest.pin(component)
 
 
 def exposure_claim_supported(
@@ -155,9 +225,7 @@ def exposure_claim_supported(
     primary = local[0]
     if category == "known_vulnerability_exposure" and isinstance(primary, SoftwareComponent) and len(records) == 2:
         advisory = next((r for r in records if isinstance(r, TrustedAdvisoryRecord)), None)
-        return bool(advisory and advisory.ecosystem == primary.ecosystem
-                    and advisory.package.lower() == primary.package.lower()
-                    and primary.version in advisory.affected_versions
+        return bool(advisory and advisory_applicability(primary, advisory) == "affected"
                     and observation.get("advisory_id") == advisory.advisory_id
                     and (primary.asset, advisory.advisory_id) not in (remediated_keys or ())
                     and observation.get("package") == primary.package
@@ -165,7 +233,7 @@ def exposure_claim_supported(
                     and observation.get("fixed_version") == advisory.fixed_version)
     if category == "artifact_provenance_mismatch" and isinstance(primary, SoftwareComponent) and len(records) == 2:
         pin = next((r for r in records if isinstance(r, ArtifactDigestPin)), None)
-        return bool(pin and (pin.ecosystem, pin.package, pin.version) == (primary.ecosystem, primary.package.lower(), primary.version)
+        return bool(pin and (pin.ecosystem, pin.package, pin.version) == (*package_identity(primary.ecosystem, primary.package), primary.version)
                     and pin.expected_sha256 != primary.artifact_sha256
                     and observation.get("package") == primary.package
                     and observation.get("current_version") == primary.version)
@@ -220,6 +288,9 @@ def validate_untrusted_advisory(raw: dict[str, Any]) -> TrustedAdvisoryRecord:
     affected = raw.get("affected_versions")
     if isinstance(affected, list):
         raw = {**raw, "affected_versions": tuple(affected)}
+    ranges = raw.get("pypi_ranges")
+    if isinstance(ranges, list):
+        raw = {**raw, "pypi_ranges": tuple(ranges)}
     pub = raw.get("published_at")
     if isinstance(pub, str):
         parsed = datetime.fromisoformat(pub)
@@ -231,12 +302,11 @@ def validate_untrusted_advisory(raw: dict[str, Any]) -> TrustedAdvisoryRecord:
 
 def verify_artifact_provenance(
     component: SoftwareComponent,
-    expected_digests: dict[tuple[str, str, str], str],
+    expected_digests: dict[tuple[str, str, str], str] | PreparedDigestManifest,
 ) -> dict[str, Any]:
     """Verify component SHA-256 against pinned release digest manifest."""
-    key = (component.ecosystem, component.package.lower(), component.version)
-    expected = expected_digests.get(key)
-    if not isinstance(expected, str) or re.fullmatch(_SHA256_RE, expected) is None:
+    pin = artifact_digest_pin(component, expected_digests)
+    if pin is None:
         return {
             "asset": component.asset,
             "package": component.package,
@@ -244,7 +314,7 @@ def verify_artifact_provenance(
             "status": "unpinned_artifact",
             "verified": False,
         }
-    matched = component.artifact_sha256 == expected
+    matched = component.artifact_sha256 == pin.expected_sha256
     return {
         "asset": component.asset,
         "package": component.package,
@@ -261,28 +331,40 @@ def detect_rapid_supply_chain_churn(
     min_revisions: int = 4,
 ) -> list[dict[str, Any]]:
     """Detect rapid package/updater revision churn (Microsoft Dec 2026 SerDia AOF pattern)."""
-    by_pkg: dict[tuple[str, str, str], list[SoftwareComponent]] = {}
+    if (type(window_minutes) is not int or type(min_revisions) is not int
+            or not 1 <= window_minutes <= 1440 or not 2 <= min_revisions <= 1000):
+        raise ValueError("invalid churn assessment window or revision count")
+    by_pkg: dict[tuple[str, str, str, str], list[SoftwareComponent]] = {}
     for comp in components:
-        by_pkg.setdefault((comp.tenant, comp.asset, comp.package.lower()), []).append(comp)
+        if utc_instant(comp.deployed_at) is None:
+            raise ValueError("churn evidence must have a timezone-aware deployment time")
+        by_pkg.setdefault((comp.tenant, comp.asset, *package_identity(comp.ecosystem, comp.package)), []).append(comp)
     alerts: list[dict[str, Any]] = []
     window = timedelta(minutes=window_minutes)
-    for (tenant, asset, pkg), items in sorted(by_pkg.items()):
-        ordered = sorted(items, key=lambda c: c.deployed_at)
-        for i in range(len(ordered)):
-            span = [c for c in ordered[i:] if c.deployed_at - ordered[i].deployed_at <= window]
-            distinct_hashes = {c.artifact_sha256 for c in span}
-            if len(distinct_hashes) >= min_revisions:
+    for (tenant, asset, ecosystem, pkg), items in sorted(by_pkg.items()):
+        ordered = sorted(items, key=lambda c: (c.deployed_at, c.artifact_sha256, exposure_source_ref(c)))
+        counts: Counter[str] = Counter()
+        right = 0
+        for left, comp in enumerate(ordered):
+            while right < len(ordered) and ordered[right].deployed_at - comp.deployed_at <= window:
+                counts[ordered[right].artifact_sha256] += 1
+                right += 1
+            if len(counts) >= min_revisions:
+                # Preserve the earliest qualifying complete window, rather than
+                # artificially reducing its distinct-revision count to the threshold.
+                by_digest = {record.artifact_sha256: exposure_source_ref(record)
+                             for record in ordered[left:right]}
                 alerts.append({
-                    "tenant": tenant,
-                    "asset": asset,
-                    "package": pkg,
-                    "distinct_revisions": len(distinct_hashes),
-                    "window_minutes": window_minutes,
-                    "signal": "rapid_supply_chain_churn",
-                    "category": "suspicious_observation",
-                    "effect_authorized": False,
+                    "tenant": tenant, "asset": asset, "ecosystem": ecosystem, "package": pkg,
+                    "distinct_revisions": len(counts), "window_minutes": window_minutes,
+                    "signal": "rapid_supply_chain_churn", "category": "suspicious_observation",
+                    "citations": sorted(by_digest.values()), "effect_authorized": False,
                 })
                 break
+            counts[comp.artifact_sha256] -= 1
+            if not counts[comp.artifact_sha256]:
+                del counts[comp.artifact_sha256]
+
     return alerts
 
 
@@ -304,19 +386,26 @@ def correlate_exposures(
     if any(s.tenant != tenant for s in sa_list) or any(c.tenant != tenant for c in cc_list):
         raise ValueError("cross-tenant identity or cloud observation rejected")
 
+    # Duplicate transport deliveries are not extra independent findings.
+    components = unique_exposure_records(components)
+    advisories = unique_exposure_records(advisories)
+    sa_list = unique_exposure_records(sa_list)
+    cc_list = unique_exposure_records(cc_list)
     remediated = remediated_keys or set()
     adv_index: dict[tuple[str, str], list[TrustedAdvisoryRecord]] = {}
     for adv in advisories:
-        adv_index.setdefault((adv.ecosystem, adv.package.lower()), []).append(adv)
+        adv_index.setdefault(package_identity(adv.ecosystem, adv.package), []).append(adv)
 
+    digest_manifest = PreparedDigestManifest(expected_digests)
     findings: list[ExposureFinding] = []
     provenance_checks: list[dict[str, Any]] = []
+    unresolved_applicability: list[dict[str, Any]] = []
 
     for comp in components:
         if expected_digests is not None:
-            pv = verify_artifact_provenance(comp, expected_digests)
+            pv = verify_artifact_provenance(comp, digest_manifest)
             provenance_checks.append(pv)
-            pin = artifact_digest_pin(comp, expected_digests)
+            pin = artifact_digest_pin(comp, digest_manifest)
             if pv["status"] == "digest_mismatch" and pin is not None:
                 findings.append(ExposureFinding(
                     finding_id=f"prov-{hashlib.sha256(f'{tenant}:{comp.asset}:{comp.package}:{comp.artifact_sha256}'.encode()).hexdigest()[:12]}",
@@ -326,8 +415,12 @@ def correlate_exposures(
                     evidence=(f"sha256_mismatch:{comp.package}@{comp.version}",),
                     citations=(exposure_source_ref(comp), exposure_source_ref(pin)),
                 ))
-        for adv in adv_index.get((comp.ecosystem, comp.package.lower()), ()):
-            if comp.version in adv.affected_versions:
+        for adv in adv_index.get(package_identity(comp.ecosystem, comp.package), ()):
+            state = advisory_applicability(comp, adv)
+            if state == "unknown":
+                unresolved_applicability.append({"asset": comp.asset, "advisory_id": adv.advisory_id,
+                                                 "citations": [exposure_source_ref(comp), exposure_source_ref(adv)]})
+            if state == "affected":
                 is_rem = (comp.asset, adv.advisory_id) in remediated
                 score = min(10.0, adv.severity_score + (1.5 if adv.known_exploited else 0.0))
                 prio: Literal["critical", "high", "medium", "low"] = (
@@ -337,7 +430,7 @@ def correlate_exposures(
                     else "low"
                 )
                 findings.append(ExposureFinding(
-                    finding_id=f"exp-{hashlib.sha256(f'{tenant}:{comp.asset}:{adv.advisory_id}:{comp.version}'.encode()).hexdigest()[:12]}",
+                    finding_id=f"exp-{hashlib.sha256((exposure_source_ref(comp) + exposure_source_ref(adv)).encode()).hexdigest()[:24]}",
                     tenant=tenant, asset=comp.asset, category="known_vulnerability_exposure",
                     priority=prio, score=round(score, 2), advisory_id=adv.advisory_id,
                     package=comp.package, current_version=comp.version, fixed_version=adv.fixed_version,
@@ -395,6 +488,7 @@ def correlate_exposures(
         "exposure_reduction_ratio": round(remediated_count / len(findings), 4) if findings else 1.0,
         "priority_counts": dict(Counter(f.priority for f in findings if f.remediation_status == "open")),
         "rapid_churn_alerts": churn_alerts,
+        "unresolved_applicability": unresolved_applicability,
         "provenance_checks": provenance_checks,
         "findings": [
             {

@@ -102,6 +102,25 @@ def compute_transaction_integrity_digest(raw: dict[str, Any]) -> str:
     ).hexdigest()
 
 
+def _unique_api_observations(records: list[ApplicationApiObservation], tenant: str):
+    if len(records) > 50_000:
+        raise ValueError("API evidence exceeds 50,000 observations")
+    unique: dict[str, ApplicationApiObservation] = {}
+    for record in records:
+        if record.tenant != tenant:
+            raise PermissionError("cross-tenant API observation rejected")
+        ref = f"{record.service}:{record.event_id}"
+        if ref in unique:
+            prior = unique[ref]
+            if (prior.service, prior.event_id) != (record.service, record.event_id):
+                raise ValueError("ambiguous serialized API evidence reference")
+            if prior != record:
+                raise ValueError("conflicting observations for one API evidence reference")
+            continue
+        unique[ref] = record
+    return list(unique.values())
+
+
 def analyze_identity_domain(
     *,
     tenant: str,
@@ -167,17 +186,7 @@ def analyze_identity_domain(
     # successful authentication by that principal. Only the referenced API
     # service may receive the corresponding asset-level attribution.
     violations_by_principal: dict[str, list[ApplicationApiObservation]] = defaultdict(list)
-    api_by_ref: dict[str, ApplicationApiObservation] = {}
-    for record in api_list:
-        ref = f"{record.service}:{record.event_id}"
-        if ref in api_by_ref:
-            prior = api_by_ref[ref]
-            if (prior.service, prior.event_id) != (record.service, record.event_id):
-                raise ValueError("ambiguous serialized API evidence reference")
-            if prior != record:
-                raise ValueError("conflicting observations for one API evidence reference")
-            continue
-        api_by_ref[ref] = record
+    for record in _unique_api_observations(api_list, tenant):
         if record.authz_decision == "policy_violation":
             violations_by_principal[record.principal_hash].append(record)
     violation_refs_by_asset: dict[str, set[str]] = defaultdict(set)
@@ -404,11 +413,8 @@ def analyze_application_api_security(
 ) -> tuple[dict[str, Any], AgentOutput]:
     """Agent 13: Independent Application & API defensive intelligence."""
     started = time.perf_counter()
-    if any(e.tenant != tenant for e in events):
-        raise PermissionError("ASI03: cross-tenant event rejected in application_api_security")
-    api_obs = api_observations or []
-    if any(a.tenant != tenant for a in api_obs):
-        raise PermissionError("ASI03: cross-tenant API observation rejected")
+    events = list(unique_observations(events, tenant=tenant))
+    api_obs = _unique_api_observations(api_observations or [], tenant)
 
     # Also inspect HTTP/WAF/log/trace events from canonical stream for seamless integration
     fallback_events = [
@@ -428,56 +434,65 @@ def analyze_application_api_security(
     conf_lims: list[str] = []
 
     by_service: dict[str, list[ApplicationApiObservation]] = defaultdict(list)
-    by_principal: dict[str, list[ApplicationApiObservation]] = defaultdict(list)
+    by_subject_service: dict[tuple[str, str], list[ApplicationApiObservation]] = defaultdict(list)
     for obs in api_obs:
         by_service[obs.service].append(obs)
-        by_principal[obs.principal_hash].append(obs)
+        by_subject_service[obs.principal_hash, obs.service].append(obs)
 
-    # 1. Principal-level abuse: BOLA/IDOR object enumeration, authz policy violations, sensitive access
-    for principal, pobs in sorted(by_principal.items()):
-        p_sigs: list[str] = []
-        p_cites = sorted(f"api:{o.service}:{o.event_id}" for o in pobs)
+    # 1. Require local, explicit evidence. A refused request cannot establish
+    # granted access, and denial frequency is an observational risk cue only.
+    for (principal, service), pobs in sorted(by_subject_service.items()):
+        def ref(row):
+            return f"api:{row.service}:{row.event_id}"
+
+        p_cites = sorted(ref(o) for o in pobs)
         policy_viols = [o for o in pobs if o.authz_decision == "policy_violation"]
         authz_denies = [o for o in pobs if o.status_code in (401, 403) or o.authz_decision == "deny"]
-        sensitive_objs = {
-            o.object_id_hash for o in pobs
-            if o.object_id_hash and o.endpoint_class in ("sensitive_account", "transfer", "admin")
-        }
-        sensitive_unauth = [
-            o for o in pobs
-            if o.endpoint_class in ("admin", "sensitive_account") and (o.authz_decision != "allow" or o.status_code in (401, 403))
+        sensitive = {"sensitive_account", "transfer", "admin"}
+        denied_objects = {}
+        for o in pobs:
+            if (o.object_id_hash and o.endpoint_class in sensitive
+                    and (o.authz_decision in ("deny", "policy_violation") or o.status_code in (401, 403))):
+                cite = ref(o)
+                denied_objects[o.object_id_hash] = min(cite, denied_objects.get(o.object_id_hash, cite))
+        sensitive_access = [
+            o for o in policy_viols if o.endpoint_class in sensitive and 200 <= o.status_code < 300
         ]
-        if policy_viols or len(authz_denies) >= 4:
-            p_sigs.append("authorization_policy_violation")
-        if len(sensitive_objs) >= 5 and (len(authz_denies) >= 2 or len(policy_viols) >= 1):
-            p_sigs.append("bola_object_enumeration_indicator")
-        if sensitive_unauth:
-            p_sigs.append("unexpected_sensitive_resource_access")
-        if len(pobs) >= 20 and len(authz_denies) / len(pobs) >= 0.4:
-            p_sigs.append("abnormal_api_usage")
-
-        if p_sigs:
-            svcs = sorted({o.service for o in pobs})
-            findings.append({
-                "asset": svcs[0],
-                "services": svcs,
+        signal_citations: dict[str, list[str]] = {}
+        if policy_viols:
+            signal_citations["authorization_policy_violation"] = sorted(ref(o) for o in policy_viols)[:5]
+        if len(denied_objects) >= 5:
+            signal_citations["bola_object_enumeration_indicator"] = sorted(denied_objects.values())[:5]
+        if sensitive_access:
+            signal_citations["unexpected_sensitive_resource_access"] = sorted(ref(o) for o in sensitive_access)[:5]
+        if len(authz_denies) >= 4:
+            signal_citations["abnormal_api_usage"] = sorted(ref(o) for o in authz_denies)[:5]
+        if signal_citations:
+            cites = sorted({c for witnesses in signal_citations.values() for c in witnesses})
+            p_sigs = list(signal_citations)
+            finding = {
+                "asset": service,
+                "services": [service],
                 "principal_hash": principal,
                 "category": "suspicious_observation",
                 "signals": p_sigs,
-                "citations": p_cites[:25],
-            })
+                "citations": cites,
+                "signal_citations": signal_citations,
+                "unique_observation_count": len(pobs),
+                "denied_observation_count": len(authz_denies),
+                "distinct_sensitive_denied_objects": len(denied_objects),
+            }
+            findings.append(finding)
             hypotheses.append({
-                "hypothesis_id": f"hyp-api-{principal}",
+                "hypothesis_id": f"hyp-api-{principal}-{service}",
                 "subject": principal,
-                "asset": svcs[0],
-                "category": "suspicious_observation",
-                "signals": p_sigs,
-                "citations": p_cites[:25],
+                **finding,
             })
-        elif all(o.status_code < 400 and o.authz_decision == "allow" for o in pobs):
+        elif all(200 <= o.status_code < 400 and o.authz_decision == "allow" for o in pobs):
             counterevidence.append({
                 "subject": principal,
-                "detail": "authorized_api_access_within_normal_bounds",
+                "service": service,
+                "detail": "authorized_api_access_observed",
                 "citations": p_cites[:3],
             })
 
@@ -487,10 +502,13 @@ def analyze_application_api_security(
         n = len(sobs)
         server_errs = [o for o in sobs if o.status_code >= 500]
         lats = sorted(o.latency_ms for o in sobs)
-        p95 = lats[min(n - 1, int(0.95 * n))] if n else 0.0
-        has_sec_violation = any(o.authz_decision == "policy_violation" or o.status_code in (401, 403) for o in sobs)
+        # Nearest-rank 95th percentile, 1-based. floor(0.95*n) as an
+        # array index overstates tail latency for sample sizes divisible by 20.
+        p95 = lats[(95 * n + 99) // 100 - 1] if n else 0.0
         if (n >= 4 and len(server_errs) / n >= 0.25) or p95 >= 1500.0:
-            cat = "suspicious_observation" if has_sec_violation else "operational_failure"
+            # Co-occurrence with authz evidence isn't an identified causal
+            # link. Availability and security facts remain separate findings.
+            cat = "operational_failure"
             findings.append({
                 "asset": svc,
                 "category": cat,
@@ -502,12 +520,12 @@ def analyze_application_api_security(
             if cat == "operational_failure":
                 counterevidence.append({
                     "subject": svc,
-                    "detail": "5xx_or_latency_without_authorization_violations_indicates_operational_outage",
+                    "detail": "5xx_or_latency_establishes_availability_symptom_not_attack_cause",
                     "citations": s_cites[:5],
                 })
 
     # 3. Fallback canonical WAF/gateway events if no structured API records for that asset
-    covered_assets = {f["asset"] for f in findings}
+    covered_assets = set(by_service)
     by_fb: dict[str, list[AnySecurityEvent]] = defaultdict(list)
     for ev in fallback_events:
         by_fb[ev.asset].append(ev)

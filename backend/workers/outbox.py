@@ -25,9 +25,12 @@ async def claim_intent_batch(
     tenant_filter: str | None = None,
     *,
     domain: OutboxDomain = "temporal",
+    incident_filter: UUID | None = None,
     limit: int = 10,
 ) -> list[Claim]:
     """Claim up to `limit` causally ready outbox intents across distinct incidents."""
+    if incident_filter is not None and tenant_filter is None:
+        raise ValueError("an incident scope requires a tenant scope")
     if domain not in ("temporal", "experience"):
         raise ValueError("unrecognized outbox consumer domain")
     if type(limit) is not int or not 1 <= limit <= MAX_BATCH_SIZE:
@@ -92,6 +95,8 @@ async def claim_intent_batch(
             )
             if tenant_filter is not None:
                 stmt = stmt.where(Incident.tenant_id == tenant_filter)
+            if incident_filter is not None:
+                stmt = stmt.where(OutboxEntry.incident_id == incident_filter)
             rows = (await session.execute(stmt)).all()
             if not rows:
                 return []
@@ -133,9 +138,10 @@ async def claim_intent(
     tenant_filter: str | None = None,
     *,
     domain: OutboxDomain = "temporal",
+    incident_filter: UUID | None = None,
 ) -> Claim | None:
     batch = await claim_intent_batch(
-        sessions, tenant_filter=tenant_filter, domain=domain, limit=1,
+        sessions, tenant_filter=tenant_filter, domain=domain, limit=1, incident_filter=incident_filter,
     )
     return batch[0] if batch else None
 

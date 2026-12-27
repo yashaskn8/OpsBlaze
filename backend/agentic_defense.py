@@ -90,6 +90,7 @@ from backend.security_ingest import AnySecurityEvent, BackpressureError
 from backend.supply_chain_intel import (
     CloudConfigObservation,
     ExposureSource,
+    PreparedDigestManifest,
     ServiceAccountRecord,
     SoftwareComponent,
     TrustedAdvisoryRecord,
@@ -1240,8 +1241,9 @@ class AgenticDefenseControlPlane:
         exposure_sources: dict[str, ExposureSource] = {}
         for row in (*(components or ()), *(advisories or ()), *(cloud_configs or ()), *(service_accounts or ())):
             exposure_sources[exposure_source_ref(row)] = row
+        digest_manifest = PreparedDigestManifest(expected_digests)
         for component in components or ():
-            pin = artifact_digest_pin(component, expected_digests)
+            pin = artifact_digest_pin(component, digest_manifest)
             if pin is not None:
                 exposure_sources[exposure_source_ref(pin)] = pin
         # An in-window bundle still needs the domain's independent integrity
