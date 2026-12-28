@@ -1,0 +1,72 @@
+{
+  "as_of_utc": "2026-12-28T19:07:09.796242+00:00",
+  "candidates": {
+    "daily_raw": {
+      "cost_ratio_to_expanded_incumbent": 8.836434370424033,
+      "cost_ratio_to_prior_raw": 5.496113003159758,
+      "coverage90": 0.8657407407407407,
+      "mae": 361.6903767748646,
+      "mae_relative_gain": 0.04601071883570251,
+      "median_cpu_seconds": 20.775507149999896,
+      "winkler90": 2849.8220358599156,
+      "winkler_relative_gain": 0.0011487429197678117
+    },
+    "daily_signed": {
+      "cost_ratio_to_expanded_incumbent": 8.180190819109177,
+      "cost_ratio_to_prior_raw": 5.08794059283853,
+      "coverage90": 0.8726851851851852,
+      "mae": 361.6903767748646,
+      "mae_relative_gain": 0.04601071883570251,
+      "median_cpu_seconds": 19.23260058599982,
+      "winkler90": 2899.2952410426183,
+      "winkler_relative_gain": -0.01619141817335104
+    },
+    "local_raw": {
+      "cost_ratio_to_expanded_incumbent": 7.932551072854314,
+      "cost_ratio_to_prior_raw": 4.933912851281816,
+      "coverage90": 0.8703703703703703,
+      "mae": 361.46678749370443,
+      "mae_relative_gain": 0.04660045467416195,
+      "median_cpu_seconds": 18.650370117999955,
+      "winkler90": 2859.297454159688,
+      "winkler_relative_gain": -0.0021723534016847884
+    },
+    "local_signed": {
+      "cost_ratio_to_expanded_incumbent": 7.4562854194664245,
+      "cost_ratio_to_prior_raw": 4.63768365511364,
+      "coverage90": 0.8773148148148148,
+      "mae": 361.46678749370443,
+      "mae_relative_gain": 0.04660045467416195,
+      "median_cpu_seconds": 17.530612977000033,
+      "winkler90": 2915.333330694908,
+      "winkler_relative_gain": -0.02181270462870727
+    }
+  },
+  "common_intervals": 432,
+  "common_points": 432,
+  "input_sha256": "ffe5c27f3685ead9b546f7d2e2194cfe3a63e81bea1dd1899cdcb167d77c787d",
+  "matched_methods": [
+    "incumbent_expanded",
+    "online_raw",
+    "seasonal24",
+    "persistence",
+    "daily_naive",
+    "local_raw",
+    "local_signed",
+    "daily_raw",
+    "daily_signed"
+  ],
+  "no_CAL_HELD_access": "W6 read only exact exposed DEV source/results/predictions; no new held forecast or truth access. Source-reviewed prior prospective protocol; no actual per-model CPU rerun, cost receipts independently reconciled. No new production gain claim.",
+  "no_family_pass": true,
+  "partition": "DEV exposed only",
+  "prediction_time_scale_and_target_schedule_exact": true,
+  "predictions_sha256": "33722d635d5c61e12b2793678e2e56576c4b148b6ea2f667313f50081d70777c",
+  "raw_cpu_repeat_medians_recomputed_not_runtime_rerun": true,
+  "recomputed_pooled_and_horizon_and_day_all_metrics": true,
+  "result_sha256": "e0ceb7344b8e19280a33daafa6d024c4cc6c89a65e1248554ac2e04668f155f6",
+  "runtime_zero_missing_identical_no_zero_input": true,
+  "status": "INDEPENDENT_FROZEN_DEV_RESULT_MATCH_NO_ELIGIBLE_CONFIG",
+  "strongest_legal_baseline_mae": 379.1346338120687,
+  "strongest_legal_baseline_winkler90": 2853.099513725701,
+  "target_rows": 432
+}

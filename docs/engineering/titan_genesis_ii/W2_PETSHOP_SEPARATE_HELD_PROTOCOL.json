@@ -1,0 +1,43 @@
+{
+  "authorization": "Explicit separate study with DEV-selected unmodified existing marginal reverse path and matched Borda; not reassignment of failed primary/protected scores. Exact entire publisher test48, no replacements or subsets.",
+  "custody": "W2 exact Git blob verified annotations and metrics, only safe projections with same keyed regime/service aliases, new case IDs disjoint train. Verify any known paper example or prior train annotation clock overlap before learner release; halt entire study on exposure conflict. Separate durable masked and custodian checkpoint before learner access. Full prediction hashes and durable copies before independent grade.",
+  "grader": "Exact previous DEV grading mathematics preserved, separate --split held requires48 exact identities and shared reference group sizes [6,6,18,18]. Full rankings including missing elements auditable, selected/answered separate, tie-supported sensitivity, 256 shared group resamples explicitly descriptive. Synthetic 11/11 targeted checks, Ruff clean; prior actual grade unchanged.",
+  "limits": "Same controlled one-application retrospective benchmark with shared four reference regimes. No independent field, packet-loss, multiple-root, causal direction or production authority claim. Stored target bundle entirely withheld. No test-based model selection, thresholds or data reshuffling.",
+  "metadata_roster_preseal": {
+    "held_count": 48,
+    "held_roster_sha256": "704bf5743baeba42cf1f8d1ad16a83bd704679e879fd9b2459b1f5fdc768a717",
+    "protected_test_contents_unopened_at_preseal": true,
+    "regimes_case_count": {
+      "high_traffic": 18,
+      "low_traffic": 18,
+      "temporal_traffic1": 6,
+      "temporal_traffic2": 6
+    },
+    "scope": "New study after DEV selection, exact publisher test48; all feature/target labels not previously inspected. Prior known paper example matched and excluded from original train. Before feature release verify no held target duplicates that known timestamp or prior train injection timestamps and exact 48 keys; stop on conflict, no substitution. Same shared retrospective normal references/application; no field or independent testbed claim.",
+    "source_revision": "2e96f937c4c044b8b4aad03217592cd52e66db5d",
+    "source_tree_metadata_sha256": "0efe87ea81cdfdf8176112e7ee6c072317c79f5635fe1741a8f8136b720bb058",
+    "train_metric_and_target_blob_overlap_test": 0,
+    "train_roster_sha256": "41186d0b21f8eedd059a9910184a9f727636c3be16994aa840081dd8e07f45c5"
+  },
+  "model_features": "Same frozen publisher measured metric descriptor vocabulary, full graph and normal/issue observed node union, approved unlabeled metric-only references and static X-Ray graph, no oracle SLO target, no injection time or root fields. Keep unknown windows and all48 exact candidates, not truncate to manufacture five observations. Identical former normal reference reused; retrospective scope explicitly.",
+  "original_dev_grade_sha256": "98f950d99d6460a59c7d55624c224ac14d4a67572a9632f9d0413423cf27389f",
+  "preseal_sha256": "9af7c0b350f8d60345795c1f021ef63aacc48aea1d69ffac986ac96737730d77",
+  "status": "Separate root-authorized publisher test study after legitimate DEV selection. Both earlier primary hypotheses stay rejected. Protocol frozen before learner feature access and no held correctness measurement exists.",
+  "w1": {
+    "comparison": "All 9 original arms, strongest simple fixed comparators; actual test48 same budget.",
+    "frozen_recovered_estimator_commit": "ad1c063d88fe1ce07bdc7c0505a5c123782d97af",
+    "new_protocol_commit": "323bf2b",
+    "new_protocol_patch_sha256": "e665fb884e8f65b3c220b6291ca6c51a1af4336dc963ee169b2c7aa9d960c568",
+    "required_gate": "Against native v4 at least +5/48 forced Top1 correct cases, +0.05 absolute MRR, Top3/5 nonregression, actionable correct and answered count not lower. Match/exceed strongest other predeclared simple arms Top1 and MRR. No post-held tuning.",
+    "selected_existing_method": "marginal_reverse_path"
+  },
+  "w4": {
+    "gate": "Must exceed each matched_mean, family:availability, family:latency and W1:marginal_reverse_path by \u22651 correct forced Top1 and \u22651/48 absolute MRR; nonworse Top3/5, unique answered, selected-root conditional accuracy/coverage on comparable quantities. Exact observed score ties and unknown support must not reverse ordering. No other eligible fixed evidence arm ties/exceeds either Top1 or MRR for best-overall claim. All15+9 arms retained, rejected complex arms/nuisance descriptive only.",
+    "held_prelock_sha256": "fc187673ef48e045fc1802d6b478d672ffb4f03287cd23020d690b852e8812ca",
+    "loader_sha256": "80e1bc28ace6a390da8317d0a3cda2bcd1555f3b00d2dd0a33324bee1cbd91b6",
+    "numeric_gate_sha256": "a96e3d5278f0e1725d5c4efd7706376cc87e197a401dfb0bc410b8150fe3a98c",
+    "protocol_sha256": "f3c00fa3d9f9687edf5783f5bf071dd7dddcf5f221fe58800da4151b4983fc9d",
+    "selected_existing_method": "matched_borda",
+    "unchanged_estimator_sha256": "ca2c78034319387ad5fd299d40b604ecf8802283366ac24db484b981df83b316"
+  }
+}

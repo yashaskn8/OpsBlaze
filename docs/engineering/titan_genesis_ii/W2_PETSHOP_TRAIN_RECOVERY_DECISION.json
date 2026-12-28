@@ -1,0 +1,295 @@
+{
+  "cohort": {
+    "arms": 24,
+    "candidate_occurrences": 808,
+    "case_method_predictions": 456,
+    "cases": 19,
+    "new_masked_manifest_sha256": "0288bb0c8540d3ff61a5ecdea05019c59ccea9cce09bd189385e56826dc9a4e6",
+    "reference_groups": 4,
+    "regime_case_counts": [
+      2,
+      2,
+      7,
+      8
+    ],
+    "retrospective_reference_clock": "17/19 cases normal reference after incident, only2/19 entirely before. No prospective or live inference.",
+    "root_candidate_coverage": 19,
+    "same_recovered_ungraded19_after_prior_known_paper_exclusion": true,
+    "source": "PetShop CC BY4 immutable2e96f937c4c044b8b4aad03217592cd52e66db5d",
+    "test_metric_and_label_contents_unopened": 48
+  },
+  "decision": "No production replacement, new independent-domain or held claim. Marginal reverse comparator 6/19 vs native2/19 with four wins/no Top1 reversals is a prospective research signal only; not retrospectively selected as a new contender. Borda/mean remain strong comparator. No test data opened.",
+  "frozen_w1": {
+    "ablation": "conditional_peer_path",
+    "gate": "Improve strongest matched simple Top1 without MRR regression, honest answered support; no postgrade method selection. Failed0/19 vs6/19 marginal reverse.",
+    "prediction_sha256": "68128c44acc87c93d4e4b7075b460ceaeb844952f7f63cc8b9cd3b2adf55bb3c",
+    "primary": "conditional_directional_path",
+    "source_recovered": "ad1c063d88fe1ce07bdc7c0505a5c123782d97af",
+    "total_cpu_measured_seconds": 46.229304375000005
+  },
+  "frozen_w4": {
+    "gate": "Meaningful superiority over strongest same-eligibility matched simple fusion, no unacceptable coverage/cost; primary4/19 and .34785 MRR vs matched Borda5/19 and .41318, mean matched4/19 and .39135. Failed.",
+    "prediction_sha256": "5818b318c5fa51401630be757bc715d376107474c1a01553e9f03a7fdaa0b6e7",
+    "primary": "reliability_fusion",
+    "source_exact_original_model_sha256": "ca2c78034319387ad5fd299d40b604ecf8802283366ac24db484b981df83b316",
+    "total_cpu_measured_seconds": 2.749
+  },
+  "grade_sha256": "98f950d99d6460a59c7d55624c224ac14d4a67572a9632f9d0413423cf27389f",
+  "limitations": "Only retrospective same-app publisher train DEV, four shared-reference groups (256 resamples descriptive, not independent population confidence), 5 incident measurements each, no independent target query, no measured propagation or packet-loss labels, no live authority/effects, no calibrated probability claim. Recovery replay new aliases not exact lost output bytes. No per-case answer or raw identities in committed aggregate.",
+  "primary_contrasts": {
+    "predeclared_marginal_reverse_comparator_vs_native_descriptive_only": {
+      "rr": {
+        "delta": 0.2163684833036715,
+        "descriptive_empirical_group_resample_95": [
+          0.06403508771929824,
+          0.3620620891454225
+        ],
+        "losses": 4,
+        "ties": 2,
+        "wins": 13
+      },
+      "top1": {
+        "delta": 0.21052631578947367,
+        "descriptive_empirical_group_resample_95": [
+          0.1,
+          0.375
+        ],
+        "losses": 0,
+        "ties": 15,
+        "wins": 4
+      },
+      "top3": {
+        "delta": 0.3157894736842105,
+        "descriptive_empirical_group_resample_95": [
+          0.14285714285714285,
+          0.4444444444444444
+        ],
+        "losses": 2,
+        "ties": 9,
+        "wins": 8
+      },
+      "top5": {
+        "delta": 0.3684210526315789,
+        "descriptive_empirical_group_resample_95": [
+          0.1,
+          0.6666666666666666
+        ],
+        "losses": 2,
+        "ties": 8,
+        "wins": 9
+      }
+    },
+    "w1_primary_vs_marginal_reverse": {
+      "rr": {
+        "delta": -0.4356452849334143,
+        "descriptive_empirical_group_resample_95": [
+          -0.5620485036119711,
+          -0.40057156465825194
+        ],
+        "losses": 15,
+        "ties": 4,
+        "wins": 0
+      },
+      "top1": {
+        "delta": -0.3157894736842105,
+        "descriptive_empirical_group_resample_95": [
+          -0.5,
+          -0.26666666666666666
+        ],
+        "losses": 6,
+        "ties": 13,
+        "wins": 0
+      },
+      "top3": {
+        "delta": -0.631578947368421,
+        "descriptive_empirical_group_resample_95": [
+          -0.8571428571428571,
+          -0.4444444444444444
+        ],
+        "losses": 12,
+        "ties": 7,
+        "wins": 0
+      },
+      "top5": {
+        "delta": -0.7368421052631579,
+        "descriptive_empirical_group_resample_95": [
+          -0.8571428571428571,
+          -0.625
+        ],
+        "losses": 14,
+        "ties": 5,
+        "wins": 0
+      }
+    },
+    "w1_primary_vs_native": {
+      "rr": {
+        "delta": -0.21927680162974278,
+        "descriptive_empirical_group_resample_95": [
+          -0.39713622291021666,
+          -0.09207455397386748
+        ],
+        "losses": 18,
+        "ties": 0,
+        "wins": 1
+      },
+      "top1": {
+        "delta": -0.10526315789473684,
+        "descriptive_empirical_group_resample_95": [
+          -0.2857142857142857,
+          0.0
+        ],
+        "losses": 2,
+        "ties": 17,
+        "wins": 0
+      },
+      "top3": {
+        "delta": -0.3157894736842105,
+        "descriptive_empirical_group_resample_95": [
+          -0.5,
+          -0.043478260869565216
+        ],
+        "losses": 6,
+        "ties": 13,
+        "wins": 0
+      },
+      "top5": {
+        "delta": -0.3684210526315789,
+        "descriptive_empirical_group_resample_95": [
+          -0.6153846153846154,
+          -0.043478260869565216
+        ],
+        "losses": 7,
+        "ties": 12,
+        "wins": 0
+      }
+    },
+    "w4_primary_vs_matched_borda": {
+      "rr": {
+        "delta": -0.06533308415459445,
+        "descriptive_empirical_group_resample_95": [
+          -0.10382027392896959,
+          -0.016750640663684143
+        ],
+        "losses": 11,
+        "ties": 7,
+        "wins": 1
+      },
+      "top1": {
+        "delta": -0.05263157894736842,
+        "descriptive_empirical_group_resample_95": [
+          -0.11538461538461539,
+          -0.0
+        ],
+        "losses": 1,
+        "ties": 18,
+        "wins": 0
+      },
+      "top3": {
+        "delta": -0.0,
+        "descriptive_empirical_group_resample_95": [
+          -0.0,
+          -0.0
+        ],
+        "losses": 0,
+        "ties": 19,
+        "wins": 0
+      },
+      "top5": {
+        "delta": -0.15789473684210525,
+        "descriptive_empirical_group_resample_95": [
+          -0.5,
+          -0.043478260869565216
+        ],
+        "losses": 3,
+        "ties": 16,
+        "wins": 0
+      }
+    },
+    "w4_primary_vs_matched_mean": {
+      "rr": {
+        "delta": -0.04350768732919763,
+        "descriptive_empirical_group_resample_95": [
+          -0.07214568040654998,
+          -0.006605713127452257
+        ],
+        "losses": 10,
+        "ties": 7,
+        "wins": 2
+      },
+      "top1": {
+        "delta": -0.0,
+        "descriptive_empirical_group_resample_95": [
+          -0.0,
+          -0.0
+        ],
+        "losses": 0,
+        "ties": 19,
+        "wins": 0
+      },
+      "top3": {
+        "delta": -0.0,
+        "descriptive_empirical_group_resample_95": [
+          -0.0,
+          -0.0
+        ],
+        "losses": 0,
+        "ties": 19,
+        "wins": 0
+      },
+      "top5": {
+        "delta": -0.15789473684210525,
+        "descriptive_empirical_group_resample_95": [
+          -0.35714285714285715,
+          -0.0
+        ],
+        "losses": 3,
+        "ties": 16,
+        "wins": 0
+      }
+    },
+    "w4_primary_vs_weighted_mean": {
+      "rr": {
+        "delta": -0.0334636378114639,
+        "descriptive_empirical_group_resample_95": [
+          -0.06742424242424243,
+          -0.008054988489771098
+        ],
+        "losses": 9,
+        "ties": 8,
+        "wins": 2
+      },
+      "top1": {
+        "delta": 0.0,
+        "descriptive_empirical_group_resample_95": [
+          0.0,
+          0.0
+        ],
+        "losses": 0,
+        "ties": 19,
+        "wins": 0
+      },
+      "top3": {
+        "delta": 0.0,
+        "descriptive_empirical_group_resample_95": [
+          0.0,
+          0.0
+        ],
+        "losses": 0,
+        "ties": 19,
+        "wins": 0
+      },
+      "top5": {
+        "delta": -0.10526315789473684,
+        "descriptive_empirical_group_resample_95": [
+          -0.5,
+          0.0
+        ],
+        "losses": 2,
+        "ties": 17,
+        "wins": 0
+      }
+    }
+  },
+  "status": "Actual completed independent aggregate DEV grade. Both preregistered contenders REJECTED; do not acquire publisher test48 or retune known outcomes.",
+  "tie_sensitivity": "W4 primary expected Top1 4/MRR .348433 vs Borda5/.413179; exact observed ties do not rescue. Unknown or missing observed root gets zero support. Uniform ties secondary only."
+}

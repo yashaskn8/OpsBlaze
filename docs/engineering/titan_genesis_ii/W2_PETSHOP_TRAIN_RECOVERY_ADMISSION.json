@@ -1,0 +1,113 @@
+{
+  "actual_recovery_projection": {
+    "alignment_incident_missing": 0,
+    "candidate_min_max": [
+      41,
+      44
+    ],
+    "candidate_occurrences": 808,
+    "clock_audit": {
+      "cases_normal_after_issue": 17,
+      "cases_overlapping": 0,
+      "earlier_normal_rows_median": 0,
+      "normal_all_before": 2,
+      "repeated_normal_after_rows": 12139
+    },
+    "descriptor_occurrences": 5656,
+    "graph_edges": [
+      43,
+      44,
+      47
+    ],
+    "graph_vertices": [
+      41,
+      42,
+      44
+    ],
+    "incident_rows_min_max": [
+      5,
+      5
+    ],
+    "limits": "Retrospective shared four designated normal references, 5 issue samples, source clock relative per phase, no independently observed target, no live causal or new cohort inference",
+    "new_masked_manifest_sha256": "0288bb0c8540d3ff61a5ecdea05019c59ccea9cce09bd189385e56826dc9a4e6",
+    "normal_rows_min_max": [
+      589,
+      1652
+    ],
+    "old_lost_manifest_sha256": "917bfcbf929157bcfba37a2333bee1214e95f92385d9afaf005b1f153698f72e",
+    "projection_source_sha256": "331fb4ff094f0c81752662665f1b8dd8b8080fba6f5cd3b5e195f657febaf5df",
+    "raw_incident_missing": 4758,
+    "recovery_not_independent": true,
+    "source_revision": "2e96f937c4c044b8b4aad03217592cd52e66db5d",
+    "test_unopened": 48,
+    "training_cases": 19
+  },
+  "actual_recovery_source": {
+    "actual_verified_data_bytes": 16976134,
+    "admitted_train_candidates": 19,
+    "candidate_per_regime": {
+      "high_traffic": 7,
+      "low_traffic": 8,
+      "temporal_traffic1": 2,
+      "temporal_traffic2": 2
+    },
+    "data_source_status_counts": {
+      "verified": 47
+    },
+    "dataset_license_receipt": "7e7170e3cebf88a9f60c7b8421418323c09304da1af4d5e90f4da1dc1c8a2661",
+    "old_masked_manifest_unrecoverable": "917bfcbf929157bcfba37a2333bee1214e95f92385d9afaf005b1f153698f72e",
+    "original_expected_source_bytes": 16976134,
+    "paper_example_excluded_before_metric_fetch": 1,
+    "publisher_test_files_unopened": 48,
+    "publisher_test_metric_roster_metadata_only": 48,
+    "publisher_train_planned": 20,
+    "recovery_not_new_independent_cohort": true,
+    "source_receipts_sha256": "52a6fee351143981e6e8ccef278067a7ffc47beab52a11fcbf85542e1f6e63d8",
+    "source_revision": "2e96f937c4c044b8b4aad03217592cd52e66db5d",
+    "source_tree": "0b1b3ee6c65eaeb4c0781e8397ef89879f408cbb",
+    "status": "recovery_train_source_complete_private",
+    "test_metric_blob_overlap_train": 0,
+    "train_roster_sha256": "41186d0b21f8eedd059a9910184a9f727636c3be16994aa840081dd8e07f45c5",
+    "tree_metadata_entries": 164,
+    "tree_receipt_sha256": "0efe87ea81cdfdf8176112e7ee6c072317c79f5635fe1741a8f8136b720bb058"
+  },
+  "checkpoints": {
+    "limits": "Local archives verified separate explicit member lists, no raw data or key in repository. Root to verify durable private backup before model release.",
+    "masked_archive_bytes": 20632299,
+    "masked_archive_sha256": "9dcfe4afcbf150faa6e068568fe73d345e9c64cad0fd11c71a00519de878ed2d",
+    "restricted_custodian_archive_bytes": 19212,
+    "restricted_custodian_archive_sha256": "058cbad45f8da40afb6f0b8ed562d5f3c7c478f3c7b030855794311032a043b5"
+  },
+  "old_tool_receipts_derivative_only": {
+    "old_bytes": "Executor wiped; prior hashes/measurements retained as tool evidence only, not alleged recovered original files. Old pseudonym secret and prediction bytes unavailable.",
+    "original_admission_local_commit": "c726f4c51918bc12fe9267c2bb098ee7825b277d",
+    "original_admission_receipt_sha256": "957326424605c63a3635014cb00ce406b966b6e5ad2bbb7ab0b673de8270299d",
+    "original_clock_audit_commit": "2d02f80332be647e345161d9ed39d6f8b90b81b4",
+    "original_clock_audit_sha256": "10c83286560163ddeb0340414378756b2f04998dae0d136f12bf375d34534f45",
+    "original_frozen_w4_predictions_sha256": "22472a9df9cc3c7607efb9481d71ae1f33ea97a8f21aa65e84d15f40ca943646",
+    "original_grader_local_commit": "1ed78872706abe4e7fbafff1c8c5393c849f3aaf",
+    "original_grader_sha256": "0113ab12e930ed7f8c2f2774f97b0f8923224cbc69ec96810ed3d6d508a6d7e2",
+    "original_grader_synthetic_controls": "8/8",
+    "original_w4_score_records": "19 cases x 15 arms, never independently graded"
+  },
+  "scorer": {
+    "semantics": "Recovered exact primary denominator definitions, separately selected root vs answered rank, optional pre-grade tie sensitivity when explicit exact score-groups provided; no case outcomes public. Frozen model outputs required jointly before reading key.",
+    "source_sha256": "ef71f8e894561f550b481fd7722f388cca183dc3a9cb2680544a158bcf5a3d35",
+    "synthetic_new_controls": "9/9 pure scope; Ruff clean"
+  },
+  "source": {
+    "code_license": "Apache 2.0",
+    "dataset_license": "CC BY 4.0 per exact pinned LICENSE_DATASET",
+    "paper": "https://proceedings.mlr.press/v236/hardt24a.html",
+    "publisher": "Amazon Science PetShop",
+    "recovery_scope": "One authorized direct ordinary publisher acquisition after VM loss. Git filter=blob:none metadata-only exact commit/tree; direct bounded HTTPS no redirect, all original Git blob identities verified.",
+    "repository": "https://github.com/amazon-science/petshop-root-cause-analysis"
+  },
+  "status": "Same originally admitted ungraded publisher train cohort recovered after executor loss. No grade yet, no held data.",
+  "verification": [
+    "Recovered original predeclared train roster SHA41186d0b\u2026 and tree metadata JSON SHA0efe87ea\u2026 exactly byte-identical to old tool receipts; 47 data files 16,976,134 B and same license; exact same known paper example excluded before incident metrics; no new case selection.",
+    "New regime/case/service HMAC aliases and manifest, not old projection bytes; 19 whole train cases, 808 exact candidate occurrences, 5656 descriptors, 4 shared retrospective normal reference groups, 5 issue observations each. No target, root, injection timestamp or source names in learner. No independently observed SLO symptom query.",
+    "Publisher noissue reference clocks AFTER issue in17/19, fully earlier in2/19, no clock overlap; offline retrospective comparison only. No generalization to live, causal, multi-root or packet-loss localization.",
+    "All 48 publisher test metric objects distinct by Git identity, zero exact train/test metric blob overlap; filenames metadata-pruned from masked/checkpoint. No test telemetry/annotations opened."
+  ]
+}

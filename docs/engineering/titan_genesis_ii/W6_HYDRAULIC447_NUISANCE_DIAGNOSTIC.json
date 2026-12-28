@@ -1,0 +1,262 @@
+{
+  "DEV_reference_complete_target_normal_cycles": 320,
+  "DEV_reference_unique_nuisance_tuples": 32,
+  "as_of_utc": "2026-12-28T19:14:15.922644+00:00",
+  "global_scope_limit": "Post-grade metadata support diagnostic explains possible context shift without asserting causation; no labels or tuple identities disclosed; no model changes or held retune.",
+  "grade_sha256": "7c2c715285b9a5bf6b988b84250e037cdf1f432d7d6dc3266d3c0189967ac76f",
+  "held_stable_by_target": {
+    "degraded_pump1_or2": {
+      "distinct_held_nuisance_tuples": 16,
+      "seen_DEV_normal_nuisance_tuple_cycles": 0,
+      "seen_condition_blocks": 0,
+      "stable_complete_cycles": 320,
+      "unseen_DEV_normal_nuisance_tuple_cycles": 320,
+      "unseen_condition_blocks": 32,
+      "unseen_fraction": 1.0
+    },
+    "normal_pump0": {
+      "distinct_held_nuisance_tuples": 16,
+      "seen_DEV_normal_nuisance_tuple_cycles": 0,
+      "seen_condition_blocks": 0,
+      "stable_complete_cycles": 169,
+      "unseen_DEV_normal_nuisance_tuple_cycles": 169,
+      "unseen_condition_blocks": 16,
+      "unseen_fraction": 1.0
+    }
+  },
+  "held_stable_complete_cycles": 489,
+  "nuisance_definition": "cooler/valve/accumulator exact tuple, excluding pump label and stable flag; metadata only, no model features, one rig",
+  "primary_paired_contrasts": [
+    {
+      "ap": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      },
+      "auc": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      },
+      "candidate": "phase_dependency_family",
+      "control": "phase_empirical_max",
+      "descriptive_blocks": 48,
+      "f1": {
+        "descriptive_95_interval": [
+          0.684931506849315,
+          0.8837209302325582
+        ],
+        "paired_difference": 0.7911001236093943,
+        "valid_draws": 4000
+      },
+      "fpr": {
+        "descriptive_95_interval": [
+          1.0,
+          1.0
+        ],
+        "paired_difference": 1.0,
+        "valid_draws": 4000
+      },
+      "paired_common_cycles": 489,
+      "recall": {
+        "descriptive_95_interval": [
+          1.0,
+          1.0
+        ],
+        "paired_difference": 1.0,
+        "valid_draws": 4000
+      }
+    },
+    {
+      "ap": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      },
+      "auc": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      },
+      "candidate": "phase_dependency_family",
+      "control": "phase_marginal",
+      "descriptive_blocks": 48,
+      "f1": {
+        "descriptive_95_interval": [
+          0.684931506849315,
+          0.8837209302325582
+        ],
+        "paired_difference": 0.7911001236093943,
+        "valid_draws": 4000
+      },
+      "fpr": {
+        "descriptive_95_interval": [
+          1.0,
+          1.0
+        ],
+        "paired_difference": 1.0,
+        "valid_draws": 4000
+      },
+      "paired_common_cycles": 489,
+      "recall": {
+        "descriptive_95_interval": [
+          1.0,
+          1.0
+        ],
+        "paired_difference": 1.0,
+        "valid_draws": 4000
+      }
+    },
+    {
+      "ap": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      },
+      "auc": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      },
+      "candidate": "phase_dependency_family",
+      "control": "phase_dual_huber",
+      "descriptive_blocks": 48,
+      "f1": {
+        "descriptive_95_interval": [
+          0.684931506849315,
+          0.8837209302325582
+        ],
+        "paired_difference": 0.7911001236093943,
+        "valid_draws": 4000
+      },
+      "fpr": {
+        "descriptive_95_interval": [
+          1.0,
+          1.0
+        ],
+        "paired_difference": 1.0,
+        "valid_draws": 4000
+      },
+      "paired_common_cycles": 489,
+      "recall": {
+        "descriptive_95_interval": [
+          1.0,
+          1.0
+        ],
+        "paired_difference": 1.0,
+        "valid_draws": 4000
+      }
+    },
+    {
+      "ap": {
+        "descriptive_95_interval": [
+          0.186262885702275,
+          0.21318708577609466
+        ],
+        "paired_difference": 0.20948726784928157,
+        "valid_draws": 4000
+      },
+      "auc": {
+        "descriptive_95_interval": [
+          0.42301307935393256,
+          0.49290787037037037
+        ],
+        "paired_difference": 0.4648113905325444,
+        "valid_draws": 4000
+      },
+      "candidate": "phase_dependency_family",
+      "control": "phase_quad",
+      "descriptive_blocks": 48,
+      "f1": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      },
+      "fpr": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      },
+      "paired_common_cycles": 489,
+      "recall": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      }
+    },
+    {
+      "ap": {
+        "descriptive_95_interval": [
+          -0.0661544786060238,
+          0.0
+        ],
+        "paired_difference": -0.025008792153491388,
+        "valid_draws": 4000
+      },
+      "auc": {
+        "descriptive_95_interval": [
+          -0.13563881329374894,
+          0.0
+        ],
+        "paired_difference": -0.053254437869822535,
+        "valid_draws": 4000
+      },
+      "candidate": "phase_dependency_family",
+      "control": "phase_dependency_raw",
+      "descriptive_blocks": 48,
+      "f1": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      },
+      "fpr": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      },
+      "paired_common_cycles": 489,
+      "recall": {
+        "descriptive_95_interval": [
+          0.0,
+          0.0
+        ],
+        "paired_difference": 0.0,
+        "valid_draws": 4000
+      }
+    }
+  ],
+  "status": "POST_GRADE_AGGREGATE_NUISANCE_SHIFT_DIAGNOSTIC_NO_TUNING"
+}

@@ -1,0 +1,68 @@
+{
+  "checkpoints": {
+    "boundary": "Separate exact local private checkpoint archives before release; root verifies durable private backup before learner starts. No raw source/grade key in public repository.",
+    "custodian_bytes": 36751,
+    "custodian_sha256": "12bd3a09ffc9e23ca329b80def0256f53c5032927362199ec315259cd6d206f4",
+    "masked_bytes": 54830803,
+    "masked_sha256": "8031b275160d0d9000e857d1d5dc48758663398b8181caba6b7d2b917dfedd41"
+  },
+  "custody": "No learner targets, absolute injection clocks, root or source filenames, no protected outcome access. Exact Git blobs 96/96, zero train-held annotation clock overlap and zero within-held duplicate clocks; all48 preserved. Same stable private service/regime HMAC and separate held case IDs; no overlap with recovered train case aliases.",
+  "dataset_license": "CC BY4 previously pinned publisher LICENSE_DATASET",
+  "projection": {
+    "candidate_min_max": [
+      41,
+      44
+    ],
+    "candidate_occurrences": 2040,
+    "clock_audit": {
+      "cases_normal_after_issue": 42,
+      "cases_overlapping": 0,
+      "earlier_normal_rows_median": 0.0,
+      "normal_all_before": 6,
+      "repeated_normal_after_rows": 31116
+    },
+    "descriptor_occurrences": 14280,
+    "held_case_count": 48,
+    "held_manifest_sha256": "0f802c186e0a1499f631cf5a331d908c611b7f9f5dd19e8b26cf5aa065b2f677",
+    "incident_alignment_missing": 0,
+    "incident_cadence": {
+      "300": 192
+    },
+    "incident_raw_missing": 13134,
+    "incident_rows_min_max": [
+      5,
+      5
+    ],
+    "normal_rows_min_max": [
+      589,
+      1652
+    ],
+    "projection_source_sha256": "6e9252ee5ee9051a14e6c100f542742483378079e7e4ee32b3dc2415067c1310",
+    "scope": "Separate legitimate publisher test after DEV choice, no protected model tuning, exact source reused same application and retrospective four group references; no live/field/packet loss claim.",
+    "shares_original_train_reference_and_pseudonym_key": true,
+    "source_revision": "2e96f937c4c044b8b4aad03217592cd52e66db5d",
+    "source_roster_sha256": "704bf5743baeba42cf1f8d1ad16a83bd704679e879fd9b2459b1f5fdc768a717"
+  },
+  "projection_safe_receipt_sha256": "b224c1b0b7311f4a1bbf9eb984d14d263db0c0dec19126cb6a259c2261b67e82",
+  "protocol_receipt_sha256": "b32ca32db9afa5fe28fbb60b381caa83be697446d735ecf2d25732d4a0ba3d56",
+  "scope": "This is genuine untouched publisher test partition following DEV model choice, matched metric budget, single controlled application and 4 shared retrospective normal reference groups. Offline only, no prospective/live or field deployment, no multi-root or packet-loss direct localization accuracy.",
+  "source": {
+    "distinct_train_held_clock_overlap_count": 0,
+    "exact_held_roster_sha256": "704bf5743baeba42cf1f8d1ad16a83bd704679e879fd9b2459b1f5fdc768a717",
+    "held_metric_and_target_blobs": 96,
+    "held_planned": 48,
+    "known_paper_example_in_train_exclusion": true,
+    "receipt_status_counts": {
+      "verified": 96
+    },
+    "scope": "Exact new publisher test48, after prior DEV method selection and presealed roster/protocol; W2-held annotations only, no learner release until separate durable custody and masked feature backup.",
+    "source_receipts_sha256": "c130ec83bfa3b34e48799521d6cb34c94784df3e6fddae3cb706ca9007a2ffc8",
+    "source_revision": "2e96f937c4c044b8b4aad03217592cd52e66db5d",
+    "status": "held_source_complete_private",
+    "verified_source_bytes": 1599483,
+    "within_held_annotation_clock_duplicates": 0
+  },
+  "source_revision": "2e96f937c4c044b8b4aad03217592cd52e66db5d",
+  "source_safe_receipt_sha256": "e9009facfaf3819eb0074affaf024f8dd1f66b452c791d4dfc8bb7d66a200e0c",
+  "status": "Exact full publisher test48 privately admitted after predeclared separate DEV-selected method protocol. Masked features not yet released; no correctness scores."
+}
