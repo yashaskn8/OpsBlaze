@@ -1,0 +1,671 @@
+{
+  "status": "REPLICATED_BOUNDED_RESEARCH_GAIN_ONLY",
+  "frozen_source": "bbf88a6f92feeeea2be762b561671173e0f4cd5f",
+  "candidate_sha256": "52ab8deff09b23442f4728e2f1eba4d7b6148c1e54cebe7a168a90bf1991af8a",
+  "runner_sha256": "e71329427ad3544860f9d82e821c774a180393bed0f7906efd8bf5d96b15d05b",
+  "preselected_method": "online_raw, chosen on first-domain CAL only; same algorithm and all hyperparameters in second domain. Learns from matured local telemetry, not zero-shot parameter transfer.",
+  "transfer_preprocessor": "530f122f925c63715e37ad8109aff7d7412f9af5",
+  "datasets": {
+    "bike": {
+      "dataset": "UCI Bike Sharing #275",
+      "unit": "hourly rental counts",
+      "chronology": "2011 DEV; 2012 H1 CAL; H2 held",
+      "independent_receipt": "docs/engineering/titan_genesis_i/W2_FORECAST_ADJUDICATION.json",
+      "frozen_predictions_sha256": "70c3d2535f192682fba78724654e4fe98795fc964578c176716f01bd0695e40f",
+      "custody_input_sha256": "4d9cbf1c043359560fe9abdee96a5d88d8ec356a0fbc7172aa4da9defdb68bc2",
+      "target_slots": 2208,
+      "observed_targets": 2190,
+      "jointly_answered": 2180,
+      "candidate_answered": 2188,
+      "bootstrap_blocks": 27,
+      "bootstrap_replicates": 4000,
+      "candidate": {
+        "all": {
+          "coverage90": 0.8926605504587156,
+          "mae": 55.62830840417779,
+          "mase": 1.1162358063004474,
+          "mean_width": 260.2268665562733,
+          "n": 2180,
+          "rmse": 96.04249424851025,
+          "winkler90": 474.1674668984022
+        },
+        "answer_count": 2188,
+        "by_horizon": {
+          "1": {
+            "coverage90": 0.9244505494505495,
+            "mae": 41.34163989108907,
+            "mase": 0.8295599859395838,
+            "mean_width": 220.72433581704263,
+            "n": 728,
+            "rmse": 59.19755207849643,
+            "winkler90": 282.31394193375894
+          },
+          "3": {
+            "coverage90": 0.8581267217630854,
+            "mae": 69.77556903005784,
+            "mase": 1.4001142725830176,
+            "mean_width": 278.512206982694,
+            "n": 726,
+            "rmse": 122.96710459610284,
+            "winkler90": 672.9018580128044
+          },
+          "6": {
+            "coverage90": 0.8953168044077136,
+            "mae": 55.80707350492115,
+            "mase": 1.1198229009307,
+            "mean_width": 281.55287926781386,
+            "n": 726,
+            "rmse": 95.19968578409362,
+            "winkler90": 467.81512285598404
+          }
+        }
+      },
+      "costs_cpu_s": {
+        "adaptive_stream_cpu_s": 13.32610863800027,
+        "opsblaze_guarded_direct": 39.04325692199994,
+        "opsblaze_incumbent": 26.343470474999968
+      },
+      "comparator_summary": {
+        "equal": {
+          "matched": {
+            "coverage90": 0.8825688073394495,
+            "mae": 107.4303379204893,
+            "mase": 2.155693626319237,
+            "mean_width": 433.032142004194,
+            "n": 2180,
+            "rmse": 157.46297486465286,
+            "winkler90": 649.995672782674
+          },
+          "relative_mae_gain": 0.4821918139608843,
+          "relative_winkler_gain": 0.2705067329626053,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -58.74858752818046,
+              -44.090957879381534
+            ],
+            "delta_winkler90_95": [
+              -215.6719303723574,
+              -135.61024285646909
+            ]
+          }
+        },
+        "frozen": {
+          "matched": {
+            "coverage90": 0.8747706422018349,
+            "mae": 62.52954128440367,
+            "mase": 1.2547157182286621,
+            "mean_width": 347.7483237947464,
+            "n": 2180,
+            "rmse": 108.73085611316098,
+            "winkler90": 600.7227399338769
+          },
+          "relative_mae_gain": 0.11036755969209729,
+          "relative_winkler_gain": 0.21067168699058236,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -12.69161101587988,
+              -2.5436873474729715
+            ],
+            "delta_winkler90_95": [
+              -195.86447351793885,
+              -74.2712573537023
+            ]
+          }
+        },
+        "online": {
+          "matched": {
+            "coverage90": 0.8775229357798165,
+            "mae": 55.62830840417779,
+            "mase": 1.1162358063004474,
+            "mean_width": 311.305869733038,
+            "n": 2180,
+            "rmse": 96.04249424851025,
+            "winkler90": 545.3556510918977
+          },
+          "relative_mae_gain": 0.0,
+          "relative_winkler_gain": 0.13053533790465774,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              0.0,
+              0.0
+            ],
+            "delta_winkler90_95": [
+              -91.44648291364308,
+              -50.53197443233717
+            ]
+          }
+        },
+        "online_aci": {
+          "matched": {
+            "coverage90": 0.8931192660550459,
+            "mae": 55.62830840417779,
+            "mase": 1.1162358063004474,
+            "mean_width": 336.11749235184334,
+            "n": 2180,
+            "rmse": 96.04249424851025,
+            "winkler90": 546.7122193880451
+          },
+          "relative_mae_gain": 0.0,
+          "relative_winkler_gain": 0.13269275848790227,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              0.0,
+              0.0
+            ],
+            "delta_winkler90_95": [
+              -92.96884975011763,
+              -52.67598414640957
+            ]
+          }
+        },
+        "online_adaptive": {
+          "matched": {
+            "coverage90": 0.8963302752293578,
+            "mae": 55.62830840417779,
+            "mase": 1.1162358063004474,
+            "mean_width": 313.4083133915847,
+            "n": 2180,
+            "rmse": 96.04249424851025,
+            "winkler90": 516.3115472772445
+          },
+          "relative_mae_gain": 0.0,
+          "relative_winkler_gain": 0.08162529116594036,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              0.0,
+              0.0
+            ],
+            "delta_winkler90_95": [
+              -55.805829530160885,
+              -28.43283758774363
+            ]
+          }
+        },
+        "opsblaze_guarded_direct": {
+          "matched": {
+            "coverage90": 0.8706422018348624,
+            "mae": 61.943774272709604,
+            "mase": 1.2429617366433903,
+            "mean_width": 311.63118047240226,
+            "n": 2180,
+            "rmse": 110.61825590446173,
+            "winkler90": 554.0679846948958
+          },
+          "relative_mae_gain": 0.1019548121289439,
+          "relative_winkler_gain": 0.14420706484330037,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -9.71831138312705,
+              -3.1555674467978534
+            ],
+            "delta_winkler90_95": [
+              -119.73095576813803,
+              -42.123061039161286
+            ]
+          },
+          "per_horizon": {
+            "1": {
+              "coverage90": 0.8901098901098901,
+              "mae": 47.135639571853204,
+              "mase": 0.945822192914703,
+              "mean_width": 259.37620977561426,
+              "n": 728,
+              "rmse": 68.56765813568919,
+              "winkler90": 350.42626958796353
+            },
+            "3": {
+              "coverage90": 0.8484848484848485,
+              "mae": 76.3401414200126,
+              "mase": 1.5318387661893789,
+              "mean_width": 343.66923612952957,
+              "n": 726,
+              "rmse": 142.61147058994428,
+              "winkler90": 767.1771897043265
+            },
+            "6": {
+              "coverage90": 0.8732782369146006,
+              "mae": 62.396335585769506,
+              "mase": 1.252042817062256,
+              "mean_width": 331.992048599382,
+              "n": 726,
+              "rmse": 108.12214187131958,
+              "winkler90": 545.1614912527473
+            }
+          }
+        },
+        "opsblaze_incumbent": {
+          "matched": {
+            "coverage90": 0.865137614678899,
+            "mae": 125.98866232522937,
+            "mase": 2.5280843532670754,
+            "mean_width": 419.59571053899083,
+            "n": 2180,
+            "rmse": 207.4784594347313,
+            "winkler90": 789.6872602362386
+          },
+          "relative_mae_gain": 0.5584657589221966,
+          "relative_winkler_gain": 0.39955031469476554,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -77.17177839134241,
+              -62.92184799266746
+            ],
+            "delta_winkler90_95": [
+              -358.6635759749187,
+              -270.3399216496696
+            ]
+          },
+          "per_horizon": {
+            "1": {
+              "coverage90": 0.8818681318681318,
+              "mae": 76.68340113186812,
+              "mase": 1.5387266042744343,
+              "mean_width": 315.74094605082416,
+              "n": 728,
+              "rmse": 105.30309255047305,
+              "winkler90": 411.44051712225274
+            },
+            "3": {
+              "coverage90": 0.8168044077134986,
+              "mae": 157.0647082493113,
+              "mase": 3.151655268396542,
+              "mean_width": 455.04680268044075,
+              "n": 726,
+              "rmse": 251.5026247409538,
+              "winkler90": 1257.572003506887
+            },
+            "6": {
+              "coverage90": 0.8966942148760331,
+              "mae": 144.35370476033054,
+              "mase": 2.8965966905709997,
+              "mean_width": 488.28548416528923,
+              "n": 726,
+              "rmse": 234.28116009021082,
+              "winkler90": 701.0912621267219
+            }
+          }
+        },
+        "periodic": {
+          "matched": {
+            "coverage90": 0.8807339449541285,
+            "mae": 60.0819877675841,
+            "mase": 1.2056031898831947,
+            "mean_width": 335.02225993724153,
+            "n": 2180,
+            "rmse": 106.35929574458645,
+            "winkler90": 602.8077286181025
+          },
+          "relative_mae_gain": 0.07412669801529435,
+          "relative_winkler_gain": 0.21340181224052934,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -7.836173889852989,
+              -1.2086000023597785
+            ],
+            "delta_winkler90_95": [
+              -180.09523520629273,
+              -80.60960827830239
+            ]
+          }
+        },
+        "persistence": {
+          "matched": {
+            "coverage90": 0.8944954128440367,
+            "mae": 199.01009174311926,
+            "mase": 3.9933299536054827,
+            "mean_width": 658.3810643589974,
+            "n": 2180,
+            "rmse": 293.40608268711503,
+            "winkler90": 940.2292927541375
+          },
+          "relative_mae_gain": 0.7204749371404623,
+          "relative_winkler_gain": 0.49568954025090856,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -159.29243459222977,
+              -124.76807840906508
+            ],
+            "delta_winkler90_95": [
+              -529.7701219916373,
+              -392.3331257329131
+            ]
+          }
+        }
+      }
+    },
+    "household": {
+      "dataset": "UCI Individual Household Electric Power Consumption #235",
+      "unit": "kW hourly mean",
+      "chronology": "2007 DEV; 2008 H1 CAL; 2008 H2 held",
+      "independent_receipt": "docs/engineering/titan_genesis_i/W2_FORECAST_TRANSFER.json",
+      "frozen_predictions_sha256": "5fd7f40c00f957fb9cf4a305c526362ffcf4cbfc5a5a00c13483253c0fda801d",
+      "custody_input_sha256": "b3ec94527f1e32c9af25e2e32f1bc9417c92236240e42f56e13ec441371054ba",
+      "target_slots": 2208,
+      "observed_targets": 2207,
+      "jointly_answered": 2207,
+      "candidate_answered": 2207,
+      "bootstrap_blocks": 27,
+      "bootstrap_replicates": 4000,
+      "candidate": {
+        "all": {
+          "coverage90": 0.9116447666515632,
+          "mae": 0.43105779291300106,
+          "mase": 0.9063021923824002,
+          "mean_width": 1.838836480712724,
+          "n": 2207,
+          "rmse": 0.6796492636095798,
+          "winkler90": 2.758619917993903
+        },
+        "answer_count": 2207,
+        "by_horizon": {
+          "1": {
+            "coverage90": 0.907608695652174,
+            "mae": 0.3709294995870833,
+            "mase": 0.7798820116979746,
+            "mean_width": 1.571877279428862,
+            "n": 736,
+            "rmse": 0.5705444649425794,
+            "winkler90": 2.291725927359618
+          },
+          "3": {
+            "coverage90": 0.9035326086956522,
+            "mae": 0.4698976416021497,
+            "mase": 0.987963261031449,
+            "mean_width": 1.9773355407382407,
+            "n": 736,
+            "rmse": 0.7372505203770338,
+            "winkler90": 3.098927286492437
+          },
+          "6": {
+            "coverage90": 0.9238095238095239,
+            "mae": 0.4523752014200241,
+            "mase": 0.9511222011688449,
+            "mean_width": 1.9674713976734621,
+            "n": 735,
+            "rmse": 0.7188773110474016,
+            "winkler90": 2.8853787668264372
+          }
+        }
+      },
+      "costs_cpu_s": {
+        "adaptive_stream_cpu_s": 18.210747527000166,
+        "opsblaze_guarded_direct": 40.70706923799985,
+        "opsblaze_incumbent": 12.608960056000038
+      },
+      "comparator_summary": {
+        "equal": {
+          "matched": {
+            "coverage90": 0.902582691436339,
+            "mae": 0.4553295897459361,
+            "mase": 0.9573338244382645,
+            "mean_width": 2.3253623649771225,
+            "n": 2207,
+            "rmse": 0.684331608741452,
+            "winkler90": 3.2168884785349645
+          },
+          "relative_mae_gain": 0.053305994996894875,
+          "relative_winkler_gain": 0.14245708659125358,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -0.04175638422231044,
+              -0.007548445781254543
+            ],
+            "delta_winkler90_95": [
+              -0.6774927488470425,
+              -0.25782429499388154
+            ]
+          }
+        },
+        "frozen": {
+          "matched": {
+            "coverage90": 0.9098323516085184,
+            "mae": 0.4940025828400738,
+            "mase": 1.0386440779667985,
+            "mean_width": 2.498710003331796,
+            "n": 2207,
+            "rmse": 0.7892568356865696,
+            "winkler90": 3.428998402083223
+          },
+          "relative_mae_gain": 0.1274179368965976,
+          "relative_winkler_gain": 0.19550271113630274,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -0.08698645742543398,
+              -0.041786922870445234
+            ],
+            "delta_winkler90_95": [
+              -0.9500952467786143,
+              -0.4233462884964822
+            ]
+          }
+        },
+        "online": {
+          "matched": {
+            "coverage90": 0.9093792478477571,
+            "mae": 0.43105779291300106,
+            "mase": 0.9063021923824002,
+            "mean_width": 2.195643997041647,
+            "n": 2207,
+            "rmse": 0.6796492636095798,
+            "winkler90": 3.1479289415325393
+          },
+          "relative_mae_gain": 0.0,
+          "relative_winkler_gain": 0.1236714775871354,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              0.0,
+              0.0
+            ],
+            "delta_winkler90_95": [
+              -0.6646441498723946,
+              -0.16339542577125885
+            ]
+          }
+        },
+        "online_aci": {
+          "matched": {
+            "coverage90": 0.9053013140009062,
+            "mae": 0.43105779291300106,
+            "mase": 0.9063021923824002,
+            "mean_width": 2.4177171950285086,
+            "n": 2207,
+            "rmse": 0.6796492636095798,
+            "winkler90": 3.368496072779837
+          },
+          "relative_mae_gain": 0.0,
+          "relative_winkler_gain": 0.1810529511119888,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              0.0,
+              0.0
+            ],
+            "delta_winkler90_95": [
+              -0.978891286122033,
+              -0.32135688034817034
+            ]
+          }
+        },
+        "online_adaptive": {
+          "matched": {
+            "coverage90": 0.9012233801540552,
+            "mae": 0.43105779291300106,
+            "mase": 0.9063021923824002,
+            "mean_width": 2.221997323821609,
+            "n": 2207,
+            "rmse": 0.6796492636095798,
+            "winkler90": 3.1729812494658773
+          },
+          "relative_mae_gain": 0.0,
+          "relative_winkler_gain": 0.1305905389581882,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              0.0,
+              0.0
+            ],
+            "delta_winkler90_95": [
+              -0.678650744109347,
+              -0.1991616591468861
+            ]
+          }
+        },
+        "opsblaze_guarded_direct": {
+          "matched": {
+            "coverage90": 0.8862709560489352,
+            "mae": 0.48202216960140426,
+            "mase": 1.0134551706732358,
+            "mean_width": 2.059840575139254,
+            "n": 2207,
+            "rmse": 0.7631186090141787,
+            "winkler90": 3.2121485804876473
+          },
+          "relative_mae_gain": 0.10573035827490439,
+          "relative_winkler_gain": 0.14119168249212571,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -0.068275702100992,
+              -0.03362413552658862
+            ],
+            "delta_winkler90_95": [
+              -0.6665258658870367,
+              -0.24378835519374478
+            ]
+          },
+          "per_horizon": {
+            "1": {
+              "coverage90": 0.8831521739130435,
+              "mae": 0.3938871035645292,
+              "mase": 0.828150543571624,
+              "mean_width": 1.7468656995129426,
+              "n": 736,
+              "rmse": 0.6111718594172016,
+              "winkler90": 2.612987098296925
+            },
+            "3": {
+              "coverage90": 0.8858695652173914,
+              "mae": 0.5511723236030415,
+              "mase": 1.1588438800426846,
+              "mean_width": 2.2483191205859243,
+              "n": 736,
+              "rmse": 0.8621961035203612,
+              "winkler90": 3.535734483855865
+            },
+            "6": {
+              "coverage90": 0.889795918367347,
+              "mae": 0.5010329114489347,
+              "mase": 1.0534253957764623,
+              "mean_width": 2.184506288081044,
+              "n": 735,
+              "rmse": 0.7938525604533431,
+              "winkler90": 3.488099092070455
+            }
+          }
+        },
+        "opsblaze_incumbent": {
+          "matched": {
+            "coverage90": 0.8998640688717716,
+            "mae": 0.5456549197380353,
+            "mase": 1.1472434976778925,
+            "mean_width": 2.1468854014499317,
+            "n": 2207,
+            "rmse": 0.8158312918565175,
+            "winkler90": 2.9981798254577754
+          },
+          "relative_mae_gain": 0.21001758195463793,
+          "relative_winkler_gain": 0.0799017808837718,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -0.14695177434493478,
+              -0.08252547000136709
+            ],
+            "delta_winkler90_95": [
+              -0.3891825415570746,
+              -0.09194263974027705
+            ]
+          },
+          "per_horizon": {
+            "1": {
+              "coverage90": 0.8858695652173914,
+              "mae": 0.40806399978506513,
+              "mase": 0.8579575725526373,
+              "mean_width": 1.7578379130434783,
+              "n": 736,
+              "rmse": 0.6166186539354443,
+              "winkler90": 2.3925598333333333
+            },
+            "3": {
+              "coverage90": 0.8804347826086957,
+              "mae": 0.6846266881958915,
+              "mase": 1.4394326669803819,
+              "mean_width": 2.2860447839673914,
+              "n": 736,
+              "rmse": 0.9815180023225897,
+              "winkler90": 3.4905350738224636
+            },
+            "6": {
+              "coverage90": 0.9333333333333333,
+              "mae": 0.5442721925277002,
+              "mase": 1.1443363035085796,
+              "mean_width": 2.397113491156463,
+              "n": 735,
+              "rmse": 0.8081639802737441,
+              "winkler90": 3.11159867090972
+            }
+          }
+        },
+        "periodic": {
+          "matched": {
+            "coverage90": 0.9066606252831898,
+            "mae": 0.4933289832199467,
+            "mase": 1.037227829791853,
+            "mean_width": 2.4424078167265018,
+            "n": 2207,
+            "rmse": 0.7863895631383173,
+            "winkler90": 3.430117273227657
+          },
+          "relative_mae_gain": 0.12622649879701586,
+          "relative_winkler_gain": 0.1957651303863122,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -0.09077343365178905,
+              -0.03796920824340746
+            ],
+            "delta_winkler90_95": [
+              -0.9300534682202246,
+              -0.4415138634653278
+            ]
+          }
+        },
+        "persistence": {
+          "matched": {
+            "coverage90": 0.9116447666515632,
+            "mae": 0.5772851814687494,
+            "mase": 1.2137463565137168,
+            "mean_width": 2.755746555983289,
+            "n": 2207,
+            "rmse": 0.8778793949121765,
+            "winkler90": 3.7100257165345836
+          },
+          "relative_mae_gain": 0.2533018224782965,
+          "relative_winkler_gain": 0.2564418338936363,
+          "week_block_delta_ci": {
+            "delta_mae_95": [
+              -0.19262630724845262,
+              -0.1010107093250463
+            ],
+            "delta_winkler90_95": [
+              -1.243801549111507,
+              -0.6680448165166775
+            ]
+          }
+        }
+      }
+    }
+  },
+  "adjudication": {
+    "accuracy": "Both domains satisfy predeclared matched point/interval gains >=5% over incumbent and existing guarded direct, pooled approximate 90% coverage (87\u201393%) and no horizon MAE loss >10%; all paired primary difference CIs exclude zero. Improvements are within each domain, do not aggregate different units.",
+    "uncertainty": "Adaptive normalized and ACI-gamma arms produce worse proper intervals for identical point estimates in both domains; reject their promotion. Bike h3 coverage 85.81% remains low.",
+    "resources": "Single-cloud amortized timings include all eight candidate arms on every calendar slot, versus one stateless baseline request every sixth slot. Not standalone equivalent kernel costs. On household workload family CPU exceeds default by ~44%, failing <=1.25x aspiration; less than guarded-direct. Bike development memory 270208 traced peak bytes for 360-hour full candidate replay versus 53182 default and 486010 guarded per-call; <500 KiB in that specific workload only.",
+    "runtime": "No product-default integration or deployment; independent site-level cross-environment enterprise validation remains unavailable. Household and mobility counts are real physical-demand telemetry, not RCA or security ground truth.",
+    "statistical": "Two held chronological domains, one series each; target-week blocks assess within-domain uncertainty, not independence across sites, collection systems, or unseen enterprises. No field confidence guarantees."
+  }
+}

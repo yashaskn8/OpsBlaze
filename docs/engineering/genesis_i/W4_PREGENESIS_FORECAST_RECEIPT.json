@@ -1,0 +1,121 @@
+{
+  "accuracy_parity_only": {
+    "coverage90": 0.5333333333333333,
+    "dataset": "bundled Matplotlib 3.10.8 sample_data/Stocks.csv archival monthly series (publisher credits Yahoo Finance), not a recommendation",
+    "history_last": "2021-12-01",
+    "horizons": [
+      1,
+      3,
+      6
+    ],
+    "interpretation": "One shared monthly origin, no generalization or skill increase; not independent financial series or an operations target.",
+    "last_target": "2022-06-01",
+    "mean_mase": 14.865821917188665,
+    "mean_scaled_width90": 26.14688122968418,
+    "observed_forecasts": 30,
+    "per_target_row_matches": 30,
+    "period": 12,
+    "scaled_winkler90": 190.64477300724894,
+    "series": [
+      "IBM",
+      "AAPL",
+      "MSFT",
+      "XRX",
+      "AMZN",
+      "DELL",
+      "GOOGL",
+      "ADBE",
+      "^GSPC",
+      "^IXIC"
+    ],
+    "source_sha256": "ef6f3bf1a64d5c6c5de702ef154c3fae78fe9df83882ab6bb9c6638bec3cdf47"
+  },
+  "authority": "No production promotion. No deployment. Only numerical integrity, strictly scoped code paths and reporting corrected.",
+  "baseline": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6",
+  "control_results": {
+    "after_evicted_signal_scale": 1.0,
+    "before_evicted_signal_scale": 0.08695652173913043,
+    "native_units": "Same trend in 1e-11 units: original MAE gain .0084, corrected .8363; in unit-amplitude trend .8363 in both.",
+    "new_metric_controls": "4 red -> 4 green",
+    "new_window_controls": "4 red / 1 already passed -> 5 green",
+    "oversized_inflation": "OverflowError -> normal ValueError",
+    "retained_slope_correct_value": 1.0,
+    "serving_reference_zero": "Reference MAE 0, selected Holt MAE 0.15408458: before relative improvement falsely 0, after null with finite original losses.",
+    "two_interval_modes_actual_prefix_invariance": "both failed -> both passed after truly expired signal"
+  },
+  "pytest_nonsummable": {
+    "green": {
+      "junit_sha256": "1f9acb676214b77443e853221bbbe110a1d0a8b0d71f24995f8f0da4486d967c",
+      "pass_fail": "52/0"
+    },
+    "http": {
+      "junit_sha256": "dcfcbdd6f5042ba8e311e64da7f2f34ea11554df853fe7e86376de8428c9e506",
+      "pass_fail": "28/0"
+    },
+    "ratio_green": {
+      "junit_sha256": "d7d7d0d574d560dccce4799a9e26a3eb1d3128e5a9a9c244c0c2651ff6eab31f",
+      "pass_fail": "28/0"
+    },
+    "ratio_red": {
+      "junit_sha256": "6730f01364b7bdf4b04ccfda8d5394a898aed0d56327b7af18f21104539442be",
+      "pass_fail": "0/4"
+    },
+    "red": {
+      "junit_sha256": "2fb997f12f6f575da50043239e5f89b118a3015034a074be663fbffd2465df18",
+      "pass_fail": "1/4"
+    }
+  },
+  "research_guard_source": "c4f2b172c06197f6263783a7f1a0a57cd45dc600",
+  "runtime": {
+    "cpu_seconds": {
+      "new": [
+        0.54185129,
+        0.345859703,
+        0.182799747,
+        0.492919394,
+        0.832272921,
+        0.428800215,
+        0.495072356,
+        0.307917974,
+        0.199603564,
+        0.345465691,
+        0.205536935,
+        0.196064751
+      ],
+      "old": [
+        1.178183349,
+        0.246643757,
+        0.208412664,
+        1.06253304,
+        1.3499729,
+        0.571639241,
+        0.979221914,
+        0.280094421,
+        0.253346093,
+        0.261630665,
+        0.273669926,
+        0.259185593
+      ]
+    },
+    "faster_pairs": 9,
+    "interpretation": "9 of 12 pairs faster, unpaired medians move in opposite direction. Variable shared cloud, no general speed qualification. Modest +416 bytes traced peak under this sample.",
+    "matches_exact": 30,
+    "max_abs_differences": {
+      "estimate": 0.0,
+      "lower": 0.0,
+      "upper": 0.0
+    },
+    "median": {
+      "new": 0.345662697,
+      "old": 0.2768821735
+    },
+    "median_paired_ratio": 0.7537521177425106,
+    "numpy": "2.5.5",
+    "peak_bytes": {
+      "new": 466346,
+      "old": 465930
+    }
+  },
+  "scope": "Pre-GENESIS forecast correctness / measurement. Separate from worker 5 forecast studies and any performance qualification.",
+  "serving_metric_source": "2bac6f2104fe357521bc495018660f0f9bdee168"
+}

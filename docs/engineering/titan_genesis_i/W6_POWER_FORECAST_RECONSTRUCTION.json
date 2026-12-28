@@ -1,0 +1,181 @@
+{
+  "archive_sha256": "9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff",
+  "arm_scope_checks": 40,
+  "authority": "Independent original-file reconstruction, same selected variant as mobility study; new chronological single-household load transfer only. No external field acceptance.",
+  "checked_loss_ci_pairs": 18,
+  "chronologically_ordered_source_minutes_read": 2075259,
+  "common_scorable": 2207,
+  "cost_boundary": "One adaptive streaming run emits eight arms, unlike stand-alone baseline calls; no equal per-candidate latency, memory or system load superiority. Independent of bike forecast environment but one household, not infrastructure.",
+  "custodian_receipt_sha256": "03075ff0a19f467ca7357fe0082b591492e147f415ecf0411bf262c6e9ae8448",
+  "custody_input_sha256": "b3ec94527f1e32c9af25e2e32f1bc9417c92236240e42f56e13ec441371054ba",
+  "expected_slots": 2208,
+  "household_text_sha256": "4259c9d7ece5dbee9ab8d53682baac68d791c864f0f64a52b4043cb3b90894b7",
+  "methods": {
+    "online_raw": {
+      "1": {
+        "coverage90": 0.907608695652174,
+        "mae": 0.3709294995870833,
+        "mase": 0.7798820116979746,
+        "mean_width": 1.571877279428862,
+        "n": 736,
+        "rmse": 0.5705444649425795,
+        "winkler90": 2.291725927359618
+      },
+      "3": {
+        "coverage90": 0.9035326086956522,
+        "mae": 0.4698976416021497,
+        "mase": 0.9879632610314489,
+        "mean_width": 1.9773355407382407,
+        "n": 736,
+        "rmse": 0.7372505203770338,
+        "winkler90": 3.098927286492437
+      },
+      "6": {
+        "coverage90": 0.9238095238095239,
+        "mae": 0.4523752014200241,
+        "mase": 0.9511222011688448,
+        "mean_width": 1.9674713976734621,
+        "n": 735,
+        "rmse": 0.7188773110474016,
+        "winkler90": 2.8853787668264372
+      },
+      "all": {
+        "coverage90": 0.9116447666515632,
+        "mae": 0.43105779291300106,
+        "mase": 0.9063021923824001,
+        "mean_width": 1.838836480712724,
+        "n": 2207,
+        "rmse": 0.6796492636095798,
+        "winkler90": 2.758619917993903
+      }
+    },
+    "opsblaze_guarded_direct": {
+      "1": {
+        "coverage90": 0.8831521739130435,
+        "mae": 0.3938871035645292,
+        "mase": 0.8281505435716239,
+        "mean_width": 1.7468656995129426,
+        "n": 736,
+        "rmse": 0.6111718594172018,
+        "winkler90": 2.612987098296925
+      },
+      "3": {
+        "coverage90": 0.8858695652173914,
+        "mae": 0.5511723236030415,
+        "mase": 1.1588438800426846,
+        "mean_width": 2.2483191205859243,
+        "n": 736,
+        "rmse": 0.8621961035203612,
+        "winkler90": 3.5357344838558644
+      },
+      "6": {
+        "coverage90": 0.889795918367347,
+        "mae": 0.5010329114489347,
+        "mase": 1.053425395776462,
+        "mean_width": 2.184506288081044,
+        "n": 735,
+        "rmse": 0.7938525604533431,
+        "winkler90": 3.488099092070455
+      },
+      "all": {
+        "coverage90": 0.8862709560489352,
+        "mae": 0.48202216960140426,
+        "mase": 1.0134551706732355,
+        "mean_width": 2.059840575139254,
+        "n": 2207,
+        "rmse": 0.7631186090141787,
+        "winkler90": 3.2121485804876473
+      }
+    },
+    "opsblaze_incumbent": {
+      "1": {
+        "coverage90": 0.8858695652173914,
+        "mae": 0.4080639997850651,
+        "mase": 0.857957572552637,
+        "mean_width": 1.7578379130434783,
+        "n": 736,
+        "rmse": 0.6166186539354443,
+        "winkler90": 2.3925598333333333
+      },
+      "3": {
+        "coverage90": 0.8804347826086957,
+        "mae": 0.6846266881958915,
+        "mase": 1.4394326669803819,
+        "mean_width": 2.2860447839673914,
+        "n": 736,
+        "rmse": 0.9815180023225897,
+        "winkler90": 3.4905350738224636
+      },
+      "6": {
+        "coverage90": 0.9333333333333333,
+        "mae": 0.5442721925277002,
+        "mase": 1.1443363035085796,
+        "mean_width": 2.397113491156463,
+        "n": 735,
+        "rmse": 0.8081639802737441,
+        "winkler90": 3.11159867090972
+      },
+      "all": {
+        "coverage90": 0.8998640688717716,
+        "mae": 0.5456549197380353,
+        "mase": 1.1472434976778922,
+        "mean_width": 2.1468854014499317,
+        "n": 2207,
+        "rmse": 0.8158312918565175,
+        "winkler90": 2.9981798254577754
+      }
+    }
+  },
+  "observed_cpu_seconds": {
+    "adaptive_stream_cpu_s": 18.210747527000166,
+    "opsblaze_guarded_direct": 40.70706923799985,
+    "opsblaze_incumbent": 12.608960056000038
+  },
+  "paired_result": {
+    "opsblaze_guarded_direct": {
+      "delta_mae_95": [
+        -0.06827570210099201,
+        -0.033624135526588626
+      ],
+      "delta_mae_95_weeks_better": 23,
+      "delta_winkler90_95": [
+        -0.6665258658870366,
+        -0.24378835519374478
+      ],
+      "delta_winkler90_95_weeks_better": 20
+    },
+    "opsblaze_incumbent": {
+      "delta_mae_95": [
+        -0.14695177434493473,
+        -0.08252547000136709
+      ],
+      "delta_mae_95_weeks_better": 24,
+      "delta_winkler90_95": [
+        -0.38918254155707455,
+        -0.09194263974027694
+      ],
+      "delta_winkler90_95_weeks_better": 18
+    }
+  },
+  "paired_week_blocks": 27,
+  "phase_counts": [
+    {
+      "hours": 8760,
+      "observed": 8693,
+      "valid_minutes": 521669
+    },
+    {
+      "hours": 4368,
+      "observed": 4368,
+      "valid_minutes": 262072
+    },
+    {
+      "hours": 4416,
+      "observed": 4414,
+      "valid_minutes": 264833
+    }
+  ],
+  "predictions_sha256": "5fd7f40c00f957fb9cf4a305c526362ffcf4cbfc5a5a00c13483253c0fda801d",
+  "resamples": 4000,
+  "scored_protocol": "Hourly naive publisher clock, minute mean at least 45/60 observations, no imputation. Forecast observed origins every 6 h; 1/3/6 h targets. 2007 DEV / 2008-H1 history adaptation / 2008-H2 HELD. No outcomes at or after decision used by learner."
+}

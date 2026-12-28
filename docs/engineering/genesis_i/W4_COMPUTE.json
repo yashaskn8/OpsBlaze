@@ -1,0 +1,20 @@
+{
+  "raw_projection": {
+    "held_windows": 36,
+    "process_seconds": 12.308811218999999,
+    "concurrency": 1,
+    "peak_not_measured": true,
+    "unmeasured_source_descriptor_parquet_decoding_included": true,
+    "identical_to_frozen_projection": true
+  },
+  "full_assembly_fit_predict_60_windows_cpu_seconds": [
+    0.027328827,
+    0.021296610999999965,
+    0.023258794000000027,
+    0.024032396999999983,
+    0.029878107000000043
+  ],
+  "fit_predict_median_seconds": 0.024032396999999983,
+  "caveat": "All 3 raw producer families consumed by research arms versus bounded native intake. No end-to-end matched raw-information/no-compute-superiority claim.",
+  "timing_input_scope": "Superseded 36-window v1 timing. No equivalent end-to-end timing is claimed for corrected v2."
+}

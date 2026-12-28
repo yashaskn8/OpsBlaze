@@ -102,7 +102,7 @@ def grade(data, predictions, *, selected="online_raw", seed=20261228):
         "bootstrap_blocks": len(ids),
         "bootstrap_replicates": 4000,
         "costs": predictions["costs"],
-        "limits": "One mobility series, not service telemetry. Target-week blocks resampled within this chronology, not sites. CPU timings for adaptive family are joint; costs of baselines not equivalent to standalone candidate-only timings.",
+        "limits": "One measured series, not service telemetry. Target-week blocks resampled within this chronology, not sites. CPU timings for adaptive family are joint; costs of baselines not equivalent to standalone candidate-only timings.",
     }
 
 

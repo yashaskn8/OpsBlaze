@@ -1,0 +1,268 @@
+{
+  "authority": "independent internal, operational presence only, no compromise or external promotion",
+  "cases": 18,
+  "comparisons": {
+    "control:row_counts_only": {
+      "by_system": {
+        "g37233e04c1854ded506cd357": {
+          "f1_primary": 1.0,
+          "f1_reference": 0.4444444444444444,
+          "net_extra_errors": -5
+        },
+        "g502e8a5dfb29b4cd0fdcc3c6": {
+          "f1_primary": 0.6666666666666666,
+          "f1_reference": 0.5454545454545454,
+          "net_extra_errors": 0
+        },
+        "gc9b7b27e7381b8643785caca": {
+          "f1_primary": 0.5714285714285714,
+          "f1_reference": 0.4,
+          "net_extra_errors": 0
+        }
+      },
+      "changed_decisions": 13,
+      "reference_confusion": {
+        "balanced_accuracy": 0.5555555555555556,
+        "f1": 0.4666666666666667,
+        "fn": 11,
+        "fp": 5,
+        "numeric_output_count": 36,
+        "positive_alerts": 12,
+        "tn": 13,
+        "tp": 7
+      },
+      "system_macro_f1_delta": 0.2827320827320827,
+      "three_cluster_f1_delta_percentiles_descriptive": [
+        0.1320923520923521,
+        0.47232804232804204
+      ],
+      "w2_18_paired_case_bootstrap_95": [
+        0.07751937984496127,
+        0.4928699317923456
+      ]
+    },
+    "fusion:mean": {
+      "by_system": {
+        "g37233e04c1854ded506cd357": {
+          "f1_primary": 1.0,
+          "f1_reference": 1.0,
+          "net_extra_errors": 0
+        },
+        "g502e8a5dfb29b4cd0fdcc3c6": {
+          "f1_primary": 0.6666666666666666,
+          "f1_reference": 0.6666666666666666,
+          "net_extra_errors": 0
+        },
+        "gc9b7b27e7381b8643785caca": {
+          "f1_primary": 0.5714285714285714,
+          "f1_reference": 0.5714285714285714,
+          "net_extra_errors": 0
+        }
+      },
+      "changed_decisions": 0,
+      "reference_confusion": {
+        "balanced_accuracy": 0.6944444444444444,
+        "f1": 0.7317073170731707,
+        "fn": 3,
+        "fp": 8,
+        "numeric_output_count": 36,
+        "positive_alerts": 23,
+        "tn": 10,
+        "tp": 15
+      },
+      "system_macro_f1_delta": 0.0,
+      "three_cluster_f1_delta_percentiles_descriptive": [
+        0.0,
+        0.0
+      ],
+      "w2_18_paired_case_bootstrap_95": [
+        0.0,
+        0.0
+      ]
+    },
+    "native:core12": {
+      "by_system": {
+        "g37233e04c1854ded506cd357": {
+          "f1_primary": 1.0,
+          "f1_reference": 0.6666666666666666,
+          "net_extra_errors": -3
+        },
+        "g502e8a5dfb29b4cd0fdcc3c6": {
+          "f1_primary": 0.6666666666666666,
+          "f1_reference": 0.6666666666666666,
+          "net_extra_errors": -1
+        },
+        "gc9b7b27e7381b8643785caca": {
+          "f1_primary": 0.5714285714285714,
+          "f1_reference": 0.2222222222222222,
+          "net_extra_errors": -1
+        }
+      },
+      "changed_decisions": 15,
+      "reference_confusion": {
+        "balanced_accuracy": 0.5555555555555556,
+        "f1": 0.5555555555555556,
+        "fn": 8,
+        "fp": 8,
+        "numeric_output_count": 36,
+        "positive_alerts": 18,
+        "tn": 10,
+        "tp": 10
+      },
+      "system_macro_f1_delta": 0.22751322751322753,
+      "three_cluster_f1_delta_percentiles_descriptive": [
+        0.07222222222222223,
+        0.3457671957671957
+      ],
+      "w2_18_paired_case_bootstrap_95": [
+        -0.03158357464847597,
+        0.3904761904761904
+      ]
+    },
+    "native:extended19": {
+      "by_system": {
+        "g37233e04c1854ded506cd357": {
+          "f1_primary": 1.0,
+          "f1_reference": 0.6666666666666666,
+          "net_extra_errors": -3
+        },
+        "g502e8a5dfb29b4cd0fdcc3c6": {
+          "f1_primary": 0.6666666666666666,
+          "f1_reference": 0.6666666666666666,
+          "net_extra_errors": -1
+        },
+        "gc9b7b27e7381b8643785caca": {
+          "f1_primary": 0.5714285714285714,
+          "f1_reference": 0.2222222222222222,
+          "net_extra_errors": -1
+        }
+      },
+      "changed_decisions": 15,
+      "reference_confusion": {
+        "balanced_accuracy": 0.5555555555555556,
+        "f1": 0.5555555555555556,
+        "fn": 8,
+        "fp": 8,
+        "numeric_output_count": 36,
+        "positive_alerts": 18,
+        "tn": 10,
+        "tp": 10
+      },
+      "system_macro_f1_delta": 0.22751322751322753,
+      "three_cluster_f1_delta_percentiles_descriptive": [
+        0.07222222222222223,
+        0.3457671957671957
+      ],
+      "w2_18_paired_case_bootstrap_95": [
+        -0.03158357464847597,
+        0.3904761904761904
+      ]
+    },
+    "raw:strongest_dev": {
+      "by_system": {
+        "g37233e04c1854ded506cd357": {
+          "f1_primary": 1.0,
+          "f1_reference": 0.4,
+          "net_extra_errors": -6
+        },
+        "g502e8a5dfb29b4cd0fdcc3c6": {
+          "f1_primary": 0.6666666666666666,
+          "f1_reference": 0.8333333333333334,
+          "net_extra_errors": 3
+        },
+        "gc9b7b27e7381b8643785caca": {
+          "f1_primary": 0.5714285714285714,
+          "f1_reference": 0.7692307692307693,
+          "net_extra_errors": 3
+        }
+      },
+      "changed_decisions": 12,
+      "reference_confusion": {
+        "balanced_accuracy": 0.6944444444444444,
+        "f1": 0.6857142857142857,
+        "fn": 6,
+        "fp": 5,
+        "numeric_output_count": 36,
+        "positive_alerts": 17,
+        "tn": 13,
+        "tp": 12
+      },
+      "system_macro_f1_delta": 0.07851037851037845,
+      "three_cluster_f1_delta_percentiles_descriptive": [
+        -0.19105616605616613,
+        0.4338888888888883
+      ],
+      "w2_18_paired_case_bootstrap_95": [
+        -0.12380952380952381,
+        0.24262992611829828
+      ]
+    },
+    "raw:traces": {
+      "by_system": {
+        "g37233e04c1854ded506cd357": {
+          "f1_primary": 1.0,
+          "f1_reference": 0.9230769230769231,
+          "net_extra_errors": -1
+        },
+        "g502e8a5dfb29b4cd0fdcc3c6": {
+          "f1_primary": 0.6666666666666666,
+          "f1_reference": 0.7692307692307693,
+          "net_extra_errors": 2
+        },
+        "gc9b7b27e7381b8643785caca": {
+          "f1_primary": 0.5714285714285714,
+          "f1_reference": 0.5714285714285714,
+          "net_extra_errors": 0
+        }
+      },
+      "changed_decisions": 5,
+      "reference_confusion": {
+        "balanced_accuracy": 0.7222222222222223,
+        "f1": 0.75,
+        "fn": 3,
+        "fp": 7,
+        "numeric_output_count": 36,
+        "positive_alerts": 22,
+        "tn": 11,
+        "tp": 15
+      },
+      "system_macro_f1_delta": -0.008547008547008591,
+      "three_cluster_f1_delta_percentiles_descriptive": [
+        -0.0803418803418804,
+        0.06025641025641016
+      ],
+      "w2_18_paired_case_bootstrap_95": [
+        -0.12280780215296744,
+        0.08859609609609619
+      ]
+    }
+  },
+  "custodian_receipt_sha256": "098b1fea344b4e4f19515c539ca7b65494a0f7c47c854c20fe2d08f5f7579cd7",
+  "finding": "Reliability decisions identical to unweighted mean on all windows; fails to beat traces-alone F1, gain vs DEV-selected metrics uncertain. No evidence that more roles improved outcomes.",
+  "graph_accuracy_among_answered": null,
+  "graph_answered": 0,
+  "held_windows": 36,
+  "methods": 66,
+  "native_required_inputs": "Native projected metric events: 0 of 281234 raw metrics. No evidence for equivalent native multimodal coverage. 36 unknown graphs are not 18 correct negative classifications.",
+  "primary": "fusion:reliable",
+  "primary_confusion": {
+    "balanced_accuracy": 0.6944444444444444,
+    "f1": 0.7317073170731707,
+    "fn": 3,
+    "fp": 8,
+    "numeric_output_count": 36,
+    "positive_alerts": 23,
+    "tn": 10,
+    "tp": 15
+  },
+  "role_audit_crosscheck": "19/19 solo numeric coverage, positive referral count and leave-one-out decision effects reconstructed from frozen 44 interventions per window",
+  "scopes": "pooled and 3 systems, on all 66 frozen arms",
+  "source_pins": {
+    "frozen_control_thresholds.json": "1cdf3e5a48f9e15005d411e103e8b980d1294298943b3eacc318fc0a18fe6f91",
+    "frozen_thresholds.json": "ff21134ee1a4b445943b75d02dadb1a3434366fe1fe2995bc8d0d8f1faa55527",
+    "w4_ablations_held_v2.json": "e31f3108948d62205e044c788ac5266e77426bec10a1bd1e8e79d6ab4c838f45",
+    "w4_acquisition_held_v2.json": "8285ff2c46149b3388fa3ddfe71a16725201213ae94afbc519679749d04beebf",
+    "w4_held_v2.json": "6975b6e94d82712a9583675e0bc0b434e8a24e5e5e63814866959b2118dcadb7"
+  },
+  "verified_confusions": 264
+}

@@ -1,0 +1,123 @@
+{
+  "cpu_affinity": 1,
+  "custody_correction": {
+    "changed_projected_files": 10,
+    "joint_manifest_sha256": "39e281dbcf74c5af1f68f744444393fb282144fc2ecbf851664014ff2c6305a9",
+    "original_partial_6_prediction_sha256": "39f3eacfb5e131e7b69686247af330223313904e8efb0148add04a2967147b61",
+    "problem": "one of 300 source parquet files held UTC timestamp[us] rather than [ns] so phase anchor offset about 56 years",
+    "remaining_12_prediction_sha256": "e9ef393bec9fcb2a627a7e54b592423182af78484ee02d9031f722fc8dfbe8fa",
+    "resolution": "explicit Arrow ns normalization; no algorithm changes, no case removed",
+    "source": "W2 pre-grade timestamp-unit verification",
+    "unchanged_projected_files": 590
+  },
+  "frozen_source_commit": "385f7f1f388afb741c60168c718636a9d1cf132b",
+  "frozen_source_sha256": {
+    "docs/engineering/titan_genesis_i/causal_protocol.md": "6b4d4dd96d0fbb32e7917d33d05870228ee5c059e10808077099289628e0e6d0",
+    "scripts/genesis_causal_prepare.py": "e4871209325ed9ae7b8e0b8779326e283a22e125c2f8de87e7cb0d0711ce9833",
+    "scripts/genesis_causal_research.py": "2be268964f35aefba8860b02015d9e7466a556ca35b22f89c9ff8acb07110e75"
+  },
+  "independent_external_review": false,
+  "limitations": [
+    "Research-only scripts; no default serving or causal-claim authorization changes.",
+    "Native offline evaluator invoked directly; full live security RCA runtime was not qualified.",
+    "Metric-only comparisons receive shared gauge observations; dependency methods additionally receive observed normal-call topology; supplemental native metrics+traces uses richer observations and is not a feature-matched comparator.",
+    "No raw log semantics, unverified cumulative-sum rates, histogram quantiles, or oracle graph were inferred. Candidate roster includes named observed services from all available partitions.",
+    "Robust/max and native metric interface omit missing cells; challenger keeps positions to enforce paired observations. Therefore temporal treatment differs (measurement representation, not extra labels); no interpolation.",
+    "Rank-only methods have no calibrated selective or set threshold. Candidate roots are hypotheses; path coherence not established fact.",
+    "Conditional fit does not apply without held-normal predictive skill. Peak RAM not measured for this comparison; rank CPU charged separately from common input preparation.",
+    "Fault-type accuracy not evaluated; no grounded predictor for injection fault categories.",
+    "Scores, propagation agreement and uncertainty adjudication are W2's independent results, not these label-free execution receipts. No answer file accessed in this study."
+  ],
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "raw_data_publication": false,
+  "real_world_effect_authorized": false,
+  "scope": "masked archived injected operational fault datasets; not field RCA or security qualification",
+  "split_execution": {
+    "cal": {
+      "admitted_gauge_channels": 4538,
+      "competing_hypothesis_nonabstentions": 5,
+      "competing_hypothesis_roots_including_abstained_alternatives": 11,
+      "fit_cases": 2,
+      "fit_channels": 172,
+      "input_parts_sha256": {
+        "cal-input.jsonl": "b358aeac0d5e343464065ea7ee852fd4db700ca1263d27ada5083afce191107e"
+      },
+      "n": 6,
+      "normal_and_incident_trace_rows_submitted": 347626,
+      "prediction_sha256": "eeb2ba37a56e692fab35ebb79e9ca16bdc60b1d6f8c4a98c559951105c0db7a9",
+      "prep_cpu_s": 24.891782,
+      "rank_cpu_s": {
+        "competing_hypotheses": 22.487166,
+        "conditional_residual": 13.174041,
+        "dependency_pagerank": 0.302276,
+        "earliest": 9.313237,
+        "opsblaze_default": 0.615896,
+        "opsblaze_default_metrics_traces": 1.025172,
+        "opsblaze_v4": 1.125781,
+        "opsblaze_v5": 1.418484,
+        "robust_change": 9.308832,
+        "robust_max": 0.138578
+      },
+      "source_gauge_union_channels": 5108,
+      "source_trace_rows": 347626
+    },
+    "dev": {
+      "admitted_gauge_channels": 4426,
+      "competing_hypothesis_nonabstentions": 5,
+      "competing_hypothesis_roots_including_abstained_alternatives": 9,
+      "fit_cases": 1,
+      "fit_channels": 74,
+      "input_parts_sha256": {
+        "dev-input.jsonl": "1a908bf2b324c63414e80bb25118476e506a024ce6b5c64fa6c3fe36e774e095"
+      },
+      "n": 6,
+      "normal_and_incident_trace_rows_submitted": 521132,
+      "prediction_sha256": "15d9d7fbfe42f08e36784a32746e957f37521ea3909c6d7d9c5dac5610d2efa6",
+      "prep_cpu_s": 37.16815,
+      "rank_cpu_s": {
+        "competing_hypotheses": 11.561491,
+        "conditional_residual": 5.944145,
+        "dependency_pagerank": 0.168918,
+        "earliest": 5.619838,
+        "opsblaze_default": 0.583409,
+        "opsblaze_default_metrics_traces": 0.338405,
+        "opsblaze_v4": 1.139213,
+        "opsblaze_v5": 0.726811,
+        "robust_change": 5.616346,
+        "robust_max": 0.104864
+      },
+      "source_gauge_union_channels": 4843,
+      "source_trace_rows": 521132
+    },
+    "held": {
+      "admitted_gauge_channels": 13219,
+      "competing_hypothesis_nonabstentions": 15,
+      "competing_hypothesis_roots_including_abstained_alternatives": 27,
+      "fit_cases": 9,
+      "fit_channels": 452,
+      "input_parts_sha256": {
+        "held-input.jsonl": "161206ddd772597e3d80d3b4af49ae9c8a9b3858eb51c6e841e224d57ceb1bb1",
+        "held-remaining-input.jsonl": "37ef8a699ae7b2b9f4a815792037bb68933d4bab32e829f6aae98c25f19eb455"
+      },
+      "n": 18,
+      "normal_and_incident_trace_rows_submitted": 1029551,
+      "prediction_sha256": "6edeca2383c8e80020c119bd6b90834567a64f1ff860d4a6443695e0845bd5ea",
+      "prep_cpu_s": 47.414154,
+      "rank_cpu_s": {
+        "competing_hypotheses": 45.282531,
+        "conditional_residual": 28.935325,
+        "dependency_pagerank": 0.488118,
+        "earliest": 16.341969,
+        "opsblaze_default": 1.446042,
+        "opsblaze_default_metrics_traces": 1.868276,
+        "opsblaze_v4": 3.509535,
+        "opsblaze_v5": 3.485429,
+        "robust_change": 16.341547,
+        "robust_max": 0.377084
+      },
+      "source_gauge_union_channels": 15206,
+      "source_trace_rows": 1029551
+    }
+  }
+}

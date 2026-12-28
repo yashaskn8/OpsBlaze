@@ -1,0 +1,78 @@
+{
+  "affected_opaque_window": "w7ef4d2219b886df1d4ae0c5c",
+  "comparison": {
+    "w4_ablations_held": {
+      "changed_arms_on_affected": [],
+      "corrected_sha": "e31f3108948d62205e044c788ac5266e77426bec10a1bd1e8e79d6ab4c838f45",
+      "rows": 36,
+      "superseded_sha": "e31f3108948d62205e044c788ac5266e77426bec10a1bd1e8e79d6ab4c838f45",
+      "unchanged_other_35": true
+    },
+    "w4_acquisition_held": {
+      "changed_arms_on_affected": [
+        "control:missing_fraction",
+        "control:row_counts_only"
+      ],
+      "corrected_sha": "8285ff2c46149b3388fa3ddfe71a16725201213ae94afbc519679749d04beebf",
+      "rows": 36,
+      "superseded_sha": "6fda616e63e8c02ee8b63a1463da41fc87c33c5172f2ed3347d123c8fe92fe03",
+      "unchanged_other_35": true
+    },
+    "w4_held": {
+      "changed_arms_on_affected": [
+        "fusion:majority",
+        "fusion:mean",
+        "fusion:reliable",
+        "fusion:strongest",
+        "fusion:without_logs",
+        "fusion:without_metrics",
+        "fusion:without_traces",
+        "native:producer_majority",
+        "raw:logs",
+        "raw:metrics",
+        "raw:strongest_dev",
+        "raw:traces"
+      ],
+      "corrected_sha": "6975b6e94d82712a9583675e0bc0b434e8a24e5e5e63814866959b2118dcadb7",
+      "rows": 36,
+      "superseded_sha": "833938b286ac9d060d3d27597acad3cd28a6ea983920df32641196e59f85bd10",
+      "unchanged_other_35": true
+    }
+  },
+  "corrected_tally": {
+    "logs": {
+      "projectable": 14059,
+      "raw": 14060,
+      "used": 128
+    },
+    "metrics": {
+      "projectable": 0,
+      "raw": 7865,
+      "used": 0
+    },
+    "traces": {
+      "projectable": 3403,
+      "raw": 29883,
+      "used": 128
+    }
+  },
+  "reason": "Independent pre-unblinding correction: one source log timestamp column is microseconds, not nanoseconds. Incorrect anchoring selected a different physical window. DEV, CAL, all cutoffs and code unchanged.",
+  "repeat_scope": "One corrected held window reprojected, 46 native configurations rerun. Other 35 did not rerun. Superseded measurements not extra independent observations.",
+  "superseded_tally": {
+    "logs": {
+      "projectable": 69930,
+      "raw": 69937,
+      "used": 128
+    },
+    "metrics": {
+      "projectable": 0,
+      "raw": 0,
+      "used": 0
+    },
+    "traces": {
+      "projectable": 0,
+      "raw": 0,
+      "used": 0
+    }
+  }
+}

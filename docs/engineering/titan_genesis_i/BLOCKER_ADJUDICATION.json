@@ -1,0 +1,146 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "blockers": [
+    {
+      "id": "B01",
+      "scope": "platform",
+      "status": "EXTERNAL",
+      "summary": "Two POSIX-only symlink tests preserved as external skips on Windows 11 native (0 WSL/Ubuntu/Docker).",
+      "genesis_status": "OPEN",
+      "genesis_evidence": "Historical Windows POSIX skips preserved; Linux scoped controls passed, full new Linux cumulative not yet run."
+    },
+    {
+      "id": "B02",
+      "scope": "publication",
+      "status": "VERIFIED_LOCAL",
+      "summary": "Cleaned history at 18eed79 preserved; noreply identity; fast-forward push only; raw datasets excluded from Git; PRIVACY_HITS: [].",
+      "genesis_status": "VERIFIED_SCOPED",
+      "genesis_evidence": "Fast-forward preservation/research checkpoints, hash-matched trees, no raw restricted datasets. No external release acceptance."
+    },
+    {
+      "id": "B03",
+      "scope": "forecast",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "Interleaved 7-repeat A/B: peak 439.56 KiB (-45.01% vs XVIII, -86.5% vs XVII), default CPU 1.4341x (<=1.50x; +2.8% vs XVIII inside IQR), sym_w96 0.8823 / Wink 14.39, sym_w128_lr10_inf112 0.8923 / Wink 14.65 (0.77pp below 90%). <=1.25x CPU still open.",
+      "genesis_status": "IMPROVED_PARTIAL",
+      "genesis_evidence": "Two chronological archived physical systems: candidate improves MAE and proper interval score, bike coverage89.27%, power91.16%, h3 bike85.81%, no common runtime/CPU target qualification; online family is research-only."
+    },
+    {
+      "id": "B04",
+      "scope": "intelligence",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "15-machine SMD AP jumped +22%..+48% (unseen-6 q99 F1 0.2729, Ev 40/56) with FStart/CPU/RAM trade-offs. NAB seasonal-288 VUS-PR 0.1523->0.1962 (0.0000 exact match), gated evR 80.3%, ptF1 0.2190 with alert% 3.49->9.66% and delay 101->119 steps. Kept opt-in non-default.",
+      "genesis_status": "OPEN_NEGATIVE_AND_EXPOSURE_CORRECTION",
+      "genesis_evidence": "Six alleged unseen XIX SMD exposed; fresh 3-machine proposal worse than dual Huber. Second predeclared four machine group2/3 study running. NAB goals still open."
+    },
+    {
+      "id": "B05",
+      "scope": "causal",
+      "status": "BLOCKED_DATA",
+      "summary": "HierarchicalEntityGraph enrichment-only (0/12 rank changes, 4/4 shared-host separation). Real RCAEval modality strata: metrics=0.8884, metrics+logs=0.8876, metrics+traces=1.0000. OpenRCA >68 GB raw Banking/Telecom telemetry remains external.",
+      "genesis_status": "IMPROVED_ACCESS_NO_DOMINANCE",
+      "genesis_evidence": "Legitimate OPS-Lite Apache-2.0 subset admitted: 18 held primary, v4 10/18 vs competing7/18. Multi-required stress separate pending; enterprise Bank/Telecom not newly qualified; propagation recall 7/57."
+    },
+    {
+      "id": "B06",
+      "scope": "graph",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "1,197/1,197 pair controls + 19/19 LORO fail-closed preserved; live field trial remains external.",
+      "genesis_status": "PARTIAL",
+      "genesis_evidence": "36 paired lab windows: weighted identical mean F1 .7317, max .7805; Core/extended .5556, only triage ablation changes. Raw vs native not same information budget; strict graph no answered classification."
+    },
+    {
+      "id": "B07",
+      "scope": "coverage",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "Exact-source combined coverage: 88.61%/80.79% -> 90.46%/82.32% (244 modules); 95%/90% target remains open.",
+      "genesis_status": "OPEN",
+      "genesis_evidence": "Historical Windows 90.46/82.32; new Linux preservation 186/186 focused plus successor 4/4. No full new combined coverage claim."
+    },
+    {
+      "id": "B08",
+      "scope": "defense",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "All local SSDF gates + clean wheel independence pass; external pen-test/CVE clearance remains external.",
+      "genesis_status": "PARTIAL",
+      "genesis_evidence": "New archival SSO hybrid rejected (0 TP/1289 FP). Valid DLP verification and SSE scope repairs; previous scan scoped. External field incidents/pen-test/acceptance open."
+    },
+    {
+      "id": "B09",
+      "scope": "native",
+      "status": "EXTERNAL",
+      "summary": "Single-host PG16 (63 passed) + Temporal (17 passed); multi-host HA failover remains external.",
+      "genesis_status": "IMPROVED_SCOPED",
+      "genesis_evidence": "Linux PG7 distinct native cases in two scopes including three prior capacity-blocked, no cap weakening; XIX Windows 63/63 PG+17/17 Temporal historical. New full combined native pending, HA external."
+    },
+    {
+      "id": "B10",
+      "scope": "learning",
+      "status": "EXTERNAL",
+      "summary": "External trust anchors, protected unseen enterprise holdout, signed acceptance remain external.",
+      "genesis_status": "OPEN",
+      "genesis_evidence": "Procedurally separated frozen outcomes, not OS-enforced protected external acceptance. Shadow validation parity fixed; new adaptive forecasting transfer measured, no signed empirical operational acceptance."
+    },
+    {
+      "id": "B11",
+      "scope": "quality",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "F821 regression caught pre-suite & fixed (18eed79 itself was clean); new opt-in APIs added without breaking defaults.",
+      "genesis_status": "IMPROVED_SCOPED",
+      "genesis_evidence": "Verified preservation source repairs and numerical controls; new research algorithms remain opt-in/offline, no blanket source-quality claim."
+    },
+    {
+      "id": "B12",
+      "scope": "lint",
+      "status": "VERIFIED_LOCAL",
+      "summary": "Backend Ruff 57 -> 56 (29 TRY004, 27 BLE001; 0 correctness, 0 suppressions); all 7 new/modified files 0 issues.",
+      "genesis_status": "PARTIAL",
+      "genesis_evidence": "Changed scopes strict checks pass; previous unrestricted diagnostics inherited, no claim whole-source lint zero."
+    },
+    {
+      "id": "B13",
+      "scope": "agents",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "19 analytical roles + isolated Component 19 verified; field interaction trials remain open.",
+      "genesis_status": "ASSESSED_NOT_QUALIFIED",
+      "genesis_evidence": "All 19 roles plus isolated executor preserved; actual 1656 lab invocations across 36 windows do not equal independent field cases; negative no marginal role benefit."
+    },
+    {
+      "id": "B14",
+      "scope": "capabilities",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "HierarchicalEntityGraph callable from security_rca.rank (enrichment-only); vendor internals outside scope.",
+      "genesis_status": "OPEN",
+      "genesis_evidence": "RCA scope correction and research conditional competing hypotheses; native rank superior on Top1. Provider/vendor or real enterprise internals not claimed."
+    },
+    {
+      "id": "B15",
+      "scope": "performance",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "7-repeat interleaved forecast A/B, 15-machine SMD CPU/RAM, 24-stream NAB CPU/RAM/latency measured; multi-host throughput external.",
+      "genesis_status": "PARTIAL",
+      "genesis_evidence": "Research observed CPU/peak memory caveats: conditional RCA ~20x native ranking, anomaly burden regressions, forecast amortized family timing not deployed standalone, power cost1.44x default."
+    },
+    {
+      "id": "B16",
+      "scope": "constraints",
+      "status": "EXTERNAL",
+      "summary": "G1-G6, OIDC/IdP, real provider acceptance, and human release-owner approval remain external; real_world_effect_authorized=false.",
+      "genesis_status": "EXTERNAL",
+      "genesis_evidence": "Production authorization/real-world effect flags remain false; external regulated provider/HA/human acceptance not established."
+    }
+  ],
+  "genesis_status": "interim independent adjudication; unresolved goals remain open",
+  "starting_revision": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6"
+}

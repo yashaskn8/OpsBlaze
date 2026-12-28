@@ -1,0 +1,889 @@
+{
+  "alert_metrics_all_arms": {
+    "control:missing_fraction": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 36,
+      "tn": 18,
+      "tp": 0
+    },
+    "control:row_counts_only": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.4666666666666667,
+      "fn": 11,
+      "fp": 5,
+      "numeric_output_count": 36,
+      "tn": 13,
+      "tp": 7
+    },
+    "fusion:majority": {
+      "balanced_accuracy": 0.6111111111111112,
+      "f1": 0.36363636363636365,
+      "fn": 14,
+      "fp": 0,
+      "numeric_output_count": 36,
+      "tn": 18,
+      "tp": 4
+    },
+    "fusion:mean": {
+      "balanced_accuracy": 0.6944444444444444,
+      "f1": 0.7317073170731707,
+      "fn": 3,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 15
+    },
+    "fusion:reliable": {
+      "balanced_accuracy": 0.6944444444444444,
+      "f1": 0.7317073170731707,
+      "fn": 3,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 15
+    },
+    "fusion:strongest": {
+      "balanced_accuracy": 0.75,
+      "f1": 0.7804878048780488,
+      "fn": 2,
+      "fp": 7,
+      "numeric_output_count": 36,
+      "tn": 11,
+      "tp": 16
+    },
+    "fusion:without_logs": {
+      "balanced_accuracy": 0.6388888888888888,
+      "f1": 0.43478260869565216,
+      "fn": 13,
+      "fp": 0,
+      "numeric_output_count": 36,
+      "tn": 18,
+      "tp": 5
+    },
+    "fusion:without_metrics": {
+      "balanced_accuracy": 0.75,
+      "f1": 0.7428571428571429,
+      "fn": 5,
+      "fp": 4,
+      "numeric_output_count": 36,
+      "tn": 14,
+      "tp": 13
+    },
+    "fusion:without_traces": {
+      "balanced_accuracy": 0.6388888888888888,
+      "f1": 0.43478260869565216,
+      "fn": 13,
+      "fp": 0,
+      "numeric_output_count": 36,
+      "tn": 18,
+      "tp": 5
+    },
+    "group:primary_domains": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "group:review_and_governance": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "group:triage_causal_correlation": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 36,
+      "tn": 18,
+      "tp": 0
+    },
+    "minus:adversarial_verification": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:alert_triage": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 36,
+      "tn": 18,
+      "tp": 0
+    },
+    "minus:application_api_security": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:business_impact_intelligence": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:cloud_security": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:data_protection": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:endpoint_intelligence": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:exposure_management": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:financial_transaction_intelligence": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:identity_intelligence": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:incident_correlation": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:independent_verification": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:network_intelligence": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:predictive_intelligence": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:rca_investigation": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:recovery_outcome_verification": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:response_recommendation": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:telemetry_integrity": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "minus:threat_intelligence": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "modality:logs": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 36,
+      "tn": 18,
+      "tp": 0
+    },
+    "modality:metrics": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "modality:traces": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "native:core12": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "native:extended19": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "native:graph": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 36,
+      "tn": 18,
+      "tp": 0
+    },
+    "native:producer_majority": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 36,
+      "tn": 18,
+      "tp": 0
+    },
+    "native:roles_majority": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "native:simple_role_sum": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "native:strongest_dev": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "native_role:alert_triage": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "native_role:incident_correlation": {
+      "balanced_accuracy": 0.5833333333333334,
+      "f1": 0.6666666666666666,
+      "fn": 3,
+      "fp": 12,
+      "numeric_output_count": 36,
+      "tn": 6,
+      "tp": 15
+    },
+    "only:adversarial_verification": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:alert_triage": {
+      "balanced_accuracy": 0.5555555555555556,
+      "f1": 0.5555555555555556,
+      "fn": 8,
+      "fp": 8,
+      "numeric_output_count": 36,
+      "tn": 10,
+      "tp": 10
+    },
+    "only:application_api_security": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:business_impact_intelligence": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:cloud_security": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:data_protection": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:endpoint_intelligence": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:exposure_management": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:financial_transaction_intelligence": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:identity_intelligence": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:incident_correlation": {
+      "balanced_accuracy": 0.5833333333333334,
+      "f1": 0.6666666666666666,
+      "fn": 3,
+      "fp": 12,
+      "numeric_output_count": 36,
+      "tn": 6,
+      "tp": 15
+    },
+    "only:independent_verification": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:network_intelligence": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:predictive_intelligence": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:rca_investigation": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:recovery_outcome_verification": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:response_recommendation": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:telemetry_integrity": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "only:threat_intelligence": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.0,
+      "fn": 18,
+      "fp": 0,
+      "numeric_output_count": 0,
+      "tn": 18,
+      "tp": 0
+    },
+    "raw:logs": {
+      "balanced_accuracy": 0.6388888888888888,
+      "f1": 0.43478260869565216,
+      "fn": 13,
+      "fp": 0,
+      "numeric_output_count": 31,
+      "tn": 18,
+      "tp": 5
+    },
+    "raw:metrics": {
+      "balanced_accuracy": 0.6944444444444444,
+      "f1": 0.6857142857142857,
+      "fn": 6,
+      "fp": 5,
+      "numeric_output_count": 36,
+      "tn": 13,
+      "tp": 12
+    },
+    "raw:strongest_dev": {
+      "balanced_accuracy": 0.6944444444444444,
+      "f1": 0.6857142857142857,
+      "fn": 6,
+      "fp": 5,
+      "numeric_output_count": 36,
+      "tn": 13,
+      "tp": 12
+    },
+    "raw:traces": {
+      "balanced_accuracy": 0.7222222222222223,
+      "f1": 0.75,
+      "fn": 3,
+      "fp": 7,
+      "numeric_output_count": 36,
+      "tn": 11,
+      "tp": 15
+    }
+  },
+  "candidate": "fusion:reliable",
+  "code_freeze": "8db56baee3db0c55b53f893beaab8e730eb60f35",
+  "confirmed_security": false,
+  "cutoffs": {
+    "acquisition_threshold_file_sha": "1cdf3e5a48f9e15005d411e103e8b980d1294298943b3eacc318fc0a18fe6f91",
+    "native_development_selected": "alert_triage",
+    "original_threshold_file_sha": "ff21134ee1a4b445943b75d02dadb1a3434366fe1fe2995bc8d0d8f1faa55527",
+    "protocol": "DEV normal reference and paired DEV reliability only; fit each CAL-only continuous threshold to maximize balanced accuracy, then minimize FP and favor higher cutoff. Native boolean referrals use 0.5. CAL not re-fit on corrected HELD.",
+    "raw_development_selected": "raw:metrics"
+  },
+  "effect_authorized": false,
+  "eligible_for_promotion": false,
+  "error_overlap_note": "Descriptive Pearson/phi on paired binary error indicators, reconstructed algebraically from independently graded confusion totals and paired differing-alert counts. No independent-trial p-values or calibration claims.",
+  "evidence_trace": {
+    "38_scoped_tests_junit": "b8f3ac35547c097150cb4835362a64b8783bd6053addce7eb71e37354a9fb3ad",
+    "grading": "Independent W2 held custody and scoring; report at docs/engineering/titan_genesis_i/W2_COLLECTIVE_ADJUDICATION.json; W2 may append further aggregate diagnostic fields.",
+    "initial_grader_document_sha_at_read": "1fd1a7d3b91c0273e2e2e9f5f39c70b305ef29a704e2889c71b1d82889cd2f27",
+    "original_and_corrected_full_pins": "W4_CUSTODY_CORRECTION.json",
+    "selected_corrected_receipts": {
+      "frozen_control_thresholds.json": "1cdf3e5a48f9e15005d411e103e8b980d1294298943b3eacc318fc0a18fe6f91",
+      "frozen_thresholds.json": "ff21134ee1a4b445943b75d02dadb1a3434366fe1fe2995bc8d0d8f1faa55527",
+      "w4_ablations_held_v2.json": "e31f3108948d62205e044c788ac5266e77426bec10a1bd1e8e79d6ab4c838f45",
+      "w4_acquisition_held_v2.json": "8285ff2c46149b3388fa3ddfe71a16725201213ae94afbc519679749d04beebf",
+      "w4_held_v2.json": "6975b6e94d82712a9583675e0bc0b434e8a24e5e5e63814866959b2118dcadb7"
+    }
+  },
+  "experiment": "GENESIS-I-W4 independent operational-fault presence, blind read-only lab evaluation; no runtime promotion",
+  "external_review": false,
+  "held_system_split_candidate": {
+    "g37233e04c1854ded506cd357": {
+      "balanced_accuracy": 1.0,
+      "f1": 1.0,
+      "fn": 0,
+      "fp": 0,
+      "numeric_output_count": 12,
+      "positive_alerts": 6,
+      "tn": 6,
+      "tp": 6
+    },
+    "g502e8a5dfb29b4cd0fdcc3c6": {
+      "balanced_accuracy": 0.5833333333333334,
+      "f1": 0.6666666666666666,
+      "fn": 1,
+      "fp": 4,
+      "numeric_output_count": 12,
+      "positive_alerts": 9,
+      "tn": 2,
+      "tp": 5
+    },
+    "gc9b7b27e7381b8643785caca": {
+      "balanced_accuracy": 0.5,
+      "f1": 0.5714285714285714,
+      "fn": 2,
+      "fp": 4,
+      "numeric_output_count": 12,
+      "positive_alerts": 8,
+      "tn": 2,
+      "tp": 4
+    }
+  },
+  "interpretation": "All raw methods operate on the same blinded source windows and descriptors. Weighted fusion has evidence over row count alone, but no gain over mean, and was descriptively worse than a maximum-family rule and traces alone. Not evidence for a collective reasoning advantage.",
+  "interval_limit": "Percentile bootstrap resamples eighteen whole paired experiments, not thirty-six independent windows; three systems and many correlated comparisons. Intervals are descriptive, not a universal/production claim.",
+  "limitation_and_next_experiment": [
+    "Native triage treats supported failed log/metric records as operational findings; most archive gauges and missing API identity/authorization cannot truthfully enter its limited event vocabulary. Removing logs or the triage group changes native referrals; removing other domains does not. This is evidence of a representation mismatch, not proof the other roles are worthless when their own inputs exist.",
+    "RCA and security roles have different end points. Correlation referrals can share failed source records with triage; 19 roles do not supply 19 independent votes. No verified application security or compromise ground truth is present.",
+    "An additional experiment should preserve continuous gauge units and lineage as a typed read-only observation, compare same-data/equal-budget individual/maximum/mean models and native triage, and hold out new source systems/incident groups. Measure whether duplicate parent-derived observations add any independent evidence. Do not retune the exposed 18 pairs."
+  ],
+  "matched_information_budget": "Raw research families use all eligible scalar gauge, structured severity, and parent/span/duration records. Native adapters use only measured typed fields (no invented identity, endpoint, authz or saturation) and limit each producer to 128 hash-sampled unique records per window. Raw vs native is descriptive, not an equal-feature comparison or proof that better orchestration caused the performance difference.",
+  "negative_controls": "Same windows and grouped splits. Control for marginal row counts/availability only, not all acquisition artifacts, workload shifts, or modality correlations.",
+  "paired_delta_f1_candidate_minus_comparator": {
+    "control:row_counts_only": {
+      "changed_alert_decisions": 13,
+      "f1_delta": 0.26504065040650404,
+      "paired_case_percentile_95": [
+        0.07751937984496127,
+        0.4928699317923456
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": 0.256195947736032,
+        "both_correct": 16,
+        "both_wrong": 7,
+        "only_candidate_correct": 9,
+        "only_comparator_correct": 4
+      }
+    },
+    "fusion:majority": {
+      "changed_alert_decisions": 19,
+      "f1_delta": 0.36807095343680707,
+      "paired_case_percentile_95": [
+        0.13412601626016263,
+        0.6486824324324326
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": -0.15805787053113138,
+        "both_correct": 14,
+        "both_wrong": 3,
+        "only_candidate_correct": 11,
+        "only_comparator_correct": 8
+      }
+    },
+    "fusion:mean": {
+      "changed_alert_decisions": 0,
+      "f1_delta": 0.0,
+      "paired_case_percentile_95": [
+        0.0,
+        0.0
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": 1.0,
+        "both_correct": 25,
+        "both_wrong": 11,
+        "only_candidate_correct": 0,
+        "only_comparator_correct": 0
+      }
+    },
+    "fusion:strongest": {
+      "changed_alert_decisions": 4,
+      "f1_delta": -0.04878048780487809,
+      "paired_case_percentile_95": [
+        -0.140359547123623,
+        0.03405612859843449
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": 0.7311261550139309,
+        "both_correct": 24,
+        "both_wrong": 8,
+        "only_candidate_correct": 1,
+        "only_comparator_correct": 3
+      }
+    },
+    "fusion:without_logs": {
+      "changed_alert_decisions": 18,
+      "f1_delta": 0.29692470837751855,
+      "paired_case_percentile_95": [
+        0.06882591093117407,
+        0.5804878048780489
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": -0.12205795890857729,
+        "both_correct": 15,
+        "both_wrong": 3,
+        "only_candidate_correct": 10,
+        "only_comparator_correct": 8
+      }
+    },
+    "fusion:without_metrics": {
+      "changed_alert_decisions": 6,
+      "f1_delta": -0.011149825783972167,
+      "paired_case_percentile_95": [
+        -0.07934336525307795,
+        0.06405228758169934
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": 0.5918640302493726,
+        "both_correct": 23,
+        "both_wrong": 7,
+        "only_candidate_correct": 2,
+        "only_comparator_correct": 4
+      }
+    },
+    "fusion:without_traces": {
+      "changed_alert_decisions": 18,
+      "f1_delta": 0.29692470837751855,
+      "paired_case_percentile_95": [
+        0.0886383147853736,
+        0.5619642857142859
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": -0.12205795890857729,
+        "both_correct": 15,
+        "both_wrong": 3,
+        "only_candidate_correct": 10,
+        "only_comparator_correct": 8
+      }
+    },
+    "native:core12": {
+      "changed_alert_decisions": 15,
+      "f1_delta": 0.17615176151761514,
+      "paired_case_percentile_95": [
+        -0.03158357464847597,
+        0.3904761904761904
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": 0.13483997249264842,
+        "both_correct": 15,
+        "both_wrong": 6,
+        "only_candidate_correct": 10,
+        "only_comparator_correct": 5
+      }
+    },
+    "native:extended19": {
+      "changed_alert_decisions": 15,
+      "f1_delta": 0.17615176151761514,
+      "paired_case_percentile_95": [
+        -0.03158357464847597,
+        0.3904761904761904
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": 0.13483997249264842,
+        "both_correct": 15,
+        "both_wrong": 6,
+        "only_candidate_correct": 10,
+        "only_comparator_correct": 5
+      }
+    },
+    "only:incident_correlation": {
+      "changed_alert_decisions": 10,
+      "f1_delta": 0.06504065040650409,
+      "paired_case_percentile_95": [
+        -0.08771929824561397,
+        0.2136613082039912
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": 0.41791069697885297,
+        "both_correct": 18,
+        "both_wrong": 8,
+        "only_candidate_correct": 7,
+        "only_comparator_correct": 3
+      }
+    },
+    "raw:strongest_dev": {
+      "changed_alert_decisions": 12,
+      "f1_delta": 0.045993031358884995,
+      "paired_case_percentile_95": [
+        -0.12380952380952381,
+        0.24262992611829828
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": 0.21454545454545454,
+        "both_correct": 19,
+        "both_wrong": 5,
+        "only_candidate_correct": 6,
+        "only_comparator_correct": 6
+      }
+    },
+    "raw:traces": {
+      "changed_alert_decisions": 5,
+      "f1_delta": -0.018292682926829285,
+      "paired_case_percentile_95": [
+        -0.12280780215296744,
+        0.08859609609609619
+      ],
+      "paired_error_overlap": {
+        "binary_error_phi": 0.6656822568860216,
+        "both_correct": 23,
+        "both_wrong": 8,
+        "only_candidate_correct": 2,
+        "only_comparator_correct": 3
+      }
+    }
+  },
+  "population": {
+    "cal_case_pairs": 6,
+    "dev_case_pairs": 6,
+    "held_case_pairs": 18,
+    "held_windows": 36,
+    "source": "https://huggingface.co/datasets/anon-ops/ops-lite",
+    "systems": 3,
+    "unit": "matched pre-injection / injection-phase windows from a controlled experiment, first 60 seconds, stable opaque system IDs, no case/phase/time/date clues as predictors. Causal or security labels are not inferred from the operational window target."
+  },
+  "role_and_duplicate_diagnostics": {
+    "actual_distinct_held_native_configurations_per_window": 46,
+    "actual_full_roster": 19,
+    "all_roles_and_marginals": "W4_ROLE_AUDIT.json",
+    "corrected_held_evaluations": 1656,
+    "empirical_counts": {
+      "logs": {
+        "projectable": 95310,
+        "raw": 108679,
+        "used": 3866
+      },
+      "metrics": {
+        "projectable": 0,
+        "raw": 281234,
+        "used": 0
+      },
+      "traces": {
+        "projectable": 39229,
+        "raw": 221504,
+        "used": 4301
+      }
+    },
+    "executor_not_a_detector": true,
+    "extra_replayed_due_clock_correction": 46,
+    "no_action_authority": true,
+    "reliability_weights_lacked_measurable_increment_this_cohort": "Same 36/36 alert decisions as unweighted mean. Unique producer names do not imply statistically independent errors.",
+    "role_citation_mentions": 104,
+    "unique_records": 104
+  },
+  "source_and_role_audit_successor": "464d0f5611bce2e748d93ce50420beb0ba668aed",
+  "strict_graph": "No positive referrals; strict graph returned unknown/nonanswer in 36/36 (18 incident, 18 normal), zero selective classification coverage. A nonreferral is not an established benign label."
+}

@@ -1,0 +1,551 @@
+{
+  "aggregate_cpu_seconds": 31.116371623999996,
+  "component_19": "isolated and never invoked; not an analytical detector",
+  "confidence_measurement": "36 additional nominal read-only invocations of the same 36 corrected held windows solely to observe role confidence; not additional evaluation cases. Detection reliability is not the native role confidence field.",
+  "confirmed_security_claims": 0,
+  "effect_authorized": false,
+  "graph_chosen_unknown_or_nonanswer": 36,
+  "graph_citation_role_mentions": 104,
+  "graph_unique_primary_records": 104,
+  "group_changes_full_triage": {
+    "primary_domains": 0,
+    "review_and_governance": 0,
+    "triage_causal_correlation": 18
+  },
+  "group_removal_arms": 3,
+  "held_windows": 36,
+  "individual_true_calls_are_not_evidence_of_positive_marginal_contribution": true,
+  "leave_one_role_out_arms": 19,
+  "matched_cases": 18,
+  "modality_changes_full_triage": {
+    "logs": 18,
+    "metrics": 0,
+    "traces": 0
+  },
+  "modality_removal_arms": 3,
+  "native_investigations": 1656,
+  "no_runtime_promotion": true,
+  "observations": {
+    "logs": {
+      "projectable": 95310,
+      "raw": 108679,
+      "used": 3866
+    },
+    "metrics": {
+      "projectable": 0,
+      "raw": 281234,
+      "used": 0
+    },
+    "traces": {
+      "projectable": 39229,
+      "raw": 221504,
+      "used": 4301
+    }
+  },
+  "only_role_arms": 19,
+  "role_audit": {
+    "adversarial_verification": {
+      "actual_extended_status": {
+        "completed": 36
+      },
+      "algorithm_and_input": "Tests existing evidence conclusions for unsupported assumptions and contradictions",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "Challenge is not a separate observation.",
+      "median_extended_ms": 0.1795,
+      "number": 17,
+      "observed_native_confidence_by_status": {
+        "completed": {
+          "max": 0.88,
+          "median": 0.88,
+          "min": 0.78,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "completed": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "verification",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "alert_triage": {
+      "actual_extended_status": {
+        "completed": 36
+      },
+      "algorithm_and_input": "Groups raw service-failure records and inherited domain findings by asset, scoped citations, preserves conflicts",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "Does not infer operational impact from ordinary shared records or most neutral continuous KPIs.",
+      "median_extended_ms": 0.312,
+      "number": 3,
+      "observed_native_confidence_by_status": {
+        "completed": {
+          "max": 0.84,
+          "median": 0.77,
+          "min": 0.7,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "completed": 36
+      },
+      "removed_changes_full_triage": 18,
+      "responsibility": "detection",
+      "solo_op_alerts": 18,
+      "solo_op_answered": 36
+    },
+    "application_api_security": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Typed HTTP observations, authorization, session and principal evidence",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "Some traces carry status, but mandatory identity/session/decision and method not available; not fabricated.",
+      "median_extended_ms": 0.719,
+      "number": 13,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "detection",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "business_impact_intelligence": {
+      "actual_extended_status": {
+        "abstained": 18,
+        "completed": 18
+      },
+      "algorithm_and_input": "Scores evidenced findings with declared asset significance and context",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "No independent business-impact gold or criticality records.",
+      "median_extended_ms": 0.124,
+      "number": 18,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.65,
+          "median": 0.65,
+          "min": 0.65,
+          "n": 18
+        },
+        "completed": {
+          "max": 0.8,
+          "median": 0.8,
+          "min": 0.8,
+          "n": 18
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "prioritization",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "cloud_security": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Cloud/Kubernetes policy/config change comparison against supplied baseline",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "Kubernetes resource measurement is not a policy or configuration receipt.",
+      "median_extended_ms": 0.17149999999999999,
+      "number": 14,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "detection",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "data_protection": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Typed export/access observations with authorization and destination context",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "No DLP input in source measurements.",
+      "median_extended_ms": 0.359,
+      "number": 15,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "detection",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "endpoint_intelligence": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Groups emitter-supported endpoint alerts/process/file signals",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "No endpoint security observations.",
+      "median_extended_ms": 0.28500000000000003,
+      "number": 6,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "detection",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "exposure_management": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Matches trusted advisories and integrity/Remediation evidence to package inventories",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "Shares advisory provenance with role 01; no independent endpoint telemetry here.",
+      "median_extended_ms": 0.22,
+      "number": 7,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "detection",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "financial_transaction_intelligence": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Bounded ledger evidence/transaction reconciliation, currency and session checks",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "No transactions; asset service names do not manufacture this evidence.",
+      "median_extended_ms": 0.1175,
+      "number": 16,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "detection",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "identity_intelligence": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Scoped identity/authentication sequences and privilege signals",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "No authentication lifecycle records; no implicit evidence from absence.",
+      "median_extended_ms": 0.3465,
+      "number": 5,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "detection",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "incident_correlation": {
+      "actual_extended_status": {
+        "completed": 36
+      },
+      "algorithm_and_input": "Temporal grouping of related asset observations and source-bound domain findings",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "A group is not a diagnosis; individual indicator requires an explicit failed cited event.",
+      "median_extended_ms": 1.025,
+      "number": 9,
+      "observed_native_confidence_by_status": {
+        "completed": {
+          "max": 0.82,
+          "median": 0.82,
+          "min": 0.72,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "completed": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "corroboration",
+      "solo_op_alerts": 27,
+      "solo_op_answered": 36
+    },
+    "independent_verification": {
+      "actual_extended_status": {
+        "completed": 36
+      },
+      "algorithm_and_input": "Checks admitted primary bindings, citations, policy and authenticated handoff",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "Veracity of evidence does not label an operational incident.",
+      "median_extended_ms": 0.617,
+      "number": 12,
+      "observed_native_confidence_by_status": {
+        "completed": {
+          "max": 0.72,
+          "median": 0.72,
+          "min": 0.72,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "completed": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "verification",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "network_intelligence": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Measured flow loss/latency plus robust historical deviation of bytes and connections",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "A service span duration is not a packet-flow receipt; no network exporter here.",
+      "median_extended_ms": 0.236,
+      "number": 4,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "detection",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "predictive_intelligence": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Calendar-slot rolling-origin local error/forecast comparison versus persistence",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "One minute does not supply historical forecast support; no forecasting labels.",
+      "median_extended_ms": 1.5485,
+      "number": 10,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.25,
+          "median": 0.25,
+          "min": 0.25,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "predictive",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "rca_investigation": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Ranks local dependencies and source-bound multimodal operational observations; abstains on ambiguity",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "No inferred ground-truth topology supplied. Fault-presence labels cannot validate root localization.",
+      "median_extended_ms": 0.7124999999999999,
+      "number": 8,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "causal",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "recovery_outcome_verification": {
+      "actual_extended_status": {
+        "completed": 36
+      },
+      "algorithm_and_input": "Compares requested action, isolated receipt and recovery evidence",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "No executor was invoked; no action or verified recovery can follow.",
+      "median_extended_ms": 0.077,
+      "number": 20,
+      "observed_native_confidence_by_status": {
+        "completed": {
+          "max": 0.75,
+          "median": 0.75,
+          "min": 0.75,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "completed": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "verification",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "response_recommendation": {
+      "actual_extended_status": {
+        "completed": 36
+      },
+      "algorithm_and_input": "Evidence- and policy-bounded read-only action recommendations",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "No detection credit for producing or suppressing a recommendation.",
+      "median_extended_ms": 0.1425,
+      "number": 11,
+      "observed_native_confidence_by_status": {
+        "completed": {
+          "max": 0.84,
+          "median": 0.78,
+          "min": 0.72,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "completed": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "governance",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "telemetry_integrity": {
+      "actual_extended_status": {
+        "completed": 36
+      },
+      "algorithm_and_input": "Checks collector freshness, source health and untrusted envelopes",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "Integrity warnings are not operational fault labels; original enrolled collector roster unavailable.",
+      "median_extended_ms": 0.8785000000000001,
+      "number": 2,
+      "observed_native_confidence_by_status": {
+        "completed": {
+          "max": 0.5,
+          "median": 0.5,
+          "min": 0.5,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "completed": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "governance",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    },
+    "threat_intelligence": {
+      "actual_extended_status": {
+        "abstained": 36
+      },
+      "algorithm_and_input": "Trusted package advisory/version applicability and exposure observations (shared with exposure management)",
+      "can_mutate": false,
+      "confidence_scope": "Native role heuristics are not calibrated probabilities of fault presence. No assignment of detection credit to governance.",
+      "limits": "No SBOM/advisory source in these windows.",
+      "median_extended_ms": 0.155,
+      "number": 1,
+      "observed_native_confidence_by_status": {
+        "abstained": {
+          "max": 0.0,
+          "median": 0.0,
+          "min": 0.0,
+          "n": 36
+        }
+      },
+      "only_role_status": {
+        "abstained": 36
+      },
+      "removed_changes_full_triage": 0,
+      "responsibility": "detection",
+      "solo_op_alerts": 0,
+      "solo_op_answered": 0
+    }
+  },
+  "suspicions_not_treated_as_fault_or_compromise": 0,
+  "truth_source": "held by separate steward; this audit reads none of it"
+}

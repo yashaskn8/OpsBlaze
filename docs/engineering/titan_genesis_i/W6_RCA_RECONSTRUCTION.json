@@ -1,0 +1,176 @@
+{
+  "accepted_conditional_channels": 452,
+  "applicable_cases_any_conditional_fit": 9,
+  "authority": "Internal alias-only paired reconstruction after signed source was frozen. No default change, outside authority, field claim, causal intervention or multi-root qualification.",
+  "candidate_versus_baseline": {
+    "competing_hypotheses minus opsblaze_default": {
+      "losses": 1,
+      "three_system_top1_delta_percentiles_descriptive": [
+        0.0,
+        0.13055555555555542
+      ],
+      "ties": 15,
+      "wins": 2
+    },
+    "competing_hypotheses minus opsblaze_default_metrics_traces": {
+      "losses": 4,
+      "three_system_top1_delta_percentiles_descriptive": [
+        -0.13055555555555554,
+        0.13055555555555542
+      ],
+      "ties": 10,
+      "wins": 4
+    },
+    "competing_hypotheses minus robust_max": {
+      "losses": 0,
+      "three_system_top1_delta_percentiles_descriptive": [
+        0.16666666666666666,
+        0.2972222222222221
+      ],
+      "ties": 14,
+      "wins": 4
+    },
+    "conditional_residual minus opsblaze_default": {
+      "losses": 1,
+      "three_system_top1_delta_percentiles_descriptive": [
+        0.0,
+        0.13055555555555542
+      ],
+      "ties": 15,
+      "wins": 2
+    },
+    "conditional_residual minus opsblaze_default_metrics_traces": {
+      "losses": 4,
+      "three_system_top1_delta_percentiles_descriptive": [
+        -0.13055555555555554,
+        0.13055555555555542
+      ],
+      "ties": 10,
+      "wins": 4
+    },
+    "conditional_residual minus robust_max": {
+      "losses": 0,
+      "three_system_top1_delta_percentiles_descriptive": [
+        0.16666666666666666,
+        0.2972222222222221
+      ],
+      "ties": 14,
+      "wins": 4
+    }
+  },
+  "cases": 18,
+  "edge_reconstruction": {
+    "f1": 0.21212121212121213,
+    "fn": 50,
+    "fp": 2,
+    "precision": 0.7777777777777778,
+    "recall": 0.12280701754385964,
+    "tp": 7
+  },
+  "fully_reconstructed_case_rank_entries": 180,
+  "graded_receipt_sha256": "0ce9c0ad77e2973c76c65042397810d951140b7f1bfed52caa99ffb154867dd7",
+  "input_prediction_sha256": "6edeca2383c8e80020c119bd6b90834567a64f1ff860d4a6443695e0845bd5ea",
+  "limits": "All 18 only one required fault (some offer alias or optional roots); zero multi-required cases. Forced rankings not diagnoses. Richer native trace arm has additional observability, not apples-to-apples mechanism effect. Incident segmentation given; no fault-type predictions, live onset or counterfactual causality.",
+  "node_reconstruction": {
+    "f1": 0.3333333333333333,
+    "fn": 44,
+    "fp": 16,
+    "precision": 0.4838709677419355,
+    "recall": 0.2542372881355932,
+    "tp": 15
+  },
+  "observed_channels": 13219,
+  "opaque_evaluation_key_sha256": "984bae40bcf6cea978a3317e004146b06750345499021fc3f1a7702d03fb1bfa",
+  "process_applicable_cases": 16,
+  "results": {
+    "competing_hypotheses": {
+      "answered": 15,
+      "correct_answered": 6,
+      "mrr": 0.5621711077593431,
+      "top1": 7,
+      "top3": 12,
+      "top5": 15
+    },
+    "conditional_residual": {
+      "answered": null,
+      "correct_answered": null,
+      "mrr": 0.5598562929445282,
+      "top1": 7,
+      "top3": 12,
+      "top5": 15
+    },
+    "dependency_pagerank": {
+      "answered": null,
+      "correct_answered": null,
+      "mrr": 0.3403295007461674,
+      "top1": 4,
+      "top3": 7,
+      "top5": 8
+    },
+    "earliest": {
+      "answered": null,
+      "correct_answered": null,
+      "mrr": 0.41492853551677084,
+      "top1": 4,
+      "top3": 8,
+      "top5": 12
+    },
+    "opsblaze_default": {
+      "answered": 14,
+      "correct_answered": 6,
+      "mrr": 0.5300997840213526,
+      "top1": 6,
+      "top3": 12,
+      "top5": 12
+    },
+    "opsblaze_default_metrics_traces": {
+      "answered": 10,
+      "correct_answered": 5,
+      "mrr": 0.5991843033509701,
+      "top1": 7,
+      "top3": 14,
+      "top5": 15
+    },
+    "opsblaze_v4": {
+      "answered": 15,
+      "correct_answered": 8,
+      "mrr": 0.6188600709700454,
+      "top1": 10,
+      "top3": 11,
+      "top5": 12
+    },
+    "opsblaze_v5": {
+      "answered": 17,
+      "correct_answered": 7,
+      "mrr": 0.5382352155227972,
+      "top1": 7,
+      "top3": 12,
+      "top5": 12
+    },
+    "robust_change": {
+      "answered": null,
+      "correct_answered": null,
+      "mrr": 0.5123815454697808,
+      "top1": 5,
+      "top3": 13,
+      "top5": 14
+    },
+    "robust_max": {
+      "answered": null,
+      "correct_answered": null,
+      "mrr": 0.41506451065274597,
+      "top1": 3,
+      "top3": 11,
+      "top5": 13
+    }
+  },
+  "root_set": {
+    "f1": 0.38095238095238093,
+    "fn": 10,
+    "fp": 16,
+    "precision": 0.3333333333333333,
+    "recall": 0.4444444444444444,
+    "tp": 8
+  },
+  "systems": 3
+}
