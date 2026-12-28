@@ -49,7 +49,7 @@ _SECURITY_SIGNALS = frozenset({
     "short_swarm_ddos_pattern",
     "dns_amplification_signal",
     "abnormal_data_movement",
-    "ai_assisted_intrusion_pattern",
+    "unapproved_peer_fanout",
     "unexpected_service_communication",
     "unusual_config_change",
     "cloud_security_anomaly",
@@ -184,7 +184,7 @@ def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current
         if current.get("bytes_sent", 0) >= 10_000_000 or current.get("connections", 0) >= 5000:
             add("dns_amplification_signal")
 
-    # 6. Unexpected service communication, east-west AI-assisted fan-out & abnormal data movement
+    # 6. Unexpected service communication, topology-relative fan-out & abnormal data movement
     if approved_edges is not None and kind in ("network", "trace"):
         unapproved_peers = {
             ev.peer for ev in latest
@@ -193,7 +193,8 @@ def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current
         if unapproved_peers:
             add("unexpected_service_communication")
             if len(unapproved_peers) >= 4:
-                add("ai_assisted_intrusion_pattern")
+                # Observable topology deviation is not evidence of AI use.
+                add("unapproved_peer_fanout")
             if current.get("bytes_sent", 0) >= 50_000_000:
                 add("abnormal_data_movement")
     if kind == "network" and deviations.get("bytes_sent", 0.0) >= 8.0:
@@ -307,6 +308,8 @@ def analyze(events: list[AnySecurityEvent], tenant: str, until: datetime, *, sha
             if sig not in result["signals"]:
                 result["signals"].append(sig)
 
+        if "unapproved_peer_fanout" in result["signals"]:
+            result["ai_attribution"] = "not_established"
         if result["signals"]:
             result["classification"] = "suspicious"
             correlated[asset].append(source)

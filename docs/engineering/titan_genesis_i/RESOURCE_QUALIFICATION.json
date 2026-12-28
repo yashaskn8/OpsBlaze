@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "mission": "TITAN GENESIS I",
+  "brief_sha256": "9cefb5a032c912d2244bc83a4c1c3f09c086d1ae9fcc50172e5f7b61b414f9b1",
+  "logical_lines": 969,
+  "authoritative_baseline": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6",
+  "baseline_tree": "3d886a2d3ff46c24bbac97f17ac392922eba0f97",
+  "observed_utc": "2026-12-28T15:22:36Z",
+  "resources": {
+    "visible_cpu": 9,
+    "sched_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "cpu_quota": "Not independently exposed via readable cgroup cpu.max; visible cores do not prove unlimited quota.",
+    "memory_reported_gib": 9.7,
+    "memory_available_gib_at_measurement": 8.3,
+    "workspace_total_gib": 20,
+    "workspace_available_gib": 18,
+    "tmp_total_gib": 4.9,
+    "tmp_available_gib": 4.4,
+    "gpu": "No nvidia-smi or /dev/nvidia* observed; no GPU assumed.",
+    "python": "3.12.16, shared pinned runtime/test venv provisioned and verified by W6",
+    "os": "Linux cloud; never native Windows claim.",
+    "network": "Managed/restricted network. Authorized public GitHub clone succeeded; publisher API/archives still to be admitted by W2, no bypass.",
+    "persistence": "Present writable workspace is not durable across all execution resets; previous local-only receipts/old live runs disappeared. Verified publication and content-addressed evidence are checkpoints. No unique backup deleted."
+  },
+  "worker_concurrency": {
+    "observed_at_utc": "2026-12-28T15:22:36Z",
+    "simultaneous_running": 6,
+    "observed_by": "root through live worker roster",
+    "requested_native_model": "gpt-6.2-astra",
+    "requested_reasoning": "ultra",
+    "caveat": "Actual launch settings and overlapping worker status, not independent model attestation or sustained core utilization."
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false
+}

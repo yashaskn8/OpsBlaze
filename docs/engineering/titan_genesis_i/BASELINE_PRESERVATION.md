@@ -1,0 +1,7 @@
+# Baseline preservation and qualification integrity
+
+The authoritative starting revision is `11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6`. The existing Windows XIX receipt reports 2,938 passing and two POSIX-specific skips / 2,940 unique tests, coverage 90.46% statements and 82.32% branches. W6 freshly collected 2,940 distinct Linux node IDs; that is not a passing Linux run or a claim that Windows/Linux IDs are identical. All 17 Windows evidence manifest hashes reconcile after restoring original CRLF serialization, not raw Git LF bytes. No raw JUnit/full node lists accompanied the report. The older historical XV cloud runs stopped on environment loss and must not silently be deemed complete. This wave retains the original reports, including unfavorable outcomes.
+
+**Independent SMD exposure correction:** all six XIX “unseen” SMD machines had identical test-label SHA-256s in previously adjudicated XIII/XIV reports. See `../omega_xix/SMD_EXPOSURE_ERRATUM.json` and its executable audit. 0.2729 F1 is an exposed replay result, not a fresh transfer claim. Original 17 evidence files are unchanged. No tuning of these six units.
+
+The tested software preservation wave is separate from the new scientific mission: no scoped correctness repair, test-count increase or dependency improvement is credited as a new intelligence efficacy gain. All new learning/causal/anomaly/forecast/collective candidates require matching populations, frozen predictions and independent labels; primary metrics and tradeoffs must remain visible. All effect/promotion/production flags false.

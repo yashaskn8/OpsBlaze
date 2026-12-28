@@ -8,7 +8,7 @@ empirical interval calibration. No execution or compromise authority.
 from __future__ import annotations
 
 import math
-from bisect import bisect_left, insort
+from bisect import bisect_left, bisect_right, insort
 from collections import deque
 from dataclasses import dataclass, field
 from operator import itemgetter
@@ -139,6 +139,7 @@ def _ridge_path(
     cur_count = 0
     steps_since_rebuild = 0
     np_add = np.add
+    accumulate = np_add.accumulate
     np_mul = np.multiply
     solve_np = np.linalg.solve
     isfinite = math.isfinite
@@ -148,7 +149,8 @@ def _ridge_path(
         end_i = min(n_active, start + solve_chunk)
         m = end_i - start
         batch = active[start:end_i]
-        end_count = counts_list[active_list[end_i - 1]]
+        batch_counts = [counts_list[j] for j in active_list[start:end_i]]
+        end_count = batch_counts[-1]
         if cur_count < end_count:
             pos = 0
             while cur_count < end_count:
@@ -166,22 +168,25 @@ def _ridge_path(
                     x_old = x_obs[evict_start - _TRAIN:seg_end - _TRAIN]
                     ds[offset:] -= x_old[:, :, None] * x_old[:, None, :]
                     dy[offset:] -= xy_obs[evict_start - _TRAIN:seg_end - _TRAIN]
-                for t in range(1, sk):
-                    np_add(ds[t - 1], ds[t], out=ds[t])
-                    np_add(dy[t - 1], dy[t], out=dy[t])
-                while pos < m:
-                    tc = counts_list[active_list[start + pos]]
-                    if tc > seg_end:
-                        break
-                    r = tc - cur_count - 1
-                    if r >= 0:
-                        np_add(gram_xtx, ds[r], out=mat_chunk[pos])
-                        mat_chunk[pos] += _PENALTY
-                        np_add(gram_xty, dy[r], out=rhs_chunk[pos, :, 0])
-                    else:
-                        np_add(gram_xtx, _PENALTY, out=mat_chunk[pos])
-                        rhs_chunk[pos, :, 0] = gram_xty
-                    pos += 1
+                # Inclusive prefix sums in admission order, never across horizons.
+                # Gathering into the solve buffer avoids per-origin matrix dispatch.
+                accumulate(ds, axis=0, out=ds)
+                accumulate(dy, axis=0, out=dy)
+                same = bisect_right(batch_counts, cur_count, pos)
+                if pos < same:
+                    np_add(gram_xtx, _PENALTY, out=mat_chunk[pos:same])
+                    rhs_chunk[pos:same, :, 0] = gram_xty
+                stop = bisect_right(batch_counts, seg_end, same)
+                if same < stop:
+                    rows = np.asarray(batch_counts[same:stop]) - (cur_count + 1)
+                    mats = mat_chunk[same:stop]
+                    rhs = rhs_chunk[same:stop, :, 0]
+                    np.take(ds, rows, axis=0, out=mats, mode="clip")
+                    np.take(dy, rows, axis=0, out=rhs, mode="clip")
+                    mats += gram_xtx
+                    mats += _PENALTY
+                    rhs += gram_xty
+                pos = stop
                 gram_xtx += ds[sk - 1]
                 gram_xty += dy[sk - 1]
                 cur_count = seg_end
@@ -335,7 +340,7 @@ def forecast_guarded_direct(
         raise ValueError("invalid interval calibration window")
     if interval_lr is not None and (type(interval_lr) not in (int, float) or not 0.0 < interval_lr <= 0.5):
         raise ValueError("invalid interval learning rate")
-    if type(interval_inflate) not in (int, float) or not math.isfinite(interval_inflate) or not 0.5 <= interval_inflate <= 3.0:
+    if type(interval_inflate) not in (int, float) or not 0.5 <= interval_inflate <= 3.0:
         raise ValueError("invalid interval inflation factor")
     history = _origin_context(values, lower, upper)
     n = len(values)
@@ -364,22 +369,20 @@ def _origin_context(values, lower, upper):
     start = max(1, n - _REPLAY)
     recent = deque(maxlen=24)
     slopes = deque(maxlen=23)
-    slope_sum = 0.0
     history = []
     for origin, value in enumerate(values, 1):
         if value is not None:
             if recent:
                 pos, previous = recent[-1]
                 sl = abs(value - previous) / (origin - pos)
-                if len(slopes) == 23:
-                    slope_sum -= slopes[0]
                 slopes.append(sl)
-                slope_sum += sl
             recent.append((origin, value))
         if origin < start or len(recent) < 4 or origin - recent[-1][0] > 6:
             continue
         pos, last = recent[-1]
-        scale = max(slope_sum / len(slopes), abs(last) * 0.001, 1e-9)
+        # Running subtraction can irreversibly lose small neighboring slopes
+        # after an old spike leaves the window. At most 23 terms are needed.
+        scale = max(math.fsum(slopes) / len(slopes), abs(last) * 0.001, 1e-9)
         history.append((origin, last, scale, origin - pos, _clip(last, lower, upper)))
     return history
 

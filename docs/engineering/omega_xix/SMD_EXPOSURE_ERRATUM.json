@@ -1,0 +1,88 @@
+{
+  "candidate_provenance_sha256": "feb6420825b4bea15565ce42779718216a2357d88a025dc23ad8f1c9858fbdf0",
+  "cohort": "newly_acquired_unseen_smd_6",
+  "exposure_gate": "BLOCKED",
+  "historical_receipts_sha256": {
+    "OMEGA_XIV_SMD_PAIRED_RESULTS.json": "247547886c4eaa44ad88872de3426e2e3ddcb33ec8e8f51a3219d4b31747d2bd",
+    "TITAN_OMEGA_XIII_EXTERNAL_SMD.json": "9cc3ed24dc5dbee05c9570d13e1b3247a57426d004cba6cf100d130dd8430463"
+  },
+  "limits": "Not a complete global exposure inventory; no-match cannot establish blinded evaluation.",
+  "original_exposure_claim": "UNSEEN_ONE_SHOT_FROZEN",
+  "rows": [
+    {
+      "label_sha256": "cddf33441ae480c6074e173c897d4715eb893f24a7078d3d3e1b79b200c7cd19",
+      "machine": "machine-1-1",
+      "matches": [
+        {
+          "prior_label_sha256": "cddf33441ae480c6074e173c897d4715eb893f24a7078d3d3e1b79b200c7cd19",
+          "prior_machine": "machine-1-1",
+          "prior_receipt": "TITAN_OMEGA_XIII_EXTERNAL_SMD.json",
+          "reason": "same_unit_and_label"
+        }
+      ]
+    },
+    {
+      "label_sha256": "c2dbb3e4f89c9eb48f30fd1ddae48b80e7ae7ad7ca9abf2ffd71b6557ef2bb20",
+      "machine": "machine-1-2",
+      "matches": [
+        {
+          "prior_label_sha256": "c2dbb3e4f89c9eb48f30fd1ddae48b80e7ae7ad7ca9abf2ffd71b6557ef2bb20",
+          "prior_machine": "machine-1-2",
+          "prior_receipt": "OMEGA_XIV_SMD_PAIRED_RESULTS.json",
+          "reason": "same_unit_and_label"
+        }
+      ]
+    },
+    {
+      "label_sha256": "416dd20a447f38b8d9394382293ed44f509c1c3f99c4aa2fbff179498626dbdc",
+      "machine": "machine-2-1",
+      "matches": [
+        {
+          "prior_label_sha256": "416dd20a447f38b8d9394382293ed44f509c1c3f99c4aa2fbff179498626dbdc",
+          "prior_machine": "machine-2-1",
+          "prior_receipt": "TITAN_OMEGA_XIII_EXTERNAL_SMD.json",
+          "reason": "same_unit_and_label"
+        }
+      ]
+    },
+    {
+      "label_sha256": "b09e71b3aafe71d9ee73a4058b30efcf67dc80df98d3b7b7a8ec019ea3b769c4",
+      "machine": "machine-2-2",
+      "matches": [
+        {
+          "prior_label_sha256": "b09e71b3aafe71d9ee73a4058b30efcf67dc80df98d3b7b7a8ec019ea3b769c4",
+          "prior_machine": "machine-2-2",
+          "prior_receipt": "OMEGA_XIV_SMD_PAIRED_RESULTS.json",
+          "reason": "same_unit_and_label"
+        }
+      ]
+    },
+    {
+      "label_sha256": "549348a9c63ed922e85157885bcb21289a8c9f5af94b50147a21cb7b928220ec",
+      "machine": "machine-3-1",
+      "matches": [
+        {
+          "prior_label_sha256": "549348a9c63ed922e85157885bcb21289a8c9f5af94b50147a21cb7b928220ec",
+          "prior_machine": "machine-3-1",
+          "prior_receipt": "TITAN_OMEGA_XIII_EXTERNAL_SMD.json",
+          "reason": "same_unit_and_label"
+        }
+      ]
+    },
+    {
+      "label_sha256": "1bbf4223cc6083f718f1d6022e2a48d48af44b08cdfa80048aa51af34d5111c3",
+      "machine": "machine-3-2",
+      "matches": [
+        {
+          "prior_label_sha256": "1bbf4223cc6083f718f1d6022e2a48d48af44b08cdfa80048aa51af34d5111c3",
+          "prior_machine": "machine-3-2",
+          "prior_receipt": "OMEGA_XIV_SMD_PAIRED_RESULTS.json",
+          "reason": "same_unit_and_label"
+        }
+      ]
+    }
+  ],
+  "units": 6,
+  "units_with_matches": 6,
+  "units_with_same_id_and_label": 6
+}

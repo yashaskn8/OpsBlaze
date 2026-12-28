@@ -119,24 +119,26 @@ class _PGEventNotifier:
         self._lock = asyncio.Lock()
         self._conn = None
         self._dsn: str | None = None
-        self._subscribers: dict[str, set[asyncio.Event]] = {}
+        self._subscribers: dict[tuple[str, str], set[asyncio.Event]] = {}
 
     @property
     def _total(self) -> int:
         return sum(map(len, self._subscribers.values()))
 
     def _on_notify(self, conn, _pid: int, _channel: str, payload: str) -> None:
-        if self._conn is conn:
-            for wake in self._subscribers.get(payload, ()):
+        if self._conn is conn and self._dsn is not None:
+            for wake in self._subscribers.get((self._dsn, payload), ()):
                 wake.set()
 
     def _on_terminate(self, conn) -> None:
         if self._conn is not conn:
             return
+        dsn = self._dsn
         self._conn = self._dsn = None
-        for bucket in self._subscribers.values():
-            for wake in bucket:
-                wake.set()
+        for (subscriber_dsn, _), bucket in self._subscribers.items():
+            if subscriber_dsn == dsn:
+                for wake in bucket:
+                    wake.set()
 
     async def _register(self, dsn: str, key: str, wake: asyncio.Event) -> bool:
         import asyncpg
@@ -162,7 +164,7 @@ class _PGEventNotifier:
                 finally:
                     if self._conn is not conn:
                         conn.terminate()
-            self._subscribers.setdefault(key, set()).add(wake)
+            self._subscribers.setdefault((dsn, key), set()).add(wake)
             return True
 
     @asynccontextmanager
@@ -189,11 +191,15 @@ class _PGEventNotifier:
             if registered:
                 # No await before detaching. Cancellation cannot leave a phantom
                 # subscriber, and another stream may open while the old link closes.
-                bucket = self._subscribers[key]
+                bucket = self._subscribers[dsn, key]
                 bucket.remove(wake)
                 if not bucket:
-                    del self._subscribers[key]
-                if not self._subscribers and self._conn is not None:
+                    del self._subscribers[dsn, key]
+                # Subscribers from a lost connection may still be polling.
+                # They do not own the replacement database's LISTEN connection.
+                if self._dsn == dsn and self._conn is not None and not any(
+                    owner == dsn for owner, _ in self._subscribers
+                ):
                     conn = self._conn
                     self._conn = self._dsn = None
                     try:
@@ -345,11 +351,14 @@ async def stream_incident_events(
             async with _loop_notifier().subscribe(pg_dsn, f"{tenant_id}:{incident_id}") as ev:
                 yield ev
 
+    def expired() -> bool:
+        return token_expires_at is not None and time.time() >= token_expires_at
+
     async with _maybe_listen() as wake_event:
         ticks_remaining = max_ticks
         while ticks_remaining > 0:
             ticks_remaining -= 1
-            if token_expires_at is not None and time.time() >= token_expires_at:
+            if expired():
                 return
             if await disconnected():
                 return
@@ -361,17 +370,19 @@ async def stream_incident_events(
                 )
             except StreamAccessRevoked:
                 return
-            except ExpiredCursor as expired:
+            except ExpiredCursor as gap:
+                if expired():
+                    return
                 yield (
                     "event: gap\n"
                     + "data: " + json.dumps(
-                        {"min_after_id": expired.min_after_id}
+                        {"min_after_id": gap.min_after_id}
                     ) + "\n\n"
                 )
                 return
             if rows:
                 for event in rows:
-                    if token_expires_at is not None and time.time() >= token_expires_at:
+                    if expired():
                         return
                     if actor_id is not None:
                         try:
@@ -382,12 +393,14 @@ async def stream_incident_events(
                         except Exception:
                             # Failure of the deny-list must close, not fail open.
                             return
-                    if await disconnected():
+                    if await disconnected() or expired():
                         return
                     after_id = event.id
                     yield encode_sse(event)
                 if wake_event is not None:
                     continue
             else:
+                if expired():
+                    return
                 yield ": heartbeat\n\n"
             await _wait_for_wake(wake_event, poll_seconds)

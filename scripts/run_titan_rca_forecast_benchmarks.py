@@ -261,6 +261,10 @@ def _eval_unexposed_cross_mesh_suite() -> dict[str, Any]:
     return out
 
 
+def _mean_or_none(values: list[float]) -> float | None:
+    return round(sum(value / len(values) for value in values), 4) if values else None
+
+
 def _eval_nab_forecasting() -> dict[str, Any]:
     """Complete forecasting sharpness, coverage, Winkler, horizon & worst-stream audit across 58 NAB streams."""
     series_rows = []
@@ -288,7 +292,7 @@ def _eval_nab_forecasting() -> dict[str, Any]:
         total += 1
         selected_counts[res["selected_method"]] += 1
         h1 = res["horizons"]["300s"]
-        if res["selected_method"] != "persistence" and h1["mae_improvement_vs_persistence"] > 0:
+        if res["selected_method"] != "persistence" and h1["backtest_mae"] < h1["persistence_mae"]:
             beat_persistence += 1
         stream_summaries.append({
             "series_id": sid,
@@ -304,9 +308,12 @@ def _eval_nab_forecasting() -> dict[str, Any]:
             hd = res["horizons"][hk]
             per_horizon[hk]["cov90"].append(hd["empirical_coverage_90"])
             per_horizon[hk]["pers_cov90"].append(hd["persistence_coverage_90"])
-            per_horizon[hk]["width_ratio"].append(hd["width_ratio_vs_persistence"])
-            per_horizon[hk]["winkler_imp"].append(hd["winkler_improvement_vs_persistence"])
-            per_horizon[hk]["mae_imp"].append(hd["mae_improvement_vs_persistence"])
+            if hd["width_ratio_vs_persistence"] is not None:
+                per_horizon[hk]["width_ratio"].append(hd["width_ratio_vs_persistence"])
+            if hd["winkler_improvement_vs_persistence"] is not None:
+                per_horizon[hk]["winkler_imp"].append(hd["winkler_improvement_vs_persistence"])
+            if hd["mae_improvement_vs_persistence"] is not None:
+                per_horizon[hk]["mae_imp"].append(hd["mae_improvement_vs_persistence"])
             per_horizon[hk]["sel_mae"].append(hd["backtest_mae"])
             per_horizon[hk]["pers_mae"].append(hd["persistence_mae"])
 
@@ -317,17 +324,19 @@ def _eval_nab_forecasting() -> dict[str, Any]:
         w_p = float(wilcoxon(diffs, alternative="greater").pvalue) if diffs else 1.0
         horizon_summary[hk] = {
             "streams": m,
+            "relative_metric_support": {key: len(d[key]) for key in ("width_ratio", "winkler_imp", "mae_imp")},
             "mean_empirical_coverage_90": round(sum(d["cov90"]) / max(1, m), 4),
             "persistence_mean_coverage_90": round(sum(d["pers_cov90"]) / max(1, m), 4),
-            "mean_width_ratio_vs_persistence": round(sum(d["width_ratio"]) / max(1, m), 4),
-            "mean_winkler_improvement_vs_persistence": round(sum(d["winkler_imp"]) / max(1, m), 4),
-            "mean_mae_improvement_vs_persistence": round(sum(d["mae_imp"]) / max(1, m), 4),
+            "mean_width_ratio_vs_persistence": _mean_or_none(d["width_ratio"]),
+            "mean_winkler_improvement_vs_persistence": _mean_or_none(d["winkler_imp"]),
+            "mean_mae_improvement_vs_persistence": _mean_or_none(d["mae_imp"]),
             "wilcoxon_mae_improvement_p_value": round(w_p, 10),
             "statistically_significant_alpha_001": bool(w_p < 0.01),
         }
 
     worst_cov = min(stream_summaries, key=lambda x: x["h1_coverage_90"]) if stream_summaries else None
-    worst_mae = min(stream_summaries, key=lambda x: x["h1_mae_improvement"]) if stream_summaries else None
+    worst_mae = min((row for row in stream_summaries if row["h1_mae_improvement"] is not None),
+                    key=lambda x: x["h1_mae_improvement"], default=None)
 
     return {
         "streams_evaluated": total,
@@ -394,8 +403,8 @@ def main() -> None:
     report["nab_forecasting_vs_persistence"] = fc
     print(
         f"[NAB Forecasting n={fc['streams_evaluated']}] "
-        f"h1_cov90={fc['mean_empirical_coverage_90']:.4f} width_ratio={fc['mean_h1_width_ratio_vs_persistence']:.4f} "
-        f"winkler_imp={fc['mean_h1_winkler_improvement_vs_persistence']:.4f} mae_imp={fc['mean_h1_mae_improvement_vs_persistence']:.4f} "
+        f"h1_cov90={fc['mean_empirical_coverage_90']:.4f} width_ratio={fc['mean_h1_width_ratio_vs_persistence']} "
+        f"winkler_imp={fc['mean_h1_winkler_improvement_vs_persistence']} mae_imp={fc['mean_h1_mae_improvement_vs_persistence']} "
         f"wilcoxon_p={fc['wilcoxon_mae_improvement_p_value']}"
     )
 

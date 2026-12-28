@@ -229,3 +229,54 @@ async def test_listener_mode_observable_without_endpoint_details_or_metrics_depe
     async with notifier.subscribe("postgresql://local/test", "sensitive-key") as wake:
         assert wake is not None
     assert notifier._total == 0 and notifier._conn is None
+
+
+@pytest.mark.asyncio
+async def test_after_termination_only_replacement_database_owns_its_wakes(monkeypatch):
+    first, replacement = Connection(), Connection()
+    install_connector(monkeypatch, AsyncMock(side_effect=[first, replacement]))
+    notifier = events._PGEventNotifier()
+    async with notifier.subscribe("postgresql://local/one", "incident") as old:
+        first.on_terminate(first)
+        assert old.is_set()
+        old.clear()
+        async with notifier.subscribe("postgresql://local/two", "incident") as current:
+            _, notify = replacement.add_listener.await_args.args
+            notify(replacement, 1, events.UI_EVENT_NOTIFY_CHANNEL, "incident")
+            assert current.is_set() and not old.is_set()
+        # An old polling stream must not keep the replacement database's socket open.
+        replacement.close.assert_awaited_once()
+    assert notifier._total == 0
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("result", ["heartbeat", "gap", "notification"])
+async def test_no_frame_after_expiry_during_pending_read(monkeypatch, result):
+    from datetime import UTC, datetime
+
+    now = 100
+    monkeypatch.setattr(events, "time", SimpleNamespace(time=lambda: now))
+
+    async def read(*args, **kw):
+        nonlocal now
+        if result != "notification":
+            now = 101
+        if result == "gap":
+            raise events.ExpiredCursor(10)
+        return [] if result == "heartbeat" else [
+            SimpleNamespace(id=1, kind="ADMITTED", projection_version=1, created_at=datetime.now(UTC))
+        ]
+
+    async def admitted(*args):
+        nonlocal now
+        now = 101
+        return False
+
+    monkeypatch.setattr(events, "read_event_batch", read)
+    monkeypatch.setattr(events, "is_stream_identity_revoked", admitted)
+    async with aclosing(events.stream_incident_events(
+        SimpleNamespace(kw={}), "tenant", UUID(int=1), 0, AsyncMock(return_value=False),
+        poll_seconds=0, max_ticks=1, actor_id="test-actor", token_expires_at=101,
+    )) as stream:
+        with pytest.raises(StopAsyncIteration):
+            await anext(stream)

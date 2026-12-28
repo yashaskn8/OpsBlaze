@@ -28,6 +28,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.agent_evidence_admission import AsOfEvidence
 from backend.agentic_contracts import AgentOutput
+from backend.data_access_evidence import (
+    DataAccessObservation,
+    admit_data_access,
+    data_access_ref,
+    supported_access_signals,
+)
 from backend.identity_evidence import unique_observations
 from backend.package_applicability import package_identity
 from backend.security_ingest import AnySecurityEvent
@@ -52,26 +58,6 @@ from backend.supply_chain_intel import (
 
 _SAFE_ID = r"^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,127}$"
 _SHA256_RE = r"^[0-9a-f]{64}$"
-
-
-class DataAccessObservation(BaseModel):
-    """Privacy-preserving sensitive data access and movement observation (no raw PII)."""
-
-    model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
-
-    event_id: str = Field(pattern=_SAFE_ID)
-    tenant: str = Field(pattern=_SAFE_ID)
-    asset: str = Field(pattern=_SAFE_ID)
-    dataset_id: str = Field(pattern=_SAFE_ID)
-    data_classification: Literal["public", "internal", "confidential", "restricted_pii_pci"]
-    principal_hash: str = Field(pattern=_SAFE_ID)
-    role_scope: Literal["read_only", "service", "analyst", "admin", "unknown"]
-    action: Literal["read", "export", "bulk_query", "copy", "delete", "policy_check"]
-    rows_accessed: int = Field(ge=0, le=10**9)
-    bytes_transferred: int = Field(ge=0, le=10**14)
-    destination_zone: Literal["internal_approved", "internal_unapproved", "external_unapproved", "backup_vault"]
-    authorized_policy_match: bool = True
-    observed_at: datetime
 
 
 class RepoLensFinding(BaseModel):
@@ -609,7 +595,9 @@ def analyze_network_domain(
             if unapproved:
                 sigs.append("unexpected_service_communication")
                 if len(unapproved) >= 4:
-                    sigs.append("ai_assisted_intrusion_pattern")
+                    # Peer cardinality against a pinned topology says nothing
+                    # about who or what generated the network activity.
+                    sigs.append("unapproved_peer_fanout")
                 if bytes_sum >= 50_000_000:
                     sigs.append("abnormal_data_movement")
         if (
@@ -622,10 +610,13 @@ def analyze_network_domain(
             sec_set = {
                 "ddos_indication", "short_swarm_ddos_pattern", "dns_amplification_signal",
                 "dns_tunnel_signal", "unexpected_service_communication",
-                "ai_assisted_intrusion_pattern", "abnormal_data_movement",
+                "unapproved_peer_fanout", "abnormal_data_movement",
             }
             cat = "suspicious_observation" if any(s in sec_set for s in sigs) else "operational_failure"
             cites = sorted(f"event:{e.source}:{e.event_id}" for e in latest[:25])
+            attribution = {"ai_attribution": "not_established"} if "unapproved_peer_fanout" in sigs else {}
+            if attribution and "peer_fanout_does_not_establish_ai_involvement" not in conf_lims:
+                conf_lims.append("peer_fanout_does_not_establish_ai_involvement")
             signals_out.append({
                 "asset": asset,
                 "source": source,
@@ -633,6 +624,7 @@ def analyze_network_domain(
                 "category": cat,
                 "signals": sigs,
                 "citations": cites,
+                **attribution,
             })
             hypotheses.append({
                 "hypothesis_id": f"hyp-net-{asset}-{source}",
@@ -640,6 +632,7 @@ def analyze_network_domain(
                 "category": cat,
                 "signals": sigs,
                 "citations": cites,
+                **attribution,
             })
 
     if not net_events:
@@ -1014,9 +1007,8 @@ def analyze_data_protection(
     started = time.perf_counter()
     if any(e.tenant != tenant for e in events):
         raise PermissionError("ASI03: cross-tenant event rejected in data_protection")
-    d_obs = data_observations or []
-    if any(d.tenant != tenant for d in d_obs):
-        raise PermissionError("ASI03: cross-tenant data access record rejected")
+    by_ref, conflicts = admit_data_access(data_observations or (), tenant)
+    d_obs = by_ref.values()
 
     # A delivery count is not a count of network observations. Fail closed if
     # a direct invocation contains conflicting or ambiguous source references.
@@ -1026,7 +1018,7 @@ def analyze_data_protection(
         key=lambda e: (e.asset, e.source, e.event_id),
     )
     refs = tuple(sorted(
-        {f"data:{d.asset}:{d.event_id}" for d in d_obs}
+        set(by_ref)
         | {f"event:{e.source}:{e.event_id}" for e in large_net_egress}
     ))
 
@@ -1035,17 +1027,8 @@ def analyze_data_protection(
     counterevidence: list[dict[str, Any]] = []
 
     for rec in d_obs:
-        sigs: list[str] = []
-        cite = f"data:{rec.asset}:{rec.event_id}"
-        sensitive = rec.data_classification in ("confidential", "restricted_pii_pci")
-        if sensitive and not rec.authorized_policy_match:
-            sigs.append("data_access_policy_violation")
-        if sensitive and (rec.rows_accessed >= 10_000 or rec.action in ("bulk_query", "export")) and rec.role_scope not in ("service", "admin"):
-            sigs.append("sensitive_data_bulk_access_anomaly")
-        if rec.destination_zone == "external_unapproved" and (sensitive or rec.bytes_transferred >= 10_000_000):
-            sigs.append("abnormal_outbound_data_transfer")
-        if rec.destination_zone == "internal_unapproved" and sensitive:
-            sigs.append("unauthorized_internal_data_movement")
+        cite = data_access_ref(rec)
+        sigs = supported_access_signals(rec)
 
         if sigs:
             findings.append({
@@ -1092,7 +1075,10 @@ def analyze_data_protection(
     # observations, even if an additional volume question remains unresolved.
     missing_info: list[str] = []
     conf_lims: list[str] = []
-    if not d_obs:
+    if conflicts:
+        missing_info.append("conflicting_data_access_reference")
+        conf_lims.append("ambiguous_structured_access_records_excluded")
+    if not d_obs and not conflicts:
         missing_info.append("data_access_audit_absent")
         conf_lims.append("no_structured_data_access_telemetry_in_scope")
     if unattributed_egress_context:
@@ -1107,6 +1093,7 @@ def analyze_data_protection(
         "findings": findings,
         "unattributed_egress_context": unattributed_egress_context,
         "records_evaluated": len(d_obs),
+        "conflicting_reference_count": len(conflicts),
         "privacy_preserving_pseudonymized": True,
         "effect_authorized": False,
     }
@@ -1124,7 +1111,8 @@ def analyze_data_protection(
         recommended_next_step=(
             "Validate the supported structured data-access observations against authorization records."
             if findings else "Collect flow-bound data access, destination and authorization observations before attributing the network volume."
-            if unattributed_egress_context else "No supported unauthorized data movement in assessed structured records."
+            if unattributed_egress_context else "Resolve conflicting access receipts before drawing conclusions."
+            if conflicts else "No supported unauthorized data movement in assessed structured records."
             if d_obs else "Collect structured data-access observations."
         ),
         execution_status=status,

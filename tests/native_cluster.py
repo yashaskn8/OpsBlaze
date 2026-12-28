@@ -21,15 +21,18 @@ def migrated_cluster() -> Iterator[dict[str, str]]:
         password = secrets.token_hex(24)
         pw_file = Path(tmp) / "initial"
         pw_file.write_text(password + "\n", encoding="ascii")
-        env = dict(os.environ, PGHOST="127.0.0.1", PGPORT=port, PGUSER="lab",
+        # Ambient libpq service/hostaddr/options must not influence fixture
+        # administration. This generated loopback cluster owns every connection.
+        env = {key: value for key, value in os.environ.items() if not key.startswith("PG")}
+        env.update(PGHOST="127.0.0.1", PGPORT=port, PGUSER="lab",
                    PGDATABASE="postgres", PGPASSWORD=password)
         subprocess.run([_pg_bin("initdb"), "-D", data, "-U", "lab", "-A", "scram-sha-256",
-                        f"--pwfile={pw_file}", "--locale=C", "-E", "UTF8"], check=True)
+                        f"--pwfile={pw_file}", "--locale=C", "-E", "UTF8"], env=env, check=True)
         pw_file.unlink()
         ctl = [_pg_bin("pg_ctl"), "-D", data]
         subprocess.run([*ctl, "-l", str(Path(tmp) / "server.log"), "-o",
-                        f"-h 127.0.0.1 -p {port}", "start"], check=True, timeout=40,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                        f"-h 127.0.0.1 -p {port} -c unix_socket_directories=", "start"], check=True, timeout=40,
+                       env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             psql = [_pg_bin("psql"), "-X", "-v", "ON_ERROR_STOP=1"]
             roles = {"DATABASE_URL": "opsblaze", "PROJECTOR_DATABASE_URL": "opsblaze_projector",
@@ -50,7 +53,7 @@ def migrated_cluster() -> Iterator[dict[str, str]]:
                             "TO opsblaze_monitor_ci;")], env=env, check=True)
             yield env
         finally:
-            subprocess.run([*ctl, "-m", "fast", "stop"], check=True, timeout=30)
+            subprocess.run([*ctl, "-m", "fast", "stop"], env=env, check=True, timeout=30)
 
 
 @contextmanager

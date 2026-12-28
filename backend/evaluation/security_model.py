@@ -244,6 +244,20 @@ def evaluate_drift(observations: list[dict[str, float]], spec: FeatureSpec) -> d
     }
 
 
+def linear_shadow_probability(
+    deviations: dict[str, float], coefficients: dict[str, float], intercept: float,
+) -> float | None:
+    """Pure v1 linear inference; not an artifact, provenance, or authorization check."""
+    logit = intercept
+    for name, weight in coefficients.items():
+        value = deviations.get(name)
+        if (name not in FEATURES or abs(weight) > 100 or type(value) not in (int, float)
+                or not -100 <= value <= 100):
+            return None
+        logit += value * weight
+    return _sigmoid(logit)
+
+
 def shadow_score(deviations, *, approval: Approval, artifact: bytes, envelope, key: bytes, now: int, release_expiry=None):
     """Recheck expiry and revocations for every use. Return no score on any failure."""
     try:
@@ -272,14 +286,7 @@ def shadow_score(deviations, *, approval: Approval, artifact: bytes, envelope, k
         model = LinearModel.model_validate_json(artifact)
         if model.provenance_sha256 != approval.provenance_pin or model.model_dump_json().encode() != artifact:
             return None
-        logit = model.intercept
-        for name, weight in model.coefficients.items():
-            value = deviations[name]
-            if (name not in FEATURES or abs(weight) > 100 or type(value) not in (int, float)
-                    or not -100 <= value <= 100):
-                return None
-            logit += value * weight
-        return 1 / (1 + math.exp(-max(-50, min(logit, 50))))
+        return linear_shadow_probability(deviations, model.coefficients, model.intercept)
     except (AttributeError, ValueError, TypeError, KeyError, OverflowError, UnsupportedAlgorithm, ValidationError):
         return None
 

@@ -280,9 +280,21 @@ def _rolling_origin_backtest(
         "embargoed_origins": embargoed, "selection_mae": sum(selection) / len(selection),
         "mae": sum(map(abs, errors)) / n, "rmse": math.sqrt(sum(e * e for e in errors) / n),
         "q90_radius": state.radius(), "coverage_90": round(covered / n, 4),
-        "mean_width_90": round(sum(widths) / n, 6), "winkler_score_90": round(sum(scores) / n, 6),
+        "mean_width_90": sum(widths) / n, "winkler_score_90": sum(scores) / n,
         "drift": _detect_concept_drift(state.residuals),
     }
+
+
+def _relative_to_persistence(value: float, reference: float, *, improvement: bool) -> float | None:
+    """Fractional improvement or ratio on the same population, null if undefined.
+
+    Never replace a physical denominator with an arbitrary numerical floor,
+    or report a tie when an exact zero reference beats a nonzero error.
+    """
+    if reference == 0:
+        return None
+    ratio = (reference - value) / reference if improvement else value / reference
+    return round(ratio, 4) if math.isfinite(ratio) else None
 
 
 def forecast_series(
@@ -373,20 +385,20 @@ def forecast_series(
             "interval_width_90": round(hi - lo, 6),
             "mean_backtest_width_90": bt["mean_width_90"],
             "persistence_mean_width_90": bt_pers["mean_width_90"],
-            "width_ratio_vs_persistence": round(
-                bt["mean_width_90"] / max(bt_pers["mean_width_90"], 1e-9), 4
-            ) if bt_pers["mean_width_90"] > 0 else 1.0,
+            "width_ratio_vs_persistence": _relative_to_persistence(
+                bt["mean_width_90"], bt_pers["mean_width_90"], improvement=False,
+            ),
             "winkler_score_90": bt["winkler_score_90"],
             "persistence_winkler_score_90": bt_pers["winkler_score_90"],
-            "winkler_improvement_vs_persistence": round(
-                (bt_pers["winkler_score_90"] - bt["winkler_score_90"]) / max(bt_pers["winkler_score_90"], 1e-9), 4
-            ) if bt_pers["winkler_score_90"] > 0 else 0.0,
-            "backtest_mae": round(bt["mae"], 6),
-            "backtest_rmse": round(bt["rmse"], 6),
-            "persistence_mae": round(bt_pers["mae"], 6),
-            "mae_improvement_vs_persistence": round(
-                (bt_pers["mae"] - bt["mae"]) / max(bt_pers["mae"], 1e-9), 4
-            ) if bt_pers["mae"] > 0 else 0.0,
+            "winkler_improvement_vs_persistence": _relative_to_persistence(
+                bt["winkler_score_90"], bt_pers["winkler_score_90"], improvement=True,
+            ),
+            "backtest_mae": bt["mae"],
+            "backtest_rmse": bt["rmse"],
+            "persistence_mae": bt_pers["mae"],
+            "mae_improvement_vs_persistence": _relative_to_persistence(
+                bt["mae"], bt_pers["mae"], improvement=True,
+            ),
             "empirical_coverage_90": bt["coverage_90"],
             "persistence_coverage_90": bt_pers["coverage_90"],
             "backtest_origins_total": bt["n_origins"],

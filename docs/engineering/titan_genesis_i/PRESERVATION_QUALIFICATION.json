@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "baseline": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6",
+  "integrated_test_source": "f4477e48c31756e49824fdadd9931b68d983ddb4",
+  "integrated_test_tree": "e73a05825f78612d99dac1a57aa7ef8e0aaedbdf",
+  "qualifier": "W6; independent of W1-W5 source authors",
+  "scope": {
+    "passed": 186,
+    "failed": 0,
+    "skips": 0,
+    "xfails": 0,
+    "native_marker_deselected": 1,
+    "test_modules": 18,
+    "selector": "docs/engineering/titan_genesis_i/PRESERVATION_TEST_SELECTOR.txt",
+    "sorted_roster_sha256": "9633dae4f4e7daa4e05fc134e3712f3b4d6b7ad74d96de91bb4403d9171e7e8a",
+    "junit_sha256": "1ca39faaec3b184fb587d0b317f9de92474172f8aa9066d6898f5fdcfb22785f",
+    "command": "taskset -c 0,6,7,8 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 $QUAL_PY -m pytest -q -p scripts.required_tests -o addopts='' -o junit_suite_name=f4477e48c31756e49824fdadd9931b68d983ddb4 -m 'not integration and not pg_e2e' @docs/engineering/titan_genesis_i/PRESERVATION_TEST_SELECTOR.txt --junitxml=$OUTPUT/f447_immutable.xml"
+  },
+  "separate_successor": {
+    "source": "1d799df19646e3cb956517af9ad278c2237ea44b",
+    "tree": "2ef900facf6ea53d816260940420440584d6347d",
+    "independent_worker_source": "2bac6f2104fe357521bc495018660f0f9bdee168",
+    "independent_4_pass": true,
+    "integrated_4_pass": true,
+    "integrated_junit_sha256": "e132e88d29013cd9575bc1781d56f298834349b35b7e903bf0d1abd83d7277f8",
+    "command": "taskset -c 0 env OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 $QUAL_PY -m pytest -q -o addopts='' tests/test_forecast_relative_metrics.py --junitxml=$OUTPUT/final.xml"
+  },
+  "preservation": [
+    {
+      "worker": "W1",
+      "source": "dac8cbeb95041a7b1718b97a89a431689b94e775",
+      "result": "4/4 pre-red now green; 16/16 broad; independent 4/4. Released model parity, unscorable validation rejected, F1 floor before rounding. Actual F1zero control rejected."
+    },
+    {
+      "worker": "W2",
+      "source": "c37192fa8152fab9345f91f70585d7e806600d9d",
+      "result": "2/5\u21925/5 scope controls; 33/33 broad; independent 5/5. Trace from disconnected incident no longer suppresses other root; scoped parent roster excludes stale/dangling IDs."
+    },
+    {
+      "worker": "W2",
+      "source": "c93e4342ba1bf8296d408ad6d60cc9c8863d9ef3",
+      "result": "11/11 independent overlap guard; 6/6 prior label hashes match, exposed not fresh."
+    },
+    {
+      "worker": "W3",
+      "source": "e27c8376f89c97dcd277a869bfc2fa02af651fe4",
+      "result": "9/10 raw control failures\u219210/10 pass; 39 affected pass; independent 10/10. Four unsupported DLP recommendations rejected; same 14 existing banking cases 10TP/4TN, genuine reviews preserved."
+    },
+    {
+      "worker": "W3",
+      "source": "0f9bed61a1e57ccaca97e3f650be0683c1901474",
+      "result": "7/7 independent controls. Same 120 exposed cases 75TP/45TN, binary unchanged, same review/citation rosters; old insufficiently evidenced AI attribution 15/15 exact subtype\u21920/15 deliberately. No benchmark label changed, no new field efficacy."
+    },
+    {
+      "worker": "W4",
+      "source": "c4f2b172c06197f6263783a7f1a0a57cd45dc600",
+      "result": "5/5 controls incl 4 pre-red; 52 affected pass, independent5/5. Prefix/outlier evaporation and numerical validation correct; real 30 ordinary forecast rows identical, no accuracy/speed gain claimed."
+    },
+    {
+      "worker": "W5",
+      "source": "86fd4440a596b11f9a2162ad7daef9a88074a93f",
+      "result": "4 pre-red now pass; 48 nonnative, 1 deselected; independent14/14. SSE expiry and DB listener ownership."
+    },
+    {
+      "worker": "W5",
+      "source": "28594640de88c10a2b5903c47b6c93494ba7250c",
+      "result": "7 distinct actual native PostgreSQL cases in two source scopes, including 3 previously cap-blocked. 244 backend files/57,249LOC, zero medium/high, parser errors or suppressions. Not full native suite."
+    },
+    {
+      "worker": "W6",
+      "source": "345a252753a60082d1a42e2734cb9ac854ed7ac6",
+      "result": "43/43 index/roster tests: class IDs and primary/subtest reconciliation, no double-counted independent tests."
+    }
+  ],
+  "limitations": "Focused Linux development scope only. Windows XIX report remains historical. Prior XV partial receipts never promoted to full. New Genesis research studies not yet measured. No production or field acceptance; no effects.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false
+}

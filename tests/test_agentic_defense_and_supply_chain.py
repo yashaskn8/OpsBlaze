@@ -71,7 +71,7 @@ def test_all_12_logical_agents_are_non_mutating_and_investigate_end_to_end() -> 
             asset="app-host-1", kind="endpoint", observed=obs,
             action="process_anomaly", outcome="failure", severity=8,
         ),
-        # Rapid east-west fan-out + large egress to unapproved peers (AI-assisted lateral movement IOA)
+        # Rapid east-west fan-out + large egress to unapproved peers (topology-relative deviation; AI involvement unknown)
         *[
             SecurityEventV2(
                 version=2, tenant=tenant, source="zeek-1", event_id=f"net-{i}",
@@ -162,7 +162,11 @@ def test_all_12_logical_agents_are_non_mutating_and_investigate_end_to_end() -> 
     net_sigs = {s for item in res["network_intelligence"] for s in item["signals"]}
     id_sigs = {s for item in res["identity_intelligence"] for s in item["signals"]}
     assert "ransomware_ioa" in ep_sigs
-    assert "ai_assisted_intrusion_pattern" in net_sigs
+    assert "unexpected_service_communication" in net_sigs
+    assert "unapproved_peer_fanout" in net_sigs
+    assert "ai_assisted_intrusion_pattern" not in net_sigs
+    assert any(item.get("ai_attribution") == "not_established"
+               for item in res["network_intelligence"] if "unapproved_peer_fanout" in item["signals"])
     assert "abnormal_data_movement" in net_sigs
     assert "credential_compromise_pattern" in id_sigs
 

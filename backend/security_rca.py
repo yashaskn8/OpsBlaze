@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections import defaultdict, deque
+from dataclasses import replace
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -192,6 +193,16 @@ def rank(
         for n in comp:
             node_to_scc[n] = sid
 
+    # Use exactly the same symptom components for both attribution and reporting.
+    # A trace-only caller may have no local degradation; its *target* always
+    # has an observed onset. Direct traces take priority within that component,
+    # not in a separate incident elsewhere in the same evaluation window.
+    components = _connected_components(set(evidence), graph)
+    traced_targets = {target for _, target in valid_failed_edges}
+    cofailure_eligible = {
+        service for comp in components if traced_targets.isdisjoint(comp) for service in comp
+    }
+    earliest_global = min(starts.values(), default=until)
     total_anomalous = max(1, len(evidence))
     results: list[dict[str, Any]] = []
     for service, signals in evidence.items():
@@ -208,7 +219,7 @@ def rank(
             and (service, dep) not in healthy_edges
             and (
                 ((service, dep) in valid_failed_edges and starts[dep] <= starts[service])
-                or (not valid_failed_edges and starts[dep] <= starts[service] + timedelta(seconds=5))
+                or (service in cofailure_eligible and starts[dep] <= starts[service] + timedelta(seconds=5))
             )
         )
         cofailing_callers = sorted(
@@ -216,7 +227,7 @@ def rank(
             if c in starts
             and node_to_scc.get(c) != node_to_scc.get(service)
             and (c, service) not in healthy_edges
-            and not valid_failed_edges
+            and service in cofailure_eligible
             and starts[service] <= starts[c] + timedelta(seconds=5)
         )
         # Check change/deployment precedence (within observation window up to onset)
@@ -269,7 +280,6 @@ def rank(
         else:
             dep_consistency = "topology_consistent"
 
-        earliest_global = min(starts.values()) if starts else starts[service]
         temp_consistency = (
             "earliest_or_concurrent_onset"
             if starts[service] <= earliest_global + timedelta(seconds=5)
@@ -314,7 +324,6 @@ def rank(
 
     # Multi-incident separation across disjoint subgraphs in approved topology
     by_svc = {row["service"]: row for row in results}
-    components = _connected_components(set(by_svc), graph)
     independent_incidents = []
     for idx, comp in enumerate(components, 1):
         comp_rows = sorted(
@@ -341,13 +350,23 @@ def rank(
     entity_scope_by_id: dict[str, str] = {}
     if entity_graph is not None:
         tenant_graph = HierarchicalEntityGraph()
-        for eid, node in entity_graph.entities.items():
-            if node.tenant_id not in (None, tenant):
-                continue
-            ref_time = starts[eid].isoformat() if eid in starts else until.isoformat()
-            if not entity_graph._is_valid_at(node, ref_time):
-                continue
-            tenant_graph.register_entity(node)
+        # Admit nodes first, then project containment onto that exact roster.
+        # Registering the original node would reintroduce unresolved or excluded
+        # parents via its raw parent IDs. A parent valid for its own observation
+        # must also be valid at this child's observation before linking the two.
+        until_iso = until.isoformat()
+        at = {eid: start.isoformat() for eid, start in starts.items()}
+        admitted = {
+            eid: node for eid, node in entity_graph.entities.items()
+            if node.tenant_id in (None, tenant)
+            and entity_graph._is_valid_at(node, at.get(eid, until_iso))
+        }
+        for eid, node in admitted.items():
+            parents = tuple(
+                parent for parent in node.parent_ids
+                if parent in admitted and entity_graph._is_valid_at(admitted[parent], at.get(eid, until_iso))
+            )
+            tenant_graph.register_entity(replace(node, parent_ids=parents))
         for u, v in graph:
             if u in tenant_graph.entities and v in tenant_graph.entities:
                 tenant_graph.register_dependency(DependencyEdge(u, v, tenant_id=tenant))

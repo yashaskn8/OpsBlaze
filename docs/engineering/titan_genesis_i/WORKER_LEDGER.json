@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "observed_utc": "2026-12-28T15:22:36Z",
+  "status": "active; not final",
+  "workers": [
+    {
+      "id": "W1",
+      "role": "Fundamental causal intelligence",
+      "current_hypothesis_or_work": "Causal alternatives on W2 admitted masked population; previous shadow score correction preserved",
+      "core_allocation_plan": "CPU1",
+      "dependency_or_next_step": "Await W2 admitted dataset and frozen split",
+      "active_observed": true,
+      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+    },
+    {
+      "id": "W2",
+      "role": "Dataset science and independent evaluation",
+      "current_hypothesis_or_work": "Verified duplicate label cohort: six prior exposed SMD machines; exact append-only erratum, investigate OpenRCA 2.0/reduced propagation artifact and dataset manifests",
+      "core_allocation_plan": "CPU2",
+      "dependency_or_next_step": "Publisher metadata/license/size admission; independent label vault",
+      "active_observed": true,
+      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+    },
+    {
+      "id": "W3",
+      "role": "Multivariate and streaming anomaly",
+      "current_hypothesis_or_work": "Previous DLP and network attribution source preserved; new cheap normal-history multivariate/time-alert hypothesis with W2",
+      "core_allocation_plan": "CPU3",
+      "dependency_or_next_step": "W2 admitted disjoint candidate population; freeze prediction before score",
+      "active_observed": true,
+      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+    },
+    {
+      "id": "W4",
+      "role": "Individual and collective intelligence",
+      "current_hypothesis_or_work": "Previous bounded forecast numeric parity preserved; new role/aggregation/fusion/ablation study on feasible W2 case data",
+      "core_allocation_plan": "CPU4",
+      "dependency_or_next_step": "Need legitimate modalities and adequate case roster; no claim from historical controls",
+      "active_observed": true,
+      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+    },
+    {
+      "id": "W5",
+      "role": "Learning and uncertainty intelligence",
+      "current_hypothesis_or_work": "Previous SSE/PG fixture repair preserved; research bounded prequential experts and matured residual intervals",
+      "core_allocation_plan": "CPU5",
+      "dependency_or_next_step": "W2 newly acquired chronological dataset and frozen held truth",
+      "active_observed": true,
+      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+    },
+    {
+      "id": "W6",
+      "role": "Independent qualification and scientific falsification",
+      "current_hypothesis_or_work": "Independent previous scope controls, 6/6 SMD exposure verification and CI node accounting; next integrated gate and scientific review",
+      "core_allocation_plan": "CPU0/6/7/8",
+      "dependency_or_next_step": "Resource coordination; no full cumulative re-run yet",
+      "active_observed": true,
+      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+    }
+  ],
+  "prior_verified_preservation_local_source": "f4477e48c31756e49824fdadd9931b68d983ddb4",
+  "prior_verified_preservation_tree": "e73a05825f78612d99dac1a57aa7ef8e0aaedbdf",
+  "qualification_complete": false
+}

@@ -75,6 +75,7 @@ from backend.controlled_response import (
     enrich_recommendations_with_impact,
     verify_recovery_and_outcomes,
 )
+from backend.data_access_evidence import data_access_ref
 from backend.security_app_finance import (
     ApplicationApiObservation,
     FinancialTransactionObservation,
@@ -491,7 +492,7 @@ def _bind_primary_records(
         # resolved deployment identity. Do not infer any other application's ownership.
         bind(f"txn:{row.account_hash}:{row.txn_id}", content_id(row), "txn-service", "finance", row.observed_at)
     for row in data_observations:
-        bind(f"data:{row.asset}:{row.event_id}", content_id(row), row.asset, "data", row.observed_at)
+        bind(data_access_ref(row), content_id(row), row.asset, "data", row.observed_at)
     for row in advisories:
         canonical = exposure_source_ref(row)
         bind(canonical, canonical, None, "advisory", row.published_at)
@@ -1194,7 +1195,7 @@ class AgenticDefenseControlPlane:
                 cites = tuple(item.get("citations") or ()) or tuple(f"signal:{s}" for s in item["signals"])
                 _add(
                     "data_access_policy_review", item["asset"], "data_dlp", "critical",
-                    "Audit sensitive data access and abnormal outbound transfer; revoke unauthorized export tokens via human review.",
+                    "Review the cited data access against its authorization, destination and role scope. No transfer of sensitive data is presumed.",
                     cites, "suspicious_observation",
                 )
             for item in fin_res.get("findings") or ():
@@ -1355,6 +1356,8 @@ class AgenticDefenseControlPlane:
                 investigation_id=inv_id,
                 authoritative_evidence_refs=authoritative_refs,
                 authoritative_exposure_sources=exposure_sources,
+                authoritative_data_sources={ref: row for row in data_observations
+                                            if (ref := data_access_ref(row)) in authoritative_bindings},
                 authoritative_bindings=authoritative_bindings,
                 authoritative_remediated_keys=remediated_keys,
                 agent_outputs=agent_outputs,

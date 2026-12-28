@@ -1,0 +1,148 @@
+{
+  "baseline": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6",
+  "product_fix": "86fd4440a596b11f9a2162ad7daef9a88074a93f",
+  "ci_fix": "28594640de88c10a2b5903c47b6c93494ba7250c",
+  "product_names": [
+    "event stream emission at/after expiry during awaited work",
+    "database-specific advisory wakes and connection teardown after rebind"
+  ],
+  "baseline_and_candidate": [
+    {
+      "source": "unchanged product 11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6; new controls",
+      "tests": 4,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0,
+      "junit_s": 0.613,
+      "junit_sha256": "a47448397653834b04fabfc860574e3e22b2a3442fbae6988f9df3c0c292e86d",
+      "cases": [
+        "tests.test_pg_event_listener_ownership.test_after_termination_only_replacement_database_owns_its_wakes",
+        "tests.test_pg_event_listener_ownership.test_no_frame_after_expiry_during_pending_read[heartbeat]",
+        "tests.test_pg_event_listener_ownership.test_no_frame_after_expiry_during_pending_read[gap]",
+        "tests.test_pg_event_listener_ownership.test_no_frame_after_expiry_during_pending_read[notification]"
+      ]
+    },
+    {
+      "source": "86fd4440a596b11f9a2162ad7daef9a88074a93f",
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_s": 24.702,
+      "junit_sha256": "0e1852c1f769eebdef29553d29fd3a3dd9cf21e9192ee85a47734f9cc7aebaf1",
+      "cases": [
+        "tests.test_pg_event_listener_ownership.test_cancel_stream_start_leaves_no_connection_or_subscription[connect]",
+        "tests.test_pg_event_listener_ownership.test_cancel_stream_start_leaves_no_connection_or_subscription[listen]",
+        "tests.test_pg_event_listener_ownership.test_failed_listener_installation_falls_back_and_reconnects",
+        "tests.test_pg_event_listener_ownership.test_second_database_uses_polling_without_disrupting_active_listener",
+        "tests.test_pg_event_listener_ownership.test_cancel_last_close_releases_connection_and_preserves_sibling",
+        "tests.test_pg_event_listener_ownership.test_listener_timeout_keeps_durable_polling_available",
+        "tests.test_pg_event_listener_ownership.test_http_stream_releases_slot_and_iterator_on_client_disconnect[headers]",
+        "tests.test_pg_event_listener_ownership.test_http_stream_releases_slot_and_iterator_on_client_disconnect[body]",
+        "tests.test_pg_event_listener_ownership.test_http_stream_releases_slot_and_iterator_on_client_disconnect[header_cancel]",
+        "tests.test_pg_event_listener_ownership.test_listener_mode_observable_without_endpoint_details_or_metrics_dependency",
+        "tests.test_pg_event_listener_ownership.test_after_termination_only_replacement_database_owns_its_wakes",
+        "tests.test_pg_event_listener_ownership.test_no_frame_after_expiry_during_pending_read[heartbeat]",
+        "tests.test_pg_event_listener_ownership.test_no_frame_after_expiry_during_pending_read[gap]",
+        "tests.test_pg_event_listener_ownership.test_no_frame_after_expiry_during_pending_read[notification]",
+        "tests.test_events_sse.test_sse_resumes_in_order_without_cross_tenant_records",
+        "tests.test_events_sse.test_event_page_checks_retention_and_reads_notifications_in_one_statement",
+        "tests.test_events_sse.test_stream_yields_bounded_frames_and_respects_disconnect",
+        "tests.test_events_sse.test_per_process_stream_capacity_is_bounded_and_released",
+        "tests.test_events_sse.test_retention_watermark_requires_snapshot_and_preserves_other_tenants",
+        "tests.test_events_sse.test_redteam_revocation_terminates_open_sse_before_next_event",
+        "tests.test_events_sse.test_redteam_oversized_sse_and_poll_cursors_are_rejected",
+        "tests.test_events_sse.test_redteam_sse_expires_between_frames_even_inside_one_event_batch",
+        "tests.test_events_sse.test_redteam_revocation_blocks_second_prefetched_sse_frame",
+        "tests.test_events_sse.test_redteam_sse_denylist_outage_never_fails_open",
+        "tests.test_events_sse.test_notify_ui_event_is_safe_noop_on_sqlite",
+        "tests.test_events_sse.test_pg_event_notifier_cleans_up_on_error_and_wakes_subscribers_on_terminate",
+        "tests.test_titan_postgres_transport.test_default_does_not_change_community_transport",
+        "tests.test_titan_postgres_transport.test_partial_or_weakened_configuration_is_not_silently_ignored[None-/unused]",
+        "tests.test_titan_postgres_transport.test_partial_or_weakened_configuration_is_not_silently_ignored[-None]",
+        "tests.test_titan_postgres_transport.test_partial_or_weakened_configuration_is_not_silently_ignored[require-/unused]",
+        "tests.test_titan_postgres_transport.test_partial_or_weakened_configuration_is_not_silently_ignored[verify-full-None]",
+        "tests.test_titan_postgres_transport.test_partial_or_weakened_configuration_is_not_silently_ignored[verify-full-relative-ca.pem]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[sqlite+aiosqlite:///:memory:]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[postgresql+psycopg://fixture@db.example.test:5432/fixture]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[postgresql+asyncpg://fixture@db.example.test/fixture]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[postgresql+asyncpg://fixture@db.example.test:0/fixture]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[postgresql+asyncpg://fixture@db.example.test:65536/fixture]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[postgresql+asyncpg://fixture@:5432/fixture]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[postgresql+asyncpg://db.example.test:5432/fixture]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[postgresql+asyncpg://fixture@db.example.test:5432/]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[postgresql+asyncpg://fixture@db.example.test,other.test:5432/fixture]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[postgresql+asyncpg://fixture:dummy@db.example.test:5432/fixture?host=other.example.test]",
+        "tests.test_titan_postgres_transport.test_requires_one_explicit_tcp_authority[postgresql+asyncpg://fixture:dummy@db.example.test:5432/fixture?ssl=disable]",
+        "tests.test_titan_postgres_transport.test_custom_ca_hostname_and_protocol_policy[db.example.test]",
+        "tests.test_titan_postgres_transport.test_custom_ca_hostname_and_protocol_policy[127.0.0.1]",
+        "tests.test_titan_postgres_transport.test_custom_ca_hostname_and_protocol_policy[[fd42::1]]",
+        "tests.test_titan_postgres_transport.test_missing_ca_does_not_fall_back_to_system_ca",
+        "tests.test_titan_postgres_transport.test_both_runtime_engines_use_the_same_strict_policy"
+      ]
+    },
+    {
+      "source": "86fd4440a596b11f9a2162ad7daef9a88074a93f; intermediate loopback-only fixture before environment isolation",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_s": 26.22,
+      "junit_sha256": "e5fcab16184f7de4e25e104bc7795e89f680efba62baa4af2519d17fdfb1462f",
+      "cases": [
+        "tests.test_pg_event_listener_native.test_shared_postgres_listener_wakes_only_committed_matching_key",
+        "tests.test_pg_redrive_concurrency.test_two_administrators_cannot_create_duplicate_redrive_intents",
+        "tests.test_pg_outbox_lease.test_postgres_concurrent_claim_lease_and_stale_ack",
+        "tests.test_pg_projector_role.test_restricted_projector_can_capture_but_cannot_mutate_recovery"
+      ]
+    },
+    {
+      "source": "28594640de88c10a2b5903c47b6c93494ba7250c",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_s": 13.712,
+      "junit_sha256": "04f982d12f241f16f74716c66e810948e2d9a1b3b199001ada7d2aa1c28aa344",
+      "cases": [
+        "tests.test_routing.test_postgres_memory_statement_failure_preserves_the_router_fallback",
+        "tests.test_temporal_inspection_resume.test_postgres_retry_reuses_durable_review_without_reentering_probes",
+        "tests.test_workbench.test_postgres_workbench_uses_one_snapshot_during_concurrent_update"
+      ]
+    },
+    {
+      "source": "28594640de88c10a2b5903c47b6c93494ba7250c",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_s": 0.163,
+      "junit_sha256": "dc2fe169a5f5e89e36dbe7f154b0ef570caa3f3f88023c872f4ad9989d3789c5",
+      "cases": [
+        "tests.test_workflow_action_pins.test_release_workflow_references_full_action_commit_ids"
+      ]
+    }
+  ],
+  "native": {
+    "server": "PostgreSQL 17.12 (Debian 17.12-0+deb13u1); locally verified archive signing key, package index and package digests; loopback disposable template and per-test database",
+    "baseline_linux_start": "initdb completed, pg_ctl failed: absent system socket lock directory; server diagnostic captured before temporary cleanup",
+    "baseline_server_log_sha256": "f67f3815ab80128bfbfa4fa642beb88e5d4df9c515a5a291ff8f98e9920e1f92",
+    "CI_change": "enable already available per-case cloning for the standard CI pg_e2e selector only; other jobs unchanged. Fixture forces only loopback TCP and isolates inherited libpq environment. The cap3 run sets a nonexistent PGSERVICE as a fail-closed local environment control."
+  },
+  "bandit": {
+    "selector": "-ll -r backend",
+    "at": "28594640de88c10a2b5903c47b6c93494ba7250c",
+    "files": 244,
+    "loc": 57249,
+    "medium_or_high": 0,
+    "parser_errors": 0,
+    "nosec": 0,
+    "sha256": "f2503183cec0f43b80ea0797c4d6683171c3f84ff8d0ced0a13456e16d1e5bab"
+  },
+  "limits": [
+    "Aggregate Windows 63 PG + 17 Temporal in prior main not rerun or combined with this focused Linux evidence.",
+    "No production traffic, no real credentials or off-host targets, no multi-host HA or production validation.",
+    "Listener wake-up is advisory: no cross-database row disclosure was measured.",
+    "No edits to application cap, authorization policy, transport or SDK deadlines; hosted GitHub job not submitted."
+  ]
+}

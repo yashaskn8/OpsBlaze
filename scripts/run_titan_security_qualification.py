@@ -240,8 +240,10 @@ def _evaluate_fresh_forecast_streams() -> dict[str, Any]:
         res = forecast_series(series, horizons=(1, 3, 6), lower_bound=0.0)
         h1 = res["horizons"]["300s"]
         covs.append(h1["empirical_coverage_90"])
-        width_ratios.append(h1["width_ratio_vs_persistence"])
-        winkler_imps.append(h1["winkler_improvement_vs_persistence"])
+        if h1["width_ratio_vs_persistence"] is not None:
+            width_ratios.append(h1["width_ratio_vs_persistence"])
+        if h1["winkler_improvement_vs_persistence"] is not None:
+            winkler_imps.append(h1["winkler_improvement_vs_persistence"])
         per_stream.append({
             "stream": name,
             "selected_method": res["selected_method"],
@@ -255,8 +257,9 @@ def _evaluate_fresh_forecast_streams() -> dict[str, Any]:
         "mean_h1_coverage_90": round(sum(covs) / len(covs), 4),
         "min_h1_coverage_90": worst["h1_coverage_90"],
         "worst_fresh_stream": worst,
-        "mean_h1_width_ratio_vs_persistence": round(sum(width_ratios) / len(width_ratios), 4),
-        "mean_h1_winkler_improvement": round(sum(winkler_imps) / len(winkler_imps), 4),
+        "relative_metric_support": {"width_ratio": len(width_ratios), "winkler_imp": len(winkler_imps)},
+        "mean_h1_width_ratio_vs_persistence": round(sum(x / len(width_ratios) for x in width_ratios), 4) if width_ratios else None,
+        "mean_h1_winkler_improvement": round(sum(x / len(winkler_imps) for x in winkler_imps), 4) if winkler_imps else None,
     }
 
 

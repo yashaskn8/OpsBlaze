@@ -28,6 +28,7 @@ from backend.evaluation.security_model import (
     FEATURES,
     LinearModel,
     Provenance,
+    linear_shadow_probability,
     load_release,
     publish_signed_release,
     shadow_score_governed,
@@ -136,8 +137,11 @@ def fit_deterministic_logistic(
 def _eval_f1(samples: list[AdjudicatedOutcomeSample], weights: dict[str, float], intercept: float) -> dict[str, float]:
     tp = fp = tn = fn = 0
     for s in samples:
-        z = intercept + sum(weights[f] * max(-10.0, min(10.0, float(s.features[f]))) for f in FEATURES)
-        pred = 1 if _sigmoid(z) >= 0.5 else 0
+        # Fitting clips gradients' inputs; the released v1 model scores raw deviations.
+        probability = linear_shadow_probability(s.features, weights, intercept)
+        if probability is None:
+            raise LearningGovernanceError("validation_outside_shadow_support")
+        pred = int(probability >= 0.5)
         if pred == 1 and s.label == 1:
             tp += 1
         elif pred == 1 and s.label == 0:
@@ -148,8 +152,8 @@ def _eval_f1(samples: list[AdjudicatedOutcomeSample], weights: dict[str, float],
             fn += 1
     prec = tp / max(1, tp + fp)
     rec = tp / max(1, tp + fn)
-    f1 = 2 * prec * rec / max(1e-9, prec + rec)
-    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "precision": round(prec, 4), "recall": round(rec, 4), "f1": round(f1, 4)}
+    f1 = 2 * tp / max(1, 2 * tp + fp + fn)
+    return {"tp": tp, "fp": fp, "tn": tn, "fn": fn, "precision": prec, "recall": rec, "f1": f1}
 
 
 def train_and_publish_verified_model(
@@ -197,6 +201,10 @@ def train_and_publish_verified_model(
     val_metrics = _eval_f1(val_samples, weights, intercept)
     # An all-positive classifier is a reproducible binary F1 control on this exact population.
     control = _eval_f1(val_samples, dict.fromkeys(FEATURES, 0.0), 0.0)
+    negative_transfer = val_metrics["f1"] < max(baseline_val_f1, control["f1"])
+    # Round only for presentation, after deciding the gate on the measured rates.
+    val_metrics = {name: round(value, 4) for name, value in val_metrics.items()}
+    control = {name: round(value, 4) for name, value in control.items()}
     comparison = {
         "training_sha256": dataset_sha, "validation_sha256": validation_sha,
         "reviewer_pin_sha256": hashlib.sha256(adjudicator_pin.public_bytes_raw()).hexdigest(),
@@ -205,7 +213,6 @@ def train_and_publish_verified_model(
         "minimum_f1": baseline_val_f1, "candidate_metrics": val_metrics,
         "schema": "security-deviations-v1",
     }
-    negative_transfer = val_metrics["f1"] < max(baseline_val_f1, control["f1"])
     if negative_transfer:
         return {
             "published": False,

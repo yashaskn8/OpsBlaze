@@ -65,6 +65,7 @@ def index_reports(omega: dict, reports: Path, source_commit: str) -> dict:
         raise ValueError("evidence requires a full source commit")
     module_results = defaultdict(list)
     suite_results = []
+    unique_nodes: set[str] = set()
     for filename, suite_label in SUITES.items():
         report = reports / filename
         digest, suites = read_junit(report)
@@ -75,7 +76,6 @@ def index_reports(omega: dict, reports: Path, source_commit: str) -> dict:
         cases = suite.findall("testcase")
         if (
             suite.tag != "testsuite" or suite.get("name") != source_commit or not cases
-            or int(suite.get("tests", "-1")) != len(cases)
             or any(suite.get(status) != "0" for status in ("errors", "failures", "skipped"))
             or any(case.find(status) is not None for case in cases for status in ("error", "failure", "skipped"))
         ):
@@ -83,13 +83,36 @@ def index_reports(omega: dict, reports: Path, source_commit: str) -> dict:
         names = set()
         for case in cases:
             module = case.attrib["classname"]
-            path = re.match(r"^(tests\.[\w.]+?)(?:\.[A-Z][\w]*)?$", module)
+            # Pytest xUnit2 stores both the module and test classes in classname.
+            # OpsBlaze modules use snake_case and test classes use CamelCase.
+            path = re.fullmatch(r"(tests(?:\.[a-z_][\w]*)+)((?:\.[A-Z][\w]*)*)", module)
             if path is None or not case.attrib["name"].startswith("test_"):
                 raise ValueError(f"{filename}: unexpected test identity")
-            node = path.group(1).replace(".", "/") + ".py::" + case.attrib["name"]
+            module_path = path.group(1).replace(".", "/") + ".py"
+            class_path = path.group(2).replace(".", "::")
+            node = f"{module_path}{class_path}::{case.attrib['name']}"
             if node in names:
                 raise ValueError(f"{filename}: duplicate test identity")
             names.add(node)
+        # pytest >=9 can count successful unittest subtests in the suite total
+        # while emitting a single testcase row for the enclosing selected node.
+        # Do not accept a count mismatch on trust: require both harness properties,
+        # bind all emitted IDs to the independently collected node roster, and
+        # reconcile the total exactly. Legacy reports retain the strict old rule.
+        props = [p for p in suite.findall("./properties/property")
+                 if p.get("name") in {"opsblaze_selected_sha256", "opsblaze_passing_subtests"}]
+        subpasses = 0
+        if props:
+            fields = {p.get("name"): p.get("value", "") for p in props}
+            roster = "".join(node + "\n" for node in sorted(names)).encode("utf-8")
+            count = fields.get("opsblaze_passing_subtests", "")
+            if (len(props) != 2 or fields.get("opsblaze_selected_sha256") != sha256(roster).hexdigest()
+                    or not re.fullmatch(r"0|[1-9][0-9]{0,8}", count)):
+                raise ValueError(f"{filename}: required test roster does not reconcile")
+            subpasses = int(count)
+        if int(suite.get("tests", "-1")) != len(names) + subpasses:
+            raise ValueError(f"{filename}: testcase and subtest counts do not reconcile")
+        unique_nodes.update(names)
         for node in sorted(names):
             module_results[node.split("::", 1)[0]].append({"suite": filename, "test": node})
         suite_results.append({"file": filename, "suite": suite_label, "sha256": digest, "passed": len(names)})
@@ -111,6 +134,8 @@ def index_reports(omega: dict, reports: Path, source_commit: str) -> dict:
         "source_commit": source_commit,
         "scope": "Executed tests from cited Python files. Each requirement still needs assertion-level review.",
         "suites": suite_results,
+        "passed_test_executions": sum(suite["passed"] for suite in suite_results),
+        "unique_passed_tests": len(unique_nodes),
         "rows_with_executed_references": sum(bool(row["executed_python_references"]) for row in rows.values()),
         "rows": rows,
     }

@@ -6,6 +6,8 @@ TITAN-20 v2.0 defines **Community Edition** as the native single-host simulator 
 
 **Status:** a Docker-free end-to-end simulator path is implemented and tested with FastAPI, PostgreSQL, Temporal, and React/TypeScript. **It is not production-ready**: real-target adapters, externally verified production identity configuration, independent approvals, held-out evaluations, calibrated AI, and policy promotion remain incomplete.
 
+**Benchmark correction:** The six SMD machines described as unseen in the Omega XIX report were all previously scored. [See the exposure evidence and corrected interpretation](docs/engineering/omega_xix/README.md).
+
 See [implementation status](docs/implementation-status.md) for all 20 TITAN-20 capability areas, test evidence, and missing gates. Coding guidelines are in [AGENTS.md](AGENTS.md).
 
 ### Forensic paging and redacted privacy export

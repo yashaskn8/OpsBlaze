@@ -293,7 +293,9 @@ jobs:
       - name: Disposable adapter conformance
         run: python -m backend.adapters.conformance
       - name: Native PG and Temporal integration
-        run: python -m pytest -q -p scripts.required_tests -o addopts= -o "junit_suite_name=$GITHUB_SHA" -m pg_e2e --junitxml=native-postgres.xml
+        env:
+          OPSBLAZE_TEST_ISOLATED_PG: "1"
+        run: PATH="$(pg_config --bindir):$PATH" python -m pytest -q -p scripts.required_tests -o addopts= -o "junit_suite_name=$GITHUB_SHA" -m pg_e2e --junitxml=native-postgres.xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: postgres-test-evidence

@@ -26,6 +26,7 @@ from backend.agentic_contracts import (
     HandoffReplayGuard,
     verify_authenticated_handoff,
 )
+from backend.data_access_evidence import DataAccessObservation, access_claim_supported
 from backend.identity_evidence import unique_observations
 from backend.security_correlation import correlate_incidents
 from backend.security_forecasting import forecast_series
@@ -1158,6 +1159,7 @@ def run_independent_verification(
     timeline_complete: bool = True,
     collective_review: CollectiveReview | None = None,
     authoritative_exposure_sources: dict[str, ExposureSource] | None = None,
+    authoritative_data_sources: Mapping[str, DataAccessObservation] | None = None,
     authoritative_bindings: dict[str, GraphEvidenceBinding] | None = None,
     authoritative_remediated_keys: set[tuple[str, str]] | None = None,
     audit_id: str = "audit-indep-verify",
@@ -1247,6 +1249,15 @@ def run_independent_verification(
                 continue
             for obs in record.observations:
                 if obs.get("asset") != target:
+                    continue
+                if action == "data_access_policy_review":
+                    # A graph binding resolves identity; it cannot by itself
+                    # establish a sensitive dataset, policy mismatch or transfer.
+                    refs = rec.get("evidence_citations")
+                    if (refs in ([cite], (cite,)) and cite in authoritative_evidence_refs
+                            and authoritative_data_sources is not None
+                            and access_claim_supported(obs, cite, target, tenant, authoritative_data_sources.get(cite))):
+                        return True
                     continue
                 if action == "patch_prioritization_review":
                     # A complete, single finding's input set must independently
