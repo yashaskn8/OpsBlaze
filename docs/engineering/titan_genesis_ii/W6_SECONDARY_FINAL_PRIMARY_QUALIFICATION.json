@@ -1,0 +1,189 @@
+{
+  "actual_skips": [
+    {
+      "lane": "ordinary0",
+      "node": "tests/test_external_adapter_qualification.py::test_windows_directory_junction_cannot_redirect_trace_reads",
+      "reasons": [
+        {
+          "message": "Windows directory reparse points",
+          "text": "/tmp/genesis2-secondary-frozen/tests/test_external_adapter_qualification.py:436: Windows directory reparse points"
+        }
+      ]
+    },
+    {
+      "lane": "ordinary0",
+      "node": "tests/test_external_adapter_qualification.py::test_windows_trace_reader_pins_directory_and_releases_handles",
+      "reasons": [
+        {
+          "message": "Windows sharing enforcement",
+          "text": "/tmp/genesis2-secondary-frozen/tests/test_external_adapter_qualification.py:452: Windows sharing enforcement"
+        }
+      ]
+    },
+    {
+      "lane": "ordinary0",
+      "node": "tests/test_external_adapter_qualification.py::test_windows_replacement_cannot_redirect_open_trace",
+      "reasons": [
+        {
+          "message": "Windows file sharing enforcement",
+          "text": "/tmp/genesis2-secondary-frozen/tests/test_external_adapter_qualification.py:469: Windows file sharing enforcement"
+        }
+      ]
+    }
+  ],
+  "as_of_utc": "2026-12-28T18:24:45.681898+00:00",
+  "collection": {
+    "added": 296,
+    "prior_total": 3725,
+    "removed": 0,
+    "sha256": "937bd378f8e7edf1b76d7152b8286a6b65e018524b1f66091025c95a3e432414",
+    "total": 4021
+  },
+  "counts": {
+    "passed": 4018,
+    "skipped": 3
+  },
+  "coverage": {
+    "actual_primary": {
+      "branch_pct": 86.9332298136646,
+      "branches": 12880,
+      "covered_branches": 11197,
+      "covered_statements": 32434,
+      "excluded_lines": 6,
+      "missing_branches": 1683,
+      "missing_statements": 2178,
+      "statement_pct": 93.70738472206172,
+      "statements": 34612
+    },
+    "automatic_exclusions": {
+      "backend/identity_evidence.py": [
+        9,
+        10,
+        11
+      ],
+      "backend/repolens_monitoring.py": [
+        24,
+        25,
+        26
+      ]
+    },
+    "branch_target_98_additional": 1426,
+    "combined_db_sha256": "3cd4d6da6ab13aa07dd0f61984bcf4fe6d21fe0135d5e2fef6df689ab3392367",
+    "gap_matrix_sha256": "ccf3808617e8e013385943b4910e746472bd4078407677fa91dca84881e4be66",
+    "portable_arc_count": 70275,
+    "portable_arc_measured_files": 260,
+    "portable_arcs_gzip_sha256": "c51733854dc6b1ea7a45276b5110f3fd94803cb5cdd0f3f01caf70918d5ef154",
+    "portable_reconstructed_files_and_totals_identical": true,
+    "portable_reconstructed_json_sha256": "01af2c149726a0dbda20d39e26e0736272d29626b0b48e54308f117f8f2f636f",
+    "prior_full": {
+      "branch_pct": 86.5557483046838,
+      "branches": 12682,
+      "covered_branches": 10977,
+      "covered_statements": 31977,
+      "excluded_lines": 6,
+      "missing_branches": 1705,
+      "missing_statements": 2264,
+      "statement_pct": 93.38804357349376,
+      "statements": 34241
+    },
+    "raw_json_sha256": "73c20df7fc88d1a2276e7749b3a58392482bbd0db8b36abdd1b246b6ae24eefc",
+    "source_inventory": 260,
+    "statement_target_98_additional": 1486
+  },
+  "lanes": {
+    "ordinary0": {
+      "checkpoint_errors": [],
+      "collection_sha256": "258fd410d9946d25269eb42f1000c442ddee97ade44eb3a41873809dac497e01",
+      "counts": {
+        "passed": 910,
+        "skipped": 3
+      },
+      "coverage_data_sha256": "5dcbf93e4a7d0b2a84539d64fc45168b59bf886647b53db0ed0e2582806358f3",
+      "exit": 0,
+      "junit_extra_reports": [],
+      "junit_mismatches": [],
+      "junit_sha256": "d63e651d38262c8c5f08cfaebd438bea8ea41f3e5b5a1aec63a1b97a152a3300",
+      "nodes": 913,
+      "session_sha256": "1b1ef1899e98ed777a7aeabca870a7d47a6de6435098d9fbc815a34a3275fe73"
+    },
+    "ordinary1": {
+      "checkpoint_errors": [],
+      "collection_sha256": "dc2c6d1ebe51dac9f18518d1b2a6af7e2282cfa622c3b1039fe16a30e68d0a0f",
+      "counts": {
+        "passed": 837
+      },
+      "coverage_data_sha256": "6fd63c793f05d2c0be120bfafd8c241b1cb4bf4c9df9b983ff9d57147f875188",
+      "exit": 0,
+      "junit_extra_reports": [],
+      "junit_mismatches": [],
+      "junit_sha256": "2901514eb49908857f0d97f081d3ff94d4f8c50ec412e972a8c7cca2ad285f16",
+      "nodes": 837,
+      "session_sha256": "38b03aad2880e1fe0c487fc72bea27b9f6d3d3551d762b51078bcce168ae5111"
+    },
+    "ordinary2": {
+      "checkpoint_errors": [],
+      "collection_sha256": "29297437cc41a27c1937d5d4c2912db5ac48a37e19553787a614fdf39078b20c",
+      "counts": {
+        "passed": 1141
+      },
+      "coverage_data_sha256": "1658dc7f9af0d2d83741cb997e83b0beee316dde1d1d3e286d741181e1a02b5a",
+      "exit": 0,
+      "junit_extra_reports": [],
+      "junit_mismatches": [],
+      "junit_sha256": "33871792993314d9ce424777d4d4727fe3053c0228118a7898d68db57851fe7a",
+      "nodes": 1141,
+      "session_sha256": "57477da330c3305e9c18a248f60085fee2f2afd312e07395c85b1987be5306f1"
+    },
+    "ordinary3": {
+      "checkpoint_errors": [],
+      "collection_sha256": "7d94f2c435797dea746795052a024d411a70e23e7b0f5a9ebfaae1488a142746",
+      "counts": {
+        "passed": 1048
+      },
+      "coverage_data_sha256": "7d22ce51f46af23616bb36b778da33ac5759a4ec755e2e62f20ca91607aa154e",
+      "exit": 0,
+      "junit_extra_reports": [],
+      "junit_mismatches": [],
+      "junit_sha256": "e0c72aa477351747caad877cb894c1bc595aee8cd188d9012bdaf91bbde8c0a1",
+      "nodes": 1048,
+      "session_sha256": "07f380cbf787cdf40e67fcb96197282c4a738005abef3236b255d8b71afd2dd8"
+    },
+    "postgres": {
+      "checkpoint_errors": [],
+      "collection_sha256": "1e90be2ae580379cbdf5ec1855595e415a83f3fc1c19870c56a0c373ad96b184",
+      "counts": {
+        "passed": 65
+      },
+      "coverage_data_sha256": "e3ebe60f757c01ac05e6c292fb59b01975a12a221730ad82f83cad925296abc6",
+      "exit": 0,
+      "junit_extra_reports": [],
+      "junit_mismatches": [],
+      "junit_sha256": "db76f9ab12a4608d4511299f32cf7bb803f2310742c6cdca37034ea9efbea546",
+      "nodes": 65,
+      "session_sha256": "634934e8f1507005c7612fb4449bb18309ec70e539e890ee7571fcca5b0e3fdd"
+    },
+    "temporal": {
+      "checkpoint_errors": [],
+      "collection_sha256": "1fccfe508a303e1bb3bb9fbcc56044de6d9e13fa32bf83234416b728bb891e5e",
+      "counts": {
+        "passed": 17
+      },
+      "coverage_data_sha256": "b43ae24361e5324f15476b684683c84c8e65b15af7eea7027452e1c72478e5de",
+      "exit": 0,
+      "junit_extra_reports": [],
+      "junit_mismatches": [],
+      "junit_sha256": "65986aebc98d4b52600f68fa1e345dcaf4ce9e430fb63fc64ae2d1bb9629b043",
+      "nodes": 17,
+      "session_sha256": "560cd9ece13f588049459ec1fe241a4746ed6842155ac5dc280a1e409872c625"
+    }
+  },
+  "node_outcomes_gzip_sha256": "bc2df7d7699473a43f487e500f17368ec5f0f568a3ab59d546a57159d1e0d646",
+  "original_failures": [],
+  "published_equivalent_source": "ad2466e294e5fbc35c9c621df5ef37315e19988c",
+  "scope": "Linux cumulative exact frozen source. Branch coverage source backend, greenlet/thread concurrency; no child-process instrumentation, no new exclusions or threshold changes. Actual PG and Temporal fixture lanes separate; Windows-only outcomes are actual skips, no external field or production acceptance claim.",
+  "source": "7b47fc119f7c1f696e43d0449bcf112594d88df5",
+  "source_tree": "faef635c0ae06e0956892747aab744174f0cdedb",
+  "subtests": {
+    "passed": 21
+  }
+}

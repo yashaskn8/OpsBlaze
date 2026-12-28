@@ -1,0 +1,146 @@
+{
+  "source": "ad2466e294e5fbc35c9c621df5ef37315e19988c",
+  "source_tree": "faef635c0ae06e0956892747aab744174f0cdedb",
+  "checked_utc": "2026-12-28T18:26:28.673Z",
+  "run_count": 8,
+  "all_workflows_success": true,
+  "main_ci_job_count": 12,
+  "all_main_jobs_success": true,
+  "workflows": [
+    {
+      "id": 52355684286,
+      "name": "Offline ML triage",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "id": 52355684316,
+      "name": "Native shadow qualification",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "id": 52355684384,
+      "name": "Native G3 G4 qualification evidence",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "id": 52355684488,
+      "name": "TITAN live Prometheus cross-application qualification",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "id": 52355684326,
+      "name": "TITAN OMEGA XII Independent Qualification",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "id": 52355684314,
+      "name": "TITAN OMEGA XI Independent Qualification",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "id": 52355684284,
+      "name": "TITAN live Apache Airflow qualification",
+      "status": "completed",
+      "result": "success"
+    },
+    {
+      "id": 52355684449,
+      "name": "OpsBlaze CI and release evidence",
+      "status": "completed",
+      "result": "success"
+    }
+  ],
+  "main_jobs": [
+    {
+      "id": 161934425136,
+      "name": "Workflow and repository policy",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161934425443,
+      "name": "Python and npm vulnerability gates",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161934425560,
+      "name": "CodeQL python analysis",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161934425561,
+      "name": "React TypeScript production build",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161934425579,
+      "name": "Native Windows adapter trace qualification",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161934425670,
+      "name": "Native Temporal workflow and replay tests",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161934425712,
+      "name": "Security regression and adversarial tests",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161934425717,
+      "name": "Python quality, unit tests and coverage",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161934425719,
+      "name": "CodeQL javascript-typescript analysis",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161934425876,
+      "name": "PostgreSQL migrations, isolation and Temporal E2E",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161940309363,
+      "name": "Attested release candidate (NO deployment)",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    },
+    {
+      "id": 161940678700,
+      "name": "Clean runner installation and simulator recovery",
+      "status": "completed",
+      "result": "success",
+      "failed": []
+    }
+  ],
+  "scope": "Internal CI and attestation on frozen exact revision; no deployment, external production or field model qualification. Original previous failure/cancellation preserved separately."
+}
