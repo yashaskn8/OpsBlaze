@@ -1,0 +1,132 @@
+{
+  "calibration": "strict > q99 higher; gate has same high and q90 higher release, no cooldown or mandatory hold",
+  "calibration_quantile": 0.99,
+  "cases": {
+    "psm01": {
+      "arms": {
+        "adaptive_sequential": {
+          "alert_policy": "strict_greater",
+          "calibration_alert_points": 111,
+          "calibration_starts": 2,
+          "cpu_seconds_fit_cal_test_untraced": 2.7917098839999976,
+          "peak_traced_bytes_fit_cal_test_repeat": null,
+          "release_threshold": 29.805513913212938,
+          "test_alert_points": 513,
+          "test_starts_without_truth": 2,
+          "threshold": 29.805513913212938,
+          "wall_seconds_fit_cal_test_untraced": 2.7929735359999768
+        },
+        "dual_huber": {
+          "alert_policy": "strict_greater",
+          "calibration_alert_points": 111,
+          "calibration_starts": 10,
+          "cpu_seconds_fit_cal_test_untraced": 0.8079361439999992,
+          "peak_traced_bytes_fit_cal_test_repeat": null,
+          "release_threshold": 4.218855088261669,
+          "test_alert_points": 3250,
+          "test_starts_without_truth": 67,
+          "threshold": 4.218855088261669,
+          "wall_seconds_fit_cal_test_untraced": 0.8284465899999987
+        },
+        "fast_reference": {
+          "alert_policy": "strict_greater",
+          "calibration_alert_points": 111,
+          "calibration_starts": 29,
+          "cpu_seconds_fit_cal_test_untraced": 0.2709429229999998,
+          "peak_traced_bytes_fit_cal_test_repeat": null,
+          "release_threshold": 1.4811685388102918,
+          "test_alert_points": 1676,
+          "test_starts_without_truth": 48,
+          "threshold": 1.4811685388102918,
+          "wall_seconds_fit_cal_test_untraced": 0.2709482429999639
+        },
+        "fast_reference_gate": {
+          "alert_policy": "immediate_hysteresis",
+          "calibration_alert_points": 325,
+          "calibration_starts": 25,
+          "cpu_seconds_fit_cal_test_untraced": 0.22550942699999865,
+          "peak_traced_bytes_fit_cal_test_repeat": null,
+          "release_threshold": 1.3021579539022854,
+          "test_alert_points": 1842,
+          "test_starts_without_truth": 37,
+          "threshold": 1.4811685388102918,
+          "wall_seconds_fit_cal_test_untraced": 0.22553565599997683
+        },
+        "fixed_conditional": {
+          "alert_policy": "strict_greater",
+          "calibration_alert_points": 111,
+          "calibration_starts": 22,
+          "cpu_seconds_fit_cal_test_untraced": 0.28489404000000107,
+          "peak_traced_bytes_fit_cal_test_repeat": null,
+          "release_threshold": 1.7875077356811193,
+          "test_alert_points": 1624,
+          "test_starts_without_truth": 16,
+          "threshold": 1.7875077356811193,
+          "wall_seconds_fit_cal_test_untraced": 0.32032179899999846
+        },
+        "marginal": {
+          "alert_policy": "strict_greater",
+          "calibration_alert_points": 111,
+          "calibration_starts": 9,
+          "cpu_seconds_fit_cal_test_untraced": 1.1533575070000008,
+          "peak_traced_bytes_fit_cal_test_repeat": null,
+          "release_threshold": 4.458577980184578,
+          "test_alert_points": 2547,
+          "test_starts_without_truth": 77,
+          "threshold": 4.458577980184578,
+          "wall_seconds_fit_cal_test_untraced": 1.4277458310000384
+        },
+        "multivariate_quad": {
+          "alert_policy": "strict_greater",
+          "calibration_alert_points": 111,
+          "calibration_starts": 10,
+          "cpu_seconds_fit_cal_test_untraced": 2.281866095,
+          "peak_traced_bytes_fit_cal_test_repeat": null,
+          "release_threshold": 3.7263663596163816,
+          "test_alert_points": 3556,
+          "test_starts_without_truth": 35,
+          "threshold": 3.7263663596163816,
+          "wall_seconds_fit_cal_test_untraced": 2.284869898000011
+        }
+      },
+      "calibration_missing_cells": 0,
+      "calibration_rows": 11111,
+      "channels": 25,
+      "fit_missing_cells": 2826,
+      "fit_rows": 22222,
+      "input_sha256": "15dd612e90fbe24d9fcfded390e77841b1816a99bc5ac80a6d735dc354369c02",
+      "prediction_sha256": "6b3e80786339c935252e3551b56708406b9e167cb6fc70650e06425df76e2f88",
+      "test_missing_cells": 0,
+      "test_rows": 16667
+    }
+  },
+  "column_order": [
+    "marginal",
+    "dual_huber",
+    "multivariate_quad",
+    "adaptive_sequential",
+    "fixed_conditional",
+    "fast_reference",
+    "fast_reference_gate"
+  ],
+  "evaluation_scope": "publisher train later nominal reference-only development, no anomaly metric",
+  "imputation": "raw NaNs forward-filled from previous seen values only; first fitting row fully observed; prior fitting median if leading calibration/test missing; no row discarded",
+  "label_access": false,
+  "methods": [
+    "marginal",
+    "dual_huber",
+    "multivariate_quad",
+    "adaptive_sequential",
+    "fixed_conditional",
+    "fast_reference",
+    "fast_reference_gate"
+  ],
+  "mode": "dev",
+  "promotion_eligible": false,
+  "publisher_revision": "948e61eb579815ff2a6bce721332d8220d59ca47",
+  "real_world_effect_authorized": false,
+  "reference_scope": "publisher train normal-assumed, not verified normal; no training truth supplied",
+  "script_sha256": "45f0bc81013094b6d403fc7d5e15899cdb20379269254f88af51bf4005967279",
+  "source_commit": "c2c41ab67aebb6fbc1601d08f3ad9c177d64acd8",
+  "source_tree": "f9404a496c74a6013f6007f51f754963aee12003"
+}

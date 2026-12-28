@@ -3,7 +3,7 @@
   "campaign": "TITAN GENESIS II",
   "scheduled_utc": "2026-12-28T16:06:00Z",
   "scheduler_recorded_start_utc": "2026-12-28T16:10:34.554726Z",
-  "checkpoint_utc": "2026-12-28T16:16:50.065356+00:00",
+  "checkpoint_utc": "2026-12-28T16:20:32.301019+00:00",
   "source_revision": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
   "tree": "514bc92b60bb72bccc296569c272ce6547f04e79",
   "genesis_i_manifest_entries_verified": 59,
@@ -58,7 +58,10 @@
     }
   ],
   "new_scientific_accuracy_results": 0,
-  "new_data_admitted": "W5 DEV: Wikimedia 4344 UTC hours, 4337 observed, 7 missing; no held results yet",
+  "new_data_admitted": {
+    "W2": "PSM 50,000 training and 50,000 held observations, 25 features, held prediction freeze in progress; OPS-Lite 33 new paired cases selected, 12 DEV raw completed, first 9 DEV projected; W5 total publisher nine months later released to custodian",
+    "W4": "24 new DEV windows, 169989 gauge rows; 143568 deduplicated measured gauge descriptors in 19291 cards; representation only"
+  },
   "accepted_candidates": [],
   "rejected_candidates_this_cycle": [],
   "promotion_eligible": false,
@@ -84,6 +87,28 @@
       "root_integrated": "b10d0f4",
       "tests_passed": 6,
       "status": "research only"
+    },
+    {
+      "worker": "W4",
+      "source_commits": [
+        "c13c9a7",
+        "2567b78",
+        "b7a8b6d"
+      ],
+      "status": "research-only typed evidence representation and OOF fusion, no field accuracy yet"
+    },
+    {
+      "worker": "W1",
+      "source_commits": [
+        "a7cfcac",
+        "fe451a1"
+      ],
+      "status": "research-only competing root set method; 5 controls, not operational accuracy"
+    },
+    {
+      "worker": "W2",
+      "source_commit": "695771a",
+      "status": "redacted admission lock; no ID-to-root-bearing source mapping published"
     }
   ],
   "independent_targeted_tests": {
@@ -95,6 +120,66 @@
   "native_provisioning": {
     "postgresql": "17.12 signed Debian packages verified by W6",
     "temporal": "1.11.0 official release verified by W6",
-    "successor_suite": "collection in progress on original 377f7b8, distinct from new research additions"
-  }
+    "successor_suite": "3020 unique frozen nodes launched on 377f7b8, ordinary2940+PG63+Temporal17; distinct from new research additions",
+    "node_roster_sha256": "b37bf04ae7f9e4fb683693a45bdd028f3a38f7acbfd0d88cbe649eeb5f03d944",
+    "frontend": "72 node contracts passed, production build and dependency constraints passed, pinned browser CDN errors",
+    "wheel": "isolated installed wheel verified simulator-only health/effect contract, wheel SHA e793cdebeee3437fadc8eadf2d9f4bab3c871d7fe659bb827671dfc928de9f45",
+    "static": {
+      "migrations": 64,
+      "migration_heads": 1,
+      "architecture_contracts_passed": 6,
+      "import_graph_cycles": 0,
+      "bandit_backend_lines": 57802,
+      "medium_high": 0,
+      "low": 21,
+      "parse_errors": 0,
+      "suppressions": 0,
+      "frontend_modules": 37,
+      "frontend_dependency_violations": 0
+    }
+  },
+  "new_development_measurements": {
+    "W3": {
+      "population": "16667 nominal reference-proxy rows, no labels",
+      "cpu_s_default_dual_huber": 0.808,
+      "cpu_s_previous_sequential": 2.792,
+      "cpu_s_fast_candidate": 0.271,
+      "flagged_points_dual": 3250,
+      "flagged_points_previous_sequential": 513,
+      "flagged_points_fast": 1676,
+      "starts_dual": 67,
+      "starts_previous_sequential": 2,
+      "starts_fast": 48,
+      "caveat": "No anomaly accuracy, no false start claim; incumbent vs research speed only on nominal reference data"
+    },
+    "W4": {
+      "typed_card_coverage": "143568 deduplicated samples/169989 raw rows, 19291 cards, 24 DEV windows; native original projected metric count0, not an equal semantic task; no failure asserted",
+      "projection_cpu_seconds": 34.600685133999995
+    },
+    "W5": {
+      "scope": "4344 real DEV stream updates, 13032 horizon outputs exact parity, family eight-arm vs standalone one retained arm (not equal baseline)",
+      "median_cpu_family_s": 2.537193018,
+      "median_cpu_standalone_s": 0.207413508,
+      "speedup": 12.232535105669202,
+      "traced_peak_family_bytes": 273548,
+      "traced_peak_standalone_bytes": 39684,
+      "parity_mismatches": 0,
+      "timings_repeats": 7,
+      "held_accuracy": "pending"
+    }
+  },
+  "independent_targeted_tests_later": [
+    {
+      "passed": 8,
+      "failed": 0,
+      "junit_sha256": "80da2476abb697001696e226e35507ed3f319111784ea7e71329562d66d7c17a",
+      "scope": "W3 causal fill and W4 revised card/control suite"
+    },
+    {
+      "passed": 5,
+      "failed": 0,
+      "junit_sha256": "0b5ff70eefcd6068a337bd93b65cafebaa336ff3e414dc6e5122c17a79d28950",
+      "scope": "W1 explicit synthetic mechanism controls; not data accuracy"
+    }
+  ]
 }

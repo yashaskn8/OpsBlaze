@@ -1,0 +1,42 @@
+{
+  "by_system": {
+    "hs": 8,
+    "otel-demo": 8,
+    "ts": 8
+  },
+  "caveat": "A single log/trace can furnish several descriptors; descriptor counts not independent records. Exact gauge samples preserve native units, not operational/security status. Card coverage may differ from good predicate-backed authority in legacy events.",
+  "family": {
+    "logs": {
+      "legacy_native_projectable": 95098,
+      "legacy_native_used": 2122,
+      "new_card_descriptor_samples": 187970,
+      "new_cards": 578,
+      "raw_rows": 108809
+    },
+    "metrics": {
+      "legacy_native_projectable": 0,
+      "legacy_native_used": 0,
+      "new_card_descriptor_samples": 143568,
+      "new_cards": 19291,
+      "raw_rows": 169989
+    },
+    "traces": {
+      "legacy_native_projectable": 40082,
+      "legacy_native_used": 2770,
+      "new_card_descriptor_samples": 317813,
+      "new_cards": 709,
+      "raw_rows": 241092
+    }
+  },
+  "independent_external_review": false,
+  "legacy_alerts": 5,
+  "legacy_graph_unknown_windows": 24,
+  "next": "complete all 12 DEV pairs, fit OOF once, lock CAL cutoffs, submit 12 held pairs to independent steward. No conclusion on intelligence so far.",
+  "production_accepted": false,
+  "projection_cpu_seconds": 34.600685133999995,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "receipt_sha256": "eb901e85188e2c5bbf54e7380aeab6d76ac3d3c62a2b1c346c1e793acc948b66",
+  "scope": "24 of 24 newly admitted development windows available for both arms, no DEV labels read at count and no model fitting; input representation coverage only",
+  "source_revision": "b7a8b6d6c7ef23865bdfe8850a1d90bb74643422"
+}

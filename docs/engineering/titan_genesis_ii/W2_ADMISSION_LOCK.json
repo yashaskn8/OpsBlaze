@@ -1,0 +1,72 @@
+{
+  "independent_external_review": false,
+  "ops_lite": {
+    "eligible": 383,
+    "excluded_cases": 72,
+    "excluded_preview": 32,
+    "license": "Apache-2.0 (publisher release; upstream testbed licenses retained)",
+    "manifest_sha256": "b73137ea8daf0e86b7728250d32a48c3334a70f07a0e0028917d31c62d988a0e",
+    "planned_counts": {
+      "cal/hs": 3,
+      "cal/otel-demo": 3,
+      "cal/ts": 3,
+      "dev/hs": 4,
+      "dev/otel-demo": 4,
+      "dev/ts": 4,
+      "exposed_dev/hs": 2,
+      "exposed_dev/ts": 2,
+      "held/hs": 4,
+      "held/otel-demo": 4,
+      "held/ts": 4
+    },
+    "prior_40": "Genesis I W2_DATASET_ADMISSION and W2_SECONDARY_POPULATIONS",
+    "revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+    "roster_sha256": "891e017e0dc3b6c90ceb37f92ece688601f020a21d3edbbdea9258519d3a5263",
+    "scope": "From remaining source rows (238 TrainTicket, 123 Hotel,22 OTel), order each group by SHA256 UTF8 genesis2-first-v1: + case name; first 4 DEV,next 3 CAL,next 4 HELD. No label-derived selection. Explicit exposed DEV four prior supplemental cases only, deterministic order. No unseen multiple-distinct-root promise: all 17 distinct required-multi rows excluded by earlier study or preview. Each case fixed ten telemetry files, source sizes/LFS pins verified on acquisition; no label, fault graph, injection metadata released to learners.",
+    "source": "https://huggingface.co/datasets/anon-ops/ops-lite",
+    "status": "Publisher manifest and one case file listing verified; full staging in progress, not yet complete."
+  },
+  "other_excluded": "Zenodo 19522409 prior blocked and not retried; mTSBench pack CC BY-NC 4.0 and individual source rights not blanket; prior all SMD exhausted. TSB-AD source-specific rights/normal-prefix availability unresolved.",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "psm": {
+    "dev_scope": "publisher train chronological first33333/reference, next16667 normal calibration proxy (training labels unavailable)",
+    "dev_sha256": "15dd612e90fbe24d9fcfded390e77841b1816a99bc5ac80a6d735dc354369c02",
+    "held_scope": "first 50000 of publisher test, never chosen with test labels, remainder withheld for future (not independent temporal machine). Raw NaN retained; timestamps removed after monotonic order checked, feature-only arrays.",
+    "license": "CC BY 4.0 data/LICENSE (code license separate)",
+    "license_sha256": "5444aee0b7d9e40c689861918143e286e0ca97d81fdba5be9102db2e98ecc192",
+    "masked_sha256": "b92fd35a834fcd47fcf40349e9a7b30ada0413e56f3cacd7a09cb4132f3ba3eb",
+    "revision": "948e61eb579815ff2a6bce721332d8220d59ca47",
+    "source": "https://github.com/eBay/RANSynCoders/tree/948e61eb579815ff2a6bce721332d8220d59ca47/data",
+    "status": "Feature-only train and held 50000+50000, complete. DEV prefix released; held reserved until code/configuration freeze.",
+    "test": {
+      "columns": 25,
+      "infinite_cells": 0,
+      "missing_cells": 0,
+      "sha256": "566bc50117d13f58793d830c14975c55f627cab63953265d7d6ce2dbcf2b0f80",
+      "source_rows": 87841,
+      "used_rows": 50000
+    },
+    "timestamp": "Original minute index increases by 1 within each file. Last original train tick 132480 equals first test tick; admitted first50k training ends49999, so no used overlap. No future interpolation. Original training 4195 missing cells; admitted training 2826, admitted test 0. Train nominal normal assumption not independent truth; no test label fetched yet.",
+    "train": {
+      "columns": 25,
+      "infinite_cells": 0,
+      "missing_cells": 2826,
+      "sha256": "816e0e2a5356b3b09d356925cd9a0fe1d327e3b350e9336d26ee3e650c72e112",
+      "source_rows": 132481,
+      "used_rows": 50000
+    }
+  },
+  "real_world_effect_authorized": false,
+  "rootmosaic": {
+    "public_archive_sizes": {
+      "RM-RS.zip": 1979061946,
+      "RM-TT.zip": 444371940
+    },
+    "revision": "6223d56797f4048e246abaa7756db6671a563bc7",
+    "source": "https://huggingface.co/datasets/RootMosaic/Anonymous",
+    "status": "Publisher dataset card/README has no explicit dataset license; companion repository says licensing component specific; not admitted or downloaded. Whole archives rather than per-case files. 595 publisher samples not measured."
+  },
+  "scope": "Immutable admission roster digest before new labels join. Full case and opaque-ID mapping remains custodian-only until all corresponding submissions frozen. Shared UID procedural custody, not external physical secrecy. No raw data/secret aliases/answer keys published.",
+  "starting_revision": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce"
+}

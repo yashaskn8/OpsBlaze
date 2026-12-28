@@ -1,0 +1,69 @@
+{
+  "input_sha256": "00cc300293171b55d9cf4f94e479a6a93796505e60b5ba28bc0f87d0479f6411",
+  "slots": 4344,
+  "results": {
+    "family": {
+      "cpu_s": [
+        2.362033876,
+        2.537193018,
+        2.284496638,
+        2.677813507,
+        2.568272894,
+        2.137602995,
+        2.659881332
+      ],
+      "median_cpu_s": 2.537193018,
+      "peak_traced_bytes": 273548,
+      "retained_bytes": 272772
+    },
+    "standalone": {
+      "cpu_s": [
+        0.199274751,
+        0.202738956,
+        0.231648375,
+        0.207413508,
+        0.343999516,
+        0.194918297,
+        0.211966765
+      ],
+      "median_cpu_s": 0.207413508,
+      "peak_traced_bytes": 39684,
+      "retained_bytes": 32648
+    }
+  },
+  "scope": "Identical DEV stream updates/forecasts all clock slots, 7 interleaved repeats, separate traced allocation. No held data. Family eight arms vs standalone one exact arm.",
+  "timing_artifact_sha256": "668209d3b883852c9e7b53c2fae40fd57e0086ddbf0a1e34735712aae6f0c57e",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "platform": "Linux x86_64",
+    "affinity_cpu": 5,
+    "openblas_threads": 1,
+    "omp_threads": 1
+  },
+  "source": {
+    "baseline": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
+    "exact_source_sha256": "3dd08fcd76218c31b82fbc9f23ba808a5dec5dc9d7e97edad19a346e67ed42ee",
+    "frozen_family_sha256": "52ab8deff09b23442f4728e2f1eba4d7b6148c1e54cebe7a168a90bf1991af8a",
+    "replay_cost_program": "scripts/genesis2_forecast_cost.py --stream-only --repeats 7",
+    "cost_source": "8d6533699bb99eae40e81c1c08e43a65399adbea",
+    "method": "Measured a development-only inline invocation with equivalent two-arm interleaving; executable comparator script provides repeatable workload. Input immutable prepared DEV grid."
+  },
+  "real_chronological_parity": {
+    "slots": 4344,
+    "horizon_outputs": 13032,
+    "mismatch_count": 0,
+    "prediction_stream_sha256": "8c95f26bebb3ff6454d7fc483073cf4f36c13b0be7bac4a2ad56227bc34f5325",
+    "limits": "Exact selected-arm outputs including missingness, not accuracy evidence."
+  },
+  "synthetic_control": {
+    "tests": 6,
+    "mixed_slots": 9600,
+    "junit_sha256": "412c320daf31cde05d2227096c82e3dc70b8b4389e386076356e81b43b04f631"
+  },
+  "computed": {
+    "median_cpu_speedup_family_to_one": 12.232535105669202,
+    "traced_peak_relative_reduction": 0.8549285682951439
+  },
+  "pending": "Independent W2 third-domain accuracy, cold-start and full comparator costs; no promotion. Family-to-one speedup distinct from baseline runtime comparison."
+}
