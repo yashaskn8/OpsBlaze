@@ -1,108 +1,213 @@
 {
-  "aggregate": {
-    "passed": 1442,
-    "pending": 1571,
-    "skipped": 3
+  "all_sorted_ids_sha256": "b0f5688cf418baff9617a27972074c4601659bee790486160a792fcd9dff7bdf",
+  "environment_notes": [
+    "Timer launcher preflight /usr/bin/time missing; no pytest processes or node attempts before replacement with standard resource timer.",
+    "On long ancestry checks, ordinary1-only disposable working tree Git metadata was isolated to locally available index, three refs, same detached commit and tree and shallow boundary; no remotes, protocol.allow=never, local objects referenced only. No node restarted, remote ancestry restored or shared configuration modified. Missing ancestry may yield stale/not established, as designed.",
+    "pinned runtime dependencies, numerical libraries single-threaded, three disjoint ordinary partitions and sequential PG/Temporal native lanes. Cumulative result differs in platform and source from published historical Windows. Neither phase-level subtests, diagnostic replays nor four later controls increase the 3016 denominator."
+  ],
+  "exact_first_run_distinct": 3016,
+  "external_qualification": false,
+  "full_node_outcome_receipt": {
+    "decoded_sha256": "447a3c709145ebc48abb86d041cdf065b2ce9ead76ea5332631a0cb13f228002",
+    "file": "W6_REGRESSION_NODE_OUTCOMES.tsv.gz",
+    "gzip_sha256": "44f8fef4d590cd393050c666febfe42a7dbbb607e961f7d074990beeb7f1445f",
+    "privacy": "Node identifiers and status only; no raw logs, tenant payloads, credentials or held answers."
   },
   "lanes": {
     "ordinary0": {
-      "completed": false,
-      "expected": 979,
-      "outcomes": {
-        "passed": 353,
-        "pending": 626
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "junit_receipt_sha256": "f6d5e233a74a0470902a65bbb2109001fdc49deb77437839d595ac6a7ce9f990",
+      "maxrss_KiB": 374976,
+      "passing_subtests_not_additional_primary_nodes": 0,
+      "phase_log_sha256": "4df30662a5971e66a4d0f5ad89e8014036c8e6f5f9db21b40b8ab5f99a4725fa",
+      "primary_outcomes": {
+        "passed": 979,
+        "pending": 0
       },
-      "progress_sha256": "08016a5d471b89646f5ec197e92ff771ec32a94d40889984213b2f1bbe7281df",
-      "sessionexit": [],
-      "unmet_ids": []
+      "process_exit_code": 0,
+      "selected": 979,
+      "selected_nodes_sha256": "0c939cbfa79f7fb7b2452645250ef15e3374d5fd2314ec074cfc2162bfe2f1c6",
+      "system_cpu_s": 36.484,
+      "user_cpu_s": 186.16,
+      "wall_s": 291.108
     },
     "ordinary1": {
-      "completed": false,
-      "expected": 979,
-      "outcomes": {
-        "passed": 590,
-        "pending": 389
+      "cpu_affinity": [
+        3,
+        4
+      ],
+      "junit_receipt_sha256": "1553756a0b2b1b0f8644cd91fbfe056a40f26d5b03498fd8e7f936cf1e518e65",
+      "maxrss_KiB": 358004,
+      "passing_subtests_not_additional_primary_nodes": 0,
+      "phase_log_sha256": "2e36fbccb3ca3e89942d21b59226e6838a6482372c55f0f8d8d608565a20af0e",
+      "primary_outcomes": {
+        "passed": 979,
+        "pending": 0
       },
-      "progress_sha256": "8df5fd1e6ddbbb1d665d8814693d571daf745c8abb92aa9024bee00cfdcc2a5f",
-      "sessionexit": [],
-      "unmet_ids": []
+      "process_exit_code": 0,
+      "selected": 979,
+      "selected_nodes_sha256": "52434708524ddd80bdf4314c52adedfe18db4206c21d2c83e9f131dc883de0d8",
+      "system_cpu_s": 57.597,
+      "user_cpu_s": 198.051,
+      "wall_s": 568.819
     },
     "ordinary2": {
-      "completed": false,
-      "expected": 978,
-      "outcomes": {
-        "passed": 482,
-        "pending": 493,
+      "cpu_affinity": [
+        5,
+        6
+      ],
+      "junit_receipt_sha256": "abc3150a539e447d0889bf38c455531253f833e17bb63a91410edfce6ce7d7f8",
+      "maxrss_KiB": 401324,
+      "passing_subtests_not_additional_primary_nodes": 19,
+      "phase_log_sha256": "029002425ecbc1f5a3392e4ca3fc561f2566e56d6bcba0bb7522b21f953c7ccb",
+      "primary_outcomes": {
+        "failed": 1,
+        "passed": 974,
+        "pending": 0,
         "skipped": 3
       },
-      "progress_sha256": "77c37db307cbfc3e7c004f566b91698ae6eeea8c342401dca66081b6ef652ac1",
-      "sessionexit": [],
-      "unmet_ids": [
-        "tests/test_external_adapter_qualification.py::test_windows_directory_junction_cannot_redirect_trace_reads",
-        "tests/test_external_adapter_qualification.py::test_windows_trace_reader_pins_directory_and_releases_handles",
-        "tests/test_external_adapter_qualification.py::test_windows_replacement_cannot_redirect_open_trace"
-      ]
+      "process_exit_code": 1,
+      "selected": 978,
+      "selected_nodes_sha256": "ce2f0901ac9ea274e7aff6ccbbbff64c18d59593fdc922576d75b29715bd1d9a",
+      "system_cpu_s": 42.069,
+      "user_cpu_s": 197.683,
+      "wall_s": 281.14
     },
     "postgres": {
-      "completed": false,
-      "expected": 63,
-      "outcomes": {
-        "passed": 17,
-        "pending": 46
+      "cpu_affinity": [
+        7,
+        8
+      ],
+      "junit_receipt_sha256": "73f2b575d7ce93d4219eac44cefb3a0dd5ecfaa2405f807c28efc98e4c08f7f5",
+      "maxrss_KiB": 195812,
+      "passing_subtests_not_additional_primary_nodes": 0,
+      "phase_log_sha256": "a262d174dadaa17046a83af7fdb6f42fd5bee00814be4cbd6548cc6e2b17dca4",
+      "primary_outcomes": {
+        "passed": 63,
+        "pending": 0
       },
-      "progress_sha256": "d7dc1d9b7e0da1fcf2b761af77fc5e604b685efd94c5a951a333d622a92931cb",
-      "sessionexit": [],
-      "unmet_ids": []
+      "process_exit_code": 0,
+      "selected": 63,
+      "selected_nodes_sha256": "ad5726fe2b3006f4fff5a35af9c3db8cbc0d1543bc6765a94e5fd7ae4e6a6da7",
+      "system_cpu_s": 28.81,
+      "user_cpu_s": 136.112,
+      "wall_s": 182.14
     },
     "temporal": {
-      "completed": false,
-      "expected": 17,
-      "outcomes": {
-        "pending": 17
+      "cpu_affinity": [
+        7,
+        8
+      ],
+      "junit_receipt_sha256": "5e5921c449eac57e1aacae0e6c3ecf8f0719937beb42188f3c252502bfb4e00d",
+      "maxrss_KiB": 195812,
+      "passing_subtests_not_additional_primary_nodes": 0,
+      "phase_log_sha256": "9fc8bf16e6cbfbdf9d8a460b0dfc34bef949820c4967989a9c13718cffc91c40",
+      "primary_outcomes": {
+        "failed": 1,
+        "passed": 16,
+        "pending": 0
       },
-      "progress_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "sessionexit": [],
-      "unmet_ids": []
+      "process_exit_code": 1,
+      "selected": 17,
+      "selected_nodes_sha256": "c1b4e1023deebeef5c75530258451e2564002c4c6f5804ee1bef73a0414ca669",
+      "system_cpu_s": 33.071,
+      "user_cpu_s": 157.48,
+      "wall_s": 26.808
     }
   },
-  "partition": {
-    "all": {
-      "count": 3016,
-      "sha256": "b0f5688cf418baff9617a27972074c4601659bee790486160a792fcd9dff7bdf"
+  "platform": "Linux / CPython 3.12 / pytest 9.2.0. Real PG 17.12 native isolated template per case, actual Temporal CLI 1.11.0. Windows-only cases not independently re-executed here.",
+  "primary_outcomes": {
+    "failed": 2,
+    "passed": 3011,
+    "skipped": 3
+  },
+  "primary_status": "EXECUTED_NOT_ALL_GREEN",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "separate_diagnostics": {
+    "database_fixture_actual_existing_http_producer_then_consumer": {
+      "additional_primary_count": 0,
+      "counts": {
+        "failed": 1,
+        "passed": 1
+      },
+      "distinct": 2,
+      "junit_sha256": "5ea204999d1c3290b0eafc4f41e39bb42f4b7f67db08ae407c0fb9fbecf3742d"
     },
-    "ordinary0": {
-      "count": 979,
-      "sha256": "0c939cbfa79f7fb7b2452645250ef15e3374d5fd2314ec074cfc2162bfe2f1c6"
+    "database_fixture_cold_alone": {
+      "additional_primary_count": 0,
+      "counts": {
+        "passed": 1
+      },
+      "distinct": 1,
+      "junit_sha256": "8ad7b4290e1fe33fe425e01623b18f1aa33543a87c9aff26ffacbaaae0bf7b4f"
     },
-    "ordinary1": {
-      "count": 979,
-      "sha256": "52434708524ddd80bdf4314c52adedfe18db4206c21d2c83e9f131dc883de0d8"
+    "database_module_after_isolation_fix": {
+      "additional_primary_count": 0,
+      "change": "Only tests/test_database_boundary.py: drain process-lifetime engine and sessionmaker before/after DSN-overridden contracts. No production configuration or assertion changed.",
+      "counts": {
+        "passed": 4
+      },
+      "distinct": 4,
+      "junit_sha256": "76537a30bd03b3e298e4f414d1e248cd0fc2d5819e4b76bc515f1abfa94617ed",
+      "source": "72cadf2a0ee1bc31ec4c43c680600feadd97d6c2"
     },
-    "ordinary2": {
-      "count": 978,
-      "sha256": "ce2f0901ac9ea274e7aff6ccbbbff64c18d59593fdc922576d75b29715bd1d9a"
+    "native_temporal_exact_env": {
+      "additional_primary_count": 0,
+      "change": "Same frozen source and SDK deadlines; set GITHUB_SHA exactly to tested commit plus isolated history archive output. The approve/reject/cancel histories were written and replayed; approval ended VERIFIED. Not a replacement for primary.",
+      "counts": {
+        "passed": 1
+      },
+      "distinct": 1,
+      "junit_sha256": "b69de7bc1dc4dc90d2f840efcc6eb98bcb132d3a82dfd6935acbc8577d77c89c",
+      "three_history_manifest_sha256": "bee3f4efbbd5231c838895aca8d1950ff84aef9491a0e5325b40f23be39fe5f5"
     },
-    "postgres": {
-      "count": 63,
-      "sha256": "ad5726fe2b3006f4fff5a35af9c3db8cbc0d1543bc6765a94e5fd7ae4e6a6da7"
-    },
-    "temporal": {
-      "count": 17,
-      "sha256": "c1b4e1023deebeef5c75530258451e2564002c4c6f5804ee1bef73a0414ca669"
+    "separate_new_grader_controls": {
+      "additional_primary_count": 0,
+      "counts": {
+        "passed": 4
+      },
+      "distinct": 4,
+      "junit_sha256": "2f847147a04f1431be515d510bee0df04570434c93fe6e2f507f447400d9b8dc",
+      "source": "b7f3e26"
     }
   },
-  "plan": {
-    "count": 3016,
-    "sha256": "b0f5688cf418baff9617a27972074c4601659bee790486160a792fcd9dff7bdf"
-  },
-  "platform_skips": {
-    "test_windows_directory_junction_cannot_redirect_trace_reads": "Windows directory reparse points",
-    "test_windows_replacement_cannot_redirect_open_trace": "Windows file sharing enforcement",
-    "test_windows_trace_reader_pins_directory_and_releases_handles": "Windows sharing enforcement"
-  },
-  "resource_timer_preflight_zero_tests": true,
-  "scope": "In-progress primary first outcome only; skipped and pending are not passing, uncompleted lanes not qualified. Later four grader-integrity tests separate.",
   "source": "99fd79abe17bec8c0b7183b47d5e91fc64cba811",
-  "timestamp_utc": "2026-12-28T15:46:36.186040+00:00",
-  "tree": "6697bea149991dbb9ec8159b589615fa1c35db8a"
+  "tree": "6697bea149991dbb9ec8159b589615fa1c35db8a",
+  "unmet": [
+    {
+      "lane": "temporal",
+      "node": "tests/test_temporal_history_replay.py::test_native_temporal_histories_survive_json_roundtrip_and_replay",
+      "reason": "KeyError: GITHUB_SHA. Nondefault synthetic history-archive output was configured by this Linux wrapper without its companion commit env value; the primary reached branch execution, not archive verification. Original remains failed.",
+      "status": "failed"
+    },
+    {
+      "lane": "ordinary2",
+      "node": "tests/test_external_adapter_qualification.py::test_windows_directory_junction_cannot_redirect_trace_reads",
+      "reason": "Windows directory reparse points",
+      "status": "skipped"
+    },
+    {
+      "lane": "ordinary2",
+      "node": "tests/test_external_adapter_qualification.py::test_windows_trace_reader_pins_directory_and_releases_handles",
+      "reason": "Windows sharing enforcement",
+      "status": "skipped"
+    },
+    {
+      "lane": "ordinary2",
+      "node": "tests/test_external_adapter_qualification.py::test_windows_replacement_cannot_redirect_open_trace",
+      "reason": "Windows file sharing enforcement",
+      "status": "skipped"
+    },
+    {
+      "lane": "ordinary2",
+      "node": "tests/test_database_boundary.py::test_worker_failure_drains_pool_and_invalidates_factory",
+      "reason": "Disposable worker closure expected SQLite but reused process-local async sessionmaker created earlier by an in-process HTTP test. Old factory attempted localhost PostgreSQL and received connection refused.",
+      "status": "failed"
+    }
+  ]
 }

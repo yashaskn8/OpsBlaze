@@ -1,0 +1,78 @@
+{
+  "bandit": {
+    "parse_errors": 0,
+    "scanner_exit_code": 1,
+    "scope": "medium+ issues requested for output; lows from scanner metric counters only",
+    "severities_seen": {
+      "high": 0,
+      "low": 15,
+      "medium": 1
+    },
+    "suppression_count": 0
+  },
+  "bandit_json_sha256": "f7dba71b9e7230b2d50b3645088ca6c8dece38064eb3918a1f2af21bdba62a3a",
+  "bandit_version": "1.9.4",
+  "finding": {
+    "adjudication": "Generic XML parser call in historical offline release evidence indexer; both read_junit and _JUnitTree bytecode-independent AST digests unchanged vs original main. Single decoded bounded UTF-8 buffer rejects DTD/entity declarations before parser; custom tree caps depth/elements. No newly established vulnerability, no suppression or risk-washing, generic warning remains. Does not certify all XML handling.",
+    "file": "scripts/index_ci_evidence.py",
+    "id": "B314",
+    "line": 54
+  },
+  "loc": 10362,
+  "prior_source": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6",
+  "promotion_eligible": false,
+  "ruff_correctness": {
+    "findings": 0,
+    "rules": "E9,F63,F7,F82"
+  },
+  "ruff_json_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "scope": "Every changed backend/ and scripts/ Python file between commits, not the whole repository or a live penetration test. Does not replace prior native/API tests, whole-backend or dependency scans.",
+  "source": "c8034fa2e68390fe54eda4ca5f1b4fe917e073b2",
+  "target_count": 40,
+  "targets": [
+    "backend/agentic_defense.py",
+    "backend/collaborative_intelligence.py",
+    "backend/data_access_evidence.py",
+    "backend/evaluation/adaptive_local_evidence.py",
+    "backend/evaluation/direct_forecast_guard.py",
+    "backend/evaluation/genesis_adaptive_forecast.py",
+    "backend/evaluation/operational_fusion.py",
+    "backend/evaluation/regime_conditional.py",
+    "backend/evaluation/security_model.py",
+    "backend/events.py",
+    "backend/security_analytics.py",
+    "backend/security_forecasting.py",
+    "backend/security_infra_data.py",
+    "backend/security_rca.py",
+    "backend/verified_learning.py",
+    "scripts/audit_smd_exposure.py",
+    "scripts/genesis_causal_prepare.py",
+    "scripts/genesis_causal_research.py",
+    "scripts/genesis_confidence_score.py",
+    "scripts/genesis_forecast_replay.py",
+    "scripts/genesis_household_transfer_prepare.py",
+    "scripts/genesis_login_transfer.py",
+    "scripts/index_ci_evidence.py",
+    "scripts/observe_genesis_role_confidence.py",
+    "scripts/predict_genesis_adaptive_transfer.py",
+    "scripts/predict_genesis_collective.py",
+    "scripts/predict_genesis_regime.py",
+    "scripts/project_genesis_operational_windows.py",
+    "scripts/qualify_genesis_collective.py",
+    "scripts/qualify_omega_xiv_rba_queue.py",
+    "scripts/report_genesis_collective.py",
+    "scripts/required_tests.py",
+    "scripts/run_titan_rca_forecast_benchmarks.py",
+    "scripts/run_titan_security_qualification.py",
+    "scripts/score_genesis_acquisition_control.py",
+    "scripts/score_genesis_collective.py",
+    "scripts/score_genesis_forecast.py",
+    "scripts/score_genesis_login_transfer.py",
+    "scripts/score_genesis_rca.py",
+    "scripts/score_genesis_smd.py"
+  ],
+  "unchanged_parser_ast_sha256": {
+    "_JUnitTree": "5786fb012433b05402ae0a0b6b7fc0014d2411e69910128068cadd83deec997c",
+    "read_junit": "46adbf1de4aaa2c9d1329fb05b02dfe7053846e4285c935eea090157181f336c"
+  }
+}

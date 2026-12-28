@@ -5,6 +5,18 @@ import pytest
 from backend import database
 
 
+@pytest.fixture(autouse=True)
+async def isolate_database_boundary_caches():
+    # Other in-process HTTP tests can legitimately initialize a process-local
+    # sessionmaker without ever opening a connection. Drain both caches before
+    # installing the test's DSN, and never leak this module's factory onward.
+    await database.close_database()
+    try:
+        yield
+    finally:
+        await database.close_database()
+
+
 @pytest.mark.parametrize('dsn,expected', [
     ('postgresql+asyncpg://fixture:fixture@localhost/test', {'pool_timeout': 10, 'connect_args': {'timeout': 10}}),
     ('sqlite+aiosqlite:///:memory:', {}),

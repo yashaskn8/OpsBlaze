@@ -66,7 +66,7 @@
       "status": "IMPROVED_PARTIAL",
       "summary": "Exact-source combined coverage: 88.61%/80.79% -> 90.46%/82.32% (244 modules); 95%/90% target remains open.",
       "genesis_status": "OPEN",
-      "genesis_evidence": "Historical XIX Windows90.46/82.32. Independent Linux focused preservation 186/186 + distinct metric scope4/4; exact new 99fd79a Linux cumulative 3016 nodes now running; no new full coverage claim."
+      "genesis_evidence": "Historical XIX Windows90.46/82.32. Exact 99fd Linux 3016 distinct: 3011 passed,2 failed,3 Windows skips,0 pending; two harness failures separately reproduced/adjudicated. No new full coverage number or full successor green."
     },
     {
       "id": "B08",
@@ -82,7 +82,7 @@
       "status": "EXTERNAL",
       "summary": "Single-host PG16 (63 passed) + Temporal (17 passed); multi-host HA failover remains external.",
       "genesis_status": "IMPROVED_SCOPED",
-      "genesis_evidence": "Linux PG7 distinct native cases in two scopes including three prior capacity-blocked, no cap weakening; XIX Windows 63/63 PG+17/17 Temporal historical. New full combined native pending, HA external."
+      "genesis_evidence": "Actual fresh Linux frozen99fd PG63/63, Temporal16/17 first pass; exact environment corrected archive replay1/1 separate, original red retained. Prior W5 PG7 scope and XIX Windows historical. HA external."
     },
     {
       "id": "B10",
@@ -106,7 +106,7 @@
       "status": "VERIFIED_LOCAL",
       "summary": "Backend Ruff 57 -> 56 (29 TRY004, 27 BLE001; 0 correctness, 0 suppressions); all 7 new/modified files 0 issues.",
       "genesis_status": "PARTIAL",
-      "genesis_evidence": "Changed scopes strict checks pass; previous unrestricted diagnostics inherited, no claim whole-source lint zero."
+      "genesis_evidence": "Exact final changed Python surface critical Ruff0, Bandit 0 high,1 inherited medium,15 low; no blanket whole-repo diagnostics zero."
     },
     {
       "id": "B13",
@@ -141,6 +141,6 @@
       "genesis_evidence": "Production authorization/real-world effect flags remain false; external regulated provider/HA/human acceptance not established."
     }
   ],
-  "genesis_status": "scientific studies adjudicated; full cumulative and external gates remain open",
+  "genesis_status": "scientific adjudication and exact cumulative first pass complete; actual reds and external gates retained",
   "starting_revision": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6"
 }

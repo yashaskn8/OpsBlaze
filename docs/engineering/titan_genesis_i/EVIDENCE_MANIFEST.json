@@ -1,16 +1,21 @@
 {
   "schema": 1,
-  "scope": "Genesis I scientific adjudications complete for measured populations; cumulative exact source running, not external qualification",
+  "scope": "Genesis I scientific adjudications and exact Linux first pass complete; not all green and not external qualification",
   "baseline": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6",
   "frozen_cumulative_source": "99fd79abe17bec8c0b7183b47d5e91fc64cba811",
   "frozen_cumulative_tree": "6697bea149991dbb9ec8159b589615fa1c35db8a",
   "cumulative": {
     "collected": 3016,
-    "observed_first_checkpoint_pass": 1442,
-    "observed_first_checkpoint_skip": 3,
-    "pending": 1571,
-    "status": "in_progress",
-    "node_roster_sha256": "b0f5688cf418baff9617a27972074c4601659bee790486160a792fcd9dff7bdf"
+    "executed": 3016,
+    "passed": 3011,
+    "failed": 2,
+    "skipped": 3,
+    "pending": 0,
+    "status": "EXECUTED_NOT_ALL_GREEN",
+    "node_roster_sha256": "b0f5688cf418baff9617a27972074c4601659bee790486160a792fcd9dff7bdf",
+    "all_node_receipt": "W6_REGRESSION_NODE_OUTCOMES.tsv.gz",
+    "gzip_sha256": "44f8fef4d590cd393050c666febfe42a7dbbb607e961f7d074990beeb7f1445f",
+    "postfreeze_fixture_delta": "72cadf2a0ee1bc31ec4c43c680600feadd97d6c2, separate4/4; Temporal env-only1/1 separate"
   },
   "grader_successor": {
     "source": "b7f3e26ab110dbd15c958ed41f1dbd7276525a49",
@@ -51,18 +56,18 @@
     },
     {
       "path": "docs/engineering/titan_genesis_i/BLOCKER_ADJUDICATION.json",
-      "bytes": 8751,
-      "sha256": "b2c5364f16d3ed4888d0cbdb5371be960f3c84344007cd9bb360cdeed3f6ce3d"
+      "bytes": 8829,
+      "sha256": "6e62d4037b44c4702f840b2b063b24e91a38debcef53ee6a12d1ccc5ef961280"
     },
     {
       "path": "docs/engineering/titan_genesis_i/CUMULATIVE_REGRESSION.json",
-      "bytes": 3500,
-      "sha256": "e94f811bf1b6dff04ffcc979c752b6f1d4396ea1977676d349e747e7690e326d"
+      "bytes": 8900,
+      "sha256": "9d487e9c5c28b58360508dc70946193ada7b6cda9a027c0335ccb5aef6736c6b"
     },
     {
       "path": "docs/engineering/titan_genesis_i/FINAL_REPORT.md",
-      "bytes": 9847,
-      "sha256": "42e03bde9e7a4c20b4d486748ac55c278d10de9c8e276d1c1af0692d747b715c"
+      "bytes": 12459,
+      "sha256": "58a6b1019661375caf97b90ffe45e43be0bb254031fe662984c14122971cfbe9"
     },
     {
       "path": "docs/engineering/titan_genesis_i/INTERIM_REPORT.md",
@@ -230,6 +235,11 @@
       "sha256": "9b4e1ddf7e0e4d8014711604374dbf18857ceefd3acec3934fd05c095c767954"
     },
     {
+      "path": "docs/engineering/titan_genesis_i/W6_CHANGED_SURFACE_RESCAN.json",
+      "bytes": 3443,
+      "sha256": "8a36983edd806fa1760d9dacecc833b02936345f4fe0ffca3bc6ec5359b98692"
+    },
+    {
       "path": "docs/engineering/titan_genesis_i/W6_COLLECTIVE_RECONSTRUCTION.json",
       "bytes": 8462,
       "sha256": "9d41800eabaae593230b7aafd6a03074ed47cc78a88390f0495e55e95020365b"
@@ -243,6 +253,11 @@
       "path": "docs/engineering/titan_genesis_i/W6_DEFENSIVE_LOGIN_TRANSFER.json",
       "bytes": 4430,
       "sha256": "5e05a5c5fd4a5d8b0c7c27ac8bf907f4e474514afac4574b854869f13aa95a5a"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_FINAL_LINUX_QUALIFICATION.json",
+      "bytes": 8900,
+      "sha256": "9d487e9c5c28b58360508dc70946193ada7b6cda9a027c0335ccb5aef6736c6b"
     },
     {
       "path": "docs/engineering/titan_genesis_i/W6_INSTALLED_RUNTIME_REPLAY.json",
@@ -270,14 +285,19 @@
       "sha256": "52746debb8994cf426eba039afe7cba945779319f5bf1d688f04f2a982abda96"
     },
     {
+      "path": "docs/engineering/titan_genesis_i/W6_REGRESSION_NODE_OUTCOMES.tsv.gz",
+      "bytes": 54373,
+      "sha256": "44f8fef4d590cd393050c666febfe42a7dbbb607e961f7d074990beeb7f1445f"
+    },
+    {
       "path": "docs/engineering/titan_genesis_i/W6_SCIENTIFIC_CHECKS.json",
       "bytes": 13737,
       "sha256": "c802742f1159fe51f1c6c40fd496476e18881b22b6b2cedc2e192e7f2eb950f7"
     },
     {
       "path": "docs/engineering/titan_genesis_i/WORKER_LEDGER.json",
-      "bytes": 4270,
-      "sha256": "672de00997b7267db0460e8872cbb983c993936e4092b90268119c8fdd8daab0"
+      "bytes": 4323,
+      "sha256": "a65c3c09d35fb4cf67f7010c762ad1f307757aa140bd2d0a974235514aa11482"
     },
     {
       "path": "docs/engineering/titan_genesis_i/causal_protocol.md",
