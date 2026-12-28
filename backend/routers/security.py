@@ -596,7 +596,7 @@ async def get_omega_x_workbench_status(
         try:
             bdoc = json.loads(blockers_path.read_text(encoding="utf-8"))
             gates_summary = bdoc.get("gates") or {}
-        except Exception:
+        except (OSError, json.JSONDecodeError, ValueError, TypeError):
             gates_summary = {}
 
     ox_bench_path = root / "docs/engineering/TITAN_OMEGA_X_BLIND_EVALUATION_RESULTS.json"
@@ -604,7 +604,7 @@ async def get_omega_x_workbench_status(
     if ox_bench_path.is_file():
         try:
             benchmark_summary = json.loads(ox_bench_path.read_text(encoding="utf-8"))
-        except Exception:
+        except (OSError, json.JSONDecodeError, ValueError, TypeError):
             benchmark_summary = None
 
     return {

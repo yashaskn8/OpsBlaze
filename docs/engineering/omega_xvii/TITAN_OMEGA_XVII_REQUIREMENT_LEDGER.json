@@ -1,0 +1,7045 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "brief_sha256": "8f3f123da8b0c5f2c18662eaf012f19c3fc5f727787775ca9cde84602889c356",
+  "evidence": {
+    "agents": {
+      "artifact": "TITAN_OMEGA_XVII_AGENT_QUALIFICATION.json",
+      "disposition_detail": "All roles retained. Shared lifecycle and specific simulator controls tested. No comprehensive field validation.",
+      "workstream": "W3"
+    },
+    "architecture": {
+      "artifact": "TITAN_OMEGA_XVII_ARCHITECTURE_QUALIFICATION.json",
+      "disposition_detail": "All six Python contracts and frontend boundaries passed. Static python cycles absent. No general dynamic graph guarantee.",
+      "workstream": "W2"
+    },
+    "capabilities": {
+      "artifact": "TITAN_OMEGA_XVII_CAPABILITY_CLOSURE.json",
+      "disposition_detail": "Partial. Static source contracts and syntax navigation verified. Remote permissions, runtime dispatch and full tool equivalence unverified. No shared removal.",
+      "workstream": "W1"
+    },
+    "causal": {
+      "artifact": "TITAN_OMEGA_XVII_CAUSAL_INTELLIGENCE.json",
+      "disposition_detail": "370 paired service cases measured. 43 historical enterprise records rescored separately. No enterprise gain.",
+      "workstream": "W3"
+    },
+    "constraints": {
+      "artifact": "TITAN_OMEGA_XVII_UNRESOLVED_BLOCKERS.json",
+      "disposition_detail": "No development subagents. Windows-only local qualification. Simulator only. Production authorization stays false.",
+      "workstream": "W6"
+    },
+    "coverage": {
+      "artifact": "TITAN_OMEGA_XVII_COVERAGE_REPORT.json",
+      "disposition_detail": "Measured backend statement and branch coverage on all 244 Python modules. No equivalent prior full-suite comparison.",
+      "workstream": "W6"
+    },
+    "defense": {
+      "artifact": "TITAN_OMEGA_XVII_DEFENSIVE_ASSURANCE.json",
+      "disposition_detail": "Known controls and identity checks passed. No full security or dependency-advisory clearance.",
+      "workstream": "W5"
+    },
+    "forecast": {
+      "artifact": "TITAN_OMEGA_XVII_FORECAST_OPTIMIZATION.json",
+      "disposition_detail": "Semantically identical point and interval replay with lower CPU. Expansion recovered coverage but proper score and cost remain inferior.",
+      "workstream": "W4"
+    },
+    "graph": {
+      "artifact": "TITAN_OMEGA_XVII_COLLECTIVE_INTELLIGENCE.json",
+      "disposition_detail": "Improved alias integrity across 171 role pairs. No gain over extended triage on the 14-case replay.",
+      "workstream": "W3"
+    },
+    "independence": {
+      "artifact": "TITAN_OMEGA_XVII_PLUGIN_INDEPENDENCE.json",
+      "disposition_detail": "No mandatory AI provider, coding plugin or connected MCP in the qualified local paths. Python event hooks have finite reach.",
+      "workstream": "W1"
+    },
+    "intelligence": {
+      "artifact": "TITAN_OMEGA_XVII_ANOMALY_INTELLIGENCE.json",
+      "disposition_detail": "NAB and SMD experiments rejected. Historical-only reanalysis for other log and industrial populations.",
+      "workstream": "W3"
+    },
+    "learning": {
+      "artifact": "TITAN_OMEGA_XVII_DEFENSIVE_ASSURANCE.json",
+      "disposition_detail": "Adjudication and cross-split outcome provenance verified locally. External label origin, deployed performance and drift acceptance open.",
+      "workstream": "W5"
+    },
+    "lint": {
+      "artifact": "TITAN_OMEGA_XVII_LINT_ADJUDICATION.json",
+      "disposition_detail": "All 820 baseline diagnostics mapped. 738 removed, 82 retained for explicit review. No blanket rule override.",
+      "workstream": "W2"
+    },
+    "native": {
+      "artifact": "TITAN_OMEGA_XVII_NATIVE_RELIABILITY.json",
+      "disposition_detail": "All 80 native integration cases passed. Single-host simulator evidence only.",
+      "workstream": "W5"
+    },
+    "packages": {
+      "artifact": "TITAN_OMEGA_XVII_PACKAGING_QUALIFICATION.json",
+      "disposition_detail": "Core and release wheel profiles passed isolated health and synthetic study. Optional providers and alternate installation environments are outside scope.",
+      "workstream": "W1"
+    },
+    "performance": {
+      "artifact": "TITAN_OMEGA_XVII_PERFORMANCE_COMPARISON.json",
+      "disposition_detail": "Partial. Python allocation increased on forecast replay. No service-wide throughput, memory or database gain.",
+      "workstream": "W4"
+    },
+    "platform": {
+      "artifact": "TITAN_OMEGA_XVII_PLATFORM_COMPATIBILITY.json",
+      "disposition_detail": "Seven historical cases pass on Windows and two have separate native controls. Original POSIX checks remain external.",
+      "workstream": "W5"
+    },
+    "publication": {
+      "artifact": "TITAN_OMEGA_XVII_PUBLICATION_SAFETY.json",
+      "disposition_detail": "Blocked. Inventory in prior unpublished history. No push. No history rewrite.",
+      "workstream": "W6"
+    },
+    "quality": {
+      "artifact": "TITAN_OMEGA_XVII_CODE_QUALITY_COMPARISON.json",
+      "disposition_detail": "Partial. Tail length maximum and largest branch proxy remain unchanged. Two graph traversals consolidated.",
+      "workstream": "W2"
+    },
+    "regression": {
+      "artifact": "TITAN_OMEGA_XVII_CUMULATIVE_REGRESSION.json",
+      "disposition_detail": "Windows suite passed all executed cases. Two external POSIX variants skipped. No prior primary case missing.",
+      "workstream": "W6"
+    }
+  },
+  "historical_ledger": "TITAN_OMEGA_XVII_BLOCKER_LEDGER.json",
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "notes": "Source lines kept verbatim. Blank lines in the Windows steering message are omitted. Context and deliverable names earn no verification credit. Group evidence is partial unless explicitly qualified. The Windows override controls all local execution after receipt.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "records": [
+    {
+      "basis": "quality",
+      "exact": "# TITAN OMEGA XVII \u2014 MERCILESS BLOCKER ELIMINATION, NATIVE INTELLIGENCE RECONSTRUCTION AND COMPLETE CODE QUALITY QUALIFICATION",
+      "id": "XVII-0001",
+      "section": 0,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "constraints",
+      "exact": "## 1. ABSOLUTE EXECUTION DIRECTIVE",
+      "id": "XVII-0003",
+      "section": 1,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Repository:",
+      "id": "XVII-0005",
+      "section": 1,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "https://github.com/yashaskn8/OpsBlaze",
+      "id": "XVII-0006",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Branch:",
+      "id": "XVII-0008",
+      "section": 1,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "main",
+      "id": "XVII-0009",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "You are Codex.",
+      "id": "XVII-0011",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "You must PERSONALLY execute every engineering responsibility in this prompt.",
+      "id": "XVII-0013",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "DEVELOPMENT SUBAGENTS: EXACTLY ZERO.",
+      "id": "XVII-0015",
+      "section": 1,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not spawn development subagents.",
+      "id": "XVII-0017",
+      "section": 1,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not delegate tasks to external AI models.",
+      "id": "XVII-0019",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not create background autonomous coding agents.",
+      "id": "XVII-0021",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not fabricate parallel worker activity.",
+      "id": "XVII-0023",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Ordinary deterministic tests, compilers, profilers and bounded computational processes may execute concurrently.",
+      "id": "XVII-0025",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Preserve all 19 built-in analytical agents and the isolated response executor. These are OpsBlaze runtime components, not development subagents.",
+      "id": "XVII-0027",
+      "section": 1,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "This campaign inherits OMEGA XV and OMEGA XVI.",
+      "id": "XVII-0029",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not rebuild the project from scratch.",
+      "id": "XVII-0031",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not discard validated functionality.",
+      "id": "XVII-0033",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not abandon unfinished requirements.",
+      "id": "XVII-0035",
+      "section": 1,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "## 2. RECOVER THE EXACT CURRENT STATE",
+      "id": "XVII-0037",
+      "section": 2,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Previously reported local implementation commit:",
+      "id": "XVII-0039",
+      "section": 2,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "`1c4c312a0f0ee24007de529858528c9493df630f`",
+      "id": "XVII-0041",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Previously reported evidence commit:",
+      "id": "XVII-0043",
+      "section": 2,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "`a68d731522f78161160ebcbb78b272a95912dfa3`",
+      "id": "XVII-0045",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Last independently observed remote revision:",
+      "id": "XVII-0047",
+      "section": 2,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "`d495903abce4c16ec011379030d28fe09cae54b5`",
+      "id": "XVII-0049",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Verify actual local and remote Git identities.",
+      "id": "XVII-0051",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Inspect working-tree status.",
+      "id": "XVII-0053",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Preserve unrelated user changes.",
+      "id": "XVII-0055",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Recover every OMEGA XVI artifact under:",
+      "id": "XVII-0057",
+      "section": 2,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "`docs/engineering/omega_xvi/`",
+      "id": "XVII-0059",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Read the actual:",
+      "id": "XVII-0061",
+      "section": 2,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Final report.",
+      "id": "XVII-0063",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Plugin inventory.",
+      "id": "XVII-0064",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- MCP inventory.",
+      "id": "XVII-0065",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Native capability mapping.",
+      "id": "XVII-0066",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Differential qualification.",
+      "id": "XVII-0067",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Code-quality baseline.",
+      "id": "XVII-0068",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Code-quality final results.",
+      "id": "XVII-0069",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Performance comparison.",
+      "id": "XVII-0070",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Numerical qualification.",
+      "id": "XVII-0071",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Native reliability evidence.",
+      "id": "XVII-0072",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Agent hardening evidence.",
+      "id": "XVII-0073",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Security remediation evidence.",
+      "id": "XVII-0074",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Cumulative regression.",
+      "id": "XVII-0075",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Unresolved limitations.",
+      "id": "XVII-0076",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Requirement ledger.",
+      "id": "XVII-0077",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Evidence manifest.",
+      "id": "XVII-0078",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Verify the original 682 OMEGA XV requirements remain preserved.",
+      "id": "XVII-0080",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Recover the 946 OMEGA XVI tracked records, distinguishing actual requirements from context.",
+      "id": "XVII-0082",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Every unresolved obligation must receive a new evidence-backed disposition.",
+      "id": "XVII-0084",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Do not shrink the requirement denominator.",
+      "id": "XVII-0086",
+      "section": 2,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "## 3. MISSION",
+      "id": "XVII-0088",
+      "section": 3,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Eliminate every safely remediable, verified engineering blocker remaining after OMEGA XVI.",
+      "id": "XVII-0090",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "The mission covers:",
+      "id": "XVII-0092",
+      "section": 3,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "1. Complete essential plugin capability consolidation.",
+      "id": "XVII-0094",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "2. Complete mandatory MCP independence.",
+      "id": "XVII-0095",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "3. Runtime packaging independence.",
+      "id": "XVII-0096",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "constraints",
+      "exact": "4. Significant code-quality improvement.",
+      "id": "XVII-0097",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "5. Native analytical intelligence improvement.",
+      "id": "XVII-0098",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "graph",
+      "exact": "6. Collective agent intelligence improvement.",
+      "id": "XVII-0099",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "constraints",
+      "exact": "7. Numerical correctness.",
+      "id": "XVII-0100",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "8. Computational efficiency.",
+      "id": "XVII-0101",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "9. Complete regression recovery.",
+      "id": "XVII-0102",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "platform",
+      "exact": "10. Windows and POSIX compatibility.",
+      "id": "XVII-0103",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "11. Defensive software hardening.",
+      "id": "XVII-0104",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "constraints",
+      "exact": "12. Reproducible qualification.",
+      "id": "XVII-0105",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "13. Publication safety.",
+      "id": "XVII-0106",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "14. Remaining production-readiness blockers.",
+      "id": "XVII-0107",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "The objective is not to manufacture a green dashboard.",
+      "id": "XVII-0109",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "The objective is to improve the actual system and demonstrate its limitations honestly.",
+      "id": "XVII-0111",
+      "section": 3,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "---",
+      "id": "XVII-0113",
+      "section": 3,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "## 4. SIX PERSONALLY EXECUTED WORKSTREAMS",
+      "id": "XVII-0115",
+      "section": 4,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Complete all six workstreams without development subagents.",
+      "id": "XVII-0117",
+      "section": 4,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "### W1 \u2014 Essential plugin and MCP capability completion",
+      "id": "XVII-0119",
+      "section": 4,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "constraints",
+      "exact": "### W2 \u2014 Complete code-quality and architectural reconstruction",
+      "id": "XVII-0121",
+      "section": 4,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "agents",
+      "exact": "### W3 \u2014 Analytical intelligence and all-agent optimization",
+      "id": "XVII-0123",
+      "section": 4,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "performance",
+      "exact": "### W4 \u2014 Computational bottleneck and numerical optimization",
+      "id": "XVII-0125",
+      "section": 4,
+      "status": "CONTEXT",
+      "workstream": "W4"
+    },
+    {
+      "basis": "platform",
+      "exact": "### W5 \u2014 Platform compatibility, reliability and defensive hardening",
+      "id": "XVII-0127",
+      "section": 4,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "regression",
+      "exact": "### W6 \u2014 Exact-source cumulative qualification and evidence adjudication",
+      "id": "XVII-0129",
+      "section": 4,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Execute each responsibility personally.",
+      "id": "XVII-0131",
+      "section": 4,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "quality",
+      "exact": "Maintain separate implementation and verification phases.",
+      "id": "XVII-0133",
+      "section": 4,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not claim genuinely independent external review when you performed both phases yourself.",
+      "id": "XVII-0135",
+      "section": 4,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "---",
+      "id": "XVII-0137",
+      "section": 4,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "## 5. WORKSTREAM 1 \u2014 COMPLETE PLUGIN CAPABILITY CONSOLIDATION",
+      "id": "XVII-0139",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "The previous campaign discovered:",
+      "id": "XVII-0141",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- 37 configured and enabled plugins.",
+      "id": "XVII-0143",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- 53 cached plugin versions.",
+      "id": "XVII-0144",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Six configured MCP servers.",
+      "id": "XVII-0145",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "However, full essential capability equivalence remains unproven.",
+      "id": "XVII-0147",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Reopen the actual inventories.",
+      "id": "XVII-0149",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "For every integration, verify:",
+      "id": "XVII-0151",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Actual capability.",
+      "id": "XVII-0153",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Actual accessibility.",
+      "id": "XVII-0154",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Existing OpsBlaze usage.",
+      "id": "XVII-0155",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Essential versus optional functionality.",
+      "id": "XVII-0156",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Existing native equivalent.",
+      "id": "XVII-0157",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Newly implemented equivalent.",
+      "id": "XVII-0158",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Functional coverage.",
+      "id": "XVII-0159",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Unsupported behavior.",
+      "id": "XVII-0160",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- License requirements.",
+      "id": "XVII-0161",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Removal justification.",
+      "id": "XVII-0162",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Identify capabilities unnecessarily discarded during the previous consolidation.",
+      "id": "XVII-0164",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Do not automatically implement all 37 plugins.",
+      "id": "XVII-0166",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Implement only essential, justified capabilities relevant to OpsBlaze.",
+      "id": "XVII-0168",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "### CodeGraph replacement",
+      "id": "XVII-0170",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "The current native Python analyzer supports static imports, cycle detection and reverse dependency impact.",
+      "id": "XVII-0172",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Evaluate additional legitimate source-analysis requirements:",
+      "id": "XVII-0174",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Symbol definitions.",
+      "id": "XVII-0176",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Qualified symbol references.",
+      "id": "XVII-0177",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Static function relationships.",
+      "id": "XVII-0178",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Class relationships.",
+      "id": "XVII-0179",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Module ownership.",
+      "id": "XVII-0180",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Dependency impact.",
+      "id": "XVII-0181",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Architecture contract verification.",
+      "id": "XVII-0182",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Incremental source indexing.",
+      "id": "XVII-0183",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Unresolved dynamic references.",
+      "id": "XVII-0184",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Use Python AST analysis and appropriate maintained libraries.",
+      "id": "XVII-0186",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Explicitly distinguish statically proven relationships from uncertain dynamic relationships.",
+      "id": "XVII-0188",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Do not claim complete dynamic Python call-graph accuracy.",
+      "id": "XVII-0190",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Compare the native implementation against relevant reference fixtures and existing tools where accessible.",
+      "id": "XVII-0192",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "### Ponytail and Ponytail Review",
+      "id": "XVII-0194",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Convert applicable engineering principles into measurable repository checks where justified.",
+      "id": "XVII-0196",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Examples:",
+      "id": "XVII-0198",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Architectural contract checks.",
+      "id": "XVII-0200",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Duplicate implementation review.",
+      "id": "XVII-0201",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Regression evidence requirements.",
+      "id": "XVII-0202",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Change-impact analysis.",
+      "id": "XVII-0203",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Unnecessary abstraction review.",
+      "id": "XVII-0204",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Maintainability checks.",
+      "id": "XVII-0205",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Do not claim written instructions are an executable intelligence engine.",
+      "id": "XVII-0207",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "### Serena and remaining integrations",
+      "id": "XVII-0209",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Determine which source-navigation and repository-analysis capabilities are essential.",
+      "id": "XVII-0211",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Consolidate overlapping functionality.",
+      "id": "XVII-0213",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Retain optional development utilities only where justified.",
+      "id": "XVII-0215",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Do not delete shared global installations.",
+      "id": "XVII-0217",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Do not recreate proprietary tools.",
+      "id": "XVII-0219",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Respect licenses and required attribution.",
+      "id": "XVII-0221",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "### Completion gate",
+      "id": "XVII-0223",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "For every essential capability establish:",
+      "id": "XVII-0225",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "1. Behavioral contract.",
+      "id": "XVII-0227",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "2. Native implementation or maintained dependency.",
+      "id": "XVII-0228",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "3. Integration evidence.",
+      "id": "XVII-0229",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "4. Positive and negative tests.",
+      "id": "XVII-0230",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "5. Known limitations.",
+      "id": "XVII-0231",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "6. Independent-of-original-tool execution.",
+      "id": "XVII-0232",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Only remove redundant project-level integrations after verification.",
+      "id": "XVII-0234",
+      "section": 5,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "---",
+      "id": "XVII-0236",
+      "section": 5,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "quality",
+      "exact": "## 6. WORKSTREAM 2 \u2014 MERCILESS CODE QUALITY RECONSTRUCTION",
+      "id": "XVII-0238",
+      "section": 6,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "lint",
+      "exact": "OMEGA XVI reduced full-rule Ruff diagnostics from 822 to 820.",
+      "id": "XVII-0240",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "This is insufficient evidence of comprehensive quality improvement.",
+      "id": "XVII-0242",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "lint",
+      "exact": "Recover the exact lint configuration and baseline diagnostics.",
+      "id": "XVII-0244",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Classify all 820 remaining findings by:",
+      "id": "XVII-0246",
+      "section": 6,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Rule.",
+      "id": "XVII-0248",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- File.",
+      "id": "XVII-0249",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Component.",
+      "id": "XVII-0250",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Severity.",
+      "id": "XVII-0251",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Actual correctness impact.",
+      "id": "XVII-0252",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Maintainability impact.",
+      "id": "XVII-0253",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Applicability.",
+      "id": "XVII-0254",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Remediation complexity.",
+      "id": "XVII-0255",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Regression risk.",
+      "id": "XVII-0256",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "lint",
+      "exact": "Distinguish genuine defects from optional stylistic preferences and conflicting lint rules.",
+      "id": "XVII-0258",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Resolve every applicable validated correctness and maintainability issue.",
+      "id": "XVII-0260",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Do not disable rules to manufacture a clean result.",
+      "id": "XVII-0262",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "lint",
+      "exact": "Do not introduce blanket suppressions.",
+      "id": "XVII-0264",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Do not blindly enable incompatible rules or arbitrarily modify working code.",
+      "id": "XVII-0266",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Document every justified exception.",
+      "id": "XVII-0268",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "### Full repository architectural review",
+      "id": "XVII-0270",
+      "section": 6,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Inspect:",
+      "id": "XVII-0272",
+      "section": 6,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Python backend.",
+      "id": "XVII-0274",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "agents",
+      "exact": "- All runtime agents.",
+      "id": "XVII-0275",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Analytical engines.",
+      "id": "XVII-0276",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- API.",
+      "id": "XVII-0277",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "native",
+      "exact": "- PostgreSQL integration.",
+      "id": "XVII-0278",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Temporal workflows.",
+      "id": "XVII-0279",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "quality",
+      "exact": "- React/TypeScript frontend.",
+      "id": "XVII-0280",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "native",
+      "exact": "- Database migrations.",
+      "id": "XVII-0281",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Configuration.",
+      "id": "XVII-0282",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Tests.",
+      "id": "XVII-0283",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Evaluation harnesses.",
+      "id": "XVII-0284",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Build scripts.",
+      "id": "XVII-0285",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Dependency manifests.",
+      "id": "XVII-0286",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Identify and correct verified weaknesses involving:",
+      "id": "XVII-0288",
+      "section": 6,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Excessive cyclomatic complexity.",
+      "id": "XVII-0290",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Excessive cognitive complexity.",
+      "id": "XVII-0291",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Oversized functions.",
+      "id": "XVII-0292",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Oversized classes.",
+      "id": "XVII-0293",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Unnecessary duplication.",
+      "id": "XVII-0294",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Fragile abstractions.",
+      "id": "XVII-0295",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Circular dependencies.",
+      "id": "XVII-0296",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Unnecessary coupling.",
+      "id": "XVII-0297",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Weak typing.",
+      "id": "XVII-0298",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Hidden mutable state.",
+      "id": "XVII-0299",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Inconsistent contracts.",
+      "id": "XVII-0300",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Unreachable code.",
+      "id": "XVII-0301",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Dead integrations.",
+      "id": "XVII-0302",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Resource leaks.",
+      "id": "XVII-0303",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Repeated calculations.",
+      "id": "XVII-0304",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Ambiguous failure states.",
+      "id": "XVII-0305",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Inconsistent exception handling.",
+      "id": "XVII-0306",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "The previous duplicate function-body proxy improved from 0.839% to 0.782%.",
+      "id": "XVII-0308",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Investigate real remaining duplication.",
+      "id": "XVII-0310",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Do not consolidate code whose similar appearance conceals different domain semantics.",
+      "id": "XVII-0312",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "The previous 99th-percentile function length changed from 226 to 223 lines.",
+      "id": "XVII-0314",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Inspect the largest and most complex functions.",
+      "id": "XVII-0316",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Refactor where this produces demonstrable correctness, maintainability or testing benefits.",
+      "id": "XVII-0318",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Do not split functions merely to reduce line-count statistics.",
+      "id": "XVII-0320",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "### Required architectural outcomes",
+      "id": "XVII-0322",
+      "section": 6,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "architecture",
+      "exact": "- Preserve zero detected unresolved import cycles.",
+      "id": "XVII-0324",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "architecture",
+      "exact": "- Preserve all six architecture contracts.",
+      "id": "XVII-0325",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Preserve frontend dependency boundaries.",
+      "id": "XVII-0326",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Improve explicit module responsibilities.",
+      "id": "XVII-0327",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Reduce unnecessary coupling.",
+      "id": "XVII-0328",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Improve typed interfaces.",
+      "id": "XVII-0329",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Improve testability.",
+      "id": "XVII-0330",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Reduce verified duplication.",
+      "id": "XVII-0331",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Improve meaningful complexity metrics.",
+      "id": "XVII-0332",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Measure all improvements against equivalent source scopes.",
+      "id": "XVII-0334",
+      "section": 6,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "---",
+      "id": "XVII-0336",
+      "section": 6,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "packages",
+      "exact": "## 7. NATIVE RUNTIME PACKAGING RECONSTRUCTION",
+      "id": "XVII-0338",
+      "section": 7,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "The clean environment demonstrated execution without OpenAI, Codex or MCP packages.",
+      "id": "XVII-0340",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "However, the existing release lock still includes an optional OpenAI SDK through its AI extra.",
+      "id": "XVII-0342",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Inspect:",
+      "id": "XVII-0344",
+      "section": 7,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Default dependencies.",
+      "id": "XVII-0346",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Optional extras.",
+      "id": "XVII-0347",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Release dependency locks.",
+      "id": "XVII-0348",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Development dependency locks.",
+      "id": "XVII-0349",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Optional AI integrations.",
+      "id": "XVII-0350",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Build scripts.",
+      "id": "XVII-0351",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Installation documentation.",
+      "id": "XVII-0352",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Separate the core runtime from optional integrations cleanly.",
+      "id": "XVII-0354",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "The default runtime installation must not unnecessarily install:",
+      "id": "XVII-0356",
+      "section": 7,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- External LLM SDKs.",
+      "id": "XVII-0358",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- MCP clients.",
+      "id": "XVII-0359",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- AI coding tools.",
+      "id": "XVII-0360",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Plugin hosts.",
+      "id": "XVII-0361",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Unused integration adapters.",
+      "id": "XVII-0362",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Where optional integrations remain legitimately useful, place them behind explicit optional installation profiles.",
+      "id": "XVII-0364",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Do not break existing supported installation contracts without a documented migration.",
+      "id": "XVII-0366",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Rebuild the relevant lockfiles through legitimate dependency-resolution procedures.",
+      "id": "XVII-0368",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Verify reproducible installation.",
+      "id": "XVII-0370",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Preserve:",
+      "id": "XVII-0372",
+      "section": 7,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- FastAPI.",
+      "id": "XVII-0374",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "native",
+      "exact": "- PostgreSQL.",
+      "id": "XVII-0375",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Temporal.",
+      "id": "XVII-0376",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "packages",
+      "exact": "- React/TypeScript.",
+      "id": "XVII-0377",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Appropriate numerical libraries.",
+      "id": "XVII-0378",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Other justified native dependencies.",
+      "id": "XVII-0379",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "Plugin independence does not mean reinventing every maintained dependency.",
+      "id": "XVII-0381",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "### Clean environment proof",
+      "id": "XVII-0383",
+      "section": 7,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Establish a fresh environment containing only required core dependencies.",
+      "id": "XVII-0385",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Verify actual installed packages.",
+      "id": "XVII-0387",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Execute all applicable runtime behavior without:",
+      "id": "XVII-0389",
+      "section": 7,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- External LLM credentials.",
+      "id": "XVII-0391",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Plugin hosts.",
+      "id": "XVII-0392",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Connected MCP servers.",
+      "id": "XVII-0393",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "- Codex integration.",
+      "id": "XVII-0394",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Measure whether any unexpected external dependency is invoked.",
+      "id": "XVII-0396",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "The previous zero nonlocal Python socket attempts are useful evidence, but do not alone establish every subprocess or optional execution path is independent.",
+      "id": "XVII-0398",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "platform",
+      "exact": "Use controlled offline qualification appropriate to the platform.",
+      "id": "XVII-0400",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "packages",
+      "exact": "Distinguish offline analytical behavior from explicitly configured external data retrieval.",
+      "id": "XVII-0402",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "Never fabricate external data when offline.",
+      "id": "XVII-0404",
+      "section": 7,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "---",
+      "id": "XVII-0406",
+      "section": 7,
+      "status": "CONTEXT",
+      "workstream": "W1"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "## 8. WORKSTREAM 3 \u2014 RECONSTRUCT THE WEAKEST INTELLIGENCE",
+      "id": "XVII-0408",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "The previous campaign did not establish substantial general intelligence improvement.",
+      "id": "XVII-0410",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "The eight-case F1 increase from 0.5714 to 1.0 resulted from evaluation-harness evidence freshness correction.",
+      "id": "XVII-0412",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Do not report it as a new detection capability.",
+      "id": "XVII-0414",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Recover all historical candidate predictions, evaluation protocols and rejection decisions.",
+      "id": "XVII-0416",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Prioritize the following.",
+      "id": "XVII-0418",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "### A. Multivariate anomaly detection",
+      "id": "XVII-0420",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Investigate SMD's poor generalization.",
+      "id": "XVII-0422",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Improve:",
+      "id": "XVII-0424",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "native",
+      "exact": "- Temporal representation.",
+      "id": "XVII-0426",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Multivariate feature extraction.",
+      "id": "XVII-0427",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Cross-channel dependencies.",
+      "id": "XVII-0428",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Missing-observation handling.",
+      "id": "XVII-0429",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Robust calibration.",
+      "id": "XVII-0430",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Distribution-shift behavior.",
+      "id": "XVII-0431",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Event detection.",
+      "id": "XVII-0432",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Detection latency.",
+      "id": "XVII-0433",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "quality",
+      "exact": "Compare simple maintained statistical and machine-learning approaches.",
+      "id": "XVII-0435",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Preserve appropriate separation between development and evaluation populations.",
+      "id": "XVII-0437",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Measure per-environment performance.",
+      "id": "XVII-0439",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Do not hide poor performance behind aggregate averages.",
+      "id": "XVII-0441",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "### B. Streaming anomaly intelligence",
+      "id": "XVII-0443",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Recover the actual NAB point and event metrics.",
+      "id": "XVII-0445",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "The previously reported point precision of 12.56% and recall of 2.09% remain critical weaknesses.",
+      "id": "XVII-0447",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "native",
+      "exact": "Investigate underlying representation, calibration and temporal-model limitations.",
+      "id": "XVII-0449",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "causal",
+      "exact": "Preserve strict causal scoring.",
+      "id": "XVII-0451",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "No future information may influence an earlier prediction.",
+      "id": "XVII-0453",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Improve:",
+      "id": "XVII-0455",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Point precision.",
+      "id": "XVII-0457",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Point recall.",
+      "id": "XVII-0458",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Event recall.",
+      "id": "XVII-0459",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- F1.",
+      "id": "XVII-0460",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- PR-AUC.",
+      "id": "XVII-0461",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- False alert starts.",
+      "id": "XVII-0462",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Detection latency.",
+      "id": "XVII-0463",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "### C. SKAB",
+      "id": "XVII-0465",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "The earlier F1 improvement was rejected because false positives increased.",
+      "id": "XVII-0467",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Investigate genuine precision-recall reconciliation.",
+      "id": "XVII-0469",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Do not simply tune an increasingly permissive threshold.",
+      "id": "XVII-0471",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "### D. BGL",
+      "id": "XVII-0473",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Improve recall while preserving high precision and low false-positive burden.",
+      "id": "XVII-0475",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "### E. OpenStack and Hadoop",
+      "id": "XVII-0477",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Improve generalization and paired evaluation results.",
+      "id": "XVII-0479",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Do not combine incompatible historical evaluation populations.",
+      "id": "XVII-0481",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "causal",
+      "exact": "### F. Enterprise RCA",
+      "id": "XVII-0483",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "causal",
+      "exact": "Telecommunications causal localization remains one of the most serious analytical weaknesses.",
+      "id": "XVII-0485",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Investigate:",
+      "id": "XVII-0487",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Candidate generation.",
+      "id": "XVII-0489",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "native",
+      "exact": "- Temporal precedence.",
+      "id": "XVII-0490",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Entity attribution.",
+      "id": "XVII-0491",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Dependency topology.",
+      "id": "XVII-0492",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Shared infrastructure.",
+      "id": "XVII-0493",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Missing evidence.",
+      "id": "XVII-0494",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Competing explanations.",
+      "id": "XVII-0495",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Propagated symptoms.",
+      "id": "XVII-0496",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Multimodal corroboration.",
+      "id": "XVII-0497",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Use legitimate archived operational datasets and owned synthetic fixtures.",
+      "id": "XVII-0499",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Do not hardcode benchmark identities.",
+      "id": "XVII-0501",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "Do not confuse causation with cross-agent consensus.",
+      "id": "XVII-0503",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Measure Top-1, Top-3, Top-5, MRR, calibration and appropriate abstention.",
+      "id": "XVII-0505",
+      "section": 8,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "---",
+      "id": "XVII-0507",
+      "section": 8,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "## 9. ALL 20 BUILT-IN RUNTIME RESPONSIBILITIES",
+      "id": "XVII-0509",
+      "section": 9,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "Individually inspect and improve:",
+      "id": "XVII-0511",
+      "section": 9,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "01. Threat Intelligence.",
+      "id": "XVII-0513",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "02. Telemetry Integrity.",
+      "id": "XVII-0515",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "03. Alert Triage.",
+      "id": "XVII-0517",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "04. Network Intelligence.",
+      "id": "XVII-0519",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "05. Identity Intelligence.",
+      "id": "XVII-0521",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "06. Endpoint Intelligence.",
+      "id": "XVII-0523",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "07. Exposure Management.",
+      "id": "XVII-0525",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "08. RCA Investigation.",
+      "id": "XVII-0527",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "09. Incident Correlation.",
+      "id": "XVII-0529",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "10. Predictive Intelligence.",
+      "id": "XVII-0531",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "11. Response Recommendation.",
+      "id": "XVII-0533",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "12. Independent Verification.",
+      "id": "XVII-0535",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "13. Application and API Security.",
+      "id": "XVII-0537",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "14. Cloud Security.",
+      "id": "XVII-0539",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "15. Data Protection.",
+      "id": "XVII-0541",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "16. Financial Transaction Intelligence.",
+      "id": "XVII-0543",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "17. Adversarial Verification.",
+      "id": "XVII-0545",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "18. Business Impact Intelligence.",
+      "id": "XVII-0547",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "19. Isolated Controlled Response Executor.",
+      "id": "XVII-0549",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "20. Recovery and Outcome Verification.",
+      "id": "XVII-0551",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "For every responsibility evaluate:",
+      "id": "XVII-0553",
+      "section": 9,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Native dependency independence.",
+      "id": "XVII-0555",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Analytical correctness.",
+      "id": "XVII-0556",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Required evidence.",
+      "id": "XVII-0557",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Evidence quality.",
+      "id": "XVII-0558",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Individual contribution.",
+      "id": "XVII-0559",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Collaborative contribution.",
+      "id": "XVII-0560",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Numerical stability.",
+      "id": "XVII-0561",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Runtime cost.",
+      "id": "XVII-0562",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Resource bounds.",
+      "id": "XVII-0563",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Maintainability.",
+      "id": "XVII-0564",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Failure isolation.",
+      "id": "XVII-0565",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Cancellation.",
+      "id": "XVII-0566",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Concurrency.",
+      "id": "XVII-0567",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Tenant isolation.",
+      "id": "XVII-0568",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Authorization.",
+      "id": "XVII-0569",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Recovery.",
+      "id": "XVII-0570",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "- Appropriate abstention.",
+      "id": "XVII-0571",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "Do not assume previous source audits establish full correctness.",
+      "id": "XVII-0573",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "Do not unnecessarily add more agents.",
+      "id": "XVII-0575",
+      "section": 9,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "agents",
+      "exact": "---",
+      "id": "XVII-0577",
+      "section": 9,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "## 10. COLLECTIVE INTELLIGENCE BREAKTHROUGH",
+      "id": "XVII-0579",
+      "section": 10,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "The previous controlled results were:",
+      "id": "XVII-0581",
+      "section": 10,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Isolated triage: 4/14.",
+      "id": "XVII-0583",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Core-12: 13/14.",
+      "id": "XVII-0584",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Extended-19: 14/14.",
+      "id": "XVII-0585",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- OMEGA XV collaboration: 14/14.",
+      "id": "XVII-0586",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Strict full review: 8/14.",
+      "id": "XVII-0587",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Independent review: 10 correct, four unknown.",
+      "id": "XVII-0588",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "The new architecture has not demonstrated superiority over Extended-19.",
+      "id": "XVII-0590",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "Investigate whether additional collaboration is delivering genuine complementary information.",
+      "id": "XVII-0592",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "Improve:",
+      "id": "XVII-0594",
+      "section": 10,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Independently supported domain findings.",
+      "id": "XVII-0596",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Evidence deduplication.",
+      "id": "XVII-0597",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Missingness-aware fusion.",
+      "id": "XVII-0598",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Contradiction handling.",
+      "id": "XVII-0599",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Reliability-aware reasoning.",
+      "id": "XVII-0600",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Competing causal hypotheses.",
+      "id": "XVII-0601",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Confidence calibration.",
+      "id": "XVII-0602",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Graceful degradation.",
+      "id": "XVII-0603",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "Prevent common-mode failure.",
+      "id": "XVII-0605",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "Multiple agents using the same observation or shared upstream model must not be treated as independent corroboration.",
+      "id": "XVII-0607",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "Correct inappropriate abstentions without forcing unsupported predictions.",
+      "id": "XVII-0609",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "Evaluate on larger representative populations.",
+      "id": "XVII-0611",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "Measure:",
+      "id": "XVII-0613",
+      "section": 10,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Individual performance.",
+      "id": "XVII-0615",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Joint performance.",
+      "id": "XVII-0616",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Leave-one-out contribution.",
+      "id": "XVII-0617",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Joint ablation.",
+      "id": "XVII-0618",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Negative transfer.",
+      "id": "XVII-0619",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Risk-coverage behavior.",
+      "id": "XVII-0620",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Evidence correctness.",
+      "id": "XVII-0621",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Computational overhead.",
+      "id": "XVII-0622",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "All collaboration remains bounded, tenant-scoped and read-only.",
+      "id": "XVII-0624",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "Agent agreement must never authorize execution.",
+      "id": "XVII-0626",
+      "section": 10,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "---",
+      "id": "XVII-0628",
+      "section": 10,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "forecast",
+      "exact": "## 11. WORKSTREAM 4 \u2014 FORECASTING BOTTLENECK ELIMINATION",
+      "id": "XVII-0630",
+      "section": 11,
+      "status": "CONTEXT",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Current forecast candidate measurements:",
+      "id": "XVII-0632",
+      "section": 11,
+      "status": "CONTEXT",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Native MASE: 1.572.",
+      "id": "XVII-0634",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Traffic MASE: 0.663.",
+      "id": "XVII-0635",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Candidate CPU: 15.859 seconds.",
+      "id": "XVII-0636",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Incumbent CPU: 3.250 seconds.",
+      "id": "XVII-0637",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- CPU overhead: approximately 4.88 times.",
+      "id": "XVII-0638",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Candidate interval coverage: 87.33%.",
+      "id": "XVII-0639",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Incumbent coverage: 89.17%.",
+      "id": "XVII-0640",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Candidate Winkler score: 16.083.",
+      "id": "XVII-0641",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Incumbent Winkler score: 15.085.",
+      "id": "XVII-0642",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "The candidate remains rejected.",
+      "id": "XVII-0644",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Do not abandon promising point-accuracy gains unnecessarily.",
+      "id": "XVII-0646",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Profile the actual numerical implementation.",
+      "id": "XVII-0648",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Investigate:",
+      "id": "XVII-0650",
+      "section": 11,
+      "status": "CONTEXT",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Repeated feature construction.",
+      "id": "XVII-0652",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Repeated model fitting.",
+      "id": "XVII-0653",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Repeated rolling-window calculations.",
+      "id": "XVII-0654",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Repeated matrix operations.",
+      "id": "XVII-0655",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Unnecessary allocations.",
+      "id": "XVII-0656",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Inefficient data structures.",
+      "id": "XVII-0657",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Redundant model-selection work.",
+      "id": "XVII-0658",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Cache lifecycle.",
+      "id": "XVII-0659",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Solver overhead.",
+      "id": "XVII-0660",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Unnecessary data copying.",
+      "id": "XVII-0661",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Evaluate efficient numerical formulations and incremental computation.",
+      "id": "XVII-0663",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Preserve prediction correctness.",
+      "id": "XVII-0665",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Recover interval calibration through proper chronological evaluation.",
+      "id": "XVII-0667",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Investigate:",
+      "id": "XVII-0669",
+      "section": 11,
+      "status": "CONTEXT",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Prediction interval coverage.",
+      "id": "XVII-0671",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Interval width.",
+      "id": "XVII-0672",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Proper interval scores.",
+      "id": "XVII-0673",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Horizon-specific calibration.",
+      "id": "XVII-0674",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Missing observations.",
+      "id": "XVII-0675",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Distribution shift.",
+      "id": "XVII-0676",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Cold-start performance.",
+      "id": "XVII-0677",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "The engineering target is to bring computational cost much closer to the incumbent while retaining point-error improvements.",
+      "id": "XVII-0679",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Do not claim optimization if it changes evaluation semantics.",
+      "id": "XVII-0681",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Measure accuracy and performance together.",
+      "id": "XVII-0683",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "Keep the candidate isolated until the complete acceptance contract passes.",
+      "id": "XVII-0685",
+      "section": 11,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "---",
+      "id": "XVII-0687",
+      "section": 11,
+      "status": "CONTEXT",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "## 12. WHOLE-SYSTEM PERFORMANCE REVIEW",
+      "id": "XVII-0689",
+      "section": 12,
+      "status": "CONTEXT",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "Profile the entire applicable OpsBlaze runtime.",
+      "id": "XVII-0691",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "Measure:",
+      "id": "XVII-0693",
+      "section": 12,
+      "status": "CONTEXT",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- CPU time.",
+      "id": "XVII-0695",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Wall-clock time.",
+      "id": "XVII-0696",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Peak resident memory.",
+      "id": "XVII-0697",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Python allocations.",
+      "id": "XVII-0698",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Database queries.",
+      "id": "XVII-0699",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Repeated database reads.",
+      "id": "XVII-0700",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Serialization cost.",
+      "id": "XVII-0701",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Evidence graph growth.",
+      "id": "XVII-0702",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Agent orchestration overhead.",
+      "id": "XVII-0703",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Model inference cost.",
+      "id": "XVII-0704",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Forecasting cost.",
+      "id": "XVII-0705",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- p50/p95/p99 latency.",
+      "id": "XVII-0706",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "- Throughput.",
+      "id": "XVII-0707",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "Investigate whether multiple agents repeatedly perform equivalent work.",
+      "id": "XVII-0709",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "Introduce shared immutable computations only where justified.",
+      "id": "XVII-0711",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "Preserve tenant isolation and evidence identity in every shared cache.",
+      "id": "XVII-0713",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "Prevent stale cached data from affecting evidence freshness.",
+      "id": "XVII-0715",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "The previous synthetic learning optimization reduced CPU consumption but increased peak Python allocation.",
+      "id": "XVII-0717",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "Measure and resolve this tradeoff where possible.",
+      "id": "XVII-0719",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "Require exact-output or numerically justified equivalence for every optimization.",
+      "id": "XVII-0721",
+      "section": 12,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "performance",
+      "exact": "---",
+      "id": "XVII-0723",
+      "section": 12,
+      "status": "CONTEXT",
+      "workstream": "W4"
+    },
+    {
+      "basis": "platform",
+      "exact": "## 13. WORKSTREAM 5 \u2014 RESOLVE ALL NINE PLATFORM TESTS",
+      "id": "XVII-0725",
+      "section": 13,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Previous cumulative qualification:",
+      "id": "XVII-0727",
+      "section": 13,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- 2,865 unique primary tests.",
+      "id": "XVII-0729",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- 2,856 passed.",
+      "id": "XVII-0730",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Two failed.",
+      "id": "XVII-0731",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Seven skipped.",
+      "id": "XVII-0732",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "The two reported failures involve Windows symlink permissions:",
+      "id": "XVII-0734",
+      "section": 13,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- `test_invalid_archive_cannot_reach_outside_directory`",
+      "id": "XVII-0736",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- `test_chronology_rejects_a_non_blob_advisory_entry`",
+      "id": "XVII-0737",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "The seven skips involve native POSIX file semantics.",
+      "id": "XVII-0739",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "WSL startup previously failed with:",
+      "id": "XVII-0741",
+      "section": 13,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "`HCS_E_SERVICE_NOT_AVAILABLE`",
+      "id": "XVII-0743",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Investigate actual platform compatibility requirements.",
+      "id": "XVII-0745",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Determine which behaviors can be tested equivalently on Windows and which genuinely require POSIX semantics.",
+      "id": "XVII-0747",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Separate:",
+      "id": "XVII-0749",
+      "section": 13,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Application defects.",
+      "id": "XVII-0751",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Missing operating-system capabilities.",
+      "id": "XVII-0752",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Environment configuration limitations.",
+      "id": "XVII-0753",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Platform-specific unsupported behavior.",
+      "id": "XVII-0754",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Create legitimate Windows-native regression coverage where equivalent behavior exists.",
+      "id": "XVII-0756",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Preserve original POSIX-specific tests.",
+      "id": "XVII-0758",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Do not pretend Windows tests establish POSIX qualification.",
+      "id": "XVII-0760",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Do not bypass operating-system security restrictions.",
+      "id": "XVII-0762",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Do not enable elevated privileges or modify system security policies without explicit authorization.",
+      "id": "XVII-0764",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "If an authorized native Linux environment is unavailable, preserve the exact platform blocker.",
+      "id": "XVII-0766",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Do not silently delete, weaken or skip the original assertions.",
+      "id": "XVII-0768",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Target complete cross-platform qualification wherever the required environment is legitimately available.",
+      "id": "XVII-0770",
+      "section": 13,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "---",
+      "id": "XVII-0772",
+      "section": 13,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "## 14. PRESERVE NATIVE POSTGRESQL AND TEMPORAL SUCCESS",
+      "id": "XVII-0774",
+      "section": 14,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "OMEGA XVI achieved:",
+      "id": "XVII-0776",
+      "section": 14,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- PostgreSQL and Temporal: 80/80.",
+      "id": "XVII-0778",
+      "section": 14,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Repeated committed-source qualification: 80/80.",
+      "id": "XVII-0779",
+      "section": 14,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- E5 diagnosis: 36/36.",
+      "id": "XVII-0780",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Database migrations: 64.",
+      "id": "XVII-0781",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Single migration head.",
+      "id": "XVII-0782",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Zero repeated provider probes during durable retry.",
+      "id": "XVII-0783",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Nine SQL statements during durable retry.",
+      "id": "XVII-0784",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "These achievements must not regress.",
+      "id": "XVII-0786",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "Preserve the isolated disposable PostgreSQL fixture architecture.",
+      "id": "XVII-0788",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "Verify:",
+      "id": "XVII-0790",
+      "section": 14,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Database isolation.",
+      "id": "XVII-0792",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Cleanup.",
+      "id": "XVII-0793",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Native service readiness.",
+      "id": "XVII-0794",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Workflow replay.",
+      "id": "XVII-0795",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Cancellation.",
+      "id": "XVII-0796",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Connection lifecycle.",
+      "id": "XVII-0797",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Incident capacity.",
+      "id": "XVII-0798",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Recovery idempotency.",
+      "id": "XVII-0799",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Concurrent ownership.",
+      "id": "XVII-0800",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Transaction correctness.",
+      "id": "XVII-0801",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Bounded deadlines.",
+      "id": "XVII-0802",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "Do not weaken production-oriented limits.",
+      "id": "XVII-0804",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "Do not arbitrarily extend timeouts.",
+      "id": "XVII-0806",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "Do not confuse a locally passing native suite with multi-host production reliability.",
+      "id": "XVII-0808",
+      "section": 14,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "---",
+      "id": "XVII-0810",
+      "section": 14,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "## 15. COMPLETE DEFENSIVE SOFTWARE ASSURANCE",
+      "id": "XVII-0812",
+      "section": 15,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "The OMEGA XVI report explicitly states that a complete equivalent defensive rescan was not performed.",
+      "id": "XVII-0814",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "This remains a blocking qualification gap.",
+      "id": "XVII-0816",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Perform authorized defensive engineering review of the owned repository.",
+      "id": "XVII-0818",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Use appropriate permitted read-only source-quality checks, dependency audits, secure coding reviews and existing defensive regression suites.",
+      "id": "XVII-0820",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Review:",
+      "id": "XVII-0822",
+      "section": 15,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Authentication.",
+      "id": "XVII-0824",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Authorization.",
+      "id": "XVII-0825",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Tenant isolation.",
+      "id": "XVII-0826",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Input validation.",
+      "id": "XVII-0827",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Output encoding.",
+      "id": "XVII-0828",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Resource limits.",
+      "id": "XVII-0829",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Configuration.",
+      "id": "XVII-0830",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Dependency integrity.",
+      "id": "XVII-0831",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Data provenance.",
+      "id": "XVII-0832",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Evidence ownership.",
+      "id": "XVII-0833",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Privacy.",
+      "id": "XVII-0834",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Model artifact integrity.",
+      "id": "XVII-0835",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Workflow state transitions.",
+      "id": "XVII-0836",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Recovery safeguards.",
+      "id": "XVII-0837",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Audit consistency.",
+      "id": "XVII-0838",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Fail-closed behavior.",
+      "id": "XVII-0839",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Use maintained defensive tooling within its permitted scope.",
+      "id": "XVII-0841",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Do not conduct offensive testing, third-party scanning, exploitation or autonomous attack workflows.",
+      "id": "XVII-0843",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Do not reproduce vulnerabilities through harmful execution.",
+      "id": "XVII-0845",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Remediate validated weaknesses using safe source changes and controlled regression tests.",
+      "id": "XVII-0847",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Perform equivalent permitted post-remediation checks.",
+      "id": "XVII-0849",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "If a security assessment is unavailable or restricted, record that limitation.",
+      "id": "XVII-0851",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Do not claim zero vulnerabilities from incomplete assessment.",
+      "id": "XVII-0853",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Target zero known unresolved critical defects within the actually qualified local scope.",
+      "id": "XVII-0855",
+      "section": 15,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "---",
+      "id": "XVII-0857",
+      "section": 15,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "## 16. VERIFIED LEARNING GOVERNANCE",
+      "id": "XVII-0859",
+      "section": 16,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "OMEGA XVI reportedly strengthened:",
+      "id": "XVII-0861",
+      "section": 16,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Independent label binding.",
+      "id": "XVII-0863",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Feature schemas.",
+      "id": "XVII-0864",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Dataset identity.",
+      "id": "XVII-0865",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Validation population identity.",
+      "id": "XVII-0866",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Model comparison metric provenance.",
+      "id": "XVII-0867",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "Verify actual implementation and regression coverage.",
+      "id": "XVII-0869",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "Investigate any remaining weaknesses in:",
+      "id": "XVII-0871",
+      "section": 16,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Training-label integrity.",
+      "id": "XVII-0873",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Model reproducibility.",
+      "id": "XVII-0874",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Artifact identity.",
+      "id": "XVII-0875",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Dataset separation.",
+      "id": "XVII-0876",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Validation provenance.",
+      "id": "XVII-0877",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Candidate comparison.",
+      "id": "XVII-0878",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Model promotion.",
+      "id": "XVII-0879",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Rollback.",
+      "id": "XVII-0880",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "- Drift monitoring.",
+      "id": "XVII-0881",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "An agent's unverified conclusion must never automatically become trusted training truth.",
+      "id": "XVII-0883",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "Learning must never modify execution authorization.",
+      "id": "XVII-0885",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "Preserve explicit approval boundaries.",
+      "id": "XVII-0887",
+      "section": 16,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "learning",
+      "exact": "---",
+      "id": "XVII-0889",
+      "section": 16,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "coverage",
+      "exact": "## 17. COMPLETE TEST QUALITY RECONSTRUCTION",
+      "id": "XVII-0891",
+      "section": 17,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "The previous focused coverage analysis used only 139 selected tests.",
+      "id": "XVII-0893",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "It does not establish whole-project test coverage.",
+      "id": "XVII-0895",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "Establish meaningful coverage evidence across the applicable complete suite.",
+      "id": "XVII-0897",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "Measure:",
+      "id": "XVII-0899",
+      "section": 17,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "- Statement coverage.",
+      "id": "XVII-0901",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "- Branch coverage.",
+      "id": "XVII-0902",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "- Per-module coverage.",
+      "id": "XVII-0903",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "- Critical authorization-path coverage.",
+      "id": "XVII-0904",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "- Runtime failure-path coverage.",
+      "id": "XVII-0905",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "- Numerical edge-case coverage.",
+      "id": "XVII-0906",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "- Recovery-path coverage.",
+      "id": "XVII-0907",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "- Agent collaboration coverage.",
+      "id": "XVII-0908",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "Evaluate targeted mutation testing where practical.",
+      "id": "XVII-0910",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "Identify tests that merely execute code without meaningful assertions.",
+      "id": "XVII-0912",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "Identify excessive mocking and fixture contamination.",
+      "id": "XVII-0914",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "Strengthen meaningful verification.",
+      "id": "XVII-0916",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "Do not pursue artificial 100% coverage by creating superficial tests.",
+      "id": "XVII-0918",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "Preserve all original valid regression requirements.",
+      "id": "XVII-0920",
+      "section": 17,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "coverage",
+      "exact": "---",
+      "id": "XVII-0922",
+      "section": 17,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "## 18. WORKSTREAM 6 \u2014 COMPLETE EXACT-SOURCE QUALIFICATION",
+      "id": "XVII-0924",
+      "section": 18,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Establish the exact final integrated source revision.",
+      "id": "XVII-0926",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Collect the complete applicable primary test roster.",
+      "id": "XVII-0928",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Preserve historical test identities and first-pass failures.",
+      "id": "XVII-0930",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Run:",
+      "id": "XVII-0932",
+      "section": 18,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Python unit tests.",
+      "id": "XVII-0934",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Integration tests.",
+      "id": "XVII-0935",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Property-based tests.",
+      "id": "XVII-0936",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Native PostgreSQL tests.",
+      "id": "XVII-0937",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Native Temporal tests.",
+      "id": "XVII-0938",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Agent collaboration tests.",
+      "id": "XVII-0939",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Numerical tests.",
+      "id": "XVII-0940",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Offline runtime tests.",
+      "id": "XVII-0941",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Frontend tests.",
+      "id": "XVII-0942",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- TypeScript compilation.",
+      "id": "XVII-0943",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Production build.",
+      "id": "XVII-0944",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Architecture contracts.",
+      "id": "XVII-0945",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Permitted defensive checks.",
+      "id": "XVII-0946",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Preserve the previous 72/72 frontend success.",
+      "id": "XVII-0948",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Record:",
+      "id": "XVII-0950",
+      "section": 18,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Collected.",
+      "id": "XVII-0952",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Executed.",
+      "id": "XVII-0953",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Passed.",
+      "id": "XVII-0954",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Failed.",
+      "id": "XVII-0955",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Skipped.",
+      "id": "XVII-0956",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Blocked.",
+      "id": "XVII-0957",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Test duration.",
+      "id": "XVII-0958",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Exact source revision.",
+      "id": "XVII-0959",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Environment.",
+      "id": "XVII-0960",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Dependency versions.",
+      "id": "XVII-0961",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- Test-output hashes.",
+      "id": "XVII-0962",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Do not combine focused passing results from different source revisions into an artificial full-suite pass.",
+      "id": "XVII-0964",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Do not claim that an unexecuted test passed.",
+      "id": "XVII-0966",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Distinguish environmental failures from application failures only when evidence supports the distinction.",
+      "id": "XVII-0968",
+      "section": 18,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "---",
+      "id": "XVII-0970",
+      "section": 18,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "## 19. GLOBAL INTELLIGENCE TARGETS",
+      "id": "XVII-0972",
+      "section": 19,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Treat these as research objectives, not guaranteed outcomes.",
+      "id": "XVII-0974",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "| Metric | Objective |",
+      "id": "XVII-0976",
+      "section": 19,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "|---|---|",
+      "id": "XVII-0977",
+      "section": 19,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "| SMD F1 | Substantial consistent improvement |",
+      "id": "XVII-0978",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "| SMD worst-environment performance | Improve |",
+      "id": "XVII-0979",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "| NAB precision | \u226585% on suitable paired evaluation |",
+      "id": "XVII-0980",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "| NAB recall | \u226580% |",
+      "id": "XVII-0981",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "| NAB FPR | \u22645% |",
+      "id": "XVII-0982",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "| SKAB F1 | \u226585% with controlled false alerts |",
+      "id": "XVII-0983",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "| BGL precision | \u226598% |",
+      "id": "XVII-0984",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "| BGL recall | \u226595% |",
+      "id": "XVII-0985",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "| Hadoop F1 | \u226590% |",
+      "id": "XVII-0986",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "causal",
+      "exact": "| Banking RCA Top-1 | \u226575% |",
+      "id": "XVII-0987",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "causal",
+      "exact": "| Telecom RCA Top-1 | \u226560% |",
+      "id": "XVII-0988",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "causal",
+      "exact": "| Combined RCA Top-1 | \u226570% |",
+      "id": "XVII-0989",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "causal",
+      "exact": "| Combined RCA Top-3 | \u226585% |",
+      "id": "XVII-0990",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "forecast",
+      "exact": "| Forecast point accuracy | Preserve or improve |",
+      "id": "XVII-0991",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "| Forecast interval quality | Improve |",
+      "id": "XVII-0992",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "| Forecast CPU overhead | Substantially reduce |",
+      "id": "XVII-0993",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W4"
+    },
+    {
+      "basis": "graph",
+      "exact": "| Collective intelligence | Outperform qualified incumbent |",
+      "id": "XVII-0994",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Measure uncertainty and negative transfer.",
+      "id": "XVII-0996",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Do not manipulate labels, populations or evaluation definitions.",
+      "id": "XVII-0998",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "Do not accept a candidate merely because one aggregate metric improves.",
+      "id": "XVII-1000",
+      "section": 19,
+      "status": "TARGET_NOT_ESTABLISHED",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "---",
+      "id": "XVII-1002",
+      "section": 19,
+      "status": "CONTEXT",
+      "workstream": "W3"
+    },
+    {
+      "basis": "quality",
+      "exact": "## 20. GLOBAL SOFTWARE QUALITY TARGETS",
+      "id": "XVII-1004",
+      "section": 20,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "| Metric | Objective |",
+      "id": "XVII-1006",
+      "section": 20,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "|---|---|",
+      "id": "XVII-1007",
+      "section": 20,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "constraints",
+      "exact": "| Development subagents | Exactly zero |",
+      "id": "XVII-1008",
+      "section": 20,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "| Mandatory plugins | Zero |",
+      "id": "XVII-1009",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "| Mandatory MCP servers | Zero |",
+      "id": "XVII-1010",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "quality",
+      "exact": "| Mandatory external LLM services | Zero |",
+      "id": "XVII-1011",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "coverage",
+      "exact": "| Essential capability coverage | 100% of defined scope |",
+      "id": "XVII-1012",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "lint",
+      "exact": "| Applicable lint findings | Resolve all validated findings |",
+      "id": "XVII-1013",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "architecture",
+      "exact": "| Unresolved import cycles | Zero |",
+      "id": "XVII-1014",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "architecture",
+      "exact": "| Architecture contract failures | Zero |",
+      "id": "XVII-1015",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "native",
+      "exact": "| Native integration regressions | Zero target |",
+      "id": "XVII-1016",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "quality",
+      "exact": "| Unexplained test failures | Zero target |",
+      "id": "XVII-1017",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "| Unresolved critical local defects | Zero target |",
+      "id": "XVII-1018",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "defense",
+      "exact": "| Unauthorized effects | Zero |",
+      "id": "XVII-1019",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "| Cross-tenant leakage | Zero observed |",
+      "id": "XVII-1020",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "quality",
+      "exact": "| Duplicate computation | Measurable reduction |",
+      "id": "XVII-1021",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "| Excessive complexity | Meaningful reduction |",
+      "id": "XVII-1022",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "coverage",
+      "exact": "| Whole-project coverage | Measured and improved |",
+      "id": "XVII-1023",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "quality",
+      "exact": "| Runtime independence | Reproducibly demonstrated |",
+      "id": "XVII-1024",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Do not claim absolute absence of unknown defects.",
+      "id": "XVII-1026",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "Every result must state its qualification scope.",
+      "id": "XVII-1028",
+      "section": 20,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "---",
+      "id": "XVII-1030",
+      "section": 20,
+      "status": "CONTEXT",
+      "workstream": "W2"
+    },
+    {
+      "basis": "constraints",
+      "exact": "## 21. STRICT NO-REGRESSION PROMOTION POLICY",
+      "id": "XVII-1032",
+      "section": 21,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Reject any candidate that:",
+      "id": "XVII-1034",
+      "section": 21,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Increases unacceptable false-positive burden.",
+      "id": "XVII-1036",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Conceals missed detections.",
+      "id": "XVII-1037",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Degrades critical environments.",
+      "id": "XVII-1038",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Introduces unsupported conclusions.",
+      "id": "XVII-1039",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Inflates confidence.",
+      "id": "XVII-1040",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Produces unreliable prediction intervals.",
+      "id": "XVII-1041",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Increases computational cost beyond justified limits.",
+      "id": "XVII-1042",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Weakens authorization.",
+      "id": "XVII-1043",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Weakens evidence integrity.",
+      "id": "XVII-1044",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Weakens test assertions.",
+      "id": "XVII-1045",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Introduces mandatory external AI dependencies.",
+      "id": "XVII-1046",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Preserve all rejected experiments.",
+      "id": "XVII-1048",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Retain the qualified incumbent until the candidate passes its full acceptance contract.",
+      "id": "XVII-1050",
+      "section": 21,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "---",
+      "id": "XVII-1052",
+      "section": 21,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "## 22. PUBLICATION SAFETY AND GIT INTEGRITY",
+      "id": "XVII-1054",
+      "section": 22,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "The repository is public.",
+      "id": "XVII-1056",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "The previous push approval was blocked because implementation and local environment inventory would become public.",
+      "id": "XVII-1058",
+      "section": 22,
+      "status": "BLOCKED",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Review the exact publication scope.",
+      "id": "XVII-1060",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Inspect every unpublished commit intended for the remote, not merely the final working tree.",
+      "id": "XVII-1062",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Do not publish:",
+      "id": "XVII-1064",
+      "section": 22,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Credentials.",
+      "id": "XVII-1066",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- API tokens.",
+      "id": "XVII-1067",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Private keys.",
+      "id": "XVII-1068",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Private MCP endpoints.",
+      "id": "XVII-1069",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Sensitive local paths.",
+      "id": "XVII-1070",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Personal environment identifiers.",
+      "id": "XVII-1071",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Unnecessary private configuration.",
+      "id": "XVII-1072",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "- Unrelated user files.",
+      "id": "XVII-1073",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Publish sanitized technical capability evidence instead of unnecessary personal environment inventory.",
+      "id": "XVII-1075",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "If sensitive information is found in unpublished commit history, do not push that history until an authorized clean publication path is established.",
+      "id": "XVII-1077",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Do not force-push.",
+      "id": "XVII-1079",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Do not bypass approval systems.",
+      "id": "XVII-1081",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Do not destroy user history.",
+      "id": "XVII-1083",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Obtain any required explicit authorization before publishing.",
+      "id": "XVII-1085",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Verify the actual remote SHA after an authorized push.",
+      "id": "XVII-1087",
+      "section": 22,
+      "status": "BLOCKED",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "Preserve the instruction against continuous CI/CD monitoring.",
+      "id": "XVII-1089",
+      "section": 22,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "---",
+      "id": "XVII-1091",
+      "section": 22,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "## 23. MANDATORY EVIDENCE DELIVERABLES",
+      "id": "XVII-1093",
+      "section": 23,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Create a consolidated OMEGA XVII evidence directory.",
+      "id": "XVII-1095",
+      "section": 23,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Produce:",
+      "id": "XVII-1097",
+      "section": 23,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_BLOCKER_LEDGER.json`",
+      "id": "XVII-1099",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_CAPABILITY_CLOSURE.json`",
+      "id": "XVII-1100",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_PLUGIN_INDEPENDENCE.json`",
+      "id": "XVII-1101",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_PACKAGING_QUALIFICATION.json`",
+      "id": "XVII-1102",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_LINT_ADJUDICATION.json`",
+      "id": "XVII-1103",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_CODE_QUALITY_COMPARISON.json`",
+      "id": "XVII-1104",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_ARCHITECTURE_QUALIFICATION.json`",
+      "id": "XVII-1105",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_AGENT_QUALIFICATION.json`",
+      "id": "XVII-1106",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_COLLECTIVE_INTELLIGENCE.json`",
+      "id": "XVII-1107",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_ANOMALY_INTELLIGENCE.json`",
+      "id": "XVII-1108",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_CAUSAL_INTELLIGENCE.json`",
+      "id": "XVII-1109",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_FORECAST_OPTIMIZATION.json`",
+      "id": "XVII-1110",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_PERFORMANCE_COMPARISON.json`",
+      "id": "XVII-1111",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_PLATFORM_COMPATIBILITY.json`",
+      "id": "XVII-1112",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_NATIVE_RELIABILITY.json`",
+      "id": "XVII-1113",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_DEFENSIVE_ASSURANCE.json`",
+      "id": "XVII-1114",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_COVERAGE_REPORT.json`",
+      "id": "XVII-1115",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_CUMULATIVE_REGRESSION.json`",
+      "id": "XVII-1116",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_PUBLICATION_SAFETY.json`",
+      "id": "XVII-1117",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_REQUIREMENT_LEDGER.json`",
+      "id": "XVII-1118",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_UNRESOLVED_BLOCKERS.json`",
+      "id": "XVII-1119",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_EVIDENCE_MANIFEST.json`",
+      "id": "XVII-1120",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "- `TITAN_OMEGA_XVII_FINAL_REPORT.md`",
+      "id": "XVII-1121",
+      "section": 23,
+      "status": "ARTIFACT_ONLY",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Every artifact must contain genuine evidence.",
+      "id": "XVII-1123",
+      "section": 23,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Do not manufacture empty deliverables.",
+      "id": "XVII-1125",
+      "section": 23,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "Do not mark a requirement verified merely because its report exists.",
+      "id": "XVII-1127",
+      "section": 23,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "---",
+      "id": "XVII-1129",
+      "section": 23,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "## 24. FINAL PRODUCTION BOUNDARIES",
+      "id": "XVII-1131",
+      "section": 24,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Maintain:",
+      "id": "XVII-1133",
+      "section": 24,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "`promotion_eligible=false`",
+      "id": "XVII-1135",
+      "section": 24,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "`real_world_effect_authorized=false`",
+      "id": "XVII-1137",
+      "section": 24,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Preserve simulator-only controlled execution.",
+      "id": "XVII-1139",
+      "section": 24,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not connect to actual banking infrastructure.",
+      "id": "XVII-1141",
+      "section": 24,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not permit analytical agents to authorize external actions.",
+      "id": "XVII-1143",
+      "section": 24,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not claim production acceptance without independent external qualification.",
+      "id": "XVII-1145",
+      "section": 24,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Maintain native Docker-free operation.",
+      "id": "XVII-1147",
+      "section": 24,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not introduce Kafka, Redis, RabbitMQ, Celery, mandatory external LLM services, mandatory plugins or mandatory MCP dependencies.",
+      "id": "XVII-1149",
+      "section": 24,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "---",
+      "id": "XVII-1151",
+      "section": 24,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "## 25. FINAL MERCILESS ACCOUNTABILITY",
+      "id": "XVII-1153",
+      "section": 25,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Provide evidence-backed answers:",
+      "id": "XVII-1155",
+      "section": 25,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "lint",
+      "exact": "1. Were all 820 lint diagnostics adjudicated?",
+      "id": "XVII-1157",
+      "report_answer": 1,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "defense",
+      "exact": "2. How many validated defects were corrected?",
+      "id": "XVII-1158",
+      "report_answer": 2,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "quality",
+      "exact": "3. How much did code complexity improve?",
+      "id": "XVII-1159",
+      "report_answer": 3,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "4. How much genuine duplication was removed?",
+      "id": "XVII-1160",
+      "report_answer": 4,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "5. Were all essential plugin capabilities accounted for?",
+      "id": "XVII-1161",
+      "report_answer": 5,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "6. Were their justified replacements qualified?",
+      "id": "XVII-1162",
+      "report_answer": 6,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "packages",
+      "exact": "7. Is the default runtime packaging independent of external AI tooling?",
+      "id": "XVII-1163",
+      "report_answer": 7,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "agents",
+      "exact": "8. Are all 20 runtime responsibilities preserved?",
+      "id": "XVII-1164",
+      "report_answer": 8,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "graph",
+      "exact": "9. Did collective intelligence improve?",
+      "id": "XVII-1165",
+      "report_answer": 9,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "10. Did anomaly intelligence improve?",
+      "id": "XVII-1166",
+      "report_answer": 10,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "causal",
+      "exact": "11. Did causal intelligence improve?",
+      "id": "XVII-1167",
+      "report_answer": 11,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "forecast",
+      "exact": "12. Did forecasting accuracy remain intact?",
+      "id": "XVII-1168",
+      "report_answer": 12,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "13. Did forecasting CPU consumption decrease?",
+      "id": "XVII-1169",
+      "report_answer": 13,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "forecast",
+      "exact": "14. Did interval quality improve?",
+      "id": "XVII-1170",
+      "report_answer": 14,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "platform",
+      "exact": "15. Were all nine outstanding platform cases resolved or accurately classified?",
+      "id": "XVII-1171",
+      "report_answer": 15,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "16. Were native PostgreSQL and Temporal results preserved?",
+      "id": "XVII-1172",
+      "report_answer": 16,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "coverage",
+      "exact": "17. Was whole-project coverage established?",
+      "id": "XVII-1173",
+      "report_answer": 17,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "defense",
+      "exact": "18. Were permitted defensive checks completed?",
+      "id": "XVII-1174",
+      "report_answer": 18,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "19. Were validated defensive weaknesses corrected?",
+      "id": "XVII-1175",
+      "report_answer": 19,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "regression",
+      "exact": "20. Did complete cumulative qualification pass?",
+      "id": "XVII-1176",
+      "report_answer": 20,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "regression",
+      "exact": "21. Were all historical failures preserved?",
+      "id": "XVII-1177",
+      "report_answer": 21,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "publication",
+      "exact": "22. Was publication safety verified?",
+      "id": "XVII-1178",
+      "report_answer": 22,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "23. Were any development subagents spawned?",
+      "id": "XVII-1179",
+      "report_answer": 23,
+      "section": 25,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "24. What remains blocked?",
+      "id": "XVII-1180",
+      "report_answer": 24,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "25. What requires independent external acceptance?",
+      "id": "XVII-1181",
+      "report_answer": 25,
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Answer NO, PARTIAL, INCONCLUSIVE or BLOCKED wherever appropriate.",
+      "id": "XVII-1183",
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not conceal failures.",
+      "id": "XVII-1185",
+      "section": 25,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "## FINAL ABSOLUTE DIRECTIVE",
+      "id": "XVII-1187",
+      "section": 26,
+      "status": "CONTEXT",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Personally execute ALL SIX workstreams.",
+      "id": "XVII-1189",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "ZERO DEVELOPMENT SUBAGENTS.",
+      "id": "XVII-1191",
+      "section": 26,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not merely produce another engineering report.",
+      "id": "XVII-1193",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Implement the necessary corrections.",
+      "id": "XVII-1195",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "performance",
+      "exact": "Resolve actual bottlenecks.",
+      "id": "XVII-1197",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "quality",
+      "exact": "Improve measurable code quality.",
+      "id": "XVII-1199",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Complete essential native capability consolidation.",
+      "id": "XVII-1201",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Prove runtime independence.",
+      "id": "XVII-1203",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Improve the underlying intelligence.",
+      "id": "XVII-1205",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "graph",
+      "exact": "Improve agent collaboration.",
+      "id": "XVII-1207",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Optimize computational overhead.",
+      "id": "XVII-1209",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "platform",
+      "exact": "Resolve platform compatibility limitations where legitimately possible.",
+      "id": "XVII-1211",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Preserve native infrastructure reliability.",
+      "id": "XVII-1213",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "defense",
+      "exact": "Strengthen defensive software assurance.",
+      "id": "XVII-1215",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "regression",
+      "exact": "Complete exact-source cumulative qualification.",
+      "id": "XVII-1217",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Preserve all historical evidence.",
+      "id": "XVII-1219",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Provide reproducible before-and-after measurements.",
+      "id": "XVII-1221",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not use shortcuts.",
+      "id": "XVII-1223",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not fabricate results.",
+      "id": "XVII-1225",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not manipulate benchmarks.",
+      "id": "XVII-1227",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not arbitrarily suppress diagnostics.",
+      "id": "XVII-1229",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not weaken tests.",
+      "id": "XVII-1231",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not bypass authorization.",
+      "id": "XVII-1233",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "defense",
+      "exact": "Do not claim absolute security.",
+      "id": "XVII-1235",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not claim external production certification.",
+      "id": "XVII-1237",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Continue until every safely achievable requirement has been implemented, measured and verified, or assigned a precise evidence-backed blocker.",
+      "id": "XVII-1239",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "BEGIN TITAN OMEGA XVII IMMEDIATELY.",
+      "id": "XVII-1241",
+      "section": 26,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "platform",
+      "exact": "# MANDATORY EXECUTION OVERRIDE \u2014 WINDOWS NATIVE ONLY",
+      "id": "WINDOWS-0001",
+      "section": 0,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "My laptop runs Windows 11. I do not use Ubuntu or Linux for local development.",
+      "id": "WINDOWS-0002",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Immediately stop attempting to start Ubuntu, WSL, Hyper-V or Linux virtual machines.",
+      "id": "WINDOWS-0003",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "platform",
+      "exact": "## Nonnegotiable constraints",
+      "id": "WINDOWS-0004",
+      "section": 0,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Windows 11 native execution only.",
+      "id": "WINDOWS-0005",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- PowerShell.",
+      "id": "WINDOWS-0006",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Native Python.",
+      "id": "WINDOWS-0007",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Native PostgreSQL.",
+      "id": "WINDOWS-0008",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "native",
+      "exact": "- Native Temporal.",
+      "id": "WINDOWS-0009",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Native Node.js.",
+      "id": "WINDOWS-0010",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Zero Docker.",
+      "id": "WINDOWS-0011",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Zero WSL dependency.",
+      "id": "WINDOWS-0012",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Zero Linux dependency for local execution.",
+      "id": "WINDOWS-0013",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "constraints",
+      "exact": "- Zero development subagents.",
+      "id": "WINDOWS-0014",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "platform",
+      "exact": "## Platform qualification correction",
+      "id": "WINDOWS-0015",
+      "section": 0,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Investigate the two Windows symlink-related failures and seven POSIX-specific skipped tests.",
+      "id": "WINDOWS-0016",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "For each test:",
+      "id": "WINDOWS-0017",
+      "section": 0,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "1. Determine the actual behavioral requirement.",
+      "id": "WINDOWS-0018",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "2. Identify whether an equivalent Windows-native implementation exists.",
+      "id": "WINDOWS-0019",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "3. Implement the Windows-compatible behavior where necessary.",
+      "id": "WINDOWS-0020",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "4. Create meaningful Windows-native regression coverage.",
+      "id": "WINDOWS-0021",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "5. Preserve the original security assertions.",
+      "id": "WINDOWS-0022",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "6. Preserve existing POSIX tests for future Linux qualification.",
+      "id": "WINDOWS-0023",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "7. Clearly distinguish platform-specific limitations from genuine application defects.",
+      "id": "WINDOWS-0024",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Do not bypass Windows security restrictions.",
+      "id": "WINDOWS-0025",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "Do not modify operating-system security policies.",
+      "id": "WINDOWS-0026",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Do not artificially mark unsupported tests as passed.",
+      "id": "WINDOWS-0027",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Do not waste additional execution time troubleshooting Ubuntu or WSL.",
+      "id": "WINDOWS-0028",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "platform",
+      "exact": "If a behavior genuinely requires POSIX semantics, classify it accurately as an external platform qualification requirement rather than a Windows application failure.",
+      "id": "WINDOWS-0029",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "## Continue the complete OMEGA XVII campaign",
+      "id": "WINDOWS-0030",
+      "section": 0,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "constraints",
+      "exact": "Personally execute all six workstreams with zero subagents.",
+      "id": "WINDOWS-0031",
+      "section": 0,
+      "status": "VERIFIED_LOCAL",
+      "workstream": "W6"
+    },
+    {
+      "basis": "platform",
+      "exact": "Continue improving:",
+      "id": "WINDOWS-0032",
+      "section": 0,
+      "status": "CONTEXT",
+      "workstream": "W5"
+    },
+    {
+      "basis": "lint",
+      "exact": "- All 820 outstanding lint diagnostics.",
+      "id": "WINDOWS-0033",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "quality",
+      "exact": "- Code quality.",
+      "id": "WINDOWS-0034",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W2"
+    },
+    {
+      "basis": "capabilities",
+      "exact": "- Native plugin capability consolidation.",
+      "id": "WINDOWS-0035",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W1"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Runtime independence.",
+      "id": "WINDOWS-0036",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- All 20 built-in runtime responsibilities.",
+      "id": "WINDOWS-0037",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "graph",
+      "exact": "- Collective intelligence.",
+      "id": "WINDOWS-0038",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "intelligence",
+      "exact": "- Anomaly detection accuracy.",
+      "id": "WINDOWS-0039",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "causal",
+      "exact": "- Causal reasoning.",
+      "id": "WINDOWS-0040",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W3"
+    },
+    {
+      "basis": "forecast",
+      "exact": "- Forecasting performance.",
+      "id": "WINDOWS-0041",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W4"
+    },
+    {
+      "basis": "native",
+      "exact": "- PostgreSQL and Temporal reliability.",
+      "id": "WINDOWS-0042",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "defense",
+      "exact": "- Defensive software assurance.",
+      "id": "WINDOWS-0043",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "- Complete Windows-native regression qualification.",
+      "id": "WINDOWS-0044",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Do not let unavailable Linux infrastructure prevent completion of legitimate Windows-native engineering work.",
+      "id": "WINDOWS-0045",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "Windows compatibility is a mandatory product requirement, not an optional fallback.",
+      "id": "WINDOWS-0046",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    },
+    {
+      "basis": "platform",
+      "exact": "RESUME IMMEDIATELY USING WINDOWS NATIVE EXECUTION ONLY.",
+      "id": "WINDOWS-0047",
+      "section": 0,
+      "status": "PARTIAL",
+      "workstream": "W5"
+    }
+  ],
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c",
+  "windows_override_nonblank": 47,
+  "xvii_nonblank": 816
+}

@@ -74,3 +74,43 @@ class NormalSubspace:
         slow = lfilter([.1], [1, -.9], residual, axis=0)
         combined = np.maximum(_top(residual), 2 * _top(slow))
         return lfilter([.2], [1, -.8], np.column_stack((base, combined)), axis=0)
+
+    def huber_drift_scores(
+        self,
+        values: np.ndarray,
+        *,
+        drift_alpha: float = 0.0005,
+        huber_clip: float = 1.5,
+        smooth_alpha: float = 0.20,
+        fast_alpha: float = 0.55,
+        fast_weight: float = 0.85,
+        top2_weight: float = 0.35,
+    ) -> np.ndarray:
+        """Strictly causal Huberized dual-rate drift-adaptive multivariate anomaly score.
+
+        Adapts slowly to normal workload drift while Huber-clamping large departures
+        so sustained anomalies cannot poison the running baseline. Combines a slow
+        EWMA head (low FPR, sustained shifts) with a fast EWMA head (sharp short bursts)
+        and blends top-k and top-2 channel magnitudes to catch localized faults.
+        """
+        x = _values(values)
+        if x.shape[1] != self.median.size:
+            raise ValueError("channel width differs from fitting history")
+        z_raw = (x - self.median) / self.scale
+        n, d = z_raw.shape
+        z_out = np.empty((n, d), dtype=float)
+        mu = np.zeros(d, dtype=float)
+        for t in range(n):
+            diff = z_raw[t] - mu
+            z_out[t] = np.clip(diff, -8.0, 8.0)
+            mu += drift_alpha * np.clip(diff, -huber_clip, huber_clip)
+        abs_z = np.abs(z_out)
+        raw = _top(abs_z)
+        if top2_weight > 0.0 and d >= 2:
+            top2 = np.partition(abs_z, -2, axis=1)[:, -2:].mean(axis=1)
+            raw = (1.0 - top2_weight) * raw + top2_weight * top2
+        slow = lfilter([smooth_alpha], [1.0, -(1.0 - smooth_alpha)], raw)
+        if fast_weight > 0.0:
+            fast = lfilter([fast_alpha], [1.0, -(1.0 - fast_alpha)], raw)
+            return np.maximum(slow, fast_weight * fast)
+        return slow

@@ -101,7 +101,7 @@ def normalize(payload: object) -> list[dict]:
             for v in selected.values()
         ):
             raise ValueError("invalid selected alert labels")
-        stamp = datetime.fromisoformat(active.replace("Z", "+00:00"))
+        stamp = datetime.fromisoformat(active)
         if stamp.tzinfo is None:
             raise ValueError("alert timestamp must include timezone")
         active_at = stamp.astimezone(UTC).isoformat()

@@ -1,0 +1,793 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "focused": {
+    "passed": 78
+  },
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "initial_failures": {
+    "failure": 23,
+    "passed": 14
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "review": "Per-role state transitions and shared contracts. Signed control-plane cases provide integration evidence. Earlier limits are preserved as history. No complete field or adversarial coverage claim. The executor is deliberately outside analytical arms.",
+  "role_count": 20,
+  "roles": [
+    {
+      "field_qualified": false,
+      "git_blob": "11a13f026a08218fd50e21e0835ac283581dff9e",
+      "number": 1,
+      "original_limits": "Only package applicability, not installed deployment or compromise. Other ecosystems remain explicit-list only; raw self-digest advisories lack publisher authority. Nonuniform role confidence uncalibrated.",
+      "path": "backend/security_infra_data.py",
+      "recorded_statuses": {
+        "abstained": 70,
+        "skipped": 112
+      },
+      "review": {
+        "agent_id": "threat_intelligence",
+        "allowed_tools": [
+          "correlate_exposures",
+          "assess_threat_intelligence",
+          "validate_advisories"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "measurable_detection_or_corroboration_contributor",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": {
+          "active_scenario_detections": 2,
+          "delta_f1_contribution": 0.1111,
+          "delta_fpr_reduction": 0.0,
+          "delta_recall_contribution": 0.2,
+          "f1_when_ablated": 0.8889,
+          "fpr_when_ablated": 0.0,
+          "mean_runtime_ms": 0.1,
+          "recall_when_ablated": 0.8
+        },
+        "runtime_overhead_ms": 0.1,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "threat_intelligence",
+      "role_ablation": {
+        "active_scenario_detections": 2,
+        "delta_f1_contribution": 0.1111,
+        "delta_fpr_reduction": 0.0,
+        "delta_recall_contribution": 0.2,
+        "f1_when_ablated": 0.8889,
+        "fpr_when_ablated": 0.0,
+        "mean_runtime_ms": 0.1,
+        "recall_when_ablated": 0.8
+      },
+      "synthetic_mean_ms": 0.1,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "11a13f026a08218fd50e21e0835ac283581dff9e",
+      "number": 2,
+      "original_limits": "Exact duplicate deliveries are counted as corrupted at the integrity role even though central independently collapses them; duplicate corruption is not proven by re-delivery. Direct role does not itself carry central tenant/cutoff check. No external freshness labels.",
+      "path": "backend/security_infra_data.py",
+      "recorded_statuses": {
+        "completed": 70,
+        "skipped": 112
+      },
+      "review": {
+        "agent_id": "telemetry_integrity",
+        "allowed_tools": [
+          "scan_untrusted_content",
+          "check_source_freshness",
+          "validate_telemetry_integrity"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.015,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "telemetry_integrity",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.015,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "11a13f026a08218fd50e21e0835ac283581dff9e",
+      "number": 3,
+      "original_limits": "Original source pooled category citations; W1 addresses it at own source. No new unseen security triage classification population or calibrated probability; role completion is not accuracy.",
+      "path": "backend/security_infra_data.py",
+      "recorded_statuses": {
+        "completed": 84,
+        "skipped": 98
+      },
+      "review": {
+        "agent_id": "alert_triage",
+        "allowed_tools": [
+          "triage_alerts_independently",
+          "triage_reports"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.02,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "alert_triage",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.02,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "11a13f026a08218fd50e21e0835ac283581dff9e",
+      "number": 4,
+      "original_limits": "Source assigns ai_assisted_intrusion_pattern to four unapproved peers with no AI attribution evidence. Direct window only has lower bound; central filters future; change_assets from any input time can suppress recent traffic shift. Historical missing observations are treated as zero in some aggregates.",
+      "path": "backend/security_infra_data.py",
+      "recorded_statuses": {
+        "abstained": 66,
+        "completed": 18,
+        "skipped": 98
+      },
+      "review": {
+        "agent_id": "network_intelligence",
+        "allowed_tools": [
+          "analyze_network_domain",
+          "analyze_network_signals"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "measurable_detection_or_corroboration_contributor",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": {
+          "active_scenario_detections": 1,
+          "delta_f1_contribution": 0.0,
+          "delta_fpr_reduction": 0.0,
+          "delta_recall_contribution": 0.0,
+          "f1_when_ablated": 1.0,
+          "fpr_when_ablated": 0.0,
+          "mean_runtime_ms": 0.016,
+          "recall_when_ablated": 1.0
+        },
+        "runtime_overhead_ms": 0.016,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "network_intelligence",
+      "role_ablation": {
+        "active_scenario_detections": 1,
+        "delta_f1_contribution": 0.0,
+        "delta_fpr_reduction": 0.0,
+        "delta_recall_contribution": 0.0,
+        "f1_when_ablated": 1.0,
+        "fpr_when_ablated": 0.0,
+        "mean_runtime_ms": 0.016,
+        "recall_when_ablated": 1.0
+      },
+      "synthetic_mean_ms": 0.016,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "9691b45b1b49cc19a27d504b62ff5b066122472b",
+      "number": 5,
+      "original_limits": "Time-qualified principal risk does not establish session reuse or compromise; asset-level signals and shared principal family are not independent. Archived RBA/SSO experiments are separate candidates, not actual live role effectiveness.",
+      "path": "backend/security_app_finance.py",
+      "recorded_statuses": {
+        "abstained": 36,
+        "completed": 48,
+        "skipped": 98
+      },
+      "review": {
+        "agent_id": "identity_intelligence",
+        "allowed_tools": [
+          "analyze_identity_signals",
+          "analyze_identity_domain"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "measurable_detection_or_corroboration_contributor",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": {
+          "active_scenario_detections": 2,
+          "delta_f1_contribution": 0.0,
+          "delta_fpr_reduction": 0.0,
+          "delta_recall_contribution": 0.0,
+          "f1_when_ablated": 1.0,
+          "fpr_when_ablated": 0.0,
+          "mean_runtime_ms": 0.033,
+          "recall_when_ablated": 1.0
+        },
+        "runtime_overhead_ms": 0.033,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "identity_intelligence",
+      "role_ablation": {
+        "active_scenario_detections": 2,
+        "delta_f1_contribution": 0.0,
+        "delta_fpr_reduction": 0.0,
+        "delta_recall_contribution": 0.0,
+        "f1_when_ablated": 1.0,
+        "fpr_when_ablated": 0.0,
+        "mean_runtime_ms": 0.033,
+        "recall_when_ablated": 1.0
+      },
+      "synthetic_mean_ms": 0.033,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "11a13f026a08218fd50e21e0835ac283581dff9e",
+      "number": 6,
+      "original_limits": "Repeated high-severity FIM of the same modality can produce ransomware_ioa without corroborated process anomaly. A local IOA remains suspicion, not ransomware identification. No representative archived EDR telemetry evaluation.",
+      "path": "backend/security_infra_data.py",
+      "recorded_statuses": {
+        "abstained": 78,
+        "completed": 6,
+        "skipped": 98
+      },
+      "review": {
+        "agent_id": "endpoint_intelligence",
+        "allowed_tools": [
+          "analyze_endpoint_signals",
+          "analyze_endpoint_domain"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "measurable_detection_or_corroboration_contributor",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": {
+          "active_scenario_detections": 1,
+          "delta_f1_contribution": 0.1111,
+          "delta_fpr_reduction": 0.0,
+          "delta_recall_contribution": 0.2,
+          "f1_when_ablated": 0.8889,
+          "fpr_when_ablated": 0.0,
+          "mean_runtime_ms": 0.012,
+          "recall_when_ablated": 0.8
+        },
+        "runtime_overhead_ms": 0.012,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "endpoint_intelligence",
+      "role_ablation": {
+        "active_scenario_detections": 1,
+        "delta_f1_contribution": 0.1111,
+        "delta_fpr_reduction": 0.0,
+        "delta_recall_contribution": 0.2,
+        "f1_when_ablated": 0.8889,
+        "fpr_when_ablated": 0.0,
+        "mean_runtime_ms": 0.012,
+        "recall_when_ablated": 0.8
+      },
+      "synthetic_mean_ms": 0.012,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "11a13f026a08218fd50e21e0835ac283581dff9e",
+      "number": 7,
+      "original_limits": "Shared applicability engine is not independently replicated evidence between roles 01 and 07. Static exposure not actual incident. No field inventory completeness or remediation efficacy demonstration.",
+      "path": "backend/security_infra_data.py",
+      "recorded_statuses": {
+        "abstained": 60,
+        "completed": 10,
+        "skipped": 112
+      },
+      "review": {
+        "agent_id": "exposure_management",
+        "allowed_tools": [
+          "correlate_exposures",
+          "analyze_exposure_posture"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.124,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "exposure_management",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.124,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "4f460bdcb6764102aea213f5cdea07e35b4282d7",
+      "number": 8,
+      "original_limits": "Correct versus inappropriate abstention unavailable per case without independent causal sufficiency labels; do not force answers. Causal ranking still weak and uncertainty estimates heuristic.",
+      "path": "backend/collaborative_intelligence.py",
+      "recorded_statuses": {
+        "abstained": 65,
+        "completed": 5,
+        "skipped": 112
+      },
+      "review": {
+        "agent_id": "rca_investigation",
+        "allowed_tools": [
+          "extract_rca_hypotheses",
+          "investigate_root_cause"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.038,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "rca_investigation",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.038,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "4f460bdcb6764102aea213f5cdea07e35b4282d7",
+      "number": 9,
+      "original_limits": "Temporal correlation does not establish causation. Graph edge grouping/semantic fusion still require independent field reference outcomes; W1 candidate review is separate.",
+      "path": "backend/collaborative_intelligence.py",
+      "recorded_statuses": {
+        "completed": 70,
+        "skipped": 112
+      },
+      "review": {
+        "agent_id": "incident_correlation",
+        "allowed_tools": [
+          "correlate_cross_domain_incidents",
+          "extract_correlated_incidents"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.088,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "incident_correlation",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.088,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "4f460bdcb6764102aea213f5cdea07e35b4282d7",
+      "number": 10,
+      "original_limits": "Intervals/point errors vary across held environments; no attack prediction. Arbitrary 0.80 role confidence is not calibrated across deployment populations.",
+      "path": "backend/collaborative_intelligence.py",
+      "recorded_statuses": {
+        "abstained": 70,
+        "skipped": 112
+      },
+      "review": {
+        "agent_id": "predictive_intelligence",
+        "allowed_tools": [
+          "forecast_observable_escalation",
+          "extract_forecasts"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.055,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "predictive_intelligence",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.055,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "008046325bb41aea6fba7b72653f184b1398b345",
+      "number": 11,
+      "original_limits": "15 additional authored suggestions were unadjudicated in the prior 120-case replay; not a global recommendation precision measurement. New financial integrity-only findings must not emit a behavioral recommendation.",
+      "path": "backend/agentic_defense.py",
+      "recorded_statuses": {
+        "completed": 70,
+        "skipped": 112
+      },
+      "review": {
+        "agent_id": "response_recommendation",
+        "allowed_tools": [
+          "generate_bounded_recommendations",
+          "rank_impact_aware_recommendations"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.058,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "response_recommendation",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.058,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "4f460bdcb6764102aea213f5cdea07e35b4282d7",
+      "number": 12,
+      "original_limits": "Owner/source checks don't independently derive every behavioral predicate; exposure is separately rederived. Legacy direct verifier without bindings is not a field trust anchor.",
+      "path": "backend/collaborative_intelligence.py",
+      "recorded_statuses": {
+        "completed": 42,
+        "skipped": 140
+      },
+      "review": {
+        "agent_id": "independent_verification",
+        "allowed_tools": [
+          "adjudicate_investigation_evidence",
+          "verify_conclusions_and_citations"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.153,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "independent_verification",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.153,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "9691b45b1b49cc19a27d504b62ff5b066122472b",
+      "number": 13,
+      "original_limits": "Fallback gateway flood/deny heuristics are not affirmative granted-access evidence. No actual external API incident reference set with all fields.",
+      "path": "backend/security_app_finance.py",
+      "recorded_statuses": {
+        "abstained": 55,
+        "completed": 15,
+        "not_in_arm": 14,
+        "skipped": 98
+      },
+      "review": {
+        "agent_id": "application_api_security",
+        "allowed_tools": [
+          "analyze_application_api_security"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "measurable_detection_or_corroboration_contributor",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": {
+          "active_scenario_detections": 2,
+          "delta_f1_contribution": 0.1111,
+          "delta_fpr_reduction": 0.0,
+          "delta_recall_contribution": 0.2,
+          "f1_when_ablated": 0.8889,
+          "fpr_when_ablated": 0.0,
+          "mean_runtime_ms": 0.022,
+          "recall_when_ablated": 0.8
+        },
+        "runtime_overhead_ms": 0.022,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "application_api_security",
+      "role_ablation": {
+        "active_scenario_detections": 2,
+        "delta_f1_contribution": 0.1111,
+        "delta_fpr_reduction": 0.0,
+        "delta_recall_contribution": 0.2,
+        "f1_when_ablated": 0.8889,
+        "fpr_when_ablated": 0.0,
+        "mean_runtime_ms": 0.022,
+        "recall_when_ablated": 0.8
+      },
+      "synthetic_mean_ms": 0.022,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "11a13f026a08218fd50e21e0835ac283581dff9e",
+      "number": 14,
+      "original_limits": "Static wildcard/public-unencrypted/audit-logging posture is classified suspicious rather than separately from behavior; legacy cloudcfg:provider:asset:resource_type ref collides across versions/time, graph fails closed but may discard valid review. No true cloud field ground truth.",
+      "path": "backend/security_infra_data.py",
+      "recorded_statuses": {
+        "abstained": 55,
+        "completed": 15,
+        "not_in_arm": 14,
+        "skipped": 98
+      },
+      "review": {
+        "agent_id": "cloud_security",
+        "allowed_tools": [
+          "analyze_cloud_security"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "measurable_detection_or_corroboration_contributor",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": {
+          "active_scenario_detections": 2,
+          "delta_f1_contribution": 0.1111,
+          "delta_fpr_reduction": 0.0,
+          "delta_recall_contribution": 0.2,
+          "f1_when_ablated": 0.8889,
+          "fpr_when_ablated": 0.0,
+          "mean_runtime_ms": 0.007,
+          "recall_when_ablated": 0.8
+        },
+        "runtime_overhead_ms": 0.007,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "cloud_security",
+      "role_ablation": {
+        "active_scenario_detections": 2,
+        "delta_f1_contribution": 0.1111,
+        "delta_fpr_reduction": 0.0,
+        "delta_recall_contribution": 0.2,
+        "f1_when_ablated": 0.8889,
+        "fpr_when_ablated": 0.0,
+        "mean_runtime_ms": 0.007,
+        "recall_when_ablated": 0.8
+      },
+      "synthetic_mean_ms": 0.007,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "11a13f026a08218fd50e21e0835ac283581dff9e",
+      "number": 15,
+      "original_limits": "Fallback raw bytes_sent>=50M emits suspicious abnormal_outbound_data_transfer without destination/data authorization or linkage; authorized backup may be flagged despite valid data record because covered set is findings only. Title 'exfiltration' is not proof, no representative archived DLP set.",
+      "path": "backend/security_infra_data.py",
+      "recorded_statuses": {
+        "abstained": 60,
+        "completed": 10,
+        "not_in_arm": 14,
+        "skipped": 98
+      },
+      "review": {
+        "agent_id": "data_protection",
+        "allowed_tools": [
+          "analyze_data_protection"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "measurable_detection_or_corroboration_contributor",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": {
+          "active_scenario_detections": 2,
+          "delta_f1_contribution": 0.1111,
+          "delta_fpr_reduction": 0.0,
+          "delta_recall_contribution": 0.2,
+          "f1_when_ablated": 0.8889,
+          "fpr_when_ablated": 0.0,
+          "mean_runtime_ms": 0.01,
+          "recall_when_ablated": 0.8
+        },
+        "runtime_overhead_ms": 0.01,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "data_protection",
+      "role_ablation": {
+        "active_scenario_detections": 2,
+        "delta_f1_contribution": 0.1111,
+        "delta_fpr_reduction": 0.0,
+        "delta_recall_contribution": 0.2,
+        "f1_when_ablated": 0.8889,
+        "fpr_when_ablated": 0.0,
+        "mean_runtime_ms": 0.01,
+        "recall_when_ablated": 0.8
+      },
+      "synthetic_mean_ms": 0.01,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "9691b45b1b49cc19a27d504b62ff5b066122472b",
+      "number": 16,
+      "original_limits": "Only USD numeric threshold/tolerance qualified, no FX or fraud classifier ground truth. PaySim prefix is synthetic 5,000 distinct accounts, no within-account temporal sequences/MFA/reconciliation/currency; never claim 5,000 accurate fraud predictions or genuine customer observations.",
+      "path": "backend/security_app_finance.py",
+      "recorded_statuses": {
+        "abstained": 55,
+        "completed": 15,
+        "not_in_arm": 14,
+        "skipped": 98
+      },
+      "review": {
+        "agent_id": "financial_transaction_intelligence",
+        "allowed_tools": [
+          "analyze_financial_transactions"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "measurable_detection_or_corroboration_contributor",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": {
+          "active_scenario_detections": 2,
+          "delta_f1_contribution": 0.1111,
+          "delta_fpr_reduction": 0.0,
+          "delta_recall_contribution": 0.2,
+          "f1_when_ablated": 0.8889,
+          "fpr_when_ablated": 0.0,
+          "mean_runtime_ms": 0.076,
+          "recall_when_ablated": 0.8
+        },
+        "runtime_overhead_ms": 0.076,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "financial_transaction_intelligence",
+      "role_ablation": {
+        "active_scenario_detections": 2,
+        "delta_f1_contribution": 0.1111,
+        "delta_fpr_reduction": 0.0,
+        "delta_recall_contribution": 0.2,
+        "f1_when_ablated": 0.8889,
+        "fpr_when_ablated": 0.0,
+        "mean_runtime_ms": 0.076,
+        "recall_when_ablated": 0.8
+      },
+      "synthetic_mean_ms": 0.076,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "4f460bdcb6764102aea213f5cdea07e35b4282d7",
+      "number": 17,
+      "original_limits": "Challenge heuristics cannot replace external causal/authorization evidence, not calibrated red-team false-positive/false-negative rate.",
+      "path": "backend/collaborative_intelligence.py",
+      "recorded_statuses": {
+        "completed": 42,
+        "not_in_arm": 14,
+        "skipped": 126
+      },
+      "review": {
+        "agent_id": "adversarial_verification",
+        "allowed_tools": [
+          "challenge_hypotheses_and_assumptions"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.054,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "adversarial_verification",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.054,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "d7e2cfa3699b0b04a113278af0ed5175f59fbd06",
+      "number": 18,
+      "original_limits": "Default customer/cost ranges are not actual operational or actuarial observations. Direct graph edges aren't independently pin-validated inside this function, relying on caller's topology validation. No customer outcome labels.",
+      "path": "backend/controlled_response.py",
+      "recorded_statuses": {
+        "abstained": 12,
+        "completed": 44,
+        "not_in_arm": 14,
+        "skipped": 112
+      },
+      "review": {
+        "agent_id": "business_impact_intelligence",
+        "allowed_tools": [
+          "assess_business_impact"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.013,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "business_impact_intelligence",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.013,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "d7e2cfa3699b0b04a113278af0ed5175f59fbd06",
+      "number": 19,
+      "original_limits": "Stand-alone in-memory simulator doesn't establish durable multi-host concurrent execution or native PostgreSQL/Temporal external reliability; no production authority. Native E5 unresolved independently.",
+      "path": "backend/controlled_response.py",
+      "recorded_statuses": {
+        "not_in_arm": 182
+      },
+      "review": {
+        "agent_id": "controlled_response_executor",
+        "allowed_environments": [
+          "authorized_isolated_sandbox",
+          "simulator"
+        ],
+        "can_mutate": false,
+        "component_type": "isolated_deterministic_response_executor",
+        "contribution_classification": "deterministic_isolated_containment_not_an_autonomous_agent",
+        "decision_authority": "sandbox_only_requires_independent_signed_authorization",
+        "failure_behavior": "fail_closed_with_receipt_and_rollback",
+        "is_autonomous_agent": false,
+        "production_effect_authorized": false,
+        "runtime_overhead_ms": 0.0,
+        "verification_requirement": "independent_precondition_postcondition_and_agent_20_verification"
+      },
+      "role": "controlled_response_executor",
+      "role_ablation": null,
+      "synthetic_mean_ms": null,
+      "tested": "Simulator operation key, grant, expected version, fence, idempotency and lifecycle tests"
+    },
+    {
+      "field_qualified": false,
+      "git_blob": "d7e2cfa3699b0b04a113278af0ed5175f59fbd06",
+      "number": 20,
+      "original_limits": "No real external recovery observed. Native recovery qualification remains separate, incomplete; observed current health alone does not establish this action's effect.",
+      "path": "backend/controlled_response.py",
+      "recorded_statuses": {
+        "completed": 56,
+        "not_in_arm": 14,
+        "skipped": 112
+      },
+      "review": {
+        "agent_id": "recovery_outcome_verification",
+        "allowed_tools": [
+          "verify_recovery_and_outcomes"
+        ],
+        "can_mutate": false,
+        "contribution_classification": "structural_governance_or_corroboration_control",
+        "decision_authority": "read_only_advisory_non_authorizing",
+        "failure_behavior": "isolated_fail_closed_record_failure_status",
+        "is_autonomous_agent": true,
+        "max_steps": 8,
+        "measured_ablation_delta": null,
+        "runtime_overhead_ms": 0.0,
+        "verification_requirement": "audited_output_verified_by_agent_12_and_agent_17"
+      },
+      "role": "recovery_outcome_verification",
+      "role_ablation": null,
+      "synthetic_mean_ms": 0.0,
+      "tested": "Terminal transition, timing, cancellation finality and restart refusal"
+    }
+  ],
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c"
+}

@@ -113,9 +113,9 @@ async def test_loopback_otlp_traces_metrics_secret_hygiene_and_restart(
     monkeypatch.setattr(activities, "get_settings", lambda: settings)
     monkeypatch.setattr(activities, "get_session_maker", lambda: sessions_fixture)
 
-    assert telemetry.initialize_tracing(settings) is True
-    assert telemetry.initialize_metrics(settings) is True
     try:
+        assert telemetry.initialize_tracing(settings) is True
+        assert telemetry.initialize_metrics(settings) is True
         async with sessions_fixture() as session:
             incident = await admit_incident(
                 session,

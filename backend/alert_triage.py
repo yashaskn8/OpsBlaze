@@ -260,7 +260,7 @@ def require_recent_observation(report, max_age_seconds, *, now=None):
     stamp = report.get("observed_at")
     if not isinstance(stamp, str):
         raise ValueError("missing observation time")
-    observed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    observed = datetime.fromisoformat(stamp)
     if observed.tzinfo is None:
         raise ValueError("observation time must include timezone")
     current = now if now is not None else datetime.now(UTC)
@@ -287,7 +287,7 @@ def correlate_alerts(
 
     observed_at = None
     if isinstance(report.get("observed_at"), str):
-        observed_at = datetime.fromisoformat(report["observed_at"].replace("Z", "+00:00"))
+        observed_at = datetime.fromisoformat(report["observed_at"])
         if observed_at.tzinfo is None:
             raise ValueError("observation time must include timezone")
         observed_at = observed_at.astimezone(UTC)
@@ -323,7 +323,7 @@ def correlate_alerts(
         age_s = None
         active_at_iso = row.get("active_at")
         if isinstance(active_at_iso, str):
-            ts = datetime.fromisoformat(active_at_iso.replace("Z", "+00:00"))
+            ts = datetime.fromisoformat(active_at_iso)
             if ts.tzinfo is None:
                 raise ValueError("alert timestamp must include timezone")
             ts_utc = ts.astimezone(UTC)

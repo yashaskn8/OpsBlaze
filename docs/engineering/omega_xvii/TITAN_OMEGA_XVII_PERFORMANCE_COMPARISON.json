@@ -1,0 +1,277 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "collective": {
+    "cases": 182,
+    "cpu_s": 0.625,
+    "edges": {
+      "p100": 27,
+      "p50": 0,
+      "p95": 19,
+      "p99": 27
+    },
+    "latency_ms": {
+      "p100": 51.82199995033443,
+      "p50": 2.1961999591439962,
+      "p95": 5.466599948704243,
+      "p99": 6.256199907511473
+    },
+    "nodes": {
+      "p100": 22,
+      "p50": 2,
+      "p95": 17,
+      "p99": 22
+    }
+  },
+  "full_forecast": [
+    {
+      "calls_per_arm": 435,
+      "candidate_cpu_s": 14.453125,
+      "incumbent_cpu_s": 2.875
+    },
+    {
+      "calls_per_arm": 435,
+      "candidate_cpu_s": 6.765625,
+      "incumbent_cpu_s": 3.375
+    }
+  ],
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "limits": "Timing from one Windows host. Other local work may affect timings. Tracemalloc excludes native memory. No whole-service RSS, external latency, production throughput or SQL reduction claim. Peak Python allocation increased for batching. Learning allocation unchanged.",
+  "profiles": {
+    "forecast": {
+      "after": {
+        "cpu": 0.875,
+        "latency_ms": {
+          "100": 219.92560010403395,
+          "50": 216.87100012786686,
+          "95": 219.92560010403395,
+          "99": 219.92560010403395
+        },
+        "n": 4,
+        "output_sha256": "f1cdcace208181cdd05acdded7f40ac9df0f2c8a03be791f80b0905ca13d42b1",
+        "peak_bytes": 3378349,
+        "per_second": 4.589672388341342,
+        "top_self_s": [
+          [
+            "choose",
+            8568,
+            0.067837
+          ],
+          [
+            "_feature",
+            8568,
+            0.056287
+          ],
+          [
+            "_ridge_path",
+            24,
+            0.050723
+          ],
+          [
+            "<built-in method builtins.sum>",
+            95916,
+            0.046492
+          ],
+          [
+            "_replay_horizon",
+            27,
+            0.044507
+          ],
+          [
+            "mature",
+            8571,
+            0.028926
+          ],
+          [
+            "<built-in method builtins.max>",
+            121639,
+            0.027928
+          ],
+          [
+            "interval",
+            8568,
+            0.026459
+          ]
+        ],
+        "wall": 0.8715218999423087
+      },
+      "before": {
+        "cpu": 1.71875,
+        "latency_ms": {
+          "100": 459.40819988027215,
+          "50": 415.44610005803406,
+          "95": 459.40819988027215,
+          "99": 459.40819988027215
+        },
+        "n": 4,
+        "output_sha256": "f1cdcace208181cdd05acdded7f40ac9df0f2c8a03be791f80b0905ca13d42b1",
+        "peak_bytes": 183332,
+        "per_second": 2.3325648504145895,
+        "top_self_s": [
+          [
+            "solve",
+            7997,
+            0.097477
+          ],
+          [
+            "forecast_guarded_direct",
+            9,
+            0.087799
+          ],
+          [
+            "choose",
+            8568,
+            0.08135
+          ],
+          [
+            "_feature",
+            8568,
+            0.073691
+          ],
+          [
+            "outer",
+            12364,
+            0.060689
+          ],
+          [
+            "_learn",
+            7910,
+            0.0571
+          ],
+          [
+            "ridge_change",
+            8568,
+            0.054047
+          ],
+          [
+            "<built-in method builtins.sum>",
+            95916,
+            0.048917
+          ]
+        ],
+        "wall": 1.7148504999931902
+      }
+    },
+    "learning": {
+      "after": {
+        "cpu": 0.328125,
+        "latency_ms": {
+          "100": 34.090999979525805,
+          "50": 33.25240011326969,
+          "95": 34.090999979525805,
+          "99": 34.090999979525805
+        },
+        "n": 10,
+        "output_sha256": "0476d99ca1a9b87df36e5ce8fe8cca9625559b86bee7741117665899297cff52",
+        "peak_bytes": 7256,
+        "per_second": 29.985897612241025,
+        "top_self_s": [
+          [
+            "fit_deterministic_logistic",
+            1,
+            0.032301
+          ],
+          [
+            "<built-in method builtins.sum>",
+            16000,
+            0.022469
+          ],
+          [
+            "<genexpr>",
+            112000,
+            0.018898
+          ],
+          [
+            "_sigmoid",
+            16000,
+            0.012058
+          ],
+          [
+            "<built-in method builtins.min>",
+            16391,
+            0.004239
+          ],
+          [
+            "<built-in method builtins.max>",
+            16391,
+            0.003985
+          ],
+          [
+            "<built-in method math.exp>",
+            16000,
+            0.003088
+          ],
+          [
+            "<genexpr>",
+            448,
+            0.000208
+          ]
+        ],
+        "wall": 0.33349010022357106
+      },
+      "before": {
+        "cpu": 0.34375,
+        "latency_ms": {
+          "100": 41.14990006200969,
+          "50": 34.37789995223284,
+          "95": 41.14990006200969,
+          "99": 41.14990006200969
+        },
+        "n": 10,
+        "output_sha256": "0476d99ca1a9b87df36e5ce8fe8cca9625559b86bee7741117665899297cff52",
+        "peak_bytes": 7256,
+        "per_second": 28.51791265464415,
+        "top_self_s": [
+          [
+            "fit_deterministic_logistic",
+            1,
+            0.027078
+          ],
+          [
+            "<built-in method builtins.sum>",
+            16000,
+            0.019555
+          ],
+          [
+            "<genexpr>",
+            112000,
+            0.016515
+          ],
+          [
+            "_sigmoid",
+            16000,
+            0.009835
+          ],
+          [
+            "<built-in method builtins.max>",
+            16391,
+            0.003399
+          ],
+          [
+            "<built-in method builtins.min>",
+            16391,
+            0.003297
+          ],
+          [
+            "<built-in method math.exp>",
+            16000,
+            0.002454
+          ],
+          [
+            "<genexpr>",
+            448,
+            0.000201
+          ]
+        ],
+        "wall": 0.350656800204888
+      }
+    }
+  },
+  "promotion_eligible": false,
+  "rca_cpu_s": {
+    "default": 40.140625,
+    "peer_and_onset": 66.09375
+  },
+  "real_world_effect_authorized": false,
+  "retry": 9,
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c"
+}

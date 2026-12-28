@@ -1,0 +1,632 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "baseline_cost": {
+    "calls_per_arm": 435,
+    "candidate_cpu_s": 14.453125,
+    "incumbent_cpu_s": 2.875
+  },
+  "cpu_reduction_percent": 53.18918918918919,
+  "decision": "REJECTED_CANDIDATE",
+  "development_interval_replay": {
+    "by_scenario_horizon_arm": {
+      "cold18/1/candidate": {
+        "coverage": 0.9305555555555556,
+        "n": 144,
+        "scaled_width": 5.11937830528537,
+        "winkler": 9.753448570756415
+      },
+      "cold18/1/expanded": {
+        "coverage": 0.9305555555555556,
+        "n": 144,
+        "scaled_width": 5.11937830528537,
+        "winkler": 9.753448570756415
+      },
+      "cold18/3/candidate": {
+        "coverage": 0.8125,
+        "n": 144,
+        "scaled_width": 6.8146647528354185,
+        "winkler": 18.3509193444553
+      },
+      "cold18/3/expanded": {
+        "coverage": 0.8125,
+        "n": 144,
+        "scaled_width": 6.8146647528354185,
+        "winkler": 18.3509193444553
+      },
+      "cold18/6/candidate": {
+        "coverage": 0.7083333333333334,
+        "n": 144,
+        "scaled_width": 7.395860166769323,
+        "winkler": 35.466615080348
+      },
+      "cold18/6/expanded": {
+        "coverage": 0.8333333333333334,
+        "n": 144,
+        "scaled_width": 13.137467275194815,
+        "winkler": 24.701624012970722
+      },
+      "cold18/all/candidate": {
+        "coverage": 0.8171296296296297,
+        "n": 432,
+        "scaled_width": 6.443301074963371,
+        "winkler": 21.19032766518657
+      },
+      "cold18/all/expanded": {
+        "coverage": 0.8587962962962963,
+        "n": 432,
+        "scaled_width": 8.357170111105201,
+        "winkler": 17.601997309394147
+      },
+      "gap_stress/1/candidate": {
+        "coverage": 0.6736111111111112,
+        "n": 144,
+        "scaled_width": 4.5499416842791724,
+        "winkler": 26.043228374569697
+      },
+      "gap_stress/1/expanded": {
+        "coverage": 0.6736111111111112,
+        "n": 144,
+        "scaled_width": 4.5499416842791724,
+        "winkler": 26.043228374569697
+      },
+      "gap_stress/1/incumbent": {
+        "coverage": 0.6319444444444444,
+        "n": 144,
+        "scaled_width": 4.837033646593157,
+        "winkler": 25.05803664719812
+      },
+      "gap_stress/3/candidate": {
+        "coverage": 0.7862068965517242,
+        "n": 145,
+        "scaled_width": 7.737497054191632,
+        "winkler": 19.560090408546927
+      },
+      "gap_stress/3/expanded": {
+        "coverage": 0.7862068965517242,
+        "n": 145,
+        "scaled_width": 7.737497054191632,
+        "winkler": 19.560090408546927
+      },
+      "gap_stress/3/incumbent": {
+        "coverage": 0.7172413793103448,
+        "n": 145,
+        "scaled_width": 7.6844034970771995,
+        "winkler": 23.17203858190868
+      },
+      "gap_stress/6/candidate": {
+        "coverage": 0.8137931034482758,
+        "n": 145,
+        "scaled_width": 10.2001251126891,
+        "winkler": 19.0001631275363
+      },
+      "gap_stress/6/expanded": {
+        "coverage": 0.9586206896551724,
+        "n": 145,
+        "scaled_width": 15.889381579848056,
+        "winkler": 18.98209403657229
+      },
+      "gap_stress/6/incumbent": {
+        "coverage": 0.7448275862068966,
+        "n": 145,
+        "scaled_width": 10.348352216058945,
+        "winkler": 24.37198276489954
+      },
+      "gap_stress/all/candidate": {
+        "coverage": 0.7580645161290323,
+        "n": 434,
+        "scaled_width": 7.502642434870753,
+        "winkler": 21.52410518126752
+      },
+      "gap_stress/all/expanded": {
+        "coverage": 0.8064516129032258,
+        "n": 434,
+        "scaled_width": 9.403430885880082,
+        "winkler": 21.518068272996135
+      },
+      "gap_stress/all/incumbent": {
+        "coverage": 0.6981566820276498,
+        "n": 434,
+        "scaled_width": 7.629683003488838,
+        "winkler": 24.198710535676778
+      },
+      "native/1/candidate": {
+        "coverage": 0.9236111111111112,
+        "n": 144,
+        "scaled_width": 4.713972700362381,
+        "winkler": 8.797576771338237
+      },
+      "native/1/expanded": {
+        "coverage": 0.9236111111111112,
+        "n": 144,
+        "scaled_width": 4.713972700362381,
+        "winkler": 8.797576771338237
+      },
+      "native/1/incumbent": {
+        "coverage": 0.9375,
+        "n": 144,
+        "scaled_width": 5.724642943505124,
+        "winkler": 7.83590788852365
+      },
+      "native/3/candidate": {
+        "coverage": 0.8413793103448276,
+        "n": 145,
+        "scaled_width": 7.807902875285791,
+        "winkler": 16.717496193609342
+      },
+      "native/3/expanded": {
+        "coverage": 0.8413793103448276,
+        "n": 145,
+        "scaled_width": 7.807902875285791,
+        "winkler": 16.717496193609342
+      },
+      "native/3/incumbent": {
+        "coverage": 0.9103448275862069,
+        "n": 145,
+        "scaled_width": 8.38532193326611,
+        "winkler": 12.808772573311929
+      },
+      "native/6/candidate": {
+        "coverage": 0.8551724137931035,
+        "n": 145,
+        "scaled_width": 10.29890290672674,
+        "winkler": 22.683349043008345
+      },
+      "native/6/expanded": {
+        "coverage": 0.9517241379310345,
+        "n": 145,
+        "scaled_width": 16.033569146326442,
+        "winkler": 22.537891953805502
+      },
+      "native/6/incumbent": {
+        "coverage": 0.8275862068965517,
+        "n": 145,
+        "scaled_width": 10.820826443141753,
+        "winkler": 24.561807556591397
+      },
+      "native/all/candidate": {
+        "coverage": 0.8732718894009217,
+        "n": 434,
+        "scaled_width": 7.613591952175114,
+        "winkler": 16.082888512401546
+      },
+      "native/all/expanded": {
+        "coverage": 0.9055299539170507,
+        "n": 434,
+        "scaled_width": 9.529551870935384,
+        "winkler": 16.034291097806125
+      },
+      "native/all/incumbent": {
+        "coverage": 0.8917050691244239,
+        "n": 434,
+        "scaled_width": 8.316221424985894,
+        "winkler": 15.08549505710458
+      }
+    },
+    "development_padding": {
+      "1": 0.0,
+      "3": 0.0,
+      "6": 3.59
+    }
+  },
+  "equal_all_1305": true,
+  "history_sha256": "1faffe1bbc778a379b78c9b59c1b33916f7c49941fe2f87262c9f526e9fa4cf4",
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "inputs": {
+    "appliances": "2fccf354445d886e7917620b0195db1f3e3e34d5a067a93b844694a4c561255a",
+    "traffic": "b99aeabcbd6cc86f642da3a79d90883425798f58abd3b3302da2fa19dda73768"
+  },
+  "limits": "Same exposed UCI cases, 145 histories, 435 calls per arm. Historical scorer contains a fixed original method revision. The scorer revision string is not used as source provenance here. Larger transient workspace and worse interval score than incumbent.",
+  "method": "Batched normal equations with chronological maturity, eviction before insertion, causal horizon joins and rolling slopes. No threshold change. Additional calibration experiment only expands intervals using the development 90% finite-sample rank by horizon.",
+  "metrics": {
+    "cold18": {
+      "fixed_slots": 435,
+      "methods": {
+        "candidate": {
+          "intervals_with_observed_target": 432,
+          "issued_intervals": 433,
+          "issued_points": 435,
+          "points_with_observed_target": 434
+        },
+        "incumbent": {
+          "intervals_with_observed_target": 0,
+          "issued_intervals": 0,
+          "issued_points": 0,
+          "points_with_observed_target": 0
+        },
+        "persistence": {
+          "intervals_with_observed_target": 0,
+          "issued_intervals": 0,
+          "issued_points": 435,
+          "points_with_observed_target": 434
+        }
+      },
+      "missing_targets": 1,
+      "observed_targets": 434,
+      "paired": {
+        "candidate_vs_incumbent": {
+          "hit": {
+            "candidate": null,
+            "delta": null,
+            "incumbent": null,
+            "n": 0,
+            "paired_week_block": null
+          },
+          "mase": {
+            "candidate": null,
+            "delta": null,
+            "incumbent": null,
+            "n": 0,
+            "paired_week_block": null
+          },
+          "width": {
+            "candidate": null,
+            "delta": null,
+            "incumbent": null,
+            "n": 0,
+            "paired_week_block": null
+          },
+          "winkler": {
+            "candidate": null,
+            "delta": null,
+            "incumbent": null,
+            "n": 0,
+            "paired_week_block": null
+          }
+        },
+        "candidate_vs_persistence": {
+          "hit": {
+            "candidate": null,
+            "delta": null,
+            "n": 0,
+            "paired_week_block": null,
+            "persistence": null
+          },
+          "mase": {
+            "candidate": 2.083532568724604,
+            "delta": 0.0,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                0.0,
+                0.0
+              ],
+              "replicates": 2000
+            },
+            "persistence": 2.083532568724604
+          },
+          "width": {
+            "candidate": null,
+            "delta": null,
+            "n": 0,
+            "paired_week_block": null,
+            "persistence": null
+          },
+          "winkler": {
+            "candidate": null,
+            "delta": null,
+            "n": 0,
+            "paired_week_block": null,
+            "persistence": null
+          }
+        }
+      },
+      "scale_unavailable_observed": 0
+    },
+    "gap_stress": {
+      "fixed_slots": 435,
+      "methods": {
+        "candidate": {
+          "intervals_with_observed_target": 434,
+          "issued_intervals": 435,
+          "issued_points": 435,
+          "points_with_observed_target": 434
+        },
+        "incumbent": {
+          "intervals_with_observed_target": 434,
+          "issued_intervals": 435,
+          "issued_points": 435,
+          "points_with_observed_target": 434
+        },
+        "persistence": {
+          "intervals_with_observed_target": 0,
+          "issued_intervals": 0,
+          "issued_points": 435,
+          "points_with_observed_target": 434
+        }
+      },
+      "missing_targets": 1,
+      "observed_targets": 434,
+      "paired": {
+        "candidate_vs_incumbent": {
+          "hit": {
+            "candidate": 0.7580645161290323,
+            "delta": 0.05990783410138245,
+            "incumbent": 0.6981566820276498,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                0.025881417378084436,
+                0.10781913552715779
+              ],
+              "replicates": 2000
+            }
+          },
+          "mase": {
+            "candidate": 2.4340501024519217,
+            "delta": -0.442808126863373,
+            "incumbent": 2.8768582293152947,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                -0.7546017303244248,
+                -0.26042858138134284
+              ],
+              "replicates": 2000
+            }
+          },
+          "width": {
+            "candidate": 7.502642434870753,
+            "delta": -0.12704056861808422,
+            "incumbent": 7.629683003488838,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                -0.6681899080774572,
+                0.520746466501292
+              ],
+              "replicates": 2000
+            }
+          },
+          "winkler": {
+            "candidate": 21.52410518126752,
+            "delta": -2.6746053544092554,
+            "incumbent": 24.198710535676774,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                -4.796142925864436,
+                -0.2730820424126787
+              ],
+              "replicates": 2000
+            }
+          }
+        },
+        "candidate_vs_persistence": {
+          "hit": {
+            "candidate": null,
+            "delta": null,
+            "n": 0,
+            "paired_week_block": null,
+            "persistence": null
+          },
+          "mase": {
+            "candidate": 2.4340501024519217,
+            "delta": -0.963178583028478,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                -1.4516064676982845,
+                -0.7418806489669404
+              ],
+              "replicates": 2000
+            },
+            "persistence": 3.3972286854803997
+          },
+          "width": {
+            "candidate": null,
+            "delta": null,
+            "n": 0,
+            "paired_week_block": null,
+            "persistence": null
+          },
+          "winkler": {
+            "candidate": null,
+            "delta": null,
+            "n": 0,
+            "paired_week_block": null,
+            "persistence": null
+          }
+        }
+      },
+      "scale_unavailable_observed": 0
+    },
+    "native": {
+      "fixed_slots": 435,
+      "methods": {
+        "candidate": {
+          "intervals_with_observed_target": 434,
+          "issued_intervals": 435,
+          "issued_points": 435,
+          "points_with_observed_target": 434
+        },
+        "incumbent": {
+          "intervals_with_observed_target": 434,
+          "issued_intervals": 435,
+          "issued_points": 435,
+          "points_with_observed_target": 434
+        },
+        "persistence": {
+          "intervals_with_observed_target": 0,
+          "issued_intervals": 0,
+          "issued_points": 435,
+          "points_with_observed_target": 434
+        }
+      },
+      "missing_targets": 1,
+      "observed_targets": 434,
+      "paired": {
+        "candidate_vs_incumbent": {
+          "hit": {
+            "candidate": 0.8732718894009217,
+            "delta": -0.018433179723502224,
+            "incumbent": 0.8917050691244239,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                -0.04909589562569214,
+                0.012345679012345678
+              ],
+              "replicates": 2000
+            }
+          },
+          "mase": {
+            "candidate": 1.5723644163706962,
+            "delta": -0.43257076035966757,
+            "incumbent": 2.004935176730364,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                -0.6898284980038399,
+                -0.19982771680295713
+              ],
+              "replicates": 2000
+            }
+          },
+          "width": {
+            "candidate": 7.613591952175114,
+            "delta": -0.7026294728107798,
+            "incumbent": 8.316221424985894,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                -1.1855922328205546,
+                -0.10976143162287344
+              ],
+              "replicates": 2000
+            }
+          },
+          "winkler": {
+            "candidate": 16.082888512401546,
+            "delta": 0.9973934552969652,
+            "incumbent": 15.08549505710458,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                -0.8188031904352587,
+                3.3780305857167896
+              ],
+              "replicates": 2000
+            }
+          }
+        },
+        "candidate_vs_persistence": {
+          "hit": {
+            "candidate": null,
+            "delta": null,
+            "n": 0,
+            "paired_week_block": null,
+            "persistence": null
+          },
+          "mase": {
+            "candidate": 1.5723644163706962,
+            "delta": -0.5111681523539076,
+            "n": 434,
+            "paired_week_block": {
+              "per_dataset_week_counts": {
+                "appliances": 5,
+                "traffic": 13
+              },
+              "percentile95": [
+                -0.7859376873577711,
+                -0.3511222066380565
+              ],
+              "replicates": 2000
+            },
+            "persistence": 2.083532568724604
+          },
+          "width": {
+            "candidate": null,
+            "delta": null,
+            "n": 0,
+            "paired_week_block": null,
+            "persistence": null
+          },
+          "winkler": {
+            "candidate": null,
+            "delta": null,
+            "n": 0,
+            "paired_week_block": null,
+            "persistence": null
+          }
+        }
+      },
+      "scale_unavailable_observed": 0
+    }
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "remaining_ratio": 2.0046296296296298,
+  "revised_cost": {
+    "calls_per_arm": 435,
+    "candidate_cpu_s": 6.765625,
+    "incumbent_cpu_s": 3.375
+  },
+  "semantic_hash": "f0a08445513e2a3c237ef1c4df3ab97e4d4761958ad8d967e38b3b3ac12f14b7",
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c",
+  "traffic": {
+    "candidate": 0.6631909176667263,
+    "horizons": {
+      "traffic/native/1": {
+        "candidate": 0.45781997936589997,
+        "delta": -0.2985487559919993,
+        "incumbent": 0.7563687353578993,
+        "n": 44
+      },
+      "traffic/native/3": {
+        "candidate": 0.7988803436757403,
+        "delta": -0.15848445862417515,
+        "incumbent": 0.9573648022999155,
+        "n": 45
+      },
+      "traffic/native/6": {
+        "candidate": 0.7283086313296315,
+        "delta": -1.9479307505772052,
+        "incumbent": 2.6762393819068366,
+        "n": 45
+      }
+    },
+    "incumbent": 1.4686000943660555,
+    "paired_count": 134,
+    "weighting": "horizon means weighted by matched count"
+  }
+}

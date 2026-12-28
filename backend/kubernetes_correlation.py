@@ -18,7 +18,7 @@ def _text(value, limit=256):
 
 
 def _timestamp(value):
-    stamp = datetime.fromisoformat(_text(value, 64).replace("Z", "+00:00"))
+    stamp = datetime.fromisoformat(_text(value, 64))
     if stamp.tzinfo is None:
         raise ValueError("observation must be timezone aware")
     return stamp.astimezone(UTC)

@@ -1,0 +1,704 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "catalogue": [
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 1,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 2,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 3,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 4,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 5,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 6,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 7,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 8,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 9,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 10,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 11,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 12,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 13,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 14,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 15,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 16,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 17,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 18,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 19,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 20,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 21,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "unknown",
+      "manifest_read": true,
+      "ordinal": 22,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "unknown",
+      "manifest_read": true,
+      "ordinal": 23,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 24,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 25,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": false,
+      "license": "unknown",
+      "manifest_read": false,
+      "ordinal": 26,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": false,
+      "license": "unknown",
+      "manifest_read": false,
+      "ordinal": 27,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 28,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": false,
+      "license": "unknown",
+      "manifest_read": false,
+      "ordinal": 29,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 30,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 31,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 32,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "unknown",
+      "manifest_read": true,
+      "ordinal": 33,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 34,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 35,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 36,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 37,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 38,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 39,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 40,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": false,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 41,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 42,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 43,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 44,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "MIT",
+      "manifest_read": true,
+      "ordinal": 45,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "NOT_RELEVANT",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "Proprietary",
+      "manifest_read": true,
+      "ordinal": 46,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "SSAL-1.0",
+      "manifest_read": true,
+      "ordinal": 47,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "unknown",
+      "manifest_read": true,
+      "ordinal": 48,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "unknown",
+      "manifest_read": true,
+      "ordinal": 49,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "unknown",
+      "manifest_read": true,
+      "ordinal": 50,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "unknown",
+      "manifest_read": true,
+      "ordinal": 51,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "unknown",
+      "manifest_read": true,
+      "ordinal": 52,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    },
+    {
+      "classification": "DEVELOPMENT_ONLY",
+      "configuration_present": true,
+      "disposition": "retain shared installation",
+      "documented_capability_available": true,
+      "license": "unknown",
+      "manifest_read": true,
+      "ordinal": 53,
+      "replacement": "outside runtime scope",
+      "runtime_use": "no required profile import identified"
+    }
+  ],
+  "gateways": [
+    {
+      "advertised_functions": 3,
+      "configured": false,
+      "ordinal": 1,
+      "provider_grants": "unverified",
+      "required": false
+    },
+    {
+      "advertised_functions": 1,
+      "configured": true,
+      "ordinal": 2,
+      "provider_grants": "unverified",
+      "required": false
+    },
+    {
+      "advertised_functions": 50,
+      "configured": false,
+      "ordinal": 3,
+      "provider_grants": "unverified",
+      "required": false
+    },
+    {
+      "advertised_functions": 290,
+      "configured": false,
+      "ordinal": 4,
+      "provider_grants": "unverified",
+      "required": false
+    },
+    {
+      "advertised_functions": 2,
+      "configured": true,
+      "ordinal": 5,
+      "provider_grants": "unverified",
+      "required": false
+    },
+    {
+      "advertised_functions": 3,
+      "configured": true,
+      "ordinal": 6,
+      "provider_grants": "unverified",
+      "required": false
+    },
+    {
+      "advertised_functions": 25,
+      "configured": true,
+      "ordinal": 7,
+      "provider_grants": "unverified",
+      "required": false
+    },
+    {
+      "advertised_functions": 40,
+      "configured": true,
+      "ordinal": 8,
+      "provider_grants": "unverified",
+      "required": false
+    },
+    {
+      "advertised_functions": 152,
+      "configured": true,
+      "ordinal": 9,
+      "provider_grants": "unverified",
+      "required": false
+    }
+  ],
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "local_capabilities": [
+    {
+      "contract": "Static dependencies and reverse impact",
+      "controls": "relative and absolute imports, cycles, transitive importers, unknown module and syntax errors",
+      "implementation": "scripts/check_python_imports.py",
+      "limit": "Present project roots only. No dynamic dispatch."
+    },
+    {
+      "contract": "Symbol navigation and ownership",
+      "controls": "definition, qualified aliases, inheritance, unresolved and shadowed calls, edited file, nonexecuting parse",
+      "implementation": "scripts/check_python_imports.py --symbols backend.verified_learning",
+      "limit": "Syntactic only. No runtime target claim. On-demand parsing avoids a persistent or stale cache. No editor protocol."
+    },
+    {
+      "contract": "Architecture checks",
+      "controls": "Six forbidden dependency contracts, zero frontend violations",
+      "implementation": "import-linter and dependency-cruiser",
+      "limit": "Static boundaries only."
+    },
+    {
+      "contract": "Review discipline",
+      "controls": "820 mapped diagnostics, change review and source test roster",
+      "implementation": "Ruff, regression tests, explicit impact and duplicate-body comparison",
+      "limit": "Judgment and unnecessary abstraction review remain human."
+    },
+    {
+      "contract": "Local analysis and simulation",
+      "controls": "health, eight-case ablation and explicit import exclusion",
+      "implementation": "installed OpsBlaze wheel",
+      "limit": "Offline supplied records only. External information freshness and identity are outside scope."
+    }
+  ],
+  "newly_cached": [
+    {
+      "capability_declared": true,
+      "disposition": "No profile dependency or activation. Leave in user scope.",
+      "essential": false,
+      "license": "unknown",
+      "manifest_read": true
+    }
+  ],
+  "notes": [
+    "Ordinal references link to XVI array order locally. Personal names, private endpoints and absolute paths excluded.",
+    "Checked declared capabilities and current manifests, without authenticating unrelated services. Remote accessibility and grants remain unverified.",
+    "No mandatory runtime path was found to an editor index, plugin host or MCP. Development tools and maintained libraries remain optional or test dependencies.",
+    "No shared tools changed or vendor implementation copied. No whole-plugin equivalence claim."
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c"
+}

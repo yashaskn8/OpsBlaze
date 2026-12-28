@@ -1,0 +1,58 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "dependency_checks": [
+    "UV requirement hashes and binary wheels. Retained pins unchanged. Repeat offline resolution reproduced body. Both installed profiles passed uv pip check.",
+    "Existing build and frontend lock identities preserved. npm ls --omit=dev --depth=0 passed.",
+    "scripts/check_secrets.py passed on 1,337 tracked implementation paths. git diff --check passed."
+  ],
+  "focused_after": {
+    "input_and_lock": {
+      "passed": 33
+    },
+    "roles": {
+      "passed": 78
+    },
+    "trace": {
+      "passed": 105,
+      "skipped": 2
+    }
+  },
+  "focused_before": {
+    "input_and_lock": {
+      "failure": 4,
+      "passed": 5
+    },
+    "roles": {
+      "failure": 23,
+      "passed": 14
+    },
+    "trace": {
+      "failure": 6,
+      "passed": 49,
+      "skipped": 2
+    }
+  },
+  "functional_results": {
+    "passed": 2901,
+    "skipped": 2
+  },
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "known_critical_count": null,
+  "limits": [
+    "Functional policy and repository hygiene checks only. No vulnerability discovery, exploitation, security scanner rescan or dependency advisory clearance. Critical defect count remains unknown.",
+    "No field signoff on identity, trust pins, learned-model drift, external telemetry or rollback. No policy promotion."
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "reviewed": [
+    "Windows read handles and unshared file identity",
+    "trace signatures and non-authorizing output",
+    "API authorization matrix, OpenAPI, tenant restrictions and simulator preconditions",
+    "finite numeric conversion and lifecycle state integrity",
+    "outcome reuse across signed populations",
+    "conflicting primary aliases",
+    "CLI output and fail-closed error paths"
+  ],
+  "scanner_clearance": false,
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c"
+}

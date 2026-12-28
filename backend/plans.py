@@ -29,15 +29,20 @@ from backend.outcomes import adjudicate_simulator
 from backend.plan_evidence import current_plan_evidence_is_intact
 from backend.plan_proposals import (
     PlanConflict,
-)
-from backend.plan_proposals import (
-    digest_plan as digest_plan,
-)
-from backend.plan_proposals import (
-    propose_simulator_plan as propose_simulator_plan,
+    digest_plan,
+    propose_simulator_plan,
 )
 from backend.policy.constants import INCUMBENT_POLICY_ID
 from backend.settings import get_settings
+
+__all__ = [
+    "PlanConflict",
+    "decide_plan",
+    "digest_plan",
+    "execute_approved_simulator_plan",
+    "propose_simulator_plan",
+    "revoke_approval",
+]
 
 
 async def decide_plan(

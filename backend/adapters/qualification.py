@@ -390,7 +390,7 @@ def _check_reviews(
             or not date.endswith("Z")
         ):
             raise ValueError("review was not bound to the frozen G2 manifest")
-        stamp = datetime.fromisoformat(date.replace("Z", "+00:00"))
+        stamp = datetime.fromisoformat(date)
         if stamp.utcoffset() != timedelta(0):
             raise ValueError("provider reviewer timestamp claim invalid")
         encoded = review["signature"]

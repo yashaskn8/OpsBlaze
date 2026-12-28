@@ -4,6 +4,7 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import select, text
+from sqlalchemy.exc import IntegrityError
 
 from backend.learning.failures import (
     FailureConflict,
@@ -347,7 +348,7 @@ async def test_root_step_clustering_separates_counterexamples_and_attributes_own
         async with sessions_fixture() as s:
             try:
                 return await record_case(s, "t-e3", out_c)
-            except Exception:
+            except (IntegrityError, ValueError, RuntimeError):
                 return None
 
     await asyncio.gather(classify_c(), classify_c())

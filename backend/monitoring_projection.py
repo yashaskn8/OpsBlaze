@@ -110,7 +110,7 @@ def project(observation, cycle):
             or cycle["promotion_eligible"] is not False):
         raise ValueError("cycle identity or completeness mismatch")
     kind, status, decision = triage["scope"], triage["status"], triage["decision"]
-    observed_at = datetime.fromisoformat(observation["observed_at"].replace("Z", "+00:00"))
+    observed_at = datetime.fromisoformat(observation["observed_at"])
     if observed_at.tzinfo is None:
         raise ValueError("observation timezone required")
     ratio = None

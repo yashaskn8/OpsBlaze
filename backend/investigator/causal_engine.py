@@ -209,7 +209,7 @@ def _parse_iso(ts: str | None) -> datetime | None:
     if not isinstance(ts, str) or not 0 < len(ts) <= 64:
         return None
     try:
-        dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(ts)
         return dt.astimezone(UTC) if dt.tzinfo is not None else None
     except (ValueError, OverflowError):
         return None

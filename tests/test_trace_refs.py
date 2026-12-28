@@ -4,6 +4,7 @@ from uuid import uuid4
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
@@ -78,7 +79,8 @@ async def test_redteam_recorded_admission_link_and_scope(sessions_fixture, spans
 
 
 @pytest.mark.asyncio
-async def test_no_trace_provider_and_duplicate_optional_write(sessions_fixture):
+async def test_no_trace_provider_and_duplicate_optional_write(sessions_fixture, monkeypatch):
+    monkeypatch.setattr("backend.telemetry.TRACER", trace.NoOpTracer())
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "a", "no-span", IncidentCreate(target_id="checkout"))
     async with sessions_fixture() as session:
@@ -97,7 +99,8 @@ async def test_no_trace_provider_and_duplicate_optional_write(sessions_fixture):
 
 
 @pytest.mark.asyncio
-async def test_redteam_orphan_and_wrong_scope_trace_refs_are_not_returned(sessions_fixture):
+async def test_redteam_orphan_and_wrong_scope_trace_refs_are_not_returned(sessions_fixture, monkeypatch):
+    monkeypatch.setattr("backend.telemetry.TRACER", trace.NoOpTracer())
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "a", "own", IncidentCreate(target_id="checkout"))
     async with sessions_fixture() as session:

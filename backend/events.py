@@ -16,6 +16,7 @@ from weakref import WeakKeyDictionary
 
 from sqlalchemy import and_, func, select, text
 from sqlalchemy.engine import make_url
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.responses import JSONResponse, StreamingResponse
 from starlette.types import Receive, Scope, Send
@@ -101,7 +102,7 @@ async def notify_ui_event(
     """Emit transactional PostgreSQL NOTIFY after commit; no-op on SQLite."""
     try:
         bind = session.get_bind()
-    except Exception:
+    except (AttributeError, RuntimeError, SQLAlchemyError):
         return
     if bind is None or bind.dialect.name != "postgresql":
         return

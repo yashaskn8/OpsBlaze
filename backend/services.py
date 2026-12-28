@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.events import notify_ui_event
-from backend.lifecycle import ACTIVE_STATES as ACTIVE_STATES
+from backend.lifecycle import ACTIVE_STATES
 from backend.models import (
     AdmissionUsage,
     Incident,

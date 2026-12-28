@@ -1,0 +1,96 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "calls": {
+    "lexical": 38,
+    "unresolved": 153
+  },
+  "changed_files": 216,
+  "definitions": [
+    {
+      "kind": "FunctionDef",
+      "line": 83,
+      "symbol": "backend.adapters.qualification._hex"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 90,
+      "symbol": "backend.adapters.qualification.review_bytes"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 101,
+      "symbol": "backend.adapters.qualification._check_manifest"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 194,
+      "symbol": "backend.adapters.qualification._trace_reader"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 199,
+      "symbol": "backend.adapters.qualification._trace_reader.read"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 220,
+      "symbol": "backend.adapters.qualification._check_traces"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 238,
+      "symbol": "backend.adapters.qualification._no_duplicate_keys"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 247,
+      "symbol": "backend.adapters.qualification._bad_constant"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 251,
+      "symbol": "backend.adapters.qualification._check_trace_events"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 352,
+      "symbol": "backend.adapters.qualification._check_reviews"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 414,
+      "symbol": "backend.adapters.qualification.verify_qualification"
+    },
+    {
+      "kind": "FunctionDef",
+      "line": 444,
+      "symbol": "backend.adapters.qualification.main"
+    }
+  ],
+  "example_module": "backend.adapters.qualification",
+  "frontend": "\u00e2\u0153\u201d no dependency violations found (37 modules, 85 dependencies cruised)",
+  "graph": {
+    "affected": [
+      "tests.test_branch_sweep",
+      "tests.test_critical_coverage",
+      "tests.test_external_adapter_qualification",
+      "tests.test_qualification_traces_and_branches"
+    ],
+    "cycles": [],
+    "edges": 2257,
+    "modules": 764
+  },
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "migration_count": 64,
+  "migration_head": "0064_durable_agentic_defense",
+  "promotion_eligible": false,
+  "python_contracts": {
+    "broken": 0,
+    "kept": 6
+  },
+  "real_world_effect_authorized": false,
+  "review": "Review focused on changed contracts and measured hotspots. No complete manual inspection claim. Existing workflow, RLS and frontend layout requirements are retained.",
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c",
+  "source_analysis_limit": "Lexical names only. Rebinding, descriptors and dynamic calls require review.",
+  "types": "TypeScript compiler and Vite passed"
+}

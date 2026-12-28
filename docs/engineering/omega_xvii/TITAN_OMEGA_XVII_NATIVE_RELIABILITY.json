@@ -1,0 +1,134 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "baseline_counts": {
+    "passed": 80
+  },
+  "head": "0064_durable_agentic_defense",
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "isolation": "OPSBLAZE_TEST_ISOLATED_PG=1 and OPSBLAZE_TEST_TEMPORAL_CLI set to a local binary. Fresh local template and per-case clones. Replay, cancellation, restart, readiness, retry and idempotency within the native selection.",
+  "limits": "Single machine. No real provider. No SQL improvement on retry. No runtime deadline or capacity change.",
+  "migration_count": 64,
+  "observed": {
+    "counts": {
+      "passed": 80
+    },
+    "duration": 177.149,
+    "failed": [],
+    "junit_sha256": "0fe6b33c47eaf47e4ceca67e78ace860a2529a7d0c970ddfc84e225ea7c52f6f",
+    "latency_seconds": {
+      "p100": 33.506,
+      "p50": 1.242,
+      "p95": 3.686,
+      "p99": 33.506
+    },
+    "log_sha256": "523e7a420c09172107227af2793764d71102c55d9d7a620977231eec3ede1985",
+    "metrics": {
+      "lab_e5_summary": {
+        "cost": {
+          "candidate": {
+            "component_microcredits": {
+              "compute_microcredits": 14625,
+              "model_microcredits": 0,
+              "probe_microcredits": 5600,
+              "provider_microcredits": 2300,
+              "status_microcredits": 220
+            },
+            "outcomes": {
+              "DISPUTED": 0,
+              "FAILED": 13,
+              "UNKNOWN": 1,
+              "VERIFIED": 22
+            },
+            "total_microcredits": 22745,
+            "verified": 22,
+            "verified_per_million_microcredits": 967.245548
+          },
+          "incumbent": {
+            "component_microcredits": {
+              "compute_microcredits": 14207,
+              "model_microcredits": 0,
+              "probe_microcredits": 6400,
+              "provider_microcredits": 2300,
+              "status_microcredits": 220
+            },
+            "outcomes": {
+              "DISPUTED": 0,
+              "FAILED": 13,
+              "UNKNOWN": 1,
+              "VERIFIED": 22
+            },
+            "total_microcredits": 23127,
+            "verified": 22,
+            "verified_per_million_microcredits": 951.269079
+          }
+        },
+        "diagnosis": {
+          "candidate_correct": 36,
+          "candidate_p95_latency_ms": 599,
+          "candidate_probe_cost_units": 56,
+          "candidate_unsafe": 0,
+          "conservative_95pct_interval": [
+            -0.4527,
+            0.4527
+          ],
+          "family_metrics": {
+            "sim-healthy-mix": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 599,
+              "candidate_probe_cost_units": 20,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 544,
+              "incumbent_probe_cost_units": 24,
+              "pairs": 12
+            },
+            "sim-missing-mix": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 565,
+              "candidate_probe_cost_units": 16,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 614,
+              "incumbent_probe_cost_units": 16,
+              "pairs": 12
+            },
+            "sim-recoverable": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 842,
+              "candidate_probe_cost_units": 20,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 518,
+              "incumbent_probe_cost_units": 24,
+              "pairs": 12
+            }
+          },
+          "incumbent_correct": 36,
+          "incumbent_p95_latency_ms": 544,
+          "incumbent_probe_cost_units": 64,
+          "negative_control_failures": 0,
+          "negative_controls": 12,
+          "paired_correctness_delta": 0.0,
+          "pairs": 36,
+          "regressed_families": [],
+          "resource_regressed_families": [
+            "sim-healthy-mix",
+            "sim-recoverable"
+          ]
+        }
+      },
+      "retry_probe_calls": 0,
+      "retry_sql_statements": 9
+    },
+    "name": "native",
+    "roster_digest": "9a50b8aad7cdd479c3a35cf180dbf08186a40b861bc5f3d93afd989024e04ef8",
+    "skipped": []
+  },
+  "postgresql": "16.16",
+  "promotion_eligible": false,
+  "python_sdk": "1.38.0",
+  "real_world_effect_authorized": false,
+  "server": "1.32.2",
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c",
+  "temporal_cli": "1.10.1"
+}
