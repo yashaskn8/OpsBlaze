@@ -1,0 +1,212 @@
+{
+  "as_of_utc": "2026-12-28T17:33:29.755084+00:00",
+  "execution": {
+    "coverage": "coverage7.18.1 run --branch --source=backend per primary lane; combined not available while lane execution ongoing, no provisional global coverage claim.",
+    "native_cores": [
+      7,
+      8
+    ],
+    "native_sequence": [
+      "postgres",
+      "temporal"
+    ],
+    "ordinary_cores": [
+      0,
+      1,
+      3,
+      6
+    ],
+    "status": {
+      "counts": {
+        "passed": 496,
+        "pending": 3229
+      },
+      "lanes": {
+        "ordinary0": {
+          "counts": {
+            "passed": 80,
+            "pending": 865
+          },
+          "failed_ids": [],
+          "selection_sha256": "db151be231c064496467c46ca56c7ccaf738446bd2900fe2ccc6b4ca94f0efff",
+          "skipped_ids": []
+        },
+        "ordinary1": {
+          "counts": {
+            "passed": 141,
+            "pending": 768
+          },
+          "failed_ids": [],
+          "selection_sha256": "5c7c0997fb2aeb83a784af02698c46bb265a8c88ad10f0036b714fd5e0e6b7b8",
+          "skipped_ids": []
+        },
+        "ordinary2": {
+          "counts": {
+            "passed": 223,
+            "pending": 743
+          },
+          "failed_ids": [],
+          "selection_sha256": "118d4ea71a73ce333e2a158b751e2f345f4253bb087d90cc42ac43fd77a48740",
+          "skipped_ids": []
+        },
+        "ordinary3": {
+          "counts": {
+            "passed": 34,
+            "pending": 789
+          },
+          "failed_ids": [],
+          "selection_sha256": "2edb90ea87e9d1e4d6068764c515d90463e9ecc6f2c4d2fec2c2f509e916aba7",
+          "skipped_ids": []
+        },
+        "postgres": {
+          "counts": {
+            "passed": 18,
+            "pending": 47
+          },
+          "failed_ids": [],
+          "selection_sha256": "1e90be2ae580379cbdf5ec1855595e415a83f3fc1c19870c56a0c373ad96b184",
+          "skipped_ids": []
+        },
+        "temporal": {
+          "counts": {
+            "pending": 17
+          },
+          "failed_ids": [],
+          "selection_sha256": "1fccfe508a303e1bb3bb9fbcc56044de6d9e13fa32bf83234416b728bb891e5e",
+          "skipped_ids": []
+        }
+      },
+      "primary_total": 3725,
+      "source": "26d0173edf156a5b26a7caf35eff411ded5bffae"
+    }
+  },
+  "full_collection": {
+    "gzip_roster_sha256": "87fba2ea6494c58aec4aa6b9eee3f40a78c1cedadc56561fa08190b82b4f1fea",
+    "lanes": {
+      "ordinary0": {
+        "count": 945,
+        "prior_estimated_seconds": 467.35221734599475,
+        "sha256": "db151be231c064496467c46ca56c7ccaf738446bd2900fe2ccc6b4ca94f0efff"
+      },
+      "ordinary1": {
+        "count": 909,
+        "prior_estimated_seconds": 467.3516728119993,
+        "sha256": "5c7c0997fb2aeb83a784af02698c46bb265a8c88ad10f0036b714fd5e0e6b7b8"
+      },
+      "ordinary2": {
+        "count": 966,
+        "prior_estimated_seconds": 467.35229590400183,
+        "sha256": "118d4ea71a73ce333e2a158b751e2f345f4253bb087d90cc42ac43fd77a48740"
+      },
+      "ordinary3": {
+        "count": 823,
+        "prior_estimated_seconds": 467.35538819199695,
+        "sha256": "2edb90ea87e9d1e4d6068764c515d90463e9ecc6f2c4d2fec2c2f509e916aba7"
+      },
+      "postgres": {
+        "count": 65,
+        "prior_estimated_seconds": null,
+        "sha256": "1e90be2ae580379cbdf5ec1855595e415a83f3fc1c19870c56a0c373ad96b184"
+      },
+      "temporal": {
+        "count": 17,
+        "prior_estimated_seconds": null,
+        "sha256": "1fccfe508a303e1bb3bb9fbcc56044de6d9e13fa32bf83234416b728bb891e5e"
+      }
+    },
+    "new": 705,
+    "node_ids_sha256": "61706ca79f3bff44b04288817ccc76ce456cadc81e9f3bae9bb85650798b453a",
+    "partition_sha256": "fe710bf821c1184e62ee88903d5bb0340dbf47377faa8e9bb01f2c2cc154d632",
+    "removed": 0,
+    "retained_original": 3020,
+    "total": 3725
+  },
+  "limitations": "Internal scoped and primary run only, no Windows/native browser acceptance, no external security testing or field accuracy, no production promotion or effect authority. Bandit low findings retained; zero medium/high is not absolute security clearance.",
+  "native_and_ordered_controls": {
+    "ordered_http_producer_before_database_consumer": "Both PASSED in same ordinary3 process",
+    "repoLens_native_authenticated_witness_and_lesson_activation": "PASSED on actual postgres primary lane"
+  },
+  "prior_full_preserved": {
+    "branches": [
+      9845,
+      12016
+    ],
+    "coverage_remediation_prior": "Separate explicit corrected scope only; never replace original reds.",
+    "primary": {
+      "failed": 4,
+      "passed": 3013,
+      "windows_only_skipped": 3
+    },
+    "source": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
+    "statements": [
+      29326,
+      32656
+    ]
+  },
+  "source": "26d0173edf156a5b26a7caf35eff411ded5bffae",
+  "state": "RUNNING_PRIMARY_SCOPE",
+  "static_frozen": {
+    "backend-bandit": {
+      "errors": 0,
+      "exit": 1,
+      "files": 259,
+      "medium_high_findings": [],
+      "sha256": "62664ce7fd64be1ff4f8867447455b068645a140e7eb984db3a7bb49d3c29527",
+      "totals": {
+        "CONFIDENCE.HIGH": 14,
+        "CONFIDENCE.LOW": 0,
+        "CONFIDENCE.MEDIUM": 7,
+        "CONFIDENCE.UNDEFINED": 0,
+        "SEVERITY.HIGH": 0,
+        "SEVERITY.LOW": 21,
+        "SEVERITY.MEDIUM": 0,
+        "SEVERITY.UNDEFINED": 0,
+        "loc": 59804,
+        "nosec": 0,
+        "skipped_tests": 0
+      }
+    },
+    "changed-bandit": {
+      "errors": 0,
+      "exit": 1,
+      "files": 24,
+      "medium_high_findings": [],
+      "sha256": "526447ac2e831d0953252b382ac2d6b464b36a1310727bf93891c3e600d13ef3",
+      "totals": {
+        "CONFIDENCE.HIGH": 0,
+        "CONFIDENCE.LOW": 0,
+        "CONFIDENCE.MEDIUM": 1,
+        "CONFIDENCE.UNDEFINED": 0,
+        "SEVERITY.HIGH": 0,
+        "SEVERITY.LOW": 1,
+        "SEVERITY.MEDIUM": 0,
+        "SEVERITY.UNDEFINED": 0,
+        "loc": 18192,
+        "nosec": 0,
+        "skipped_tests": 0
+      }
+    },
+    "graph": {
+      "exit": 0,
+      "graph": {
+        "affected": null,
+        "cycles": [],
+        "edges": 2643,
+        "modules": 919
+      },
+      "sha256": "c41e3fd63917bbf6220b0b443ef65305545b738f7f68503a4616af3f2b4d4334"
+    },
+    "import_linter": {
+      "broken": 0,
+      "exit": 0,
+      "kept": 6,
+      "sha256": "62e8c3f1617febe8858ec55ccf478db22500da1a75e4ac20457d9a11a0e8b465"
+    },
+    "strict_ruff": {
+      "exit": 0,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "violations": 0
+    }
+  },
+  "tree": "d1a21bbe360a7d12745e7b13d99bf2babdb5c428"
+}
