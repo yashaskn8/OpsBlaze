@@ -1,0 +1,11 @@
+{
+  "actual_combined_coverage_json_sha256": "88b583cb51bc584596562d6c2ffa49fa1bafa96d9bf41a7e77dd5b22737eaab4",
+  "backend_files": 259,
+  "per_file_and_totals_exact_equal": true,
+  "portable_arc_count": 69399,
+  "portable_arc_gzip_sha256": "a28b57cc25a6fb28919076cafdc739c21d0e502a6c0fb28f226a00621e1ef80d",
+  "portable_reconstructed_json_sha256": "92d1aca0b4fd6b1532b2d810180137bba41dcf84a24f1eb391892d018d2d3976",
+  "primary_counts": "3721 passed, 1 preserved launcher diagnostic red, 3 Windows-only skip; extra diagnostic PASS excluded",
+  "scope": "Reconstruct existing observed branch coverage data on identical product source tree using CoverageData7.18.1. No tests repeated, no coverage added, no source changes. Raw original combined and separate diagnostic evidence unchanged.",
+  "tree": "d1a21bbe360a7d12745e7b13d99bf2babdb5c428"
+}

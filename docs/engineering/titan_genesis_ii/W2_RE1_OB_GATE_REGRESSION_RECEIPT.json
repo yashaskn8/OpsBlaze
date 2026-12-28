@@ -1,0 +1,223 @@
+{
+  "correction": {
+    "final_targeted": {
+      "failed": 0,
+      "incumbent_controls": 119,
+      "junit_root_attributes": {
+        "errors": "0",
+        "failures": "0",
+        "hostname": "645bb8f5aed2",
+        "name": "pytest",
+        "skipped": "0",
+        "tests": "171",
+        "time": "1.683",
+        "timestamp": "2026-12-28T23:27:06.357722+05:30"
+      },
+      "junit_sha256": "0ee81250d999946d1545dfc6aeb251debf3d72ebde91d285cbb316f3dbff620f",
+      "new_clock_controls": 52,
+      "passed": 171,
+      "selectors": [
+        "tests/test_genesis2_duplicate_metric_clock.py",
+        "tests/test_rcaeval_blind.py",
+        "tests/test_genesis2_evaluator_ingestion_integrity.py",
+        "tests/test_genesis2_evaluator_coverage_contracts.py",
+        "tests/test_rca_network_counters.py"
+      ],
+      "strict_ruff": "PASS, no added suppression",
+      "tests": 171
+    },
+    "fixed_grid_and_legacy_caveat": "Public sustained-shift CI uses legacy standard mode, no explicit gap-awareness. Rows whose clock is quarantined force true offset treatment on the affected table, potentially changing its scores relative to previous permissive exposed baseline. Clean exact duplicate and single-clock parity tested. Previous unaffected 75 rank lists were measured identical prior-to-failure; corrected full 125-case grades are not measured.",
+    "held_or_production_accuracy_claim": false,
+    "initial_red": {
+      "failed": 4,
+      "log_sha256": "2b5beed8b33038b893bc316ac19fa1469bdb78bb014d94cdb8c4373db8f9a694",
+      "passed": 18,
+      "scope": "Four exact equal-clock cases rejected by baseline header check. Later expanded final controls; do not imply all 52 final controls were run on baseline.",
+      "tests": 22
+    },
+    "policy": "Generic single exact primary time, at most one redundant literal time or time.1; exact Decimal integer bounded coordinate validation for all nonempty clocks. Admit only valid observed primary, with matching or absent redundant. Reject malformed clocks and duplicate known primary timestamps, including quarantined entries and redundant-table timestamps outside requested window. Primary missing never substituted; conflicting and both-missing rows quarantined with explicit row number/reason and exact row-admission SHA. Standard scoring with rejected redundant rows uses actual elapsed post offsets rather than compressing adjacent observations; fixed required grid rejects uncertain coordinates. Single-clock/clean redundant scoring unchanged, except added diagnostics for redundant tables. Input row sorting semantics intentionally retained. No fault-name, dataset-name, root-label branch, hyperparameter or CI acceptance change.",
+    "public_schema_limit": "Aggregate partially-empty 4,274 rows was not broken down by missing primary versus missing redundant; do not assert restored count or ranks. 63 conflicts and 148 both missing among full tables, not necessarily all in requested window. Full raw source was not retained or re-scored. Cross-row repetition of otherwise valid primary timestamps was not measured in the authorized schema scan; the raw in-memory archive was released. This may cause further abstention under the generic duplicate-row guard. No additional fetch or grade attempted.",
+    "qualification": "Original public development GitHub gate remains PENDING separate independent CI on published corrected source. Do not claim ranked125 or Top1>=116 recovered. Unchanged gate and failed original artifact preserved.",
+    "raw_source_acquisition": "One parent-authorized bounded public archive GET verified publisher MD5 and previously pinned SHA256, inspected metric CSV schema only in memory. No answer file, labels, injection metadata, or protected holdout read; no raw file persisted.",
+    "receipt_bounds": "MAX_SAMPLES=10,000 assessed CSV rows, bounded source bytes; at most one quarantined ordinal/reason per assessed data row, exact SHA256 of one admission record per examined row. Fixed uncertainty and ordinary missing grid keep the original case roster via UNUSABLE_CASE.",
+    "source_commit": "d7990bff3c9504d6f06b809e6f82549b945f1d58",
+    "source_sha256": "b15543c45835f79af42a6ac282c8a0f64a09a98e0ec444ff7e41ad7a11845ce2",
+    "source_tree": "d2845a658fa77a1272e9b9c7cfd56369db9493ac",
+    "tests_sha256": "2b10aeaad8f892b7f503305af4aafc215f2ccbf9db7a2202d7143e9423d117c6"
+  },
+  "dataset": "RCAEval re1-ob, public previously exposed development only; controlled injections, not field/production or protected held data.",
+  "failed": {
+    "actual_ranked_definition": "nonempty ranking; upstream n_predicted includes empty predictions, gate correctly checks the substantive roster",
+    "artifact_bytes": 42472,
+    "artifact_id": 18070699562,
+    "artifact_sha256": "82c2ef5370e27dd34e1e672b674da46ad3f0536181958f214fb0d4a65e6a0314",
+    "baro": {
+      "ranked": 125,
+      "top1": 92,
+      "top3": 116,
+      "top5": 123
+    },
+    "gate": "ranked == 125 and service top1 >= 116 and loss top1 >= 16 (unchanged)",
+    "job": 161910009142,
+    "job_conclusion": "failure",
+    "source": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+    "sustained_shift": {
+      "all_failed_after_metrics_raw_read": 50,
+      "loss_top1": 16,
+      "ranked": 75,
+      "top1": 66,
+      "top1_by_fault": {
+        "cpu": 0,
+        "delay": 25,
+        "disk": 25,
+        "loss": 16,
+        "mem": 0
+      },
+      "top3": 69,
+      "top5": 75,
+      "unusable_by_fault": {
+        "cpu": 25,
+        "mem": 25
+      }
+    },
+    "temporal": {
+      "loss_top1": 11,
+      "ranked": 75,
+      "top1": 57,
+      "top1_by_fault": {
+        "cpu": 0,
+        "delay": 23,
+        "disk": 23,
+        "loss": 11,
+        "mem": 0
+      },
+      "top3": 66,
+      "top5": 72
+    },
+    "upstream_n_predicted": 125,
+    "workflow_run": 52348405564
+  },
+  "limitations": "Artifact aggregation read prior and current public DEVELOPMENT outputs and already scored per-fault statistics; retained no per-case labels or identifiers in this receipt. Changed rank metrics on existing exposed cohort are integrity regression evidence, not new scientific efficacy.",
+  "no_parameter_changes": true,
+  "no_protected_held_labels_read": true,
+  "paired_parity": {
+    "affected_exact_rows": "50 CPU/MEM formerly ranked in sustained shift, now unusable after raw metric file was successfully read",
+    "all_125_raw_metric_hashes_equal": true,
+    "baro_unchanged_125_forced_rank_lists": 125,
+    "sustained_shift_unchanged_75_forced_rank_lists": 75,
+    "temporal_unchanged_75_forced_rank_lists": 75
+  },
+  "previous": {
+    "artifact_id": 17234270917,
+    "artifact_sha256": "eaddf087e8cbe5e19714484b68535a475bd2cb37e658eccb02bbafcf945f9332",
+    "baro": {
+      "ranked": 125,
+      "top1": 92,
+      "top3": 116,
+      "top5": 123
+    },
+    "job": 155194742557,
+    "source": "d2687fc0 (documented successful run)",
+    "sustained_shift": {
+      "loss_top1": 16,
+      "ranked": 125,
+      "top1": 116,
+      "top1_by_fault": {
+        "cpu": 25,
+        "delay": 25,
+        "disk": 25,
+        "loss": 16,
+        "mem": 25
+      },
+      "top3": 119,
+      "top5": 125
+    },
+    "temporal": {
+      "note": "125 predicted rows but three CPU cases unusable; true ranking denominator preserved",
+      "ranked": 122,
+      "top1": 91
+    },
+    "workflow_run": 50312533022
+  },
+  "publisher_file": "online-boutique.zip",
+  "publisher_md5": "ed1c9989b57365ea78b72eb93d17bff9",
+  "publisher_source": "https://zenodo.org/records/13305663",
+  "root_cause_evidence": {
+    "changed_path": "backend/evaluation/rcaeval_blind.py",
+    "diff": "Introduced header.count(\"time\") != 1 at metric table admission; also strict CSV, decimal timestamp parser, path confinement. Trace changes irrelevant to this metrics-only run.",
+    "documented_format": "Upstream September 2026 changelog independently documents duplicate time columns in exactly fifty RE1-OB cases. This matches the precise affected public development denominator.",
+    "publisher_changelog_source": "https://github.com/phamquiluan/RCAEval#change-logs",
+    "raw_schema_receipt": {
+      "aligned_archive_sha256": "56371912cd91e74e2850837026eeda8f3a3fe468228521d63dbf38af5637f78f",
+      "archive_bytes": 30973996,
+      "archive_md5": "ed1c9989b57365ea78b72eb93d17bff9",
+      "archive_verified": true,
+      "clock_coordinates_summary": [
+        {
+          "category": "exact_same",
+          "rows": 54075,
+          "state": "RANKED",
+          "time_column_count": 1
+        },
+        {
+          "category": "rows",
+          "rows": 54075,
+          "state": "RANKED",
+          "time_column_count": 1
+        },
+        {
+          "category": "all_empty",
+          "rows": 148,
+          "state": "UNUSABLE_CASE",
+          "time_column_count": 2
+        },
+        {
+          "category": "disagree",
+          "rows": 63,
+          "state": "UNUSABLE_CASE",
+          "time_column_count": 2
+        },
+        {
+          "category": "exact_same",
+          "rows": 204191,
+          "state": "UNUSABLE_CASE",
+          "time_column_count": 2
+        },
+        {
+          "category": "partially_empty",
+          "rows": 4274,
+          "state": "UNUSABLE_CASE",
+          "time_column_count": 2
+        },
+        {
+          "category": "rows",
+          "rows": 208676,
+          "state": "UNUSABLE_CASE",
+          "time_column_count": 2
+        }
+      ],
+      "expected_metric_hashes": 125,
+      "headers_by_failure_state": [
+        {
+          "cases": 75,
+          "state": "RANKED",
+          "time_column_count": 1
+        },
+        {
+          "cases": 50,
+          "state": "UNUSABLE_CASE",
+          "time_column_count": 2
+        }
+      ],
+      "matched_metric_hashes": 125,
+      "note": "Raw publisher development archive inspected in memory; only schema matched to prediction hashes, no answer file or label read. No archive persisted."
+    },
+    "raw_schema_receipt_sha256": "bbff087dc6df1b2a86de5337af00ac940a57018e612198aa74f5eaf09b47e4c5",
+    "status": "Confirmed raw outcome-free schema: all 50 newly unusable metric tables have two literal time columns; all 75 retained ranks have one. Both exact input hashes match independently pinned CI artifact rosters. Duplicate header rejection is decisive parse mechanism; sparse or disagreeing clocks require conservative adjudication, not blanket assumption of equivalence.",
+    "upstream_export_behavior": "Pinned upstream RCAEval exporter retains original metric bytes, ignores time and time.1 in vocabulary; upstream pandas path drops time.1 and retains first time. Our correction additionally quarantines actual disagreements, rather than choosing one."
+  },
+  "upstream_pinned_revision": "3c3e25f3f50a511beb777117b63ead4acb8fdf5a",
+  "verified_equal_metric_sha_pairs": 125,
+  "verified_same_archive_sha256": "56371912cd91e74e2850837026eeda8f3a3fe468228521d63dbf38af5637f78f",
+  "verified_same_manifest_sha256": "eba84e81fd9766e453e812d92566a854323f24b6d9ee6b863131617acfe304fc"
+}

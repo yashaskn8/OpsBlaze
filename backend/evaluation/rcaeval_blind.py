@@ -367,6 +367,98 @@ def _metric_timestamp(raw: str) -> int:
     raise ValueError("invalid metric timestamp")
 
 
+class MetricClockGridError(ValueError):
+    """A required fixed grid has no defensible clock coordinates."""
+
+    def __init__(self, diagnostics):
+        super().__init__("conflicting metric timestamp or incomplete analysis time grid")
+        self.diagnostics = diagnostics
+
+
+def _metric_clock_indices(header):
+    # CSV exports may retain a redundant literal time header (or its standard
+    # CSV-reader disambiguated alias). The first literal time is authoritative
+    # only while observed and uncontradicted; never infer time from its alias.
+    if len(header) > MAX_INDICATORS + 3:
+        raise ValueError("invalid metrics header")
+    primary = [i for i, name in enumerate(header) if name == "time"]
+    aliases = [i for i, name in enumerate(header) if name == "time.1"]
+    if not 1 <= len(primary) <= 2 or len(primary) + len(aliases) > 2:
+        raise ValueError("invalid metrics header")
+    return primary + aliases
+
+
+def _metric_rows(reader, header, clock_indices, win_start, win_end, window_mode):
+    redundant = len(clock_indices) == 2
+    rows, seen = {}, set()
+    diagnostics = {}
+    if redundant:
+        receipt = hashlib.sha256()
+        counts = {
+            "equal": 0, "primary_only": 0, "missing_primary": 0,
+            "both_missing": 0, "conflict": 0,
+        }
+        quarantined = []
+        required_grid_uncertain = False
+    for index, row in enumerate(reader):
+        if index >= MAX_SAMPLES or len(row) != len(header):
+            raise ValueError("invalid or oversized metrics table")
+        raw_time = row[clock_indices[0]]
+        if not redundant:
+            if window_mode == "standard" and not raw_time:
+                continue
+            stamp = _metric_timestamp(raw_time)
+            admitted = True
+        else:
+            other_raw = row[clock_indices[1]]
+            # Even if the other coordinate is absent or contradictory, reject
+            # any observed malformed, fractional or nonfinite coordinate.
+            stamp = _metric_timestamp(raw_time) if raw_time else None
+            other = _metric_timestamp(other_raw) if other_raw else None
+            if stamp is None:
+                reason = "both_missing" if other is None else "missing_primary"
+            elif other is None:
+                reason = "primary_only"
+            elif stamp == other:
+                reason = "equal"
+            else:
+                reason = "conflict"
+            counts[reason] += 1
+            admitted = reason in ("equal", "primary_only")
+            if not admitted:
+                quarantined.append({"row": index + 1, "reason": reason})
+                # Missing primary cannot be assigned to a window at all. A
+                # contradictory coordinate on either side of the fixed grid
+                # also cannot be used as evidence for grid completeness.
+                if (stamp is None or win_start <= stamp <= win_end
+                        or (other is not None and win_start <= other <= win_end)):
+                    required_grid_uncertain = True
+            in_window = stamp is not None and win_start <= stamp <= win_end
+            receipt.update(f"{index + 1}:{reason}:{int(admitted and in_window)}\n".encode("ascii"))
+        if stamp is not None:
+            in_window = win_start <= stamp <= win_end
+            # Quarantine is not permission to hide a duplicate measurement at
+            # a known primary time. Legitimate unsorted rows remain sortable.
+            if redundant or in_window:
+                if stamp in seen:
+                    raise ValueError("duplicate timestamp in metrics table")
+                seen.add(stamp)
+            if in_window and admitted:
+                rows[stamp] = row
+    if redundant:
+        diagnostics = {
+            "clock_columns": 2,
+            "row_counts": counts,
+            "admitted_window_rows": len(rows),
+            "quarantined_rows": quarantined,
+            "row_receipt_sha256": receipt.hexdigest(),
+            "required_grid_uncertain": required_grid_uncertain,
+        }
+        if window_mode == "fixed" and required_grid_uncertain:
+            raise MetricClockGridError(diagnostics)
+    return rows, diagnostics
+
+
 def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_view=None, trace_complete=True,
               request_trace_path=None):
     indicators = task["candidate_indicators"]
@@ -394,24 +486,22 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
 
     reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     header = next(reader)
-    if header.count("time") != 1 or len(header) > MAX_INDICATORS + 3:
-        raise ValueError("invalid metrics header")
+    clock_indices = _metric_clock_indices(header)
     columns = metric_columns(header)
     if set(indicators) != set(columns):
         raise ValueError("metrics disagree with declared indicator vocabulary")
-    time_index = header.index("time")
-    rows = {}
-    for index, row in enumerate(reader):
-        if index >= MAX_SAMPLES or len(row) != len(header):
-            raise ValueError("invalid or oversized metrics table")
-        raw_time = row[time_index]
-        if window_mode == "standard" and not raw_time:
-            continue
-        stamp = _metric_timestamp(raw_time)
-        if win_start <= stamp <= win_end:
-            if stamp in rows:
-                raise ValueError("duplicate timestamp in analysis window")
-            rows[stamp] = row
+    rows, clock_diagnostics = _metric_rows(reader, header, clock_indices, win_start, win_end, window_mode)
+    # A rejected coordinate must never compress elapsed time into an apparent
+    # consecutive post-onset episode. This holds even for legacy standard-mode
+    # policies without explicit gap awareness. Clean exports retain their
+    # exact original scoring semantics.
+    clock_gap_aware = window_mode == "standard" and bool(clock_diagnostics.get("quarantined_rows"))
+    if clock_diagnostics:
+        clock_diagnostics["forced_gap_aware"] = (
+            window_mode == "standard" and clock_gap_aware
+            and not (policy.get("respect_sample_gaps") or policy.get("directional_shift"))
+        )
+    clock_meta = {"metric_clock_diagnostics": clock_diagnostics} if clock_diagnostics else {}
 
     scores = {}
     onset_scores = {}
@@ -420,6 +510,8 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
     if strategy == "temporal" and window_mode == "fixed":
         window, horizon = policy["window"], policy["horizon"]
         if set(rows) != set(range(onset - window, onset + horizon)):
+            if clock_diagnostics:
+                raise MetricClockGridError(clock_diagnostics)
             raise ValueError("incomplete analysis time grid")
         temporal_policy = {k: policy[k] for k in ("window", "horizon", "persistence", "threshold", "relative_floor", "floor")}
         for name in indicators:
@@ -437,14 +529,18 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
             except MetricScoreOverflow:
                 missing += 1
         ranks = sorted(scores, key=lambda name: (-scores[name][0], scores[name][1], name))
-        return ranks, {"unusable_indicators": missing, "candidate_indicators": len(indicators)}
+        return ranks, {"unusable_indicators": missing, "candidate_indicators": len(indicators), **clock_meta}
 
     if strategy not in ("sustained_shift", "dependency_sustained_shift"):
         raise ValueError("unsupported ranking strategy")
     ordered_stamps = sorted(rows)
     if not ordered_stamps:
+        if clock_diagnostics:
+            raise MetricClockGridError(clock_diagnostics)
         raise ValueError("empty analysis window")
     if window_mode == "fixed" and set(rows) != set(range(win_start, win_end + 1)):
+        if clock_diagnostics:
+            raise MetricClockGridError(clock_diagnostics)
         raise ValueError("incomplete analysis time grid")
     min_pre = max(3, min(10, policy["window"] // 2))
     min_post = max(1, min(3, policy["horizon"]))
@@ -479,7 +575,9 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
         if len(pre) < min_pre or len(post) < min_post:
             missing += 1
             continue
-        offsets = post_offsets if (policy.get("respect_sample_gaps") or shift_policy["directional_shift"]) else None
+        offsets = post_offsets if (
+            clock_gap_aware or policy.get("respect_sample_gaps") or shift_policy["directional_shift"]
+        ) else None
         try:
             score = sustained_shift_indicator_score(pre, post, post_offsets=offsets, **shift_policy)
         except MetricScoreOverflow:
@@ -612,6 +710,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
         "unusable_indicators": missing,
         "candidate_indicators": len(indicators),
         "top_margin": top_margin,
+        **clock_meta,
     }
     if strategy == "dependency_sustained_shift":
         meta["trace_edges"] = edge_count
@@ -764,6 +863,10 @@ def run(root, output, manifest_sha256, policy):
                         evidence["trace_request_input_state"] = "unusable"
                 if packet_counters and counter_unreadable:
                     evidence["counter_input_state"] = "unusable"
+            except MetricClockGridError as exc:
+                ranks = []
+                evidence["metric_clock_diagnostics"] = exc.diagnostics
+                evidence["state"] = "UNUSABLE_CASE"
             except (OSError, ValueError, TypeError, KeyError, IndexError, StopIteration, OverflowError, csv.Error):
                 ranks = []
                 evidence["state"] = "UNUSABLE_CASE"
