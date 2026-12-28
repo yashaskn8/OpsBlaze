@@ -12,6 +12,7 @@ import math
 import re
 import time
 from collections import defaultdict
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from statistics import median
 
@@ -37,11 +38,22 @@ REQUEST_STATUS = re.compile(r"([0-9]{1,3})(?:\.0+)?")
 # RCAEval uses Jaeger microseconds (or milliseconds) alongside legacy seconds.
 REQUEST_CLOCKS = {"startTime": 1_000_000, "startTimeMillis": 1_000, "time": 1}
 CASE_ID = re.compile(r"[a-z0-9-]{1,80}")
+METRIC_CLOCK = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?")
+MAX_EXACT_SECOND = 2 ** 53 - 1
 
 
 def confined_file(root, relative):
-    path = root / relative
-    if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
+    relative = Path(relative)
+    if relative.is_absolute() or ".." in relative.parts:
+        raise ValueError("task path outside blind view")
+    # Refuse aliases through *any* path component, not merely a leaf symlink.
+    # Locally exported blind cases have distinct literal directories.
+    path = root
+    for part in relative.parts:
+        path = path / part
+        if path.is_symlink():
+            raise ValueError("task path outside blind view")
+    if not path.resolve().is_relative_to(root.resolve()):
         raise ValueError("task path outside blind view")
     if not path.is_file():
         raise ValueError("missing task file")
@@ -72,7 +84,7 @@ def _trace_prefix_rows(raw_traces):
     # A byte limit can cut a service ID in half. Only pass fully terminated
     # physical lines to the CSV parser; a quoted record can span several.
     boundary = max(raw_traces.rfind(b"\n"), raw_traces.rfind(b"\r"))
-    stream = io.StringIO(raw_traces[:boundary + 1].decode("utf-8-sig", errors="replace"), newline="")
+    stream = io.StringIO(raw_traces[:boundary + 1].decode("utf-8-sig"), newline="")
     reached_end = False
 
     def lines():
@@ -98,11 +110,13 @@ def extract_service_dependencies_from_traces(
     """Extract unique directed [caller, dependency] service edges from traces.csv."""
     if not raw_traces:
         return []
-    reader = (csv.reader(io.StringIO(raw_traces.decode("utf-8-sig", errors="replace")))
+    reader = (csv.reader(io.StringIO(raw_traces.decode("utf-8-sig"), newline=""), strict=True)
               if trace_complete else _trace_prefix_rows(raw_traces))
     header = next(reader, None)
     if not header:
         return []
+    if any(header.count(field) > 1 for field in ("traceID", "spanID", "parentSpanID", "serviceName")):
+        raise csv.Error("ambiguous trace identity")
     try:
         trace_idx = header.index("traceID")
         span_idx = header.index("spanID")
@@ -340,6 +354,19 @@ def _indicator_service(name: str, candidate_services: list[str] | None = None) -
     return name.rsplit("_", 1)[0] if "_" in name else name
 
 
+def _metric_timestamp(raw: str) -> int:
+    token = raw.strip()
+    if len(token) > 64 or not METRIC_CLOCK.fullmatch(token):
+        raise ValueError("invalid metric timestamp")
+    try:
+        stamp = Decimal(token)
+        if -MAX_EXACT_SECOND <= stamp <= MAX_EXACT_SECOND and stamp == stamp.to_integral_value():
+            return int(stamp)
+    except InvalidOperation:
+        pass
+    raise ValueError("invalid metric timestamp")
+
+
 def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_view=None, trace_complete=True,
               request_trace_path=None):
     indicators = task["candidate_indicators"]
@@ -365,9 +392,9 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
     else:
         raise ValueError("unsupported window mode")
 
-    reader = csv.reader(io.StringIO(raw.decode("utf-8-sig")))
+    reader = csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     header = next(reader)
-    if "time" not in header or len(header) > MAX_INDICATORS + 3:
+    if header.count("time") != 1 or len(header) > MAX_INDICATORS + 3:
         raise ValueError("invalid metrics header")
     columns = metric_columns(header)
     if set(indicators) != set(columns):
@@ -380,13 +407,11 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
         raw_time = row[time_index]
         if window_mode == "standard" and not raw_time:
             continue
-        stamp = float(raw_time)
-        if not math.isfinite(stamp) or not stamp.is_integer():
-            raise ValueError("invalid metric timestamp")
+        stamp = _metric_timestamp(raw_time)
         if win_start <= stamp <= win_end:
             if stamp in rows:
                 raise ValueError("duplicate timestamp in analysis window")
-            rows[int(stamp)] = row
+            rows[stamp] = row
 
     scores = {}
     onset_scores = {}
@@ -483,7 +508,7 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
             edges = extract_service_dependencies_from_traces(
                 traces_raw or b"", cand_svcs, trace_complete=trace_complete,
             )
-        except csv.Error:
+        except (UnicodeError, csv.Error):
             # A failed optional parse cannot corroborate any dependency.
             edges = []
             trace_csv_invalid = True
@@ -701,8 +726,8 @@ def run(root, output, manifest_sha256, policy):
                 if strategy == "dependency_sustained_shift" and "traces" in task["files"]:
                     try:
                         traces_rel = task["files"]["traces"]
-                        if not isinstance(traces_rel, str):
-                            raise TypeError("invalid trace source")
+                        if traces_rel != "traces.csv":
+                            raise ValueError("invalid trace source")
                         path = confined_file(root, f"cases/{cid}/{traces_rel}")
                         with path.open("rb") as tf:
                             prefix = tf.read(MAX_BYTES + 1)

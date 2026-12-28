@@ -124,18 +124,31 @@ def _quantile(sorted_vals: list[float], q: float) -> float:
 
 
 def _span_is_error(status_code: Any) -> bool | None:
-    """Interpret OTel/HTTP/gRPC span status codes; returns None when absent/unknown."""
-    if status_code is None or status_code == "":
+    """Historical untyped status interpretation for archived replay only.
+
+    Bare 0..16 and textual UNSET retain the old comparator's conventions.
+    They do not identify a status namespace and cannot establish an observed
+    OTel success or failure. Use extract_observed_trace_features for current
+    evidence: its typed/explicit status admission leaves these ambiguous.
+    """
+    if status_code is None or status_code == "" or type(status_code) is bool:
         return None
     try:
-        code = int(float(status_code))
-    except (TypeError, ValueError):
-        s = str(status_code).strip().upper()
+        numeric = float(status_code)
+    except (TypeError, ValueError, OverflowError):
+        if not isinstance(status_code, str):
+            return None
+        s = status_code.strip().upper()
         if s in ("ERROR", "ERR", "FAIL", "FAILED"):
             return True
         if s in ("OK", "UNSET", "SUCCESS"):
             return False
         return None
+    # Legacy integral CSV encodings stay replayable, but invalid fractional
+    # or nonfinite values must never be silently truncated into known outcomes.
+    if not math.isfinite(numeric) or not numeric.is_integer():
+        return None
+    code = int(numeric)
     if code == 0 or 200 <= code <= 299:
         return False
     if 1 <= code <= 16 or 400 <= code <= 599:
@@ -342,7 +355,7 @@ def extract_enriched_trace_features(
     candidate_services: set[str] | None = None,
     max_rows: int = MAX_SPAN_ROWS,
 ) -> dict[str, Any]:
-    """Extract request-level OpenTelemetry span & call-graph causal features.
+    """Historical request-level span comparator (not source-typed status proof).
 
     ``rows`` yields ``(trace_id, span_id, parent_span_id, service_name,
     operation_name, start_time_seconds, duration_us, status_code)``.
@@ -456,6 +469,10 @@ def _trace_features(
     # Pass 3: aggregate per-service and per-operation request-level evidence
     pre_spans: Counter[str] = Counter()
     post_spans: Counter[str] = Counter()
+    # Exact phase-local known outcome denominators are available only for the
+    # stricter observed-span comparator, without changing legacy replay fields.
+    pre_known: Counter[str] = Counter()
+    post_known: Counter[str] = Counter()
     pre_errs: Counter[str] = Counter()
     post_errs: Counter[str] = Counter()
     local_leaf_pre_errs: Counter[str] = Counter()
@@ -481,6 +498,8 @@ def _trace_features(
         has_bad_child = key in parent_has_failing_child
         if start_s < inject_time:
             pre_spans[svc] += 1
+            if observed and is_err is not None:
+                pre_known[svc] += 1
             pre_tot_durs[svc].append(d_us)
             pre_self_durs[svc].append(self_us)
             if op:
@@ -494,6 +513,8 @@ def _trace_features(
                     local_leaf_pre_errs[svc] += 1
         else:
             post_spans[svc] += 1
+            if observed and is_err is not None:
+                post_known[svc] += 1
             post_tot_durs[svc].append(d_us)
             post_self_durs[svc].append(self_us)
             if op:
@@ -565,6 +586,7 @@ def _trace_features(
         service_stats[svc] = {
             "pre_spans": p_s,
             "post_spans": q_s,
+            **({"pre_known_statuses": pre_known[svc], "post_known_statuses": post_known[svc]} if observed else {}),
             "span_drop_ratio": round(span_drop, 4),
             "pre_errors": pre_errs[svc],
             "post_errors": post_errs[svc],

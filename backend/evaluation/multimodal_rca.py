@@ -18,11 +18,18 @@ import math
 from collections import defaultdict
 from typing import Any
 
-from backend.evaluation.telemetry_benchmark import sustained_shift_indicator_score
+from backend.evaluation.telemetry_benchmark import (
+    MetricScoreOverflow,
+    sustained_shift_indicator_score,
+)
 
 
 def _indicator_service(col: str, candidates: list[str], _sorted_cands: list[str] | None = None) -> str:
-    # Fast exact-prefix lookup before falling back to longest-match scan
+    # A column may itself identify a candidate containing underscores.
+    # Never let a shorter candidate's apparent KPI suffix steal that identity.
+    if col in candidates:
+        return col
+    # Fast exact-prefix lookup before falling back to longest-match scan.
     if "_" in col:
         prefix = col.rsplit("_", 1)[0]
         if prefix in candidates:
@@ -132,7 +139,12 @@ def rank_multimodal_case(
 
     # 1. Per-service metric shift scoring across all observed columns
     if precomputed_metrics is not None:
-        metric_best, anomalous_cols_per_svc = precomputed_metrics
+        # A caller's shared precomputation may contain neighboring services
+        # outside this case. Such evidence cannot influence its dominance,
+        # relative peak, onset, confidence or completeness denominators.
+        observed_metrics, observed_counts = precomputed_metrics
+        metric_best = {s: observed_metrics[s] for s in candidates if s in observed_metrics}
+        anomalous_cols_per_svc = {s: observed_counts[s] for s in candidates if s in observed_counts}
     else:
         metric_best = {}
         anomalous_cols_per_svc = defaultdict(int)
@@ -140,18 +152,23 @@ def rank_multimodal_case(
         for col, (pre, post) in series_by_column.items():
             if len(pre) < 5 or len(post) < 5:
                 continue
-            sc, onset = sustained_shift_indicator_score(
-                pre,
-                post,
-                persistence=min(5, len(post)),
-                threshold=3.5,
-                relative_floor=0.05,
-                floor=1e-6,
-                early_weight=0.45,
-                early_horizon=60,
-            )
             svc = _indicator_service(col, candidates)
             if svc not in cand_set_fast:
+                continue
+            try:
+                sc, onset = sustained_shift_indicator_score(
+                    pre,
+                    post,
+                    persistence=min(5, len(post)),
+                    threshold=3.5,
+                    relative_floor=0.05,
+                    floor=1e-6,
+                    early_weight=0.45,
+                    early_horizon=60,
+                )
+            except MetricScoreOverflow:
+                # A finite but unrepresentable channel is missing evidence,
+                # not a reason to discard independent observed channels.
                 continue
             if sc >= 3.5:
                 anomalous_cols_per_svc[svc] += 1

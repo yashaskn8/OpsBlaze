@@ -20,12 +20,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 from uuid import UUID, uuid4
 
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from backend.adapters.simulator import utc
@@ -105,11 +106,130 @@ def _from_ms(ms: object) -> datetime | None:
         return None
 
 
+def _current_health_service_clocks(
+    services: object, observed: datetime, collected: datetime,
+) -> dict[str, datetime] | None:
+    """Validate current compact health timestamps before admitting any service.
+
+    Gateway v2 stores the oldest reported observation in the row. It emits an
+    individual timestamp only for a service not observed at collection time.
+    Preserve the conservative row clock for historical compact receipts lacking
+    all individual timestamps rather than guessing they were newly observed.
+    """
+    if not isinstance(services, dict) or observed > collected:
+        return None
+    explicit: dict[str, datetime] = {}
+    for service, info in services.items():
+        if (not isinstance(service, str) or not 1 <= len(service) <= 128
+                or not isinstance(info, dict)
+                or ("s" in info and not isinstance(info["s"], str))
+                or ("ok" in info and type(info["ok"]) is not bool)):
+            return None
+        if "o" in info:
+            timestamp = _from_ms(info["o"])
+            # Source timestamps are clamped at collection by the collector;
+            # the bound row is the oldest service observation, not its latest.
+            if timestamp is None or not observed <= timestamp <= collected:
+                return None
+            explicit[service] = timestamp
+    if explicit and min(explicit.values()) != observed:
+        return None
+    omitted_time = collected if explicit or observed == collected else observed
+    return {service: explicit.get(service, omitted_time) for service in services}
+
+
+def _measured_number(value: object, *, integral: bool = False, upper: float | None = None) -> bool:
+    """Numbers are observations, not coercible booleans or text."""
+    if (type(value) is not int if integral else type(value) not in (int, float)):
+        return False
+    try:
+        return math.isfinite(value) and value >= 0 and (upper is None or value <= upper)
+    except OverflowError:
+        return False
+
+
+def _current_measurement_state(kind: str, body: dict[str, Any]) -> str:
+    """Check compact measurement semantics before normalization.
+
+    Missing observations remain unavailable, including earlier sparse receipts.
+    Contradictory or malformed supplied values are corrupt, not measurements.
+    """
+    if kind == "application_logs":
+        total, errors, ratio = (body.get(key) for key in ("total", "errors", "ratio"))
+        if any(value is None for value in (total, errors, ratio)):
+            return "UNAVAILABLE"
+        categories = body.get("cats", {})
+        if (not _measured_number(total, integral=True, upper=500)
+                or not _measured_number(errors, integral=True, upper=total)
+                or not _measured_number(ratio, upper=1.0)
+                or abs(ratio - (errors / total if total else 0.0)) > 0.000050001
+                or not isinstance(categories, dict)
+                or any(not isinstance(key, str) or not _measured_number(value, integral=True, upper=errors)
+                       or value == 0 for key, value in categories.items())
+                or sum(categories.values()) > errors):
+            return "CORRUPTED"
+    elif kind == "resource_queue_metrics":
+        values = (
+            (body.get("cpu"), False, 1.0), (body.get("mem"), False, 1.0),
+            (body.get("pool"), False, 1.0),
+            (body.get("qd", body.get("qdepth")), True, None),
+            (body.get("qw", body.get("qwait_ms")), False, None),
+        )
+        if any(value is not None and not _measured_number(value, integral=integral, upper=upper)
+               for value, integral, upper in values):
+            return "CORRUPTED"
+        if all(value is None for value, _, _ in values):
+            return "UNAVAILABLE"
+    elif kind == "postgresql_observation":
+        values = (
+            (body.get("lw", body.get("lock_wait")), True),
+            (body.get("ug", body.get("ungranted")), True),
+            (body.get("mw", body.get("max_wait_s")), False),
+            (body.get("cu", body.get("util")), False),
+        )
+        if any(value is not None and not _measured_number(value, integral=integral)
+               for value, integral in values):
+            return "CORRUPTED"
+        if any(value is None for value, _ in values):
+            return "UNAVAILABLE"
+    return "OBSERVED"
+
+
+def _matches_registered_producer_scope(
+    source: str, body: dict[str, Any], config: OperationalTargetConfig,
+) -> bool:
+    """Collector-specific subject and topology authority from the exact registry."""
+    if source == "ops.health":
+        services = body.get("services")
+        # The gateway emits one record for every configured endpoint, including
+        # explicit unavailable records. A partial roster cannot confirm all clear.
+        return isinstance(services, dict) and set(services) == set(config.health_endpoints)
+    if source == "ops.dependencies":
+        edges = body.get("edges")
+        return (isinstance(edges, list) and len(edges) == len(config.dependencies)
+                and named_dependency_edges(edges) == set(config.dependencies))
+    service = body.get("service")
+    if not isinstance(service, str):
+        return False
+    if source == "ops.postgres":
+        return config.postgres_service is not None and service == config.postgres_service
+    if source == "ops.runtime":
+        registered = config.runtime_diagnostics
+        return (registered is not None and service == registered.service
+                and body.get("database_engine") == registered.database_engine)
+    endpoint = {
+        "ops.config": config.config_endpoint, "ops.resources": config.resources_endpoint,
+        "ops.logs": config.logs_endpoint,
+    }.get(source)
+    return endpoint is not None and service in config.services
+
+
 def _evidence_rows_to_records(
     rows: list[Evidence],
     *,
     expected_revision: str | None = None,
     expected_target_id: str | None = None,
+    expected_target_config: OperationalTargetConfig | None = None,
 ) -> tuple[list[OperationalEvidenceRecord], list[str]]:
     """Convert persisted PostgreSQL Evidence rows into verified OperationalEvidenceRecords.
 
@@ -158,7 +278,8 @@ def _evidence_rows_to_records(
                 continue
             meta_obs = _from_ms(meta.get("o"))
             meta_col = _from_ms(meta.get("c"))
-            if meta_obs is None or meta_col is None:
+            if (meta_obs is None or meta_col is None or meta_obs > meta_col
+                    or (row.captured_at is not None and meta_col > col_at + timedelta(seconds=2))):
                 corrupted_ids.append(ev_id)
                 continue
             if abs((obs_at - meta_obs).total_seconds()) > 2.0:
@@ -193,11 +314,36 @@ def _evidence_rows_to_records(
             continue
 
         kind = body.get("kind")
+        if row.source_version == OPS_SOURCE_VERSION:
+            if expected_target_config is not None and not _matches_registered_producer_scope(
+                row.source, body, expected_target_config,
+            ):
+                corrupted_ids.append(ev_id)
+                continue
+            measurement_state = _current_measurement_state(kind, body)
+            if measurement_state == "CORRUPTED":
+                corrupted_ids.append(ev_id)
+                continue
+            if measurement_state == "UNAVAILABLE":
+                records.append(build_evidence_record(
+                    evidence_id=ev_id, source_kind=kind,
+                    target_service=row.target_id, source_id=row.source,
+                    source_version=row.source_version, observed_at=obs_at,
+                    ingested_at=col_at, availability="UNAVAILABLE",
+                    payload={"status": "UNAVAILABLE", "why": "MISSING_MEASUREMENTS"},
+                ))
+                continue
+        health_clocks: dict[str, datetime] | None = None
+        if kind == "service_health" and row.source_version == OPS_SOURCE_VERSION:
+            health_clocks = _current_health_service_clocks(body.get("services"), obs_at, col_at)
+            if health_clocks is None:
+                corrupted_ids.append(ev_id)
+                continue
         if kind == "service_health" and isinstance(body.get("services"), dict):
             for svc, info in sorted(body["services"].items()):
                 if not isinstance(info, dict):
                     continue
-                svc_obs = _from_ms(info.get("o")) or obs_at
+                svc_obs = health_clocks[svc] if health_clocks is not None else (_from_ms(info.get("o")) or obs_at)
                 code_s = info.get("s")
                 if code_s == "U":
                     records.append(build_evidence_record(
@@ -212,7 +358,7 @@ def _evidence_rows_to_records(
                         payload={"reason": str(info.get("r", "UNKNOWN")), "status_code": info.get("c")},
                     ))
                     continue
-                if code_s in _HEALTH_STATE_FROM_CODE:
+                if isinstance(code_s, str) and code_s in _HEALTH_STATE_FROM_CODE:
                     health_state = _HEALTH_STATE_FROM_CODE[code_s]
                     healthy_flag = health_state == "HEALTHY"
                     status_code = info.get("c")
@@ -451,6 +597,7 @@ def _report_to_workbench_hypotheses(
     *,
     target_id: str,
     allow_recommendations: bool,
+    assessment_invalidated: bool = False,
 ) -> list[dict[str, Any]]:
     """Translate InvestigationReport into bounded HypothesisStep.competing_hypotheses JSON.
 
@@ -471,7 +618,7 @@ def _report_to_workbench_hypotheses(
             }
             for rec in report.recommendations
         }
-        if allow_recommendations
+        if allow_recommendations and not assessment_invalidated
         else {}
     )
     out: list[dict[str, Any]] = []
@@ -482,7 +629,8 @@ def _report_to_workbench_hypotheses(
             continue
         seen_causes.add(key)
         role = hyp.role
-        if not allow_recommendations and report.decision == "ABSTAIN" and role == "ROOT_CAUSE":
+        if (assessment_invalidated
+                or (not allow_recommendations and report.decision == "ABSTAIN" and role == "ROOT_CAUSE")):
             role = "INSUFFICIENT_EVIDENCE"
         status = _ROLE_TO_STATUS.get(role, "INSUFFICIENT_EVIDENCE")
         entry: dict[str, Any] = {
@@ -492,13 +640,13 @@ def _report_to_workbench_hypotheses(
             "status": status,
             "supporting_evidence_ids": list(hyp.supporting_evidence_ids),
             "counter_evidence_ids": list(hyp.contradictory_evidence_ids),
-            "score": int(min(100, round(hyp.ordinal_score * 10))),
+            "score": 0 if assessment_invalidated else int(min(100, round(hyp.ordinal_score * 10))),
         }
         if key in recs_by_key and role == "ROOT_CAUSE":
             entry["recommendation"] = recs_by_key[key]
         out.append(entry)
 
-    if not allow_recommendations and report.decision == "ABSTAIN" and not any(
+    if (assessment_invalidated or (not allow_recommendations and report.decision == "ABSTAIN")) and not any(
         h["role"] == "INSUFFICIENT_EVIDENCE" for h in out
     ):
         out.append({
@@ -600,7 +748,13 @@ async def _record_operational_assessment(
         )
     )
     if existing is not None:
-        return existing
+        return existing if (
+            existing.tenant_id == tenant_id and existing.evidence_digest == digest
+            and existing.feature_version == CAUSAL_FEATURE_VERSION
+            and existing.threshold_version == CAUSAL_THRESHOLD_VERSION
+            and existing.reason == reason and existing.outcome == "ABSTAINED"
+            and existing.risk_score == 100
+        ) else None
     assessment = DecisionAssessment(
         id=uuid4(),
         tenant_id=tenant_id,
@@ -615,6 +769,56 @@ async def _record_operational_assessment(
     )
     session.add(assessment)
     return assessment
+
+
+async def _bound_operational_receipts(
+    session: AsyncSession, tenant_id: str, incident_id: UUID, target_id: str,
+    collected: dict[int, tuple[str, ProbeResult]],
+) -> tuple[list[Evidence], list[str], list[str]]:
+    """Admit only exact finalized ProbeCall/Evidence pairs returned by this run.
+
+    No broad incident-evidence query: an orphan row, sibling target, unreturned
+    observation, or changed persisted receipt cannot influence its assessment.
+    """
+    if not collected:
+        return [], [], []
+    found = (await session.execute(
+        select(ProbeCall, Evidence).outerjoin(
+            Evidence, and_(
+                Evidence.id == ProbeCall.evidence_id,
+                Evidence.tenant_id == tenant_id, Evidence.incident_id == incident_id,
+                Evidence.target_id == target_id, Evidence.source_version == OPS_SOURCE_VERSION,
+            ),
+        ).where(ProbeCall.incident_id == incident_id, ProbeCall.step_no.in_(collected))
+    )).all()
+    by_step = {call.step_no: (call, row) for call, row in found}
+    rows: list[Evidence] = []
+    receipt_ids: list[str] = []
+    rejected: list[str] = []
+    seen: set[UUID] = set()
+    for step, (catalog, returned) in sorted(collected.items()):
+        call, row = by_step.get(step, (None, None))
+        token = str(returned.evidence_id) if returned.evidence_id is not None else f"step:{step}"
+        if (call is None or call.catalog_id != catalog or call.outcome != returned.outcome
+                or call.evidence_id != returned.evidence_id):
+            rejected.append(token)
+            continue
+        if returned.outcome == "DENIED" and returned.evidence_id is None:
+            continue  # Explicit terminal denial carries no evidence.
+        if (row is None or returned.evidence_id is None or returned.evidence_id in seen
+                or returned.outcome not in {"OK", "UNAVAILABLE"}
+                or row.source != catalog or row.classification != "INTERNAL"
+                or row.validity != ("VALID" if returned.outcome == "OK" else "INVALID")
+                or row.redacted_excerpt != returned.excerpt):
+            rejected.append(token)
+            continue
+        seen.add(returned.evidence_id)
+        rows.append(row)
+        receipt_ids.append(token)
+    # Preserve the prior deterministic observation ordering independently of
+    # the step-ordered evidence roster stored in the ContextManifest.
+    rows.sort(key=lambda row: (utc(row.captured_at), str(row.id)))
+    return rows, receipt_ids, rejected
 
 
 async def inspect_operational_incident(
@@ -669,18 +873,23 @@ async def inspect_operational_incident(
             memory_mode = "VALIDATED_LESSONS" if lesson_ids else "NO_MEMORY"
 
     target_cfg = get_operational_target(tenant_id, target_id)
-    if target_cfg is None or (expected_target_revision is not None and target_cfg.revision != expected_target_revision):
+    if (target_cfg is None or target_cfg.tenant_id != tenant_id or target_cfg.target_id != target_id
+            or (expected_target_revision is not None and target_cfg.revision != expected_target_revision)):
         async with sessions() as session, session.begin():
             inc_check = await session.scalar(
                 select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
             )
-            if inc_check is not None and inc_check.status_projection not in BLOCKED_INCIDENT_STATES:
+            if (inc_check is not None and inc_check.target_id == target_id
+                    and inc_check.status_projection not in BLOCKED_INCIDENT_STATES
+                    and await session.scalar(
+                        select(HypothesisStep.id).where(HypothesisStep.incident_id == incident_id).limit(1)
+                    ) is None):
                 await _record_operational_assessment(
                     session, tenant_id, incident_id, 1, [], "TOOL_UNAVAILABLE",
                 )
         return "ABSTAINED"
 
-    collected_evidence_ids: list[str] = []
+    collected: dict[int, tuple[str, ProbeResult]] = {}
     last_probe_id = "ops.health"
     step_no = 0
     probe_denied = False
@@ -705,8 +914,7 @@ async def inspect_operational_incident(
         already_probed.add(call.catalog_id)
         if call.catalog_id == "ops.health":
             health_res = res
-        if res.evidence_id is not None:
-            collected_evidence_ids.append(str(res.evidence_id))
+        collected[call.step_no] = (call.catalog_id, res)
         if res.outcome == "DENIED":
             probe_denied = True
             break
@@ -725,26 +933,26 @@ async def inspect_operational_incident(
             else:
                 probe_denied = True
             health_res = None
-        if health_res is not None and health_res.evidence_id is not None:
-            collected_evidence_ids.append(str(health_res.evidence_id))
+        if health_res is not None:
+            collected[1] = ("ops.health", health_res)
         if health_res is not None and health_res.outcome == "DENIED":
             probe_denied = True
 
-    async def _evaluate_persisted() -> tuple[InvestigationReport, list[str], bool]:
+    async def _evaluate_persisted(
+        session: AsyncSession | None = None,
+    ) -> tuple[InvestigationReport, list[str], bool, list[str]]:
+        if session is None:
+            async with sessions() as read_session:
+                return await _evaluate_persisted(read_session)
         now_utc = datetime.now(UTC)
-        async with sessions() as session:
-            ev_rows = list(
-                (await session.scalars(
-                    select(Evidence).where(
-                        Evidence.tenant_id == tenant_id,
-                        Evidence.incident_id == incident_id,
-                        Evidence.source_version == OPS_SOURCE_VERSION,
-                    ).order_by(Evidence.captured_at, Evidence.id)
-                )).all()
-            )
+        ev_rows, evidence_ids, rejected = await _bound_operational_receipts(
+            session, tenant_id, incident_id, target_id, collected,
+        )
         recs, corrupted = _evidence_rows_to_records(
             ev_rows, expected_revision=target_cfg.revision, expected_target_id=target_cfg.target_id,
+            expected_target_config=target_cfg,
         )
+        corrupted.extend(rejected)
         source = target_cfg.runtime_diagnostics
         rep = analyze_operational_evidence(
             # Admission and probe time are not verified degradation onset.
@@ -760,12 +968,12 @@ async def inspect_operational_incident(
                                         and r.availability == "UNAVAILABLE"
                                         and r.payload.get("why") == "COLLECTION_TIMEOUT"
                                         for r in recs))
-        return rep, corrupted, verified_timeout
+        return rep, corrupted, verified_timeout, evidence_ids
 
     timed_out_health = _health_collection_timed_out(health_res)
     if (not probe_denied and not target_changed and health_res is not None
             and (health_res.outcome == "OK" or timed_out_health)):
-        interim_report, interim_corrupted, verified_timeout = await _evaluate_persisted()
+        interim_report, interim_corrupted, verified_timeout, _ = await _evaluate_persisted()
         healthy_early_stop = (
             strategy != "FIXED_RUNBOOK"
             and interim_report.decision == "NO_FAULT_CONFIRMED"
@@ -793,7 +1001,7 @@ async def inspect_operational_incident(
             next_probes = (["ops.runtime"] if verified_timeout and not interim_corrupted
                            and target_cfg.runtime_diagnostics is not None
                            and "ops.runtime" not in already_probed else [])
-        elif not healthy_early_stop and not stale_early_stop and not already_sufficient:
+        elif not interim_corrupted and not healthy_early_stop and not stale_early_stop and not already_sufficient:
             if strategy == "FIXED_RUNBOOK":
                 order = FIXED_OPS_PROBE_ORDER[1:]
                 if target_cfg.runtime_diagnostics is not None:
@@ -826,13 +1034,14 @@ async def inspect_operational_incident(
             step_no = next_step
             last_probe_id = probe_id
             already_probed.add(probe_id)
-            if res.evidence_id is not None:
-                collected_evidence_ids.append(str(res.evidence_id))
+            collected[next_step] = (probe_id, res)
             if res.outcome == "DENIED":
                 probe_denied = True
                 break
             if strategy != "FIXED_RUNBOOK":
-                cur_report, _, _ = await _evaluate_persisted()
+                cur_report, current_corrupted, _, _ = await _evaluate_persisted()
+                if current_corrupted:
+                    break
                 deps_done = (
                     not target_cfg.dependencies
                     or probe_id == "ops.dependencies"
@@ -846,57 +1055,20 @@ async def inspect_operational_incident(
                 ):
                     break
 
-    final_report, corrupted, _ = await _evaluate_persisted()
-    elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
-
-    # R06: Re-verify target registration & consent right before publishing authoritative results.
-    current_target = get_operational_target(tenant_id, target_id)
-    if current_target is None or current_target.revision != target_cfg.revision:
-        target_changed = True
-
-    if target_changed:
-        assessment_reason = "TARGET_CONFIG_CHANGED"
-        step_decision = "ABSTAINED_TARGET_CHANGED"
-    elif corrupted:
-        assessment_reason = "HASH_MISMATCH"
-        step_decision = "ABSTAINED_CORRUPTED"
-    elif probe_denied:
-        assessment_reason = "TOOL_BLOCKED"
-        step_decision = "ABSTAINED_TOOL_BLOCKED"
-    elif "ALL_EVIDENCE_STALE" in final_report.abstention_reasons or "STALE_PRIMARY_TELEMETRY" in final_report.abstention_reasons:
-        assessment_reason = "STALE_EVIDENCE"
-        step_decision = "ABSTAINED_STALE"
-    elif final_report.decision == "NO_FAULT_CONFIRMED":
-        assessment_reason = "TARGET_ALREADY_HEALTHY"
-        step_decision = "ABSTAINED_NO_FAILURE"
-    elif final_report.decision == "RECOMMEND_RECOVERY":
-        assessment_reason = "READ_ONLY_RECOMMENDATION"
-        step_decision = "CAUSAL_RECOMMENDATION_READY"
-    else:
-        assessment_reason = "INSUFFICIENT_EVIDENCE"
-        step_decision = "ABSTAINED_INSUFFICIENT_EVIDENCE"
-
-    # R09: Recommendations are strictly tied to a consistent, valid, non-abstained assessment.
-    allow_recommendations = assessment_reason == "READ_ONLY_RECOMMENDATION"
-    hypotheses_json = _report_to_workbench_hypotheses(
-        final_report, target_id=target_id, allow_recommendations=allow_recommendations,
-    )
-    cause_scores = (
-        {
-            rc["fault_class"]: int(min(100, round(rc["ordinal_score"] * 10)))
-            for rc in final_report.root_causes
-        }
-        if allow_recommendations
-        else {}
-    )
     final_step_no = max(1, step_no)
-
     async with sessions() as session, session.begin():
         inc_row = await session.scalar(
             select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
         )
         # R06: Cancelled or already-closed incidents cannot acquire new authoritative results.
-        if inc_row is None or inc_row.status_projection in BLOCKED_INCIDENT_STATES:
+        if (inc_row is None or inc_row.target_id != target_id
+                or inc_row.status_projection in BLOCKED_INCIDENT_STATES):
+            return "ABSTAINED"
+        # Serialize with other publishers; the initial check predates collection.
+        existing_step = await session.scalar(
+            select(HypothesisStep.id).where(HypothesisStep.incident_id == incident_id).limit(1)
+        )
+        if existing_step is not None:
             return "ABSTAINED"
         # Re-verify lesson consent before recording ContextManifest.
         if lesson_ids:
@@ -907,9 +1079,57 @@ async def inspect_operational_incident(
             if not lesson_ids:
                 memory_mode = "NO_MEMORY"
 
+        final_report, corrupted, _, collected_evidence_ids = await _evaluate_persisted(session)
+        elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
+        # Re-read registry after the locked incident/consent and evidence checks.
+        current_target = get_operational_target(tenant_id, target_id)
+        if current_target != target_cfg:
+            target_changed = True
+
+        if target_changed:
+            assessment_reason = "TARGET_CONFIG_CHANGED"
+            step_decision = "ABSTAINED_TARGET_CHANGED"
+        elif corrupted:
+            assessment_reason = "HASH_MISMATCH"
+            step_decision = "ABSTAINED_CORRUPTED"
+        elif probe_denied:
+            assessment_reason = "TOOL_BLOCKED"
+            step_decision = "ABSTAINED_TOOL_BLOCKED"
+        elif "ALL_EVIDENCE_STALE" in final_report.abstention_reasons or "STALE_PRIMARY_TELEMETRY" in final_report.abstention_reasons:
+            assessment_reason = "STALE_EVIDENCE"
+            step_decision = "ABSTAINED_STALE"
+        elif final_report.decision == "NO_FAULT_CONFIRMED":
+            assessment_reason = "TARGET_ALREADY_HEALTHY"
+            step_decision = "ABSTAINED_NO_FAILURE"
+        elif final_report.decision == "RECOMMEND_RECOVERY":
+            assessment_reason = "READ_ONLY_RECOMMENDATION"
+            step_decision = "CAUSAL_RECOMMENDATION_READY"
+        else:
+            assessment_reason = "INSUFFICIENT_EVIDENCE"
+            step_decision = "ABSTAINED_INSUFFICIENT_EVIDENCE"
+
+        # R09: Recommendations are strictly tied to a consistent, valid, non-abstained assessment.
+        allow_recommendations = assessment_reason == "READ_ONLY_RECOMMENDATION"
+        hypotheses_json = _report_to_workbench_hypotheses(
+            final_report, target_id=target_id, allow_recommendations=allow_recommendations,
+            assessment_invalidated=assessment_reason in {
+                "TARGET_CONFIG_CHANGED", "HASH_MISMATCH", "TOOL_BLOCKED", "STALE_EVIDENCE",
+            },
+        )
+        cause_scores = (
+            {
+                rc["fault_class"]: int(min(100, round(rc["ordinal_score"] * 10)))
+                for rc in final_report.root_causes
+            }
+            if allow_recommendations
+            else {}
+        )
         assessment = await _record_operational_assessment(
             session, tenant_id, incident_id, final_step_no, collected_evidence_ids, assessment_reason,
         )
+        if assessment is None:
+            # Never pair a new causal claim with a different immutable assessment.
+            return "ABSTAINED"
         await _write_step_tx(
             session,
             incident_id,
@@ -925,7 +1145,7 @@ async def inspect_operational_incident(
             elapsed_ms=elapsed_ms,
             lesson_ids=lesson_ids,
             memory_mode=memory_mode,
-            incident_verified=assessment is not None,
+            incident_verified=True,
         )
 
     # Always hand off to human review (`NEEDS_REVIEW`); external execution remains disabled.

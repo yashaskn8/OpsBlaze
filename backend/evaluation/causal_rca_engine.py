@@ -18,6 +18,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from backend.evaluation.causal_evidence_contract import (
+    finite_number,
     resolve_metric_entity,
     validate_decision_evidence,
     validate_metric_input,
@@ -29,7 +30,10 @@ from backend.evaluation.multimodal_rca import (
     _log_anomaly_evidence,
     _trace_anomaly_evidence,
 )
-from backend.evaluation.telemetry_benchmark import sustained_shift_indicator_score
+from backend.evaluation.telemetry_benchmark import (
+    MAX_SAMPLES,
+    sustained_shift_indicator_score,
+)
 
 
 @dataclass(frozen=True)
@@ -63,6 +67,10 @@ class CausalEngineConfig:
     enable_peer_kpi_specificity: bool = False
     # OMEGA XIII challenger only: compare directional shifts to other measured entities.
     enable_directional_peer_control: bool = False
+    # Research-only successor: require exact observed phase/outcome support
+    # before interpreting slow fan-out as a caller-side fault. Historical
+    # version factories deliberately retain their frozen ranking semantics.
+    require_observed_fanout_evidence: bool = False
 
     @classmethod
     def omega_x_v3(
@@ -609,6 +617,50 @@ def _directional_peer_residual(
     ]
 
 
+def _admitted_metric_series(
+    candidates: list[str], series: dict[str, tuple[list[float], list[float]]], *, strict_entity: bool,
+) -> dict[str, tuple[list[float], list[float]]]:
+    """Keep only candidate-bound, numerically bounded sources, not fake zeros.
+
+    The legacy whole-case input is not strict-v6 validated; isolate an
+    unrepresentable column so independent source evidence remains usable. The
+    established strict numeric bound protects downstream squares, sums and
+    relative shifts as well as the original float representation.
+    """
+    admitted = {}
+    roster = set(candidates)
+    for col, pair in series.items():
+        if not isinstance(col, str):
+            continue
+        svc = resolve_metric_entity(col, roster) if strict_entity else _indicator_service(col, candidates)
+        if svc not in roster or not isinstance(pair, (list, tuple)) or len(pair) != 2:
+            continue
+        if any(not isinstance(window, (list, tuple)) for window in pair):
+            continue
+        if len(pair[0]) + len(pair[1]) > MAX_SAMPLES or not all(finite_number(v) for window in pair for v in window):
+            continue
+        # The scoring kernel accepts lists; strict input validation already
+        # permits tuples as well. Preserve exact values and chronological order.
+        admitted[col] = tuple(window if isinstance(window, list) else list(window) for window in pair)
+    return admitted
+
+
+def _candidate_precomputed_metrics(
+    candidates: list[str], metrics: tuple[dict[str, tuple[float, int, str]], dict[str, int]],
+) -> tuple[dict[str, tuple[float, int, str]], dict[str, int]]:
+    """Bind compatibility caches to the current candidate roster and types."""
+    measured, counts = metrics
+    bound = {}
+    for svc in candidates:
+        value = measured.get(svc)
+        if not isinstance(value, (list, tuple)) or len(value) != 3:
+            continue
+        score, onset, channel = value
+        if finite_number(score) and score >= 0 and type(onset) is int and 0 <= onset <= 10**9 and isinstance(channel, str):
+            bound[svc] = (score, onset, channel)
+    return bound, {svc: counts[svc] for svc in bound if type(counts.get(svc)) is int and counts[svc] >= 0}
+
+
 def compute_metric_signals(
     candidates: list[str],
     series_by_column: dict[str, tuple[list[float], list[float]]],
@@ -626,6 +678,7 @@ def compute_metric_signals(
     kpi_counts_per_svc: dict[str, int] = defaultdict(int)
     if enable_directional_peer_control:
         validate_metric_input(candidates, series_by_column)
+    series_by_column = _admitted_metric_series(candidates, series_by_column, strict_entity=enable_directional_peer_control)
     cand_set = set(candidates)
 
     if enable_kpi_specificity_normalization:
@@ -757,6 +810,62 @@ def compute_metric_signals(
     return metric_best, anomalous_cols_per_svc
 
 
+def _observed_fanout_callee_compatible(stats: dict[str, Any]) -> bool:
+    """A narrow observational gate, never proof that a callee is healthy.
+
+    Exact per-service counts are emitted by the observed-span extractor. A
+    rounded global coverage, missing phase, or numeric sentinel is not enough.
+    """
+    pre, post = stats.get("pre_spans"), stats.get("post_spans")
+    known_pre, known_post = stats.get("pre_known_statuses"), stats.get("post_known_statuses")
+    leaf_errors = stats.get("local_leaf_post_errors")
+    if not (
+        type(pre) is int and type(post) is int and min(pre, post) >= 5
+        and type(known_pre) is int and known_pre == pre
+        and type(known_post) is int and known_post == post
+        and type(leaf_errors) is int and 0 <= leaf_errors < 3
+    ):
+        return False
+    pre_self, post_self = stats.get("pre_self_p90_us"), stats.get("post_self_p90_us")
+    return (
+        type(pre_self) in (int, float) and type(post_self) in (int, float)
+        and 0 < pre_self <= 1e100 and 0 <= post_self <= 1e100
+        and post_self < 1.8 * pre_self
+    )
+
+
+def _observed_fanout_edge_supported(edge: dict[str, Any]) -> bool:
+    pre, post, ratio = edge.get("pre_calls"), edge.get("post_calls"), edge.get("lat_ratio")
+    return (
+        type(pre) is int and type(post) is int and min(pre, post) >= 5
+        and type(ratio) in (int, float) and 2.0 <= ratio <= 1e100
+    )
+
+
+def _hypothesis_modalities(
+    service: str, metrics: dict[str, tuple[float, int, str]],
+    logs: dict[str, dict[str, Any]] | None, traces: dict[str, Any] | None,
+    trace_is_v2: bool,
+) -> tuple[list[str], list[str]]:
+    """Report observed modalities for this exact candidate, never cohort totals."""
+    stats = ((traces or {}).get("service_stats") or {}).get(service)
+    present = []
+    missing = []
+    for name, seen in (("metrics", service in metrics), ("logs", bool((logs or {}).get(service))), ("traces", bool(stats))):
+        (present if seen else missing).append(name)
+    if trace_is_v2 and stats:
+        pre, post = stats.get("pre_known_statuses"), stats.get("post_known_statuses")
+        pre_total, post_total = stats.get("pre_spans"), stats.get("post_spans")
+        if all(type(n) is int for n in (pre, post, pre_total, post_total)) and 0 <= pre <= pre_total and 0 <= post <= post_total:
+            if pre + post == 0:
+                missing.append("trace_status_codes_null")
+            elif pre < pre_total or post < post_total:
+                missing.append("trace_status_codes_partial")
+        elif (traces or {}).get("status_code_coverage") == 0.0:
+            missing.append("trace_status_codes_null")
+    return present, missing
+
+
 def rank_causal_case(
     *,
     candidates: list[str],
@@ -774,8 +883,7 @@ def rank_causal_case(
     if cfg.enable_directional_peer_control:
         if precomputed_metrics is not None:
             raise ValueError("v6 requires source metrics, not unbound precomputed scores")
-        if not candidates:
-            validate_metric_input(candidates, series_by_column)
+        validate_metric_input(candidates, series_by_column)
         validate_modal_input(log_summary, trace_summary, log_v2, trace_v2)
         validate_decision_evidence((log_summary, log_v2), (trace_summary, trace_v2), change_services, candidates)
     if not candidates:
@@ -791,8 +899,9 @@ def rank_causal_case(
         }
 
     # 1. Exact incumbent per-service sustained-shift metric scoring (guarantees 0 regression on RE1!)
+    series_by_column = _admitted_metric_series(candidates, series_by_column, strict_entity=cfg.enable_directional_peer_control)
     if precomputed_metrics is not None:
-        metric_best, anomalous_cols_per_svc = precomputed_metrics
+        metric_best, anomalous_cols_per_svc = _candidate_precomputed_metrics(candidates, precomputed_metrics)
     else:
         metric_best, anomalous_cols_per_svc = compute_metric_signals(
             candidates,
@@ -842,13 +951,14 @@ def rank_causal_case(
                     "metric_score": round(metric_best[s][0], 4) if s in metric_best else 0.0,
                     "log_score": 0.0,
                     "trace_score": 0.0,
-                    "supporting_observations": [f"metric:{metric_best[s][2]}({metric_best[s][0]:.2f},t={metric_best[s][1]})"] if s in metric_best else [],
+                    "supporting_observations": [f"metric:{metric_best[s][2]}({metric_best[s][0]:.2f},t={metric_best[s][1]})"] if s in metric_best and metric_best[s][0] >= 3.5 else [],
                     "contradicting_observations": [],
                     "modalities_available": ["metrics"] if s in metric_best else [],
-                    "missing_evidence": ["logs", "traces", "topology"],
+                    "missing_evidence": ([] if s in metric_best else ["metrics"]) + ["logs", "traces", "topology"],
                     "dependency_consistency": "topology_unavailable",
-                    "temporal_consistency": "metric_onset_only",
+                    "temporal_consistency": "metric_onset_only" if s in metric_best and metric_best[s][0] >= 3.5 and metric_best[s][1] < 1e8 else "onset_unavailable",
                     "explanation_coverage": 1.0 if s == ranked[0] and top1_s >= 3.5 else 0.0,
+                    "explanation_coverage_kind": "metric_leader_proxy_not_causal_coverage",
                     "confidence_limitations": ["metrics_only_no_logs_or_traces"],
                 }
                 for s in ranked[:5]
@@ -987,6 +1097,10 @@ def rank_causal_case(
             else raw_conf
         )
         abstain = m_top1 < 3.5 or margin < cfg.abstain_margin_threshold
+        local_modalities = {
+            s: _hypothesis_modalities(s, metric_best, use_log_src, use_trace_src, is_v2_trace)
+            for s in ranked[:5]
+        }
         return {
             "ranking": ranked,
             "hypotheses": [
@@ -996,14 +1110,15 @@ def rank_causal_case(
                     "metric_score": round(m_raw_map[s], 4),
                     "log_score": round(log_err_s[s] + log_behav_s[s] + log_drop_s[s], 4),
                     "trace_score": round(tr_errlat_s[s] + tr_novop_s[s], 4),
-                    "supporting_observations": [f"metric:{metric_best[s][2]}({m_raw_map[s]:.2f})"] if s in metric_best else [],
+                    "supporting_observations": [f"metric:{metric_best[s][2]}({m_raw_map[s]:.2f})"] if s in metric_best and m_raw_map[s] >= 3.5 else [],
                     "contradicting_observations": [],
-                    "modalities_available": ["metrics"] + (["logs"] if use_log_src else []) + (["traces"] if use_trace_src else []),
-                    "missing_evidence": ([] if use_trace_src else ["traces"]),
+                    "modalities_available": local_modalities[s][0],
+                    "missing_evidence": local_modalities[s][1],
                     "dependency_consistency": "metric_dominant_incumbent_preserved",
-                    "temporal_consistency": "earliest_dominant_metric_shift",
+                    "temporal_consistency": "metric_onset_only" if s in metric_best and m_raw_map[s] >= 3.5 and metric_best[s][1] < 1e8 else "onset_unavailable",
                     "explanation_coverage": 1.0 if s == ranked[0] else 0.0,
-                    "confidence_limitations": [],
+                    "explanation_coverage_kind": "metric_leader_proxy_not_causal_coverage",
+                    "confidence_limitations": ["metric_dominant_ranking_not_multimodal_propagation"],
                 }
                 for s in ranked[:5]
             ],
@@ -1032,11 +1147,12 @@ def rank_causal_case(
     trace_comp_map: dict[str, float] = {}
     modalities_hit: dict[str, int] = {}
     svc_earliest_onset: dict[str, float] = {}
+    scored_changes: set[str] = set()
 
     for svc in candidates:
         m_raw, m_onset, m_chan = metric_best.get(svc, (0.0, 10**9, "none"))
         m_comp = 4.8 * math.log1p(max(0.0, m_raw)) if m_raw > 0 else 0.0
-        if anomalous_cols_per_svc[svc] >= 2:
+        if anomalous_cols_per_svc.get(svc, 0) >= 2:
             m_comp += min(2.0, 0.70 * (anomalous_cols_per_svc[svc] - 1))
         rel_metric_bonus = (4.2 if m_snr >= 1.5 else 2.2) * (m_raw / metric_peak) if m_raw >= 3.5 else 0.0
 
@@ -1054,7 +1170,7 @@ def rank_causal_case(
             m_chan in {"diskio", "disk"}
             and l_tot == 0.0
             and t_tot == 0.0
-            and anomalous_cols_per_svc[svc] <= 1
+            and anomalous_cols_per_svc.get(svc, 0) <= 1
             and m_onset > earliest_metric_onset + 90
         ):
             m_comp *= 0.55
@@ -1068,6 +1184,8 @@ def rank_causal_case(
             t_tot *= 0.55
 
         chg_pts = 2.0 if (change_services and svc in change_services and (m_raw >= 3.5 or l_tot > 0.0 or t_tot > 0.0)) else 0.0
+        if chg_pts > 0.0:
+            scored_changes.add(svc)
         m_final = m_comp + rel_metric_bonus
         metric_comp_map[svc] = m_final
         log_comp_map[svc] = l_tot
@@ -1110,14 +1228,22 @@ def rank_causal_case(
                     continue
                 slow_healthy_callees = 0
                 for em in out_edges:
-                    if float(em.get("lat_ratio") or 1.0) < 2.0:
-                        continue
                     cal = str(em.get("callee"))
                     cst = t_stats_map.get(cal) or {}
-                    pre_st = float(cst.get("pre_self_p90_us") or 0.0)
-                    post_st = float(cst.get("post_self_p90_us") or 0.0)
-                    callee_self_healthy = (pre_st <= 0.0 or post_st < 1.8 * pre_st) and int(cst.get("local_leaf_post_errors") or 0) < 3
-                    if callee_self_healthy:
+                    if cfg.require_observed_fanout_evidence:
+                        # Legacy summaries may omit these exact observations.
+                        # Only measured compatible callee evidence can qualify.
+                        compatible = _observed_fanout_edge_supported(em) and _observed_fanout_callee_compatible(cst)
+                    else:
+                        # Historical comparator: a missing self-time baseline or
+                        # implicit zero error count can qualify. Do not describe
+                        # this legacy branch as proven healthy-callee evidence.
+                        if float(em.get("lat_ratio") or 1.0) < 2.0:
+                            continue
+                        pre_st = float(cst.get("pre_self_p90_us") or 0.0)
+                        post_st = float(cst.get("post_self_p90_us") or 0.0)
+                        compatible = (pre_st <= 0.0 or post_st < 1.8 * pre_st) and int(cst.get("local_leaf_post_errors") or 0) < 3
+                    if compatible:
                         slow_healthy_callees += 1
                 if slow_healthy_callees >= 2:
                     caller_fanout_network_faults.add(caller_cand)
@@ -1177,7 +1303,12 @@ def rank_causal_case(
             if svc in caller_fanout_network_faults:
                 out_cnt = sum(
                     1 for cal in fwd_adj.get(svc, ())
-                    if float(edge_meta.get((svc, cal), {}).get("lat_ratio") or 1.0) >= 2.0
+                    if (
+                        (_observed_fanout_edge_supported(edge_meta.get((svc, cal), {}))
+                         and _observed_fanout_callee_compatible(t_stats_map.get(cal) or {}))
+                        if cfg.require_observed_fanout_evidence
+                        else float(edge_meta.get((svc, cal), {}).get("lat_ratio") or 1.0) >= 2.0
+                    )
                 )
                 adj += min(0.55, 0.22 * out_cnt) * peak_direct
             final_scores[svc] = max(0.0, base + adj)
@@ -1256,6 +1387,10 @@ def rank_causal_case(
 
     # Build structured competing hypotheses (Section 14)
     total_anomalous = max(1, sum(1 for s in candidates if final_scores[s] >= 3.5))
+    # defaultdict lookups above may create empty adjacency entries. A truthy
+    # mapping alone does not establish a recorded dependency. Keep the legacy
+    # number for reproducibility, label the actual evidence (or lack of it).
+    has_observed_topology = any(fwd_adj.values())
     hypotheses: list[dict[str, Any]] = []
     for svc in ranked[:5]:
         supp: list[str] = []
@@ -1263,41 +1398,34 @@ def rank_causal_case(
             supp.append(f"metric:{metric_best[svc][2]}({m_raw_map[svc]:.1f},t={metric_best[svc][1]})")
         supp.extend(log_reasons[svc])
         supp.extend(tr_reasons[svc])
-        if change_services and svc in change_services:
+        if svc in scored_changes:
             supp.append("recent_change_event")
 
-        mods_avail = []
-        missing_ev = []
-        if svc in metric_best:
-            mods_avail.append("metrics")
-        else:
-            missing_ev.append("metrics")
-        if use_log_src and svc in use_log_src:
-            mods_avail.append("logs")
-        else:
-            missing_ev.append("logs")
-        if use_trace_src and svc in (use_trace_src.get("service_stats") or {}):
-            mods_avail.append("traces")
-            if is_v2_trace and status_cov == 0.0:
-                missing_ev.append("trace_status_codes_null")
-        else:
-            missing_ev.append("traces")
+        mods_avail, missing_ev = _hypothesis_modalities(svc, metric_best, use_log_src, use_trace_src, is_v2_trace)
 
-        # Explanation coverage: fraction of anomalous services reachable as callers/effects or self
+        # Retain legacy numeric proxies for compatibility. These are not
+        # adjudicated causal propagation coverage (nor a transitive path proof).
         if fwd_adj or rev_adj:
-            # Count how many anomalous services call this service directly or transitively
+            # The legacy calculation only counts direct recorded callers.
             expl_cnt = 1 + sum(
                 1 for other in candidates
                 if other != svc and final_scores[other] >= 3.5 and (other in rev_adj.get(svc, ()))
             )
             expl_cov = round(min(1.0, expl_cnt / total_anomalous), 4)
+            expl_kind = ("direct_topology_proxy_not_causal_coverage" if has_observed_topology
+                         else "empty_topology_legacy_proxy_not_causal_coverage")
         else:
             expl_cov = round(min(1.0, final_scores[svc] / max(1e-6, sum(final_scores[x] for x in ranked[:5]))), 4)
+            expl_kind = "ranking_score_share_proxy_not_causal_coverage"
 
         lims: list[str] = []
+        if change_services and svc in change_services and svc not in scored_changes:
+            lims.append("unscored_change_context")
         if missing_ev:
             lims.append(f"missing_evidence:{','.join(missing_ev)}")
-        if dep_notes[svc] == "call_graph_blind_spot_isolated_node":
+        if not has_observed_topology:
+            lims.append("no_observed_topology")
+        elif dep_notes[svc] == "call_graph_blind_spot_isolated_node":
             lims.append("uninstrumented_call_graph_blind_spot")
         if abstain:
             lims.append(f"abstain:{abstain_reason}")
@@ -1314,9 +1442,13 @@ def rank_causal_case(
             "contradicting_observations": contra_notes[svc],
             "modalities_available": mods_avail,
             "missing_evidence": missing_ev,
-            "dependency_consistency": dep_notes[svc],
-            "temporal_consistency": "earliest_in_cluster" if svc_earliest_onset[svc] <= min(svc_earliest_onset[x] for x in ranked[:3]) + 5.0 else "later_onset",
+            "dependency_consistency": dep_notes[svc] if has_observed_topology else "no_verified_topology_edges",
+            "temporal_consistency": (
+                "onset_unavailable" if svc_earliest_onset[svc] >= 1e8
+                else ("earliest_in_cluster" if svc_earliest_onset[svc] <= min(svc_earliest_onset[x] for x in ranked[:3]) + 5.0 else "later_onset")
+            ),
             "explanation_coverage": expl_cov,
+            "explanation_coverage_kind": expl_kind,
             "alternative_causes": [x for x in ranked[:3] if x != svc],
             "confidence_limitations": lims,
         })

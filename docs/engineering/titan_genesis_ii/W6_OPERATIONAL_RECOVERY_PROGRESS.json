@@ -1,0 +1,88 @@
+{
+  "baseline": "2345bf80ba42e8765c6e8bfa15d1af99772c4d90",
+  "checks": {
+    "op-recovery-green-coverage.json": {
+      "module_summary": {
+        "covered_branches": 101,
+        "covered_lines": 272,
+        "excluded_lines": 0,
+        "missing_branches": 95,
+        "missing_lines": 134,
+        "num_branches": 196,
+        "num_partial_branches": 47,
+        "num_statements": 406,
+        "percent_branches_covered": 51.53061224489796,
+        "percent_branches_covered_display": "52",
+        "percent_covered": 61.96013289036545,
+        "percent_covered_display": "62",
+        "percent_statements_covered": 66.99507389162562,
+        "percent_statements_covered_display": "67"
+      },
+      "recovery_function": {
+        "covered_branches": 14,
+        "covered_lines": 29,
+        "excluded_lines": 0,
+        "missing_branches": 2,
+        "missing_lines": 1,
+        "num_branches": 16,
+        "num_partial_branches": 2,
+        "num_statements": 30,
+        "percent_branches_covered": 87.5,
+        "percent_branches_covered_display": "88",
+        "percent_covered": 93.47826086956522,
+        "percent_covered_display": "93",
+        "percent_statements_covered": 96.66666666666667,
+        "percent_statements_covered_display": "97"
+      },
+      "sha256": "7c6fd2f1d295f2967add0b65fc89888de2e710b85af6786a09ce61a6cc91ce16"
+    },
+    "op-recovery-green.xml": {
+      "sha256": "00a859d7195256d1ed597003c1d41706dd4a9c9b24be1e6aa5763507d27e5e6e",
+      "tests": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "10",
+          "time": "40.033",
+          "timestamp": "2026-12-28T22:38:04.265137+05:30"
+        }
+      ]
+    },
+    "op-recovery-mixed-red.xml": {
+      "sha256": "576878aea36491a5e48eaee0928b1f458260b6f30f97daa0180bfbceea2b8ea4",
+      "tests": [
+        {
+          "errors": "0",
+          "failures": "1",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "1",
+          "time": "3.739",
+          "timestamp": "2026-12-28T22:36:55.513771+05:30"
+        }
+      ]
+    },
+    "op-recovery-red.xml": {
+      "sha256": "b211ce7873d64810df27c10f2366862193228b3b211637a4d16866425b1ce07c",
+      "tests": [
+        {
+          "errors": "0",
+          "failures": "2",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "3",
+          "time": "19.727",
+          "timestamp": "2026-12-28T22:36:21.151216+05:30"
+        }
+      ]
+    }
+  },
+  "qualification": "Scoped local regression only, not cumulative source coverage or field accuracy. Native tests deselected in local SQLite scope; no external probes or actions; no coverage exclusions changed.",
+  "scope": "Local SQL operational recovery filters exact catalog, preserves contradictory RESERVED plus linked evidence, bounds wall-clock-induced waits by monotonic catalog lease and stops nonprogress. Original mixed fresh case was legitimate pass; separate expired-only red demonstrated old nonprogress. Existing tenant/recovery controls preserved.",
+  "source_sha256": "d3f3f37895e691520d33b01331f56db1aa6a237db382f8750dcaeef8cf99f28d"
+}

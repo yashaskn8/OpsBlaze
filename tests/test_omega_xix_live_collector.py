@@ -9,6 +9,9 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import (
+    ExportMetricsServiceRequest,
+)
 
 from backend.live_collector import (
     CollectorState,
@@ -100,10 +103,21 @@ async def test_local_otlp_receiver_and_mocked_http_collectors(monkeypatch):
                 json={"resourceMetrics": [{"scopeMetrics": [{"metrics": [{"name": "ops.latency"}]}]}]},
             )
             assert r.status_code == 200
-            r_pb = await client.post(f"http://127.0.0.1:{port}/v1/metrics", content=b"\x08\x96\x01")
+            # Previous fixture was unknown-only protobuf: it is an empty
+            # export, not evidence of an observed metric.
+            r_empty = await client.post(f"http://127.0.0.1:{port}/v1/metrics", content=b"\x08\x96\x01")
+            assert r_empty.status_code == 200 and recv.received_batches == 1
+            message = ExportMetricsServiceRequest()
+            metric = message.resource_metrics.add().scope_metrics.add().metrics.add()
+            metric.name = "ops.latency.protobuf"
+            metric.gauge.data_points.add().as_double = 1.0
+            r_pb = await client.post(
+                f"http://127.0.0.1:{port}/v1/metrics", content=message.SerializeToString(),
+                headers={"Content-Type": "application/x-protobuf"},
+            )
             assert r_pb.status_code == 200
         assert recv.received_batches == 2
-        assert "ops.latency" in recv.metric_names
+        assert {"ops.latency", "ops.latency.protobuf"} <= recv.metric_names
     finally:
         await recv.stop()
 

@@ -32,7 +32,7 @@ def _validate_graph(tenant: str, graph: dict | None) -> set[tuple[str, str]]:
 def _is_relevant_alert(ev: AnySecurityEvent) -> bool:
     if ev.outcome == "failure":
         return True
-    if ev.action in ("deny", "rate_limit", "ddos_signal", "tunnel_signal", "privilege",
+    if ev.action in ("deny", "tunnel_signal", "privilege",
                      "process_anomaly", "file_integrity", "policy_violation", "pod_exec",
                      "rbac_change", "iam_change", "config_change", "deployment_change"):
         return True

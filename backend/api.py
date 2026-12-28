@@ -909,7 +909,9 @@ async def report_outcome_dispute(
 
 class ConsentRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    allow: bool
+    # An explicit JSON boolean is an authorization decision, not a coerced
+    # number or string whose meaning a client may not have intended.
+    allow: bool = Field(strict=True)
 
 
 @app.get("/v1/privacy/experience-consent")
@@ -1817,7 +1819,7 @@ async def run_simulator_conformance_suite(
 
 class AdapterEnablementRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    enabled: bool
+    enabled: bool = Field(strict=True)
     reason: str = Field(min_length=8, max_length=256)
 
 

@@ -480,6 +480,32 @@ def validate_telemetry_integrity(
     return payload, out
 
 
+def _measured_network_volume(
+    latest: list[AnySecurityEvent], hist_buckets: dict[int, list[AnySecurityEvent]],
+    field: Literal["bytes_sent", "connections"], floor: float,
+) -> tuple[int | None, float | None]:
+    current = [getattr(ev, field) for ev in latest]
+    measured = [v for v in current if v is not None]
+    # A measured subtotal is a useful lower bound for an absolute
+    # threshold, not a comparable complete total for a relative shift.
+    subtotal = sum(measured) if measured else None
+    if len(measured) != len(current):
+        return subtotal, None
+    complete_totals: list[float] = []
+    support = 0
+    for rows in hist_buckets.values():
+        vals = [getattr(ev, field) for ev in rows]
+        if any(v is None for v in vals):
+            continue
+        complete_totals.append(float(sum(vals)))
+        support += len(vals)
+    if subtotal is None or len(complete_totals) < 3 or support < 6:
+        return subtotal, None
+    center = _fast_median(complete_totals)
+    scale = max(floor, 1.4826 * _fast_median([abs(x - center) for x in complete_totals]))
+    return subtotal, (subtotal - center) / scale
+
+
 def analyze_network_domain(
     *,
     tenant: str,
@@ -495,19 +521,25 @@ def analyze_network_domain(
     if any(e.tenant != tenant for e in events):
         raise PermissionError("ASI03: cross-tenant event rejected in network_intelligence")
     approved = approved_edges(tenant, graph)
-
-    net_events = [e for e in events if e.kind in ("network", "dns", "firewall")]
-    change_assets = {
-        e.asset for e in events
-        if e.action in ("deployment_change", "config_change") and getattr(e, "change_id", None)
-    }
-    refs = tuple(sorted(f"event:{e.source}:{e.event_id}" for e in net_events))
+    if until.utcoffset() is None:
+        raise ValueError("aware network evidence cutoff required")
+    ref_until = until.astimezone(UTC)
+    admitted = [e for e in unique_observations(events, tenant=tenant) if e.observed <= ref_until]
+    net_events = [e for e in admitted if e.kind in ("network", "dns", "firewall")]
+    window_start = ref_until - timedelta(minutes=5)
+    changes: dict[str, list[AnySecurityEvent]] = defaultdict(list)
+    for ev in admitted:
+        if (ev.action in ("deployment_change", "config_change") and getattr(ev, "change_id", None)
+                and ev.outcome == "success" and ev.observed >= window_start):
+            changes[ev.asset].append(ev)
+    refs = {f"event:{e.source}:{e.event_id}" for e in net_events}
 
     by_key: dict[tuple[str, str, str], list[AnySecurityEvent]] = defaultdict(list)
     for ev in net_events:
         by_key[(ev.asset, ev.source, ev.kind)].append(ev)
 
     signals_out: list[dict[str, Any]] = []
+    mitigation_context: list[dict[str, Any]] = []
     hypotheses: list[dict[str, Any]] = []
     counterevidence: list[dict[str, Any]] = []
     missing_info: list[str] = []
@@ -519,67 +551,86 @@ def analyze_network_domain(
             missing_info.append(f"network_telemetry_gap:{','.join(sorted(net_gaps))}")
             conf_lims.append("missing_or_stale_network_sources")
 
-    window_start = until.astimezone(UTC) - timedelta(minutes=5)
+    current_observed = False
     for (asset, source, kind), group in sorted(by_key.items()):
         latest = [e for e in group if e.observed.astimezone(UTC) >= window_start]
         hist = [e for e in group if e.observed.astimezone(UTC) < window_start]
         if not latest:
             continue
+        current_observed = True
         sigs: list[str] = []
-        bytes_sum = sum(e.bytes_sent or 0 for e in latest)
-        conn_sum = sum(e.connections or 0 for e in latest)
-        denials = sum(1 for e in latest if e.action in ("deny", "rate_limit"))
+        denials = sum(1 for e in latest if e.action == "deny" or (e.action == "rate_limit" and e.outcome == "failure"))
         peers = {e.peer for e in latest if e.peer}
-        max_loss = max((e.loss_ratio or 0.0 for e in latest), default=0.0)
-        max_lat = max((e.latency_ms or 0.0 for e in latest), default=0.0)
+        measured_loss = [e.loss_ratio for e in latest if e.loss_ratio is not None]
+        max_loss = max(measured_loss, default=None)
+        max_lat = max((e.latency_ms for e in latest if e.latency_ms is not None), default=None)
 
-        # Independent historical MAD deviation when history exists
-        bytes_dev = 0.0
-        conn_dev = 0.0
-        if len(hist) >= 6:
-            hist_buckets: dict[int, list[AnySecurityEvent]] = defaultdict(list)
-            for h in hist:
-                hist_buckets[int(h.observed.timestamp() // 300)].append(h)
-            if len(hist_buckets) >= 3:
-                hb = [sum(x.bytes_sent or 0 for x in rows) for rows in hist_buckets.values()]
-                hc = [sum(x.connections or 0 for x in rows) for rows in hist_buckets.values()]
-                mb = _fast_median([float(x) for x in hb])
-                sb = max(1024.0, 1.4826 * _fast_median([abs(x - mb) for x in hb]))
-                bytes_dev = (bytes_sum - mb) / sb
-                mc = _fast_median([float(x) for x in hc])
-                sc = max(1.0, 1.4826 * _fast_median([abs(x - mc) for x in hc]))
-                conn_dev = (conn_sum - mc) / sc
+        hist_buckets: dict[int, list[AnySecurityEvent]] = defaultdict(list)
+        for h in hist:
+            hist_buckets[int(h.observed.timestamp() // 300)].append(h)
 
-        if max_loss >= 0.1:
+
+        bytes_sum, bytes_dev = _measured_network_volume(latest, hist_buckets, "bytes_sent", 1024.0)
+        conn_sum, conn_dev = _measured_network_volume(latest, hist_buckets, "connections", 1.0)
+        if (kind == "network" and hist and (bytes_dev is None or conn_dev is None)
+                and "network_volume_reference_incomplete" not in conf_lims):
+            conf_lims.append("network_volume_reference_incomplete")
+        bytes_shift = bytes_dev is not None and bytes_dev >= 6.0
+        conn_shift = conn_dev is not None and conn_dev >= 6.0
+
+        if max_loss is not None and max_loss >= 0.1:
             sigs.append("packet_loss")
-        if max_lat >= 1000.0:
+        if max_lat is not None and max_lat >= 1000.0:
             sigs.append("network_degradation")
 
-        # Legitimate workload-change check before flagging pure volume ramps
-        legitimate_ramp = (
-            asset in change_assets
-            and denials == 0
-            and max_loss < 0.1
-            and not any(e.action in ("ddos_signal", "tunnel_signal") for e in latest)
-            and (approved is None or all((asset, p) in approved for p in peers))
-        )
-
-        if (bytes_dev >= 6.0 or conn_dev >= 6.0) and not legitimate_ramp:
+        # A timestamped successful change on the same asset can offer an
+        # alternative explanation only when observed topology/loss support it.
+        # Neither a change ID nor a topology pin authenticates approval of the
+        # change; retain the measured abnormal-volume evidence regardless.
+        if bytes_shift or conn_shift:
+            if (kind == "network" and approved is not None and peers
+                    and all(e.peer is not None for e in latest)
+                    and all((asset, peer) in approved for peer in peers)
+                    and denials == 0 and not sigs and not missing_info
+                    and len(measured_loss) == len(latest)
+                    and max_loss is not None and max_loss < 0.1
+                    and not any(e.action in ("ddos_signal", "tunnel_signal") for e in latest)):
+                earliest = min(e.observed for e in latest)
+                candidates = [c for c in changes.get(asset, ()) if c.observed <= earliest]
+                if candidates:
+                    change = max(candidates, key=lambda c: (c.observed, c.source, c.event_id))
+                    change_ref = f"event:{change.source}:{change.event_id}"
+                    refs.add(change_ref)
+                    counterevidence.append({
+                        "asset": asset,
+                        "detail": "observed_change_coincides_with_traffic_volume_shift_authorization_unverified",
+                        "citations": sorted({change_ref} | {f"event:{e.source}:{e.event_id}" for e in latest[:5]}),
+                    })
             sigs.append("abnormal_traffic_volume")
-        elif legitimate_ramp and (bytes_dev >= 6.0 or conn_dev >= 6.0):
-            counterevidence.append({
-                "asset": asset,
-                "detail": "approved_deployment_change_explains_traffic_volume_shift",
-                "citations": sorted(f"event:{e.source}:{e.event_id}" for e in latest[:5]),
-            })
 
+        # A provider counter or an ended mitigation is not an active attack,
+        # and a single provider indication does not establish a peer swarm.
+        for ev in latest:
+            if ev.action == "ddos_signal" and ev.outcome != "failure":
+                mitigation_context.append({
+                    "asset": asset, "source": source, "category": "insufficient_evidence",
+                    "observation": ("mitigation_indication_state_unverified" if ev.outcome == "unknown"
+                                    else "mitigation_indication_not_active"),
+                    "outcome": ev.outcome,
+                    "packets_per_second": getattr(ev, "packets_per_second", None),
+                    "bytes_dropped": getattr(ev, "bytes_dropped", None),
+                    "citations": [f"event:{ev.source}:{ev.event_id}"],
+                })
+        active_indication = any(
+            e.action in ("ddos_signal", "rate_limit") and e.outcome == "failure" for e in latest
+        )
         if (
-            any(e.action in ("ddos_signal", "rate_limit") for e in latest)
-            or (conn_dev >= 6.0 and bytes_dev >= 6.0 and not legitimate_ramp)
+            active_indication
+            or (conn_shift and bytes_shift)
             or (kind == "firewall" and denials >= 20 and len(peers) >= 10)
         ):
             sigs.append("ddos_indication")
-            if any(e.action in ("ddos_signal", "rate_limit") for e in latest) or len(peers) >= 10:
+            if len(peers) >= 10:
                 sigs.append("short_swarm_ddos_pattern")
 
         if kind == "dns":
@@ -587,7 +638,7 @@ def analyze_network_domain(
                 sigs.append("dns_tunnel_signal")
             if sum(1 for e in latest if e.action == "nxdomain") >= 10:
                 sigs.append("abnormal_traffic_volume")
-            if bytes_sum >= 10_000_000 or conn_sum >= 5000:
+            if (bytes_sum is not None and bytes_sum >= 10_000_000) or (conn_sum is not None and conn_sum >= 5000):
                 sigs.append("dns_amplification_signal")
 
         if approved is not None and kind == "network":
@@ -598,10 +649,10 @@ def analyze_network_domain(
                     # Peer cardinality against a pinned topology says nothing
                     # about who or what generated the network activity.
                     sigs.append("unapproved_peer_fanout")
-                if bytes_sum >= 50_000_000:
+                if bytes_sum is not None and bytes_sum >= 50_000_000:
                     sigs.append("abnormal_data_movement")
         if (
-            (kind == "network" and bytes_dev >= 8.0 and not legitimate_ramp)
+            (kind == "network" and bytes_dev is not None and bytes_dev >= 8.0)
             and ("abnormal_data_movement" not in sigs)
         ):
             sigs.append("abnormal_data_movement")
@@ -635,10 +686,15 @@ def analyze_network_domain(
                 **attribution,
             })
 
-    if not net_events:
+    if any(item["outcome"] == "unknown" for item in mitigation_context):
+        conf_lims.append("mitigation_active_state_unverified")
+        missing_info.append("mitigation_active_state_absent")
+    if not current_observed:
         status: Literal["completed", "abstained"] = "abstained"
         conf = 0.0
         conf_lims.append("no_network_dns_firewall_telemetry")
+    elif mitigation_context and not signals_out:
+        status, conf = "abstained", 0.0
     else:
         status = "completed"
         conf = min(0.92, round(0.50 + 0.14 * min(3, len(signals_out)) - (0.15 if missing_info else 0.0), 3))
@@ -648,8 +704,8 @@ def analyze_network_domain(
         agent_id="network_intelligence",
         investigation_id=investigation_id,
         tenant=tenant,
-        input_evidence_refs=refs,
-        observations=tuple(signals_out),
+        input_evidence_refs=tuple(sorted(refs)),
+        observations=tuple(signals_out + mitigation_context),
         hypotheses=tuple(hypotheses),
         counterevidence=tuple(counterevidence),
         confidence=max(0.0, conf),
@@ -657,13 +713,15 @@ def analyze_network_domain(
         missing_information=tuple(missing_info),
         recommended_next_step=(
             "Correlate network anomalies with identity, data protection, and pinned topology."
-            if signals_out else "Network traffic within expected peer and volume baselines."
+            if signals_out else "Verify mitigation state before interpreting provider measurements."
+            if mitigation_context else "Collect current network telemetry before drawing conclusions."
+            if not current_observed else "No supported network anomaly detected in the available observations."
         ),
         execution_status=status,
         audit_id=audit_id,
         duration_ms=round(duration_ms, 3),
     )
-    return {"signals": signals_out, "effect_authorized": False}, out
+    return {"signals": signals_out, "mitigation_context": mitigation_context, "effect_authorized": False}, out
 
 
 def analyze_endpoint_domain(
@@ -717,7 +775,10 @@ def analyze_endpoint_domain(
                 "detail": "single_endpoint_alert_insufficient_for_confirmed_compromise",
                 "citations": [f"event:{aevs[0].source}:{aevs[0].event_id}"],
             })
+        multi_signal = has_fim and has_proc
         if sigs:
+            if not single_alert_only and not multi_signal:
+                conf_lims.append(f"complementary_endpoint_signal_families_absent:{asset}")
             cites = sorted(f"event:{e.source}:{e.event_id}" for e in aevs)
             signals_out.append({
                 "asset": asset,
@@ -725,6 +786,7 @@ def analyze_endpoint_domain(
                 "category": "suspicious_observation",
                 "signals": sigs,
                 "single_alert_only": single_alert_only,
+                "corroborated_multi_signal": multi_signal,
                 "max_severity": max_sev,
                 "citations": cites,
             })
@@ -733,7 +795,7 @@ def analyze_endpoint_domain(
                 "asset": asset,
                 "category": "suspicious_observation",
                 "signals": sigs,
-                "corroborated_multi_signal": not single_alert_only,
+                "corroborated_multi_signal": multi_signal,
                 "citations": cites,
             })
 
@@ -743,7 +805,7 @@ def analyze_endpoint_domain(
         conf_lims.append("no_endpoint_telemetry_in_window")
     else:
         status = "completed"
-        any_multi = any(not s["single_alert_only"] for s in signals_out)
+        any_multi = any(s["corroborated_multi_signal"] for s in signals_out)
         conf = 0.82 if any_multi else (0.48 if signals_out else 0.72)
 
     duration_ms = (time.perf_counter() - started) * 1000.0
@@ -1144,7 +1206,7 @@ def triage_alerts_independently(
     by_asset_cites: dict[str, set[str]] = defaultdict(set)
     by_asset_category_cites: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
 
-    for ev in events:
+    for ev in unique_observations(events, tenant=tenant):
         sig = (ev.asset, ev.source, ev.action, ev.outcome)
         dedup_map[sig].append(f"event:{ev.source}:{ev.event_id}")
         if ev.kind in ("metric", "log") and ev.outcome == "failure":

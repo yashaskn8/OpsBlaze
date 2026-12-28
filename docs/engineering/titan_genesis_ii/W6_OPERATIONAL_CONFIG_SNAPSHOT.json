@@ -1,0 +1,41 @@
+{
+  "baseline": "8453f693befd534661ebeabd53750c1ac36fa993",
+  "checks": {
+    "op-config-green.xml": {
+      "sha256": "63732f996d95459c24dfd81eb0f428f39ea13156ab0a05bc4797f37130e17e0a",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "65",
+          "time": "52.949",
+          "timestamp": "2026-12-28T22:44:06.468550+05:30"
+        }
+      ]
+    },
+    "op-config-red.xml": {
+      "sha256": "265a8e6fe8bfaa252a3e4154fb042082b34143ca028c6aefddcb611ee839e2be",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "4",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "5",
+          "time": "2.296",
+          "timestamp": "2026-12-28T22:43:42.237074+05:30"
+        }
+      ]
+    }
+  },
+  "red_test_note": "Final assertion reads ProbeResult.excerpt (the initial old run used an incorrect attribute on the not-reached branch; its observed failure was the preceding actual OK vs UNAVAILABLE mismatch, not an attribute error).",
+  "scope": "Four local no-network registry-authority failures: cached nested mutable dictionary, equivalent revision with non-approved fields at dispatch, mutation of caller object after reservation, same revision wrong fields at publish. Valid idempotency unchanged. Fresh caller snapshot and exact approved config equality; separate historical terminal receipt and actual registry revision contracts preserved. Local SQLite and owned loopback/mock regressions. No field qualification or cumulative coverage claim.",
+  "source": {
+    "backend/probes/operational_gateway.py": "03905d59e5192b46bad324c9f7d69fc0f96ed1c24981e039d58cbd0ae66671ce",
+    "backend/probes/operational_targets.py": "e23279815fce5431310211ec6fb83ddcfff4c1b29143f8f54ca43a2006db3f3a"
+  }
+}

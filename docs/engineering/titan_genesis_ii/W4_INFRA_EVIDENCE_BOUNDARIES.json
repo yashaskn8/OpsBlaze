@@ -1,0 +1,29 @@
+{
+  "after": {
+    "failed": 0,
+    "passed": 64,
+    "receipt_sha256": "de5df3f6aa3b1697d8ae1c2849e7be0e92dd8bf040b86508f8b91f67a61555c6"
+  },
+  "baseline": "75dd676c7271e1d12c73da525dd12c4bfd6a65e3",
+  "before": {
+    "failed": 11,
+    "passed": 0,
+    "receipt_sha256": "ddd6e4786a814a9948664218516a5d1fe129daef595f8844f0dac45c5a97850f"
+  },
+  "fixes": [
+    "Network direct-source deduplicates exact deliveries and rejects conflicting/mixed-tenant references. Future facts excluded by inclusive as-of; historical-only network does not report healthy current conditions.",
+    "A successful, temporally prior current-window change with complete known topology and measured low loss offers contextual explanation only; no change receipt implies authorization and relative volume evidence is retained. Exact change citation enters source roster.",
+    "Complementary endpoint file/process event families needed for multi-signal confidence; same-family distinct deliveries are not complementary.",
+    "Direct raw alert triage rejects mixed tenant or conflicting evidence and collapses duplicate deliveries before group aggregation."
+  ],
+  "limitations": [
+    "Controlled evidence predicates only. No field sensitivity/specificity estimate; unverified change context may need independent authorization and calibration.",
+    "Conditional change metadata does not establish causality.",
+    "No external effects or response authority."
+  ],
+  "scope": "Evidence contract corrective changes, not field model accuracy.",
+  "source_sha256": {
+    "backend/security_infra_data.py": "d3b8e0f90c3481e935564caec64152055697c308645086dbae94c0de5d61b424",
+    "tests/test_infra_evidence_boundaries.py": "2a20667bc9fcb5cc7fbf86bc3b67bcc7882d88557d4957f6681bb29e6b0149e0"
+  }
+}

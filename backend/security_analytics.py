@@ -156,11 +156,17 @@ def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current
     # 3. Abnormal traffic volume, short-swarm DDoS & abnormal data movement
     if deviations.get("bytes_sent", 0.0) >= 6.0 or deviations.get("connections", 0.0) >= 6.0:
         add("abnormal_traffic_volume")
-    if (any(e.action in ("ddos_signal", "rate_limit") for e in latest)
+    active_indication = any(
+        e.action in ("ddos_signal", "rate_limit") and e.outcome == "failure" for e in latest
+    )
+    # Distinct measured peers are a lower bound even if some peers are absent.
+    observed_peers = {e.peer for e in latest if e.peer is not None}
+    known_denials = sum(e.action == "deny" or (e.action == "rate_limit" and e.outcome == "failure") for e in latest)
+    if (active_indication
             or (deviations.get("connections", 0.0) >= 6.0 and deviations.get("bytes_sent", 0.0) >= 6.0)
-            or (kind == "firewall" and current.get("denials", 0) >= 20 and current.get("peers", 0) >= 10)):
+            or (kind == "firewall" and known_denials >= 20 and len(observed_peers) >= 10)):
         add("ddos_indication")
-        if any(e.action in ("ddos_signal", "rate_limit") for e in latest) or current.get("peers", 0) >= 10:
+        if len(observed_peers) >= 10:
             add("short_swarm_ddos_pattern")
 
     # 4. Authentication anomalies, privilege changes & credential compromise pattern
@@ -281,6 +287,13 @@ def analyze(events: list[AnySecurityEvent], tenant: str, until: datetime, *, sha
             continue
         current = features(latest)
         result["current"] = current
+        context = [{
+            "event_id": ev.event_id, "outcome": ev.outcome,
+            "packets_per_second": getattr(ev, "packets_per_second", None),
+            "bytes_dropped": getattr(ev, "bytes_dropped", None),
+        } for ev in latest if ev.action == "ddos_signal" and ev.outcome != "failure"]
+        if context:
+            result["mitigation_context"] = context
         deviations: dict[str, float] = {}
         if len(series) == HISTORY:
             history = [features(series[i]) for i in range(HISTORY - 1)]

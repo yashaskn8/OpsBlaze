@@ -56,6 +56,8 @@ BLOCKED_INCIDENT_STATES = frozenset({"CANCEL_REQUESTED", "CANCELLED", "FAILED", 
 _TENANT_LOCK_NAMESPACE = 0x4F50_5301
 
 _HEALTH_CODE = {"HEALTHY": "H", "DEGRADED": "D", "UNREACHABLE": "X"}
+_LOG_ERROR_LEVELS = frozenset({"ERROR", "CRITICAL", "FATAL", "ALERT", "EMERGENCY", "EMERG", "PANIC"})
+_LOG_OTHER_LEVELS = frozenset({"TRACE", "DEBUG", "INFO", "NOTICE", "WARN", "WARNING"})
 OPS_KIND = {
     "ops.health": "service_health",
     "ops.dependencies": "service_dependencies",
@@ -92,8 +94,18 @@ class _Saturated(Exception):
 
 
 class _Reservation:
-    def __init__(self, call_id: UUID, max_bytes: int, timeout_ms: int, step_no: int) -> None:
+    def __init__(self, call_id: UUID, max_bytes: int, timeout_ms: int, step_no: int,
+                 capability_binding: tuple[Any, ...] | None = None) -> None:
         self.call_id, self.max_bytes, self.timeout_ms, self.step_no = call_id, max_bytes, timeout_ms, step_no
+        self.capability_binding = capability_binding
+
+
+def _capability_binding(cap: ProbeCapability) -> tuple[Any, ...]:
+    # Counters may legitimately change for later sequential steps, but the
+    # authorization identity, version and granted limits cannot change under
+    # an already reserved call.
+    return (cap.id, cap.catalog_version, cap.version, cap.max_calls,
+            cap.max_response_bytes, cap.timeout_ms, utc(cap.expires_at))
 
 
 def _ms(ts: datetime) -> int:
@@ -134,6 +146,8 @@ def _build_excerpt(
         excerpt, _ = redact_evidence_excerpt(raw, max_bytes=max_bytes)
     except ProbeDenied:
         excerpt, ok = dump({"kind": OPS_KIND[catalog_id], "status": "DENIED_OVERSIZED"}), False
+        if len(excerpt.encode("utf-8")) > max_bytes:
+            raise ProbeDenied("operational capability cannot encode bounded evidence") from None
     return excerpt, ok
 
 
@@ -345,10 +359,12 @@ async def _collect_operational_payload(
                 "cpu": _number(data, "cpu_utilization", lo=0.0, hi=1.0),
                 "mem": _number(data, "memory_utilization", lo=0.0, hi=1.0),
                 "pool": _number(data, "pool_utilization", lo=0.0, hi=1.0),
-                "qd": _number(data, "queue_depth", lo=0.0, hi=None),
+                "qd": _number(data, "queue_depth", lo=0.0, hi=2**53 - 1),
                 "qw": _number(data, "queue_wait_ms", lo=0.0, hi=None),
             }
             measured = {k: v for k, v in vals.items() if v is not None}
+            if "qd" in measured and not measured["qd"].is_integer():
+                return bad
             if not measured:
                 return _unavailable(catalog_id, "NO_MEASUREMENTS"), "INVALID", collected
             saturated = any((
@@ -368,7 +384,15 @@ async def _collect_operational_payload(
                 ts, ts_e = parse_source_timestamp(e["timestamp"], collected_at=collected)
                 if ts is None:
                     return _unavailable(catalog_id, ts_e or "INVALID_TIMESTAMP"), "INVALID", collected
-            if str(e.get("level", "")).upper() in {"ERROR", "CRITICAL", "FATAL"}:
+            level = e.get("level")
+            if not isinstance(level, str):
+                return bad
+            level = level.upper()
+            if level not in _LOG_ERROR_LEVELS and level not in _LOG_OTHER_LEVELS:
+                # An untyped log is not a known non-error. Reject the
+                # complete rate rather than fabricate a clean denominator.
+                return bad
+            if level in _LOG_ERROR_LEVELS:
                 errors += 1
                 cat = str(e.get("category") or e.get("error_code") or "application_error")[:32]
                 cats[cat] = cats.get(cat, 0) + 1
@@ -412,7 +436,7 @@ async def _reserve(
         if incident.status_projection in BLOCKED_INCIDENT_STATES:
             raise ProbeDenied("incident is no longer investigable")
         current = get_operational_target(tenant_id, cfg.target_id)
-        if current is None or current.revision != cfg.revision:
+        if current != cfg:
             raise ProbeDenied("operational target registration changed")
         if step_no != incident.probe_used + 1:
             raise ProbeDenied("new probes must use the next sequential step")
@@ -445,6 +469,19 @@ async def _reserve(
             session.add(cap)
             await session.flush()
 
+        max_bytes = min(meta["max_response_bytes"], cap.max_response_bytes)
+        timeout_ms = min(meta["timeout_ms"], cap.timeout_ms)
+        # The read collector has a 200 ms floor. Reject an unrepresentable
+        # authority rather than silently exceed its deadline or excerpt budget.
+        marker, _ = _build_excerpt(
+            {"kind": OPS_KIND[catalog_id], "status": "DENIED_OVERSIZED"},
+            catalog_id=catalog_id, target_id=cfg.target_id, revision=cfg.revision,
+            observed=observed, collected=observed, max_bytes=MAX_OPS_EXCERPT_BYTES,
+        )
+        valid_cap = (cap.catalog_version == OPS_CATALOG_VERSION and cap.version >= 1
+                     and cap.max_calls > 0 and 0 <= cap.used_calls <= cap.max_calls
+                     and timeout_ms >= 200 and len(marker.encode("utf-8")) <= max_bytes)
+
         incident.probe_used += 1
         recent = int((await session.scalar(
             select(func.count(ProbeCall.id)).join(Incident, Incident.id == ProbeCall.incident_id).where(
@@ -454,7 +491,7 @@ async def _reserve(
             )
         )) or 0)
         if (
-            cap.revoked_at is not None or utc(cap.expires_at) <= observed or cap.used_calls >= cap.max_calls
+            not valid_cap or cap.revoked_at is not None or utc(cap.expires_at) <= observed or cap.used_calls >= cap.max_calls
             or recent >= meta["rate_limit_per_minute"]
         ):
             session.add(ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no, catalog_id=catalog_id, outcome="DENIED"))
@@ -467,8 +504,7 @@ async def _reserve(
             outcome="RESERVED", evidence_id=None, created_at=observed,
         ))
         return _Reservation(
-            call_id, min(MAX_OPS_EXCERPT_BYTES, cap.max_response_bytes),
-            min(meta["timeout_ms"], cap.timeout_ms), step_no,
+            call_id, max_bytes, timeout_ms, step_no, _capability_binding(cap),
         )
 
 
@@ -531,9 +567,11 @@ async def _publish(
         why = None
         if incident.status_projection in BLOCKED_INCIDENT_STATES:
             why = "INCIDENT_CLOSED"
-        elif cap is None or cap.revoked_at is not None or utc(cap.expires_at) <= pub_now:
+        elif (cap is None or cap.revoked_at is not None or utc(cap.expires_at) <= pub_now
+              or resv.capability_binding != _capability_binding(cap)
+              or not 1 <= cap.used_calls <= cap.max_calls):
             why = "AUTHORITY_REVOKED"
-        elif current is None or current.revision != cfg.revision:
+        elif current != cfg:
             why = "TARGET_CHANGED"
         if why is not None:
             payload, validity, observed_ts = _unavailable(catalog_id, why), "INVALID", collected
@@ -568,6 +606,15 @@ async def invoke_operational_probe(
         raise ProbeDenied("operational probe catalog is not allowlisted")
     if target_cfg.tenant_id != tenant_id:
         raise ProbeDenied("operational target tenant mismatch")
+
+    # Caller-supplied dataclasses and revision strings are not authority.
+    # Bind collection to the independently returned registry snapshot; a
+    # caller mutating its original object while the reservation awaits DB I/O
+    # cannot change the authorized endpoints.
+    registered = get_operational_target(tenant_id, target_cfg.target_id)
+    if registered is None or registered != target_cfg:
+        raise ProbeDenied("operational target registration changed")
+    target_cfg = registered
 
     deadline = asyncio.get_running_loop().time() + RESERVATION_WAIT_SECONDS
     while True:
@@ -617,6 +664,12 @@ async def recover_abandoned_reservations(
     abandoned attempt can never count as corroborating evidence.
     """
     recovered = 0
+    loop = asyncio.get_running_loop()
+    # A lease's persisted wall clock is evidence, not permission to extend
+    # this recovery call indefinitely after clock skew or corrupt timestamps.
+    wait_deadline = loop.time() + max(
+        meta["timeout_ms"] for meta in OPERATIONAL_PROBE_CATALOG.values()
+    ) / 1000.0 + LEASE_GRACE_SECONDS + 0.5
     while True:
         ref = (now or datetime.now(UTC)).astimezone(UTC)
         async with sessions() as session:
@@ -624,28 +677,42 @@ async def recover_abandoned_reservations(
                 select(ProbeCall).join(Incident, Incident.id == ProbeCall.incident_id).where(
                     ProbeCall.incident_id == incident_id, Incident.tenant_id == tenant_id,
                     ProbeCall.outcome == "RESERVED",
+                    ProbeCall.catalog_id.in_(sorted(OPERATIONAL_PROBES)),
                 ).order_by(ProbeCall.step_no)
             )).all())
         if not rows:
             return recovered
         pending_wait = 0.0
+        progressed = False
         for row in rows:
-            lease = OPERATIONAL_PROBE_CATALOG.get(row.catalog_id, {"timeout_ms": 2000})["timeout_ms"] / 1000.0
+            if row.evidence_id is not None:
+                # Publication links evidence and terminalizes a call atomically.
+                # Preserve this impossible recorded state; never overwrite or
+                # affirm its evidence to make recovery appear successful.
+                raise ProbeDenied("nonterminal operational reservation already has evidence")
+            lease = OPERATIONAL_PROBE_CATALOG[row.catalog_id]["timeout_ms"] / 1000.0
             remaining = lease + LEASE_GRACE_SECONDS + 0.5 - (ref - utc(row.created_at)).total_seconds()
             if remaining > 0:
                 pending_wait = max(pending_wait, remaining)
                 continue
-            if await _terminalize_abandoned(sessions, tenant_id, incident_id, row.id):
+            if await _terminalize_abandoned(sessions, tenant_id, incident_id, row.id, now=ref):
                 recovered += 1
+                progressed = True
+        remaining_wait = wait_deadline - loop.time()
         if pending_wait <= 0:
+            # A concurrent terminalization/deletion can leave no work to do.
+            # Avoid cycling forever on the identical unprogressable roster.
+            if not progressed or remaining_wait <= 0:
+                return recovered
             continue
-        if not wait or now is not None:
+        if not wait or now is not None or remaining_wait <= 0:
             return recovered
-        await asyncio.sleep(min(pending_wait, 1.0))
+        await asyncio.sleep(min(pending_wait, 1.0, remaining_wait))
 
 
 async def _terminalize_abandoned(
     sessions: async_sessionmaker[AsyncSession], tenant_id: str, incident_id: UUID, call_id: UUID,
+    *, now: datetime | None = None,
 ) -> bool:
     async with sessions() as session, session.begin():
         incident = await session.scalar(
@@ -656,9 +723,18 @@ async def _terminalize_abandoned(
         row = await session.scalar(select(ProbeCall).where(
             ProbeCall.id == call_id, ProbeCall.incident_id == incident_id,
         ).with_for_update())
-        if row is None or row.outcome != "RESERVED" or row.catalog_id not in OPS_KIND or row.evidence_id is not None:
+        if row is None or row.outcome != "RESERVED" or row.catalog_id not in OPERATIONAL_PROBES:
             return False
+        if row.evidence_id is not None:
+            # Repeat the check on the locked row, not just the pre-read.
+            raise ProbeDenied("nonterminal operational reservation already has evidence")
         stamp = utc(row.created_at)
+        ref = (now or datetime.now(UTC)).astimezone(UTC)
+        lease = OPERATIONAL_PROBE_CATALOG[row.catalog_id]["timeout_ms"] / 1000.0
+        # A pre-lock snapshot is not proof of abandonment. Recheck the same
+        # catalog lease against the locked persisted clock before writing.
+        if (ref - stamp).total_seconds() < lease + LEASE_GRACE_SECONDS + 0.5:
+            return False
         excerpt, _ = _build_excerpt(
             _unavailable(row.catalog_id, "ABANDONED"), catalog_id=row.catalog_id, target_id=incident.target_id,
             revision="abandoned", observed=stamp, collected=stamp, max_bytes=MAX_OPS_EXCERPT_BYTES,

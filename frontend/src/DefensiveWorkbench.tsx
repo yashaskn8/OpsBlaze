@@ -79,7 +79,7 @@ export function DefensiveWorkbench({ scope, authenticated, canOperate, headers }
       );
       setRevision((n) => n + 1);
     } catch {
-      setError("Failed to update emergency suspension state.");
+      setError("Failed to update durable investigation suspension.");
     } finally {
       setBusy(false);
     }
@@ -157,7 +157,7 @@ export function DefensiveWorkbench({ scope, authenticated, canOperate, headers }
                 disabled={busy}
                 onClick={() => void handleSuspension(!status.suspension.tenant_suspended)}
               >
-                {status.suspension.tenant_suspended ? "Lift suspension" : "Emergency suspend"}
+                {status.suspension.tenant_suspended ? "Resume tenant durable investigations" : "Suspend tenant durable investigations"}
               </button>
             </>
           )}
@@ -206,14 +206,17 @@ export function DefensiveWorkbench({ scope, authenticated, canOperate, headers }
                 </dd>
               </div>
               <div>
-                <dt>Emergency suspension</dt>
+                <dt>Durable investigation admission</dt>
                 <dd>
-                  {status.suspension.global_suspended
-                    ? "Global suspended"
-                    : status.suspension.tenant_suspended
-                      ? "Tenant suspended"
-                      : "Active"}
+                  {status.database_status !== "connected"
+                    ? "Unknown (database unavailable)"
+                    : status.suspension.global_suspended
+                      ? "Globally suspended"
+                      : status.suspension.tenant_suspended
+                        ? "Tenant suspended"
+                        : "Not suspended"}
                 </dd>
+                <dd>Read-only diagnostic checks and isolated sandbox controls are separate from this durable admission setting.</dd>
               </div>
               <div>
                 <dt>Real-world mutations</dt>

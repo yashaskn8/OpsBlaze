@@ -1,0 +1,159 @@
+{
+  "append_tests": [
+    "test_runtime_causal_health_clock.py",
+    "test_causal_exact_service_identity.py",
+    "test_enriched_trace_status_contract.py"
+  ],
+  "combined_tests_passed": 212,
+  "coverage_tool": "Coverage.py 7.18.1 branch mode; source=backend; JSON filtered only for these five modules; no source exclusions added",
+  "fixes": [
+    {
+      "commit": "01daa6cb4033650de68409f1887a78d4481b8d95",
+      "contract": "Modern compact operational receipts preserve individual observation clocks instead of inheriting aggregate minimum, reject malformed rows atomically; legacy row behavior unchanged",
+      "green_junit_sha256": "95ebf75acd22e71e6fb2bd2a2329b75d65e8d86eba39d5f76413e9325cdb04a9",
+      "green_related_passed": 28,
+      "new_red_failures": 9,
+      "red_junit_sha256": "c6d3ae721c4afe3c91c523831fa2775ff3350b65fa3645aea402ff63ef967a58",
+      "red_positive_passed": 1,
+      "successor": "6ac2aa0c0a9542d021c25357bc8eaa786a15231f",
+      "successor_file_passed": 14
+    },
+    {
+      "commit": "0f4516d9addc687ae41e255f4b6ff2c2798ad8af",
+      "contract": "A complete candidate service ID takes precedence over a shorter apparent KPI prefix; valid longest-prefix behavior retained",
+      "green_junit_sha256": "c7401fbf4f76df1d7344ea05c8bdc4c784bc24049176845a28d4b3b9c6835ce6",
+      "green_related_passed": 16,
+      "new_red_failures": 4,
+      "red_junit_sha256": "c9551b40f5bc3e4813b61610fb6a0f8225b1cc91445bb2e137a5bdbe4ee8ac08",
+      "red_positive_passed": 8
+    },
+    {
+      "commit": "ce349ce41922fc006e759eb121a715fe2d7f48d9",
+      "contract": "Legacy untyped status admits only finite integral codes; bool/fractional/overflow input unknown, historical UNSET/numeric mappings documented not strict observed evidence",
+      "green_junit_sha256": "a93ddb3e76dbd4a3f7ece97427deee0292efb2fd40c05d3ef059cd4726d6923f",
+      "green_related_passed": 37,
+      "red_failures": 9,
+      "red_junit_sha256": "1e49c6f13887046fffc9b63009269a619c727ef9cfaeadfdd172483a799d1753",
+      "red_positive_passed": 7,
+      "successor": "e4e1baa82e2a60a86749a138f1bbc91aaa40fb67",
+      "successor_file_passed": 21
+    },
+    {
+      "commit": "03097a53585228e77556993b0904b62b08243c2c",
+      "contract": "Same-service aggregate database/resource/metric polls capped per mechanism at strongest modality evidence. One weak score3 observation abstained but five overlapping receipts previously triggered recommendation; corrected abstention, retained all distinct citations and true different-modality/independent-service contributions. No auto execution.",
+      "green_junit_sha256": "4d6c7c79628cd73b1ee4513dc88264ff9015cbe6885337a47cde2aae37f82fc2",
+      "green_related_passed": 74,
+      "red_failures": 8,
+      "red_junit_sha256": "f7dabf3a6cd0e2d15e90a2f25de7d9fd3053cd76685d088d25ea88d10cd6cb5f",
+      "ruff_bandit": "clean",
+      "tree": "a5e449ad5217edcba7400034daf88c070a303dd9"
+    },
+    {
+      "commit": "311adb47d99814d641800a4bae577e8a489d30a4",
+      "contract": "Historical v3-v6 falsely awarded fanout caller bonus from unknown/missing callee phase and status support. Historical 28 red/1 positive recorded before change; explicit opt-in strict comparator requires exact known phase statuses emitted by observed-span extractor, actual paired self-times and enough edge observations. No historical/default ranking change or authority.",
+      "initial_green_junit_sha256": "2ec8b16ddaa3c97ae955099825361030632d929fcc80e8379d5aa8d581e95e8f",
+      "initial_related_passed": 124,
+      "legacy_positive_passed": 1,
+      "legacy_red_failures": 28,
+      "legacy_red_junit_sha256": "f2d725cf65544b1070a8256fb05d560214aee94ad9419af567045ae0e16b4f4c",
+      "paired_exposed_diagnostic": "frozen runner d3f53407461dc5bfe20835e4d8fdc61f1e7e8eec, pending all16 results; no unseen claim",
+      "ruff_bandit": "clean",
+      "strict_full_junit_sha256": "18e777c55d4dd916d3f03c8cd0ce85a913f5b68ab13852a0442e7392b9396437",
+      "strict_new_tests_passed": 34,
+      "tree": "599b110a31df143e81b935bc6e6e99f06029367c"
+    }
+  ],
+  "limitations": [
+    "No whole-repository 98% claim; scoped 165 existing +47 new tests do not cover complete suites or prove field accuracy.",
+    "First-wave report source e4e1baa predates overlap and experimental fanout changes.",
+    "Historical benchmark results remain tied to original exact commit and input; no experimental production promotion.",
+    "Distinct receipt identifiers alone do not prove independence; other actual sensing modalities remain separate.",
+    "Strict fanout only qualifies observational consistency, never establishes causal direction or a proven network fault."
+  ],
+  "modules": {
+    "backend/evaluation/causal_rca_engine.py": {
+      "branches": 310,
+      "branches_covered_after": 204,
+      "branches_covered_before": 187,
+      "combined_pct_after": 72.60406582768636,
+      "combined_pct_before": 66.40851887705712,
+      "lines_covered_after": 546,
+      "lines_covered_before": 499,
+      "statements": 723
+    },
+    "backend/evaluation/enriched_rca_features.py": {
+      "branches": 190,
+      "branches_covered_after": 141,
+      "branches_covered_before": 132,
+      "combined_pct_after": 85.39518900343643,
+      "combined_pct_before": 81.95876288659794,
+      "lines_covered_after": 356,
+      "lines_covered_before": 345,
+      "statements": 392
+    },
+    "backend/evaluation/multimodal_rca.py": {
+      "branches": 92,
+      "branches_covered_after": 57,
+      "branches_covered_before": 54,
+      "combined_pct_after": 72.34726688102894,
+      "combined_pct_before": 70.41800643086816,
+      "lines_covered_after": 168,
+      "lines_covered_before": 165,
+      "statements": 219
+    },
+    "backend/investigator/causal_engine.py": {
+      "branches": 298,
+      "branches_covered_after": 250,
+      "branches_covered_before": 250,
+      "combined_pct_after": 89.76470588235294,
+      "combined_pct_before": 89.76470588235294,
+      "lines_covered_after": 513,
+      "lines_covered_before": 513,
+      "statements": 552
+    },
+    "backend/investigator/runtime_causal.py": {
+      "branches": 244,
+      "branches_covered_after": 177,
+      "branches_covered_before": 172,
+      "combined_pct_after": 76.63421418636996,
+      "combined_pct_before": 74.82614742698192,
+      "lines_covered_after": 374,
+      "lines_covered_before": 366,
+      "statements": 475
+    }
+  },
+  "new_tests_passed": 47,
+  "old_tests": [
+    "test_causal_intelligence.py",
+    "test_omega_ix_causal_engine.py",
+    "test_omega_xiii_causal.py",
+    "test_rca_trace_receipts.py",
+    "test_rca_correlation_forecasting.py",
+    "test_observed_trace_evidence.py",
+    "test_causal_change_witness.py",
+    "test_causal_log_witness.py",
+    "test_causal_receipt_binding.py",
+    "test_operational_revision_binding.py",
+    "test_runtime_causal_integration.py"
+  ],
+  "old_tests_passed": 165,
+  "receipts": {
+    "w1-cov-after-e4e1baa.json": "293eb21f672a5de63e0da6041fe5262fd03a68e37d48bbc424e91a99678ae6bf",
+    "w1-cov-before-e4e1baa.json": "e06544d9fad9f6de4272b1f1f57e7d7489c4f0bcd7962bd5e111ed22d5d85d36",
+    "w1-cov-new-e4e1baa.xml": "346cd093ccfa07459abbd9bc53e39e3599b0804e1b9656ca390e2437c63680d2",
+    "w1-cov-old-e4e1baa.xml": "86368affd2a5903091d532801311f34827e8ecb2d654f4ea395a97fdcf159447"
+  },
+  "scope": "Five assigned causal and runtime modules, exact same source before and after appended tests; NOT repository-wide baseline, overall coverage or field intelligence.",
+  "scoped_total": {
+    "branches": 1134,
+    "branches_covered_after": 829,
+    "branches_covered_before": 795,
+    "combined_pct_after": 79.71387696709586,
+    "combined_pct_before": 76.76680972818312,
+    "lines_covered_after": 1957,
+    "lines_covered_before": 1888,
+    "statements": 2361
+  },
+  "source": "e4e1baa82e2a60a86749a138f1bbc91aaa40fb67",
+  "tree": "961abb25a5282ffd60b03f64bdbfc45506dcb62e"
+}

@@ -1,0 +1,905 @@
+{
+  "baseline_revision": "37641e811c4bce7f3b6222ff45b644a5f7f93932",
+  "before_original": {
+    "coverage": {
+      "missing_branches": [
+        [
+          118,
+          119
+        ],
+        [
+          122,
+          126
+        ],
+        [
+          131,
+          132
+        ],
+        [
+          134,
+          135
+        ],
+        [
+          171,
+          172
+        ],
+        [
+          185,
+          186
+        ],
+        [
+          193,
+          194
+        ],
+        [
+          196,
+          197
+        ],
+        [
+          213,
+          225
+        ],
+        [
+          231,
+          232
+        ],
+        [
+          236,
+          237
+        ],
+        [
+          261,
+          262
+        ],
+        [
+          275,
+          276
+        ],
+        [
+          300,
+          301
+        ],
+        [
+          322,
+          323
+        ],
+        [
+          351,
+          352
+        ],
+        [
+          374,
+          375
+        ],
+        [
+          396,
+          154
+        ],
+        [
+          436,
+          437
+        ],
+        [
+          519,
+          520
+        ],
+        [
+          523,
+          524
+        ],
+        [
+          582,
+          596
+        ],
+        [
+          584,
+          585
+        ],
+        [
+          586,
+          587
+        ],
+        [
+          591,
+          592
+        ],
+        [
+          600,
+          601
+        ],
+        [
+          602,
+          603
+        ],
+        [
+          640,
+          641
+        ],
+        [
+          675,
+          676
+        ],
+        [
+          685,
+          686
+        ],
+        [
+          701,
+          709
+        ],
+        [
+          710,
+          711
+        ],
+        [
+          715,
+          716
+        ],
+        [
+          715,
+          719
+        ],
+        [
+          730,
+          731
+        ],
+        [
+          736,
+          737
+        ],
+        [
+          736,
+          739
+        ],
+        [
+          744,
+          745
+        ],
+        [
+          744,
+          746
+        ],
+        [
+          746,
+          747
+        ],
+        [
+          746,
+          748
+        ],
+        [
+          748,
+          730
+        ],
+        [
+          748,
+          749
+        ],
+        [
+          753,
+          771
+        ],
+        [
+          761,
+          762
+        ],
+        [
+          761,
+          764
+        ],
+        [
+          766,
+          768
+        ],
+        [
+          768,
+          769
+        ],
+        [
+          835,
+          836
+        ],
+        [
+          837,
+          838
+        ],
+        [
+          837,
+          839
+        ],
+        [
+          857,
+          858
+        ],
+        [
+          857,
+          859
+        ],
+        [
+          859,
+          860
+        ],
+        [
+          859,
+          862
+        ],
+        [
+          867,
+          869
+        ],
+        [
+          869,
+          870
+        ],
+        [
+          872,
+          848
+        ],
+        [
+          892,
+          893
+        ],
+        [
+          895,
+          896
+        ],
+        [
+          901,
+          902
+        ],
+        [
+          937,
+          938
+        ],
+        [
+          945,
+          946
+        ]
+      ],
+      "missing_lines": [
+        104,
+        105,
+        119,
+        126,
+        132,
+        135,
+        168,
+        169,
+        170,
+        172,
+        173,
+        186,
+        187,
+        194,
+        195,
+        197,
+        198,
+        232,
+        233,
+        237,
+        262,
+        268,
+        276,
+        301,
+        302,
+        323,
+        324,
+        352,
+        353,
+        375,
+        376,
+        437,
+        520,
+        524,
+        560,
+        561,
+        575,
+        576,
+        585,
+        587,
+        592,
+        601,
+        603,
+        641,
+        676,
+        686,
+        711,
+        712,
+        715,
+        716,
+        719,
+        731,
+        732,
+        735,
+        736,
+        737,
+        739,
+        740,
+        741,
+        742,
+        743,
+        744,
+        745,
+        746,
+        747,
+        748,
+        749,
+        750,
+        760,
+        761,
+        762,
+        764,
+        765,
+        769,
+        836,
+        837,
+        838,
+        839,
+        856,
+        857,
+        858,
+        859,
+        860,
+        862,
+        863,
+        870,
+        871,
+        893,
+        896,
+        897,
+        902,
+        903,
+        938,
+        946
+      ],
+      "report_sha256": "4c1daad467b25eeb228c6b5e3c7d2baa690e969a79906d01eb12054c579d51a8",
+      "summary": {
+        "covered_branches": 181,
+        "covered_lines": 381,
+        "excluded_lines": 0,
+        "missing_branches": 63,
+        "missing_lines": 94,
+        "num_branches": 244,
+        "num_partial_branches": 45,
+        "num_statements": 475,
+        "percent_branches_covered": 74.18032786885246,
+        "percent_branches_covered_display": "74",
+        "percent_covered": 78.16411682892907,
+        "percent_covered_display": "78",
+        "percent_statements_covered": 80.21052631578948,
+        "percent_statements_covered_display": "80"
+      }
+    },
+    "failed": 0,
+    "log_sha256": "682c86277fd813271c3cfc55e0eaa04b8da2169c7b54d943b11ae06bd01cb0df",
+    "pass": 65
+  },
+  "before_prior": {
+    "coverage": {
+      "missing_branches": [
+        [
+          119,
+          120
+        ],
+        [
+          123,
+          127
+        ],
+        [
+          132,
+          133
+        ],
+        [
+          135,
+          136
+        ],
+        [
+          193,
+          195
+        ],
+        [
+          229,
+          230
+        ],
+        [
+          243,
+          244
+        ],
+        [
+          255,
+          256
+        ],
+        [
+          272,
+          284
+        ],
+        [
+          304,
+          305
+        ],
+        [
+          309,
+          310
+        ],
+        [
+          334,
+          335
+        ],
+        [
+          348,
+          349
+        ],
+        [
+          373,
+          374
+        ],
+        [
+          392,
+          393
+        ],
+        [
+          395,
+          396
+        ],
+        [
+          395,
+          398
+        ],
+        [
+          424,
+          425
+        ],
+        [
+          447,
+          448
+        ],
+        [
+          469,
+          212
+        ],
+        [
+          509,
+          510
+        ],
+        [
+          593,
+          594
+        ],
+        [
+          661,
+          662
+        ],
+        [
+          675,
+          676
+        ],
+        [
+          748,
+          749
+        ],
+        [
+          771,
+          772
+        ],
+        [
+          806,
+          807
+        ],
+        [
+          816,
+          817
+        ],
+        [
+          832,
+          840
+        ],
+        [
+          841,
+          842
+        ],
+        [
+          846,
+          847
+        ],
+        [
+          846,
+          850
+        ],
+        [
+          867,
+          868
+        ],
+        [
+          867,
+          870
+        ],
+        [
+          875,
+          877
+        ],
+        [
+          878,
+          879
+        ],
+        [
+          891,
+          892
+        ],
+        [
+          891,
+          894
+        ],
+        [
+          896,
+          898
+        ],
+        [
+          898,
+          899
+        ],
+        [
+          964,
+          965
+        ],
+        [
+          966,
+          967
+        ],
+        [
+          966,
+          968
+        ],
+        [
+          986,
+          987
+        ],
+        [
+          988,
+          989
+        ],
+        [
+          997,
+          998
+        ],
+        [
+          1000,
+          977
+        ],
+        [
+          1023,
+          1025
+        ],
+        [
+          1038,
+          1039
+        ]
+      ],
+      "missing_lines": [
+        105,
+        106,
+        120,
+        127,
+        133,
+        136,
+        147,
+        148,
+        226,
+        227,
+        228,
+        230,
+        231,
+        244,
+        245,
+        256,
+        257,
+        305,
+        306,
+        310,
+        335,
+        341,
+        349,
+        374,
+        375,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398,
+        399,
+        400,
+        401,
+        402,
+        425,
+        426,
+        448,
+        449,
+        510,
+        594,
+        662,
+        676,
+        749,
+        772,
+        807,
+        817,
+        842,
+        843,
+        846,
+        847,
+        850,
+        866,
+        867,
+        868,
+        870,
+        871,
+        879,
+        880,
+        890,
+        891,
+        892,
+        894,
+        895,
+        899,
+        965,
+        966,
+        967,
+        968,
+        987,
+        989,
+        998,
+        999,
+        1025,
+        1039
+      ],
+      "report_sha256": "8ff347988f6d05501a71a68f94d49d0a1f9fdfa0c3d8d29b5ba6b94f5429d520",
+      "summary": {
+        "covered_branches": 235,
+        "covered_lines": 470,
+        "excluded_lines": 0,
+        "missing_branches": 49,
+        "missing_lines": 75,
+        "num_branches": 284,
+        "num_partial_branches": 39,
+        "num_statements": 545,
+        "percent_branches_covered": 82.74647887323944,
+        "percent_branches_covered_display": "83",
+        "percent_covered": 85.0422195416164,
+        "percent_covered_display": "85",
+        "percent_statements_covered": 86.23853211009174,
+        "percent_statements_covered_display": "86"
+      }
+    },
+    "failed": 0,
+    "log_sha256": "d187e7661a0ca34da8b4f80e357cbaf3ed9983e46df21bb20fe79230cd0886a4",
+    "pass": 90
+  },
+  "cumulative_after": {
+    "coverage": {
+      "missing_branches": [
+        [
+          193,
+          195
+        ],
+        [
+          212,
+          213
+        ],
+        [
+          214,
+          215
+        ],
+        [
+          259,
+          260
+        ],
+        [
+          302,
+          314
+        ],
+        [
+          344,
+          345
+        ],
+        [
+          369,
+          370
+        ],
+        [
+          383,
+          384
+        ],
+        [
+          408,
+          409
+        ],
+        [
+          427,
+          428
+        ],
+        [
+          430,
+          431
+        ],
+        [
+          430,
+          433
+        ],
+        [
+          459,
+          460
+        ],
+        [
+          482,
+          483
+        ],
+        [
+          504,
+          242
+        ],
+        [
+          544,
+          545
+        ],
+        [
+          628,
+          629
+        ],
+        [
+          696,
+          697
+        ],
+        [
+          710,
+          711
+        ],
+        [
+          882,
+          890
+        ],
+        [
+          907,
+          908
+        ],
+        [
+          915,
+          917
+        ],
+        [
+          938,
+          939
+        ],
+        [
+          1007,
+          1008
+        ],
+        [
+          1027,
+          1028
+        ],
+        [
+          1038,
+          1039
+        ]
+      ],
+      "missing_lines": [
+        147,
+        148,
+        213,
+        215,
+        256,
+        257,
+        258,
+        260,
+        261,
+        345,
+        370,
+        376,
+        384,
+        409,
+        410,
+        428,
+        429,
+        430,
+        431,
+        432,
+        433,
+        434,
+        435,
+        436,
+        437,
+        460,
+        461,
+        483,
+        484,
+        545,
+        629,
+        697,
+        711,
+        908,
+        939,
+        1008,
+        1028,
+        1039,
+        1040
+      ],
+      "report_sha256": "d311451f55c68190275a2936b0c1a714f61db4d2f200a0eb3303c952e8a2f069",
+      "summary": {
+        "covered_branches": 270,
+        "covered_lines": 526,
+        "excluded_lines": 0,
+        "missing_branches": 26,
+        "missing_lines": 39,
+        "num_branches": 296,
+        "num_partial_branches": 24,
+        "num_statements": 565,
+        "percent_branches_covered": 91.21621621621621,
+        "percent_branches_covered_display": "91",
+        "percent_covered": 92.45063879210221,
+        "percent_covered_display": "92",
+        "percent_statements_covered": 93.09734513274336,
+        "percent_statements_covered_display": "93"
+      }
+    },
+    "fail": 0,
+    "log_sha256": "3e682e9612346a74fb221c97e2a5526a874e20f58b2233a47dfc8d9b272324e5",
+    "pass": 127
+  },
+  "cumulative_test_files": [
+    "tests/test_causal_receipt_binding.py",
+    "tests/test_operational_revision_binding.py",
+    "tests/test_operational_health_classification.py",
+    "tests/test_runtime_causal_integration.py",
+    "tests/test_runtime_health_degradation.py",
+    "tests/test_defensive_runtime_hardening.py",
+    "tests/test_genesis2_runtime_receipt_scope.py",
+    "tests/test_runtime_causal_health_clock.py",
+    "tests/test_genesis2_runtime_lifecycle_controls.py"
+  ],
+  "incremental_test_roster": {
+    "existing_worker1_clock_tests_added_to_this_scope": 14,
+    "final": 127,
+    "new_lifecycle_controls": 18,
+    "new_registry_controls": 5,
+    "previous_cumulative": 90
+  },
+  "lifecycle_controls": [
+    "Missing registry, wrong expected revision, missing incident, initial gateway refusal, explicit replayed denied step, recovered stale reservation and corrupted replay.",
+    "Cancellation during health before followup or publication; fixed runbook honors durable probe budget and does not retrieve memory; exact immutable assessment replay.",
+    "Real consented lesson retrieval followed by tenant consent revocation during probe; final manifest removes lesson and sets NO_MEMORY.",
+    "Missing/malformed provenance metadata and malformed health payload isolated from independent valid rows."
+  ],
+  "limits": [
+    "Linux local gateway/SQLite controls, plus prior actual owned loopback suite. Only named runtime module, zero exclusions; not full backend/global 98%, PostgreSQL or Windows qualification.",
+    "Original source had 475 statements/244 branches; final has 565/296. Coverage improvement after original includes new 17+5 red-to-green mechanisms, 18 lifecycle controls and previously committed W1 clock tests newly included in this scope.",
+    "First local baseline predates W6 independent registry snapshot fix. Integrated W6 successor is reviewed by W6 on root freeze; no duplicate patch in W2.",
+    "ProbeCall is unique on (incident_id, step_no), captured_at nonnullable in actual Evidence ORM schema. Incident row lock synchronizes authorized writers; no hostile concurrent filesystem/database writer, external authorization or field efficacy claim.",
+    "Separately reproduced 12/12 malformed compact-schema red controls on separate detached successor717e93cf45de3ae8562399dbb454c7a78315ee2b; red log SHA 893f039f39fe2fec00ab35afa413f77285e0491a8ffe3bce6e28fa03f20ffe51. Not included in this frozen 127 selector or claimed fixed. Further compact schema work kept separate.",
+    "Initial lifecycle harness used an already-open read transaction for cancellation and noncanonical lesson text. Corrected only the harness to valid transaction/consent semantics; 18/18 thereafter. Those initial failures are not claimed product defects."
+  ],
+  "new_lifecycle_controls": {
+    "fail": 0,
+    "log_sha256": "75cf7510614cc25744cf4b0030620e029c84f70ee1b222a8f2ff816c0d30f6fd",
+    "pass": 18
+  },
+  "previous_qualified_revision": "4548b0775171f08889577e4d3749f661c3c8ae5f",
+  "qualified_revision": "e87f04ba611ff4d91b25e7c1cd64763d5d46f4e6",
+  "registry_and_prior_clock_controls_after": {
+    "fail": 0,
+    "log_sha256": "0621a6bef5d4b8dca415c0ca40813ca9d8b30fb38898e16ff64a4f1e8c98bde9",
+    "pass": 44
+  },
+  "registry_controls_before": {
+    "fail": 5,
+    "log_sha256": "b8cf1d1b5596039df593f0b41ee37fdab15f3cc2044b76bfdcbc12b6afd32311",
+    "pass": 0
+  },
+  "registry_scope_source_revision": "809a451d60fc392118fbeeae7158feb04447bd59",
+  "registry_validity": [
+    "Full equality of final independent current registry snapshot and original target snapshot, rather than revision string alone.",
+    "Current valid health receipts require complete exact registered endpoint roster; registered topology receipt edges must equal actual registry set with no duplicated/malformed entries.",
+    "Other valid operational receipts must bind exact configured source subject and endpoint authorization, including runtime diagnostic service/database engine and PostgreSQL service.",
+    "Unavailable target path rechecks incident target and terminal hypothesis while locked before recording a tool-unavailable assessment."
+  ],
+  "scope": "backend/investigator/runtime_causal.py",
+  "strict_scoped_ruff": "PASS"
+}

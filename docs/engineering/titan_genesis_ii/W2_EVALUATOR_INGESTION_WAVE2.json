@@ -1,0 +1,740 @@
+{
+  "added_test_file": "tests/test_genesis2_evaluator_ingestion_integrity.py",
+  "added_test_nodes": 27,
+  "after": {
+    "files": {
+      "backend/evaluation/multimodal_rca.py": {
+        "missing_branches": [
+          [
+            29,
+            33
+          ],
+          [
+            31,
+            33
+          ],
+          [
+            34,
+            35
+          ],
+          [
+            34,
+            37
+          ],
+          [
+            35,
+            34
+          ],
+          [
+            35,
+            36
+          ],
+          [
+            41,
+            43
+          ],
+          [
+            87,
+            92
+          ],
+          [
+            149,
+            150
+          ],
+          [
+            152,
+            153
+          ],
+          [
+            172,
+            148
+          ],
+          [
+            352,
+            355
+          ],
+          [
+            360,
+            365
+          ],
+          [
+            378,
+            383
+          ],
+          [
+            428,
+            429
+          ],
+          [
+            441,
+            445
+          ]
+        ],
+        "missing_lines": [
+          33,
+          34,
+          35,
+          36,
+          37,
+          43,
+          150,
+          153,
+          429
+        ],
+        "summary": {
+          "covered_branches": 74,
+          "covered_lines": 214,
+          "excluded_lines": 0,
+          "missing_branches": 16,
+          "missing_lines": 9,
+          "num_branches": 90,
+          "num_partial_branches": 12,
+          "num_statements": 223,
+          "percent_branches_covered": 82.22222222222223,
+          "percent_branches_covered_display": "82",
+          "percent_covered": 92.01277955271566,
+          "percent_covered_display": "92",
+          "percent_statements_covered": 95.96412556053812,
+          "percent_statements_covered_display": "96"
+        }
+      },
+      "backend/evaluation/rcaeval_blind.py": {
+        "missing_branches": [
+          [
+            47,
+            48
+          ],
+          [
+            56,
+            57
+          ],
+          [
+            66,
+            67
+          ],
+          [
+            77,
+            78
+          ],
+          [
+            142,
+            130
+          ],
+          [
+            205,
+            197
+          ],
+          [
+            210,
+            197
+          ],
+          [
+            350,
+            354
+          ],
+          [
+            351,
+            354
+          ],
+          [
+            359,
+            360
+          ],
+          [
+            385,
+            386
+          ],
+          [
+            493,
+            461
+          ],
+          [
+            521,
+            518
+          ],
+          [
+            673,
+            674
+          ],
+          [
+            690,
+            694
+          ],
+          [
+            701,
+            702
+          ],
+          [
+            703,
+            704
+          ],
+          [
+            746,
+            747
+          ],
+          [
+            809,
+            814
+          ],
+          [
+            814,
+            818
+          ],
+          [
+            815,
+            816
+          ],
+          [
+            818,
+            822
+          ],
+          [
+            819,
+            820
+          ],
+          [
+            822,
+            823
+          ],
+          [
+            824,
+            825
+          ],
+          [
+            826,
+            827
+          ],
+          [
+            828,
+            829
+          ],
+          [
+            830,
+            831
+          ],
+          [
+            832,
+            833
+          ],
+          [
+            837,
+            838
+          ]
+        ],
+        "missing_lines": [
+          48,
+          57,
+          67,
+          78,
+          295,
+          296,
+          354,
+          360,
+          365,
+          366,
+          386,
+          498,
+          499,
+          674,
+          694,
+          702,
+          704,
+          747,
+          816,
+          820,
+          823,
+          825,
+          827,
+          829,
+          831,
+          833,
+          838
+        ],
+        "summary": {
+          "covered_branches": 276,
+          "covered_lines": 622,
+          "excluded_lines": 0,
+          "missing_branches": 30,
+          "missing_lines": 27,
+          "num_branches": 306,
+          "num_partial_branches": 30,
+          "num_statements": 649,
+          "percent_branches_covered": 90.19607843137256,
+          "percent_branches_covered_display": "90",
+          "percent_covered": 94.03141361256544,
+          "percent_covered_display": "94",
+          "percent_statements_covered": 95.83975346687211,
+          "percent_statements_covered_display": "96"
+        }
+      }
+    },
+    "report_sha256": "aef98088ac18a0812d7c7f67e086ec232a5c1056d6aab21a9199ea300c2a7dcb",
+    "totals": {
+      "covered_branches": 350,
+      "covered_lines": 836,
+      "excluded_lines": 0,
+      "missing_branches": 46,
+      "missing_lines": 36,
+      "num_branches": 396,
+      "num_partial_branches": 42,
+      "num_statements": 872,
+      "percent_branches_covered": 88.38383838383838,
+      "percent_branches_covered_display": "88",
+      "percent_covered": 93.53312302839117,
+      "percent_covered_display": "94",
+      "percent_statements_covered": 95.87155963302752,
+      "percent_statements_covered_display": "96"
+    }
+  },
+  "baseline_revision": "47ccac482b9d227a246e57b86475492fefb71c04",
+  "baseline_source_revision": "68379b92edb657ecf134b91ff1271526fc6b7aab",
+  "baseline_tests_passed": 96,
+  "before": {
+    "files": {
+      "backend/evaluation/multimodal_rca.py": {
+        "missing_branches": [
+          [
+            26,
+            30
+          ],
+          [
+            28,
+            30
+          ],
+          [
+            31,
+            32
+          ],
+          [
+            31,
+            34
+          ],
+          [
+            32,
+            31
+          ],
+          [
+            32,
+            33
+          ],
+          [
+            38,
+            40
+          ],
+          [
+            53,
+            62
+          ],
+          [
+            84,
+            89
+          ],
+          [
+            141,
+            142
+          ],
+          [
+            154,
+            155
+          ],
+          [
+            159,
+            140
+          ],
+          [
+            325,
+            326
+          ],
+          [
+            339,
+            342
+          ],
+          [
+            347,
+            352
+          ],
+          [
+            352,
+            359
+          ],
+          [
+            365,
+            370
+          ],
+          [
+            383,
+            384
+          ],
+          [
+            399,
+            434
+          ],
+          [
+            415,
+            416
+          ],
+          [
+            428,
+            432
+          ],
+          [
+            456,
+            457
+          ],
+          [
+            458,
+            459
+          ]
+        ],
+        "missing_lines": [
+          30,
+          31,
+          32,
+          33,
+          34,
+          40,
+          142,
+          155,
+          326,
+          359,
+          384,
+          416,
+          457,
+          459
+        ],
+        "summary": {
+          "covered_branches": 67,
+          "covered_lines": 204,
+          "excluded_lines": 0,
+          "missing_branches": 23,
+          "missing_lines": 14,
+          "num_branches": 90,
+          "num_partial_branches": 19,
+          "num_statements": 218,
+          "percent_branches_covered": 74.44444444444444,
+          "percent_branches_covered_display": "74",
+          "percent_covered": 87.98701298701299,
+          "percent_covered_display": "88",
+          "percent_statements_covered": 93.57798165137615,
+          "percent_statements_covered_display": "94"
+        }
+      },
+      "backend/evaluation/rcaeval_blind.py": {
+        "missing_branches": [
+          [
+            44,
+            45
+          ],
+          [
+            54,
+            55
+          ],
+          [
+            65,
+            66
+          ],
+          [
+            86,
+            87
+          ],
+          [
+            104,
+            105
+          ],
+          [
+            117,
+            118
+          ],
+          [
+            119,
+            120
+          ],
+          [
+            122,
+            123
+          ],
+          [
+            128,
+            116
+          ],
+          [
+            191,
+            183
+          ],
+          [
+            196,
+            183
+          ],
+          [
+            212,
+            213
+          ],
+          [
+            224,
+            225
+          ],
+          [
+            230,
+            231
+          ],
+          [
+            336,
+            340
+          ],
+          [
+            337,
+            340
+          ],
+          [
+            346,
+            349
+          ],
+          [
+            354,
+            355
+          ],
+          [
+            358,
+            359
+          ],
+          [
+            360,
+            366
+          ],
+          [
+            363,
+            364
+          ],
+          [
+            370,
+            371
+          ],
+          [
+            381,
+            382
+          ],
+          [
+            386,
+            377
+          ],
+          [
+            417,
+            418
+          ],
+          [
+            420,
+            421
+          ],
+          [
+            422,
+            423
+          ],
+          [
+            447,
+            448
+          ],
+          [
+            468,
+            436
+          ],
+          [
+            496,
+            493
+          ],
+          [
+            648,
+            649
+          ],
+          [
+            665,
+            669
+          ],
+          [
+            676,
+            677
+          ],
+          [
+            678,
+            679
+          ],
+          [
+            721,
+            722
+          ],
+          [
+            784,
+            789
+          ],
+          [
+            789,
+            793
+          ],
+          [
+            790,
+            791
+          ],
+          [
+            793,
+            797
+          ],
+          [
+            794,
+            795
+          ],
+          [
+            797,
+            798
+          ],
+          [
+            799,
+            800
+          ],
+          [
+            801,
+            802
+          ],
+          [
+            803,
+            804
+          ],
+          [
+            805,
+            806
+          ],
+          [
+            807,
+            808
+          ],
+          [
+            812,
+            813
+          ]
+        ],
+        "missing_lines": [
+          45,
+          55,
+          66,
+          87,
+          105,
+          118,
+          120,
+          123,
+          213,
+          219,
+          220,
+          225,
+          228,
+          229,
+          231,
+          340,
+          349,
+          355,
+          359,
+          364,
+          366,
+          371,
+          382,
+          418,
+          421,
+          423,
+          445,
+          446,
+          448,
+          473,
+          474,
+          649,
+          669,
+          677,
+          679,
+          722,
+          791,
+          795,
+          798,
+          800,
+          802,
+          804,
+          806,
+          808,
+          813
+        ],
+        "summary": {
+          "covered_branches": 249,
+          "covered_lines": 583,
+          "excluded_lines": 0,
+          "missing_branches": 47,
+          "missing_lines": 45,
+          "num_branches": 296,
+          "num_partial_branches": 47,
+          "num_statements": 628,
+          "percent_branches_covered": 84.12162162162163,
+          "percent_branches_covered_display": "84",
+          "percent_covered": 90.04329004329004,
+          "percent_covered_display": "90",
+          "percent_statements_covered": 92.8343949044586,
+          "percent_statements_covered_display": "93"
+        }
+      }
+    },
+    "report_sha256": "2408c6843321255401019733ef45a1b0e2d57221ef8467ff3b30ad47f4a9bc9e",
+    "totals": {
+      "covered_branches": 316,
+      "covered_lines": 787,
+      "excluded_lines": 0,
+      "missing_branches": 70,
+      "missing_lines": 59,
+      "num_branches": 386,
+      "num_partial_branches": 66,
+      "num_statements": 846,
+      "percent_branches_covered": 81.86528497409327,
+      "percent_branches_covered_display": "82",
+      "percent_covered": 89.52922077922078,
+      "percent_covered_display": "90",
+      "percent_statements_covered": 93.02600472813239,
+      "percent_statements_covered_display": "93"
+    }
+  },
+  "cumulative_after": {
+    "fail": 0,
+    "log_sha256": "c3e42d0e55ee1c8edde9844ca6e28c6dcbfad668ee76a03d42aa4e64ef0344b5",
+    "pass": 123
+  },
+  "fix_revision": "d80ff5e8f34d8fb2cae3669a702783172f17e724",
+  "implementation": [
+    "Explicit case-local traces.csv only; every relative path component checked for symlink aliases, absolute/traversal prohibited",
+    "Strict CSV and UTF-8 decoding for full and prefix traces; duplicate required identity columns fail optional parse, retaining metric path",
+    "Exact bounded Decimal integral second test precedes conversion; duplicate metric time header and malformed CSV rejected",
+    "Precomputed metrics and anomaly-count maps restricted to admitted candidate services; finite overflow drops only the unrepresentable metric channel"
+  ],
+  "limits": [
+    "Two named evaluator modules only. Baseline uses retained previous coverage receipt; candidate same existing tests plus 27 new contracts. Statement/branch denominators grew with validation.",
+    "Local immutable blind-export assumption; check then open is not protection against a hostile concurrent filesystem writer. No native Windows exercised.",
+    "Legacy bounded trace prefix graph remains partial and may lack later conflicting copies. Full request corroboration continues its existing stricter admission.",
+    "No raw protected labels, benchmark reranking, model tuning, accuracy gain, production promotion or global 98% claim. Controlled mechanism failures and passing tests are quality evidence only.",
+    "Nested non-object task already retained denominator on baseline; this was a positive invariant, not a new failure."
+  ],
+  "new_controls_before": {
+    "failed": 11,
+    "failure_groups": [
+      "Other-case or unexpected filename admitted by optional trace metadata (two controls)",
+      "An in-root directory symlink aliased evidence from another case",
+      "Duplicated time field, rounded noninteger timestamp and malformed quoted metric record accepted (three controls)",
+      "Duplicated trace identity field, invalid UTF-8 identifiers collapsed into the same token and malformed quoted full trace admitted (three controls)",
+      "Unrelated precomputed metric score changed candidate relative scoring/confidence/coverage",
+      "Finite overflow of one metric channel erased independent evidence"
+    ],
+    "passed": 16,
+    "retained_log_sha256": "adcf134f7300a9f126c582a3b8d1c4bcc468cd5699f2bf97c8c33d77af1b4e79"
+  },
+  "previous_tests": [
+    "tests/test_rcaeval_blind.py",
+    "tests/test_rca_network_counters.py",
+    "tests/test_rca_correlation_forecasting.py",
+    "tests/test_genesis2_evaluator_coverage_contracts.py"
+  ],
+  "qualified_revision": "315525552afb9be8f08d7f71f33f8a61843b86c7",
+  "scope": [
+    "backend/evaluation/rcaeval_blind.py",
+    "backend/evaluation/multimodal_rca.py"
+  ],
+  "strict_scoped_ruff": "PASS (no suppression or exclusion changes)"
+}

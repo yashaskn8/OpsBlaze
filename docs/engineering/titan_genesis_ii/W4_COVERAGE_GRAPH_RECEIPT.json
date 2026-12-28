@@ -1,0 +1,125 @@
+{
+  "actual_red": "1 fail,5 pass on targeted corrected fixture (initial failed test setup superseded before source change)",
+  "base_source": "2345bf80ba42e8765c6e8bfa15d1af99772c4d90",
+  "behavior": "Unknown/naive time excluded, valid refs preserve; unknown upstream source still not independent confirmation, review bounds fail closed no partial positive roster, role alias/foreign claims rejected. No production auth or freshness gate change.",
+  "coverage": {
+    "new_branch_arcs": [
+      [
+        108,
+        111
+      ],
+      [
+        259,
+        260
+      ],
+      [
+        261,
+        262
+      ],
+      [
+        264,
+        265
+      ],
+      [
+        285,
+        286
+      ],
+      [
+        550,
+        551
+      ],
+      [
+        575,
+        576
+      ],
+      [
+        578,
+        579
+      ],
+      [
+        596,
+        597
+      ],
+      [
+        615,
+        618
+      ],
+      [
+        633,
+        634
+      ],
+      [
+        685,
+        686
+      ],
+      [
+        1047,
+        1049
+      ]
+    ],
+    "new_statement_lines": [
+      111,
+      260,
+      262,
+      265,
+      286,
+      551,
+      552,
+      576,
+      577,
+      579,
+      580,
+      597,
+      598,
+      618,
+      634,
+      686,
+      1049
+    ],
+    "not_global": true,
+    "old_plus_new_tests": {
+      "covered_branches": 313,
+      "covered_lines": 641,
+      "excluded_lines": 0,
+      "missing_branches": 67,
+      "missing_lines": 73,
+      "num_branches": 380,
+      "num_partial_branches": 49,
+      "num_statements": 714,
+      "percent_branches_covered": 82.36842105263158,
+      "percent_branches_covered_display": "82",
+      "percent_covered": 87.20292504570384,
+      "percent_covered_display": "87",
+      "percent_statements_covered": 89.77591036414566,
+      "percent_statements_covered_display": "90"
+    },
+    "old_tests": {
+      "covered_branches": 300,
+      "covered_lines": 624,
+      "excluded_lines": 0,
+      "missing_branches": 80,
+      "missing_lines": 90,
+      "num_branches": 380,
+      "num_partial_branches": 62,
+      "num_statements": 714,
+      "percent_branches_covered": 78.94736842105263,
+      "percent_branches_covered_display": "79",
+      "percent_covered": 84.46069469835466,
+      "percent_covered_display": "84",
+      "percent_statements_covered": 87.39495798319328,
+      "percent_statements_covered_display": "87"
+    },
+    "raw_receipt_sha256": [
+      "636c86df15a7cb85e84622149af9d9b1cf29879076fe21208c49494569bed20d",
+      "ff271d666e7e7a6ab998a1555df443e053d5a00e4792f3212d135c713ce3f059"
+    ],
+    "source": "identical corrected dba86e2 graph source, selected tests only, inherited graph contracts unchanged",
+    "source_content_sha256": "8c9dce24730651e7d270bcafba44e5f4473c1f32b7159a7449d3834e026b48c4"
+  },
+  "defect": "Timezone-naive bound primary record caused TypeError in _node_refs with aware cutoff, aborting collateral evidence reasoning; missing/naive binding must be excluded, not treated as temporally valid or cancel valid references.",
+  "effect_authorized": false,
+  "green": "76 passed affected graph/role/verification regressions",
+  "green_sha": "72b112c280ead7dfad3b600384a4c355582e3a679c460b5c4845c5155798ae32",
+  "promotion_eligible": false,
+  "red_sha": "67b743cd4c3e6777b1cadf139276653705ac605bb23c0e60690df1c807cc84d9"
+}

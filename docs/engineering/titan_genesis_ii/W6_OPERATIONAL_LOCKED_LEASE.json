@@ -1,0 +1,37 @@
+{
+  "baseline": "441aa3693eddba577a574dd8afdabec24c10d3e0",
+  "checks": {
+    "op-lease-green.xml": {
+      "sha256": "9cd8c54613a1541adc1b9b775657146e233fc0a300f7f784f1976de749225e97",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "18",
+          "time": "21.928",
+          "timestamp": "2026-12-28T22:54:39.133432+05:30"
+        }
+      ]
+    },
+    "op-lease-red.xml": {
+      "sha256": "eeedb5fc05eb591b76b00d0cdc02d0b96ea3150c0e78872bd9a6eea5ecc06e36",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "2",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "3",
+          "time": "5.498",
+          "timestamp": "2026-12-28T22:53:58.073130+05:30"
+        }
+      ]
+    }
+  },
+  "scope": "Actual local DB: fresh direct helper and a lease age repaired after initial row snapshot were falsely terminalized. Recheck exact same catalog timeout + grace + margin using locked persisted age and caller reference. Old stale direct idempotency and existing mixed/corrupt/future/tenant controls preserved. Two real local red/one valid pass became green; 18 affected pass, native2 deselected in this local lane. Native and cumulative integration pending on final freeze. No external effects or relaxed deadlines.",
+  "source_sha256": "980bdd1c4abd825fc4c611629ae5f1a1003f75489309d115df833b855bf0cbcc"
+}

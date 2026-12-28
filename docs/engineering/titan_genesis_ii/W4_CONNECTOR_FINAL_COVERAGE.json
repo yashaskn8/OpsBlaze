@@ -1,0 +1,480 @@
+{
+  "accuracy_claim": "None; explicit missing/invalid observation and wire/graph/volume integrity controls and selected scope coverage, not held or field inference.",
+  "added_plus_old_passed": 109,
+  "added_selector": [
+    "tests/test_security_connector_evidence_semantics.py",
+    "tests/test_security_connector_observation_coverage.py",
+    "tests/test_security_mitigation_wire_coverage.py"
+  ],
+  "baseline_reference": {
+    "missing_branch_count": 51,
+    "missing_statement_count": 59,
+    "module_statement_pct": 82.01219512195122,
+    "note": "Broad earlier baseline differs from scoped same-source experiment; not a paired denominator or global final result.",
+    "source_commit": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce"
+  },
+  "commands": "COVERAGE_FILE=<new temp coverage data> python -m coverage run --branch --source=backend.security_connectors -m pytest -q <same existing selectors, then add three> ; python -m coverage json -o <receipt>. Single corrected module scope, no global measurement.",
+  "connector_content_sha256": "eba57e0c76e8d3dd7ac6cfcccef9b4b5e8f063173235e6ddd01a474550d1d033",
+  "independent_external_review": false,
+  "new_coverage_json_sha": "a9ce79861758e8d57ff53c0c1562941bd25c31e14390aaa8f034deb90b3dfd53",
+  "new_log_sha": "9296b515daa5c500308565a0c574c6a0d47b8fe2bb6be1d0ea927e5b14819cf2",
+  "newly_executed_branch_arc_ids": [
+    [
+      39,
+      40
+    ],
+    [
+      54,
+      56
+    ],
+    [
+      56,
+      57
+    ],
+    [
+      56,
+      58
+    ],
+    [
+      58,
+      59
+    ],
+    [
+      58,
+      60
+    ],
+    [
+      65,
+      66
+    ],
+    [
+      66,
+      67
+    ],
+    [
+      66,
+      68
+    ],
+    [
+      71,
+      72
+    ],
+    [
+      75,
+      76
+    ],
+    [
+      77,
+      79
+    ],
+    [
+      82,
+      90
+    ],
+    [
+      87,
+      88
+    ],
+    [
+      94,
+      95
+    ],
+    [
+      96,
+      97
+    ],
+    [
+      104,
+      105
+    ],
+    [
+      106,
+      107
+    ],
+    [
+      117,
+      118
+    ],
+    [
+      119,
+      120
+    ],
+    [
+      129,
+      131
+    ],
+    [
+      147,
+      150
+    ],
+    [
+      164,
+      165
+    ],
+    [
+      164,
+      166
+    ],
+    [
+      166,
+      167
+    ],
+    [
+      166,
+      168
+    ],
+    [
+      178,
+      179
+    ],
+    [
+      180,
+      183
+    ],
+    [
+      206,
+      223
+    ],
+    [
+      212,
+      214
+    ],
+    [
+      214,
+      215
+    ],
+    [
+      214,
+      217
+    ],
+    [
+      223,
+      224
+    ],
+    [
+      223,
+      236
+    ],
+    [
+      225,
+      226
+    ],
+    [
+      225,
+      227
+    ],
+    [
+      236,
+      237
+    ],
+    [
+      236,
+      246
+    ],
+    [
+      260,
+      262
+    ],
+    [
+      282,
+      284
+    ],
+    [
+      284,
+      285
+    ],
+    [
+      284,
+      287
+    ],
+    [
+      303,
+      304
+    ],
+    [
+      305,
+      307
+    ],
+    [
+      307,
+      308
+    ],
+    [
+      307,
+      310
+    ],
+    [
+      333,
+      334
+    ],
+    [
+      335,
+      338
+    ],
+    [
+      382,
+      383
+    ],
+    [
+      402,
+      403
+    ],
+    [
+      407,
+      410
+    ],
+    [
+      427,
+      428
+    ],
+    [
+      429,
+      431
+    ],
+    [
+      431,
+      432
+    ],
+    [
+      431,
+      434
+    ],
+    [
+      436,
+      437
+    ],
+    [
+      438,
+      439
+    ],
+    [
+      440,
+      443
+    ],
+    [
+      445,
+      448
+    ],
+    [
+      469,
+      471
+    ],
+    [
+      471,
+      472
+    ],
+    [
+      471,
+      473
+    ],
+    [
+      473,
+      474
+    ],
+    [
+      473,
+      476
+    ],
+    [
+      563,
+      564
+    ],
+    [
+      565,
+      566
+    ],
+    [
+      567,
+      569
+    ],
+    [
+      569,
+      570
+    ],
+    [
+      569,
+      572
+    ],
+    [
+      653,
+      654
+    ],
+    [
+      655,
+      656
+    ],
+    [
+      657,
+      658
+    ],
+    [
+      665,
+      666
+    ]
+  ],
+  "newly_executed_branch_arcs": 73,
+  "newly_executed_statement_lines": [
+    40,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    66,
+    67,
+    68,
+    72,
+    76,
+    79,
+    80,
+    81,
+    88,
+    90,
+    95,
+    97,
+    105,
+    107,
+    118,
+    120,
+    131,
+    164,
+    165,
+    166,
+    167,
+    168,
+    179,
+    183,
+    184,
+    214,
+    215,
+    217,
+    223,
+    224,
+    225,
+    226,
+    227,
+    230,
+    231,
+    236,
+    237,
+    238,
+    239,
+    246,
+    284,
+    285,
+    287,
+    304,
+    307,
+    308,
+    310,
+    334,
+    338,
+    383,
+    403,
+    410,
+    428,
+    431,
+    432,
+    434,
+    437,
+    439,
+    443,
+    448,
+    449,
+    471,
+    472,
+    473,
+    474,
+    476,
+    564,
+    566,
+    569,
+    570,
+    572,
+    654,
+    656,
+    658,
+    666
+  ],
+  "newly_executed_statements": 83,
+  "no_newly_uncovered_incumbent_arcs": true,
+  "no_newly_uncovered_incumbent_statements": true,
+  "old_coverage_json_sha": "d8d6bf20fe4ff5e6a5dca97172612ef63e7687dae0c391d430e62c796acec1a2",
+  "old_log_sha": "d4eef0aad0f63f32c3486dc8ee1e2c35e1ccf5eb525845c70210c92940062572",
+  "old_passed": 35,
+  "old_selector": [
+    "tests/test_security_connectors.py",
+    "tests/test_security_pipeline.py",
+    "tests/test_security_router.py",
+    "tests/test_agentic_defense_and_supply_chain.py"
+  ],
+  "primary_module": "backend/security_connectors.py",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "remaining_arcs": [
+    [
+      44,
+      47
+    ],
+    [
+      48,
+      49
+    ],
+    [
+      48,
+      50
+    ]
+  ],
+  "remaining_context": "Private no-salt deterministic identifier fallback is unreachable from all current public connector callers with validated salt (not exercised merely for line count); defensive explicit-uint64 ns conversion platform range exception not reached in these valid bounds. No exclusions, no coverage config changes.",
+  "remaining_lines": [
+    47,
+    48,
+    49,
+    50,
+    63,
+    64
+  ],
+  "same_corrected_source_existing_plus_added_tests": {
+    "covered_branches": 147,
+    "covered_lines": 380,
+    "excluded_lines": 0,
+    "missing_branches": 3,
+    "missing_lines": 6,
+    "num_branches": 150,
+    "num_partial_branches": 1,
+    "num_statements": 386,
+    "percent_branches_covered": 98.0,
+    "percent_branches_covered_display": "98",
+    "percent_covered": 98.32089552238806,
+    "percent_covered_display": "98",
+    "percent_statements_covered": 98.44559585492227,
+    "percent_statements_covered_display": "98"
+  },
+  "same_corrected_source_existing_tests": {
+    "covered_branches": 74,
+    "covered_lines": 297,
+    "excluded_lines": 0,
+    "missing_branches": 76,
+    "missing_lines": 89,
+    "num_branches": 150,
+    "num_partial_branches": 44,
+    "num_statements": 386,
+    "percent_branches_covered": 49.333333333333336,
+    "percent_branches_covered_display": "49",
+    "percent_covered": 69.21641791044776,
+    "percent_covered_display": "69",
+    "percent_statements_covered": 76.94300518134715,
+    "percent_statements_covered_display": "77"
+  },
+  "source_base": "2345bf80ba42e8765c6e8bfa15d1af99772c4d90",
+  "tested_product_revision": "764d11cd559c30834d4c7e147f59431520168cea",
+  "validated_defect_receipt_links": [
+    "W4_COVERAGE_CONNECTOR_PREVIEW.json",
+    "W4_MITIGATION_WIRE_COMPATIBILITY.json",
+    "W4_NETWORK_MEASURED_VOLUME_RECEIPT.json",
+    "W4_COVERAGE_GRAPH_RECEIPT.json"
+  ]
+}

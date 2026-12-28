@@ -1,0 +1,411 @@
+{
+  "additional_covered_branches": 46,
+  "additional_covered_lines": 75,
+  "after": {
+    "covered_branches": 301,
+    "covered_lines": 734,
+    "excluded_lines": 0,
+    "missing_branches": 37,
+    "missing_lines": 46,
+    "num_branches": 338,
+    "num_partial_branches": 37,
+    "num_statements": 780,
+    "percent_branches_covered": 89.05325443786982,
+    "percent_branches_covered_display": "89",
+    "percent_covered": 92.57602862254025,
+    "percent_covered_display": "93",
+    "percent_statements_covered": 94.1025641025641,
+    "percent_statements_covered_display": "94"
+  },
+  "before": {
+    "covered_branches": 255,
+    "covered_lines": 659,
+    "excluded_lines": 0,
+    "missing_branches": 83,
+    "missing_lines": 121,
+    "num_branches": 338,
+    "num_partial_branches": 51,
+    "num_statements": 780,
+    "percent_branches_covered": 75.44378698224853,
+    "percent_branches_covered_display": "75",
+    "percent_covered": 81.7531305903399,
+    "percent_covered_display": "82",
+    "percent_statements_covered": 84.48717948717949,
+    "percent_statements_covered_display": "84"
+  },
+  "coverage_tool": "Coverage.py 7.18.1, branch mode, source backend; exact single module report filter",
+  "diagnostics": {
+    "commit": "d7cc5a1a3a60c7e2485a4439eebcb4a04933cb82",
+    "contract": "Candidate-local true modality availability and missingness in metric-only/adaptive/rich branches; no unsupported change citation, unknown onset explicit, exact local known/partial statuses distinguish unknown from observed latency, preserve legacy numeric explanation proxy with coverage-kind (not measured causal coverage). Empty defaultdict adjacency is not a graph.",
+    "green_junit_sha256": "49f0e581dd16a014d100ab910c3d9e30dcdd49e3e9165e09949cbfda01cdcdc7",
+    "new_controls": 6,
+    "numeric_parity": {
+      "matched_contract_controls": 75,
+      "numeric_projection_sha256": "1b8ba32283db293cecf7ba757088fd3f14cab4ba2debf4212797fd3c4a535f01",
+      "scope": "Five explicit source/diagnostic controls x five historical factory/three configuration variants, not benchmark accuracy. Ranking, score, confidence, abstention, numeric proxy and other top-level fields exactly equal.",
+      "source_before": "35d2276ff2a743be2f4d12bba0bfc2ad47079b73"
+    },
+    "parity_receipt_sha256": "c753f8270caecfdd2e38be82e1bbc33803aee9bd6e04a31b91478d42dcf77906",
+    "red_failures": 4,
+    "red_junit_sha256": "bc49186d1f968f2cca58102ebf436bfd63bfd5edd9e0abc9f8465ecdc5a4362d",
+    "related_green_passed": 111,
+    "tree": "afd77e612e6d3ecd81d0eb5368b54b5e6d05afb2"
+  },
+  "excluded_lines": 0,
+  "input_isolation": {
+    "commit": "46ccb83897647c66b3efe508b007d782cc226781",
+    "contract": "Reject malformed numeric/precompute/ghost observations locally without erasing independent valid channel; strict v6 still rejects malformed complete source. Shared strict finite bounded numerical contract applied to legacy admitted channels; tuple/list source values preserve exact chronology. No fabricated zero or out-of-roster scores.",
+    "green_junit_sha256": "84334314a19186b3e85da0ac95c3fb099d143aa8211657fedb4dd3673be125c3",
+    "new_controls": 17,
+    "parity_receipt_sha256": "5994d628b6394b365f04386344c7aab7064d62e0262cccb6eebb5e4f5de2ff75",
+    "red_failures": 12,
+    "red_junit_sha256": "327510a6254d51c003159011c0a81d6dc6be97e255ffeecf77fca1435ab26027",
+    "red_positive_passed": 1,
+    "related_green_passed": 132,
+    "valid_full_output_parity": {
+      "full_projection_sha256": "18b2089ea43c27833140786c07d229a27bc1dd0b9cd4edd38e5772961e54112c",
+      "matched_full_output_contract_controls": 75,
+      "scope": "Five valid contract-source structures x five historical factories x three configuration variants. Full output equality including all ranking/score/confidence/abstention/diagnostics; not field accuracy.",
+      "source_after": "46ccb83897647c66b3efe508b007d782cc226781",
+      "source_before": "d7cc5a1a3a60c7e2485a4439eebcb4a04933cb82"
+    }
+  },
+  "limitations": [
+    "One primary module, not full repository coverage, so 98% target is unmet.",
+    "Current branch coverage 301/338 remains below 98%.",
+    "No gap deletion/exclusion; listed branches include historical-ablation, graph-blind-spot, numeric-admission and low-level alternate paths. Some legacy empty-map paths may be structurally unreachable and should be adjudicated rather than manufactured for coverage.",
+    "No held labels accessed or tuned. Strict fanout remains experimental; no production authority change.",
+    "Valid parity controls are direct contracts, not representative field benchmarks.",
+    "No further module changes after source freeze; coordinator independently integrates and runs cumulative qualification."
+  ],
+  "missing_branches": [
+    [
+      224,
+      225
+    ],
+    [
+      228,
+      226
+    ],
+    [
+      306,
+      309
+    ],
+    [
+      331,
+      348
+    ],
+    [
+      344,
+      345
+    ],
+    [
+      361,
+      362
+    ],
+    [
+      411,
+      458
+    ],
+    [
+      437,
+      438
+    ],
+    [
+      443,
+      448
+    ],
+    [
+      453,
+      454
+    ],
+    [
+      479,
+      480
+    ],
+    [
+      515,
+      516
+    ],
+    [
+      526,
+      527
+    ],
+    [
+      543,
+      544
+    ],
+    [
+      633,
+      634
+    ],
+    [
+      636,
+      637
+    ],
+    [
+      638,
+      639
+    ],
+    [
+      686,
+      685
+    ],
+    [
+      688,
+      685
+    ],
+    [
+      695,
+      696
+    ],
+    [
+      698,
+      699
+    ],
+    [
+      742,
+      743
+    ],
+    [
+      1010,
+      999
+    ],
+    [
+      1032,
+      1028
+    ],
+    [
+      1155,
+      1156
+    ],
+    [
+      1169,
+      1176
+    ],
+    [
+      1187,
+      1188
+    ],
+    [
+      1206,
+      1329
+    ],
+    [
+      1241,
+      1242
+    ],
+    [
+      1337,
+      1338
+    ],
+    [
+      1339,
+      1340
+    ],
+    [
+      1341,
+      1342
+    ],
+    [
+      1344,
+      1345
+    ],
+    [
+      1401,
+      1402
+    ],
+    [
+      1408,
+      1418
+    ],
+    [
+      1424,
+      1426
+    ],
+    [
+      1428,
+      1429
+    ]
+  ],
+  "missing_lines": [
+    225,
+    309,
+    345,
+    346,
+    348,
+    349,
+    350,
+    362,
+    363,
+    364,
+    438,
+    439,
+    440,
+    448,
+    449,
+    454,
+    455,
+    456,
+    458,
+    459,
+    460,
+    480,
+    516,
+    527,
+    544,
+    634,
+    637,
+    639,
+    696,
+    699,
+    743,
+    744,
+    1156,
+    1176,
+    1188,
+    1242,
+    1338,
+    1340,
+    1342,
+    1343,
+    1345,
+    1346,
+    1402,
+    1418,
+    1419,
+    1429
+  ],
+  "observed_fanout_dev": {
+    "candidate_config_difference": "require_observed_fanout_evidence=True only",
+    "dev_MRR": [
+      0.67077,
+      0.71244
+    ],
+    "dev_answered": [
+      12,
+      11
+    ],
+    "dev_cases": 12,
+    "dev_cluster_top1_delta95": [
+      0,
+      0.1958
+    ],
+    "dev_exact_set": [
+      6,
+      6
+    ],
+    "dev_root_F1": [
+      0.54545,
+      0.57143
+    ],
+    "dev_root_counts": [
+      {
+        "fn": 6,
+        "fp": 4,
+        "tp": 6
+      },
+      {
+        "fn": 6,
+        "fp": 3,
+        "tp": 6
+      }
+    ],
+    "dev_top1": [
+      6,
+      7
+    ],
+    "dev_top3": [
+      10,
+      10
+    ],
+    "dev_top5": [
+      10,
+      10
+    ],
+    "exposed_both_exact_set": 0,
+    "exposed_both_root_F1": 0.5,
+    "exposed_both_top1_top3_top5": 3,
+    "exposed_multi_dev_cases": 4,
+    "historical_config": "omega_xi_v4 with observed gauge+trace features",
+    "independent_W2_adjudication_commit": "95884e1a4be7250e84ed2679735ed563517d1718",
+    "independent_W2_adjudication_sha256": "64e4c3d13cb183e80a498b2b5aa5c078d7382c161d7d734673ed3acce340c988",
+    "limits": "Existing exposed DEV only, cluster intervals touch zero, no new-held or field claim, no multi-root gain. No promotion. Previous frozen results and default historical factories unchanged on that wave.",
+    "prediction_sha256_dev": "f91283b9dbbfee513fdc2686a5b6ccabc168e9a8e9c26111d8823124fc6845ba",
+    "prediction_sha256_exposed": "d17cc41b420f08c562b7e6551bb67ce6d0d95f8cb63ccb4b82d31f2e88fb6cd1",
+    "rank_changes_dev": 2,
+    "rank_changes_exposed": 0,
+    "source_commit": "d3f53407461dc5bfe20835e4d8fdc61f1e7e8eec"
+  },
+  "receipts": {
+    "w1-primary-after-46ccb83.json": "eaf4eb1d036007b3e6dca642b845fc7dc3ac9acc62cce741ea467fd61b5a9aac",
+    "w1-primary-before-46ccb83.json": "b42c5cf2ad43430cfb1c2f4e2bead6cc558f18bccd766c83704446da787ccd6d",
+    "w1-primary-new-46ccb83.xml": "1efa6d4445d953f2f145807097fb4f1b155b0da2b04325ff3d95e3c6568c52cf",
+    "w1-primary-old-46ccb83.xml": "d63492161989e24be6feb4acdef858a47605f4aeb61d27e9ac913db0f5650e5b"
+  },
+  "remaining_by_function": {
+    "_admitted_metric_series": {
+      "missed_branches": 3,
+      "missed_statements": 3
+    },
+    "_boundary_step_multiplier": {
+      "missed_branches": 1,
+      "missed_statements": 1
+    },
+    "_condense_dag": {
+      "missed_branches": 2,
+      "missed_statements": 1
+    },
+    "_detrend_monotonic_or_linear_series": {
+      "missed_branches": 2,
+      "missed_statements": 2
+    },
+    "_mann_whitney_step_score": {
+      "missed_branches": 1,
+      "missed_statements": 1
+    },
+    "_v2_log_scores": {
+      "missed_branches": 4,
+      "missed_statements": 9
+    },
+    "_v2_trace_scores": {
+      "missed_branches": 4,
+      "missed_statements": 11
+    },
+    "compute_metric_signals": {
+      "missed_branches": 5,
+      "missed_statements": 4
+    },
+    "rank_causal_case": {
+      "missed_branches": 15,
+      "missed_statements": 14
+    }
+  },
+  "scope": "W1 named primary causal RCA module; frozen first named-module wave on exact source. This is a scoped old suite plus appended regressions, not full repository coverage or production/field accuracy.",
+  "source_commit": "46ccb83897647c66b3efe508b007d782cc226781",
+  "source_path": "backend/evaluation/causal_rca_engine.py",
+  "source_tree": "7da01b170bac187a0e8d13f2f02611a752507fd2",
+  "tests": {
+    "appended": [
+      "tests/test_causal_exact_service_identity.py",
+      "tests/test_causal_rca_fanout_evidence.py",
+      "tests/test_causal_rca_diagnostic_integrity.py",
+      "tests/test_causal_rca_input_isolation.py"
+    ],
+    "appended_passed": 69,
+    "existing": [
+      "tests/test_omega_ix_causal_engine.py",
+      "tests/test_omega_xiii_causal.py",
+      "tests/test_rca_correlation_forecasting.py",
+      "tests/test_observed_trace_evidence.py",
+      "tests/test_titan_omega_x_redteam.py::test_causal_rca_v3_coarse_bin_shared_hub_debiasing_and_caller_network_attribution",
+      "tests/test_titan_omega_xi.py::test_w5_v4_detrends_monotonic_counter_so_real_step_fault_wins",
+      "tests/test_titan_omega_xi.py::test_w5_v4_boundary_step_contrast_attenuates_pre_existing_drift",
+      "tests/test_titan_omega_xii.py::test_w3_entity_resolution_and_v5_fleet_peer_kpi_specificity",
+      "tests/test_xvii_native.py::test_causal_distances_respect_direction_depth_cycles_and_shortcuts"
+    ],
+    "existing_passed": 82,
+    "failed": 0,
+    "total_passed": 151
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "actual_defect": "Network historical MAD treated each missing bytes/connection count as observed zero. Collections of missing observations manufactured strong volume shifts, data-movement warnings and two-field DDoS indications from unsupported baselines.",
+  "base_source": "dba86e277d39675f809889d6d1379b6c7c56bcb4",
+  "broad_initial": "51 passed /1 existing extended DDoS connector compatibility failed before typed wire fix; preserved in receipt. Per-field logic tests passed.",
+  "broad_initial_junit_sha": "29498fb87730b43d4ce686d75c5b43dcf363fb36f4c04adcd2b31c0f24ad9c6c",
+  "broad_resolved": "133 passed on integrated typed mitigation compatibility + per-field measured volume source",
+  "broad_resolved_junit_sha": "1df9b64cee73e0905dbb047844210fb68b03bad731269e761a6fbd77f02a3f15",
+  "compatibility_successor": "831cafbd3be539af93465b49898af098de02b020",
+  "core_green": "45 targeted old/new network/graph/pipeline controls pass",
+  "core_green_junit_sha": "b08f6b96f59caab6aac3fd19e1c3479d1fe5581b74b01d589bb603d97c519963",
+  "limitations": "No newly labeled telemetry scored; no accuracy or production outcome claimed. Existing workload-change authorization and separate historical simulation methods unchanged outside missing loss gate. No new source/effect authority. Sidecar provider fields are optional V2, no broad schema migration or deployment.",
+  "method": "Compare field-specific all-measured current bucket against >=3 all-measured historical buckets with >=6 observed samples for that same field, preserving the existing MAD scales and thresholds. Measured zero counts as observed. Absolute thresholds use actual observed subtotal as lower bound, so missing neighboring samples cannot erase a real dense measured signal. Direct measured loss/latency and explicit provider indications continue; missing loss cannot masquerade as evidence of low loss for workload-change suppression. Incomplete relative support is explicitly reported as limitation. No inferred packet-rate or dropped-byte field substitution.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "red": "4 failed /3 already passed: missing history, one channel missing, incomplete historical bucket and incomplete current total; no field benchmark or security truth claim.",
+  "red_junit_sha": "271f1ae20690fac1744d274bb1184136138301b65d8c2f23062bec08c4849443"
+}

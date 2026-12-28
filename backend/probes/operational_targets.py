@@ -14,7 +14,7 @@ import json
 import logging
 import os
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -247,7 +247,10 @@ def get_operational_target(tenant_id: str, target_id: str) -> OperationalTargetC
             _LAST_ERROR = f"{type(exc).__name__}: {exc}"[:200]
             _log.warning("operational target registry rejected: %s", _LAST_ERROR)
         _CACHE_KEY = key
-    return _CACHE_TARGETS.get((tenant_id, target_id))
+    cfg = _CACHE_TARGETS.get((tenant_id, target_id))
+    # Frozen dataclasses do not freeze their nested dictionary. Return an
+    # independent snapshot so callers cannot silently mutate cached authority.
+    return replace(cfg, health_endpoints=dict(cfg.health_endpoints)) if cfg is not None else None
 
 
 def operational_registry_error() -> str | None:

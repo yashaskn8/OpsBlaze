@@ -1,0 +1,504 @@
+{
+  "baseline": {
+    "op-wave-before-combined.json": {
+      "missing_branches": [
+        [
+          149,
+          150
+        ],
+        [
+          191,
+          192
+        ],
+        [
+          194,
+          195
+        ],
+        [
+          196,
+          197
+        ],
+        [
+          211,
+          212
+        ],
+        [
+          211,
+          213
+        ],
+        [
+          216,
+          217
+        ],
+        [
+          216,
+          222
+        ],
+        [
+          218,
+          219
+        ],
+        [
+          218,
+          220
+        ],
+        [
+          229,
+          230
+        ],
+        [
+          229,
+          231
+        ],
+        [
+          231,
+          232
+        ],
+        [
+          231,
+          233
+        ],
+        [
+          285,
+          286
+        ],
+        [
+          290,
+          291
+        ],
+        [
+          293,
+          294
+        ],
+        [
+          298,
+          299
+        ],
+        [
+          301,
+          304
+        ],
+        [
+          316,
+          317
+        ],
+        [
+          322,
+          323
+        ],
+        [
+          328,
+          329
+        ],
+        [
+          333,
+          334
+        ],
+        [
+          336,
+          337
+        ],
+        [
+          338,
+          339
+        ],
+        [
+          338,
+          340
+        ],
+        [
+          352,
+          353
+        ],
+        [
+          362,
+          363
+        ],
+        [
+          369,
+          370
+        ],
+        [
+          371,
+          365
+        ],
+        [
+          404,
+          405
+        ],
+        [
+          412,
+          413
+        ],
+        [
+          415,
+          416
+        ],
+        [
+          419,
+          420
+        ],
+        [
+          426,
+          429
+        ],
+        [
+          437,
+          448
+        ],
+        [
+          456,
+          460
+        ],
+        [
+          478,
+          479
+        ],
+        [
+          480,
+          481
+        ],
+        [
+          482,
+          484
+        ],
+        [
+          485,
+          486
+        ],
+        [
+          495,
+          496
+        ],
+        [
+          497,
+          498
+        ],
+        [
+          513,
+          514
+        ],
+        [
+          518,
+          519
+        ],
+        [
+          520,
+          521
+        ],
+        [
+          524,
+          525
+        ],
+        [
+          532,
+          533
+        ],
+        [
+          536,
+          537
+        ],
+        [
+          544,
+          545
+        ],
+        [
+          565,
+          566
+        ],
+        [
+          569,
+          570
+        ],
+        [
+          579,
+          580
+        ],
+        [
+          579,
+          581
+        ],
+        [
+          635,
+          636
+        ],
+        [
+          638,
+          632
+        ],
+        [
+          640,
+          642
+        ],
+        [
+          642,
+          643
+        ],
+        [
+          642,
+          644
+        ],
+        [
+          654,
+          655
+        ]
+      ],
+      "missing_lines": [
+        135,
+        136,
+        147,
+        148,
+        150,
+        192,
+        195,
+        197,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        226,
+        227,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        286,
+        291,
+        294,
+        299,
+        304,
+        317,
+        323,
+        329,
+        334,
+        337,
+        338,
+        339,
+        340,
+        353,
+        363,
+        370,
+        383,
+        384,
+        405,
+        413,
+        416,
+        420,
+        429,
+        460,
+        461,
+        479,
+        481,
+        484,
+        486,
+        496,
+        498,
+        514,
+        519,
+        521,
+        525,
+        533,
+        537,
+        545,
+        566,
+        570,
+        579,
+        580,
+        581,
+        592,
+        596,
+        636,
+        637,
+        642,
+        643,
+        644,
+        655
+      ],
+      "sha256": "e8d5a0258b60421639f82f7ec3770f8160994891c2af0baeb9ef55782d5a3a0d",
+      "summary": {
+        "covered_branches": 130,
+        "covered_lines": 315,
+        "excluded_lines": 0,
+        "missing_branches": 60,
+        "missing_lines": 80,
+        "num_branches": 190,
+        "num_partial_branches": 44,
+        "num_statements": 395,
+        "percent_branches_covered": 68.42105263157895,
+        "percent_branches_covered_display": "68",
+        "percent_covered": 76.06837606837607,
+        "percent_covered_display": "76",
+        "percent_statements_covered": 79.74683544303798,
+        "percent_statements_covered_display": "80"
+      }
+    },
+    "op-wave-before-native.xml": {
+      "sha256": "228f9217fe13ca56bcdbd14afedc35287dcc7f26dd00c9cd76538da9b29736df",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "2",
+          "time": "18.114",
+          "timestamp": "2026-12-28T22:52:23.326834+05:30"
+        }
+      ]
+    },
+    "op-wave-before.xml": {
+      "sha256": "ec24fd3807c3a628b335524b1fc39abcd682d40eda465f519b633e01345cd1ad",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "67",
+          "time": "110.378",
+          "timestamp": "2026-12-28T22:50:54.698137+05:30"
+        }
+      ]
+    },
+    "source": "2345bf80ba42e8765c6e8bfa15d1af99772c4d90"
+  },
+  "corrected": {
+    "gateway_source_sha256": "73eb7a073de87660754d69e68ff8807457591cf5d071c2f54e58354c4e55c097",
+    "op-wave-after-combined.json": {
+      "missing_branches": [
+        [
+          149,
+          151
+        ],
+        [
+          163,
+          164
+        ],
+        [
+          439,
+          440
+        ],
+        [
+          443,
+          444
+        ],
+        [
+          518,
+          520
+        ],
+        [
+          549,
+          550
+        ],
+        [
+          560,
+          561
+        ],
+        [
+          568,
+          569
+        ],
+        [
+          582,
+          583
+        ],
+        [
+          698,
+          687
+        ],
+        [
+          705,
+          706
+        ],
+        [
+          720,
+          721
+        ],
+        [
+          727,
+          729
+        ]
+      ],
+      "missing_lines": [
+        161,
+        162,
+        164,
+        240,
+        241,
+        440,
+        444,
+        520,
+        550,
+        561,
+        569,
+        583,
+        706,
+        721,
+        729
+      ],
+      "sha256": "1f927c739e0e96ea55b2efb52c8a62955157bd2ef56be1a297fcfb7189f595be",
+      "summary": {
+        "covered_branches": 193,
+        "covered_lines": 414,
+        "excluded_lines": 0,
+        "missing_branches": 13,
+        "missing_lines": 15,
+        "num_branches": 206,
+        "num_partial_branches": 13,
+        "num_statements": 429,
+        "percent_branches_covered": 93.68932038834951,
+        "percent_branches_covered_display": "94",
+        "percent_covered": 95.59055118110236,
+        "percent_covered_display": "96",
+        "percent_statements_covered": 96.5034965034965,
+        "percent_statements_covered_display": "97"
+      }
+    },
+    "op-wave-after.xml": {
+      "sha256": "340242d22c8ef1506392f4916aaee27d29495cf256acbc1a3792ce902df46374",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "128",
+          "time": "178.321",
+          "timestamp": "2026-12-28T22:52:15.336175+05:30"
+        }
+      ]
+    },
+    "op-wave-native.xml": {
+      "sha256": "41edae26e6925ae2e5cc4132751acab0a08ebce75c9f9df3328bf4ee7fcfa108",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "3",
+          "time": "13.377",
+          "timestamp": "2026-12-28T22:50:28.070888+05:30"
+        }
+      ]
+    },
+    "source": "441aa3693eddba577a574dd8afdabec24c10d3e0",
+    "standalone_admission_scope_sha256": "94824a487f74fc3e134702f9cd885bfac4c14d79a0eaeae8f5d8f331113ccf38"
+  },
+  "coverage_scope": "Same previously measured whole operational gateway module: coverage7.18.1 --branch --source=backend.probes.operational_gateway, zero goal-directed exclusions. Existing 67 ordinary +2 native preserved and identical baseline module totals to earlier full 377f7b8 coverage. Successor adds 61 ordinary +1 native actual test nodes; source grew and denominator changed. This is module scoped, not full cumulative or accuracy/field qualification. Native tests on disposable PG17 loopback cluster. New locked-lease successor not included in these totals."
+}

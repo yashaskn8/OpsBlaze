@@ -1,0 +1,381 @@
+{
+  "claim": "Measured structural statement/branch coverage of this file only; no field accuracy, production qualification or action authority claim.",
+  "combined": {
+    "excluded_lines": [],
+    "json_sha256": "b9210d0849da1965d0cd0f4c0fae16c07274b98d68983c9b2feb59370400c60a",
+    "new_executed_branches": [
+      [
+        108,
+        109
+      ],
+      [
+        145,
+        146
+      ],
+      [
+        160,
+        169
+      ],
+      [
+        171,
+        174
+      ],
+      [
+        190,
+        191
+      ],
+      [
+        246,
+        247
+      ],
+      [
+        248,
+        249
+      ],
+      [
+        248,
+        259
+      ],
+      [
+        250,
+        248
+      ],
+      [
+        250,
+        251
+      ],
+      [
+        278,
+        279
+      ],
+      [
+        287,
+        289
+      ],
+      [
+        295,
+        297
+      ],
+      [
+        299,
+        301
+      ],
+      [
+        408,
+        409
+      ],
+      [
+        415,
+        416
+      ],
+      [
+        521,
+        522
+      ],
+      [
+        524,
+        525
+      ],
+      [
+        532,
+        534
+      ],
+      [
+        550,
+        551
+      ],
+      [
+        558,
+        559
+      ],
+      [
+        583,
+        584
+      ],
+      [
+        591,
+        598
+      ],
+      [
+        600,
+        601
+      ],
+      [
+        600,
+        609
+      ],
+      [
+        614,
+        615
+      ],
+      [
+        633,
+        634
+      ],
+      [
+        637,
+        639
+      ],
+      [
+        639,
+        640
+      ],
+      [
+        641,
+        642
+      ],
+      [
+        652,
+        654
+      ],
+      [
+        689,
+        690
+      ],
+      [
+        696,
+        697
+      ],
+      [
+        737,
+        738
+      ],
+      [
+        763,
+        765
+      ],
+      [
+        779,
+        758
+      ],
+      [
+        951,
+        952
+      ],
+      [
+        954,
+        955
+      ],
+      [
+        970,
+        971
+      ],
+      [
+        974,
+        980
+      ],
+      [
+        976,
+        978
+      ],
+      [
+        978,
+        979
+      ],
+      [
+        978,
+        980
+      ],
+      [
+        980,
+        968
+      ],
+      [
+        992,
+        994
+      ],
+      [
+        994,
+        996
+      ],
+      [
+        996,
+        998
+      ],
+      [
+        999,
+        1000
+      ],
+      [
+        1004,
+        1005
+      ],
+      [
+        1004,
+        1011
+      ],
+      [
+        1011,
+        990
+      ],
+      [
+        1070,
+        1071
+      ],
+      [
+        1114,
+        1091
+      ],
+      [
+        1232,
+        1235
+      ],
+      [
+        1235,
+        1231
+      ],
+      [
+        1235,
+        1236
+      ]
+    ],
+    "new_executed_lines": [
+      109,
+      146,
+      174,
+      191,
+      192,
+      247,
+      248,
+      249,
+      250,
+      251,
+      279,
+      409,
+      416,
+      522,
+      525,
+      534,
+      551,
+      552,
+      559,
+      584,
+      598,
+      599,
+      600,
+      601,
+      602,
+      603,
+      604,
+      615,
+      634,
+      640,
+      642,
+      690,
+      691,
+      697,
+      738,
+      952,
+      955,
+      971,
+      978,
+      979,
+      1000,
+      1004,
+      1005,
+      1006,
+      1071,
+      1235,
+      1236,
+      1237,
+      1238
+    ],
+    "raw_coverage_sha256": "fd6a0e4debafc739a0628326af05da8c7f9ada973e35e10ce1ef578e038a8e4a",
+    "remaining_branches": [],
+    "remaining_lines": [],
+    "summary": {
+      "covered_branches": 290,
+      "covered_lines": 620,
+      "excluded_lines": 0,
+      "missing_branches": 0,
+      "missing_lines": 0,
+      "num_branches": 290,
+      "num_partial_branches": 0,
+      "num_statements": 620,
+      "percent_branches_covered": 100.0,
+      "percent_branches_covered_display": "100",
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "tests_passed": 314
+  },
+  "limits": [
+    "Structural paths are exercised but not all possible input combinations.",
+    "No independent field-label accuracy measurement, no outside security testing, no external effects.",
+    "Shared graph pin and calibration still do not prove compromise or causality."
+  ],
+  "method": "Separate branch-enabled coverage runs using identical frozen source, no edits to source or coverage configuration during runs, disjoint named test selectors, coverage combine --keep of the raw data. No coverage exclusions. New suite verifies actual evidence contracts; no artificial metric claims.",
+  "new": {
+    "log_sha256": "5db0b21e83013f780564d23d358445fca4d319a77c7d645a352a300a397f2576",
+    "raw_coverage_sha256": "82ea8f5bfeb91de1eb3bb792adb1535af778a43cd77f790bb83b235dcc35c6d0",
+    "test_sha256": {
+      "tests/test_infra_evidence_boundaries.py": "2a20667bc9fcb5cc7fbf86bc3b67bcc7882d88557d4957f6681bb29e6b0149e0",
+      "tests/test_infra_role_coverage.py": "82f3ab51a03d4dad06735da1803368d8b3a0e8795d77d6490096ca58a1b14b4c",
+      "tests/test_mitigation_signal_semantics.py": "30a3446363d181372ce7a3f02a10ba2a249043c3473e6bb3e2c9dbb0d7722ac2"
+    },
+    "tests": [
+      "tests/test_infra_role_coverage.py",
+      "tests/test_infra_evidence_boundaries.py",
+      "tests/test_mitigation_signal_semantics.py"
+    ],
+    "tests_failed": 0,
+    "tests_passed": 30
+  },
+  "old": {
+    "json_sha256": "984e003a3da6d12182598f227971c3f8a337138e4fedfaf0f44839e7ec5f91c3",
+    "log_sha256": "d66454f4c3f95b37312b25c751bdcaa922be605b6db8fbf988149bf2aedd7903",
+    "raw_coverage_sha256": "8ad57965aa47ae2b94a3ca6427e126cf54f6bea8ff9cde759c26f5db98032a32",
+    "summary": {
+      "covered_branches": 234,
+      "covered_lines": 571,
+      "excluded_lines": 0,
+      "missing_branches": 56,
+      "missing_lines": 49,
+      "num_branches": 290,
+      "num_partial_branches": 44,
+      "num_statements": 620,
+      "percent_branches_covered": 80.6896551724138,
+      "percent_branches_covered_display": "81",
+      "percent_covered": 88.46153846153847,
+      "percent_covered_display": "88",
+      "percent_statements_covered": 92.09677419354838,
+      "percent_statements_covered_display": "92"
+    },
+    "tests": [
+      "tests/test_advisory_replay_authority.py",
+      "tests/test_agentic_defense_and_supply_chain.py",
+      "tests/test_collective_category_provenance.py",
+      "tests/test_data_access_evidence_admission.py",
+      "tests/test_data_protection_egress_context.py",
+      "tests/test_financial_role_evidence.py",
+      "tests/test_identity_evidence_boundaries.py",
+      "tests/test_native_evidence_quality.py",
+      "tests/test_network_attribution_scope.py",
+      "tests/test_network_observed_volume_coverage.py",
+      "tests/test_omega_viii_adjudication_and_checkpoints.py",
+      "tests/test_omega_xiii_agent_boundaries.py",
+      "tests/test_omega_xiii_defense.py",
+      "tests/test_omega_xiii_exposure_provenance.py",
+      "tests/test_omega_xiii_stage_resources.py",
+      "tests/test_omega_xiii_temporal_admission.py",
+      "tests/test_runtime_advisory_applicability.py",
+      "tests/test_runtime_advisory_identity_bounds.py",
+      "tests/test_titan_omega_vi_assurance.py",
+      "tests/test_titan_omega_x_architecture.py",
+      "tests/test_titan_omega_x_redteam.py",
+      "tests/test_titan_omega_xi.py"
+    ],
+    "tests_failed": 0,
+    "tests_passed": 284
+  },
+  "reproduce": {
+    "combine": "COVERAGE_FILE=.coverage.combined python -m coverage combine --keep .coverage.old .coverage.new; COVERAGE_FILE=.coverage.combined python -m coverage json -o infra.json",
+    "new": "COVERAGE_FILE=.coverage.new python -m coverage run --branch --source=backend.security_infra_data -m pytest -q tests/test_infra_role_coverage.py tests/test_infra_evidence_boundaries.py tests/test_mitigation_signal_semantics.py",
+    "old": "COVERAGE_FILE=.coverage.old python -m coverage run --branch --source=backend.security_infra_data -m pytest -q tests/test_advisory_replay_authority.py tests/test_agentic_defense_and_supply_chain.py tests/test_collective_category_provenance.py tests/test_data_access_evidence_admission.py tests/test_data_protection_egress_context.py tests/test_financial_role_evidence.py tests/test_identity_evidence_boundaries.py tests/test_native_evidence_quality.py tests/test_network_attribution_scope.py tests/test_network_observed_volume_coverage.py tests/test_omega_viii_adjudication_and_checkpoints.py tests/test_omega_xiii_agent_boundaries.py tests/test_omega_xiii_defense.py tests/test_omega_xiii_exposure_provenance.py tests/test_omega_xiii_stage_resources.py tests/test_omega_xiii_temporal_admission.py tests/test_runtime_advisory_applicability.py tests/test_runtime_advisory_identity_bounds.py tests/test_titan_omega_vi_assurance.py tests/test_titan_omega_x_architecture.py tests/test_titan_omega_x_redteam.py tests/test_titan_omega_xi.py"
+  },
+  "scope": "backend/security_infra_data.py",
+  "source_revision": "050c1a8b26dde00c752a30f0f0f6f768acc1b7c2",
+  "source_sha256": "d3b8e0f90c3481e935564caec64152055697c308645086dbae94c0de5d61b424"
+}

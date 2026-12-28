@@ -1,0 +1,976 @@
+{
+  "coverage_command": "env COVERAGE_FILE=<separate> OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=. python -m coverage run --branch --source=backend.live_collector -m pytest -q <selectors>; coverage json",
+  "coverage_selectors": {
+    "fixture_strengthening": "Previous own Grafana 503 empty response was replaced with explicitly failing database diagnostic for positive; separate ambiguous empty 503 negative added. Existing legacy direct DB diagnostic positive retained. Old own JWKS stub empty dicts strengthened to required public-key type field; no assertion downgraded.",
+    "same_final_source_expanded_82": [
+      "tests/test_live_collector.py",
+      "tests/test_live_collector_direct_transport.py",
+      "tests/test_omega_xix_live_collector.py",
+      "tests/test_live_collector_defensive_contracts.py",
+      "tests/test_live_collector_residual_airflow.py",
+      "tests/test_live_collector_residual_health.py",
+      "tests/test_live_collector_residual_otlp.py"
+    ],
+    "same_final_source_prior_72": [
+      "tests/test_live_collector.py",
+      "tests/test_live_collector_direct_transport.py",
+      "tests/test_omega_xix_live_collector.py",
+      "tests/test_live_collector_defensive_contracts.py"
+    ]
+  },
+  "initial_independent_red": {
+    "errors": 0,
+    "failures": 8,
+    "name": "w3-residual-red2.xml",
+    "passed": 0,
+    "sha256": "e8e33060e8305b9a36e940d2747f50ffe20439a1fcb1db1a0c1ac7c0aba0658d",
+    "skipped": 0,
+    "tests": 8
+  },
+  "limits": [
+    "8 red controls on d0df0b0 corrected. Additional positive resource-bound tests are not counted as red unless actually run red. All82 final pass.",
+    "No coverage config or exclusions changed. Coverage.py display rounds 97.6238% statement coverage to 98%; the true value remains below the target. Combined is 93.5953%.",
+    "All owned mock/local fixture traffic only. No deployed field authorization, external service testing, actual metric inference accuracy, anomaly promotion or held replay.",
+    "OTLP listener remains local unauthenticated connectivity/metric-name observation, not authenticated data provenance; name and concurrent-connection limits are qualified only in the disposable local fixture.",
+    "Explicit Grafana DB probe diagnostic is provider evidence, not independent causal ground truth. Keycloak structural JWK type/name evidence does not attest cryptographic correctness or authentication.",
+    "Exact residual missing arcs preserved above. Some are real future input variants; others are OS-/replay-/race-sensitive. No claim all are unreachable or that module is fully qualified."
+  ],
+  "prior_evidence_commit": "61e16361ce4367a26141f7fb3ea39fea4aecd7a5",
+  "prior_source_commit": "d0df0b0599386f47c2fa29642c8e08b44a44f91f",
+  "rescan": {
+    "bandit": {
+      "errors": 0,
+      "findings": 0,
+      "metrics": {
+        "CONFIDENCE.HIGH": 0,
+        "CONFIDENCE.LOW": 0,
+        "CONFIDENCE.MEDIUM": 0,
+        "CONFIDENCE.UNDEFINED": 0,
+        "SEVERITY.HIGH": 0,
+        "SEVERITY.LOW": 0,
+        "SEVERITY.MEDIUM": 0,
+        "SEVERITY.UNDEFINED": 0,
+        "loc": 1491,
+        "nosec": 0,
+        "skipped_tests": 0
+      },
+      "sha256": "0393c782fb7ab25bcfcfa7992d588cb892af2589110209de1be65861315b87f9"
+    },
+    "ruff": "all scoped checks passed"
+  },
+  "same_source": {
+    "baseline": {
+      "name": "w3-residual-base.json",
+      "sha256": "557d98f9faa469400ba361df8129735b5c2d8e3b74c7ea7f58e0c694cbd875c2",
+      "totals": {
+        "covered_branches": 280,
+        "covered_lines": 966,
+        "excluded_lines": 0,
+        "missing_branches": 84,
+        "missing_lines": 44,
+        "num_branches": 364,
+        "num_partial_branches": 84,
+        "num_statements": 1010,
+        "percent_branches_covered": 76.92307692307692,
+        "percent_branches_covered_display": "77",
+        "percent_covered": 90.68413391557496,
+        "percent_covered_display": "91",
+        "percent_statements_covered": 95.64356435643565,
+        "percent_statements_covered_display": "96"
+      }
+    },
+    "expanded": {
+      "name": "w3-residual-expanded.json",
+      "sha256": "ed09e85ca5d2e78796c372f534ea5c4508f67688c488a9ad9b26ffe86f247bd6",
+      "totals": {
+        "covered_branches": 300,
+        "covered_lines": 986,
+        "excluded_lines": 0,
+        "missing_branches": 64,
+        "missing_lines": 24,
+        "num_branches": 364,
+        "num_partial_branches": 64,
+        "num_statements": 1010,
+        "percent_branches_covered": 82.41758241758242,
+        "percent_branches_covered_display": "82",
+        "percent_covered": 93.59534206695778,
+        "percent_covered_display": "94",
+        "percent_statements_covered": 97.62376237623762,
+        "percent_statements_covered_display": "98"
+      }
+    },
+    "missing_arc_summary": {
+      "additional_input_variant": 7,
+      "additional_local_io_contract": 2,
+      "additional_provider_contract": 13,
+      "additional_provider_shape_or_duration": 5,
+      "durable_log_identity_replay": 1,
+      "opened_file_race_guard": 1,
+      "optional_probe_absence": 2,
+      "platform_identity_unavailable": 1,
+      "platform_non_posix": 2,
+      "poll_sequence_bound_duplicate": 24,
+      "real_replay_variant_remaining": 6
+    },
+    "missing_arcs": [
+      {
+        "category": "platform_non_posix",
+        "from": 150,
+        "function": "_read_proc_metrics",
+        "reason": "Linux-only execution; the non-POSIX fallback needs actual supported-platform qualification, not fabricated platform state.",
+        "source": "if os.name != \"posix\":",
+        "to": 151
+      },
+      {
+        "category": "additional_input_variant",
+        "from": 156,
+        "function": "_read_proc_metrics",
+        "reason": "Additional invalid/empty metadata or PID/page/count variants remain reachable qualification candidates; missing/malformed proc and observed zero already tested. Do not call untested variants impossible.",
+        "source": "if cpus and cpus > 0 and math.isfinite(load1) and load1 >= 0:",
+        "to": 160
+      },
+      {
+        "category": "additional_input_variant",
+        "from": 164,
+        "function": "_read_proc_metrics",
+        "reason": "Additional invalid/empty metadata or PID/page/count variants remain reachable qualification candidates; missing/malformed proc and observed zero already tested. Do not call untested variants impossible.",
+        "source": "if type(pid) is not int or pid <= 0:",
+        "to": 165
+      },
+      {
+        "category": "additional_input_variant",
+        "from": 169,
+        "function": "_read_proc_metrics",
+        "reason": "Additional invalid/empty metadata or PID/page/count variants remain reachable qualification candidates; missing/malformed proc and observed zero already tested. Do not call untested variants impossible.",
+        "source": "if pages < 0 or page_size <= 0:",
+        "to": 170
+      },
+      {
+        "category": "additional_input_variant",
+        "from": 179,
+        "function": "_read_proc_metrics",
+        "reason": "Additional invalid/empty metadata or PID/page/count variants remain reachable qualification candidates; missing/malformed proc and observed zero already tested. Do not call untested variants impossible.",
+        "source": "for line in Path(\"/proc/meminfo\").read_text(encoding=\"utf-8\").splitlines():",
+        "to": 187
+      },
+      {
+        "category": "additional_input_variant",
+        "from": 180,
+        "function": "_read_proc_metrics",
+        "reason": "Additional invalid/empty metadata or PID/page/count variants remain reachable qualification candidates; missing/malformed proc and observed zero already tested. Do not call untested variants impossible.",
+        "source": "if line.startswith(\"MemTotal:\"):",
+        "to": 179
+      },
+      {
+        "category": "additional_input_variant",
+        "from": 182,
+        "function": "_read_proc_metrics",
+        "reason": "Additional invalid/empty metadata or PID/page/count variants remain reachable qualification candidates; missing/malformed proc and observed zero already tested. Do not call untested variants impossible.",
+        "source": "if mem_total > 0:",
+        "to": 184
+      },
+      {
+        "category": "platform_non_posix",
+        "from": 194,
+        "function": "_read_local_tcp_connections",
+        "reason": "Linux-only execution; the non-POSIX fallback needs actual supported-platform qualification, not fabricated platform state.",
+        "source": "if os.name != \"posix\":",
+        "to": 195
+      },
+      {
+        "category": "additional_input_variant",
+        "from": 200,
+        "function": "_read_local_tcp_connections",
+        "reason": "Additional invalid/empty metadata or PID/page/count variants remain reachable qualification candidates; missing/malformed proc and observed zero already tested. Do not call untested variants impossible.",
+        "source": "if not rows or rows[0].split()[:4] != [\"sl\", \"local_address\", \"rem_address\", \"st\"]:",
+        "to": 201
+      },
+      {
+        "category": "real_replay_variant_remaining",
+        "from": 288,
+        "function": "collect_airflow_api_observations",
+        "reason": "Calendar/content-bound IDs can legitimately repeat; earlier real replay and partial task recovery tested other dedup paths. This particular duplicate outcome/target/retry form remains unqualified; do not force remember() to return false.",
+        "source": "if state.remember(ev_id):",
+        "to": 295
+      },
+      {
+        "category": "real_replay_variant_remaining",
+        "from": 341,
+        "function": "collect_airflow_api_observations",
+        "reason": "Calendar/content-bound IDs can legitimately repeat; earlier real replay and partial task recovery tested other dedup paths. This particular duplicate outcome/target/retry form remains unqualified; do not force remember() to return false.",
+        "source": "if state.remember(db_ev_id):",
+        "to": 349
+      },
+      {
+        "category": "additional_provider_shape_or_duration",
+        "from": 376,
+        "function": "collect_airflow_api_observations",
+        "reason": "Mixed malformed rows and retry transport recovery tested; remaining exact invalid roster/nonterminal/negative or overlong-duration/unknown task-state variants are legitimate future controls.",
+        "source": "if not isinstance(runs, list):",
+        "to": 377
+      },
+      {
+        "category": "additional_provider_shape_or_duration",
+        "from": 392,
+        "function": "collect_airflow_api_observations",
+        "reason": "Mixed malformed rows and retry transport recovery tested; remaining exact invalid roster/nonterminal/negative or overlong-duration/unknown task-state variants are legitimate future controls.",
+        "source": "if d_s >= 0:",
+        "to": 400
+      },
+      {
+        "category": "additional_provider_shape_or_duration",
+        "from": 396,
+        "function": "collect_airflow_api_observations",
+        "reason": "Mixed malformed rows and retry transport recovery tested; remaining exact invalid roster/nonterminal/negative or overlong-duration/unknown task-state variants are legitimate future controls.",
+        "source": "if d_s <= 3600:",
+        "to": 400
+      },
+      {
+        "category": "additional_provider_shape_or_duration",
+        "from": 402,
+        "function": "collect_airflow_api_observations",
+        "reason": "Mixed malformed rows and retry transport recovery tested; remaining exact invalid roster/nonterminal/negative or overlong-duration/unknown task-state variants are legitimate future controls.",
+        "source": "if (dr_state not in (\"failed\", \"success\") or not isinstance(run_id, str) or not run_id",
+        "to": 404
+      },
+      {
+        "category": "additional_provider_shape_or_duration",
+        "from": 438,
+        "function": "collect_airflow_api_observations",
+        "reason": "Mixed malformed rows and retry transport recovery tested; remaining exact invalid roster/nonterminal/negative or overlong-duration/unknown task-state variants are legitimate future controls.",
+        "source": "if ti_state not in (\"success\", \"failed\", \"upstream_failed\", \"up_for_retry\"):",
+        "to": 439
+      },
+      {
+        "category": "real_replay_variant_remaining",
+        "from": 442,
+        "function": "collect_airflow_api_observations",
+        "reason": "Calendar/content-bound IDs can legitimately repeat; earlier real replay and partial task recovery tested other dedup paths. This particular duplicate outcome/target/retry form remains unqualified; do not force remember() to return false.",
+        "source": "if state.remember(retry_id):",
+        "to": 429
+      },
+      {
+        "category": "real_replay_variant_remaining",
+        "from": 499,
+        "function": "collect_prometheus_server_observations",
+        "reason": "Calendar/content-bound IDs can legitimately repeat; earlier real replay and partial task recovery tested other dedup paths. This particular duplicate outcome/target/retry form remains unqualified; do not force remember() to return false.",
+        "source": "if state.remember(ev_id):",
+        "to": 505
+      },
+      {
+        "category": "real_replay_variant_remaining",
+        "from": 509,
+        "function": "collect_prometheus_server_observations",
+        "reason": "Calendar/content-bound IDs can legitimately repeat; earlier real replay and partial task recovery tested other dedup paths. This particular duplicate outcome/target/retry form remains unqualified; do not force remember() to return false.",
+        "source": "if state.remember(srv_ev_id):",
+        "to": 520
+      },
+      {
+        "category": "real_replay_variant_remaining",
+        "from": 550,
+        "function": "collect_prometheus_server_observations",
+        "reason": "Calendar/content-bound IDs can legitimately repeat; earlier real replay and partial task recovery tested other dedup paths. This particular duplicate outcome/target/retry form remains unqualified; do not force remember() to return false.",
+        "source": "if state.remember(t_ev_id):",
+        "to": 527
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 568,
+        "function": "collect_prometheus_server_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if res_list and len(res_list[0].get(\"value\") or []) >= 2:",
+        "to": 575
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 599,
+        "function": "collect_postgres_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_id):",
+        "to": 606
+      },
+      {
+        "category": "additional_local_io_contract",
+        "from": 673,
+        "function": "collect_log_file_observations",
+        "reason": "Other missing file/budget/access failures or descriptor race guard remain; rollover, cap, partial record and migration tested. No synthetic exception solely for coverage.",
+        "source": "if type(max_lines_per_file) is not int or not 1 <= max_lines_per_file <= 10000:",
+        "to": 674
+      },
+      {
+        "category": "opened_file_race_guard",
+        "from": 690,
+        "function": "collect_log_file_observations",
+        "reason": "Would require a real path substitution between regular-file check/open. Guard remains defensive; no artificial descriptor or race injection to pad coverage.",
+        "source": "if not stat.S_ISREG(info.st_mode):",
+        "to": 691
+      },
+      {
+        "category": "platform_identity_unavailable",
+        "from": 702,
+        "function": "collect_log_file_observations",
+        "reason": "Opened-file inode is available on this Linux filesystem. Alternate filesystem/platform identity absence remains unqualified.",
+        "source": "if identity is not None:",
+        "to": 704
+      },
+      {
+        "category": "durable_log_identity_replay",
+        "from": 757,
+        "function": "collect_log_file_observations",
+        "reason": "Normal cursor, opened-file identity and generation prevent rereading a delivered byte offset. Real rotations/restart/cap controls pass; false arm requires a justified stale-offset replay/cursor-integrity scenario, not arbitrary seen-cache manipulation.",
+        "source": "if state.remember(ev_id):",
+        "to": 723
+      },
+      {
+        "category": "additional_local_io_contract",
+        "from": 763,
+        "function": "collect_log_file_observations",
+        "reason": "Other missing file/budget/access failures or descriptor race guard remain; rollover, cap, partial record and migration tested. No synthetic exception solely for coverage.",
+        "source": "if polled_any:",
+        "to": 765
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 800,
+        "function": "collect_host_and_network_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(m_id):",
+        "to": 807
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 816,
+        "function": "collect_host_and_network_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(n_id):",
+        "to": 824
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1085,
+        "function": "collect_gitea_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if not isinstance(body, dict):",
+        "to": 1086
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1107,
+        "function": "collect_gitea_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_db):",
+        "to": 1114
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1116,
+        "function": "collect_gitea_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if app_known and state.remember(ev_app):",
+        "to": 1125
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1136,
+        "function": "collect_gitea_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_down):",
+        "to": 1143
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1152,
+        "function": "collect_gitea_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_w):",
+        "to": 1171
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1164,
+        "function": "collect_gitea_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_w):",
+        "to": 1171
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1206,
+        "function": "collect_grafana_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if db_st not in (\"ok\", \"failing\"):",
+        "to": 1207
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1228,
+        "function": "collect_grafana_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if isinstance(details, dict):",
+        "to": 1244
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1254,
+        "function": "collect_grafana_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_db):",
+        "to": 1261
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1263,
+        "function": "collect_grafana_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_app):",
+        "to": 1271
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1283,
+        "function": "collect_grafana_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_d):",
+        "to": 1274
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1295,
+        "function": "collect_grafana_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_d):",
+        "to": 1274
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1307,
+        "function": "collect_grafana_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_down):",
+        "to": 1314
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1343,
+        "function": "collect_keycloak_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if rh.status_code not in (200, 503):",
+        "to": 1344
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1359,
+        "function": "collect_keycloak_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_db):",
+        "to": 1366
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1380,
+        "function": "collect_keycloak_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if isinstance(keys, list) and all(isinstance(key, dict) and isinstance(key.get(\"kty\"), str) and key[\"kty\"].strip() for key in keys):",
+        "to": 1383
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1391,
+        "function": "collect_keycloak_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_app):",
+        "to": 1411
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1404,
+        "function": "collect_keycloak_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_down):",
+        "to": 1411
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1444,
+        "function": "collect_opensearch_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if st not in (\"green\", \"yellow\", \"red\"):",
+        "to": 1445
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1456,
+        "function": "collect_opensearch_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "for nd in nodes:",
+        "to": 1473
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1458,
+        "function": "collect_opensearch_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if mem is not None:",
+        "to": 1462
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1460,
+        "function": "collect_opensearch_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if math.isfinite(heap) and 0 <= heap <= 100:",
+        "to": 1462
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1463,
+        "function": "collect_opensearch_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if \"total_in_bytes\" in fs_tot and \"available_in_bytes\" in fs_tot:",
+        "to": 1467
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1465,
+        "function": "collect_opensearch_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if total_b > 0 and 0 <= avail_b <= total_b:",
+        "to": 1467
+      },
+      {
+        "category": "additional_provider_contract",
+        "from": 1468,
+        "function": "collect_opensearch_observations",
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "if count is not None:",
+        "to": 1470
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1476,
+        "function": "collect_opensearch_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_nd):",
+        "to": 1486
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1501,
+        "function": "collect_opensearch_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_down):",
+        "to": 1508
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1542,
+        "function": "collect_dapr_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev):",
+        "to": 1532
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1555,
+        "function": "collect_dapr_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev):",
+        "to": 1532
+      },
+      {
+        "category": "optional_probe_absence",
+        "from": 1562,
+        "function": "collect_dapr_observations",
+        "reason": "Configuration with an absent optional probe is a remaining valid arm; other sidecar/invocation/state outcomes and actual skipped probe authority checks already qualified.",
+        "source": "if invoke_probe:",
+        "to": 1590
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1571,
+        "function": "collect_dapr_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_t):",
+        "to": 1589
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1583,
+        "function": "collect_dapr_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_t):",
+        "to": 1589
+      },
+      {
+        "category": "optional_probe_absence",
+        "from": 1590,
+        "function": "collect_dapr_observations",
+        "reason": "Configuration with an absent optional probe is a remaining valid arm; other sidecar/invocation/state outcomes and actual skipped probe authority checks already qualified.",
+        "source": "if state_probe:",
+        "to": 1622
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1603,
+        "function": "collect_dapr_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_s):",
+        "to": 1622
+      },
+      {
+        "category": "poll_sequence_bound_duplicate",
+        "from": 1615,
+        "function": "collect_dapr_observations",
+        "reason": "Event identity contains monotonically incremented poll sequence (and component/time/type where applicable). Repeated ordinary polls are distinct observations; no fake remember() return or arbitrary pseq reset was used. A genuinely justified inconsistent-state/replay scenario remains future work.",
+        "source": "if state.remember(ev_s):",
+        "to": 1622
+      }
+    ],
+    "missing_lines": [
+      {
+        "category": "platform_non_posix",
+        "function": "_read_proc_metrics",
+        "line": 151,
+        "reason": "Linux-only execution; the non-POSIX fallback needs actual supported-platform qualification, not fabricated platform state.",
+        "source": "return missing"
+      },
+      {
+        "category": "additional_input_variant",
+        "function": "_read_proc_metrics",
+        "line": 165,
+        "reason": "Additional invalid/empty metadata or PID/page/count variants remain reachable qualification candidates; missing/malformed proc and observed zero already tested. Do not call untested variants impossible.",
+        "source": "continue"
+      },
+      {
+        "category": "additional_input_variant",
+        "function": "_read_proc_metrics",
+        "line": 170,
+        "reason": "Additional invalid/empty metadata or PID/page/count variants remain reachable qualification candidates; missing/malformed proc and observed zero already tested. Do not call untested variants impossible.",
+        "source": "continue"
+      },
+      {
+        "category": "platform_non_posix",
+        "function": "_read_local_tcp_connections",
+        "line": 195,
+        "reason": "Linux-only execution; the non-POSIX fallback needs actual supported-platform qualification, not fabricated platform state.",
+        "source": "return unavailable"
+      },
+      {
+        "category": "additional_input_variant",
+        "function": "_read_local_tcp_connections",
+        "line": 201,
+        "reason": "Additional invalid/empty metadata or PID/page/count variants remain reachable qualification candidates; missing/malformed proc and observed zero already tested. Do not call untested variants impossible.",
+        "source": "return unavailable"
+      },
+      {
+        "category": "additional_provider_shape_or_duration",
+        "function": "collect_airflow_api_observations",
+        "line": 377,
+        "reason": "Mixed malformed rows and retry transport recovery tested; remaining exact invalid roster/nonterminal/negative or overlong-duration/unknown task-state variants are legitimate future controls.",
+        "source": "raise TypeError(\"invalid DAG run roster\")"
+      },
+      {
+        "category": "additional_provider_shape_or_duration",
+        "function": "collect_airflow_api_observations",
+        "line": 404,
+        "reason": "Mixed malformed rows and retry transport recovery tested; remaining exact invalid roster/nonterminal/negative or overlong-duration/unknown task-state variants are legitimate future controls.",
+        "source": "continue"
+      },
+      {
+        "category": "additional_provider_shape_or_duration",
+        "function": "collect_airflow_api_observations",
+        "line": 439,
+        "reason": "Mixed malformed rows and retry transport recovery tested; remaining exact invalid roster/nonterminal/negative or overlong-duration/unknown task-state variants are legitimate future controls.",
+        "source": "complete = False"
+      },
+      {
+        "category": "additional_provider_shape_or_duration",
+        "function": "collect_airflow_api_observations",
+        "line": 440,
+        "reason": "Mixed malformed rows and retry transport recovery tested; remaining exact invalid roster/nonterminal/negative or overlong-duration/unknown task-state variants are legitimate future controls.",
+        "source": "continue"
+      },
+      {
+        "category": "additional_local_io_contract",
+        "function": "collect_log_file_observations",
+        "line": 674,
+        "reason": "Other missing file/budget/access failures or descriptor race guard remain; rollover, cap, partial record and migration tested. No synthetic exception solely for coverage.",
+        "source": "raise ValueError(\"invalid per-file emission budget\")"
+      },
+      {
+        "category": "opened_file_race_guard",
+        "function": "collect_log_file_observations",
+        "line": 691,
+        "reason": "Would require a real path substitution between regular-file check/open. Guard remains defensive; no artificial descriptor or race injection to pad coverage.",
+        "source": "continue"
+      },
+      {
+        "category": "additional_local_io_contract",
+        "function": "collect_log_file_observations",
+        "line": 707,
+        "reason": "Other missing file/budget/access failures or descriptor race guard remain; rollover, cap, partial record and migration tested. No synthetic exception solely for coverage.",
+        "source": "except (OSError, ValueError):"
+      },
+      {
+        "category": "additional_local_io_contract",
+        "function": "collect_log_file_observations",
+        "line": 709,
+        "reason": "Other missing file/budget/access failures or descriptor race guard remain; rollover, cap, partial record and migration tested. No synthetic exception solely for coverage.",
+        "source": "continue"
+      },
+      {
+        "category": "socket_cleanup_os_variant",
+        "function": "_handle",
+        "line": 994,
+        "reason": "Actual abrupt peer EOF, active cancellation, capacity and restart covered. A separate writer.wait_closed transport exception is OS-dependent; not forced by monkeypatch just to cover broad logging.",
+        "source": "except Exception:  # noqa: BLE001"
+      },
+      {
+        "category": "socket_cleanup_os_variant",
+        "function": "_handle",
+        "line": 995,
+        "reason": "Actual abrupt peer EOF, active cancellation, capacity and restart covered. A separate writer.wait_closed transport exception is OS-dependent; not forced by monkeypatch just to cover broad logging.",
+        "source": "logging.getLogger(__name__).debug(\"Optional telemetry observation unavailable\")"
+      },
+      {
+        "category": "additional_provider_contract",
+        "function": "collect_gitea_observations",
+        "line": 1086,
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "raise TypeError(\"invalid health payload\")"
+      },
+      {
+        "category": "additional_provider_contract",
+        "function": "collect_grafana_observations",
+        "line": 1207,
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "snap[\"collector_status\"] = \"INCOMPLETE_HEALTH\""
+      },
+      {
+        "category": "additional_provider_contract",
+        "function": "collect_grafana_observations",
+        "line": 1208,
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "snap[\"datasources_skipped_reason\"] = \"database_health_unavailable\""
+      },
+      {
+        "category": "additional_provider_contract",
+        "function": "collect_grafana_observations",
+        "line": 1209,
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1"
+      },
+      {
+        "category": "additional_provider_contract",
+        "function": "collect_grafana_observations",
+        "line": 1210,
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "return events, snap"
+      },
+      {
+        "category": "additional_provider_contract",
+        "function": "collect_grafana_observations",
+        "line": 1226,
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "except (ValueError, TypeError):"
+      },
+      {
+        "category": "additional_provider_contract",
+        "function": "collect_grafana_observations",
+        "line": 1227,
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "details = None"
+      },
+      {
+        "category": "additional_provider_contract",
+        "function": "collect_keycloak_observations",
+        "line": 1344,
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "raise httpx.HTTPStatusError(\"readiness probe unavailable\", request=rh.request, response=rh)"
+      },
+      {
+        "category": "additional_provider_contract",
+        "function": "collect_opensearch_observations",
+        "line": 1445,
+        "reason": "Additional valid malformed/unknown/optional-source response variant remains unqualified; related transport/auth/absence cases tested. Freeze this named wave without artificial case manufacture.",
+        "source": "raise ValueError(\"cluster status unavailable\")"
+      }
+    ],
+    "newly_executed_arcs": [
+      [
+        360,
+        372
+      ],
+      [
+        384,
+        385
+      ],
+      [
+        388,
+        400
+      ],
+      [
+        406,
+        418
+      ],
+      [
+        419,
+        420
+      ],
+      [
+        430,
+        432
+      ],
+      [
+        435,
+        436
+      ],
+      [
+        451,
+        383
+      ],
+      [
+        851,
+        852
+      ],
+      [
+        863,
+        864
+      ],
+      [
+        882,
+        883
+      ],
+      [
+        884,
+        885
+      ],
+      [
+        887,
+        888
+      ],
+      [
+        949,
+        -946
+      ],
+      [
+        961,
+        962
+      ],
+      [
+        982,
+        983
+      ],
+      [
+        1223,
+        1244
+      ],
+      [
+        1237,
+        1244
+      ],
+      [
+        1245,
+        1246
+      ],
+      [
+        1377,
+        1383
+      ]
+    ],
+    "newly_executed_lines": [
+      385,
+      420,
+      432,
+      433,
+      436,
+      852,
+      864,
+      865,
+      883,
+      885,
+      888,
+      962,
+      983,
+      988,
+      989,
+      1241,
+      1242,
+      1243,
+      1246,
+      1247
+    ],
+    "tests_baseline": {
+      "errors": 0,
+      "failures": 0,
+      "name": "w3-residual-base.xml",
+      "passed": 72,
+      "sha256": "27430744dcc02c051d3ec7ca4c80aa1cc21d31d6fb83ef289927ae9e8d2e6a7d",
+      "skipped": 0,
+      "tests": 72
+    },
+    "tests_expanded": {
+      "errors": 0,
+      "failures": 0,
+      "name": "w3-residual-expanded.xml",
+      "passed": 82,
+      "sha256": "e1c4b1b613e5e4a869ed57dcf4ade95bbc10237b2d9f7b8c4923df80668de089",
+      "skipped": 0,
+      "tests": 82
+    }
+  },
+  "scope": "Separate residual collector named wave. Source hardening and measured module-only coverage, not external production or whole-repository 98%.",
+  "source_checkpoints": [
+    {
+      "commit": "cdf8c42a894d7b3d972aa931f756891b59c834cd",
+      "green": {
+        "errors": 0,
+        "failures": 0,
+        "name": "w3-residual-airflow-all.xml",
+        "passed": 74,
+        "sha256": "6ae1b86f5ab4a7096f12dc3d0924a64fed4fd634de2103c17725779a8cd4d7e1",
+        "skipped": 0,
+        "tests": 74
+      },
+      "scope": "Airflow malformed rows and independent retry inspection completion"
+    },
+    {
+      "commit": "b044711d8155b76d78ee733953bff24f49d14fa4",
+      "green": {
+        "errors": 0,
+        "failures": 0,
+        "name": "w3-residual-health-all.xml",
+        "passed": 78,
+        "sha256": "882564e2e720483ba0dffe37de11c1f8f0e08b0d63f13c9d6791c492195691b9",
+        "skipped": 0,
+        "tests": 78
+      },
+      "scope": "Grafana ambiguous control-plane probe and Keycloak unknown/readiness/JWKS"
+    },
+    {
+      "commit": "6adabb9dd9799ccb37acd7106a73850ef9c2360e",
+      "green": {
+        "errors": 0,
+        "failures": 0,
+        "name": "w3-residual-otlp-all.xml",
+        "passed": 80,
+        "sha256": "e8850358ca89c1382d23aee20d16cfd81eb89cabd77bc7c17e8dec864fb842e1",
+        "skipped": 0,
+        "tests": 80
+      },
+      "resource_controls": {
+        "errors": 0,
+        "failures": 0,
+        "name": "w3-residual-otlp-resource.xml",
+        "passed": 4,
+        "sha256": "d0e49bd766cef04ddde661876877cd2f8d367d6baed2d4661dd5adea18a1182f",
+        "skipped": 0,
+        "tests": 4
+      },
+      "scope": "OTLP lifecycle and connection/name bounds"
+    }
+  ],
+  "source_commit": "6adabb9dd9799ccb37acd7106a73850ef9c2360e",
+  "source_sha256": "4de6e268410a23c1f00b478a1c2d711ccd5721abdc9d5f302ea0fa8a321c4961",
+  "tree": "be8325db4d8794a94278fa256596ed25224cfbdc"
+}

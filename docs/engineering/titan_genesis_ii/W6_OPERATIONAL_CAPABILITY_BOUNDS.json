@@ -1,0 +1,53 @@
+{
+  "baseline": "b3b97e207d0c97f51fb2025aed2f3b1b5c510863",
+  "checks": {
+    "op-capability-final.xml": {
+      "sha256": "b48800391eba8e3efcb9318039d4c9b47ed479bb59f951e321f2a4e432a91bef",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "10",
+          "time": "3.020",
+          "timestamp": "2026-12-28T22:48:06.131664+05:30"
+        }
+      ]
+    },
+    "op-capability-green.xml": {
+      "sha256": "8903c50953098636d519d2366c8c634f18598969f43658c274b3e8406d22a79a",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "42",
+          "time": "45.397",
+          "timestamp": "2026-12-28T22:46:57.283020+05:30"
+        }
+      ]
+    },
+    "op-capability-red.xml": {
+      "sha256": "81814ef87ac6e2565cf88924f5775710bfeec36c4e9a90854509793c112c7e85",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "8",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "10",
+          "time": "5.705",
+          "timestamp": "2026-12-28T22:46:22.119922+05:30"
+        }
+      ]
+    }
+  },
+  "notes": "Final test fixture uses local equivalent fixture declaration instead of imported fixture to satisfy strict lint; all ten original controls re-run. Broader selection 42 pass with two native deselected; not cumulative qualification.",
+  "scope": "Actual local SQLite persisted grants and mocked collectors. Old wrong catalog/version, negative usage, nonpositive or below collector-floor timeout, tiny/zero receipt byte limit dispatched or persisted invalid result; old mid-call version change affirmed OK. Old two positive controls retained. Reject before I/O, exact bound capability identity/version/grants at publication, deny fallback exceeding byte budget; valid 600ms/256byte grant retained. No external probes or authority expansion.",
+  "source_sha256": "ce23ccc513c22c7beb72f40c109ec6aaffb0b949bba73892b7cceb7294cdff93"
+}

@@ -1,0 +1,72 @@
+{
+  "baseline": "2345bf80ba42e8765c6e8bfa15d1af99772c4d90",
+  "checks": {
+    "effect-approval.xml": {
+      "sha256": "a73100ba12f6e3023c9667f8c77c881ea9bbb18454c00640facd50ce290ef038",
+      "tests": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "33",
+          "time": "119.513",
+          "timestamp": "2026-12-28T22:37:28.809977+05:30"
+        }
+      ]
+    },
+    "effect-green.xml": {
+      "sha256": "1aba2a016803c8c289eda64b75756f31f5c572f4c08d2f91f1153b517b4d5c24",
+      "tests": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "74",
+          "time": "145.414",
+          "timestamp": "2026-12-28T22:34:12.416484+05:30"
+        }
+      ]
+    },
+    "effect-red.xml": {
+      "sha256": "7148c6b7032abd2ece8163703f454cf782bf3393f519e266f845be58bc080cee",
+      "tests": [
+        {
+          "errors": "0",
+          "failures": "7",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "12",
+          "time": "13.947",
+          "timestamp": "2026-12-28T22:32:55.492850+05:30"
+        }
+      ]
+    },
+    "effect-scoped-combined.json": {
+      "module_summary": {
+        "covered_branches": 79,
+        "covered_lines": 191,
+        "excluded_lines": 0,
+        "missing_branches": 13,
+        "missing_lines": 56,
+        "num_branches": 92,
+        "num_partial_branches": 11,
+        "num_statements": 247,
+        "percent_branches_covered": 85.8695652173913,
+        "percent_branches_covered_display": "86",
+        "percent_covered": 79.64601769911505,
+        "percent_covered_display": "80",
+        "percent_statements_covered": 77.32793522267207,
+        "percent_statements_covered_display": "77"
+      },
+      "sha256": "778db52c07fc62edaec97ef6c16e3a9bd5913fd3641ca4d48ccf1e07ff5e5e4e"
+    }
+  },
+  "qualification": "Scoped local regression only, not cumulative source coverage or field accuracy. Native tests deselected in local SQLite scope; no external probes or actions; no coverage exclusions changed.",
+  "scope": "Local SQLite simulator only: every affirmative state is adapter-bound, malformed persisted state is review-required without mutation, foreign adapter active claims cannot query local simulator. Correct current receipts still reconcile. Old invalid transition/no-progress failures retained; no live action.",
+  "source_sha256": "b2dcba88a5b87c76e7989d464d4ae3cfc2208715b164ef18b3f0eda42093a8aa"
+}

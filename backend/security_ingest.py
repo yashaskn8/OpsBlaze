@@ -115,6 +115,8 @@ class SecurityEventV2(BaseModel):
     peer: Identifier | None = None
     bytes_sent: Count | None = None
     connections: Count | None = None
+    packets_per_second: Count | None = None
+    bytes_dropped: Count | None = None
     latency_ms: float | None = Field(default=None, ge=0, le=3600000)
     loss_ratio: Ratio | None = None
     severity: int | None = Field(default=None, ge=0, le=10)
@@ -137,8 +139,11 @@ class SecurityEventV2(BaseModel):
         if self.action not in ACTIONS_V2[self.kind]:
             raise ValueError("action outside source scope")
         if self.kind == "network" and (not self.peer or all(v is None for v in (
-                self.bytes_sent, self.connections, self.latency_ms, self.loss_ratio))):
+                self.bytes_sent, self.connections, self.latency_ms, self.loss_ratio,
+                self.packets_per_second, self.bytes_dropped))):
             raise ValueError("incomplete flow")
+        if self.kind != "network" and any(v is not None for v in (self.packets_per_second, self.bytes_dropped)):
+            raise ValueError("unexpected network mitigation measurements")
         if self.kind == "trace" and not self.peer:
             raise ValueError("trace requires dependency identity")
         if self.kind == "endpoint" and self.severity is None:

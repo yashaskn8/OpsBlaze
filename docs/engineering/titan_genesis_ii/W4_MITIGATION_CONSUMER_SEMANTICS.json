@@ -1,0 +1,31 @@
+{
+  "baseline": "7fe90f23fd0fd70db6e8e99fe5cc9b680aa9986e",
+  "correction": "Counter-only, state-unknown provider indications remain cited context, not attack hypotheses, and ended signals do not imply active. Explicit failure-qualified provider indicator remains suspicious referral. Existing >=10 distinct peer criterion now applies to a short-swarm pattern, also requiring indicator or preexisting dense volume/denial predicate. Local RCA no longer manufactures degradation from unknown ddos action; correlation omits unknown action-only alerts; all measured loss/latency paths preserved.",
+  "green": {
+    "broad_passed": 91,
+    "failed": 0,
+    "receipt_sha256": "e47a79efbe3ef075ab3271dd2dbe0caab24d7e31160f949ff39755f1b02fa196",
+    "targeted_passed": 11
+  },
+  "limitations": [
+    "This is deterministic evidence-contract correction, not general-world recall/precision gain.",
+    "The retained ten-peer pattern is a heuristic, not proof distributed attack or exact duration.",
+    "No actual external system testing, effects, or authorization changes."
+  ],
+  "red": {
+    "failed": 3,
+    "passed": 1,
+    "receipt_sha256": "83a02c71c3b78938531e3d8ac30ba21c4f794f1654353cf878570bebd8c7666d",
+    "tests": "tests/test_mitigation_signal_semantics.py"
+  },
+  "scope": "Defensive provider mitigation evidence semantics. Not field accuracy, not compromise authority.",
+  "source_sha256": {
+    "backend/security_analytics.py": "0528056f356c4618842e09eed2e72d07c29dac374e95c9bd92f1fd91ebfbc1bd",
+    "backend/security_correlation.py": "968604013e81e6643629577f8117fe3c89b2a4ac123fdc4bb8a8789b76fb02a3",
+    "backend/security_infra_data.py": "037d5ebf8f92a032f957d65df0f7f65d62229a335641534ea135e145a741dac6",
+    "backend/security_rca.py": "f904bd50ffb7066038aa621a14719ddb80988336cb6f08ab54bfd7864bbf122b",
+    "tests/test_agentic_defense_and_supply_chain.py": "43584e846a819242b7b5e32acaa0bc76b4df833be1be6f5a2cc30f5d00d469eb",
+    "tests/test_mitigation_signal_semantics.py": "30a3446363d181372ce7a3f02a10ba2a249043c3473e6bb3e2c9dbb0d7722ac2",
+    "tests/test_network_observed_volume_coverage.py": "f303b145bc3d2b4b49caf87973dfdb5b4ab502b4a6e2873f2a7ae92c27975934"
+  }
+}

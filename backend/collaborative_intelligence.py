@@ -187,14 +187,18 @@ class EvidenceGraph:
         return dict(self._primary)
 
     def _node_refs(self, node: dict[str, Any], *, cutoff: datetime | None = None) -> list[GraphEvidenceBinding]:
+        if cutoff is not None and (cutoff.tzinfo is None or cutoff.utcoffset() is None):
+            raise ValueError("analytical citation cutoff must be timezone-aware")
         asset = node.get("asset")
         refs = []
         for ref in _finding_citations(node["source_agent"], node.get("data", {}), node.get("category")):
             binding = self._primary.get(ref)
             if binding is None or binding.asset is None or binding.asset != asset:
                 continue
-            if cutoff is not None and (binding.observed_at is None or not (
-                    cutoff - timedelta(minutes=5) <= binding.observed_at <= cutoff)):
+            if cutoff is not None and (
+                    binding.observed_at is None or binding.observed_at.tzinfo is None
+                    or binding.observed_at.utcoffset() is None or not (
+                        cutoff - timedelta(minutes=5) <= binding.observed_at <= cutoff)):
                 continue
             refs.append(binding)
         return refs

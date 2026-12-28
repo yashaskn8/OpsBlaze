@@ -400,20 +400,29 @@ def _infer_service_fault_signals(
     for fault in log_signals:
         fault_strength[fault] += log_weights[fault]
 
+    # These aggregate probe snapshots have no independent-event identity;
+    # different receipt/source IDs and poll times may cover the same fault.
+    # Keep every citation but cap each local modality/mechanism at its
+    # strongest observation, just as for health, logs and change above.
+    db_strength: dict[FaultClass, float] = {}
     for rec in by_kind.get("postgresql_observation", []):
         p = rec.payload
         if p.get("reachable") is False:
             degraded_ids.append(rec.evidence_id)
             fault_support["dependency_unavailable"].append(rec.evidence_id)
-            fault_strength["dependency_unavailable"] += 5.0
+            db_strength["dependency_unavailable"] = 5.0
         elif p.get("contended") is True or int(p.get("lock_waiting_queries", 0)) > 0 or int(p.get("ungranted_locks", 0)) > 0:
             degraded_ids.append(rec.evidence_id)
             fault_support["database_contention"].append(rec.evidence_id)
             wait_bonus = min(2.0, float(p.get("max_lock_wait_seconds", 0.0)) * 0.5)
-            fault_strength["database_contention"] += 5.0 + wait_bonus
+            db_strength["database_contention"] = max(
+                db_strength.get("database_contention", 0.0), 5.0 + wait_bonus,
+            )
         elif p.get("reachable") is True and p.get("contended") is False:
             healthy_ids.append(rec.evidence_id)
             fault_counter["database_contention"].append(rec.evidence_id)
+    for fault, strength in db_strength.items():
+        fault_strength[fault] += strength
 
     # Repeated collection of a single mechanism is not additional independent
     # fault evidence. Keep all audit citations but contribute at most its
@@ -442,6 +451,7 @@ def _infer_service_fault_signals(
             fault_counter["configuration_mismatch"].append(rec.evidence_id)
     fault_strength["configuration_mismatch"] += config_strength
 
+    resource_strength = 0.0
     for rec in by_kind.get("resource_queue_metrics", []):
         p = rec.payload
         if p.get("saturated") is True:
@@ -453,10 +463,12 @@ def _infer_service_fault_signals(
                 if isinstance(p.get(k), (int, float))
             ]
             util = max(measured_utils) if measured_utils else 0.85
-            fault_strength["resource_pressure"] += 4.0 + min(2.0, max(0.0, util - 0.8) * 5.0)
+            resource_strength = max(resource_strength, 4.0 + min(2.0, max(0.0, util - 0.8) * 5.0))
         elif p.get("saturated") is False:
             fault_counter["resource_pressure"].append(rec.evidence_id)
+    fault_strength["resource_pressure"] += resource_strength
 
+    metric_strength: dict[FaultClass, float] = {}
     for rec in by_kind.get("timeseries_metrics", []):
         p = rec.payload
         shift = p.get("max_shift_score", 0.0)
@@ -490,11 +502,15 @@ def _infer_service_fault_signals(
         if mechanisms:
             for cause, value in mechanisms.items():
                 fault_support[cause].append(rec.evidence_id)
-                fault_strength[cause] += min(3.5, value * 0.4)
+                metric_strength[cause] = max(metric_strength.get(cause, 0.0), min(3.5, value * 0.4))
         else:
             # Unexplained degradation cannot justify a typed recovery.
             fault_support["application_failure"].append(rec.evidence_id)
-            fault_strength["application_failure"] += min(2.5, shift * 0.3)
+            metric_strength["application_failure"] = max(
+                metric_strength.get("application_failure", 0.0), min(2.5, shift * 0.3),
+            )
+    for fault, strength in metric_strength.items():
+        fault_strength[fault] += strength
 
     return {
         "service": service,

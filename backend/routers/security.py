@@ -51,7 +51,11 @@ from backend.security_app_finance import (
     FinancialTransactionObservation,
 )
 from backend.security_connectors import CONNECTORS
-from backend.security_forecasting import MAX_FORECAST_ABS, MAX_FORECAST_STEP_SECONDS, forecast_series
+from backend.security_forecasting import (
+    MAX_FORECAST_ABS,
+    MAX_FORECAST_STEP_SECONDS,
+    forecast_series,
+)
 from backend.security_infra_data import DataAccessObservation
 from backend.security_ingest import AnySecurityEvent, SecurityEvent, SecurityEventV2
 
@@ -121,7 +125,14 @@ async def analyze_security_telemetry(
         raise HTTPException(403, "cross-tenant security telemetry rejected")
     if payload.as_of is not None and payload.as_of.tzinfo is None:
         raise HTTPException(422, "as_of timestamp must be timezone-aware")
-    now = payload.as_of.astimezone(UTC) if payload.as_of is not None else datetime.now(UTC)
+    if payload.as_of is None:
+        # Analytics requires complete, right-open five-minute windows. An
+        # omitted cutoff means the last completed boundary, not a partial
+        # window whose wall-clock timestamp the core would reject.
+        current = datetime.now(UTC)
+        now = current.replace(minute=current.minute // 5 * 5, second=0, microsecond=0)
+    else:
+        now = payload.as_of.astimezone(UTC)
     graph_dict = (
         {"edges": [list(edge) for edge in payload.graph.edges], "expected_pin": payload.graph.expected_pin}
         if payload.graph is not None
@@ -334,7 +345,7 @@ async def toggle_tenant_suspension_route(
     tenant_id: str = Depends(local_tenant),
     operator: str = Depends(local_operator),
 ) -> dict[str, Any]:
-    """Persistently enable or lift tenant emergency suspension for agentic investigations."""
+    """Persistently suspend or resume admission of durable investigations for this tenant."""
     async with get_session_maker()() as session, session.begin():
         res = await set_suspension_state(
             session,
@@ -551,6 +562,32 @@ async def execute_omega_x_sandbox_response(
     }
 
 
+_MAX_LOCAL_SUMMARY_BYTES = 1024 * 1024
+
+
+def _read_summary_object(path: Path) -> dict[str, Any] | None:
+    """A missing or malformed local evidence artifact is not a successful load.
+
+    The authenticated status response must remain JSON-serializable; Python's
+    permissive JSON decoder otherwise accepts NaN, infinity and overflow.
+    Shape and supported schema checks here do not establish artifact provenance.
+    """
+    if not path.is_file():
+        return None
+    try:
+        with path.open("rb") as stream:
+            data = stream.read(_MAX_LOCAL_SUMMARY_BYTES + 1)
+        if len(data) > _MAX_LOCAL_SUMMARY_BYTES:
+            return None
+        document = json.loads(data.decode("utf-8"))
+        if not isinstance(document, dict):
+            return None
+        json.dumps(document, allow_nan=False)
+        return document
+    except (OSError, ValueError, TypeError, RecursionError):
+        return None
+
+
 async def get_omega_x_workbench_status(
     tenant_id: str = Depends(local_tenant),
 ) -> dict[str, Any]:
@@ -598,20 +635,21 @@ async def get_omega_x_workbench_status(
     root = Path(__file__).resolve().parents[2]
     blockers_path = root / "docs/engineering/TITAN_OMEGA_BLOCKER_LEDGER.json"
     gates_summary: dict[str, Any] = {}
-    if blockers_path.is_file():
-        try:
-            bdoc = json.loads(blockers_path.read_text(encoding="utf-8"))
-            gates_summary = bdoc.get("gates") or {}
-        except (OSError, json.JSONDecodeError, ValueError, TypeError):
-            gates_summary = {}
+    bdoc = _read_summary_object(blockers_path)
+    if bdoc is not None:
+        gates = bdoc.get("gates")
+        if isinstance(gates, dict) and all(
+            isinstance(info, dict) and all(
+                key not in info or isinstance(info[key], str) for key in ("status", "reason")
+            )
+            for info in gates.values()
+        ):
+            gates_summary = gates
 
     ox_bench_path = root / "docs/engineering/TITAN_OMEGA_X_BLIND_EVALUATION_RESULTS.json"
-    benchmark_summary: dict[str, Any] | None = None
-    if ox_bench_path.is_file():
-        try:
-            benchmark_summary = json.loads(ox_bench_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError, ValueError, TypeError):
-            benchmark_summary = None
+    benchmark_summary = _read_summary_object(ox_bench_path)
+    if benchmark_summary is not None and benchmark_summary.get("schema_version") != "titan-omega-x-blind-evaluation/v1":
+        benchmark_summary = None
 
     return {
         "tenant_id": tenant_id,

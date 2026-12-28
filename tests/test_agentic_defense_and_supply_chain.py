@@ -266,9 +266,20 @@ def test_extended_connectors_and_supply_chain_churn_and_advisory_rejection() -> 
     assert ddos_evs[0].action == "ddos_signal"
     assert sbom_evs[0].action == "policy_violation"
 
-    # Short-swarm DDoS detected in security_analytics
+    # Provider counters without active state are a measurement, not a swarm.
     an = analyze(ddos_evs, "t1", _aligned_until())
-    assert "short_swarm_ddos_pattern" in an["reports"][0]["signals"]
+    assert ddos_evs[0].outcome == "unknown"
+    assert not an["reports"][0]["signals"]
+    assert an["reports"][0]["mitigation_context"][0]["packets_per_second"] == 120000
+
+    active = normalize_batch(
+        "ddos_mitigation", [{"timestamp": ts, "target_service": "api", "protocol": "udp",
+                             "state": "active", "packets_per_sec": 120000, "bytes_dropped": 9000000}],
+        tenant="t1", source="ddos-1", salt=salt,
+    )
+    active_signals = analyze(active, "t1", _aligned_until())["reports"][0]["signals"]
+    assert "ddos_indication" in active_signals
+    assert "short_swarm_ddos_pattern" not in active_signals
 
     # Untrusted advisory with tampered digest is rejected
     with pytest.raises(ValueError, match="source_digest mismatch"):

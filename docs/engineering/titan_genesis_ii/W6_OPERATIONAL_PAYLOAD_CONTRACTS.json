@@ -1,0 +1,67 @@
+{
+  "baseline": "9a68911e04dff7046d4d0112b942bf38d4efb94e",
+  "checks": {
+    "op-payload-final.xml": {
+      "sha256": "0787f664e57c2419ab77e22f7963bdc88999480e034fb633de324244db974f2e",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "33",
+          "time": "10.501",
+          "timestamp": "2026-12-28T22:50:11.989196+05:30"
+        }
+      ]
+    },
+    "op-payload-green.xml": {
+      "sha256": "e43e30a98925ff3a7ffff2e255582d69657e174bb2d545dd0fc4cbef58b4b2de",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "30",
+          "time": "5.831",
+          "timestamp": "2026-12-28T22:49:45.835043+05:30"
+        }
+      ]
+    },
+    "op-payload-red.xml": {
+      "sha256": "b02c3193c04f0b70e092963e1c071f0336f4d82832211308ddd1eec052d4bba9",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "4",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "30",
+          "time": "7.405",
+          "timestamp": "2026-12-28T22:49:12.045762+05:30"
+        }
+      ]
+    },
+    "op-wave-native.xml": {
+      "sha256": "41edae26e6925ae2e5cc4132751acab0a08ebce75c9f9df3328bf4ee7fcfa108",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "b963fdb18534",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "3",
+          "time": "13.377",
+          "timestamp": "2026-12-28T22:50:28.070888+05:30"
+        }
+      ]
+    }
+  },
+  "scope": "Four actual malformed evidence cases accepted on old code: fractional queue count and missing/unknown/numeric log severity. Reject invalid aggregate rather than claim clean denominator, require exact representable integer queue count. Old 26 valid/invalid source controls preserved; three additional controls for safe integer upper bound, mixed unknown and emergency severity, final33/33. Local mocked HTTP boundaries and cancellation, no external calls. Three native PG17 real disposable local tests (new exact database/auth route plus two existing reservation integrity) pass; source unchanged in both. No field accuracy claim.",
+  "source_sha256": "73eb7a073de87660754d69e68ff8807457591cf5d071c2f54e58354c4e55c097"
+}

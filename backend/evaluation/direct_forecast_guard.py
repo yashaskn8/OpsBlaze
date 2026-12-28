@@ -303,6 +303,25 @@ class _Horizon:
 
 
 _WIN = 2 * _BLOCK
+
+
+def _paired_ratio(errors: list[float], baselines: list[float], head: int) -> float | None:
+    """Recompute both mature paired blocks from their bounded ring.
+
+    The previous running add/subtract lost all small neighboring errors once
+    an extreme (but admitted) observation entered the ring. Its later eviction
+    did not recover them until an arbitrary periodic rebuild. A 24-value ring
+    is small; exact order and stable fsum are preferable to stale totals.
+    """
+    err = errors[head:] + errors[:head]
+    base = baselines[head:] + baselines[:head]
+    old_err, new_err = math.fsum(err[:_BLOCK]), math.fsum(err[_BLOCK:])
+    old_base, new_base = math.fsum(base[:_BLOCK]), math.fsum(base[_BLOCK:])
+    if old_base <= 0.0 or new_base <= 0.0 or old_err > 0.95 * old_base or new_err > 0.95 * new_base:
+        return None
+    return (old_err + new_err) / (old_base + new_base)
+
+
 _INTERVAL_MODES = ("asymmetric_empirical", "symmetric_conformal")
 
 
@@ -430,18 +449,13 @@ def _replay_horizon(
     aci_lr = (0.08 if sym_mode else 0.04) if interval_lr is None else float(interval_lr)
     alpha_lo_cap = 0.005 if sym_mode else 0.02
 
-    # O(1) sliding two-block ring buffers per arm (0=daily, 1=weekly, 2=ridge).
-    # Periodic rebuild every 128 updates keeps subtraction drift below 1e-12.
+    # Bounded two-block ring buffers per arm (0=daily, 1=weekly, 2=ridge).
+    # Recompute their mature eligible sums without subtractive cancellation.
     errs = [[0.0] * _WIN, [0.0] * _WIN, [0.0] * _WIN]
     bases_r = [[0.0] * _WIN, [0.0] * _WIN, [0.0] * _WIN]
     heads = [0, 0, 0]
     cnts = [0, 0, 0]
     last_tgts = [-1, -1, -1]
-    n0 = [0.0, 0.0, 0.0]
-    o0 = [0.0, 0.0, 0.0]
-    n1 = [0.0, 0.0, 0.0]
-    o1 = [0.0, 0.0, 0.0]
-    pushes = [0, 0, 0]
 
     trained_count = 0
     res_q = [0.0] * res_win
@@ -476,48 +490,13 @@ def _replay_horizon(
                 c_a = cnts[arm_i]
                 eb = errs[arm_i]
                 bb = bases_r[arm_i]
+                eb[hd] = e_val
+                bb[hd] = base_err
                 if c_a < _WIN:
-                    eb[hd] = e_val
-                    bb[hd] = base_err
-                    if c_a < _BLOCK:
-                        n0[arm_i] += e_val
-                        o0[arm_i] += base_err
-                    else:
-                        n1[arm_i] += e_val
-                        o1[arm_i] += base_err
                     cnts[arm_i] = c_a + 1
-                else:
-                    mid = hd + _BLOCK
-                    if mid >= _WIN:
-                        mid -= _WIN
-                    me, mb = eb[mid], bb[mid]
-                    n0[arm_i] += me - eb[hd]
-                    o0[arm_i] += mb - bb[hd]
-                    n1[arm_i] += e_val - me
-                    o1[arm_i] += base_err - mb
-                    eb[hd] = e_val
-                    bb[hd] = base_err
-                hd += 1
-                if hd == _WIN:
-                    hd = 0
+                hd = (hd + 1) % _WIN
                 heads[arm_i] = hd
                 last_tgts[arm_i] = tgt
-                pushes[arm_i] += 1
-                if pushes[arm_i] == 128 and cnts[arm_i] == _WIN:
-                    sn0 = so0 = sn1 = so1 = 0.0
-                    for k in range(_BLOCK):
-                        i0 = hd + k
-                        if i0 >= _WIN:
-                            i0 -= _WIN
-                        i1 = i0 + _BLOCK
-                        if i1 >= _WIN:
-                            i1 -= _WIN
-                        sn0 += eb[i0]
-                        so0 += bb[i0]
-                        sn1 += eb[i1]
-                        so1 += bb[i1]
-                    n0[arm_i], o0[arm_i], n1[arm_i], o1[arm_i] = sn0, so0, sn1, so1
-                    pushes[arm_i] = 0
             r_new = actual - p_point
             if sym_mode and r_new < 0.0:
                 r_new = -r_new
@@ -547,10 +526,11 @@ def _replay_horizon(
                 if upper is not None and val > upper:
                     val = upper
             p_d = float(val)
-            if cnts[0] == _WIN and om1 - last_tgts[0] <= max_gap and o0[0] > 0.0 and n0[0] <= 0.95 * o0[0] and o1[0] > 0.0 and n1[0] <= 0.95 * o1[0]:
-                best_ratio = (n0[0] + n1[0]) / (o0[0] + o1[0])
-                method = "daily"
-                point = p_d
+            if cnts[0] == _WIN and om1 - last_tgts[0] <= max_gap:
+                best_ratio = _paired_ratio(errs[0], bases_r[0], heads[0])
+                if best_ratio is not None:
+                    method = "daily"
+                    point = p_d
         if w_oks[i]:
             val = w_vals[i]
             if has_bounds:
@@ -559,9 +539,9 @@ def _replay_horizon(
                 if upper is not None and val > upper:
                     val = upper
             p_w = float(val)
-            if cnts[1] == _WIN and om1 - last_tgts[1] <= max_gap and o0[1] > 0.0 and n0[1] <= 0.95 * o0[1] and o1[1] > 0.0 and n1[1] <= 0.95 * o1[1]:
-                rr = (n0[1] + n1[1]) / (o0[1] + o1[1])
-                if best_ratio is None or rr < best_ratio:
+            if cnts[1] == _WIN and om1 - last_tgts[1] <= max_gap:
+                rr = _paired_ratio(errs[1], bases_r[1], heads[1])
+                if rr is not None and (best_ratio is None or rr < best_ratio):
                     best_ratio = rr
                     method = "weekly"
                     point = p_w
@@ -574,9 +554,9 @@ def _replay_horizon(
                 if upper is not None and val > upper:
                     val = upper
             p_r = float(val)
-            if cnts[2] == _WIN and om1 - last_tgts[2] <= max_gap and o0[2] > 0.0 and n0[2] <= 0.95 * o0[2] and o1[2] > 0.0 and n1[2] <= 0.95 * o1[2]:
-                rr = (n0[2] + n1[2]) / (o0[2] + o1[2])
-                if best_ratio is None or rr < best_ratio:
+            if cnts[2] == _WIN and om1 - last_tgts[2] <= max_gap:
+                rr = _paired_ratio(errs[2], bases_r[2], heads[2])
+                if rr is not None and (best_ratio is None or rr < best_ratio):
                     best_ratio = rr
                     method = "ridge"
                     point = p_r

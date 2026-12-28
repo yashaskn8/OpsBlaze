@@ -1,0 +1,375 @@
+{
+  "additional_scope": "29 observation controls pass (overlap with original21; not additive to 85); final combined coverage rerun pending.",
+  "base_source": "2345bf80ba42e8765c6e8bfa15d1af99772c4d90",
+  "corrected_connector_content_sha": "dee94f61c2a7d78f15c65e4197da9ef70b81fc19722efa99c85d21d0159b711d",
+  "coverage_raw_receipt_sha": [
+    "705590f54732975b7f33db09e94eca80478b753460edf7cba82e2cac113bbfbe",
+    "56c87538103762a9013ef93f8862dddc18379867570b8e58d74f276af03fde83"
+  ],
+  "defect_scope": "Read-only connector source semantics and strict input validation; unchanged stable event-ID/canonical signing, no new effect/authorization.",
+  "first_green": {
+    "actual": "64 pass including selected incumbent tests",
+    "junit_sha": "1a86435e6005a5ea66f6812062287bab417a27d7df1ea9e7d79039c2281959b6"
+  },
+  "limitations": "Scoped selected tests on identical corrected source, NOT full source/global coverage or field accuracy. Unknown exporter data cannot establish observed success, denial, firing, loss or rate. Event fingerprint identity migration not changed.",
+  "new_executed_branch_arcs": [
+    [
+      54,
+      56
+    ],
+    [
+      56,
+      57
+    ],
+    [
+      56,
+      58
+    ],
+    [
+      58,
+      60
+    ],
+    [
+      71,
+      72
+    ],
+    [
+      75,
+      76
+    ],
+    [
+      77,
+      79
+    ],
+    [
+      82,
+      90
+    ],
+    [
+      87,
+      88
+    ],
+    [
+      94,
+      95
+    ],
+    [
+      96,
+      97
+    ],
+    [
+      104,
+      105
+    ],
+    [
+      106,
+      107
+    ],
+    [
+      119,
+      120
+    ],
+    [
+      125,
+      133
+    ],
+    [
+      127,
+      125
+    ],
+    [
+      147,
+      150
+    ],
+    [
+      164,
+      165
+    ],
+    [
+      164,
+      166
+    ],
+    [
+      166,
+      167
+    ],
+    [
+      166,
+      168
+    ],
+    [
+      178,
+      179
+    ],
+    [
+      180,
+      183
+    ],
+    [
+      206,
+      223
+    ],
+    [
+      212,
+      214
+    ],
+    [
+      214,
+      215
+    ],
+    [
+      214,
+      217
+    ],
+    [
+      223,
+      224
+    ],
+    [
+      223,
+      236
+    ],
+    [
+      225,
+      226
+    ],
+    [
+      225,
+      227
+    ],
+    [
+      236,
+      237
+    ],
+    [
+      260,
+      262
+    ],
+    [
+      282,
+      284
+    ],
+    [
+      284,
+      285
+    ],
+    [
+      284,
+      287
+    ],
+    [
+      305,
+      307
+    ],
+    [
+      307,
+      308
+    ],
+    [
+      307,
+      310
+    ],
+    [
+      333,
+      334
+    ],
+    [
+      335,
+      338
+    ],
+    [
+      469,
+      471
+    ],
+    [
+      471,
+      472
+    ],
+    [
+      471,
+      473
+    ],
+    [
+      473,
+      474
+    ],
+    [
+      473,
+      476
+    ],
+    [
+      559,
+      560
+    ],
+    [
+      561,
+      562
+    ],
+    [
+      563,
+      565
+    ],
+    [
+      565,
+      568
+    ],
+    [
+      649,
+      650
+    ],
+    [
+      651,
+      652
+    ],
+    [
+      653,
+      654
+    ],
+    [
+      661,
+      662
+    ]
+  ],
+  "new_executed_statement_lines": [
+    56,
+    57,
+    58,
+    60,
+    61,
+    62,
+    72,
+    76,
+    79,
+    80,
+    81,
+    88,
+    90,
+    95,
+    97,
+    105,
+    107,
+    120,
+    133,
+    134,
+    164,
+    165,
+    166,
+    167,
+    168,
+    179,
+    183,
+    184,
+    214,
+    215,
+    217,
+    223,
+    224,
+    225,
+    226,
+    227,
+    230,
+    231,
+    236,
+    237,
+    238,
+    239,
+    284,
+    285,
+    287,
+    307,
+    308,
+    310,
+    334,
+    338,
+    471,
+    472,
+    473,
+    474,
+    476,
+    560,
+    562,
+    565,
+    568,
+    650,
+    652,
+    654,
+    662
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "red_original": {
+    "actual": "27 fail / 6 already pass",
+    "junit_sha": "eb78f8612d1a6b0cb71c45d05e91e3496b9997b0d17d4785827d7063eb673ef1"
+  },
+  "remaining_missing_lines_first_coverage": [
+    40,
+    47,
+    48,
+    49,
+    50,
+    59,
+    63,
+    64,
+    66,
+    67,
+    68,
+    85,
+    118,
+    131,
+    246,
+    304,
+    383,
+    403,
+    410,
+    428,
+    431,
+    432,
+    434,
+    437,
+    439,
+    443,
+    448,
+    449,
+    566
+  ],
+  "same_corrected_source_selected_old_plus_first_controls": {
+    "covered_branches": 125,
+    "covered_lines": 356,
+    "excluded_lines": 0,
+    "missing_branches": 25,
+    "missing_lines": 29,
+    "num_branches": 150,
+    "num_partial_branches": 19,
+    "num_statements": 385,
+    "percent_branches_covered": 83.33333333333333,
+    "percent_branches_covered_display": "83",
+    "percent_covered": 89.90654205607477,
+    "percent_covered_display": "90",
+    "percent_statements_covered": 92.46753246753246,
+    "percent_statements_covered_display": "92"
+  },
+  "same_corrected_source_selected_old_tests_coverage": {
+    "covered_branches": 71,
+    "covered_lines": 293,
+    "excluded_lines": 0,
+    "missing_branches": 79,
+    "missing_lines": 92,
+    "num_branches": 150,
+    "num_partial_branches": 47,
+    "num_statements": 385,
+    "percent_branches_covered": 47.333333333333336,
+    "percent_branches_covered_display": "47",
+    "percent_covered": 68.03738317757009,
+    "percent_covered_display": "68",
+    "percent_statements_covered": 76.1038961038961,
+    "percent_statements_covered_display": "76"
+  },
+  "second_green": {
+    "actual": "85 pass including both new groups and old adapter/analytics/API tests",
+    "junit_sha": "c61859faadb59ac40e749ffadfdfa3de091b2923b97b94efdc2446645a959279"
+  },
+  "second_red_after_first_fix": {
+    "actual": "8 fail / 13 pass",
+    "junit_sha": "9bedecaf83537c1271083e763d7cd0d4a4ecb9fa557906f90427849f4a8856c7"
+  }
+}

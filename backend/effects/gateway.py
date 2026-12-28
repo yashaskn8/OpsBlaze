@@ -104,6 +104,13 @@ async def set_state(
         receipt = await session.get(EffectReceipt, effect_id, with_for_update=True)
         if receipt is None:
             raise ValueError("unknown receipt")
+        # Every affirmative transition must bind the same configured local
+        # simulator. Do not let recovered/corrupt foreign-adapter rows acquire
+        # confirmation simply because the SENT check can be bypassed by a
+        # pre-existing row.
+        if state in {"SENT", "CONFIRMED", "VERIFIED"} and receipt.adapter_id != "simulator":
+            record_effect_blocked("adapter_disabled")
+            raise EffectConflict("non-simulator effect adapter is disabled")
         if state == receipt.state:
             # SENT is a one-winner boundary: a second worker must query
             # by effect identity, not call the mutating adapter again.
@@ -130,9 +137,6 @@ async def set_state(
         ):
             record_effect_blocked("version_mismatch")
             raise EffectConflict("cannot verify an inconsistent effect version")
-        if state == "SENT" and receipt.adapter_id != "simulator":
-            record_effect_blocked("adapter_disabled")
-            raise EffectConflict("non-simulator effect adapter is disabled")
         if state == "SENT" and plan_id is None:
             from backend.settings import get_settings
 
@@ -212,6 +216,25 @@ async def reconcile_effect(
         adapter_id = receipt.adapter_id
         bound_permit_digest = receipt.permit_digest
 
+    # A malformed persisted state has no legal transition graph. Preserve
+    # it for audit and return a review-required attestation, not an unbounded
+    # retry of the same impossible transition.
+    if state not in {"PREPARED", "SENT", "UNKNOWN", "CONFIRMED", "VERIFIED", "FAILED", "NEEDS_REVIEW"}:
+        return "NEEDS_REVIEW"
+    if adapter_id != "simulator":
+        # Never consult a different adapter for an active legacy receipt.
+        # Historical terminal claims are retained; VERIFIED on a foreign
+        # adapter is not a valid read-time attestation.
+        if state in {"FAILED", "NEEDS_REVIEW"}:
+            return state
+        if state == "VERIFIED":
+            return "NEEDS_REVIEW"
+        try:
+            await set_state(sessions, effect_id, "NEEDS_REVIEW")
+        except EffectConflict:
+            return await reconcile_effect(sessions, adapter, effect_id)
+        return "NEEDS_REVIEW"
+
     # Pre-binding legacy rows are not evidence of a valid remote effect.
     # Keep their recorded state for audit, but never affirm verification.
     if (
@@ -229,8 +252,7 @@ async def reconcile_effect(
             return "NEEDS_REVIEW"
 
     if state == "VERIFIED" and (
-        adapter_id != "simulator"
-        or attempts != 1
+        attempts != 1
         or type(original_version) is not int
         or type(expected_observed) is not int
         or expected_observed != original_version + 1

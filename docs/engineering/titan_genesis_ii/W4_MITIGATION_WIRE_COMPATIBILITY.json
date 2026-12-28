@@ -1,0 +1,14 @@
+{
+  "broad_junit_sha256": "1df9b64cee73e0905dbb047844210fb68b03bad731269e761a6fbd77f02a3f15",
+  "broad_regression": "133 passed including old V2, new wire, connector, existing extended DDoS, missing-volume and graph suites",
+  "incumbent_provider_contract": "Broad suite exposed one initial regression when unsupported provider rates were correctly omitted. Typed values preserve legitimate positive measured mitigation indication (unknown active state), no fabricated failure/connections/sent bytes; existing short-swarm control passes.",
+  "legacy_canonical_bytes_equal": true,
+  "legacy_payload_sha256": "22869643baccea1426d47f029b0902b0f1d1c968c36a50c71b539af703e72e2e",
+  "legacy_signature_verifies_before_and_after": true,
+  "new_fields_roundtrip_signed": true,
+  "old_reader_rejects_new_fields": true,
+  "old_source": "dba86e277d39675f809889d6d1379b6c7c56bcb4",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "release_caveat": "Coordinated reader upgrade required before emitting new optional fields. Older records and domain signatures remain canonical; no schema migration of persisted old payload. New fields deliberately separate packets per second/dropped bytes from connection/bytes sent, bounded network-only. No role/effect authority expansion or field detector performance claim."
+}

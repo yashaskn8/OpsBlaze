@@ -22,7 +22,7 @@ from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from decimal import Decimal
-from heapq import nlargest
+from heapq import heappop, heappush
 from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
@@ -715,6 +715,35 @@ def _bounded_window_witness(rows: list[FinancialTransactionObservation]) -> list
     return sorted({transaction_ref(row) for row in rows})
 
 
+@dataclass(frozen=True, slots=True)
+class _DescendingAmount:
+    """Heap entry preserving the original descending amount/reference tie-break."""
+    key: tuple[Decimal, str]
+    row: FinancialTransactionObservation
+
+    def __lt__(self, other: _DescendingAmount) -> bool:
+        return self.key > other.key
+
+
+def _largest_current_amounts(
+    heap: list[_DescendingAmount], now: datetime,
+) -> list[FinancialTransactionObservation]:
+    """At most 24 highest live rows, with amortized expiry pruning.
+
+    A failed early witness must not permanently disable later valid windows.
+    The heap retains at most the bounded input size, expired elements can be
+    removed only once, and each check examines at most 24 live heap entries.
+    """
+    chosen: list[_DescendingAmount] = []
+    while heap and len(chosen) < _MAX_FINANCE_WITNESSES - 1:
+        entry = heappop(heap)
+        if now - entry.row.observed_at <= _FINANCE_WINDOW:
+            chosen.append(entry)
+    for entry in chosen:
+        heappush(heap, entry)
+    return [entry.row for entry in chosen]
+
+
 def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
     dict[str, list[str]], list[str], bool
 ]:
@@ -735,6 +764,11 @@ def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
         verified_documented = 0
         considered_amount = False
         considered_velocity = False
+        amounts: list[_DescendingAmount] = []
+        denied_rows: deque[FinancialTransactionObservation] = deque()
+        # Optimistic proof ceiling from the last sufficiently populated failed
+        # check: no more than the 24 largest amounts plus one denial.
+        failed_amount_bound: tuple[Decimal, Decimal] | None = None
 
         def qualifies_structure(row: FinancialTransactionObservation, bucket_currency: str | None) -> bool:
             return (
@@ -768,6 +802,19 @@ def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
             update(row, 1, currency, counterparties)
             while recent and row.observed_at - recent[0].observed_at > _FINANCE_WINDOW:
                 update(recent.popleft(), -1, currency, counterparties)
+            if currency == "USD" and not considered_amount:
+                # Keep the amount proof index until an exact bounded monetary
+                # witness has actually succeeded, not merely been attempted.
+                amount = Decimal(str(row.amount))
+                if failed_amount_bound is not None and amount > failed_amount_bound[0]:
+                    # Invalidate even outside a qualifying total-volume window:
+                    # a larger intervening arrival can change the future bound.
+                    failed_amount_bound = None
+                heappush(amounts, _DescendingAmount((amount, transaction_ref(row)), row))
+                if row.mfa_verified is False:
+                    denied_rows.append(row)
+                while denied_rows and row.observed_at - denied_rows[0].observed_at > _FINANCE_WINDOW:
+                    denied_rows.popleft()
 
             if structure_candidates >= 4 and "transaction_structuring_indicator" not in supported:
                 witness = [item for item in recent if qualifies_structure(item, currency)][:4]
@@ -801,16 +848,32 @@ def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
             if total_velocity and denied_mfa and not considered_amount:
                 # Limit the emitted witness to a subset which really establishes the
                 # monetary predicate. Suppress the claim if that evidence cannot fit.
-                considered_amount = True
-                chosen = {transaction_ref(item): item for item in nlargest(
-                    _MAX_FINANCE_WITNESSES - 1, recent,
-                    key=lambda item: (Decimal(str(item.amount)), transaction_ref(item)))}
-                failed = next(item for item in recent if item.mfa_verified is False)
+                failed = denied_rows[0]  # Same oldest explicit failed-MFA witness as the live window.
+                failed_value = Decimal(str(failed.amount))
+                if failed_amount_bound is not None and failed_value <= failed_amount_bound[1]:
+                    # Since the failed proof, all arrivals have been <= its
+                    # minimum top-24 amount. Evictions only remove evidence;
+                    # top-24 sum cannot increase, and neither can this denial's
+                    # amount. The optimistic bound was strictly below 50k,
+                    # including even a possible duplicated denial.
+                    continue
+                failed_amount_bound = None
+                largest = _largest_current_amounts(amounts, row.observed_at)
+                chosen = {transaction_ref(item): item for item in largest}
                 chosen[transaction_ref(failed)] = failed
                 if sum((Decimal(str(item.amount)) for item in chosen.values()), Decimal(0)) >= _USD_WINDOW_TOTAL:
                     supported.setdefault("abnormal_transaction_velocity", _bounded_window_witness(list(chosen.values())))
+                    considered_amount = True
+                    amounts.clear()
+                    denied_rows.clear()
                 else:
+                    # This window could not establish the bounded monetary
+                    # predicate. A later window with stronger evidence may.
                     unqualified_velocity = True
+                    if len(largest) == _MAX_FINANCE_WITNESSES - 1:
+                        values = [Decimal(str(item.amount)) for item in largest]
+                        if sum(values, failed_value) < _USD_WINDOW_TOTAL:
+                            failed_amount_bound = (values[-1], failed_value)
     return supported, legitimate, unqualified_velocity
 
 

@@ -156,7 +156,7 @@ def rank(
             or (event.kind == "network" and edge in graph and (
                 (event.loss_ratio or 0.0) >= 0.1
                 or (event.latency_ms or 0.0) >= 500.0
-                or event.action == "ddos_signal"
+                or (event.action == "ddos_signal" and event.outcome == "failure")
             ))
             or (event.kind == "endpoint" and (event.severity or 0) >= 8)
             or (event.kind in ("cloud", "kubernetes") and event.outcome == "failure")

@@ -16,17 +16,25 @@ import asyncio
 import hashlib
 import json
 import logging
+import math
 import os
 import re
+import stat
+import sys
 import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 import asyncpg
 import httpx
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from google.protobuf.message import DecodeError
+from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import (
+    ExportMetricsServiceRequest,
+)
 
 from backend.security_connectors import pseudonymize, sign_events_batch
 from backend.security_ingest import (
@@ -73,6 +81,11 @@ class CollectorState:
     consecutive_high_load: int = 0
     poll_seq: int = 0
     max_seen_cache: int = 8192
+    # Offset may point into an oversized, deliberately unparsed record.
+    # Persist this fact so its continuation cannot be misclassified on restart.
+    log_discarding: set[str] = field(default_factory=set)
+    log_identities: dict[str, tuple[int, int]] = field(default_factory=dict)
+    log_generations: dict[str, int] = field(default_factory=dict)
 
     def next_poll_seq(self) -> int:
         self.poll_seq += 1
@@ -92,6 +105,9 @@ class CollectorState:
         tmp = path.with_suffix(path.suffix + ".tmp")
         payload = {
             "log_offsets": self.log_offsets,
+            "log_discarding": sorted(self.log_discarding),
+            "log_identities": self.log_identities,
+            "log_generations": self.log_generations,
             "seen_event_ids": self.seen_event_ids[-self.max_seen_cache :],
             "last_success_by_source": self.last_success_by_source,
             "consecutive_failures": self.consecutive_failures,
@@ -113,6 +129,9 @@ class CollectorState:
             consecutive_failures={str(k): int(v) for k, v in (raw.get("consecutive_failures") or {}).items()},
             consecutive_high_load=int(raw.get("consecutive_high_load") or 0),
             poll_seq=int(raw.get("poll_seq") or 0),
+            log_discarding={str(x) for x in (raw.get("log_discarding") or [])},
+            log_identities={str(k): (int(v[0]), int(v[1])) for k, v in (raw.get("log_identities") or {}).items() if isinstance(v, list) and len(v) == 2},
+            log_generations={str(k): int(v) for k, v in (raw.get("log_generations") or {}).items()},
         )
 
 
@@ -125,63 +144,81 @@ def _bounded_ratio(val: float) -> float:
     return round(min(1.0, max(0.0, float(val))), 6)
 
 
-def _read_proc_metrics(pids: list[int] | None = None) -> dict[str, float]:
-    """Read genuine host/process CPU & RSS memory metrics on Linux /proc (read-only)."""
-    rss_bytes = 0
-    proc_count = 0
-    load_ratio = 0.0
-    if os.name == "posix":
-        try:
-            load1 = os.getloadavg()[0]
-            load_ratio = _bounded_ratio(load1 / max(1, os.cpu_count() or 1))
-        except OSError:
-            load_ratio = 0.0
-        target_pids = pids or [os.getpid()]
-        for pid in target_pids:
-            statm = Path(f"/proc/{pid}/statm")
-            if statm.is_file():
-                try:
-                    pages = int(statm.read_text(encoding="utf-8").split()[1])
-                    rss_bytes += pages * os.sysconf("SC_PAGE_SIZE")
-                    proc_count += 1
-                except (OSError, ValueError, IndexError):
-                    continue
-        mem_total = 1
-        meminfo = Path("/proc/meminfo")
-        if meminfo.is_file():
-            for line in meminfo.read_text(encoding="utf-8").splitlines():
-                if line.startswith("MemTotal:"):
-                    mem_total = max(1, int(line.split()[1]) * 1024)
-                    break
-        mem_ratio = _bounded_ratio(rss_bytes / mem_total)
-        return {"cpu_ratio": load_ratio, "memory_ratio": mem_ratio, "rss_bytes": float(rss_bytes), "procs": float(proc_count)}
-    return {"cpu_ratio": 0.0, "memory_ratio": 0.0, "rss_bytes": 0.0, "procs": float(len(pids or [os.getpid()]))}
-
-
-def _read_local_tcp_connections(ports: set[int]) -> dict[str, int]:
-    """Count established/listening loopback TCP sockets for target ports via /proc/net/tcp."""
+def _read_proc_metrics(pids: list[int] | None = None) -> dict[str, float | None]:
+    """Read measured Linux load and process RSS; unavailable dimensions remain null."""
+    missing = {"cpu_ratio": None, "memory_ratio": None, "rss_bytes": None, "procs": None}
     if os.name != "posix":
-        return {"established": 0, "listen": 0}
-    est = 0
-    listen = 0
-    tcp_path = Path("/proc/net/tcp")
-    if not tcp_path.is_file():
-        return {"established": 0, "listen": 0}
+        return missing
+    load_ratio = None
     try:
-        for line in tcp_path.read_text(encoding="utf-8").splitlines()[1:]:
-            cols = line.split()
-            if len(cols) < 4:
-                continue
-            local_port = int(cols[1].split(":")[1], 16)
-            remote_port = int(cols[2].split(":")[1], 16)
-            state = cols[3]
-            if local_port in ports or remote_port in ports:
-                if state == "01":
-                    est += 1
-                elif state == "0A":
-                    listen += 1
+        load1 = os.getloadavg()[0]
+        cpus = os.cpu_count()
+        if cpus and cpus > 0 and math.isfinite(load1) and load1 >= 0:
+            load_ratio = _bounded_ratio(load1 / cpus)
     except (OSError, ValueError):
         pass
+    target_pids = [os.getpid()] if pids is None else list(dict.fromkeys(pids))
+    rss_bytes = 0
+    proc_count = 0
+    for pid in target_pids:
+        if type(pid) is not int or pid <= 0:
+            continue
+        try:
+            pages = int(Path(f"/proc/{pid}/statm").read_text(encoding="utf-8").split()[1])
+            page_size = os.sysconf("SC_PAGE_SIZE")
+            if pages < 0 or page_size <= 0:
+                continue
+            rss_bytes += pages * page_size
+            proc_count += 1
+        except (OSError, ValueError, IndexError, OverflowError):
+            continue
+    mem_ratio = None
+    # RSS across only some of the requested processes is not complete RSS.
+    if proc_count and proc_count == len(target_pids):
+        try:
+            for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
+                if line.startswith("MemTotal:"):
+                    mem_total = int(line.split()[1]) * 1024
+                    if mem_total > 0:
+                        mem_ratio = _bounded_ratio(rss_bytes / mem_total)
+                    break
+        except (OSError, ValueError, IndexError, OverflowError):
+            pass
+    rss = float(rss_bytes) if proc_count else None
+    return {"cpu_ratio": load_ratio, "memory_ratio": mem_ratio, "rss_bytes": rss, "procs": float(proc_count)}
+
+
+def _read_local_tcp_connections(ports: set[int]) -> dict[str, int | None]:
+    """Count observed IPv4 loopback TCP socket states, not unobserved zeros."""
+    unavailable = {"established": None, "listen": None}
+    if os.name != "posix":
+        return unavailable
+    est = 0
+    listen = 0
+    try:
+        rows = Path("/proc/net/tcp").read_text(encoding="utf-8").splitlines()
+        if not rows or rows[0].split()[:4] != ["sl", "local_address", "rem_address", "st"]:
+            return unavailable
+        for line in rows[1:]:
+            cols = line.split()
+            if (len(cols) < 4 or not re.fullmatch(r"[0-9A-Fa-f]{8}:[0-9A-Fa-f]{4}", cols[1])
+                    or not re.fullmatch(r"[0-9A-Fa-f]{8}:[0-9A-Fa-f]{4}", cols[2])):
+                return unavailable
+            local_addr, local_hex = cols[1].split(":")
+            remote_addr, remote_hex = cols[2].split(":")
+            local_port, remote_port = int(local_hex, 16), int(remote_hex, 16)
+            state = cols[3]
+            # Linux /proc/net/tcp emits IPv4 in host byte order. Wildcard
+            # listeners accept loopback; foreign connections are not loopback.
+            shift = 0 if sys.byteorder == "little" else 24
+            local_loopback = ((int(local_addr, 16) >> shift) & 0xff) == 127
+            remote_loopback = ((int(remote_addr, 16) >> shift) & 0xff) == 127
+            if state == "01" and local_loopback and remote_loopback and (local_port in ports or remote_port in ports):
+                est += 1
+            elif state == "0A" and (local_loopback or local_addr == "00000000") and local_port in ports:
+                listen += 1
+    except (OSError, ValueError):
+        return unavailable
     return {"established": est, "listen": listen}
 
 
@@ -224,11 +261,21 @@ async def collect_airflow_api_observations(
                 r = await client.get("/health")
                 health_ms = (time.perf_counter() - t0) * 1000.0
                 if r.status_code == 200:
-                    health_data = r.json()
-                    snapshot["reachable"] = True
-                    snapshot["api_latency_ms"] = round(health_ms, 2)
-                    break
-                last_err = f"http_{r.status_code}"
+                    parsed = r.json()
+                    if (not isinstance(parsed, dict) or any(
+                            not isinstance(parsed.get(name), dict)
+                            or not isinstance(parsed[name].get("status"), str)
+                            for name in ("metadatabase", "scheduler"))
+                            or (parsed.get("dag_processor") is not None and
+                                not isinstance(parsed["dag_processor"], dict))):
+                        last_err = "invalid_health_payload"
+                    else:
+                        health_data = parsed
+                        snapshot["reachable"] = True
+                        snapshot["api_latency_ms"] = round(health_ms, 2)
+                        break
+                else:
+                    last_err = f"http_{r.status_code}"
             except Exception as exc:  # noqa: BLE001
                 health_ms = (time.perf_counter() - t0) * 1000.0
                 last_err = type(exc).__name__
@@ -248,19 +295,26 @@ async def collect_airflow_api_observations(
             snapshot["error"] = last_err
             return events, snapshot
 
-        state.consecutive_failures[source] = 0
-        state.last_success_by_source[source] = ts.isoformat()
-
         meta_st = str((health_data.get("metadatabase") or {}).get("status", "unknown")).lower()
         sched_st = str((health_data.get("scheduler") or {}).get("status", "unknown")).lower()
         dagp_st = str((health_data.get("dag_processor") or {}).get("status", "unknown")).lower()
         snapshot["metadatabase_status"] = meta_st
         snapshot["scheduler_status"] = sched_st
         snapshot["dag_processor_status"] = dagp_st
+        meta_known = meta_st in ("healthy", "unhealthy")
+        sched_known = sched_st in ("healthy", "unhealthy")
+        if meta_known and sched_known:
+            state.consecutive_failures[source] = 0
+            state.last_success_by_source[source] = ts.isoformat()
+        else:
+            # A reachable endpoint is not evidence that required components
+            # are healthy, unhealthy, or completely observed.
+            snapshot["collector_status"] = "INCOMPLETE_HEALTH"
+            state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
 
         # API health & latency observation
         api_ev_id = _stable_id("af-api", ts.isoformat(), round(health_ms, 1), meta_st, sched_st)
-        if state.remember(api_ev_id):
+        if meta_known and state.remember(api_ev_id):
             events.append(SecurityEventV2(
                 version=2, tenant=tenant, source=source, event_id=api_ev_id,
                 asset="airflow-api", kind="metric", observed=ts,
@@ -272,7 +326,7 @@ async def collect_airflow_api_observations(
 
         # Scheduler component health observation
         sched_ev_id = _stable_id("af-sched", ts.isoformat(), sched_st)
-        if state.remember(sched_ev_id):
+        if sched_known and state.remember(sched_ev_id):
             events.append(SecurityEventV2(
                 version=2, tenant=tenant, source=source, event_id=sched_ev_id,
                 asset="airflow-scheduler", kind="metric", observed=ts,
@@ -282,7 +336,7 @@ async def collect_airflow_api_observations(
             ))
 
         # Metadata DB health observation from Airflow perspective
-        if meta_st != "healthy":
+        if meta_st == "unhealthy":
             db_ev_id = _stable_id("af-meta", ts.isoformat(), meta_st)
             if state.remember(db_ev_id):
                 events.append(SecurityEventV2(
@@ -318,13 +372,18 @@ async def collect_airflow_api_observations(
         try:
             r_runs = await client.get("/api/v1/dags/~/dagRuns", params={"limit": 30, "order_by": "-execution_date"})
             if r_runs.status_code == 200:
-                runs = r_runs.json().get("dag_runs") or []
-                failed = sum(1 for dr in runs if dr.get("state") == "failed")
-                succ = sum(1 for dr in runs if dr.get("state") == "success")
+                runs = r_runs.json().get("dag_runs")
+                if not isinstance(runs, list):
+                    raise TypeError("invalid DAG run roster")
+                failed = sum(1 for dr in runs if isinstance(dr, dict) and dr.get("state") == "failed")
+                succ = sum(1 for dr in runs if isinstance(dr, dict) and dr.get("state") == "success")
                 snapshot["failed_runs"] = failed
                 snapshot["success_runs"] = succ
                 durations: list[float] = []
                 for dr in runs[:15]:
+                    if not isinstance(dr, dict):
+                        continue
+                    run_duration_ms = None
                     st_str, en_str = dr.get("start_date"), dr.get("end_date")
                     if st_str and en_str:
                         try:
@@ -332,40 +391,67 @@ async def collect_airflow_api_observations(
                                    - datetime.fromisoformat(st_str)).total_seconds()
                             if d_s >= 0:
                                 durations.append(round(d_s, 3))
-                        except ValueError:
+                                # Never borrow another run's duration, or cap
+                                # an oversized measured duration to a false value.
+                                if d_s <= 3600:
+                                    run_duration_ms = round(d_s * 1000.0, 2)
+                        except (ValueError, TypeError, OverflowError):
                             pass
                     dr_state = str(dr.get("state") or "unknown").lower()
-                    run_id = str(dr.get("dag_run_id") or "")
-                    dag_id = str(dr.get("dag_id") or "")
-                    if dr_state in ("failed", "success"):
-                        ev_id = _stable_id("af-run", dag_id, run_id, dr_state)
-                        if state.remember(ev_id):
-                            events.append(SecurityEventV2(
-                                version=2, tenant=tenant, source=source, event_id=ev_id,
-                                asset="airflow-worker", kind="metric", observed=ts,
-                                action="degradation" if dr_state == "failed" else "recovery",
-                                outcome="failure" if dr_state == "failed" else "success",
-                                latency_ms=round(durations[-1] * 1000.0, 2) if durations else None,
-                                error_rate=1.0 if dr_state == "failed" else 0.0,
-                            ))
-                            # Inspect task instances for newly completed runs to observe genuine retries (try_number > 1)
-                            try:
-                                r_ti = await client.get(f"/api/v1/dags/{dag_id}/dagRuns/{run_id}/taskInstances")
-                                if r_ti.status_code == 200:
-                                    for ti in r_ti.json().get("task_instances") or []:
-                                        if int(ti.get("try_number") or 1) > 1:
-                                            snapshot["retried_tasks"] = int(snapshot.get("retried_tasks", 0)) + 1
-                                            retry_id = _stable_id("af-retry", dag_id, run_id, ti.get("task_id"), ti.get("try_number"))
-                                            if state.remember(retry_id):
-                                                events.append(SecurityEventV2(
-                                                    version=2, tenant=tenant, source=source, event_id=retry_id,
-                                                    asset="airflow-worker", kind="metric", observed=ts,
-                                                    action="recovery" if str(ti.get("state")) == "success" else "degradation",
-                                                    outcome="success" if str(ti.get("state")) == "success" else "failure",
-                                                    queue_depth=int(ti.get("try_number") or 1),
-                                                ))
-                            except Exception:  # noqa: BLE001
-                                logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
+                    run_id, dag_id = dr.get("dag_run_id"), dr.get("dag_id")
+                    if (dr_state not in ("failed", "success") or not isinstance(run_id, str) or not run_id
+                            or not isinstance(dag_id, str) or not dag_id):
+                        continue
+                    ev_id = _stable_id("af-run", dag_id, run_id, dr_state)
+                    if state.remember(ev_id):
+                        events.append(SecurityEventV2(
+                            version=2, tenant=tenant, source=source, event_id=ev_id,
+                            asset="airflow-worker", kind="metric", observed=ts,
+                            action="degradation" if dr_state == "failed" else "recovery",
+                            outcome="failure" if dr_state == "failed" else "success",
+                            latency_ms=run_duration_ms,
+                            error_rate=1.0 if dr_state == "failed" else 0.0,
+                        ))
+                    # A delivered DAG outcome does not prove that its separate
+                    # task query succeeded. Retry incomplete queries on later
+                    # polls, while deduplicating already delivered retry facts.
+                    inspected_id = _stable_id("af-tasks-inspected", dag_id, run_id, dr_state)
+                    if inspected_id in state.seen_event_ids:
+                        continue
+                    try:
+                        r_ti = await client.get(f"/api/v1/dags/{quote(dag_id, safe='')}/dagRuns/{quote(run_id, safe='')}/taskInstances")
+                        if r_ti.status_code != 200:
+                            continue
+                        tasks = r_ti.json().get("task_instances")
+                        if not isinstance(tasks, list):
+                            raise TypeError("invalid task instance roster")
+                        complete = True
+                        for ti in tasks:
+                            if (not isinstance(ti, dict) or not isinstance(ti.get("task_id"), str) or not ti["task_id"]
+                                    or type(ti.get("try_number")) is not int or not 0 <= ti["try_number"] <= 2**53 - 1):
+                                complete = False
+                                continue
+                            tries = ti["try_number"]
+                            if tries <= 1:
+                                continue
+                            ti_state = ti.get("state")
+                            if ti_state not in ("success", "failed", "upstream_failed", "up_for_retry"):
+                                complete = False
+                                continue
+                            retry_id = _stable_id("af-retry", dag_id, run_id, ti["task_id"], tries)
+                            if state.remember(retry_id):
+                                snapshot["retried_tasks"] = int(snapshot.get("retried_tasks", 0)) + 1
+                                events.append(SecurityEventV2(
+                                    version=2, tenant=tenant, source=source, event_id=retry_id,
+                                    asset="airflow-worker", kind="metric", observed=ts,
+                                    action="recovery" if ti_state == "success" else "degradation",
+                                    outcome="success" if ti_state == "success" else "failure",
+                                    queue_depth=tries,
+                                ))
+                        if complete:
+                            state.remember(inspected_id)
+                    except Exception:  # noqa: BLE001
+                        logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
                 snapshot["task_durations_s"] = durations
         except Exception:  # noqa: BLE001
             logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
@@ -437,26 +523,35 @@ async def collect_prometheus_server_observations(
                 active = ((r_t.json().get("data") or {}).get("activeTargets") or [])
                 down_jobs: list[str] = []
                 up_cnt = 0
+                unknown_cnt = 0
                 for tgt in active:
-                    labels = tgt.get("labels") or {}
-                    job = str(labels.get("job") or "unknown-target").replace("_", "-")
-                    health = str(tgt.get("health") or "unknown").lower()
-                    if job == "prometheus":
-                        continue
-                    is_up = health == "up"
-                    if is_up:
-                        up_cnt += 1
-                    else:
-                        down_jobs.append(job)
-                    t_ev_id = _stable_id("prom-tgt", ts.isoformat(), job, health, tgt.get("lastError", "")[:40])
-                    if state.remember(t_ev_id):
-                        events.append(SecurityEventV2(
+                    try:
+                        labels = tgt.get("labels") or {}
+                        job = str(labels.get("job") or "unknown-target").replace("_", "-")
+                        health = str(tgt.get("health") or "unknown").lower()
+                        if job == "prometheus":
+                            continue
+                        if health not in ("up", "down"):
+                            unknown_cnt += 1
+                            continue  # absent health is not confirmed failed scrape
+                        is_up = health == "up"
+                        t_ev_id = _stable_id("prom-tgt", ts.isoformat(), job, health, str(tgt.get("lastError", ""))[:40])
+                        event = SecurityEventV2(
                             version=2, tenant=tenant, source=source, event_id=t_ev_id,
                             asset=job, kind="metric", observed=ts,
                             action="recovery" if is_up else "degradation",
                             outcome="success" if is_up else "failure",
                             error_rate=0.0 if is_up else 1.0,
-                        ))
+                        )
+                        if is_up:
+                            up_cnt += 1
+                        else:
+                            down_jobs.append(job)
+                        if state.remember(t_ev_id):
+                            events.append(event)
+                    except (AttributeError, TypeError, ValueError):
+                        unknown_cnt += 1
+                snapshot["targets_unknown"] = unknown_cnt
                 snapshot["targets_up"] = up_cnt
                 snapshot["targets_down"] = len(down_jobs)
                 snapshot["down_jobs"] = sorted(set(down_jobs))
@@ -471,7 +566,9 @@ async def collect_prometheus_server_observations(
             if r_q.status_code == 200:
                 res_list = ((r_q.json().get("data") or {}).get("result") or [])
                 if res_list and len(res_list[0].get("value") or []) >= 2:
-                    snapshot["tsdb_head_series"] = float(res_list[0]["value"][1])
+                    n_series = float(res_list[0]["value"][1])
+                    if math.isfinite(n_series) and n_series >= 0:
+                        snapshot["tsdb_head_series"] = n_series
         except Exception:  # noqa: BLE001
             logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
 
@@ -517,35 +614,48 @@ async def collect_postgres_observations(
                 (SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock') AS lock_waits,
                 (SELECT xact_rollback FROM pg_stat_database WHERE datname = current_database()) AS rollbacks,
                 (SELECT pg_database_size(current_database())) AS db_bytes
-        """)
+        """, timeout=3)
         lat_ms = (time.perf_counter() - t0) * 1000.0
-        state.consecutive_failures[source] = 0
-        state.last_success_by_source[source] = ts.isoformat()
-        snap.update({
-            "reachable": True,
-            "query_latency_ms": round(lat_ms, 2),
-            "total_conns": int(row["total_conns"]),
-            "active_conns": int(row["active_conns"]),
-            "lock_waits": int(row["lock_waits"]),
-            "rollbacks": int(row["rollbacks"]),
-            "db_bytes": int(row["db_bytes"]),
-        })
-        ev_id = _stable_id("pg-stat", asset, pseq, ts.isoformat(), snap["total_conns"], snap["lock_waits"])
-        events: list[SecurityEventV2] = []
-        if state.remember(ev_id):
-            degraded = snap["lock_waits"] > 0 or lat_ms > 500.0
-            events.append(SecurityEventV2(
+        try:
+            values = {name: row[name] for name in ("total_conns", "active_conns", "lock_waits", "rollbacks", "db_bytes")}
+            if any(type(v) is not int or v < 0 for v in values.values()):
+                raise ValueError("invalid PostgreSQL telemetry counters")
+            ev_id = _stable_id("pg-stat", asset, pseq, ts.isoformat(), values["total_conns"], values["lock_waits"])
+            degraded = values["lock_waits"] > 0 or lat_ms > 500.0
+            event = SecurityEventV2(
                 version=2, tenant=tenant, source=source, event_id=ev_id,
                 asset=asset, kind="metric", observed=ts,
                 action="degradation" if degraded else "recovery",
                 outcome="failure" if degraded else "success",
-                connections=snap["total_conns"],
+                connections=values["total_conns"],
                 latency_ms=round(lat_ms, 2),
-                queue_depth=snap["lock_waits"],
-            ))
-        return events, snap
+                queue_depth=values["lock_waits"],
+            )
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            # The query returned, but its evidence is invalid. Do not convert
+            # this collector-quality failure into an incident on the server.
+            state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
+            snap.update({"query_executed": True, "collector_status": "INVALID_TELEMETRY", "error": type(exc).__name__})
+            return [], snap
+        snap.update({"reachable": True, "query_latency_ms": round(lat_ms, 2), **values})
+        state.consecutive_failures[source] = 0
+        state.last_success_by_source[source] = ts.isoformat()
+        return [event] if state.remember(ev_id) else [], snap
+    except Exception as exc:  # noqa: BLE001
+        lat_ms = (time.perf_counter() - t0) * 1000.0
+        state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
+        snap["error"] = type(exc).__name__
+        ev_id = _stable_id("pg-query-down", asset, pseq, ts.isoformat(), type(exc).__name__)
+        return ([SecurityEventV2(
+            version=2, tenant=tenant, source=source, event_id=ev_id,
+            asset=asset, kind="metric", observed=ts, action="degradation", outcome="failure",
+            latency_ms=round(lat_ms, 2), error_rate=1.0,
+        )] if state.remember(ev_id) else []), snap
     finally:
-        await conn.close(timeout=2)
+        try:
+            await conn.close(timeout=2)
+        except Exception:  # noqa: BLE001
+            logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
 
 
 def collect_log_file_observations(
@@ -560,64 +670,96 @@ def collect_log_file_observations(
     """Incrementally tail real application logs using durable byte offsets (survives restarts)."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
     events: list[SecurityEventV2] = []
-    counts = {"errors": 0, "retries": 0, "config_changes": 0, "lines_scanned": 0}
+    if type(max_lines_per_file) is not int or not 1 <= max_lines_per_file <= 10000:
+        raise ValueError("invalid per-file emission budget")
+    counts = {"errors": 0, "retries": 0, "config_changes": 0, "lines_scanned": 0, "oversized_lines_dropped": 0}
     polled_any = False
+    limit = 1024 * 1024
     for asset, path in log_files.items():
-        if not path.is_file():
+        try:
+            if not path.is_file():
+                continue
+            key = str(path.resolve())
+            offset = state.log_offsets.get(key, 0)
+            generation = state.log_generations.get(key, 0)
+            # O_NONBLOCK avoids blocking on a non-regular file substituted
+            # between the path check and open. Inspect the opened descriptor,
+            # never a separate path stat which may identify a different file.
+            with open(path, "rb", opener=lambda name, flags: os.open(name, flags | getattr(os, "O_NONBLOCK", 0))) as fh:
+                info = os.fstat(fh.fileno())
+                if not stat.S_ISREG(info.st_mode):
+                    continue
+                identity = (info.st_dev, info.st_ino) if info.st_ino else None
+                previous = state.log_identities.get(key)
+                reset = offset > info.st_size or (identity is not None and previous is not None and identity != previous)
+                if reset:
+                    offset = 0
+                    generation += 1
+                fh.seek(offset)
+                chunk = fh.read(limit)
+            # A pre-upgrade state with no identity retains its offset. Do not
+            # replay pre-upgrade logs merely because identity is newly stored.
+            if identity is not None:
+                state.log_identities[key] = identity
+            state.log_generations[key] = generation
+            if reset:
+                state.log_discarding.discard(key)
+        except (OSError, ValueError):
+            # An inaccessible/rotated file during this poll is not freshness.
             continue
         polled_any = True
-        key = str(path.resolve())
-        size = path.stat().st_size
-        offset = state.log_offsets.get(key, 0)
-        if offset > size:
-            # File was rotated/truncated -> reset safely to 0
-            offset = 0
-        with path.open("rb") as fh:
-            fh.seek(offset)
-            chunk = fh.read(1024 * 1024)
-            new_offset = fh.tell()
-        state.log_offsets[key] = new_offset
+        state.log_offsets[key] = offset
         if not chunk:
             continue
-        # Scan all lines in the bounded 256 KiB chunk so busy HTTP access logs never hide
-        # genuine errors or config changes at the tail of the chunk; cap emitted events per poll.
-        lines = chunk.decode("utf-8", errors="replace").splitlines()
-        counts["lines_scanned"] += len(lines)
+        cursor = 0
+        if key in state.log_discarding:
+            end = chunk.find(b"\n")
+            if end < 0:
+                state.log_offsets[key] = offset + len(chunk)
+                continue
+            cursor = end + 1
+            state.log_discarding.discard(key)
         emitted_for_file = 0
-        for idx, line in enumerate(lines):
-            if emitted_for_file >= max_lines_per_file:
+        while cursor < len(chunk) and emitted_for_file < max_lines_per_file:
+            end = chunk.find(b"\n", cursor)
+            if end < 0:
+                # Incomplete trailing record remains for next poll. A record
+                # larger than the whole read budget is explicitly discarded
+                # until newline; never treat its fragments as separate facts.
+                if cursor == 0 and len(chunk) == limit:
+                    state.log_discarding.add(key)
+                    counts["oversized_lines_dropped"] += 1
+                    cursor = len(chunk)
                 break
+            line_offset = offset + cursor
+            line = chunk[cursor:end].decode("utf-8", errors="replace")
+            cursor = end + 1
+            counts["lines_scanned"] += 1
             if _LOG_RETRY_RE.search(line):
                 counts["retries"] += 1
-                ev_id = _stable_id("log-retry", key, offset, idx, line[:80])
-                if state.remember(ev_id):
-                    events.append(SecurityEventV2(
-                        version=2, tenant=tenant, source=source, event_id=ev_id,
-                        asset=asset, kind="log", observed=ts,
-                        action="audit", outcome="unknown",
-                    ))
-                    emitted_for_file += 1
+                ev_id = _stable_id("log-retry", key, generation, line_offset, line[:80])
+                action, outcome, change = "audit", "unknown", None
             elif _LOG_ERROR_RE.search(line):
                 counts["errors"] += 1
-                ev_id = _stable_id("log-err", key, offset, idx, line[:80])
-                if state.remember(ev_id):
-                    events.append(SecurityEventV2(
-                        version=2, tenant=tenant, source=source, event_id=ev_id,
-                        asset=asset, kind="log", observed=ts,
-                        action="error", outcome="failure",
-                    ))
-                    emitted_for_file += 1
+                ev_id = _stable_id("log-err", key, generation, line_offset, line[:80])
+                action, outcome, change = "error", "failure", None
             elif _LOG_CONFIG_RE.search(line):
                 counts["config_changes"] += 1
-                ev_id = _stable_id("log-cfg", key, offset, idx, line[:80])
-                if state.remember(ev_id):
-                    events.append(SecurityEventV2(
-                        version=2, tenant=tenant, source=source, event_id=ev_id,
-                        asset=asset, kind="log", observed=ts,
-                        action="config_change", outcome="success",
-                        change_id=_stable_id("chg", key, offset, idx),
-                    ))
-                    emitted_for_file += 1
+                ev_id = _stable_id("log-cfg", key, generation, line_offset, line[:80])
+                action, outcome, change = "config_change", "success", _stable_id("chg", key, generation, line_offset)
+            else:
+                continue
+            event = SecurityEventV2(
+                version=2, tenant=tenant, source=source, event_id=ev_id,
+                asset=asset, kind="log", observed=ts,
+                action=action, outcome=outcome, change_id=change,
+            )
+            if state.remember(ev_id):
+                events.append(event)
+                emitted_for_file += 1
+        # Advance only through actual processed records; a poll budget is not
+        # permission to lose subsequent records that happened to share a read.
+        state.log_offsets[key] = offset + cursor
     if polled_any:
         state.last_success_by_source[source] = ts.isoformat()
     return events, counts
@@ -641,102 +783,218 @@ def collect_host_and_network_observations(
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
     pseq = state.next_poll_seq()
     proc = _read_proc_metrics(pids)
-    tcp = _read_local_tcp_connections(ports or {8080, 5432})
+    tcp = _read_local_tcp_connections({8080, 5432} if ports is None else ports)
     m_events: list[SecurityEventV2] = []
     n_events: list[SecurityEventV2] = []
-
-    # Require sustained high CPU load across >=2 consecutive polls (or critical memory >= 0.92)
-    # so transient single-sample loadavg spikes during benign concurrent task bursts do not false-alarm.
-    if proc["cpu_ratio"] >= 0.95:
+    cpu, memory = proc["cpu_ratio"], proc["memory_ratio"]
+    # Missing CPU breaks consecutive observed high-load evidence, rather than
+    # becoming an artificial low-load recovery sample.
+    if cpu is not None and cpu >= 0.95:
         state.consecutive_high_load += 1
     else:
         state.consecutive_high_load = 0
-    is_saturated = state.consecutive_high_load >= 2 or proc["memory_ratio"] >= 0.92
+    is_saturated = state.consecutive_high_load >= 2 or (memory is not None and memory >= 0.92)
+    metrics_complete = cpu is not None and memory is not None
+    if metrics_complete or is_saturated:
+        m_id = _stable_id("host-m", pseq, ts.isoformat(), cpu, memory, is_saturated)
+        if state.remember(m_id):
+            m_events.append(SecurityEventV2(
+                version=2, tenant=tenant, source=metric_source, event_id=m_id,
+                asset=metric_asset, kind="metric", observed=ts,
+                action="saturation" if is_saturated else "recovery",
+                outcome="success", cpu_ratio=cpu, memory_ratio=memory,
+            ))
+    if metrics_complete:
+        state.last_success_by_source[metric_source] = ts.isoformat()
+        state.consecutive_failures[metric_source] = 0
+    else:
+        state.consecutive_failures[metric_source] = state.consecutive_failures.get(metric_source, 0) + 1
 
-    m_id = _stable_id("host-m", pseq, ts.isoformat(), proc["cpu_ratio"], proc["memory_ratio"], is_saturated)
-    if state.remember(m_id):
-        m_events.append(SecurityEventV2(
-            version=2, tenant=tenant, source=metric_source, event_id=m_id,
-            asset=metric_asset, kind="metric", observed=ts,
-            action="saturation" if is_saturated else "recovery",
-            outcome="success",
-            cpu_ratio=proc["cpu_ratio"],
-            memory_ratio=proc["memory_ratio"],
-        ))
+    est, listen = tcp["established"], tcp["listen"]
+    if est is not None and listen is not None:
+        n_id = _stable_id("host-net", pseq, ts.isoformat(), est, listen)
+        if state.remember(n_id):
+            peer_id = peer_asset or pseudonymize("127.0.0.1:postgres", salt, prefix="peer")
+            n_events.append(SecurityEventV2(
+                version=2, tenant=tenant, source=net_source, event_id=n_id,
+                asset=net_asset, kind="network", observed=ts,
+                action="flow", outcome="success" if listen > 0 else "unknown",
+                peer=peer_id, connections=est + listen, bytes_sent=None, protocol="tcp",
+            ))
+        state.last_success_by_source[net_source] = ts.isoformat()
+        state.consecutive_failures[net_source] = 0
+    else:
+        state.consecutive_failures[net_source] = state.consecutive_failures.get(net_source, 0) + 1
 
-    n_id = _stable_id("host-net", pseq, ts.isoformat(), tcp["established"], tcp["listen"])
-    if state.remember(n_id):
-        peer_id = peer_asset or pseudonymize("127.0.0.1:postgres", salt, prefix="peer")
-        n_events.append(SecurityEventV2(
-            version=2, tenant=tenant, source=net_source, event_id=n_id,
-            asset=net_asset, kind="network", observed=ts,
-            action="flow", outcome="success" if tcp["listen"] > 0 else "unknown",
-            peer=peer_id,
-            connections=max(1, tcp["established"] + tcp["listen"]),
-            bytes_sent=0,
-            protocol="tcp",
-        ))
-    state.last_success_by_source[metric_source] = ts.isoformat()
-    state.last_success_by_source[net_source] = ts.isoformat()
     return m_events, n_events, {"proc": proc, "tcp": tcp}
 
 
 class LocalOTLPMetricsReceiver:
     """Minimal read-only HTTP/JSON OTLP /v1/metrics receiver for real Airflow OpenTelemetry export."""
 
+    _MAX_CONNECTIONS = 64
+
     def __init__(self, host: str = "127.0.0.1", port: int = 0) -> None:
         self.host = host
         self.port = port
         self._server: asyncio.AbstractServer | None = None
+        self._lifecycle = asyncio.Lock()
+        self._stopping = False
+        self._handlers: set[asyncio.Task[None]] = set()
+        self._writers: set[asyncio.StreamWriter] = set()
         self.received_batches: int = 0
         self.metric_names: set[str] = set()
         self.last_received_at: datetime | None = None
 
     async def start(self) -> int:
-        self._server = await asyncio.start_server(self._handle, self.host, self.port)
-        sock = self._server.sockets[0]
-        self.port = int(sock.getsockname()[1])
-        return self.port
+        async with self._lifecycle:
+            if self._server is not None:
+                return self.port
+            self._stopping = False
+            self._server = await asyncio.start_server(self._accept, self.host, self.port)
+            sock = self._server.sockets[0]
+            self.port = int(sock.getsockname()[1])
+            return self.port
+
+    def _accept(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        # Register synchronously, including tasks which have not run yet. This
+        # bounds concurrent partial requests and makes shutdown own every
+        # accepted socket, not just the listening socket.
+        if self._stopping or len(self._handlers) >= self._MAX_CONNECTIONS:
+            writer.close()
+            return
+        self._writers.add(writer)
+        task = asyncio.create_task(self._handle(reader, writer))
+        self._handlers.add(task)
+        task.add_done_callback(self._handlers.discard)
 
     async def stop(self) -> None:
-        if self._server is not None:
-            self._server.close()
-            await self._server.wait_closed()
+        async with self._lifecycle:
+            self._stopping = True
+            server = self._server
             self._server = None
+            if server is not None:
+                server.close()
+            handlers = tuple(self._handlers)
+            writers = tuple(self._writers)
+            # Close transports even if the corresponding task was cancelled
+            # before its coroutine's finally block ever began.
+            for writer in writers:
+                writer.close()
+            for task in handlers:
+                task.cancel()
+            try:
+                if handlers:
+                    await asyncio.gather(*handlers, return_exceptions=True)
+                if server is not None:
+                    await server.wait_closed()
+            finally:
+                self._handlers.difference_update(handlers)
+                self._writers.difference_update(writers)
 
     async def _handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        # This deliberately small receiver observes arrival, not authenticated
+        # telemetry or authorization. Never advance freshness for a malformed
+        # envelope, unknown endpoint, or truncated body.
+        async def respond(status: str, *, binary: bool = False) -> None:
+            payload = b"" if binary else b"{}"
+            media = "application/x-protobuf" if binary else "application/json"
+            writer.write(
+                f"HTTP/1.1 {status}\r\nContent-Type: {media}\r\n"
+                f"Content-Length: {len(payload)}\r\nConnection: close\r\n\r\n".encode("ascii") + payload
+            )
+            await asyncio.wait_for(writer.drain(), timeout=2.0)
+
         try:
             header_bytes = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), timeout=2.0)
-            headers = header_bytes.decode("latin1", errors="replace").splitlines()
-            content_length = 0
+            headers = header_bytes.decode("latin1").splitlines()
+            request = headers[0].split() if headers else []
+            if (len(request) != 3 or request[0] != "POST" or
+                    request[1] != "/v1/metrics" or request[2] not in {"HTTP/1.0", "HTTP/1.1"}):
+                await respond("400 Bad Request")
+                return
+            fields: dict[str, str] = {}
             for line in headers[1:]:
-                if line.lower().startswith("content-length:"):
-                    content_length = min(2 * 1024 * 1024, max(0, int(line.split(":", 1)[1].strip())))
-            body = await asyncio.wait_for(reader.readexactly(content_length), timeout=2.0) if content_length else b""
-            self.received_batches += 1
-            self.last_received_at = datetime.now(UTC)
+                if not line:
+                    continue
+                key, sep, value = line.partition(":")
+                key = key.lower()
+                if not sep or not key or key in fields:
+                    await respond("400 Bad Request")
+                    return
+                fields[key] = value.strip()
+            length = fields.get("content-length", "")
+            if (not length.isascii() or not length.isdecimal() or len(length) > 10 or
+                    "transfer-encoding" in fields):
+                await respond("400 Bad Request")
+                return
+            content_length = int(length)
+            if content_length > 2 * 1024 * 1024:
+                await respond("413 Payload Too Large")
+                return
+            content_type = fields.get("content-type", "").split(";", 1)[0].strip().lower()
+            if content_type not in {"", "application/json", "application/x-protobuf", "application/protobuf"}:
+                await respond("415 Unsupported Media Type")
+                return
+            binary = content_type in {"application/x-protobuf", "application/protobuf"}
+            if not content_length and not binary:
+                await respond("400 Bad Request")
+                return
+            body = await asyncio.wait_for(reader.readexactly(content_length), timeout=2.0)
+            names: set[str] = set()
+
+            def remember_name(name: Any) -> None:
+                if not isinstance(name, str) or not name or len(name) > 1024:
+                    raise ValueError("invalid metric name")
+                if len(names) < 8192:
+                    names.add(name)
+
             try:
-                parsed = json.loads(body.decode("utf-8"))
-                for rm in parsed.get("resourceMetrics") or []:
-                    for sm in rm.get("scopeMetrics") or []:
-                        for m in sm.get("metrics") or []:
-                            name = m.get("name")
-                            if isinstance(name, str):
-                                self.metric_names.add(name)
-            except (ValueError, UnicodeDecodeError):
-                # Protobuf OTLP payloads still prove genuine live OTel export connectivity.
-                pass
-            resp = b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
-            writer.write(resp)
-            await writer.drain()
+                if content_type == "application/json" or (not content_type and body.lstrip().startswith((b"{", b"["))):
+                    parsed = json.loads(body.decode("utf-8"))
+                    if not isinstance(parsed, dict) or not isinstance(parsed.get("resourceMetrics", []), list):
+                        raise TypeError("invalid metrics envelope")
+                    for rm in parsed.get("resourceMetrics", []):
+                        if not isinstance(rm, dict) or not isinstance(rm.get("scopeMetrics", []), list):
+                            raise TypeError("invalid resource metrics")
+                        for sm in rm.get("scopeMetrics", []):
+                            if not isinstance(sm, dict) or not isinstance(sm.get("metrics", []), list):
+                                raise TypeError("invalid scope metrics")
+                            for metric in sm.get("metrics", []):
+                                remember_name(metric.get("name") if isinstance(metric, dict) else None)
+                    binary = False
+                else:
+                    # Decode the pinned OTLP schema. A valid serialization of
+                    # unknown fields (or a valid empty export) is not evidence
+                    # that the sender delivered a metric.
+                    request = ExportMetricsServiceRequest.FromString(body)
+                    for rm in request.resource_metrics:
+                        for sm in rm.scope_metrics:
+                            for metric in sm.metrics:
+                                remember_name(metric.name)
+                    binary = True
+            except (ValueError, TypeError, UnicodeDecodeError, RecursionError, DecodeError):
+                await respond("400 Bad Request")
+                return
+
+            if names and not self._stopping:
+                for name in sorted(names):
+                    if len(self.metric_names) >= 8192:
+                        break
+                    self.metric_names.add(name)
+                self.received_batches += 1
+                self.last_received_at = datetime.now(UTC)
+            await respond("200 OK", binary=binary)
         except Exception:  # noqa: BLE001
             logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
         finally:
             writer.close()
             try:
-                await writer.wait_closed()
+                await asyncio.wait_for(writer.wait_closed(), timeout=2.0)
             except Exception:  # noqa: BLE001
                 logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
+            finally:
+                self._writers.discard(writer)
 
 
 def collector_freshness_report(
@@ -756,7 +1014,15 @@ def collector_freshness_report(
             per_source[src] = {"status": "MISSING", "age_seconds": None, "consecutive_failures": fails}
             missing_or_stale.append(src)
             continue
-        age = (now - datetime.fromisoformat(last_iso)).total_seconds()
+        try:
+            observed = datetime.fromisoformat(last_iso)
+            if observed.tzinfo is None or now.tzinfo is None or observed > now:
+                raise ValueError("invalid observation time")
+            age = (now - observed).total_seconds()
+        except (ValueError, TypeError, OverflowError):
+            per_source[src] = {"status": "STALE", "age_seconds": None, "consecutive_failures": fails}
+            missing_or_stale.append(src)
+            continue
         st = "STALE" if age > stale_after_seconds or fails >= 2 else "FRESH"
         if st != "FRESH":
             missing_or_stale.append(src)
@@ -813,17 +1079,30 @@ async def collect_gitea_observations(
             r_h = await client.get("/api/healthz")
             lat_ms = (time.perf_counter() - t0) * 1000.0
             snap["api_latency_ms"] = round(lat_ms, 2)
+            if 300 <= r_h.status_code < 500:
+                raise httpx.HTTPStatusError("health probe unavailable", request=r_h.request, response=r_h)
             body = r_h.json() if r_h.headers.get("content-type", "").startswith("application/json") else {}
+            if not isinstance(body, dict):
+                raise TypeError("invalid health payload")
             status_str = str(body.get("status", "")).lower()
-            db_checks = ((body.get("checks") or {}).get("database:ping") or [])
-            db_ok = (r_h.status_code == 200) and all(str(c.get("status", "pass")).lower() == "pass" for c in db_checks)
+            checks = body.get("checks")
+            db_checks = checks.get("database:ping") if isinstance(checks, dict) else None
+            db_statuses = ([str(check.get("status", "")).lower() if isinstance(check, dict) else ""
+                            for check in db_checks] if isinstance(db_checks, list) else [])
+            db_ok = False if "fail" in db_statuses else (True if db_statuses and all(x == "pass" for x in db_statuses) else None)
             snap["reachable"] = True
             snap["db_healthy"] = db_ok
-            state.consecutive_failures[source] = 0
-            state.last_success_by_source[source] = ts.isoformat()
+            app_known = status_str in ("pass", "fail") or r_h.status_code >= 500
+            if app_known and db_ok is not None:
+                state.consecutive_failures[source] = 0
+                state.last_success_by_source[source] = ts.isoformat()
+            else:
+                snap["collector_status"] = "INCOMPLETE_HEALTH"
+                state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
 
-            if r_h.status_code != 200 and not db_ok and db_checks:
-                # Gitea explicitly reports DB ping failure -> attribute degradation to DB dependency
+            if db_ok is False:
+                # Attribute only a reported failing database ping, regardless
+                # of the outer app status. A 503 alone cannot establish this.
                 ev_db = _stable_id("gt-db-fail", pseq, ts.isoformat(), r_h.status_code)
                 if state.remember(ev_db):
                     events.append(SecurityEventV2(
@@ -832,9 +1111,9 @@ async def collect_gitea_observations(
                         action="degradation", outcome="failure",
                         latency_ms=round(lat_ms, 2), error_rate=1.0,
                     ))
-            app_degraded = (r_h.status_code >= 500 and (db_ok or not db_checks)) or lat_ms > 2000.0 or status_str == "fail"
+            app_degraded = r_h.status_code >= 500 or lat_ms > 2000.0 or status_str == "fail"
             ev_app = _stable_id("gt-api", pseq, ts.isoformat(), r_h.status_code, round(lat_ms, 1), db_ok)
-            if state.remember(ev_app):
+            if app_known and state.remember(ev_app):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_app,
                     asset=asset, kind="metric", observed=ts,
@@ -867,7 +1146,7 @@ async def collect_gitea_observations(
             try:
                 rw = await wc.get(webhook_url)
                 w_ms = (time.perf_counter() - w0) * 1000.0
-                w_ok = rw.status_code < 500
+                w_ok = 200 <= rw.status_code < 300
                 snap["webhook_healthy"] = w_ok
                 ev_w = _stable_id("gt-wh", pseq, ts.isoformat(), rw.status_code, round(w_ms, 1))
                 if state.remember(ev_w):
@@ -919,26 +1198,58 @@ async def collect_grafana_observations(
             rh = await client.get("/api/health")
             lat_ms = (time.perf_counter() - t0) * 1000.0
             snap["api_latency_ms"] = round(lat_ms, 2)
-            body = rh.json() if rh.status_code == 200 else {}
-            db_st = str(body.get("database", "unknown")).lower()
-            snap["reachable"] = rh.status_code == 200
+            if rh.status_code != 200:
+                raise httpx.HTTPStatusError("health probe unavailable", request=rh.request, response=rh)
+            body = rh.json()
+            db_st = str(body.get("database", "unknown")).lower() if isinstance(body, dict) else "unknown"
+            snap["reachable"] = True
+            if db_st not in ("ok", "failing"):
+                snap["collector_status"] = "INCOMPLETE_HEALTH"
+                snap["datasources_skipped_reason"] = "database_health_unavailable"
+                state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
+                return events, snap
             snap["version"] = body.get("version")
-            # Grafana v12+/v13 /api/health can report cached database="ok" after PG stops;
-            # verify live DB-backed control-plane liveness via lightweight read-only GET /api/org.
-            if rh.status_code == 200 and db_st == "ok" and auth is not None:
+            # A cached health response needs corroboration by the actual
+            # read-only DB-backed organization probe. Transport failure or an
+            # unexplained status does not identify the database as root cause.
+            if db_st == "ok" and auth is not None:
                 try:
                     r_org = await client.get("/api/org")
                     snap["org_status_code"] = r_org.status_code
+                    if r_org.status_code in (401, 403):
+                        raise PermissionError("organization probe not authorized")
                     if r_org.status_code != 200:
-                        db_st = "failing"
+                        db_st = None
+                        if r_org.status_code >= 500:
+                            try:
+                                details = r_org.json()
+                            except (ValueError, TypeError):
+                                details = None
+                            if isinstance(details, dict):
+                                message = details.get("message")
+                                # Direct provider diagnostic, not generic HTTP
+                                # 5xx: match explicit, unnegated database error
+                                # statements and never emit the raw message.
+                                explicit_db_failure = isinstance(message, str) and re.fullmatch(
+                                    r"(?:database|postgres(?:ql)?)\s+(?:connection\s+(?:refused|failed|unavailable|timed out)|lookup\s+failed|unavailable)[.!]?",
+                                    message.strip(), flags=re.IGNORECASE,
+                                ) is not None
+                                if details.get("database") == "failing" or explicit_db_failure:
+                                    db_st = "failing"
+                except PermissionError:
+                    raise  # an authorization refusal is not DB failure evidence
                 except Exception as org_exc:  # noqa: BLE001
                     snap["org_error"] = type(org_exc).__name__
-                    db_st = "failing"
+                    db_st = None
             snap["database_status"] = db_st
-            state.consecutive_failures[source] = 0
-            state.last_success_by_source[source] = ts.isoformat()
+            if db_st is None:
+                snap["collector_status"] = "INCOMPLETE_HEALTH"
+                state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
+            else:
+                state.consecutive_failures[source] = 0
+                state.last_success_by_source[source] = ts.isoformat()
 
-            if db_st != "ok":
+            if db_st == "failing":
                 ev_db = _stable_id("gf-db", pseq, ts.isoformat(), db_st)
                 if state.remember(ev_db):
                     events.append(SecurityEventV2(
@@ -958,12 +1269,12 @@ async def collect_grafana_observations(
                     latency_ms=round(lat_ms, 2), error_rate=1.0 if app_bad else 0.0,
                 ))
             if db_st != "ok" or rh.status_code >= 500:
-                snap["datasources_skipped_reason"] = "server_or_database_unhealthy"
+                snap["datasources_skipped_reason"] = "organization_probe_unavailable" if db_st is None else "server_or_database_unhealthy"
             else:
                 for ds_asset, uid in (datasource_uids or {}).items():
                     d0 = time.perf_counter()
                     try:
-                        rd = await client.get(f"/api/datasources/uid/{uid}/health")
+                        rd = await client.get(f"/api/datasources/uid/{quote(uid, safe='')}/health")
                         d_ms = (time.perf_counter() - d0) * 1000.0
                         d_body = rd.json() if rd.headers.get("content-type", "").startswith("application/json") else {}
                         d_ok = rd.status_code == 200 and str(d_body.get("status", "")).upper() == "OK"
@@ -1022,24 +1333,27 @@ async def collect_keycloak_observations(
     events: list[SecurityEventV2] = []
     snap: dict[str, Any] = {
         "target": asset, "reachable": False, "ready": False,
-        "oidc_latency_ms": None, "jwks_keys": 0,
+        "oidc_latency_ms": None, "jwks_keys": None,
     }
     async with _collector_http_client(timeout=timeout_s) as client:
         t0 = time.perf_counter()
         try:
             rh = await client.get(f"{mgmt_url.rstrip('/')}/health/ready")
             lat_ms = (time.perf_counter() - t0) * 1000.0
+            if rh.status_code not in (200, 503):
+                raise httpx.HTTPStatusError("readiness probe unavailable", request=rh.request, response=rh)
             body = rh.json() if rh.headers.get("content-type", "").startswith("application/json") else {}
-            ready = rh.status_code == 200 and str(body.get("status", "")).upper() == "UP"
-            checks = body.get("checks") or []
-            db_failed = any(
-                "database" in str(c.get("name", "")).lower() and str(c.get("status", "")).upper() != "UP"
-                for c in checks
-            )
+            status = str(body.get("status", "")).upper() if isinstance(body, dict) else ""
+            ready = rh.status_code == 200 and status == "UP"
+            ready_known = ready or status == "DOWN"
+            checks = body.get("checks", []) if isinstance(body, dict) else None
+            checks_known = isinstance(checks, list) and all(isinstance(check, dict) for check in checks)
+            db_statuses = [str(check.get("status", "")).upper() for check in checks
+                           if "database" in str(check.get("name", "")).lower()] if checks_known else []
+            db_failed = "DOWN" in db_statuses
+            db_known = checks_known and all(value in ("UP", "DOWN") for value in db_statuses)
             snap["reachable"] = True
             snap["ready"] = ready
-            state.consecutive_failures[source] = 0
-            state.last_success_by_source[source] = ts.isoformat()
             if db_failed:
                 ev_db = _stable_id("kc-db-down", pseq, ts.isoformat())
                 if state.remember(ev_db):
@@ -1050,16 +1364,30 @@ async def collect_keycloak_observations(
                         latency_ms=round(lat_ms, 2), error_rate=1.0,
                     ))
             o0 = time.perf_counter()
-            r_oidc = await client.get(f"{base_url.rstrip('/')}/realms/{realm}/.well-known/openid-configuration")
+            realm_path = quote(realm, safe="")
+            r_oidc = await client.get(f"{base_url.rstrip('/')}/realms/{realm_path}/.well-known/openid-configuration")
             o_ms = (time.perf_counter() - o0) * 1000.0
             snap["oidc_latency_ms"] = round(o_ms, 2)
-            oidc_ok = r_oidc.status_code == 200 and "issuer" in (r_oidc.json() or {})
+            oidc_body = r_oidc.json() if r_oidc.status_code == 200 else None
+            issuer = oidc_body.get("issuer") if isinstance(oidc_body, dict) else None
+            oidc_ok = isinstance(issuer, str) and bool(issuer.strip())
+            jwks_ok = False
             if oidc_ok:
-                r_jwks = await client.get(f"{base_url.rstrip('/')}/realms/{realm}/protocol/openid-connect/certs")
+                r_jwks = await client.get(f"{base_url.rstrip('/')}/realms/{realm_path}/protocol/openid-connect/certs")
                 if r_jwks.status_code == 200:
-                    snap["jwks_keys"] = len((r_jwks.json() or {}).get("keys") or [])
-            app_bad = (not ready and not db_failed) or (not oidc_ok and not db_failed) or o_ms > 2000.0
-            ev_app = _stable_id("kc-api", pseq, ts.isoformat(), ready, oidc_ok, round(o_ms, 1))
+                    jwks_body = r_jwks.json()
+                    keys = jwks_body.get("keys") if isinstance(jwks_body, dict) else None
+                    if isinstance(keys, list) and all(isinstance(key, dict) and isinstance(key.get("kty"), str) and key["kty"].strip() for key in keys):
+                        snap["jwks_keys"] = len(keys)
+                        jwks_ok = bool(keys)
+            if ready_known and db_known and oidc_ok and jwks_ok:
+                state.consecutive_failures[source] = 0
+                state.last_success_by_source[source] = ts.isoformat()
+            else:
+                snap["collector_status"] = "INCOMPLETE_HEALTH"
+                state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
+            app_bad = not ready or not oidc_ok or not jwks_ok or o_ms > 2000.0
+            ev_app = _stable_id("kc-api", pseq, ts.isoformat(), ready, oidc_ok, jwks_ok, round(o_ms, 1))
             if state.remember(ev_app):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_app,
@@ -1109,25 +1437,39 @@ async def collect_opensearch_observations(
             rh = await client.get("/_cluster/health")
             lat_ms = (time.perf_counter() - t0) * 1000.0
             snap["api_latency_ms"] = round(lat_ms, 2)
-            body = rh.json() if rh.status_code == 200 else {}
+            if rh.status_code != 200:
+                raise httpx.HTTPStatusError("cluster probe unavailable", request=rh.request, response=rh)
+            body = rh.json()
             st = str(body.get("status", "unknown")).lower()
-            snap["reachable"] = rh.status_code == 200
+            if st not in ("green", "yellow", "red"):
+                raise ValueError("cluster status unavailable")
+            snap["reachable"] = True
             snap["cluster_status"] = st
             snap["unassigned_shards"] = int(body.get("unassigned_shards", 0))
             state.consecutive_failures[source] = 0
             state.last_success_by_source[source] = ts.isoformat()
 
-            rs = await client.get("/_nodes/stats/jvm,fs,indices")
-            if rs.status_code == 200:
-                nodes = (rs.json().get("nodes") or {}).values()
-                for nd in nodes:
-                    snap["jvm_heap_pct"] = float(((nd.get("jvm") or {}).get("mem") or {}).get("heap_used_percent", 0))
-                    fs_tot = ((nd.get("fs") or {}).get("total") or {})
-                    total_b = max(1, int(fs_tot.get("total_in_bytes", 1)))
-                    avail_b = int(fs_tot.get("available_in_bytes", total_b))
-                    snap["fs_used_ratio"] = round(1.0 - (avail_b / total_b), 4)
-                    snap["doc_count"] = int(((nd.get("indices") or {}).get("docs") or {}).get("count", 0))
-                    break
+            try:
+                rs = await client.get("/_nodes/stats/jvm,fs,indices")
+                if rs.status_code == 200:
+                    nodes = (rs.json().get("nodes") or {}).values()
+                    for nd in nodes:
+                        mem = ((nd.get("jvm") or {}).get("mem") or {}).get("heap_used_percent")
+                        if mem is not None:
+                            heap = float(mem)
+                            if math.isfinite(heap) and 0 <= heap <= 100:
+                                snap["jvm_heap_pct"] = heap
+                        fs_tot = ((nd.get("fs") or {}).get("total") or {})
+                        if "total_in_bytes" in fs_tot and "available_in_bytes" in fs_tot:
+                            total_b, avail_b = int(fs_tot["total_in_bytes"]), int(fs_tot["available_in_bytes"])
+                            if total_b > 0 and 0 <= avail_b <= total_b:
+                                snap["fs_used_ratio"] = round(1.0 - (avail_b / total_b), 4)
+                        count = ((nd.get("indices") or {}).get("docs") or {}).get("count")
+                        if count is not None:
+                            snap["doc_count"] = int(count)
+                        break
+            except Exception:  # noqa: BLE001
+                logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
             node_bad = st == "red" or rh.status_code >= 500 or lat_ms > 2500.0
             jvm_sat = (snap["jvm_heap_pct"] or 0.0) >= 92.0
             ev_nd = _stable_id("os-node", pseq, ts.isoformat(), st, round(lat_ms, 1), jvm_sat)
@@ -1139,11 +1481,11 @@ async def collect_opensearch_observations(
                     outcome="failure" if node_bad else "success",
                     latency_ms=round(lat_ms, 2),
                     error_rate=1.0 if node_bad else 0.0,
-                    memory_ratio=_bounded_ratio((snap["jvm_heap_pct"] or 0.0) / 100.0),
+                    memory_ratio=_bounded_ratio(snap["jvm_heap_pct"] / 100.0) if snap["jvm_heap_pct"] is not None else None,
                 ))
             fs_bad = (snap["fs_used_ratio"] or 0.0) >= 0.92
             ev_fs = _stable_id("os-fs", pseq, ts.isoformat(), fs_bad, snap["fs_used_ratio"])
-            if state.remember(ev_fs):
+            if snap["fs_used_ratio"] is not None and state.remember(ev_fs):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_fs,
                     asset=storage_asset, kind="metric", observed=ts,
@@ -1247,8 +1589,9 @@ async def collect_dapr_observations(
             state.last_success_by_source[tr_src] = ts.isoformat()
         if state_probe:
             sidecar_url, store_name, key_name, store_asset = state_probe
-            if not sidecar_ok_by_url.get(sidecar_url.rstrip("/"), True):
-                snap["state_probe"] = {"skipped": "sidecar_unhealthy"}
+            sidecar_status = sidecar_ok_by_url.get(sidecar_url.rstrip("/"))
+            if sidecar_status is not True:
+                snap["state_probe"] = {"skipped": "sidecar_unhealthy" if sidecar_status is False else "sidecar_health_unknown"}
             else:
                 t0 = time.perf_counter()
                 try:

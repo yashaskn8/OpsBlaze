@@ -11,7 +11,7 @@ import hashlib
 import hmac
 import math
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -50,28 +50,52 @@ def _clean_id(value: Any, *, salt: bytes | None = None, prefix: str = "id", allo
     return cleaned
 
 
-def _parse_utc(value: Any) -> datetime:
+def _parse_utc(value: Any, *, unit: str | None = None) -> datetime:
+    if unit == "ns":
+        # OTLP JSON may encode uint64 nanoseconds as an integer string.
+        if isinstance(value, str) and value.isascii() and value.isdigit() and len(value) <= 20:
+            value = int(value)
+        if type(value) is not int or not 0 <= value <= 2**64 - 1:
+            raise ValueError("invalid explicit nanosecond timestamp")
+        try:
+            seconds, nanos = divmod(value, 1_000_000_000)
+            return datetime.fromtimestamp(seconds, UTC) + timedelta(microseconds=nanos // 1000)
+        except (OverflowError, OSError, ValueError) as exc:
+            raise ValueError("timestamp outside supported UTC range") from exc
     if isinstance(value, datetime):
-        if value.tzinfo is None:
+        if value.tzinfo is None or value.utcoffset() is None:
             raise ValueError("naive datetime rejected")
         return value.astimezone(UTC)
-    if type(value) in (int, float) and math.isfinite(value):
-        if value > 1e16:  # nanoseconds
-            return datetime.fromtimestamp(value / 1e9, UTC)
-        if value > 1e12:  # milliseconds
-            return datetime.fromtimestamp(value / 1e3, UTC)
-        if value >= 0:
-            return datetime.fromtimestamp(float(value), UTC)
-        raise ValueError("negative timestamp")
+    if type(value) in (int, float):
+        try:
+            if not math.isfinite(value):
+                raise ValueError("invalid timestamp")
+            if value > 1e16:  # legacy unspecified nanoseconds
+                return datetime.fromtimestamp(value / 1e9, UTC)
+            if value > 1e12:  # legacy unspecified milliseconds
+                return datetime.fromtimestamp(value / 1e3, UTC)
+            if value >= 0:
+                return datetime.fromtimestamp(float(value), UTC)
+            raise ValueError("negative timestamp")
+        except (OverflowError, OSError) as exc:
+            raise ValueError("timestamp outside supported UTC range") from exc
     if isinstance(value, str) and value.strip():
         raw = value.strip()
         if raw.endswith("Z"):
             raw = raw[:-1] + "+00:00"
         dt = datetime.fromisoformat(raw)
-        if dt.tzinfo is None:
+        if dt.tzinfo is None or dt.utcoffset() is None:
             raise ValueError("timezone required")
         return dt.astimezone(UTC)
     raise ValueError("invalid timestamp")
+
+
+def _opt_bool(value: Any) -> bool | None:
+    if value is None:
+        return None
+    if type(value) is not bool:
+        raise ValueError("invalid boolean field")
+    return value
 
 
 def _opt_int(value: Any, *, minimum: int = 0, maximum: int = 2**53 - 1) -> int | None:
@@ -92,10 +116,9 @@ def _opt_float(value: Any, *, minimum: float = 0.0, maximum: float = 3600000.0) 
         return None
     if type(value) is bool or not isinstance(value, (int, float)):
         raise ValueError("invalid numeric field")
-    fv = float(value)
-    if not math.isfinite(fv) or not minimum <= fv <= maximum:
+    if not minimum <= value <= maximum:
         raise ValueError("float out of bounds")
-    return fv
+    return float(value)
 
 
 def _event_id(record: dict[str, Any], *keys: str, salt: bytes, prefix: str) -> str:
@@ -116,13 +139,15 @@ def normalize_zeek_conn(record: dict[str, Any], *, tenant: str, source: str, sal
     obs = _parse_utc(record.get("ts"))
     asset = _clean_id(record.get("asset") or record.get("id.orig_h"), salt=salt, prefix="host", allow_raw=bool(record.get("asset")))
     peer = _clean_id(record.get("peer_asset") or record.get("id.resp_h"), salt=salt, prefix="peer", allow_raw=bool(record.get("peer_asset")))
-    orig_bytes = _opt_int(record.get("orig_bytes", 0)) or 0
-    resp_bytes = _opt_int(record.get("resp_bytes", 0)) or 0
-    dur_s = _opt_float(record.get("duration", 0.0), minimum=0.0, maximum=3600.0) or 0.0
-    missed = _opt_int(record.get("missed_bytes", 0)) or 0
-    total_bytes = orig_bytes + resp_bytes + missed
-    loss = min(1.0, missed / total_bytes) if total_bytes > 0 and missed > 0 else 0.0
-    state = str(record.get("conn_state", "SF")).upper()
+    orig_bytes = _opt_int(record.get("orig_bytes"))
+    resp_bytes = _opt_int(record.get("resp_bytes"))
+    dur_s = _opt_float(record.get("duration"), minimum=0.0, maximum=3600.0)
+    missed = _opt_int(record.get("missed_bytes"))
+    loss = None
+    if orig_bytes is not None and resp_bytes is not None and missed is not None:
+        total_bytes = orig_bytes + resp_bytes + missed
+        loss = min(1.0, missed / total_bytes) if total_bytes > 0 else 0.0
+    state = str(record.get("conn_state") or "").upper()
     outcome = "success" if state in {"SF", "S1"} else ("failure" if state in {"S0", "REJ", "RSTO", "RSTR", "SH", "SHR"} else "unknown")
     proto = _clean_id(str(record.get("proto", "tcp")).lower(), salt=salt, prefix="proto")
     return SecurityEventV2(
@@ -130,8 +155,17 @@ def normalize_zeek_conn(record: dict[str, Any], *, tenant: str, source: str, sal
         event_id=_event_id(record, "uid", "event_id", salt=salt, prefix="zeek"),
         asset=asset, kind="network", observed=obs, action="flow", outcome=outcome,
         peer=peer, bytes_sent=orig_bytes, connections=1,
-        latency_ms=round(dur_s * 1000.0, 3), loss_ratio=round(loss, 6), protocol=proto,
+        latency_ms=round(dur_s * 1000.0, 3) if dur_s is not None else None,
+        loss_ratio=round(loss, 6) if loss is not None else None, protocol=proto,
     )
+
+
+def _dns_outcome(rcode: str) -> str:
+    if rcode == "NOERROR":
+        return "success"
+    if rcode in {"FORMERR", "SERVFAIL", "NXDOMAIN", "NOTIMP", "REFUSED", "YXDOMAIN", "YXRRSET", "NXRRSET", "NOTAUTH", "NOTZONE", "BADVERS", "BADKEY", "BADTIME", "BADCOOKIE"}:
+        return "failure"
+    return "unknown"
 
 
 def normalize_zeek_dns(record: dict[str, Any], *, tenant: str, source: str, salt: bytes) -> SecurityEventV2:
@@ -139,7 +173,7 @@ def normalize_zeek_dns(record: dict[str, Any], *, tenant: str, source: str, salt
     obs = _parse_utc(record.get("ts"))
     asset = _clean_id(record.get("asset") or record.get("id.orig_h"), salt=salt, prefix="host", allow_raw=bool(record.get("asset")))
     peer = _clean_id(record.get("peer_asset") or record.get("id.resp_h"), salt=salt, prefix="dns", allow_raw=bool(record.get("peer_asset")))
-    rcode = str(record.get("rcode_name", "NOERROR")).upper()
+    rcode = str(record.get("rcode_name") or "").upper()
     qstr = str(record.get("query", ""))
     if rcode == "NXDOMAIN":
         action, outcome = "nxdomain", "failure"
@@ -147,7 +181,7 @@ def normalize_zeek_dns(record: dict[str, Any], *, tenant: str, source: str, salt
         action, outcome = "tunnel_signal", "unknown"
     else:
         action = "query"
-        outcome = "success" if rcode == "NOERROR" else "failure"
+        outcome = _dns_outcome(rcode)
     rtt = _opt_float(record.get("rtt"), minimum=0.0, maximum=3600.0)
     return SecurityEventV2(
         version=2, tenant=tenant, source=source,
@@ -171,34 +205,42 @@ def normalize_suricata_eve(record: dict[str, Any], *, tenant: str, source: str, 
 
     if ev_type == "alert":
         alert = record.get("alert") if isinstance(record.get("alert"), dict) else {}
-        suri_sev = _opt_int(alert.get("severity", 2), minimum=1, maximum=4) or 2
+        suri_sev = _opt_int(alert.get("severity"), minimum=1, maximum=4)
         # Suricata severity 1 is highest; map 1->9, 2->7, 3->4, 4->2.
-        mapped_sev = {1: 9, 2: 7, 3: 4, 4: 2}[suri_sev]
-        act_raw = str(alert.get("action", "allowed")).lower()
-        action = "deny" if act_raw in {"blocked", "drop", "rejected"} else "allow"
+        mapped_sev = {1: 9, 2: 7, 3: 4, 4: 2}[suri_sev] if suri_sev is not None else None
+        act_raw = str(alert.get("action") or "").lower()
+        if act_raw in {"blocked", "drop", "rejected", "deny"}:
+            action = "deny"
+        elif act_raw in {"allowed", "allow", "pass"}:
+            action = "allow"
+        else:
+            raise ValueError("unsupported Suricata alert action")
         return SecurityEventV2(
             version=2, tenant=tenant, source=source, event_id=eid, asset=asset,
             kind="firewall", observed=obs, action=action, outcome="failure" if action == "deny" else "unknown",
             peer=peer, severity=mapped_sev, protocol=proto,
         )
     if ev_type == "flow":
-        flow = record.get("flow") if isinstance(record.get("flow"), dict) else {}
-        bts = _opt_int(flow.get("bytes_toserver", 0)) or 0
-        pkts = (_opt_int(flow.get("pkts_toserver", 1)) or 1)
+        flow = record.get("flow")
+        if not isinstance(flow, dict) or not peer or (not record.get("asset") and not (record.get("src_ip") and record.get("dest_ip"))):
+            raise ValueError("Suricata flow requires observed peer and flow data")
+        bts = _opt_int(flow.get("bytes_toserver"))
+        # A packet count is not the number of connections. Validate the
+        # observed field, but do not squeeze its incompatible unit into V2.
+        _opt_int(flow.get("pkts_toserver"))
         return SecurityEventV2(
             version=2, tenant=tenant, source=source, event_id=eid, asset=asset,
-            kind="network", observed=obs, action="flow", outcome="success",
-            peer=peer or pseudonymize("unknown-peer", salt, prefix="peer"),
-            bytes_sent=bts, connections=max(1, pkts), protocol=proto,
+            kind="network", observed=obs, action="flow", outcome="unknown",
+            peer=peer, bytes_sent=bts, connections=1, protocol=proto,
         )
     if ev_type == "dns":
         dns = record.get("dns") if isinstance(record.get("dns"), dict) else {}
-        rcode = str(dns.get("rcode", "NOERROR")).upper()
+        rcode = str(dns.get("rcode") or "").upper()
         return SecurityEventV2(
             version=2, tenant=tenant, source=source, event_id=eid, asset=asset,
             kind="dns", observed=obs,
             action="nxdomain" if rcode == "NXDOMAIN" else "query",
-            outcome="success" if rcode == "NOERROR" else "failure",
+            outcome=_dns_outcome(rcode),
             peer=peer, protocol=proto,
         )
     raise ValueError(f"unsupported suricata event_type: {ev_type!r}")
@@ -206,24 +248,27 @@ def normalize_suricata_eve(record: dict[str, Any], *, tenant: str, source: str, 
 
 def normalize_netflow(record: dict[str, Any], *, tenant: str, source: str, salt: bytes) -> SecurityEventV2:
     """Normalize NetFlow/IPFIX collector JSON record into v2 network telemetry."""
-    obs = _parse_utc(record.get("timestamp") or record.get("first_switched"))
+    timestamp = record.get("timestamp")
+    obs = _parse_utc(record.get("first_switched") if timestamp is None else timestamp)
     asset = _clean_id(record.get("asset") or record.get("src_addr"), salt=salt, prefix="host", allow_raw=bool(record.get("asset")))
     peer = _clean_id(record.get("peer_asset") or record.get("dst_addr"), salt=salt, prefix="peer", allow_raw=bool(record.get("peer_asset")))
-    total_bytes = _opt_int(record.get("bytes", 0)) or 0
+    total_bytes = _opt_int(record.get("bytes"))
     flows = _opt_int(record.get("flows", 1), minimum=1) or 1
-    pkts = _opt_int(record.get("packets", 0)) or 0
-    dropped = _opt_int(record.get("dropped_packets", 0)) or 0
-    loss = dropped / (pkts + dropped) if (pkts + dropped) > 0 else _opt_float(record.get("loss_ratio", 0.0), maximum=1.0) or 0.0
+    pkts = _opt_int(record.get("packets"))
+    dropped = _opt_int(record.get("dropped_packets"))
+    loss = _opt_float(record.get("loss_ratio"), maximum=1.0)
+    if pkts is not None and dropped is not None and pkts + dropped > 0:
+        loss = dropped / (pkts + dropped)
     rtt_ms = _opt_float(record.get("rtt_ms"))
     proto = _clean_id(str(record.get("protocol", "tcp")).lower(), salt=salt, prefix="proto")
     action = "ddos_signal" if record.get("ddos_flag") is True else "flow"
-    outcome = "failure" if loss >= 0.1 or action == "ddos_signal" else "success"
+    outcome = "failure" if action == "ddos_signal" or (loss is not None and loss >= 0.1) else ("success" if loss is not None else "unknown")
     return SecurityEventV2(
         version=2, tenant=tenant, source=source,
         event_id=_event_id(record, "flow_id", "event_id", salt=salt, prefix="nf"),
         asset=asset, kind="network", observed=obs, action=action, outcome=outcome,
         peer=peer, bytes_sent=total_bytes, connections=flows,
-        latency_ms=rtt_ms, loss_ratio=round(loss, 6), protocol=proto,
+        latency_ms=rtt_ms, loss_ratio=round(loss, 6) if loss is not None else None, protocol=proto,
     )
 
 
@@ -232,14 +277,14 @@ def normalize_dns_telemetry(record: dict[str, Any], *, tenant: str, source: str,
     obs = _parse_utc(record.get("timestamp"))
     asset = _clean_id(record.get("asset") or record.get("client"), salt=salt, prefix="host", allow_raw=bool(record.get("asset")))
     peer = _clean_id(record.get("resolver") or "dns-resolver", salt=salt, prefix="dns", allow_raw=True)
-    rcode = str(record.get("rcode", "NOERROR")).upper()
+    rcode = str(record.get("rcode") or "").upper()
     qlen = _opt_int(record.get("query_len", 0)) or 0
     if rcode == "NXDOMAIN":
         action, outcome = "nxdomain", "failure"
     elif qlen >= 80 or record.get("high_entropy") is True:
         action, outcome = "tunnel_signal", "unknown"
     else:
-        action, outcome = "query", ("success" if rcode == "NOERROR" else "failure")
+        action, outcome = "query", _dns_outcome(rcode)
     return SecurityEventV2(
         version=2, tenant=tenant, source=source,
         event_id=_event_id(record, "query_id", "event_id", salt=salt, prefix="dns"),
@@ -254,7 +299,7 @@ def normalize_firewall_log(record: dict[str, Any], *, tenant: str, source: str, 
     asset = _clean_id(record.get("asset") or record.get("gateway"), salt=salt, prefix="gw", allow_raw=True)
     peer_raw = record.get("peer_asset") or record.get("client_ip")
     peer = _clean_id(peer_raw, salt=salt, prefix="peer", allow_raw=bool(record.get("peer_asset"))) if peer_raw else None
-    raw_action = str(record.get("action", "deny")).lower()
+    raw_action = str(record.get("action") or "").lower()
     if raw_action in {"deny", "drop", "block", "reject"}:
         action, outcome = "deny", "failure"
     elif raw_action in {"rate_limit", "throttle", "429"}:
@@ -277,7 +322,7 @@ def normalize_prometheus_alert(record: dict[str, Any], *, tenant: str, source: s
     """Normalize Prometheus metric/alert observation into v2 metric telemetry."""
     obs = _parse_utc(record.get("timestamp"))
     asset = _clean_id(record.get("service") or record.get("asset"), salt=salt, prefix="svc", allow_raw=True)
-    state = str(record.get("state", "firing")).lower()
+    state = str(record.get("state") or "").lower()
     cpu = _opt_float(record.get("cpu_ratio"), maximum=1.0)
     mem = _opt_float(record.get("memory_ratio"), maximum=1.0)
     disk = _opt_float(record.get("disk_ratio"), maximum=1.0)
@@ -302,20 +347,23 @@ def normalize_prometheus_alert(record: dict[str, Any], *, tenant: str, source: s
 
 def normalize_otel_span(record: dict[str, Any], *, tenant: str, source: str, salt: bytes) -> SecurityEventV2:
     """Normalize an OpenTelemetry span summary into a v2 trace dependency event."""
-    obs = _parse_utc(record.get("timestamp") or record.get("start_time_unix_nano"))
+    timestamp = record.get("timestamp")
+    obs = (_parse_utc(record.get("start_time_unix_nano"), unit="ns")
+           if timestamp is None else _parse_utc(timestamp))
     asset = _clean_id(record.get("service_name") or record.get("caller"), salt=salt, prefix="svc", allow_raw=True)
     peer = _clean_id(record.get("peer_service") or record.get("callee"), salt=salt, prefix="svc", allow_raw=True)
     if asset == peer:
         raise ValueError("self-call span excluded from dependency trace")
-    status = str(record.get("status", "OK")).upper()
+    status = str(record.get("status") or "").upper()
     http_code = _opt_int(record.get("http_status_code"), minimum=0, maximum=999)
-    failed = status in {"ERROR", "TIMEOUT", "UNAVAILABLE"} or (http_code is not None and http_code >= 500)
+    failed = status in {"ERROR", "STATUS_CODE_ERROR", "TIMEOUT", "UNAVAILABLE"} or (http_code is not None and http_code >= 500)
+    succeeded = status in {"OK", "STATUS_CODE_OK", "SUCCESS"} or (http_code is not None and 200 <= http_code < 400)
     action = "dependency_timeout" if status == "TIMEOUT" else "request"
     return SecurityEventV2(
         version=2, tenant=tenant, source=source,
         event_id=_event_id(record, "span_id", "event_id", salt=salt, prefix="otel"),
         asset=asset, kind="trace", observed=obs, action=action,
-        outcome="failure" if failed else "success",
+        outcome="failure" if failed else ("success" if succeeded else "unknown"),
         peer=peer, latency_ms=_opt_float(record.get("duration_ms")), status_code=http_code,
     )
 
@@ -417,13 +465,15 @@ def normalize_waf_event(record: dict[str, Any], *, tenant: str, source: str, sal
     """Normalize WAF block/challenge/rate-limit telemetry without raw HTTP request payloads."""
     obs = _parse_utc(record.get("timestamp"))
     asset = _clean_id(record.get("service") or record.get("host") or "edge-waf", salt=salt, prefix="svc", allow_raw=True)
-    raw_act = str(record.get("action", "deny")).lower()
+    raw_act = str(record.get("action") or "").lower()
     if raw_act in {"rate_limit", "throttle", "challenge"}:
         action = "rate_limit"
     elif raw_act in {"allow", "pass"}:
         action = "allow"
-    else:
+    elif raw_act in {"deny", "drop", "block", "blocked", "reject", "rejected"}:
         action = "deny"
+    else:
+        raise ValueError("unsupported WAF action")
     outcome = "success" if action == "allow" else "failure"
     peer = record.get("client_ip") or record.get("src_ip")
     return SecurityEventV2(
@@ -445,12 +495,13 @@ def normalize_load_balancer(record: dict[str, Any], *, tenant: str, source: str,
     err_rate = _opt_float(record.get("error_rate"), minimum=0.0, maximum=1.0)
     lat = _opt_float(record.get("latency_ms"), minimum=0.0, maximum=3600000.0)
     degraded = (code is not None and code >= 500) or (err_rate is not None and err_rate >= 0.5)
+    recovered = (code is not None and 200 <= code < 400) or (code is None and err_rate == 0.0)
     return SecurityEventV2(
         version=2, tenant=tenant, source=source,
         event_id=_event_id(record, "request_id", "event_id", salt=salt, prefix="lb"),
         asset=asset, kind="metric", observed=obs,
-        action="degradation" if degraded else "recovery",
-        outcome="failure" if degraded else "success",
+        action="recovery" if recovered and not degraded else "degradation",
+        outcome="failure" if degraded else ("success" if recovered else "unknown"),
         status_code=code, latency_ms=lat,
         connections=_opt_int(record.get("connections"), minimum=0),
         error_rate=err_rate,
@@ -462,14 +513,25 @@ def normalize_ddos_mitigation(record: dict[str, Any], *, tenant: str, source: st
     obs = _parse_utc(record.get("timestamp"))
     asset = _clean_id(record.get("target_service") or record.get("asset") or "edge-ingress", salt=salt, prefix="svc", allow_raw=True)
     peer = record.get("attack_vector") or record.get("asn") or "external-swarm"
+    state = str(record.get("state") or "").lower()
+    active = state == "active"
+    ended = state in {"resolved", "inactive", "ended"}
+    # A provider mitigation receipt with explicit positive rate and dropped
+    # bytes supports an indication, not an inferred active state or failure.
+    # Keep the units distinct from sent bytes and connection counts.
+    rate = _opt_int(record.get("packets_per_sec"))
+    dropped = _opt_int(record.get("bytes_dropped"))
+    indicated = active or (not state and rate is not None and rate > 0
+                           and dropped is not None and dropped > 0)
     return SecurityEventV2(
         version=2, tenant=tenant, source=source,
         event_id=_event_id(record, "mitigation_id", "event_id", salt=salt, prefix="ddos"),
         asset=asset, kind="network", observed=obs,
-        action="ddos_signal", outcome="failure" if str(record.get("state", "active")).lower() == "active" else "success",
+        action="ddos_signal" if indicated else "flow", outcome="failure" if active else ("success" if ended else "unknown"),
         peer=pseudonymize(str(peer), salt, prefix="vec"),
-        bytes_sent=_opt_int(record.get("bytes_dropped") or record.get("bytes_sent"), minimum=0) or 0,
-        connections=_opt_int(record.get("packets_per_sec") or record.get("connections"), minimum=0) or 1,
+        bytes_sent=_opt_int(record.get("bytes_sent"), minimum=0),
+        connections=_opt_int(record.get("connections"), minimum=0),
+        packets_per_second=rate, bytes_dropped=dropped,
         loss_ratio=_opt_float(record.get("drop_ratio"), minimum=0.0, maximum=1.0),
         protocol=str(record.get("protocol", "udp")).lower()[:32],
     )
@@ -480,7 +542,7 @@ def normalize_sbom_advisory(record: dict[str, Any], *, tenant: str, source: str,
     obs = _parse_utc(record.get("timestamp"))
     asset = _clean_id(record.get("asset") or record.get("service") or "supply-chain", salt=salt, prefix="svc", allow_raw=True)
     sev = _opt_int(record.get("severity"), minimum=0, maximum=10)
-    kev = bool(record.get("known_exploited", False))
+    kev = _opt_bool(record.get("known_exploited")) is True
     return SecurityEventV2(
         version=2, tenant=tenant, source=source,
         event_id=_event_id(record, "advisory_id", "event_id", salt=salt, prefix="sbom"),
@@ -496,14 +558,18 @@ def normalize_api_gateway_audit(record: dict[str, Any], *, tenant: str, source: 
     """Normalize application/API gateway audit record without raw tokens or payloads."""
     obs = _parse_utc(record.get("timestamp"))
     asset = _clean_id(record.get("service") or record.get("asset") or "api-gateway", salt=salt, prefix="svc", allow_raw=True)
-    code = _opt_int(record.get("status_code"), minimum=100, maximum=599) or 200
-    authz = str(record.get("authz_decision", "allow")).lower()
-    if authz == "policy_violation" or code in (401, 403):
+    code = _opt_int(record.get("status_code"), minimum=100, maximum=599)
+    authz = str(record.get("authz_decision") or "").lower()
+    if authz not in ("", "unknown", "allow", "allowed", "deny", "denied", "policy_violation"):
+        raise ValueError("unsupported authorization decision")
+    if code is None and authz in ("", "unknown"):
+        raise ValueError("gateway audit requires status or authorization decision")
+    if authz in ("deny", "denied", "policy_violation") or code in (401, 403):
         action, outcome = "deny", "failure"
     elif code == 429:
         action, outcome = "rate_limit", "failure"
     else:
-        action, outcome = "allow", ("success" if code < 500 else "failure")
+        action, outcome = "allow", ("unknown" if code is None or code < 200 else "success" if code < 400 else "failure")
     principal = record.get("principal") or record.get("subject")
     peer = record.get("client_ip") or record.get("src_ip")
     return SecurityEventV2(
@@ -520,14 +586,14 @@ def normalize_data_access_audit(record: dict[str, Any], *, tenant: str, source: 
     """Normalize sensitive data-store access/export audit into privacy-preserving v2 telemetry."""
     obs = _parse_utc(record.get("timestamp"))
     asset = _clean_id(record.get("datastore") or record.get("asset") or "data-store", salt=salt, prefix="ds", allow_raw=True)
-    authorized = bool(record.get("authorized", True))
+    authorized = _opt_bool(record.get("authorized"))
     principal = record.get("principal") or record.get("user")
     return SecurityEventV2(
         version=2, tenant=tenant, source=source,
         event_id=_event_id(record, "audit_id", "event_id", salt=salt, prefix="data"),
         asset=asset, kind="cloud", observed=obs,
-        action="policy_violation" if not authorized else "audit",
-        outcome="failure" if not authorized else "success",
+        action="policy_violation" if authorized is False else "audit",
+        outcome="failure" if authorized is False else ("success" if authorized is True else "unknown"),
         bytes_sent=_opt_int(record.get("bytes_transferred"), minimum=0),
         principal_hash=pseudonymize(str(principal), salt, prefix="usr") if principal else None,
     )
@@ -537,14 +603,16 @@ def normalize_financial_txn_audit(record: dict[str, Any], *, tenant: str, source
     """Normalize synthetic/anonymized financial transaction audit without raw account/PAN strings."""
     obs = _parse_utc(record.get("timestamp"))
     asset = _clean_id(record.get("service") or record.get("asset") or "txn-service", salt=salt, prefix="svc", allow_raw=True)
-    status = str(record.get("status", "ok")).lower()
+    status = str(record.get("status") or "").lower()
+    failed = status in ("failed", "failure", "rejected", "mismatch", "declined")
+    succeeded = status in ("ok", "success", "completed", "settled", "approved")
     principal = record.get("principal") or record.get("account_ref")
     return SecurityEventV2(
         version=2, tenant=tenant, source=source,
         event_id=_event_id(record, "txn_id", "event_id", salt=salt, prefix="txn"),
         asset=asset, kind="log", observed=obs,
-        action="error" if status in ("failed", "rejected", "mismatch") else "audit",
-        outcome="failure" if status in ("failed", "rejected", "mismatch") else "success",
+        action="error" if failed else "audit",
+        outcome="failure" if failed else ("success" if succeeded else "unknown"),
         principal_hash=pseudonymize(str(principal), salt, prefix="acct") if principal else None,
     )
 
@@ -584,6 +652,10 @@ def normalize_batch(
         raise ValueError(f"unknown connector: {connector!r}")
     if not isinstance(records, list) or not 1 <= len(records) <= MAX_BATCH_RECORDS:
         raise ValueError("batch must contain 1..500 records")
+    if not isinstance(salt, (bytes, bytearray)) or len(salt) < 8:
+        raise ValueError("invalid pseudonymization salt")
+    if any(not isinstance(rec, dict) for rec in records):
+        raise ValueError("connector records must be mappings")
     fn = CONNECTORS[connector]
     return [fn(rec, tenant=tenant, source=source, salt=salt) for rec in records]
 
