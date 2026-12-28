@@ -1,0 +1,18 @@
+{
+  "baseline": "2345bf80ba42e8765c6e8bfa15d1af99772c4d90",
+  "finding": "Strict-positive accepted Real must remain positive after canonical float conversion. Extremely small positive Fraction underflows to zero and allowed suppression of genuine nonzero anomaly evidence under previous source.",
+  "green": {
+    "errors": 0,
+    "failures": 0,
+    "sha256": "8f167549ad394c98abee4842bfe858f4f7c484fa4b2126b71b686b7a6a0410ac",
+    "tests": 47
+  },
+  "no_held_replay_or_accuracy_claim": true,
+  "ordinary_valid_5004_values_identical": true,
+  "red": {
+    "errors": 0,
+    "failures": 9,
+    "sha256": "272c87767cd44b428e1ed1e35db41ae4f01ac232a9ab3c43b66ce9a8407cecc3",
+    "tests": 9
+  }
+}

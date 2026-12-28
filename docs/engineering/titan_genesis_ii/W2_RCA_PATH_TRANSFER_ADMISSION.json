@@ -1,0 +1,12 @@
+{
+  "explicit_source_empty_roots_verified": 42582,
+  "frozen_source": "c2148395950ca56e5031f33621add9f08d2a2a2a",
+  "preregistration": "1b834cb48933c627ba36a5d07b51c377e8e732d3",
+  "prior_W4_roster_sha256": "8318d0e23e9ff7efa8a5b4681a1cc81d30e1b9d1373426c8030dd4b7df2267f3",
+  "projection_rule": "Exact UTC unit conversion and literal empty parent sentinel\u2192null, only source observations, no root oracle/injection/log text. Pseudonymized W1 case namespace. Inference release after DEV path score and freeze.",
+  "promotion_eligible": false,
+  "scope": "Separate W1-only path-explanation transfer on same 12 new W4 round-two cases; all earlier W1 exposures excluded by existing W4 admission. W4 already all predictions frozen and scored, phase labels not root labels. No new raw telemetry download or RCA root label fetched before W1 freeze. Same raw publisher revision and rights. W4 manifest verified byte unchanged.",
+  "w1_projection_file_count": 120,
+  "w1_projection_manifest_sha256": "ae4793b3b9960adf98bff7fb6db234af245fca9147cd1efcbc2ccf94f0798a5e",
+  "w1_trace_rows": 850168
+}

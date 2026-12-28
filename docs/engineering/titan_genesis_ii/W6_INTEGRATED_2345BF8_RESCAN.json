@@ -1,0 +1,99 @@
+{
+  "additional_review": "W5 governance/Agent10 independent6/6 and W4 card dedup/compute, W3 Real normalization separately verified in earlier receipts. New W3 pre-cast underflow guard issue discovered after normalization: tiny positive Fraction(1,10**1000) passes >0 prior to conversion into zero alpha/cap; suppresses spike scores. Sent worker to validate representable positive domain after canonical conversion; correction not included in this exact source claim. Research not promoted.",
+  "architecture": {
+    "contracts_broken": 0,
+    "contracts_kept": 6,
+    "graph": {
+      "affected": null,
+      "cycles": [],
+      "edges": 2504,
+      "modules": 880
+    },
+    "graph_sha256": "0d18c20a72950d293353d7e49ea7e0f25be914ea8a6a91c91ad1b216d0578cea",
+    "lint_imports_sha256": "62e8c3f1617febe8858ec55ccf478db22500da1a75e4ac20457d9a11a0e8b465"
+  },
+  "comparison_source": "631e98018d10f5fbc6ab3b1be941baf1677e8b70",
+  "independent_external_review": false,
+  "original_full_primary": "377f7b8 full3013/4/3 and combined89.8028% statements/81.9324% branches preserved; four corrected scoped cases pass on later source separately. This exact2345bf8 never claimed full-suite coverage or native Windows results.",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "scan_lifecycle": "631e98 changed 39 backend/scripts 1 medium B310 at new truth reader. Adjudicated raw urllib/implicit redirect and unbounded label ceiling; W2 7262992 exact correction and offline independent21/21. Latest exact2345bf8 54 changed Python files,10,717LOC,0 medium-high,17 low; entire backend259 files,58,876LOC,0 medium-high,21 low. Prior original red preserved. No full repository/external security claim.",
+  "scans": {
+    "backend-bandit": {
+      "errors": 0,
+      "exit": 1,
+      "files": 259,
+      "medium_high_findings": [],
+      "scope": "Unfiltered scanner exit1 solely low findings; no new suppressions. Not absolute security clearance.",
+      "sha256": "780a0dde3bee0b52adfdc4a60c66e76787b68fc6446770e903f06ff965b887ae",
+      "totals": {
+        "CONFIDENCE.HIGH": 14,
+        "CONFIDENCE.LOW": 0,
+        "CONFIDENCE.MEDIUM": 7,
+        "CONFIDENCE.UNDEFINED": 0,
+        "SEVERITY.HIGH": 0,
+        "SEVERITY.LOW": 21,
+        "SEVERITY.MEDIUM": 0,
+        "SEVERITY.UNDEFINED": 0,
+        "loc": 58876,
+        "nosec": 0,
+        "skipped_tests": 0
+      }
+    },
+    "changed-bandit": {
+      "errors": 0,
+      "exit": 1,
+      "files": 54,
+      "medium_high_findings": [],
+      "scope": "Unfiltered scanner exit1 solely low findings; no new suppressions. Not absolute security clearance.",
+      "sha256": "1b713430da0a510ee65183b486f7135a9ac7a2765d7b8c8e78b5eb00833c48af",
+      "totals": {
+        "CONFIDENCE.HIGH": 17,
+        "CONFIDENCE.LOW": 0,
+        "CONFIDENCE.MEDIUM": 0,
+        "CONFIDENCE.UNDEFINED": 0,
+        "SEVERITY.HIGH": 0,
+        "SEVERITY.LOW": 17,
+        "SEVERITY.MEDIUM": 0,
+        "SEVERITY.UNDEFINED": 0,
+        "loc": 10717,
+        "nosec": 0,
+        "skipped_tests": 0
+      }
+    }
+  },
+  "source_commit": "2345bf80ba42e8765c6e8bfa15d1af99772c4d90",
+  "source_tree": "f0b0c9f22596013485b3c344c691d6115d40a742",
+  "strict_ruff": {
+    "exit": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "violations": 0
+  },
+  "targeted_tests": {
+    "duration_s": 15.597,
+    "failed": 0,
+    "files": [
+      "tests/test_anomaly_real_parameter_parity.py",
+      "tests/test_anomaly_runtime_boundaries.py",
+      "tests/test_collective_hypothesis_boundary.py",
+      "tests/test_early_confirmation.py",
+      "tests/test_genesis2_custody_integrity.py",
+      "tests/test_genesis2_path_reconstruction.py",
+      "tests/test_genesis2_phase_interval.py",
+      "tests/test_genesis2_publisher_boundary.py",
+      "tests/test_live_collector_direct_transport.py",
+      "tests/test_metro_gap_admission.py",
+      "tests/test_predictive_role_missing_information.py",
+      "tests/test_semantic_card_fusion.py",
+      "tests/test_verified_learning_outcome_aliases.py"
+    ],
+    "junit_sha256": "e543cb416665eabf97b15f9552b8c86196519225511c2ab021318d12fb9ba387",
+    "passed": 81,
+    "phase_sha256": "fb4cf5ed1c5838edd996aa06e69f887711297932a332f4fccea932548dfa49bc",
+    "scope": "Latest new corrections and selected prior critical boundary overlap; no summing with independent prior211 or full3020.",
+    "selected": 81,
+    "selected_sorted_sha256": "a5248472dea11cc60682932237bbe98336be1b609996558005d6e582f7fab333",
+    "skipped": 0
+  }
+}

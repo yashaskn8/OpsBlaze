@@ -319,8 +319,11 @@ def rank_multimodal_case(
         # Log-compressed metric score preserves ordering while preventing single-column
         # near-zero-variance z-score explosions from drowning localized log/trace evidence.
         m_comp = 5.0 * math.log1p(max(0.0, m_raw)) if m_raw > 0 else 0.0
-        if anomalous_cols_per_svc[svc] >= 2:
-            m_comp += min(2.0, 0.75 * (anomalous_cols_per_svc[svc] - 1))
+        # Precomputed evidence can legitimately omit services with no observed
+        # anomalous metric columns; lack of that receipt is not an exception.
+        anomalous_count = anomalous_cols_per_svc.get(svc, 0)
+        if anomalous_count >= 2:
+            m_comp += min(2.0, 0.75 * (anomalous_count - 1))
 
         # Specificity-weighted log and trace evidence (traffic collapse stays full weight)
         l_pts = 0.0
@@ -350,7 +353,7 @@ def rank_multimodal_case(
             m_chan in {"diskio", "disk"}
             and l_pts == 0.0
             and t_pts == 0.0
-            and anomalous_cols_per_svc[svc] <= 1
+            and anomalous_count <= 1
             and m_onset > earliest_onset + 90
         ):
             m_comp *= 0.55

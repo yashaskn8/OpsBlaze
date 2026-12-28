@@ -1,0 +1,501 @@
+{
+  "frozen_predictions_sha256": "c8b6efcb91cdd301b302691ac8aaa63a38cb6599631ca84b3e4ce7851707e035",
+  "opaque_truth_sha256": "d90b157a6a3c203c767a5031ac40121be8277fb89acb72d889ea9a8df31aacde",
+  "w2_grade_sha256": "c59bdfa3d5a71d4ee1b771c4ad2bc2a532ac9a29c9331604e945e4974ebbcc82",
+  "case_method_reconstructions": 36,
+  "exact_root_contract_checks": 36,
+  "aggregate_tables": 12,
+  "paired_cluster_cells": 4,
+  "cluster_draws": 27,
+  "cases": 12,
+  "all_single_required": true,
+  "metrics": {
+    "v4_no_path": {
+      "all": {
+        "n": 12,
+        "top1_count": 7,
+        "top3_count": 8,
+        "top5_count": 8,
+        "mrr": 0.6605519480519481,
+        "answered": 10,
+        "selective_top1": 0.7,
+        "candidate_recall": 1.0,
+        "root_set_micro": {
+          "tp": 7,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.7777777777777778,
+          "recall": 0.5833333333333334,
+          "f1": 0.6666666666666666
+        },
+        "exact_complete_set_count": 7,
+        "edge_micro": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 28,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        },
+        "node_micro": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 36,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      },
+      "systems": {
+        "hs": {
+          "n": 4,
+          "top1_count": 3,
+          "top3_count": 3,
+          "top5_count": 3,
+          "mrr": 0.7857142857142857,
+          "answered": 4,
+          "selective_top1": 0.75,
+          "candidate_recall": 1.0,
+          "root_set_micro": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "exact_complete_set_count": 3,
+          "edge_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "node_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 7,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "otel-demo": {
+          "n": 4,
+          "top1_count": 1,
+          "top3_count": 2,
+          "top5_count": 2,
+          "mrr": 0.4102272727272727,
+          "answered": 3,
+          "selective_top1": 0.3333333333333333,
+          "candidate_recall": 1.0,
+          "root_set_micro": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 3,
+            "precision": 0.3333333333333333,
+            "recall": 0.25,
+            "f1": 0.2857142857142857
+          },
+          "exact_complete_set_count": 1,
+          "edge_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 12,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "node_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "ts": {
+          "n": 4,
+          "top1_count": 3,
+          "top3_count": 3,
+          "top5_count": 3,
+          "mrr": 0.7857142857142857,
+          "answered": 3,
+          "selective_top1": 1.0,
+          "candidate_recall": 1.0,
+          "root_set_micro": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "exact_complete_set_count": 3,
+          "edge_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 12,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "node_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 14,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        }
+      }
+    },
+    "v4_legacy_path": {
+      "all": {
+        "n": 12,
+        "top1_count": 7,
+        "top3_count": 8,
+        "top5_count": 8,
+        "mrr": 0.6605519480519481,
+        "answered": 10,
+        "selective_top1": 0.7,
+        "candidate_recall": 1.0,
+        "root_set_micro": {
+          "tp": 7,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.7777777777777778,
+          "recall": 0.5833333333333334,
+          "f1": 0.6666666666666666
+        },
+        "exact_complete_set_count": 7,
+        "edge_micro": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 26,
+          "precision": 0.6666666666666666,
+          "recall": 0.07142857142857142,
+          "f1": 0.12903225806451613
+        },
+        "node_micro": {
+          "tp": 5,
+          "fp": 1,
+          "fn": 31,
+          "precision": 0.8333333333333334,
+          "recall": 0.1388888888888889,
+          "f1": 0.23809523809523808
+        }
+      },
+      "systems": {
+        "hs": {
+          "n": 4,
+          "top1_count": 3,
+          "top3_count": 3,
+          "top5_count": 3,
+          "mrr": 0.7857142857142857,
+          "answered": 4,
+          "selective_top1": 0.75,
+          "candidate_recall": 1.0,
+          "root_set_micro": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "exact_complete_set_count": 3,
+          "edge_micro": {
+            "tp": 0,
+            "fp": 1,
+            "fn": 4,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "node_micro": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 6,
+            "precision": 0.5,
+            "recall": 0.14285714285714285,
+            "f1": 0.2222222222222222
+          }
+        },
+        "otel-demo": {
+          "n": 4,
+          "top1_count": 1,
+          "top3_count": 2,
+          "top5_count": 2,
+          "mrr": 0.4102272727272727,
+          "answered": 3,
+          "selective_top1": 0.3333333333333333,
+          "candidate_recall": 1.0,
+          "root_set_micro": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 3,
+            "precision": 0.3333333333333333,
+            "recall": 0.25,
+            "f1": 0.2857142857142857
+          },
+          "exact_complete_set_count": 1,
+          "edge_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 12,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "node_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "ts": {
+          "n": 4,
+          "top1_count": 3,
+          "top3_count": 3,
+          "top5_count": 3,
+          "mrr": 0.7857142857142857,
+          "answered": 3,
+          "selective_top1": 1.0,
+          "candidate_recall": 1.0,
+          "root_set_micro": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "exact_complete_set_count": 3,
+          "edge_micro": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 10,
+            "precision": 1.0,
+            "recall": 0.16666666666666666,
+            "f1": 0.2857142857142857
+          },
+          "node_micro": {
+            "tp": 4,
+            "fp": 0,
+            "fn": 10,
+            "precision": 1.0,
+            "recall": 0.2857142857142857,
+            "f1": 0.4444444444444444
+          }
+        }
+      }
+    },
+    "v4_reference_path": {
+      "all": {
+        "n": 12,
+        "top1_count": 7,
+        "top3_count": 8,
+        "top5_count": 8,
+        "mrr": 0.6605519480519481,
+        "answered": 10,
+        "selective_top1": 0.7,
+        "candidate_recall": 1.0,
+        "root_set_micro": {
+          "tp": 7,
+          "fp": 2,
+          "fn": 5,
+          "precision": 0.7777777777777778,
+          "recall": 0.5833333333333334,
+          "f1": 0.6666666666666666
+        },
+        "exact_complete_set_count": 7,
+        "edge_micro": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 27,
+          "precision": 0.5,
+          "recall": 0.03571428571428571,
+          "f1": 0.06666666666666667
+        },
+        "node_micro": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 34,
+          "precision": 0.6666666666666666,
+          "recall": 0.05555555555555555,
+          "f1": 0.10256410256410256
+        }
+      },
+      "systems": {
+        "hs": {
+          "n": 4,
+          "top1_count": 3,
+          "top3_count": 3,
+          "top5_count": 3,
+          "mrr": 0.7857142857142857,
+          "answered": 4,
+          "selective_top1": 0.75,
+          "candidate_recall": 1.0,
+          "root_set_micro": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "exact_complete_set_count": 3,
+          "edge_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 4,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "node_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 7,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "otel-demo": {
+          "n": 4,
+          "top1_count": 1,
+          "top3_count": 2,
+          "top5_count": 2,
+          "mrr": 0.4102272727272727,
+          "answered": 3,
+          "selective_top1": 0.3333333333333333,
+          "candidate_recall": 1.0,
+          "root_set_micro": {
+            "tp": 1,
+            "fp": 2,
+            "fn": 3,
+            "precision": 0.3333333333333333,
+            "recall": 0.25,
+            "f1": 0.2857142857142857
+          },
+          "exact_complete_set_count": 1,
+          "edge_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 12,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "node_micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 15,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "ts": {
+          "n": 4,
+          "top1_count": 3,
+          "top3_count": 3,
+          "top5_count": 3,
+          "mrr": 0.7857142857142857,
+          "answered": 3,
+          "selective_top1": 1.0,
+          "candidate_recall": 1.0,
+          "root_set_micro": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 1,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.8571428571428571
+          },
+          "exact_complete_set_count": 3,
+          "edge_micro": {
+            "tp": 1,
+            "fp": 1,
+            "fn": 11,
+            "precision": 0.5,
+            "recall": 0.08333333333333333,
+            "f1": 0.14285714285714285
+          },
+          "node_micro": {
+            "tp": 2,
+            "fp": 1,
+            "fn": 12,
+            "precision": 0.6666666666666666,
+            "recall": 0.14285714285714285,
+            "f1": 0.23529411764705882
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "v4_no_path": {
+      "answered": 0,
+      "all_cases": 12,
+      "emitted_edges": 0,
+      "rejected_disconnected_edges": 0
+    },
+    "v4_legacy_path": {
+      "answered": 3,
+      "all_cases": 12,
+      "emitted_edges": 3,
+      "rejected_disconnected_edges": 0
+    },
+    "v4_reference_path": {
+      "answered": 1,
+      "all_cases": 12,
+      "emitted_edges": 2,
+      "rejected_disconnected_edges": 0
+    }
+  },
+  "paired_system_ci": {
+    "v4_no_path_edge_f1": {
+      "usable_system_draws": 27,
+      "paired_system_delta_95": [
+        0.0,
+        0.13124999999999995
+      ]
+    },
+    "v4_no_path_node_f1": {
+      "usable_system_draws": 27,
+      "paired_system_delta_95": [
+        0.0,
+        0.20918220946915345
+      ]
+    },
+    "v4_legacy_path_edge_f1": {
+      "usable_system_draws": 27,
+      "paired_system_delta_95": [
+        -0.1263257575757576,
+        0.0
+      ]
+    },
+    "v4_legacy_path_node_f1": {
+      "usable_system_draws": 27,
+      "paired_system_delta_95": [
+        -0.21372549019607842,
+        -0.03333333333333344
+      ]
+    }
+  },
+  "limits": "New disjoint 12 single-required cases across same three testbeds; exact v4 root decision shared across all arms, no root gain; path abstention separate and empty edge/node set receives no guessed root node credit. Reference connected directed path requires actual two-trace-supported local symptom path, but aggregate graph not causal DAG. Grouped three-system resampling descriptive only. No promotion or external qualification.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false
+}

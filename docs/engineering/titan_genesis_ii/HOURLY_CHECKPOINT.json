@@ -3,7 +3,7 @@
   "campaign": "TITAN GENESIS II",
   "scheduled_utc": "2026-12-28T16:06:00Z",
   "scheduler_recorded_start_utc": "2026-12-28T16:10:34.554726Z",
-  "checkpoint_utc": "2026-12-28T16:55:47.143823+00:00",
+  "checkpoint_utc": "2026-12-28T17:02:41.235916+00:00",
   "source_revision": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
   "tree": "514bc92b60bb72bccc296569c272ce6547f04e79",
   "genesis_i_manifest_entries_verified": 59,
@@ -57,7 +57,7 @@
       "state": "first_successor_full_run_complete; proxy diagnosis and corrective patch in progress"
     }
   ],
-  "new_scientific_accuracy_results": 7,
+  "new_scientific_accuracy_results": 8,
   "new_data_admitted": {
     "W2": "PSM 50,000 labeled held points, 12,207 positives, 47 episodes from one pooled server population; Wikimedia 10,944 grid hours, 10,936 observed, 2196 common held targets; OPS-Lite 33 new paired planned, DEV 12 complete, CAL9 staged, HELD12 staging",
     "W4": "24 new DEV windows, 169989 gauge rows; 143568 deduplicated measured gauge descriptors in 19291 cards; representation only"
@@ -67,7 +67,10 @@
     "PSM fast reference: improved event detections and short latency but false alert burden and discrimination regress",
     "Wikimedia unchanged adaptive candidate: partial MAE/interval performance, strict joint acceptance not met",
     "W4 dependence fusion: better than mean/max, worse than strict majority/historical strongest/native best role; regularized strongly regressed",
-    "W1 reference-local joint set: directed edge F1 substantial point gain, root localization materially worse, rejected overall; preserve v4"
+    "W1 reference-local joint set: directed edge F1 substantial point gain, root localization materially worse, rejected overall; preserve v4",
+    "W4 round2 semantic fusion: .3529 F1 vs prior .64, significant negative transfer",
+    "MetroPT3 confirmation: 4/4 fresh reported starts but weaker coverage/discrimination, nonexhaustive annotation",
+    "W1 root-invariant path transfer: DEV gain did not generalize; fresh lower edge/node accuracy, root decisions unchanged"
   ],
   "promotion_eligible": false,
   "real_world_effect_authorized": false,
@@ -456,6 +459,39 @@
       "graph_answered": 0,
       "limits": "new data different paired cases, same testbeds; strong negative transfer versus incumbent on same data. Memoized equivalent kernel 3.35x median speedup but no accuracy claim. No held-driven selection.",
       "independent_W6": "90x24 flags, 360 pooled/system tables, 534 paired comparisons and all original CAL cutoffs reproduced; no global acceptance"
+    },
+    "RCA_path_only_round2": {
+      "status": "REJECT_NEGATIVE_TRANSFER",
+      "fresh_cases": 12,
+      "multi_required": 0,
+      "root_contracts_identical": 36,
+      "v4_forcedTop1": 7,
+      "root_F1": 0.6666667,
+      "old_path_answers": 3,
+      "new_path_answers": 1,
+      "legacy_edges_TP_FP_FN": [
+        2,
+        1,
+        26
+      ],
+      "reference_edges_TP_FP_FN": [
+        1,
+        1,
+        27
+      ],
+      "legacy_edge_F1": 0.1290323,
+      "reference_edge_F1": 0.0666667,
+      "paired_edge_delta_CI": [
+        -0.1263,
+        0
+      ],
+      "legacy_node_F1": 0.2381,
+      "reference_node_F1": 0.1026,
+      "paired_node_delta_CI": [
+        -0.2137,
+        -0.0333
+      ],
+      "limits": "Root decisions exactly unchanged, path DEV gains do not transfer, no complete multi-root result; separate path CPU lower with reduced coverage. W6 independently all36 case/method,12 tables,4 grouped CIs exact."
     }
   },
   "worker_corrections": {
@@ -541,7 +577,7 @@
       "sha256": "2cfc9074cd6083c9e7a69b7ae5988ebb65d5615b1eb1f90c2c05e1c7317a0eba",
       "scope": "W4 strict semantics, W6 transport; not full successor"
     },
-    "remaining": "W1 fresh root-invariant path transfer executing; W2 W3 Metro grading independently reconstructed by W6 pending; W3 finishing, W4/W5 completed scopes; W2/W6 final receipts pending. Next hour preserve still-live work and continue distinct hypotheses.",
+    "remaining": "Third targeted coverage wave proceeding; all previous frozen scientific outcomes and corpus exclusions persisted. Next hourly occurrence scheduled 22:36 IST, recover live status, no duplicating active worker tasks.",
     "research_only_checkpoint_correction": {
       "source_commit": "44f26457",
       "scope": "impossible/missing pending target eligibility rejected, no authentication claim and no valid parity change",
@@ -659,6 +695,84 @@
       ],
       "scope": "DEV only, exposed4 no paths; 12 new W1-only views from same already-admitted W4 raw, prediction in progress, no labels before freeze"
     },
-    "publisher_remediation_receipt": "W2_PUBLISHER_BOUNDARY_REMEDIATION.json, offline11 red/21 green and scoped rescan0 med/high/low in exact helper scope"
+    "publisher_remediation_receipt": "W2_PUBLISHER_BOUNDARY_REMEDIATION.json, offline11 red/21 green and scoped rescan0 med/high/low in exact helper scope",
+    "final_corrective_rescan": {
+      "source": "2345bf80ba42e8765c6e8bfa15d1af99772c4d90",
+      "tree": "f0b0c9f22596013485b3c344c691d6115d40a742",
+      "new_affected_tests_pass": 81,
+      "failed": 0,
+      "backend_bandit_lines": 58876,
+      "backend_low": 21,
+      "backend_med_high": 0,
+      "changed_scripts_backend_lines": 10717,
+      "changed_low": 17,
+      "changed_med_high": 0,
+      "parse_errors": 0,
+      "suppressions": 0,
+      "receipt": "W6_INTEGRATED_2345BF8_RESCAN.json",
+      "limits": "No new full primary; exact known B310 closed; newly found W3 tiny Real parameter underflow separate diagnostic under correction."
+    }
+  },
+  "coverage_recovery": {
+    "user_target_pct": 98,
+    "scope": "statement and branch individually; meaningful expected behaviors and failure/auth paths, no denominator manipulation",
+    "exact_full_linux_source": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
+    "current_covered_statements": 29326,
+    "total_statements": 32656,
+    "missing_statements": 3330,
+    "extra_required_at_same_denominator": 2677,
+    "covered_branches": 9845,
+    "total_branches": 12016,
+    "missing_branches": 2171,
+    "extra_branches_required_at_same_denominator": 1931,
+    "gap_matrix": "COVERAGE_GAP_MATRIX_377F7B8.json.gz",
+    "gap_audit": "COVERAGE_GAP_AUDIT.md",
+    "workers": "six actual concurrent at new coverage wave kickoff; W1 causal, W2 evaluation/adapter, W3 collector/stream, W4 security roles, W5 forecast/API/learning, W6 effects/runtime/qualification; active tasks preserve earlier studies and separate true coverage from scientific accuracy",
+    "full_new_qualification": "pending until integration freeze, no change to original counts",
+    "first_scoped_results": {
+      "W2": {
+        "source_commit": "68379b92edb657ecf134b91ff1271526fc6b7aab",
+        "receipt": "W2_EVALUATOR_COVERAGE_DELTA.json",
+        "module_scope": [
+          "rcaeval_blind",
+          "multimodal_rca"
+        ],
+        "existing_tests": 76,
+        "with_new_controls_pass": 96,
+        "old_red": 1,
+        "new_controls": 20,
+        "combined_before_pct": 78.15,
+        "combined_after_pct": 89.53,
+        "statements_before": [
+          688,
+          845
+        ],
+        "statements_after": [
+          787,
+          846
+        ],
+        "branches_before": [
+          274,
+          386
+        ],
+        "branches_after": [
+          316,
+          386
+        ],
+        "limits": "two targeted modules and separate corrected source, no global 98 claim or pooled overlap; sparse precomputed metrics KeyError fixed without changed weights"
+      },
+      "W3": {
+        "source_commit": "6ec2345b514d7e6a8e9986e0a0c899435b11acdb",
+        "scope": "post-conversion strict positive underflow validation; baseline9 red corrected9, broader47 pass, 5004 historical valid values unchanged; collector 17-test baseline measured 449/724 statements,108/232 arcs (58.26 combined) on2345bf8; expanded test work ongoing"
+      },
+      "root_independent_combined_scope": {
+        "passed": 29,
+        "failed": 0,
+        "junit_sha256": "1d2b537bd6f433d15ff1c20982b3f781dd51f5dbca3083afc10f933946821e9f",
+        "limits": "new evaluator coverage control and anomaly underflow controls only; not full successor"
+      }
+    },
+    "active_workstreams": "all six native workers reactivated after latest user request. W1 timestamp provenance defect, W2 evaluator/adapter controls, W3 collector/anomaly boundary, W4 connector semantic typed outcomes, W5 implicit analysis cutoff/forecast rolling-state numeric, W6 simulator effect state transitions and gateway. Each pending additional measured receipts; avoid overlapping reruns.",
+    "next_full_suite": "Only after reviewed integrated snapshot; full fresh Linux coverage with identical definitions and separate native/platform/provision blockers. No fabricated global 98+."
   }
 }

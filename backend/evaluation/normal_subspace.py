@@ -119,6 +119,8 @@ class MultivariateQuadDetector:
                 or not 0.0 < sum(float(w) for w in weights) <= 1e6):
             raise ValueError("weights must be four finite nonnegative values with total in (0, 1e6]")
         drift_alpha, huber_clip, ridge = float(drift_alpha), float(huber_clip), float(ridge)
+        if not 0.0 <= drift_alpha <= 0.1 or huber_clip <= 0.0 or ridge <= 0.0:
+            raise ValueError("invalid MultivariateQuadDetector hyperparameters in working precision")
         weights = tuple(float(w) for w in weights)
         sub = NormalSubspace.fit(fit_history)
         x_fit = _values(fit_history, fit=True)
@@ -260,6 +262,10 @@ class NormalSubspace:
         drift_alpha, huber_clip, smooth_alpha, fast_alpha, fast_weight, top2_weight = (
             float(v) for v in (drift_alpha, huber_clip, smooth_alpha, fast_alpha, fast_weight, top2_weight)
         )
+        if (not 0.0 <= drift_alpha <= 1.0 or huber_clip <= 0.0
+                or not 0.0 < smooth_alpha <= 1.0 or not 0.0 < fast_alpha <= 1.0
+                or not 0.0 <= fast_weight <= 1.0 or not 0.0 <= top2_weight <= 1.0):
+            raise ValueError("invalid Huber drift scoring hyperparameters in working precision")
         x = _values(values)
         if x.shape[1] != self.median.size:
             raise ValueError("channel width differs from fitting history")

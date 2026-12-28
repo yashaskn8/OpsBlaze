@@ -64,7 +64,9 @@ def alias(values, key, scope):
     return pc.take(new, encoded.indices)
 
 
-def project_case(cache, item, key, *, w4_only=False):
+def project_case(cache, item, key, *, w4_only=False, w1_only=False):
+    if w1_only and w4_only:
+        raise ValueError("conflicting projection targets")
     src = cache / "ops2-raw" / item["id"]
     if not (src / "READY").is_file():
         raise ValueError("incomplete source")
@@ -101,7 +103,7 @@ def project_case(cache, item, key, *, w4_only=False):
             raise ValueError("source phase too long for frozen evaluator budget")
         window_id = pseudonym(key, "w4_window:" + item["id"], phase)
         w4 = cache / "ops2-w4" / item["split"] / window_id
-        if item["split"] != "exposed_dev":
+        if item["split"] != "exposed_dev" and not w1_only:
             w4.mkdir(parents=True, exist_ok=True)
         row = {
             "window_id": window_id,
@@ -121,7 +123,7 @@ def project_case(cache, item, key, *, w4_only=False):
                 ("w4", w4, "w4:" + item["system"]),
             ):
                 if (target == "w1" and w4_only) or (
-                    target == "w4" and item["split"] == "exposed_dev"
+                    target == "w4" and (w1_only or item["split"] == "exposed_dev")
                 ):
                     continue
                 data = {"time_ns": time}
@@ -177,7 +179,7 @@ def project_case(cache, item, key, *, w4_only=False):
                     }
                 )
         results.append(receipt)
-        if item["split"] != "exposed_dev":
+        if item["split"] != "exposed_dev" and not w1_only:
             (w4 / "READY").touch()
     if not w4_only:
         (w1 / "READY").touch()
@@ -187,7 +189,9 @@ def project_case(cache, item, key, *, w4_only=False):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("cache", type=Path)
-    p.add_argument("--w4-only", action="store_true")
+    targets = p.add_mutually_exclusive_group()
+    targets.add_argument("--w4-only", action="store_true")
+    targets.add_argument("--w1-only", action="store_true")
     a = p.parse_args()
     c = a.cache
     keyfile = c / "ops2_projection.secret"
@@ -198,18 +202,22 @@ def main():
         keyfile.chmod(0o600)
     key = keyfile.read_bytes()
     roster = json.loads((c / "ops2_roster.json").read_text())
-    out = c / "ops2_projection_receipts"
+    out = c / (
+        "ops2_w1_projection_receipts" if a.w1_only else "ops2_projection_receipts"
+    )
     out.mkdir(exist_ok=True)
     for r in roster:
         dest = out / (r["id"] + ".json")
         if dest.exists() or not (c / "ops2-raw" / r["id"] / "READY").exists():
             continue
         try:
-            rows = project_case(c, r, key, w4_only=a.w4_only)
+            rows = project_case(c, r, key, w4_only=a.w4_only, w1_only=a.w1_only)
             dest.write_text(json.dumps(rows, sort_keys=True))
             print("PROJECTED", r["split"], r["id"], flush=True)
         except (ValueError, pa.ArrowException) as e:
             print("BLOCKED", r["id"], str(e), flush=True)
+    if a.w1_only:
+        return
     complete = [json.loads(v.read_text()) for v in out.glob("*.json")]
     entries = [
         {**r["window"], "system_group": r["window"]["system"]}

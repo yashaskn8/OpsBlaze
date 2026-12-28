@@ -1,0 +1,686 @@
+{
+  "manifest_sha256": "a853bab6f2ad00ff44c8eb0268e2b71ab5146b22ffda7e162e36aed65d723277",
+  "features_sha256": "481d012528227ad79ba26474066f5b2f0866eb111d756f6e881a2808a41704c3",
+  "provider_windows_sha256": "ab585e971550757522021c2b6eb8a8c52beae599bdd0b025191aaa049f79da68",
+  "w2_grade_sha256": "c4dc7155fad0732e6328d521fc47fb4dc7f7528e3e0898397136b47c55a093b1",
+  "frozen_prediction_sha256": "01b5936565e764cad771ae655ed1ed0f393a0ef3e75d1d79baa50b6d94f23fa7",
+  "calendar_bins": 26520,
+  "observed_bins": 21938,
+  "missing_bins": 4582,
+  "provider_report_windows": 4,
+  "reported_bin_overlap": 525,
+  "reported_bin_observed": 498,
+  "reported_bin_missing": 27,
+  "exact_flags_verified": 185640,
+  "arms_recomputed": 7,
+  "same_stream_day_blocks": 185,
+  "paired_day_and_report_cells": 6,
+  "results": {
+    "marginal": {
+      "report_overlap_referred_bins": 496,
+      "outside_report_referred_bins": 14977,
+      "report_bins_without_referral": 29,
+      "reported_window_overlap_f1_proxy": 0.06200775096887111,
+      "outside_report_referral_fraction_of_observed_outside": 0.6985541044776119,
+      "time_under_referral_full_grid": 0.5834464555052791,
+      "observed_time_under_referral": 0.7053058619746558,
+      "fresh_start_hits": 1,
+      "provider_windows": 4,
+      "outside_report_starts": 995,
+      "all_starts": 997,
+      "starts_after_missing_bin": 0,
+      "outside_starts_after_missing_bin": 0,
+      "overlap_hits": 4,
+      "carried_in": 4,
+      "duplicate_starts_within_report": 1,
+      "median_p90_new_start_completion_delay_seconds": [
+        122400.0,
+        122400.0
+      ],
+      "observed_report_average_precision_proxy": 0.26150696146265245,
+      "observed_report_roc_auc_proxy": 0.9645158525894623,
+      "full_grid_zero_missing_vus_pr_w20_t250_diagnostic": 0.2787,
+      "per_report": [
+        {
+          "report_number": 1,
+          "bins": 144,
+          "observed_bins": 144,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        },
+        {
+          "report_number": 2,
+          "bins": 39,
+          "observed_bins": 39,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        },
+        {
+          "report_number": 3,
+          "bins": 315,
+          "observed_bins": 288,
+          "missing_bins": 27,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 203,
+          "new_start_completion_delay_seconds": 122400,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 1
+        },
+        {
+          "report_number": 4,
+          "bins": 27,
+          "observed_bins": 27,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        }
+      ]
+    },
+    "dual_huber": {
+      "report_overlap_referred_bins": 498,
+      "outside_report_referred_bins": 9459,
+      "report_bins_without_referral": 27,
+      "reported_window_overlap_f1_proxy": 0.09502003434459072,
+      "outside_report_referral_fraction_of_observed_outside": 0.4411847014925373,
+      "time_under_referral_full_grid": 0.3754524886877828,
+      "observed_time_under_referral": 0.4538699972650196,
+      "fresh_start_hits": 1,
+      "provider_windows": 4,
+      "outside_report_starts": 1247,
+      "all_starts": 1249,
+      "starts_after_missing_bin": 103,
+      "outside_starts_after_missing_bin": 101,
+      "overlap_hits": 4,
+      "carried_in": 4,
+      "duplicate_starts_within_report": 1,
+      "median_p90_new_start_completion_delay_seconds": [
+        121800.0,
+        121800.0
+      ],
+      "observed_report_average_precision_proxy": 0.304848361243502,
+      "observed_report_roc_auc_proxy": 0.9719189257028112,
+      "full_grid_zero_missing_vus_pr_w20_t250_diagnostic": 0.304,
+      "per_report": [
+        {
+          "report_number": 1,
+          "bins": 144,
+          "observed_bins": 144,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        },
+        {
+          "report_number": 2,
+          "bins": 39,
+          "observed_bins": 39,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        },
+        {
+          "report_number": 3,
+          "bins": 315,
+          "observed_bins": 288,
+          "missing_bins": 27,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 202,
+          "new_start_completion_delay_seconds": 121800,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 1
+        },
+        {
+          "report_number": 4,
+          "bins": 27,
+          "observed_bins": 27,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        }
+      ]
+    },
+    "adaptive_sequential": {
+      "report_overlap_referred_bins": 494,
+      "outside_report_referred_bins": 10383,
+      "report_bins_without_referral": 31,
+      "reported_window_overlap_f1_proxy": 0.08665146465532363,
+      "outside_report_referral_fraction_of_observed_outside": 0.48428171641791046,
+      "time_under_referral_full_grid": 0.41014328808446454,
+      "observed_time_under_referral": 0.49580636338772904,
+      "fresh_start_hits": 1,
+      "provider_windows": 4,
+      "outside_report_starts": 640,
+      "all_starts": 642,
+      "starts_after_missing_bin": 0,
+      "outside_starts_after_missing_bin": 0,
+      "overlap_hits": 4,
+      "carried_in": 4,
+      "duplicate_starts_within_report": 1,
+      "median_p90_new_start_completion_delay_seconds": [
+        123000.0,
+        123000.0
+      ],
+      "observed_report_average_precision_proxy": 0.04929691443082908,
+      "observed_report_roc_auc_proxy": 0.7871758489180603,
+      "full_grid_zero_missing_vus_pr_w20_t250_diagnostic": 0.0531,
+      "per_report": [
+        {
+          "report_number": 1,
+          "bins": 144,
+          "observed_bins": 144,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        },
+        {
+          "report_number": 2,
+          "bins": 39,
+          "observed_bins": 39,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        },
+        {
+          "report_number": 3,
+          "bins": 315,
+          "observed_bins": 288,
+          "missing_bins": 27,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 204,
+          "new_start_completion_delay_seconds": 123000,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 1
+        },
+        {
+          "report_number": 4,
+          "bins": 27,
+          "observed_bins": 27,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        }
+      ]
+    },
+    "fast_reference": {
+      "report_overlap_referred_bins": 18,
+      "outside_report_referred_bins": 4818,
+      "report_bins_without_referral": 507,
+      "reported_window_overlap_f1_proxy": 0.006715165081141578,
+      "outside_report_referral_fraction_of_observed_outside": 0.22472014925373135,
+      "time_under_referral_full_grid": 0.18235294117647058,
+      "observed_time_under_referral": 0.22043942018415535,
+      "fresh_start_hits": 2,
+      "provider_windows": 4,
+      "outside_report_starts": 275,
+      "all_starts": 279,
+      "starts_after_missing_bin": 125,
+      "outside_starts_after_missing_bin": 123,
+      "overlap_hits": 3,
+      "carried_in": 1,
+      "duplicate_starts_within_report": 2,
+      "median_p90_new_start_completion_delay_seconds": [
+        66300.0,
+        110700.0
+      ],
+      "observed_report_average_precision_proxy": 0.02872617192071115,
+      "observed_report_roc_auc_proxy": 0.6418979087993767,
+      "full_grid_zero_missing_vus_pr_w20_t250_diagnostic": 0.0305,
+      "per_report": [
+        {
+          "report_number": 1,
+          "bins": 144,
+          "observed_bins": 144,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        },
+        {
+          "report_number": 2,
+          "bins": 39,
+          "observed_bins": 39,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": false,
+          "carried_in": false,
+          "duplicate_starts": 0
+        },
+        {
+          "report_number": 3,
+          "bins": 315,
+          "observed_bins": 288,
+          "missing_bins": 27,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 202,
+          "new_start_completion_delay_seconds": 121800,
+          "overlap": true,
+          "carried_in": false,
+          "duplicate_starts": 2
+        },
+        {
+          "report_number": 4,
+          "bins": 27,
+          "observed_bins": 27,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 17,
+          "new_start_completion_delay_seconds": 10800,
+          "overlap": true,
+          "carried_in": false,
+          "duplicate_starts": 0
+        }
+      ]
+    },
+    "onset_only": {
+      "report_overlap_referred_bins": 128,
+      "outside_report_referred_bins": 4448,
+      "report_bins_without_referral": 397,
+      "reported_window_overlap_f1_proxy": 0.05018623799255048,
+      "outside_report_referral_fraction_of_observed_outside": 0.20746268656716418,
+      "time_under_referral_full_grid": 0.17254901960784313,
+      "observed_time_under_referral": 0.20858783845382442,
+      "fresh_start_hits": 4,
+      "provider_windows": 4,
+      "outside_report_starts": 2103,
+      "all_starts": 2214,
+      "starts_after_missing_bin": 121,
+      "outside_starts_after_missing_bin": 119,
+      "overlap_hits": 4,
+      "carried_in": 1,
+      "duplicate_starts_within_report": 107,
+      "median_p90_new_start_completion_delay_seconds": [
+        2400.0,
+        4260.0
+      ],
+      "observed_report_average_precision_proxy": 0.04260389844018726,
+      "observed_report_roc_auc_proxy": 0.7532213274740753,
+      "full_grid_zero_missing_vus_pr_w20_t250_diagnostic": 0.0486,
+      "per_report": [
+        {
+          "report_number": 1,
+          "bins": 144,
+          "observed_bins": 144,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 4,
+          "new_start_completion_delay_seconds": 3000,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 29
+        },
+        {
+          "report_number": 2,
+          "bins": 39,
+          "observed_bins": 39,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 7,
+          "new_start_completion_delay_seconds": 4800,
+          "overlap": true,
+          "carried_in": false,
+          "duplicate_starts": 8
+        },
+        {
+          "report_number": 3,
+          "bins": 315,
+          "observed_bins": 288,
+          "missing_bins": 27,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 2,
+          "new_start_completion_delay_seconds": 1800,
+          "overlap": true,
+          "carried_in": false,
+          "duplicate_starts": 66
+        },
+        {
+          "report_number": 4,
+          "bins": 27,
+          "observed_bins": 27,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 0,
+          "new_start_completion_delay_seconds": 600,
+          "overlap": true,
+          "carried_in": false,
+          "duplicate_starts": 4
+        }
+      ]
+    },
+    "repeat_only": {
+      "report_overlap_referred_bins": 496,
+      "outside_report_referred_bins": 7595,
+      "report_bins_without_referral": 29,
+      "reported_window_overlap_f1_proxy": 0.11513463324048283,
+      "outside_report_referral_fraction_of_observed_outside": 0.35424440298507465,
+      "time_under_referral_full_grid": 0.3050904977375566,
+      "observed_time_under_referral": 0.3688121068465676,
+      "fresh_start_hits": 1,
+      "provider_windows": 4,
+      "outside_report_starts": 1058,
+      "all_starts": 1061,
+      "starts_after_missing_bin": 0,
+      "outside_starts_after_missing_bin": 0,
+      "overlap_hits": 4,
+      "carried_in": 3,
+      "duplicate_starts_within_report": 2,
+      "median_p90_new_start_completion_delay_seconds": [
+        600.0,
+        600.0
+      ],
+      "observed_report_average_precision_proxy": 0.046147705263372044,
+      "observed_report_roc_auc_proxy": 0.7686919787358388,
+      "full_grid_zero_missing_vus_pr_w20_t250_diagnostic": 0.0521,
+      "per_report": [
+        {
+          "report_number": 1,
+          "bins": 144,
+          "observed_bins": 144,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        },
+        {
+          "report_number": 2,
+          "bins": 39,
+          "observed_bins": 39,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        },
+        {
+          "report_number": 3,
+          "bins": 315,
+          "observed_bins": 288,
+          "missing_bins": 27,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 0,
+          "new_start_completion_delay_seconds": 600,
+          "overlap": true,
+          "carried_in": false,
+          "duplicate_starts": 2
+        },
+        {
+          "report_number": 4,
+          "bins": 27,
+          "observed_bins": 27,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": false,
+          "new_start_delay_bins": null,
+          "new_start_completion_delay_seconds": null,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 0
+        }
+      ]
+    },
+    "early_confirmation": {
+      "report_overlap_referred_bins": 135,
+      "outside_report_referred_bins": 5784,
+      "report_bins_without_referral": 390,
+      "reported_window_overlap_f1_proxy": 0.04189944134078212,
+      "outside_report_referral_fraction_of_observed_outside": 0.26977611940298507,
+      "time_under_referral_full_grid": 0.2231900452488688,
+      "observed_time_under_referral": 0.2698058163916492,
+      "fresh_start_hits": 4,
+      "provider_windows": 4,
+      "outside_report_starts": 1054,
+      "all_starts": 1164,
+      "starts_after_missing_bin": 121,
+      "outside_starts_after_missing_bin": 119,
+      "overlap_hits": 4,
+      "carried_in": 1,
+      "duplicate_starts_within_report": 106,
+      "median_p90_new_start_completion_delay_seconds": [
+        2400.0,
+        4260.0
+      ],
+      "observed_report_average_precision_proxy": 0.037729363304219846,
+      "observed_report_roc_auc_proxy": 0.7239682142750105,
+      "full_grid_zero_missing_vus_pr_w20_t250_diagnostic": 0.0428,
+      "per_report": [
+        {
+          "report_number": 1,
+          "bins": 144,
+          "observed_bins": 144,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 4,
+          "new_start_completion_delay_seconds": 3000,
+          "overlap": true,
+          "carried_in": true,
+          "duplicate_starts": 29
+        },
+        {
+          "report_number": 2,
+          "bins": 39,
+          "observed_bins": 39,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 7,
+          "new_start_completion_delay_seconds": 4800,
+          "overlap": true,
+          "carried_in": false,
+          "duplicate_starts": 8
+        },
+        {
+          "report_number": 3,
+          "bins": 315,
+          "observed_bins": 288,
+          "missing_bins": 27,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 2,
+          "new_start_completion_delay_seconds": 1800,
+          "overlap": true,
+          "carried_in": false,
+          "duplicate_starts": 65
+        },
+        {
+          "report_number": 4,
+          "bins": 27,
+          "observed_bins": 27,
+          "missing_bins": 0,
+          "onset_bin_observed": true,
+          "first_observable_completion_delay_seconds": 600,
+          "fresh_start_hit": true,
+          "new_start_delay_bins": 0,
+          "new_start_completion_delay_seconds": 600,
+          "overlap": true,
+          "carried_in": false,
+          "duplicate_starts": 4
+        }
+      ]
+    }
+  },
+  "paired": {
+    "marginal": {
+      "overlap_f1_proxy_delta_95_same_stream_day_bootstrap": [
+        -0.0430367233769913,
+        -0.002796190172020973
+      ],
+      "common_fresh_reports": 1,
+      "primary_only": 3,
+      "comparator_only": 0,
+      "paired_completion_delay_delta_seconds_median_p90": [
+        -120600.0,
+        -120600.0
+      ]
+    },
+    "dual_huber": {
+      "overlap_f1_proxy_delta_95_same_stream_day_bootstrap": [
+        -0.09886860935357585,
+        -0.012897267510240257
+      ],
+      "common_fresh_reports": 1,
+      "primary_only": 3,
+      "comparator_only": 0,
+      "paired_completion_delay_delta_seconds_median_p90": [
+        -120000.0,
+        -120000.0
+      ]
+    },
+    "adaptive_sequential": {
+      "overlap_f1_proxy_delta_95_same_stream_day_bootstrap": [
+        -0.0839451488858077,
+        -0.010515998468855295
+      ],
+      "common_fresh_reports": 1,
+      "primary_only": 3,
+      "comparator_only": 0,
+      "paired_completion_delay_delta_seconds_median_p90": [
+        -121200.0,
+        -121200.0
+      ]
+    },
+    "fast_reference": {
+      "overlap_f1_proxy_delta_95_same_stream_day_bootstrap": [
+        0.007599977410377866,
+        0.06722813934583034
+      ],
+      "common_fresh_reports": 2,
+      "primary_only": 2,
+      "comparator_only": 0,
+      "paired_completion_delay_delta_seconds_median_p90": [
+        -65100.0,
+        -21180.0
+      ]
+    },
+    "onset_only": {
+      "overlap_f1_proxy_delta_95_same_stream_day_bootstrap": [
+        -0.013946309886722139,
+        -0.0024488329151049477
+      ],
+      "common_fresh_reports": 4,
+      "primary_only": 0,
+      "comparator_only": 0,
+      "paired_completion_delay_delta_seconds_median_p90": [
+        0.0,
+        0.0
+      ]
+    },
+    "repeat_only": {
+      "overlap_f1_proxy_delta_95_same_stream_day_bootstrap": [
+        -0.13056035465986288,
+        -0.018902430829730223
+      ],
+      "common_fresh_reports": 1,
+      "primary_only": 3,
+      "comparator_only": 0,
+      "paired_completion_delay_delta_seconds_median_p90": [
+        1200.0,
+        1200.0
+      ]
+    }
+  },
+  "limits": "Sparse reported maintenance windows, NOT exhaustive anomalies or independently confirmed failure labels. Outside referrer counts are unverified review burden, not verified false positives/TNs. Each ten-minute bin scored at right-edge acquisition; missing bins kept explicit; AP/AUC on observed rows, VUS same local defined implementation with missing sentinel zero as diagnostic only. One pooled stream within-day blocks, no generalizable field confidence.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false
+}

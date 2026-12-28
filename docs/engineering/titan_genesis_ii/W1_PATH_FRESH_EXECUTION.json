@@ -1,0 +1,43 @@
+{
+  "arms": {
+    "v4_legacy_path": {
+      "disconnected_edge_rejections": 0,
+      "emitted_edges": 3,
+      "emitted_nodes": 6,
+      "path_nonabstentions": 3,
+      "path_specific_cpu_s": 14.364737
+    },
+    "v4_no_path": {
+      "disconnected_edge_rejections": 0,
+      "emitted_edges": 0,
+      "emitted_nodes": 0,
+      "path_nonabstentions": 0,
+      "path_specific_cpu_s": 0.0
+    },
+    "v4_reference_path": {
+      "disconnected_edge_rejections": 0,
+      "emitted_edges": 2,
+      "emitted_nodes": 3,
+      "path_nonabstentions": 1,
+      "path_specific_cpu_s": 7.543615
+    }
+  },
+  "cases": 12,
+  "exact_identical_native_root_contracts": 36,
+  "independent_external_review": false,
+  "peak_process_rss_kib": 555208,
+  "prediction_sha256": "c8b6efcb91cdd301b302691ac8aaa63a38cb6599631ca84b3e4ce7851707e035",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "root_nonabstentions": 10,
+  "root_rank_cpu_s": 2.476513,
+  "scope": "separate W2-masked W1 fresh path-only transfer; no answer access until full freeze",
+  "shared_span_validation_cpu_s": 13.864795,
+  "source_commit": "c2148395950ca56e5031f33621add9f08d2a2a2a",
+  "source_projection_manifest_sha256": "ae4793b3b9960adf98bff7fb6db234af245fca9147cd1efcbc2ccf94f0798a5e",
+  "source_sha256": "bca8c2d34837784b95e49f11d3d52846d679421587a4408d5cbc778e3d9a06a4",
+  "source_spans": 850168,
+  "submitted_spans": 850168,
+  "total_process_cpu_s": 50.980918
+}

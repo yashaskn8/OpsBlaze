@@ -1,0 +1,1157 @@
+{
+  "input_pins": {
+    "held_round2_frozen.json": "7ea84bfe014125a596c261d927d5a7cbfbb191b7cff5ff01177090cec22a8ae7",
+    "held_round2_ablations.json": "58fbc3eaccb3fce8fd98cf4fc120d092211f6a1f9d0c55e997dda7aae71d3caa",
+    "cal_round2_frozen.json": "9949f35429e5753412c5c6d94e6ed90c9d7d8b272016164e1ac87dfbc24b237f",
+    "w4_round2_held_key.json": "f13a453603d6f126aea17009cbc214850ae72f67b9b565b3a6ce11fb6cda8ae6",
+    "W2_COLLECTIVE_ROUND2_CALIBRATION.json": "14671860e3be9777f83bb4de373571c054bcedfaf98b4e0e804fdb02ac555ccf",
+    "W2_COLLECTIVE_ROUND2_ADJUDICATION.json": "fbfdcbf498d56eecfd096fcf8b53c13a30c0fda6e859d5403a6428dca2c9cacf",
+    "W2_COLLECTIVE_CALIBRATION.json": "d0d9a4b3181fedc6c7808d25c588772805c4de75d81e637c461819d3d1a9382b"
+  },
+  "previous_CAL_score_cells_exact": 648,
+  "previous_cutoffs_preserved": 36,
+  "held_pairs": 12,
+  "windows": 24,
+  "methods": 90,
+  "exact_threshold_decisions": 2160,
+  "confusion_tables": 360,
+  "paired_case_comparisons": 534,
+  "selected_metrics": {
+    "previous:card:dependence": {
+      "all": {
+        "tp": 8,
+        "fp": 5,
+        "fn": 4,
+        "tn": 7,
+        "positive_alerts": 13,
+        "numeric_output_count": 24,
+        "f1": 0.64,
+        "balanced_accuracy": 0.625
+      },
+      "by_system": {
+        "hs": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 1,
+          "tn": 1,
+          "positive_alerts": 6,
+          "numeric_output_count": 8,
+          "f1": 0.6,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 1,
+          "tn": 2,
+          "positive_alerts": 5,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.625
+        }
+      }
+    },
+    "previous:card:logs": {
+      "all": {
+        "tp": 7,
+        "fp": 4,
+        "fn": 5,
+        "tn": 8,
+        "positive_alerts": 11,
+        "numeric_output_count": 18,
+        "f1": 0.6086956521739131,
+        "balanced_accuracy": 0.625
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 2,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0,
+          "positive_alerts": 8,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.5
+        }
+      }
+    },
+    "previous:card:metrics": {
+      "all": {
+        "tp": 6,
+        "fp": 3,
+        "fn": 6,
+        "tn": 9,
+        "positive_alerts": 9,
+        "numeric_output_count": 24,
+        "f1": 0.5714285714285714,
+        "balanced_accuracy": 0.625
+      },
+      "by_system": {
+        "hs": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        },
+        "otel-demo": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 3,
+          "tn": 3,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.3333333333333333,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 0,
+          "tn": 2,
+          "positive_alerts": 6,
+          "numeric_output_count": 8,
+          "f1": 0.8,
+          "balanced_accuracy": 0.75
+        }
+      }
+    },
+    "previous:card:regularized": {
+      "all": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 8,
+        "tn": 10,
+        "positive_alerts": 6,
+        "numeric_output_count": 24,
+        "f1": 0.4444444444444444,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "otel-demo": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 2,
+          "tn": 3,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.5714285714285714,
+          "balanced_accuracy": 0.625
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "previous:card:simple_max": {
+      "all": {
+        "tp": 4,
+        "fp": 3,
+        "fn": 8,
+        "tn": 9,
+        "positive_alerts": 7,
+        "numeric_output_count": 24,
+        "f1": 0.42105263157894735,
+        "balanced_accuracy": 0.5416666666666666
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 3,
+          "tn": 2,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.2857142857142857,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "previous:card:simple_mean": {
+      "all": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 4,
+        "tn": 6,
+        "positive_alerts": 14,
+        "numeric_output_count": 24,
+        "f1": 0.6153846153846154,
+        "balanced_accuracy": 0.5833333333333333
+      },
+      "by_system": {
+        "hs": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 1,
+          "tn": 1,
+          "positive_alerts": 6,
+          "numeric_output_count": 8,
+          "f1": 0.6,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 1,
+          "tn": 1,
+          "positive_alerts": 6,
+          "numeric_output_count": 8,
+          "f1": 0.6,
+          "balanced_accuracy": 0.5
+        }
+      }
+    },
+    "previous:card:strict_majority": {
+      "all": {
+        "tp": 10,
+        "fp": 8,
+        "fn": 2,
+        "tn": 4,
+        "positive_alerts": 18,
+        "numeric_output_count": 24,
+        "f1": 0.6666666666666666,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 1,
+          "tn": 1,
+          "positive_alerts": 6,
+          "numeric_output_count": 8,
+          "f1": 0.6,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 2,
+          "fn": 1,
+          "tn": 2,
+          "positive_alerts": 5,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.625
+        },
+        "ts": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 0,
+          "tn": 1,
+          "positive_alerts": 7,
+          "numeric_output_count": 8,
+          "f1": 0.7272727272727273,
+          "balanced_accuracy": 0.625
+        }
+      }
+    },
+    "previous:card:strongest_dev": {
+      "all": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 8,
+        "tn": 10,
+        "positive_alerts": 6,
+        "numeric_output_count": 24,
+        "f1": 0.4444444444444444,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "previous:card:traces": {
+      "all": {
+        "tp": 4,
+        "fp": 2,
+        "fn": 8,
+        "tn": 10,
+        "positive_alerts": 6,
+        "numeric_output_count": 24,
+        "f1": 0.4444444444444444,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "previous:native:best_dev": {
+      "all": {
+        "tp": 11,
+        "fp": 7,
+        "fn": 1,
+        "tn": 5,
+        "positive_alerts": 18,
+        "numeric_output_count": 24,
+        "f1": 0.7333333333333333,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "otel-demo": {
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0,
+          "positive_alerts": 8,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 0,
+          "tn": 1,
+          "positive_alerts": 7,
+          "numeric_output_count": 8,
+          "f1": 0.7272727272727273,
+          "balanced_accuracy": 0.625
+        }
+      }
+    },
+    "previous:native:core12": {
+      "all": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 7,
+        "tn": 9,
+        "positive_alerts": 8,
+        "numeric_output_count": 24,
+        "f1": 0.5,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 2,
+          "tn": 1,
+          "positive_alerts": 5,
+          "numeric_output_count": 8,
+          "f1": 0.4444444444444444,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "previous:native:extended19": {
+      "all": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 7,
+        "tn": 9,
+        "positive_alerts": 8,
+        "numeric_output_count": 24,
+        "f1": 0.5,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 2,
+          "tn": 1,
+          "positive_alerts": 5,
+          "numeric_output_count": 8,
+          "f1": 0.4444444444444444,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "previous:native:graph": {
+      "all": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "tn": 12,
+        "positive_alerts": 0,
+        "numeric_output_count": 24,
+        "f1": 0.0,
+        "balanced_accuracy": 0.5
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        }
+      }
+    },
+    "previous:role:alert_triage": {
+      "all": {
+        "tp": 5,
+        "fp": 3,
+        "fn": 7,
+        "tn": 9,
+        "positive_alerts": 8,
+        "numeric_output_count": 24,
+        "f1": 0.5,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 2,
+          "fp": 3,
+          "fn": 2,
+          "tn": 1,
+          "positive_alerts": 5,
+          "numeric_output_count": 8,
+          "f1": 0.4444444444444444,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "previous:role:incident_correlation": {
+      "all": {
+        "tp": 11,
+        "fp": 7,
+        "fn": 1,
+        "tn": 5,
+        "positive_alerts": 18,
+        "numeric_output_count": 24,
+        "f1": 0.7333333333333333,
+        "balanced_accuracy": 0.6666666666666666
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "otel-demo": {
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0,
+          "positive_alerts": 8,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 0,
+          "tn": 1,
+          "positive_alerts": 7,
+          "numeric_output_count": 8,
+          "f1": 0.7272727272727273,
+          "balanced_accuracy": 0.625
+        }
+      }
+    },
+    "semantic:conditional": {
+      "all": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 9,
+        "tn": 10,
+        "positive_alerts": 5,
+        "numeric_output_count": 24,
+        "f1": 0.35294117647058826,
+        "balanced_accuracy": 0.5416666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "semantic:dependence": {
+      "all": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 9,
+        "tn": 10,
+        "positive_alerts": 5,
+        "numeric_output_count": 24,
+        "f1": 0.35294117647058826,
+        "balanced_accuracy": 0.5416666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "semantic:family:logs": {
+      "all": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "tn": 12,
+        "positive_alerts": 0,
+        "numeric_output_count": 18,
+        "f1": 0.0,
+        "balanced_accuracy": 0.5
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 2,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        }
+      }
+    },
+    "semantic:family:metrics": {
+      "all": {
+        "tp": 10,
+        "fp": 10,
+        "fn": 2,
+        "tn": 2,
+        "positive_alerts": 20,
+        "numeric_output_count": 24,
+        "f1": 0.625,
+        "balanced_accuracy": 0.5
+      },
+      "by_system": {
+        "hs": {
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0,
+          "positive_alerts": 8,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0,
+          "positive_alerts": 8,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 2,
+          "tn": 2,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.5,
+          "balanced_accuracy": 0.5
+        }
+      }
+    },
+    "semantic:family:traces": {
+      "all": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 9,
+        "tn": 10,
+        "positive_alerts": 5,
+        "numeric_output_count": 24,
+        "f1": 0.35294117647058826,
+        "balanced_accuracy": 0.5416666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "semantic:regularized": {
+      "all": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 9,
+        "tn": 10,
+        "positive_alerts": 5,
+        "numeric_output_count": 24,
+        "f1": 0.35294117647058826,
+        "balanced_accuracy": 0.5416666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "semantic:simple_max": {
+      "all": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 9,
+        "tn": 10,
+        "positive_alerts": 5,
+        "numeric_output_count": 24,
+        "f1": 0.35294117647058826,
+        "balanced_accuracy": 0.5416666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "semantic:simple_mean": {
+      "all": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 9,
+        "tn": 12,
+        "positive_alerts": 3,
+        "numeric_output_count": 24,
+        "f1": 0.4,
+        "balanced_accuracy": 0.625
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        }
+      }
+    },
+    "semantic:strict_majority": {
+      "all": {
+        "tp": 1,
+        "fp": 3,
+        "fn": 11,
+        "tn": 9,
+        "positive_alerts": 4,
+        "numeric_output_count": 24,
+        "f1": 0.125,
+        "balanced_accuracy": 0.4166666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 1,
+          "fp": 1,
+          "fn": 3,
+          "tn": 3,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.3333333333333333,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 4,
+          "tn": 2,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.25
+        }
+      }
+    },
+    "semantic:strongest_dev": {
+      "all": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 9,
+        "tn": 10,
+        "positive_alerts": 5,
+        "numeric_output_count": 24,
+        "f1": 0.35294117647058826,
+        "balanced_accuracy": 0.5416666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        }
+      }
+    }
+  },
+  "role_leaveout_changed_alerts": {
+    "minus:adversarial_verification": 0,
+    "minus:alert_triage": 8,
+    "minus:application_api_security": 0,
+    "minus:business_impact_intelligence": 0,
+    "minus:cloud_security": 0,
+    "minus:data_protection": 0,
+    "minus:endpoint_intelligence": 0,
+    "minus:exposure_management": 0,
+    "minus:financial_transaction_intelligence": 0,
+    "minus:identity_intelligence": 0,
+    "minus:incident_correlation": 0,
+    "minus:independent_verification": 0,
+    "minus:network_intelligence": 0,
+    "minus:predictive_intelligence": 0,
+    "minus:rca_investigation": 0,
+    "minus:recovery_outcome_verification": 0,
+    "minus:response_recommendation": 0,
+    "minus:telemetry_integrity": 0,
+    "minus:threat_intelligence": 0
+  },
+  "limits": "New paired cases in same three testbeds and source; previous exposure CAL/DEV explicitly reused, held no fitting. All 90 arms share exact opaque paired windows; native same typed observable data limitations vs raw-card family. No external acceptance, unknown not evidence of benign.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "native_audit_crosscheck": {
+    "sha256": "98de26ed6ef24a581fcd381e16ef68dcde658a7be831517dfd4409d3e4c7ab67",
+    "actual_graph_unknown_or_nonanswer": 24,
+    "actual_native_configurations": 1104,
+    "legacy_confirmed_security": 0,
+    "role_removed_warning_counts_all_19_exact": true,
+    "raw_metric_rows": 182122,
+    "native_projectable_metric_rows": 0,
+    "scope": "24 binary graph values encode no referral despite actual zero answered graph coverage; no benign-correct claim."
+  }
+}

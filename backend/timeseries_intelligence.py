@@ -500,11 +500,15 @@ def _finite_real(value: object) -> bool:
         return False
 
 
-def _validate_multiscale_parameters(alpha: float, long_weight: float, cap: float) -> None:
+def _validate_multiscale_parameters(alpha: float, long_weight: float, cap: float) -> tuple[float, float, float]:
     if (not all(_finite_real(v) for v in (alpha, long_weight, cap))
             or not 0.0 < alpha <= 1.0 or not 0.0 <= long_weight <= 5.0
             or cap <= 0.0):
         raise ValueError("invalid multiscale streaming parameters")
+    converted = float(alpha), float(long_weight), float(cap)
+    if not 0.0 < converted[0] <= 1.0 or not 0.0 <= converted[1] <= 5.0 or converted[2] <= 0.0:
+        raise ValueError("invalid multiscale streaming parameters in working precision")
+    return converted
 
 
 def multiscale_ewma_stream_scores(
@@ -522,10 +526,8 @@ def multiscale_ewma_stream_scores(
     """
     from scipy.signal import lfilter
 
-    _validate_multiscale_parameters(alpha, long_weight, cap)
-    # Normalize accepted Real parameters exactly as incremental state does;
-    # do not let NumPy scalar precision or Fraction object dtype reach scipy.
-    alpha, long_weight, cap = float(alpha), float(long_weight), float(cap)
+    # Normalize and validate working precision exactly as incremental state.
+    alpha, long_weight, cap = _validate_multiscale_parameters(alpha, long_weight, cap)
     raw48 = _streaming_series_scores(values, win=48)
     raw288 = _streaming_series_scores(values, win=288)
     combined = np.minimum(np.maximum(raw48, long_weight * raw288), cap)
@@ -956,10 +958,7 @@ class CausalMultiScaleEWMAState:
         long_weight: float = 0.65,
         cap: float = 12.0,
     ) -> None:
-        _validate_multiscale_parameters(alpha, long_weight, cap)
-        self.alpha = float(alpha)
-        self.long_weight = float(long_weight)
-        self.cap = float(cap)
+        self.alpha, self.long_weight, self.cap = _validate_multiscale_parameters(alpha, long_weight, cap)
         self._short = _RollingWindowScoreState(48)
         self._long = _RollingWindowScoreState(288)
         self._filtered = 0.0
@@ -1094,6 +1093,8 @@ def seasonal_median_ewma_stream_scores(
             or not 0.0 < alpha <= 1.0 or cap <= 0.0):
         raise ValueError("invalid seasonal smoothing parameters")
     alpha, cap = float(alpha), float(cap)
+    if not 0.0 < alpha <= 1.0 or cap <= 0.0:
+        raise ValueError("invalid seasonal smoothing parameters in working precision")
     raw = np.minimum(causal_seasonal_robust_scores(values, season=season, k_days=k_days), cap)
     if len(raw) >= 3:
         padded = np.r_[0.0, 0.0, raw]

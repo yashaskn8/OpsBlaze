@@ -1,0 +1,23 @@
+{
+  "independent_external_review": false,
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "w2_publisher_correction": {
+    "adjudication": "Initial dataset/revision/path exact regex, shared pre-hop exact HTTPS publisher allowlist including official transfer hosts only, whole response status/content-length/actual-size checks, tree500000,label65536 byte ceilings, strict metadata/digest and JSON schema duplicate rejection. No publisher refetch. 631e98 B310 primary finding remains original; this is separate corrective scan.",
+    "bandit_medium_high": "PASS on corrected truth reader and shared historical source helper",
+    "commit": "72629920cfa4a30b0da7132323ce56d8e7887d09",
+    "independent_offline_boundary_tests": 21,
+    "junit_sha256": "df4de82ba5bb178ebb874b0b9250873a6a29313d304e47751eea378d54c669d8",
+    "passed": 21,
+    "strict_ruff": "PASS"
+  },
+  "w5_learning_and_agent10": {
+    "adjudication": "Same-split duplicate independently adjudicated outcome hash, even renamed and conflicting labels, rejected before training/publishing signed shadow. Distinct outcomes allowed. Protected holdout sample IDs are not protected outcome-hash roster; cannot claim all renamed protected aliases detected or independent external truth. Agent10 propagates sparse series and unscored horizons as missing_information to actual verifier confidence challenge while dense positives preserved, heuristic confidence not probability; no effects.",
+    "bandit_medium_high": "PASS on verified_learning and collaborative_intelligence",
+    "checked_commit": "a488f30aacd540682e079609327d04fd99db1267",
+    "independent_scope_passed": 6,
+    "junit_sha256": "9af106ceaab9dfcf1494077e63b9ae175524506da6600030a6ca9941a0eca2e5",
+    "strict_ruff": "PASS"
+  }
+}
