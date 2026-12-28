@@ -1,0 +1,440 @@
+{
+  "actual_defects": [
+    {
+      "name": "Cross-modal citation alias falsely enters recommendation",
+      "new": "Conflicting raw citation envelopes quarantined before scoring; ABSTAIN, no recommendations/root_out or conflicted support/counter IDs, independent genuine IDs retain 3.2 behavior.",
+      "old": "Separate health DB hint score2 and metric1.2 independently ABSTAIN; same identifier across source kinds combines to RECOMMEND_RECOVERY database contention ordinal3.2 with one support citation."
+    },
+    {
+      "name": "Contradictory same-scope receipt alias",
+      "new": "Contradictory same-service payload digest or immutable receipt envelope/clock/version/availability/freshness conflicts quarantine group. A conflicting digest replay preserves corrupted-digest reason; no hypotheses reference ambiguous ID.",
+      "old": "Both digest-valid 503 and 200 records same source/target/id yielded root ordinal3.5 citing identical identifier as support and counter."
+    },
+    {
+      "name": "Stale aggregate sibling identity conflation",
+      "new": "Use actual stale sub-observations and scope pairs, not bare raw ID membership; genuine unreplaced stale remains blocking, unavailable sibling follows existing independent evidence policy.",
+      "old": "Stale orders observation replaced by fresh current receipt, payments unavailable sibling sharing raw artifact ID incorrectly marked unreplaced stale."
+    },
+    {
+      "name": "Invalid identifier",
+      "new": "Invalid citations unavailable before scoring with explicit conservative abstention. No changes to gateway authorization or source-admission trust model.",
+      "old": "Bool/list/empty/whitespace receipt identifiers admitted or crash scoring."
+    }
+  ],
+  "baseline_red": {
+    "failures": 17,
+    "junit_sha256": "911640d89c7994e7fa2c77e7d9341cfc45cdc914fc0d3d9adf24fd8b77c97861",
+    "positive_controls_passed": 2,
+    "scope": "Eight deterministic field mutations each reversed; six order permutations for same-ID cross-modal and aggregate collisions; invalid IDs; digest-tamper; stale replacement; valid real gateway and exact repeated-delivery positives.",
+    "terminal_sha256": "15b2975d09e24bcb6bf4f51decfe8049bcbdccdb2156f796e0a763561300c0c5"
+  },
+  "intentional_aggregate_exception": "Only same source_kind=service_health/source_id=ops.health with identical source/version/collection-time envelope can share one raw citation across named service scopes; each same-service cell must retain observation clock, payload digest, availability, freshness window and target version. Actual persisted compact gateway converter positive proves distinct service observation times and same raw ID are retained. This internal identity check is not a signed-source/authorization verifier.",
+  "limitations": [
+    "No global coverage claim. Old full matrix was on different source and all-test scope; do not compare percentages to this limited 88+22 suite. Scoped branch coverage still 80.79%, 64 lines and63 arcs uncovered.",
+    "Record counts still count identical replay deliveries as received, matching established audit contract; existing bounded per-modality scoring retains identical recommendation outputs.",
+    "A conflict count includes any payload-corrupted records in that group; identity_conflict_digest_overlap explicitly reports overlap with the existing corrupted counter so no silent double accounting.",
+    "An artifact ID is not a cryptographic provenance signature or independent root proof; live outer receipt, target/config scope, verification and execution gates remain mandatory.",
+    "All 51 valid full report parity controls matched exactly; direct test controls cannot establish real-world field accuracy."
+  ],
+  "new_tests": {
+    "additional_controls": "Three aggregate-origin envelope mutations (clock, version, source) each checked in both orders.",
+    "count": 22,
+    "final_junit_sha256": "59b9fb2a27b3802ab4f6bfac2bb64195f8da8bb533e70438dd9ce94a5a5e119a",
+    "passed": 22
+  },
+  "parent": "b74302b1c378b5e47394f732676bec90eb67e7c6",
+  "path": "backend/investigator/causal_engine.py",
+  "scope": "Isolated operational causal citation correctness and bounded mutation controls. Not external production acceptance, anomaly/RCA field accuracy, or total repository coverage. No held/source label access, no remote writes, no frozen integrated checkout changes.",
+  "scoped_coverage": {
+    "additional_covered_branches": 12,
+    "additional_covered_statements": 17,
+    "after": {
+      "covered_branches": 265,
+      "covered_lines": 539,
+      "excluded_lines": 0,
+      "missing_branches": 63,
+      "missing_lines": 64,
+      "num_branches": 328,
+      "num_partial_branches": 41,
+      "num_statements": 603,
+      "percent_branches_covered": 80.79268292682927,
+      "percent_branches_covered_display": "81",
+      "percent_covered": 86.35875402792696,
+      "percent_covered_display": "86",
+      "percent_statements_covered": 89.38640132669984,
+      "percent_statements_covered_display": "89"
+    },
+    "after_sha256": "a9e51e17a427b6c7c048b3493f7e3a1873be37a1fa33eb87240733fbe65c1c20",
+    "append_test_file": "test_causal_citation_identity.py",
+    "before": {
+      "covered_branches": 253,
+      "covered_lines": 522,
+      "excluded_lines": 0,
+      "missing_branches": 75,
+      "missing_lines": 81,
+      "num_branches": 328,
+      "num_partial_branches": 51,
+      "num_statements": 603,
+      "percent_branches_covered": 77.13414634146342,
+      "percent_branches_covered_display": "77",
+      "percent_covered": 83.24382384532761,
+      "percent_covered_display": "83",
+      "percent_statements_covered": 86.56716417910448,
+      "percent_statements_covered_display": "87"
+    },
+    "before_sha256": "8b38435c6bfa920e9fc894b5cab74a0d25e52421a20291d2634b2bf3fc0fcccf",
+    "new_junit_sha256": "4c14827f634243f54a46cca780378f966827ea23374727dea6c5ce9afcdd3edd",
+    "new_tests_passed": 22,
+    "old_junit_sha256": "d70dc59ae80cf4198b04a864e675032546c97bc07780c15a754985ce0c1699f8",
+    "old_test_files": [
+      "test_causal_intelligence.py",
+      "test_causal_overlapping_modalities.py",
+      "test_causal_change_witness.py",
+      "test_causal_log_witness.py",
+      "test_causal_receipt_binding.py",
+      "test_operational_revision_binding.py",
+      "test_runtime_causal_health_clock.py"
+    ],
+    "old_tests_passed": 88,
+    "remaining_missing_branches": [
+      [
+        210,
+        211
+      ],
+      [
+        241,
+        242
+      ],
+      [
+        241,
+        243
+      ],
+      [
+        247,
+        248
+      ],
+      [
+        247,
+        250
+      ],
+      [
+        250,
+        257
+      ],
+      [
+        250,
+        258
+      ],
+      [
+        258,
+        265
+      ],
+      [
+        258,
+        274
+      ],
+      [
+        267,
+        268
+      ],
+      [
+        267,
+        269
+      ],
+      [
+        270,
+        271
+      ],
+      [
+        270,
+        272
+      ],
+      [
+        321,
+        323
+      ],
+      [
+        326,
+        328
+      ],
+      [
+        334,
+        318
+      ],
+      [
+        337,
+        318
+      ],
+      [
+        342,
+        343
+      ],
+      [
+        348,
+        350
+      ],
+      [
+        351,
+        318
+      ],
+      [
+        355,
+        356
+      ],
+      [
+        357,
+        358
+      ],
+      [
+        357,
+        365
+      ],
+      [
+        383,
+        370
+      ],
+      [
+        388,
+        389
+      ],
+      [
+        390,
+        392
+      ],
+      [
+        392,
+        393
+      ],
+      [
+        392,
+        394
+      ],
+      [
+        394,
+        387
+      ],
+      [
+        394,
+        395
+      ],
+      [
+        396,
+        397
+      ],
+      [
+        415,
+        422
+      ],
+      [
+        422,
+        409
+      ],
+      [
+        422,
+        423
+      ],
+      [
+        451,
+        452
+      ],
+      [
+        458,
+        468
+      ],
+      [
+        468,
+        456
+      ],
+      [
+        468,
+        469
+      ],
+      [
+        607,
+        608
+      ],
+      [
+        655,
+        656
+      ],
+      [
+        683,
+        682
+      ],
+      [
+        696,
+        695
+      ],
+      [
+        697,
+        698
+      ],
+      [
+        703,
+        695
+      ],
+      [
+        747,
+        749
+      ],
+      [
+        752,
+        753
+      ],
+      [
+        763,
+        740
+      ],
+      [
+        884,
+        885
+      ],
+      [
+        962,
+        960
+      ],
+      [
+        978,
+        979
+      ],
+      [
+        1060,
+        1061
+      ],
+      [
+        1070,
+        1158
+      ],
+      [
+        1071,
+        1072
+      ],
+      [
+        1087,
+        1158
+      ],
+      [
+        1093,
+        1092
+      ],
+      [
+        1112,
+        1113
+      ],
+      [
+        1114,
+        1115
+      ],
+      [
+        1116,
+        1117
+      ],
+      [
+        1132,
+        1158
+      ],
+      [
+        1133,
+        1134
+      ],
+      [
+        1135,
+        1136
+      ],
+      [
+        1137,
+        1138
+      ],
+      [
+        1143,
+        1144
+      ]
+    ],
+    "remaining_missing_lines": [
+      211,
+      241,
+      242,
+      243,
+      244,
+      245,
+      246,
+      247,
+      248,
+      250,
+      257,
+      258,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      274,
+      278,
+      279,
+      280,
+      323,
+      324,
+      343,
+      344,
+      350,
+      356,
+      357,
+      358,
+      359,
+      360,
+      389,
+      392,
+      393,
+      394,
+      395,
+      397,
+      422,
+      423,
+      424,
+      452,
+      468,
+      469,
+      608,
+      656,
+      698,
+      699,
+      753,
+      885,
+      891,
+      979,
+      980,
+      1061,
+      1072,
+      1113,
+      1115,
+      1117,
+      1134,
+      1136,
+      1138,
+      1144
+    ],
+    "tool": "Coverage.py 7.18.1 branch mode; CPU4 exact same source before and after appended controls, report filter causal_engine.py, no excluded lines",
+    "total_passed": 110
+  },
+  "source": "6bc70ed606b8e84ff7928a061b93407834d6f551",
+  "source_patch_sha256": "5baca17a5a35f21ee2036fffec5045a01b647ea0cda6a3682afeb5fba90b00af",
+  "static": {
+    "bandit": "exit0",
+    "bandit_sha256": "dc05ab056da7ae0934c3140c87460d99691bc19de5fed9d40619e812213355c1",
+    "ruff": "exit0",
+    "ruff_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "tree": "ff6a492642a0849e0d32498bf4f8d7e0f1b8eafc",
+  "valid_full_parity": {
+    "canonical_output_sha256": "cb50915487c1b17078fdcfe2fea5468bbe864894e2a8339e7ca8b544644f1b7e",
+    "matched_valid_full_output_controls": 51,
+    "scope": "Valid independent, aggregate, exact duplicate, stale replacement or genuinely stale, missing/unavailable, dependency and adaptive/fixed strategy controls; full reports and recommendations equal, not field evaluation.",
+    "source_after": "6bc70ed606b8e84ff7928a061b93407834d6f551",
+    "source_before": "b74302b1c378b5e47394f732676bec90eb67e7c6"
+  },
+  "valid_full_parity_probe_sha256": "aef556a935c712a568a6facb201cb97791b653986b0aa580cdc0d538d04f6f6d",
+  "valid_full_parity_receipt_sha256": "af256f042e549515c6f38b63cafd958b72c78da4582cebb751da5f155e52bf48"
+}

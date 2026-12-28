@@ -106,6 +106,29 @@ def _from_ms(ms: object) -> datetime | None:
         return None
 
 
+def _receipt_json(raw: str) -> object:
+    """A digest binds the bytes, not an ambiguous or non-finite JSON interpretation."""
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate receipt field")
+            result[key] = value
+        return result
+
+    def reject_constant(token):
+        raise ValueError(f"invalid receipt number: {token}")
+
+    def finite_float(token):
+        value = float(token)
+        if not math.isfinite(value):
+            raise ValueError("non-finite receipt number")
+        return value
+
+    return json.loads(raw, object_pairs_hook=unique, parse_constant=reject_constant,
+                      parse_float=finite_float)
+
+
 def _current_health_service_clocks(
     services: object, observed: datetime, collected: datetime,
 ) -> dict[str, datetime] | None:
@@ -125,6 +148,25 @@ def _current_health_service_clocks(
                 or ("s" in info and not isinstance(info["s"], str))
                 or ("ok" in info and type(info["ok"]) is not bool)):
             return None
+        latency = info.get("l")
+        status = info.get("c")
+        legacy_status = info.get("code")
+        state = info.get("s")
+        if (latency is not None and not _measured_number(latency)
+                or any(code is not None and (
+                    not _measured_number(code, integral=True, upper=599) or code < 100)
+                    for code in (status, legacy_status))
+                or (state is not None and state not in (*_HEALTH_STATE_FROM_CODE, "U"))
+                or (state == "H" and any(code is not None and code != 200 for code in (status, legacy_status)))
+                or (state == "X" and any(code is not None for code in (status, legacy_status)))
+                or (state is not None and "ok" in info
+                    and (state == "U" or info["ok"] is not (state == "H")))
+                or ("code" in info and "c" in info and legacy_status != status)
+                or (state is None and info.get("ok") is True
+                    and legacy_status is not None and legacy_status != 200)
+                or any(info.get(key) is not None and not isinstance(info[key], str)
+                       for key in ("db", "dep", "e", "x", "r", "err"))):
+            return None
         if "o" in info:
             timestamp = _from_ms(info["o"])
             # Source timestamps are clamped at collection by the collector;
@@ -140,12 +182,34 @@ def _current_health_service_clocks(
 
 def _measured_number(value: object, *, integral: bool = False, upper: float | None = None) -> bool:
     """Numbers are observations, not coercible booleans or text."""
-    if (type(value) is not int if integral else type(value) not in (int, float)):
+    if type(value) not in ((int,) if integral else (int, float)):
         return False
     try:
         return math.isfinite(value) and value >= 0 and (upper is None or value <= upper)
     except OverflowError:
         return False
+
+
+def _numeric_alias_conflict(
+    body: dict[str, Any], primary: str, alternate: str, *,
+    integral: bool = False, upper: float | None = None,
+) -> bool:
+    """Both named coordinates, when supplied, must describe one valid observation.
+
+    Do not coerce a bool, a count-like float or a string into equivalence.
+    Explicit null is not permission to select the other, conflicting value.
+    A single historical alias remains supported by the measurement reader.
+    """
+    if primary not in body or alternate not in body:
+        return False
+    first, second = body[primary], body[alternate]
+    if first is None or second is None:
+        return first is not second
+    return (
+        not _measured_number(first, integral=integral, upper=upper)
+        or not _measured_number(second, integral=integral, upper=upper)
+        or first != second
+    )
 
 
 def _current_measurement_state(kind: str, body: dict[str, Any]) -> str:
@@ -169,10 +233,13 @@ def _current_measurement_state(kind: str, body: dict[str, Any]) -> str:
                 or sum(categories.values()) > errors):
             return "CORRUPTED"
     elif kind == "resource_queue_metrics":
+        if (_numeric_alias_conflict(body, "qd", "qdepth", integral=True, upper=2**53 - 1)
+                or _numeric_alias_conflict(body, "qw", "qwait_ms")):
+            return "CORRUPTED"
         values = (
             (body.get("cpu"), False, 1.0), (body.get("mem"), False, 1.0),
             (body.get("pool"), False, 1.0),
-            (body.get("qd", body.get("qdepth")), True, None),
+            (body.get("qd", body.get("qdepth")), True, 2**53 - 1),
             (body.get("qw", body.get("qwait_ms")), False, None),
         )
         if any(value is not None and not _measured_number(value, integral=integral, upper=upper)
@@ -180,7 +247,46 @@ def _current_measurement_state(kind: str, body: dict[str, Any]) -> str:
             return "CORRUPTED"
         if all(value is None for value, _, _ in values):
             return "UNAVAILABLE"
+        saturated = body.get("sat")
+        if type(saturated) is not bool:
+            return "CORRUPTED"
+        # The gateway computes saturation before rounding continuous values
+        # to four decimals. Equality at the rounded boundary cannot attest
+        # either outcome. The latest producer supplies a bounded integral
+        # queue count; the 50-item threshold is exact in that representation.
+        limits = (0.85, 0.85, 0.85, 50, 2000.0)
+        definitely_saturated = any(
+            value is not None and (value >= limit if integral else value > limit)
+            for (value, integral, _), limit in zip(values, limits, strict=True)
+        )
+        possibly_saturated = any(
+            value is not None and value >= limit
+            for (value, _, _), limit in zip(values, limits, strict=True)
+        )
+        if (saturated and not possibly_saturated) or (not saturated and definitely_saturated):
+            return "CORRUPTED"
+    elif kind == "runtime_diagnostics":
+        running, schema, engine = (body.get(key) for key in (
+            "process_running", "schema_present", "database_engine",
+        ))
+        if ((running is not None and type(running) is not bool)
+                or (schema is not None and type(schema) is not bool)
+                or engine not in (None, "sqlite", "postgres")
+                or (schema is not None and engine is None)):
+            return "CORRUPTED"
+        if running is None and schema is None:
+            return "UNAVAILABLE"
+    elif kind == "service_dependencies":
+        edges = body.get("edges")
+        if not isinstance(edges, list) or len(named_dependency_edges(edges)) != len(edges):
+            return "CORRUPTED"
     elif kind == "postgresql_observation":
+        if any(_numeric_alias_conflict(body, primary, alternate, integral=integral)
+               for primary, alternate, integral in (
+                   ("lw", "lock_wait", True), ("ug", "ungranted", True),
+                   ("mw", "max_wait_s", False), ("cu", "util", False),
+               )):
+            return "CORRUPTED"
         values = (
             (body.get("lw", body.get("lock_wait")), True),
             (body.get("ug", body.get("ungranted")), True),
@@ -192,6 +298,14 @@ def _current_measurement_state(kind: str, body: dict[str, Any]) -> str:
             return "CORRUPTED"
         if any(value is None for value, _ in values):
             return "UNAVAILABLE"
+        ok = body.get("ok")
+        if type(ok) is not bool:
+            return "CORRUPTED"
+        # Positive local lock counts imply contention for the actual collector.
+        # No local locks does NOT establish health: cluster capacity may cause
+        # contention even with a low database-specific utilization ratio.
+        if ok and (values[0][0] > 0 or values[1][0] > 0):
+            return "CORRUPTED"
     return "OBSERVED"
 
 
@@ -252,8 +366,8 @@ def _evidence_rows_to_records(
             corrupted_ids.append(ev_id)
             continue
         try:
-            body = json.loads(row.redacted_excerpt)
-        except ValueError:
+            body = _receipt_json(row.redacted_excerpt)
+        except (ValueError, RecursionError):
             corrupted_ids.append(ev_id)
             continue
         if not isinstance(body, dict):

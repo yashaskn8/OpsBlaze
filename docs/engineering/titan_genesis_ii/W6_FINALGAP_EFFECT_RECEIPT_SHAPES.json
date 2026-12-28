@@ -1,0 +1,38 @@
+{
+  "baseline": "9750884964d865dbb6aef231e9a2cf90f8cf0d77",
+  "checks": {
+    "effect-shape-green.xml": {
+      "sha256": "9278876e9c65f5a59eadb52cd804ba213bed6cd64bbef02f04459b2a11d20c16",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "645bb8f5aed2",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "70",
+          "time": "37.687",
+          "timestamp": "2026-12-28T23:31:24.190762+05:30"
+        }
+      ]
+    },
+    "effect-shape-red.xml": {
+      "sha256": "882793728244f361c40d74c8745fcfd81a620da15affa1d563efff5fe2fea46d",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "16",
+          "hostname": "645bb8f5aed2",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "17",
+          "time": "5.073",
+          "timestamp": "2026-12-28T23:30:25.044062+05:30"
+        }
+      ]
+    }
+  },
+  "qualification": "Scoped affected 70/70, two native/integration deselected. No cumulative coverage added; independent scoped coverage to follow.",
+  "scope": "Actual disposable SQL direct receipt boundary. Old sixteen invalid controls falsely affirmed transitions or queried adapter, one valid lifecycle passed. No mutating adapter called by new tests. Validate exact affirmative attempt/observed version/permit shape including same-state idempotency; only CONFIRMED introduces witness; invalid active local claims review before any status lookup. Valid paths and existing local simulator checks retained. No external effects, no production acceptance.",
+  "source_sha256": "8be3296937d140c016e2a2e914ae76cc47deb06cc801654f144ea2b5cc271fbe"
+}

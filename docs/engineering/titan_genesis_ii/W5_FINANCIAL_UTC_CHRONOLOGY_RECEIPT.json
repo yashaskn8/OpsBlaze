@@ -1,0 +1,97 @@
+{
+  "baseline_commit": "64a2fdfb45863695186fee44bb0fddce440d5551",
+  "baseline_tree": "0b3c489688b8c02ac2275a7c542b1600b9df8959",
+  "candidate_source_blob": "b713aab33dc7658b886531515c06ecefd4b62f3f",
+  "controls_preserved": [
+    "distinct fold instants conflicting identity quarantined",
+    "invalid equivalent checksum and material conflict quarantined",
+    "same-instant different transaction IDs remain distinct and all legitimate window witnesses retained",
+    "prior exact redelivery and monetary witness oracle populations preserved",
+    "no transfer/block/balance modification/effect authority"
+  ],
+  "correction": "Use existing utc_instant for admission, UTC sort, per-currency order, elapsed recent/denied/heap expiry, and risk context. Require original materialized wire observed_at to map to identical UTC instant before accepting its checksum. Verify every original wire independently; normalize only verified semantic fingerprint timestamp and exclude already-verified digest. Retain deterministic original checksum-valid wire representative on equivalent timestamp encoding; invalid checksum or material conflict quarantines identity group. No change to wire serialization, digest function, monetary rules, durations, threshold, effect authorization, or max 50000 record cap. Hash integrity alone does not establish external authenticity or a cryptographic signature.",
+  "cost": {
+    "behavioral_transactions": 2000,
+    "cpu_affinity": 5,
+    "cpu_seconds": {
+      "baseline": [
+        0.33254604200000015,
+        0.22419659600000008,
+        0.19823155399999992
+      ],
+      "candidate": [
+        0.3451112759999999,
+        0.3073394340000002,
+        0.5149137149999996
+      ]
+    },
+    "effect_authorized": false,
+    "interpretation": "Exact ordinary Agent16 payload equality. Median CPU higher (variable three repetitions), traced peak slightly higher. Correctness costs are reported, not claimed as acceleration; no field or loaded production performance inference.",
+    "median_cpu_seconds": {
+      "baseline": 0.22419659600000008,
+      "candidate": 0.3451112759999999
+    },
+    "payload_equal": true,
+    "receipt_sha256": "f1cc66bdfcd7a60e0de56ad7af1637665f9293d8cfa4c129c287a22cce42e92d",
+    "rows": 2000,
+    "runner_sha256": "110b47084ba512e3d2a5dfb86bcd7efbdd5d79bb9acd9e84d8157b0397805db1",
+    "scope": "controlled 2000 ordinary UTC same-account receipts, end-to-end Agent16 payload exact equality",
+    "tracemalloc_peak_bytes": {
+      "baseline": 3946668,
+      "candidate": 3984085
+    }
+  },
+  "green": {
+    "failed": 0,
+    "final_exact_source_log_sha256": "8f6484e344098de9fb676d65d6ff6900aa8b5396bff94bf04ec012c05d1c6d35",
+    "final_exact_source_seconds": 3.59,
+    "first_green_log_sha256": "cfd6a16e60b4e38fea46240997cd2471eda984e99479548d086f524934afd44b",
+    "first_green_seconds": 7.53,
+    "independent_oracle_populations_retained": 32,
+    "legacy_risk_control": 1,
+    "new_controls": 9,
+    "passed": 34,
+    "previous_witness_oracle_populations_retained": 32,
+    "prior_finance_controls": 24,
+    "tests": [
+      "tests/test_genesis2_financial_utc_chronology.py",
+      "tests/test_genesis2_financial_optimal_witness.py",
+      "tests/test_genesis2_financial_witness_recovery.py",
+      "tests/test_financial_role_evidence.py",
+      "tests/test_omega_xiii_defense.py::test_financial_risk_is_not_applied_to_a_past_transaction"
+    ]
+  },
+  "limitations": [
+    "Controlled contracts only; no field labels or deployment qualification.",
+    "Only Agent16 finance timestamps and digest semantics changed; other shared module identity/API handling not reviewed in this correction.",
+    "No raw held or SURF access; protected prior forecast results unchanged.",
+    "No global frozen source/test restart or remote writes; separate integration and independent review required."
+  ],
+  "lint": "Scoped Ruff E9,F,B023 and git diff --check clean.",
+  "old_source_blob": "85e1102e22c11612234050445ba9cbf414a32cc5",
+  "red": {
+    "failed": 6,
+    "first_tests": 8,
+    "log_sha256": "aea7ac95da11f45babf06811e696e53fea2ab3700538fc5959a1d058181c33e1",
+    "passed": 2,
+    "seconds": 1.1,
+    "wire_red_log_sha256": "c1f448521ccb840c0fbf79a5b79ec28a0dbe25da9f1314590bb825838f366576",
+    "wire_test_failed": 1,
+    "wire_test_seconds": 1.06
+  },
+  "reproduced_defects": [
+    "Six accepted $9k receipts across America/New_York 2022 fall fold are 62 elapsed UTC minutes apart but 2 wall-clock minutes; baseline emitted unsupported structuring and velocity signals.",
+    "Six accepted $9k receipts straddling 2022 spring gap are five elapsed UTC minutes apart but baseline lost both valid window signals.",
+    "Two equivalent-offset encodings of same identity and fields, each independently checksum-valid, were treated as conflicting versions; distinct fold instants and materially conflicting fields must still quarantine.",
+    "Same-instant distinct identities with mixed ZoneInfo/UTC encodings yielded unstable order instead of UTC then identity tie-break.",
+    "An unrepresentable observed UTC instant was admitted; an unrepresentable contextual risk UTC instant was accepted.",
+    "Pinned Pydantic serializes Python +05:00:30 offset as +05:00. Digest-valid wire timestamp then corresponds to a different instant; baseline admitted it."
+  ],
+  "runtime": {
+    "pydantic": "2.14.4",
+    "python": "3.12.16"
+  },
+  "scope": "W5 elapsed UTC financial chronology and digest-bound observation identity; controlled evidence contracts, not field fraud accuracy or production acceptance",
+  "test_blob": "4a25e40302b8caa31c22be19b5a9b85ba4293323",
+  "unchanged_digest_function_sha256": "1aa62d4ce308ac3de0a2f68e686d36a706a5b872998551159b29c5f21bc35502"
+}

@@ -1,0 +1,89 @@
+{
+  "baseline_commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+  "baseline_tree": "d1a21bbe360a7d12745e7b13d99bf2babdb5c428",
+  "candidate_source_blob": "85e1102e22c11612234050445ba9cbf414a32cc5",
+  "correctness": "Preserve valid original top24+oldest witness; else exact maximum over <=25 positive distinct rows with a denial: top25 if any denied, otherwise top24 + largest live denied. Assert threshold on selected distinct rows before emitting. Cache tracks monotone top25-floor and denied-max ceilings; evictions only reduce attainable maximum. Heap indices bounded by admitted record cap, each recomputation pops up to 25+1 live entries, expired entries discarded amortized. No rule, evidence scope, authorization, or incumbent default change.",
+  "cost": {
+    "cpu_affinity": 5,
+    "cpu_seconds": {
+      "baseline": [
+        0.28720100699999973,
+        0.15277514299999995,
+        0.13252026999999966
+      ],
+      "candidate": [
+        0.26316837800000004,
+        0.144880063,
+        0.1153506989999995
+      ]
+    },
+    "median_cpu_seconds": {
+      "baseline": 0.15277514299999995,
+      "candidate": 0.144880063
+    },
+    "resource_caveat": "10k controlled direct kernel calls, same inputs/output; not end-to-end or field; 3 CPU repetitions, tracemalloc separate, all-denied rows and no bounded witness. Extra heap bounded by admitted record cap; traced peak higher.",
+    "result": [
+      {},
+      [],
+      true
+    ],
+    "rows": 10000,
+    "scope": "controlled 10k same-currency nonqualifying bounded witness kernel, identical outputs",
+    "sha256_receipt": "0123427adb01c58943a68aebcb6cdc781181ac3fdf0293eaa0eb455e9b784fa9",
+    "sha256_runner": "9e3a1d5b61b979a6263e118635360e709b4a7da2fc3157894288d4fbfec31890",
+    "tracemalloc_peak_bytes": {
+      "baseline": 2875107,
+      "candidate": 2958216
+    }
+  },
+  "green": {
+    "checks": [
+      "distinct receipt refs",
+      "same account/currency/5min",
+      "at least one explicit false MFA",
+      "legacy valid roster unchanged",
+      "no effects or transfer/block/balance authority",
+      "unqualified aggregate and expired denial remain unsupported"
+    ],
+    "failed": 0,
+    "independent_oracle_populations": 32,
+    "new_test_count": 7,
+    "passed": 24,
+    "pytest_seconds": 2.58,
+    "sha256_log": "f075180054acdaf51b823f70a37f3edd21af9ef5d7771aeebd3302d63b93bfba",
+    "tests": [
+      "tests/test_genesis2_financial_optimal_witness.py",
+      "tests/test_genesis2_financial_witness_recovery.py",
+      "tests/test_financial_role_evidence.py"
+    ],
+    "unchanged_existing_witness_oracle_populations": 32
+  },
+  "limitations": [
+    "No fresh fraud truth, field classification, coverage or production release claim.",
+    "Existing five-minute timestamp assumptions unchanged; no policy thresholds relaxed.",
+    "Global frozen full-primary tests not rerun or invalidated; independent integration required.",
+    "SURF metadata-only prospective protocol unchanged; no raw download or held data access."
+  ],
+  "lint": "Ruff E9,F,B023 scoped clean; git diff --check clean",
+  "new_test_blob": "d3fd303d67ab92dd64aa176c02dd5671f06a0c39",
+  "observed_defects": [
+    "Oldest explicit denial can be below the 25th-highest amount even when top 25 contains a denial and fully establishes USD 50000.",
+    "A different live denied row can raise a bounded subset above the threshold while top24 + oldest does not.",
+    "A new largest live denial can improve a constrained proof without exceeding the old overall top25 floor."
+  ],
+  "old_source_blob": "20a373aff79d835ac40e2de8da4fe25648234d52",
+  "published_evidence_only_parent": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+  "red": {
+    "failed": 3,
+    "original_failures": [
+      "top25_includes_denial",
+      "highest_denial_not_oldest",
+      "below_top25_floor_new_max_denial"
+    ],
+    "passed": 4,
+    "pytest_seconds": 1.04,
+    "sha256_log": "e048bca48aad802cdfbb00d163f41c37a924a8c560ef362f23cc6673f14003f1",
+    "tests": "tests/test_genesis2_financial_optimal_witness.py"
+  },
+  "scope": "W5 finite causal monetary witness contract; controlled evidence only, no field fraud labels or accuracy claims"
+}

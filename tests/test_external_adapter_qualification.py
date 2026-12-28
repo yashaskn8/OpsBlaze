@@ -433,6 +433,7 @@ def test_non_posix_platform_fails_closed_without_o_nofollow(tmp_path, monkeypatc
     with pytest.raises(ValueError, match="external adapter qualification evidence invalid"):
         verify_qualification(manifest, traces, reviews, keys)
 
+@pytest.mark.windows_native
 @pytest.mark.skipif(os.name != "nt", reason="Windows directory reparse points")
 def test_windows_directory_junction_cannot_redirect_trace_reads(tmp_path, monkeypatch):
     import subprocess
@@ -448,6 +449,7 @@ def test_windows_directory_junction_cannot_redirect_trace_reads(tmp_path, monkey
         verify_qualification(manifest, alias, reviews, keys)
 
 
+@pytest.mark.windows_native
 @pytest.mark.skipif(os.name != "nt", reason="Windows sharing enforcement")
 def test_windows_trace_reader_pins_directory_and_releases_handles(tmp_path):
     from backend.adapters.windows_traces import trace_reader
@@ -464,6 +466,7 @@ def test_windows_trace_reader_pins_directory_and_releases_handles(tmp_path):
     traces.rename(tmp_path / "moved")
 
 
+@pytest.mark.windows_native
 @pytest.mark.skipif(os.name != "nt", reason="Windows file sharing enforcement")
 def test_windows_replacement_cannot_redirect_open_trace(tmp_path, monkeypatch):
     from backend.adapters.windows_traces import _pinned

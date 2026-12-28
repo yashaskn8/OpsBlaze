@@ -1,0 +1,96 @@
+{
+  "source": "ed91b8778bddb9a78147407f95d69dc0d0b008da",
+  "tree": "2968ab8cfc371f7eb59645fb6fb206a381c2941b",
+  "scope": "identical candidate source; before and after adding two independently authored regression modules, synchronous tests only",
+  "regressions_with_standard_plugins": "67 passed, 0 failed",
+  "coverage_comparison": {
+    "old_suite_passed": 55,
+    "expanded_suite_passed": 67,
+    "plugin_autoload": "disabled equally both scoped coverage arms; harmless asyncio config warning, all tests synchronous",
+    "coverage_version": "7.18.1",
+    "source_inclusion": "backend; JSON summary only two touched modules; not global",
+    "files": {
+      "backend/collaborative_intelligence.py": {
+        "prior": {
+          "covered_lines": 533,
+          "num_statements": 724,
+          "percent_covered": 68.46846846846847,
+          "percent_covered_display": "68",
+          "missing_lines": 191,
+          "excluded_lines": 0,
+          "percent_statements_covered": 73.61878453038673,
+          "percent_statements_covered_display": "74",
+          "num_branches": 386,
+          "num_partial_branches": 89,
+          "covered_branches": 227,
+          "missing_branches": 159,
+          "percent_branches_covered": 58.80829015544042,
+          "percent_branches_covered_display": "59"
+        },
+        "expanded": {
+          "covered_lines": 551,
+          "num_statements": 724,
+          "percent_covered": 71.26126126126127,
+          "percent_covered_display": "71",
+          "missing_lines": 173,
+          "excluded_lines": 0,
+          "percent_statements_covered": 76.10497237569061,
+          "percent_statements_covered_display": "76",
+          "num_branches": 386,
+          "num_partial_branches": 88,
+          "covered_branches": 240,
+          "missing_branches": 146,
+          "percent_branches_covered": 62.17616580310881,
+          "percent_branches_covered_display": "62"
+        },
+        "new_executed_statements": 18,
+        "new_executed_branches": 13
+      },
+      "backend/security_app_finance.py": {
+        "prior": {
+          "covered_lines": 441,
+          "num_statements": 644,
+          "percent_covered": 62.8125,
+          "percent_covered_display": "63",
+          "missing_lines": 203,
+          "excluded_lines": 0,
+          "percent_statements_covered": 68.47826086956522,
+          "percent_statements_covered_display": "68",
+          "num_branches": 316,
+          "num_partial_branches": 38,
+          "covered_branches": 162,
+          "missing_branches": 154,
+          "percent_branches_covered": 51.265822784810126,
+          "percent_branches_covered_display": "51"
+        },
+        "expanded": {
+          "covered_lines": 443,
+          "num_statements": 644,
+          "percent_covered": 63.229166666666664,
+          "percent_covered_display": "63",
+          "missing_lines": 201,
+          "excluded_lines": 0,
+          "percent_statements_covered": 68.7888198757764,
+          "percent_statements_covered_display": "69",
+          "num_branches": 316,
+          "num_partial_branches": 36,
+          "covered_branches": 164,
+          "missing_branches": 152,
+          "percent_branches_covered": 51.89873417721519,
+          "percent_branches_covered_display": "52"
+        },
+        "new_executed_statements": 2,
+        "new_executed_branches": 2
+      }
+    }
+  },
+  "artifacts": {
+    "first.log": "b41bbe703d27a8a4a3d5a0b4ade54ef9d101d8d3c4f4cdbb7237283d2d72157e",
+    "old.json": "bd40f07ff3744adf67bf5c7a1de424bec3b592ec224e4a48dba04e9e01415e70",
+    "all.json": "282653355048fef91a563668ba26ced8dd1de380d2f9e63bfe12886b2526ead8",
+    "old-targets.txt": "d93dabd84ccdb04b8420193d1d6448363209cbde12903b273b93901b1749e1a3",
+    "targets.txt": "bf910e88b9879bba6be72a4e16526ea8d1ee20954a6f2e68209d7d02a3b645a6",
+    "old.coverage.log": "f1fa30d91d2a1566f91fb086176dae41ab76a4c19e8212009873ec099f91b9c9",
+    "all.coverage.log": "dd9fe708d76a00cd74c9ce56abb1ab8b30dba1289bd856e6710c1301073c86a9"
+  }
+}

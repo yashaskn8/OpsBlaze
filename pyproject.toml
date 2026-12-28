@@ -57,8 +57,9 @@ asyncio_mode = "auto"
 markers = [
     "integration: requires the native local Temporal test server",
     "pg_e2e: requires a native PostgreSQL instance and migrated schema",
+    "windows_native: requires real Windows trace and filesystem semantics",
 ]
-addopts = "-m 'not integration'"
+addopts = "-m 'not integration and not pg_e2e'"
 
 [tool.coverage.run]
 source = ["backend"]

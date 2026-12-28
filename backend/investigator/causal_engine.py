@@ -20,6 +20,7 @@ from typing import Any, Literal
 
 from backend.investigator.evidence_model import (
     EvidenceSourceKind,
+    FreshnessState,
     OperationalEvidenceRecord,
     named_dependency_edges,
 )
@@ -527,6 +528,50 @@ def _infer_service_fault_signals(
     }
 
 
+def _valid_citation_scope(record: OperationalEvidenceRecord) -> bool:
+    """An auditable artifact reference and a named sub-observation target."""
+    return (
+        isinstance(record.evidence_id, str) and 0 < len(record.evidence_id) <= 256
+        and record.evidence_id == record.evidence_id.strip() and record.evidence_id.isprintable()
+        and isinstance(record.target_service, str) and bool(record.target_service)
+    )
+
+
+def _conflicting_citations(
+    classified: list[tuple[OperationalEvidenceRecord, FreshnessState]],
+) -> set[str]:
+    """Quarantine IDs that cannot uniquely identify an auditable observation.
+
+    A persisted ops.health aggregate intentionally projects multiple services
+    under the same artifact reference. Its source, version and collection
+    clock are shared, but each named service has its own observed clock and
+    payload. No other receipt may masquerade as a multi-target or cross-kind
+    observation. This is an internal consistency check, not source authority.
+    """
+    groups: dict[str, list[tuple[OperationalEvidenceRecord, FreshnessState]]] = {}
+    for rec, state in classified:
+        groups.setdefault(rec.evidence_id, []).append((rec, state))
+    conflicts: set[str] = set()
+    for citation, group in groups.items():
+        if len(group) == 1:
+            continue
+        origin = group[0][0]
+        envelope = (origin.source_kind, origin.source_id, origin.source_version, origin.ingested_at)
+        cells: dict[str, tuple[Any, ...]] = {}
+        for rec, state in group:
+            if state == "CORRUPTED" or (rec.source_kind, rec.source_id, rec.source_version, rec.ingested_at) != envelope:
+                conflicts.add(citation)
+                break
+            observed = (rec.observed_at, rec.availability, rec.sha256, rec.freshness_window_seconds, rec.target_version)
+            if rec.target_service in cells and cells[rec.target_service] != observed:
+                conflicts.add(citation)
+                break
+            cells[rec.target_service] = observed
+        if len(cells) > 1 and not (origin.source_kind == "service_health" and origin.source_id == "ops.health"):
+            conflicts.add(citation)
+    return conflicts
+
+
 def analyze_operational_evidence(
     records: Sequence[OperationalEvidenceRecord],
     *,
@@ -538,17 +583,31 @@ def analyze_operational_evidence(
     """Perform dependency-aware, multi-hypothesis causal investigation over provenance-bearing records."""
     ref_now = (now or datetime.now(UTC)).astimezone(UTC)
     valid_records: list[OperationalEvidenceRecord] = []
-    stale_ids: list[str] = []
+    stale_records: list[OperationalEvidenceRecord] = []
     corrupted_ids: list[str] = []
     missing_records: list[tuple[str, str]] = []
     unavailable_records: list[tuple[str, str]] = []
 
+    classified = []
+    invalid_identity_records = 0
     for rec in records:
-        state = rec.freshness(ref_now)
+        if not _valid_citation_scope(rec):
+            invalid_identity_records += 1
+            continue
+        classified.append((rec, rec.freshness(ref_now)))
+    conflicting_ids = _conflicting_citations(classified)
+    conflicting_identity_records = conflict_digest_overlap = 0
+    for rec, state in classified:
         if state == "CORRUPTED":
             corrupted_ids.append(rec.evidence_id)
-        elif state == "STALE":
-            stale_ids.append(rec.evidence_id)
+        if rec.evidence_id in conflicting_ids:
+            conflicting_identity_records += 1
+            conflict_digest_overlap += state == "CORRUPTED"
+            continue
+        if state == "CORRUPTED":
+            continue
+        if state == "STALE":
+            stale_records.append(rec)
         elif state == "MISSING":
             missing_records.append((rec.target_service, rec.source_kind))
         elif state == "UNAVAILABLE":
@@ -565,13 +624,19 @@ def analyze_operational_evidence(
     )
     if corrupted_ids:
         abstention_reasons.append("CORRUPTED_EVIDENCE_DIGEST")
-    if stale_ids and not valid_records:
+    if conflicting_ids:
+        abstention_reasons.append("CONFLICTING_EVIDENCE_IDENTITY")
+    if invalid_identity_records:
+        abstention_reasons.append("INVALID_EVIDENCE_IDENTITY")
+    if stale_records and not valid_records:
         abstention_reasons.append("ALL_EVIDENCE_STALE")
-    elif stale_ids:
-        # Stale records on a primary health/metric signal force fail-closed uncertainty if no fresh replacement exists.
+    elif stale_records:
+        # A raw multi-service health artifact may legitimately have a stale
+        # cached member and an unavailable or fresh sibling. Compare the
+        # actual stale sub-observation, never every row sharing its raw ID.
         unreplaced_stale = [
-            r for r in records
-            if r.evidence_id in stale_ids and (r.target_service, r.source_kind) not in fresh_pairs
+            r for r in stale_records
+            if (r.target_service, r.source_kind) not in fresh_pairs
         ]
         if any(r.source_kind in primary_kinds for r in unreplaced_stale):
             abstention_reasons.append("STALE_PRIMARY_TELEMETRY")
@@ -943,10 +1008,14 @@ def analyze_operational_evidence(
         evidence_summary={
             "total_records": len(records),
             "fresh_valid": len(valid_records),
-            "stale": len(stale_ids),
+            "stale": len(stale_records),
             "corrupted": len(corrupted_ids),
             "missing": len(missing_records),
             "unavailable": len(unavailable_records),
+            **({"conflicting_identities": len(conflicting_ids),
+                "conflicting_identity_records": conflicting_identity_records,
+                "identity_conflict_digest_overlap": conflict_digest_overlap} if conflicting_ids else {}),
+            **({"invalid_identity_records": invalid_identity_records} if invalid_identity_records else {}),
         },
         temporal_relations=tuple(temporal_relations),
         dependency_edges=tuple([a, b] for a, b in edges),

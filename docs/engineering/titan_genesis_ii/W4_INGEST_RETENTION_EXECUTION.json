@@ -1,0 +1,211 @@
+{
+  "artifact_sha256": {
+    ".coverage.combined": "196e514732a20a0fc115332cfb74e623145f890bb1a702adcfc91b936f899d0a",
+    ".coverage.new": "33426aaea1cd89a25a85183ec579831e6383956161579b27834d08fd9779acb1",
+    ".coverage.old": "f8b8d6aa7c1d6e118353c14c9753cfa4a7cacaf03cc32693c4eb358525acd0c3",
+    "base/backend/security_ingest.py": "58264853b07a9fc0b77a6c64786040128288f81fbb3a12c6251a2047771551b8",
+    "baseline-ruff.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "baseline.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "baseline.log": "081716758c3c176e1dcb88ee448d1093cc2a814b0b87ee21d280f2e2dfe613aa",
+    "candidate-ruff.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "candidate.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "candidate.log": "de36e3028bb458ee3eb4fa2129117d9fe6b47f64038145b3fbe2c91aa0775145",
+    "coverage-combined.json": "6e5e4ae5bcf5bb3995cad4c35c3a06ad3fff1bba8d3ad514792e1a397d2151d2",
+    "coverage-new.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "coverage-new.log": "f19763c3fca62bec89e2f8c37ac8090cac9f1c916adbcd354e6ecb2cbd0f3d4e",
+    "coverage-old.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "coverage-old.json": "f2fb3128da5db9f0e5fb95b655136ee691e82bf2a0d7c82694b42cd64f8e4299",
+    "coverage-old.log": "c3e6f28a20700f86879421eda547878923f0c314696ffd1c6908bcf6e0b39489",
+    "old-selector.txt": "5a0a19b8c5e96bc17f9d049cbc5e60bd951b04d1db368d6cc48ce2b1253de91b",
+    "proposed/backend/security_ingest.py": "9dcff2b500b876906ac798a42825c4aa4b0f73d4aec36bf2e09c792e4d14e86c",
+    "security-ingest-retention.patch": "e2a8f46e4a88caeace319b85be41dac187278ba9cb65c612dcf5a43f6e7505dc",
+    "tests/test_ingest_retention_hold_identity.py": "af56cd2e3294c877b68e704c0093d8d04f66abbf6e9492c806f89b48aa313e82"
+  },
+  "baseline": {
+    "fail": 13,
+    "nonobject_json_crash_controls": 2,
+    "pass": 5,
+    "seconds": 0.86,
+    "tests": 18,
+    "unresolved_vs_definite_receipt_reporting_controls": 2,
+    "unsafe_planned_purge_controls": 9
+  },
+  "byte_identical_other_python_files": 258,
+  "candidate": {
+    "fail": 0,
+    "pass": 18,
+    "seconds": 0.91,
+    "tests": 18
+  },
+  "changed_python_files": [
+    "security_ingest.py"
+  ],
+  "coverage_combined": {
+    "added_arcs": [
+      [
+        775,
+        776
+      ],
+      [
+        784,
+        785
+      ],
+      [
+        804,
+        807
+      ],
+      [
+        831,
+        832
+      ],
+      [
+        833,
+        834
+      ],
+      [
+        836,
+        839
+      ],
+      [
+        861,
+        883
+      ]
+    ],
+    "added_lines": [
+      776,
+      782,
+      783,
+      785,
+      832,
+      834,
+      839
+    ],
+    "summary": {
+      "covered_branches": 142,
+      "covered_lines": 449,
+      "excluded_lines": 0,
+      "missing_branches": 26,
+      "missing_lines": 45,
+      "num_branches": 168,
+      "num_partial_branches": 18,
+      "num_statements": 494,
+      "percent_branches_covered": 84.52380952380952,
+      "percent_branches_covered_display": "85",
+      "percent_covered": 89.27492447129909,
+      "percent_covered_display": "89",
+      "percent_statements_covered": 90.89068825910931,
+      "percent_statements_covered_display": "91"
+    },
+    "tests_passed": 33
+  },
+  "coverage_method": "Same corrected source, existing explicitly selected fake-connection/signature tests and independent new recording-connection tests; combine branch-enabled data with --keep. No exclusions or comparisons to a mismatched global source/population.",
+  "coverage_old": {
+    "summary": {
+      "covered_branches": 135,
+      "covered_lines": 442,
+      "excluded_lines": 0,
+      "missing_branches": 33,
+      "missing_lines": 52,
+      "num_branches": 168,
+      "num_partial_branches": 25,
+      "num_statements": 494,
+      "percent_branches_covered": 80.35714285714286,
+      "percent_branches_covered_display": "80",
+      "percent_covered": 87.16012084592145,
+      "percent_covered_display": "87",
+      "percent_statements_covered": 89.47368421052632,
+      "percent_statements_covered_display": "89"
+    },
+    "tests_passed": 15
+  },
+  "focused_retention_functions": {
+    "_retention_asset": {
+      "covered_branches": 2,
+      "covered_lines": 9,
+      "excluded_lines": 0,
+      "missing_branches": 0,
+      "missing_lines": 0,
+      "num_branches": 2,
+      "num_partial_branches": 0,
+      "num_statements": 9,
+      "percent_branches_covered": 100.0,
+      "percent_branches_covered_display": "100",
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "_retention_asset.unique_object": {
+      "covered_branches": 4,
+      "covered_lines": 6,
+      "excluded_lines": 0,
+      "missing_branches": 0,
+      "missing_lines": 0,
+      "num_branches": 4,
+      "num_partial_branches": 0,
+      "num_statements": 6,
+      "percent_branches_covered": 100.0,
+      "percent_branches_covered_display": "100",
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "enforce_retention": {
+      "covered_branches": 12,
+      "covered_lines": 34,
+      "excluded_lines": 0,
+      "missing_branches": 0,
+      "missing_lines": 0,
+      "num_branches": 12,
+      "num_partial_branches": 0,
+      "num_statements": 34,
+      "percent_branches_covered": 100.0,
+      "percent_branches_covered_display": "100",
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "enforce_retention.hold_status": {
+      "covered_branches": 6,
+      "covered_lines": 9,
+      "excluded_lines": 0,
+      "missing_branches": 0,
+      "missing_lines": 0,
+      "num_branches": 6,
+      "num_partial_branches": 0,
+      "num_statements": 9,
+      "percent_branches_covered": 100.0,
+      "percent_branches_covered_display": "100",
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    }
+  },
+  "frozen_source_revision": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+  "frozen_tree": "d1a21bbe360a7d12745e7b13d99bf2babdb5c428",
+  "identical_main_source_revision": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+  "limits": [
+    "Recording SQL intent, not native database concurrency or live legal-hold validation.",
+    "Scoped controls exercise all structural lines and arcs of the corrected retention functions, not all statements/branches of security_ingest or the repository.",
+    "Potential future concerns (checkpoint time-filter ordering, replay quota behavior, source freshness semantics) not changed or claimed fixed here.",
+    "Prior connector/infra, collective and router receipts preserved separately and no frozen publication."
+  ],
+  "source_scope": "backend/security_ingest.py",
+  "status": "Local retention planning evidence contract measured red-green; no external system or actual retention/deletion/archive operation, no native PostgreSQL qualification, field accuracy, overall coverage claim or main publication.",
+  "strict_ruff": "Exact baseline and candidate modules have zero findings; new tests strict Ruff pass.",
+  "untouched_primary_module_sha256": {
+    "collaborative_intelligence.py": "8c9dce24730651e7d270bcafba44e5f4473c1f32b7159a7449d3834e026b48c4",
+    "routers/security.py": "f6286016e94264d4bfe073a842bb7c2f94db62e5325e6e1b66798ba5e1c20f0f",
+    "security_connectors.py": "eba57e0c76e8d3dd7ac6cfcccef9b4b5e8f063173235e6ddd01a474550d1d033",
+    "security_infra_data.py": "d3b8e0f90c3481e935564caec64152055697c308645086dbae94c0de5d61b424"
+  },
+  "validated_semantics": [
+    "Exact matching source/time hold and malformed, unknown, invalid or duplicate asset declaration cannot demonstrate that the record falls outside the hold. Preserve for review rather than plan deletion.",
+    "Definite source-wide/time hold takes precedence regardless of hold order and is not counted as unresolved asset. Known canonical held rows remain held.",
+    "Known eligible rows and payloads outside any possible source/time hold retain original expiry decisions. Archive receipt counts and digest include only eligible planned rows; unknown-held rows are included in held_skipped plus an additive unresolved_asset_hold_skipped output field.",
+    "No change to retention days/threshold, permissions, event signing/identity, schema migration, response effects or actual operation authorization."
+  ]
+}

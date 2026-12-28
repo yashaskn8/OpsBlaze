@@ -1,0 +1,81 @@
+{
+  "baseline": "c76d7ed9f2bb21378a8ad39111bf7cd3052669c0",
+  "checks": {
+    "activity-boundary-final.xml": {
+      "sha256": "74dc63063d31cc6c9c16c49b58e09023953188f5abb0b349d3d83c089a522a02",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "645bb8f5aed2",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "28",
+          "time": "17.943",
+          "timestamp": "2026-12-28T23:36:46.068800+05:30"
+        }
+      ]
+    },
+    "activity-boundary-green.xml": {
+      "sha256": "3dbb446d837a1c261a7dee4b85a1aa29000a7601f4e60603f1623584c645cdfa",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "645bb8f5aed2",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "20",
+          "time": "19.934",
+          "timestamp": "2026-12-28T23:34:58.344701+05:30"
+        }
+      ]
+    },
+    "activity-boundary-red.xml": {
+      "sha256": "ded75508d9974201822b33b32cbb715c6696c7dab780ebe08303925dd978b1b7",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "15",
+          "hostname": "645bb8f5aed2",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "17",
+          "time": "5.355",
+          "timestamp": "2026-12-28T23:34:04.897133+05:30"
+        }
+      ]
+    }
+  },
+  "limitations": "No production wiring changed; actual standalone activity contract and persistent local SQLite only, not external qualification. Historical native workflow test with bespoke activities remains separate.",
+  "scope": "Actual Temporal SDK ActivityEnvironment executes production activity functions and real disposable SQL durable store, not bespoke test activity replacements; no worker registration/authority expansion or effect action. Fifteen direct malformed identity/cutoff/bool/numeric/notes/tenant/cancel requests reached heartbeat or persistence on old code, two real positive activity controls retained. Typed budget, UTC-aware cutoff, bounded events/notes, exact cross-tenant rejection and cancellation reason preflight; added meaningful malformed event/envelope/graph and default cancellation checks. Real first execution+idempotent retry+audit chain+prior heartbeat and cancellation tombstone preserved; EffectReceipt count0. No external field qualification.",
+  "scoped_coverage": {
+    "definition": "coverage7.18.1 --branch --source=backend.workflows.agentic_activities on exact final affected 28 local tests. Not combined with original full freeze, module source grew. No exclusions.",
+    "json_sha256": "8f6aab43fa290a8536749c00e33801339149f4b3f43560fe36ee3165c05c5782",
+    "missing_branches": [],
+    "missing_lines": [],
+    "new_source_scoped": {
+      "covered_branches": 32,
+      "covered_lines": 82,
+      "excluded_lines": 0,
+      "missing_branches": 0,
+      "missing_lines": 0,
+      "num_branches": 32,
+      "num_partial_branches": 0,
+      "num_statements": 82,
+      "percent_branches_covered": 100.0,
+      "percent_branches_covered_display": "100",
+      "percent_covered": 100.0,
+      "percent_covered_display": "100",
+      "percent_statements_covered": 100.0,
+      "percent_statements_covered_display": "100"
+    },
+    "prior_global_module": {
+      "branches": 4,
+      "covered": 0,
+      "covered_branches": 0,
+      "statements": 35
+    }
+  },
+  "source_sha256": "27e93bfb1fe7e2a196d10b5977e9935d431f883c4ff44f1790678ecdcf5c358b"
+}

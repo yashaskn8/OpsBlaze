@@ -170,6 +170,27 @@ async def forecast_security_metric(
     }
 
 
+def _wrap_telemetry_notes(notes: list[dict[str, str]]) -> list[UntrustedContentEnvelope]:
+    """Bound untrusted text before hashing; malformed input is a client error.
+
+    Preserve the existing empty-source/text defaults. Never expose note contents
+    in errors, or let validation progress into a durable transaction.
+    """
+    envelopes = []
+    for note in notes:
+        source = note.get("source") or "external"
+        text = note.get("text") or ""
+        if len(source) > 128 or len(text) > 16_384:
+            raise HTTPException(422, "invalid untrusted telemetry note")
+        try:
+            envelopes.append(UntrustedContentEnvelope.wrap(
+                source=source, content_type="telemetry_note", text=text,
+            ))
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(422, "invalid untrusted telemetry note") from exc
+    return envelopes
+
+
 class SecurityInvestigateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -230,20 +251,19 @@ async def run_agentic_investigation(
         if payload.graph is not None
         else None
     )
-    envelopes = [
-        UntrustedContentEnvelope.wrap(
-            source=str(note.get("source") or "external"),
-            content_type="telemetry_note",
-            text=str(note.get("text") or ""),
-        )
-        for note in payload.untrusted_notes
-    ]
+    envelopes = _wrap_telemetry_notes(payload.untrusted_notes)
     plane = AgenticDefenseControlPlane()
     try:
         return plane.investigate(
             tenant=tenant_id, events=parsed_events, until=now, graph=graph_dict, untrusted_notes=envelopes,
         )
-    except ValueError as exc:
+    except AgentSuspendedError as exc:
+        raise HTTPException(423, str(exc)) from exc
+    except AgentTrustViolation as exc:
+        raise HTTPException(403, str(exc)) from exc
+    except AgentCapacityExceeded as exc:
+        raise HTTPException(503, "Analytical capacity unavailable; retry later") from exc
+    except (AgentBudgetExceeded, ValueError) as exc:
         raise HTTPException(422, str(exc)) from exc
 
 
@@ -293,14 +313,7 @@ async def run_durable_agentic_investigation_route(
         if payload.graph is not None
         else None
     )
-    envelopes = [
-        UntrustedContentEnvelope.wrap(
-            source=str(note.get("source") or "external"),
-            content_type="telemetry_note",
-            text=str(note.get("text") or ""),
-        )
-        for note in payload.untrusted_notes
-    ]
+    envelopes = _wrap_telemetry_notes(payload.untrusted_notes)
     try:
         async with get_session_maker()() as session, session.begin():
             return await run_durable_investigation(
@@ -358,18 +371,34 @@ async def toggle_tenant_suspension_route(
     return res
 
 
+class FreshnessReportInput(BaseModel):
+    """Typed fields consumed by telemetry integrity; absence remains unknown."""
+
+    model_config = ConfigDict(extra="allow", strict=True)
+
+    checked: bool | None = None
+    missing_or_stale_sources: list[Annotated[str, Field(min_length=1, max_length=128)]] | None = Field(
+        default=None, max_length=500,
+    )
+
+
+AssetCriticalityTier = Annotated[int, Field(strict=True, ge=1, le=4)]
+
+
 class OmegaXInvestigateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     events: list[dict[str, Any]] = Field(min_length=1, max_length=500)
     as_of: AwareDatetime | None = None
     graph: DependencyGraphInput | None = None
-    freshness_report: dict[str, Any] | None = None
+    freshness_report: FreshnessReportInput | None = None
     untrusted_notes: list[dict[str, str]] = Field(default_factory=list, max_length=20)
     api_observations: list[dict[str, Any]] = Field(default_factory=list, max_length=200)
     financial_transactions: list[dict[str, Any]] = Field(default_factory=list, max_length=200)
     data_observations: list[dict[str, Any]] = Field(default_factory=list, max_length=200)
-    asset_criticality: dict[str, int] = Field(default_factory=dict)
+    asset_criticality: dict[Annotated[str, Field(min_length=1, max_length=128)], AssetCriticalityTier] = Field(
+        default_factory=dict, max_length=500,
+    )
 
 
 class SandboxResponseRequest(BaseModel):
@@ -451,14 +480,7 @@ async def run_omega_x_investigation(
         if payload.graph is not None
         else None
     )
-    envelopes = [
-        UntrustedContentEnvelope.wrap(
-            source=str(note.get("source") or "external"),
-            content_type="telemetry_note",
-            text=str(note.get("text") or ""),
-        )
-        for note in payload.untrusted_notes
-    ]
+    envelopes = _wrap_telemetry_notes(payload.untrusted_notes)
     try:
         api_obs = [ApplicationApiObservation.model_validate_json(json.dumps(x)) for x in payload.api_observations]
         fin_txns = [FinancialTransactionObservation.model_validate_json(json.dumps(x)) for x in payload.financial_transactions]
@@ -475,7 +497,8 @@ async def run_omega_x_investigation(
             events=parsed_events,
             until=now,
             graph=graph_dict,
-            freshness_report=payload.freshness_report,
+            freshness_report=(payload.freshness_report.model_dump(exclude_none=True)
+                              if payload.freshness_report is not None else None),
             untrusted_notes=envelopes,
             api_observations=api_obs,
             financial_transactions=fin_txns,

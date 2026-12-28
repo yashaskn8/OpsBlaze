@@ -1,0 +1,639 @@
+{
+  "baseline_red": {
+    "actual_controls": [
+      {
+        "contract": "Disabled topology cannot affect rank",
+        "corrected": "Exact equality when use_topology=False irrespective of supplied edge; default enabled behavior preserved.",
+        "observed_before": {
+          "caller_score_with_disabled_edge": 1.9423,
+          "caller_score_without_edge": 4.3162,
+          "edge_but_disabled_rank": [
+            "callee",
+            "caller"
+          ],
+          "without_edge_rank": [
+            "caller",
+            "callee"
+          ]
+        }
+      },
+      {
+        "actual_before": {
+          "incident_errors": 6,
+          "incident_spans": 10,
+          "legacy_max_op_delta": 0.6,
+          "pre_known_statuses": 0,
+          "pre_spans": 10
+        },
+        "contract": "Unknown baseline outcome cannot establish increased error rate",
+        "corrected": "Historical numeric field preserved, new nonnegative guaranteed increase bound 0. Fully known .6 and partial-but-proven .5 preserved. Strict opt-in multimodal removes unsupported score4.281; legacy originally abstained, so no recovered recommendation claim."
+      },
+      {
+        "actual_before": {
+          "incident_positive_trials": 12,
+          "legacy_selected": [
+            "svc"
+          ],
+          "legacy_strong_excess": 1.0,
+          "normal_negative_trials": 12
+        },
+        "contract": "One success sibling does not make another unknown sibling a fully known negative request trial",
+        "corrected": "Strict opt-in local-reference comparison uses worst-case normal upper and measured incident lower rate; mixed baseline makes increase unidentifiable, outputs no additional roots. Fully observed control still answers."
+      }
+    ],
+    "failures": 3,
+    "receipt_sha256": "fead9640fd6762c2db7f48551cf8ccea87d08472ebd8a4737bc4774b4b89d468",
+    "test_source_sha256": "f4e27951236d6e507cb0dd83ef91a81246c614bdbebfd1cf4f49032b4b8070ef"
+  },
+  "coverage": {
+    "after": {
+      "covered_branches": 309,
+      "covered_lines": 781,
+      "excluded_lines": 0,
+      "missing_branches": 71,
+      "missing_lines": 59,
+      "num_branches": 380,
+      "num_partial_branches": 47,
+      "num_statements": 840,
+      "percent_branches_covered": 81.3157894736842,
+      "percent_branches_covered_display": "81",
+      "percent_covered": 89.34426229508196,
+      "percent_covered_display": "89",
+      "percent_statements_covered": 92.97619047619048,
+      "percent_statements_covered_display": "93"
+    },
+    "after_sha256": "4947226ba22177df21767a9b1f22c4f2c47118a96bca908179743b20443a4c61",
+    "before": {
+      "covered_branches": 291,
+      "covered_lines": 757,
+      "excluded_lines": 0,
+      "missing_branches": 89,
+      "missing_lines": 83,
+      "num_branches": 380,
+      "num_partial_branches": 61,
+      "num_statements": 840,
+      "percent_branches_covered": 76.57894736842105,
+      "percent_branches_covered_display": "77",
+      "percent_covered": 85.90163934426229,
+      "percent_covered_display": "86",
+      "percent_statements_covered": 90.11904761904762,
+      "percent_statements_covered_display": "90"
+    },
+    "before_sha256": "8b8674afc8ad375fcfcb6f8cfa3d7b6c422a6957c7ac8e89c1866ab771200fc0",
+    "modules": {
+      "backend/evaluation/enriched_rca_features.py": {
+        "after": {
+          "covered_branches": 155,
+          "covered_lines": 378,
+          "excluded_lines": 0,
+          "missing_branches": 49,
+          "missing_lines": 36,
+          "num_branches": 204,
+          "num_partial_branches": 35,
+          "num_statements": 414,
+          "percent_branches_covered": 75.98039215686275,
+          "percent_branches_covered_display": "76",
+          "percent_covered": 86.24595469255664,
+          "percent_covered_display": "86",
+          "percent_statements_covered": 91.30434782608695,
+          "percent_statements_covered_display": "91"
+        },
+        "before": {
+          "covered_branches": 154,
+          "covered_lines": 377,
+          "excluded_lines": 0,
+          "missing_branches": 50,
+          "missing_lines": 37,
+          "num_branches": 204,
+          "num_partial_branches": 36,
+          "num_statements": 414,
+          "percent_branches_covered": 75.49019607843137,
+          "percent_branches_covered_display": "75",
+          "percent_covered": 85.92233009708738,
+          "percent_covered_display": "86",
+          "percent_statements_covered": 91.06280193236715,
+          "percent_statements_covered_display": "91"
+        },
+        "remaining_missing_branches": [
+          [
+            106,
+            107
+          ],
+          [
+            109,
+            110
+          ],
+          [
+            155,
+            157
+          ],
+          [
+            190,
+            191
+          ],
+          [
+            192,
+            193
+          ],
+          [
+            194,
+            195
+          ],
+          [
+            206,
+            208
+          ],
+          [
+            208,
+            209
+          ],
+          [
+            210,
+            211
+          ],
+          [
+            210,
+            212
+          ],
+          [
+            212,
+            213
+          ],
+          [
+            212,
+            214
+          ],
+          [
+            214,
+            189
+          ],
+          [
+            214,
+            215
+          ],
+          [
+            220,
+            222
+          ],
+          [
+            227,
+            229
+          ],
+          [
+            239,
+            240
+          ],
+          [
+            250,
+            252
+          ],
+          [
+            252,
+            248
+          ],
+          [
+            252,
+            253
+          ],
+          [
+            257,
+            254
+          ],
+          [
+            281,
+            280
+          ],
+          [
+            289,
+            280
+          ],
+          [
+            296,
+            297
+          ],
+          [
+            301,
+            294
+          ],
+          [
+            301,
+            302
+          ],
+          [
+            312,
+            309
+          ],
+          [
+            315,
+            318
+          ],
+          [
+            319,
+            309
+          ],
+          [
+            372,
+            373
+          ],
+          [
+            387,
+            388
+          ],
+          [
+            389,
+            390
+          ],
+          [
+            391,
+            392
+          ],
+          [
+            399,
+            400
+          ],
+          [
+            418,
+            417
+          ],
+          [
+            446,
+            434
+          ],
+          [
+            461,
+            462
+          ],
+          [
+            498,
+            499
+          ],
+          [
+            508,
+            513
+          ],
+          [
+            513,
+            514
+          ],
+          [
+            515,
+            516
+          ],
+          [
+            515,
+            517
+          ],
+          [
+            517,
+            497
+          ],
+          [
+            517,
+            518
+          ],
+          [
+            525,
+            533
+          ],
+          [
+            535,
+            537
+          ],
+          [
+            570,
+            563
+          ],
+          [
+            581,
+            582
+          ],
+          [
+            594,
+            578
+          ]
+        ],
+        "remaining_missing_lines": [
+          107,
+          110,
+          157,
+          191,
+          193,
+          195,
+          209,
+          210,
+          211,
+          212,
+          213,
+          214,
+          215,
+          240,
+          252,
+          253,
+          297,
+          298,
+          299,
+          300,
+          301,
+          302,
+          303,
+          373,
+          388,
+          390,
+          392,
+          400,
+          462,
+          499,
+          514,
+          515,
+          516,
+          517,
+          518,
+          582
+        ]
+      },
+      "backend/evaluation/multimodal_rca.py": {
+        "after": {
+          "covered_branches": 87,
+          "covered_lines": 230,
+          "excluded_lines": 0,
+          "missing_branches": 13,
+          "missing_lines": 7,
+          "num_branches": 100,
+          "num_partial_branches": 9,
+          "num_statements": 237,
+          "percent_branches_covered": 87.0,
+          "percent_branches_covered_display": "87",
+          "percent_covered": 94.06528189910979,
+          "percent_covered_display": "94",
+          "percent_statements_covered": 97.0464135021097,
+          "percent_statements_covered_display": "97"
+        },
+        "before": {
+          "covered_branches": 80,
+          "covered_lines": 222,
+          "excluded_lines": 0,
+          "missing_branches": 20,
+          "missing_lines": 15,
+          "num_branches": 100,
+          "num_partial_branches": 14,
+          "num_statements": 237,
+          "percent_branches_covered": 80.0,
+          "percent_branches_covered_display": "80",
+          "percent_covered": 89.61424332344214,
+          "percent_covered_display": "90",
+          "percent_statements_covered": 93.67088607594937,
+          "percent_statements_covered_display": "94"
+        },
+        "remaining_missing_branches": [
+          [
+            34,
+            38
+          ],
+          [
+            36,
+            38
+          ],
+          [
+            39,
+            40
+          ],
+          [
+            39,
+            42
+          ],
+          [
+            40,
+            39
+          ],
+          [
+            40,
+            41
+          ],
+          [
+            185,
+            186
+          ],
+          [
+            188,
+            189
+          ],
+          [
+            208,
+            184
+          ],
+          [
+            388,
+            391
+          ],
+          [
+            396,
+            401
+          ],
+          [
+            414,
+            419
+          ],
+          [
+            477,
+            481
+          ]
+        ],
+        "remaining_missing_lines": [
+          38,
+          39,
+          40,
+          41,
+          42,
+          186,
+          189
+        ]
+      },
+      "backend/evaluation/observation_bounds.py": {
+        "after": {
+          "covered_branches": 2,
+          "covered_lines": 5,
+          "excluded_lines": 0,
+          "missing_branches": 0,
+          "missing_lines": 0,
+          "num_branches": 2,
+          "num_partial_branches": 0,
+          "num_statements": 5,
+          "percent_branches_covered": 100.0,
+          "percent_branches_covered_display": "100",
+          "percent_covered": 100.0,
+          "percent_covered_display": "100",
+          "percent_statements_covered": 100.0,
+          "percent_statements_covered_display": "100"
+        },
+        "before": {
+          "covered_branches": 1,
+          "covered_lines": 4,
+          "excluded_lines": 0,
+          "missing_branches": 1,
+          "missing_lines": 1,
+          "num_branches": 2,
+          "num_partial_branches": 1,
+          "num_statements": 5,
+          "percent_branches_covered": 50.0,
+          "percent_branches_covered_display": "50",
+          "percent_covered": 71.42857142857143,
+          "percent_covered_display": "71",
+          "percent_statements_covered": 80.0,
+          "percent_statements_covered_display": "80"
+        },
+        "remaining_missing_branches": [],
+        "remaining_missing_lines": []
+      },
+      "scripts/genesis2_reference_innovations.py": {
+        "after": {
+          "covered_branches": 65,
+          "covered_lines": 168,
+          "excluded_lines": 0,
+          "missing_branches": 9,
+          "missing_lines": 16,
+          "num_branches": 74,
+          "num_partial_branches": 3,
+          "num_statements": 184,
+          "percent_branches_covered": 87.83783783783784,
+          "percent_branches_covered_display": "88",
+          "percent_covered": 90.31007751937985,
+          "percent_covered_display": "90",
+          "percent_statements_covered": 91.30434782608695,
+          "percent_statements_covered_display": "91"
+        },
+        "before": {
+          "covered_branches": 56,
+          "covered_lines": 154,
+          "excluded_lines": 0,
+          "missing_branches": 18,
+          "missing_lines": 30,
+          "num_branches": 74,
+          "num_partial_branches": 10,
+          "num_statements": 184,
+          "percent_branches_covered": 75.67567567567568,
+          "percent_branches_covered_display": "76",
+          "percent_covered": 81.3953488372093,
+          "percent_covered_display": "81",
+          "percent_statements_covered": 83.69565217391305,
+          "percent_statements_covered_display": "84"
+        },
+        "remaining_missing_branches": [
+          [
+            128,
+            129
+          ],
+          [
+            137,
+            138
+          ],
+          [
+            178,
+            181
+          ],
+          [
+            183,
+            184
+          ],
+          [
+            183,
+            186
+          ],
+          [
+            188,
+            189
+          ],
+          [
+            188,
+            191
+          ],
+          [
+            191,
+            192
+          ],
+          [
+            191,
+            193
+          ]
+        ],
+        "remaining_missing_lines": [
+          129,
+          138,
+          181,
+          182,
+          183,
+          184,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          193,
+          194
+        ]
+      }
+    },
+    "tool": "Coverage.py 7.18.1 branch mode, CPU4; same exact 672d481 source before/after appended 10 tests; only four touched module paths, zero exclusions"
+  },
+  "historical_parity": {
+    "matched_controls": 41,
+    "old_and_new_sha256": "a5370172e68c6c0c0893e8d3a838478f3f77623adc3c09bced4f62c3923cd73a",
+    "old_sha256": "a5370172e68c6c0c0893e8d3a838478f3f77623adc3c09bced4f62c3923cd73a",
+    "probe_sha256": "321dda8866e8f28346d8d4cbe02c2080e7f052a952c71a90c659377d49e50e4e",
+    "scope": "Exact structured output parity on configured defaults and complete/partial/absent valid source controls, historical enriched output, historical observed projection excluding two explicitly additive fields, default multimodal and primary causal factories, historical root-set outputs excluding timing. Intentional disabled-topology behavior is independently tested and not claimed identical."
+  },
+  "limitations": [
+    "No source change to default primary v2/v3/v4/v5/v6 ranking on qualified historical input, except explicitly disabled topology semantics in standalone multimodal ranker. Full legacy observed metadata is additive, not asserted byte-identical; old fields exact.",
+    "Operation lower bound is on the nonnegative magnitude of a guaranteed increase, clamped at zero; it does not certify a signed decrease or a root-cause intervention.",
+    "Opt-in require_observed_trace_comparability and require_observed_status_bounds are research-only, no held/data acquisition, no runtime default change. Primary causal ranker still uses the historical operation-delta feature until a separately qualified successor evaluates the added fields.",
+    "Log phase silence/novelty can still be confounded by absent source coverage; strict trace mode is not source-certified log coverage. No evidence of a measured gain in root F1/Top1 or new multi-required recovery.",
+    "Legacy topology triangulation may still reason over observational dependency edges, not actual interventions. Full cumulative qualification and external acceptance remain separate.",
+    "Scope coverage 89.34% combined only; 59 lines and 71 branches remain in four modules. No 98% claim."
+  ],
+  "new_contracts": {
+    "background_witness_control": {
+      "prior_positive_trace_count": 9,
+      "qualified_actual_above_reference_block_count": 8,
+      "selected_root_preserved": true
+    },
+    "passed": 10,
+    "receipt_sha256": "e1acb3b79e83e1277d051f65b40b0c1a2d41addcd5dcbd7c64837850b1dafa6f",
+    "remaining": "The new observation bounds apply only to actually observed span/request opportunities, not unseen requests or unobserved child operations. Strict trace mode suppresses uncertified volume drop and still permits adequately sampled latency, not verified origin.",
+    "subtests_passed": 2,
+    "test_source_sha256": "ab9cfcb092a3dc83a500555639886b8abb537db9e3f0a50910edec88368ee15a"
+  },
+  "old_scope": {
+    "passed": 144,
+    "receipt_sha256": "8f9e63382963bb20ac52d8bf6f99a135858361206d71e5291de383ed749bdd22",
+    "tests": [
+      "test_observed_trace_evidence.py",
+      "test_enriched_trace_status_contract.py",
+      "test_genesis2_reference_innovations.py",
+      "test_genesis2_evaluator_ingestion_integrity.py",
+      "test_genesis2_evaluator_coverage_contracts.py",
+      "test_rca_correlation_forecasting.py",
+      "test_omega_ix_causal_engine.py",
+      "test_causal_exact_service_identity.py",
+      "test_causal_rca_fanout_evidence.py"
+    ]
+  },
+  "parent_commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+  "scope": "W1 exact secondary causal evaluator isolated source wave. Narrow source correctness and optional research representation only; no held/field metric gain, production promotion, remote write or full repository coverage claim.",
+  "source_commit": "672d481fb6d54e5da16ea61701b14dd0bc80ac19",
+  "source_patch_sha256": "82916435463fb38dce3020fe485f6cba2ee55eff92d3fa7936eea6ac5bc7bac7",
+  "static": {
+    "bandit": "exit0",
+    "bandit_sha256": "d6b6f27055b080c992692b42c6b2b5a98097aead7f54e56be2e6d5a81d95297e",
+    "ruff": "exit0",
+    "ruff_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "tree": "0d16881823dd88f7df6553f973963af622f0f9e1",
+  "verified_identical_source_git_blobs": {
+    "backend/evaluation/enriched_rca_features.py": "70611c3abe7d530672fbf1c0b2249534a99c5acd",
+    "backend/evaluation/multimodal_rca.py": "41f2ada9e18e77f91411480991ebd2012aad2047",
+    "scripts/genesis2_reference_innovations.py": "393730752e2bcb78ccf2cb281261f3c8f45a8155"
+  },
+  "verified_published_base": "07d3ca366e3754becaa2ec5aefbca7a5c251d299"
+}

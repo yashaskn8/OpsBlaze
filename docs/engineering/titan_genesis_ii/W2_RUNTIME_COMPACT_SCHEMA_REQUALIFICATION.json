@@ -1,0 +1,100 @@
+{
+  "baseline_commit": "9750884964d865dbb6aef231e9a2cf90f8cf0d77",
+  "baseline_log_sha256": "eac79e4d7fcaabbbe326a831a2e2b1509edc835daf42be722a6c5672a817710a",
+  "baseline_new_controls": {
+    "errors": 0,
+    "failed": 26,
+    "failed_node_names": [
+      "tests.test_genesis2_runtime_compact_schema::test_malformed_health_receipt_is_atomic_and_does_not_erase_other_rows[\"s\":\"D\",\"s\":\"H\"]",
+      "tests.test_genesis2_runtime_compact_schema::test_malformed_health_receipt_is_atomic_and_does_not_erase_other_rows[\"s\":\"H\",\"l\":true]",
+      "tests.test_genesis2_runtime_compact_schema::test_malformed_health_receipt_is_atomic_and_does_not_erase_other_rows[\"s\":\"H\",\"l\":1e999]",
+      "tests.test_genesis2_runtime_compact_schema::test_malformed_health_receipt_is_atomic_and_does_not_erase_other_rows[\"s\":\"H\",\"l\":-1]",
+      "tests.test_genesis2_runtime_compact_schema::test_malformed_health_receipt_is_atomic_and_does_not_erase_other_rows[\"s\":\"H\",\"c\":503]",
+      "tests.test_genesis2_runtime_compact_schema::test_malformed_health_receipt_is_atomic_and_does_not_erase_other_rows[\"s\":\"D\",\"c\":true]",
+      "tests.test_genesis2_runtime_compact_schema::test_malformed_health_receipt_is_atomic_and_does_not_erase_other_rows[\"s\":\"X\",\"c\":200]",
+      "tests.test_genesis2_runtime_compact_schema::test_malformed_health_receipt_is_atomic_and_does_not_erase_other_rows[\"s\":\"H\",\"db\":{\"v\":\"unhealthy\"}]",
+      "tests.test_genesis2_runtime_compact_schema::test_runtime_compact_never_promotes_nonboolean_or_absent_witnesses[body0]",
+      "tests.test_genesis2_runtime_compact_schema::test_runtime_compact_never_promotes_nonboolean_or_absent_witnesses[body1]",
+      "tests.test_genesis2_runtime_compact_schema::test_runtime_compact_never_promotes_nonboolean_or_absent_witnesses[body2]",
+      "tests.test_genesis2_runtime_compact_schema::test_malformed_valid_dependency_payload_cannot_silently_disappear",
+      "tests.test_genesis2_runtime_compact_schema::test_unsupported_or_conflicting_health_flags_cannot_be_reinterpreted[info0]",
+      "tests.test_genesis2_runtime_compact_schema::test_unsupported_or_conflicting_health_flags_cannot_be_reinterpreted[info1]",
+      "tests.test_genesis2_runtime_compact_schema::test_unsupported_or_conflicting_health_flags_cannot_be_reinterpreted[info2]",
+      "tests.test_genesis2_runtime_compact_schema::test_unsupported_or_conflicting_health_flags_cannot_be_reinterpreted[info3]",
+      "tests.test_genesis2_runtime_compact_schema::test_unsupported_or_conflicting_health_flags_cannot_be_reinterpreted[info4]",
+      "tests.test_genesis2_runtime_compact_schema::test_unsupported_or_conflicting_health_flags_cannot_be_reinterpreted[info5]",
+      "tests.test_genesis2_runtime_compact_schema::test_unsupported_or_conflicting_health_flags_cannot_be_reinterpreted[info6]",
+      "tests.test_genesis2_runtime_compact_schema::test_definite_resource_saturation_contradiction_is_corrupted[payload0]",
+      "tests.test_genesis2_runtime_compact_schema::test_definite_resource_saturation_contradiction_is_corrupted[payload1]",
+      "tests.test_genesis2_runtime_compact_schema::test_definite_resource_saturation_contradiction_is_corrupted[payload2]",
+      "tests.test_genesis2_runtime_compact_schema::test_definite_resource_saturation_contradiction_is_corrupted[payload3]",
+      "tests.test_genesis2_runtime_compact_schema::test_postgresql_ok_cannot_deny_an_observed_positive_lock_count[1-0]",
+      "tests.test_genesis2_runtime_compact_schema::test_postgresql_ok_cannot_deny_an_observed_positive_lock_count[0-1]",
+      "tests.test_genesis2_runtime_compact_schema::test_compact_queue_depth_matches_latest_producer_exact_integer_ceiling"
+    ],
+    "passed": 8,
+    "seconds": 2.375,
+    "sha256": "ebc3cbb7dc2a188f330c1ca3435dff127dfa04e1f9e0408228d661465106cd46",
+    "skipped": 0,
+    "testcases": 34
+  },
+  "baseline_runtime_blob": "71915de6fa62256defbba7e0bf0b7a154409c7ef",
+  "baseline_tree": "60b402e2faf9c90d064703714195240b3ac86750",
+  "contracts": [
+    "Hash integrity does not make duplicate JSON keys or nonfinite numeric lexemes unambiguous; reject before normalization.",
+    "Current health receipt atomic roster, known state, literal bool flags, finite nonnegative duration, exact integral HTTP status in 100..599, consistent redundant state/status, bounded known textual fields; explicit unknown/missing stays unavailable.",
+    "Current runtime witnesses literal bool or absent; engine one of None/sqlite/postgres; schema witness requires engine. Both witnesses absent stays unavailable.",
+    "Malformed/duplicate dependency edge rows reject rather than disappearing from evidence. Existing exact registry roster preserved.",
+    "Resource numeric witness bounds: literal integer compact queue depth <= 2**53-1, finite nonnegative explicit measured values. Producer admits integer-valued input such as 49.0 and 50.0 and emits literal int; it rejects fractional queue depth. Rounded continuous equality at saturation boundary can support either pre-rounding outcome, but definite contradiction rejected; exact queue count threshold50 strict.",
+    "PostgreSQL ok true cannot coexist with positive local waiting or ungranted counts; ok false remains legitimate even when local counts zero because cluster-wide contention can be observed. No inference of health from missing local evidence.",
+    "Past legitimate fixed current and legacy narrow forms, sparse or explicit unknown observation, remain conservative. No change to registry, writer, role thresholds, response executor, authorization or external effects."
+  ],
+  "corrected_commit": "df7656d67698af2ab4978ad4bddfef5b37754c89",
+  "corrected_tree": "70470d5e88bf88f05cf21ec66c1031e1386acb16",
+  "focused_new_controls": {
+    "baseline_failed": 26,
+    "baseline_passed": 8,
+    "corrected_passed": 34,
+    "total": 34
+  },
+  "limitations": "No global coverage total or production accuracy claim; only exact local red/green and scoped ordinary tests on named revision. Real native producer remains separate. Further potential alternate-field alias conflict controls may be assessed in a separate successor; this exact recovered correction preserved as tested.",
+  "lint": "Strict scoped Ruff PASS on both changed files; no new suppression.",
+  "ordinary_exclusion": "-m \"not pg_e2e and not integration\"; one native case explicitly deselected. Original selected combined result retained independently.",
+  "ordinary_only_verification": {
+    "errors": 0,
+    "failed": 0,
+    "failed_node_names": [],
+    "passed": 111,
+    "seconds": 37.919,
+    "sha256": "8207f64853d65356d45dd62a32950b6dedc45b75679e8ba7256af5c44d80383d",
+    "skipped": 0,
+    "testcases": 111
+  },
+  "original_combined_native_failure": {
+    "context": "Selected native-marked test in ordinary invocation, without OPSBLAZE_TEST_ISOLATED_PG=1 provisioned genuine disposable native lane. W6 independently informed exact test passed prior properly isolated PostgreSQL17.12 native runs. No independent new genuine native result claimed; original failure retained, not erased or reclassified as pass.",
+    "failure": "test_native_gateway_postgres_observation_is_bound_to_actual_local_database asserted VALID, actual INVALID at _collect_operational_payload, before changed runtime reader invoked."
+  },
+  "original_combined_verification": {
+    "errors": 0,
+    "failed": 1,
+    "failed_node_names": [
+      "tests.test_operational_payload_contracts::test_native_gateway_postgres_observation_is_bound_to_actual_local_database"
+    ],
+    "passed": 111,
+    "seconds": 17.065,
+    "sha256": "11833f60bbedef682e5e499f3db046318d3c6a35777c766b9a11321baaf7a4e5",
+    "skipped": 0,
+    "testcases": 112
+  },
+  "recovered_patch_sha256": "b95ab4fbdd977486b5ee069a363060559b3ca2b7813fc3155e7051aa0091883f",
+  "runtime_sha256": "6edce213f1c9575c23684f0eb5b48937df29e8c97cb7a51b165036db524fcf84",
+  "scope": "Exact separate compact-runtime reader correction; no remote write, no external probe, no labels, no benchmark accuracy or authority grant claim.",
+  "selectors": [
+    "tests/test_genesis2_runtime_compact_schema.py",
+    "tests/test_genesis2_runtime_receipt_scope.py",
+    "tests/test_runtime_causal_health_clock.py",
+    "tests/test_operational_payload_contracts.py"
+  ],
+  "tests_sha256": "5475b8e21257e05ebfbd3bc5410e90aae79d573eabddde23e3ca0bf3496af8da",
+  "unchanged_producer_blob": "65e374fd1591039d5a24677c0d959c210cb669d2"
+}

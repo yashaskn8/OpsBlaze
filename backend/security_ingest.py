@@ -7,6 +7,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from collections import deque
@@ -22,7 +23,8 @@ from sqlalchemy.engine import make_url
 
 from backend.postgres_transport import postgres_tls_options
 
-Identifier = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$")]
+_IDENTIFIER_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+Identifier = Annotated[str, Field(pattern=_IDENTIFIER_PATTERN)]
 Count = Annotated[int, Field(ge=0, le=2**53 - 1)]
 Ratio = Annotated[float, Field(ge=0.0, le=1.0)]
 DOMAIN = b"opsblaze-security-event-v1\x00"
@@ -760,6 +762,31 @@ async def source_health_summary(conn, tenant: str, *, stale_after_seconds: int =
     return summary
 
 
+def _retention_asset(payload: bytes) -> str | None:
+    """Resolve a stored asset only when its JSON identity is unambiguous.
+
+    Expiry pruning cannot infer that corrupt or missing asset metadata excludes
+    an otherwise applicable hold. Duplicate object keys also defeat exact
+    identity; never select the first or last conflicting value.
+    """
+    def unique_object(pairs):
+        obj = {}
+        for key, value in pairs:
+            if key in obj:
+                raise ValueError("ambiguous retained record identity")
+            obj[key] = value
+        return obj
+
+    try:
+        record = json.loads(payload, object_pairs_hook=unique_object)
+    except (ValueError, TypeError, RecursionError):
+        return None
+    if not isinstance(record, dict):
+        return None
+    asset = record.get("asset")
+    return asset if isinstance(asset, str) and re.fullmatch(_IDENTIFIER_PATTERN, asset) else None
+
+
 async def enforce_retention(
     conn,
     tenant: str,
@@ -792,33 +819,34 @@ async def enforce_retention(
             ORDER BY observed, source, event_id
         """, tenant, cutoff)
 
-        def is_held(row) -> bool:
-            if not holds:
-                return False
-            parsed_asset = None
-            for h in holds:
-                if h["source"] is not None and h["source"] != row["source"]:
-                    continue
-                if h["since"] is not None and row["observed"] < h["since"]:
-                    continue
-                if h["until"] is not None and row["observed"] >= h["until"]:
-                    continue
-                if h["asset"] is not None:
-                    if parsed_asset is None:
-                        try:
-                            parsed_asset = json.loads(row["payload"]).get("asset")
-                        except ValueError:
-                            parsed_asset = None
-                    if parsed_asset != h["asset"]:
-                        continue
-                return True
-            return False
+        def hold_status(row) -> tuple[bool, bool]:
+            # Check source and half-open observation time first. Unknown asset
+            # identity preserves only rows that a scoped hold could cover.
+            possible = [
+                h for h in holds
+                if (h["source"] is None or h["source"] == row["source"])
+                and (h["since"] is None or row["observed"] >= h["since"])
+                and (h["until"] is None or row["observed"] < h["until"])
+            ]
+            if not possible:
+                return False, False
+            if any(h["asset"] is None for h in possible):
+                return True, False
+            parsed_asset = _retention_asset(row["payload"])
+            if parsed_asset is None:
+                # Retain for review, rather than silently equating unknown
+                # identity with a definite different asset.
+                return True, True
+            return any(parsed_asset == h["asset"] for h in possible), False
 
         purge_rows = []
         held_skipped = 0
+        unresolved_asset_hold_skipped = 0
         for row in expired:
-            if is_held(row):
+            held, unresolved = hold_status(row)
+            if held:
                 held_skipped += 1
+                unresolved_asset_hold_skipped += int(unresolved)
             else:
                 purge_rows.append(row)
 
@@ -859,6 +887,7 @@ async def enforce_retention(
             "expired_examined": len(expired),
             "purged": len(purge_rows),
             "held_skipped": held_skipped,
+            "unresolved_asset_hold_skipped": unresolved_asset_hold_skipped,
             "payload_bytes_archived": total_bytes,
             "archive_id": aid if purge_rows else None,
             "archive_sha256": archive_sha.hex() if purge_rows else None,

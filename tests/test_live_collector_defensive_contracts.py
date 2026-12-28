@@ -252,7 +252,7 @@ async def test_airflow_per_run_duration_retry_and_paths(monkeypatch):
             ),
             "/api/v1/pools": (
                 200,
-                {"pools": [{"queued_slots": 4, "running_slots": 2, "open_slots": 1}]},
+                {"pools": [{"name": "default", "queued_slots": 4, "running_slots": 2, "open_slots": 1}], "total_entries": 1},
             ),
             "/api/v1/dags/~/dagRuns": (
                 200,

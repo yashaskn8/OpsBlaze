@@ -1,0 +1,37 @@
+{
+  "actual_results": "17/25 red at original compact source (8 valid preservation controls already pass), after correction all25 new plus all34 original compact controls pass =59/59. Strict scoped Ruff and git diff --check pass. No native or broad suite rerun.",
+  "baseline": "35bd9804b68bf15902b13278c5561043cb9d0551 (prior compact source df7656d intact)",
+  "baseline_log_sha256": "dc7e3a59491b685668f1f2a86584241c5d91a82432a76e6342e4d8c3d23e18c3",
+  "baseline_tests": {
+    "errors": 0,
+    "failures": 17,
+    "seconds": 1.08,
+    "sha256": "47ffda72c9dc606b4759fcf67fa13dd173fea1eaab2d7650339463dbc1ca90a9",
+    "skipped": 0,
+    "tests": 25
+  },
+  "corrected_tests": {
+    "errors": 0,
+    "failures": 0,
+    "seconds": 1.604,
+    "sha256": "afe1756cf1f12984bcf60c030922110c6e37b7c318a699031d65529561ea271b",
+    "skipped": 0,
+    "tests": 59
+  },
+  "limitations": "Scoped current-source compact reader controls only; historical alternate forms remain supported, no global code coverage or field intelligence improvement established. Previous compact schema receipt including native harness negative remains unchanged.",
+  "mechanism": "Current compact resource and PostgreSQL reader previously selected the canonical alias before inspecting alternate supplied value. Typed contradictions could hide an observed queue saturation or lock; bool matching int, numeric string, float count, explicit null vs non-null, and unequal high integer/float observation were not adjudicated. Both supplied now must be valid, exact numeric equals under original measurement type and bounds, or both explicit null (unavailable). No coercion, imputation, hidden secondary observation, or changed thresholds.",
+  "positive_controls": "Canonical-only, historical-alias-only and exactly matching aliases preserve identical normalized typed evidence. Valid literal integer counts, continuous int/float values that represent the same measurement, and explicit both-null sparse remain valid. The entire corrupted receipt is rejected without dropping a distinct valid health receipt.",
+  "scope": "Separate local compact-schema successor, no RCA change, no native rerun, no labels or external effects.",
+  "source_sha256": "1c3dc30d5a58f2624e9298032294da9f521199bc5df8992ea3677f8d2f13b872",
+  "successor": "b4149e8b6488963a5117f7b398052211e0adf53e",
+  "tests_sha256": "bca5f3406a92517872fb780c08479713b7b86ceb6b16e03deee02ffdb8c84762",
+  "tree": "c20a00c77e709d2c63e1a1c8e397b919e58551d3",
+  "validated_pairs": [
+    "qd/qdepth",
+    "qw/qwait_ms",
+    "lw/lock_wait",
+    "ug/ungranted",
+    "mw/max_wait_s",
+    "cu/util"
+  ]
+}

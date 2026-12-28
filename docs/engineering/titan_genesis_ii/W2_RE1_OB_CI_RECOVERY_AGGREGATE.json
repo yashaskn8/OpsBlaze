@@ -1,0 +1,414 @@
+{
+  "aggregate_receipt_sha256": "a25439d0fc1d61ba3b52c504d1da498a0a8aae7718788f384fd0edc49326b51a",
+  "aggregate_summaries": {
+    "baro-summary.json": {
+      "dataset": "re1-ob",
+      "evidence": null,
+      "indicator": {
+        "AC@1": 0.624,
+        "AC@3": 0.824,
+        "AC@5": 0.896,
+        "Avg@5": 0.792,
+        "Chance@5": 0.06202363093312223,
+        "Lift@5": 0.7299763690668778,
+        "n": 125
+      },
+      "n_cases": 125,
+      "n_predicted": 125,
+      "service": {
+        "AC@1": 0.736,
+        "AC@3": 0.928,
+        "AC@5": 0.984,
+        "Avg@5": 0.8960000000000001,
+        "Chance@5": 0.22359282822440715,
+        "Lift@5": 0.672407171775593,
+        "n": 125
+      },
+      "service_by_fault": {
+        "cpu": {
+          "AC@1": 0.92,
+          "AC@3": 1.0,
+          "AC@5": 1.0,
+          "Avg@5": 0.984,
+          "Chance@5": 0.21203007518796987,
+          "Lift@5": 0.7719699248120301,
+          "n": 25
+        },
+        "delay": {
+          "AC@1": 0.64,
+          "AC@3": 1.0,
+          "AC@5": 1.0,
+          "Avg@5": 0.9199999999999999,
+          "Chance@5": 0.23076923076923078,
+          "Lift@5": 0.6892307692307691,
+          "n": 25
+        },
+        "disk": {
+          "AC@1": 0.72,
+          "AC@3": 1.0,
+          "AC@5": 1.0,
+          "Avg@5": 0.9359999999999999,
+          "Chance@5": 0.23010989010989008,
+          "Lift@5": 0.7058901098901098,
+          "n": 25
+        },
+        "loss": {
+          "AC@1": 0.44,
+          "AC@3": 0.64,
+          "AC@5": 0.92,
+          "Avg@5": 0.648,
+          "Chance@5": 0.23076923076923078,
+          "Lift@5": 0.41723076923076924,
+          "n": 25
+        },
+        "mem": {
+          "AC@1": 0.96,
+          "AC@3": 1.0,
+          "AC@5": 1.0,
+          "Avg@5": 0.992,
+          "Chance@5": 0.21428571428571427,
+          "Lift@5": 0.7777142857142857,
+          "n": 25
+        }
+      },
+      "usage": {
+        "wall_time_s": {
+          "mean": 0.05337599999999997,
+          "n": 125,
+          "total": 6.671999999999996
+        }
+      }
+    },
+    "sustained-shift-summary.json": {
+      "dataset": "re1-ob",
+      "evidence": null,
+      "indicator": {
+        "AC@1": 0.824,
+        "AC@3": 0.88,
+        "AC@5": 0.952,
+        "Avg@5": 0.8928,
+        "Chance@5": 0.06202363093312223,
+        "Lift@5": 0.8307763690668778,
+        "n": 125
+      },
+      "n_cases": 125,
+      "n_predicted": 125,
+      "service": {
+        "AC@1": 0.928,
+        "AC@3": 0.952,
+        "AC@5": 1.0,
+        "Avg@5": 0.9648,
+        "Chance@5": 0.22359282822440715,
+        "Lift@5": 0.7412071717755928,
+        "n": 125
+      },
+      "service_by_fault": {
+        "cpu": {
+          "AC@1": 1.0,
+          "AC@3": 1.0,
+          "AC@5": 1.0,
+          "Avg@5": 1.0,
+          "Chance@5": 0.21203007518796987,
+          "Lift@5": 0.7879699248120301,
+          "n": 25
+        },
+        "delay": {
+          "AC@1": 1.0,
+          "AC@3": 1.0,
+          "AC@5": 1.0,
+          "Avg@5": 1.0,
+          "Chance@5": 0.23076923076923078,
+          "Lift@5": 0.7692307692307692,
+          "n": 25
+        },
+        "disk": {
+          "AC@1": 1.0,
+          "AC@3": 1.0,
+          "AC@5": 1.0,
+          "Avg@5": 1.0,
+          "Chance@5": 0.23010989010989008,
+          "Lift@5": 0.7698901098901099,
+          "n": 25
+        },
+        "loss": {
+          "AC@1": 0.64,
+          "AC@3": 0.76,
+          "AC@5": 1.0,
+          "Avg@5": 0.8240000000000001,
+          "Chance@5": 0.23076923076923078,
+          "Lift@5": 0.5932307692307692,
+          "n": 25
+        },
+        "mem": {
+          "AC@1": 1.0,
+          "AC@3": 1.0,
+          "AC@5": 1.0,
+          "Avg@5": 1.0,
+          "Chance@5": 0.21428571428571427,
+          "Lift@5": 0.7857142857142857,
+          "n": 25
+        }
+      },
+      "usage": {
+        "wall_time_s": {
+          "mean": 0.05948973452799953,
+          "n": 125,
+          "total": 7.436216815999941
+        }
+      }
+    },
+    "temporal-summary.json": {
+      "dataset": "re1-ob",
+      "evidence": null,
+      "indicator": {
+        "AC@1": 0.512,
+        "AC@3": 0.704,
+        "AC@5": 0.8,
+        "Avg@5": 0.6832,
+        "Chance@5": 0.06202363093312223,
+        "Lift@5": 0.6211763690668778,
+        "n": 125
+      },
+      "n_cases": 125,
+      "n_predicted": 125,
+      "service": {
+        "AC@1": 0.728,
+        "AC@3": 0.864,
+        "AC@5": 0.952,
+        "Avg@5": 0.8560000000000001,
+        "Chance@5": 0.22359282822440715,
+        "Lift@5": 0.6324071717755929,
+        "n": 125
+      },
+      "service_by_fault": {
+        "cpu": {
+          "AC@1": 0.6,
+          "AC@3": 0.76,
+          "AC@5": 0.88,
+          "Avg@5": 0.768,
+          "Chance@5": 0.21203007518796987,
+          "Lift@5": 0.5559699248120301,
+          "n": 25
+        },
+        "delay": {
+          "AC@1": 0.92,
+          "AC@3": 1.0,
+          "AC@5": 1.0,
+          "Avg@5": 0.984,
+          "Chance@5": 0.23076923076923078,
+          "Lift@5": 0.7532307692307691,
+          "n": 25
+        },
+        "disk": {
+          "AC@1": 0.92,
+          "AC@3": 1.0,
+          "AC@5": 1.0,
+          "Avg@5": 0.968,
+          "Chance@5": 0.23010989010989008,
+          "Lift@5": 0.7378901098901098,
+          "n": 25
+        },
+        "loss": {
+          "AC@1": 0.44,
+          "AC@3": 0.64,
+          "AC@5": 0.88,
+          "Avg@5": 0.656,
+          "Chance@5": 0.23076923076923078,
+          "Lift@5": 0.42523076923076925,
+          "n": 25
+        },
+        "mem": {
+          "AC@1": 0.76,
+          "AC@3": 0.92,
+          "AC@5": 1.0,
+          "Avg@5": 0.9039999999999999,
+          "Chance@5": 0.21428571428571427,
+          "Lift@5": 0.6897142857142856,
+          "n": 25
+        }
+      },
+      "usage": {
+        "wall_time_s": {
+          "mean": 0.026667699320000907,
+          "n": 125,
+          "total": 3.3334624150001133
+        }
+      }
+    }
+  },
+  "artifact_filenames": [
+    "baro-summary.json",
+    "baro-cases.jsonl",
+    "archive-sha256.txt",
+    "baro.jsonl",
+    "dependencies.txt",
+    "manifest.json",
+    "scope.txt",
+    "sustained-shift-cases.jsonl",
+    "sustained-shift-summary.json",
+    "sustained-shift.jsonl",
+    "temporal-cases.jsonl",
+    "temporal-summary.json",
+    "temporal.jsonl"
+  ],
+  "artifact_id": 18073504545,
+  "ci_source": "a1d26f92d5883d11b3d40e1adb300743018f6408",
+  "job": 161926485320,
+  "manifests": {
+    "manifest.json": {
+      "dataset": "re1-ob",
+      "n_cases": 125,
+      "roster_count": 125,
+      "sha256": "eba84e81fd9766e453e812d92566a854323f24b6d9ee6b863131617acfe304fc"
+    }
+  },
+  "original_gate": "ranked == 125 and service Top1 >= 116 and loss Top1 >= 16; unchanged and successful.",
+  "prediction_coverage": {
+    "baro.jsonl": {
+      "duplicate_clock_admitted_window_rows": 0,
+      "duplicate_clock_cases": 0,
+      "duplicate_clock_row_counts": {},
+      "exact_manifest_roster": true,
+      "forced_gap_aware_cases": 0,
+      "metric_hash_count": 0,
+      "metric_roster_sha256": null,
+      "original_rows": 125,
+      "quarantined_row_count": 0,
+      "ranked": 125,
+      "state_counts": {
+        "no_state": 125
+      },
+      "unique_cases": 125
+    },
+    "sustained-shift.jsonl": {
+      "duplicate_clock_admitted_window_rows": 59914,
+      "duplicate_clock_cases": 50,
+      "duplicate_clock_row_counts": {
+        "both_missing": 148,
+        "conflict": 63,
+        "equal": 204191,
+        "missing_primary": 136,
+        "primary_only": 4138
+      },
+      "exact_manifest_roster": true,
+      "forced_gap_aware_cases": 4,
+      "metric_hash_count": 125,
+      "metric_roster_sha256": "46bd9907ed475b69e2e8e2c7f212c6189323ca297825e397d1d6ae153f450850",
+      "original_rows": 125,
+      "quarantined_row_count": 347,
+      "ranked": 125,
+      "state_counts": {
+        "RANKED": 125
+      },
+      "unique_cases": 125
+    },
+    "temporal.jsonl": {
+      "duplicate_clock_admitted_window_rows": 4500,
+      "duplicate_clock_cases": 50,
+      "duplicate_clock_row_counts": {
+        "both_missing": 148,
+        "conflict": 63,
+        "equal": 204191,
+        "missing_primary": 136,
+        "primary_only": 4138
+      },
+      "exact_manifest_roster": true,
+      "forced_gap_aware_cases": 0,
+      "metric_hash_count": 125,
+      "metric_roster_sha256": "46bd9907ed475b69e2e8e2c7f212c6189323ca297825e397d1d6ae153f450850",
+      "original_rows": 125,
+      "quarantined_row_count": 347,
+      "ranked": 122,
+      "state_counts": {
+        "RANKED": 122,
+        "UNUSABLE_CASE": 3
+      },
+      "unique_cases": 125
+    }
+  },
+  "privacy": "Only verified aggregate summary and original prediction coverage/clock reason counts read. Per-case *-cases.jsonl adjudication contents and all raw labels never opened. No signed URL or raw archive retained.",
+  "repair_scope": "Recovered previously exposed public-development rank coverage and baseline score, not a novel model or population-level accuracy improvement. Original failure preserved. Exactly 347 ambiguous/missing-primary rows quarantined across 50 redundant-clock tables; 4138 primary-only rows admitted on their observed coordinate (within requested window as applicable). Four sustained tables used forced genuine elapsed-time gaps; all125 cases nevertheless ranked. Primary/secondary exact pair types resolve prior partially blank count 4274=4138+136.",
+  "result_compare": {
+    "baro": {
+      "prior_failed_recovered_ranked": [
+        125,
+        125,
+        125
+      ],
+      "prior_failed_recovered_top1_3_5": [
+        [
+          92,
+          116,
+          123
+        ],
+        [
+          92,
+          116,
+          123
+        ],
+        [
+          92,
+          116,
+          123
+        ]
+      ]
+    },
+    "sustained_shift": {
+      "failed_cpu_mem_top1": [
+        0,
+        0
+      ],
+      "failed_ranked": 75,
+      "failed_top1_3_5": [
+        66,
+        69,
+        75
+      ],
+      "loss_top1_prior_failed_recovered": [
+        16,
+        16,
+        16
+      ],
+      "prior_published_ranked": 125,
+      "prior_top1_3_5": [
+        116,
+        119,
+        125
+      ],
+      "recovered_cpu_mem_top1": [
+        25,
+        25
+      ],
+      "recovered_ranked": 125,
+      "recovered_top1_3_5": [
+        116,
+        119,
+        125
+      ]
+    },
+    "temporal": {
+      "failed_ranked": 75,
+      "failed_top1_3_5": [
+        57,
+        66,
+        72
+      ],
+      "honest_fixed_grid_unusable": 3,
+      "prior_ranked": 122,
+      "prior_top1": 91,
+      "recovered_ranked": 122,
+      "recovered_top1_3_5": [
+        91,
+        108,
+        119
+      ]
+    }
+  },
+  "roster_parity": "Manifest SHA256 eba84e81fd9766e453e812d92566a854323f24b6d9ee6b863131617acfe304fc exactly matches earlier successful and failed CI; all three recovery prediction files contain all 125 unique exact roster IDs. Sustained and temporal metrics-SHA roster digests identical within recovery; no per-case data or previous raw archive reacquisition.",
+  "scope": "Only already-scored summary JSON, manifest roster metadata and aggregate rank/admission diagnostics. No per-case adjudication file or label read, no rerun or raw retained.",
+  "source_archive_digests": {},
+  "source_archive_note": "Artifact contains archive-sha256.txt member; its bytes were not inspected in recovery read. Exact same manifest confirmed; raw publisher archive not accessed or regraded. CI pins remained unchanged.",
+  "workflow_run": 52353147920,
+  "zip_bytes": 52234,
+  "zip_sha256": "d7ed0f9b4fa6a4c56e8954af555b136b124799d777a41e2f5ea459f1311641e8"
+}

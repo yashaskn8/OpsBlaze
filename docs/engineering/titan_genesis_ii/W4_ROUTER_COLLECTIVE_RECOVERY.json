@@ -1,0 +1,68 @@
+{
+  "artifact_sha256": {
+    "base/backend/collaborative_intelligence.py": "8c9dce24730651e7d270bcafba44e5f4473c1f32b7159a7449d3834e026b48c4",
+    "base/backend/routers/security.py": "f6286016e94264d4bfe073a842bb7c2f94db62e5325e6e1b66798ba5e1c20f0f",
+    "collective-baseline.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "collective-baseline.log": "61a597487b97a451631a6f5a6d19898c97083b67cbc830beb395147cc40a5e25",
+    "collective-candidate.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "collective-candidate.log": "c4ac9e3f803bd8132d3426ab3d7c3f04a7cc62787b45025dc8550aaabc64c892",
+    "collective-context-reasoning.patch": "4f8127f5b8e4c47e741d236a0d41b20710bc5e7bc9ba9ee207a8c1dd37129420",
+    "proposed/backend/collaborative_intelligence.py": "75ab1ca266665db12cc97d8a95166a6c083ba0e01963d7a53943c17b09b6473d",
+    "proposed/backend/routers/security.py": "122720cc33046c406d9763932428d43a1efbff76bbcc76786d58813968f167b5",
+    "security-router-input-boundaries.patch": "5d08f4c4e26a2f2bc3e2d65d06e849a418cde14a465541ee5c9f67aec37ce3b2",
+    "tests/test_collective_context_reasoning.py": "20ba63478f5c94120b773d935bb05a6d70ba6196d6c2900575bf570fc129f915",
+    "tests/test_durable_investigation_request_binding_draft.py": "fe4484c6415e9e93f73b847c54a62fdbb1c77d5436511c3edbeac0e1b5bd43ca",
+    "tests/test_security_route_receipt_boundaries.py": "50ed3e6eba19e9d520ad44972060ab5d10147bf42f1d37c3ccf3efa5130ed6fe"
+  },
+  "collective": {
+    "baseline": {
+      "exit_code": 1,
+      "failed": 5,
+      "passed": 0,
+      "wall_seconds_pytest": 1.85
+    },
+    "candidate": {
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 5,
+      "wall_seconds_pytest": 0.7
+    },
+    "controlled_defects": [
+      "Unknown provider mitigation context yielded insufficient-evidence causal candidate; corrected absent ranked candidate/no pinned graph.",
+      "Unlinked large network volume was counted as DLP corroborating domain of real measured loss; corrected network domain only, measured loss retained.",
+      "Sealed empty roster was bypassed by raw event fallback; corrected no ranked results while unsealed exact direct input contract retains the measured modality.",
+      "Raw triage aggregate citations inflated support from 1 measured operational modality to 2 by counting unrelated context; corrected category-scoped alias+canonical collapse.",
+      "Disputed graph modality still supported raw RCA fallback; corrected exact declared binding/observed event consistency requirement."
+    ],
+    "limitations": "No actual production promotion, no inference of improved field precision/recall, no broad regression run or coverage. No topology-pinned rank algorithm changed. The direct unsealed compatibility path is intentionally distinguishable from sealed live roster use. Only conclusion categories, not hypotheses/error/unknown contexts, enter added corroboration.",
+    "ruff": "Scoped strict Ruff candidate source+five-control test passed from candidate project root.",
+    "scope": "Real typed mitigation and DLP role outputs + exact sealed/unsealed evidence graph controls. Direct local only; no full control-plane run.",
+    "source_diff": "Independent copied backend directories differ only backend/collaborative_intelligence.py.",
+    "test": "tests/test_collective_context_reasoning.py",
+    "test_source_identical": true
+  },
+  "execution": "CPU4, one BLAS thread, no cacheprovider, no bytecode, baseline and candidate tests each independently executed only five approved controls. No writes to shared checkout or external systems.",
+  "old_draft_recovery": "Recovered visible two files from prior local detached 6236d72081f2bed61a3f2ff25175820165c6c1b0 (lost local VM); 234 and 55 lines respectively. Reconstructed, not claimed cryptographically verified against lost commit.",
+  "restored_qualification_checkout": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+  "restored_tree": "d1a21bbe360a7d12745e7b13d99bf2babdb5c428",
+  "router": {
+    "candidate_lint_note": "Syntax verified. Router's unchanged broad Exception in workbench is a baseline BLE001 in current strict Ruff; no unqualified full-router lint claim. Outside project root lint can misclassify import groups.",
+    "changes": "Bound note source/text before UTF-8 hashing and typed 422; strict criticality 1..4 and typed freshness, preserve absent/unchecked status; Core route 423/403/503/422 mirrors durable/extended typed exception mappings.",
+    "input_candidate_selector": [
+      "test_oversized_untrusted_note_is_typed_validation_and_no_durable_state",
+      "test_asset_criticality_outside_declared_tiers_is_rejected",
+      "test_freshness_metadata_must_be_typed_not_arbitrary_mapping",
+      "test_valid_criticality_and_freshness_preserve_real_business_context",
+      "test_real_presuspended_inprocess_control_plane_reports_locked",
+      "test_scheduler_typed_capacity_fault_maps_to_retryable_status",
+      "test_durable_low_budget_rolls_back_instead_of_publishing_half_run"
+    ],
+    "intentional_not_included": "Sandbox registry preallocation/scope/action and durable changed-payload idempotency need separate authority/storage adjudication; corresponding pending tests are not expected to pass on this source draft.",
+    "proposed_patch": "security-router-input-boundaries.patch",
+    "state": "UNEXECUTED SOURCE AND TEST DRAFT. No red-green or coverage claim. Draft preserves primary previous 98%+ qualification source."
+  },
+  "source_equivalence": "git diff --stat HEAD 07d3ca3 -- backend tests was empty; git show of both named files from 07d3ca3 produced the exact retained base hashes.",
+  "status": "Recovered isolated next-wave artifacts and five actual direct-collective contract red-green results. No promotion, main write, broad qualification, structural coverage or field accuracy assertion.",
+  "verified_main_source_commit": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+  "verified_main_tree": "4d484c748037e6462ea5c8592872aebedd97ee26"
+}

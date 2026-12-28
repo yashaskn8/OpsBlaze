@@ -12,9 +12,14 @@ import time
 from collections import Counter, defaultdict
 from statistics import mean
 
+from backend.evaluation.observation_bounds import observed_rate_bounds
 from backend.evaluation.observed_spans import observe_spans, overlap_us
 from scripts.genesis2_trace_sets import (
-    AMBIGUITY_MARGIN, BLOCK_SECONDS, MAX_ROOTS, MAX_SEARCH_CANDIDATES, latency_limit,
+    AMBIGUITY_MARGIN,
+    BLOCK_SECONDS,
+    MAX_ROOTS,
+    MAX_SEARCH_CANDIDATES,
+    latency_limit,
 )
 
 MIN_REF_TRACES = 8
@@ -63,13 +68,15 @@ def calibrate(obs,groups):
             ordered[split:])
 
 
-def observe_rates(obs,groups,trace_ids,self_limits,*,retain_positive=False):
+def observe_rates(obs,groups,trace_ids,self_limits,*,retain_positive=False, missing_status_bounds=False, witness_blocks=None):
     """For each (service, op, child-observed, family), one vote per trace.
 
-    Unknown status yields no status trial. Explicit local errors are a weak
-    observational witness: unobserved descendants cannot be ruled out.
+    Historical mode uses known statuses only, including a known sibling in a
+    mixed-status request. Explicit bounds mode records unknown trial outcomes
+    rather than labeling that request negative. Explicit local errors remain
+    weak observations: unobserved descendants cannot be ruled out.
     """
-    rates=defaultdict(lambda:defaultdict(lambda:[0,0]))
+    rates=defaultdict(lambda:defaultdict(lambda: [0,0,0] if missing_status_bounds else [0,0]))
     witnesses=defaultdict(lambda:defaultdict(set))
     for tid in trace_ids:
         grouped=defaultdict(list)
@@ -80,34 +87,67 @@ def observe_rates(obs,groups,trace_ids,self_limits,*,retain_positive=False):
             known=[k for k in keys if obs.spans[k][5] is not None]
             errors=[k for k in known if obs.spans[k][5] is True and k not in obs.overlapping_failed_child]
             outcomes=[]
-            if known:
-                outcomes.append(((*channel,"explicit_local_error"),errors))
+            if missing_status_bounds:
+                # A known negative sibling cannot clear unknown outcomes in
+                # the same request stratum. Positive witnessed errors are
+                # real observations; otherwise any unknown makes the trial
+                # unresolved, even if another sibling is known successful.
+                unknown = not errors and len(known) < len(keys)
+                outcomes.append(((*channel,"explicit_local_error"),errors,unknown))
+            elif known:
+                outcomes.append(((*channel,"explicit_local_error"),errors,False))
             limit=self_limits.get(channel)
             if limit is not None:
                 unusual=[k for k in keys if own_duration(obs,k)>limit]
-                outcomes.append(((*channel,"exclusive_time"),unusual))
-            for family,positive_keys in outcomes:
+                outcomes.append(((*channel,"exclusive_time"),unusual,False))
+            for family,positive_keys,unknown in outcomes:
                 count=rates[family][block]
                 count[0]+=bool(positive_keys)
                 count[1]+=1
+                if missing_status_bounds:
+                    count[2]+=bool(unknown)
                 if positive_keys and retain_positive:
                     witnesses[family][tid].update(positive_keys)
+                    if witness_blocks is not None:
+                        witness_blocks[family,tid] = block
     return rates,witnesses
 
 
-def contrast_rates(normal,incident):
-    """Equal-block rate contrasts, interpreted descriptively, no iid claim."""
+def contrast_rates(normal,incident,*,missing_status_bounds=False, qualifying_blocks=None):
+    """Equal-block rate contrasts, interpreted descriptively, no iid claim.
+
+    Opt-in bounds compare incident lower and normal upper possible observed
+    event rates. They are not bounds for unobserved request opportunities.
+    """
     comparable=defaultdict(list)
+    above_blocks = {}
     for key in normal.keys() & incident.keys():
         ref,post=normal[key],incident[key]
         if len(ref)<MIN_PHASE_BLOCKS or len(post)<MIN_PHASE_BLOCKS:
             continue
         if sum(v[1] for v in ref.values())<MIN_REF_TRACES or sum(v[1] for v in post.values())<MIN_INCIDENT_TRACES:
             continue
-        ref_rate=[a/b for a,b in ref.values()]
-        post_rate=[a/b for a,b in post.values()]
+        if missing_status_bounds:
+            # Compare worst-case reference and best-supported positive
+            # incident rates on the same actually observed opportunities.
+            # These deterministic bounds do not address entirely missing
+            # spans/requests or establish a causal confidence interval.
+            ref_bounds = [observed_rate_bounds(a,b-u,b) for a,b,u in ref.values()]
+            post_bounds = [observed_rate_bounds(a,b-u,b) for a,b,u in post.values()]
+            if any(v is None for v in (*ref_bounds,*post_bounds)):
+                continue
+            ref_rate = [v[1] for v in ref_bounds]
+            post_rate = [v[0] for v in post_bounds]
+        else:
+            ref_rate=[a/b for a,b in ref.values()]
+            post_rate=[a/b for a,b in post.values()]
         floor=sorted(ref_rate)[math.ceil(.9*len(ref_rate))-1]
-        above=sum(v>=floor+.10 for v in post_rate)
+        if qualifying_blocks is None:
+            above=sum(v>=floor+.10 for v in post_rate)
+        else:
+            qualifying = frozenset(b for b,v in zip(post,post_rate) if v>=floor+.10)
+            above=len(qualifying)
+            above_blocks[key]=qualifying
         excess=mean(post_rate)-mean(ref_rate)
         comparable[key[0]].append((key,excess,above,len(ref),len(post),mean(ref_rate),mean(post_rate)))
     strong={}
@@ -117,6 +157,8 @@ def contrast_rates(normal,incident):
         qualified=[row for row in rows if row[1]>=threshold and row[2]>=MIN_WITNESS_BLOCKS]
         if qualified:
             strong[service]=sorted(qualified,key=lambda r:(-r[1],-r[2],r[0]))
+            if qualifying_blocks is not None:
+                qualifying_blocks.update({row[0]: above_blocks[row[0]] for row in qualified})
     return comparable,strong
 
 
@@ -126,7 +168,7 @@ def path_receipts(obs,strong_keys,witnesses,total_limits,roots):
     for key in strong_keys:
         if key[0] not in roots:
             continue
-        for tid,span_keys in witnesses[key].items():
+        for tid,span_keys in witnesses.get(key,{}).items():
             for start in span_keys:
                 current=start
                 visited={current}
@@ -154,22 +196,33 @@ def path_receipts(obs,strong_keys,witnesses,total_limits,roots):
     return edges,dict(stops),sum(len(edge_traces[e]) for e in edges)
 
 
-def infer_reference_sets(normal_rows,incident_rows,candidates):
+def infer_reference_sets(normal_rows,incident_rows,candidates,*,require_observed_status_bounds=False):
     started=time.process_time()
     normal=observe_spans(normal_rows)
     incident=observe_spans(incident_rows)
     ngroups,igroups=by_trace(normal),by_trace(incident)
     own,total,ref_ids=calibrate(normal,ngroups)
-    nrates,_=observe_rates(normal,ngroups,ref_ids,own)
-    irates,iwitness=observe_rates(incident,igroups,igroups,own,retain_positive=True)
-    matched,strong=contrast_rates(nrates,irates)
+    witness_blocks = {} if require_observed_status_bounds else None
+    qualifying_blocks = {} if require_observed_status_bounds else None
+    nrates,_=observe_rates(normal,ngroups,ref_ids,own,missing_status_bounds=require_observed_status_bounds)
+    irates,iwitness=observe_rates(incident,igroups,igroups,own,retain_positive=True,
+                                  missing_status_bounds=require_observed_status_bounds,witness_blocks=witness_blocks)
+    matched,strong=contrast_rates(nrates,irates,missing_status_bounds=require_observed_status_bounds,
+                                  qualifying_blocks=qualifying_blocks)
+    if require_observed_status_bounds:
+        # A strong whole-stratum anomaly does not turn every background
+        # positive trace into an exclusive evidence receipt. Credit only
+        # blocks that actually exceed the conservative reference floor.
+        iwitness = {family: {tid: keys for tid,keys in by_tid.items()
+                             if witness_blocks[family,tid] in qualifying_blocks.get(family,())}
+                    for family,by_tid in iwitness.items()}
     roster=set(candidates)
     strong={s:rows for s,rows in strong.items() if s in roster}
     strength={s:max((r[1] for r in strong.get(s,())),default=0.0) for s in candidates}
     ranking=sorted(candidates,key=lambda s:(-strength[s],s))
     supported=[s for s in ranking if s in strong]
     independent=supported if len(supported)<=MAX_ROOTS else []
-    witness_sets={s:frozenset(tid for row in strong[s] for tid in iwitness[row[0]]) for s in supported}
+    witness_sets={s:frozenset(tid for row in strong[s] for tid in iwitness.get(row[0],{})) for s in supported}
     all_witness=set().union(*witness_sets.values()) if witness_sets else set()
     beam=supported[:MAX_SEARCH_CANDIDATES]
     candidates_sets=[]

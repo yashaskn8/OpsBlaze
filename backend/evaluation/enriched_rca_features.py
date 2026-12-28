@@ -29,6 +29,7 @@ from collections.abc import Iterable
 from statistics import median
 from typing import Any
 
+from backend.evaluation.observation_bounds import observed_rate_bounds
 from backend.evaluation.observed_spans import (
     Span,
     SpanKey,
@@ -486,6 +487,8 @@ def _trace_features(
     post_op_cnt: dict[str, Counter[str]] = defaultdict(Counter)
     pre_op_err: dict[str, Counter[str]] = defaultdict(Counter)
     post_op_err: dict[str, Counter[str]] = defaultdict(Counter)
+    pre_op_known: dict[str, Counter[str]] = defaultdict(Counter)
+    post_op_known: dict[str, Counter[str]] = defaultdict(Counter)
     pre_op_self: dict[tuple[str, str], list[float]] = defaultdict(list)
     post_op_self: dict[tuple[str, str], list[float]] = defaultdict(list)
     first_post_op_ts: dict[tuple[str, str], float] = {}
@@ -504,6 +507,8 @@ def _trace_features(
             pre_self_durs[svc].append(self_us)
             if op:
                 pre_op_cnt[svc][op] += 1
+                if observed and is_err is not None:
+                    pre_op_known[svc][op] += 1
                 pre_op_self[(svc, op)].append(self_us)
             if is_err is True:
                 pre_errs[svc] += 1
@@ -519,6 +524,8 @@ def _trace_features(
             post_self_durs[svc].append(self_us)
             if op:
                 post_op_cnt[svc][op] += 1
+                if observed and is_err is not None:
+                    post_op_known[svc][op] += 1
                 post_op_self[(svc, op)].append(self_us)
                 ok = (svc, op)
                 if ok not in first_post_op_ts or start_s < first_post_op_ts[ok]:
@@ -566,6 +573,8 @@ def _trace_features(
 
         max_op_self_ratio = 1.0
         max_op_err_delta = 0.0
+        max_op_err_delta_lower_bound = 0.0
+        matched_op_status_bounds = 0
         for op in set(pre_op_cnt[svc]) & set(post_op_cnt[svc]):
             pn = pre_op_cnt[svc][op]
             qn = post_op_cnt[svc][op]
@@ -579,6 +588,13 @@ def _trace_features(
             post_er = post_op_err[svc][op] / qn
             if post_op_err[svc][op] >= 3 and post_er > pre_er:
                 max_op_err_delta = max(max_op_err_delta, post_er - pre_er)
+            if observed:
+                pre_bounds = observed_rate_bounds(pre_op_err[svc][op], pre_op_known[svc][op], pn)
+                post_bounds = observed_rate_bounds(post_op_err[svc][op], post_op_known[svc][op], qn)
+                if pre_bounds is not None and post_bounds is not None:
+                    matched_op_status_bounds += 1
+                    if post_op_err[svc][op] >= 3:
+                        max_op_err_delta_lower_bound = max(max_op_err_delta_lower_bound, post_bounds[0] - pre_bounds[1])
 
         p_s = pre_spans[svc]
         q_s = post_spans[svc]
@@ -603,7 +619,11 @@ def _trace_features(
             "novel_ops_events": nov_ops_events,
             "novel_ops_idf_score": round(nov_ops_idf, 4),
             "max_op_self_lat_ratio": round(max_op_self_ratio, 4),
+            # Historical numeric comparator retained, plus the deterministic
+            # missing-outcome bound for explicitly qualified future scoring.
             "max_op_err_delta": round(max_op_err_delta, 4),
+            **({"max_op_err_delta_lower_bound": max_op_err_delta_lower_bound,
+                "matched_op_status_bounds": matched_op_status_bounds} if observed else {}),
             "first_leaf_err_onset_s": (
                 round(max(0.0, first_leaf_err_ts[svc] - inject_time), 2)
                 if svc in first_leaf_err_ts

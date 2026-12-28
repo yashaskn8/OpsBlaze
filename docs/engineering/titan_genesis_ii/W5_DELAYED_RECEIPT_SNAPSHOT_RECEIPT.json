@@ -1,0 +1,89 @@
+{
+  "actual_baseline_failures": [
+    "Changing list-subclass yielded valid event (0,10) during validation, then future (5,999) during application. Baseline grid contained event 5 at next clock 1 and issued h1=999 from future evidence.",
+    "Mapping with numeric keys {0:111,10:222} was interpreted as event 0/value 10, not a validated receipt pair.",
+    "Mixed ordinary JSON-list and Python-tuple receipt encodings passed scalar validation but failed sorting with TypeError.",
+    "Malformed later receipt triggered inconsistent native TypeError rather than explicit complete batch rejection."
+  ],
+  "baseline_commit": "75044edb6d755cfa31e2497eba19ca87f309b6a1",
+  "baseline_tree": "78916c9ec94a4578509b89e0cb8f0a38b5395cd8",
+  "correction": "Accept only exact built-in list/tuple batch and two-field list/tuple individual receipt; snapshot outer bounded sequence and validated scalar pair once; sort immutable captured pairs by event slot before applying. No callback or re-unpacking of caller-defined iterable. Existing event clock, future/stale/duplicate checking, integer/finite bounds, max_delay, model inputs/weights, interval and maturity rules unchanged. No support for provisional revisions added.",
+  "cost": {
+    "clock_slots": 2024,
+    "cpu_affinity": 5,
+    "cpu_seconds": {
+      "baseline": [
+        0.23697603299999997,
+        0.385136672,
+        0.360301035
+      ],
+      "candidate": [
+        0.16207750599999993,
+        0.30825649200000005,
+        0.37975218099999974
+      ]
+    },
+    "horizon_outputs_stream_sha256": "19d60d542bbe9c63bdfdae7edf2c81e5fa044cadc03468cab0bbdb47f8c563dd",
+    "limitations": "Three interleaved CPU repeats and separate tracemalloc peak for same controlled fake-clock stream; variable timing, not performance or field qualification. Peak slightly higher; ordinary tuple outputs and final maturity state exactly equal.",
+    "median_cpu_seconds": {
+      "baseline": 0.360301035,
+      "candidate": 0.30825649200000005
+    },
+    "receipt_sha256": "dfc44239851851c5e69733c207e46fee1638bde1a8422e7275c7e4d6d6ce1fe0",
+    "receipts": 1703,
+    "runner_sha256": "8a22444146f6f64cef0c4c8264e261fa8815bed730de49acdc650a3313f0234c",
+    "scope": "controlled fake-clock, ordinary tuple receipts; same model outputs and final maturity state exactly",
+    "tracemalloc_peak_bytes": {
+      "baseline": 57272,
+      "candidate": 57744
+    }
+  },
+  "green": {
+    "failed": 0,
+    "log_sha256": "08ec1bbe7c853118a9117ede9bb2c561a693b1f8743213c5b602b77ee302446d",
+    "new_tests": 7,
+    "passed": 36,
+    "pytest_seconds": 2.81,
+    "randomized_maturity_clock_slots_each_policy": 226,
+    "randomized_maturity_policies": [
+      false,
+      true
+    ],
+    "retained_zero_delay_exact_parity_slots": 1400,
+    "selector": [
+      "tests/test_genesis2_receipt_snapshot.py",
+      "tests/test_genesis2_delayed_feedback.py",
+      "tests/test_genesis_adaptive_forecast.py",
+      "tests/test_genesis2_forecast_checkpoint.py"
+    ],
+    "validated_invariants": [
+      "bad later receipt no state mutation",
+      "no caller iterable consumption",
+      "future event cannot pass validation/application divergence",
+      "valid mixed list/tuple order equals all-tuple",
+      "caller list mutation after return cannot modify pending or prior output",
+      "exact per-horizon mature residual and online weight arithmetic on prior issued targets",
+      "never mature future or expired labels, no duplicate feedback, unchanged pending issuance snapshots",
+      "prior checkpoint/adaptive controls retained"
+    ]
+  },
+  "limitations": [
+    "Research-only implementation with finalized one-value-per-event receipts; not a service, no production setting or default promotion.",
+    "No new accuracy, coverage guarantee or real workload evaluation.",
+    "No external effects or protected held data.",
+    "No broad frozen-primary rerun; isolation and independent integration review required."
+  ],
+  "lint": "Ruff E9,F,B023 and git diff --check clean",
+  "preserved": "Both sealed financial corrections 64a2fdf and 75044ed plus their exact 34-control receipt unchanged. Prior Bike/household/Wikimedia/Snowflake results unchanged. SURF protocol c03931dda... is prospective only; no raw/held data read, no 168h/provisional nowcast implementation or new accuracy result.",
+  "red": {
+    "failed": 4,
+    "log_sha256": "1766a197ad2f0d0419e8426268e748b1eb4d4dba6b9c5488ecd028c627a23467",
+    "new_tests": 7,
+    "passed": 3,
+    "pytest_seconds": 0.43
+  },
+  "scope": "W5 research-only delayed finalized receipt validation and immutable issuance; fake-clock evidence controls, no metric/field accuracy claim",
+  "source_after_blob": "8ab66fdc71bb0336a6b83e0d0722687295672d7e",
+  "source_before_blob": "8f4257fb190ed864ecc8ce545e8fc8d506531d98",
+  "tests_blob": "5d728c2847ba34605f98a3cc68f40ec11081a495"
+}

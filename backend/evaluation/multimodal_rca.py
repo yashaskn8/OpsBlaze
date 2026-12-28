@@ -18,6 +18,7 @@ import math
 from collections import defaultdict
 from typing import Any
 
+from backend.evaluation.observation_bounds import observed_rate_bounds
 from backend.evaluation.telemetry_benchmark import (
     MetricScoreOverflow,
     sustained_shift_indicator_score,
@@ -75,30 +76,60 @@ def _log_anomaly_evidence(ls: dict[str, Any]) -> tuple[float, list[str]]:
     return score, reasons
 
 
-def _trace_anomaly_evidence(st: dict[str, Any]) -> tuple[float, list[str]]:
-    """Compute bounded additive evidence from per-service trace span statistics."""
+def _trace_anomaly_evidence(
+    st: dict[str, Any], *, require_observed_comparability: bool = False,
+) -> tuple[float, list[str]]:
+    """Compute bounded additive evidence from per-service trace span statistics.
+
+    The opt-in observed-comparability branch bounds unknown outcomes, requires
+    paired latency observations, and withholds uncertified volume collapse.
+    It does not identify a causal intervention or calibrate root confidence.
+    """
     score = 0.0
     reasons: list[str] = []
-    pre_s = max(0, int(st.get("pre_spans") or 0))
-    post_s = max(0, int(st.get("post_spans") or 0))
-    pre_err = max(0, int(st.get("pre_errors") or 0))
-    post_err = max(0, int(st.get("post_errors") or 0))
+    if require_observed_comparability:
+        # Malformed aggregate counts are unavailable, not cast into trials.
+        pre_s, post_s, pre_err, post_err = (
+            st[k] if type(st.get(k)) is int and 0 <= st[k] <= 10**12 else 0
+            for k in ("pre_spans", "post_spans", "pre_errors", "post_errors")
+        )
+    else:
+        pre_s = max(0, int(st.get("pre_spans") or 0))
+        post_s = max(0, int(st.get("post_spans") or 0))
+        pre_err = max(0, int(st.get("pre_errors") or 0))
+        post_err = max(0, int(st.get("post_errors") or 0))
     pre_er = pre_err / max(1, pre_s)
     post_er = post_err / max(1, post_s)
-    pre_p90 = float(st.get("pre_p90_us") or 0.0)
-    post_p90 = float(st.get("post_p90_us") or 0.0)
+    status_comparable = True
+    if require_observed_comparability:
+        pre_bounds = observed_rate_bounds(st.get("pre_errors"), st.get("pre_known_statuses"), st.get("pre_spans"))
+        post_bounds = observed_rate_bounds(st.get("post_errors"), st.get("post_known_statuses"), st.get("post_spans"))
+        status_comparable = pre_bounds is not None and post_bounds is not None
+        if status_comparable:
+            pre_er, post_er = pre_bounds[1], post_bounds[0]
+    if require_observed_comparability:
+        pre_p90, post_p90 = (
+            st[k] if type(st.get(k)) in (int, float) and 0 <= st[k] <= 1e100 else 0.0
+            for k in ("pre_p90_us", "post_p90_us")
+        )
+    else:
+        pre_p90 = float(st.get("pre_p90_us") or 0.0)
+        post_p90 = float(st.get("post_p90_us") or 0.0)
 
-    if post_err >= 3 and post_er >= max(0.05, 2.0 * pre_er):
+    if status_comparable and post_err >= 3 and post_er >= max(0.05, 2.0 * pre_er):
         err_pts = min(8.0, 2.2 * math.log1p(post_err / max(1, pre_err)))
         score += err_pts
         reasons.append(f"trace_error_surge({pre_er:.2f}->{post_er:.2f})")
 
-    if pre_p90 > 0.0 and post_p90 >= max(pre_p90 * 2.0, pre_p90 + 5000.0):
+    if (not require_observed_comparability or min(pre_s, post_s) >= 5) and pre_p90 > 0.0 and post_p90 >= max(pre_p90 * 2.0, pre_p90 + 5000.0):
         lat_pts = min(7.0, 2.5 * math.log1p(post_p90 / pre_p90))
         score += lat_pts
         reasons.append(f"trace_p90_jump({post_p90 / pre_p90:.1f}x)")
 
-    if pre_s >= 20 and post_s <= max(1, int(0.10 * pre_s)):
+    # An observed archive's silence cannot certify equal service/phase
+    # collection coverage. The historical volume heuristic stays replayable;
+    # the explicit observed-comparability mode never scores absent traffic.
+    if not require_observed_comparability and pre_s >= 20 and post_s <= max(1, int(0.10 * pre_s)):
         score += 5.5
         reasons.append(f"trace_span_drop({pre_s}->{post_s})")
 
@@ -116,6 +147,7 @@ def rank_multimodal_case(
     use_topology: bool = True,
     abstain_margin_threshold: float = 0.06,
     precomputed_metrics: tuple[dict[str, tuple[float, int, str]], dict[str, int]] | None = None,
+    require_observed_trace_comparability: bool = False,
 ) -> dict[str, Any]:
     """Rank candidate root-cause services with calibrated confidence and abstention.
 
@@ -179,7 +211,7 @@ def rank_multimodal_case(
     log_map = (log_summary or {}) if use_logs_and_traces else {}
     tr_sum = (trace_summary or {}) if use_logs_and_traces else {}
     tr_stats = tr_sum.get("service_stats") or {}
-    tr_edges = (trace_summary or {}).get("edges") or []
+    tr_edges = ((trace_summary or {}).get("edges") or []) if use_topology else []
     has_rich_modalities = bool(log_map) or bool(tr_stats)
 
     # 2. Pure metrics-only path (preserves exact proven baseline when no logs/traces exist)
@@ -239,7 +271,7 @@ def rank_multimodal_case(
     # those errors reflect downstream cascade propagation rather than localized root causes.
     n_cands = max(1, len(candidates))
     log_raw_by_svc = {svc: _log_anomaly_evidence(log_map[svc]) for svc in candidates if svc in log_map}
-    trace_raw_by_svc = {svc: _trace_anomaly_evidence(tr_stats[svc]) for svc in candidates if svc in tr_stats}
+    trace_raw_by_svc = {svc: _trace_anomaly_evidence(tr_stats[svc], require_observed_comparability=require_observed_trace_comparability) for svc in candidates if svc in tr_stats}
 
     k_log_surge = sum(
         1 for svc in candidates

@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import math
 import os
 import platform
 import signal
@@ -43,7 +44,6 @@ from backend.live_collector import (
     sign_and_ingest_events,
 )
 from backend.security_analytics import analyze
-from backend.security_forecasting import forecast_series
 from backend.security_ingest import (
     IngestMetrics,
     commit_checkpoint,
@@ -314,6 +314,50 @@ def adjudicate_prometheus_scenario(
     raise ValueError(f"unknown expected class: {exp_cls}")
 
 
+def _observed_head_count(response: httpx.Response) -> float | None:
+    """Read a diagnostic value without asserting a uniform clock or scrape freshness."""
+    if response.status_code != 200:
+        return None
+    try:
+        envelope = response.json()
+        if not isinstance(envelope, dict) or envelope.get("status") != "success":
+            return None
+        data = envelope.get("data")
+        if not isinstance(data, dict) or data.get("resultType") != "vector":
+            return None
+        results = data.get("result")
+        if not isinstance(results, list) or len(results) != 1 or not isinstance(results[0], dict):
+            return None
+        value = results[0].get("value")
+        if not isinstance(value, list) or len(value) != 2:
+            return None
+        stamp, raw = value
+        if (isinstance(stamp, bool) or not isinstance(stamp, (int, float))
+                or not math.isfinite(float(stamp)) or isinstance(raw, bool)
+                or not isinstance(raw, (str, int, float))):
+            return None
+        measured = float(raw)
+        return measured if math.isfinite(measured) and measured >= 0 else None
+    except (ValueError, TypeError, OverflowError):
+        return None
+
+
+def _unqualified_forecast_inventory(query_latencies: list[float], head_series: list[float]) -> dict[str, Any]:
+    """These asynchronous diagnostics lack a proven regular observation grid."""
+    return {
+        name: {
+            "status": "not_evaluated",
+            "reason": "irregular_or_unknown_observation_cadence",
+            "diagnostic_samples": len(samples),
+            "step_seconds": None,
+            "forecast": None,
+            "accuracy_metrics": None,
+        }
+        for name, samples in (("prometheus_query_latency_ms", query_latencies),
+                              ("prometheus_tsdb_head_series", head_series))
+    }
+
+
 async def run_prometheus_qualification() -> dict[str, Any]:
     prom_bin = os.environ["PROMETHEUS_BIN"]
     prom_home = Path(os.environ["PROMETHEUS_HOME"])
@@ -471,17 +515,16 @@ async def run_prometheus_qualification() -> dict[str, Any]:
         await _wait_prometheus_ready(prom_url)
         await _wait_target_health(prom_url, "prom_app_target", "up")
         await _wait_target_health(prom_url, "prom_aux_target", "up")
-        # Drain startup logs & gather baseline query telemetry samples for forecasting
+        # Drain startup logs and gather diagnostic telemetry (not a forecast grid).
         collect_log_file_observations(log_files, tenant=tenant, source="prom-logs", state=state)
         async with httpx.AsyncClient(base_url=prom_url, timeout=5.0) as hc:
             for _ in range(36):
                 q0 = time.perf_counter()
                 rq = await hc.get("/api/v1/query", params={"query": "prometheus_tsdb_head_series"})
                 query_latencies.append(round((time.perf_counter() - q0) * 1000.0, 2))
-                if rq.status_code == 200:
-                    rs = ((rq.json().get("data") or {}).get("result") or [])
-                    if rs:
-                        head_series.append(float(rs[0]["value"][1]))
+                measured = _observed_head_count(rq)
+                if measured is not None:
+                    head_series.append(measured)
                 await asyncio.sleep(0.1)
 
         suite_name = os.environ.get("TITAN_SCENARIO_SUITE", "regression")
@@ -653,14 +696,12 @@ async def run_prometheus_qualification() -> dict[str, Any]:
                 "adjudication_counts": dict(Counter(r["adjudication"] for r in results)),
                 "ingest_metrics": metrics.snapshot(),
             },
-            "live_prometheus_forecasting": {
-                "prometheus_query_latency_ms": forecast_series(query_latencies[-120:], horizons=(1, 3, 6), step_seconds=5, lower_bound=0.0),
-                "prometheus_tsdb_head_series": forecast_series(head_series[-120:], horizons=(1, 3, 6), step_seconds=5, lower_bound=0.0),
-            },
+            "live_prometheus_forecasting": _unqualified_forecast_inventory(query_latencies, head_series),
             "scenarios": results,
             "limitations": [
                 "Cross-application operational reliability verification against native Prometheus v2.55.1 on one disposable host.",
                 "Does NOT certify cyberattack-detection accuracy, multi-host production HA, or live mutation authority (G1-G6 remain BLOCKED).",
+                "Forecast timing and accuracy are not evaluated: diagnostic polls, bursts and scenario observations lack a proven regular grid.",
             ],
         }
         out_json.parent.mkdir(parents=True, exist_ok=True)

@@ -222,6 +222,62 @@ def _read_local_tcp_connections(ports: set[int]) -> dict[str, int | None]:
     return {"established": est, "listen": listen}
 
 
+def _airflow_pool_snapshot(body: Any) -> dict[str, Any]:
+    """Separate complete pool counts from observed nonnegative lower bounds.
+
+    Airflow's pinned pool list is paginated. A short page, malformed/duplicate
+    pool name, or absent total does not establish aggregate recovery. Open
+    slots are independent: signed overcommit is valid, unlimited pools have
+    no finite aggregate capacity.
+    """
+    result: dict[str, Any] = {
+        "queued_tasks": None, "running_tasks": None, "open_slots": None,
+        "queued_slots_observed_lower_bound": None,
+        "running_slots_observed_lower_bound": None,
+        "pool_roster_complete": False, "pool_capacity_unbounded": None,
+        "pool_overcommit_observed": False,
+        "pool_queue_saturation_observed": False,
+        "pool_count_unit": "slots",
+    }
+    if not isinstance(body, dict) or not isinstance(body.get("pools"), list):
+        return result
+    pools = body["pools"]
+    total = body.get("total_entries")
+    bound = 2**53 - 1
+    names: dict[str, list[dict[str, Any]]] = {}
+    for pool in pools:
+        if isinstance(pool, dict) and isinstance(pool.get("name"), str) and pool["name"].strip():
+            names.setdefault(pool["name"], []).append(pool)
+    unique = [rows[0] for rows in names.values() if len(rows) == 1]
+    complete = type(total) is int and 0 <= total <= bound and total == len(pools) == len(unique)
+    result["pool_roster_complete"] = complete
+    for source_key, exact_key, lower_key in (
+        ("queued_slots", "queued_tasks", "queued_slots_observed_lower_bound"),
+        ("running_slots", "running_tasks", "running_slots_observed_lower_bound"),
+    ):
+        measured = [row[source_key] for row in unique
+                    if type(row.get(source_key)) is int and 0 <= row[source_key] <= bound]
+        lower = sum(measured)
+        if (measured or complete and not unique) and lower <= bound:
+            result[lower_key] = lower
+        if complete and len(measured) == len(unique) and lower <= bound:
+            result[exact_key] = lower
+        if source_key == "queued_slots":
+            result["pool_queue_saturation_observed"] = lower >= 4
+    unlimited = any(type(row.get("slots")) is int and row["slots"] == -1 for row in unique)
+    capacity_known = complete and all(type(row.get("slots")) is int and -1 <= row["slots"] <= bound for row in unique)
+    result["pool_capacity_unbounded"] = True if unlimited else False if capacity_known else None
+    opens = [row["open_slots"] for row in unique
+             if type(row.get("open_slots")) is int and -bound <= row["open_slots"] <= bound
+             and not (type(row.get("slots")) is int and row["slots"] == -1)]
+    result["pool_overcommit_observed"] = any(value < 0 for value in opens)
+    if complete and not result["pool_capacity_unbounded"] and len(opens) == len(unique):
+        open_total = sum(opens)
+        if -bound <= open_total <= bound:
+            result["open_slots"] = open_total
+    return result
+
+
 async def collect_airflow_api_observations(
     base_url: str,
     *,
@@ -244,8 +300,7 @@ async def collect_airflow_api_observations(
         "scheduler_status": "unknown",
         "metadatabase_status": "unknown",
         "dag_processor_status": "unknown",
-        "queued_tasks": 0,
-        "running_tasks": 0,
+        **_airflow_pool_snapshot(None),
         "failed_runs": 0,
         "success_runs": 0,
         "task_durations_s": [],
@@ -349,22 +404,25 @@ async def collect_airflow_api_observations(
         try:
             r_pools = await client.get("/api/v1/pools")
             if r_pools.status_code == 200:
-                pools = r_pools.json().get("pools") or []
-                queued = sum(int(p.get("queued_slots") or 0) for p in pools)
-                running = sum(int(p.get("running_slots") or 0) for p in pools)
-                open_slots = sum(int(p.get("open_slots") or 0) for p in pools)
-                snapshot["queued_tasks"] = queued
-                snapshot["running_tasks"] = running
-                snapshot["open_slots"] = open_slots
-                pool_ev_id = _stable_id("af-pool", ts.isoformat(), queued, running)
-                if state.remember(pool_ev_id):
-                    events.append(SecurityEventV2(
-                        version=2, tenant=tenant, source=source, event_id=pool_ev_id,
-                        asset="airflow-worker", kind="metric", observed=ts,
-                        action="saturation" if queued >= 4 else "recovery",
-                        outcome="success",
-                        queue_depth=queued,
-                    ))
+                snapshot.update(_airflow_pool_snapshot(r_pools.json()))
+                queued = snapshot["queued_tasks"]
+                overcommit = snapshot["pool_overcommit_observed"]
+                saturation = snapshot["pool_queue_saturation_observed"] or overcommit
+                if queued is not None or saturation:
+                    if overcommit and not snapshot["pool_queue_saturation_observed"]:
+                        pool_ev_id = _stable_id("af-pool-overcommit", ts.isoformat(), queued, snapshot["running_tasks"])
+                    else:
+                        pool_ev_id = (_stable_id("af-pool", ts.isoformat(), queued, snapshot["running_tasks"])
+                                      if queued is not None else _stable_id("af-pool-partial", ts.isoformat(),
+                                                                           snapshot["queued_slots_observed_lower_bound"]))
+                    if state.remember(pool_ev_id):
+                        events.append(SecurityEventV2(
+                            version=2, tenant=tenant, source=source, event_id=pool_ev_id,
+                            asset="airflow-worker", kind="metric", observed=ts,
+                            action="saturation" if saturation else "recovery",
+                            outcome="success",
+                            queue_depth=queued,
+                        ))
         except Exception:  # noqa: BLE001
             logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
 

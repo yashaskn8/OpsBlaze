@@ -723,7 +723,11 @@ def correlate_cross_domain_incidents(
     # Enrich each incident with deterministic identity, lifecycle status & cross-domain agent evidence
     findings_by_asset: dict[str, list[tuple[dict[str, Any], list[GraphEvidenceBinding]]]] = defaultdict(list)
     for node in evidence_graph.nodes.values():
-        if node["kind"] != "agent_finding" or not node.get("asset") or node.get("superseded_by") is not None:
+        # A role can issue a useful context observation without asserting an
+        # anomaly (for example unknown provider mitigation or unlinked DLP
+        # volume). Such context must not become a corroborating domain.
+        if (node["kind"] != "agent_finding" or node.get("category") not in _CONCLUSION_CATEGORIES
+                or not node.get("asset") or node.get("superseded_by") is not None):
             continue
         resolved = evidence_graph._node_refs(node, cutoff=until)
         if resolved:
@@ -848,18 +852,39 @@ def investigate_root_cause(
         by_asset_mods: dict[str, set[str]] = defaultdict(set)
         by_asset_cites: dict[str, set[str]] = defaultdict(set)
         by_asset_roles: dict[str, set[str]] = defaultdict(set)
+        # A sealed graph is the roster used by the investigation. A raw
+        # event passed to this function is not a substitute for a missing or
+        # ambiguous sealed binding. Unsealed direct-call fixtures retain the
+        # existing exact input-event contract, without invented aliases.
+        primary = evidence_graph.primary_bindings()
         for node in evidence_graph.nodes.values():
             asset = node.get("asset")
-            if (node["kind"] != "agent_finding" or node.get("superseded_by") is not None
-                    or not asset or asset == "global"):
+            if (node["kind"] != "agent_finding" or node.get("category") not in _CONCLUSION_CATEGORIES
+                    or node.get("superseded_by") is not None
+                    or not asset or asset in ("global", "unknown")):
                 continue
-            for cite in node["data"].get("citations") or ():
-                if isinstance(cite, (tuple, list)) and len(cite) == 2:
-                    cite = f"event:{cite[0]}:{cite[1]}"
-                record = admitted.get(cite) if isinstance(cite, str) else None
+            for cite in _finding_citations(node["source_agent"], node["data"], node["category"]):
+                ref = cite
+                if evidence_graph._bindings_sealed:
+                    binding = primary.get(cite)
+                    if binding is None or binding.asset != asset:
+                        continue
+                    # An alias of an enrolled raw event resolves to its exact
+                    # canonical event reference; never count the alias twice.
+                    if ref not in admitted:
+                        ref = binding.record_id
+                    anchor = primary.get(ref)
+                    record = admitted.get(ref)
+                    if (anchor is None or record is None or anchor.record_id != binding.record_id
+                            or anchor.asset != asset or anchor.modality != record.kind
+                            or anchor.observed_at != record.observed
+                            or (anchor.source_id is not None and anchor.source_id != record.source)):
+                        continue
+                else:
+                    record = admitted.get(ref)
                 if record is None or record.asset != asset:
                     continue
-                by_asset_cites[asset].add(cite)
+                by_asset_cites[asset].add(ref)
                 by_asset_mods[asset].add(record.kind)
                 by_asset_roles[asset].add(node["source_agent"])
         ranked = []

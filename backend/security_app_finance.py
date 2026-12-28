@@ -27,6 +27,7 @@ from typing import Any, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
+from backend.agent_evidence_admission import utc_instant
 from backend.agentic_contracts import AgentOutput
 from backend.identity_evidence import credential_pattern_times, unique_observations
 from backend.security_ingest import AnySecurityEvent
@@ -112,7 +113,11 @@ def compute_transaction_integrity_digest(raw: dict[str, Any]) -> str:
 
 @dataclass(frozen=True)
 class FinancialAdmission:
-    """An exact, digest-checked behavioral population and separate integrity receipt."""
+    """Digest-checked behavioral population and separate integrity receipt.
+
+    Exact duplicates include equivalent time encodings of the same digest-checked
+    observation; every other field, including the UTC instant, must agree.
+    """
     valid: tuple[FinancialTransactionObservation, ...]
     integrity_failures: tuple[str, ...]
     received: int
@@ -126,6 +131,14 @@ def transaction_ref(record: FinancialTransactionObservation) -> str:
     return f"txn:{record.account_hash}:{record.txn_id}"
 
 
+def _financial_utc(value: object) -> datetime:
+    """Use elapsed UTC time, not local wall-clock equality or ordering."""
+    instant = utc_instant(value)
+    if instant is None:
+        raise ValueError("financial observation timestamp requires a representable timezone-aware instant")
+    return instant
+
+
 def admit_financial_observations(
     records: list[FinancialTransactionObservation] | None, tenant: str,
 ) -> FinancialAdmission:
@@ -134,7 +147,8 @@ def admit_financial_observations(
     A transaction identity is scoped to tenant and observed account. The same
     ID may legitimately be visible on two account ledgers. A conflicting
     version of one identity disqualifies its whole group, not whichever row
-    happens to be last. Bad receipts are still counted and auditable.
+    happens to be last. Equivalent offset encodings may collapse only after
+    each original wire digest has been verified. Bad receipts remain auditable.
     """
     rows = records or []
     if len(rows) > 50_000:
@@ -166,6 +180,13 @@ def admit_financial_observations(
         # model_copy/construct bypass the ordinary Pydantic validation route.
         try:
             row = FinancialTransactionObservation.model_validate(incoming.model_dump(mode="python"))
+            instant = _financial_utc(row.observed_at)
+            wire = row.model_dump(mode="json")
+            # The digest must bind the instant actually used in analysis. Some
+            # datetime serializers lose subminute offset precision; a valid
+            # checksum on a different UTC instant cannot bind its analysis time.
+            if utc_instant(wire["observed_at"]) != instant:
+                raise ValueError("serialized financial timestamp changes its UTC instant")
         except (ValueError, TypeError):
             invalid_shape += 1
             if raw_key is not None:
@@ -177,15 +198,26 @@ def admit_financial_observations(
             continue
         key = (row.account_hash, row.txn_id)
         group_sizes[key] += 1
-        canonical = json.dumps(row.model_dump(mode="json"), sort_keys=True, separators=(",", ":"), allow_nan=False)
-        fingerprint = hashlib.sha256(canonical.encode()).hexdigest()
-        if fingerprint in groups[key]:
-            duplicates += 1
-            continue
-        groups[key][fingerprint] = row
-        if compute_transaction_integrity_digest(row.model_dump(mode="json")) != row.integrity_sha256:
+        digest_valid = compute_transaction_integrity_digest(wire) == row.integrity_sha256
+        if not digest_valid:
             bad.add(key)
             failures.add(row.txn_id)
+        else:
+            # Fingerprint the verified semantic row, not its offset spelling.
+            # Leave the actual admitted row and its verified wire digest intact.
+            wire.pop("integrity_sha256")
+            wire["observed_at"] = instant.isoformat()
+        canonical = json.dumps(wire, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        fingerprint = ("valid:" if digest_valid else "invalid:") + hashlib.sha256(canonical.encode()).hexdigest()
+        prior = groups[key].get(fingerprint)
+        if prior is not None:
+            duplicates += 1
+            # Retain one deterministic original wire receipt, irrespective of
+            # delivery order. A corrupt alternate encoding is never absorbed.
+            if digest_valid and row.integrity_sha256 < prior.integrity_sha256:
+                groups[key][fingerprint] = row
+            continue
+        groups[key][fingerprint] = row
     for key, variants in groups.items():
         if len(variants) > 1:
             bad.add(key)
@@ -194,7 +226,7 @@ def admit_financial_observations(
         bad.add(key)
         failures.add(f"ambiguous_reference:{key[1]}")
     valid = tuple(sorted((next(iter(group.values())) for key, group in groups.items() if key not in bad),
-                         key=lambda r: (r.observed_at, r.account_hash, r.txn_id)))
+                         key=lambda r: (_financial_utc(r.observed_at), r.account_hash, r.txn_id)))
     return FinancialAdmission(
         valid, tuple(sorted(failures)), len(rows), len(known_identities) + invalid_identity,
         duplicates, invalid_shape + sum(group_sizes[k] for k in bad), len(ambiguous),
@@ -726,18 +758,18 @@ class _DescendingAmount:
 
 
 def _largest_current_amounts(
-    heap: list[_DescendingAmount], now: datetime,
+    heap: list[_DescendingAmount], now: datetime, limit: int,
 ) -> list[FinancialTransactionObservation]:
-    """At most 24 highest live rows, with amortized expiry pruning.
+    """At most ``limit`` highest live rows, with amortized expiry pruning.
 
     A failed early witness must not permanently disable later valid windows.
     The heap retains at most the bounded input size, expired elements can be
-    removed only once, and each check examines at most 24 live heap entries.
+    removed only once, and each check examines at most 25 live heap entries.
     """
     chosen: list[_DescendingAmount] = []
-    while heap and len(chosen) < _MAX_FINANCE_WITNESSES - 1:
+    while heap and len(chosen) < limit:
         entry = heappop(heap)
-        if now - entry.row.observed_at <= _FINANCE_WINDOW:
+        if now - _financial_utc(entry.row.observed_at) <= _FINANCE_WINDOW:
             chosen.append(entry)
     for entry in chosen:
         heappush(heap, entry)
@@ -756,6 +788,7 @@ def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
         by_currency[_currency_label(row.currency)].append(row)
 
     for currency, ordered in sorted(by_currency.items(), key=lambda item: item[0] or ""):
+        ordered.sort(key=lambda row: (_financial_utc(row.observed_at), row.account_hash, row.txn_id))
         recent: deque[FinancialTransactionObservation] = deque()
         counterparties: Counter[str] = Counter()
         positive_total = Decimal(0)
@@ -766,8 +799,9 @@ def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
         considered_velocity = False
         amounts: list[_DescendingAmount] = []
         denied_rows: deque[FinancialTransactionObservation] = deque()
-        # Optimistic proof ceiling from the last sufficiently populated failed
-        # check: no more than the 24 largest amounts plus one denial.
+        denied_amounts: list[_DescendingAmount] = []
+        # Monotone ceilings from the last failed, fully populated top-25
+        # check: smallest top-25 amount and largest live denied amount.
         failed_amount_bound: tuple[Decimal, Decimal] | None = None
 
         def qualifies_structure(row: FinancialTransactionObservation, bucket_currency: str | None) -> bool:
@@ -798,22 +832,29 @@ def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
             if (row.time_precision_seconds is not None and row.time_precision_seconds > 1) or (
                     row.txn_type not in ("payment", "transfer", "withdrawal", "settlement") or row.amount <= 0):
                 continue
+            now = _financial_utc(row.observed_at)
             recent.append(row)
             update(row, 1, currency, counterparties)
-            while recent and row.observed_at - recent[0].observed_at > _FINANCE_WINDOW:
+            while recent and now - _financial_utc(recent[0].observed_at) > _FINANCE_WINDOW:
                 update(recent.popleft(), -1, currency, counterparties)
             if currency == "USD" and not considered_amount:
                 # Keep the amount proof index until an exact bounded monetary
                 # witness has actually succeeded, not merely been attempted.
                 amount = Decimal(str(row.amount))
-                if failed_amount_bound is not None and amount > failed_amount_bound[0]:
-                    # Invalidate even outside a qualifying total-volume window:
-                    # a larger intervening arrival can change the future bound.
+                if failed_amount_bound is not None and (
+                    amount > failed_amount_bound[0]
+                    or (row.mfa_verified is False and amount > failed_amount_bound[1])
+                ):
+                    # A new denial may improve the constrained optimum without
+                    # entering the overall top 25. Track both ceilings, even
+                    # outside a currently qualifying total-volume window.
                     failed_amount_bound = None
-                heappush(amounts, _DescendingAmount((amount, transaction_ref(row)), row))
+                entry = _DescendingAmount((amount, transaction_ref(row)), row)
+                heappush(amounts, entry)
                 if row.mfa_verified is False:
                     denied_rows.append(row)
-                while denied_rows and row.observed_at - denied_rows[0].observed_at > _FINANCE_WINDOW:
+                    heappush(denied_amounts, entry)
+                while denied_rows and now - _financial_utc(denied_rows[0].observed_at) > _FINANCE_WINDOW:
                     denied_rows.popleft()
 
             if structure_candidates >= 4 and "transaction_structuring_indicator" not in supported:
@@ -848,32 +889,41 @@ def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
             if total_velocity and denied_mfa and not considered_amount:
                 # Limit the emitted witness to a subset which really establishes the
                 # monetary predicate. Suppress the claim if that evidence cannot fit.
-                failed = denied_rows[0]  # Same oldest explicit failed-MFA witness as the live window.
-                failed_value = Decimal(str(failed.amount))
-                if failed_amount_bound is not None and failed_value <= failed_amount_bound[1]:
-                    # Since the failed proof, all arrivals have been <= its
-                    # minimum top-24 amount. Evictions only remove evidence;
-                    # top-24 sum cannot increase, and neither can this denial's
-                    # amount. The optimistic bound was strictly below 50k,
-                    # including even a possible duplicated denial.
+                if failed_amount_bound is not None:
+                    # Neither the top-25 sum, top-24 sum, nor largest denied
+                    # amount can exceed its failed-proof value under the
+                    # guarded arrivals/evictions above. No new proof is possible.
                     continue
-                failed_amount_bound = None
-                largest = _largest_current_amounts(amounts, row.observed_at)
-                chosen = {transaction_ref(item): item for item in largest}
-                chosen[transaction_ref(failed)] = failed
-                if sum((Decimal(str(item.amount)) for item in chosen.values()), Decimal(0)) >= _USD_WINDOW_TOTAL:
+                largest = _largest_current_amounts(amounts, now, _MAX_FINANCE_WITNESSES)
+                # Retain an already valid legacy witness and its ordering.
+                oldest_failed = denied_rows[0]
+                chosen = {transaction_ref(item): item for item in largest[:_MAX_FINANCE_WITNESSES - 1]}
+                chosen[transaction_ref(oldest_failed)] = oldest_failed
+                total = sum((Decimal(str(item.amount)) for item in chosen.values()), Decimal(0))
+                if total < _USD_WINDOW_TOTAL:
+                    # For positive amounts, the exact maximum over all subsets
+                    # of <=25 rows containing a denial is the overall top 25
+                    # if it includes a denial; otherwise top 24 plus the largest
+                    # live denial. The oldest denial need not achieve this bound.
+                    highest_failed, = _largest_current_amounts(denied_amounts, now, 1)
+                    if any(item.mfa_verified is False for item in largest):
+                        chosen = {transaction_ref(item): item for item in largest}
+                    else:
+                        chosen = {transaction_ref(item): item for item in largest[:_MAX_FINANCE_WITNESSES - 1]}
+                        chosen[transaction_ref(highest_failed)] = highest_failed
+                    total = sum((Decimal(str(item.amount)) for item in chosen.values()), Decimal(0))
+                    if total < _USD_WINDOW_TOTAL and len(largest) == _MAX_FINANCE_WITNESSES:
+                        failed_amount_bound = (Decimal(str(largest[-1].amount)), Decimal(str(highest_failed.amount)))
+                if total >= _USD_WINDOW_TOTAL:
                     supported.setdefault("abnormal_transaction_velocity", _bounded_window_witness(list(chosen.values())))
                     considered_amount = True
                     amounts.clear()
                     denied_rows.clear()
+                    denied_amounts.clear()
                 else:
                     # This window could not establish the bounded monetary
                     # predicate. A later window with stronger evidence may.
                     unqualified_velocity = True
-                    if len(largest) == _MAX_FINANCE_WITNESSES - 1:
-                        values = [Decimal(str(item.amount)) for item in largest]
-                        if sum(values, failed_value) < _USD_WINDOW_TOTAL:
-                            failed_amount_bound = (values[-1], failed_value)
     return supported, legitimate, unqualified_velocity
 
 
@@ -897,9 +947,10 @@ def analyze_financial_transactions(
     for principal, text in (identity_risk_since or {}).items():
         if not isinstance(principal, str) or not 0 < len(principal) <= 128 or not isinstance(text, str) or len(text) > 64:
             raise ValueError("invalid identity risk indicator")
-        risk_times[principal] = datetime.fromisoformat(text)
-    if any(t.utcoffset() is None for t in risk_times.values()):
-        raise ValueError("identity risk timestamps require a timezone")
+        instant = utc_instant(text)
+        if instant is None:
+            raise ValueError("identity risk timestamps require a representable timezone-aware instant")
+        risk_times[principal] = instant
     refs = tuple(sorted(transaction_ref(t) for t in txns))
 
     findings: list[dict[str, Any]] = []
@@ -967,7 +1018,7 @@ def analyze_financial_transactions(
 
         contextual = [
             t for t in ordered if t.principal_hash in risk_times
-            and t.observed_at - risk_times[t.principal_hash] >= timedelta(seconds=t.time_precision_seconds or 0)
+            and _financial_utc(t.observed_at) - risk_times[t.principal_hash] >= timedelta(seconds=t.time_precision_seconds or 0)
         ]
         if contextual:
             by_signal["account_session_inconsistency"] = _bounded_window_witness(contextual[:_MAX_FINANCE_WITNESSES])

@@ -96,7 +96,7 @@ async def test_otlp_receiver_and_live_airflow_api_collection_roundtrip() -> None
         if path.startswith("/health"):
             body = json.dumps({"metadatabase": {"status": "healthy"}, "scheduler": {"status": "unhealthy"}}).encode()
         elif path.startswith("/api/v1/pools"):
-            body = json.dumps({"pools": [{"queued_slots": 2, "running_slots": 1, "open_slots": 125}]}).encode()
+            body = json.dumps({"pools": [{"name": "default", "queued_slots": 2, "running_slots": 1, "open_slots": 125}], "total_entries": 1}).encode()
         else:
             body = json.dumps({"dag_runs": [{"dag_id": "etl", "dag_run_id": "r1", "state": "failed", "start_date": "2026-04-01T12:00:00Z", "end_date": "2026-04-01T12:00:04Z"}]}).encode()
         writer.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " + str(len(body)).encode() + b"\r\nConnection: close\r\n\r\n" + body)

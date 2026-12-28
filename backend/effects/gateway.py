@@ -26,6 +26,10 @@ class EffectConflict(Exception):
     pass
 
 
+def _valid_permit_binding(value: object) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
 async def prepare_receipt(
     sessions: async_sessionmaker[AsyncSession],
     permit: Permit,
@@ -111,32 +115,46 @@ async def set_state(
         if state in {"SENT", "CONFIRMED", "VERIFIED"} and receipt.adapter_id != "simulator":
             record_effect_blocked("adapter_disabled")
             raise EffectConflict("non-simulator effect adapter is disabled")
-        if state == receipt.state:
+        same_state = state == receipt.state
+        if same_state and state == "SENT":
             # SENT is a one-winner boundary: a second worker must query
             # by effect identity, not call the mutating adapter again.
-            if state == "SENT":
-                raise EffectConflict("effect already dispatched")
-            return
-        if state not in allowed.get(receipt.state, set()):
+            raise EffectConflict("effect already dispatched")
+        if not same_state and state not in allowed.get(receipt.state, set()):
             raise EffectConflict(f"invalid receipt transition {receipt.state} -> {state}")
-        if state in {"SENT", "CONFIRMED", "VERIFIED"} and (
-            not isinstance(receipt.permit_digest, str)
-            or len(receipt.permit_digest) != 64
-            or any(c not in "0123456789abcdef" for c in receipt.permit_digest)
-        ):
-            raise EffectConflict("effect has no verifiable original permit binding")
-        if state == "CONFIRMED" and (
-            type(observed_version) is not int
-            or observed_version != receipt.expected_version + 1
-        ):
-            record_effect_blocked("version_mismatch")
-            raise EffectConflict("confirmed effect version is inconsistent")
-        if state == "VERIFIED" and (
-            type(receipt.observed_version) is not int
-            or receipt.observed_version != receipt.expected_version + 1
-        ):
-            record_effect_blocked("version_mismatch")
-            raise EffectConflict("cannot verify an inconsistent effect version")
+        if observed_version is not None and state not in {"CONFIRMED", "VERIFIED"}:
+            raise EffectConflict("only a confirmation can bind an observed effect version")
+        if state in {"SENT", "CONFIRMED", "VERIFIED"}:
+            if not _valid_permit_binding(receipt.permit_digest):
+                raise EffectConflict("effect has no verifiable original permit binding")
+            if type(receipt.expected_version) is not int or receipt.expected_version < 0:
+                raise EffectConflict("effect has an inconsistent original version")
+            if state == "SENT":
+                if receipt.attempt_count != 0 or receipt.observed_version is not None:
+                    raise EffectConflict("prepared effect has an inconsistent prior attempt or observation")
+            else:
+                if receipt.attempt_count != 1:
+                    raise EffectConflict("affirmative effect requires exactly one durable dispatch attempt")
+                version = receipt.expected_version + 1
+                if state == "CONFIRMED" and not same_state:
+                    if receipt.observed_version is not None:
+                        raise EffectConflict("unconfirmed effect already has an inconsistent observation")
+                    if type(observed_version) is not int or observed_version != version:
+                        record_effect_blocked("version_mismatch")
+                        raise EffectConflict("confirmed effect version is inconsistent")
+                else:
+                    # Idempotent affirmative calls must revalidate existing
+                    # proof, not bypass it or replace a valid observation.
+                    if type(receipt.observed_version) is not int or receipt.observed_version != version:
+                        record_effect_blocked("version_mismatch")
+                        raise EffectConflict("cannot verify an inconsistent effect version")
+                    if observed_version is not None and (
+                        type(observed_version) is not int or observed_version != version
+                    ):
+                        record_effect_blocked("version_mismatch")
+                        raise EffectConflict("affirmative effect version is inconsistent")
+        if same_state:
+            return
         if state == "SENT" and plan_id is None:
             from backend.settings import get_settings
 
@@ -191,7 +209,7 @@ async def set_state(
             approval.consumed_at = datetime.now(UTC)
             approval.version += 1
         receipt.state = state
-        if observed_version is not None:
+        if state == "CONFIRMED":
             receipt.observed_version = observed_version
         if state == "SENT":
             receipt.attempt_count += 1
@@ -237,14 +255,10 @@ async def reconcile_effect(
 
     # Pre-binding legacy rows are not evidence of a valid remote effect.
     # Keep their recorded state for audit, but never affirm verification.
-    if (
-        not isinstance(bound_permit_digest, str)
-        or len(bound_permit_digest) != 64
-        or any(c not in "0123456789abcdef" for c in bound_permit_digest)
-    ):
+    if not _valid_permit_binding(bound_permit_digest):
         if state == "VERIFIED":
             return "NEEDS_REVIEW"
-        if state in {"SENT", "UNKNOWN", "CONFIRMED"}:
+        if state in {"PREPARED", "SENT", "UNKNOWN", "CONFIRMED"}:
             try:
                 await set_state(sessions, effect_id, "NEEDS_REVIEW")
             except EffectConflict:
@@ -254,6 +268,7 @@ async def reconcile_effect(
     if state == "VERIFIED" and (
         attempts != 1
         or type(original_version) is not int
+        or original_version < 0
         or type(expected_observed) is not int
         or expected_observed != original_version + 1
     ):
@@ -262,10 +277,14 @@ async def reconcile_effect(
         return "NEEDS_REVIEW"
     if state in {"VERIFIED", "FAILED", "NEEDS_REVIEW"}:
         return state
-    if state in {"SENT", "UNKNOWN", "CONFIRMED"} and attempts != 1:
-        # PREPARED/UNKNOWN must never turn into VERIFIED without the durable
-        # one-winner SENT transition. Invalid persisted send counts are
-        # evidence for manual review, not authority to trust remote status.
+    if (
+        (state == "PREPARED" and attempts != 0)
+        or (state in {"SENT", "UNKNOWN", "CONFIRMED"} and attempts != 1)
+        or (state in {"PREPARED", "SENT", "UNKNOWN"} and expected_observed is not None)
+        or type(original_version) is not int or original_version < 0
+    ):
+        # Invalid send counts, observations before confirmation or invalid
+        # version shape are local evidence for review, not a status query.
         try:
             await set_state(sessions, effect_id, "NEEDS_REVIEW")
         except EffectConflict:

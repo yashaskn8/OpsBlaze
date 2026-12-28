@@ -1,0 +1,82 @@
+{
+  "artifact_sha256": {
+    "base/backend/routers/security.py": "f6286016e94264d4bfe073a842bb7c2f94db62e5325e6e1b66798ba5e1c20f0f",
+    "proposed/backend/routers/security.py": "122720cc33046c406d9763932428d43a1efbff76bbcc76786d58813968f167b5",
+    "router-baseline-ruff.json": "d29afe03cfea3a57bb217dbb03b3897e767e4a0d7d45303e3aa4f263da32d1e3",
+    "router-baseline.exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "router-baseline.log": "b6f1a49def4d8ba8bd641d9a1907faa4ee93837ad7196f5aab6c465231b0580a",
+    "router-candidate-ruff.json": "024da1315ac655c51cec72209841df4e3ac02505dd1dc1da18019ce419e36862",
+    "router-candidate.exit": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+    "router-candidate.log": "4f1233af5a1978fbb3df8fc206af66a51381192382b7387189ef561b5eea6934",
+    "security-router-input-boundaries.patch": "5d08f4c4e26a2f2bc3e2d65d06e849a418cde14a465541ee5c9f67aec37ce3b2",
+    "tests/test_router_input_contract.py": "42bb0760b4905917b0d68f4f3273adc9e5abef005c6aff9a83bf185ad41c4757"
+  },
+  "baseline": {
+    "exit_code": 1,
+    "failed": 20,
+    "passed": 12,
+    "pytest_seconds": 9.76
+  },
+  "candidate": {
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 32,
+    "pytest_seconds": 11.44
+  },
+  "excluded": "Sandbox registry scope/action, denied preallocation, durable changed-input replay and native lifecycle or real scheduler saturation controls remain draft and were not executed or fixed here. No dangerous effects or actual activation.",
+  "execution": "CPU4, OPENBLAS_NUM_THREADS=1, OMP_NUM_THREADS=1, no pytest cacheprovider, no bytecode; exact same 32 tests per independent copied source arm.",
+  "fixture": "Actual registered FastAPI HTTP routes and actual local auth, with only the auth database dependency and route session maker on disposable in-memory SQLite. A recording plane captures forwarded arguments or raises an explicit typed interface fault; no analytical workers, actual runtime failure, effect execution or outside system. Durable adapter only records and returns non-authorizing result inside a disposable local transaction.",
+  "lint": {
+    "router": "Unchanged pre-existing BLE001 on the broad DB-status exception (baseline row632, candidate655). No new finding; no claim full lint clean.",
+    "test": "Strict scoped Ruff pass"
+  },
+  "paired_contract_results": [
+    {
+      "baseline": "HTTP500 for over-limit note source or text on Core/durable/extended",
+      "candidate": "sanitized HTTP422 before recording adapter or route transaction; no durable record",
+      "cases": 6,
+      "id": "bounded-note-http"
+    },
+    {
+      "baseline": "HTTP200 forwarded invalid negative/zero/out-of-range/bool/coerced string tier to recording adapter",
+      "candidate": "HTTP422 before adapter",
+      "cases": 6,
+      "id": "asset-criticality"
+    },
+    {
+      "baseline": "HTTP200 forwarded malformed source list/boolean/string/empty source to recording adapter",
+      "candidate": "HTTP422 before adapter",
+      "cases": 4,
+      "id": "freshness-report"
+    },
+    {
+      "baseline": "HTTP500 on four typed role/suspension/capacity/budget errors",
+      "candidate": "HTTP423/403/503/422 as appropriate",
+      "cases": 4,
+      "id": "core-typed-error"
+    },
+    {
+      "baseline": "All pass",
+      "candidate": "All pass: three exact-boundary note/default normalization, four valid typed tier/freshness, four existing extended typed errors, one real local auth gate",
+      "cases": 12,
+      "id": "incumbent-valid-and-boundaries"
+    }
+  ],
+  "primary_scope_sha256": {
+    "security_connectors.py": "eba57e0c76e8d3dd7ac6cfcccef9b4b5e8f063173235e6ddd01a474550d1d033",
+    "security_infra_data.py": "d3b8e0f90c3481e935564caec64152055697c308645086dbae94c0de5d61b424"
+  },
+  "release": "Do not cherry-pick the old unqualified larger draft tests indiscriminately. Apply router patch and only test_router_input_contract.py after coordinator qualification approval. The pending sandbox/durable drafts need independent adjudication.",
+  "restored_source_equivalent_revision": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+  "source_delta": [
+    "routers/security.py"
+  ],
+  "source_revision": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+  "status": "Focused red-green local HTTP request contract verified. Not integrated, no field accuracy/coverage/global qualification/production claim.",
+  "supersedes_only_router_draft_execution_status_in": {
+    "path": "W4_ROUTER_COLLECTIVE_RECOVERY.json",
+    "sha256": "f7d875c1e895f6024b70ebbbc6930b7c9bc269fddb703d6b9e3079b7e050e455"
+  },
+  "unchanged_collective_receipt": "Prior five direct context-reasoning red/green preserved, not rerun or changed.",
+  "verified_identical_source_files": 258
+}

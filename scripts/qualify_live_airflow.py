@@ -57,7 +57,6 @@ from backend.live_collector import (  # noqa: E402
     sign_and_ingest_events,
 )
 from backend.security_analytics import analyze  # noqa: E402
-from backend.security_forecasting import forecast_series  # noqa: E402
 from backend.security_ingest import (  # noqa: E402
     IngestMetrics,
     SecurityEventV2,
@@ -815,7 +814,8 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
             _, s_base = await collect_airflow_api_observations(airflow_url, tenant=tenant, source="af-api", state=state, auth=auth)
             if s_base.get("api_latency_ms") is not None:
                 observed_api_latencies.append(float(s_base["api_latency_ms"]))
-            observed_queue_depths.append(float(s_base.get("queued_tasks", 0)))
+            if s_base.get("queued_tasks") is not None:
+                observed_queue_depths.append(float(s_base["queued_tasks"]))
             await asyncio.sleep(0.25)
 
         for spec in all_scenarios:
@@ -956,9 +956,12 @@ async def run_qualification(*, expanded_count: int = 88) -> dict[str, Any]:
             })
 
         live_forecasts = {
-            "airflow_api_latency_ms": forecast_series(observed_api_latencies[-120:], step_seconds=5, horizons=(1, 3, 6)),
-            "airflow_queue_depth": forecast_series(observed_queue_depths[-120:], step_seconds=5, horizons=(1, 3, 6)),
-            "airflow_task_duration_s": forecast_series(observed_task_durations[-120:], step_seconds=5, horizons=(1, 3, 6)) if observed_task_durations else {"state": "insufficient_data"},
+            name: {"status": "not_evaluated", "reason": "irregular_or_unknown_observation_cadence",
+                   "diagnostic_samples": len(samples), "step_seconds": None, "forecast": None,
+                   "accuracy_metrics": None}
+            for name, samples in (("airflow_api_latency_ms", observed_api_latencies),
+                                  ("airflow_queue_depth", observed_queue_depths),
+                                  ("airflow_task_duration_s", observed_task_durations))
         }
 
         core_rows = [r for r in scenario_results if r["mandatory"]]

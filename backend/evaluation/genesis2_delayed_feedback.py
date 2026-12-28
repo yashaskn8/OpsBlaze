@@ -67,15 +67,27 @@ class DelayedOnlineRaw:
         # receipts, not fabricated zero labels or late samples at current time.
         if type(receipts) not in (list,tuple) or len(receipts)>self.max_delay+1:
             raise ValueError("bounded list/tuple of receipts required")
-        batch=receipts
+        # Snapshot validated scalar pairs before applying them. In particular,
+        # never unpack a caller-defined iterable a second time: it could yield
+        # a different (even future) event after passing the clock checks.
+        incoming=tuple(receipts)
+        if len(incoming)>self.max_delay+1:
+            raise ValueError("bounded list/tuple of receipts required")
+        batch=[]
         claimed=set()
-        for t,y in batch:
+        for receipt in incoming:
+            if type(receipt) not in (list,tuple) or len(receipt)!=2:
+                raise ValueError("receipt must be a two-field list/tuple")
+            t,y=receipt
             if type(t) is not int or not max(0,oldest)<=t<=slot or t in claimed or t in self.seen:
                 raise ValueError("future, stale or duplicate event slot")
             if type(y) not in (int,float) or not -1e100<=y<=1e100:
                 raise ValueError("invalid observation")
             claimed.add(t)
-        for t,y in sorted(batch):
+            batch.append((t,y))
+        # Mixed JSON-style lists and Python tuples have the same canonical
+        # event-slot ordering. Only the checked, immutable pairs reach state.
+        for t,y in sorted(batch,key=lambda pair:pair[0]):
             self.grid[t]=y
             self.seen.add(t)
             insort(self.latest,(t,float(y)))
