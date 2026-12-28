@@ -1,0 +1,129 @@
+{
+  "fit_cpu_one_shot": {
+    "adaptive_sequential": 7.6126323089999985,
+    "dual_huber": 0.7955256999999989,
+    "fast_reference": 0.9895738870000024,
+    "fixed_conditional": 1.501924241000001
+  },
+  "input_sha256": "b92fd35a834fcd47fcf40349e9a7b30ada0413e56f3cacd7a09cb4132f3ba3eb",
+  "interleaved_repeats": {
+    "adaptive_sequential": [
+      {
+        "cpu_seconds_standalone_test_score_only": 4.413887029000001,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 4.81006602399998
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 3.4085281039999984,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 3.4186466080000173
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 2.689022180000002,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 2.7321375500000613
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 2.6492480080000007,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 2.666384224000012
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 5.221683081999998,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 5.240442886999972
+      }
+    ],
+    "dual_huber": [
+      {
+        "cpu_seconds_standalone_test_score_only": 8.943970787000001,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 9.462185330000011
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.7950072900000009,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.7963259150000113
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.935442381999998,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.9355394419999357
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.8273836109999948,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.828523859000029
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 1.3427015510000047,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 1.3788372239999944
+      }
+    ],
+    "fast_reference": [
+      {
+        "cpu_seconds_standalone_test_score_only": 0.4916469019999994,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.5049048799999127
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.2034527670000017,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.20345728899997084
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.19194410200000078,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.19201312400002735
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.2634270060000006,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.2634318519999397
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.31069972299999904,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.3107069269999556
+      }
+    ],
+    "fixed_conditional": [
+      {
+        "cpu_seconds_standalone_test_score_only": 0.3093702990000011,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.3210442619999867
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.19136452000000048,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.19136819099992408
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.13884128499999804,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.13884444100006021
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.19317078099999918,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.19317408899996735
+      },
+      {
+        "cpu_seconds_standalone_test_score_only": 0.2360880800000018,
+        "max_abs_difference_from_frozen": 0.0,
+        "wall_seconds": 0.23609350300000642
+      }
+    ]
+  },
+  "labels_accessed": false,
+  "median_cpu_seconds_score_only": {
+    "adaptive_sequential": 3.4085281039999984,
+    "dual_huber": 0.935442381999998,
+    "fast_reference": 0.2634270060000006,
+    "fixed_conditional": 0.19317078099999918
+  },
+  "prediction_manifest_sha256": "00eaff88a0e245088a4aa724f94466d6a077509b5e926f4e90fb9cc94f214894",
+  "purpose": "resource_only_exact_score_replay_no_prediction_change",
+  "source": "9ed62d500ae18fef9a6f37bb1f65836d5b27f86e"
+}

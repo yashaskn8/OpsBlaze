@@ -1,0 +1,219 @@
+{
+  "as_of_utc": "2026-12-28T16:24:33.250231+00:00",
+  "counts": {
+    "passed": 804,
+    "pending": 2216
+  },
+  "coverage": {
+    "historical_windows_coverage_not_reused": true,
+    "state": "measurement enabled on each lane; not reported as complete until all selected settle and data combine"
+  },
+  "database_ordered_producer_consumer": {
+    "consumer": "tests/test_database_boundary.py::test_worker_failure_drains_pool_and_invalidates_factory",
+    "outcome": "both selected primary call/setup/teardown passed in same ordinary0 process; intervening two database parameterized nodes also passed",
+    "prior_genesis_i_red_not_rewritten": true,
+    "producer": "tests/test_titan_omega_x_architecture.py::test_omega_x_http_routes_auth_and_end_to_end"
+  },
+  "defense": "No legitimate new labeled defensive archive admitted this cycle; do not retest rejected old RBA/Wazuh cohorts as unseen. No external effect or external scanning.",
+  "frontend": {
+    "architecture": {
+      "exit": 0,
+      "receipt_sha256": "f698530112078406fa2664cf32749db2bad1ad1065e6a24e920770cd04ae47f3"
+    },
+    "browser-install": {
+      "exit": 1,
+      "receipt_sha256": "de28d5dddcbe3c609e1477fe0df49a7a654da94200d2dc6f516b1ede03c3b2a3"
+    },
+    "build": {
+      "exit": 0,
+      "receipt_sha256": "bce7ed44d255937c2b9b9db4f51590aa5ca8dba1719e90910ed43677a666849a"
+    },
+    "install": {
+      "exit": 0,
+      "receipt_sha256": "b0edb666b925b0e1e258c0aa977e662184ab2556a64d30fcc6d78746aa07fc98"
+    },
+    "tests": {
+      "exit": 0,
+      "receipt_sha256": "e2e776e9b884e4c45e7d538cd8becea308e02a0fa6014c592eaa9a2558010d9f"
+    }
+  },
+  "frontend_scope": {
+    "browser": "Pinned Chromium159/Playwright1255 installer failed with repeated 403/socket hangup; full packaged browser gate NOT executed or waived.",
+    "dependency_cruiser_dependencies": 85,
+    "dependency_cruiser_modules": 37,
+    "dependency_cruiser_violations": 0,
+    "node_contracts_failed": 0,
+    "node_contracts_passed": 72,
+    "typescript_vite_build_passed": true
+  },
+  "independent_external_review": false,
+  "isolated_wheel": {
+    "lock_sync": "Initial offline install resolution failed; uv pip sync --offline with exact hashes passed; isolated wheel installed and dependency check passed. No source-tree imports with -I outside checkout.",
+    "sha256": "e793cdebeee3437fadc8eadf2d9f4bab3c871d7fe659bb827671dfc928de9f45",
+    "smoke": {
+      "locked_dependencies": 57,
+      "network_attempts": 0,
+      "scope": "INSTALLED_LOCAL_ONLY_SMOKE_NOT_PRODUCTION_QUALIFICATION",
+      "sklearn": "1.10.0"
+    },
+    "smoke_sha256": "7585de8373adecbc6150503dc0bccd225f4a727d69101e429598bb94446b828c"
+  },
+  "lanes": {
+    "ordinary0": {
+      "completed_phase_prefix_bytes": 312735,
+      "completed_phase_prefix_sha256": "987a197f909c9eb740941ad855a88280c04808d5649a204b8389d745c36c3cfc",
+      "counts": {
+        "passed": 458,
+        "pending": 997
+      },
+      "exit": null,
+      "nonpasses": [],
+      "process_exited": false,
+      "selected": 1455,
+      "selected_sha256": "371741644842f0ee9b56031a1c8a243904bad78d548cd3a8af9f3d9e5363a2c6"
+    },
+    "ordinary1": {
+      "completed_phase_prefix_bytes": 200243,
+      "completed_phase_prefix_sha256": "03e14e4ba4834ff37c9985143744f8ca244753225b9714dd74aa68712409ad2a",
+      "counts": {
+        "passed": 297,
+        "pending": 1188
+      },
+      "exit": null,
+      "nonpasses": [],
+      "process_exited": false,
+      "selected": 1485,
+      "selected_sha256": "8553b5c2906195491e2082c1f53a7d2ab76a96cb6bc8e13a428b9cc52f68b6a5"
+    },
+    "postgres": {
+      "completed_phase_prefix_bytes": 32835,
+      "completed_phase_prefix_sha256": "b33c88510b3db8390ba5d09ffb21df1802843ffb4afa27e287571e95bda369e9",
+      "counts": {
+        "passed": 49,
+        "pending": 14
+      },
+      "exit": null,
+      "nonpasses": [],
+      "process_exited": false,
+      "selected": 63,
+      "selected_sha256": "d750debdad32a60d1f109351307870dcfd575344d0a2b788549ae32d442dc63c"
+    },
+    "temporal": {
+      "completed_phase_prefix_bytes": 0,
+      "completed_phase_prefix_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts": {
+        "pending": 17
+      },
+      "exit": null,
+      "nonpasses": [],
+      "process_exited": false,
+      "selected": 17,
+      "selected_sha256": "1fccfe508a303e1bb3bb9fbcc56044de6d9e13fa32bf83234416b728bb891e5e"
+    }
+  },
+  "native": {
+    "archive_env_source": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
+    "postgres": "17.12 Debian signed package index; server and client hashes verified",
+    "postgres_client_deb_sha256": "53466b127f3f6e95c7a30352db7fcdd7b83d2143a03efbdcd005032b5047aa83",
+    "postgres_server_deb_sha256": "72443dcedfa0bdfa79dafdf414c18498b89929eeee1555e987c87154f3082fea",
+    "temporal": "CLI1.11.0/server1.33.0 sourced from official release; both original pinned hashes verified; API metadata returned403 separately",
+    "temporal_archive_sha256": "aa4f18975ef08c367052549568e06f94038a6c3755c4581fa1556f5eb62fa24f",
+    "temporal_binary_sha256": "0b7d64209a7783f271bddabfb2065bd6022c7137edbd7b0d9acab5f023509c7b"
+  },
+  "new_node_ids": [
+    "tests/test_genesis_scoring_integrity.py::test_dropped_incumbent_must_not_yield_candidate_only_success",
+    "tests/test_genesis_scoring_integrity.py::test_empty_rca_roster_fails_explicitly",
+    "tests/test_genesis_scoring_integrity.py::test_one_alternative_cannot_satisfy_two_required_sources",
+    "tests/test_genesis_scoring_integrity.py::test_top1_is_not_complete_root_set"
+  ],
+  "original_genesis_i": "3011 pass,2 failed,3 platform skips retained; this is a separate successor qualification",
+  "partial_node_receipt": {
+    "decoded_sha256": "662e6d99a2afd1ef18f5c5c3481a478e527655c25584f9eacbd169e61e927045",
+    "file": "W6_SUCCESSOR_PARTIAL_NODE_OUTCOMES.tsv.gz",
+    "gzip_sha256": "f96a46086deed0c5e2a9874a035d62b964b8c603857692acadac8d76bc84a7fb"
+  },
+  "platform": "Debian Linux x86_64, Python3.12.16, pytest9.2.0, coverage7.18.1",
+  "population": 3020,
+  "prior_node_ids_removed": [],
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "sorted_node_ids_sha256": "b37bf04ae7f9e4fb683693a45bdd028f3a38f7acbfd0d88cbe649eeb5f03d944",
+  "source_commit": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
+  "source_tree": "514bc92b60bb72bccc296569c272ce6547f04e79",
+  "state": "SUCCESSOR_PRIMARY_EXECUTING_NOT_FINAL",
+  "static": {
+    "backend-bandit": {
+      "exit": 1,
+      "receipt_sha256": "dbe8f16c350264462d617fa84d9ffb5dc8caaf25effca8d37a264a8c4d09af8d"
+    },
+    "imports": {
+      "exit": 0,
+      "receipt_sha256": "b110289260c284d681fccc325d6b44816422f56a42b1bef4fe1134b8a97297a7"
+    },
+    "lint-imports": {
+      "exit": 0,
+      "receipt_sha256": "40fc3a3e1c6aede478f822a601df5af8648d93d4e294ea1f0b898a8c02416928"
+    },
+    "migrations": {
+      "exit": 0,
+      "receipt_sha256": "a54731e132ad369833032dadb4fa2376b41e2638fcfcfde50ae4ad9ed7692075"
+    },
+    "native-services": {
+      "exit": 0,
+      "receipt_sha256": "fe91bf466eaace01db3735dec0692b561deee1f1c0bf0f9e63a0c3b14099b11c"
+    },
+    "ruff": {
+      "exit": 0,
+      "receipt_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "secrets": {
+      "exit": 0,
+      "receipt_sha256": "8eea10eeb35d6c32f51993c59bc164c7c67e594962367133a3fb986f96e6b65d"
+    }
+  },
+  "static_metrics": {
+    "backend_bandit": {
+      "errors": 0,
+      "exit1_reason": "21 low findings; 0 medium/high; no suppressions or parser errors; scope backend only",
+      "totals": {
+        "CONFIDENCE.HIGH": 14,
+        "CONFIDENCE.LOW": 0,
+        "CONFIDENCE.MEDIUM": 7,
+        "CONFIDENCE.UNDEFINED": 0,
+        "SEVERITY.HIGH": 0,
+        "SEVERITY.LOW": 21,
+        "SEVERITY.MEDIUM": 0,
+        "SEVERITY.UNDEFINED": 0,
+        "loc": 57802,
+        "nosec": 0,
+        "skipped_tests": 0
+      }
+    },
+    "cycles": 0,
+    "head": "0064_durable_agentic_defense",
+    "import_contracts_kept": 6,
+    "migrations": 64,
+    "repository_graph_edges": 2368,
+    "repository_graph_modules": 810,
+    "ruff_selected_violations": 0,
+    "tracked_paths_checked": 1507
+  },
+  "w1_pre_freeze_falsification": {
+    "after": "be6db5ff0bf9fbd0e41111481cc98a185bc3ec07",
+    "before": "fe451a1",
+    "controls": [
+      {
+        "after": "zero eligible/single and joint abstain",
+        "before": "one eligible/single and joint returned root",
+        "mechanism": "one matched positive block plus unmatched endpoint positive inflated gate"
+      },
+      {
+        "after": "reachable root only; same non-overlap receipt",
+        "before": "reachable two; one non-overlap receipt",
+        "mechanism": "non-overlap parent declaration admitted to synchronous membership"
+      }
+    ],
+    "scope": "tiny development-only independent direct controls, not measured field accuracy; discovered before held freeze"
+  }
+}

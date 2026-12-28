@@ -3,7 +3,7 @@
   "campaign": "TITAN GENESIS II",
   "scheduled_utc": "2026-12-28T16:06:00Z",
   "scheduler_recorded_start_utc": "2026-12-28T16:10:34.554726Z",
-  "checkpoint_utc": "2026-12-28T16:20:32.301019+00:00",
+  "checkpoint_utc": "2026-12-28T16:26:26.981109+00:00",
   "source_revision": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
   "tree": "514bc92b60bb72bccc296569c272ce6547f04e79",
   "genesis_i_manifest_entries_verified": 59,
@@ -57,13 +57,16 @@
       "state": "in_progress"
     }
   ],
-  "new_scientific_accuracy_results": 0,
+  "new_scientific_accuracy_results": 2,
   "new_data_admitted": {
-    "W2": "PSM 50,000 training and 50,000 held observations, 25 features, held prediction freeze in progress; OPS-Lite 33 new paired cases selected, 12 DEV raw completed, first 9 DEV projected; W5 total publisher nine months later released to custodian",
+    "W2": "PSM 50,000 labeled held points, 12,207 positives, 47 episodes from one pooled server population; Wikimedia 10,944 grid hours, 10,936 observed, 2196 common held targets; OPS-Lite 33 new paired planned, DEV 12 complete, CAL9 staged, HELD12 staging",
     "W4": "24 new DEV windows, 169989 gauge rows; 143568 deduplicated measured gauge descriptors in 19291 cards; representation only"
   },
   "accepted_candidates": [],
-  "rejected_candidates_this_cycle": [],
+  "rejected_candidates_this_cycle": [
+    "PSM fast reference: improved event detections and short latency but false alert burden and discrimination regress",
+    "Wikimedia unchanged adaptive candidate: partial MAE/interval performance, strict joint acceptance not met"
+  ],
   "promotion_eligible": false,
   "real_world_effect_authorized": false,
   "production_accepted": false,
@@ -136,6 +139,23 @@
       "suppressions": 0,
       "frontend_modules": 37,
       "frontend_dependency_violations": 0
+    },
+    "partial_frozen_receipt": {
+      "at_utc": "2026-12-28T16:24:33.250231+00:00",
+      "passed": 804,
+      "pending": 2216,
+      "total": 3020,
+      "receipt": "W6_SUCCESSOR_PARTIAL_QUALIFICATION.json"
+    },
+    "subsequent_worker_update": {
+      "PG_passed": 63,
+      "PG_total": 63,
+      "settled": 981,
+      "passed": 978,
+      "skipped": 3,
+      "failed": 0,
+      "pending": 2039,
+      "status": "live worker report, final ledger pending"
     }
   },
   "new_development_measurements": {
@@ -150,7 +170,16 @@
       "starts_dual": 67,
       "starts_previous_sequential": 2,
       "starts_fast": 48,
-      "caveat": "No anomaly accuracy, no false start claim; incumbent vs research speed only on nominal reference data"
+      "caveat": "No anomaly accuracy, no false start claim; incumbent vs research speed only on nominal reference data",
+      "new_held_exact_score_resource_replay": {
+        "median_fast_cpu_s": 0.26343,
+        "median_dual_cpu_s": 0.93544,
+        "median_prior_adaptive_cpu_s": 3.40853,
+        "repetitions": 5,
+        "exact_score_mismatches": 0,
+        "fit_fast_cpu_s": 0.99,
+        "fit_dual_cpu_s": 0.796
+      }
     },
     "W4": {
       "typed_card_coverage": "143568 deduplicated samples/169989 raw rows, 19291 cards, 24 DEV windows; native original projected metric count0, not an equal semantic task; no failure asserted",
@@ -181,5 +210,70 @@
       "junit_sha256": "0b5ff70eefcd6068a337bd93b65cafebaa336ff3e414dc6e5122c17a79d28950",
       "scope": "W1 explicit synthetic mechanism controls; not data accuracy"
     }
-  ]
+  ],
+  "held_results": {
+    "PSM": {
+      "status": "REJECT_JOINT_PROMOTION",
+      "population": {
+        "points": 50000,
+        "positives": 12207,
+        "episodes": 47
+      },
+      "dual_vs_fast": {
+        "point_F1": [
+          0.077551,
+          0.0917
+        ],
+        "strict_event_hits": [
+          5,
+          23
+        ],
+        "conditional_median_delay": [
+          97,
+          2
+        ],
+        "false_starts": [
+          0,
+          67
+        ],
+        "FPR": [
+          0.00103194,
+          0.0354
+        ],
+        "AP": [
+          0.3501469,
+          0.2729
+        ]
+      },
+      "matched_common_events": 4,
+      "matched_delay_delta_median": -8,
+      "paired_block_f1_delta_95": [
+        -0.10287,
+        0.12784
+      ],
+      "limitations": "Different detected episodes in conditional medians; 1 pooled source; AP/VUS and false alerts regress, no joint acceptance"
+    },
+    "Wikimedia": {
+      "status": "PARTIAL_NO_PROMOTION",
+      "common_targets": 2196,
+      "MAE_native": 352736,
+      "MAE_guard": 321083,
+      "MAE_candidate": 306361.4218912701,
+      "native_relative_reduction_pct": 13.15,
+      "guard_relative_reduction_pct": 4.58,
+      "Winkler_native": 2732681,
+      "Winkler_guard": 3524430,
+      "Winkler_candidate": 2694496.1021038713,
+      "coverage": 0.885701275,
+      "h3_coverage": 0.856557377,
+      "parity_slots": 10944,
+      "limitations": "Guard MAE gain below 5%, native interval CI crosses zero and below5%, h3 point error and pooled RMSE adversely affected; no third full joint-gate win"
+    }
+  },
+  "worker_corrections": {
+    "W1": "Two independent DEV mechanism reds fixed; 7 scoped controls pass, no held tuning",
+    "W2": "Blank publisher parent span ID mapped to explicit null previously aliased; corrected before CAL/HELD, preserve originals",
+    "W4": "24/24 corrected DEV cards and actual native outputs and fit bytes unchanged, no retuning",
+    "W5": "W6 verified exact 13032 DEV horizon outputs and 9.77x replicated family-to-one speedup, no runtime promotion"
+  }
 }

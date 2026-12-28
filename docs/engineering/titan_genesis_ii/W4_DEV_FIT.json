@@ -1,0 +1,257 @@
+{
+  "derived_comparisons": 18562,
+  "dev_pairs": 12,
+  "dev_windows": 24,
+  "effect_authorized": false,
+  "model": {
+    "features": [
+      "logs",
+      "metrics",
+      "traces"
+    ],
+    "fill": [
+      0.0,
+      0.2922446413671884,
+      0.5997497486837504
+    ],
+    "logistic": [
+      -0.9219745721615765,
+      0.3904818231016465,
+      0.23064745069762127,
+      1.3121477173465075
+    ],
+    "oof_pairs": 12,
+    "weights": [
+      0.5,
+      0.8571428571428571,
+      0.9230769230769231
+    ]
+  },
+  "model_freeze": "b7a8b6d6c7ef23865bdfe8850a1d90bb74643422",
+  "prediction_sha256": "fb72fb61ba89bb1870c0f4a099cea0b3566e89a6779b5086fefc194e9428e1aa",
+  "promotion_eligible": false,
+  "reference_window_max": 3,
+  "reference_window_min": 3,
+  "scores": {
+    "card:dependence": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "card:logs": {
+      "incident_ranked_higher": 1,
+      "paired_complete": 8,
+      "reverse": 1,
+      "tied": 6
+    },
+    "card:metrics": {
+      "incident_ranked_higher": 11,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 0
+    },
+    "card:regularized": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "card:simple_max": {
+      "incident_ranked_higher": 10,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 1
+    },
+    "card:simple_mean": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "card:strict_majority": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "card:strongest_dev": {
+      "incident_ranked_higher": 11,
+      "paired_complete": 11,
+      "reverse": 0,
+      "tied": 0
+    },
+    "card:traces": {
+      "incident_ranked_higher": 11,
+      "paired_complete": 11,
+      "reverse": 0,
+      "tied": 0
+    },
+    "control:counts_mean": {
+      "incident_ranked_higher": 7,
+      "paired_complete": 12,
+      "reverse": 5,
+      "tied": 0
+    },
+    "drop:logs:dependence": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "drop:logs:regularized": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "drop:logs:simple_max": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "drop:logs:simple_mean": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "drop:metrics:dependence": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "drop:metrics:regularized": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "drop:metrics:simple_max": {
+      "incident_ranked_higher": 10,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 1
+    },
+    "drop:metrics:simple_mean": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "drop:traces:dependence": {
+      "incident_ranked_higher": 11,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 0
+    },
+    "drop:traces:regularized": {
+      "incident_ranked_higher": 11,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 0
+    },
+    "drop:traces:simple_max": {
+      "incident_ranked_higher": 8,
+      "paired_complete": 12,
+      "reverse": 2,
+      "tied": 2
+    },
+    "drop:traces:simple_mean": {
+      "incident_ranked_higher": 11,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 0
+    },
+    "historical:majority": {
+      "incident_ranked_higher": 9,
+      "paired_complete": 12,
+      "reverse": 3,
+      "tied": 0
+    },
+    "historical:mean": {
+      "incident_ranked_higher": 11,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 0
+    },
+    "historical:reliable": {
+      "incident_ranked_higher": 11,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 0
+    },
+    "historical:strongest": {
+      "incident_ranked_higher": 11,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 0
+    },
+    "native:best_dev": {
+      "incident_ranked_higher": 3,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 8
+    },
+    "native:core12": {
+      "incident_ranked_higher": 2,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 9
+    },
+    "native:extended19": {
+      "incident_ranked_higher": 2,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 9
+    },
+    "native:graph": {
+      "incident_ranked_higher": 0,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 12
+    },
+    "role:alert_triage": {
+      "incident_ranked_higher": 2,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 9
+    },
+    "role:incident_correlation": {
+      "incident_ranked_higher": 3,
+      "paired_complete": 12,
+      "reverse": 1,
+      "tied": 8
+    },
+    "same_card_pooled:majority": {
+      "incident_ranked_higher": 9,
+      "paired_complete": 12,
+      "reverse": 3,
+      "tied": 0
+    },
+    "same_card_pooled:mean": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "same_card_pooled:reliable": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    },
+    "same_card_pooled:strongest": {
+      "incident_ranked_higher": 12,
+      "paired_complete": 12,
+      "reverse": 0,
+      "tied": 0
+    }
+  },
+  "steward_dev_label_sha256": "a9e4559fd741b4245872ae8922849695207325a863e1df49c6b413cbf8b7b20e",
+  "strongest_dev_family": "traces",
+  "strongest_dev_role": "incident_correlation",
+  "warning": "Base producer scores and native comparisons from complete DEV pairs; meta learner fitted on grouped OOF base scores. Its scores above on the same OOF base features are training descriptive, not OOF meta test accuracy or held improvement. No CAL/held label access. Full DEV coverage now complete, supersedes stale next text in the admission preview; CAL/HELD pending and no promotion."
+}

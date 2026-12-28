@@ -1,0 +1,42 @@
+{
+  "canonical_jsonl_sha256": {
+    "family": "739568c61e17af1e418f9ed70f80db537a708fae844511064cb404d045754bf5",
+    "standalone": "739568c61e17af1e418f9ed70f80db537a708fae844511064cb404d045754bf5"
+  },
+  "cpu_s": {
+    "family": [
+      2.282991708,
+      2.338235116,
+      2.21812101
+    ],
+    "standalone": [
+      0.243291693,
+      0.233654302,
+      0.219298439
+    ]
+  },
+  "dev_sha256": "00cc300293171b55d9cf4f94e479a6a93796505e60b5ba28bc0f87d0479f6411",
+  "frozen_family_sha256": "52ab8deff09b23442f4728e2f1eba4d7b6148c1e54cebe7a168a90bf1991af8a",
+  "horizon_forecasts": 13032,
+  "median_cpu_s": {
+    "family": 2.282991708,
+    "standalone": 0.233654302
+  },
+  "mismatches": 0,
+  "point_without_interval": 79,
+  "scope": "exact development-only differential and 3 interleaved stream-only repeats; no learned forecast accuracy or standalone/stateless serving comparison",
+  "slots": 4344,
+  "source_commit": "3c50896",
+  "standalone_source_sha256": "3dd08fcd76218c31b82fbc9f23ba808a5dec5dc9d7e97edad19a346e67ed42ee",
+  "state_bounds": {
+    "history_bound": 24,
+    "pending_max": {
+      "1": 1,
+      "3": 3,
+      "6": 6
+    },
+    "residual_max": 96,
+    "value_bound": 176
+  },
+  "worker_serialization_reproduced": "8c95f26bebb3ff6454d7fc483073cf4f36c13b0be7bac4a2ad56227bc34f5325"
+}

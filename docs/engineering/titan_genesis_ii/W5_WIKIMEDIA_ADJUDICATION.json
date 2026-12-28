@@ -1,0 +1,557 @@
+{
+  "status": "THIRD_DOMAIN_PARTIAL_GAIN_STRICT_JOINT_GATE_NOT_MET",
+  "source_revision": "89360f8cb2a977ed82cc6a9bca74831423c30ec3",
+  "frozen_original_source_sha256": "52ab8deff09b23442f4728e2f1eba4d7b6148c1e54cebe7a168a90bf1991af8a",
+  "retained_arm_source_sha256": "3dd08fcd76218c31b82fbc9f23ba808a5dec5dc9d7e97edad19a346e67ed42ee",
+  "runner_sha256": "7e2611aa6d052e077ad84246b99e578c050b72aa35bb5ec4fbddb6af9151a48b",
+  "independent_receipt": "docs/engineering/titan_genesis_ii/W2_WIKIMEDIA_ADJUDICATION.json",
+  "independent_receipt_sha256": "885a48098b87347d50a06ea4751b9f68d77b851126178d3846367d97306932e0",
+  "prediction_sha256": "76b2cd82ef58b2abe44492adadcd9b83c790f630ded775df74242f6fdebc96e8",
+  "input_sha256": "e7a15b77e7141c4e17ca73668d9fdeafbdcb0b98d4959e36559bd0754004a2e8",
+  "population": {
+    "source": "Wikimedia Analytics aggregate hourly user page views, English Wikipedia, all accesses",
+    "license": "CC0 1.0",
+    "chronological_bounds": [
+      "2023-01-01T00:00:00+00:00",
+      "2023-07-01T00:00:00+00:00",
+      "2023-10-01T00:00:00+00:00",
+      "2024-04-01T00:00:00+00:00"
+    ],
+    "input_grid_hours": 10944,
+    "missing_hours": 8,
+    "split_observed": [
+      4337,
+      2207,
+      4392
+    ],
+    "held_target_slots": 2196,
+    "observed_targets": 2196,
+    "jointly_answered": 2196,
+    "bootstrap_week_blocks": 27,
+    "bootstrap_repeats": 4000
+  },
+  "standalone_parity_calendar_slots": 10944,
+  "selected_candidate": "online_raw. Exact same Genesis I policy. Other arms reported but no held-based selection.",
+  "candidate": {
+    "all": {
+      "coverage90": 0.8857012750455373,
+      "mae": 306361.4218912701,
+      "mase": 0.6652041519328635,
+      "mean_width": 1199239.252049552,
+      "n": 2196,
+      "rmse": 733460.3702149197,
+      "winkler90": 2694496.1021038713
+    },
+    "answer_count": 2196,
+    "by_horizon": {
+      "1": {
+        "coverage90": 0.924863387978142,
+        "mae": 214181.4336106283,
+        "mase": 0.46505326298977717,
+        "mean_width": 964229.6005977131,
+        "n": 732,
+        "rmse": 442181.3535800708,
+        "winkler90": 1649617.8887733908
+      },
+      "3": {
+        "coverage90": 0.8565573770491803,
+        "mae": 389434.4110196433,
+        "mase": 0.845580966156163,
+        "mean_width": 1267681.6544899074,
+        "n": 732,
+        "rmse": 1055381.1343837038,
+        "winkler90": 4051028.0750125586
+      },
+      "6": {
+        "coverage90": 0.8756830601092896,
+        "mae": 315468.4210435388,
+        "mase": 0.6849782266526506,
+        "mean_width": 1365806.5010610353,
+        "n": 732,
+        "rmse": 551850.2113440601,
+        "winkler90": 2382842.342525664
+      }
+    }
+  },
+  "comparators": {
+    "equal": {
+      "all": {
+        "coverage90": 0.8857012750455373,
+        "mae": 567399.8845431088,
+        "mase": 1.231998326271832,
+        "mean_width": 2552543.096330417,
+        "n": 2196,
+        "rmse": 945072.116725101,
+        "winkler90": 3882090.888174072
+      },
+      "answer_count": 2196,
+      "relative_mae_gain": 0.46006083145758203,
+      "relative_winkler_gain": 0.3059162756049696,
+      "paired_week_delta_ci": {
+        "delta_mae_95": [
+          -273092.4985069579,
+          -247720.2415178353
+        ],
+        "delta_winkler90_95": [
+          -1369868.8914356302,
+          -984675.1670979261
+        ]
+      }
+    },
+    "frozen": {
+      "all": {
+        "coverage90": 0.8797814207650273,
+        "mae": 336709.552003643,
+        "mase": 0.7310992050029397,
+        "mean_width": 1253708.9154932,
+        "n": 2196,
+        "rmse": 878024.4316628643,
+        "winkler90": 2999946.449437726
+      },
+      "answer_count": 2196,
+      "relative_mae_gain": 0.09013147958464977,
+      "relative_winkler_gain": 0.10181859992571017,
+      "paired_week_delta_ci": {
+        "delta_mae_95": [
+          -49706.945368396206,
+          -13616.513970880187
+        ],
+        "delta_winkler90_95": [
+          -533987.5661660407,
+          -101024.35409792344
+        ]
+      }
+    },
+    "online": {
+      "all": {
+        "coverage90": 0.8816029143897997,
+        "mae": 306361.4218912701,
+        "mase": 0.6652041519328635,
+        "mean_width": 1126548.4699292383,
+        "n": 2196,
+        "rmse": 733460.3702149197,
+        "winkler90": 2629132.438292835
+      },
+      "answer_count": 2196,
+      "relative_mae_gain": 0.0,
+      "relative_winkler_gain": -0.02486130514348632,
+      "paired_week_delta_ci": {
+        "delta_mae_95": [
+          0.0,
+          0.0
+        ],
+        "delta_winkler90_95": [
+          38592.161495776425,
+          92078.83445244776
+        ]
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9139344262295082,
+          "mae": 214181.4336106283,
+          "mase": 0.46505326298977717,
+          "mean_width": 905206.6311653852,
+          "n": 732,
+          "rmse": 442181.3535800708,
+          "winkler90": 1596390.2632240038
+        },
+        "3": {
+          "coverage90": 0.8565573770491803,
+          "mae": 389434.4110196433,
+          "mase": 0.845580966156163,
+          "mean_width": 1159850.5031835942,
+          "n": 732,
+          "rmse": 1055381.1343837038,
+          "winkler90": 3963244.7838281556
+        },
+        "6": {
+          "coverage90": 0.8743169398907104,
+          "mae": 315468.4210435388,
+          "mase": 0.6849782266526506,
+          "mean_width": 1314588.2754387355,
+          "n": 732,
+          "rmse": 551850.2113440601,
+          "winkler90": 2327762.2678263453
+        }
+      }
+    },
+    "online_aci": {
+      "all": {
+        "coverage90": 0.8857012750455373,
+        "mae": 306361.4218912701,
+        "mase": 0.6652041519328635,
+        "mean_width": 1465336.11675406,
+        "n": 2196,
+        "rmse": 733460.3702149197,
+        "winkler90": 2862383.200948291
+      },
+      "answer_count": 2196,
+      "relative_mae_gain": 0.0,
+      "relative_winkler_gain": 0.05865290810426769,
+      "paired_week_delta_ci": {
+        "delta_mae_95": [
+          0.0,
+          0.0
+        ],
+        "delta_winkler90_95": [
+          -367590.4344073705,
+          1226.1852364567062
+        ]
+      }
+    },
+    "online_adaptive": {
+      "all": {
+        "coverage90": 0.8961748633879781,
+        "mae": 306361.4218912701,
+        "mase": 0.6652041519328635,
+        "mean_width": 1320153.6161057327,
+        "n": 2196,
+        "rmse": 733460.3702149197,
+        "winkler90": 2719580.277452298
+      },
+      "answer_count": 2196,
+      "relative_mae_gain": 0.0,
+      "relative_winkler_gain": 0.0092235465731225,
+      "paired_week_delta_ci": {
+        "delta_mae_95": [
+          0.0,
+          0.0
+        ],
+        "delta_winkler90_95": [
+          -128290.43261890701,
+          73383.06462839608
+        ]
+      }
+    },
+    "opsblaze_guarded_direct": {
+      "all": {
+        "coverage90": 0.8565573770491803,
+        "mae": 321082.61950606643,
+        "mase": 0.6971683650323254,
+        "mean_width": 1954761.2156598202,
+        "n": 2196,
+        "rmse": 777751.6889959446,
+        "winkler90": 3524430.4229307864
+      },
+      "answer_count": 2196,
+      "relative_mae_gain": 0.04584862811148894,
+      "relative_winkler_gain": 0.2354804099485591,
+      "paired_week_delta_ci": {
+        "delta_mae_95": [
+          -27453.209000200175,
+          -3442.6906288430982
+        ],
+        "delta_winkler90_95": [
+          -1247077.6174046777,
+          -503150.0931827481
+        ]
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.8907103825136612,
+          "mae": 221286.36514555212,
+          "mase": 0.48048023785839306,
+          "mean_width": 1558747.77853676,
+          "n": 732,
+          "rmse": 444010.6104831354,
+          "winkler90": 2275130.6829352584
+        },
+        "3": {
+          "coverage90": 0.8442622950819673,
+          "mae": 396104.06436897675,
+          "mase": 0.8600628192319858,
+          "mean_width": 2109459.0351771577,
+          "n": 732,
+          "rmse": 1093213.5387850958,
+          "winkler90": 4643175.041000649
+        },
+        "6": {
+          "coverage90": 0.8346994535519126,
+          "mae": 345857.42900367046,
+          "mase": 0.7509620380065973,
+          "mean_width": 2196076.833265543,
+          "n": 732,
+          "rmse": 649947.540655009,
+          "winkler90": 3654985.5448564515
+        }
+      }
+    },
+    "opsblaze_incumbent": {
+      "all": {
+        "coverage90": 0.8929872495446266,
+        "mae": 352735.8387874357,
+        "mase": 0.765897165016421,
+        "mean_width": 1723052.9482462828,
+        "n": 2196,
+        "rmse": 720757.63423583,
+        "winkler90": 2732681.1375523936
+      },
+      "answer_count": 2196,
+      "relative_mae_gain": 0.13147066954007927,
+      "relative_winkler_gain": 0.013973469104677123,
+      "paired_week_delta_ci": {
+        "delta_mae_95": [
+          -77648.24965944738,
+          -19479.19170766765
+        ],
+        "delta_winkler90_95": [
+          -226791.8306137854,
+          152728.20696603917
+        ]
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9344262295081968,
+          "mae": 241077.24457643577,
+          "mase": 0.5234522775054047,
+          "mean_width": 1296020.319255877,
+          "n": 732,
+          "rmse": 452079.30497377587,
+          "winkler90": 1697832.4451269154
+        },
+        "3": {
+          "coverage90": 0.9002732240437158,
+          "mae": 360349.41615930194,
+          "mase": 0.7824285652415608,
+          "mean_width": 1791590.0218192362,
+          "n": 732,
+          "rmse": 927855.9785192352,
+          "winkler90": 3340558.927372898
+        },
+        "6": {
+          "coverage90": 0.8442622950819673,
+          "mae": 456780.85562656965,
+          "mase": 0.9918106523022978,
+          "mean_width": 2081548.503663735,
+          "n": 732,
+          "rmse": 702269.3835475332,
+          "winkler90": 3159652.040157369
+        }
+      }
+    },
+    "periodic": {
+      "all": {
+        "coverage90": 0.8756830601092896,
+        "mae": 332334.2209623558,
+        "mase": 0.721599025911272,
+        "mean_width": 1217381.758085902,
+        "n": 2196,
+        "rmse": 887561.3453128577,
+        "winkler90": 3041138.6553884353
+      },
+      "answer_count": 2196,
+      "relative_mae_gain": 0.07815264704271215,
+      "relative_winkler_gain": 0.11398446192854975,
+      "paired_week_delta_ci": {
+        "delta_mae_95": [
+          -55893.91763599935,
+          801.7754926365711
+        ],
+        "delta_winkler90_95": [
+          -837017.961891821,
+          82264.23336882351
+        ]
+      }
+    },
+    "persistence": {
+      "all": {
+        "coverage90": 0.8483606557377049,
+        "mae": 1307104.745446266,
+        "mase": 2.8381233456691346,
+        "mean_width": 5936203.473860349,
+        "n": 2196,
+        "rmse": 1841077.3734611908,
+        "winkler90": 7556798.593316758
+      },
+      "answer_count": 2196,
+      "relative_mae_gain": 0.7656183079752544,
+      "relative_winkler_gain": 0.6434341780013977,
+      "paired_week_delta_ci": {
+        "delta_mae_95": [
+          -1025286.4998273798,
+          -974415.5332487372
+        ],
+        "delta_winkler90_95": [
+          -5234005.060353925,
+          -4418868.120685441
+        ]
+      }
+    },
+    "seasonal_naive": {
+      "all": {
+        "coverage90": 0.8533697632058288,
+        "mae": 462229.6976320583,
+        "mase": 1.0036417513450604,
+        "mean_width": 1892863.469945355,
+        "n": 2196,
+        "rmse": 948134.8623460372,
+        "winkler90": 3854748.970856102
+      },
+      "answer_count": 2196,
+      "relative_mae_gain": 0.33720956602157065,
+      "relative_winkler_gain": 0.30099310682079256,
+      "paired_week_delta_ci": {
+        "delta_mae_95": [
+          -181187.7909482998,
+          -129645.3114549041
+        ],
+        "delta_winkler90_95": [
+          -1442529.5702846013,
+          -868861.6691732699
+        ]
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.8729508196721312,
+          "mae": 403813.543715847,
+          "mase": 0.8768024519152381,
+          "mean_width": 1892863.469945355,
+          "n": 732,
+          "rmse": 656047.5302068441,
+          "winkler90": 2969991.4480874315
+        },
+        "3": {
+          "coverage90": 0.8415300546448088,
+          "mae": 550645.3401639344,
+          "mase": 1.1956190967462368,
+          "mean_width": 1892863.469945355,
+          "n": 732,
+          "rmse": 1319449.0265804697,
+          "winkler90": 5328833.087431694
+        },
+        "6": {
+          "coverage90": 0.8456284153005464,
+          "mae": 432230.20901639346,
+          "mase": 0.9385037053737065,
+          "mean_width": 1892863.469945355,
+          "n": 732,
+          "rmse": 724937.9669690145,
+          "winkler90": 3265422.37704918
+        }
+      }
+    }
+  },
+  "cold_start": {
+    "common_intervals": 69,
+    "common_points": 70,
+    "methods": {
+      "equal": {
+        "common_interval_winkler": 4159114.5159201883,
+        "common_point_mae": 488993.05738095235,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 629540.6650205762,
+        "supported_winkler": 4159114.5159201883
+      },
+      "frozen": {
+        "common_interval_winkler": 3665253.6347634383,
+        "common_point_mae": 245925.85238095233,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 442866.5833333333,
+        "supported_winkler": 3665253.6347634383
+      },
+      "online": {
+        "common_interval_winkler": 3618261.5629983055,
+        "common_point_mae": 271494.9650496207,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 440644.2318273307,
+        "supported_winkler": 3618261.5629983055
+      },
+      "online_aci": {
+        "common_interval_winkler": 3056982.042883866,
+        "common_point_mae": 271494.9650496207,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 440644.2318273307,
+        "supported_winkler": 3056982.042883866
+      },
+      "online_adaptive": {
+        "common_interval_winkler": 2834334.2554116943,
+        "common_point_mae": 271494.9650496207,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 440644.2318273307,
+        "supported_winkler": 2834334.2554116943
+      },
+      "online_raw": {
+        "common_interval_winkler": 3324447.790648344,
+        "common_point_mae": 271494.9650496207,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 440644.2318273307,
+        "supported_winkler": 3324447.790648344
+      },
+      "opsblaze_guarded_direct": {
+        "common_interval_winkler": 3095162.2037577988,
+        "common_point_mae": 460201.49600898626,
+        "full_interval_support": 76,
+        "partial_point_only": 5,
+        "point_support": 81,
+        "supported_mae": 611686.5397608523,
+        "supported_winkler": 3351456.7244643173
+      },
+      "opsblaze_incumbent": {
+        "common_interval_winkler": 4071001.7307873913,
+        "common_point_mae": 802639.33828,
+        "full_interval_support": 70,
+        "partial_point_only": 0,
+        "point_support": 70,
+        "supported_mae": 802639.33828,
+        "supported_winkler": 4036990.7060618573
+      },
+      "periodic": {
+        "common_interval_winkler": 3986212.6392024066,
+        "common_point_mae": 323135.24166666664,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 493234.2211934156,
+        "supported_winkler": 3986212.6392024066
+      },
+      "persistence": {
+        "common_interval_winkler": 6837415.399761103,
+        "common_point_mae": 1243621.8142857142,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 1288716.4444444445,
+        "supported_winkler": 6837415.399761103
+      },
+      "seasonal_naive": {
+        "common_interval_winkler": 3603480.3188405796,
+        "common_point_mae": 336092.0142857143,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 506270.06172839506,
+        "supported_winkler": 3603480.3188405796
+      }
+    },
+    "observed": 81,
+    "slots": 81
+  },
+  "cpu_s": {
+    "adaptive_family_cpu_s": 15.940459073000302,
+    "opsblaze_guarded_direct": 56.58175695300033,
+    "opsblaze_incumbent": 58.08371162699995,
+    "seasonal_naive_cpu_s": 1.3108322259999752,
+    "standalone_online_raw_cpu_s": 2.405462002999074
+  },
+  "adjudication": {
+    "point": "Selected raw arm beats both incumbent point MAE and seasonal naive, with paired intervals excluding zero; vs guard reduction 4.58% fails original 5% gate despite paired significance. H3 MAE increases 8.07% over default; RMSE increases 1.76%.",
+    "interval": "Guard interval score improves 23.55%, native default 1.40% with interval difference CI crossing zero, fails joint 5% gate; h3 interval coverage85.66% and interval score worse than default. Pooled coverage88.57% within 87\u201393%.",
+    "negative_transfer": "The scale-normalized interval (online) has same points but lower Winkler in this third domain. Difference raw minus normalized CI [+38592,+92079] favors normalized, opposite first two domains. Do not switch on exposed held data. Frozen arm gains supported, periodic CI includes zero.",
+    "cold_start": "On 81 observed targets, 81 point forecasts but only 69 full intervals; guarded 81 points and 76 intervals, incumbent 70 and70. Matched69 candidate interval score worse than guarded; matched70 point estimates improve. No unsupported precision from abstention.",
+    "cost": "Standalone exact parity over all10,944 slots. Separate candidate2.405s vs naive1.311s and entire family15.940s; stateless current default58.084/guard56.582s at sampled requests. Stream state updated every slot, baseline sampled cold+held. Process-CPU, same-core overlap documented; not a single-call or production benchmark.",
+    "confidence": "9 new CAL cases across 3 systems not adequate for formal risk control; no new confidence estimator or threshold.",
+    "runtime": "No serving change: API cadence/resource horizon/upper-bound and recovery mismatches remains. Third public pageview workload proxy neither server CPU nor incidents. Freeze no default promotion and continue evaluating fresh, properly timestamped operational telemetry."
+  }
+}

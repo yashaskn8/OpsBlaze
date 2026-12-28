@@ -1,0 +1,32 @@
+{
+  "changed_window_counts_by_field": {
+    "admission": 0,
+    "cards": 0,
+    "historical_pooled": 0,
+    "records": 0,
+    "tally": 0
+  },
+  "corrected_dev_null_parent_rows": 11920,
+  "correction_scope": "Independent W1/W2 found blank parent span sentinel was hashed rather than null, prior to CAL threshold scoring and all held outcomes. W2 preserved original projections, then corrected this field only.",
+  "dev_windows": 24,
+  "effect_authorized": false,
+  "frozen_prediction_sha": {
+    "dev_frozen.json": "fb72fb61ba89bb1870c0f4a099cea0b3566e89a6779b5086fefc194e9428e1aa",
+    "dev_frozen_v2.json": "fb72fb61ba89bb1870c0f4a099cea0b3566e89a6779b5086fefc194e9428e1aa"
+  },
+  "native_receipt_changed": {
+    "citing_roles_counted": 0,
+    "graph": 0,
+    "graph_unknown": 0,
+    "refs": 0,
+    "source_families": 0,
+    "status": 0,
+    "triage": 0,
+    "unique_cited_records": 0,
+    "votes": 0
+  },
+  "promotion_eligible": false,
+  "raw_dev_spans": 241092,
+  "source_freeze": "b7a8b6d6c7ef23865bdfe8850a1d90bb74643422",
+  "valid_fit_only": "mandatory corrected source DEV, v1 transparently superseded even though model and scores are byte-identical. No hyperparameter, feature, cutoff or model changes. No label exposure. Subsequent CAL and HELD produced by corrected steward adapter only."
+}

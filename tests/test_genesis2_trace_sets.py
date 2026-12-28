@@ -88,3 +88,26 @@ class TraceSetContracts(TestCase):
         out = infer(normal, incident, ["entry","bridge","a","c"])
         self.assertGreater(out["diagnostic"]["stopped_missing_or_contradictory_path_receipts"],0)
         self.assertNotIn(("a","bridge"),out["joint_or_set"]["plausible_edges"])
+
+    def test_noncomparable_endpoint_cannot_supply_positive_support_blocks(self):
+        from scripts.genesis2_trace_sets import RequestEvidence, select_sets
+        examples = [
+            RequestEvidence(("front","x"),0,True,frozenset({"one"}),frozenset({"one"}),{}),
+            RequestEvidence(("front","x"),1,False,frozenset(),frozenset(),{}),
+            RequestEvidence(("front","y"),2,True,frozenset({"one"}),frozenset({"one"}),{}),
+        ]
+        out=select_sets(examples,["one","two"])
+        self.assertEqual(out["diagnostic"]["comparable_endpoints"],1)
+        self.assertEqual(out["diagnostic"]["eligible_singletons"],0)
+        self.assertTrue(out["joint_or_set"]["abstain"])
+
+    def test_nonoverlapping_declared_parent_is_not_synchronous_membership(self):
+        from backend.evaluation.observed_spans import observe_spans
+        from scripts.genesis2_trace_sets import graph_context, reachable
+        observed=observe_spans([
+            ("trace","root",None,"x","op",0.0,100.0,"OK"),
+            ("trace","child","root","y","op",1.0,100.0,"ERROR"),
+        ])
+        roots,children,_=graph_context(observed)
+        self.assertEqual(observed.counts["nonoverlapping_parent_links"],1)
+        self.assertEqual(reachable(roots["trace"],children),{("trace","root")})

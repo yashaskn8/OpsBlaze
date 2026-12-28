@@ -58,7 +58,11 @@ def graph_context(obs):
         else:
             pkey = (tid, span[1])
             if pkey in obs.spans:
-                children[pkey].append(key)
+                left, right = overlap_us(obs.spans[pkey], span[3], span[4])
+                # This spectrum is synchronous. Declared async/skewed links
+                # remain observations, but cannot supply request-family support.
+                if right > left:
+                    children[pkey].append(key)
     valid = {tid: arr[0] for tid, arr in roots.items() if len(arr) == 1}
     return valid, children, count
 
@@ -188,11 +192,20 @@ def select_sets(records, candidates):
                 if rec.abnormal:
                     local_blocks[s].add((rec.endpoint, rec.block))
     comparable = []
+    comparable_keys = set()
+    comparable_mask = 0
     for endpoint, by_block in sorted(masks.items()):
         pos = [mask for (_, label), mask in by_block.items() if label]
         neg = [mask for (_, label), mask in by_block.items() if not label]
         if pos and neg:
             comparable.append((pos, neg))
+            comparable_keys.add(endpoint)
+            for mask in itertools.chain(pos, neg):
+                comparable_mask |= mask
+    # Only the endpoint strata actually used by the contrast can supply support.
+    for s in candidates:
+        positive_blocks[s] = {b for b in positive_blocks[s] if b[0] in comparable_keys}
+        local_blocks[s] = {b for b in local_blocks[s] if b[0] in comparable_keys}
     denominators = [( [(m, m.bit_count()) for m in pos], [(m, m.bit_count()) for m in neg] )
                     for pos, neg in comparable]
 
@@ -217,7 +230,9 @@ def select_sets(records, candidates):
     # A tied singleton with observationally equivalent exposure is not a definitive answer.
     top = supported[0] if supported else None
     singleton_ambiguous = top is not None and any(
-        bits[top] == bits[s] and witness[top] == witness[s] for s in supported[1:])
+        (bits[top] & comparable_mask) == (bits[s] & comparable_mask)
+        and (witness[top] & comparable_mask) == (witness[s] & comparable_mask)
+        for s in supported[1:])
     independent = supported[:MAX_ROOTS]
     independent_overflow = len(supported) > MAX_ROOTS
     local_rank = sorted(candidates, key=lambda s: (-local_strength[s], -len(local_blocks[s]), s))
@@ -228,8 +243,8 @@ def select_sets(records, candidates):
 
     # Fixed beam size; no oracle root count. Compare cardinalities from one to
     # three. Each selected service must cover unique observed positive evidence.
-    eligible = [s for s in ranking if scores[s] > 0 and len(positive_blocks[s]) >= MIN_SUPPORT_BLOCKS
-                ][:MAX_SEARCH_CANDIDATES]
+    all_eligible = [s for s in ranking if scores[s] > 0 and len(positive_blocks[s]) >= MIN_SUPPORT_BLOCKS]
+    eligible = all_eligible[:MAX_SEARCH_CANDIDATES]
     build_cpu = time.process_time()-build_started
     joint_started = time.process_time()
     hypotheses = []
@@ -255,7 +270,11 @@ def select_sets(records, candidates):
     hypotheses.sort(key=lambda x: (-x[0], len(x[1]), x[1]))
     best = hypotheses[0] if hypotheses else None
     near = [h for h in hypotheses if best and best[0] - h[0] <= AMBIGUITY_MARGIN]
-    ambiguous = len(near) > 1
+    equivalent_outside_beam = best is not None and any(
+        (bits[a] & comparable_mask) == (bits[b] & comparable_mask)
+        and (witness[a] & comparable_mask) == (witness[b] & comparable_mask)
+        for a in best[1] for b in all_eligible[MAX_SEARCH_CANDIDATES:])
+    ambiguous = len(near) > 1 or equivalent_outside_beam
     # Emit competing alternatives, not an invented complete set when ambiguous.
     selected = list(best[1]) if best and not ambiguous else []
     joint_rank = sorted(candidates, key=lambda s: (s not in selected, -scores[s], -local_strength[s], s))
@@ -291,7 +310,10 @@ def select_sets(records, candidates):
                              for h in near[:8]],
         },
         "diagnostic": {"comparable_endpoints": len(comparable), "eligible_singletons": len(supported),
-                       "joint_candidates": len(eligible), "joint_hypotheses": len(hypotheses),
+                       "joint_candidates": len(eligible), "joint_candidates_before_cap": len(all_eligible),
+                       "equivalent_outside_beam": equivalent_outside_beam,
+                       "noncomparable_endpoints": len(masks)-len(comparable),
+                       "joint_hypotheses": len(hypotheses),
                        "observationally_tied_singleton": singleton_ambiguous,
                        "independent_root_budget_overflow": independent_overflow,
                        "trace_spectrum_shared_cpu_s": build_cpu,

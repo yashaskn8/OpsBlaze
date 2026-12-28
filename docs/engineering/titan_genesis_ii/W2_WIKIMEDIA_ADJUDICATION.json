@@ -1,0 +1,958 @@
+{
+  "bootstrap_blocks": 27,
+  "bootstrap_replicates": 4000,
+  "candidate_preselected": "online_raw",
+  "cold": {
+    "common_intervals": 69,
+    "common_points": 70,
+    "methods": {
+      "equal": {
+        "common_interval_winkler": 4159114.5159201883,
+        "common_point_mae": 488993.05738095235,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 629540.6650205762,
+        "supported_winkler": 4159114.5159201883
+      },
+      "frozen": {
+        "common_interval_winkler": 3665253.6347634383,
+        "common_point_mae": 245925.85238095233,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 442866.5833333333,
+        "supported_winkler": 3665253.6347634383
+      },
+      "online": {
+        "common_interval_winkler": 3618261.5629983055,
+        "common_point_mae": 271494.9650496207,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 440644.2318273307,
+        "supported_winkler": 3618261.5629983055
+      },
+      "online_aci": {
+        "common_interval_winkler": 3056982.042883866,
+        "common_point_mae": 271494.9650496207,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 440644.2318273307,
+        "supported_winkler": 3056982.042883866
+      },
+      "online_adaptive": {
+        "common_interval_winkler": 2834334.2554116943,
+        "common_point_mae": 271494.9650496207,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 440644.2318273307,
+        "supported_winkler": 2834334.2554116943
+      },
+      "online_raw": {
+        "common_interval_winkler": 3324447.790648344,
+        "common_point_mae": 271494.9650496207,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 440644.2318273307,
+        "supported_winkler": 3324447.790648344
+      },
+      "opsblaze_guarded_direct": {
+        "common_interval_winkler": 3095162.2037577988,
+        "common_point_mae": 460201.49600898626,
+        "full_interval_support": 76,
+        "partial_point_only": 5,
+        "point_support": 81,
+        "supported_mae": 611686.5397608523,
+        "supported_winkler": 3351456.7244643173
+      },
+      "opsblaze_incumbent": {
+        "common_interval_winkler": 4071001.7307873913,
+        "common_point_mae": 802639.33828,
+        "full_interval_support": 70,
+        "partial_point_only": 0,
+        "point_support": 70,
+        "supported_mae": 802639.33828,
+        "supported_winkler": 4036990.7060618573
+      },
+      "periodic": {
+        "common_interval_winkler": 3986212.6392024066,
+        "common_point_mae": 323135.24166666664,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 493234.2211934156,
+        "supported_winkler": 3986212.6392024066
+      },
+      "persistence": {
+        "common_interval_winkler": 6837415.399761103,
+        "common_point_mae": 1243621.8142857142,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 1288716.4444444445,
+        "supported_winkler": 6837415.399761103
+      },
+      "seasonal_naive": {
+        "common_interval_winkler": 3603480.3188405796,
+        "common_point_mae": 336092.0142857143,
+        "full_interval_support": 69,
+        "partial_point_only": 12,
+        "point_support": 81,
+        "supported_mae": 506270.06172839506,
+        "supported_winkler": 3603480.3188405796
+      }
+    },
+    "observed": 81,
+    "slots": 81
+  },
+  "costs": {
+    "adaptive_family_cpu_s": 15.940459073000302,
+    "opsblaze_guarded_direct": 56.58175695300033,
+    "opsblaze_incumbent": 58.08371162699995,
+    "seasonal_naive_cpu_s": 1.3108322259999752,
+    "standalone_online_raw_cpu_s": 2.405462002999074
+  },
+  "held_point_and_partial_support": {
+    "common_intervals": 2196,
+    "common_points": 2196,
+    "methods": {
+      "equal": {
+        "common_interval_winkler": 3882090.8881740724,
+        "common_point_mae": 567399.8845431086,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 567399.8845431086,
+        "supported_winkler": 3882090.8881740724
+      },
+      "frozen": {
+        "common_interval_winkler": 2999946.449437726,
+        "common_point_mae": 336709.552003643,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 336709.552003643,
+        "supported_winkler": 2999946.449437726
+      },
+      "online": {
+        "common_interval_winkler": 2629132.4382928354,
+        "common_point_mae": 306361.4218912701,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 306361.4218912701,
+        "supported_winkler": 2629132.4382928354
+      },
+      "online_aci": {
+        "common_interval_winkler": 2862383.2009482915,
+        "common_point_mae": 306361.4218912701,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 306361.4218912701,
+        "supported_winkler": 2862383.2009482915
+      },
+      "online_adaptive": {
+        "common_interval_winkler": 2719580.277452298,
+        "common_point_mae": 306361.4218912701,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 306361.4218912701,
+        "supported_winkler": 2719580.277452298
+      },
+      "online_raw": {
+        "common_interval_winkler": 2694496.102103871,
+        "common_point_mae": 306361.4218912701,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 306361.4218912701,
+        "supported_winkler": 2694496.102103871
+      },
+      "opsblaze_guarded_direct": {
+        "common_interval_winkler": 3524430.4229307864,
+        "common_point_mae": 321082.61950606643,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 321082.61950606643,
+        "supported_winkler": 3524430.4229307864
+      },
+      "opsblaze_incumbent": {
+        "common_interval_winkler": 2732681.137552394,
+        "common_point_mae": 352735.8387874357,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 352735.8387874357,
+        "supported_winkler": 2732681.137552394
+      },
+      "periodic": {
+        "common_interval_winkler": 3041138.6553884353,
+        "common_point_mae": 332334.2209623558,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 332334.2209623558,
+        "supported_winkler": 3041138.6553884353
+      },
+      "persistence": {
+        "common_interval_winkler": 7556798.593316759,
+        "common_point_mae": 1307104.745446266,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 1307104.745446266,
+        "supported_winkler": 7556798.593316759
+      },
+      "seasonal_naive": {
+        "common_interval_winkler": 3854748.970856102,
+        "common_point_mae": 462229.6976320583,
+        "full_interval_support": 2196,
+        "partial_point_only": 0,
+        "point_support": 2196,
+        "supported_mae": 462229.6976320583,
+        "supported_winkler": 3854748.970856102
+      }
+    },
+    "observed": 2196,
+    "slots": 2196
+  },
+  "input_sha256": "e7a15b77e7141c4e17ca73668d9fdeafbdcb0b98d4959e36559bd0754004a2e8",
+  "jointly_answered": 2196,
+  "limits": "One public page-view demand proxy, not direct CPU or incident telemetry; timestamp UTC chronologically ordered. Target-week block resampling within one series only; CPU costs include actual stream updates; same-core concurrent process limited wall-time comparability.",
+  "methods": {
+    "equal": {
+      "all": {
+        "coverage90": 0.8857012750455373,
+        "mae": 567399.8845431088,
+        "mase": 1.231998326271832,
+        "mean_width": 2552543.096330417,
+        "n": 2196,
+        "rmse": 945072.116725101,
+        "winkler90": 3882090.888174072
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.912568306010929,
+          "mae": 263185.86427595624,
+          "mase": 0.5714568386764429,
+          "mean_width": 1071503.6289000844,
+          "n": 732,
+          "rmse": 468826.3696440673,
+          "winkler90": 1757452.5622507548
+        },
+        "3": {
+          "coverage90": 0.8183060109289617,
+          "mae": 636704.3376229508,
+          "mase": 1.3824794464192278,
+          "mean_width": 2405733.527382857,
+          "n": 732,
+          "rmse": 1162209.0451892198,
+          "winkler90": 4880084.200954929
+        },
+        "6": {
+          "coverage90": 0.9262295081967213,
+          "mae": 802309.4517304188,
+          "mase": 1.7420586937198244,
+          "mean_width": 4180392.132708309,
+          "n": 732,
+          "rmse": 1053069.7450029203,
+          "winkler90": 5008735.901316532
+        }
+      }
+    },
+    "frozen": {
+      "all": {
+        "coverage90": 0.8797814207650273,
+        "mae": 336709.552003643,
+        "mase": 0.7310992050029397,
+        "mean_width": 1253708.9154932,
+        "n": 2196,
+        "rmse": 878024.4316628643,
+        "winkler90": 2999946.449437726
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9030054644808743,
+          "mae": 193193.33442622953,
+          "mase": 0.4194816938527342,
+          "mean_width": 938914.0953650965,
+          "n": 732,
+          "rmse": 500594.846533029,
+          "winkler90": 1734671.227458401
+        },
+        "3": {
+          "coverage90": 0.8579234972677595,
+          "mae": 436524.71775956283,
+          "mase": 0.9478283945882713,
+          "mean_width": 1373594.3134681124,
+          "n": 732,
+          "rmse": 1264375.4423849736,
+          "winkler90": 4611912.198951436
+        },
+        "6": {
+          "coverage90": 0.8784153005464481,
+          "mae": 380410.6038251366,
+          "mase": 0.8259875265678134,
+          "mean_width": 1448618.337646392,
+          "n": 732,
+          "rmse": 680837.9014927583,
+          "winkler90": 2653255.921903342
+        }
+      }
+    },
+    "online": {
+      "all": {
+        "coverage90": 0.8816029143897997,
+        "mae": 306361.4218912701,
+        "mase": 0.6652041519328635,
+        "mean_width": 1126548.4699292383,
+        "n": 2196,
+        "rmse": 733460.3702149197,
+        "winkler90": 2629132.438292835
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9139344262295082,
+          "mae": 214181.4336106283,
+          "mase": 0.46505326298977717,
+          "mean_width": 905206.6311653852,
+          "n": 732,
+          "rmse": 442181.3535800708,
+          "winkler90": 1596390.2632240038
+        },
+        "3": {
+          "coverage90": 0.8565573770491803,
+          "mae": 389434.4110196433,
+          "mase": 0.845580966156163,
+          "mean_width": 1159850.5031835942,
+          "n": 732,
+          "rmse": 1055381.1343837038,
+          "winkler90": 3963244.7838281556
+        },
+        "6": {
+          "coverage90": 0.8743169398907104,
+          "mae": 315468.4210435388,
+          "mase": 0.6849782266526506,
+          "mean_width": 1314588.2754387355,
+          "n": 732,
+          "rmse": 551850.2113440601,
+          "winkler90": 2327762.2678263453
+        }
+      }
+    },
+    "online_aci": {
+      "all": {
+        "coverage90": 0.8857012750455373,
+        "mae": 306361.4218912701,
+        "mase": 0.6652041519328635,
+        "mean_width": 1465336.11675406,
+        "n": 2196,
+        "rmse": 733460.3702149197,
+        "winkler90": 2862383.200948291
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9112021857923497,
+          "mae": 214181.4336106283,
+          "mase": 0.46505326298977717,
+          "mean_width": 1064147.4938736414,
+          "n": 732,
+          "rmse": 442181.3535800708,
+          "winkler90": 1719291.774261521
+        },
+        "3": {
+          "coverage90": 0.8647540983606558,
+          "mae": 389434.4110196433,
+          "mase": 0.845580966156163,
+          "mean_width": 1551131.5911274413,
+          "n": 732,
+          "rmse": 1055381.1343837038,
+          "winkler90": 4148782.079731193
+        },
+        "6": {
+          "coverage90": 0.8811475409836066,
+          "mae": 315468.4210435388,
+          "mase": 0.6849782266526506,
+          "mean_width": 1780729.2652610973,
+          "n": 732,
+          "rmse": 551850.2113440601,
+          "winkler90": 2719075.74885216
+        }
+      }
+    },
+    "online_adaptive": {
+      "all": {
+        "coverage90": 0.8961748633879781,
+        "mae": 306361.4218912701,
+        "mase": 0.6652041519328635,
+        "mean_width": 1320153.6161057327,
+        "n": 2196,
+        "rmse": 733460.3702149197,
+        "winkler90": 2719580.277452298
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.924863387978142,
+          "mae": 214181.4336106283,
+          "mase": 0.46505326298977717,
+          "mean_width": 988217.9353401987,
+          "n": 732,
+          "rmse": 442181.3535800708,
+          "winkler90": 1612953.4722080615
+        },
+        "3": {
+          "coverage90": 0.8784153005464481,
+          "mae": 389434.4110196433,
+          "mase": 0.845580966156163,
+          "mean_width": 1376087.0670992872,
+          "n": 732,
+          "rmse": 1055381.1343837038,
+          "winkler90": 4042905.528708273
+        },
+        "6": {
+          "coverage90": 0.8852459016393442,
+          "mae": 315468.4210435388,
+          "mase": 0.6849782266526506,
+          "mean_width": 1596155.8458777121,
+          "n": 732,
+          "rmse": 551850.2113440601,
+          "winkler90": 2502881.83144056
+        }
+      }
+    },
+    "online_raw": {
+      "all": {
+        "coverage90": 0.8857012750455373,
+        "mae": 306361.4218912701,
+        "mase": 0.6652041519328635,
+        "mean_width": 1199239.252049552,
+        "n": 2196,
+        "rmse": 733460.3702149197,
+        "winkler90": 2694496.1021038713
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.924863387978142,
+          "mae": 214181.4336106283,
+          "mase": 0.46505326298977717,
+          "mean_width": 964229.6005977131,
+          "n": 732,
+          "rmse": 442181.3535800708,
+          "winkler90": 1649617.8887733908
+        },
+        "3": {
+          "coverage90": 0.8565573770491803,
+          "mae": 389434.4110196433,
+          "mase": 0.845580966156163,
+          "mean_width": 1267681.6544899074,
+          "n": 732,
+          "rmse": 1055381.1343837038,
+          "winkler90": 4051028.0750125586
+        },
+        "6": {
+          "coverage90": 0.8756830601092896,
+          "mae": 315468.4210435388,
+          "mase": 0.6849782266526506,
+          "mean_width": 1365806.5010610353,
+          "n": 732,
+          "rmse": 551850.2113440601,
+          "winkler90": 2382842.342525664
+        }
+      }
+    },
+    "opsblaze_guarded_direct": {
+      "all": {
+        "coverage90": 0.8565573770491803,
+        "mae": 321082.61950606643,
+        "mase": 0.6971683650323254,
+        "mean_width": 1954761.2156598202,
+        "n": 2196,
+        "rmse": 777751.6889959446,
+        "winkler90": 3524430.4229307864
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.8907103825136612,
+          "mae": 221286.36514555212,
+          "mase": 0.48048023785839306,
+          "mean_width": 1558747.77853676,
+          "n": 732,
+          "rmse": 444010.6104831354,
+          "winkler90": 2275130.6829352584
+        },
+        "3": {
+          "coverage90": 0.8442622950819673,
+          "mae": 396104.06436897675,
+          "mase": 0.8600628192319858,
+          "mean_width": 2109459.0351771577,
+          "n": 732,
+          "rmse": 1093213.5387850958,
+          "winkler90": 4643175.041000649
+        },
+        "6": {
+          "coverage90": 0.8346994535519126,
+          "mae": 345857.42900367046,
+          "mase": 0.7509620380065973,
+          "mean_width": 2196076.833265543,
+          "n": 732,
+          "rmse": 649947.540655009,
+          "winkler90": 3654985.5448564515
+        }
+      }
+    },
+    "opsblaze_incumbent": {
+      "all": {
+        "coverage90": 0.8929872495446266,
+        "mae": 352735.8387874357,
+        "mase": 0.765897165016421,
+        "mean_width": 1723052.9482462828,
+        "n": 2196,
+        "rmse": 720757.63423583,
+        "winkler90": 2732681.1375523936
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9344262295081968,
+          "mae": 241077.24457643577,
+          "mase": 0.5234522775054047,
+          "mean_width": 1296020.319255877,
+          "n": 732,
+          "rmse": 452079.30497377587,
+          "winkler90": 1697832.4451269154
+        },
+        "3": {
+          "coverage90": 0.9002732240437158,
+          "mae": 360349.41615930194,
+          "mase": 0.7824285652415608,
+          "mean_width": 1791590.0218192362,
+          "n": 732,
+          "rmse": 927855.9785192352,
+          "winkler90": 3340558.927372898
+        },
+        "6": {
+          "coverage90": 0.8442622950819673,
+          "mae": 456780.85562656965,
+          "mase": 0.9918106523022978,
+          "mean_width": 2081548.503663735,
+          "n": 732,
+          "rmse": 702269.3835475332,
+          "winkler90": 3159652.040157369
+        }
+      }
+    },
+    "periodic": {
+      "all": {
+        "coverage90": 0.8756830601092896,
+        "mae": 332334.2209623558,
+        "mase": 0.721599025911272,
+        "mean_width": 1217381.758085902,
+        "n": 2196,
+        "rmse": 887561.3453128577,
+        "winkler90": 3041138.6553884353
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9016393442622951,
+          "mae": 200669.70819672127,
+          "mase": 0.43571518318318303,
+          "mean_width": 961722.0558445172,
+          "n": 732,
+          "rmse": 496665.91536783206,
+          "winkler90": 1807918.6567004002
+        },
+        "3": {
+          "coverage90": 0.8565573770491803,
+          "mae": 437216.3217213115,
+          "mase": 0.9493300778746601,
+          "mean_width": 1283533.184697081,
+          "n": 732,
+          "rmse": 1297548.0911759555,
+          "winkler90": 4641656.365859766
+        },
+        "6": {
+          "coverage90": 0.8688524590163934,
+          "mae": 359116.6329690346,
+          "mase": 0.779751816675973,
+          "mean_width": 1406890.0337161077,
+          "n": 732,
+          "rmse": 658017.7388780463,
+          "winkler90": 2673840.9436051403
+        }
+      }
+    },
+    "persistence": {
+      "all": {
+        "coverage90": 0.8483606557377049,
+        "mae": 1307104.745446266,
+        "mase": 2.8381233456691346,
+        "mean_width": 5936203.473860349,
+        "n": 2196,
+        "rmse": 1841077.3734611908,
+        "winkler90": 7556798.593316758
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.8510928961748634,
+          "mae": 548607.7855191256,
+          "mase": 1.1911949437273952,
+          "mean_width": 2161973.6846142276,
+          "n": 732,
+          "rmse": 754924.7062426386,
+          "winkler90": 2841341.0592691577
+        },
+        "3": {
+          "coverage90": 0.7704918032786885,
+          "mae": 1300988.8524590165,
+          "mase": 2.824843875353387,
+          "mean_width": 5842533.795318449,
+          "n": 732,
+          "rmse": 1911559.5613087008,
+          "winkler90": 9175829.825405134
+        },
+        "6": {
+          "coverage90": 0.9234972677595629,
+          "mae": 2071717.5983606558,
+          "mase": 4.498331217926623,
+          "mean_width": 9804102.941648372,
+          "n": 732,
+          "rmse": 2438180.9647124275,
+          "winkler90": 10653224.895275986
+        }
+      }
+    },
+    "seasonal_naive": {
+      "all": {
+        "coverage90": 0.8533697632058288,
+        "mae": 462229.6976320583,
+        "mase": 1.0036417513450604,
+        "mean_width": 1892863.469945355,
+        "n": 2196,
+        "rmse": 948134.8623460372,
+        "winkler90": 3854748.970856102
+      },
+      "answer_count": 2196,
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.8729508196721312,
+          "mae": 403813.543715847,
+          "mase": 0.8768024519152381,
+          "mean_width": 1892863.469945355,
+          "n": 732,
+          "rmse": 656047.5302068441,
+          "winkler90": 2969991.4480874315
+        },
+        "3": {
+          "coverage90": 0.8415300546448088,
+          "mae": 550645.3401639344,
+          "mase": 1.1956190967462368,
+          "mean_width": 1892863.469945355,
+          "n": 732,
+          "rmse": 1319449.0265804697,
+          "winkler90": 5328833.087431694
+        },
+        "6": {
+          "coverage90": 0.8456284153005464,
+          "mae": 432230.20901639346,
+          "mase": 0.9385037053737065,
+          "mean_width": 1892863.469945355,
+          "n": 732,
+          "rmse": 724937.9669690145,
+          "winkler90": 3265422.37704918
+        }
+      }
+    }
+  },
+  "observed_targets": 2196,
+  "prediction_sha256": "76b2cd82ef58b2abe44492adadcd9b83c790f630ded775df74242f6fdebc96e8",
+  "protocol": {
+    "calibration_end": 6552,
+    "cold_origin_calls": 28,
+    "cold_start": "First 168 publisher hours, every sixth origin, separate answer support; no warmup exclusions before origin 6.",
+    "cost_limits": "Stream costs include earlier historical updates; baselines run sampled held and cold origins. Exact DEV all-clock standalone A/B separately.",
+    "dev_end": 4344,
+    "held_origin_calls": 732,
+    "history_incumbents": 360,
+    "horizons": [
+      1,
+      3,
+      6
+    ],
+    "origin": "exclusive",
+    "score_start": 6552,
+    "stream_updates": 10944,
+    "stride": 6,
+    "target": "origin+horizon-1"
+  },
+  "provenance": {
+    "grid_hours": 10944,
+    "license": "CC0 1.0",
+    "license_documentation": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html",
+    "limits": "Public service page-view demand proxy, not server CPU, latency, incidents or all HTTP requests. Historical provider counts, not real-time collection; actual arrival delays unavailable.",
+    "manifest": [
+      {
+        "bytes": 95606,
+        "expected_hours": 744,
+        "month": "202301",
+        "observed_hours": 743,
+        "sha256": "b9a240b986c79446b2580e34a7b80acecf2bae2a9b63d2fe909ba771a98fc080",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023010100/2023013123"
+      },
+      {
+        "bytes": 86170,
+        "expected_hours": 672,
+        "month": "202302",
+        "observed_hours": 670,
+        "sha256": "eca53bf7048af253acf5e037074598d38ae26cff238449b3e2238e2e3fa002b7",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023020100/2023022823"
+      },
+      {
+        "bytes": 95433,
+        "expected_hours": 744,
+        "month": "202303",
+        "observed_hours": 742,
+        "sha256": "fce33ada37dd0186e72c955366dfb9d678e528d67bda4af713dde8c7dd4daeec",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023030100/2023033123"
+      },
+      {
+        "bytes": 92420,
+        "expected_hours": 720,
+        "month": "202304",
+        "observed_hours": 719,
+        "sha256": "284a1f7995353fa36bd3cbb65cc37b977c16e5abcadb4f0ce5e6f61e355199a0",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023040100/2023043023"
+      },
+      {
+        "bytes": 95536,
+        "expected_hours": 744,
+        "month": "202305",
+        "observed_hours": 743,
+        "sha256": "e870fe0965d3dc2dd9fe3914a548a3f2f41a52f814560a3fa13e392b968df4dc",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023050100/2023053123"
+      },
+      {
+        "bytes": 92589,
+        "expected_hours": 720,
+        "month": "202306",
+        "observed_hours": 720,
+        "sha256": "ddf9ca1af4706f6db3cb34054c8b65d895985cc162b8765037d043904cb307f7",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023060100/2023063023"
+      },
+      {
+        "bytes": 95565,
+        "expected_hours": 744,
+        "month": "202307",
+        "observed_hours": 743,
+        "sha256": "b0a4a01bc45e90d465d930ca99cfbb1c7567f39efdad3e01e6e2e626ecd0c11a",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023070100/2023073123"
+      },
+      {
+        "bytes": 95686,
+        "expected_hours": 744,
+        "month": "202308",
+        "observed_hours": 744,
+        "sha256": "a11e9fb56efcb04b8bf1d244bcf9ca211e4765861bfd1934e44ea7af5d3f0c16",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023080100/2023083123"
+      },
+      {
+        "bytes": 92567,
+        "expected_hours": 720,
+        "month": "202309",
+        "observed_hours": 720,
+        "sha256": "a2ee2541c3b37f0020e0294433424f19b35ca62648f38715b399f04281a753f6",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023090100/2023093023"
+      },
+      {
+        "bytes": 95699,
+        "expected_hours": 744,
+        "month": "202310",
+        "observed_hours": 744,
+        "sha256": "7c5140b44ba6c05a96ac405998750891d400d49469579a0147761877e6304c47",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023100100/2023103123"
+      },
+      {
+        "bytes": 92632,
+        "expected_hours": 720,
+        "month": "202311",
+        "observed_hours": 720,
+        "sha256": "1c72ee0f24b6bfd6259bf36edcf00080b665c0c3b1f7e46e89eceba5447541cd",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023110100/2023113023"
+      },
+      {
+        "bytes": 95710,
+        "expected_hours": 744,
+        "month": "202312",
+        "observed_hours": 744,
+        "sha256": "4f2248681829934755e400a3ec30665c2f60e6b1fa667ca6af22ce1a43ef006b",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023120100/2023123123"
+      },
+      {
+        "bytes": 95789,
+        "expected_hours": 744,
+        "month": "202401",
+        "observed_hours": 744,
+        "sha256": "9d83f41a68a6e518e4a3af4681556bf84317213bed88482f7bcebda55e4f1792",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2024010100/2024013123"
+      },
+      {
+        "bytes": 89569,
+        "expected_hours": 696,
+        "month": "202402",
+        "observed_hours": 696,
+        "sha256": "9f3421c1e9378f0a936d83b42de9b0bbddfe6cc30163426a85d878fd89762a0e",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2024020100/2024022923"
+      },
+      {
+        "bytes": 95737,
+        "expected_hours": 744,
+        "month": "202403",
+        "observed_hours": 744,
+        "sha256": "64847e354b2652da19508c580d1049e7d783a4797720cae53b772881f2090083",
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2024030100/2024033123"
+      }
+    ],
+    "measurement_definition": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/concepts/page-views.html",
+    "metadata": {
+      "access": "all-access",
+      "agent": "user",
+      "granularity": "hourly",
+      "project": "en.wikipedia"
+    },
+    "missing_hours": 8,
+    "prepared_sha256": "e7a15b77e7141c4e17ca73668d9fdeafbdcb0b98d4959e36559bd0754004a2e8",
+    "source": "Wikimedia Analytics aggregate hourly user page views, English Wikipedia, all accesses",
+    "split_observed": [
+      4337,
+      2207,
+      4392
+    ],
+    "utc_splits": [
+      "2023-01-01T00:00:00+00:00",
+      "2023-07-01T00:00:00+00:00",
+      "2023-10-01T00:00:00+00:00",
+      "2024-04-01T00:00:00+00:00"
+    ]
+  },
+  "selected_minus_comparator_target_week_bootstrap": {
+    "equal": {
+      "delta_mae_95": [
+        -273092.4985069579,
+        -247720.2415178353
+      ],
+      "delta_winkler90_95": [
+        -1369868.8914356302,
+        -984675.1670979261
+      ]
+    },
+    "frozen": {
+      "delta_mae_95": [
+        -49706.945368396206,
+        -13616.513970880187
+      ],
+      "delta_winkler90_95": [
+        -533987.5661660407,
+        -101024.35409792344
+      ]
+    },
+    "online": {
+      "delta_mae_95": [
+        0.0,
+        0.0
+      ],
+      "delta_winkler90_95": [
+        38592.161495776425,
+        92078.83445244776
+      ]
+    },
+    "online_aci": {
+      "delta_mae_95": [
+        0.0,
+        0.0
+      ],
+      "delta_winkler90_95": [
+        -367590.4344073705,
+        1226.1852364567062
+      ]
+    },
+    "online_adaptive": {
+      "delta_mae_95": [
+        0.0,
+        0.0
+      ],
+      "delta_winkler90_95": [
+        -128290.43261890701,
+        73383.06462839608
+      ]
+    },
+    "opsblaze_guarded_direct": {
+      "delta_mae_95": [
+        -27453.209000200175,
+        -3442.6906288430982
+      ],
+      "delta_winkler90_95": [
+        -1247077.6174046777,
+        -503150.0931827481
+      ]
+    },
+    "opsblaze_incumbent": {
+      "delta_mae_95": [
+        -77648.24965944738,
+        -19479.19170766765
+      ],
+      "delta_winkler90_95": [
+        -226791.8306137854,
+        152728.20696603917
+      ]
+    },
+    "periodic": {
+      "delta_mae_95": [
+        -55893.91763599935,
+        801.7754926365711
+      ],
+      "delta_winkler90_95": [
+        -837017.961891821,
+        82264.23336882351
+      ]
+    },
+    "persistence": {
+      "delta_mae_95": [
+        -1025286.4998273798,
+        -974415.5332487372
+      ],
+      "delta_winkler90_95": [
+        -5234005.060353925,
+        -4418868.120685441
+      ]
+    },
+    "seasonal_naive": {
+      "delta_mae_95": [
+        -181187.7909482998,
+        -129645.3114549041
+      ],
+      "delta_winkler90_95": [
+        -1442529.5702846013,
+        -868861.6691732699
+      ]
+    }
+  },
+  "source_revision": "89360f8cb2a977ed82cc6a9bca74831423c30ec3",
+  "standalone_parity_slots": 10944,
+  "target_slots": 2196,
+  "training_lag1_mae_scale": 460552.48001848004
+}

@@ -1,0 +1,67 @@
+{
+  "observed_dev_slots": 360,
+  "calendar_slots": 360,
+  "common_requested_origins": 60,
+  "repeats": 3,
+  "costs": {
+    "frozen_full_family": {
+      "cpu_s_samples": [
+        0.206145235,
+        0.434069168,
+        0.249197634
+      ],
+      "cpu_s_median": 0.249197634,
+      "retained_bytes": 271264,
+      "peak_bytes": 273528
+    },
+    "standalone_online_raw": {
+      "cpu_s_samples": [
+        0.020664242,
+        0.017368963,
+        0.052012348
+      ],
+      "cpu_s_median": 0.020664242,
+      "retained_bytes": 32688,
+      "peak_bytes": 39712
+    },
+    "default_stateless": {
+      "cpu_s_samples": [
+        2.985111198,
+        1.005609744,
+        1.166228687
+      ],
+      "cpu_s_median": 1.166228687,
+      "retained_bytes": 17357,
+      "peak_bytes": 68583
+    },
+    "guarded_stateless": {
+      "cpu_s_samples": [
+        2.066197821,
+        1.836689873,
+        1.512136081
+      ],
+      "cpu_s_median": 1.836689873,
+      "retained_bytes": 51632,
+      "peak_bytes": 510050
+    }
+  },
+  "scope": "End-to-end identical DEV observation chronology and same every-sixth request schedule. Stream methods update every hour and compute predictions even between requests. Family computes every research arm; optimized method one arm. CPU timing independent of tracemalloc. Peak traced allocation excludes immutable input and native allocator/RSS; not single-call serving or production throughput.",
+  "input_sha256": "00cc300293171b55d9cf4f94e479a6a93796505e60b5ba28bc0f87d0479f6411",
+  "source_revision": "8d6533699bb99eae40e81c1c08e43a65399adbea",
+  "receipt_sha256": "403bf61596685ffd75b199146128a7d7df4ed6150c00fdef9b4e6b6ff6429dbc",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "linux": "x86_64",
+    "affinity_cpu": 5,
+    "openblas_threads": 1,
+    "omp_threads": 1
+  },
+  "workload": "First 360 declared development clock hours, 60 aligned every-sixth origin requests; streaming updates 360 hours, predicts each hour; stateless every sixth origin receives same observable prefix capped at 360. One warm-up each, 3 interleaved measured process-CPU repetitions, separate trace.",
+  "limits": "Shared-core overlap with other W2 work began during measurement. CPU process time excludes waiting but cache/resource contention increases variation; preserve raw timings, not real throughput or single-call serving. Peak tracemalloc excludes NumPy native allocator/RSS. No held labels accessed and no accuracy claim from cost.",
+  "standalone_cpu_median_ratios": {
+    "frozen_full_family": 0.08292310672580462,
+    "default_stateless": 0.01771885928578603,
+    "guarded_stateless": 0.011250806303106348
+  }
+}
