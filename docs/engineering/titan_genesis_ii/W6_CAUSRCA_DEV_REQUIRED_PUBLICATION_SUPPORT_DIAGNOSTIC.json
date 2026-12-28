@@ -1,0 +1,29 @@
+{
+  "n_required": 51,
+  "original_independent_grade_sha256": "d9b48d59e5443ed5f928baa45c99503429e9bc6e731e86af3cbe8887d32f8948",
+  "post_changed_events_min_median_max": [
+    2,
+    2,
+    28
+  ],
+  "post_publications_min_median_max": [
+    2,
+    2,
+    28
+  ],
+  "pre_changed_events_min_median_max": [
+    0,
+    0,
+    0
+  ],
+  "pre_publications_min_median_max": [
+    1,
+    1,
+    1
+  ],
+  "roots_any_post_query_changed_publication": 51,
+  "roots_any_pre_query_changed_publication": 0,
+  "roots_first_changed_publication_pre_query": 0,
+  "roots_with_no_observed_changed_publication": 0,
+  "scope": "Postgrade descriptive DEV-only root publication support diagnosis; no model change, no per-case root names, event times or protected data. Observed OPC-UA publication order, not actual causal/injection timing."
+}

@@ -1,0 +1,325 @@
+{
+  "dev_label_free_peer_support": {
+    "descriptor_count_with_family_at_least_four_distinct_entities": 511,
+    "dev_cases": 88,
+    "families_with_at_least_four_distinct_entities": 77,
+    "family_total": 124,
+    "peer_quorum_cases_nonzero": 88,
+    "per_case_peer_eligible_min_median_max": [
+      52,
+      294.0,
+      298
+    ],
+    "raw_descriptor_occurrences_min5_5": 29300,
+    "same_family_peer_quorum_min5_5_80pct_occurrences": 21092,
+    "total_descriptor_occurrences": 57376
+  },
+  "dev_masked_manifest_sha256": "f35b9f2646e908e4059b78bae9737f4c0a4da44f681fd602cdbb6b1278cbd1bc",
+  "dev_train_support_no_identities": {
+    "distinct_supervised_root_entities": 14,
+    "groups_per_observed_root_histogram": {
+      "1": 4,
+      "2": 3,
+      "3": 3,
+      "4": 3,
+      "5": 1
+    },
+    "root_entities_at_least_three_training_groups": 7,
+    "root_entities_at_least_two_training_groups": 10,
+    "train_cases": 36,
+    "train_groups": 36,
+    "train_roots_raw_observed_both": 36,
+    "train_roots_same_descriptor_5_5": 35
+  },
+  "evaluation_limits": "Chronological DEV88/72 whole nonoverlapping context groups, CAL34/28, HELD66/44. W4 first36 DEV groups supervised TRAIN, later36 groups DEV-eval52; no label balancing and no train self-credit. Pre-query reference not verified normal, post-query retrospective case anchor not physical onset. Full 17 component/652 descriptor roster, half-open 10 slots each, actual missingness, no imputation. Protected CAL/HELD labels and features not released. No measured accuracy yet; all model protocols and independent scoring must be prospectively frozen.",
+  "exact_clock": {
+    "all188_anchors_checked": true,
+    "all_modulo60_zero": true,
+    "no_projection_bytes_changed": true,
+    "nonaligned_anchors": 0,
+    "residue_modulo60_unique_count": 1,
+    "schema": "dejavu-isp-exact-anchor-minute-proof-v1",
+    "split_lock_sha256": "aa9c27f1cadda94ce08b3f8bc2cfb0cbb0bfd5c4bc4537eab85af75c27476918"
+  },
+  "overlap_and_group_lock": {
+    "case_selection": "sort anchors UTC ascending across both archives; group intervals overlapping/touching transitively; first floor(Ngroup/2) groups DEV, next floor(Ngroup/5) CAL, rest HELD; no labels used",
+    "cross_archive_conflict_policy": "Any numeric conflict at same series/clock quarantines that cell in BOTH archives for all model arms (count and disclose); do not synthesize missing rows or merge unequal source records. Exact shared cells retain source-specific references, groups prevent cross-split reuse.",
+    "group_size_histogram": {
+      "1": 118,
+      "2": 14,
+      "3": 7,
+      "4": 4,
+      "5": 1
+    },
+    "largest_group": 5,
+    "overlap_common_cell_identity": {
+      "conflicting_numeric_cells": 84259,
+      "equal_numeric_cells": 48585,
+      "identical_text_cells": 48585,
+      "shared_cell_keys": 132844
+    },
+    "overlap_source_rows": {
+      "A1": 289659,
+      "A2": 567953
+    },
+    "scope": "half-open [anchor-600,anchor), [anchor,anchor+600); keep 10 nominal 60s slots each, missing explicit; conservative closed interval overlap groups",
+    "split_lock_sha256": "aa9c27f1cadda94ce08b3f8bc2cfb0cbb0bfd5c4bc4537eab85af75c27476918",
+    "whole_overlap_groups": 144
+  },
+  "postquarantine_availability": {
+    "cal": {
+      "cases": 34,
+      "coverage_after_conflict_quarantine": {
+        "conflict_removed_case_cells": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "observed_post_values": {
+          "max": 4247,
+          "median": 4214.0,
+          "min": 3894
+        },
+        "observed_pre_values": {
+          "max": 4262,
+          "median": 4201.5,
+          "min": 3146
+        },
+        "post_slots": {
+          "max": 10,
+          "median": 10.0,
+          "min": 10
+        },
+        "pre_slots": {
+          "max": 10,
+          "median": 10.0,
+          "min": 10
+        },
+        "series_both": {
+          "max": 546,
+          "median": 544.0,
+          "min": 542
+        },
+        "series_either": {
+          "max": 563,
+          "median": 549.5,
+          "min": 544
+        },
+        "series_min5_both": {
+          "max": 409,
+          "median": 409.0,
+          "min": 384
+        }
+      },
+      "empty_post_cases": 0,
+      "empty_pre_cases": 0,
+      "total_removed_case_cells": 0
+    },
+    "dev": {
+      "cases": 88,
+      "coverage_after_conflict_quarantine": {
+        "conflict_removed_case_cells": {
+          "max": 5198,
+          "median": 0.0,
+          "min": 0
+        },
+        "observed_post_values": {
+          "max": 4287,
+          "median": 4179.0,
+          "min": 755
+        },
+        "observed_pre_values": {
+          "max": 4290,
+          "median": 4200.0,
+          "min": 637
+        },
+        "post_slots": {
+          "max": 10,
+          "median": 10.0,
+          "min": 5
+        },
+        "pre_slots": {
+          "max": 10,
+          "median": 10.0,
+          "min": 5
+        },
+        "series_both": {
+          "max": 548,
+          "median": 544.0,
+          "min": 124
+        },
+        "series_either": {
+          "max": 566,
+          "median": 548.0,
+          "min": 289
+        },
+        "series_min5_both": {
+          "max": 409,
+          "median": 403.0,
+          "min": 52
+        }
+      },
+      "empty_post_cases": 0,
+      "empty_pre_cases": 0,
+      "total_removed_case_cells": 90036
+    },
+    "held": {
+      "cases": 66,
+      "coverage_after_conflict_quarantine": {
+        "conflict_removed_case_cells": {
+          "max": 0,
+          "median": 0.0,
+          "min": 0
+        },
+        "observed_post_values": {
+          "max": 4264,
+          "median": 4206.5,
+          "min": 1164
+        },
+        "observed_pre_values": {
+          "max": 4267,
+          "median": 4221.0,
+          "min": 1162
+        },
+        "post_slots": {
+          "max": 10,
+          "median": 10.0,
+          "min": 10
+        },
+        "pre_slots": {
+          "max": 10,
+          "median": 10.0,
+          "min": 10
+        },
+        "series_both": {
+          "max": 583,
+          "median": 553.0,
+          "min": 120
+        },
+        "series_either": {
+          "max": 616,
+          "median": 562.0,
+          "min": 120
+        },
+        "series_min5_both": {
+          "max": 409,
+          "median": 398.0,
+          "min": 52
+        }
+      },
+      "empty_post_cases": 0,
+      "empty_pre_cases": 0,
+      "total_removed_case_cells": 0
+    }
+  },
+  "private_source_and_projection_receipt_digests": {
+    "archive-preseal-safe.json": "d7afe25c7a3e17ed98f139ed6779a8aa80b35bafd2494187582c81b1f0882070",
+    "archive-receipts-safe.json": "762f7c132ce5fa5d6f382a45861a80637ab8930a212b393c71b2ac7ea2a876d6",
+    "clock-split-audit-safe.json": "723877b9e316fd2822b22b38c95f33f8d871f6f852f94fa4970ff965c2b10694",
+    "postquarantine-audit-safe.json": "e1c2183f24643ae34e388135f18cc8f4cb744b7b8171f94aaea61593d79329b3",
+    "project_dejavu_dev.py": "a14481fc325591a1dbc523287bfb7b69168f1948b778158f5a7192d739153674",
+    "source-audit-safe.json": "57f8dadf7daf522fcbf6f57621466d951fc339f6f189002e5da4808107ce0e51",
+    "w4-subset-receipt-safe.json": "6f1406d6efb9fa526e25f7607a04401ded22bd859d60c538d459f8125d00c543"
+  },
+  "publisher": {
+    "data_license": "CC BY 4.0 publisher Zenodo license id cc-by-4.0 and DataCite SPDX rightsList CC-BY-4.0",
+    "doi": "10.5281/zenodo.6955909",
+    "paper": "10.1145/3540250.3549092",
+    "publisher_archive_receipts": {
+      "A1.zip": {
+        "bytes": 31414675,
+        "expected_md5": "13f7dfef84cace7c8652a44b5aa6167a",
+        "expected_size": 31414675,
+        "file": "A1.zip",
+        "sha256": "e0b33596ff34f48dd4f60ea31c04cceba636bba755cce23deac54702bfe46c66",
+        "status": "verified"
+      },
+      "A2.zip": {
+        "bytes": 33445083,
+        "expected_md5": "6d76c9aacba554306877eaee7a86cb13",
+        "expected_size": 33445083,
+        "file": "A2.zip",
+        "sha256": "dd59fd2bc304f7d4c5a0ead3099b8ffcb37397b0c662723053cdc1cf0f2ea1d0",
+        "status": "verified"
+      }
+    },
+    "version": "v1"
+  },
+  "schema": "W2-DejaVu-ISP-source-admission-v1",
+  "source_integrity": {
+    "archive_A1": {
+      "component_cardinalities": {
+        "1": 78
+      },
+      "components": 17,
+      "faults": 78,
+      "metric_malformed": {
+        "within_series_input_order_reversal": 3295
+      },
+      "metric_rows": {
+        "rows": 1380344,
+        "valid_rows": 1380344
+      },
+      "metric_types": 111,
+      "root_unit_to_observed_component_absent_occurrences": 0,
+      "series": 571,
+      "unit_cardinalities": {
+        "1": 78
+      }
+    },
+    "archive_A2": {
+      "component_cardinalities": {
+        "1": 104,
+        "2": 6
+      },
+      "components": 17,
+      "faults": 110,
+      "metric_malformed": {
+        "within_series_input_order_reversal": 562
+      },
+      "metric_rows": {
+        "rows": 1506511,
+        "valid_rows": 1506511
+      },
+      "metric_types": 124,
+      "root_unit_to_observed_component_absent_occurrences": 0,
+      "series": 652,
+      "unit_cardinalities": {
+        "1": 104,
+        "2": 6
+      }
+    },
+    "combined": {
+      "clock_gap_seconds_A2_after_A1": -107940,
+      "component_name_overlap": 17,
+      "fault_timestamp_overlap": 0,
+      "metric_timestamp_overlap": 340,
+      "metric_type_overlap": 111,
+      "series_name_overlap": 571,
+      "total_components_union": 17,
+      "total_faults": 188,
+      "total_series_union": 652,
+      "total_true_component_occurrences": 194
+    },
+    "limits": "Same ISP, controlled faults injected by engineers into production infrastructure. No claim of naturally occurring field faults, original paper failure-unit comparison or independent deployment. Physical component collapse differs from 102 failure-unit location+type nodes. No direct packet-loss denominator or causal graph, no graph/pickle/global normalization. No exposure in tracked source/commit title grep incl FoundRoot and prior hashes; binary historical exposure cannot be proven absent."
+  },
+  "status": "verified_source_and_masked_DEV_only_no_learner_release_or_accuracy_claim",
+  "train_then_eval_feature_only_receipt": {
+    "full_dev_manifest_sha256": "f35b9f2646e908e4059b78bae9737f4c0a4da44f681fd602cdbb6b1278cbd1bc",
+    "release_rule": "TRAIN feature subset and explicit TRAIN labels only after parent authorization and frozen source; later DEV evaluation feature subset only after actual fitted parameters and model/source receipts frozen; no labels or held feature access. W1 original full88 separately feature-only. All group roles and mask bytes unchanged.",
+    "schema": "dejavu-isp-train-then-eval-release-v1",
+    "subset_manifests": {
+      "dev_eval": {
+        "cases": 52,
+        "groups": 36,
+        "manifest_sha256": "985a9b7d53ddf460bb6f279b40f391bd8ad7e5684ecfb3f92ebb81d523cc95b2"
+      },
+      "train": {
+        "cases": 36,
+        "groups": 36,
+        "manifest_sha256": "0578669066d2c432d3d82ecc6142a98d260606e40b42d7cc327f603559a1e3bc"
+      }
+    },
+    "train_eval_roster_sha256": "8eceea4bdfbd2e4abf19479150b49ccb8790e89da3a960df0a4bcf95010ab6f0"
+  }
+}

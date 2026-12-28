@@ -12,7 +12,7 @@ import sys
 import time
 from collections import deque
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
 import asyncpg
@@ -555,6 +555,56 @@ async def read_events(conn, tenant, since, until, limit=5000):
     return await asyncio.to_thread(_verify_rows, rows, keys)
 
 
+async def read_events_receipt_bounded(
+    conn,
+    tenant: str,
+    since: datetime,
+    until: datetime,
+    *,
+    received_before: datetime,
+    limit: int = 5000,
+) -> tuple[list[AnySecurityEvent], dict]:
+    """Read currently visible signed rows, bounded by observation and stored receipt clocks.
+
+    This is an opt-in retrospective projection, not proof of historical commit
+    availability. The stored received time is captured before insertion; the
+    current authorized enrollment and retained rows may differ from the past.
+    No empty-source completeness or known-zero claim follows from this read.
+    """
+    if (
+        not all(
+            isinstance(value, datetime) and value.utcoffset() == timedelta(0)
+            for value in (since, until, received_before)
+        )
+        or not 1 <= limit <= 10000
+        or not timedelta(0) < until - since <= timedelta(days=1)
+    ):
+        raise ValueError("invalid receipt-bounded window")
+    async with asyncio.timeout(12), conn.transaction(readonly=True, isolation="repeatable_read"):
+        keys = await _load_reader_keys(conn, tenant)
+        rows = await conn.fetch("""
+            SELECT source,event_id,observed,received,payload,signature FROM titan_ingest.event
+            WHERE tenant=$1 AND observed >= $2 AND observed < $3
+              AND received < $4 AND source=ANY($5::text[])
+            ORDER BY observed,source,event_id LIMIT $6
+        """, tenant, since, until, received_before, list(keys), limit + 1)
+        if len(rows) > limit:
+            raise OverflowError("incomplete receipt-bounded window")
+    if any(row["received"] < row["observed"] for row in rows):
+        raise ValueError("invalid stored receipt chronology")
+    events = await asyncio.to_thread(_verify_rows, rows, keys)
+    return events, {
+        "received_times": [row["received"] for row in rows],
+        "received_before": received_before,
+        "observation_window": (since, until),
+        "clock_basis": "stored_receipt_time_current_visibility",
+        "historical_commit_availability_verified": False,
+        "receipt_provenance_verified": False,
+        "sampling_completeness_verified": False,
+        "effect_authorized": False,
+    }
+
+
 async def read_events_from_checkpoint(
     conn,
     tenant: str,
@@ -565,16 +615,22 @@ async def read_events_from_checkpoint(
     max_span: timedelta = timedelta(days=1),
     safe_lag_ms: int = 0,
 ) -> tuple[list[AnySecurityEvent], dict | None]:
-    """Bounded checkpoint replay strictly ordered by monotonic ingestion sequence (seq).
+    """Replay the eligible prefix of currently visible, authorized rows in sequence order.
 
-    Ordering by ingestion-assigned ``seq`` guarantees zero skipped events even when
-    events arrive out-of-order, late, or within the same timestamp second across sources.
-    When ``safe_lag_ms > 0`` during concurrent multi-writer streaming, rows newer than
-    ``clock_timestamp() - safe_lag_ms`` are deferred to the next poll so in-flight
-    transactions with lower sequence numbers commit before advancing the watermark.
+    The first poll intentionally excludes observations older than max_span; after
+    a checkpoint, late observations are not excluded by a lower observation bound.
+    Do not advance the sequence cursor past a visible row deferred by either cutoff.
+    A future poll may admit it. Head-of-line deferral is intentional rather than
+    skipping an earlier event. A bounded safe_lag is a heuristic only: a BIGSERIAL
+    is assigned before commit, so a slow unseen writer or a changed enrollment
+    can still introduce earlier rows. This is not a zero-loss commit-order proof.
     """
     if not 1 <= limit <= 10000 or not timedelta(0) < max_span <= timedelta(days=7) or safe_lag_ms < 0:
         raise ValueError("invalid replay bounds")
+    if until is not None:
+        if not isinstance(until, datetime) or until.utcoffset() is None:
+            raise ValueError("aware replay cutoff required")
+        until = until.astimezone(UTC)
     async with asyncio.timeout(12), conn.transaction(readonly=True, isolation="repeatable_read"):
         keys = await _load_reader_keys(conn, tenant)
         now = until or await conn.fetchval("SELECT clock_timestamp()")
@@ -591,35 +647,39 @@ async def read_events_from_checkpoint(
         last_seq = int(cp["last_seq"]) if cp is not None else 0
         if cp is None:
             since = now - max_span
-            if received_cutoff is not None:
-                rows = await conn.fetch("""
-                    SELECT seq,source,event_id,observed,received,payload,signature FROM titan_ingest.event
-                    WHERE tenant=$1 AND observed >= $2 AND observed < $3
-                      AND received <= $4 AND source=ANY($5::text[])
-                    ORDER BY seq ASC LIMIT $6
-                """, tenant, since, now, received_cutoff, list(keys), limit + 1)
-            else:
-                rows = await conn.fetch("""
-                    SELECT seq,source,event_id,observed,received,payload,signature FROM titan_ingest.event
-                    WHERE tenant=$1 AND observed >= $2 AND observed < $3 AND source=ANY($4::text[])
-                    ORDER BY seq ASC LIMIT $5
-                """, tenant, since, now, list(keys), limit + 1)
+            rows = await conn.fetch("""
+                SELECT seq,source,event_id,observed,received,payload,signature FROM titan_ingest.event
+                WHERE tenant=$1 AND observed >= $2 AND source=ANY($3::text[])
+                ORDER BY seq ASC LIMIT $4
+            """, tenant, since, list(keys), limit + 1)
         else:
-            if received_cutoff is not None:
-                rows = await conn.fetch("""
-                    SELECT seq,source,event_id,observed,received,payload,signature FROM titan_ingest.event
-                    WHERE tenant=$1 AND seq > $2 AND observed < $3
-                      AND received <= $4 AND source=ANY($5::text[])
-                    ORDER BY seq ASC LIMIT $6
-                """, tenant, last_seq, now, received_cutoff, list(keys), limit + 1)
-            else:
-                rows = await conn.fetch("""
-                    SELECT seq,source,event_id,observed,received,payload,signature FROM titan_ingest.event
-                    WHERE tenant=$1 AND seq > $2 AND observed < $3 AND source=ANY($4::text[])
-                    ORDER BY seq ASC LIMIT $5
-                """, tenant, last_seq, now, list(keys), limit + 1)
-    has_more = len(rows) > limit
-    page = rows[:limit]
+            rows = await conn.fetch("""
+                SELECT seq,source,event_id,observed,received,payload,signature FROM titan_ingest.event
+                WHERE tenant=$1 AND seq > $2 AND source=ANY($3::text[])
+                ORDER BY seq ASC LIMIT $4
+            """, tenant, last_seq, list(keys), limit + 1)
+    # Filtering by temporary cutoff before ORDER BY seq is unsafe: a higher
+    # eligible seq could outrun an earlier deferred row and permanently skip it.
+    # BIGSERIAL supplies an ordinary default, not a uniqueness constraint.
+    # Reject ambiguous visible sequence values (including the lookahead) before
+    # processing a page; a scalar seq cursor cannot safely split equal values.
+    previous_visible = last_seq
+    for row in rows:
+        seq = row["seq"]
+        if type(seq) is not int or not previous_visible < seq <= 2**63 - 1:
+            raise ValueError("invalid or duplicate visible event sequence")
+        if row["received"] < row["observed"]:
+            raise ValueError("invalid stored receipt chronology")
+        previous_visible = seq
+    prefix = []
+    blocked_by_cutoff = False
+    for row in rows:
+        if row["observed"] >= now or (received_cutoff is not None and row["received"] > received_cutoff):
+            blocked_by_cutoff = True
+            break
+        prefix.append(row)
+    has_more = len(prefix) > limit
+    page = prefix[:limit]
     events = await asyncio.to_thread(_verify_rows, page, keys)
     if not page:
         return [], None
@@ -628,6 +688,7 @@ async def read_events_from_checkpoint(
         "tenant": tenant,
         "consumer": consumer,
         "last_seq": int(last["seq"]),
+        "previous_seq": last_seq,
         "last_observed": last["observed"],
         "last_source": last["source"],
         "last_event_id": last["event_id"],
@@ -637,34 +698,92 @@ async def read_events_from_checkpoint(
         "watermark": now,
         "batch_count": len(page),
         "has_more": has_more,
+        "blocked_by_cutoff": blocked_by_cutoff,
     }
     return events, cursor
 
 
 async def commit_checkpoint(conn, tenant: str, consumer: str, cursor: dict) -> dict:
-    """Persist monotonic consumer progress after processing completes."""
+    """Compare-and-swap progress; a terminal-identity retry does not double-count.
+
+    A cursor from an overlapping, stale page must be reread. Matching the
+    terminal sequence and observation identity is idempotent, not a signed
+    cursor receipt. This guards checkpoint accounting, not downstream exactly-once
+    effects or hidden writes.
+    """
     if cursor["tenant"] != tenant or cursor["consumer"] != consumer:
         raise ValueError("checkpoint tenant/consumer mismatch")
+    previous_seq = cursor.get("previous_seq")
+    last_seq = cursor.get("last_seq")
+    batch_count = cursor.get("batch_count")
+    if (
+        type(previous_seq) is not int or type(last_seq) is not int
+        or type(batch_count) is not int or not 0 <= previous_seq < last_seq <= 2**63 - 1
+        or not 1 <= batch_count <= min(10000, last_seq - previous_seq)
+        or not all(
+            isinstance(cursor.get(field), datetime) and cursor[field].utcoffset() == timedelta(0)
+            for field in ("last_observed", "last_received", "watermark")
+        )
+        or cursor["last_received"] < cursor["last_observed"]
+        or cursor["last_observed"] >= cursor["watermark"]
+    ):
+        raise ValueError("invalid checkpoint cursor")
+    args = (
+        tenant, consumer, cursor["last_observed"], cursor["last_source"],
+        cursor["last_event_id"], cursor["last_received"], last_seq,
+        cursor["watermark"], batch_count, previous_seq,
+    )
     async with asyncio.timeout(10), conn.transaction():
-        row = await conn.fetchrow("""
-            INSERT INTO titan_ingest.checkpoint
-                (tenant,consumer,last_observed,last_source,last_event_id,
-                 last_received,last_seq,watermark,events_processed,updated_at)
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,clock_timestamp())
-            ON CONFLICT (tenant,consumer) DO UPDATE SET
-                last_observed = EXCLUDED.last_observed,
-                last_source = EXCLUDED.last_source,
-                last_event_id = EXCLUDED.last_event_id,
-                last_received = EXCLUDED.last_received,
-                last_seq = EXCLUDED.last_seq,
-                watermark = GREATEST(titan_ingest.checkpoint.watermark, EXCLUDED.watermark),
-                events_processed = titan_ingest.checkpoint.events_processed + EXCLUDED.events_processed,
-                updated_at = clock_timestamp()
-            WHERE EXCLUDED.last_seq >= titan_ingest.checkpoint.last_seq
-            RETURNING last_observed, last_source, last_event_id, last_seq, events_processed, watermark
-        """, tenant, consumer, cursor["last_observed"], cursor["last_source"],
-            cursor["last_event_id"], cursor["last_received"], int(cursor.get("last_seq", 0)),
-            cursor["watermark"], cursor["batch_count"])
+        if previous_seq == 0:
+            row = await conn.fetchrow("""
+                INSERT INTO titan_ingest.checkpoint
+                    (tenant,consumer,last_observed,last_source,last_event_id,
+                     last_received,last_seq,watermark,events_processed,updated_at)
+                VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,clock_timestamp())
+                ON CONFLICT (tenant,consumer) DO UPDATE SET
+                    last_observed = EXCLUDED.last_observed,
+                    last_source = EXCLUDED.last_source,
+                    last_event_id = EXCLUDED.last_event_id,
+                    last_received = EXCLUDED.last_received,
+                    last_seq = EXCLUDED.last_seq,
+                    watermark = CASE WHEN EXCLUDED.last_seq > titan_ingest.checkpoint.last_seq
+                        THEN GREATEST(titan_ingest.checkpoint.watermark, EXCLUDED.watermark)
+                        ELSE titan_ingest.checkpoint.watermark END,
+                    events_processed = CASE WHEN EXCLUDED.last_seq > titan_ingest.checkpoint.last_seq
+                        THEN titan_ingest.checkpoint.events_processed + EXCLUDED.events_processed
+                        ELSE titan_ingest.checkpoint.events_processed END,
+                    updated_at = CASE WHEN EXCLUDED.last_seq > titan_ingest.checkpoint.last_seq
+                        THEN clock_timestamp() ELSE titan_ingest.checkpoint.updated_at END
+                WHERE (
+                    EXCLUDED.last_seq > titan_ingest.checkpoint.last_seq
+                    AND titan_ingest.checkpoint.last_seq = $10::bigint
+                ) OR (
+                    EXCLUDED.last_seq = titan_ingest.checkpoint.last_seq
+                    AND EXCLUDED.last_observed = titan_ingest.checkpoint.last_observed
+                    AND EXCLUDED.last_source = titan_ingest.checkpoint.last_source
+                    AND EXCLUDED.last_event_id = titan_ingest.checkpoint.last_event_id
+                    AND EXCLUDED.last_received = titan_ingest.checkpoint.last_received
+                )
+                RETURNING last_observed, last_source, last_event_id, last_seq, events_processed, watermark
+            """, *args)
+        else:
+            row = await conn.fetchrow("""
+                UPDATE titan_ingest.checkpoint SET
+                    last_observed = $3,
+                    last_source = $4,
+                    last_event_id = $5,
+                    last_received = $6,
+                    last_seq = $7,
+                    watermark = CASE WHEN $7 > last_seq THEN GREATEST(watermark,$8) ELSE watermark END,
+                    events_processed = CASE WHEN $7 > last_seq THEN events_processed + $9 ELSE events_processed END,
+                    updated_at = CASE WHEN $7 > last_seq THEN clock_timestamp() ELSE updated_at END
+                WHERE tenant=$1 AND consumer=$2 AND (
+                    ($7 > last_seq AND last_seq = $10::bigint)
+                    OR ($7 = last_seq AND last_observed=$3 AND last_source=$4
+                        AND last_event_id=$5 AND last_received=$6)
+                )
+                RETURNING last_observed, last_source, last_event_id, last_seq, events_processed, watermark
+            """, *args)
         if row is None:
             raise ValueError("non-monotonic checkpoint regression rejected")
         return {

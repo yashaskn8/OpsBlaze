@@ -1,0 +1,18 @@
+{
+  "all_native_sql_assertions_passed": true,
+  "concurrent_transactions_qualified": false,
+  "effect_authorized": false,
+  "native_asyncpg_socket_test_passed": false,
+  "native_sql_output_sha256": "9cadcde1215952604df30987bec3f47f3d4168998189d6653954350b18a66943",
+  "query_sha256": {
+    "advance": "10db6b788fd6c3322a672d572c8659ed0545273f581309fe06cad8b933c3b6ab",
+    "bootstrap": "a4caf561837026366677ebfa9c9fbb4921c4e675a1620e56944a09cec46ae14e",
+    "initial": "993bf2da2cebc515f5198c9af000ad01c6cb23c1185750ab71f7cb1d99b3544f",
+    "receipt": "d6a7c1f300ea111ab98ff186c5c3800f89bb26636b0cdec00b3f9de59f385eb0",
+    "resume": "c4d7adde3d78d80875a11f2dc70260ca2a03e0428ff017e1efcaf19326ab38d7"
+  },
+  "rls_network_session_qualified": false,
+  "scope": "PostgreSQL standalone actual exact SQL, synthetic signed rows; no socket or RLS qualification",
+  "standalone_mode_rls_bypass_reproduced_on_deny_all_probe": true,
+  "zero_loss_concurrency_claim": false
+}
