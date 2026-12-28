@@ -1,0 +1,88 @@
+{
+  "source": "Wikimedia Analytics aggregate hourly user page views, English Wikipedia, all accesses",
+  "license": "CC0 1.0",
+  "license_documentation": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/documentation/access-policy.html",
+  "measurement_definition": "https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/concepts/page-views.html",
+  "metadata": {
+    "project": "en.wikipedia",
+    "access": "all-access",
+    "agent": "user",
+    "granularity": "hourly"
+  },
+  "utc_splits": [
+    "2023-01-01T00:00:00+00:00",
+    "2023-07-01T00:00:00+00:00",
+    "2023-10-01T00:00:00+00:00",
+    "2023-07-01T00:00:00+00:00"
+  ],
+  "manifest": [
+    {
+      "month": "202301",
+      "observed_hours": 743,
+      "expected_hours": 744,
+      "bytes": 95606,
+      "sha256": "b9a240b986c79446b2580e34a7b80acecf2bae2a9b63d2fe909ba771a98fc080",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023010100/2023013123"
+    },
+    {
+      "month": "202302",
+      "observed_hours": 670,
+      "expected_hours": 672,
+      "bytes": 86170,
+      "sha256": "eca53bf7048af253acf5e037074598d38ae26cff238449b3e2238e2e3fa002b7",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023020100/2023022823"
+    },
+    {
+      "month": "202303",
+      "observed_hours": 742,
+      "expected_hours": 744,
+      "bytes": 95433,
+      "sha256": "fce33ada37dd0186e72c955366dfb9d678e528d67bda4af713dde8c7dd4daeec",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023030100/2023033123"
+    },
+    {
+      "month": "202304",
+      "observed_hours": 719,
+      "expected_hours": 720,
+      "bytes": 92420,
+      "sha256": "284a1f7995353fa36bd3cbb65cc37b977c16e5abcadb4f0ce5e6f61e355199a0",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023040100/2023043023"
+    },
+    {
+      "month": "202305",
+      "observed_hours": 743,
+      "expected_hours": 744,
+      "bytes": 95536,
+      "sha256": "e870fe0965d3dc2dd9fe3914a548a3f2f41a52f814560a3fa13e392b968df4dc",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023050100/2023053123"
+    },
+    {
+      "month": "202306",
+      "observed_hours": 720,
+      "expected_hours": 720,
+      "bytes": 92589,
+      "sha256": "ddf9ca1af4706f6db3cb34054c8b65d895985cc162b8765037d043904cb307f7",
+      "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/aggregate/en.wikipedia.org/all-access/user/hourly/2023060100/2023063023"
+    }
+  ],
+  "grid_hours": 4344,
+  "missing_hours": 7,
+  "split_observed": [
+    4337,
+    0,
+    0
+  ],
+  "limits": "Public service page-view demand proxy, not server CPU, latency, incidents or all HTTP requests. Historical provider counts, not real-time collection; actual arrival delays unavailable.",
+  "prepared_sha256": "00cc300293171b55d9cf4f94e479a6a93796505e60b5ba28bc0f87d0479f6411",
+  "status": "DEV only admitted; W2 independently checks exposure and retains CAL/held acquisition. No evaluation result yet.",
+  "frozen_policy": "Genesis I online_raw; no configuration retune. Period 24, horizons (1,3,6), stride 6, lower domain bound 0. Exact clock chronology; late label availability beyond missing/target maturity not reproduced.",
+  "research_sources": [
+    "https://proceedings.mlr.press/v162/zaffran22a.html",
+    "https://proceedings.mlr.press/v204/trunov23a.html",
+    "https://arxiv.org/abs/2101.02703",
+    "https://arxiv.org/abs/2110.01052"
+  ],
+  "hypothesis": "Stand-alone online_raw retains exact frozen predictions while avoiding unused research arms; incremental order statistic equivalent to sorting rolling residuals. Third-domain prior hyperparameters unchanged, seasonal naive matched comparator. No default promotion.",
+  "acceptance": "Preserve prediction parity including missing intervals; held estimate/interval gains over naive, incumbent, guarded direct, frozen, periodic using matched observed targets and weekly paired block intervals. Per-horizon coverage and width, all answered counts, cold-start support and costs disclosed. Point and interval gates same as Genesis I; no held-based candidate selection. CPU standalone measured on matched real DEV slot workload, and full held prediction comparator schedule separately.",
+  "differential_test_sha256": "412c320daf31cde05d2227096c82e3dc70b8b4389e386076356e81b43b04f631"
+}

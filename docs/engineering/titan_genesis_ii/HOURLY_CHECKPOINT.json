@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "campaign": "TITAN GENESIS II",
+  "scheduled_utc": "2026-12-28T16:06:00Z",
+  "scheduler_recorded_start_utc": "2026-12-28T16:10:34.554726Z",
+  "checkpoint_utc": "2026-12-28T16:16:50.065356+00:00",
+  "source_revision": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
+  "tree": "514bc92b60bb72bccc296569c272ce6547f04e79",
+  "genesis_i_manifest_entries_verified": 59,
+  "manifest_mismatches": 0,
+  "prior_cumulative": {
+    "passed": 3011,
+    "failed": 2,
+    "skipped": 3,
+    "total": 3016
+  },
+  "actual_concurrent_worker_registry": 6,
+  "model_requested": "gpt-6.2-astra",
+  "reasoning_effort_requested": "ultra",
+  "model_scope": "same six existing workers from Genesis I; not independent attestation",
+  "resources": {
+    "visible_cpu": 9,
+    "ram_gib": 9.7,
+    "initial_available_workspace_gib": 19,
+    "gpu_exposed": false,
+    "machine_reprovisioned": true
+  },
+  "workers": [
+    {
+      "role": "W1",
+      "scope": "multi-root/propagation request-spectrum and exclusive spans",
+      "state": "in_progress"
+    },
+    {
+      "role": "W2",
+      "scope": "novel source admission and label custody",
+      "state": "in_progress"
+    },
+    {
+      "role": "W3",
+      "scope": "low-latency anomaly detection",
+      "state": "in_progress"
+    },
+    {
+      "role": "W4",
+      "scope": "typed evidence representation matched-budget collective comparison",
+      "state": "in_progress"
+    },
+    {
+      "role": "W5",
+      "scope": "forecast transfer and exact standalone optimization",
+      "state": "in_progress"
+    },
+    {
+      "role": "W6",
+      "scope": "independent qualification and falsification",
+      "state": "in_progress"
+    }
+  ],
+  "new_scientific_accuracy_results": 0,
+  "new_data_admitted": "W5 DEV: Wikimedia 4344 UTC hours, 4337 observed, 7 missing; no held results yet",
+  "accepted_candidates": [],
+  "rejected_candidates_this_cycle": [],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "limitations": [
+    "fresh VM required dependency restoration; no prior live jobs recovered",
+    "all prior evidence bytes verified; new experiments in progress, not yet judged",
+    "Linux only; no new Windows qualification"
+  ],
+  "reviewed_research_source": [
+    {
+      "worker": "W3",
+      "source_commit": "1b711e95c85e1afbeda46121cd0b5dde5bca452b",
+      "root_integrated": "5edddc8",
+      "tests_passed": 4,
+      "status": "research only"
+    },
+    {
+      "worker": "W5",
+      "source_commit": "3c5089628dbb82f58a7fe2c8d7629e134315ac3b",
+      "root_integrated": "b10d0f4",
+      "tests_passed": 6,
+      "status": "research only"
+    }
+  ],
+  "independent_targeted_tests": {
+    "passed": 10,
+    "failed": 0,
+    "junit_sha256": "562c0137325eed15b8bba0aed1b6e1a9446c4e28bb9cace3fa482e3a047eac03",
+    "scope": "W3 causal filter and W5 standalone forecast parity, not full successor coverage or held accuracy"
+  },
+  "native_provisioning": {
+    "postgresql": "17.12 signed Debian packages verified by W6",
+    "temporal": "1.11.0 official release verified by W6",
+    "successor_suite": "collection in progress on original 377f7b8, distinct from new research additions"
+  }
+}
