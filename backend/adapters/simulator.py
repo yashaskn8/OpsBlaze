@@ -89,58 +89,57 @@ class SimulatorAdapter:
 
     async def apply(self, effect_id: UUID, permit: Permit) -> int:
         """Check fence + target version immediately before the simulated effect."""
-        async with self.sessions() as session:
-            async with session.begin():
-                key = (permit.tenant_id, permit.target_id)
-                # Serialize same-target retries before reading the committed effect.
-                epoch = await session.get(ResourceEpoch, key, with_for_update=True)
-                prior = await session.get(SimulatorAppliedEffect, effect_id)
-                digest = permit_digest(permit)
-                if prior is not None:
-                    if (
-                        prior.tenant_id != permit.tenant_id
-                        or prior.target_id != permit.target_id
-                        or prior.permit_digest != digest
-                    ):
-                        raise EffectIdentityConflict(
-                            "effect ID does not match its original permit"
-                        )
-                    return prior.observed_version
-
-                reservation = await session.get(ResourceReservation, key, with_for_update=True)
-                target = await session.get(SimulatorTarget, key, with_for_update=True)
-                if epoch is None or reservation is None or target is None:
-                    raise StaleFence("target or reservation does not exist")
+        async with self.sessions() as session, session.begin():
+            key = (permit.tenant_id, permit.target_id)
+            # Serialize same-target retries before reading the committed effect.
+            epoch = await session.get(ResourceEpoch, key, with_for_update=True)
+            prior = await session.get(SimulatorAppliedEffect, effect_id)
+            digest = permit_digest(permit)
+            if prior is not None:
                 if (
-                    epoch.latest_fence != permit.fence
-                    or reservation.fence != permit.fence
-                    or reservation.holder_incident != permit.incident_id
-                    or reservation.action_digest != permit.action_digest
-                    or reservation.state != "RESERVED"
-                    or datetime.now(UTC) >= utc(reservation.expires_at)
-                    or datetime.now(UTC) >= utc(permit.expires_at)
+                    prior.tenant_id != permit.tenant_id
+                    or prior.target_id != permit.target_id
+                    or prior.permit_digest != digest
                 ):
-                    raise StaleFence("permit is stale or expired")
-                if (
-                    reservation.expected_version != permit.expected_version
-                    or target.version != reservation.expected_version
-                ):
-                    raise TargetVersionConflict("reserved target version changed")
-                target.healthy = True
-                target.version += 1
-                target.last_fence = permit.fence
-                epoch.version_seen = target.version
-                session.add(
-                    SimulatorAppliedEffect(
-                        id=effect_id,
-                        tenant_id=permit.tenant_id,
-                        target_id=permit.target_id,
-                        observed_version=target.version,
-                        permit_digest=digest,
+                    raise EffectIdentityConflict(
+                        "effect ID does not match its original permit"
                     )
+                return prior.observed_version
+
+            reservation = await session.get(ResourceReservation, key, with_for_update=True)
+            target = await session.get(SimulatorTarget, key, with_for_update=True)
+            if epoch is None or reservation is None or target is None:
+                raise StaleFence("target or reservation does not exist")
+            if (
+                epoch.latest_fence != permit.fence
+                or reservation.fence != permit.fence
+                or reservation.holder_incident != permit.incident_id
+                or reservation.action_digest != permit.action_digest
+                or reservation.state != "RESERVED"
+                or datetime.now(UTC) >= utc(reservation.expires_at)
+                or datetime.now(UTC) >= utc(permit.expires_at)
+            ):
+                raise StaleFence("permit is stale or expired")
+            if (
+                reservation.expected_version != permit.expected_version
+                or target.version != reservation.expected_version
+            ):
+                raise TargetVersionConflict("reserved target version changed")
+            target.healthy = True
+            target.version += 1
+            target.last_fence = permit.fence
+            epoch.version_seen = target.version
+            session.add(
+                SimulatorAppliedEffect(
+                    id=effect_id,
+                    tenant_id=permit.tenant_id,
+                    target_id=permit.target_id,
+                    observed_version=target.version,
+                    permit_digest=digest,
                 )
-                reservation.state = "RELEASED"
-                return target.version
+            )
+            reservation.state = "RELEASED"
+            return target.version
 
     async def query_effect(
         self,

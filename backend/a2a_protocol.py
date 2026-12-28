@@ -26,12 +26,24 @@ from sqlalchemy import func, select, tuple_
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.a2a_tasks import (
-    FORENSICS, HEALTH, INVESTIGATE, MISSING, STATE, UPDATED,
-    admit_task, artifact_payload, scoped_tasks,
+    FORENSICS,
+    HEALTH,
+    INVESTIGATE,
+    MISSING,
+    STATE,
+    UPDATED,
+    admit_task,
+    artifact_payload,
+    scoped_tasks,
 )
 from backend.database import get_session_maker
 from backend.models import A2ATask
-from backend.services import IdempotencyConflict, RateLimited, VersionConflict, request_cancellation
+from backend.services import (
+    IdempotencyConflict,
+    RateLimited,
+    VersionConflict,
+    request_cancellation,
+)
 from backend.settings import get_settings
 from backend.telemetry import trace_operation
 

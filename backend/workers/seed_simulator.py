@@ -17,23 +17,22 @@ async def seed(tenant_id: str, target_id: str) -> None:
         raise ValueError("invalid tenant")
     if not target_id or len(target_id) > 256:
         raise ValueError("invalid target")
-    async with get_session_maker()() as session:
-        async with session.begin():
-            key = (tenant_id, target_id)
-            if await session.get(SimulatorTarget, key) is not None:
-                raise ValueError("fixture exists; refusing to overwrite it")
-            session.add(
-                SimulatorTarget(
-                    tenant_id=tenant_id, target_id=target_id,
-                    healthy=False, version=1, last_fence=0,
-                )
+    async with get_session_maker()() as session, session.begin():
+        key = (tenant_id, target_id)
+        if await session.get(SimulatorTarget, key) is not None:
+            raise ValueError("fixture exists; refusing to overwrite it")
+        session.add(
+            SimulatorTarget(
+                tenant_id=tenant_id, target_id=target_id,
+                healthy=False, version=1, last_fence=0,
             )
-            session.add(
-                ResourceEpoch(
-                    tenant_id=tenant_id, target_id=target_id,
-                    latest_fence=0, version_seen=1,
-                )
+        )
+        session.add(
+            ResourceEpoch(
+                tenant_id=tenant_id, target_id=target_id,
+                latest_fence=0, version_seen=1,
             )
+        )
 
 
 if __name__ == "__main__":

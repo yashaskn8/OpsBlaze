@@ -392,7 +392,7 @@ def train_and_evaluate_suite(
     spec = build_feature_spec(splits["train"], feature_names)
     x_tr, y_tr = _extract_matrix(splits["train"], feature_names)
     x_va, y_va = _extract_matrix(splits["validation"], feature_names)
-    x_te, y_te = _extract_matrix(splits["test"], feature_names)
+    x_te, _y_te = _extract_matrix(splits["test"], feature_names)
 
     drift_val = evaluate_drift([r["features"] for r in splits["validation"]], spec)
     drift_test = evaluate_drift([r["features"] for r in splits["test"]], spec)
@@ -521,7 +521,7 @@ def train_and_evaluate_suite(
         est = IsolationForest(n_estimators=40, max_samples="auto", random_state=0)
         est.fit(x_benign)
         # Higher score = more anomalous (-decision_function)
-        return -est.decision_function(x_va), -est.decision_function(x_te), {"hyperparameters": {"n_estimators": 40, "benign_train_rows": int(len(x_benign))}}
+        return -est.decision_function(x_va), -est.decision_function(x_te), {"hyperparameters": {"n_estimators": 40, "benign_train_rows": len(x_benign)}}
 
     _run_model("isolation_forest_unsupervised", fit_iforest)
 

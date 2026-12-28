@@ -11,7 +11,11 @@ from fastapi.testclient import TestClient
 from backend.api import app
 from backend.auth import local_operator, local_tenant
 from backend.database import get_session
-from backend.preconditions import MAX_REVISION, revision_precondition, state_precondition
+from backend.preconditions import (
+    MAX_REVISION,
+    revision_precondition,
+    state_precondition,
+)
 
 
 @pytest.mark.parametrize(("value", "expected"), [

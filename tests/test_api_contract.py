@@ -493,17 +493,16 @@ async def test_expired_notification_cursor_requires_snapshot_resync(api_client, 
     )
     assert created.status_code == 202
     incident_id = created.json()["id"]
-    async with sessions_fixture() as session:
-        async with session.begin():
-            await session.execute(
-                update(UIEvent).where(UIEvent.incident_id == uuid4())
-                .values(kind="NO_MATCH")
-            )
-            await session.execute(
-                update(UIEvent)
-                .where(UIEvent.tenant_id == "alpha")
-                .values(created_at=datetime.now(UTC) - timedelta(days=10))
-            )
+    async with sessions_fixture() as session, session.begin():
+        await session.execute(
+            update(UIEvent).where(UIEvent.incident_id == uuid4())
+            .values(kind="NO_MATCH")
+        )
+        await session.execute(
+            update(UIEvent)
+            .where(UIEvent.tenant_id == "alpha")
+            .values(created_at=datetime.now(UTC) - timedelta(days=10))
+        )
     assert await purge_ui_events(
         sessions_fixture, datetime.now(UTC) - timedelta(days=7),
     ) == 1
@@ -553,16 +552,15 @@ async def test_authorized_reconcile_queries_existing_effect_without_reapply(
     from backend.schemas import IncidentCreate
     from backend.services import admit_incident
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(
-                tenant_id="alpha", target_id="checkout",
-                version=1, healthy=False, last_fence=0,
-            ))
-            session.add(ResourceEpoch(
-                tenant_id="alpha", target_id="checkout",
-                latest_fence=0, version_seen=1,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(
+            tenant_id="alpha", target_id="checkout",
+            version=1, healthy=False, last_fence=0,
+        ))
+        session.add(ResourceEpoch(
+            tenant_id="alpha", target_id="checkout",
+            latest_fence=0, version_seen=1,
+        ))
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "alpha", "effect-reconcile",
@@ -621,16 +619,15 @@ async def test_reconcile_prepared_receipt_never_infers_a_dispatch(
     from backend.schemas import IncidentCreate
     from backend.services import admit_incident
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(
-                tenant_id="alpha", target_id="checkout",
-                version=1, healthy=False, last_fence=0,
-            ))
-            session.add(ResourceEpoch(
-                tenant_id="alpha", target_id="checkout",
-                latest_fence=0, version_seen=1,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(
+            tenant_id="alpha", target_id="checkout",
+            version=1, healthy=False, last_fence=0,
+        ))
+        session.add(ResourceEpoch(
+            tenant_id="alpha", target_id="checkout",
+            latest_fence=0, version_seen=1,
+        ))
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "alpha", "unsent-receipt",

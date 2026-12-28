@@ -1,3 +1,4 @@
+import itertools
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Annotated, Literal
@@ -107,9 +108,12 @@ def _secure_response(request: Request, response: Response) -> Response:
     return response
 
 
+_PRINCIPAL_DEPENDENCY = Depends(get_principal)
+
+
 @app.get("/v1/auth/me")
 async def authenticated_identity(
-    principal: Principal = Depends(get_principal),
+    principal: Principal = _PRINCIPAL_DEPENDENCY,
 ) -> dict:
     # Never return an email, raw sub, bearer token, or unverified header.
     return {
@@ -119,11 +123,17 @@ async def authenticated_identity(
     }
 
 
+_SESSION_DEPENDENCY = Depends(get_session)
+
+
+_SETTINGS_DEPENDENCY = Depends(get_settings)
+
+
 @app.post("/v1/security/idp-events", status_code=202)
 async def accept_signed_idp_revocation(
     authorization: str | None = Header(default=None),
-    settings: Settings = Depends(get_settings),
-    session: AsyncSession = Depends(get_session),
+    settings: Settings = _SETTINGS_DEPENDENCY,
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict[str, object]:
     """Dedicated, separately-audienced IdP event JWT; never an API access token."""
     import asyncio
@@ -180,9 +190,9 @@ async def create_incident(
     payload: IncidentCreate,
     idempotency_key: Annotated[str, Header(min_length=1, max_length=128)],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
-    settings: Settings = Depends(get_settings),
+    settings: Settings = _SETTINGS_DEPENDENCY,
 ) -> IncidentView:
     if not idempotency_key.strip():
         raise HTTPException(422, "idempotency key cannot be blank")
@@ -210,7 +220,7 @@ async def get_incident(
     incident_id: UUID,
     response: Response,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> IncidentView:
     incident = await find_incident(session, tenant_id, incident_id)
     if incident is None:
@@ -223,7 +233,7 @@ async def cancel_incident(
     incident_id: UUID,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> IncidentView:
     from backend.services import VersionConflict, request_cancellation
@@ -242,7 +252,7 @@ async def acknowledge_incident_review(
     incident_id: UUID,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> IncidentView:
     from backend.services import VersionConflict, acknowledge_review
@@ -266,9 +276,9 @@ register_security_routes(app)
 async def incident_investigation(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
-    settings: Settings = Depends(get_settings),
-    actor: Principal = Depends(get_principal),
+    session: AsyncSession = _SESSION_DEPENDENCY,
+    settings: Settings = _SETTINGS_DEPENDENCY,
+    actor: Principal = _PRINCIPAL_DEPENDENCY,
 ) -> dict:
     from backend.workbench import read_investigation
 
@@ -284,8 +294,8 @@ async def incident_investigation(
 async def incident_evidence(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
-    actor: Principal = Depends(get_principal),
+    session: AsyncSession = _SESSION_DEPENDENCY,
+    actor: Principal = _PRINCIPAL_DEPENDENCY,
 ) -> list[dict]:
     from sqlalchemy import select
 
@@ -323,8 +333,8 @@ async def incident_evidence_page(
     cursor: UUID | None = None,
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
-    actor: Principal = Depends(get_principal),
+    session: AsyncSession = _SESSION_DEPENDENCY,
+    actor: Principal = _PRINCIPAL_DEPENDENCY,
 ) -> dict:
     from sqlalchemy import select
 
@@ -376,7 +386,7 @@ async def refresh_incident_evidence(
     evidence_id: UUID,
     tenant_id: str = Depends(local_tenant),
     operator: str = Depends(local_operator),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.database import get_session_maker
     from backend.probes.gateway import ProbeDenied, refresh_evidence
@@ -404,7 +414,7 @@ async def refresh_incident_evidence(
 async def incident_evidence_lifecycle(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     report = await read_evidence_lifecycle(session, tenant_id, incident_id)
     if report is None:
@@ -418,7 +428,7 @@ async def incident_context_manifests(
     after_step: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from sqlalchemy import select
 
@@ -463,7 +473,7 @@ async def incident_context_manifests(
 async def incident_hypotheses(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> list[dict]:
     from sqlalchemy import select
 
@@ -494,7 +504,7 @@ async def incident_hypotheses_page(
     after_step: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from sqlalchemy import select
 
@@ -536,7 +546,7 @@ async def incident_hypotheses_page(
 async def incident_investigation_metrics(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from collections import Counter
 
@@ -567,7 +577,7 @@ async def incident_investigation_metrics(
         for s in steps
     ]
     hypothesis_changes = sum(
-        1 for prev, curr in zip(leading_causes, leading_causes[1:]) if prev != curr
+        1 for prev, curr in itertools.pairwise(leading_causes) if prev != curr
     )
     return {
         "incident_id": str(incident_id),
@@ -591,8 +601,8 @@ async def trigger_manual_investigation(
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
     operator: str = Depends(local_operator),
-    session: AsyncSession = Depends(get_session),
-    settings: Settings = Depends(get_settings),
+    session: AsyncSession = _SESSION_DEPENDENCY,
+    settings: Settings = _SETTINGS_DEPENDENCY,
 ) -> dict:
     from sqlalchemy import select
 
@@ -656,7 +666,7 @@ async def read_tool_catalog(
 async def get_incident_capabilities(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.probes.gateway import list_incident_capabilities
 
@@ -672,7 +682,7 @@ async def revoke_capability(
     catalog_id: Literal["simulator.health", "simulator.version"],
     tenant_id: str = Depends(local_tenant),
     operator: str = Depends(local_operator),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.probes.gateway import revoke_incident_capability
 
@@ -691,7 +701,7 @@ async def revoke_capability(
 async def incident_effects(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> list[dict]:
     from sqlalchemy import select
 
@@ -727,7 +737,7 @@ class PlanDecisionRequest(BaseModel):
 async def incident_plans(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> list[dict]:
     from sqlalchemy import select
 
@@ -756,9 +766,9 @@ async def decide_incident_plan(
     payload: PlanDecisionRequest,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
-    settings: Settings = Depends(get_settings),
+    settings: Settings = _SETTINGS_DEPENDENCY,
 ) -> dict:
     from backend.plans import PlanConflict, decide_plan
 
@@ -781,7 +791,7 @@ async def decide_incident_plan(
 async def simulator_target_view(
     target_id: str,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.models import SimulatorTarget
 
@@ -803,7 +813,7 @@ class OutcomeFeedback(BaseModel):
 async def incident_outcomes(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> list[dict]:
     from sqlalchemy import select
 
@@ -835,7 +845,7 @@ async def incident_outcomes(
 async def incident_recovery_timing(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.outcomes import recorded_recovery_timing
 
@@ -856,7 +866,7 @@ async def witness_repolens_outcome(
     incident_id: UUID,
     payload: RepoLensOutcomeWitnessRequest,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
 ) -> dict:
     from backend.outcomes import OutcomeConflict, adjudicate_repolens
@@ -879,7 +889,7 @@ async def report_outcome_dispute(
     payload: OutcomeFeedback,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
 ) -> dict:
     from backend.outcomes import OutcomeConflict, dispute_outcome
@@ -905,7 +915,7 @@ class ConsentRequest(BaseModel):
 @app.get("/v1/privacy/experience-consent")
 async def tenant_experience_consent(
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.models import TenantExperienceConsent
 
@@ -922,7 +932,7 @@ async def update_tenant_experience_consent(
     payload: ConsentRequest,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     security_admin: str = Depends(local_security_admin),
 ) -> Response:
     from sqlalchemy.exc import IntegrityError
@@ -946,7 +956,7 @@ async def update_experience_consent(
     payload: ConsentRequest,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.experiences import ConsentConflict, set_consent
@@ -968,7 +978,7 @@ async def update_experience_consent(
 async def capture_incident_experience(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.experiences import ConsentConflict, capture_capsule
@@ -988,7 +998,7 @@ async def tenant_experiences(
     cursor: UUID | None = None,
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.experiences import read_capsules_page
 
@@ -1018,7 +1028,7 @@ async def quarantine_experience(
     capsule_id: UUID,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.experiences import ConsentConflict, quarantine_capsule
@@ -1042,7 +1052,7 @@ async def tenant_privacy_export(
     cursor: UUID | None = None,
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.experiences import export_privacy_page
@@ -1067,7 +1077,7 @@ class ImprovementDraft(BaseModel):
 async def classify_failure(
     outcome_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.learning.failures import FailureConflict, record_case
@@ -1088,7 +1098,7 @@ async def classify_failure(
 @app.get("/v1/failures")
 async def list_failure_cases(
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> list[dict]:
     from sqlalchemy import select
 
@@ -1115,7 +1125,7 @@ async def failures_page(
     cursor: UUID | None = None,
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.learning.failures import list_failures_page
 
@@ -1141,7 +1151,7 @@ async def list_failure_clusters(
     cursor: UUID | None = None,
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.learning.failures import list_clusters_page
 
@@ -1162,7 +1172,7 @@ async def list_failure_clusters(
 async def failure_cluster_view(
     cluster_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from sqlalchemy import select
 
@@ -1191,7 +1201,7 @@ async def failure_cluster_view(
 async def create_improvement_draft(
     payload: ImprovementDraft,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.learning.failures import FailureConflict, draft_candidate
@@ -1215,7 +1225,7 @@ async def submit_improvement(
     candidate_id: UUID,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
 ) -> dict:
     from backend.learning.failures import FailureConflict, submit_candidate
@@ -1237,7 +1247,7 @@ async def submit_improvement(
 @app.get("/v1/improvements")
 async def list_improvements(
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> list[dict]:
     from sqlalchemy import select
 
@@ -1265,7 +1275,7 @@ async def improvements_page(
     cursor: UUID | None = None,
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.learning.failures import list_improvements_page
 
@@ -1298,7 +1308,7 @@ class LessonDraftRequest(BaseModel):
 async def create_lesson_draft(
     payload: LessonDraftRequest,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.memory.lessons import LessonConflict, create_draft
@@ -1318,7 +1328,7 @@ async def validate_lesson(
     lesson_id: UUID,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
 ) -> dict:
     from backend.memory.lessons import LessonConflict, validate_draft
@@ -1339,7 +1349,7 @@ async def approve_repolens_lesson(
     lesson_id: UUID,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
 ) -> dict:
     from backend.memory.lessons import LessonConflict, activate_repolens_lesson
@@ -1361,7 +1371,7 @@ async def revoke_operational_lesson(
     lesson_id: UUID,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
 ) -> dict:
     from backend.memory.lessons import LessonConflict, revoke_lesson
@@ -1381,7 +1391,7 @@ async def revoke_operational_lesson(
 async def visible_lessons(
     target_id: str,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> list[dict]:
     from backend.memory.lessons import retrieve_active_lessons
 
@@ -1404,7 +1414,7 @@ class EvaluationRegistration(BaseModel):
 async def register_evaluation(
     payload: EvaluationRegistration,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.evaluation.smoke import EvaluationConflict, freeze
@@ -1422,7 +1432,7 @@ async def register_evaluation(
 async def run_evaluation(
     manifest_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.evaluation.smoke import EvaluationConflict, run_smoke
@@ -1441,7 +1451,7 @@ async def run_evaluation(
 async def get_evaluation(
     manifest_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.evaluation.smoke import report
 
@@ -1457,7 +1467,7 @@ async def evaluation_trials_page(
     cursor: UUID | None = None,
     limit: int = Query(default=25, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.evaluation.smoke import read_trials_page
 
@@ -1480,7 +1490,7 @@ async def review_evaluation_manifest(
     payload: EvaluationReviewRequest,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
 ) -> dict:
     from backend.evaluation.smoke import EvaluationConflict, record_evaluation_review
@@ -1507,7 +1517,7 @@ async def review_evaluation_manifest(
 async def incident_lineage(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.lineage import build_lineage
 
@@ -1527,7 +1537,7 @@ async def incident_lineage_records(
     cursor: UUID | None = None,
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.lineage import read_lineage_page
 
@@ -1548,8 +1558,8 @@ async def incident_lineage_record_detail(
     ],
     record_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
-    actor: Principal = Depends(get_principal),
+    session: AsyncSession = _SESSION_DEPENDENCY,
+    actor: Principal = _PRINCIPAL_DEPENDENCY,
 ) -> dict:
     from backend.lineage import read_lineage_record_detail
 
@@ -1576,7 +1586,7 @@ async def reservations_list(
     cursor: str | None = Query(default=None, min_length=1, max_length=256),
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.effects.reservations import list_reservations
 
@@ -1587,7 +1597,7 @@ async def reservations_list(
 async def reservation_status(
     target_id: str,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.effects.reservations import read_reservation_status
 
@@ -1606,7 +1616,7 @@ async def incident_trace(
     cursor: UUID | None = None,
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.trace_identity import valid_hex_id
     from backend.trace_refs import read_trace
@@ -1623,7 +1633,7 @@ async def incident_trace(
 async def incident_route(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.routing.decision import read_route
 
@@ -1664,7 +1674,7 @@ async def request_operator_handoff(
     payload: HandoffRequest | None = None,
     tenant_id: str = Depends(local_tenant),
     operator: str = Depends(local_operator),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from datetime import datetime
 
@@ -1737,7 +1747,7 @@ async def request_operator_handoff(
 @app.get("/v1/adapters/simulator/conformance")
 async def simulator_conformance_results(
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from sqlalchemy import select
 
@@ -1765,7 +1775,7 @@ async def adapter_conformance_history(
     cursor: UUID | None = None,
     limit: int = Query(default=25, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.adapters.conformance import list_adapter_conformance_runs
 
@@ -1780,8 +1790,8 @@ async def adapter_conformance_history(
 async def run_simulator_conformance_suite(
     tenant_id: str = Depends(local_tenant),
     operator_identity: str = Depends(local_operator),
-    session: AsyncSession = Depends(get_session),
-    settings: Settings = Depends(get_settings),
+    session: AsyncSession = _SESSION_DEPENDENCY,
+    settings: Settings = _SETTINGS_DEPENDENCY,
 ) -> dict:
     from sqlalchemy.ext.asyncio import async_sessionmaker
 
@@ -1818,7 +1828,7 @@ async def update_lab_adapter_enablement(
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
     security_admin: str = Depends(local_security_admin),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.adapters.conformance import set_lab_adapter_enablement
 
@@ -1858,7 +1868,7 @@ class RolloutDraftRequest(BaseModel):
 async def create_policy_draft(
     payload: PolicyDraftRequest,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.learning.failures import FailureConflict
@@ -1879,7 +1889,7 @@ async def create_policy_draft(
 async def create_rollout_draft(
     payload: RolloutDraftRequest,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.policy.registry import PolicyConflict, create_rollout
@@ -1919,7 +1929,7 @@ async def rehearse_policy_rollout(
     payload: RolloutRehearsalRequest,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.policy.registry import PolicyConflict, rehearse_simulator_canary
@@ -1943,7 +1953,7 @@ async def stop_policy_rollout(
     action: Literal["pause", "rollback"],
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
 ) -> dict:
     from backend.policy.registry import PolicyConflict, stop_rollout
@@ -1967,7 +1977,7 @@ async def record_rollout_shadow(
     rollout_id: UUID,
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     """Rehearsal only: never assign candidate policy or dispatch an effect."""
@@ -1993,7 +2003,7 @@ async def record_rollout_shadow(
 async def get_rollout_shadow_summary(
     rollout_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.policy.registry import shadow_summary
 
@@ -2008,7 +2018,7 @@ async def preview_policy_rollout(
     rollout_id: UUID,
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.models import PolicyRollout
     from backend.policy.registry import dry_run_assignment
@@ -2028,7 +2038,7 @@ async def preview_policy_rollout(
 @app.get("/v1/incidents")
 async def recent_incidents(
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> list[IncidentView]:
     from sqlalchemy import select
 
@@ -2048,7 +2058,7 @@ async def incident_ui_events(
     incident_id: UUID,
     after_id: int = 0,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.events import ExpiredCursor, read_event_page
 
@@ -2086,7 +2096,7 @@ class ExperimentRequest(BaseModel):
 async def create_replay_experiment(
     payload: ExperimentRequest,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.experiments.replay import create_pair
@@ -2101,7 +2111,7 @@ async def list_replay_experiments(
     cursor: UUID | None = None,
     limit: int = Query(default=25, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.experiments.replay import list_pairs_page
 
@@ -2131,7 +2141,7 @@ async def list_replay_experiments(
 async def resume_replay_experiment(
     experiment_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.experiments.replay import resume_pair
@@ -2151,7 +2161,7 @@ async def resume_replay_experiment(
 async def replay_experiment_results(
     experiment_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.experiments.replay import pair_report
 
@@ -2165,7 +2175,7 @@ async def replay_experiment_results(
 async def incident_model_advisory(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.models import ModelAdvisory
 
@@ -2197,7 +2207,7 @@ async def review_failure(
     payload: FailureReviewRequest,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
 ) -> dict:
     from backend.learning.failures import FailureConflict, review_classification
@@ -2224,7 +2234,7 @@ async def review_failure(
 async def incident_decision_assessments(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> list[dict]:
     from sqlalchemy import select
 
@@ -2258,8 +2268,8 @@ async def stream_incident_updates(
     after_id: int = 0,
     last_event_id: Annotated[str | None, Header()] = None,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
-    principal: Principal = Depends(get_principal),
+    session: AsyncSession = _SESSION_DEPENDENCY,
+    principal: Principal = _PRINCIPAL_DEPENDENCY,
 ) -> StreamingResponse:
     from backend.database import get_session_maker
     from backend.events import (
@@ -2311,7 +2321,7 @@ async def stream_incident_updates(
 async def pinned_incident_policy(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.models import PolicyAssignment
 
@@ -2333,7 +2343,7 @@ async def pinned_incident_policy(
 @app.get("/v1/operations/learning-health")
 async def learning_health_metrics(
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     eligibility_cursor: UUID | None = None,
 ) -> dict:
     """E1-08/E2-07/E3-07 tenant-scoped aggregates with zero tenant labels."""
@@ -2345,7 +2355,7 @@ async def learning_health_metrics(
 @app.get("/v1/operations/model-budget")
 async def tenant_model_budget(
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.budgets import current_window
     from backend.models import ModelTokenWindow
@@ -2370,8 +2380,8 @@ async def plan_preview(
     plan_id: UUID,
     response: Response,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
-    settings: Settings = Depends(get_settings),
+    session: AsyncSession = _SESSION_DEPENDENCY,
+    settings: Settings = _SETTINGS_DEPENDENCY,
 ) -> dict:
     from sqlalchemy import and_, select
 
@@ -2453,7 +2463,7 @@ async def revoke_plan_approval(
     payload: RevokeApprovalRequest,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     reviewer_identity: str = Depends(local_reviewer),
 ) -> dict:
     from backend.plans import PlanConflict, revoke_approval
@@ -2486,7 +2496,7 @@ async def security_revoke_identity(
     payload: RevokeIdentityRequest,
     tenant_id: str = Depends(local_tenant),
     security_admin: str = Depends(local_security_admin),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     import re
 
@@ -2512,7 +2522,7 @@ async def request_effect_reconciliation(
     effect_id: UUID,
     tenant_id: str = Depends(local_tenant),
     operator_identity: str = Depends(local_operator),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     """Read-only adapter lookup; never redeliver the original mutation."""
     from sqlalchemy import select

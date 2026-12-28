@@ -117,7 +117,7 @@ def test_all_ten_defensive_connectors_normalize_pseudonymize_and_verify_roundtri
         for sensitive in ("10.0.1.42", "198.51.100.7", "203.0.113.10", "alice@corp.example", "example.internal", "svc-account-admin"):
             assert sensitive not in raw_json, (name, sensitive, raw_json)
         signed = sign_events_batch(events, key)
-        scope = dict(tenant="t-sec", source=ev.source, assets=frozenset({ev.asset}), kind=ev.kind, public_key=pub)
+        scope = {"tenant": "t-sec", "source": ev.source, "assets": frozenset({ev.asset}), "kind": ev.kind, "public_key": pub}
         decoded = decode(signed, scope, END)
         assert ev.event_id in decoded
 
@@ -186,8 +186,8 @@ def test_defensive_analytics_distinguishes_operational_suspicious_and_confirmed(
         issued=int(END.timestamp()) - 30, expires=int(END.timestamp()) + 300,
         observation_sha256=sha256(canonical(edr_ev[0])).hexdigest(),
     ).model_dump_json().encode()
-    review = dict(key=pub, pin=sha256(pub).hexdigest(), body=body,
-                  signature=reviewer_key.sign(b"opsblaze-confirmed-v1\x00" + body))
+    review = {"key": pub, "pin": sha256(pub).hexdigest(), "body": body,
+                  "signature": reviewer_key.sign(b"opsblaze-confirmed-v1\x00" + body)}
     res_conf = analyze(all_events, "t", END, graph=graph, review=review)
     by_key_c = {(r["asset"], r["source"]): r for r in res_conf["reports"]}
     assert by_key_c[("payments", "edr")]["category"] == "confirmed_security_incident"

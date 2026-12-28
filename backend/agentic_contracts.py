@@ -15,13 +15,17 @@ import hashlib
 import hmac
 import json
 import secrets
+import sys
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
-from pydantic import BaseModel, ConfigDict, Field
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 MAX_DELEGATION_DEPTH = 6
 HANDOFF_DOMAIN = b"opsblaze-agentic-handoff-v2\x00"
@@ -219,8 +223,14 @@ class AgentOutput(BaseModel):
     recommended_next_step: str = Field(min_length=3, max_length=256)
     execution_status: ExecutionStatus
     audit_id: str = Field(min_length=4, max_length=128)
-    duration_ms: float = Field(ge=0.0)
+    duration_ms: float = Field(ge=0.0, allow_inf_nan=False)
     effect_authorized: Literal[False] = False
+
+    @field_validator("input_evidence_refs")
+    @classmethod
+    def distinct_references(cls, refs: tuple[str, ...]) -> tuple[str, ...]:
+        """Retain first-seen order without counting the same citation twice."""
+        return tuple(dict.fromkeys(refs))
 
 
 @dataclass
@@ -240,13 +250,25 @@ class AgentExecutionRecord:
     audit_ids: list[str] = field(default_factory=list)
 
     def mark_started(self) -> None:
+        if self.status != "scheduled":
+            raise ValueError("only scheduled roles can start")
         self.status = "started"
         self.started_at = datetime.now(UTC).isoformat()
 
     def mark_terminal(self, status: ExecutionStatus, *, duration_ms: float = 0.0, reason: str | None = None) -> None:
+        if self.status == "scheduled":
+            if status not in ("cancelled", "skipped"):
+                raise ValueError("role has not started")
+        elif self.status != "started" or status not in (
+            "completed", "failed", "skipped", "abstained", "cancelled", "timed_out"
+        ):
+            raise ValueError("invalid terminal transition")
+        if type(duration_ms) not in (int, float) or not 0 <= duration_ms <= sys.float_info.max:
+            raise ValueError("expected finite nonnegative role duration")
+        duration = round(float(duration_ms), 3)
         self.status = status
         self.finished_at = datetime.now(UTC).isoformat()
-        self.duration_ms = round(max(0.0, duration_ms), 3)
+        self.duration_ms = duration
         if reason is not None:
             self.reason = reason
 

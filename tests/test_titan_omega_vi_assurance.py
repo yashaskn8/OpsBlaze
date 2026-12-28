@@ -25,7 +25,11 @@ from uuid import UUID
 import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from backend.agentic_defense import AgentAuditTrail, AgenticDefenseControlPlane, AgentTrustViolation
+from backend.agentic_defense import (
+    AgentAuditTrail,
+    AgenticDefenseControlPlane,
+    AgentTrustViolation,
+)
 from backend.agentic_defense_store import (
     read_durable_memory,
     run_durable_investigation,
@@ -69,12 +73,11 @@ async def test_concurrent_multi_tenant_durable_investigations_no_audit_cross_con
             asset=f"svc-{idx}", kind="network", observed=until - timedelta(seconds=10),
             action="ddos_signal", outcome="failure", peer="ext-1", bytes_sent=9_000_000, connections=90_000,
         )
-        async with maker() as session:
-            async with session.begin():
-                return await run_durable_investigation(
-                    session, tenant_id=tenant_id, idempotency_key=f"idem-{tenant_id}-{idx}",
-                    events=[ev], until=until,
-                )
+        async with maker() as session, session.begin():
+            return await run_durable_investigation(
+                session, tenant_id=tenant_id, idempotency_key=f"idem-{tenant_id}-{idx}",
+                events=[ev], until=until,
+            )
 
     results = await asyncio.gather(
         _run_tenant("tenant-alpha", 1),
@@ -92,7 +95,9 @@ async def test_concurrent_multi_tenant_durable_investigations_no_audit_cross_con
                 s_verify, tenant_id=tenant_id, investigation_id=UUID(res["investigation_id"])
             )
             assert chk["audit_chain_valid"] is True
-            assert chk["entries_verified"] == 12
+            from tests.core_audit import assert_core_audit
+
+            await assert_core_audit(s_verify, chk)
             assert chk["effect_authorized"] is False
             # Cross-tenant audit lookup MUST fail closed!
             other = "tenant-beta" if tenant_id == "tenant-alpha" else "tenant-alpha"
@@ -111,21 +116,20 @@ async def test_durable_memory_cross_tenant_isolation_and_unverified_rejection(tm
         await conn.run_sync(Base.metadata.create_all)
     maker = async_sessionmaker(engine, expire_on_commit=False)
 
-    async with maker() as s:
-        async with s.begin():
+    async with maker() as s, s.begin():
+        await write_durable_memory(
+            s, tenant_id="t-one", memory_key="baseline", value={"ok": True},
+            source_agent="independent_verification", verified=True,
+        )
+        with pytest.raises(AgentTrustViolation, match="ASI06"):
             await write_durable_memory(
-                s, tenant_id="t-one", memory_key="baseline", value={"ok": True},
-                source_agent="independent_verification", verified=True,
+                s, tenant_id="t-one", memory_key="bad", value={"x": 1},
+                source_agent="independent_verification", verified=False,
             )
-            with pytest.raises(AgentTrustViolation, match="ASI06"):
-                await write_durable_memory(
-                    s, tenant_id="t-one", memory_key="bad", value={"x": 1},
-                    source_agent="independent_verification", verified=False,
-                )
-            with pytest.raises(AgentTrustViolation, match="ASI06"):
-                await read_durable_memory(s, tenant_id="t-one", requesting_tenant="t-two")
-            rows = await read_durable_memory(s, tenant_id="t-one", requesting_tenant="t-one")
-            assert len(rows) == 1
+        with pytest.raises(AgentTrustViolation, match="ASI06"):
+            await read_durable_memory(s, tenant_id="t-one", requesting_tenant="t-two")
+        rows = await read_durable_memory(s, tenant_id="t-one", requesting_tenant="t-one")
+        assert len(rows) == 1
     await engine.dispose()
 
 

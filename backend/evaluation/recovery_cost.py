@@ -8,7 +8,7 @@ reader never grants production promotion or activates a policy.
 from collections import Counter
 from math import ceil
 
-from backend.evaluation.heldout import canonical_digest
+from backend.evaluation import canonical_digest
 
 SCHEMA = "opsblaze-e5-recovery-cost-v1"
 OUTCOMES = frozenset({"VERIFIED", "FAILED", "UNKNOWN", "DISPUTED"})
@@ -81,7 +81,7 @@ def measured_recovery_cost(
             or any(
                 not isinstance(runs[arm], list)
                 or len(runs[arm]) != len(expected)
-                or set(record["case_id"] for record in runs[arm]) != set(expected)
+                or {record["case_id"] for record in runs[arm]} != set(expected)
                 for arm in ("candidate", "incumbent")
             )
         ):

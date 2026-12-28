@@ -15,11 +15,13 @@ from backend.monitoring_store import (
     summary_history,
 )
 
+_SESSION_DEPENDENCY = Depends(get_session)
+
 
 async def latest_monitoring_observation(
     source_id: Annotated[str, Query(pattern=r"^[A-Za-z0-9_.-]{1,64}$")],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> MonitoringView:
     try:
         summary = await latest_summary(session, tenant_id, source_id)
@@ -35,7 +37,7 @@ async def monitoring_observation_history(
     window: Literal["1h", "24h", "7d"] = "1h",
     limit: int = Query(default=120, ge=1, le=120),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> MonitoringHistory:
     try:
         return await summary_history(session, tenant_id, source_id, window, limit=limit)

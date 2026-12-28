@@ -30,7 +30,8 @@ from backend.evaluation.enriched_rca_features import (
     normalize_log_template,
 )
 from backend.security_ingest import SecurityEventV2
-from backend.security_rca import graph_pin, rank as runtime_rca_rank
+from backend.security_rca import graph_pin
+from backend.security_rca import rank as runtime_rca_rank
 
 
 def test_drain_template_normalizes_json_iso_timestamps_and_dynamic_ids() -> None:

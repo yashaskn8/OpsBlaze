@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import os
 import re
 import time
@@ -296,7 +297,7 @@ async def collect_airflow_api_observations(
                         queue_depth=queued,
                     ))
         except Exception:  # noqa: BLE001
-            pass
+            logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
 
         # Recent DAG runs -> real workflow outcomes & task execution durations
         try:
@@ -349,10 +350,10 @@ async def collect_airflow_api_observations(
                                                     queue_depth=int(ti.get("try_number") or 1),
                                                 ))
                             except Exception:  # noqa: BLE001
-                                pass
+                                logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
                 snapshot["task_durations_s"] = durations
         except Exception:  # noqa: BLE001
-            pass
+            logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
 
     return events, snapshot
 
@@ -445,7 +446,7 @@ async def collect_prometheus_server_observations(
                 snapshot["targets_down"] = len(down_jobs)
                 snapshot["down_jobs"] = sorted(set(down_jobs))
         except Exception:  # noqa: BLE001
-            pass
+            logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
 
         # Real PromQL query for TSDB head series & query latency
         try:
@@ -457,7 +458,7 @@ async def collect_prometheus_server_observations(
                 if res_list and len(res_list[0].get("value") or []) >= 2:
                     snapshot["tsdb_head_series"] = float(res_list[0]["value"][1])
         except Exception:  # noqa: BLE001
-            pass
+            logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
 
     return events, snapshot
 
@@ -714,13 +715,13 @@ class LocalOTLPMetricsReceiver:
             writer.write(resp)
             await writer.drain()
         except Exception:  # noqa: BLE001
-            pass
+            logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
         finally:
             writer.close()
             try:
                 await writer.wait_closed()
             except Exception:  # noqa: BLE001
-                pass
+                logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
 
 
 def collector_freshness_report(
@@ -832,7 +833,7 @@ async def collect_gitea_observations(
                 if r_v.status_code == 200:
                     snap["version"] = (r_v.json() or {}).get("version")
             except Exception:  # noqa: BLE001
-                pass
+                logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
         except Exception as exc:  # noqa: BLE001
             lat_ms = (time.perf_counter() - t0) * 1000.0
             state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
@@ -1110,7 +1111,7 @@ async def collect_opensearch_observations(
                     total_b = max(1, int(fs_tot.get("total_in_bytes", 1)))
                     avail_b = int(fs_tot.get("available_in_bytes", total_b))
                     snap["fs_used_ratio"] = round(1.0 - (avail_b / total_b), 4)
-                    snap["doc_count"] = int((((nd.get("indices") or {}).get("docs") or {}).get("count", 0)))
+                    snap["doc_count"] = int(((nd.get("indices") or {}).get("docs") or {}).get("count", 0))
                     break
             node_bad = st == "red" or rh.status_code >= 500 or lat_ms > 2500.0
             jvm_sat = (snap["jvm_heap_pct"] or 0.0) >= 92.0

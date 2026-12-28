@@ -43,26 +43,25 @@ async def test_redteam_queue_health_exact_p95_and_tenant_scope(sessions_fixture)
             IncidentCreate(target_id="private-target"),
         )
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            for index, incident_id in enumerate(own_ids):
-                age = now - timedelta(minutes=(index + 1) * 10)
-                stored = await session.get(Incident, incident_id)
-                stored.phase_entered_at = age
-                intent = await session.scalar(
-                    select(OutboxEntry)
-                    .where(OutboxEntry.incident_id == incident_id)
-                )
-                intent.created_at = age
-                intent.attempt = index + 1
-            another = await session.get(Incident, foreign.id)
-            another.phase_entered_at = now - timedelta(days=2)
-            beta_intent = await session.scalar(
+    async with sessions_fixture() as session, session.begin():
+        for index, incident_id in enumerate(own_ids):
+            age = now - timedelta(minutes=(index + 1) * 10)
+            stored = await session.get(Incident, incident_id)
+            stored.phase_entered_at = age
+            intent = await session.scalar(
                 select(OutboxEntry)
-                .where(OutboxEntry.incident_id == foreign.id)
+                .where(OutboxEntry.incident_id == incident_id)
             )
-            beta_intent.created_at = now - timedelta(days=2)
-            beta_intent.attempt = 99
+            intent.created_at = age
+            intent.attempt = index + 1
+        another = await session.get(Incident, foreign.id)
+        another.phase_entered_at = now - timedelta(days=2)
+        beta_intent = await session.scalar(
+            select(OutboxEntry)
+            .where(OutboxEntry.incident_id == foreign.id)
+        )
+        beta_intent.created_at = now - timedelta(days=2)
+        beta_intent.attempt = 99
 
     async with sessions_fixture() as session:
         health = await queue_health(session, "alpha", 900, now)
@@ -89,14 +88,13 @@ async def test_redteam_queue_health_exact_p95_and_tenant_scope(sessions_fixture)
         assert health["pending_outbox"] == 1
         assert health["max_pending_attempts"] == 99
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            for incident_id in own_ids:
-                intent = await session.scalar(
-                    select(OutboxEntry)
-                    .where(OutboxEntry.incident_id == incident_id)
-                )
-                intent.delivered_at = now
+    async with sessions_fixture() as session, session.begin():
+        for incident_id in own_ids:
+            intent = await session.scalar(
+                select(OutboxEntry)
+                .where(OutboxEntry.incident_id == incident_id)
+            )
+            intent.delivered_at = now
 
     async with sessions_fixture() as session:
         health = await queue_health(session, "alpha", 900, now)
@@ -168,22 +166,21 @@ async def test_redteam_unresolved_effect_is_reported_as_aged_work(
             IncidentCreate(target_id="checkout"),
         )
     effect_id = uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            incident_row = await session.get(Incident, incident.id)
-            incident_row.phase_entered_at = old
-            outbox = await session.scalar(
-                select(OutboxEntry).where(OutboxEntry.incident_id == incident.id)
-            )
-            outbox.created_at = old
-            session.add(EffectReceipt(
-                id=effect_id, tenant_id="alpha", incident_id=incident.id,
-                plan_digest="d" * 64, target_id="checkout",
-                adapter_id="simulator", idempotency_key=str(effect_id),
-                fence=1, expected_version=1, state=effect_state,
-                observed_version=2 if effect_state == "CONFIRMED" else None,
-                attempt_count=1, updated_at=old,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        incident_row = await session.get(Incident, incident.id)
+        incident_row.phase_entered_at = old
+        outbox = await session.scalar(
+            select(OutboxEntry).where(OutboxEntry.incident_id == incident.id)
+        )
+        outbox.created_at = old
+        session.add(EffectReceipt(
+            id=effect_id, tenant_id="alpha", incident_id=incident.id,
+            plan_digest="d" * 64, target_id="checkout",
+            adapter_id="simulator", idempotency_key=str(effect_id),
+            fence=1, expected_version=1, state=effect_state,
+            observed_version=2 if effect_state == "CONFIRMED" else None,
+            attempt_count=1, updated_at=old,
+        ))
 
     async with sessions_fixture() as session:
         health = await queue_health(session, "alpha", 300)
@@ -198,10 +195,9 @@ async def test_redteam_unresolved_effect_is_reported_as_aged_work(
     )
     assert await scan_stuck() == 3
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            effect = await session.get(EffectReceipt, effect_id)
-            effect.state = "NEEDS_REVIEW"
+    async with sessions_fixture() as session, session.begin():
+        effect = await session.get(EffectReceipt, effect_id)
+        effect.state = "NEEDS_REVIEW"
     async with sessions_fixture() as session:
         health = await queue_health(session, "alpha", 300)
         assert health["unresolved_effects"] == 0
@@ -263,17 +259,16 @@ async def test_redteam_queue_ignores_forged_tenant_tag_on_foreign_effect(
             IncidentCreate(target_id="private-resource"),
         )
     effect_id = uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(EffectReceipt(
-                id=effect_id, tenant_id="alpha", incident_id=foreign.id,
-                plan_digest="d" * 64, target_id="private-resource",
-                adapter_id="simulator", idempotency_key=str(effect_id),
-                fence=1, expected_version=1, state="UNKNOWN",
-                attempt_count=1, updated_at=(
-                    datetime.now(UTC) - timedelta(days=1)
-                ),
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(EffectReceipt(
+            id=effect_id, tenant_id="alpha", incident_id=foreign.id,
+            plan_digest="d" * 64, target_id="private-resource",
+            adapter_id="simulator", idempotency_key=str(effect_id),
+            fence=1, expected_version=1, state="UNKNOWN",
+            attempt_count=1, updated_at=(
+                datetime.now(UTC) - timedelta(days=1)
+            ),
+        ))
     async with sessions_fixture() as session:
         alpha = await queue_health(session, "alpha", 300)
         beta = await queue_health(session, "beta", 300)
@@ -301,28 +296,27 @@ async def test_redteam_pending_approval_queue_age_and_tenant_scope(sessions_fixt
             session, "beta", "foreign-app", IncidentCreate(target_id="private"),
         )
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            ages = [120, 600, 1800]
-            for incident_id, age_sec in zip(alpha_ids, ages):
-                row = await session.get(Incident, incident_id)
-                row.status_projection = "AWAITING_APPROVAL"
-                row.phase_entered_at = now - timedelta(seconds=age_sec)
-                session.add(IncidentPlan(
-                    id=uuid4(), tenant_id="alpha", incident_id=incident_id,
-                    target_id="checkout", action_id="SIMULATOR_MARK_HEALTHY",
-                    plan_digest="a" * 64, expected_version=1, evidence_ids=[],
-                    status="PROPOSED", version=1,
-                ))
-            beta_row = await session.get(Incident, foreign.id)
-            beta_row.status_projection = "AWAITING_APPROVAL"
-            beta_row.phase_entered_at = now - timedelta(days=3)
+    async with sessions_fixture() as session, session.begin():
+        ages = [120, 600, 1800]
+        for incident_id, age_sec in zip(alpha_ids, ages):
+            row = await session.get(Incident, incident_id)
+            row.status_projection = "AWAITING_APPROVAL"
+            row.phase_entered_at = now - timedelta(seconds=age_sec)
             session.add(IncidentPlan(
-                id=uuid4(), tenant_id="beta", incident_id=foreign.id,
-                target_id="private", action_id="SIMULATOR_MARK_HEALTHY",
-                plan_digest="b" * 64, expected_version=1, evidence_ids=[],
+                id=uuid4(), tenant_id="alpha", incident_id=incident_id,
+                target_id="checkout", action_id="SIMULATOR_MARK_HEALTHY",
+                plan_digest="a" * 64, expected_version=1, evidence_ids=[],
                 status="PROPOSED", version=1,
             ))
+        beta_row = await session.get(Incident, foreign.id)
+        beta_row.status_projection = "AWAITING_APPROVAL"
+        beta_row.phase_entered_at = now - timedelta(days=3)
+        session.add(IncidentPlan(
+            id=uuid4(), tenant_id="beta", incident_id=foreign.id,
+            target_id="private", action_id="SIMULATOR_MARK_HEALTHY",
+            plan_digest="b" * 64, expected_version=1, evidence_ids=[],
+            status="PROPOSED", version=1,
+        ))
 
     async with sessions_fixture() as session:
         alpha = await queue_health(session, "alpha", 300, now)
@@ -336,12 +330,11 @@ async def test_redteam_pending_approval_queue_age_and_tenant_scope(sessions_fixt
         assert beta["oldest_pending_approval_seconds"] == 3 * 86400
 
     # Once decided, a plan leaves the pending approval queue immediately.
-    async with sessions_fixture() as session:
-        async with session.begin():
-            plan = await session.scalar(
-                select(IncidentPlan).where(IncidentPlan.incident_id == alpha_ids[2])
-            )
-            plan.status = "APPROVED"
+    async with sessions_fixture() as session, session.begin():
+        plan = await session.scalar(
+            select(IncidentPlan).where(IncidentPlan.incident_id == alpha_ids[2])
+        )
+        plan.status = "APPROVED"
     async with sessions_fixture() as session:
         alpha_after = await queue_health(session, "alpha", 300, now)
         assert alpha_after["pending_approvals"] == 2

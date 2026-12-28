@@ -1,11 +1,14 @@
 """Algorithm invariants, not accuracy estimates."""
 import unittest
+
 import numpy as np
 
 from backend.evaluation.multivariate_residual import (
-    fit_multivariate_residual, operating_point, scalar_bridge,
+    fit_multivariate_residual,
+    operating_point,
+    scalar_bridge,
 )
-from scripts.run_omega_xiv_skab import split_ids, load
+from scripts.run_omega_xiv_skab import load, split_ids
 
 
 class TestMultivariateResidual(unittest.TestCase):

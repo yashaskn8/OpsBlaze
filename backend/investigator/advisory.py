@@ -94,72 +94,71 @@ async def advise_after_unhealthy(
     pinned = model_id is not None
     model = model_id if pinned else settings.ai_advisory_model
 
-    async with sessions() as session:
-        async with session.begin():
-            target_id = await session.scalar(select(Incident.target_id).where(
-                Incident.id == incident_id, Incident.tenant_id == tenant_id,
-            ).with_for_update())
-            if target_id is None:
+    async with sessions() as session, session.begin():
+        target_id = await session.scalar(select(Incident.target_id).where(
+            Incident.id == incident_id, Incident.tenant_id == tenant_id,
+        ).with_for_update())
+        if target_id is None:
+            return None
+        row = await session.get(ModelAdvisory, incident_id, with_for_update=True)
+        if row is not None:
+            if row.tenant_id != tenant_id or (pinned and row.model_id != model):
                 return None
-            row = await session.get(ModelAdvisory, incident_id, with_for_update=True)
-            if row is not None:
-                if row.tenant_id != tenant_id or (pinned and row.model_id != model):
-                    return None
-                if row.state == "COMPLETE" and row.next_probe in {
-                    "simulator.version", "ABSTAIN"
-                }:
-                    return AdvisoryResult(
-                        row.next_probe, row.model_id, row.tokens_used,
-                        row.tokens_reserved,
-                    )
-                # Once an ambiguous retry falls back, late model output must not change it.
-                if pinned and row.state == "RESERVED":
-                    row.state = "FAILED"
-                    row.reason_code = "UNCONFIRMED"
-                return None
-            if cache_only:
-                return None
-            window_start = current_window()
-            enabled = settings.ai_advisory_enabled
-            evidence = await _current_unhealthy_observation(session, tenant_id, incident_id, target_id) if enabled else None
-            if enabled and evidence is None:
-                if pinned:
-                    session.add(ModelAdvisory(
-                        incident_id=incident_id, tenant_id=tenant_id, model_id=model,
-                        state="SKIPPED", reason_code="CONTEXT_UNAVAILABLE",
-                        tokens_reserved=0, tokens_used=0,
-                    ))
-                return None
-            reserved = (
-                evidence is not None and settings.ai_token_limit_per_minute >= MAX_RESERVE_TOKENS
-                and await reserve_model_tokens(session, tenant_id, window_start, MAX_RESERVE_TOKENS)
-            )
-            if not reserved:
-                if pinned:
-                    session.add(ModelAdvisory(
-                        incident_id=incident_id, tenant_id=tenant_id, model_id=model,
-                        state="SKIPPED", reason_code="BUDGET_DENIED" if enabled else "DISABLED",
-                        tokens_reserved=0, tokens_used=0,
-                    ))
-                return None
-            session.add(ModelAdvisory(
-                incident_id=incident_id, tenant_id=tenant_id,
-                model_id=model, state="RESERVED",
-                next_probe=None, reason_code=None,
-                budget_window_start=window_start,
-                tokens_reserved=MAX_RESERVE_TOKENS, tokens_used=0,
-                request_metadata={
-                    "provider": "openai",
-                    "protocol": revision,
-                    "request_sha256": advisory_request_digest(revision),
-                    "context_evidence_id": str(evidence.id),
-                    "context_evidence_sha256": evidence.sha256,
-                    "context_evidence_source_version": evidence.source_version,
-                    "context_target_version": evidence.target_version,
-                    "context_truncated": False,
-                    "max_output_tokens": MAX_OUTPUT_TOKENS,
-                },
-            ))
+            if row.state == "COMPLETE" and row.next_probe in {
+                "simulator.version", "ABSTAIN"
+            }:
+                return AdvisoryResult(
+                    row.next_probe, row.model_id, row.tokens_used,
+                    row.tokens_reserved,
+                )
+            # Once an ambiguous retry falls back, late model output must not change it.
+            if pinned and row.state == "RESERVED":
+                row.state = "FAILED"
+                row.reason_code = "UNCONFIRMED"
+            return None
+        if cache_only:
+            return None
+        window_start = current_window()
+        enabled = settings.ai_advisory_enabled
+        evidence = await _current_unhealthy_observation(session, tenant_id, incident_id, target_id) if enabled else None
+        if enabled and evidence is None:
+            if pinned:
+                session.add(ModelAdvisory(
+                    incident_id=incident_id, tenant_id=tenant_id, model_id=model,
+                    state="SKIPPED", reason_code="CONTEXT_UNAVAILABLE",
+                    tokens_reserved=0, tokens_used=0,
+                ))
+            return None
+        reserved = (
+            evidence is not None and settings.ai_token_limit_per_minute >= MAX_RESERVE_TOKENS
+            and await reserve_model_tokens(session, tenant_id, window_start, MAX_RESERVE_TOKENS)
+        )
+        if not reserved:
+            if pinned:
+                session.add(ModelAdvisory(
+                    incident_id=incident_id, tenant_id=tenant_id, model_id=model,
+                    state="SKIPPED", reason_code="BUDGET_DENIED" if enabled else "DISABLED",
+                    tokens_reserved=0, tokens_used=0,
+                ))
+            return None
+        session.add(ModelAdvisory(
+            incident_id=incident_id, tenant_id=tenant_id,
+            model_id=model, state="RESERVED",
+            next_probe=None, reason_code=None,
+            budget_window_start=window_start,
+            tokens_reserved=MAX_RESERVE_TOKENS, tokens_used=0,
+            request_metadata={
+                "provider": "openai",
+                "protocol": revision,
+                "request_sha256": advisory_request_digest(revision),
+                "context_evidence_id": str(evidence.id),
+                "context_evidence_sha256": evidence.sha256,
+                "context_evidence_source_version": evidence.source_version,
+                "context_target_version": evidence.target_version,
+                "context_truncated": False,
+                "max_output_tokens": MAX_OUTPUT_TOKENS,
+            },
+        ))
 
     advice = None
     used = input_tokens = output_tokens = None
@@ -213,31 +212,30 @@ async def advise_after_unhealthy(
         "outcome": "ACCEPTED_ADVICE" if advice is not None else failure,
     }
 
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.get(ModelAdvisory, incident_id, with_for_update=True)
-            if row is None or row.tenant_id != tenant_id:
-                return None
-            if row.state == "FAILED" and row.reason_code == "UNCONFIRMED" and row.response_metadata is None:
-                # A concurrent activity selected fallback while this call was in flight.
-                # Its decision is final, but received usage still belongs to this window.
-                row.response_metadata = {**metrics, "outcome": "LATE_RESPONSE_DISCARDED"}
-                row.tokens_used = used or 0
-                await settle_model_tokens(session, tenant_id, row.budget_window_start, row.tokens_used)
-                return None
-            if row.state != "RESERVED":
-                return None
-            row.state = "COMPLETE" if advice is not None else "FAILED"
-            row.response_metadata = metrics
+    async with sessions() as session, session.begin():
+        row = await session.get(ModelAdvisory, incident_id, with_for_update=True)
+        if row is None or row.tenant_id != tenant_id:
+            return None
+        if row.state == "FAILED" and row.reason_code == "UNCONFIRMED" and row.response_metadata is None:
+            # A concurrent activity selected fallback while this call was in flight.
+            # Its decision is final, but received usage still belongs to this window.
+            row.response_metadata = {**metrics, "outcome": "LATE_RESPONSE_DISCARDED"}
             row.tokens_used = used or 0
-            await settle_model_tokens(
-                session, tenant_id, row.budget_window_start, row.tokens_used,
-            )
-            if advice is not None:
-                row.next_probe = advice.next_probe
-                row.reason_code = advice.reason_code
-            else:
-                row.reason_code = failure
+            await settle_model_tokens(session, tenant_id, row.budget_window_start, row.tokens_used)
+            return None
+        if row.state != "RESERVED":
+            return None
+        row.state = "COMPLETE" if advice is not None else "FAILED"
+        row.response_metadata = metrics
+        row.tokens_used = used or 0
+        await settle_model_tokens(
+            session, tenant_id, row.budget_window_start, row.tokens_used,
+        )
+        if advice is not None:
+            row.next_probe = advice.next_probe
+            row.reason_code = advice.reason_code
+        else:
+            row.reason_code = failure
 
     if advice is None:
         return None

@@ -240,7 +240,8 @@ def test_monitoring_history_cli_main(tmp_path, monkeypatch):
     }
 
     class FakeResp:
-        headers = {"content-encoding": "identity"}
+        def __init__(self):
+            self.headers = {"content-encoding": "identity"}
 
         def raise_for_status(self):
             return None

@@ -15,11 +15,23 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from backend import alert_triage as at
 from backend.adapters.simulator import EffectIdentityConflict, Permit, SimulatorAdapter
 from backend.api import app
-from backend.auth import Principal, get_principal, local_operator, local_reviewer, local_security_admin, local_tenant
+from backend.auth import (
+    Principal,
+    get_principal,
+    local_operator,
+    local_reviewer,
+    local_security_admin,
+    local_tenant,
+)
 from backend.database import get_session
 from backend.effects.gateway import prepare_receipt, reconcile_effect
 from backend.evaluation import smoke
-from backend.incident_coordination import CoordinationConflict, CoordinationEdit, edit_coordination, project_coordination
+from backend.incident_coordination import (
+    CoordinationConflict,
+    CoordinationEdit,
+    edit_coordination,
+    project_coordination,
+)
 from backend.learning import failures
 from backend.models import Base, EffectReceipt
 from backend.operational_governance import (

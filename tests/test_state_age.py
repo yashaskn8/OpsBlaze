@@ -28,27 +28,25 @@ async def test_monitor_finds_executing_incident_and_old_retry(sessions_fixture, 
         )
     old = datetime.now(UTC) - timedelta(hours=1)
     later = datetime.now(UTC) + timedelta(hours=1)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            stored = await session.get(Incident, incident.id)
-            stored.status_projection = "EXECUTING"
-            stored.phase_entered_at = old
-            intent = await session.scalar(
-                select(OutboxEntry).where(OutboxEntry.incident_id == incident.id)
-            )
-            intent.created_at = old
-            intent.available_at = later
-            intent.attempt = 4
+    async with sessions_fixture() as session, session.begin():
+        stored = await session.get(Incident, incident.id)
+        stored.status_projection = "EXECUTING"
+        stored.phase_entered_at = old
+        intent = await session.scalar(
+            select(OutboxEntry).where(OutboxEntry.incident_id == incident.id)
+        )
+        intent.created_at = old
+        intent.available_at = later
+        intent.attempt = 4
     assert await scan_stuck() == 2
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            stored = await session.get(Incident, incident.id)
-            stored.status_projection = "VERIFIED"
-            intent = await session.scalar(
-                select(OutboxEntry).where(OutboxEntry.incident_id == incident.id)
-            )
-            intent.delivered_at = datetime.now(UTC)
+    async with sessions_fixture() as session, session.begin():
+        stored = await session.get(Incident, incident.id)
+        stored.status_projection = "VERIFIED"
+        intent = await session.scalar(
+            select(OutboxEntry).where(OutboxEntry.incident_id == incident.id)
+        )
+        intent.delivered_at = datetime.now(UTC)
     assert await scan_stuck() == 0
 
 
@@ -94,17 +92,16 @@ async def test_redteam_stuck_monitor_never_reports_100_as_the_total_of_101(
         lambda: Settings(stuck_after_seconds=300),
     )
     old = datetime.now(UTC) - timedelta(hours=2)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add_all([
-                Incident(
-                    id=uuid4(), tenant_id="t", client_key=f"old-{index}",
-                    request_sha256="a" * 64, target_id="checkout",
-                    status_projection="EXECUTING", status_version=1,
-                    phase_entered_at=old,
-                )
-                for index in range(101)
-            ])
+    async with sessions_fixture() as session, session.begin():
+        session.add_all([
+            Incident(
+                id=uuid4(), tenant_id="t", client_key=f"old-{index}",
+                request_sha256="a" * 64, target_id="checkout",
+                status_projection="EXECUTING", status_version=1,
+                phase_entered_at=old,
+            )
+            for index in range(101)
+        ])
     assert await scan_stuck() == 101
     assert "incidents=1 outbox=0" in caplog.text
     assert caplog.text.count("Incident exceeded phase-age threshold") == 100
@@ -128,25 +125,23 @@ async def test_pending_approval_queue_age_is_logged_and_cleared_on_decision(
             session, "t", "aged-approval", IncidentCreate(target_id="checkout"),
         )
     plan_id = uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            row = await session.get(Incident, incident.id)
-            row.status_projection = "AWAITING_APPROVAL"
-            row.phase_entered_at = old
-            session.add(IncidentPlan(
-                id=plan_id, tenant_id="t", incident_id=incident.id, target_id="checkout",
-                action_id="SIMULATOR_MARK_HEALTHY", plan_digest="a" * 64,
-                expected_version=1, evidence_ids=[], status="PROPOSED", version=1,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        row = await session.get(Incident, incident.id)
+        row.status_projection = "AWAITING_APPROVAL"
+        row.phase_entered_at = old
+        session.add(IncidentPlan(
+            id=plan_id, tenant_id="t", incident_id=incident.id, target_id="checkout",
+            action_id="SIMULATOR_MARK_HEALTHY", plan_digest="a" * 64,
+            expected_version=1, evidence_ids=[], status="PROPOSED", version=1,
+        ))
     caplog.clear()
     with caplog.at_level("WARNING"):
         assert await scan_stuck() == 1
     assert f"Pending approval exceeded age threshold: plan_id={plan_id}" in caplog.text
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            plan = await session.get(IncidentPlan, plan_id)
-            plan.status = "APPROVED"
+    async with sessions_fixture() as session, session.begin():
+        plan = await session.get(IncidentPlan, plan_id)
+        plan.status = "APPROVED"
     caplog.clear()
     with caplog.at_level("WARNING"):
         await scan_stuck()

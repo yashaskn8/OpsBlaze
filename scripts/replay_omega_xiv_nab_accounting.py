@@ -13,6 +13,13 @@ from scripts.run_omega_xiii_nab import source_revision
 
 def run(nab: Path) -> dict:
     source = source_revision(nab)
+    return replay_pinned(nab, source)
+
+
+def replay_pinned(nab: Path, source: str, *, sustained: bool = False) -> dict:
+    """Verify the exact sensor and window bytes even for an archive without Git metadata."""
+    from backend.timeseries_intelligence import sustained_stream_scores
+
     receipts = Path(__file__).resolve().parents[1] / "docs" / "engineering"
     archived = json.loads((receipts / "TITAN_OMEGA_XIII_NAB_RECOVERY.json").read_text())
     manifest = {row["series"]: row for row in archived["stream_files"]}
@@ -45,14 +52,15 @@ def run(nab: Path) -> dict:
                     values=np.asarray([float(r["value"]) for r in rows])[order],
                     anomaly_windows_idx=ranges)
         (test if name in test_ids else val).append(item)
-    r = run_nab_streaming_tsbad_evaluation(val, test)
+    r = (run_nab_streaming_tsbad_evaluation(val, test, scorer=sustained_stream_scores)
+         if sustained else run_nab_streaming_tsbad_evaluation(val, test))
     # Hardware wall time is not a deterministic semantic evaluation result.
     r.pop("mean_runtime_ms_per_series")
     for stream in r["streams"]:
         stream.pop("runtime_ms")
     pts = r["unadjusted_point_metrics"]
     pts["fpr"] = pts["fp"] / (pts["fp"] + pts["tn"])
-    return dict(source=source, scope="Exposed public streams; repaired legacy evaluator only",
+    return dict(source=source, scope=("Exposed streams, sustained candidate" if sustained else "Exposed public streams; repaired legacy evaluator only"),
                 calibration_series=len(val), unchanged_test_ids=len(test),
                 labels_sha256=archived["labels_sha256"], all_58_sensor_hashes_match=True,
                 promotion_eligible=False, real_world_effect_authorized=False, result=r)

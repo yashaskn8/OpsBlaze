@@ -8,10 +8,10 @@ Never claims guaranteed future outcomes or prediction of unseen cyberattacks.
 
 from __future__ import annotations
 
+import math
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
-import math
 from typing import Any
 
 Predictor = Callable[[list[float], int], float]

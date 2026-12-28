@@ -26,15 +26,17 @@ from backend.models import (
     UIEvent,
 )
 from backend.outcomes import adjudicate_simulator
+from backend.plan_evidence import current_plan_evidence_is_intact
 from backend.plan_proposals import (
     PlanConflict,
+)
+from backend.plan_proposals import (
     digest_plan as digest_plan,
 )
 from backend.plan_proposals import (
     propose_simulator_plan as propose_simulator_plan,
 )
 from backend.policy.constants import INCUMBENT_POLICY_ID
-from backend.plan_evidence import current_plan_evidence_is_intact
 from backend.settings import get_settings
 
 

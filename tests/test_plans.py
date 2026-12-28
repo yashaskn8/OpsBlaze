@@ -23,10 +23,9 @@ from backend.services import admit_incident
 
 @pytest.fixture
 async def proposed_lab(sessions_fixture):
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(tenant_id="a", target_id="checkout", version=3, healthy=False, last_fence=0))
-            session.add(ResourceEpoch(tenant_id="a", target_id="checkout", latest_fence=0, version_seen=3))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(tenant_id="a", target_id="checkout", version=3, healthy=False, last_fence=0))
+        session.add(ResourceEpoch(tenant_id="a", target_id="checkout", latest_fence=0, version_seen=3))
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "a", "plan-key", IncidentCreate(target_id="checkout"))
     assert await inspect(sessions_fixture, "a", incident.id) == "SIMULATOR_REVIEW_REQUIRED"
@@ -77,13 +76,12 @@ async def test_rejection_cannot_trigger_effect(proposed_lab):
 
 @pytest.mark.asyncio
 async def test_wrong_tenant_and_stale_target_rejected(proposed_lab):
-    sessions, incident_id, plan_id = proposed_lab
+    sessions, _incident_id, plan_id = proposed_lab
     async with sessions() as session:
         assert await decide_plan(session, "b", plan_id, 1, "APPROVE") is None
-    async with sessions() as session:
-        async with session.begin():
-            target = await session.get(SimulatorTarget, ("a", "checkout"))
-            target.version = 9
+    async with sessions() as session, session.begin():
+        target = await session.get(SimulatorTarget, ("a", "checkout"))
+        target.version = 9
     async with sessions() as session:
         with pytest.raises(PlanConflict):
             await decide_plan(session, "a", plan_id, 1, "APPROVE")
@@ -96,11 +94,10 @@ async def test_approved_plan_does_not_execute_after_evidence_is_tampered(propose
         plan = await decide_plan(session, "a", plan_id, 1, "APPROVE")
         evidence_id = plan.evidence_ids[0]
     assert (await execute_suite(sessions)).state == "LAB_PASS"
-    async with sessions() as session:
-        async with session.begin():
-            from uuid import UUID
-            row = await session.get(Evidence, UUID(evidence_id))
-            row.redacted_excerpt = '{"healthy":true}'
+    async with sessions() as session, session.begin():
+        from uuid import UUID
+        row = await session.get(Evidence, UUID(evidence_id))
+        row.redacted_excerpt = '{"healthy":true}'
     assert await execute_approved_simulator_plan(sessions, "a", incident_id, plan_id) == "NEEDS_REVIEW"
     async with sessions() as session:
         target = await session.get(SimulatorTarget, ("a", "checkout"))
@@ -130,11 +127,10 @@ async def test_approved_plan_does_not_dispatch_after_evidence_retention_deadline
 
 @pytest.mark.asyncio
 async def test_approval_rejects_modified_plan_digest(proposed_lab):
-    sessions, incident_id, plan_id = proposed_lab
-    async with sessions() as session:
-        async with session.begin():
-            plan = await session.get(IncidentPlan, plan_id)
-            plan.plan_digest = "0" * 64
+    sessions, _incident_id, plan_id = proposed_lab
+    async with sessions() as session, session.begin():
+        plan = await session.get(IncidentPlan, plan_id)
+        plan.plan_digest = "0" * 64
     async with sessions() as session:
         with pytest.raises(PlanConflict):
             await decide_plan(session, "a", plan_id, 1, "APPROVE")
@@ -142,11 +138,10 @@ async def test_approval_rejects_modified_plan_digest(proposed_lab):
 
 @pytest.mark.asyncio
 async def test_healthy_target_blocks_approval_without_version_change(proposed_lab):
-    sessions, incident_id, plan_id = proposed_lab
-    async with sessions() as session:
-        async with session.begin():
-            target = await session.get(SimulatorTarget, ("a", "checkout"))
-            target.healthy = True
+    sessions, _incident_id, plan_id = proposed_lab
+    async with sessions() as session, session.begin():
+        target = await session.get(SimulatorTarget, ("a", "checkout"))
+        target.healthy = True
     async with sessions() as session:
         with pytest.raises(PlanConflict, match="evidence"):
             await decide_plan(session, "a", plan_id, 1, "APPROVE")
@@ -161,11 +156,10 @@ async def test_rehashed_but_semantically_false_evidence_cannot_trigger_effect(pr
     async with sessions() as session:
         plan = await decide_plan(session, "a", plan_id, 1, "APPROVE")
         evidence_id = plan.evidence_ids[0]
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.get(Evidence, UUID(evidence_id))
-            row.redacted_excerpt = '{"healthy":true}'
-            row.sha256 = hashlib.sha256(row.redacted_excerpt.encode()).hexdigest()
+    async with sessions() as session, session.begin():
+        row = await session.get(Evidence, UUID(evidence_id))
+        row.redacted_excerpt = '{"healthy":true}'
+        row.sha256 = hashlib.sha256(row.redacted_excerpt.encode()).hexdigest()
     assert (await execute_suite(sessions)).state == "LAB_PASS"
     assert (
         await execute_approved_simulator_plan(sessions, "a", incident_id, plan_id)
@@ -204,10 +198,9 @@ async def test_reviewer_policy_epoch_revocation_blocks_new_effect(proposed_lab, 
 async def test_incident_creator_cannot_approve_own_plan(proposed_lab):
     sessions, incident_id, plan_id = proposed_lab
     actor = "oidc:synthetic-subject-identifier"
-    async with sessions() as session:
-        async with session.begin():
-            incident = await session.get(Incident, incident_id)
-            incident.created_by = actor
+    async with sessions() as session, session.begin():
+        incident = await session.get(Incident, incident_id)
+        incident.created_by = actor
     async with sessions() as session:
         with pytest.raises(PlanConflict, match="creator"):
             await decide_plan(
@@ -305,10 +298,9 @@ async def test_expired_grant_never_starts_a_new_effect(proposed_lab):
     sessions, incident_id, plan_id = proposed_lab
     async with sessions() as session:
         await decide_plan(session, "a", plan_id, 1, "APPROVE")
-    async with sessions() as session:
-        async with session.begin():
-            grant = await session.scalar(select(ApprovalGrant))
-            grant.expires_at = datetime.now(UTC) - timedelta(seconds=5)
+    async with sessions() as session, session.begin():
+        grant = await session.scalar(select(ApprovalGrant))
+        grant.expires_at = datetime.now(UTC) - timedelta(seconds=5)
     assert (await execute_suite(sessions)).state == "LAB_PASS"
     assert await execute_approved_simulator_plan(
         sessions, "a", incident_id, plan_id
@@ -344,15 +336,14 @@ async def test_approved_plan_rechecks_original_probe_evidence_links(proposed_lab
         second_evidence = UUID(plan.evidence_ids[1])
     assert (await execute_suite(sessions)).state == "LAB_PASS"
 
-    async with sessions() as session:
-        async with session.begin():
-            first_probe = await session.scalar(
-                select(ProbeCall).where(
-                    ProbeCall.incident_id == incident_id,
-                    ProbeCall.step_no == 1,
-                )
+    async with sessions() as session, session.begin():
+        first_probe = await session.scalar(
+            select(ProbeCall).where(
+                ProbeCall.incident_id == incident_id,
+                ProbeCall.step_no == 1,
             )
-            first_probe.evidence_id = second_evidence
+        )
+        first_probe.evidence_id = second_evidence
 
     assert (
         await execute_approved_simulator_plan(sessions, "a", incident_id, plan_id)
@@ -397,10 +388,9 @@ async def test_redteam_revoked_creator_cannot_dispatch_preapproved_effect(propos
     reviewer = "oidc:" + "b" * 32
     admin = "oidc:" + "c" * 32
 
-    async with sessions() as session:
-        async with session.begin():
-            incident = await session.get(Incident, incident_id)
-            incident.created_by = creator
+    async with sessions() as session, session.begin():
+        incident = await session.get(Incident, incident_id)
+        incident.created_by = creator
     async with sessions() as session:
         plan = await decide_plan(
             session, "a", plan_id, 1, "APPROVE", decided_by=reviewer,
@@ -432,10 +422,9 @@ async def test_redteam_revoked_creator_cannot_receive_new_approval(proposed_lab)
     creator = "oidc:" + "d" * 32
     reviewer = "oidc:" + "e" * 32
     admin = "oidc:" + "f" * 32
-    async with sessions() as session:
-        async with session.begin():
-            incident = await session.get(Incident, incident_id)
-            incident.created_by = creator
+    async with sessions() as session, session.begin():
+        incident = await session.get(Incident, incident_id)
+        incident.created_by = creator
     async with sessions() as session:
         await revoke_identity(
             session, "a", creator, admin,
@@ -470,20 +459,19 @@ async def test_redteam_receipt_plan_substitution_never_crosses_sent(
         expected_version = approved.expected_version
 
     receipt_id = uuid4()
-    async with sessions() as session:
-        async with session.begin():
-            session.add(EffectReceipt(
-                id=receipt_id, tenant_id="a", incident_id=incident_id,
-                plan_digest="0" * 64 if tamper == "digest" else digest,
-                target_id="other-target" if tamper == "target" else "checkout",
-                adapter_id="external" if tamper == "adapter" else "simulator",
-                idempotency_key=str(receipt_id), fence=1,
-                expected_version=expected_version + (1 if tamper == "version" else 0),
-                state="PREPARED", attempt_count=0,
-            ))
-            if tamper == "plan_action":
-                plan = await session.get(IncidentPlan, plan_id)
-                plan.action_id = "UNAUTHORIZED_ACTION"
+    async with sessions() as session, session.begin():
+        session.add(EffectReceipt(
+            id=receipt_id, tenant_id="a", incident_id=incident_id,
+            plan_digest="0" * 64 if tamper == "digest" else digest,
+            target_id="other-target" if tamper == "target" else "checkout",
+            adapter_id="external" if tamper == "adapter" else "simulator",
+            idempotency_key=str(receipt_id), fence=1,
+            expected_version=expected_version + (1 if tamper == "version" else 0),
+            state="PREPARED", attempt_count=0,
+        ))
+        if tamper == "plan_action":
+            plan = await session.get(IncidentPlan, plan_id)
+            plan.action_id = "UNAUTHORIZED_ACTION"
 
     with pytest.raises(EffectConflict):
         await set_state(sessions, receipt_id, "SENT", plan_id=plan_id)
@@ -512,10 +500,9 @@ async def test_redteam_provenance_metadata_swap_blocks_preapproved_effect(
         approved = await decide_plan(session, "a", plan_id, 1, "APPROVE")
         evidence_id = UUID(approved.evidence_ids[0])
     assert (await execute_suite(sessions)).state == "LAB_PASS"
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.get(Evidence, evidence_id)
-            setattr(row, field, value)
+    async with sessions() as session, session.begin():
+        row = await session.get(Evidence, evidence_id)
+        setattr(row, field, value)
     assert await execute_approved_simulator_plan(
         sessions, "a", incident_id, plan_id,
     ) == "NEEDS_REVIEW"
@@ -544,15 +531,13 @@ async def test_approval_projection_records_review_not_authority(proposed_lab, de
         graph = await build_lineage(session, "a", incident_id)
         assert graph["evidence_projection"] == "MATCHED"
         assert not any(e["relation"] == "AUTHORIZED_BY_GRANT" for e in graph["edges"])
-    async with sessions() as session:
-        async with session.begin():
-            await session.execute(delete(LineageEdge).where(LineageEdge.from_type == "approval"))
+    async with sessions() as session, session.begin():
+        await session.execute(delete(LineageEdge).where(LineageEdge.from_type == "approval"))
     async with sessions() as session:
         assert (await read_lineage_page(session, "a", incident_id, "approval"))["evidence_projection"] == "STALE_OR_MISSING"
-    async with sessions() as session:
-        async with session.begin():
-            assert await rebuild_evidence_page(session, "b", incident_id, "approval") is None
-            assert (await rebuild_evidence_page(session, "a", incident_id, "approval"))["processed"] == 1
+    async with sessions() as session, session.begin():
+        assert await rebuild_evidence_page(session, "b", incident_id, "approval") is None
+        assert (await rebuild_evidence_page(session, "a", incident_id, "approval"))["processed"] == 1
     async with sessions() as session:
         assert (await read_lineage_page(session, "a", incident_id, "approval"))["evidence_projection"] == "MATCHED"
 
@@ -575,24 +560,21 @@ async def test_effect_projection_tracks_actual_lab_dispatch_and_detects_relation
         assert {row.relation for row in rows} == {"AUTHORIZED_BY", "AUTHORIZED_BY_GRANT"}
         graph = await build_lineage(session, "a", incident_id)
         assert graph["evidence_projection"] == "MATCHED"
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.scalar(select(LineageEdge).where(LineageEdge.relation == "AUTHORIZED_BY"))
-            row.relation = "REFERENCES_PLAN"
+    async with sessions() as session, session.begin():
+        row = await session.scalar(select(LineageEdge).where(LineageEdge.relation == "AUTHORIZED_BY"))
+        row.relation = "REFERENCES_PLAN"
     async with sessions() as session:
         graph = await build_lineage(session, "a", incident_id)
         assert graph["evidence_projection"] == "STALE_OR_MISSING"
         assert (await read_lineage_page(session, "a", incident_id, "effect"))["evidence_projection"] == "STALE_OR_MISSING"
         assert any(edge["relation"] == "AUTHORIZED_BY" for edge in graph["edges"])
-    async with sessions() as session:
-        async with session.begin():
-            assert await rebuild_evidence_page(session, "b", incident_id, "effect") is None
-            assert (await rebuild_evidence_page(session, "a", incident_id, "effect"))["processed"] == 1
+    async with sessions() as session, session.begin():
+        assert await rebuild_evidence_page(session, "b", incident_id, "effect") is None
+        assert (await rebuild_evidence_page(session, "a", incident_id, "effect"))["processed"] == 1
     async with sessions() as session:
         assert (await build_lineage(session, "a", incident_id))["evidence_projection"] == "MATCHED"
-    async with sessions() as session:
-        async with session.begin():
-            await session.execute(delete(LineageEdge).where(LineageEdge.from_type == "effect"))
+    async with sessions() as session, session.begin():
+        await session.execute(delete(LineageEdge).where(LineageEdge.from_type == "effect"))
     async with sessions() as session:
         assert (await build_lineage(session, "a", incident_id))["evidence_projection"] == "STALE_OR_MISSING"
 
@@ -628,10 +610,9 @@ async def test_plan_preview_binds_explicit_policy_version_and_assignment(propose
         app.dependency_overrides.clear()
 
     # Missing or unpinned policy assignment blocks plan approval cleanly.
-    async with sessions() as session:
-        async with session.begin():
-            assignment = await session.get(PolicyAssignment, ("a", incident_id))
-            await session.delete(assignment)
+    async with sessions() as session, session.begin():
+        assignment = await session.get(PolicyAssignment, ("a", incident_id))
+        await session.delete(assignment)
     async with sessions() as session:
         with pytest.raises(PlanConflict, match="policy"):
             await decide_plan(session, "a", plan_id, 1, "APPROVE")

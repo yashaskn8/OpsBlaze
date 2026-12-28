@@ -13,16 +13,14 @@ from backend.services import (
 
 @pytest.mark.asyncio
 async def test_quota_slot_is_atomic_and_bounded(sessions_fixture) -> None:
-    async with sessions_fixture() as session:
-        async with session.begin():
-            await reserve_admission_slot(session, "tenant-a", limit=1)
+    async with sessions_fixture() as session, session.begin():
+        await reserve_admission_slot(session, "tenant-a", limit=1)
     async with sessions_fixture() as session:
         with pytest.raises(RateLimited):
             async with session.begin():
                 await reserve_admission_slot(session, "tenant-a", limit=1)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            await reserve_admission_slot(session, "tenant-b", limit=1)
+    async with sessions_fixture() as session, session.begin():
+        await reserve_admission_slot(session, "tenant-b", limit=1)
     async with sessions_fixture() as session:
         usage = list((await session.scalars(select(AdmissionUsage))).all())
         assert sum(item.accepted for item in usage if item.tenant_id == "tenant-a") == 1
@@ -88,13 +86,12 @@ async def test_active_capacity_rejects_then_reopens_after_terminal(
                 session, "t", "second", IncidentCreate(target_id="billing")
             )
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            await session.execute(
-                update(Incident)
-                .where(Incident.id == first.id)
-                .values(status_projection="NEEDS_REVIEW")
-            )
+    async with sessions_fixture() as session, session.begin():
+        await session.execute(
+            update(Incident)
+            .where(Incident.id == first.id)
+            .values(status_projection="NEEDS_REVIEW")
+        )
     async with sessions_fixture() as session:
         second = await admit_incident(
             session, "t", "second", IncidentCreate(target_id="billing")

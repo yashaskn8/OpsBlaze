@@ -2,7 +2,7 @@ from math import isfinite
 
 import pytest
 
-from backend.evaluation.causal_forecast_mixture import forecast_mixture, _ExpertState
+from backend.evaluation.causal_forecast_mixture import _ExpertState, forecast_mixture
 
 
 def test_horizon_delayed_error_update_never_accesses_unmatured_truth():

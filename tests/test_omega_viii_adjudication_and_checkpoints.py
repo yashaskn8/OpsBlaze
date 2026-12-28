@@ -10,7 +10,10 @@ import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from backend.agentic_defense import AgenticDefenseControlPlane
-from backend.agentic_defense_store import run_durable_investigation, verify_durable_audit_chain
+from backend.agentic_defense_store import (
+    run_durable_investigation,
+    verify_durable_audit_chain,
+)
 from backend.models import Base
 from backend.security_analytics import analyze
 from backend.security_forecasting import forecast_series
@@ -264,13 +267,12 @@ async def test_checkpoint_crash_before_commit_replays_and_resumes_durable_invest
         evs = [ev for _, ev in batch]
         cursor = {"last_observed": evs[-1].observed, "last_source": evs[-1].source, "last_event_id": evs[-1].event_id, "last_seq": batch[-1][0], "count": len(evs)} if batch else None
         analysis = analyze(evs, tenant, until, graph=graph)
-        async with maker() as s:
-            async with s.begin():
-                durable = await run_durable_investigation(
-                    s, tenant_id=tenant, idempotency_key="batch-seq-1-2",
-                    events=evs, until=until, graph=graph,
-                    freshness_report={"all_fresh": True, "missing_or_stale_sources": []},
-                )
+        async with maker() as s, s.begin():
+            durable = await run_durable_investigation(
+                s, tenant_id=tenant, idempotency_key="batch-seq-1-2",
+                events=evs, until=until, graph=graph,
+                freshness_report={"all_fresh": True, "missing_or_stale_sources": []},
+            )
         if fail_before_commit:
             raise RuntimeError("simulated_worker_crash_before_checkpoint_commit")
         if cursor is not None:
@@ -293,7 +295,9 @@ async def test_checkpoint_crash_before_commit_replays_and_resumes_durable_invest
             s_chk, tenant_id=tenant, investigation_id=UUID(recovered["durable"]["investigation_id"]),
         )
         assert audit["audit_chain_valid"] is True
-        assert audit["entries_verified"] == 12  # Zero duplicate audit rows across restart replay!
+        from tests.core_audit import assert_core_audit
+
+        await assert_core_audit(s_chk, audit)
 
     # Attempt 3 sees 0 remaining uncommitted events
     remaining = [(seq, ev) for seq, ev in event_log if seq > committed_seq]

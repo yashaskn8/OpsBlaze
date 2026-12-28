@@ -35,14 +35,13 @@ async def test_expired_capsule_scrub_and_lesson_revocation(sessions_fixture):
         )
     async with sessions_fixture() as session:
         await set_consent(session, "tenant", incident.id, 0, True)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(OutcomeRevision(
-                id=uuid4(), tenant_id="tenant", incident_id=incident.id,
-                effect_id=None, revision=1, label="VERIFIED",
-                witness_source="SIMULATOR_WITNESS", observed_version=2,
-                reason="isolated fixture",
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(OutcomeRevision(
+            id=uuid4(), tenant_id="tenant", incident_id=incident.id,
+            effect_id=None, revision=1, label="VERIFIED",
+            witness_source="SIMULATOR_WITNESS", observed_version=2,
+            reason="isolated fixture",
+        ))
     async with sessions_fixture() as session:
         capsule = await capture_capsule(session, "tenant", incident.id)
     async with sessions_fixture() as session:
@@ -50,10 +49,9 @@ async def test_expired_capsule_scrub_and_lesson_revocation(sessions_fixture):
             session, "tenant", capsule.id, "CHECK_VERSION"
         )
     cutoff = datetime.now(UTC)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            stored = await session.get(ExperienceCapsule, capsule.id)
-            stored.expires_at = cutoff - timedelta(seconds=1)
+    async with sessions_fixture() as session, session.begin():
+        stored = await session.get(ExperienceCapsule, capsule.id)
+        stored.expires_at = cutoff - timedelta(seconds=1)
     result = await expire_capsules(sessions_fixture, now=cutoff)
     assert result == {"capsules_scrubbed": 1, "lessons_revoked": 1}
     assert await expire_capsules(sessions_fixture, now=cutoff) == {

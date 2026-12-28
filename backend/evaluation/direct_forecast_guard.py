@@ -7,9 +7,10 @@ empirical interval calibration. No execution or compromise authority.
 
 from __future__ import annotations
 
+import math
 from collections import deque
 from dataclasses import dataclass, field
-import math
+from operator import itemgetter
 
 import numpy as np
 
@@ -25,6 +26,10 @@ _TRAIN = 144
 _REPLAY = 360
 _BLOCK = 12
 _ARMS = ("daily", "weekly", "ridge")
+_PENALTY = 2.0 * np.eye(_DIM)
+_PENALTY.flags.writeable = False
+_ERROR = itemgetter(1)
+_BASE_ERROR = itemgetter(2)
 
 
 def _number(value):
@@ -61,12 +66,54 @@ def _feature(values, origin, horizon, period, last, scale, age):
     return np.array(vector, dtype=np.float64), lagged[-2], lagged[-1]
 
 
+def _ridge_path(features: np.ndarray, origins: np.ndarray, horizon: int,
+                responses: np.ndarray) -> list[float | None]:
+    """Batch the same chronological ridge solves, using only matured targets.
+
+    Rows correspond to increasing valid forecast origins. A label first becomes
+    observable at its own origin + horizon. An unobserved target never trains.
+    Allocate at most one horizon's bounded replay workspace at a time.
+    """
+    result: list[float | None] = [None] * len(features)
+    observed = np.isfinite(responses)
+    arrivals = origins[observed] + horizon
+    counts = np.searchsorted(arrivals, origins, side="right")
+    active = np.flatnonzero(counts >= 20)
+    if not len(active):
+        return result
+    x = features[observed]
+    # Last column holds X'y. Interleave eviction before admission in the same
+    # order as the online recurrence to avoid changing floating point decisions.
+    updates = np.zeros((len(x), 2, _DIM, _DIM + 1))
+    updates[:, 1, :, :-1] = x[:, :, None] * x[:, None, :]
+    updates[:, 1, :, -1] = x * responses[observed, None]
+    updates[_TRAIN:, 0] = -updates[:-_TRAIN, 1]
+    steps = updates.reshape(-1, _DIM, _DIM + 1)
+    np.add.accumulate(steps, axis=0, out=steps)
+    systems = updates[counts[active] - 1, 1]
+    matrices = systems[:, :, :-1] + _PENALTY
+    targets = systems[:, :, -1:]
+    try:
+        coefficients = np.linalg.solve(matrices, targets)[:, :, 0]
+    except np.linalg.LinAlgError:
+        # A bad later system must not cancel an earlier usable forecast.
+        coefficients = np.full((len(active), _DIM), np.nan)
+        for i in range(len(active)):
+            try:
+                coefficients[i] = np.linalg.solve(matrices[i], targets[i, :, 0])
+            except np.linalg.LinAlgError:
+                continue
+    for i, coeff in zip(active, coefficients, strict=True):
+        change = float(features[i] @ coeff)
+        if math.isfinite(change):
+            result[i] = max(-6.0, min(6.0, change))
+    return result
+
+
 @dataclass(slots=True)
 class _Issued:
     target: int
-    features: np.ndarray
     baseline: float
-    scale: float
     choices: dict[str, float]
     point: float
     band: tuple[float, float] | None
@@ -74,9 +121,7 @@ class _Issued:
 
 @dataclass(slots=True)
 class _Horizon:
-    xtx: np.ndarray = field(default_factory=lambda: np.zeros((_DIM, _DIM)))
-    xty: np.ndarray = field(default_factory=lambda: np.zeros(_DIM))
-    trained: deque = field(default_factory=deque)
+    trained: deque = field(default_factory=lambda: deque(maxlen=_TRAIN))
     comparisons: dict[str, deque] = field(
         default_factory=lambda: {arm: deque(maxlen=2 * _BLOCK) for arm in _ARMS}
     )
@@ -84,25 +129,13 @@ class _Horizon:
     pending: deque = field(default_factory=deque)
     alpha: float = 0.10
 
-    def _learn(self, feature, response):
-        if len(self.trained) == _TRAIN:
-            old, value = self.trained.popleft()
-            self.xtx -= np.outer(old, old)
-            self.xty -= old * value
-        self.trained.append((feature, response))
-        self.xtx += np.outer(feature, feature)
-        self.xty += feature * response
-
     def mature(self, origin, values):
         while self.pending and self.pending[0].target < origin:
             issued = self.pending.popleft()
             actual = values[issued.target]
             if actual is None:
                 continue
-            # Robust bounded response is only for ridge estimation; selection
-            # and interval scoring retain actual physical forecast errors.
-            response = max(-20.0, min(20.0, (actual - issued.baseline) / issued.scale))
-            self._learn(issued.features, response)
+            self.trained.append(issued.target)
             base_error = abs(actual - issued.baseline)
             for arm, point in issued.choices.items():
                 self.comparisons[arm].append(
@@ -113,39 +146,26 @@ class _Horizon:
                 miss = int(not issued.band[0] <= actual <= issued.band[1])
                 self.alpha = min(0.25, max(0.02, self.alpha + 0.04 * (0.10 - miss)))
 
-    def ridge_change(self, feature):
-        if len(self.trained) < 20:
-            return None
-        # Positive ridge term stabilizes the small bounded normal equations,
-        # including collinear lag/availability contexts. No inverse allocation.
-        try:
-            coeff = np.linalg.solve(self.xtx + 2.0 * np.eye(_DIM), self.xty)
-        except np.linalg.LinAlgError:
-            return None
-        change = float(feature @ coeff)
-        return max(-6.0, min(6.0, change)) if math.isfinite(change) else None
-
     def choose(self, candidates, baseline, origin, horizon):
         ratios = []
         for key in candidates:
-            comparisons = list(self.comparisons[key])
+            comparisons = self.comparisons[key]
             # Both chronologically distinct past blocks must improve. This is
             # a conservative heuristic, not a statistical independence claim.
             if len(comparisons) < 2 * _BLOCK or origin - 1 - comparisons[-1][0] > max(
                 3, horizon
             ):
                 continue
-            improved = True
-            for rows in (comparisons[:_BLOCK], comparisons[_BLOCK:]):
-                old = sum(r[2] for r in rows)
-                new = sum(r[1] for r in rows)
+            history = list(comparisons)
+            for rows in (history[:_BLOCK], history[_BLOCK:]):
+                old = sum(map(_BASE_ERROR, rows))
+                new = sum(map(_ERROR, rows))
                 if old <= 0 or new > 0.95 * old:
-                    improved = False
                     break
-            if improved:
+            else:
                 ratios.append(
                     (
-                        sum(r[1] for r in comparisons) / sum(r[2] for r in comparisons),
+                        sum(map(_ERROR, history)) / sum(map(_BASE_ERROR, history)),
                         key,
                     )
                 )
@@ -189,76 +209,71 @@ def forecast_guarded_direct(
         lower is not None and upper is not None and lower > upper
     ):
         raise ValueError("invalid forecast bounds")
-    states = {h: _Horizon() for h in dict.fromkeys(horizons)}
+    history = _origin_context(values, lower, upper)
+    return {h: _replay_horizon(values, h, history, period, lower, upper)
+            for h in dict.fromkeys(horizons)}
+
+
+def _origin_context(values, lower, upper):
     n = len(values)
     start = max(1, n - _REPLAY)
     recent = deque(maxlen=24)
-    for i in range(start - 1):
-        if values[i] is not None:
-            recent.append((i, values[i]))
-    final = {}
-    for origin in range(start, n + 1):
-        v = values[origin - 1]
-        if v is not None:
-            recent.append((origin - 1, v))
-        # Only observed time indices contribute to the scale. Carry-forward
-        # is used exclusively as the explicitly named naive point comparator.
-        valid = len(recent) >= 4 and origin - 1 - recent[-1][0] <= 6
-        if valid:
-            last_at, last = recent[-1]
-            age = origin - 1 - last_at
-            slopes = [
-                abs(b[1] - a[1]) / (b[0] - a[0])
-                for a, b in zip(recent, list(recent)[1:])
-            ]
-            scale = max(sum(slopes) / len(slopes), abs(last) * 0.001, 1e-9)
-            baseline = _clip(last, lower, upper)
-        for h, state in states.items():
-            state.mature(origin, values)
-            if not valid:
-                if origin == n:
-                    final[h] = {
-                        "estimate": None,
-                        "lower": None,
-                        "upper": None,
-                        "method": "abstained",
-                        "calibration_samples": len(state.residuals),
-                    }
-                continue
-            features, daily, weekly = _feature(
-                values, origin, h, period, last, scale, age
-            )
-            alternatives = {}
-            if daily is not None:
-                alternatives["daily"] = _clip(daily, lower, upper)
-            if weekly is not None:
-                alternatives["weekly"] = _clip(weekly, lower, upper)
-            change = state.ridge_change(features)
-            if change is not None:
-                alternatives["ridge"] = _clip(baseline + scale * change, lower, upper)
-            method, point = state.choose(alternatives, baseline, origin, h)
-            band = state.interval(point, lower, upper)
-            if origin == n:
-                final[h] = {
-                    "estimate": point,
-                    "lower": band[0] if band else None,
-                    "upper": band[1] if band else None,
-                    "method": method,
-                    "calibration_samples": len(state.residuals),
-                    "mature_training_rows": len(state.trained),
-                    "last_observation_age": age,
-                    "paired_support": {k: len(v) for k, v in state.comparisons.items()},
-                }
-            elif origin + h - 1 < n:
-                state.pending.append(
-                    _Issued(
-                        origin + h - 1,
-                        features,
-                        baseline,
-                        scale,
-                        alternatives,
-                        point,
-                        band,
-                    )
-                )
-    return final
+    slopes = deque(maxlen=23)
+    history = []
+    for origin, value in enumerate(values, 1):
+        if value is not None:
+            if recent:
+                pos, previous = recent[-1]
+                slopes.append(abs(value - previous) / (origin - pos))
+            recent.append((origin, value))
+        if origin < start or len(recent) < 4 or origin - recent[-1][0] > 6:
+            continue
+        pos, last = recent[-1]
+        scale = max(sum(slopes) / len(slopes), abs(last) * 0.001, 1e-9)
+        history.append((origin, last, scale, origin - pos, _clip(last, lower, upper)))
+    return history
+
+
+def _replay_horizon(values, h, history, period, lower, upper):
+    n = len(values)
+    state = _Horizon()
+    inputs = []
+    responses = np.full(len(history), np.nan)
+    for i, (origin, last, scale, age, baseline) in enumerate(history):
+        inputs.append(_feature(values, origin, h, period, last, scale, age))
+        target = origin + h - 1
+        if target < n and values[target] is not None:
+            responses[i] = max(-20.0, min(20.0, (values[target] - baseline) / scale))
+    if inputs:
+        changes = _ridge_path(np.asarray([row[0] for row in inputs]),
+                              np.asarray([row[0] for row in history]), h, responses)
+    else:
+        changes = []
+    for context, (_, daily, weekly), change in zip(history, inputs, changes, strict=True):
+        origin, _, scale, age, baseline = context
+        state.mature(origin, values)
+        alternatives = {}
+        if daily is not None:
+            alternatives["daily"] = _clip(daily, lower, upper)
+        if weekly is not None:
+            alternatives["weekly"] = _clip(weekly, lower, upper)
+        if change is not None:
+            alternatives["ridge"] = _clip(baseline + scale * change, lower, upper)
+        method, point = state.choose(alternatives, baseline, origin, h)
+        band = state.interval(point, lower, upper)
+        if origin == n:
+            return {
+                "estimate": point,
+                "lower": band[0] if band else None,
+                "upper": band[1] if band else None,
+                "method": method,
+                "calibration_samples": len(state.residuals),
+                "mature_training_rows": len(state.trained),
+                "last_observation_age": age,
+                "paired_support": {k: len(v) for k, v in state.comparisons.items()},
+            }
+        if origin + h - 1 < n:
+            state.pending.append(_Issued(origin + h - 1, baseline, alternatives, point, band))
+    state.mature(n, values)
+    return {"estimate": None, "lower": None, "upper": None, "method": "abstained",
+            "calibration_samples": len(state.residuals)}

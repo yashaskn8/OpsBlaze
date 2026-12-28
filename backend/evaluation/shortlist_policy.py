@@ -1,6 +1,7 @@
 """Keep the incumbent shortlist and coverage when an experimental reranker disagrees."""
 
 from __future__ import annotations
+
 from collections.abc import Sequence
 
 from backend.evaluation.causal_evidence_contract import valid_identifier

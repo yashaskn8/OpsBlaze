@@ -1,26 +1,27 @@
 import math
+
 import numpy as np
 import pytest
 
 from backend.evaluation.direct_forecast_guard import (
     _DIM,
+    _feature,
     _Horizon,
     _Issued,
-    _feature,
     forecast_guarded_direct,
 )
 
 
 def test_matured_feedback_and_missing_target_never_train_early():
     state = _Horizon()
-    issued = _Issued(2, np.ones(_DIM), 0.0, 1.0, {"daily": 1.0}, 0.0, (-1.0, 1.0))
+    issued = _Issued(2, 0.0, {"daily": 1.0}, 0.0, (-1.0, 1.0))
     state.pending.append(issued)
     state.mature(2, [0.0, 0.0])
     assert len(state.trained) == len(state.residuals) == 0
     state.mature(3, [0.0, 0.0, None])
     assert len(state.trained) == len(state.residuals) == 0
     state.pending.append(
-        _Issued(3, np.ones(_DIM), 0.0, 1.0, {"daily": 2.0}, 0.0, (-1.0, 1.0))
+        _Issued(3, 0.0, {"daily": 2.0}, 0.0, (-1.0, 1.0))
     )
     state.mature(4, [0.0, 0.0, None, 3.0])
     assert len(state.trained) == 1 and list(state.residuals) == [3.0]
@@ -51,7 +52,7 @@ def test_guard_needs_two_actual_paired_improving_blocks_and_recent_support():
 
 def test_cold_start_retains_naive_and_explicitly_abstains_without_band_support():
     x = [float(i * i % 7) for i in range(18)]
-    for h, row in forecast_guarded_direct(x).items():
+    for row in forecast_guarded_direct(x).values():
         assert row["estimate"] == x[-1] and row["method"] == "persistence"
         if row["lower"] is not None:
             assert row["lower"] <= row["estimate"] <= row["upper"]
@@ -90,7 +91,8 @@ def test_bounded_finite_scale_and_deterministic_unchanged_behavior():
 def test_preregistered_dual_archive_rosters_and_truth_rejection(tmp_path):
     import hashlib
     import json
-    from scripts.qualify_omega_xv_dual_forecast_guard import identities, _inputs
+
+    from scripts.qualify_omega_xv_dual_forecast_guard import _inputs, identities
 
     assert len(identities("dev")) == 162
     assert len(identities("held")) == 145
@@ -108,3 +110,35 @@ def test_preregistered_dual_archive_rosters_and_truth_rejection(tmp_path):
     p.write_bytes(raw)
     with pytest.raises(ValueError, match="history-only"):
         _inputs(p, hashlib.sha256(raw).hexdigest(), "dev")
+
+
+def test_ridge_batch_uses_only_observed_matured_targets_and_evicts_in_order():
+    from backend.evaluation.direct_forecast_guard import _ridge_path
+
+    rng = np.random.default_rng(516)
+    x = rng.normal(size=(220, _DIM))
+    origins = np.arange(220) + 1
+    y = rng.normal(size=220)
+    y[::7] = np.nan
+    y[-6:] = np.nan
+    result = _ridge_path(x, origins, 6, y)
+    for i, actual in enumerate(result):
+        rows = np.flatnonzero((origins + 6 <= origins[i]) & np.isfinite(y))[-144:]
+        if len(rows) < 20:
+            assert actual is None
+        else:
+            z = x[rows]
+            expected = x[i] @ np.linalg.solve(z.T @ z + 2 * np.eye(_DIM), z.T @ y[rows])
+            assert actual == pytest.approx(float(np.clip(expected, -6, 6)), abs=1e-12)
+    changed = y.copy()
+    changed[150:] = 100
+    assert _ridge_path(x, origins, 6, changed)[:156] == result[:156]
+
+
+def test_frozen_gap_series_retains_guarded_direct_output():
+    values = [None if i % 13 == 5 else float(i*i % 51 + (i % 8)*10) for i in range(362)]
+    rows = forecast_guarded_direct(values)
+    assert [rows[i]["method"] for i in (1, 3, 6)] == ["daily", "daily", "ridge"]
+    assert rows[6]["estimate"] == pytest.approx(50.048300598809206)
+    assert rows[6]["lower"] == pytest.approx(19.8272143362012)
+    assert rows[6]["upper"] == pytest.approx(71.65934849544456)

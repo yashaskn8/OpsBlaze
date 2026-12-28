@@ -21,6 +21,7 @@ def test_release_test_gate_detects_required_skip(tmp_path, select, expected, cou
         [sys.executable, "-m", "pytest", "-q", "-p", "scripts.required_tests", "-k", select],
         cwd=tmp_path, env={**os.environ, "PYTHONPATH": str(root), "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
                            "GITHUB_STEP_SUMMARY": str(summary)}, capture_output=True, text=True,
+        check=False,
     )
     assert result.returncode == expected, result.stdout + result.stderr
     assert counts in summary.read_text(encoding="utf-8")

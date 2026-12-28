@@ -28,14 +28,13 @@ async def test_tenant_scoped_lineage_root(sessions_fixture):
 
 @pytest.mark.asyncio
 async def test_evidence_to_plan_links_are_persistently_reconstructed(sessions_fixture):
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(
-                SimulatorTarget(
-                    tenant_id="t", target_id="checkout",
-                    version=1, healthy=False, last_fence=0,
-                )
+    async with sessions_fixture() as session, session.begin():
+        session.add(
+            SimulatorTarget(
+                tenant_id="t", target_id="checkout",
+                version=1, healthy=False, last_fence=0,
             )
+        )
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "t", "link", IncidentCreate(target_id="checkout")
@@ -51,29 +50,27 @@ async def test_evidence_to_plan_links_are_persistently_reconstructed(sessions_fi
 
 @pytest.mark.asyncio
 async def test_missing_evidence_reference_is_reported_not_invented(sessions_fixture):
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(
-                SimulatorTarget(
-                    tenant_id="t", target_id="checkout",
-                    version=1, healthy=False, last_fence=0,
-                )
+    async with sessions_fixture() as session, session.begin():
+        session.add(
+            SimulatorTarget(
+                tenant_id="t", target_id="checkout",
+                version=1, healthy=False, last_fence=0,
             )
+        )
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "t", "broken", IncidentCreate(target_id="checkout")
         )
     await inspect(sessions_fixture, "t", incident.id)
     phantom = str(uuid4())
-    async with sessions_fixture() as session:
-        async with session.begin():
-            step = await session.scalar(
-                select(HypothesisStep).where(
-                    HypothesisStep.incident_id == incident.id,
-                    HypothesisStep.step_no == 1,
-                )
+    async with sessions_fixture() as session, session.begin():
+        step = await session.scalar(
+            select(HypothesisStep).where(
+                HypothesisStep.incident_id == incident.id,
+                HypothesisStep.step_no == 1,
             )
-            step.evidence_ids = [phantom]
+        )
+        step.evidence_ids = [phantom]
     async with sessions_fixture() as session:
         graph = await build_lineage(session, "t", incident.id)
         assert graph["projection"] == "PARTIAL_LINKS"
@@ -92,17 +89,16 @@ async def test_redteam_large_lineage_never_claims_complete_when_truncated(sessio
             session, "tenant", "many-steps",
             IncidentCreate(target_id="checkout"),
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add_all([
-                HypothesisStep(
-                    id=uuid4(), incident_id=incident.id, step_no=i,
-                    model_id="deterministic-baseline-v1", prompt_version="none",
-                    evidence_ids=[], cause_scores={}, probe_id="simulator.health",
-                    decision="ABSTAINED", token_reserved=0, token_used=0,
-                )
-                for i in range(1, 52)
-            ])
+    async with sessions_fixture() as session, session.begin():
+        session.add_all([
+            HypothesisStep(
+                id=uuid4(), incident_id=incident.id, step_no=i,
+                model_id="deterministic-baseline-v1", prompt_version="none",
+                evidence_ids=[], cause_scores={}, probe_id="simulator.health",
+                decision="ABSTAINED", token_reserved=0, token_used=0,
+            )
+            for i in range(1, 52)
+        ])
     async with sessions_fixture() as session:
         graph = await build_lineage(session, "tenant", incident.id)
         assert graph["projection"] == "PARTIAL_LINKS"
@@ -133,44 +129,41 @@ async def test_redteam_approval_grant_is_part_of_effect_causal_chain(sessions_fi
 
     from backend.models import ApprovalGrant, EffectReceipt, IncidentPlan
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(
-                tenant_id="t", target_id="checkout", version=1,
-                healthy=False, last_fence=0,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(
+            tenant_id="t", target_id="checkout", version=1,
+            healthy=False, last_fence=0,
+        ))
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "t", "causal-approval",
             IncidentCreate(target_id="checkout"),
         )
     assert await inspect(sessions_fixture, "t", incident.id) == "SIMULATOR_REVIEW_REQUIRED"
-    async with sessions_fixture() as session:
-        async with session.begin():
-            plan = await session.scalar(select(IncidentPlan))
-            plan.status = "APPROVED"
-            plan.version = 2
-            plan.decided_by = "DEV_REVIEWER_CREDENTIAL"
-            plan_id, digest = plan.id, plan.plan_digest
+    async with sessions_fixture() as session, session.begin():
+        plan = await session.scalar(select(IncidentPlan))
+        plan.status = "APPROVED"
+        plan.version = 2
+        plan.decided_by = "DEV_REVIEWER_CREDENTIAL"
+        plan_id, digest = plan.id, plan.plan_digest
 
     grant_id, effect_id = uuid4(), uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(ApprovalGrant(
-                id=grant_id, tenant_id="t", plan_id=plan_id,
-                plan_digest=digest, reviewer_id="DEV_REVIEWER_CREDENTIAL",
-                scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
-                state="CONSUMED", reason="authorized synthetic trace",
-                version=2,
-                expires_at=datetime.now(UTC) + timedelta(minutes=5),
-            ))
-            session.add(EffectReceipt(
-                id=effect_id, tenant_id="t", incident_id=incident.id,
-                plan_digest=digest, target_id="checkout",
-                adapter_id="simulator", idempotency_key=str(effect_id),
-                fence=1, expected_version=1, state="SENT",
-                attempt_count=1,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(ApprovalGrant(
+            id=grant_id, tenant_id="t", plan_id=plan_id,
+            plan_digest=digest, reviewer_id="DEV_REVIEWER_CREDENTIAL",
+            scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
+            state="CONSUMED", reason="authorized synthetic trace",
+            version=2,
+            expires_at=datetime.now(UTC) + timedelta(minutes=5),
+        ))
+        session.add(EffectReceipt(
+            id=effect_id, tenant_id="t", incident_id=incident.id,
+            plan_digest=digest, target_id="checkout",
+            adapter_id="simulator", idempotency_key=str(effect_id),
+            fence=1, expected_version=1, state="SENT",
+            attempt_count=1,
+        ))
     async with sessions_fixture() as session:
         graph = await build_lineage(session, "t", incident.id)
         page = await read_lineage_page(session, "t", incident.id, "effect")
@@ -198,12 +191,11 @@ async def test_redteam_approval_grant_is_part_of_effect_causal_chain(sessions_fi
         ("plan_digest", "f" * 64),
         ("reviewer_id", "WRONG_REVIEWER"),
     ):
-        async with sessions_fixture() as session:
-            async with session.begin():
-                grant = await session.get(ApprovalGrant, grant_id)
-                grant.state = "CONSUMED"
-                grant.plan_digest = digest
-                setattr(grant, field, value)
+        async with sessions_fixture() as session, session.begin():
+            grant = await session.get(ApprovalGrant, grant_id)
+            grant.state = "CONSUMED"
+            grant.plan_digest = digest
+            setattr(grant, field, value)
         async with sessions_fixture() as session:
             broken = await build_lineage(session, "t", incident.id)
         assert broken["projection"] == "PARTIAL_LINKS"
@@ -226,22 +218,21 @@ async def test_redteam_approval_grant_is_part_of_effect_causal_chain(sessions_fi
         ("attempt_count", 0),
         ("state", "PREPARED"),
     ):
-        async with sessions_fixture() as session:
-            async with session.begin():
-                grant = await session.get(ApprovalGrant, grant_id)
-                grant.state = "CONSUMED"
-                grant.plan_digest = digest
-                grant.reviewer_id = "DEV_REVIEWER_CREDENTIAL"
-                receipt = await session.get(EffectReceipt, effect_id)
-                receipt.target_id = "checkout"
-                receipt.expected_version = 1
-                receipt.adapter_id = "simulator"
-                receipt.attempt_count = 1
-                receipt.state = "SENT"
-                setattr(receipt, field, value)
-                if field == "state":
-                    # A valid PREPARED receipt has no durable send attempt.
-                    receipt.attempt_count = 0
+        async with sessions_fixture() as session, session.begin():
+            grant = await session.get(ApprovalGrant, grant_id)
+            grant.state = "CONSUMED"
+            grant.plan_digest = digest
+            grant.reviewer_id = "DEV_REVIEWER_CREDENTIAL"
+            receipt = await session.get(EffectReceipt, effect_id)
+            receipt.target_id = "checkout"
+            receipt.expected_version = 1
+            receipt.adapter_id = "simulator"
+            receipt.attempt_count = 1
+            receipt.state = "SENT"
+            setattr(receipt, field, value)
+            if field == "state":
+                # A valid PREPARED receipt has no durable send attempt.
+                receipt.attempt_count = 0
         async with sessions_fixture() as session:
             graph = await build_lineage(session, "t", incident.id)
             page = await read_lineage_page(session, "t", incident.id, "effect")
@@ -286,30 +277,29 @@ async def test_redteam_paginated_lineage_resolves_real_references_without_leaks(
         )
     own_evidence_id, foreign_evidence_id = uuid4(), uuid4()
     now = datetime.now(UTC)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            for tenant, incident_id, evidence_id, target in [
-                ("alpha", own.id, own_evidence_id, "checkout"),
-                ("beta", foreign.id, foreign_evidence_id, "sensitive-service"),
-            ]:
-                session.add(Evidence(
-                    id=evidence_id, tenant_id=tenant, incident_id=incident_id,
-                    target_id=target, source="simulator.health",
-                    source_version="simulator-v1", target_version=1,
-                    observed_at=now, sha256="e" * 64,
-                    redacted_excerpt='{"healthy":false}',
-                    classification="INTERNAL", validity="VALID",
-                ))
-            session.add(HypothesisStep(
-                id=uuid4(), incident_id=own.id, step_no=1,
-                model_id="deterministic-baseline-v1", prompt_version="none",
-                evidence_ids=[
-                    str(own_evidence_id), str(foreign_evidence_id),
-                    str(uuid4()), "not-a-uuid",
-                ],
-                cause_scores={}, probe_id="simulator.health",
-                decision="ABSTAINED", token_reserved=0, token_used=0,
+    async with sessions_fixture() as session, session.begin():
+        for tenant, incident_id, evidence_id, target in [
+            ("alpha", own.id, own_evidence_id, "checkout"),
+            ("beta", foreign.id, foreign_evidence_id, "sensitive-service"),
+        ]:
+            session.add(Evidence(
+                id=evidence_id, tenant_id=tenant, incident_id=incident_id,
+                target_id=target, source="simulator.health",
+                source_version="simulator-v1", target_version=1,
+                observed_at=now, sha256="e" * 64,
+                redacted_excerpt='{"healthy":false}',
+                classification="INTERNAL", validity="VALID",
             ))
+        session.add(HypothesisStep(
+            id=uuid4(), incident_id=own.id, step_no=1,
+            model_id="deterministic-baseline-v1", prompt_version="none",
+            evidence_ids=[
+                str(own_evidence_id), str(foreign_evidence_id),
+                str(uuid4()), "not-a-uuid",
+            ],
+            cause_scores={}, probe_id="simulator.health",
+            decision="ABSTAINED", token_reserved=0, token_used=0,
+        ))
     async with sessions_fixture() as session:
         page = await read_lineage_page(
             session, "alpha", own.id, "hypothesis",
@@ -332,12 +322,11 @@ async def test_redteam_paginated_lineage_resolves_real_references_without_leaks(
         assert "not-a-uuid" not in str(summary)
         assert summary["projection"] == "PARTIAL_LINKS"
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            step = await session.scalar(
-                select(HypothesisStep).where(HypothesisStep.incident_id == own.id)
-            )
-            step.evidence_ids = [str(own_evidence_id)] * 205
+    async with sessions_fixture() as session, session.begin():
+        step = await session.scalar(
+            select(HypothesisStep).where(HypothesisStep.incident_id == own.id)
+        )
+        step.evidence_ids = [str(own_evidence_id)] * 205
     async with sessions_fixture() as session:
         capped = await read_lineage_page(session, "alpha", own.id, "hypothesis")
         assert capped["links_truncated"] is True
@@ -403,14 +392,13 @@ async def test_redteam_malformed_summary_reference_list_is_redacted(sessions_fix
         incident = await admit_incident(
             session, "t", "bad-ref-list", IncidentCreate(target_id="checkout"),
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(HypothesisStep(
-                id=uuid4(), incident_id=incident.id, step_no=1,
-                model_id="deterministic-baseline-v1", prompt_version="none",
-                evidence_ids=malformed, cause_scores={}, probe_id="simulator.health",
-                decision="ABSTAINED", token_reserved=0, token_used=0,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(HypothesisStep(
+            id=uuid4(), incident_id=incident.id, step_no=1,
+            model_id="deterministic-baseline-v1", prompt_version="none",
+            evidence_ids=malformed, cause_scores={}, probe_id="simulator.health",
+            decision="ABSTAINED", token_reserved=0, token_used=0,
+        ))
     async with sessions_fixture() as session:
         summary = await build_lineage(session, "t", incident.id)
         page = await read_lineage_page(session, "t", incident.id, "hypothesis")
@@ -459,74 +447,72 @@ async def test_redteam_all_nine_record_kinds_membership_parity_detail_and_diagno
     foreign_ev_id = uuid4()
     digest = "a" * 64
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(Evidence(
-                id=ev_id, tenant_id="alpha", incident_id=own.id, target_id="checkout",
-                source="simulator.health", source_version="simulator-v1", target_version=1,
-                observed_at=now, sha256="b" * 64, redacted_excerpt='{"healthy":false}',
-                classification="INTERNAL", validity="VALID",
-            ))
-            session.add(Evidence(
-                id=foreign_ev_id, tenant_id="beta", incident_id=foreign.id, target_id="secret-svc",
-                source="simulator.health", source_version="simulator-v1", target_version=1,
-                observed_at=now, sha256="c" * 64, redacted_excerpt='{"secret":"nope"}',
-                classification="INTERNAL", validity="VALID",
-            ))
-            session.add(HypothesisStep(
-                id=hyp_id, incident_id=own.id, step_no=1,
-                model_id="deterministic-baseline-v1", prompt_version="v1",
-                evidence_ids=[str(ev_id)], cause_scores={"simulated_target_unhealthy": 90},
-                probe_id="simulator.health", decision="PROPOSED",
-                token_reserved=0, token_used=0,
-            ))
-            session.add(IncidentPlan(
-                id=plan_id, tenant_id="alpha", incident_id=own.id, target_id="checkout",
-                action_id="SIMULATOR_MARK_HEALTHY", plan_digest=digest, expected_version=1,
-                evidence_ids=[str(ev_id)], status="APPROVED", version=2,
-                decided_at=now, decided_by="DEV_REVIEWER", review_epoch=1,
-            ))
-            session.add(ApprovalGrant(
-                id=grant_id, tenant_id="alpha", plan_id=plan_id, plan_digest=digest,
-                reviewer_id="DEV_REVIEWER", scope="SIMULATOR_MARK_HEALTHY",
-                decision="APPROVE", state="CONSUMED", reason="verified synthetic plan",
-                version=2, expires_at=now + timedelta(minutes=5),
-            ))
-            session.add(EffectReceipt(
-                id=eff_id, tenant_id="alpha", incident_id=own.id, plan_digest=digest,
-                target_id="checkout", adapter_id="simulator", idempotency_key=str(eff_id),
-                fence=1, expected_version=1, state="UNKNOWN", attempt_count=1,
-            ))
-            session.add(OutcomeRevision(
-                id=out_id, tenant_id="alpha", incident_id=own.id, effect_id=eff_id,
-                revision=1, label="DISPUTED", witness_source="REVIEWER_DISPUTE",
-                observed_version=1, reason="independent check disagreed", reviewer_id="rev-1",
-            ))
-            session.add(ExperienceCapsule(
-                id=cap_id, tenant_id="alpha", incident_id=own.id, outcome_revision_id=out_id,
-                consent_epoch=1, tenant_consent_epoch=1, target_digest="d" * 64,
-                evidence_ids=[str(ev_id)], status="ACTIVE", expires_at=now + timedelta(days=7),
-            ))
-            session.add(OperationalLesson(
-                id=lesson_id, tenant_id="alpha", source_capsule_id=cap_id,
-                source_outcome_id=out_id, target_digest="d" * 64, rule_id="rule-1",
-                summary_redacted="synthetic check", consent_epoch=1, status="DRAFT",
-                version=1, valid_from=now, valid_until=now + timedelta(days=7),
-            ))
-            session.add(FailureCluster(
-                id=cluster_id, tenant_id="alpha", signature="sig-1", version=1, case_count=1,
-            ))
-            session.add(FailureCase(
-                id=fail_id, tenant_id="alpha", incident_id=own.id, outcome_revision_id=out_id,
-                cluster_id=cluster_id, origin_code="EXECUTION_FAILURE", first_bad_step=1,
-                classification_version=1, review_status="OPEN",
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(Evidence(
+            id=ev_id, tenant_id="alpha", incident_id=own.id, target_id="checkout",
+            source="simulator.health", source_version="simulator-v1", target_version=1,
+            observed_at=now, sha256="b" * 64, redacted_excerpt='{"healthy":false}',
+            classification="INTERNAL", validity="VALID",
+        ))
+        session.add(Evidence(
+            id=foreign_ev_id, tenant_id="beta", incident_id=foreign.id, target_id="secret-svc",
+            source="simulator.health", source_version="simulator-v1", target_version=1,
+            observed_at=now, sha256="c" * 64, redacted_excerpt='{"secret":"nope"}',
+            classification="INTERNAL", validity="VALID",
+        ))
+        session.add(HypothesisStep(
+            id=hyp_id, incident_id=own.id, step_no=1,
+            model_id="deterministic-baseline-v1", prompt_version="v1",
+            evidence_ids=[str(ev_id)], cause_scores={"simulated_target_unhealthy": 90},
+            probe_id="simulator.health", decision="PROPOSED",
+            token_reserved=0, token_used=0,
+        ))
+        session.add(IncidentPlan(
+            id=plan_id, tenant_id="alpha", incident_id=own.id, target_id="checkout",
+            action_id="SIMULATOR_MARK_HEALTHY", plan_digest=digest, expected_version=1,
+            evidence_ids=[str(ev_id)], status="APPROVED", version=2,
+            decided_at=now, decided_by="DEV_REVIEWER", review_epoch=1,
+        ))
+        session.add(ApprovalGrant(
+            id=grant_id, tenant_id="alpha", plan_id=plan_id, plan_digest=digest,
+            reviewer_id="DEV_REVIEWER", scope="SIMULATOR_MARK_HEALTHY",
+            decision="APPROVE", state="CONSUMED", reason="verified synthetic plan",
+            version=2, expires_at=now + timedelta(minutes=5),
+        ))
+        session.add(EffectReceipt(
+            id=eff_id, tenant_id="alpha", incident_id=own.id, plan_digest=digest,
+            target_id="checkout", adapter_id="simulator", idempotency_key=str(eff_id),
+            fence=1, expected_version=1, state="UNKNOWN", attempt_count=1,
+        ))
+        session.add(OutcomeRevision(
+            id=out_id, tenant_id="alpha", incident_id=own.id, effect_id=eff_id,
+            revision=1, label="DISPUTED", witness_source="REVIEWER_DISPUTE",
+            observed_version=1, reason="independent check disagreed", reviewer_id="rev-1",
+        ))
+        session.add(ExperienceCapsule(
+            id=cap_id, tenant_id="alpha", incident_id=own.id, outcome_revision_id=out_id,
+            consent_epoch=1, tenant_consent_epoch=1, target_digest="d" * 64,
+            evidence_ids=[str(ev_id)], status="ACTIVE", expires_at=now + timedelta(days=7),
+        ))
+        session.add(OperationalLesson(
+            id=lesson_id, tenant_id="alpha", source_capsule_id=cap_id,
+            source_outcome_id=out_id, target_digest="d" * 64, rule_id="rule-1",
+            summary_redacted="synthetic check", consent_epoch=1, status="DRAFT",
+            version=1, valid_from=now, valid_until=now + timedelta(days=7),
+        ))
+        session.add(FailureCluster(
+            id=cluster_id, tenant_id="alpha", signature="sig-1", version=1, case_count=1,
+        ))
+        session.add(FailureCase(
+            id=fail_id, tenant_id="alpha", incident_id=own.id, outcome_revision_id=out_id,
+            cluster_id=cluster_id, origin_code="EXECUTION_FAILURE", first_bad_step=1,
+            classification_version=1, review_status="OPEN",
+        ))
 
     # Rebuild projected causal edges for all projected source kinds.
-    async with sessions_fixture() as session:
-        async with session.begin():
-            for kind in ("hypothesis", "plan", "approval", "effect", "outcome", "experience", "lesson", "failure"):
-                await rebuild_evidence_page(session, "alpha", own.id, kind)
+    async with sessions_fixture() as session, session.begin():
+        for kind in ("hypothesis", "plan", "approval", "effect", "outcome", "experience", "lesson", "failure"):
+            await rebuild_evidence_page(session, "alpha", own.id, kind)
 
     expected_ids = {
         "evidence": ev_id, "hypothesis": hyp_id, "plan": plan_id,

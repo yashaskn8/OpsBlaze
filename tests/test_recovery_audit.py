@@ -56,19 +56,18 @@ async def incident_start(sessions, client_key="case"):
             ),
         )
     old = datetime.now(UTC) - timedelta(hours=2)
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.get(Incident, incident.id)
-            row.status_projection = "EXECUTING"
-            row.phase_entered_at = old
-            start = await session.scalar(select(OutboxEntry).where(
-                OutboxEntry.incident_id == incident.id,
-                OutboxEntry.kind == "START_WORKFLOW",
-            ))
-            start.created_at = old
-            start.attempt = 2
-            start.available_at = old
-            return incident.id, start.id
+    async with sessions() as session, session.begin():
+        row = await session.get(Incident, incident.id)
+        row.status_projection = "EXECUTING"
+        row.phase_entered_at = old
+        start = await session.scalar(select(OutboxEntry).where(
+            OutboxEntry.incident_id == incident.id,
+            OutboxEntry.kind == "START_WORKFLOW",
+        ))
+        start.created_at = old
+        start.attempt = 2
+        start.available_at = old
+        return incident.id, start.id
 
 
 @pytest.mark.asyncio
@@ -177,10 +176,9 @@ async def test_delivered_start_with_terminal_history_cannot_self_repair_projecti
     sessions_fixture,
 ):
     iid, entry = await incident_start(sessions_fixture)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            start = await session.get(OutboxEntry, entry)
-            start.delivered_at = datetime.now(UTC) - timedelta(hours=1)
+    async with sessions_fixture() as session, session.begin():
+        start = await session.get(OutboxEntry, entry)
+        start.delivered_at = datetime.now(UTC) - timedelta(hours=1)
     wid = workflow_id("audit-tenant", iid)
     result = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid, "COMPLETED")}),
@@ -197,12 +195,11 @@ async def test_negative_attempt_without_ack_is_not_hidden_from_audit(
     sessions_fixture,
 ):
     iid, entry = await incident_start(sessions_fixture)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            start = await session.get(OutboxEntry, entry)
-            start.attempt = -1
-            start.delivered_at = None
-            start.dead_lettered_at = None
+    async with sessions_fixture() as session, session.begin():
+        start = await session.get(OutboxEntry, entry)
+        start.attempt = -1
+        start.delivered_at = None
+        start.dead_lettered_at = None
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}),
@@ -223,11 +220,10 @@ async def test_acknowledged_start_without_recorded_attempt_requires_review(
     sessions_fixture,
 ):
     iid, entry = await incident_start(sessions_fixture)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            start = await session.get(OutboxEntry, entry)
-            start.attempt = 0
-            start.delivered_at = datetime.now(UTC) - timedelta(hours=1)
+    async with sessions_fixture() as session, session.begin():
+        start = await session.get(OutboxEntry, entry)
+        start.attempt = 0
+        start.delivered_at = datetime.now(UTC) - timedelta(hours=1)
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}),
@@ -248,12 +244,11 @@ async def test_running_history_with_terminal_db_projection_is_reported(
     sessions_fixture,
 ):
     iid, entry = await incident_start(sessions_fixture)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            incident = await session.get(Incident, iid)
-            incident.status_projection = "VERIFIED"
-            start = await session.get(OutboxEntry, entry)
-            start.delivered_at = datetime.now(UTC)
+    async with sessions_fixture() as session, session.begin():
+        incident = await session.get(Incident, iid)
+        incident.status_projection = "VERIFIED"
+        start = await session.get(OutboxEntry, entry)
+        start.delivered_at = datetime.now(UTC)
     wid = workflow_id("audit-tenant", iid)
     result = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}),
@@ -268,26 +263,25 @@ async def test_effect_receipt_uncertainty_and_invalid_success_are_reported(
     sessions_fixture,
 ):
     iid, _ = await incident_start(sessions_fixture)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add_all([
-                EffectReceipt(
-                    id=uuid4(), tenant_id="audit-tenant", incident_id=iid,
-                    plan_digest="c" * 64, target_id="synthetic-audit-target",
-                    adapter_id="simulator", permit_digest="a" * 64,
-                    idempotency_key="pending-audit-effect",
-                    fence=1, expected_version=1, attempt_count=1,
-                    observed_version=None, state="UNKNOWN",
-                ),
-                EffectReceipt(
-                    id=uuid4(), tenant_id="audit-tenant", incident_id=iid,
-                    plan_digest="d" * 64, target_id="synthetic-audit-target",
-                    adapter_id="simulator", permit_digest=None,
-                    idempotency_key="forged-audit-effect",
-                    fence=2, expected_version=3, attempt_count=2,
-                    observed_version=4, state="VERIFIED",
-                ),
-            ])
+    async with sessions_fixture() as session, session.begin():
+        session.add_all([
+            EffectReceipt(
+                id=uuid4(), tenant_id="audit-tenant", incident_id=iid,
+                plan_digest="c" * 64, target_id="synthetic-audit-target",
+                adapter_id="simulator", permit_digest="a" * 64,
+                idempotency_key="pending-audit-effect",
+                fence=1, expected_version=1, attempt_count=1,
+                observed_version=None, state="UNKNOWN",
+            ),
+            EffectReceipt(
+                id=uuid4(), tenant_id="audit-tenant", incident_id=iid,
+                plan_digest="d" * 64, target_id="synthetic-audit-target",
+                adapter_id="simulator", permit_digest=None,
+                idempotency_key="forged-audit-effect",
+                fence=2, expected_version=3, attempt_count=2,
+                observed_version=4, state="VERIFIED",
+            ),
+        ])
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}),
@@ -303,16 +297,15 @@ async def test_needs_review_effect_is_reported_without_reconciliation(
     sessions_fixture,
 ):
     iid, _ = await incident_start(sessions_fixture)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(EffectReceipt(
-                id=uuid4(), tenant_id="audit-tenant", incident_id=iid,
-                plan_digest="c" * 64, target_id="synthetic-audit-target",
-                adapter_id="simulator", permit_digest="a" * 64,
-                idempotency_key="human-review-required", fence=1,
-                expected_version=0, attempt_count=1,
-                observed_version=None, state="NEEDS_REVIEW",
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(EffectReceipt(
+            id=uuid4(), tenant_id="audit-tenant", incident_id=iid,
+            plan_digest="c" * 64, target_id="synthetic-audit-target",
+            adapter_id="simulator", permit_digest="a" * 64,
+            idempotency_key="human-review-required", fence=1,
+            expected_version=0, attempt_count=1,
+            observed_version=None, state="NEEDS_REVIEW",
+        ))
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}),
@@ -336,12 +329,11 @@ async def test_dead_lettered_start_is_never_hidden_by_attempt_filter(
 ):
     iid, entry = await incident_start(sessions_fixture)
     old = datetime.now(UTC) - timedelta(hours=2)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            start = await session.get(OutboxEntry, entry)
-            start.attempt = attempts
-            start.dead_lettered_at = old
-            start.delivered_at = None
+    async with sessions_fixture() as session, session.begin():
+        start = await session.get(OutboxEntry, entry)
+        start.attempt = attempts
+        start.dead_lettered_at = old
+        start.delivered_at = None
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}),
@@ -364,15 +356,14 @@ async def test_dead_lettered_start_is_never_hidden_by_attempt_filter(
 async def test_duplicate_start_intents_and_conflicting_terminal_flags(sessions_fixture):
     iid, entry = await incident_start(sessions_fixture)
     old = datetime.now(UTC) - timedelta(hours=2)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            first = await session.get(OutboxEntry, entry)
-            first.delivered_at = old
-            first.dead_lettered_at = old
-            session.add(OutboxEntry(
-                incident_id=iid, kind="START_WORKFLOW",
-                created_at=old, available_at=old, attempt=1,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        first = await session.get(OutboxEntry, entry)
+        first.delivered_at = old
+        first.dead_lettered_at = old
+        session.add(OutboxEntry(
+            incident_id=iid, kind="START_WORKFLOW",
+            created_at=old, available_at=old, attempt=1,
+        ))
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}),
@@ -437,12 +428,11 @@ async def test_pinned_high_water_excludes_later_duplicate_from_next_page(
     # Insert a duplicate for the next-page incident after the first page.
     # Its creation time may be backdated, but its ID is above the pin.
     old = observed - timedelta(hours=2)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(OutboxEntry(
-                incident_id=iid, kind="START_WORKFLOW",
-                created_at=old, available_at=old, attempt=1,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(OutboxEntry(
+            incident_id=iid, kind="START_WORKFLOW",
+            created_at=old, available_at=old, attempt=1,
+        ))
     second = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal(), limit=1, now=observed,
         after_id=first["next_after_id"], through_id=first["through_id"],
@@ -492,10 +482,9 @@ async def test_fixed_observation_time_keeps_age_cutoff_stable_across_pages(
     old_id, _ = await incident_start(sessions_fixture, "old")
     future_id, future_start = await incident_start(sessions_fixture, "future")
     fixed = datetime.now(UTC)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            row = await session.get(OutboxEntry, future_start)
-            row.created_at = fixed - timedelta(seconds=10)
+    async with sessions_fixture() as session, session.begin():
+        row = await session.get(OutboxEntry, future_start)
+        row.created_at = fixed - timedelta(seconds=10)
     first = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal(), now=fixed, stale_seconds=300, limit=1,
     )
@@ -519,12 +508,11 @@ async def test_fixed_observation_time_keeps_age_cutoff_stable_across_pages(
 async def test_duplicate_start_across_pages_is_detected_on_each_page(sessions_fixture):
     iid, first_id = await incident_start(sessions_fixture)
     old = datetime.now(UTC) - timedelta(hours=2)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(OutboxEntry(
-                incident_id=iid, kind="START_WORKFLOW",
-                created_at=old, available_at=old, attempt=1,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(OutboxEntry(
+            incident_id=iid, kind="START_WORKFLOW",
+            created_at=old, available_at=old, attempt=1,
+        ))
     wid = workflow_id("audit-tenant", iid)
     client = FakeTemporal({wid: description(wid)})
     first = await audit_recovery_consistency(
@@ -634,17 +622,16 @@ async def test_receipt_scan_overflow_fails_closed_without_unbounded_fetch(
     sessions_fixture,
 ):
     iid, _ = await incident_start(sessions_fixture)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            for count in range(9):
-                session.add(EffectReceipt(
-                    id=uuid4(), tenant_id="audit-tenant", incident_id=iid,
-                    plan_digest="a" * 64, target_id="synthetic-audit-target",
-                    adapter_id="simulator", permit_digest="b" * 64,
-                    idempotency_key=f"overflow-{count}", fence=count + 1,
-                    expected_version=0, state="UNKNOWN",
-                    attempt_count=1, observed_version=None,
-                ))
+    async with sessions_fixture() as session, session.begin():
+        for count in range(9):
+            session.add(EffectReceipt(
+                id=uuid4(), tenant_id="audit-tenant", incident_id=iid,
+                plan_digest="a" * 64, target_id="synthetic-audit-target",
+                adapter_id="simulator", permit_digest="b" * 64,
+                idempotency_key=f"overflow-{count}", fence=count + 1,
+                expected_version=0, state="UNKNOWN",
+                attempt_count=1, observed_version=None,
+            ))
     wid = workflow_id("audit-tenant", iid)
     result = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}), limit=1,
@@ -661,26 +648,25 @@ async def test_receipt_overflow_identifies_only_incidents_with_missing_evidence(
     crowded, _ = await incident_start(sessions_fixture, "crowded")
     clean, _ = await incident_start(sessions_fixture, "clean")
     base = datetime.now(UTC) - timedelta(hours=3)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            for index in range(17):
-                session.add(EffectReceipt(
-                    id=uuid4(), tenant_id="audit-tenant", incident_id=crowded,
-                    plan_digest="a" * 64, target_id="synthetic-audit-target",
-                    adapter_id="simulator", permit_digest="b" * 64,
-                    idempotency_key=f"crowded-{index}", fence=index + 1,
-                    expected_version=0, state="VERIFIED", attempt_count=1,
-                    observed_version=1,
-                    created_at=base + timedelta(seconds=index),
-                ))
+    async with sessions_fixture() as session, session.begin():
+        for index in range(17):
             session.add(EffectReceipt(
-                id=uuid4(), tenant_id="audit-tenant", incident_id=clean,
+                id=uuid4(), tenant_id="audit-tenant", incident_id=crowded,
                 plan_digest="a" * 64, target_id="synthetic-audit-target",
                 adapter_id="simulator", permit_digest="b" * 64,
-                idempotency_key="clean", fence=1, expected_version=0,
-                state="VERIFIED", attempt_count=1, observed_version=1,
-                created_at=base + timedelta(minutes=1),
+                idempotency_key=f"crowded-{index}", fence=index + 1,
+                expected_version=0, state="VERIFIED", attempt_count=1,
+                observed_version=1,
+                created_at=base + timedelta(seconds=index),
             ))
+        session.add(EffectReceipt(
+            id=uuid4(), tenant_id="audit-tenant", incident_id=clean,
+            plan_digest="a" * 64, target_id="synthetic-audit-target",
+            adapter_id="simulator", permit_digest="b" * 64,
+            idempotency_key="clean", fence=1, expected_version=0,
+            state="VERIFIED", attempt_count=1, observed_version=1,
+            created_at=base + timedelta(minutes=1),
+        ))
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal(), limit=2,
     )
@@ -698,26 +684,25 @@ async def test_receipt_overflow_does_not_flag_fully_inspected_incident(
     clean, _ = await incident_start(sessions_fixture, "clean-first")
     crowded, _ = await incident_start(sessions_fixture, "crowded-second")
     base = datetime.now(UTC) - timedelta(hours=3)
-    async with sessions_fixture() as session:
-        async with session.begin():
+    async with sessions_fixture() as session, session.begin():
+        session.add(EffectReceipt(
+            id=uuid4(), tenant_id="audit-tenant", incident_id=clean,
+            plan_digest="a" * 64, target_id="synthetic-audit-target",
+            adapter_id="simulator", permit_digest="b" * 64,
+            idempotency_key="clean-first", fence=1, expected_version=0,
+            state="VERIFIED", attempt_count=1, observed_version=1,
+            created_at=base,
+        ))
+        for index in range(17):
             session.add(EffectReceipt(
-                id=uuid4(), tenant_id="audit-tenant", incident_id=clean,
+                id=uuid4(), tenant_id="audit-tenant", incident_id=crowded,
                 plan_digest="a" * 64, target_id="synthetic-audit-target",
                 adapter_id="simulator", permit_digest="b" * 64,
-                idempotency_key="clean-first", fence=1, expected_version=0,
-                state="VERIFIED", attempt_count=1, observed_version=1,
-                created_at=base,
+                idempotency_key=f"crowded-second-{index}", fence=index + 1,
+                expected_version=0, state="VERIFIED", attempt_count=1,
+                observed_version=1,
+                created_at=base + timedelta(seconds=index + 1),
             ))
-            for index in range(17):
-                session.add(EffectReceipt(
-                    id=uuid4(), tenant_id="audit-tenant", incident_id=crowded,
-                    plan_digest="a" * 64, target_id="synthetic-audit-target",
-                    adapter_id="simulator", permit_digest="b" * 64,
-                    idempotency_key=f"crowded-second-{index}", fence=index + 1,
-                    expected_version=0, state="VERIFIED", attempt_count=1,
-                    observed_version=1,
-                    created_at=base + timedelta(seconds=index + 1),
-                ))
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal(), limit=2,
     )
@@ -757,16 +742,15 @@ async def test_recovery_audit_flags_invalid_receipt_identity_without_writes(
 ):
     iid, _ = await incident_start(sessions_fixture)
     receipt_id = uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(EffectReceipt(
-                id=receipt_id, tenant_id="audit-tenant", incident_id=iid,
-                plan_digest=plan_digest, target_id="synthetic-audit-target",
-                adapter_id="simulator", permit_digest="b" * 64,
-                idempotency_key=f"invalid-identity-{receipt_id}",
-                fence=fence, expected_version=0, state="VERIFIED",
-                attempt_count=1, observed_version=1,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(EffectReceipt(
+            id=receipt_id, tenant_id="audit-tenant", incident_id=iid,
+            plan_digest=plan_digest, target_id="synthetic-audit-target",
+            adapter_id="simulator", permit_digest="b" * 64,
+            idempotency_key=f"invalid-identity-{receipt_id}",
+            fence=fence, expected_version=0, state="VERIFIED",
+            attempt_count=1, observed_version=1,
+        ))
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid)}),
@@ -787,12 +771,11 @@ async def test_invalid_projection_cannot_be_reported_clean_or_as_terminal(
     sessions_fixture, status,
 ):
     iid, entry = await incident_start(sessions_fixture)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            incident = await session.get(Incident, iid)
-            incident.status_projection = "INVALID_SYNTHETIC_VALUE"
-            start = await session.get(OutboxEntry, entry)
-            start.delivered_at = datetime.now(UTC)
+    async with sessions_fixture() as session, session.begin():
+        incident = await session.get(Incident, iid)
+        incident.status_projection = "INVALID_SYNTHETIC_VALUE"
+        start = await session.get(OutboxEntry, entry)
+        start.delivered_at = datetime.now(UTC)
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture, FakeTemporal({wid: description(wid, status)}),
@@ -825,13 +808,12 @@ async def test_terminal_projection_timing_is_observed_and_identity_bound(
 ):
     iid, entry = await incident_start(sessions_fixture)
     fixed = datetime.now(UTC)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            start = await session.get(OutboxEntry, entry)
-            start.delivered_at = fixed - timedelta(hours=1)
-            if case == "terminal_projection":
-                incident = await session.get(Incident, iid)
-                incident.status_projection = "VERIFIED"
+    async with sessions_fixture() as session, session.begin():
+        start = await session.get(OutboxEntry, entry)
+        start.delivered_at = fixed - timedelta(hours=1)
+        if case == "terminal_projection":
+            incident = await session.get(Incident, iid)
+            incident.status_projection = "VERIFIED"
     wid = workflow_id("audit-tenant", iid)
     desc = description(wid, "RUNNING" if case == "running" else "COMPLETED")
     desc.start_time = fixed - timedelta(minutes=3)
@@ -886,13 +868,12 @@ async def test_transitional_vs_persistent_terminal_projection_completion_boundar
 ):
     iid, entry = await incident_start(sessions_fixture)
     fixed = datetime.now(UTC)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            incident = await session.get(Incident, iid)
-            incident.status_projection = "VERIFIED"
-            incident.phase_entered_at = fixed - timedelta(milliseconds=age_ms)
-            start = await session.get(OutboxEntry, entry)
-            start.delivered_at = fixed - timedelta(hours=1)
+    async with sessions_fixture() as session, session.begin():
+        incident = await session.get(Incident, iid)
+        incident.status_projection = "VERIFIED"
+        incident.phase_entered_at = fixed - timedelta(milliseconds=age_ms)
+        start = await session.get(OutboxEntry, entry)
+        start.delivered_at = fixed - timedelta(hours=1)
     wid = workflow_id("audit-tenant", iid)
     report = await audit_recovery_consistency(
         sessions_fixture,

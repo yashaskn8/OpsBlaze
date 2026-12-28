@@ -1,4 +1,7 @@
+import os
+import secrets
 from collections.abc import AsyncIterator
+from functools import partial
 
 import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -10,10 +13,12 @@ from backend.settings import get_settings
 @pytest.fixture
 async def sessions_fixture() -> AsyncIterator[async_sessionmaker]:
     engine = create_async_engine("sqlite+aiosqlite:///:memory:")
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    yield async_sessionmaker(engine, expire_on_commit=False)
-    await engine.dispose()
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        yield async_sessionmaker(engine, expire_on_commit=False)
+    finally:
+        await engine.dispose()
 
 
 @pytest.fixture
@@ -29,8 +34,41 @@ async def native_sessions_fixture() -> AsyncIterator[async_sessionmaker]:
 
 @pytest.fixture(autouse=True)
 def isolate_worker_pool(request):
+    if request.node.get_closest_marker("integration") and (cli := os.getenv("OPSBLAZE_TEST_TEMPORAL_CLI")):
+        from temporalio.testing import WorkflowEnvironment
+
+        request.getfixturevalue("monkeypatch").setattr(
+            WorkflowEnvironment, "start_local",
+            partial(WorkflowEnvironment.start_local, dev_server_existing_path=cli),
+        )
     if request.node.get_closest_marker("pg_e2e"):
+        if os.getenv("OPSBLAZE_TEST_ISOLATED_PG") == "1":
+            request.getfixturevalue("fresh_pg_database")
         request.getfixturevalue("worker_database_lifetime")
+
+
+@pytest.fixture(scope="session")
+def pg_template():
+    from tests.native_cluster import migrated_cluster
+
+    with migrated_cluster() as env:
+        yield env
+
+
+@pytest.fixture
+def fresh_pg_database(pg_template, monkeypatch):
+    from tests.native_cluster import isolated_database
+
+    with isolated_database(pg_template) as urls:
+        for key, value in urls.items():
+            monkeypatch.setenv(key, value)
+        monkeypatch.setenv("OPSBLAZE_LOCAL_TOKEN", secrets.token_hex(24))
+        monkeypatch.setenv("OPSBLAZE_REVIEW_TOKEN", secrets.token_hex(24))
+        get_settings.cache_clear()
+        try:
+            yield
+        finally:
+            get_settings.cache_clear()
 
 
 @pytest.fixture

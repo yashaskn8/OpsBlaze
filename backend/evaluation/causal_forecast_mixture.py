@@ -7,9 +7,10 @@ authorize an action or assert compromise; production incumbent unchanged.
 
 from __future__ import annotations
 
+import itertools
+import math
 from collections import deque
 from dataclasses import dataclass, field
-import math
 from statistics import median
 
 from backend.security_forecasting import (
@@ -17,7 +18,6 @@ from backend.security_forecasting import (
     MAX_FORECAST_SLOTS,
     MAX_HORIZON,
 )
-
 
 MIN_OBS = 6
 WINDOW = 96
@@ -71,7 +71,7 @@ def _context(values, origin, period):
     if age > 6:
         return None
     recent = observed[-20:]
-    slopes = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(recent, recent[1:])]
+    slopes = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in itertools.pairwise(recent)]
     move = sum(abs(x) for x in slopes) / len(slopes)
     slope = max(-2 * move, min(2 * move, median(slopes)))
     level = median([v for _, v in observed[-12:]])

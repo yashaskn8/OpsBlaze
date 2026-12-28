@@ -4,9 +4,11 @@ from datetime import UTC, datetime
 import pytest
 
 from backend.agentic_defense import AgenticDefenseControlPlane, ExecutionBudget
-from backend.security_ingest import SecurityEventV2
+from backend.evaluation.banking_reference_env import (
+    build_banking_qualification_fixtures,
+)
 from backend.security_infra_data import DataAccessObservation, analyze_data_protection
-from backend.evaluation.banking_reference_env import build_banking_qualification_fixtures
+from backend.security_ingest import SecurityEventV2
 
 NOW = datetime(2026, 12, 26, tzinfo=UTC)
 

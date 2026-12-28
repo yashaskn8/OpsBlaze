@@ -83,14 +83,13 @@ async def test_no_trace_provider_and_duplicate_optional_write(sessions_fixture):
         incident = await admit_incident(session, "a", "no-span", IncidentCreate(target_id="checkout"))
     async with sessions_fixture() as session:
         assert (await session.scalars(select(TraceRef))).all() == []
-    async with sessions_fixture() as session:
-        async with session.begin():
-            ids = ("a" * 32, "b" * 16)
-            await store_trace_ref(session, "a", incident.id, "incident", incident.id, ids)
-            # Duplicate reference must not abort the authoritative transaction.
-            await store_trace_ref(session, "a", incident.id, "incident", incident.id, ("c" * 32, "d" * 16))
-            row = await session.get(Incident, incident.id)
-            row.probe_used = 1
+    async with sessions_fixture() as session, session.begin():
+        ids = ("a" * 32, "b" * 16)
+        await store_trace_ref(session, "a", incident.id, "incident", incident.id, ids)
+        # Duplicate reference must not abort the authoritative transaction.
+        await store_trace_ref(session, "a", incident.id, "incident", incident.id, ("c" * 32, "d" * 16))
+        row = await session.get(Incident, incident.id)
+        row.probe_used = 1
     async with sessions_fixture() as session:
         row = await session.scalar(select(TraceRef))
         assert row.trace_id == "a" * 32
@@ -103,21 +102,20 @@ async def test_redteam_orphan_and_wrong_scope_trace_refs_are_not_returned(sessio
         incident = await admit_incident(session, "a", "own", IncidentCreate(target_id="checkout"))
     async with sessions_fixture() as session:
         foreign = await admit_incident(session, "b", "foreign", IncidentCreate(target_id="checkout"))
-    async with sessions_fixture() as session:
-        async with session.begin():
-            outcome_id = uuid4()
-            session.add(OutcomeRevision(
-                id=outcome_id, tenant_id="b", incident_id=foreign.id,
-                revision=1, label="DISPUTED", witness_source="SIMULATOR_WITNESS", reason="synthetic",
-            ))
-            session.add_all([
-                TraceRef(tenant_id="a", incident_id=incident.id, record_type="outcome",
-                         record_id=outcome_id, trace_id="a" * 32, span_id="b" * 16),
-                TraceRef(tenant_id="a", incident_id=incident.id, record_type="incident",
-                         record_id=foreign.id, trace_id="a" * 32, span_id="c" * 16),
-                TraceRef(tenant_id="a", incident_id=incident.id, record_type="outcome",
-                         record_id=uuid4(), trace_id="a" * 32, span_id="d" * 16),
-            ])
+    async with sessions_fixture() as session, session.begin():
+        outcome_id = uuid4()
+        session.add(OutcomeRevision(
+            id=outcome_id, tenant_id="b", incident_id=foreign.id,
+            revision=1, label="DISPUTED", witness_source="SIMULATOR_WITNESS", reason="synthetic",
+        ))
+        session.add_all([
+            TraceRef(tenant_id="a", incident_id=incident.id, record_type="outcome",
+                     record_id=outcome_id, trace_id="a" * 32, span_id="b" * 16),
+            TraceRef(tenant_id="a", incident_id=incident.id, record_type="incident",
+                     record_id=foreign.id, trace_id="a" * 32, span_id="c" * 16),
+            TraceRef(tenant_id="a", incident_id=incident.id, record_type="outcome",
+                     record_id=uuid4(), trace_id="a" * 32, span_id="d" * 16),
+        ])
     async with sessions_fixture() as session:
         assert await read_trace(session, "a", incident.id, "a" * 32) is None
         assert (await build_lineage(session, "a", incident.id))["trace_refs"] == []

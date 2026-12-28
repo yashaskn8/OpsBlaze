@@ -36,9 +36,7 @@ def _is_relevant_alert(ev: AnySecurityEvent) -> bool:
                      "process_anomaly", "file_integrity", "policy_violation", "pod_exec",
                      "rbac_change", "iam_change", "config_change", "deployment_change"):
         return True
-    if (ev.loss_ratio or 0.0) >= 0.1 or (ev.severity or 0) >= 7:
-        return True
-    return False
+    return bool((ev.loss_ratio or 0.0) >= 0.1 or (ev.severity or 0) >= 7)
 
 
 def correlate_incidents(

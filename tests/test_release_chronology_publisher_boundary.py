@@ -34,11 +34,18 @@ def test_chronology_reads_immutable_publisher_blobs_not_local_worktree(tmp_path)
 def test_chronology_rejects_a_non_blob_advisory_entry(tmp_path):
     repo, _revision, name = _repo(tmp_path, '{"affected":[]}')
     name.unlink()
-    name.symlink_to("missing-local-target")
     def git(*args):
         return subprocess.check_output(["git","-C",str(repo),*args], timeout=15).decode().strip()
-    git("add",".")
+    # The publisher reads the Git tree. Write an actual mode 120000 entry
+    # even on Windows hosts where creating a worktree symlink is prohibited.
+    target = subprocess.check_output(
+        ["git", "-C", str(repo), "hash-object", "-w", "--stdin"],
+        input=b"missing-local-target", timeout=15,
+    ).decode().strip()
+    path = name.relative_to(repo).as_posix()
+    git("update-index", "--add", "--cacheinfo", f"120000,{target},{path}")
     git("-c","user.name=Fixture","-c","user.email=fixture@localhost","commit","-qm","link fixture")
+    assert git("ls-tree", "HEAD", "--", path).startswith(f"120000 blob {target}")
     with pytest.raises(ValueError, match="blob"):
         chronology.public_package_names(repo, git("rev-parse","HEAD"), ("02",), 1)
 

@@ -63,17 +63,19 @@ async def test_manual_investigation_dispatches_only_the_current_observation(nati
         assert (await http.post(path, headers={**headers, "If-Match": "1"})).status_code == 409
         active = (await http.post(path, headers={**headers, "If-Match": "2"})).raise_for_status().json()
 
-    async with await WorkflowEnvironment.start_local(dev_server_startup_timeout=timedelta(seconds=25)) as env:
-        async with Worker(env.client, task_queue=queue, workflows=[ManualInvestigationWorkflow],
-                          activities=[run_manual_investigation]):
-            wid = workflow_id(tenant, incident.id)
-            for intent, expected in ((first, "SUPERSEDED"), (active, "OBSERVED")):
-                assert await dispatch_once(env.client, sessions, tenant_filter=tenant)
-                handle = env.client.get_workflow_handle(f"{wid}/manual/{intent['intent_id']}")
-                assert await asyncio.wait_for(handle.result(), timeout=20) == expected
-                first_run = (await handle.describe()).run_id
-                await deliver_intent(env.client, (intent["intent_id"], tenant, str(incident.id), "MANUAL_INVESTIGATE", None))
-                assert (await handle.describe()).run_id == first_run
+    async with (
+        await WorkflowEnvironment.start_local(dev_server_startup_timeout=timedelta(seconds=25)) as env,
+        Worker(env.client, task_queue=queue, workflows=[ManualInvestigationWorkflow],
+                          activities=[run_manual_investigation]),
+    ):
+        wid = workflow_id(tenant, incident.id)
+        for intent, expected in ((first, "SUPERSEDED"), (active, "OBSERVED")):
+            assert await dispatch_once(env.client, sessions, tenant_filter=tenant)
+            handle = env.client.get_workflow_handle(f"{wid}/manual/{intent['intent_id']}")
+            assert await asyncio.wait_for(handle.result(), timeout=20) == expected
+            first_run = (await handle.describe()).run_id
+            await deliver_intent(env.client, (intent["intent_id"], tenant, str(incident.id), "MANUAL_INVESTIGATE", None))
+            assert (await handle.describe()).run_id == first_run
 
     async with sessions() as session:
         stored = await session.get(Incident, incident.id)

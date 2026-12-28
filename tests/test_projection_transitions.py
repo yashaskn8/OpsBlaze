@@ -57,12 +57,11 @@ async def test_approval_to_execution_to_verification_is_one_way(
         incident = await admit_incident(
             session, "t", "execute", IncidentCreate(target_id="checkout")
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            await session.execute(
-                update(Incident).where(Incident.id == incident.id)
-                .values(status_projection="PLAN_DECIDED", status_version=7)
-            )
+    async with sessions_fixture() as session, session.begin():
+        await session.execute(
+            update(Incident).where(Incident.id == incident.id)
+            .values(status_projection="PLAN_DECIDED", status_version=7)
+        )
 
     await project_incident_status("t", str(incident.id), "EXECUTING")
     await project_incident_status("t", str(incident.id), "EXECUTING")
@@ -89,12 +88,11 @@ async def test_cancel_rejected_after_effect_checkpoint(sessions_fixture):
         incident = await admit_incident(
             session, "t", "past-checkpoint", IncidentCreate(target_id="checkout")
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            await session.execute(
-                update(Incident).where(Incident.id == incident.id)
-                .values(status_projection="EXECUTING", status_version=3)
-            )
+    async with sessions_fixture() as session, session.begin():
+        await session.execute(
+            update(Incident).where(Incident.id == incident.id)
+            .values(status_projection="EXECUTING", status_version=3)
+        )
     async with sessions_fixture() as session:
         with pytest.raises(VersionConflict):
             await request_cancellation(session, "t", incident.id, 3)

@@ -39,7 +39,15 @@ class RegimeContracts(unittest.TestCase):
             (root / "anomaly_labels.txt").write_text(
                 "00000000-0000-4000-8000-000000000001"
             )
-            (root / "duplicate.log").symlink_to(root / "anomaly_labels.txt")
+            duplicate = root / "duplicate.log"
+            try:
+                duplicate.symlink_to(root / "anomaly_labels.txt")
+            except OSError as exc:
+                if getattr(exc, "winerror", None) != 1314:
+                    raise
+                # Exercise a real second directory entry when Windows denies symlinks.
+                duplicate.hardlink_to(root / "anomaly_labels.txt")
+                self.assertGreater(duplicate.stat().st_nlink, 1)
             with self.assertRaisesRegex(ValueError, "links"):
                 parse_raw_openstack_sessions(root)
             (root / "duplicate.log").unlink()

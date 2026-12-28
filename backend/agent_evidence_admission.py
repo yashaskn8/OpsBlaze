@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
-from typing import TypeVar, TypedDict
+from typing import TypedDict, TypeVar
 
 T = TypeVar("T")
 

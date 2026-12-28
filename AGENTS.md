@@ -15,6 +15,18 @@ For V1, follow the fixed capability and acceptance matrix in `docs/V1-RELEASE-CO
 - Never commit credentials, local .env files, or raw incident evidence.
 - Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.
 
+## Local review
+
+No coding assistant, external code index, MCP server or review plugin is required.
+Run `python scripts/check_python_imports.py --impact backend.plans` with the module
+being changed. Add `--symbols backend.plans` to report lexical references,
+definitions, inheritance and unresolved calls. Inspect importers, confirm callers in source and
+test the failure case before changing behavior. Prefer an existing helper or
+standard library operation. Review the diff for duplicated work, resource
+bounds, evidence ownership and authorization. Run the full gates in
+`CONSTRAINTS.md`. Import reachability cannot prove runtime dispatch or replace
+review of dynamic registrations.
+
 ## Frontend layout freeze
 
 - Preserve the approved shared workspace layout and orange lighting. Changes to shell geometry, navigation placement, workspace scroll ownership, drawer placement or responsive breakpoints require explicit maintainer approval.

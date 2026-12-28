@@ -26,9 +26,11 @@ class CoordinationEdit(BaseModel):
 
     @model_validator(mode="after")
     def ordered_targets(self):
-        if self.ack_target_minutes is not None and self.resolve_target_minutes is not None:
-            if self.ack_target_minutes > self.resolve_target_minutes:
-                raise ValueError("acknowledgement target must precede resolution target")
+        if (
+            (self.ack_target_minutes is not None and self.resolve_target_minutes is not None)
+            and (self.ack_target_minutes > self.resolve_target_minutes)
+        ):
+            raise ValueError("acknowledgement target must precede resolution target")
         return self
 
 

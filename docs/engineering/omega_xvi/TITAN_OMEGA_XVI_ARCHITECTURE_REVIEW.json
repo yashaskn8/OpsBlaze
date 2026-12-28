@@ -1,0 +1,26 @@
+{
+  "baseline": "d495903abce4c16ec011379030d28fe09cae54b5",
+  "contracts": {
+    "frontend": "37 modules, 85 dependencies, zero violations",
+    "python": "6 kept, 0 broken",
+    "static_python": {
+      "cycles": 0,
+      "modules": 762
+    }
+  },
+  "decisions": [
+    "Effect gateway now imports the original plan_evidence guard directly. Authorization unchanged. Lock-order test now patches that definition.",
+    "Move canonical_digest to backend.evaluation, keeping existing public imports. Remove duplicated triage serialization.",
+    "Route four topology readers through security_rca validation. Reject mismatched tenant pins and malformed topology.",
+    "Use per-test PostgreSQL clones. No incident capacity, workflow history semantics or deadlines changed.",
+    "No new worker authority, side effects or training-to-policy path."
+  ],
+  "gaps": [
+    "Runtime dispatch and conditional imports require manual source review. No exhaustive branch-by-branch assessment.",
+    "Duplicate bodies, long methods and shared data dependencies remain."
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

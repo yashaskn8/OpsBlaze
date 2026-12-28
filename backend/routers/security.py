@@ -8,9 +8,8 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
-from typing import Annotated, Any
-
 from pathlib import Path
+from typing import Annotated, Any
 from uuid import UUID
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -47,7 +46,10 @@ from backend.controlled_response import (
 from backend.database import get_session_maker
 from backend.models import AgenticInvestigation, AgenticSuspensionControl
 from backend.security_analytics import analyze
-from backend.security_app_finance import ApplicationApiObservation, FinancialTransactionObservation
+from backend.security_app_finance import (
+    ApplicationApiObservation,
+    FinancialTransactionObservation,
+)
 from backend.security_connectors import CONNECTORS
 from backend.security_forecasting import MAX_FORECAST_ABS, forecast_series
 from backend.security_infra_data import DataAccessObservation
@@ -283,20 +285,19 @@ async def run_durable_agentic_investigation_route(
         for note in payload.untrusted_notes
     ]
     try:
-        async with get_session_maker()() as session:
-            async with session.begin():
-                return await run_durable_investigation(
-                    session,
-                    tenant_id=tenant_id,
-                    idempotency_key=payload.idempotency_key,
-                    events=parsed_events,
-                    until=now,
-                    graph=graph_dict,
-                    untrusted_notes=envelopes,
-                    max_steps=payload.max_steps,
-                    max_delegation_depth=payload.max_delegation_depth,
-                    deadline_seconds=payload.deadline_seconds,
-                )
+        async with get_session_maker()() as session, session.begin():
+            return await run_durable_investigation(
+                session,
+                tenant_id=tenant_id,
+                idempotency_key=payload.idempotency_key,
+                events=parsed_events,
+                until=now,
+                graph=graph_dict,
+                untrusted_notes=envelopes,
+                max_steps=payload.max_steps,
+                max_delegation_depth=payload.max_delegation_depth,
+                deadline_seconds=payload.deadline_seconds,
+            )
     except AgentSuspendedError as exc:
         raise HTTPException(423, str(exc)) from exc
     except AgentTrustViolation as exc:
@@ -328,15 +329,14 @@ async def toggle_tenant_suspension_route(
     operator: str = Depends(local_operator),
 ) -> dict[str, Any]:
     """Persistently enable or lift tenant emergency suspension for agentic investigations."""
-    async with get_session_maker()() as session:
-        async with session.begin():
-            res = await set_suspension_state(
-                session,
-                scope_key=tenant_id,
-                suspended=payload.suspended,
-                reason=payload.reason,
-                updated_by=operator,
-            )
+    async with get_session_maker()() as session, session.begin():
+        res = await set_suspension_state(
+            session,
+            scope_key=tenant_id,
+            suspended=payload.suspended,
+            reason=payload.reason,
+            updated_by=operator,
+        )
     res["effect_authorized"] = False
     return res
 

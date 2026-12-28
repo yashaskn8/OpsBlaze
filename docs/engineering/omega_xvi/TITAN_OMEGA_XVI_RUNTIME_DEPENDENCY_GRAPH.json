@@ -1,0 +1,1400 @@
+{
+  "direct": [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.30,<1",
+    "temporalio>=1.11,<2",
+    "pydantic-settings>=2.5,<3",
+    "sqlalchemy[asyncio]>=2.0,<3",
+    "asyncpg>=0.30,<1",
+    "alembic>=1.14,<2",
+    "PyJWT[crypto]>=2.13,<3",
+    "httpx>=0.27,<1",
+    "opentelemetry-api>=1.30,<2",
+    "packaging>=26,<27"
+  ],
+  "extras": {
+    "a2a": [
+      "a2a-sdk[http-server]==1.4.0"
+    ],
+    "ai": [
+      "openai>=2,<3"
+    ],
+    "dev": [
+      "opentelemetry-sdk>=1.30,<2",
+      "pytest>=8,<10",
+      "ruff>=0.9,<1",
+      "pytest-asyncio>=0.24,<2",
+      "aiosqlite>=0.20,<1",
+      "temporalio>=1.11,<2"
+    ],
+    "ml": [
+      "scikit-learn>=1.5,<2"
+    ],
+    "observability": [
+      "opentelemetry-sdk>=1.30,<2",
+      "opentelemetry-exporter-otlp-proto-http>=1.30,<2"
+    ]
+  },
+  "mandatory": {
+    "MCP": 0,
+    "coding_plugins": 0,
+    "external_LLM": 0
+  },
+  "notes": [
+    "Static AST imports include optional imports and test support. Dynamic loading not inferred.",
+    "backend/investigator/advisory.py imports the optional provider inside its enabled path. No provider installed in the clean run.",
+    "Signed product manifest verification is a data contract and was preserved.",
+    "requirements-runtime.lock is compiled with --extra ai and pins openai==2.54.0. The release profile still includes that distribution. Local execution was independently checked without it in the 69-distribution environment. No release lock was regenerated."
+  ],
+  "observed_nonstdlib_imports": {
+    "a2a": [
+      "backend/a2a_protocol.py"
+    ],
+    "asyncpg": [
+      "backend/events.py",
+      "backend/live_collector.py",
+      "backend/security_analytics.py",
+      "backend/security_ingest.py"
+    ],
+    "cryptography": [
+      "backend/adapters/qualification.py",
+      "backend/agent_ablation_audit.py",
+      "backend/agentic_contracts.py",
+      "backend/agentic_defense.py",
+      "backend/controlled_response.py",
+      "backend/evaluation/model_manifest.py",
+      "backend/evaluation/preregistration.py",
+      "backend/evaluation/security_model.py",
+      "backend/live_collector.py",
+      "backend/omega_xii_security_and_stats.py",
+      "backend/policy/release_evidence.py",
+      "backend/routers/security.py",
+      "backend/security_connectors.py",
+      "backend/security_ingest.py",
+      "backend/security_review.py",
+      "backend/temporal_connection.py",
+      "backend/verified_learning.py"
+    ],
+    "dotenv": [
+      "backend/settings.py"
+    ],
+    "fastapi": [
+      "backend/api.py",
+      "backend/auth.py",
+      "backend/community.py",
+      "backend/docs_ui.py",
+      "backend/preconditions.py",
+      "backend/routers/a2a.py",
+      "backend/routers/monitoring.py",
+      "backend/routers/operations.py",
+      "backend/routers/security.py"
+    ],
+    "google": [
+      "backend/a2a_protocol.py"
+    ],
+    "httpx": [
+      "backend/alert_triage.py",
+      "backend/benchmarks/local_capacity.py",
+      "backend/benchmarks/scale_profile.py",
+      "backend/investigator/advisory.py",
+      "backend/kubernetes_inventory.py",
+      "backend/live_collector.py",
+      "backend/monitoring_history.py",
+      "backend/monitoring_pipeline.py",
+      "backend/operational_review.py",
+      "backend/probes/bounded_http.py",
+      "backend/prometheus_alerts.py",
+      "backend/security/jwks.py",
+      "backend/security/provider_preflight.py"
+    ],
+    "jwt": [
+      "backend/api.py",
+      "backend/auth.py",
+      "backend/security/idp_events.py",
+      "backend/security/jwks.py"
+    ],
+    "numpy": [
+      "backend/evaluation/calibration_boundary.py",
+      "backend/evaluation/causal_recurrence.py",
+      "backend/evaluation/container_reference.py",
+      "backend/evaluation/context_log_guard.py",
+      "backend/evaluation/direct_forecast_guard.py",
+      "backend/evaluation/exemplar_log_detector.py",
+      "backend/evaluation/lifecycle_profile.py",
+      "backend/evaluation/login_review_queue.py",
+      "backend/evaluation/metric_contract.py",
+      "backend/evaluation/ml_engine.py",
+      "backend/evaluation/multiscale_stream.py",
+      "backend/evaluation/multivariate_residual.py",
+      "backend/evaluation/normal_motion_quantile.py",
+      "backend/evaluation/normal_subspace.py",
+      "backend/evaluation/past_window_isolation.py",
+      "backend/evaluation/signal_regimes.py",
+      "backend/evaluation/supervised_log_signatures.py",
+      "backend/evaluation/temporal_residual_tail.py",
+      "backend/evaluation/window_witness.py",
+      "backend/omega_xii_security_and_stats.py",
+      "backend/telemetry_intelligence.py",
+      "backend/timeseries_intelligence.py"
+    ],
+    "openai": [
+      "backend/investigator/advisory.py"
+    ],
+    "opentelemetry": [
+      "backend/evaluation/shadow_route_audit.py",
+      "backend/services.py",
+      "backend/telemetry.py",
+      "backend/trace_identity.py",
+      "backend/trace_refs.py",
+      "backend/workflows/activities.py"
+    ],
+    "packaging": [
+      "backend/package_applicability.py"
+    ],
+    "pydantic": [
+      "backend/agentic_contracts.py",
+      "backend/agentic_defense.py",
+      "backend/api.py",
+      "backend/controlled_response.py",
+      "backend/dashboard_projection.py",
+      "backend/evaluation/security_model.py",
+      "backend/historical_incident_engine.py",
+      "backend/incident_coordination.py",
+      "backend/investigator/advisory_protocol.py",
+      "backend/monitoring_projection.py",
+      "backend/monitoring_store.py",
+      "backend/repo_security_intelligence.py",
+      "backend/routers/operations.py",
+      "backend/routers/security.py",
+      "backend/schemas.py",
+      "backend/security_app_finance.py",
+      "backend/security_infra_data.py",
+      "backend/security_ingest.py",
+      "backend/security_review.py",
+      "backend/settings.py",
+      "backend/supply_chain_intel.py",
+      "backend/vulnerability_intelligence.py"
+    ],
+    "pydantic_settings": [
+      "backend/settings.py"
+    ],
+    "scipy": [
+      "backend/evaluation/lifecycle_profile.py",
+      "backend/evaluation/multiscale_stream.py",
+      "backend/evaluation/normal_subspace.py",
+      "backend/evaluation/past_window_isolation.py",
+      "backend/evaluation/temporal_residual_tail.py"
+    ],
+    "sklearn": [
+      "backend/evaluation/container_reference.py",
+      "backend/evaluation/exemplar_log_detector.py",
+      "backend/evaluation/lifecycle_profile.py",
+      "backend/evaluation/log_evidence.py",
+      "backend/evaluation/ml_engine.py",
+      "backend/evaluation/ml_triage.py",
+      "backend/evaluation/normal_motion_quantile.py",
+      "backend/evaluation/past_window_isolation.py",
+      "backend/evaluation/shadow_ml.py",
+      "backend/evaluation/supervised_log_signatures.py",
+      "backend/evaluation/window_witness.py",
+      "backend/telemetry_intelligence.py",
+      "backend/timeseries_intelligence.py"
+    ],
+    "sqlalchemy": [
+      "backend/a2a_protocol.py",
+      "backend/a2a_tasks.py",
+      "backend/adapters/conformance.py",
+      "backend/adapters/simulator.py",
+      "backend/advisory_usage.py",
+      "backend/agentic_defense_store.py",
+      "backend/api.py",
+      "backend/auth.py",
+      "backend/benchmarks/advisory_comparison.py",
+      "backend/benchmarks/local_capacity.py",
+      "backend/benchmarks/paired_simulator.py",
+      "backend/benchmarks/scale_profile.py",
+      "backend/budgets.py",
+      "backend/database.py",
+      "backend/effects/gateway.py",
+      "backend/effects/reservations.py",
+      "backend/evaluation/adaptive_corpus.py",
+      "backend/evaluation/local_benchmarks.py",
+      "backend/evaluation/shadow_route_audit.py",
+      "backend/evaluation/shadow_window.py",
+      "backend/evaluation/smoke.py",
+      "backend/events.py",
+      "backend/evidence_reporting.py",
+      "backend/experiences.py",
+      "backend/experiments/replay.py",
+      "backend/incident_command.py",
+      "backend/incident_coordination.py",
+      "backend/investigator/abstain.py",
+      "backend/investigator/advisory.py",
+      "backend/investigator/baseline.py",
+      "backend/investigator/runtime_causal.py",
+      "backend/learning/failures.py",
+      "backend/learning/invalidation.py",
+      "backend/lineage.py",
+      "backend/lineage_projection.py",
+      "backend/memory/lessons.py",
+      "backend/models.py",
+      "backend/monitoring_database.py",
+      "backend/monitoring_history.py",
+      "backend/monitoring_pipeline.py",
+      "backend/monitoring_run_store.py",
+      "backend/monitoring_store.py",
+      "backend/operational_governance.py",
+      "backend/operations.py",
+      "backend/outcomes.py",
+      "backend/plan_evidence.py",
+      "backend/plan_proposals.py",
+      "backend/plans.py",
+      "backend/policy/registry.py",
+      "backend/postgres_transport.py",
+      "backend/probes/gateway.py",
+      "backend/probes/operational_gateway.py",
+      "backend/probes/read_only_collectors.py",
+      "backend/repolens_monitoring.py",
+      "backend/routers/monitoring.py",
+      "backend/routers/operations.py",
+      "backend/routers/security.py",
+      "backend/routing/decision.py",
+      "backend/security/revocation.py",
+      "backend/security_ingest.py",
+      "backend/services.py",
+      "backend/trace_refs.py",
+      "backend/workbench.py",
+      "backend/workers/budget_retention.py",
+      "backend/workers/dead_letters.py",
+      "backend/workers/dispatcher.py",
+      "backend/workers/event_retention.py",
+      "backend/workers/evolution.py",
+      "backend/workers/experience_projector.py",
+      "backend/workers/heartbeat.py",
+      "backend/workers/lineage_recovery.py",
+      "backend/workers/maintenance.py",
+      "backend/workers/monitoring.py",
+      "backend/workers/outbox.py",
+      "backend/workers/reconciler.py",
+      "backend/workers/recovery_audit.py",
+      "backend/workers/retention.py",
+      "backend/workers/state_age.py",
+      "backend/workflows/activities.py"
+    ],
+    "starlette": [
+      "backend/api.py",
+      "backend/events.py",
+      "backend/request_limits.py",
+      "backend/routers/a2a.py"
+    ],
+    "temporalio": [
+      "backend/benchmarks/paired_simulator.py",
+      "backend/temporal_connection.py",
+      "backend/workers/dispatcher.py",
+      "backend/workers/evolution.py",
+      "backend/workers/incident_worker.py",
+      "backend/workers/monitoring.py",
+      "backend/workers/reconciler.py",
+      "backend/workers/recovery_audit.py",
+      "backend/workflows/activities.py",
+      "backend/workflows/agentic_activities.py",
+      "backend/workflows/agentic_defense.py",
+      "backend/workflows/evolution.py",
+      "backend/workflows/incident.py",
+      "backend/workflows/monitoring.py",
+      "backend/workflows/replay_archive.py"
+    ],
+    "uvicorn": [
+      "backend/community.py"
+    ]
+  },
+  "promotion_eligible": false,
+  "python_backend": {
+    "backend": [],
+    "backend.a2a_protocol": [
+      "backend.a2a_tasks",
+      "backend.database",
+      "backend.models",
+      "backend.services",
+      "backend.settings",
+      "backend.telemetry"
+    ],
+    "backend.a2a_tasks": [
+      "backend.database",
+      "backend.evidence_reporting",
+      "backend.investigator.runtime_causal",
+      "backend.models",
+      "backend.monitoring_store",
+      "backend.probes.gateway",
+      "backend.probes.operational_targets",
+      "backend.schemas",
+      "backend.services",
+      "backend.settings",
+      "backend.telemetry",
+      "backend.workbench"
+    ],
+    "backend.adapters": [],
+    "backend.adapters.conformance": [
+      "backend.adapters.simulator",
+      "backend.database",
+      "backend.effects.gateway",
+      "backend.effects.reservations",
+      "backend.models",
+      "backend.schemas",
+      "backend.services",
+      "backend.settings"
+    ],
+    "backend.adapters.qualification": [
+      "backend.evaluation.heldout",
+      "backend.evaluation.preregistration"
+    ],
+    "backend.adapters.simulator": [
+      "backend.models"
+    ],
+    "backend.advisory_usage": [
+      "backend.database",
+      "backend.models"
+    ],
+    "backend.agent_ablation_audit": [
+      "backend.agentic_contracts",
+      "backend.agentic_defense",
+      "backend.collaborative_intelligence",
+      "backend.historical_incident_engine",
+      "backend.live_collector",
+      "backend.security_app_finance",
+      "backend.security_infra_data",
+      "backend.security_ingest",
+      "backend.supply_chain_intel"
+    ],
+    "backend.agent_evidence_admission": [],
+    "backend.agent_execution_budget": [
+      "backend.agentic_contracts"
+    ],
+    "backend.agent_stage_scheduler": [],
+    "backend.agentic_contracts": [],
+    "backend.agentic_defense": [
+      "backend.agent_evidence_admission",
+      "backend.agent_execution_budget",
+      "backend.agent_stage_scheduler",
+      "backend.agentic_contracts",
+      "backend.collaborative_intelligence",
+      "backend.controlled_response",
+      "backend.security_app_finance",
+      "backend.security_infra_data",
+      "backend.security_ingest",
+      "backend.supply_chain_intel"
+    ],
+    "backend.agentic_defense_store": [
+      "backend.agentic_defense",
+      "backend.models",
+      "backend.security_ingest"
+    ],
+    "backend.alert_triage": [
+      "backend.evidence_consistency",
+      "backend.metric_evidence",
+      "backend.prometheus_alerts",
+      "backend.settings"
+    ],
+    "backend.api": [
+      "backend.adapters.conformance",
+      "backend.adapters.simulator",
+      "backend.advisory_usage",
+      "backend.auth",
+      "backend.budgets",
+      "backend.database",
+      "backend.docs_ui",
+      "backend.effects.gateway",
+      "backend.effects.reservations",
+      "backend.evaluation.smoke",
+      "backend.events",
+      "backend.evidence_reporting",
+      "backend.experiences",
+      "backend.experiments.replay",
+      "backend.handoff",
+      "backend.learning.failures",
+      "backend.lineage",
+      "backend.memory.lessons",
+      "backend.models",
+      "backend.operations",
+      "backend.outcomes",
+      "backend.plans",
+      "backend.policy.registry",
+      "backend.preconditions",
+      "backend.probes.gateway",
+      "backend.release_profile",
+      "backend.request_limits",
+      "backend.routers.a2a",
+      "backend.routers.monitoring",
+      "backend.routers.operations",
+      "backend.routers.security",
+      "backend.routing.decision",
+      "backend.schemas",
+      "backend.security.idp_events",
+      "backend.security.revocation",
+      "backend.services",
+      "backend.settings",
+      "backend.telemetry",
+      "backend.trace_identity",
+      "backend.trace_refs",
+      "backend.workbench"
+    ],
+    "backend.archived_auth": [],
+    "backend.archived_ssh_envelope": [],
+    "backend.archived_windows_auth": [],
+    "backend.auth": [
+      "backend.database",
+      "backend.models",
+      "backend.security.jwks",
+      "backend.settings"
+    ],
+    "backend.benchmarks": [],
+    "backend.benchmarks.advisory_comparison": [
+      "backend.benchmarks.local_capacity",
+      "backend.evaluation.heldout",
+      "backend.evaluation.recovery_cost",
+      "backend.investigator.advisory",
+      "backend.investigator.advisory_protocol",
+      "backend.investigator.baseline",
+      "backend.models",
+      "backend.probes.gateway",
+      "backend.schemas",
+      "backend.services",
+      "backend.settings"
+    ],
+    "backend.benchmarks.local_capacity": [
+      "backend.api",
+      "backend.database",
+      "backend.models",
+      "backend.settings"
+    ],
+    "backend.benchmarks.paired_simulator": [
+      "backend.database",
+      "backend.evaluation.local_benchmarks",
+      "backend.models",
+      "backend.routing.decision",
+      "backend.workers.dispatcher"
+    ],
+    "backend.benchmarks.scale_profile": [
+      "backend.api",
+      "backend.benchmarks.local_capacity",
+      "backend.database",
+      "backend.events",
+      "backend.models",
+      "backend.schemas",
+      "backend.services",
+      "backend.settings",
+      "backend.workers.lineage_recovery"
+    ],
+    "backend.budgets": [
+      "backend.models",
+      "backend.settings"
+    ],
+    "backend.collaborative_intelligence": [
+      "backend.agentic_contracts",
+      "backend.identity_evidence",
+      "backend.security_correlation",
+      "backend.security_forecasting",
+      "backend.security_ingest",
+      "backend.security_rca",
+      "backend.supply_chain_intel"
+    ],
+    "backend.commercial_sandbox": [],
+    "backend.community": [
+      "backend.api",
+      "backend.settings"
+    ],
+    "backend.controlled_response": [
+      "backend.agentic_contracts",
+      "backend.security_rca"
+    ],
+    "backend.dashboard_projection": [
+      "backend.metric_evidence"
+    ],
+    "backend.database": [
+      "backend.postgres_transport",
+      "backend.settings"
+    ],
+    "backend.docs_ui": [],
+    "backend.effect_lineage": [],
+    "backend.effects": [],
+    "backend.effects.gateway": [
+      "backend.adapters.simulator",
+      "backend.effects.reservations",
+      "backend.lineage_projection",
+      "backend.models",
+      "backend.plan_evidence",
+      "backend.settings",
+      "backend.telemetry"
+    ],
+    "backend.effects.reservations": [
+      "backend.adapters.simulator",
+      "backend.models"
+    ],
+    "backend.entity_resolution": [],
+    "backend.evaluation": [],
+    "backend.evaluation.adaptive_corpus": [
+      "backend.evaluation.heldout",
+      "backend.investigator.adaptive_diagnosis",
+      "backend.memory.lessons",
+      "backend.models",
+      "backend.schemas",
+      "backend.services"
+    ],
+    "backend.evaluation.alert_triage_eval": [
+      "backend.evaluation"
+    ],
+    "backend.evaluation.banking_reference_env": [
+      "backend.security_app_finance",
+      "backend.security_infra_data",
+      "backend.security_ingest",
+      "backend.security_rca",
+      "backend.supply_chain_intel"
+    ],
+    "backend.evaluation.benchmark_runner": [
+      "backend.alert_triage",
+      "backend.evaluation.telemetry_benchmark"
+    ],
+    "backend.evaluation.calibration_boundary": [],
+    "backend.evaluation.capacity_witness": [
+      "backend.evaluation.causal_evidence_contract"
+    ],
+    "backend.evaluation.causal_evidence_contract": [],
+    "backend.evaluation.causal_forecast_mixture": [
+      "backend.security_forecasting"
+    ],
+    "backend.evaluation.causal_login_risk": [],
+    "backend.evaluation.causal_rca_engine": [
+      "backend.evaluation.causal_evidence_contract",
+      "backend.evaluation.multimodal_rca",
+      "backend.evaluation.telemetry_benchmark"
+    ],
+    "backend.evaluation.causal_recurrence": [
+      "backend.evaluation.multiscale_stream"
+    ],
+    "backend.evaluation.causal_streaming": [],
+    "backend.evaluation.container_reference": [
+      "backend.evaluation.session_features"
+    ],
+    "backend.evaluation.context_log_guard": [],
+    "backend.evaluation.curriculum": [],
+    "backend.evaluation.deployment_witness": [
+      "backend.evaluation.causal_evidence_contract"
+    ],
+    "backend.evaluation.diagnostic_learning": [],
+    "backend.evaluation.direct_forecast_guard": [
+      "backend.security_forecasting"
+    ],
+    "backend.evaluation.enriched_rca_features": [
+      "backend.evaluation.observed_spans"
+    ],
+    "backend.evaluation.evolution": [],
+    "backend.evaluation.evolution_campaign": [
+      "backend.evaluation.evolution",
+      "backend.evaluation.local_benchmarks"
+    ],
+    "backend.evaluation.exemplar_log_detector": [
+      "backend.telemetry_intelligence"
+    ],
+    "backend.evaluation.fixtures": [],
+    "backend.evaluation.generation_sequence": [
+      "backend.evaluation.curriculum",
+      "backend.evaluation.evolution",
+      "backend.evaluation.reflection"
+    ],
+    "backend.evaluation.heldout": [
+      "backend.evaluation",
+      "backend.evaluation.preregistration",
+      "backend.evaluation.recovery_cost"
+    ],
+    "backend.evaluation.history": [],
+    "backend.evaluation.lifecycle_profile": [
+      "backend.evaluation.lifecycle_timing"
+    ],
+    "backend.evaluation.lifecycle_timing": [],
+    "backend.evaluation.local_benchmarks": [
+      "backend.evaluation.curriculum",
+      "backend.evaluation.heldout",
+      "backend.evaluation.recovery_cost",
+      "backend.experiences",
+      "backend.investigator.baseline",
+      "backend.memory.lessons",
+      "backend.models",
+      "backend.policy.constants",
+      "backend.routing.decision",
+      "backend.schemas",
+      "backend.services",
+      "backend.settings"
+    ],
+    "backend.evaluation.log_evidence": [
+      "backend.telemetry_intelligence"
+    ],
+    "backend.evaluation.login_context_prior": [
+      "backend.evaluation.causal_login_risk"
+    ],
+    "backend.evaluation.login_review_queue": [],
+    "backend.evaluation.metric_contract": [],
+    "backend.evaluation.ml_engine": [
+      "backend.evaluation.security_model"
+    ],
+    "backend.evaluation.ml_quality": [],
+    "backend.evaluation.ml_triage": [
+      "backend.evaluation.ml_quality"
+    ],
+    "backend.evaluation.model_manifest": [],
+    "backend.evaluation.multimodal_rca": [
+      "backend.evaluation.telemetry_benchmark"
+    ],
+    "backend.evaluation.multiscale_stream": [],
+    "backend.evaluation.multivariate_residual": [
+      "backend.evaluation.causal_streaming"
+    ],
+    "backend.evaluation.normal_motion_quantile": [
+      "backend.evaluation.multiscale_stream"
+    ],
+    "backend.evaluation.normal_subspace": [],
+    "backend.evaluation.observed_spans": [],
+    "backend.evaluation.past_window_isolation": [
+      "backend.evaluation.normal_subspace"
+    ],
+    "backend.evaluation.preregistration": [
+      "backend.evaluation"
+    ],
+    "backend.evaluation.rca_network_counters": [
+      "backend.evaluation.telemetry_benchmark"
+    ],
+    "backend.evaluation.rca_research_baselines": [
+      "backend.evaluation.multimodal_rca"
+    ],
+    "backend.evaluation.rcaeval_blind": [
+      "backend.evaluation.benchmark_runner",
+      "backend.evaluation.rca_network_counters",
+      "backend.evaluation.telemetry_benchmark"
+    ],
+    "backend.evaluation.recovery_cost": [
+      "backend.evaluation"
+    ],
+    "backend.evaluation.reflection": [
+      "backend.evaluation.evolution"
+    ],
+    "backend.evaluation.relative_causal_ranker": [
+      "backend.evaluation.causal_evidence_contract",
+      "backend.evaluation.causal_rca_engine"
+    ],
+    "backend.evaluation.security_model": [
+      "backend.evaluation.model_manifest"
+    ],
+    "backend.evaluation.session_features": [],
+    "backend.evaluation.shadow_coverage": [
+      "backend.evaluation.model_manifest",
+      "backend.evaluation.shadow_ml",
+      "backend.evaluation.shadow_route_audit",
+      "backend.evaluation.shadow_window"
+    ],
+    "backend.evaluation.shadow_ml": [
+      "backend.evaluation.ml_quality",
+      "backend.evaluation.ml_triage"
+    ],
+    "backend.evaluation.shadow_retention": [
+      "backend.evaluation.model_manifest",
+      "backend.evaluation.shadow_ml",
+      "backend.evaluation.shadow_window"
+    ],
+    "backend.evaluation.shadow_route_audit": [
+      "backend.database",
+      "backend.evaluation.ml_triage",
+      "backend.evaluation.model_manifest",
+      "backend.evaluation.shadow_ml",
+      "backend.models",
+      "backend.settings",
+      "backend.telemetry"
+    ],
+    "backend.evaluation.shadow_window": [
+      "backend.evaluation.model_manifest",
+      "backend.evaluation.shadow_ml",
+      "backend.evaluation.shadow_route_audit"
+    ],
+    "backend.evaluation.shortlist_policy": [
+      "backend.evaluation.causal_evidence_contract"
+    ],
+    "backend.evaluation.signal_regimes": [
+      "backend.evaluation.multiscale_stream"
+    ],
+    "backend.evaluation.smoke": [
+      "backend.evaluation.fixtures",
+      "backend.evaluation.stats",
+      "backend.learning.failures",
+      "backend.models"
+    ],
+    "backend.evaluation.stats": [],
+    "backend.evaluation.supervised_log_signatures": [],
+    "backend.evaluation.telemetry_benchmark": [],
+    "backend.evaluation.temporal_residual_tail": [],
+    "backend.evaluation.window_witness": [],
+    "backend.events": [
+      "backend.models",
+      "backend.postgres_transport",
+      "backend.telemetry"
+    ],
+    "backend.evidence_consistency": [],
+    "backend.evidence_reporting": [
+      "backend.lineage_refs",
+      "backend.models",
+      "backend.probes.gateway",
+      "backend.services"
+    ],
+    "backend.experiences": [
+      "backend.adapters.simulator",
+      "backend.models",
+      "backend.probes.gateway",
+      "backend.settings",
+      "backend.telemetry"
+    ],
+    "backend.experiments": [],
+    "backend.experiments.replay": [
+      "backend.models"
+    ],
+    "backend.handoff": [],
+    "backend.historical_incident_engine": [],
+    "backend.identity_evidence": [
+      "backend.security_ingest"
+    ],
+    "backend.incident_command": [
+      "backend.adapters.simulator",
+      "backend.incident_coordination",
+      "backend.lifecycle",
+      "backend.models"
+    ],
+    "backend.incident_coordination": [
+      "backend.adapters.simulator",
+      "backend.lifecycle",
+      "backend.models"
+    ],
+    "backend.investigator": [],
+    "backend.investigator.abstain": [
+      "backend.adapters.simulator",
+      "backend.models",
+      "backend.probes.gateway",
+      "backend.settings"
+    ],
+    "backend.investigator.adaptive_diagnosis": [],
+    "backend.investigator.advisory": [
+      "backend.budgets",
+      "backend.investigator.advisory_protocol",
+      "backend.models",
+      "backend.probes.gateway",
+      "backend.settings"
+    ],
+    "backend.investigator.advisory_protocol": [
+      "backend.settings"
+    ],
+    "backend.investigator.baseline": [
+      "backend.investigator.abstain",
+      "backend.investigator.advisory",
+      "backend.investigator.advisory_protocol",
+      "backend.lineage_projection",
+      "backend.memory.lessons",
+      "backend.models",
+      "backend.plan_proposals",
+      "backend.probes.gateway"
+    ],
+    "backend.investigator.causal_engine": [
+      "backend.investigator.evidence_model"
+    ],
+    "backend.investigator.evidence_model": [
+      "backend.probes.gateway"
+    ],
+    "backend.investigator.runtime_causal": [
+      "backend.adapters.simulator",
+      "backend.investigator.baseline",
+      "backend.investigator.causal_engine",
+      "backend.investigator.evidence_model",
+      "backend.memory.lessons",
+      "backend.models",
+      "backend.probes.gateway",
+      "backend.probes.operational_gateway",
+      "backend.probes.operational_targets",
+      "backend.settings"
+    ],
+    "backend.kubernetes_correlation": [],
+    "backend.kubernetes_inventory": [
+      "backend.prometheus_alerts"
+    ],
+    "backend.learning": [],
+    "backend.learning.failures": [
+      "backend.lineage_projection",
+      "backend.models"
+    ],
+    "backend.learning.invalidation": [
+      "backend.models"
+    ],
+    "backend.lifecycle": [],
+    "backend.lineage": [
+      "backend.adapters.simulator",
+      "backend.effect_lineage",
+      "backend.lineage_projection",
+      "backend.lineage_refs",
+      "backend.models",
+      "backend.probes.gateway",
+      "backend.trace_refs"
+    ],
+    "backend.lineage_projection": [
+      "backend.effect_lineage",
+      "backend.lineage_projection_refs",
+      "backend.lineage_refs",
+      "backend.models"
+    ],
+    "backend.lineage_projection_refs": [
+      "backend.lineage_refs"
+    ],
+    "backend.lineage_refs": [],
+    "backend.live_collector": [
+      "backend.security_connectors",
+      "backend.security_ingest"
+    ],
+    "backend.memory": [],
+    "backend.memory.lessons": [
+      "backend.adapters.simulator",
+      "backend.events",
+      "backend.experiences",
+      "backend.lineage_projection",
+      "backend.models",
+      "backend.monitoring_store",
+      "backend.settings"
+    ],
+    "backend.metric_evidence": [],
+    "backend.models": [],
+    "backend.monitoring_binding": [
+      "backend.monitoring_projection"
+    ],
+    "backend.monitoring_database": [
+      "backend.monitoring_store",
+      "backend.postgres_transport"
+    ],
+    "backend.monitoring_history": [
+      "backend.alert_triage",
+      "backend.database",
+      "backend.evaluation.telemetry_benchmark",
+      "backend.monitoring_binding",
+      "backend.monitoring_store",
+      "backend.operational_review",
+      "backend.prometheus_alerts"
+    ],
+    "backend.monitoring_pipeline": [
+      "backend.alert_triage",
+      "backend.database",
+      "backend.monitoring_binding",
+      "backend.monitoring_projection",
+      "backend.monitoring_store",
+      "backend.operational_review",
+      "backend.prometheus_alerts",
+      "backend.settings"
+    ],
+    "backend.monitoring_projection": [
+      "backend.dashboard_projection",
+      "backend.evidence_consistency",
+      "backend.metric_evidence"
+    ],
+    "backend.monitoring_run_contract": [
+      "backend.monitoring_binding",
+      "backend.monitoring_projection"
+    ],
+    "backend.monitoring_run_store": [
+      "backend.models",
+      "backend.monitoring_binding",
+      "backend.monitoring_run_contract",
+      "backend.monitoring_store"
+    ],
+    "backend.monitoring_store": [
+      "backend.dashboard_projection",
+      "backend.models",
+      "backend.monitoring_binding",
+      "backend.monitoring_projection"
+    ],
+    "backend.omega_xii_security_and_stats": [
+      "backend.agent_ablation_audit",
+      "backend.agentic_contracts",
+      "backend.agentic_defense",
+      "backend.collaborative_intelligence",
+      "backend.controlled_response",
+      "backend.evaluation.metric_contract",
+      "backend.security_ingest",
+      "backend.telemetry_intelligence"
+    ],
+    "backend.operational_governance": [
+      "backend.adapters.simulator",
+      "backend.incident_coordination",
+      "backend.lifecycle",
+      "backend.models"
+    ],
+    "backend.operational_review": [
+      "backend.dashboard_projection",
+      "backend.evidence_consistency",
+      "backend.metric_evidence",
+      "backend.prometheus_alerts"
+    ],
+    "backend.operations": [
+      "backend.adapters.simulator",
+      "backend.experiences",
+      "backend.lifecycle",
+      "backend.models"
+    ],
+    "backend.outcomes": [
+      "backend.adapters.simulator",
+      "backend.events",
+      "backend.learning.invalidation",
+      "backend.lineage_projection",
+      "backend.models",
+      "backend.monitoring_store",
+      "backend.settings",
+      "backend.telemetry",
+      "backend.trace_identity",
+      "backend.trace_refs",
+      "backend.workflows.activity_timing"
+    ],
+    "backend.package_applicability": [],
+    "backend.plan_evidence": [
+      "backend.models",
+      "backend.plan_proposals",
+      "backend.policy.constants",
+      "backend.probes.gateway",
+      "backend.settings"
+    ],
+    "backend.plan_proposals": [
+      "backend.lineage_projection",
+      "backend.models"
+    ],
+    "backend.plans": [
+      "backend.adapters.conformance",
+      "backend.adapters.simulator",
+      "backend.effects.gateway",
+      "backend.effects.reservations",
+      "backend.events",
+      "backend.lineage_projection",
+      "backend.models",
+      "backend.outcomes",
+      "backend.plan_evidence",
+      "backend.plan_proposals",
+      "backend.policy.constants",
+      "backend.security.revocation",
+      "backend.settings"
+    ],
+    "backend.policy": [],
+    "backend.policy.constants": [],
+    "backend.policy.registry": [
+      "backend.evaluation.smoke",
+      "backend.learning.failures",
+      "backend.models",
+      "backend.policy.constants"
+    ],
+    "backend.policy.release_evidence": [
+      "backend.evaluation.heldout",
+      "backend.evaluation.preregistration",
+      "backend.evaluation.recovery_cost"
+    ],
+    "backend.postgres_transport": [],
+    "backend.preconditions": [],
+    "backend.probes": [],
+    "backend.probes.bounded_http": [],
+    "backend.probes.gateway": [
+      "backend.adapters.simulator",
+      "backend.models",
+      "backend.settings"
+    ],
+    "backend.probes.operational_gateway": [
+      "backend.adapters.simulator",
+      "backend.models",
+      "backend.probes.bounded_http",
+      "backend.probes.gateway",
+      "backend.probes.operational_targets",
+      "backend.probes.read_only_collectors",
+      "backend.settings"
+    ],
+    "backend.probes.operational_targets": [
+      "backend.settings"
+    ],
+    "backend.probes.read_only_collectors": [
+      "backend.evaluation.telemetry_benchmark",
+      "backend.investigator.evidence_model",
+      "backend.probes.bounded_http"
+    ],
+    "backend.prometheus_alerts": [],
+    "backend.qualification_statistics": [],
+    "backend.release_profile": [],
+    "backend.repo_security_intelligence": [
+      "backend.security_infra_data"
+    ],
+    "backend.repolens_monitoring": [
+      "backend.evaluation.telemetry_benchmark",
+      "backend.investigator.adaptive_diagnosis",
+      "backend.memory.lessons",
+      "backend.operational_review"
+    ],
+    "backend.request_limits": [],
+    "backend.routers": [],
+    "backend.routers.a2a": [
+      "backend.a2a_protocol",
+      "backend.auth",
+      "backend.settings"
+    ],
+    "backend.routers.monitoring": [
+      "backend.auth",
+      "backend.database",
+      "backend.monitoring_store"
+    ],
+    "backend.routers.operations": [
+      "backend.auth",
+      "backend.database",
+      "backend.incident_command",
+      "backend.incident_coordination",
+      "backend.investigator.baseline",
+      "backend.operational_governance",
+      "backend.operations",
+      "backend.policy.constants",
+      "backend.preconditions",
+      "backend.settings",
+      "backend.temporal_connection",
+      "backend.workers.dead_letters",
+      "backend.workers.experience_projector",
+      "backend.workers.heartbeat",
+      "backend.workers.temporal_health"
+    ],
+    "backend.routers.security": [
+      "backend.agent_execution_budget",
+      "backend.agentic_defense",
+      "backend.agentic_defense_store",
+      "backend.auth",
+      "backend.controlled_response",
+      "backend.database",
+      "backend.models",
+      "backend.security_analytics",
+      "backend.security_app_finance",
+      "backend.security_connectors",
+      "backend.security_forecasting",
+      "backend.security_infra_data",
+      "backend.security_ingest"
+    ],
+    "backend.routing": [],
+    "backend.routing.decision": [
+      "backend.investigator.advisory",
+      "backend.investigator.advisory_protocol",
+      "backend.lifecycle",
+      "backend.memory.lessons",
+      "backend.models",
+      "backend.policy.constants",
+      "backend.probes.gateway",
+      "backend.probes.operational_targets",
+      "backend.settings"
+    ],
+    "backend.schemas": [],
+    "backend.security": [],
+    "backend.security.idp_events": [
+      "backend.auth",
+      "backend.settings"
+    ],
+    "backend.security.jwks": [],
+    "backend.security.provider_preflight": [
+      "backend.auth",
+      "backend.settings"
+    ],
+    "backend.security.revocation": [
+      "backend.models"
+    ],
+    "backend.security_analytics": [
+      "backend.evaluation.security_model",
+      "backend.identity_evidence",
+      "backend.security_correlation",
+      "backend.security_forecasting",
+      "backend.security_ingest",
+      "backend.security_rca",
+      "backend.security_review"
+    ],
+    "backend.security_app_finance": [
+      "backend.agentic_contracts",
+      "backend.identity_evidence",
+      "backend.security_ingest",
+      "backend.supply_chain_intel"
+    ],
+    "backend.security_connectors": [
+      "backend.security_ingest"
+    ],
+    "backend.security_correlation": [
+      "backend.security_ingest",
+      "backend.security_rca"
+    ],
+    "backend.security_forecasting": [],
+    "backend.security_infra_data": [
+      "backend.agent_evidence_admission",
+      "backend.agentic_contracts",
+      "backend.identity_evidence",
+      "backend.package_applicability",
+      "backend.security_ingest",
+      "backend.security_rca",
+      "backend.supply_chain_intel"
+    ],
+    "backend.security_ingest": [
+      "backend.postgres_transport"
+    ],
+    "backend.security_rca": [
+      "backend.evaluation.causal_rca_engine",
+      "backend.security_ingest"
+    ],
+    "backend.security_review": [
+      "backend.security_ingest"
+    ],
+    "backend.security_storage": [],
+    "backend.services": [
+      "backend.events",
+      "backend.lifecycle",
+      "backend.models",
+      "backend.policy.constants",
+      "backend.schemas",
+      "backend.settings",
+      "backend.telemetry",
+      "backend.trace_identity",
+      "backend.trace_refs"
+    ],
+    "backend.settings": [
+      "backend.release_profile"
+    ],
+    "backend.supply_chain_intel": [
+      "backend.agent_evidence_admission",
+      "backend.package_applicability",
+      "backend.vulnerability_intelligence"
+    ],
+    "backend.telemetry": [
+      "backend.settings"
+    ],
+    "backend.telemetry_intelligence": [
+      "backend.evaluation.metric_contract"
+    ],
+    "backend.temporal_connection": [
+      "backend.settings"
+    ],
+    "backend.timeseries_intelligence": [
+      "backend.evaluation.telemetry_benchmark",
+      "backend.telemetry_intelligence"
+    ],
+    "backend.titan_api": [
+      "backend.api",
+      "backend.settings"
+    ],
+    "backend.trace_identity": [],
+    "backend.trace_refs": [
+      "backend.models",
+      "backend.trace_identity"
+    ],
+    "backend.verified_learning": [
+      "backend.evaluation.security_model"
+    ],
+    "backend.vulnerability_intelligence": [],
+    "backend.workbench": [
+      "backend.evidence_reporting",
+      "backend.handoff",
+      "backend.investigator.runtime_causal",
+      "backend.lineage_refs",
+      "backend.models",
+      "backend.outcomes",
+      "backend.probes.gateway",
+      "backend.probes.operational_gateway",
+      "backend.probes.operational_targets",
+      "backend.schemas",
+      "backend.services"
+    ],
+    "backend.workers": [],
+    "backend.workers.budget_retention": [
+      "backend.database",
+      "backend.models",
+      "backend.settings"
+    ],
+    "backend.workers.dead_letters": [
+      "backend.adapters.simulator",
+      "backend.experiences",
+      "backend.models",
+      "backend.settings"
+    ],
+    "backend.workers.dispatcher": [
+      "backend.database",
+      "backend.settings",
+      "backend.telemetry",
+      "backend.temporal_connection",
+      "backend.trace_refs",
+      "backend.workers.heartbeat",
+      "backend.workers.lineage_recovery",
+      "backend.workers.outbox",
+      "backend.workers.outbox_timing",
+      "backend.workflows.incident"
+    ],
+    "backend.workers.event_retention": [
+      "backend.database",
+      "backend.models",
+      "backend.settings"
+    ],
+    "backend.workers.evolution": [
+      "backend.evaluation.diagnostic_learning",
+      "backend.evaluation.generation_sequence",
+      "backend.evaluation.history",
+      "backend.evaluation.local_benchmarks",
+      "backend.models",
+      "backend.settings",
+      "backend.temporal_connection",
+      "backend.workflows.evolution"
+    ],
+    "backend.workers.experience_projector": [
+      "backend.experiences",
+      "backend.models",
+      "backend.postgres_transport",
+      "backend.settings",
+      "backend.telemetry",
+      "backend.workers.dead_letters",
+      "backend.workers.heartbeat",
+      "backend.workers.outbox"
+    ],
+    "backend.workers.heartbeat": [
+      "backend.database",
+      "backend.models",
+      "backend.settings"
+    ],
+    "backend.workers.incident_worker": [
+      "backend.database",
+      "backend.settings",
+      "backend.telemetry",
+      "backend.temporal_connection",
+      "backend.workers.heartbeat",
+      "backend.workflows.activities",
+      "backend.workflows.incident"
+    ],
+    "backend.workers.lineage_rebuild": [
+      "backend.database",
+      "backend.lineage_projection"
+    ],
+    "backend.workers.lineage_recovery": [
+      "backend.lineage_projection",
+      "backend.models"
+    ],
+    "backend.workers.maintenance": [
+      "backend.database",
+      "backend.settings",
+      "backend.telemetry",
+      "backend.workers.budget_retention",
+      "backend.workers.event_retention",
+      "backend.workers.heartbeat",
+      "backend.workers.retention"
+    ],
+    "backend.workers.monitoring": [
+      "backend.alert_triage",
+      "backend.monitoring_binding",
+      "backend.monitoring_database",
+      "backend.monitoring_projection",
+      "backend.monitoring_run_contract",
+      "backend.monitoring_run_store",
+      "backend.monitoring_store",
+      "backend.operational_review",
+      "backend.settings",
+      "backend.temporal_connection",
+      "backend.workflows.monitoring"
+    ],
+    "backend.workers.outbox": [
+      "backend.models",
+      "backend.workers.outbox_timing"
+    ],
+    "backend.workers.outbox_timing": [],
+    "backend.workers.reconciler": [
+      "backend.adapters.simulator",
+      "backend.database",
+      "backend.effects.gateway",
+      "backend.lifecycle",
+      "backend.models",
+      "backend.settings",
+      "backend.temporal_connection",
+      "backend.workers.dispatcher"
+    ],
+    "backend.workers.recovery_audit": [
+      "backend.database",
+      "backend.lifecycle",
+      "backend.models",
+      "backend.settings",
+      "backend.temporal_connection",
+      "backend.workers.dispatcher",
+      "backend.workflows.activity_timing"
+    ],
+    "backend.workers.retention": [
+      "backend.database",
+      "backend.experiences",
+      "backend.models",
+      "backend.probes.gateway"
+    ],
+    "backend.workers.seed_simulator": [
+      "backend.database",
+      "backend.models",
+      "backend.settings"
+    ],
+    "backend.workers.state_age": [
+      "backend.database",
+      "backend.lifecycle",
+      "backend.models",
+      "backend.settings",
+      "backend.telemetry"
+    ],
+    "backend.workers.temporal_health": [
+      "backend.settings",
+      "backend.temporal_connection"
+    ],
+    "backend.workflows": [],
+    "backend.workflows.activities": [
+      "backend.a2a_tasks",
+      "backend.database",
+      "backend.events",
+      "backend.investigator.advisory",
+      "backend.investigator.advisory_protocol",
+      "backend.investigator.baseline",
+      "backend.investigator.runtime_causal",
+      "backend.models",
+      "backend.plan_evidence",
+      "backend.plans",
+      "backend.probes.gateway",
+      "backend.routing.decision",
+      "backend.settings",
+      "backend.telemetry",
+      "backend.trace_refs",
+      "backend.workflows.activity_timing"
+    ],
+    "backend.workflows.activity_timing": [],
+    "backend.workflows.agentic_activities": [
+      "backend.agentic_defense",
+      "backend.agentic_defense_store",
+      "backend.database",
+      "backend.security_ingest"
+    ],
+    "backend.workflows.agentic_defense": [],
+    "backend.workflows.evolution": [],
+    "backend.workflows.incident": [],
+    "backend.workflows.monitoring": [],
+    "backend.workflows.replay_archive": [
+      "backend.workflows.incident",
+      "backend.workflows.replay_completion"
+    ],
+    "backend.workflows.replay_completion": []
+  },
+  "real_world_effect_authorized": false,
+  "runtime_services": [
+    "PostgreSQL",
+    "Temporal"
+  ],
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef",
+  "ui": {
+    "oidc-client-ts": "^3.4.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "ui_development": {
+    "@axe-core/playwright": "4.14.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^4.3.0",
+    "dependency-cruiser": "18.9.0",
+    "playwright": "1.65.1",
+    "typescript": "^5.8.0",
+    "vite": "^6.2.0"
+  }
+}

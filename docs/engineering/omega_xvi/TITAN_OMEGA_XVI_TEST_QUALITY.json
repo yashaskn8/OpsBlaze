@@ -1,0 +1,174 @@
+{
+  "coverage": {
+    "covered_branches": 2141,
+    "covered_lines": 8745,
+    "excluded_lines": 6,
+    "missing_branches": 9431,
+    "missing_lines": 22661,
+    "num_branches": 11572,
+    "num_partial_branches": 783,
+    "num_statements": 31406,
+    "percent_branches_covered": 18.50155547874179,
+    "percent_branches_covered_display": "19",
+    "percent_covered": 25.32923821490065,
+    "percent_covered_display": "25",
+    "percent_statements_covered": 27.844997771126536,
+    "percent_statements_covered_display": "28"
+  },
+  "coverage_run": {
+    "case_set_sha256": "d2850a280f9df066ab5565019e4b6237dea447b54557a6ecc89a7b55a9f15fb6",
+    "counts": {
+      "passed": 139
+    },
+    "duration_s": 162.05,
+    "failures": [],
+    "junit_sha256": "55b6c17e1b09aecc39f5119099b8fe45b8d1b61e33649fb64ff130cff6eead95",
+    "latency_s": {
+      "100": 47.169,
+      "50": 0.008,
+      "95": 2.139,
+      "99": 38.012
+    },
+    "name": "coverage",
+    "primary": 139,
+    "properties": {},
+    "skips": [],
+    "unique_junit_ids": 139
+  },
+  "coverage_scope": "139 selected tests only, no comparison to the full Linux CI coverage gate. Coverage.py initially warned about unrelated similarly named files. No other shards were credited.",
+  "failed_attempts": [
+    "Before changes, collection stopped at 2830 and one Windows resource import error.",
+    "10 new controls failed on initial code, then 40 passed. Later 21 further controls failed before shared contract changes.",
+    "One separate focused run selected a PG test without disposable settings. Authentication rejected. Original selection recorded as 153 passed / 1 failed. Same test passed in isolated final native suite.",
+    "First Playwright attempt lacked the default sandbox Chromium path. The existing project browser installation passed."
+  ],
+  "focused": {
+    "case_set_sha256": "af5c1756a95eee8be28713f4ec1b4974d509d26b43589f7fd9e89458395fa2d5",
+    "counts": {
+      "passed": 76
+    },
+    "duration_s": 20.159,
+    "failures": [],
+    "junit_sha256": "b0a26919a2673155a998242525afb375320614b170607d488672a318c7e08cbf",
+    "latency_s": {
+      "100": 8.667,
+      "50": 0.001,
+      "95": 1.309,
+      "99": 8.667
+    },
+    "name": "green3",
+    "primary": 76,
+    "properties": {},
+    "skips": [],
+    "unique_junit_ids": 76
+  },
+  "modules": {
+    "backend\\agent_ablation_audit.py": {
+      "covered_branches": 39,
+      "covered_lines": 170,
+      "excluded_lines": 0,
+      "missing_branches": 3,
+      "missing_lines": 2,
+      "num_branches": 42,
+      "num_partial_branches": 3,
+      "num_statements": 172,
+      "percent_branches_covered": 92.85714285714286,
+      "percent_branches_covered_display": "93",
+      "percent_covered": 97.66355140186916,
+      "percent_covered_display": "98",
+      "percent_statements_covered": 98.83720930232558,
+      "percent_statements_covered_display": "99"
+    },
+    "backend\\agentic_contracts.py": {
+      "covered_branches": 36,
+      "covered_lines": 177,
+      "excluded_lines": 0,
+      "missing_branches": 20,
+      "missing_lines": 23,
+      "num_branches": 56,
+      "num_partial_branches": 18,
+      "num_statements": 200,
+      "percent_branches_covered": 64.28571428571429,
+      "percent_branches_covered_display": "64",
+      "percent_covered": 83.203125,
+      "percent_covered_display": "83",
+      "percent_statements_covered": 88.5,
+      "percent_statements_covered_display": "88"
+    },
+    "backend\\controlled_response.py": {
+      "covered_branches": 71,
+      "covered_lines": 349,
+      "excluded_lines": 0,
+      "missing_branches": 25,
+      "missing_lines": 35,
+      "num_branches": 96,
+      "num_partial_branches": 25,
+      "num_statements": 384,
+      "percent_branches_covered": 73.95833333333333,
+      "percent_branches_covered_display": "74",
+      "percent_covered": 87.5,
+      "percent_covered_display": "88",
+      "percent_statements_covered": 90.88541666666667,
+      "percent_statements_covered_display": "91"
+    },
+    "backend\\evaluation\\direct_forecast_guard.py": {
+      "covered_branches": 60,
+      "covered_lines": 156,
+      "excluded_lines": 0,
+      "missing_branches": 6,
+      "missing_lines": 7,
+      "num_branches": 66,
+      "num_partial_branches": 4,
+      "num_statements": 163,
+      "percent_branches_covered": 90.9090909090909,
+      "percent_branches_covered_display": "91",
+      "percent_covered": 94.32314410480349,
+      "percent_covered_display": "94",
+      "percent_statements_covered": 95.70552147239263,
+      "percent_statements_covered_display": "96"
+    },
+    "backend\\security_infra_data.py": {
+      "covered_branches": 176,
+      "covered_lines": 497,
+      "excluded_lines": 0,
+      "missing_branches": 98,
+      "missing_lines": 103,
+      "num_branches": 274,
+      "num_partial_branches": 66,
+      "num_statements": 600,
+      "percent_branches_covered": 64.23357664233576,
+      "percent_branches_covered_display": "64",
+      "percent_covered": 77.00228832951944,
+      "percent_covered_display": "77",
+      "percent_statements_covered": 82.83333333333333,
+      "percent_statements_covered_display": "83"
+    },
+    "backend\\verified_learning.py": {
+      "covered_branches": 40,
+      "covered_lines": 112,
+      "excluded_lines": 0,
+      "missing_branches": 10,
+      "missing_lines": 10,
+      "num_branches": 50,
+      "num_partial_branches": 10,
+      "num_statements": 122,
+      "percent_branches_covered": 80.0,
+      "percent_branches_covered_display": "80",
+      "percent_covered": 88.37209302325581,
+      "percent_covered_display": "88",
+      "percent_statements_covered": 91.80327868852459,
+      "percent_statements_covered_display": "92"
+    }
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "regression_additions": [
+    "10 initial red controls for retries, endpoint evidence and sample identity",
+    "19 role output contracts plus pinned business impact, invalid executor identities and stale source controls",
+    "Two graph tests with malformed and real-cycle cases",
+    "Durable replay and tenant tests now check all 12 roles and exactly one separate collective_review entry. No minimum-count relaxation."
+  ],
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "style": "No mutation score or broad flakiness qualification. Retain all historical failures.",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

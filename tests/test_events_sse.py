@@ -161,13 +161,12 @@ async def test_retention_watermark_requires_snapshot_and_preserves_other_tenants
         second = await admit_incident(
             session, "beta", "fresh-ui", IncidentCreate(target_id="checkout")
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            await session.execute(
-                update(UIEvent)
-                .where(UIEvent.incident_id == first.id)
-                .values(created_at=now - timedelta(days=10))
-            )
+    async with sessions_fixture() as session, session.begin():
+        await session.execute(
+            update(UIEvent)
+            .where(UIEvent.incident_id == first.id)
+            .values(created_at=now - timedelta(days=10))
+        )
     deleted = await purge_ui_events(
         sessions_fixture, now - timedelta(days=7),
     )
@@ -225,14 +224,13 @@ async def test_redteam_revocation_terminates_open_sse_before_next_event(sessions
     frame = await stream.__anext__()
     assert "ADMITTED" in frame
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(RevokedIdentity(
-                tenant_id="alpha", actor_id=actor,
-                revoked_at=datetime.now(UTC),
-                revoked_by="oidc:" + "c" * 32,
-                reason="security authority revoked this active stream",
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(RevokedIdentity(
+            tenant_id="alpha", actor_id=actor,
+            revoked_at=datetime.now(UTC),
+            revoked_by="oidc:" + "c" * 32,
+            reason="security authority revoked this active stream",
+        ))
     with pytest.raises(StreamAccessRevoked):
         await read_event_batch(
             sessions_fixture, "alpha", incident.id, 0, actor_id=actor,
@@ -305,12 +303,11 @@ async def test_redteam_sse_expires_between_frames_even_inside_one_event_batch(
             session, "alpha", "expiry-stream",
             IncidentCreate(target_id="checkout"),
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(UIEvent(
-                tenant_id="alpha", incident_id=incident.id,
-                kind="INVESTIGATING", projection_version=2,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(UIEvent(
+            tenant_id="alpha", incident_id=incident.id,
+            kind="INVESTIGATING", projection_version=2,
+        ))
 
     clock = [1000.0]
     monkeypatch.setattr("backend.events.time.time", lambda: clock[0])
@@ -351,12 +348,11 @@ async def test_redteam_revocation_blocks_second_prefetched_sse_frame(
             session, "alpha", "stream-revoke-middle",
             IncidentCreate(target_id="checkout"),
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(UIEvent(
-                tenant_id="alpha", incident_id=incident.id,
-                kind="FOLLOW_UP", projection_version=2,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(UIEvent(
+            tenant_id="alpha", incident_id=incident.id,
+            kind="FOLLOW_UP", projection_version=2,
+        ))
 
     async def connected():
         return False
@@ -367,14 +363,13 @@ async def test_redteam_revocation_blocks_second_prefetched_sse_frame(
     )
     first = await stream.__anext__()
     assert '"kind":"ADMITTED"' in first
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(RevokedIdentity(
-                tenant_id="alpha", actor_id=actor,
-                revoked_at=datetime.now(UTC),
-                revoked_by="oidc:" + "9" * 32,
-                reason="mid-batch revocation",
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(RevokedIdentity(
+            tenant_id="alpha", actor_id=actor,
+            revoked_at=datetime.now(UTC),
+            revoked_by="oidc:" + "9" * 32,
+            reason="mid-batch revocation",
+        ))
     with pytest.raises(StopAsyncIteration):
         await stream.__anext__()
 
@@ -411,9 +406,8 @@ async def test_notify_ui_event_is_safe_noop_on_sqlite(sessions_fixture):
 
     from backend.events import notify_ui_event
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            await notify_ui_event(session, "alpha", uuid4())
+    async with sessions_fixture() as session, session.begin():
+        await notify_ui_event(session, "alpha", uuid4())
 
 
 @pytest.mark.asyncio

@@ -274,25 +274,24 @@ async def write_step(
     allow_memory: bool = False,
     tenant_id: str | None = None,
 ) -> tuple[list[str], str]:
-    async with sessions() as session:
-        async with session.begin():
-            if tenant_id is None:
-                tenant_id = await session.scalar(select(Incident.tenant_id).where(Incident.id == incident_id))
-            if tenant_id is None:
-                raise ValueError("incident not found")
-            resolved_ids, resolved_mode = await _resolve_lessons_in_session(
-                session, tenant_id, incident_id,
-                allow_memory=allow_memory, lesson_ids=lesson_ids, memory_mode=memory_mode,
-            )
-            await _write_step_tx(
-                session, incident_id, step_no, evidence_ids, decision, scores, probe_id,
-                model_id=model_id, token_used=token_used, token_reserved=token_reserved,
-                tenant_id=tenant_id,
-                prompt_version=prompt_version, competing_hypotheses=competing_hypotheses,
-                elapsed_ms=elapsed_ms, lesson_ids=resolved_ids, memory_mode=resolved_mode,
-                incident_verified=True,
-            )
-            return resolved_ids, resolved_mode
+    async with sessions() as session, session.begin():
+        if tenant_id is None:
+            tenant_id = await session.scalar(select(Incident.tenant_id).where(Incident.id == incident_id))
+        if tenant_id is None:
+            raise ValueError("incident not found")
+        resolved_ids, resolved_mode = await _resolve_lessons_in_session(
+            session, tenant_id, incident_id,
+            allow_memory=allow_memory, lesson_ids=lesson_ids, memory_mode=memory_mode,
+        )
+        await _write_step_tx(
+            session, incident_id, step_no, evidence_ids, decision, scores, probe_id,
+            model_id=model_id, token_used=token_used, token_reserved=token_reserved,
+            tenant_id=tenant_id,
+            prompt_version=prompt_version, competing_hypotheses=competing_hypotheses,
+            elapsed_ms=elapsed_ms, lesson_ids=resolved_ids, memory_mode=resolved_mode,
+            incident_verified=True,
+        )
+        return resolved_ids, resolved_mode
 
 
 async def _assess_and_write_step(
@@ -318,25 +317,24 @@ async def _assess_and_write_step(
     memory_mode: str = "NO_MEMORY",
     allow_memory: bool = False,
 ):
-    async with sessions() as session:
-        async with session.begin():
-            assessment = await assess_decision_in_session(
-                session, tenant_id, incident_id, step_no, evidence_ids,
-                handoff_reason=handoff_reason,
-            )
-            resolved_ids, resolved_mode = await _resolve_lessons_in_session(
-                session, tenant_id, incident_id,
-                allow_memory=allow_memory, lesson_ids=lesson_ids, memory_mode=memory_mode,
-            )
-            await _write_step_tx(
-                session, incident_id, step_no, evidence_ids, decision, scores, probe_id,
-                model_id=model_id, token_used=token_used, token_reserved=token_reserved,
-                tenant_id=tenant_id, prompt_version=prompt_version,
-                competing_hypotheses=competing_hypotheses, elapsed_ms=elapsed_ms,
-                lesson_ids=resolved_ids, memory_mode=resolved_mode,
-                incident_verified=assessment is not None,
-            )
-            return assessment
+    async with sessions() as session, session.begin():
+        assessment = await assess_decision_in_session(
+            session, tenant_id, incident_id, step_no, evidence_ids,
+            handoff_reason=handoff_reason,
+        )
+        resolved_ids, resolved_mode = await _resolve_lessons_in_session(
+            session, tenant_id, incident_id,
+            allow_memory=allow_memory, lesson_ids=lesson_ids, memory_mode=memory_mode,
+        )
+        await _write_step_tx(
+            session, incident_id, step_no, evidence_ids, decision, scores, probe_id,
+            model_id=model_id, token_used=token_used, token_reserved=token_reserved,
+            tenant_id=tenant_id, prompt_version=prompt_version,
+            competing_hypotheses=competing_hypotheses, elapsed_ms=elapsed_ms,
+            lesson_ids=resolved_ids, memory_mode=resolved_mode,
+            incident_verified=assessment is not None,
+        )
+        return assessment
 
 
 async def inspect(
@@ -500,47 +498,46 @@ async def inspect(
         )
         return "ABSTAINED"
     plan_proposed = False
-    async with sessions() as session:
-        async with session.begin():
-            assessment = await assess_decision_in_session(
-                session, tenant_id, incident_id, 2, ids,
-                handoff_reason=(
-                    None if version.outcome == "OK" else
-                    "TOOL_BLOCKED" if version.outcome == "DENIED" else "TOOL_UNAVAILABLE"
-                ),
-            )
-            permitted = (
-                version.outcome == "OK"
-                and assessment is not None
-                and assessment.outcome == "PROPOSED"
-            )
-            await _write_step_tx(
-                session, incident_id, 2, ids,
-                "SIMULATOR_REVIEW_REQUIRED" if permitted else "ABSTAINED",
-                {"simulated_target_unhealthy": 1} if permitted else {},
-                "simulator.version",
-                tenant_id=tenant_id,
-                competing_hypotheses=build_competing_hypotheses(
-                    health_evidence_id=health_id,
-                    healthy=False,
-                    version_evidence_id=version_id,
-                    permitted=permitted,
-                ),
-                elapsed_ms=step2_ms,
-                lesson_ids=lesson_ids, memory_mode=memory_mode,
-                incident_verified=assessment is not None,
-            )
-            if permitted:
-                try:
-                    async with session.begin_nested():
-                        await propose_simulator_plan_in_session(
-                            session, tenant_id, incident_id,
-                            json.loads(version.excerpt)["version"], ids,
-                            incident_verified=True,
-                        )
-                    plan_proposed = True
-                except (PlanConflict, KeyError, TypeError):
-                    plan_proposed = False
+    async with sessions() as session, session.begin():
+        assessment = await assess_decision_in_session(
+            session, tenant_id, incident_id, 2, ids,
+            handoff_reason=(
+                None if version.outcome == "OK" else
+                "TOOL_BLOCKED" if version.outcome == "DENIED" else "TOOL_UNAVAILABLE"
+            ),
+        )
+        permitted = (
+            version.outcome == "OK"
+            and assessment is not None
+            and assessment.outcome == "PROPOSED"
+        )
+        await _write_step_tx(
+            session, incident_id, 2, ids,
+            "SIMULATOR_REVIEW_REQUIRED" if permitted else "ABSTAINED",
+            {"simulated_target_unhealthy": 1} if permitted else {},
+            "simulator.version",
+            tenant_id=tenant_id,
+            competing_hypotheses=build_competing_hypotheses(
+                health_evidence_id=health_id,
+                healthy=False,
+                version_evidence_id=version_id,
+                permitted=permitted,
+            ),
+            elapsed_ms=step2_ms,
+            lesson_ids=lesson_ids, memory_mode=memory_mode,
+            incident_verified=assessment is not None,
+        )
+        if permitted:
+            try:
+                async with session.begin_nested():
+                    await propose_simulator_plan_in_session(
+                        session, tenant_id, incident_id,
+                        json.loads(version.excerpt)["version"], ids,
+                        incident_verified=True,
+                    )
+                plan_proposed = True
+            except (PlanConflict, KeyError, TypeError):
+                plan_proposed = False
 
     if not permitted or not plan_proposed:
         return "ABSTAINED"

@@ -1,7 +1,7 @@
 """Causal anomaly baseline and offline service-ranking benchmark (no effects)."""
 
-from collections import deque
 import math
+from collections import deque
 from itertools import pairwise
 from statistics import median
 

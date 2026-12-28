@@ -92,20 +92,19 @@ async def execute_suite(
     def outcome(name: str, passed: bool, note: str) -> None:
         results.append({"scenario": name, "passed": passed, "note": note[:160]})
 
-    async with sessions() as session:
-        async with session.begin():
-            session.add(
-                SimulatorTarget(
-                    tenant_id=tenant, target_id=target_id,
-                    version=1, healthy=False, last_fence=0,
-                )
+    async with sessions() as session, session.begin():
+        session.add(
+            SimulatorTarget(
+                tenant_id=tenant, target_id=target_id,
+                version=1, healthy=False, last_fence=0,
             )
-            session.add(
-                ResourceEpoch(
-                    tenant_id=tenant, target_id=target_id,
-                    latest_fence=0, version_seen=1,
-                )
+        )
+        session.add(
+            ResourceEpoch(
+                tenant_id=tenant, target_id=target_id,
+                latest_fence=0, version_seen=1,
             )
+        )
 
     incident_id: UUID | None = None
     try:
@@ -191,12 +190,11 @@ async def execute_suite(
         permit_three = await reserve_simulator_target(
             sessions, tenant, target_id, incident_id, "c" * 64,
         )
-        async with sessions() as session:
-            async with session.begin():
-                reservation = await session.get(
-                    ResourceReservation, (tenant, target_id),
-                )
-                reservation.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+        async with sessions() as session, session.begin():
+            reservation = await session.get(
+                ResourceReservation, (tenant, target_id),
+            )
+            reservation.expires_at = datetime.now(UTC) - timedelta(seconds=1)
         try:
             await adapter.apply(uuid4(), permit_three)
             outcome("expired-lease", False, "expired reservation was accepted")
@@ -315,12 +313,11 @@ async def execute_suite(
         permit_seven = await reserve_simulator_target(
             sessions, tenant, target_id, incident_id, "7" * 64,
         )
-        async with sessions() as session:
-            async with session.begin():
-                external_edit = await session.get(
-                    SimulatorTarget, (tenant, target_id), with_for_update=True,
-                )
-                external_edit.version += 1
+        async with sessions() as session, session.begin():
+            external_edit = await session.get(
+                SimulatorTarget, (tenant, target_id), with_for_update=True,
+            )
+            external_edit.version += 1
         try:
             await adapter.apply(uuid4(), permit_seven)
             outcome(
@@ -354,11 +351,10 @@ async def execute_suite(
                 "permit target version remains bound to reservation snapshot",
             )
 
-        async with sessions() as session:
-            async with session.begin():
-                stale_res = await session.get(ResourceReservation, (tenant, target_id))
-                if stale_res is not None:
-                    stale_res.state = "RELEASED"
+        async with sessions() as session, session.begin():
+            stale_res = await session.get(ResourceReservation, (tenant, target_id))
+            if stale_res is not None:
+                stale_res.state = "RELEASED"
 
         permit_eight = await reserve_simulator_target(
             sessions, tenant, target_id, incident_id, "h" * 64,
@@ -383,18 +379,17 @@ async def execute_suite(
         # Verify simulator explicitly refuses status lookup once retention TTL elapses.
         expired_adapter = SimulatorAdapter(sessions, retention_seconds=600)
         expired_id = uuid4()
-        async with sessions() as session:
-            async with session.begin():
-                session.add(
-                    SimulatorAppliedEffect(
-                        id=expired_id,
-                        tenant_id=tenant,
-                        target_id=target_id,
-                        observed_version=99,
-                        permit_digest="e" * 64,
-                        created_at=datetime.now(UTC) - timedelta(seconds=601),
-                    )
+        async with sessions() as session, session.begin():
+            session.add(
+                SimulatorAppliedEffect(
+                    id=expired_id,
+                    tenant_id=tenant,
+                    target_id=target_id,
+                    observed_version=99,
+                    permit_digest="e" * 64,
+                    created_at=datetime.now(UTC) - timedelta(seconds=601),
                 )
+            )
         expired_lookup = await expired_adapter.query_effect(expired_id)
         outcome(
             "retention-horizon-contract",
@@ -408,54 +403,53 @@ async def execute_suite(
         )
     finally:
         # Remove disposable fixture rows. Keep only the digest + scenario report.
-        async with sessions() as session:
-            async with session.begin():
+        async with sessions() as session, session.begin():
+            await session.execute(
+                delete(SimulatorAppliedEffect).where(
+                    SimulatorAppliedEffect.tenant_id == tenant
+                )
+            )
+            await session.execute(
+                delete(EffectReceipt).where(EffectReceipt.tenant_id == tenant)
+            )
+            await session.execute(
+                delete(ResourceReservation).where(
+                    ResourceReservation.tenant_id == tenant
+                )
+            )
+            await session.execute(
+                delete(ResourceEpoch).where(
+                    ResourceEpoch.tenant_id == tenant
+                )
+            )
+            await session.execute(
+                delete(SimulatorTarget).where(
+                    SimulatorTarget.tenant_id == tenant
+                )
+            )
+            if incident_id:
                 await session.execute(
-                    delete(SimulatorAppliedEffect).where(
-                        SimulatorAppliedEffect.tenant_id == tenant
+                    delete(PolicyAssignment).where(
+                        PolicyAssignment.tenant_id == tenant,
+                        PolicyAssignment.incident_id == incident_id,
                     )
                 )
                 await session.execute(
-                    delete(EffectReceipt).where(EffectReceipt.tenant_id == tenant)
+                    delete(UIEvent).where(UIEvent.incident_id == incident_id)
                 )
                 await session.execute(
-                    delete(ResourceReservation).where(
-                        ResourceReservation.tenant_id == tenant
+                    delete(OutboxEntry).where(
+                        OutboxEntry.incident_id == incident_id
                     )
                 )
-                await session.execute(
-                    delete(ResourceEpoch).where(
-                        ResourceEpoch.tenant_id == tenant
-                    )
+            await session.execute(
+                delete(AdmissionUsage).where(
+                    AdmissionUsage.tenant_id == tenant
                 )
-                await session.execute(
-                    delete(SimulatorTarget).where(
-                        SimulatorTarget.tenant_id == tenant
-                    )
-                )
-                if incident_id:
-                    await session.execute(
-                        delete(PolicyAssignment).where(
-                            PolicyAssignment.tenant_id == tenant,
-                            PolicyAssignment.incident_id == incident_id,
-                        )
-                    )
-                    await session.execute(
-                        delete(UIEvent).where(UIEvent.incident_id == incident_id)
-                    )
-                    await session.execute(
-                        delete(OutboxEntry).where(
-                            OutboxEntry.incident_id == incident_id
-                        )
-                    )
-                await session.execute(
-                    delete(AdmissionUsage).where(
-                        AdmissionUsage.tenant_id == tenant
-                    )
-                )
-                await session.execute(
-                    delete(Incident).where(Incident.tenant_id == tenant)
-                )
+            )
+            await session.execute(
+                delete(Incident).where(Incident.tenant_id == tenant)
+            )
 
     run = AdapterConformanceRun(
         id=uuid4(), adapter_id="simulator-v1",
@@ -463,9 +457,8 @@ async def execute_suite(
         retention_seconds=RETENTION_SECONDS, results=results,
         state="LAB_PASS" if complete_report(results) else "LAB_FAIL",
     )
-    async with sessions() as session:
-        async with session.begin():
-            session.add(run)
+    async with sessions() as session, session.begin():
+        session.add(run)
     return run
 
 

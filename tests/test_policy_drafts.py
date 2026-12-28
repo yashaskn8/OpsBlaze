@@ -36,31 +36,30 @@ async def seed_safe_evaluation(sessions, tenant):
     candidate_id = uuid4()
     eval_id = uuid4()
     change = {"max_context_tokens": 512}
-    async with sessions() as session:
-        async with session.begin():
-            session.add(FailureCluster(
-                id=cluster_id, tenant_id=tenant, signature="source",
-                version=1, case_count=1, quarantined=False,
-            ))
-            await session.flush()
-            session.add(ImprovementCandidate(
-                id=candidate_id, tenant_id=tenant,
-                source_cluster_id=cluster_id, kind="CONTEXT_LIMIT",
-                base_policy_id="baseline-v1", change_spec=change,
-                hypothesis="maintain sufficient context", risk="LOW",
-                evaluation_manifest_id="fixed-smoke-v1",
-                state="EVALUATION_READY", version=2,
-                created_by="local_operator",
-            ))
-            await session.flush()
-            session.add(EvaluationManifest(
-                id=eval_id, tenant_id=tenant, candidate_id=candidate_id,
-                candidate_version=2,
-                candidate_digest=sha({"kind": "CONTEXT_LIMIT", "change": change}),
-                incumbent_id="baseline-v1", fixture_digest=fixture_digest(),
-                oracle_version=ORACLE_VERSION,
-                trial_budget=12, state="SMOKE_PASS",
-            ))
+    async with sessions() as session, session.begin():
+        session.add(FailureCluster(
+            id=cluster_id, tenant_id=tenant, signature="source",
+            version=1, case_count=1, quarantined=False,
+        ))
+        await session.flush()
+        session.add(ImprovementCandidate(
+            id=candidate_id, tenant_id=tenant,
+            source_cluster_id=cluster_id, kind="CONTEXT_LIMIT",
+            base_policy_id="baseline-v1", change_spec=change,
+            hypothesis="maintain sufficient context", risk="LOW",
+            evaluation_manifest_id="fixed-smoke-v1",
+            state="EVALUATION_READY", version=2,
+            created_by="local_operator",
+        ))
+        await session.flush()
+        session.add(EvaluationManifest(
+            id=eval_id, tenant_id=tenant, candidate_id=candidate_id,
+            candidate_version=2,
+            candidate_digest=sha({"kind": "CONTEXT_LIMIT", "change": change}),
+            incumbent_id="baseline-v1", fixture_digest=fixture_digest(),
+            oracle_version=ORACLE_VERSION,
+            trial_budget=12, state="SMOKE_PASS",
+        ))
     return sessions, candidate_id, eval_id
 
 
@@ -250,10 +249,9 @@ async def test_shadow_rejects_wrong_tenant_and_tampered_bundle(safe_evaluation):
             session, "other", rollout.id, incident.id,
         ) is None
 
-    async with sessions() as session:
-        async with session.begin():
-            original = await session.get(PolicyBundle, bundle.id)
-            original.content = {**original.content, "tool_catalog": "shell.exec"}
+    async with sessions() as session, session.begin():
+        original = await session.get(PolicyBundle, bundle.id)
+        original.content = {**original.content, "tool_catalog": "shell.exec"}
     async with sessions() as session:
         with pytest.raises(PolicyConflict, match="digest"):
             await record_shadow_observation(
@@ -407,15 +405,14 @@ async def test_canary_rehearsal_aborts_on_unresolved_unknown_effect(safe_evaluat
         incident = await admit_incident(
             session, "tenant", "unknown-effect-canary", IncidentCreate(target_id="checkout"),
         )
-    async with sessions() as session:
-        async with session.begin():
-            eff_id = uuid4()
-            session.add(EffectReceipt(
-                id=eff_id, tenant_id="tenant", incident_id=incident.id,
-                plan_digest="d" * 64, target_id="checkout", adapter_id="simulator",
-                idempotency_key=str(eff_id), fence=1, expected_version=1,
-                state="UNKNOWN", attempt_count=1,
-            ))
+    async with sessions() as session, session.begin():
+        eff_id = uuid4()
+        session.add(EffectReceipt(
+            id=eff_id, tenant_id="tenant", incident_id=incident.id,
+            plan_digest="d" * 64, target_id="checkout", adapter_id="simulator",
+            idempotency_key=str(eff_id), fence=1, expected_version=1,
+            state="UNKNOWN", attempt_count=1,
+        ))
 
     async with sessions() as session:
         report = await rehearse_simulator_canary(

@@ -21,9 +21,15 @@ from backend.settings import Settings, get_settings
 READINESS_DATABASE_TIMEOUT_SECONDS = 3
 
 
+_SESSION_DEPENDENCY = Depends(get_session)
+
+
+_SETTINGS_DEPENDENCY = Depends(get_settings)
+
+
 async def readiness(
-    session: AsyncSession = Depends(get_session),
-    settings: Settings = Depends(get_settings),
+    session: AsyncSession = _SESSION_DEPENDENCY,
+    settings: Settings = _SETTINGS_DEPENDENCY,
 ) -> dict[str, str]:
     from sqlalchemy import text
 
@@ -96,8 +102,8 @@ async def readiness(
 
 async def tenant_queues(
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
-    settings: Settings = Depends(get_settings),
+    session: AsyncSession = _SESSION_DEPENDENCY,
+    settings: Settings = _SETTINGS_DEPENDENCY,
 ) -> dict[str, int]:
     from backend.operations import queue_health
 
@@ -110,7 +116,7 @@ async def experience_dead_letters(
     cursor: int = Query(default=0, ge=0, le=(1 << 63) - 1),
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from backend.workers.dead_letters import list_projection_dead_letters
 
@@ -121,7 +127,7 @@ async def acknowledge_experience_dead_letter(
     entry_id: int,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator_identity: str = Depends(local_operator),
 ) -> dict:
     from backend.workers.dead_letters import (
@@ -153,7 +159,7 @@ async def redrive_experience_dead_letter(
     request: ProjectionRedriveRequest,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     security_admin: str = Depends(local_security_admin),
 ) -> dict:
     from sqlalchemy.exc import IntegrityError
@@ -193,7 +199,7 @@ async def incident_command_register(
     limit: int = Query(default=50, ge=1, le=50),
     cursor: str | None = Query(default=None, max_length=150),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
 
@@ -212,7 +218,7 @@ async def incident_command_register(
 async def incident_command_snapshot(
     incident_id: UUID,
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
 
@@ -233,7 +239,7 @@ async def update_incident_coordination(
     request: CoordinationEdit,
     if_match: Annotated[str, Header()],
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
     operator: str = Depends(local_operator),
 ) -> dict:
     from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -258,7 +264,7 @@ async def operational_audit(
     cursor: str | None = Query(default=None, max_length=180),
     query: str = Query(default="", max_length=128),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
 
@@ -276,7 +282,7 @@ async def operational_audit(
 async def operational_attention(
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
 
@@ -292,7 +298,7 @@ async def operational_attention(
 async def operational_sources(
     limit: int = Query(default=50, ge=1, le=50),
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
 
@@ -308,7 +314,7 @@ async def operational_sources(
 async def operational_report(
     window: Literal["1h", "24h", "7d"] = "24h",
     tenant_id: str = Depends(local_tenant),
-    session: AsyncSession = Depends(get_session),
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
     from sqlalchemy.exc import SQLAlchemyError
 

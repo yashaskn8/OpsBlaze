@@ -33,6 +33,6 @@ def test_release_inventory_rejects_a_missing_npm_runtime_package():
         make_sbom(root, {**context, "components": npm_components[:-1]})
     bom = make_sbom(root, {**context, "components": npm_components})
     assert bom["specVersion"] == "1.6"
-    assert set(row["name"] for row in bom["metadata"]["properties"]) == {
+    assert {row["name"] for row in bom["metadata"]["properties"]} == {
         "opsblaze:pypi:runtime-lock-sha256", "opsblaze:npm:lock-sha256",
     }

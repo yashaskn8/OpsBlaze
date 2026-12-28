@@ -1,0 +1,58 @@
+{
+  "baseline": "d495903abce4c16ec011379030d28fe09cae54b5",
+  "dependency_locks": {
+    "frontend/package-lock.json": "1e4b253523c0be72dc2a5293c56f38dee90d235599242c6b1cbaf5cc91471696",
+    "requirements-build.lock": "a43ceef9ce5a0064f2cc05a6a6048060e800fd1c587783c19384aa2a304c53fe",
+    "requirements-runtime.lock": "0a5f517d086abe2ec2db6c2d440711d926c7fb8dc21a7e5408172f48f7a2f230",
+    "requirements-titan-linux.lock": "9bfb1cf54da2040d9be5097034e005bc976109383194f5c110962d44919b9b1f"
+  },
+  "historical": "See docs/engineering/TITAN_OMEGA_XV_FINAL_REPORT.md for prior scan and native failures. No current reproduction of scanner results claimed.",
+  "incomplete": true,
+  "initial_controls": [
+    [
+      0,
+      1,
+      false
+    ],
+    [
+      1,
+      2,
+      true
+    ],
+    [
+      0,
+      2,
+      true
+    ],
+    [
+      0,
+      2,
+      true
+    ],
+    [
+      1,
+      2,
+      true
+    ]
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "scope": {
+    "after": "original controls plus 20 role and topology cases and one freshness control passed",
+    "before": "10 new assertions failed before implementation",
+    "command": "python -m pytest -q tests/test_native_evidence_quality.py",
+    "constraint": "Only functional defensive controls, dependency identity and local policy checks. No new vulnerability discovery, dependency advisory audit, Bandit scan, exploitation or red-team qualification."
+  },
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tools": {
+    "import-linter": "2.17",
+    "node": "26.14.0",
+    "postgres": "16.16",
+    "python": "3.12.10",
+    "ruff": "0.17.6",
+    "temporal_cli": "1.10.1",
+    "temporal_server": "1.32.2",
+    "temporalio": "1.38.0"
+  },
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

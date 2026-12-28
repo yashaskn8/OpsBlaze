@@ -49,16 +49,15 @@ async def test_two_dispatchers_then_worker_handoff_preserves_one_effect():
     tenant = "worker-handoff-" + uuid4().hex[:12]
     try:
         assert (await execute_suite(sessions)).state == "LAB_PASS"
-        async with sessions() as session:
-            async with session.begin():
-                session.add(SimulatorTarget(
-                    tenant_id=tenant, target_id="checkout",
-                    healthy=False, version=1, last_fence=0,
-                ))
-                session.add(ResourceEpoch(
-                    tenant_id=tenant, target_id="checkout",
-                    latest_fence=0, version_seen=1,
-                ))
+        async with sessions() as session, session.begin():
+            session.add(SimulatorTarget(
+                tenant_id=tenant, target_id="checkout",
+                healthy=False, version=1, last_fence=0,
+            ))
+            session.add(ResourceEpoch(
+                tenant_id=tenant, target_id="checkout",
+                latest_fence=0, version_seen=1,
+            ))
         async with sessions() as session:
             incident = await admit_incident(
                 session, tenant, "stable", IncidentCreate(target_id="checkout"),
@@ -80,14 +79,14 @@ async def test_two_dispatchers_then_worker_handoff_preserves_one_effect():
 
         async with await WorkflowEnvironment.start_local() as env:
             queue = settings.temporal_task_queue
-            config = dict(
-                client=env.client, task_queue=queue,
-                workflows=[IncidentWorkflow],
-                activities=[
+            config = {
+                "client": env.client, "task_queue": queue,
+                "workflows": [IncidentWorkflow],
+                "activities": [
                     inspect_incident_read_only, project_incident_status,
                     apply_approved_simulator_plan, select_incident_route,
                 ],
-            )
+            }
 
             # Two separately-claimed outbox reads target the same database.
             # The first worker performs investigation, then exits.

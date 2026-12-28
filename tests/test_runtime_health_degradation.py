@@ -10,7 +10,13 @@ import pytest
 from sqlalchemy import select
 
 from backend.investigator import runtime_causal
-from backend.models import EffectReceipt, Evidence, IncidentPlan, ProbeCall, ProbeCapability
+from backend.models import (
+    EffectReceipt,
+    Evidence,
+    IncidentPlan,
+    ProbeCall,
+    ProbeCapability,
+)
 from backend.probes import operational_gateway
 from backend.probes.operational_targets import clear_operational_target_cache
 from backend.schemas import IncidentCreate
@@ -55,12 +61,11 @@ async def test_unavailable_health_preserves_safe_runtime_evidence_gap(
             elif mode == "inner_timeout":
                 raise TimeoutError("unrelated nested collection failure")
             elif mode == "revoked":
-                async with sessions() as session:
-                    async with session.begin():
-                        cap = await session.scalar(select(ProbeCapability).where(
-                            ProbeCapability.catalog_id == "ops.health", ProbeCapability.tenant_id == "t-runtime"))
-                        assert cap is not None
-                        cap.revoked_at = datetime.now(UTC)
+                async with sessions() as session, session.begin():
+                    cap = await session.scalar(select(ProbeCapability).where(
+                        ProbeCapability.catalog_id == "ops.health", ProbeCapability.tenant_id == "t-runtime"))
+                    assert cap is not None
+                    cap.revoked_at = datetime.now(UTC)
                 raise RuntimeError("authority changed during the read")
             else:
                 raise ValueError("controlled unexpected collector failure")
@@ -73,11 +78,10 @@ async def test_unavailable_health_preserves_safe_runtime_evidence_gap(
             if catalog == "ops.health":
                 if mode == "missing_receipt":
                     return replace(observed, evidence_id=uuid4())
-                async with sessions() as session:
-                    async with session.begin():
-                        row = await session.get(Evidence, observed.evidence_id)
-                        assert row is not None
-                        row.sha256 = "0" * 64
+                async with sessions() as session, session.begin():
+                    row = await session.get(Evidence, observed.evidence_id)
+                    assert row is not None
+                    row.sha256 = "0" * 64
             return observed
         monkeypatch.setattr(runtime_causal, "invoke_operational_probe", invoke)
     try:

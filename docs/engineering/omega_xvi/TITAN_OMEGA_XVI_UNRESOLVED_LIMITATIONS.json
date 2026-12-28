@@ -1,0 +1,59 @@
+{
+  "development_subagents": 0,
+  "failed_tests": [
+    [
+      "tests.test_omega_xiii_regime_context.RegimeContracts::test_invalid_archive_cannot_reach_outside_directory",
+      "WinError 1314"
+    ],
+    [
+      "tests.test_release_chronology_publisher_boundary::test_chronology_rejects_a_non_blob_advisory_entry",
+      "WinError 1314"
+    ]
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "review": "Same implementer, separate verification phase. No independent external acceptance.",
+  "skipped_tests": [
+    [
+      "tests.test_external_adapter_qualification::test_sealed_provider_evidence_has_three_distinct_review_signatures",
+      "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+    ],
+    [
+      "tests.test_external_adapter_qualification::test_modified_or_missing_provider_traces_fail_closed",
+      "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+    ],
+    [
+      "tests.test_external_adapter_qualification::test_cli_reports_only_non_authorizing_evidence_and_denies_tampering",
+      "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+    ],
+    [
+      "tests.test_external_adapter_qualification::test_redteam_adapter_evidence_cannot_grant_external_capabilities",
+      "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+    ],
+    [
+      "tests.test_external_adapter_qualification::test_trace_event_format_uses_no_raw_payloads",
+      "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+    ],
+    [
+      "tests.test_external_adapter_qualification::test_redteam_symlink_race_bypass_cannot_redirect_evidence_read",
+      "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+    ],
+    [
+      "tests.test_external_adapter_qualification::test_redteam_symlinked_trace_directory_is_not_read",
+      "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+    ]
+  ],
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef",
+  "unresolved": [
+    "Windows cumulative run incomplete. 2856 passed, 2 failed, 7 skipped of 2865 primary tests. Linux-only checks remain open. No WSL VM startup. No old-source suite extrapolation.",
+    "No full vulnerability scan or equivalent security rescan. No claim about an absolute count of critical defects.",
+    "No broad improvement established on the independent domain, strict review, SMD, NAB, SKAB, BGL, OpenStack, Hadoop or enterprise/Telecom RCA questions. Eight-case improvement reflects corrected synthetic freshness accounting.",
+    "The guarded model is still experimental. Coverage and interval scores on native inputs deteriorate versus the incumbent. Its CPU cost still exceeds the incumbent.",
+    "No database efficiency gain beyond XV demonstrated. Native success is single-host simulator evidence only.",
+    "Review and metadata counts do not constitute exhaustive manual review, external red-team testing, full mutation analysis or plugin feature equivalence.",
+    "Configuration lists expose availability only. Some provider versions, licenses, entitlement and actual permission scopes remain unverified. The shared host recreates PID files after index removal.",
+    "Shared role validation does not establish independent per-role accuracy or complete failure-mode coverage. Telemetry origins, identity and production trust pins require external validation.",
+    "G1\u2013G6 remain unchanged, including production identity, protected evaluation, qualified real adapter, recovery, multi-host and release owner signoff. Manual assistive technology testing remains outstanding."
+  ]
+}

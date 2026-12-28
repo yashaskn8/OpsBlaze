@@ -50,7 +50,11 @@ from backend.plans import (
     execute_approved_simulator_plan,
     revoke_approval,
 )
-from backend.probes.gateway import ProbeDenied, classify_evidence_freshness, invoke_probe
+from backend.probes.gateway import (
+    ProbeDenied,
+    classify_evidence_freshness,
+    invoke_probe,
+)
 from backend.routing.decision import select_route
 from backend.schemas import IncidentCreate
 from backend.services import (
@@ -102,7 +106,7 @@ async def test_adv_01_concurrent_conflicting_approvals_single_winner(tmp_path):
         await conn.run_sync(Base.metadata.create_all)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     try:
-        inc, plan = await _seed_unhealthy(sessions, key="adv01")
+        _inc, plan = await _seed_unhealthy(sessions, key="adv01")
 
         async def decide(decision: str, actor: str):
             async with sessions() as s:

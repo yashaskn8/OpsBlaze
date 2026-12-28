@@ -1,7 +1,7 @@
 """Bound-time recovery evidence using blocking in-process read-only handlers, never external tools."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from threading import Event
 from types import SimpleNamespace
 
@@ -121,12 +121,12 @@ def test_stop_returns_while_worker_is_blocked_and_permit_is_not_reused(
 def test_released_worker_recovers_capacity_and_results_have_stable_keys():
     pool = BoundedStageScheduler(1, 1)
     try:
-        kw = dict(
-            parallelism=1,
-            check_active=lambda: None,
-            remaining=lambda: 1.0,
-            stopped=Event(),
-        )
+        kw = {
+            "parallelism": 1,
+            "check_active": lambda: None,
+            "remaining": lambda: 1.0,
+            "stopped": Event(),
+        }
         assert pool.run({"z": lambda: 2, "a": lambda: 1}, **kw) == {"a": 1, "z": 2}
         assert pool.run({"retry": lambda: 3}, **kw) == {"retry": 3}
     finally:
@@ -139,12 +139,12 @@ def test_workers_do_not_carry_context_from_other_investigations():
     tenant_marker = ContextVar("test_tenant_marker", default=None)
     pool = BoundedStageScheduler(1, 1)
     try:
-        kw = dict(
-            parallelism=1,
-            check_active=lambda: None,
-            remaining=lambda: 1.0,
-            stopped=Event(),
-        )
+        kw = {
+            "parallelism": 1,
+            "check_active": lambda: None,
+            "remaining": lambda: 1.0,
+            "stopped": Event(),
+        }
 
         def first():
             tenant_marker.set("tenant-a")
@@ -161,9 +161,10 @@ async def test_authorized_http_investigation_reports_temporary_capacity_unavaila
     monkeypatch,
 ):
     from httpx import ASGITransport, AsyncClient
+
+    from backend.agent_stage_scheduler import StageCapacityError
     from backend.api import app
     from backend.settings import Settings, get_settings
-    from backend.agent_stage_scheduler import StageCapacityError
 
     def full(*args, **kwargs):
         raise StageCapacityError("private-saturation-detail")

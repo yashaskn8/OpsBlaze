@@ -613,6 +613,7 @@ def test_shortlist_qualification_rejects_same_cardinality_membership_drift(
     tmp_path, monkeypatch
 ):
     import json
+
     from scripts import report_omega_xiii_causal as report
 
     path = report.PROOFS / "shortlist_exposed_metric_43.json"

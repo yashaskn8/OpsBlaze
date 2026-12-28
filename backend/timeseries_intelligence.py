@@ -21,18 +21,25 @@ from __future__ import annotations
 
 import math
 import time
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
-from sklearn.ensemble import GradientBoostingClassifier, HistGradientBoostingClassifier, IsolationForest
+from sklearn.ensemble import (
+    GradientBoostingClassifier,
+    HistGradientBoostingClassifier,
+    IsolationForest,
+)
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss
 from sklearn.preprocessing import StandardScaler
 
 from backend.evaluation.telemetry_benchmark import sustained_shift_indicator_score
-from backend.telemetry_intelligence import binary_confusion_metrics, select_threshold_on_val
-
+from backend.telemetry_intelligence import (
+    binary_confusion_metrics,
+    select_threshold_on_val,
+)
 
 # ---------------------------------------------------------------------------
 # Multi-Paradigm Feature Extractors for Pre/Post Time-Series Segments
@@ -468,6 +475,21 @@ def _streaming_series_scores(values: list[float], win: int = 48) -> np.ndarray:
     return scores
 
 
+def sustained_stream_scores(values: list[float]) -> np.ndarray:
+    """Experimental causal persistence score. Limit one isolated spike to one vote.
+
+    A short, trailing window responds to changes in level. The longer one retains
+    context across noisy gaps. Both include the current sample and no future rows.
+    """
+    raw = _streaming_series_scores(values)
+    bounded = np.minimum(raw, 8.0)
+
+    def trailing(width: int) -> np.ndarray:
+        return np.convolve(bounded, np.full(width, 1.0 / width), mode="full")[:len(raw)]
+
+    return np.maximum(trailing(6), trailing(24))
+
+
 def _nab_labels(n: int, intervals: list[tuple[int, int]]) -> np.ndarray:
     """Canonical truth is a union of closed intervals, never duplicate events."""
     y = np.zeros(n, dtype=bool)
@@ -510,8 +532,8 @@ def _nab_alert_starts(y: np.ndarray, pred: np.ndarray) -> dict:
             hit_latencies.append(int(starts[left] - a))
             matched.append((int(a), int(starts[left])))
             duplicate += int(right - left - 1)
-    return dict(alerts=len(starts), episodes=len(truth_start), overlap=overlap,
-                outside=outside, duplicate=duplicate, latencies=hit_latencies, matched=matched)
+    return {"alerts": len(starts), "episodes": len(truth_start), "overlap": overlap,
+                "outside": outside, "duplicate": duplicate, "latencies": hit_latencies, "matched": matched}
 
 
 def _elapsed_axis(raw: list[float], n: int) -> np.ndarray:
@@ -529,6 +551,8 @@ def _elapsed_axis(raw: list[float], n: int) -> np.ndarray:
 def run_nab_streaming_tsbad_evaluation(
     val_series: list[dict[str, Any]],
     heldout_series: list[dict[str, Any]],
+    *,
+    scorer: Callable[[list[float]], np.ndarray] = _streaming_series_scores,
 ) -> dict[str, Any]:
     """Evaluate causal streaming time-series detector on 24 real NAB series using TSB-AD metrics (NO PA-F1)."""
     if not val_series or not heldout_series:
@@ -538,7 +562,7 @@ def run_nab_streaming_tsbad_evaluation(
         raise ValueError("duplicate, missing or overlapping NAB series identity")
     val_y, val_score = [], []
     for s in val_series:
-        score = _streaming_series_scores(s["values"])
+        score = scorer(s["values"])
         val_score.append(score)
         val_y.append(_nab_labels(len(score), s.get("anomaly_windows_idx") or []))
     th = _nab_grid_operating_point(np.concatenate(val_y), np.concatenate(val_score))
@@ -555,7 +579,7 @@ def run_nab_streaming_tsbad_evaluation(
 
     for s in heldout_series:
         t0 = time.perf_counter()
-        sc = _streaming_series_scores(s["values"])
+        sc = scorer(s["values"])
         n = len(sc)
         y = _nab_labels(n, s.get("anomaly_windows_idx") or [])
         pred = sc >= th if th is not None else np.zeros(n, dtype=bool)

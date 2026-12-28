@@ -10,8 +10,8 @@ from backend.collaborative_intelligence import (
     EvidenceGraph,
     run_independent_verification,
 )
-from backend.supply_chain_intel import ServiceAccountRecord
 from backend.security_ingest import SecurityEventV2
+from backend.supply_chain_intel import ServiceAccountRecord
 
 NOW = datetime(2026, 4, 15, 12, tzinfo=UTC)
 
@@ -34,16 +34,16 @@ def account(tenant):
 
 
 def output(**changes):
-    values = dict(
-        agent_id="network_intelligence",
-        tenant="test-a",
-        investigation_id="inv-test",
-        confidence=0.2,
-        recommended_next_step="Inspect",
-        execution_status="abstained",
-        audit_id="audit-test",
-        duration_ms=0,
-    )
+    values = {
+        "agent_id": "network_intelligence",
+        "tenant": "test-a",
+        "investigation_id": "inv-test",
+        "confidence": 0.2,
+        "recommended_next_step": "Inspect",
+        "execution_status": "abstained",
+        "audit_id": "audit-test",
+        "duration_ms": 0,
+    }
     return AgentOutput(**{**values, **changes})
 
 

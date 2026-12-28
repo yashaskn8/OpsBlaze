@@ -5,7 +5,6 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import resource
 import tempfile
 import time
 from os import link
@@ -87,6 +86,9 @@ def assess(root: Path, dev: Path, manifest: dict, workload: str, stage: Path) ->
 
 
 def run(root: Path, dev: Path, group_path: Path, out: Path) -> None:
+    # Keep the Linux RSS receipt mandatory for publication, independent of portable scoring.
+    import resource
+
     if out.exists():
         raise FileExistsError(out)
     manifest = bounded_json(group_path, 15_000_000)

@@ -40,7 +40,7 @@ class _LoopbackOtlpCollector:
         collector = self
 
         class Handler(BaseHTTPRequestHandler):
-            def log_message(self, format, *args):  # noqa: A002
+            def log_message(self, format, *args):
                 return
 
             def do_POST(self):

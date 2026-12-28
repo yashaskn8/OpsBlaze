@@ -8,9 +8,9 @@ abstain, and this parser never claims an event's identity or authenticity.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import datetime
-import re
 from typing import Literal
 
 Envelope = Literal["rfc3164", "timestamped_syslog", "rfc5424_nil", "macos_unified"]
@@ -55,9 +55,11 @@ class ArchivedSSHMessage:
 def _timestamp(value):
     if value == "-":
         return True  # RFC5424 NIL timestamp; no inferred event time.
-    if zone := re.search(r"([+-])(\d{2}):?(\d{2})$", value):
-        if int(zone[2]) > 23 or int(zone[3]) > 59:
-            return False
+    if (
+        (zone := re.search(r"([+-])(\d{2}):?(\d{2})$", value))
+        and (int(zone[2]) > 23 or int(zone[3]) > 59)
+    ):
+        return False
     try:
         t = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError:

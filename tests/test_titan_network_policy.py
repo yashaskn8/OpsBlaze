@@ -4,7 +4,6 @@ import pytest
 
 from scripts.titan_systemd import TITAN_ROLES, render_dropin
 
-
 API = "opsblaze-api.service"
 WORKER = "opsblaze-worker.service"
 PROJECTOR = "opsblaze-projector.service"

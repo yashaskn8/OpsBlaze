@@ -157,9 +157,7 @@ class ValidatedExperiencePrior:
             return False
         if not self.outcome_verified or not self.consent_active or self.disputed or self.revoked:
             return False
-        if self.expires_at is not None and self.expires_at.astimezone(UTC) <= now.astimezone(UTC):
-            return False
-        return True
+        return not (self.expires_at is not None and self.expires_at.astimezone(UTC) <= now.astimezone(UTC))
 
 
 @dataclass(frozen=True)
@@ -466,9 +464,11 @@ def _infer_service_fault_signals(
                 or not math.isfinite(shift) or shift < 2.5):
             continue
         offset = p.get("earliest_onset_offset")
-        if type(offset) in (int, float) and math.isfinite(offset) and offset >= 0:
-            if earliest_onset_offset is None or offset < earliest_onset_offset:
-                earliest_onset_offset = float(offset)
+        if (
+            (type(offset) in (int, float) and math.isfinite(offset) and offset >= 0)
+            and (earliest_onset_offset is None or offset < earliest_onset_offset)
+        ):
+            earliest_onset_offset = float(offset)
         degraded_ids.append(rec.evidence_id)
         # The collector includes healthy indicators as well as anomalous ones.
         # Only an indicator's own score can support a specific mechanism.
@@ -1066,10 +1066,9 @@ def run_evidence_driven_investigation(
                     and deps_checked_or_absent
                     and all(rc["ordinal_score"] >= 4.5 for rc in interim.root_causes)
                     and probes_used >= 2
+                    and (not has_db_hint or "postgresql_observation" in probed_kinds)
                 ):
-                    # If health hinted at multiple faults or resource pressure is still unchecked on a cheap probe, keep 1 step.
-                    if not (has_db_hint and "postgresql_observation" not in probed_kinds):
-                        break
+                    break
 
     final_report = analyze_operational_evidence(collected, now=ref_now, onset_time=onset_time, calibrator=calibrator)
     memory_overridden = False

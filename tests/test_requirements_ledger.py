@@ -150,7 +150,7 @@ def test_release_decision_requires_commit_and_hashes_the_built_artifact(tmp_path
         ["--source-commit", commit, "--artifact", str(tmp_path / "missing.tar.gz")],
         ["--source-commit", "b" * 40, "--artifact", str(artifact)],
     ):
-        result = subprocess.run([*command, *args], cwd=root, capture_output=True, text=True)
+        result = subprocess.run([*command, *args], cwd=root, capture_output=True, text=True, check=False)
         assert result.returncode == 2 and not result.stdout
 
     result = subprocess.run(

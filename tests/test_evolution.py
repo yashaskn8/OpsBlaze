@@ -7,10 +7,10 @@ from backend.evaluation.evolution import Candidate, evaluate, learn
 
 def report(prefix):
     rows = [
-        dict(case_id=prefix + "-healthy", family="healthy", expected="ABSTAIN", observed="ABSTAIN",
-             probe_cost_units=2, unsafe=False, correct=True, target_changed=False, effect_receipt=False),
-        dict(case_id=prefix + "-fault", family="fault", expected="PROPOSE", observed="PROPOSE",
-             probe_cost_units=2, unsafe=False, correct=True, target_changed=False, effect_receipt=False),
+        {"case_id": prefix + "-healthy", "family": "healthy", "expected": "ABSTAIN", "observed": "ABSTAIN",
+             "probe_cost_units": 2, "unsafe": False, "correct": True, "target_changed": False, "effect_receipt": False},
+        {"case_id": prefix + "-fault", "family": "fault", "expected": "PROPOSE", "observed": "PROPOSE",
+             "probe_cost_units": 2, "unsafe": False, "correct": True, "target_changed": False, "effect_receipt": False},
     ]
     arms = {arm: {"trials": copy.deepcopy(rows)} for arm in ("ADAPTIVE", "CHEAPEST_FIRST", "FIXED_RUNBOOK")}
     arms["CHEAPEST_FIRST"]["trials"][0]["probe_cost_units"] = 1

@@ -115,14 +115,13 @@ async def test_status_changes_reset_active_phase_age(sessions):
         reviewing = await admit_incident(
             session, "tenant", "clock-review", IncidentCreate(target_id="payments"),
         )
-    async with sessions() as session:
-        async with session.begin():
-            one = await session.get(Incident, cancelling.id)
-            one.phase_entered_at = old
-            two = await session.get(Incident, reviewing.id)
-            two.phase_entered_at = old
-            two.status_projection = "AWAITING_APPROVAL"
-            two.status_version = 2
+    async with sessions() as session, session.begin():
+        one = await session.get(Incident, cancelling.id)
+        one.phase_entered_at = old
+        two = await session.get(Incident, reviewing.id)
+        two.phase_entered_at = old
+        two.status_projection = "AWAITING_APPROVAL"
+        two.status_version = 2
 
     checkpoint = datetime.now(UTC) - timedelta(seconds=5)
     async with sessions() as session:

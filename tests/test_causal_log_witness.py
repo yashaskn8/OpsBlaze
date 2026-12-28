@@ -4,7 +4,6 @@ from backend.investigator.causal_engine import analyze_operational_evidence
 from backend.investigator.evidence_model import build_evidence_record
 from backend.probes.read_only_collectors import collect_log_evidence
 
-
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
 
 

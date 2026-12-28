@@ -411,9 +411,8 @@ async def assess_decision(
         "TOOL_BLOCKED", "TOOL_UNAVAILABLE", "MODEL_UNCERTAINTY", "TARGET_ALREADY_HEALTHY",
     ] | None = None,
 ) -> DecisionAssessment | None:
-    async with sessions() as session:
-        async with session.begin():
-            return await assess_decision_in_session(
-                session, tenant_id, incident_id, step_no, evidence_ids,
-                handoff_reason=handoff_reason,
-            )
+    async with sessions() as session, session.begin():
+        return await assess_decision_in_session(
+            session, tenant_id, incident_id, step_no, evidence_ids,
+            handoff_reason=handoff_reason,
+        )

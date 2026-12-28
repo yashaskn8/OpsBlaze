@@ -16,8 +16,8 @@ GRAPH = [("api", "db"), ("db", "storage")]
 
 
 def event(i, kind="network", action="flow", **values):
-    fields = dict(version=1, tenant="t", source=kind, event_id=str(i), kind=kind,
-                  asset="db", observed=END - i * WINDOW, action=action, outcome="success")
+    fields = {"version": 1, "tenant": "t", "source": kind, "event_id": str(i), "kind": kind,
+                  "asset": "db", "observed": END - i * WINDOW, "action": action, "outcome": "success"}
     if kind == "network":
         fields.update(peer="storage", bytes_sent=100, connections=10, loss_ratio=0.)
     return SecurityEvent(**(fields | values))
@@ -30,8 +30,8 @@ def event(i, kind="network", action="flow", **values):
 ])
 def test_domain_signature_and_scope(record):
     key = Ed25519PrivateKey.generate()
-    scope = dict(tenant="t", source=record.source, assets=["db"], kind=record.kind,
-                 public_key=key.public_key().public_bytes_raw())
+    scope = {"tenant": "t", "source": record.source, "assets": ["db"], "kind": record.kind,
+                 "public_key": key.public_key().public_bytes_raw()}
 
     def sign(body):
         return key.sign(DOMAIN + body).hex().encode() + b" " + body
@@ -39,7 +39,7 @@ def test_domain_signature_and_scope(record):
     body = canonical(record)
     line = sign(body)
     assert decode(line, scope, END)["1"][1] == body
-    for mismatch in (dict(tenant="other"), dict(assets=[]), dict(source="different")):
+    for mismatch in ({"tenant": "other"}, {"assets": []}, {"source": "different"}):
         with pytest.raises(ValueError):
             decode(line, scope | mismatch, END)
     for bad in (line + b" ", line + b"\n" + line, sign(body + b" "), sign(b'{"version":1,' + body[1:]),
@@ -52,8 +52,8 @@ def test_domain_signature_and_scope(record):
 
 
 @pytest.mark.parametrize("change", [
-    dict(loss_ratio=float("nan")), dict(loss_ratio=2), dict(bytes_sent=True), dict(peer=None),
-    dict(observed=END.replace(tzinfo=None)), dict(action="login"), dict(severity=3),
+    {"loss_ratio": float("nan")}, {"loss_ratio": 2}, {"bytes_sent": True}, {"peer": None},
+    {"observed": END.replace(tzinfo=None)}, {"action": "login"}, {"severity": 3},
 ])
 def test_invalid_features(change):
     with pytest.raises(ValueError):
@@ -87,8 +87,8 @@ def test_healthy_control_and_indeterminate_evidence():
 
 
 def test_rca_graph_time_conflicts_and_competing_explanations():
-    options = dict(tenant="t", until=END, edges=GRAPH, expected_pin=graph_pin("t", GRAPH))
-    failure = dict(outcome="failure")
+    options = {"tenant": "t", "until": END, "edges": GRAPH, "expected_pin": graph_pin("t", GRAPH)}
+    failure = {"outcome": "failure"}
     rows = [event(1, loss_ratio=.15), event(1, "log", "error", **failure),
             event(1, "metric", "degradation", asset="api", **failure),
             event(1, "trace", "request", asset="api", peer="db", **failure)]
@@ -101,7 +101,7 @@ def test_rca_graph_time_conflicts_and_competing_explanations():
     mixed = event(1, "trace", "request", event_id="ok", asset="api", peer="db")
     assert rank(rows + [mixed], **options)["state"] == "insufficient_evidence"
     with pytest.raises(ValueError):
-        rank(rows, **(options | dict(edges=[("db", "api")])))
+        rank(rows, **(options | {"edges": [("db", "api")]}))
     rows[0] = event(1, loss_ratio=.15, observed=END - timedelta(seconds=1))
     assert not rank([rows[0], rows[-1]], **options)["ranked"][0]["affected_callers"]
 
@@ -114,21 +114,22 @@ def test_signed_shadow_generation_and_revocation():
                            intercept=0., provenance_sha256=provenance).model_dump_json().encode()
     approval = Approval(3, sha256(key).hexdigest(), sha256(b"dataset").hexdigest(),
                         sha256(artifact).hexdigest(), provenance, frozenset())
-    payload = dict(scope="READ_ONLY_SHADOW", schema_version=1, generation=3, issued_at=100,
-                   expires_at=200, dataset_sha256=approval.dataset_pin, artifact_sha256=approval.artifact_pin)
+    payload = {"scope": "READ_ONLY_SHADOW", "schema_version": 1, "generation": 3, "issued_at": 100,
+                   "expires_at": 200, "dataset_sha256": approval.dataset_pin, "artifact_sha256": approval.artifact_pin}
     envelope = {"payload": payload, "signature": signing.sign(signing_bytes(payload)).hex()}
-    args = dict(now=150, key=key, artifact=artifact, approval=approval, envelope=envelope)
+    args = {"now": 150, "key": key, "artifact": artifact, "approval": approval, "envelope": envelope}
     assert shadow_score({"failures": 0}, **args) == .5
     assert shadow_score({}, **args) is None
     assert shadow_score({"failures": float("nan")}, **args) is None
-    for change in (dict(artifact=artifact + b" "), dict(now=200), dict(key=b"x"*32),
-                   dict(approval=replace(approval, generation=4)),
-                   dict(approval=replace(approval, revoked=frozenset({approval.dataset_pin})))):
+    for change in ({"artifact": artifact + b" "}, {"now": 200}, {"key": b"x"*32},
+                   {"approval": replace(approval, generation=4)},
+                   {"approval": replace(approval, revoked=frozenset({approval.dataset_pin}))}):
         assert shadow_score({"failures": 0}, **(args | change)) is None
 
 
 def test_independent_shadow_release_rollback_and_quarantine(tmp_path):
     import json
+
     from backend.evaluation.security_model import Provenance, Release, load_release
 
     def digest(data):
@@ -146,8 +147,8 @@ def test_independent_shadow_release_rollback_and_quarantine(tmp_path):
     model = LinearModel(schema_version="security-deviations-v1", coefficients={"failures": 1.0},
                         intercept=0., provenance_sha256=digest(record)).model_dump_json().encode()
     (tmp_path / "model.json").write_bytes(model)
-    payload = dict(scope="READ_ONLY_SHADOW", schema_version=1, generation=2, issued_at=100,
-                   expires_at=200, dataset_sha256=digest(b"train"), artifact_sha256=digest(model))
+    payload = {"scope": "READ_ONLY_SHADOW", "schema_version": 1, "generation": 2, "issued_at": 100,
+                   "expires_at": 200, "dataset_sha256": digest(b"train"), "artifact_sha256": digest(model)}
     envelope = {"payload": payload, "signature": publisher.sign(signing_bytes(payload)).hex()}
     (tmp_path / "manifest.json").write_text(json.dumps(envelope))
     release = Release(revision=6, tenant="t", generation=2, publisher_pin=digest(pub),
@@ -182,8 +183,8 @@ def test_only_independent_review_can_confirm_exact_event():
     body = Confirmation(tenant="t", reviewer="analyst", issued=int(END.timestamp())-60,
                         expires=int(END.timestamp())+60,
                         observation_sha256=sha256(canonical(row)).hexdigest()).model_dump_json().encode()
-    review = dict(key=raw, pin=sha256(raw).hexdigest(), body=body,
-                  signature=key.sign(b"opsblaze-confirmed-v1\x00" + body))
+    review = {"key": raw, "pin": sha256(raw).hexdigest(), "body": body,
+                  "signature": key.sign(b"opsblaze-confirmed-v1\x00" + body)}
     assert analyze([row], "t", END)["class_counts"] == {"suspicious": 1}
     assert analyze([row], "t", END, review=review)["class_counts"] == {"confirmed": 1}
     with pytest.raises(ValueError):

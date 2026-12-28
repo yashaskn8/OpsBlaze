@@ -21,54 +21,53 @@ async def purge_ui_events(
         raise ValueError("cutoff must be timezone-aware")
     if not 1 <= batch_size <= 1000:
         raise ValueError("batch_size must be 1–1000")
-    async with sessions() as session:
-        async with session.begin():
-            rows = (await session.scalars(
-                select(UIEvent)
-                .where(UIEvent.created_at < cutoff)
-                .order_by(UIEvent.id)
-                .limit(batch_size)
-                .with_for_update(skip_locked=True)
-            )).all()
-            if not rows:
-                return 0
+    async with sessions() as session, session.begin():
+        rows = (await session.scalars(
+            select(UIEvent)
+            .where(UIEvent.created_at < cutoff)
+            .order_by(UIEvent.id)
+            .limit(batch_size)
+            .with_for_update(skip_locked=True)
+        )).all()
+        if not rows:
+            return 0
 
-            latest: dict[tuple[str, object], int] = {}
-            for item in rows:
-                key = (item.tenant_id, item.incident_id)
-                latest[key] = max(latest.get(key, 0), item.id)
+        latest: dict[tuple[str, object], int] = {}
+        for item in rows:
+            key = (item.tenant_id, item.incident_id)
+            latest[key] = max(latest.get(key, 0), item.id)
 
-            dialect = session.bind.dialect.name
-            if dialect == "postgresql":
-                from sqlalchemy.dialects.postgresql import insert
-                maximum = func.greatest
-            elif dialect == "sqlite":
-                from sqlalchemy.dialects.sqlite import insert
-                maximum = func.max
-            else:
-                raise RuntimeError("unsupported retention database")
+        dialect = session.bind.dialect.name
+        if dialect == "postgresql":
+            from sqlalchemy.dialects.postgresql import insert
+            maximum = func.greatest
+        elif dialect == "sqlite":
+            from sqlalchemy.dialects.sqlite import insert
+            maximum = func.max
+        else:
+            raise RuntimeError("unsupported retention database")
 
-            for (tenant_id, incident_id), event_id in latest.items():
-                stmt = insert(UIEventWatermark).values(
-                    tenant_id=tenant_id,
-                    incident_id=incident_id,
-                    last_purged_id=event_id,
-                )
-                await session.execute(
-                    stmt.on_conflict_do_update(
-                        index_elements=["tenant_id", "incident_id"],
-                        set_={
-                            "last_purged_id": maximum(
-                                UIEventWatermark.last_purged_id,
-                                stmt.excluded.last_purged_id,
-                            ),
-                        },
-                    )
-                )
-            await session.execute(
-                delete(UIEvent).where(UIEvent.id.in_([item.id for item in rows]))
+        for (tenant_id, incident_id), event_id in latest.items():
+            stmt = insert(UIEventWatermark).values(
+                tenant_id=tenant_id,
+                incident_id=incident_id,
+                last_purged_id=event_id,
             )
-            return len(rows)
+            await session.execute(
+                stmt.on_conflict_do_update(
+                    index_elements=["tenant_id", "incident_id"],
+                    set_={
+                        "last_purged_id": maximum(
+                            UIEventWatermark.last_purged_id,
+                            stmt.excluded.last_purged_id,
+                        ),
+                    },
+                )
+            )
+        await session.execute(
+            delete(UIEvent).where(UIEvent.id.in_([item.id for item in rows]))
+        )
+        return len(rows)
 
 
 async def main() -> None:

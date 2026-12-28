@@ -15,7 +15,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from backend.evaluation.heldout import canonical_digest
+from backend.evaluation import canonical_digest
 
 SCHEMA = "opsblaze-e5-prereg-v1"
 REQUIRED_FIELDS = frozenset({

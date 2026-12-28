@@ -1,0 +1,274 @@
+{
+  "baseline": "d495903abce4c16ec011379030d28fe09cae54b5",
+  "caveats": "One Windows process per replay, single BLAS thread, other qualification jobs possible. Percentiles for small synthetic trial counts are descriptive. Tracemalloc excludes native arrays. No portable capacity, wait breakdown, DB throughput or end-to-end 9.32x recovery claim.",
+  "collective": {
+    "edges": {
+      "100": 27,
+      "50": 0,
+      "95": 19,
+      "99": 27
+    },
+    "nodes": {
+      "100": 22,
+      "50": 2,
+      "95": 17,
+      "99": 22
+    },
+    "process_cpu_s": 0.5625,
+    "trials": 182,
+    "wall_ms": {
+      "100": 49.623999977484345,
+      "50": 2.1928998176008463,
+      "95": 5.115400068461895,
+      "99": 5.732499994337559
+    }
+  },
+  "profiles": {
+    "forecast": {
+      "after": {
+        "cpu": 1.953125,
+        "latency_ms": {
+          "100": 526.3839000836015,
+          "50": 468.96700002253056,
+          "95": 526.3839000836015,
+          "99": 526.3839000836015
+        },
+        "n": 4,
+        "output_sha256": "f1cdcace208181cdd05acdded7f40ac9df0f2c8a03be791f80b0905ca13d42b1",
+        "peak_bytes": 183332,
+        "per_second": 2.0382427331583415,
+        "top_self_s": [
+          [
+            "solve",
+            7997,
+            0.102764
+          ],
+          [
+            "forecast_guarded_direct",
+            9,
+            0.092346
+          ],
+          [
+            "choose",
+            8568,
+            0.084808
+          ],
+          [
+            "_feature",
+            8568,
+            0.07767
+          ],
+          [
+            "outer",
+            12364,
+            0.063817
+          ],
+          [
+            "_learn",
+            7910,
+            0.060094
+          ],
+          [
+            "ridge_change",
+            8568,
+            0.055719
+          ],
+          [
+            "<built-in method builtins.sum>",
+            95916,
+            0.052517
+          ]
+        ],
+        "wall": 1.9624747999478132
+      },
+      "before": {
+        "cpu": 2.359375,
+        "latency_ms": {
+          "100": 635.9219001606107,
+          "50": 571.0301001090556,
+          "95": 635.9219001606107,
+          "99": 635.9219001606107
+        },
+        "n": 4,
+        "output_sha256": "f1cdcace208181cdd05acdded7f40ac9df0f2c8a03be791f80b0905ca13d42b1",
+        "peak_bytes": 183332,
+        "per_second": 1.6833257702374187,
+        "top_self_s": [
+          [
+            "<built-in method builtins.sum>",
+            95916,
+            0.251761
+          ],
+          [
+            "solve",
+            7997,
+            0.103638
+          ],
+          [
+            "choose",
+            8568,
+            0.090807
+          ],
+          [
+            "forecast_guarded_direct",
+            9,
+            0.089668
+          ],
+          [
+            "ridge_change",
+            8568,
+            0.073908
+          ],
+          [
+            "_feature",
+            8568,
+            0.073465
+          ],
+          [
+            "outer",
+            12364,
+            0.061705
+          ],
+          [
+            "_learn",
+            7910,
+            0.057547
+          ]
+        ],
+        "wall": 2.376248300075531
+      }
+    },
+    "learning": {
+      "after": {
+        "cpu": 0.359375,
+        "latency_ms": {
+          "100": 35.114499973133206,
+          "50": 34.46220001205802,
+          "95": 35.114499973133206,
+          "99": 35.114499973133206
+        },
+        "n": 10,
+        "output_sha256": "0476d99ca1a9b87df36e5ce8fe8cca9625559b86bee7741117665899297cff52",
+        "peak_bytes": 7256,
+        "per_second": 29.032995129442405,
+        "top_self_s": [
+          [
+            "fit_deterministic_logistic",
+            1,
+            0.02906
+          ],
+          [
+            "<built-in method builtins.sum>",
+            16000,
+            0.021129
+          ],
+          [
+            "<genexpr>",
+            112000,
+            0.018149
+          ],
+          [
+            "_sigmoid",
+            16000,
+            0.010523
+          ],
+          [
+            "<built-in method builtins.max>",
+            16391,
+            0.003745
+          ],
+          [
+            "<built-in method builtins.min>",
+            16391,
+            0.003671
+          ],
+          [
+            "<built-in method math.exp>",
+            16000,
+            0.002708
+          ],
+          [
+            "<genexpr>",
+            448,
+            0.000213
+          ]
+        ],
+        "wall": 0.3444356999825686
+      },
+      "before": {
+        "cpu": 0.71875,
+        "latency_ms": {
+          "100": 74.25060006789863,
+          "50": 72.86449987441301,
+          "95": 74.25060006789863,
+          "99": 74.25060006789863
+        },
+        "n": 10,
+        "output_sha256": "0476d99ca1a9b87df36e5ce8fe8cca9625559b86bee7741117665899297cff52",
+        "peak_bytes": 1120,
+        "per_second": 13.71542871814267,
+        "top_self_s": [
+          [
+            "fit_deterministic_logistic",
+            1,
+            0.064197
+          ],
+          [
+            "<genexpr>",
+            112000,
+            0.051677
+          ],
+          [
+            "<built-in method builtins.min>",
+            208007,
+            0.044709
+          ],
+          [
+            "<built-in method builtins.max>",
+            208007,
+            0.044065
+          ],
+          [
+            "<built-in method builtins.sum>",
+            16000,
+            0.020167
+          ],
+          [
+            "_sigmoid",
+            16000,
+            0.010034
+          ],
+          [
+            "<built-in method math.exp>",
+            16000,
+            0.002749
+          ],
+          [
+            "<method 'disable' of '_lsprof.Profiler' objects>",
+            1,
+            1.9e-05
+          ]
+        ],
+        "wall": 0.729105900041759
+      }
+    }
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef",
+  "uci": {
+    "cpu_reduction_pct": 14.129,
+    "new": {
+      "calls_per_arm": 435,
+      "candidate_cpu_s": 15.859375,
+      "incumbent_cpu_s": 3.25
+    },
+    "old": {
+      "calls_per_arm": 435,
+      "candidate_cpu_s": 18.46875,
+      "incumbent_cpu_s": 3.40625
+    },
+    "remaining_ratio": 4.8798076923076925
+  }
+}

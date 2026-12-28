@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import resource
 import subprocess
 from tempfile import TemporaryDirectory
 from os import link
@@ -66,6 +65,8 @@ def _predict(source: Path, out: Path) -> str:
                           fitted_array_bytes=sum(a.nbytes for a in vars(model).values()),
                           compute_and_io_cpu_seconds=time.process_time()-cpu,
                           compute_and_io_wall_seconds=time.perf_counter()-wall)
+    import resource
+
     report = dict(source=REV, machines=rows, column_order=[
         "baseline_score", "candidate_score", "baseline_flag", "candidate_flag"],
         max_process_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,

@@ -50,11 +50,11 @@ def check_projection(conn, *, installed):
         ))
 
     def capsule(outcome, *, scope=tenant, incident=incident_id):
-        return dict(
-            id=uuid4(), tenant_id=scope, incident_id=incident, outcome_revision_id=outcome,
-            consent_epoch=1, tenant_consent_epoch=0, target_digest="0" * 64,
-            evidence_ids=[], status="VALID", expires_at=datetime(2030, 1, 1, tzinfo=UTC),
-        )
+        return {
+            "id": uuid4(), "tenant_id": scope, "incident_id": incident, "outcome_revision_id": outcome,
+            "consent_epoch": 1, "tenant_consent_epoch": 0, "target_digest": "0" * 64,
+            "evidence_ids": [], "status": "VALID", "expires_at": datetime(2030, 1, 1, tzinfo=UTC),
+        }
 
     def edges():
         return conn.execute(sa.select(
@@ -66,12 +66,11 @@ def check_projection(conn, *, installed):
         if installed:
             revision.downgrade()
             # A grant inherited from the migration user's defaults must fail closed.
-            with pytest.raises(sa.exc.DBAPIError, match="must have owner-only access"):
-                with conn.begin_nested():
-                    conn.exec_driver_sql(
-                        "ALTER DEFAULT PRIVILEGES GRANT EXECUTE ON FUNCTIONS TO opsblaze_projector"
-                    )
-                    revision.upgrade()
+            with pytest.raises(sa.exc.DBAPIError, match="must have owner-only access"), conn.begin_nested():
+                conn.exec_driver_sql(
+                    "ALTER DEFAULT PRIVILEGES GRANT EXECUTE ON FUNCTIONS TO opsblaze_projector"
+                )
+                revision.upgrade()
 
         prior = capsule(old_outcome)
         conn.execute(capsules.insert().values(prior))
@@ -125,9 +124,11 @@ def test_sqlite_experience_projection_and_downgrade():
 @pytest.mark.parametrize("method", ["upgrade", "downgrade"])
 def test_experience_migration_rejects_unsupported_dialects(method):
     revision = migration("0046_experience_edge.py")
-    with Operations.context(MigrationContext.configure(dialect_name="mysql")):
-        with pytest.raises(NotImplementedError, match="does not support mysql"):
-            getattr(revision, method)()
+    with (
+        Operations.context(MigrationContext.configure(dialect_name="mysql")),
+        pytest.raises(NotImplementedError, match="does not support mysql"),
+    ):
+        getattr(revision, method)()
 
 
 @pytest.mark.integration
@@ -135,10 +136,12 @@ def test_experience_migration_rejects_unsupported_dialects(method):
 async def test_postgresql_experience_projection_and_downgrade():
     engine = create_async_engine(get_settings().database_url)
     try:
-        async with engine.connect() as conn:
+        async with (
+            engine.connect() as conn,
+            conn.begin() as transaction,
+        ):
             # Roll back the DDL and fixture rows so subsequent tests retain the installed head.
-            async with conn.begin() as transaction:
-                await conn.run_sync(lambda sync_conn: check_projection(sync_conn, installed=True))
-                await transaction.rollback()
+            await conn.run_sync(lambda sync_conn: check_projection(sync_conn, installed=True))
+            await transaction.rollback()
     finally:
         await engine.dispose()

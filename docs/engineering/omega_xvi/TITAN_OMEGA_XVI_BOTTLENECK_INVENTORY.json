@@ -1,0 +1,89 @@
+{
+  "baseline": "d495903abce4c16ec011379030d28fe09cae54b5",
+  "current": {
+    "database": "inter-test accumulation isolated via fresh database clones",
+    "forecast": "repeated block summation, penalty construction and small solves",
+    "graph": "two redundant edge validators consolidated",
+    "learning": "feature clipping repeated in every epoch and gradient pass"
+  },
+  "not_requalified": [
+    "SMD generalization",
+    "NAB stream accuracy",
+    "SKAB false positives",
+    "BGL recall",
+    "OpenStack and Hadoop transfer",
+    "Telecom and enterprise Top-1"
+  ],
+  "prior_findings": [
+    {
+      "action_or_limit": "Compare prespecified nonlinear nominal joint support on untouched suffixes 6/7; no test-label fits.",
+      "category": "algorithm/shift",
+      "evidence": "Conditioned residuals overreact to shifted regimes; higher recall coexists with lengthened false-alert episodes. This is an inference from the paired transfer, not a unique causal proof.",
+      "scope": "SMD"
+    },
+    {
+      "action_or_limit": "Reject F1/event overlap as sole ground; no fresh streams remain in archive.",
+      "category": "insufficient generalization/calibration",
+      "evidence": "Scoring point occupancy versus new starts answers different questions. In 24 exposed streams repaired implementation recorded high start burden and low macro AP.",
+      "scope": "NAB"
+    },
+    {
+      "action_or_limit": "Preserve incumbent; no holdout remains among 35 public runs.",
+      "category": "operating tradeoff",
+      "evidence": "15/15 overlap with only 11/15 newly started candidate events and a large false-start increase.",
+      "scope": "SKAB"
+    },
+    {
+      "action_or_limit": "Generalization needs independently held logs, not a new threshold on the same windows.",
+      "category": "representation/shift",
+      "evidence": "High-precision context guard removes only 1 FP and still misses 14; lexical exemplars on previously exposed window population cannot prove unseen signature recall.",
+      "scope": "BGL"
+    },
+    {
+      "action_or_limit": "No runtime promotion; independently gather legitimate new workload cohorts.",
+      "category": "operating tradeoff",
+      "evidence": "Out-of-signature HGB recovers positives but triples observed FPR; archive is a lab classification, not live VM incident detection.",
+      "scope": "OpenStack"
+    },
+    {
+      "action_or_limit": "Evaluate a new provenance-preserving per-job representation before fitting new rules.",
+      "category": "information loss/small denominator",
+      "evidence": "Numeric event token and job-size archive strips raw duration/severity. Four evaluation negatives cannot resolve a low-FPR operating point.",
+      "scope": "Hadoop"
+    },
+    {
+      "action_or_limit": "Keep exact legacy comparators. Independently predeclare measured-only queue; do not assert missing valid replacement count.",
+      "category": "input/retention",
+      "evidence": "Frozen Telecom historical span budget consumed 1.4M slots across 14 windows, of which 874525 independently observed span identities remained on replay; synthetic peers and missing durations are not physical remote observations.",
+      "scope": "RCA observed collection"
+    },
+    {
+      "action_or_limit": "c6c52b6 caps each deployment mechanism and cites actual receipt for latest eligible change. 11/12 fail before; all 15 pass after, independently replayed; governed entrypoint suite 65/65 incl zero effect receipts. Not benchmark accuracy.",
+      "category": "integration/common-mode",
+      "evidence": "Repeated observations of one unchanged deployment alone triggered RECOMMEND_RECOVERY; Four repeated polls of same direct finding inflated ordinal score 4.5 to 18. Live path substituted wall clock for unavailable incident onset.",
+      "scope": "RCA investigator"
+    },
+    {
+      "action_or_limit": "Keep candidates experimental. Full W6 disposition 7ee22af/SHA 0c07d0921bee3ee35fc07c83909a6b6d0fde46d99773cbf8c6cd507694e38ab8. Do not replace the incumbent. Test future disjoint evidence with typed host/service relations; never infer hosting from names or client peers.",
+      "category": "missing discriminative evidence; selective decision tradeoff",
+      "evidence": "All 28 native candidate rosters contain the observed ground truth. However v4, v5 and measured-v4 localize 0/7 Telecom Top-1 (Top-3 1/2/1); high roster recall is not useful shortlist accuracy. Measured-only trace semantics improve MRR slightly without a single Top-1 reversal or win; answered falls 18 to 17.",
+      "scope": "Native enterprise RCA"
+    },
+    {
+      "action_or_limit": "Retain the qualified incumbent and freeze this negative tradeoff. No threshold sorting, post-hoc score fusion or future experiment tuned on suffixes 6/7.",
+      "category": "operating-point versus ranking and event fragmentation",
+      "evidence": "Disjoint replication: 13/38 fresh event starts instead of 11/38 and lower point FPR, but 15 more false starts with slower alerted-event median delay and poorer machine-macro AP. Changes are reported per machine and per split by W6; no assumption of broader incident generalization. Most of the replication point improvement is FP reduction (9,489 to 2,449), not recovered sensitivity (TP 677 to 679). Mean alert dwell falls from 42.71 to 12.46 samples; more false incident starts coexist with fewer false positive points.",
+      "scope": "New SMD nonlinear joint support"
+    },
+    {
+      "action_or_limit": "c0b5332 caps application-log support by mechanism, retains legitimate independent DB evidence, counts only observed rows, and prevents a truncated clean sample from acting as counterevidence. Before 4/4 failed (0d0931f30ab1e82e533de115bc6f64f51bc7e06d085a33319a52d3e7bec93564); scoped post 73/73 passed (697e4c370244e2893f95f2231dfd68bd955210737ba3ad14e38191e38ad872e2). Effects remain separately governed; no measured change to field accuracy.",
+      "category": "common source inflation / capped-sample information loss",
+      "evidence": "Same database symptom labels in one log receipt or repeated summaries could trigger RECOMMEND_RECOVERY without an independent primary DB observation. Zero-count category names also incorrectly added support. The local bounded 500-row collector divided sampled errors by all submitted rows (30/500 became 3% for 1,000 submitted, not observed 6%).",
+      "scope": "Governed log attribution and observation count"
+    }
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

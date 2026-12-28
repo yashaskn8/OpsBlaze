@@ -20,10 +20,10 @@ from backend.evaluation.banking_reference_env import (
 )
 from backend.evaluation.causal_rca_engine import CausalEngineConfig, rank_causal_case
 from backend.security_app_finance import (
+    FinancialTransactionObservation,
     analyze_application_api_security,
     analyze_financial_transactions,
     analyze_identity_domain,
-    FinancialTransactionObservation,
 )
 from backend.security_ingest import SecurityEventV2
 

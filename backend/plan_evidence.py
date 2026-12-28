@@ -8,8 +8,15 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.models import (
-    DecisionAssessment, Evidence, HypothesisStep, Incident, IncidentPlan, PolicyAssignment,
-    ProbeCall, RevokedIdentity, SimulatorTarget,
+    DecisionAssessment,
+    Evidence,
+    HypothesisStep,
+    Incident,
+    IncidentPlan,
+    PolicyAssignment,
+    ProbeCall,
+    RevokedIdentity,
+    SimulatorTarget,
 )
 from backend.plan_proposals import digest_plan
 from backend.policy.constants import INCUMBENT_POLICY_ID

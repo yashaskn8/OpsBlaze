@@ -38,13 +38,12 @@ async def test_review_requires_current_state_and_version(sessions_fixture) -> No
     async with sessions_fixture() as session:
         with pytest.raises(VersionConflict):
             await acknowledge_review(session, "a", incident.id, 1)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            await session.execute(
-                update(Incident)
-                .where(Incident.id == incident.id)
-                .values(status_projection="AWAITING_APPROVAL", status_version=2)
-            )
+    async with sessions_fixture() as session, session.begin():
+        await session.execute(
+            update(Incident)
+            .where(Incident.id == incident.id)
+            .values(status_projection="AWAITING_APPROVAL", status_version=2)
+        )
     async with sessions_fixture() as session:
         updated = await acknowledge_review(session, "a", incident.id, 2)
         assert updated.status_projection == "REVIEW_ACKNOWLEDGED"

@@ -136,51 +136,49 @@ async def test_restricted_projector_can_capture_but_cannot_mutate_recovery():
             await set_tenant_consent(session, foreign_tenant, 0, True)
         foreign_outcome_id = uuid4()
         foreign_evidence_id = uuid4()
-        async with main() as session:
-            async with session.begin():
-                session.add(OutcomeRevision(
-                    id=foreign_outcome_id, tenant_id=foreign_tenant,
-                    incident_id=foreign.id, revision=1, label="VERIFIED",
-                    effect_id=None, witness_source="SIMULATOR_WITNESS",
-                    observed_version=1, reason="unrelated confidential audit note",
-                ))
-                session.add(Evidence(
-                    id=foreign_evidence_id, tenant_id=foreign_tenant,
-                    incident_id=foreign.id, target_id="foreign-target",
-                    source="SIMULATOR", source_version="1",
-                    target_version=1, observed_at=datetime.now(UTC),
-                    sha256="a" * 64, redacted_excerpt="unrelated private source",
-                    classification="INTERNAL", validity="VALID",
-                ))
+        async with main() as session, session.begin():
+            session.add(OutcomeRevision(
+                id=foreign_outcome_id, tenant_id=foreign_tenant,
+                incident_id=foreign.id, revision=1, label="VERIFIED",
+                effect_id=None, witness_source="SIMULATOR_WITNESS",
+                observed_version=1, reason="unrelated confidential audit note",
+            ))
+            session.add(Evidence(
+                id=foreign_evidence_id, tenant_id=foreign_tenant,
+                incident_id=foreign.id, target_id="foreign-target",
+                source="SIMULATOR", source_version="1",
+                target_version=1, observed_at=datetime.now(UTC),
+                sha256="a" * 64, redacted_excerpt="unrelated private source",
+                classification="INTERNAL", validity="VALID",
+            ))
 
         outcome_id = uuid4()
-        async with main() as session:
-            async with session.begin():
-                start = await session.scalar(select(OutboxEntry).where(
-                    OutboxEntry.incident_id == incident.id,
-                    OutboxEntry.kind == "START_WORKFLOW",
-                ))
-                start.delivered_at = datetime.now(UTC)
-                start_id = start.id
-                session.add(OutcomeRevision(
-                    id=outcome_id, tenant_id=tenant, incident_id=incident.id,
-                    revision=1, label="VERIFIED", effect_id=None,
-                    witness_source="SIMULATOR_WITNESS", observed_version=2,
-                    reason="synthetic independent recovery outcome",
-                ))
-                # Pending Temporal signal must still order the later local
-                # projection, even though its row is hidden by projector RLS.
-                pending = OutboxEntry(
-                    incident_id=incident.id, kind="PLAN_DECIDED",
-                    payload={"private_signal": "never-expose-to-projector"},
-                )
-                session.add(pending)
-                await session.flush()
-                pending_id = pending.id
-                session.add(OutboxEntry(
-                    incident_id=incident.id, kind="PROJECT_EXPERIENCE",
-                    payload={"outcome_id": str(outcome_id)},
-                ))
+        async with main() as session, session.begin():
+            start = await session.scalar(select(OutboxEntry).where(
+                OutboxEntry.incident_id == incident.id,
+                OutboxEntry.kind == "START_WORKFLOW",
+            ))
+            start.delivered_at = datetime.now(UTC)
+            start_id = start.id
+            session.add(OutcomeRevision(
+                id=outcome_id, tenant_id=tenant, incident_id=incident.id,
+                revision=1, label="VERIFIED", effect_id=None,
+                witness_source="SIMULATOR_WITNESS", observed_version=2,
+                reason="synthetic independent recovery outcome",
+            ))
+            # Pending Temporal signal must still order the later local
+            # projection, even though its row is hidden by projector RLS.
+            pending = OutboxEntry(
+                incident_id=incident.id, kind="PLAN_DECIDED",
+                payload={"private_signal": "never-expose-to-projector"},
+            )
+            session.add(pending)
+            await session.flush()
+            pending_id = pending.id
+            session.add(OutboxEntry(
+                incident_id=incident.id, kind="PROJECT_EXPERIENCE",
+                payload={"outcome_id": str(outcome_id)},
+            ))
 
         async with restricted_engine.connect() as conn:
             # The worker cannot read Temporal signal IDs or secret payloads.
@@ -223,11 +221,10 @@ async def test_restricted_projector_can_capture_but_cannot_mutate_recovery():
 
         # Hidden unfinished signals must nevertheless prevent early capture.
         assert not await run_projector_once(projected, tenant_filter=tenant)
-        async with main() as session:
-            async with session.begin():
-                prior = await session.get(OutboxEntry, pending_id)
-                assert prior.delivered_at is None
-                prior.delivered_at = datetime.now(UTC)
+        async with main() as session, session.begin():
+            prior = await session.get(OutboxEntry, pending_id)
+            assert prior.delivered_at is None
+            prior.delivered_at = datetime.now(UTC)
 
         # Fail the edge write after the restricted role inserts its capsule.
         async with main_engine.begin() as conn:

@@ -45,33 +45,32 @@ async def record_heartbeat(
     observed = now or datetime.now(UTC)
     if observed.tzinfo is None:
         raise ValueError("heartbeat must have timezone")
-    async with sessions() as session:
-        async with session.begin():
-            if session.bind.dialect.name == "postgresql":
-                from sqlalchemy.dialects.postgresql import insert
-            elif session.bind.dialect.name == "sqlite":
-                from sqlalchemy.dialects.sqlite import insert
-            else:
-                raise RuntimeError("unsupported heartbeat database")
-            stmt = insert(WorkerHeartbeat).values(
-                role=role, last_seen=observed,
+    async with sessions() as session, session.begin():
+        if session.bind.dialect.name == "postgresql":
+            from sqlalchemy.dialects.postgresql import insert
+        elif session.bind.dialect.name == "sqlite":
+            from sqlalchemy.dialects.sqlite import insert
+        else:
+            raise RuntimeError("unsupported heartbeat database")
+        stmt = insert(WorkerHeartbeat).values(
+            role=role, last_seen=observed,
+        ).on_conflict_do_update(
+            index_elements=["role"],
+            set_={"last_seen": observed},
+            # A delayed heartbeat from another process must never
+            # regress a healthy role's last-seen timestamp.
+            where=WorkerHeartbeat.last_seen <= observed,
+        )
+        await session.execute(stmt)
+        if declared_host:
+            hosted = insert(WorkerHostHeartbeat).values(
+                role=role, host_id=declared_host, last_seen=observed,
             ).on_conflict_do_update(
-                index_elements=["role"],
+                index_elements=["role", "host_id"],
                 set_={"last_seen": observed},
-                # A delayed heartbeat from another process must never
-                # regress a healthy role's last-seen timestamp.
-                where=WorkerHeartbeat.last_seen <= observed,
+                where=WorkerHostHeartbeat.last_seen <= observed,
             )
-            await session.execute(stmt)
-            if declared_host:
-                hosted = insert(WorkerHostHeartbeat).values(
-                    role=role, host_id=declared_host, last_seen=observed,
-                ).on_conflict_do_update(
-                    index_elements=["role", "host_id"],
-                    set_={"last_seen": observed},
-                    where=WorkerHostHeartbeat.last_seen <= observed,
-                )
-                await session.execute(hosted)
+            await session.execute(hosted)
 
 
 async def present_worker_hosts(
@@ -143,34 +142,33 @@ async def prune_worker_host_presence(
         raise ValueError("host-presence cutoff must include timezone")
     if not 1 <= batch_size <= 1000:
         raise ValueError("host-presence batch size must be 1–1000")
-    async with sessions() as session:
-        async with session.begin():
-            keys = (await session.execute(
-                select(
-                    WorkerHostHeartbeat.role, WorkerHostHeartbeat.host_id,
-                )
-                .where(WorkerHostHeartbeat.last_seen < cutoff)
-                .order_by(
-                    WorkerHostHeartbeat.last_seen,
+    async with sessions() as session, session.begin():
+        keys = (await session.execute(
+            select(
+                WorkerHostHeartbeat.role, WorkerHostHeartbeat.host_id,
+            )
+            .where(WorkerHostHeartbeat.last_seen < cutoff)
+            .order_by(
+                WorkerHostHeartbeat.last_seen,
+                WorkerHostHeartbeat.role,
+                WorkerHostHeartbeat.host_id,
+            )
+            .limit(batch_size)
+            .with_for_update(skip_locked=True)
+        )).all()
+        if not keys:
+            return 0
+        deleted = await session.execute(
+            delete(WorkerHostHeartbeat).where(
+                tuple_(
                     WorkerHostHeartbeat.role,
                     WorkerHostHeartbeat.host_id,
-                )
-                .limit(batch_size)
-                .with_for_update(skip_locked=True)
-            )).all()
-            if not keys:
-                return 0
-            deleted = await session.execute(
-                delete(WorkerHostHeartbeat).where(
-                    tuple_(
-                        WorkerHostHeartbeat.role,
-                        WorkerHostHeartbeat.host_id,
-                    ).in_([(role, host) for role, host in keys]),
-                    # Never delete a row refreshed since the selection.
-                    WorkerHostHeartbeat.last_seen < cutoff,
-                )
+                ).in_([(role, host) for role, host in keys]),
+                # Never delete a row refreshed since the selection.
+                WorkerHostHeartbeat.last_seen < cutoff,
             )
-            return max(0, int(deleted.rowcount or 0))
+        )
+        return max(0, int(deleted.rowcount or 0))
 
 
 async def present_workers(

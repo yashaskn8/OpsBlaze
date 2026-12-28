@@ -9,6 +9,7 @@ from pathlib import Path
 
 import httpx
 import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from backend.live_collector import (
     CollectorState,
@@ -22,7 +23,6 @@ from backend.security_analytics import analyze
 from backend.security_connectors import sign_events_batch
 from backend.security_ingest import decode
 from backend.security_rca import graph_pin
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
 @pytest.mark.asyncio
@@ -118,11 +118,11 @@ async def test_otlp_receiver_and_live_airflow_api_collection_roundtrip() -> None
         # Sign, verify through OpsBlaze security_ingest.decode, and run OpsBlaze analyze()
         key = Ed25519PrivateKey.generate()
         raw = sign_events_batch(evs, key)
-        scope = dict(
-            tenant="t-af", source="af-api", kind="metric",
-            assets=frozenset({"airflow-api", "airflow-scheduler", "airflow-worker", "airflow-postgres"}),
-            public_key=key.public_key().public_bytes_raw(),
-        )
+        scope = {
+            "tenant": "t-af", "source": "af-api", "kind": "metric",
+            "assets": frozenset({"airflow-api", "airflow-scheduler", "airflow-worker", "airflow-postgres"}),
+            "public_key": key.public_key().public_bytes_raw(),
+        }
         decoded = decode(raw, scope, now + timedelta(seconds=5))
         assert len(decoded) == len(evs)
 
@@ -253,7 +253,11 @@ def test_five_minute_boundary_event_alignment_preserves_disjoint_multi_incident(
     from backend.security_analytics import analyze
     from backend.security_ingest import SecurityEventV2
     from backend.security_rca import graph_pin
-    from scripts.qualify_live_airflow import AIRFLOW_EDGES, _align_window_end, adjudicate_scenario_strict
+    from scripts.qualify_live_airflow import (
+        AIRFLOW_EDGES,
+        _align_window_end,
+        adjudicate_scenario_strict,
+    )
 
     obs = datetime(2026, 12, 22, 7, 34, 59, tzinfo=UTC)
     tenant = "t-boundary"
@@ -328,6 +332,7 @@ def test_subsecond_consecutive_polls_never_drop_observations(tmp_path: Path) -> 
 def test_proxy_collectors_skip_downstream_blame_when_control_plane_db_unhealthy() -> None:
     """Regression for OMEGA7-Grafana F03: server DB outage must not blame healthy proxied datasources."""
     import asyncio
+
     from backend.live_collector import collect_grafana_observations
     from backend.security_rca import graph_pin, rank
 
@@ -410,6 +415,7 @@ def test_proxy_collectors_skip_downstream_blame_when_control_plane_db_unhealthy(
 def test_dapr_collector_emits_schema_valid_trace_and_skips_state_probe_when_sidecar_down() -> None:
     """Regression for OMEGA7-Dapr F04 & F03: trace action must match ACTIONS_V2 and dead sidecar skips state probe."""
     import asyncio
+
     from backend.live_collector import collect_dapr_observations
 
     async def _run() -> None:

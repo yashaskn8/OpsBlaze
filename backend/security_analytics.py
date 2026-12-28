@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import itertools
 import json
 import math
 import os
@@ -15,12 +16,12 @@ from pathlib import Path
 
 import asyncpg
 
-from backend.identity_evidence import credential_pattern_assets
 from backend.evaluation.security_model import load_release, shadow_score
+from backend.identity_evidence import credential_pattern_assets
 from backend.security_correlation import correlate_incidents
 from backend.security_forecasting import forecast_series
 from backend.security_ingest import AnySecurityEvent, connect, read_events
-from backend.security_rca import graph_pin, rank
+from backend.security_rca import approved_edges, rank
 from backend.security_review import confirmed
 
 WINDOW = timedelta(minutes=5)
@@ -91,7 +92,7 @@ def forecast(values):
     """One-step persistence forecast with empirical absolute backtest error."""
     if len(values) < 24:
         return {"state": "insufficient_data"}
-    errors = sorted(abs(b - a) for a, b in zip(values, values[1:], strict=False))
+    errors = sorted(abs(b - a) for a, b in itertools.pairwise(values))
     radius = errors[math.ceil(.9 * len(errors)) - 1]
     return {"state": "empirical", "horizon_seconds": 300, "estimate": values[-1],
             "lower": max(0, values[-1] - radius), "upper": values[-1] + radius,
@@ -127,19 +128,6 @@ def novelty(history, current):
             }}
 
 
-def _approved_edges(tenant: str, graph: dict | None) -> set[tuple[str, str]] | None:
-    if not graph:
-        return None
-    edges = graph.get("edges")
-    expected_pin = graph.get("expected_pin")
-    if not isinstance(edges, list) or not isinstance(expected_pin, str):
-        raise ValueError("invalid dependency graph")
-    normalized = {tuple(edge) for edge in edges}
-    if len(normalized) != len(edges) or graph_pin(tenant, normalized) != expected_pin:
-        raise ValueError("unverified dependencies")
-    return normalized
-
-
 def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current: dict,
                               deviations: dict[str, float], approved_edges: set[tuple[str, str]] | None) -> list[str]:
     """Derive deterministic, evidence-backed defensive analytics signals."""
@@ -156,7 +144,7 @@ def _detect_defensive_signals(kind: str, latest: list[AnySecurityEvent], current
         add("suspicious_endpoint")
         has_fim = any(e.action == "file_integrity" for e in latest)
         has_proc = any(e.action == "process_anomaly" for e in latest)
-        if has_fim and (has_proc or current.get("severity", 0) >= 8):
+        if has_fim and has_proc:
             add("ransomware_ioa")
 
     # 2. Packet loss & network degradation
@@ -269,7 +257,7 @@ def analyze(events: list[AnySecurityEvent], tenant: str, until: datetime, *, sha
     """Analyze complete right-open windows per source and asset. No online fitting persists."""
     if until.tzinfo is None or until.timestamp() % 300 or len(events) > 10000:
         raise ValueError("require bounded input and aligned UTC end")
-    approved = _approved_edges(tenant, graph)
+    approved = approved_edges(tenant, graph)
     buckets = defaultdict(lambda: defaultdict(list))
     seen = set()
     for e in events:
@@ -354,7 +342,7 @@ async def main():
             data = stream.read(1048577)
         if len(data) > 1048576:
             raise ValueError("oversized graph")
-        graph = dict(edges=json.loads(data), expected_pin=args.graph_pin)
+        graph = {"edges": json.loads(data), "expected_pin": args.graph_pin}
     end = datetime.fromtimestamp(int(datetime.now(UTC).timestamp()) // 300 * 300, UTC)
     conn = await connect()
     try:

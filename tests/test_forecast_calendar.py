@@ -88,7 +88,7 @@ def test_predictive_role_cites_only_admitted_observations_and_abstains_without_e
     current = event("current", end - timedelta(minutes=2))
     stale = event("stale", end - timedelta(days=1))
     future = event("future", end + timedelta(hours=1))
-    args = dict(tenant="fixture", until=end, investigation_id="test-forecast")
+    args = {"tenant": "fixture", "until": end, "investigation_id": "test-forecast"}
     _, agent = forecast_observable_escalation(events=[stale, current, future], **args)
     assert agent.execution_status == "abstained"
     assert agent.input_evidence_refs == ("event:metrics:current",)

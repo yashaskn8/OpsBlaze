@@ -248,22 +248,24 @@ def _inspect_python_ast(rel_path: str, text: str, repo_id: str, rev: str) -> lis
                         remaining_uncertainty="Hash may be used for non-cryptographic cache keys; verify context.",
                     ))
         # 2. Bare except: pass swallowing errors silently (CWE-755)
-        if isinstance(node, ast.ExceptHandler) and node.type is None:
-            if len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
-                findings.append(normalize_security_evidence(
-                    repository_id=repo_id, immutable_revision=rev,
-                    evidence_category="source_level_weakness",
-                    requested_grade="E_UNVERIFIED_HEURISTIC_SUSPICION",
-                    security_domain="error_handling",
-                    source_tool="opsblaze_passive_ast",
-                    source_reference=f"{rel_path}:{node.lineno}",
-                    security_standard="CWE-755 / Improper Handling of Exceptional Conditions",
-                    confidence=0.75,
-                    defensive_impact="low",
-                    verification_status="verified_passive_ast",
-                    recommended_remediation="Catch explicit exception types and log or handle failures fail-closed.",
-                    remaining_uncertainty="Impact depends on whether the block guards a security or authorization check.",
-                ))
+        if (
+            (isinstance(node, ast.ExceptHandler) and node.type is None)
+            and (len(node.body) == 1 and isinstance(node.body[0], ast.Pass))
+        ):
+            findings.append(normalize_security_evidence(
+                repository_id=repo_id, immutable_revision=rev,
+                evidence_category="source_level_weakness",
+                requested_grade="E_UNVERIFIED_HEURISTIC_SUSPICION",
+                security_domain="error_handling",
+                source_tool="opsblaze_passive_ast",
+                source_reference=f"{rel_path}:{node.lineno}",
+                security_standard="CWE-755 / Improper Handling of Exceptional Conditions",
+                confidence=0.75,
+                defensive_impact="low",
+                verification_status="verified_passive_ast",
+                recommended_remediation="Catch explicit exception types and log or handle failures fail-closed.",
+                remaining_uncertainty="Impact depends on whether the block guards a security or authorization check.",
+            ))
     return findings
 
 
@@ -542,7 +544,7 @@ def analyze_repository_posture(
             continue
 
         # Exclude test fixtures from production source weakness alerts while still scanning prod code
-        is_test_file = rel.startswith("tests/") or "/tests/" in rel or rel.endswith("_test.py") or rel.endswith(".test.mjs")
+        is_test_file = rel.startswith("tests/") or "/tests/" in rel or rel.endswith(("_test.py", ".test.mjs"))
         if fpath.suffix == ".py" and not is_test_file and not rel.startswith("scripts/"):
             py_files_scanned += 1
             findings.extend(_inspect_python_ast(rel, text, repository_id, immutable_revision))

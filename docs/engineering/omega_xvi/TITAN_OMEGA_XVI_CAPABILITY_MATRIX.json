@@ -1,0 +1,86 @@
+{
+  "decisions": [
+    {
+      "capability": "static AST, imports, cycle errors and change scope",
+      "decision": "ESSENTIAL_NATIVE_REPLACEMENT",
+      "limit": "Static Python imports. No dynamic or symbol call graph.",
+      "owner": "scripts/check_python_imports.py"
+    },
+    {
+      "capability": "review discipline, source tracing and small changes",
+      "decision": "DEVELOPMENT_ONLY",
+      "limit": "Human judgement and full checks still required.",
+      "owner": "AGENTS.md local review"
+    },
+    {
+      "capability": "Python boundary checks",
+      "decision": "EXISTING_LIBRARY_SUFFICIENT",
+      "limit": "Six contracts, static scope",
+      "owner": "import-linter with .importlinter"
+    },
+    {
+      "capability": "UI dependency cycles and orphan checks",
+      "decision": "EXISTING_LIBRARY_SUFFICIENT",
+      "limit": "frontend/src only",
+      "owner": "dependency-cruiser"
+    },
+    {
+      "capability": "testing, packaging, type checking",
+      "decision": "EXISTING_LIBRARY_SUFFICIENT",
+      "limit": "Development only. Pytest extensions are not product plugins.",
+      "owner": "pytest, pytest-asyncio, tsc, Vite, Node and Playwright"
+    },
+    {
+      "capability": "lint, duplication and complexity",
+      "decision": "EXISTING_LIBRARY_SUFFICIENT",
+      "limit": "Structural proxies only",
+      "owner": "Ruff plus measure.py AST counts"
+    },
+    {
+      "capability": "resource measurement",
+      "decision": "EXISTING_LIBRARY_SUFFICIENT",
+      "limit": "Python peak excludes native allocations",
+      "owner": "time, tracemalloc, cProfile, SQL listener, existing JUnit receipts"
+    },
+    {
+      "capability": "evidence and causal reasoning",
+      "decision": "EXISTING_LIBRARY_SUFFICIENT",
+      "limit": "No independent field validation",
+      "owner": "backend/agentic_defense.py and collaborative_intelligence.py"
+    },
+    {
+      "capability": "local advisories and source health",
+      "decision": "EXTERNAL_DATA_PROVIDER",
+      "limit": "Only supplied observations. No current feed verified.",
+      "owner": "supply_chain_intel, package_applicability, live_collector"
+    },
+    {
+      "capability": "forecast and learning",
+      "decision": "EXISTING_LIBRARY_SUFFICIENT",
+      "limit": "Evaluation model remains experimental",
+      "owner": "NumPy, verified_learning, security_forecasting"
+    },
+    {
+      "capability": "repository metadata and test aggregation",
+      "decision": "EXISTING_LIBRARY_SUFFICIENT",
+      "limit": "No extrapolation between revisions",
+      "owner": "git, xml.etree, scripts/aggregate_frozen_regression.py"
+    },
+    {
+      "capability": "external assistants, editor integrations, tool routing",
+      "decision": "UNUSED",
+      "limit": "No runtime substitution needed",
+      "owner": "user session only"
+    },
+    {
+      "capability": "current hosted data, identity and production authorization",
+      "decision": "EXTERNAL_DATA_PROVIDER",
+      "limit": "Never imitated offline",
+      "owner": "explicit provider or release owner"
+    }
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

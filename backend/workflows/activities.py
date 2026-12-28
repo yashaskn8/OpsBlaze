@@ -63,29 +63,28 @@ async def project_incident_status(
 
     parent = await _activity_parent(tenant_id, incident_id)
     with _trace_activity("opsblaze.incident.project", incident_id, parent):
-        async with get_session_maker()() as session:
-            async with session.begin():
-                source_id = UUID(incident_id)
-                new_version = await session.scalar(
-                    update(Incident)
-                    .where(
-                        Incident.id == source_id,
-                        Incident.tenant_id == tenant_id,
-                        Incident.status_projection.in_(predecessors),
-                    )
-                    .values(
-                        status_projection=state,
-                        status_version=Incident.status_version + 1,
-                        phase_entered_at=datetime.now(UTC),
-                    )
-                    .returning(Incident.status_version)
+        async with get_session_maker()() as session, session.begin():
+            source_id = UUID(incident_id)
+            new_version = await session.scalar(
+                update(Incident)
+                .where(
+                    Incident.id == source_id,
+                    Incident.tenant_id == tenant_id,
+                    Incident.status_projection.in_(predecessors),
                 )
-                if new_version is not None:
-                    session.add(UIEvent(
-                        tenant_id=tenant_id, incident_id=source_id,
-                        kind=state, projection_version=new_version,
-                    ))
-                    await notify_ui_event(session, tenant_id, source_id)
+                .values(
+                    status_projection=state,
+                    status_version=Incident.status_version + 1,
+                    phase_entered_at=datetime.now(UTC),
+                )
+                .returning(Incident.status_version)
+            )
+            if new_version is not None:
+                session.add(UIEvent(
+                    tenant_id=tenant_id, incident_id=source_id,
+                    kind=state, projection_version=new_version,
+                ))
+                await notify_ui_event(session, tenant_id, source_id)
                 # Duplicate deliveries, stale projections and cancellation races
                 # change neither status_version nor the event ledger.
 

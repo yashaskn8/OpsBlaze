@@ -53,7 +53,6 @@ from backend.vulnerability_intelligence import (
     score_vulnerability_evaluation,
 )
 
-
 # ---------------------------------------------------------------------------
 # WORKSTREAM 1 — Passive Repository Security & RepoLens Bridge Tests
 # ---------------------------------------------------------------------------
@@ -344,7 +343,7 @@ def test_w5_v4_detrends_monotonic_counter_so_real_step_fault_wins():
     # host_node has 5 monotonically drifting cumulative counters (no discontinuity at onset!)
     pre_mono = [1000.0 + 25.0 * i for i in range(15)]
     post_mono = [1000.0 + 25.0 * (15 + j) for j in range(10)]
-    pre_res, post_res, detrended = _detrend_monotonic_or_linear_series(pre_mono, post_mono)
+    _pre_res, post_res, detrended = _detrend_monotonic_or_linear_series(pre_mono, post_mono)
     assert detrended is True
     assert max(abs(x) for x in post_res) < 1e-6
 

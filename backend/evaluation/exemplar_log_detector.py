@@ -47,7 +47,7 @@ class ContrastiveExemplars:
         ):
             raise ValueError("both classes and paired annotated observations required")
         examples = sorted(
-            set((o.text(), label) for o, label in zip(observations, annotations))
+            {(o.text(), label) for o, label in zip(observations, annotations)}
         )
         matrix = self.vectorizer.fit_transform([text for text, _ in examples])
         labels = np.array([label for _, label in examples])

@@ -5,10 +5,14 @@ import pytest
 
 from backend.agentic_contracts import AgentOutput, HandoffReplayGuard
 from backend.collaborative_intelligence import (
-    EvidenceGraph, GraphEvidenceBinding, correlate_cross_domain_incidents, run_independent_verification,
+    EvidenceGraph,
+    GraphEvidenceBinding,
+    correlate_cross_domain_incidents,
+    run_independent_verification,
 )
 from backend.omega_xii_security_and_stats import (
-    run_evidence_graph_qualification, run_expanded_14case_verification_stress,
+    run_evidence_graph_qualification,
+    run_expanded_14case_verification_stress,
 )
 
 NOW = datetime(2026, 12, 26, tzinfo=UTC)
@@ -106,7 +110,7 @@ def test_correlation_requires_current_asset_bound_observation_and_counts_underly
     g.ingest_agent_output(output("identity_intelligence", asset="a", citations=("api:s:old",)))
     g.ingest_agent_output(output("network_intelligence", asset="b", citations=("api:s:now",)))
     g.ingest_agent_output(output("endpoint_intelligence", asset="c", citations=("invented",)))
-    kwargs = dict(tenant="scope", investigation_id="inv-bound", events=[], graph=None, evidence_graph=g, until=NOW)
+    kwargs = {"tenant": "scope", "investigation_id": "inv-bound", "events": [], "graph": None, "evidence_graph": g, "until": NOW}
     report, _ = correlate_cross_domain_incidents(**kwargs)
     assert report["incident_count"] == 0
     g.ingest_agent_output(output("application_api_security", citations=("api:s:now",)))

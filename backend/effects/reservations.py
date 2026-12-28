@@ -63,20 +63,19 @@ async def release_simulator_reservation(
     fence: int,
 ) -> bool:
     """Explicitly release an active lease without weakening monotonic fencing."""
-    async with sessions() as session:
-        async with session.begin():
-            reservation = await session.get(
-                ResourceReservation, (tenant_id, target_id), with_for_update=True,
-            )
-            if (
-                reservation is None
-                or reservation.state != "RESERVED"
-                or reservation.holder_incident != incident_id
-                or reservation.fence != fence
-            ):
-                return False
-            reservation.state = "RELEASED"
-            return True
+    async with sessions() as session, session.begin():
+        reservation = await session.get(
+            ResourceReservation, (tenant_id, target_id), with_for_update=True,
+        )
+        if (
+            reservation is None
+            or reservation.state != "RESERVED"
+            or reservation.holder_incident != incident_id
+            or reservation.fence != fence
+        ):
+            return False
+        reservation.state = "RELEASED"
+        return True
 
 
 async def expire_stale_reservations(
@@ -89,21 +88,20 @@ async def expire_stale_reservations(
     if type(limit) is not int or not 1 <= limit <= 50:
         raise ValueError("reservation expiry batch must be 1–50")
     observed = (now or datetime.now(UTC)).astimezone(UTC)
-    async with sessions() as session:
-        async with session.begin():
-            rows = (await session.scalars(
-                select(ResourceReservation)
-                .where(
-                    ResourceReservation.state == "RESERVED",
-                    ResourceReservation.expires_at <= observed,
-                )
-                .order_by(ResourceReservation.expires_at, ResourceReservation.target_id)
-                .limit(limit)
-                .with_for_update()
-            )).all()
-            for row in rows:
-                row.state = "EXPIRED"
-            return len(rows)
+    async with sessions() as session, session.begin():
+        rows = (await session.scalars(
+            select(ResourceReservation)
+            .where(
+                ResourceReservation.state == "RESERVED",
+                ResourceReservation.expires_at <= observed,
+            )
+            .order_by(ResourceReservation.expires_at, ResourceReservation.target_id)
+            .limit(limit)
+            .with_for_update()
+        )).all()
+        for row in rows:
+            row.state = "EXPIRED"
+        return len(rows)
 
 
 async def read_reservation_status(
@@ -175,66 +173,65 @@ async def reserve_simulator_target(
     if not 1 <= lease_seconds <= 600:
         raise ValueError("lease must be between 1 and 600 seconds")
     try:
-        async with sessions() as session:
-            async with session.begin():
-                key = (tenant_id, target_id)
-                await _bound_reservation_lock_wait(session)
-                epoch = await session.get(ResourceEpoch, key, with_for_update=True)
-                reservation = await session.get(ResourceReservation, key, with_for_update=True)
-                target = await session.get(SimulatorTarget, key, with_for_update=True)
-                if epoch is None or target is None:
-                    raise ValueError("simulator target must be provisioned first")
-                # Row-lock waits count against the incumbent lease.
-                now = datetime.now(UTC)
+        async with sessions() as session, session.begin():
+            key = (tenant_id, target_id)
+            await _bound_reservation_lock_wait(session)
+            epoch = await session.get(ResourceEpoch, key, with_for_update=True)
+            reservation = await session.get(ResourceReservation, key, with_for_update=True)
+            target = await session.get(SimulatorTarget, key, with_for_update=True)
+            if epoch is None or target is None:
+                raise ValueError("simulator target must be provisioned first")
+            # Row-lock waits count against the incumbent lease.
+            now = datetime.now(UTC)
+            if (
+                reservation is not None
+                and reservation.state == "RESERVED"
+                and utc(reservation.expires_at) > now
+            ):
                 if (
-                    reservation is not None
-                    and reservation.state == "RESERVED"
-                    and utc(reservation.expires_at) > now
+                    reservation.holder_incident == incident_id
+                    and reservation.action_digest == action_digest
                 ):
-                    if (
-                        reservation.holder_incident == incident_id
-                        and reservation.action_digest == action_digest
-                    ):
-                        return Permit(
-                            tenant_id=tenant_id,
-                            target_id=target_id,
-                            incident_id=incident_id,
-                            action_digest=action_digest,
-                            fence=reservation.fence,
-                            expected_version=reservation.expected_version,
-                            expires_at=utc(reservation.expires_at),
-                        )
-                    raise ReservationBusy("target is already reserved")
-                epoch.latest_fence += 1
-                expiration = now + timedelta(seconds=lease_seconds)
-                if reservation is None:
-                    reservation = ResourceReservation(
+                    return Permit(
                         tenant_id=tenant_id,
                         target_id=target_id,
-                        holder_incident=incident_id,
+                        incident_id=incident_id,
                         action_digest=action_digest,
-                        fence=epoch.latest_fence,
-                        expected_version=target.version,
-                        expires_at=expiration,
-                        state="RESERVED",
+                        fence=reservation.fence,
+                        expected_version=reservation.expected_version,
+                        expires_at=utc(reservation.expires_at),
                     )
-                    session.add(reservation)
-                else:
-                    reservation.holder_incident = incident_id
-                    reservation.action_digest = action_digest
-                    reservation.fence = epoch.latest_fence
-                    reservation.expected_version = target.version
-                    reservation.expires_at = expiration
-                    reservation.state = "RESERVED"
-                return Permit(
+                raise ReservationBusy("target is already reserved")
+            epoch.latest_fence += 1
+            expiration = now + timedelta(seconds=lease_seconds)
+            if reservation is None:
+                reservation = ResourceReservation(
                     tenant_id=tenant_id,
                     target_id=target_id,
-                    incident_id=incident_id,
+                    holder_incident=incident_id,
                     action_digest=action_digest,
                     fence=epoch.latest_fence,
                     expected_version=target.version,
                     expires_at=expiration,
+                    state="RESERVED",
                 )
+                session.add(reservation)
+            else:
+                reservation.holder_incident = incident_id
+                reservation.action_digest = action_digest
+                reservation.fence = epoch.latest_fence
+                reservation.expected_version = target.version
+                reservation.expires_at = expiration
+                reservation.state = "RESERVED"
+            return Permit(
+                tenant_id=tenant_id,
+                target_id=target_id,
+                incident_id=incident_id,
+                action_digest=action_digest,
+                fence=epoch.latest_fence,
+                expected_version=target.version,
+                expires_at=expiration,
+            )
     except IntegrityError as exc:
         raise ReservationBusy("target is already reserved") from exc
     except DBAPIError as exc:
@@ -257,39 +254,38 @@ async def renew_simulator_reservation(
     if not 1 <= lease_seconds <= 600:
         raise ValueError("lease must be between 1 and 600 seconds")
     try:
-        async with sessions() as session:
-            async with session.begin():
-                key = (tenant_id, target_id)
-                await _bound_reservation_lock_wait(session)
-                epoch = await session.get(ResourceEpoch, key, with_for_update=True)
-                reservation = await session.get(ResourceReservation, key, with_for_update=True)
-                target = await session.get(SimulatorTarget, key, with_for_update=True)
-                observed = (now or datetime.now(UTC)).astimezone(UTC)
-                if (
-                    epoch is None
-                    or reservation is None
-                    or target is None
-                    or epoch.latest_fence != fence
-                    or reservation.fence != fence
-                    or reservation.holder_incident != incident_id
-                    or reservation.state != "RESERVED"
-                    or utc(reservation.expires_at) <= observed
-                ):
-                    return None
-                extended = max(
-                    utc(reservation.expires_at),
-                    observed + timedelta(seconds=lease_seconds),
-                )
-                reservation.expires_at = extended
-                return Permit(
-                    tenant_id=tenant_id,
-                    target_id=target_id,
-                    incident_id=incident_id,
-                    action_digest=reservation.action_digest,
-                    fence=reservation.fence,
-                    expected_version=reservation.expected_version,
-                    expires_at=extended,
-                )
+        async with sessions() as session, session.begin():
+            key = (tenant_id, target_id)
+            await _bound_reservation_lock_wait(session)
+            epoch = await session.get(ResourceEpoch, key, with_for_update=True)
+            reservation = await session.get(ResourceReservation, key, with_for_update=True)
+            target = await session.get(SimulatorTarget, key, with_for_update=True)
+            observed = (now or datetime.now(UTC)).astimezone(UTC)
+            if (
+                epoch is None
+                or reservation is None
+                or target is None
+                or epoch.latest_fence != fence
+                or reservation.fence != fence
+                or reservation.holder_incident != incident_id
+                or reservation.state != "RESERVED"
+                or utc(reservation.expires_at) <= observed
+            ):
+                return None
+            extended = max(
+                utc(reservation.expires_at),
+                observed + timedelta(seconds=lease_seconds),
+            )
+            reservation.expires_at = extended
+            return Permit(
+                tenant_id=tenant_id,
+                target_id=target_id,
+                incident_id=incident_id,
+                action_digest=reservation.action_digest,
+                fence=reservation.fence,
+                expected_version=reservation.expected_version,
+                expires_at=extended,
+            )
     except DBAPIError as exc:
         if _is_lock_contention(exc):
             raise ReservationBusy("target reservation lock contention") from exc

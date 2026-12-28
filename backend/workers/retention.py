@@ -25,36 +25,35 @@ async def expire_capsules(
     cutoff = now or datetime.now(UTC)
     if cutoff.tzinfo is None:
         raise ValueError("expiry cutoff must have timezone")
-    async with sessions() as session:
-        async with session.begin():
-            ids = list((await session.scalars(
-                select(ExperienceCapsule.id)
-                .where(pending_capsule_expiry(cutoff))
-                .limit(500)
-            )).all())
-            if not ids:
-                return {"capsules_scrubbed": 0, "lessons_revoked": 0}
-            await session.execute(
-                update(ExperienceCapsule)
-                .where(ExperienceCapsule.id.in_(ids))
-                .values(status="EXPIRED", target_digest="", evidence_ids=[])
+    async with sessions() as session, session.begin():
+        ids = list((await session.scalars(
+            select(ExperienceCapsule.id)
+            .where(pending_capsule_expiry(cutoff))
+            .limit(500)
+        )).all())
+        if not ids:
+            return {"capsules_scrubbed": 0, "lessons_revoked": 0}
+        await session.execute(
+            update(ExperienceCapsule)
+            .where(ExperienceCapsule.id.in_(ids))
+            .values(status="EXPIRED", target_digest="", evidence_ids=[])
+        )
+        result = await session.execute(
+            update(OperationalLesson)
+            .where(
+                OperationalLesson.source_capsule_id.in_(ids),
+                OperationalLesson.status != "REVOKED",
             )
-            result = await session.execute(
-                update(OperationalLesson)
-                .where(
-                    OperationalLesson.source_capsule_id.in_(ids),
-                    OperationalLesson.status != "REVOKED",
-                )
-                .values(
-                    status="REVOKED",
-                    target_digest="",
-                    version=OperationalLesson.version + 1,
-                )
+            .values(
+                status="REVOKED",
+                target_digest="",
+                version=OperationalLesson.version + 1,
             )
-            return {
-                "capsules_scrubbed": len(ids),
-                "lessons_revoked": result.rowcount,
-            }
+        )
+        return {
+            "capsules_scrubbed": len(ids),
+            "lessons_revoked": result.rowcount,
+        }
 
 
 async def scrub_revoked_tenant_capsules(
@@ -75,41 +74,40 @@ async def scrub_revoked_tenant_capsules(
             ),
         ),
     )
-    async with sessions() as session:
-        async with session.begin():
-            ids = list((await session.scalars(
-                select(ExperienceCapsule.id)
-                .outerjoin(
-                    TenantExperienceConsent,
-                    TenantExperienceConsent.tenant_id == ExperienceCapsule.tenant_id,
-                )
-                .where(ExperienceCapsule.status == "VALID", stale)
-                .order_by(ExperienceCapsule.id)
-                .limit(500)
-                .with_for_update(of=ExperienceCapsule, skip_locked=True)
-            )).all())
-            if not ids:
-                return {"capsules_scrubbed": 0, "lessons_revoked": 0}
-            await session.execute(
-                update(ExperienceCapsule).where(
-                    ExperienceCapsule.id.in_(ids),
-                ).values(
-                    status="REVOKED", target_digest="", evidence_ids=[],
-                )
+    async with sessions() as session, session.begin():
+        ids = list((await session.scalars(
+            select(ExperienceCapsule.id)
+            .outerjoin(
+                TenantExperienceConsent,
+                TenantExperienceConsent.tenant_id == ExperienceCapsule.tenant_id,
             )
-            result = await session.execute(
-                update(OperationalLesson).where(
-                    OperationalLesson.source_capsule_id.in_(ids),
-                    OperationalLesson.status != "REVOKED",
-                ).values(
-                    status="REVOKED", target_digest="",
-                    version=OperationalLesson.version + 1,
-                )
+            .where(ExperienceCapsule.status == "VALID", stale)
+            .order_by(ExperienceCapsule.id)
+            .limit(500)
+            .with_for_update(of=ExperienceCapsule, skip_locked=True)
+        )).all())
+        if not ids:
+            return {"capsules_scrubbed": 0, "lessons_revoked": 0}
+        await session.execute(
+            update(ExperienceCapsule).where(
+                ExperienceCapsule.id.in_(ids),
+            ).values(
+                status="REVOKED", target_digest="", evidence_ids=[],
             )
-            return {
-                "capsules_scrubbed": len(ids),
-                "lessons_revoked": result.rowcount,
-            }
+        )
+        result = await session.execute(
+            update(OperationalLesson).where(
+                OperationalLesson.source_capsule_id.in_(ids),
+                OperationalLesson.status != "REVOKED",
+            ).values(
+                status="REVOKED", target_digest="",
+                version=OperationalLesson.version + 1,
+            )
+        )
+        return {
+            "capsules_scrubbed": len(ids),
+            "lessons_revoked": result.rowcount,
+        }
 
 
 async def expire_evidence_payloads(
@@ -125,39 +123,38 @@ async def expire_evidence_payloads(
     if cutoff.tzinfo is None:
         raise ValueError("expiry cutoff must have timezone")
     fallback_cutoff = cutoff - timedelta(days=default_ttl_days)
-    async with sessions() as session:
-        async with session.begin():
-            ids = list((await session.scalars(
-                select(Evidence.id)
-                .where(
-                    Evidence.validity != "EXPIRED",
-                    or_(
-                        and_(
-                            Evidence.expires_at.is_not(None),
-                            Evidence.expires_at <= cutoff,
-                        ),
-                        and_(
-                            Evidence.expires_at.is_(None),
-                            Evidence.captured_at <= fallback_cutoff,
-                        ),
+    async with sessions() as session, session.begin():
+        ids = list((await session.scalars(
+            select(Evidence.id)
+            .where(
+                Evidence.validity != "EXPIRED",
+                or_(
+                    and_(
+                        Evidence.expires_at.is_not(None),
+                        Evidence.expires_at <= cutoff,
                     ),
-                )
-                .order_by(Evidence.id)
-                .limit(500)
-                .with_for_update(skip_locked=True)
-            )).all())
-            if not ids:
-                return {"evidence_scrubbed": 0}
-            await session.execute(
-                update(Evidence)
-                .where(Evidence.id.in_(ids))
-                .values(
-                    validity="EXPIRED",
-                    redacted_excerpt=EXPIRED_EXCERPT,
-                    expires_at=func.coalesce(Evidence.expires_at, cutoff, type_=Evidence.expires_at.type),
-                )
+                    and_(
+                        Evidence.expires_at.is_(None),
+                        Evidence.captured_at <= fallback_cutoff,
+                    ),
+                ),
             )
-            return {"evidence_scrubbed": len(ids)}
+            .order_by(Evidence.id)
+            .limit(500)
+            .with_for_update(skip_locked=True)
+        )).all())
+        if not ids:
+            return {"evidence_scrubbed": 0}
+        await session.execute(
+            update(Evidence)
+            .where(Evidence.id.in_(ids))
+            .values(
+                validity="EXPIRED",
+                redacted_excerpt=EXPIRED_EXCERPT,
+                expires_at=func.coalesce(Evidence.expires_at, cutoff, type_=Evidence.expires_at.type),
+            )
+        )
+        return {"evidence_scrubbed": len(ids)}
 
 
 async def main() -> None:

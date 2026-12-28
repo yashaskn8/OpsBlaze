@@ -66,18 +66,17 @@ async def test_aged_temporal_projection_report_is_read_only(sessions_fixture):
             session, "tenant", "reconcile", IncidentCreate(target_id="checkout")
         )
     old = datetime.now(UTC) - timedelta(hours=1)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            current = await session.get(Incident, incident.id)
-            current.status_projection = "EXECUTING"
-            current.phase_entered_at = old
-            start = await session.scalar(
-                select(OutboxEntry).where(
-                    OutboxEntry.incident_id == incident.id,
-                    OutboxEntry.kind == "START_WORKFLOW",
-                )
+    async with sessions_fixture() as session, session.begin():
+        current = await session.get(Incident, incident.id)
+        current.status_projection = "EXECUTING"
+        current.phase_entered_at = old
+        start = await session.scalar(
+            select(OutboxEntry).where(
+                OutboxEntry.incident_id == incident.id,
+                OutboxEntry.kind == "START_WORKFLOW",
             )
-            start.delivered_at = old
+        )
+        start.delivered_at = old
 
     completed = await compare_temporal_projection(
         sessions_fixture,
@@ -107,15 +106,14 @@ async def test_human_approval_wait_is_not_misdiagnosed_as_worker_stall(sessions_
             session, "tenant", "human", IncidentCreate(target_id="checkout")
         )
     old = datetime.now(UTC) - timedelta(hours=3)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            current = await session.get(Incident, incident.id)
-            current.status_projection = "AWAITING_APPROVAL"
-            current.phase_entered_at = old
-            start = await session.scalar(
-                select(OutboxEntry).where(OutboxEntry.incident_id == incident.id)
-            )
-            start.delivered_at = old
+    async with sessions_fixture() as session, session.begin():
+        current = await session.get(Incident, incident.id)
+        current.status_projection = "AWAITING_APPROVAL"
+        current.phase_entered_at = old
+        start = await session.scalar(
+            select(OutboxEntry).where(OutboxEntry.incident_id == incident.id)
+        )
+        start.delivered_at = old
 
     assert await compare_temporal_projection(
         sessions_fixture, FakeTemporal(status="RUNNING"), stale_seconds=30,
@@ -238,9 +236,8 @@ async def test_batch_outbox_claim_and_partial_dispatch_preserves_causal_order(se
     async with sessions_fixture() as session:
         inc_2 = await admit_incident(session, "t", "batch-2", IncidentCreate(target_id="svc-2"))
     # Enqueue a follow-up signal on inc_1; START_WORKFLOW must still block it until delivered.
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(OutboxEntry(incident_id=inc_1.id, kind="CANCEL_WORKFLOW"))
+    async with sessions_fixture() as session, session.begin():
+        session.add(OutboxEntry(incident_id=inc_1.id, kind="CANCEL_WORKFLOW"))
 
     claims = await claim_intent_batch(sessions_fixture, limit=10)
     assert len(claims) == 2
@@ -296,18 +293,17 @@ async def test_reconciler_fails_closed_on_mismatched_temporal_description(sessio
             session, "tenant", "mismatch", IncidentCreate(target_id="checkout"),
         )
     old = datetime.now(UTC) - timedelta(hours=1)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            current = await session.get(Incident, incident.id)
-            current.status_projection = "EXECUTING"
-            current.phase_entered_at = old
-            start = await session.scalar(
-                select(OutboxEntry).where(
-                    OutboxEntry.incident_id == incident.id,
-                    OutboxEntry.kind == "START_WORKFLOW",
-                )
+    async with sessions_fixture() as session, session.begin():
+        current = await session.get(Incident, incident.id)
+        current.status_projection = "EXECUTING"
+        current.phase_entered_at = old
+        start = await session.scalar(
+            select(OutboxEntry).where(
+                OutboxEntry.incident_id == incident.id,
+                OutboxEntry.kind == "START_WORKFLOW",
             )
-            start.delivered_at = old
+        )
+        start.delivered_at = old
 
     report = await compare_temporal_projection(
         sessions_fixture,

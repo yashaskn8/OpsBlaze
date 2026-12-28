@@ -26,32 +26,31 @@ async def setup_projector_lab(sessions, *, allowed: bool, superseded: bool = Fal
         async with sessions() as session:
             await set_consent(session, "tenant", incident.id, 0, True)
     outcome_id = uuid4()
-    async with sessions() as session:
-        async with session.begin():
-            start = await session.scalar(
-                select(OutboxEntry).where(
-                    OutboxEntry.incident_id == incident.id,
-                    OutboxEntry.kind == "START_WORKFLOW",
-                )
+    async with sessions() as session, session.begin():
+        start = await session.scalar(
+            select(OutboxEntry).where(
+                OutboxEntry.incident_id == incident.id,
+                OutboxEntry.kind == "START_WORKFLOW",
             )
-            start.delivered_at = datetime.now(UTC)
+        )
+        start.delivered_at = datetime.now(UTC)
+        session.add(OutcomeRevision(
+            id=outcome_id, tenant_id="tenant", incident_id=incident.id,
+            revision=1, label="VERIFIED", effect_id=None,
+            witness_source="SIMULATOR_WITNESS", observed_version=1,
+            reason="synthetic independent verification",
+        ))
+        session.add(OutboxEntry(
+            incident_id=incident.id, kind="PROJECT_EXPERIENCE",
+            payload={"outcome_id": str(outcome_id)},
+        ))
+        if superseded:
             session.add(OutcomeRevision(
-                id=outcome_id, tenant_id="tenant", incident_id=incident.id,
-                revision=1, label="VERIFIED", effect_id=None,
-                witness_source="SIMULATOR_WITNESS", observed_version=1,
-                reason="synthetic independent verification",
+                id=uuid4(), tenant_id="tenant", incident_id=incident.id,
+                revision=2, label="DISPUTED", effect_id=None,
+                witness_source="OPERATOR_DISPUTE", observed_version=1,
+                reason="synthetic correction",
             ))
-            session.add(OutboxEntry(
-                incident_id=incident.id, kind="PROJECT_EXPERIENCE",
-                payload={"outcome_id": str(outcome_id)},
-            ))
-            if superseded:
-                session.add(OutcomeRevision(
-                    id=uuid4(), tenant_id="tenant", incident_id=incident.id,
-                    revision=2, label="DISPUTED", effect_id=None,
-                    witness_source="OPERATOR_DISPUTE", observed_version=1,
-                    reason="synthetic correction",
-                ))
     return incident.id, outcome_id
 
 
@@ -73,14 +72,13 @@ async def test_projector_is_idempotent_after_lost_ack(sessions_fixture):
 
     # Crash after capsule commit but before outbox ACK: reprocessing must
     # return the exact existing source and never duplicate memory.
-    async with sessions() as session:
-        async with session.begin():
-            projection = await session.scalar(select(OutboxEntry).where(
-                OutboxEntry.incident_id == incident_id,
-                OutboxEntry.kind == "PROJECT_EXPERIENCE",
-            ))
-            projection.delivered_at = None
-            projection.available_at = datetime.now(UTC) - timedelta(seconds=1)
+    async with sessions() as session, session.begin():
+        projection = await session.scalar(select(OutboxEntry).where(
+            OutboxEntry.incident_id == incident_id,
+            OutboxEntry.kind == "PROJECT_EXPERIENCE",
+        ))
+        projection.delivered_at = None
+        projection.available_at = datetime.now(UTC) - timedelta(seconds=1)
     assert await run_projector_once(sessions)
     async with sessions() as session:
         assert len(await list_capsules(session, "tenant")) == 1
@@ -130,13 +128,12 @@ async def test_projector_retry_preserves_intent_on_store_outage(sessions_fixture
         assert row.attempt == 1 and row.delivered_at is None
         assert await list_capsules(session, "tenant") == []
 
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.scalar(select(OutboxEntry).where(
-                OutboxEntry.incident_id == incident_id,
-                OutboxEntry.kind == "PROJECT_EXPERIENCE",
-            ))
-            row.available_at = datetime.now(UTC) - timedelta(seconds=1)
+    async with sessions() as session, session.begin():
+        row = await session.scalar(select(OutboxEntry).where(
+            OutboxEntry.incident_id == incident_id,
+            OutboxEntry.kind == "PROJECT_EXPERIENCE",
+        ))
+        row.available_at = datetime.now(UTC) - timedelta(seconds=1)
 
     assert await run_projector_once(sessions)
     async with sessions() as session:
@@ -177,15 +174,14 @@ async def test_projector_persists_step_key_and_provenance_without_raw_secrets(
         from backend.experiences import set_consent
         await set_consent(session, "t-prov", incident.id, 0, True)
     outcome_id = uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            from backend.models import OutcomeRevision
-            session.add(OutcomeRevision(
-                id=outcome_id, tenant_id="t-prov", incident_id=incident.id,
-                revision=1, label="VERIFIED", effect_id=None,
-                witness_source="SIMULATOR_WITNESS", observed_version=2,
-                reason="provenance projection check",
-            ))
+    async with sessions_fixture() as session, session.begin():
+        from backend.models import OutcomeRevision
+        session.add(OutcomeRevision(
+            id=outcome_id, tenant_id="t-prov", incident_id=incident.id,
+            revision=1, label="VERIFIED", effect_id=None,
+            witness_source="SIMULATOR_WITNESS", observed_version=2,
+            reason="provenance projection check",
+        ))
 
     status = await project_experience_outbox(
         sessions_fixture,

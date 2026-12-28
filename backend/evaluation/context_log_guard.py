@@ -1,11 +1,11 @@
 """Offline selective corrections from dated evidence, not proof of compromise."""
 from __future__ import annotations
 
+import math
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from numbers import Integral, Real
-import math
 
 import numpy as np
 

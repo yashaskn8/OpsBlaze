@@ -113,6 +113,7 @@ def test_community_process_refuses_unsupported_runtime_scope(tmp_path, monkeypat
     result = subprocess.run(
         [sys.executable, "-m", "backend.community", "--frontend-dir", str(tmp_path)],
         cwd=ROOT, capture_output=True, text=True, timeout=20,
+        check=False,
     )
     assert result.returncode == 2
     assert refusal in result.stderr
@@ -149,6 +150,7 @@ def test_local_credentials_are_issued_privately_and_rotate_after_restart(tmp_pat
     create_again = subprocess.run(
         [sys.executable, "scripts/issue_local_credentials.py", str(paths[0])],
         cwd=ROOT, capture_output=True, text=True,
+        check=False,
     )
     assert create_again.returncode == 2 and not create_again.stdout
 

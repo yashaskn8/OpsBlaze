@@ -83,28 +83,27 @@ async def mark_projection_dead_letter(
     """Terminalize only the exact still-current claim; stale workers lose."""
     if code not in DEAD_LETTER_CODES:
         raise ValueError("unsupported dead-letter code")
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.scalar(
-                select(OutboxEntry)
-                .join(Incident, Incident.id == OutboxEntry.incident_id)
-                .where(
-                    OutboxEntry.id == entry_id,
-                    Incident.tenant_id == tenant_id,
-                    OutboxEntry.kind == "PROJECT_EXPERIENCE",
-                )
-                .with_for_update(of=OutboxEntry)
-                .execution_options(populate_existing=True)
+    async with sessions() as session, session.begin():
+        row = await session.scalar(
+            select(OutboxEntry)
+            .join(Incident, Incident.id == OutboxEntry.incident_id)
+            .where(
+                OutboxEntry.id == entry_id,
+                Incident.tenant_id == tenant_id,
+                OutboxEntry.kind == "PROJECT_EXPERIENCE",
             )
-            if (
-                row is None or row.delivered_at is not None
-                or row.dead_lettered_at is not None
-                or row.attempt != attempt
-            ):
-                return False
-            row.dead_lettered_at = datetime.now(UTC)
-            row.dead_letter_code = code
-            return True
+            .with_for_update(of=OutboxEntry)
+            .execution_options(populate_existing=True)
+        )
+        if (
+            row is None or row.delivered_at is not None
+            or row.dead_lettered_at is not None
+            or row.attempt != attempt
+        ):
+            return False
+        row.dead_lettered_at = datetime.now(UTC)
+        row.dead_letter_code = code
+        return True
 
 
 async def list_projection_dead_letters(

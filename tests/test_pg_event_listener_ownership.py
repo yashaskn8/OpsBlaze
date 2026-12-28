@@ -92,11 +92,13 @@ async def test_second_database_uses_polling_without_disrupting_active_listener(m
     connect = AsyncMock(return_value=ready)
     install_connector(monkeypatch, connect)
     notifier = events._PGEventNotifier()
-    async with notifier.subscribe("postgresql://local/one", "first") as first:
-        async with notifier.subscribe("postgresql://local/two", "second") as second:
-            assert second is None and first is not None
-            connect.assert_awaited_once()
-            ready.close.assert_not_awaited()
+    async with (
+        notifier.subscribe("postgresql://local/one", "first") as first,
+        notifier.subscribe("postgresql://local/two", "second") as second,
+    ):
+        assert second is None and first is not None
+        connect.assert_awaited_once()
+        ready.close.assert_not_awaited()
     ready.close.assert_awaited_once()
 
 

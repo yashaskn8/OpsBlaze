@@ -8,10 +8,19 @@ from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.dashboard_projection import PERCENTILES, bounded_measurement, ordered_latency
+from backend.dashboard_projection import (
+    PERCENTILES,
+    bounded_measurement,
+    ordered_latency,
+)
 from backend.models import MonitoringObservation, MonitoringSource
 from backend.monitoring_binding import DIGEST, require_binding
-from backend.monitoring_projection import IDENTIFIER, MonitoringSummary, identifier, project
+from backend.monitoring_projection import (
+    IDENTIFIER,
+    MonitoringSummary,
+    identifier,
+    project,
+)
 
 REPOLENS_MONITORING_WITNESS = "REPOLENS_MONITORING"
 

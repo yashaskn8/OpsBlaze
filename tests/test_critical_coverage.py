@@ -58,21 +58,20 @@ async def test_revocation_validation_replay_and_grant_cascade(sessions_fixture):
     grant_id = uuid4()
     inc_id = uuid4()
     now = datetime.now(UTC)
-    async with sessions() as s:
-        async with s.begin():
-            s.add(Incident(id=inc_id, tenant_id="t1", client_key="k1", request_sha256="f" * 64, target_id="checkout"))
-            s.add(IncidentPlan(
-                id=plan_id, tenant_id="t1", incident_id=inc_id, target_id="checkout",
-                expected_version=1, action_id="SIMULATOR_MARK_HEALTHY", status="APPROVED",
-                version=2, plan_digest="d" * 64, evidence_ids=["e1", "e2"],
-            ))
-            s.add(ApprovalGrant(
-                id=grant_id, tenant_id="t1", plan_id=plan_id,
-                plan_digest="d" * 64, reviewer_id="alice",
-                scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
-                state="APPROVED", reason="valid revocation check",
-                version=1, expires_at=now + timedelta(minutes=10),
-            ))
+    async with sessions() as s, s.begin():
+        s.add(Incident(id=inc_id, tenant_id="t1", client_key="k1", request_sha256="f" * 64, target_id="checkout"))
+        s.add(IncidentPlan(
+            id=plan_id, tenant_id="t1", incident_id=inc_id, target_id="checkout",
+            expected_version=1, action_id="SIMULATOR_MARK_HEALTHY", status="APPROVED",
+            version=2, plan_digest="d" * 64, evidence_ids=["e1", "e2"],
+        ))
+        s.add(ApprovalGrant(
+            id=grant_id, tenant_id="t1", plan_id=plan_id,
+            plan_digest="d" * 64, reviewer_id="alice",
+            scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
+            state="APPROVED", reason="valid revocation check",
+            version=1, expires_at=now + timedelta(minutes=10),
+        ))
 
     async with sessions() as s:
         revoked, count = await revoke_identity(
@@ -110,9 +109,8 @@ async def test_revocation_validation_replay_and_grant_cascade(sessions_fixture):
 
     # Orphan event ledger entry without RevokedIdentity fails closed
     orphan_digest = "c" * 64
-    async with sessions() as s:
-        async with s.begin():
-            s.add(IdentityProviderEvent(event_digest=orphan_digest, tenant_id="t1", actor_id="ghost"))
+    async with sessions() as s, s.begin():
+        s.add(IdentityProviderEvent(event_digest=orphan_digest, tenant_id="t1", actor_id="ghost"))
     with pytest.raises(ValueError, match="no revocation"):
         async with sessions() as s:
             await revoke_identity(
@@ -261,31 +259,29 @@ async def test_plans_validation_and_revocation_edges(sessions_fixture):
     pid = uuid4()
     gid = uuid4()
     iid = uuid4()
-    async with sessions() as s:
-        async with s.begin():
-            s.add(Incident(id=iid, tenant_id="t1", client_key="p1", request_sha256="e" * 64, target_id="checkout"))
-            s.add(IncidentPlan(
-                id=pid, tenant_id="t1", incident_id=iid, target_id="checkout",
-                expected_version=1, action_id="SIMULATOR_MARK_HEALTHY", status="APPROVED",
-                version=2, plan_digest="d" * 64, evidence_ids=["a", "b"], review_epoch=1,
-            ))
-            s.add(ApprovalGrant(
-                id=gid, tenant_id="t1", plan_id=pid,
-                plan_digest="d" * 64, reviewer_id="rev",
-                scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
-                state="APPROVED", reason="expired grant check", version=1,
-                expires_at=datetime.now(UTC) - timedelta(seconds=5),
-            ))
+    async with sessions() as s, s.begin():
+        s.add(Incident(id=iid, tenant_id="t1", client_key="p1", request_sha256="e" * 64, target_id="checkout"))
+        s.add(IncidentPlan(
+            id=pid, tenant_id="t1", incident_id=iid, target_id="checkout",
+            expected_version=1, action_id="SIMULATOR_MARK_HEALTHY", status="APPROVED",
+            version=2, plan_digest="d" * 64, evidence_ids=["a", "b"], review_epoch=1,
+        ))
+        s.add(ApprovalGrant(
+            id=gid, tenant_id="t1", plan_id=pid,
+            plan_digest="d" * 64, reviewer_id="rev",
+            scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
+            state="APPROVED", reason="expired grant check", version=1,
+            expires_at=datetime.now(UTC) - timedelta(seconds=5),
+        ))
     assert await execute_approved_simulator_plan(sessions, "t1", iid, pid) == "NEEDS_REVIEW"
 
     with pytest.raises(PlanConflict, match="version changed"):
         async with sessions() as s:
             await revoke_approval(s, "t1", gid, 99, "revoker", "valid revocation reason")
 
-    async with sessions() as s:
-        async with s.begin():
-            plan = await s.get(IncidentPlan, pid)
-            plan.status = "REJECTED"
+    async with sessions() as s, s.begin():
+        plan = await s.get(IncidentPlan, pid)
+        plan.status = "REJECTED"
     with pytest.raises(PlanConflict, match="longer available"):
         async with sessions() as s:
             await revoke_approval(s, "t1", gid, 1, "revoker", "valid revocation reason")
@@ -524,27 +520,26 @@ async def test_policy_registry_rollout_canary_and_effect_state_machine(sessions_
     eval_id = uuid4()
     change = {"max_context_tokens": 512}
     cand_digest = sha({"kind": "CONTEXT_LIMIT", "change": change})
-    async with sessions() as s:
-        async with s.begin():
-            s.add(FailureCluster(
-                id=cluster_id, tenant_id="t1", signature="sig-1",
-                version=1, case_count=1, quarantined=False,
-            ))
-            await s.flush()
-            s.add(ImprovementCandidate(
-                id=cand_id, tenant_id="t1", source_cluster_id=cluster_id,
-                base_policy_id=INCUMBENT_POLICY_ID, kind="CONTEXT_LIMIT",
-                change_spec=change, hypothesis="bounded context", risk="LOW",
-                evaluation_manifest_id="fixed-smoke-v1", version=1,
-                state="EVALUATION_READY", created_by="local_operator",
-            ))
-            await s.flush()
-            s.add(EvaluationManifest(
-                id=eval_id, tenant_id="t1", candidate_id=cand_id, candidate_version=1,
-                candidate_digest=cand_digest, incumbent_id=INCUMBENT_POLICY_ID,
-                fixture_digest=fixture_digest(), oracle_version=ORACLE_VERSION,
-                trial_budget=12, state="SMOKE_PASS",
-            ))
+    async with sessions() as s, s.begin():
+        s.add(FailureCluster(
+            id=cluster_id, tenant_id="t1", signature="sig-1",
+            version=1, case_count=1, quarantined=False,
+        ))
+        await s.flush()
+        s.add(ImprovementCandidate(
+            id=cand_id, tenant_id="t1", source_cluster_id=cluster_id,
+            base_policy_id=INCUMBENT_POLICY_ID, kind="CONTEXT_LIMIT",
+            change_spec=change, hypothesis="bounded context", risk="LOW",
+            evaluation_manifest_id="fixed-smoke-v1", version=1,
+            state="EVALUATION_READY", created_by="local_operator",
+        ))
+        await s.flush()
+        s.add(EvaluationManifest(
+            id=eval_id, tenant_id="t1", candidate_id=cand_id, candidate_version=1,
+            candidate_digest=cand_digest, incumbent_id=INCUMBENT_POLICY_ID,
+            fixture_digest=fixture_digest(), oracle_version=ORACLE_VERSION,
+            trial_budget=12, state="SMOKE_PASS",
+        ))
     async with sessions() as s:
         bundle = await register_bundle(s, "t1", cand_id, eval_id)
         bundle_again = await register_bundle(s, "t1", cand_id, eval_id)
@@ -717,9 +712,8 @@ async def test_phase_d_mutation_killer_invariants(sessions_fixture, monkeypatch,
     # 1. routing budget < 2 => HANDOFF PROBE_BUDGET_INSUFFICIENT
     async with sessions() as s:
         inc = await admit_incident(s, "t1", "mut-route-1", IncidentCreate(target_id="checkout"))
-    async with sessions() as s:
-        async with s.begin():
-            await s.execute(text("INSERT INTO simulator_target (tenant_id, target_id, healthy, version, last_fence) VALUES ('t1', 'checkout', FALSE, 1, 0)"))
+    async with sessions() as s, s.begin():
+        await s.execute(text("INSERT INTO simulator_target (tenant_id, target_id, healthy, version, last_fence) VALUES ('t1', 'checkout', FALSE, 1, 0)"))
     monkeypatch.setattr("backend.routing.decision.get_settings", lambda: Settings(_env_file=None, max_probe_calls_per_incident=1))
     route_low = await select_route(sessions, "t1", inc.id)
     assert route_low.route == "HANDOFF" and route_low.selection_reason == "PROBE_BUDGET_INSUFFICIENT"
@@ -731,10 +725,9 @@ async def test_phase_d_mutation_killer_invariants(sessions_fixture, monkeypatch,
         await assess_decision(sessions, "t1", inc.id, 0, [])
     missing_ev = await assess_decision(sessions, "t1", inc.id, 1, [])
     assert missing_ev.outcome == "ABSTAINED" and missing_ev.reason == "MISSING_EVIDENCE"
-    async with sessions() as s:
-        async with s.begin():
-            row = await s.get(type(inc), inc.id)
-            row.probe_used = 9
+    async with sessions() as s, s.begin():
+        row = await s.get(type(inc), inc.id)
+        row.probe_used = 9
     over_budget = await assess_decision(sessions, "t1", inc.id, 2, [str(uuid4()), str(uuid4())])
     assert over_budget.outcome == "ABSTAINED" and over_budget.reason == "BUDGET_EXHAUSTED"
 
@@ -750,11 +743,10 @@ async def test_phase_d_mutation_killer_invariants(sessions_fixture, monkeypatch,
         await prepare_receipt(sessions, p2)
 
     # 5. policy registry non-DRAFT bundle & invalid stop_rollout action
-    async with sessions() as s:
-        async with s.begin():
-            b = PolicyBundle(id=uuid4(), tenant_id="t1", candidate_id=uuid4(), evaluation_manifest_id=uuid4(), content_digest="e" * 64, content={}, state="ROLLED_BACK")
-            s.add(b)
-            bid = b.id
+    async with sessions() as s, s.begin():
+        b = PolicyBundle(id=uuid4(), tenant_id="t1", candidate_id=uuid4(), evaluation_manifest_id=uuid4(), content_digest="e" * 64, content={}, state="ROLLED_BACK")
+        s.add(b)
+        bid = b.id
     with pytest.raises(PolicyConflict, match="draft bundle"):
         async with sessions() as s:
             await create_rollout(s, "t1", bid, 2)

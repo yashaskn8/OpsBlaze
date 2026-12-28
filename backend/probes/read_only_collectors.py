@@ -10,7 +10,10 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.evaluation.telemetry_benchmark import MetricScoreOverflow, sustained_shift_indicator_score
+from backend.evaluation.telemetry_benchmark import (
+    MetricScoreOverflow,
+    sustained_shift_indicator_score,
+)
 from backend.investigator.evidence_model import (
     DEFAULT_FRESHNESS_SECONDS,
     OperationalEvidenceRecord,

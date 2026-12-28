@@ -1,0 +1,162 @@
+{
+  "baseline": "d495903abce4c16ec011379030d28fe09cae54b5",
+  "brief_sha256": "c5ebff0b358fe47f30799c1c690d9224d13e804fc19bda0888c5d716093ca457",
+  "covered_files": 29,
+  "development_subagents": 0,
+  "entries": [
+    {
+      "bytes": 26609,
+      "file": "TITAN_OMEGA_XVI_AGENT_HARDENING.json",
+      "sha256": "bef5a6b102d655f48f313d6cc993a0cd4acbb78369f8ab6d2c8972c9926680b7"
+    },
+    {
+      "bytes": 1242,
+      "file": "TITAN_OMEGA_XVI_ARCHITECTURE_REVIEW.json",
+      "sha256": "d29a367702e11e0fb941fa430ddc5a3335711b45a3e37857a132120062c4e174"
+    },
+    {
+      "bytes": 6652,
+      "file": "TITAN_OMEGA_XVI_BOTTLENECK_INVENTORY.json",
+      "sha256": "056d4bcd9beb8ea3569f15794cb92a32de1b57e5d0c1149626145854ef0a8b1f"
+    },
+    {
+      "bytes": 3243,
+      "file": "TITAN_OMEGA_XVI_CAPABILITY_MATRIX.json",
+      "sha256": "c522a54c10572105f0892371b8cfd6e701b6b072dbe3c04bc4bc7e2378f98173"
+    },
+    {
+      "bytes": 2466,
+      "file": "TITAN_OMEGA_XVI_CODE_QUALITY_BASELINE.json",
+      "sha256": "35a4bf8ed4cc1b59d756bb445a8dfa9ac59f2c94675f917caa09ad7e5d8872ef"
+    },
+    {
+      "bytes": 2483,
+      "file": "TITAN_OMEGA_XVI_CODE_QUALITY_FINAL.json",
+      "sha256": "4b89e862b033f8d03cbc54e6c5f0f9f7b52ec927e91fb53b31d4ed8bc458f69c"
+    },
+    {
+      "bytes": 39397,
+      "file": "TITAN_OMEGA_XVI_COLLECTIVE_INTELLIGENCE.json",
+      "sha256": "3c8a15c7585f321b86e5a37c83be916b49cc6276f8a5e669f1bca6a7846ec566"
+    },
+    {
+      "bytes": 17274,
+      "file": "TITAN_OMEGA_XVI_CUMULATIVE_REGRESSION.json",
+      "sha256": "f0634611a18685e30f67c6f6271d3ed4aa97799f788e41055528768adabef735"
+    },
+    {
+      "bytes": 1590,
+      "file": "TITAN_OMEGA_XVI_DIFFERENTIAL_QUALIFICATION.json",
+      "sha256": "e54b36011178a3cf74de1491ce7657cc73d347d0a063853a2f9f7bd894c28366"
+    },
+    {
+      "bytes": 21432,
+      "file": "TITAN_OMEGA_XVI_FINAL_REPORT.md",
+      "sha256": "2ec9b0066725f3f0deed62fe035d0130fb6afb734dc4b01621a24a7f37207825"
+    },
+    {
+      "bytes": 15237,
+      "file": "TITAN_OMEGA_XVI_LICENSE_REVIEW.json",
+      "sha256": "c21ae62ba7c9d9ec2c2390e8872a854d47838838a58fba7acbdeb8a9db9c99cf"
+    },
+    {
+      "bytes": 38892,
+      "file": "TITAN_OMEGA_XVI_MCP_INVENTORY.json",
+      "sha256": "5ec410cc9d8ccd5bcb883cfc9b9c9234ccd9f010355f99bfe092485f472c472f"
+    },
+    {
+      "bytes": 15617,
+      "file": "TITAN_OMEGA_XVI_NATIVE_RELIABILITY.json",
+      "sha256": "1986c3ed329279769c40ba7869d9cd3023baa6e88ac6e3dfbb682807ff9837db"
+    },
+    {
+      "bytes": 1688,
+      "file": "TITAN_OMEGA_XVI_NATIVE_REPLACEMENT_LEDGER.json",
+      "sha256": "a944e2abe71459f12e06f273b30fc5b58c5f8ffd24ea0765435904ac63824ea4"
+    },
+    {
+      "bytes": 13074,
+      "file": "TITAN_OMEGA_XVI_NUMERICAL_QUALIFICATION.json",
+      "sha256": "233b72285d536ccc79716bdb8f032aad64eb74818914a6b6d46d71c92e02c500"
+    },
+    {
+      "bytes": 5757,
+      "file": "TITAN_OMEGA_XVI_OFFLINE_QUALIFICATION.json",
+      "sha256": "d1ba851041599d254c768a66236bc21ad95baf512eb39cf0bbea546e1a503eeb"
+    },
+    {
+      "bytes": 6341,
+      "file": "TITAN_OMEGA_XVI_PERFORMANCE_COMPARISON.json",
+      "sha256": "c4d518a951929fffe2fb9fac7b2e073e161c6ea9a17f608d1b64f88332b4b45c"
+    },
+    {
+      "bytes": 63937,
+      "file": "TITAN_OMEGA_XVI_PLUGIN_INVENTORY.json",
+      "sha256": "1f8f3b8ca826e77bb399496f4969e53a10197493456f01bd2d16da6a57fa2f6c"
+    },
+    {
+      "bytes": 1132,
+      "file": "TITAN_OMEGA_XVI_REMOVED_INTEGRATIONS.json",
+      "sha256": "130f585eeb1a9d6bd61319df69946660f6e9285084b5c53fd5dd245031b4586e"
+    },
+    {
+      "bytes": 246459,
+      "file": "TITAN_OMEGA_XVI_REQUIREMENT_LEDGER.json",
+      "sha256": "cb0bd7b7246406c4e0a4bc12f2db622d85fc63b5bb5618863abc193777c33a8c"
+    },
+    {
+      "bytes": 43596,
+      "file": "TITAN_OMEGA_XVI_RUNTIME_DEPENDENCY_GRAPH.json",
+      "sha256": "a8080bb67fb37c1887104befdfe03a2c87904c659636ad1c2a95f8259ef27f77"
+    },
+    {
+      "bytes": 1800,
+      "file": "TITAN_OMEGA_XVI_SECURITY_BASELINE.json",
+      "sha256": "3d62dcf0a30876ef2c65328ec5d80cfdb86b474cb40f681e214e66ff672ea0a4"
+    },
+    {
+      "bytes": 1636,
+      "file": "TITAN_OMEGA_XVI_SECURITY_REMEDIATION.json",
+      "sha256": "3437f5c522a96bffe5851e0447d350f4f671acdc819339476d8589338c90d03b"
+    },
+    {
+      "bytes": 2019,
+      "file": "TITAN_OMEGA_XVI_SECURITY_RESCAN.json",
+      "sha256": "a1abdce20179ad248bc2fc96c2c472c796df64a4d37607fa5b17e58caf1c39db"
+    },
+    {
+      "bytes": 6397,
+      "file": "TITAN_OMEGA_XVI_TEST_QUALITY.json",
+      "sha256": "3ba16f458631bbb3555f6ba571e5f7da7ef269faa802729cfe1ee918ed9869eb"
+    },
+    {
+      "bytes": 3736,
+      "file": "TITAN_OMEGA_XVI_UNRESOLVED_LIMITATIONS.json",
+      "sha256": "831434d58df908109519ccb2428d187fb464cc251e526eba8c701c2114478867"
+    },
+    {
+      "bytes": 6410,
+      "file": "measure.py",
+      "sha256": "8456b24a372fb71580007d659faa17d439744ee6c43c1f19bbc8d4bb279a8354"
+    },
+    {
+      "bytes": 4424,
+      "file": "offline.py",
+      "sha256": "62a8746d397ebd17cb1769e097a49dd845f57695ab9a05c315ac35b32f613efc"
+    },
+    {
+      "bytes": 1468,
+      "file": "qualification-windows.txt",
+      "sha256": "83af70738d91999d4e922fef3d54459528d4cf2b410d91d63bcf8779c759ec21"
+    }
+  ],
+  "hash_scope": "SHA-256 of each Git blob content in this directory except this manifest. Use git show with the evidence commit and path, or normalize CRLF to LF for a Windows checkout. No external signature. JUnit, environment caches and raw inputs are excluded.",
+  "prior_ledger_blob": "b87e2ed3af225a102c5220aeb472b4671983b933",
+  "promotion_eligible": false,
+  "qualification": "PARTIAL",
+  "real_world_effect_authorized": false,
+  "reproduction_files": 3,
+  "requested_files_including_manifest": 27,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

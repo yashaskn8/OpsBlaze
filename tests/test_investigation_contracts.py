@@ -36,11 +36,10 @@ from backend.settings import Settings, get_settings
 @pytest.mark.asyncio
 async def test_a2_capability_issuance_revocation_expiry_and_budgets(sessions_fixture):
     """A2-02 & A2-06: versioned expiring revocable capabilities, size & target concurrency bounds."""
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(
-                tenant_id="t1", target_id="checkout", version=2, healthy=False, last_fence=0,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(
+            tenant_id="t1", target_id="checkout", version=2, healthy=False, last_fence=0,
+        ))
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "t1", "cap-1", IncidentCreate(target_id="checkout"))
 
@@ -89,11 +88,10 @@ async def test_a2_capability_issuance_revocation_expiry_and_budgets(sessions_fix
 @pytest.mark.asyncio
 async def test_a3_stale_labeling_append_only_supersession_and_immutable_manifests(sessions_fixture):
     """A3-03, A3-04, A3-06: freshness labels, append-only supersession, immutable context manifests."""
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(
-                tenant_id="t1", target_id="checkout", version=1, healthy=False, last_fence=0,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(
+            tenant_id="t1", target_id="checkout", version=1, healthy=False, last_fence=0,
+        ))
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "t1", "sup-1", IncidentCreate(target_id="checkout"))
 
@@ -133,11 +131,10 @@ async def test_a3_stale_labeling_append_only_supersession_and_immutable_manifest
         orig_id, orig_hash = first_ev.id, first_ev.sha256
 
     # Update target version and refresh evidence append-only (preserving historical record).
-    async with sessions_fixture() as session:
-        async with session.begin():
-            target = await session.get(SimulatorTarget, ("t1", "checkout"))
-            target.version = 2
-            target.healthy = True
+    async with sessions_fixture() as session, session.begin():
+        target = await session.get(SimulatorTarget, ("t1", "checkout"))
+        target.version = 2
+        target.healthy = True
 
     refreshed = await refresh_evidence(sessions_fixture, "t1", incident.id, orig_id)
     assert refreshed.outcome == "OK"
@@ -163,11 +160,10 @@ async def test_a1_timeout_ceiling_and_api_endpoints_for_catalog_pages_metrics_an
     sessions_fixture,
 ):
     """A1-06, A1-08, A1-09, A2-07, A3-05: elapsed bound, paged reads, catalog, metrics, manual trigger."""
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(
-                tenant_id="alpha", target_id="checkout", version=1, healthy=False, last_fence=0,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(
+            tenant_id="alpha", target_id="checkout", version=1, healthy=False, last_fence=0,
+        ))
     async with sessions_fixture() as session:
         inc = await admit_incident(session, "alpha", "api-1", IncidentCreate(target_id="checkout"))
     async with sessions_fixture() as session:
@@ -175,10 +171,9 @@ async def test_a1_timeout_ceiling_and_api_endpoints_for_catalog_pages_metrics_an
 
     # Zero elapsed budget triggers clean timeout abstention.
     assert await inspect(sessions_fixture, "alpha", inc.id, max_elapsed_seconds=-1.0) == "ABSTAINED"
-    async with sessions_fixture() as session:
-        async with session.begin():
-            row = await session.get(Incident, inc.id)
-            row.status_projection = "NEEDS_REVIEW"
+    async with sessions_fixture() as session, session.begin():
+        row = await session.get(Incident, inc.id)
+        row.status_projection = "NEEDS_REVIEW"
 
     async def override_session():
         async with sessions_fixture() as session:

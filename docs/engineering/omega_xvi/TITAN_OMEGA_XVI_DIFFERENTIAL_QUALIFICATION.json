@@ -1,0 +1,39 @@
+{
+  "baseline": "d495903abce4c16ec011379030d28fe09cae54b5",
+  "codegraph": {
+    "baseline_index_edges": 40767,
+    "baseline_index_nodes": 14736,
+    "files_initial": 824,
+    "initial_command": "codegraph sync; codegraph cycles",
+    "reported_cycles_after": 0,
+    "reported_cycles_before": 0,
+    "version": "1.6.4"
+  },
+  "equivalence": "PARTIAL",
+  "limit": "The two tools did not agree on the baseline. The explicit Python gate caught additional confirmed dependency cycles. No general false positive/negative rates, equivalence for symbol navigation or whole-tool performance comparison.",
+  "native": {
+    "baseline_backend_scripts_edges": 1102,
+    "baseline_backend_scripts_modules": 419,
+    "baseline_cyclic_components": [
+      [
+        "backend.adapters.conformance",
+        "backend.effects.gateway",
+        "backend.plans"
+      ],
+      [
+        "backend.evaluation.heldout",
+        "backend.evaluation.recovery_cost",
+        "backend.evaluation.preregistration"
+      ]
+    ],
+    "controls": "Relative, absolute, aliased, transitive, cyclic, missing and syntax-error inputs. Tests in tests/test_python_imports.py.",
+    "cycles_after": 0,
+    "edges": 2249,
+    "evidence": "Nested imports confirmed in gateway.set_state and heldout.main, including both reverse digest imports. These were static dependency cycles, not observed import-time crashes.",
+    "module_count": 762
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

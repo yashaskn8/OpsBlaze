@@ -3,23 +3,27 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from backend.evaluation.banking_reference_env import build_banking_qualification_fixtures
+from backend.evaluation.banking_reference_env import (
+    build_banking_qualification_fixtures,
+)
 from backend.security_app_finance import (
-    FinancialTransactionObservation, admit_financial_observations,
-    analyze_financial_transactions, compute_transaction_integrity_digest,
+    FinancialTransactionObservation,
+    admit_financial_observations,
+    analyze_financial_transactions,
+    compute_transaction_integrity_digest,
 )
 
 NOW = datetime(2026, 12, 26, 12, tzinfo=UTC)
 
 
 def txn(i=0, **kwargs):
-    raw = dict(txn_id=f"txn-{i}", tenant="scope", account_hash="account",
-               counterparty_hash=f"cp-{i}", session_id="session", principal_hash="principal",
-               amount=9500.0, currency="USD", channel="mobile", txn_type="transfer",
-               mfa_verified=False, documented_exception="none",
-               expected_ledger_delta=-9500.0, observed_ledger_delta=-9500.0,
-               sequence_no=i + 1, observed_at=NOW + timedelta(seconds=i * 5),
-               integrity_sha256="a" * 64)
+    raw = {"txn_id": f"txn-{i}", "tenant": "scope", "account_hash": "account",
+               "counterparty_hash": f"cp-{i}", "session_id": "session", "principal_hash": "principal",
+               "amount": 9500.0, "currency": "USD", "channel": "mobile", "txn_type": "transfer",
+               "mfa_verified": False, "documented_exception": "none",
+               "expected_ledger_delta": -9500.0, "observed_ledger_delta": -9500.0,
+               "sequence_no": i + 1, "observed_at": NOW + timedelta(seconds=i * 5),
+               "integrity_sha256": "a" * 64}
     raw.update(kwargs)
     r = FinancialTransactionObservation(**raw)
     return r.model_copy(update={"integrity_sha256": compute_transaction_integrity_digest(r.model_dump(mode="json"))})
@@ -150,8 +154,8 @@ def test_short_window_and_source_precision_not_whole_history():
 
 
 def test_unknown_attestations_are_not_invented_and_integrity_hash_stays_compatible():
-    raw = dict(txn_id="unknown", tenant="scope", account_hash="account", amount=10.0, observed_at=NOW,
-               integrity_sha256="f"*64)
+    raw = {"txn_id": "unknown", "tenant": "scope", "account_hash": "account", "amount": 10.0, "observed_at": NOW,
+               "integrity_sha256": "f"*64}
     r = FinancialTransactionObservation(**raw)
     assert r.mfa_verified is None and r.documented_exception is None
     r = txn(0, session_id=None, principal_hash=None, mfa_verified=None, documented_exception=None,
@@ -180,7 +184,7 @@ def test_preexisting_banking_financial_reference_cases_preserve_positive_and_leg
     rows = [f for f in build_banking_qualification_fixtures(tenant="scope", until=NOW) if f.financial_transactions]
     assert len(rows) == 3
     for fixture in rows:
-        result, out = run(*fixture.financial_transactions)
+        result, _out = run(*fixture.financial_transactions)
         if fixture.family == "transaction_anomaly":
             assert suspicious(result)
             operational, = [f for f in result["findings"] if f["category"] == "operational_failure"]

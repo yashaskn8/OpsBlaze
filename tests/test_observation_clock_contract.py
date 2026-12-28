@@ -8,8 +8,8 @@ from backend.telemetry_intelligence import classify_observation_state
 
 
 def classify(**updates):
-    args = dict(source_id="s", entity_id="e", raw_value="1.25",
-                source_enrolled_and_reporting=True, observed_ts=101, expected_ts=100)
+    args = {"source_id": "s", "entity_id": "e", "raw_value": "1.25",
+                "source_enrolled_and_reporting": True, "observed_ts": 101, "expected_ts": 100}
     return classify_observation_state(**(args | updates))
 
 

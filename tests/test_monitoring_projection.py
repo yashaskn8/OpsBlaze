@@ -4,7 +4,11 @@ from hashlib import sha256
 import pytest
 
 from backend.monitoring_pipeline import snapshot_digest
-from backend.monitoring_projection import REPOLENS_HTTP_SUCCESS_RULE, identifier, project
+from backend.monitoring_projection import (
+    REPOLENS_HTTP_SUCCESS_RULE,
+    identifier,
+    project,
+)
 
 
 def fixture():
@@ -72,9 +76,9 @@ def test_dashboard_projects_configured_request_rate_and_saturation():
 def test_new_measurements_preserve_missing_legacy_fields_and_reject_invalid_values():
     from backend.dashboard_projection import DashboardService, bounded_measurement
 
-    legacy = dict(slot=1, region='Other', state='UNKNOWN', firing=0, pending=0, p50_ms=None,
-                  p95_ms=None, p99_ms=None, error_ratio_1h=None, availability_7d=None,
-                  slo_objective=None, slo_state=None, slo_burn_1h=None, slo_burn_6h=None)
+    legacy = {'slot': 1, 'region': 'Other', 'state': 'UNKNOWN', 'firing': 0, 'pending': 0, 'p50_ms': None,
+                  'p95_ms': None, 'p99_ms': None, 'error_ratio_1h': None, 'availability_7d': None,
+                  'slo_objective': None, 'slo_state': None, 'slo_burn_1h': None, 'slo_burn_6h': None}
     record = DashboardService.model_validate(legacy)
     assert record.requests_per_second is None and record.saturation_ratio is None
     assert bounded_measurement('requests_per_second', 0) == 0

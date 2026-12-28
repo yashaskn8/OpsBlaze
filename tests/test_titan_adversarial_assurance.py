@@ -51,8 +51,8 @@ def test_version_domain_confusion_and_signature_malleability_fail_closed():
         kind="firewall", observed=END - timedelta(minutes=1), action="rate_limit", outcome="failure",
         status_code=429,
     )
-    scope = dict(tenant="t1", source="fw", assets=frozenset({"edge-1"}), kind="firewall",
-                 public_key=key.public_key().public_bytes_raw())
+    scope = {"tenant": "t1", "source": "fw", "assets": frozenset({"edge-1"}), "kind": "firewall",
+                 "public_key": key.public_key().public_bytes_raw()}
 
     # Valid v1 and v2 both pass under their respective domains.
     assert decode(_sign_v1(key, ev1), scope, END)["e1"][1] == canonical(ev1)
@@ -152,10 +152,10 @@ def test_property_randomized_shadow_model_rejects_all_malformed_and_corrupted_in
     approval = Approval(
         1, sha256(key).hexdigest(), sha256(b"ds").hexdigest(), sha256(art).hexdigest(), prov, frozenset(),
     )
-    payload = dict(
-        scope="READ_ONLY_SHADOW", schema_version=1, generation=1, issued_at=100, expires_at=500,
-        dataset_sha256=approval.dataset_pin, artifact_sha256=approval.artifact_pin,
-    )
+    payload = {
+        "scope": "READ_ONLY_SHADOW", "schema_version": 1, "generation": 1, "issued_at": 100, "expires_at": 500,
+        "dataset_sha256": approval.dataset_pin, "artifact_sha256": approval.artifact_pin,
+    }
     env = {"payload": payload, "signature": signing.sign(signing_bytes(payload)).hex()}
 
     # Valid bounded deviations always yield finite probabilities in (0, 1).

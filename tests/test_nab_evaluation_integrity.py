@@ -1,9 +1,14 @@
 """Unadjusted point, distinct page, source identity and strict calibration contracts."""
 import unittest
+
 import numpy as np
 
 from backend.timeseries_intelligence import (
-    _robust_scale, _nab_alert_starts, _nab_grid_operating_point, _nab_labels, _streaming_series_scores,
+    _nab_alert_starts,
+    _nab_grid_operating_point,
+    _nab_labels,
+    _robust_scale,
+    _streaming_series_scores,
     run_nab_streaming_tsbad_evaluation,
 )
 
@@ -65,7 +70,7 @@ class TestNabEvaluationIntegrity(unittest.TestCase):
                 _streaming_series_scores(values)
 
     def test_public_entrypoint_reports_calibration_abstention_and_overlap_rejection(self):
-        series = dict(values=[1.] * 60, anomaly_windows_idx=[(48, 53)])
+        series = {"values": [1.] * 60, "anomaly_windows_idx": [(48, 53)]}
         v, h = series | {"series_id": "one"}, series | {"series_id": "two"}
         with self.assertRaisesRegex(ValueError, "identity"):
             run_nab_streaming_tsbad_evaluation([v], [v])
@@ -75,7 +80,7 @@ class TestNabEvaluationIntegrity(unittest.TestCase):
         self.assertEqual(r["unadjusted_point_metrics"]["fn"], 6)
 
     def test_true_asset_time_is_distinguished_from_five_minute_estimate(self):
-        base = dict(values=[1.] * 60, anomaly_windows_idx=[(48, 53)])
+        base = {"values": [1.] * 60, "anomaly_windows_idx": [(48, 53)]}
         v, h = base | {"series_id": "one"}, base | {"series_id": "two"}
         stamped = h | {"timestamps_unix_seconds": np.arange(60) * 5.0}
         measured = run_nab_streaming_tsbad_evaluation([v], [stamped])
@@ -86,7 +91,7 @@ class TestNabEvaluationIntegrity(unittest.TestCase):
                 run_nab_streaming_tsbad_evaluation([v], [h | {"timestamps_unix_seconds": axis}])
 
     def test_average_precision_all_positive_is_one_and_empty_positive_set_is_undefined(self):
-        base = dict(values=[1.] * 60)
+        base = {"values": [1.] * 60}
         v = base | {"series_id": "val", "anomaly_windows_idx": [(49, 50)]}
         pos = base | {"series_id": "pos", "anomaly_windows_idx": [(0, 59)]}
         neg = base | {"series_id": "neg", "anomaly_windows_idx": []}

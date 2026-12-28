@@ -6,7 +6,6 @@ import argparse
 import hashlib
 import io
 import json
-import resource
 import subprocess
 import tempfile
 import time
@@ -156,6 +155,8 @@ def run(root: Path, out: Path) -> None:
                 "test_rows": len(test),
             }
             print(machine, len(test), "predictions sealed in staging", flush=True)
+        import resource
+
         manifest = {
             "source_revision": REV,
             "dev_ids": DEV,

@@ -53,7 +53,10 @@ async def adjudicate_repolens(
     before_pin: str, after_pin: str, *, reviewer_id: str,
 ) -> OutcomeRevision | None:
     """Witness a read-only lab recovery from collector records, without granting effects."""
-    from backend.monitoring_store import REPOLENS_MONITORING_WITNESS, repolens_witness_pair
+    from backend.monitoring_store import (
+        REPOLENS_MONITORING_WITNESS,
+        repolens_witness_pair,
+    )
 
     if get_settings().environment != "development" or session.get_bind().dialect.name != "postgresql":
         raise OutcomeConflict("external outcome witnessing requires the native development lab")
@@ -196,73 +199,75 @@ async def adjudicate_simulator(
         and type(observation[0]) is int
         else None
     )
-    async with sessions() as session:
-        async with session.begin():
-            # Lock the stable parent before allocating a new outcome revision.
-            # PostgreSQL serializes all witnesses and disputes for this incident.
-            projection_version = await session.scalar(
-                select(Incident.status_version)
-                .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
-                .with_for_update()
-            )
-            if projection_version is None:
-                raise OutcomeConflict("incident missing")
-            previous = await latest_outcome(session, tenant_id, incident_id)
-            if previous is not None:
-                if previous.witness_source == "OPERATOR_DISPUTE":
-                    return "DISPUTED"
-                if previous.label == label and previous.observed_version == observed_version:
-                    return previous.label
-            assignment = await session.get(PolicyAssignment, (tenant_id, incident_id))
-            next_revision = 1 if previous is None else previous.revision + 1
-            now = datetime.now(UTC)
-            obs_entry = {
-                "source": "SIMULATOR_WITNESS",
-                "observed_version": observed_version,
-                "healthy": bool(observation[1]) if isinstance(observation, tuple) and len(observation) == 2 else None,
-                "effect_state": effect_state,
-                "observed_at": now.isoformat(),
-            }
-            observations = list(previous.source_observations or []) if previous is not None else []
-            observations.append(obs_entry)
-            row = OutcomeRevision(
-                id=uuid4(), tenant_id=tenant_id, incident_id=incident_id,
-                effect_id=effect_id, revision=next_revision,
-                label=label, witness_source="SIMULATOR_WITNESS",
-                observed_version=observed_version,
-                rule_version=ADJUDICATION_RULE_VERSION,
-                source_observations=observations,
-                reason="simulator postcondition observed" if verified else "simulator postcondition mismatch",
-            )
-            session.add(row)
-            session.add(UIEvent(
-                tenant_id=tenant_id, incident_id=incident_id,
-                kind="OUTCOME_RECORDED", projection_version=projection_version,
-            ))
-            await notify_ui_event(session, tenant_id, incident_id)
-            if label == "VERIFIED":
-                # The verified source revision and its projection intent commit
-                # together. A crash before the projector is replay-safe.
-                session.add(OutboxEntry(
-                    incident_id=incident_id, kind="PROJECT_EXPERIENCE",
-                    payload={
-                        "outcome_id": str(row.id),
-                        "step_key": f"outcome:{row.revision}",
-                        "provenance": {
-                            "policy_id": assignment.policy_id if assignment else "deterministic-v1",
-                            "effect_id": str(effect_id),
-                            "model_id": "none",
-                            "tool_catalog": "simulator-readonly-v1",
-                            "classification": label,
-                        },
+    async with (
+        sessions() as session,
+        session.begin(),
+    ):
+        # Lock the stable parent before allocating a new outcome revision.
+        # PostgreSQL serializes all witnesses and disputes for this incident.
+        projection_version = await session.scalar(
+            select(Incident.status_version)
+            .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
+            .with_for_update()
+        )
+        if projection_version is None:
+            raise OutcomeConflict("incident missing")
+        previous = await latest_outcome(session, tenant_id, incident_id)
+        if previous is not None:
+            if previous.witness_source == "OPERATOR_DISPUTE":
+                return "DISPUTED"
+            if previous.label == label and previous.observed_version == observed_version:
+                return previous.label
+        assignment = await session.get(PolicyAssignment, (tenant_id, incident_id))
+        next_revision = 1 if previous is None else previous.revision + 1
+        now = datetime.now(UTC)
+        obs_entry = {
+            "source": "SIMULATOR_WITNESS",
+            "observed_version": observed_version,
+            "healthy": bool(observation[1]) if isinstance(observation, tuple) and len(observation) == 2 else None,
+            "effect_state": effect_state,
+            "observed_at": now.isoformat(),
+        }
+        observations = list(previous.source_observations or []) if previous is not None else []
+        observations.append(obs_entry)
+        row = OutcomeRevision(
+            id=uuid4(), tenant_id=tenant_id, incident_id=incident_id,
+            effect_id=effect_id, revision=next_revision,
+            label=label, witness_source="SIMULATOR_WITNESS",
+            observed_version=observed_version,
+            rule_version=ADJUDICATION_RULE_VERSION,
+            source_observations=observations,
+            reason="simulator postcondition observed" if verified else "simulator postcondition mismatch",
+        )
+        session.add(row)
+        session.add(UIEvent(
+            tenant_id=tenant_id, incident_id=incident_id,
+            kind="OUTCOME_RECORDED", projection_version=projection_version,
+        ))
+        await notify_ui_event(session, tenant_id, incident_id)
+        if label == "VERIFIED":
+        # The verified source revision and its projection intent commit
+        # together. A crash before the projector is replay-safe.
+            session.add(OutboxEntry(
+                incident_id=incident_id, kind="PROJECT_EXPERIENCE",
+                payload={
+                    "outcome_id": str(row.id),
+                    "step_key": f"outcome:{row.revision}",
+                    "provenance": {
+                        "policy_id": assignment.policy_id if assignment else "deterministic-v1",
+                        "effect_id": str(effect_id),
+                        "model_id": "none",
+                        "tool_catalog": "simulator-readonly-v1",
+                        "classification": label,
                     },
-                ))
-            else:
-                await invalidate_outcome_dependents(session, tenant_id, incident_id)
-            await session.flush()
-            await replace_record_edges(session, tenant_id, incident_id, "outcome", row)
-            if span_ids is not None:
-                await store_trace_ref(session, tenant_id, incident_id, "outcome", row.id, span_ids)
+                },
+            ))
+        else:
+            await invalidate_outcome_dependents(session, tenant_id, incident_id)
+        await session.flush()
+        await replace_record_edges(session, tenant_id, incident_id, "outcome", row)
+        if span_ids is not None:
+            await store_trace_ref(session, tenant_id, incident_id, "outcome", row.id, span_ids)
     return label
 
 
@@ -301,48 +306,47 @@ async def record_delayed_observation(
         "healthy": bool(observation[1]) if isinstance(observation, tuple) and len(observation) == 2 else None,
         "observed_at": now.isoformat(),
     }
-    async with sessions() as session:
-        async with session.begin():
-            projection_version = await session.scalar(
-                select(Incident.status_version)
-                .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
-                .with_for_update()
-            )
-            if projection_version is None:
-                raise OutcomeConflict("incident missing")
-            previous = await latest_outcome(session, tenant_id, incident_id)
-            if previous is None:
-                raise OutcomeConflict("initial outcome witness missing")
-            if previous.witness_source == "OPERATOR_DISPUTE":
-                return previous
-            conflict = previous.label == "VERIFIED" and not verified
-            new_label = "DISPUTED" if (conflict or not verified) else "VERIFIED"
-            observations = list(previous.source_observations or [])
-            observations.append(obs_entry)
-            row = OutcomeRevision(
-                id=uuid4(), tenant_id=tenant_id, incident_id=incident_id,
-                effect_id=effect_id, revision=previous.revision + 1,
-                label=new_label, witness_source="SIMULATOR_DELAYED_WITNESS",
-                observed_version=observed_version,
-                rule_version=ADJUDICATION_RULE_VERSION,
-                source_observations=observations,
-                reason=(
-                    "delayed simulator follow-up confirmed"
-                    if new_label == "VERIFIED"
-                    else "delayed observation conflicted with prior recovery"
-                ),
-            )
-            session.add(row)
-            session.add(UIEvent(
-                tenant_id=tenant_id, incident_id=incident_id,
-                kind="OUTCOME_DISPUTED" if new_label == "DISPUTED" else "OUTCOME_RECORDED",
-                projection_version=projection_version,
-            ))
-            await notify_ui_event(session, tenant_id, incident_id)
-            await session.flush()
-            await replace_record_edges(session, tenant_id, incident_id, "outcome", row)
-            if new_label == "DISPUTED":
-                await invalidate_outcome_dependents(session, tenant_id, incident_id)
+    async with sessions() as session, session.begin():
+        projection_version = await session.scalar(
+            select(Incident.status_version)
+            .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
+            .with_for_update()
+        )
+        if projection_version is None:
+            raise OutcomeConflict("incident missing")
+        previous = await latest_outcome(session, tenant_id, incident_id)
+        if previous is None:
+            raise OutcomeConflict("initial outcome witness missing")
+        if previous.witness_source == "OPERATOR_DISPUTE":
+            return previous
+        conflict = previous.label == "VERIFIED" and not verified
+        new_label = "DISPUTED" if (conflict or not verified) else "VERIFIED"
+        observations = list(previous.source_observations or [])
+        observations.append(obs_entry)
+        row = OutcomeRevision(
+            id=uuid4(), tenant_id=tenant_id, incident_id=incident_id,
+            effect_id=effect_id, revision=previous.revision + 1,
+            label=new_label, witness_source="SIMULATOR_DELAYED_WITNESS",
+            observed_version=observed_version,
+            rule_version=ADJUDICATION_RULE_VERSION,
+            source_observations=observations,
+            reason=(
+                "delayed simulator follow-up confirmed"
+                if new_label == "VERIFIED"
+                else "delayed observation conflicted with prior recovery"
+            ),
+        )
+        session.add(row)
+        session.add(UIEvent(
+            tenant_id=tenant_id, incident_id=incident_id,
+            kind="OUTCOME_DISPUTED" if new_label == "DISPUTED" else "OUTCOME_RECORDED",
+            projection_version=projection_version,
+        ))
+        await notify_ui_event(session, tenant_id, incident_id)
+        await session.flush()
+        await replace_record_edges(session, tenant_id, incident_id, "outcome", row)
+        if new_label == "DISPUTED":
+            await invalidate_outcome_dependents(session, tenant_id, incident_id)
     return row
 
 

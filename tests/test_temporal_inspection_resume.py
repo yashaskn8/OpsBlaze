@@ -8,7 +8,13 @@ from temporalio.testing import ActivityEnvironment
 
 from backend.evaluation.local_benchmarks import _ensure_target
 from backend.investigator import baseline
-from backend.models import ApprovalGrant, EffectReceipt, HypothesisStep, IncidentPlan, ProbeCall
+from backend.models import (
+    ApprovalGrant,
+    EffectReceipt,
+    HypothesisStep,
+    IncidentPlan,
+    ProbeCall,
+)
 from backend.routing.decision import select_route
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
@@ -72,7 +78,10 @@ async def _assert_resume_contract(sessions, monkeypatch, record_property):
 @pytest.mark.asyncio
 async def test_resume_refuses_changed_scope_evidence_policy_and_status(sessions_fixture, monkeypatch):
     from backend.models import Incident, PolicyAssignment
-    from backend.plan_evidence import current_plan_evidence_is_intact, resume_committed_inspection
+    from backend.plan_evidence import (
+        current_plan_evidence_is_intact,
+        resume_committed_inspection,
+    )
 
     sessions = sessions_fixture
     tenant = "resume-guards"

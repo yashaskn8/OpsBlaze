@@ -14,20 +14,20 @@ T = datetime(2025, 1, 1, tzinfo=UTC)
 
 
 def api(i, service="alpha", **fields):
-    kwargs = dict(
-        tenant="sample",
-        event_id=f"api{i}",
-        service=service,
-        endpoint_class="standard",
-        method="GET",
-        status_code=200,
-        principal_hash="person",
-        session_id="s",
-        source_ip_hash="peer",
-        latency_ms=10.0,
-        observed_at=T + timedelta(seconds=i),
-        authz_decision="allow",
-    )
+    kwargs = {
+        "tenant": "sample",
+        "event_id": f"api{i}",
+        "service": service,
+        "endpoint_class": "standard",
+        "method": "GET",
+        "status_code": 200,
+        "principal_hash": "person",
+        "session_id": "s",
+        "source_ip_hash": "peer",
+        "latency_ms": 10.0,
+        "observed_at": T + timedelta(seconds=i),
+        "authz_decision": "allow",
+    }
     return ApplicationApiObservation(**(kwargs | fields))
 
 

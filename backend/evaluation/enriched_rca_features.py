@@ -29,7 +29,13 @@ from collections.abc import Iterable
 from statistics import median
 from typing import Any
 
-from backend.evaluation.observed_spans import Span, SpanKey, SpanRow, observe_spans, overlap_us
+from backend.evaluation.observed_spans import (
+    Span,
+    SpanKey,
+    SpanRow,
+    observe_spans,
+    overlap_us,
+)
 
 MAX_LOG_ROWS = 500_000
 MAX_SPAN_ROWS = 500_000
@@ -110,8 +116,8 @@ def _quantile(sorted_vals: list[float], q: float) -> float:
     if not sorted_vals:
         return 0.0
     pos = q * (len(sorted_vals) - 1)
-    lo = int(math.floor(pos))
-    hi = int(math.ceil(pos))
+    lo = math.floor(pos)
+    hi = math.ceil(pos)
     if lo == hi:
         return float(sorted_vals[lo])
     return float(sorted_vals[lo] + (sorted_vals[hi] - sorted_vals[lo]) * (pos - lo))
@@ -300,8 +306,8 @@ def extract_enriched_log_features(
                     onset_s = max(0.0, ts0 - inject_time)
                     earliest_behav_onset = onset_s if earliest_behav_onset is None else min(earliest_behav_onset, onset_s)
 
-        remote_err_delta = max(0, post_remote_err[svc] - int(round(pre_remote_err[svc] / rate_scale)))
-        local_err_delta = max(0, post_local_err[svc] - int(round(pre_local_err[svc] / rate_scale)))
+        remote_err_delta = max(0, post_remote_err[svc] - round(pre_remote_err[svc] / rate_scale))
+        local_err_delta = max(0, post_local_err[svc] - round(pre_local_err[svc] / rate_scale))
 
         out[svc] = {
             "pre_logs": p_tot,
@@ -423,27 +429,29 @@ def _trace_features(
             if is_err is True:
                 parent_has_failing_child.add(pkey)
         caller = parent[0]
-        if caller != svc:
-            if candidate_services is None or (caller in candidate_services and svc in candidate_services):
-                linked_edges.add((caller, svc))
-                if observed:
-                    # Parentage is topology even for asynchronous/skewed clocks.
-                    # Such a link alone is not evidence of blocked caller latency.
-                    left, right = overlap_us(parent, start_s, d_us)
-                    if right <= left:
-                        continue
-                    d_us = right - left
-                ec = edge_counts[(caller, svc)]
-                if start_s < inject_time:
-                    ec[0] += 1
-                    if is_err is True:
-                        ec[2] += 1
-                    edge_durs[(caller, svc)][0].append(d_us)
-                else:
-                    ec[1] += 1
-                    if is_err is True:
-                        ec[3] += 1
-                    edge_durs[(caller, svc)][1].append(d_us)
+        if (
+            (caller != svc)
+            and (candidate_services is None or (caller in candidate_services and svc in candidate_services))
+        ):
+            linked_edges.add((caller, svc))
+            if observed:
+                # Parentage is topology even for asynchronous/skewed clocks.
+                # Such a link alone is not evidence of blocked caller latency.
+                left, right = overlap_us(parent, start_s, d_us)
+                if right <= left:
+                    continue
+                d_us = right - left
+            ec = edge_counts[(caller, svc)]
+            if start_s < inject_time:
+                ec[0] += 1
+                if is_err is True:
+                    ec[2] += 1
+                edge_durs[(caller, svc)][0].append(d_us)
+            else:
+                ec[1] += 1
+                if is_err is True:
+                    ec[3] += 1
+                edge_durs[(caller, svc)][1].append(d_us)
 
     # Pass 3: aggregate per-service and per-operation request-level evidence
     pre_spans: Counter[str] = Counter()

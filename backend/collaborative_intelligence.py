@@ -14,10 +14,10 @@ from __future__ import annotations
 import hashlib
 import time
 from collections import defaultdict
+from collections.abc import Callable, Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from collections.abc import Callable, Mapping
 from typing import Any, Literal, TypedDict
 
 from backend.agentic_contracts import (
@@ -161,6 +161,15 @@ class EvidenceGraph:
         if self._bindings_sealed:
             raise ValueError("primary evidence roster is immutable after binding")
         self._bindings_sealed = True
+        # Aliases of one observation cannot acquire extra source identities,
+        # a different subject, modality or a newer observation time.
+        records = {}
+        conflicts = set()
+        for binding in bindings:
+            identity = (binding.asset, binding.modality, binding.observed_at, binding.source_id)
+            if records.setdefault(binding.record_id, identity) != identity:
+                conflicts.add(binding.record_id)
+        self._ambiguous.update(b.reference for b in bindings if b.record_id in conflicts)
         for binding in bindings:
             ref = binding.reference
             if ref in self._ambiguous:
@@ -202,9 +211,11 @@ class EvidenceGraph:
     def _link_citations(self, node_id: str, node: dict[str, Any]) -> None:
         for cite in _finding_citations(node["source_agent"], node.get("data", {}), node.get("category"))[:20]:
             binding = self._primary.get(cite)
-            if binding is not None and (binding.asset is None or binding.asset == node.get("asset")):
-                if self._ensure_ref(cite):
-                    self.add_edge(source=cite, target=node_id, relation="supports", agent=node["source_agent"])
+            if (
+                (binding is not None and (binding.asset is None or binding.asset == node.get("asset")))
+                and (self._ensure_ref(cite))
+            ):
+                self.add_edge(source=cite, target=node_id, relation="supports", agent=node["source_agent"])
         # The arrival order of a counterevidence node must not change graph links.
         for cid, ce in tuple(self.nodes.items()):
             if ce["kind"] == "counterevidence" and ce.get("superseded_by") is None and ce.get("asset") == node.get("asset"):
@@ -1259,9 +1270,11 @@ def run_independent_verification(
                     return binding is not None and binding.asset == target
                 if bound_to_target(cite) and (cite in source_refs or cite in (obs.get("evidence") or ())):
                     return True
-                if cite.startswith("signal:") and cite[7:] in (obs.get("signals") or ()):
-                    if any(bound_to_target(ref) for ref in source_refs):
-                        return True
+                if (
+                    (cite.startswith("signal:") and cite[7:] in (obs.get("signals") or ()))
+                    and (any(bound_to_target(ref) for ref in source_refs))
+                ):
+                    return True
         return False
 
     for rec in recommendations:

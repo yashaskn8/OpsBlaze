@@ -34,14 +34,13 @@ async def capsule_fixture(sessions, tenant: str, key: str):
         )
     async with sessions() as session:
         await set_consent(session, tenant, incident.id, 0, True)
-    async with sessions() as session:
-        async with session.begin():
-            session.add(OutcomeRevision(
-                id=uuid4(), tenant_id=tenant, incident_id=incident.id,
-                revision=1, label="VERIFIED", effect_id=None,
-                witness_source="SIMULATOR_WITNESS",
-                observed_version=2, reason="independently verified test fixture",
-            ))
+    async with sessions() as session, session.begin():
+        session.add(OutcomeRevision(
+            id=uuid4(), tenant_id=tenant, incident_id=incident.id,
+            revision=1, label="VERIFIED", effect_id=None,
+            witness_source="SIMULATOR_WITNESS",
+            observed_version=2, reason="independently verified test fixture",
+        ))
     async with sessions() as session:
         capsule = await capture_capsule(session, tenant, incident.id)
         return incident.id, capsule.id
@@ -56,10 +55,9 @@ async def test_tenant_epoch_revocation_blocks_capsules_and_lessons_before_purge(
     _, foreign_id = await capsule_fixture(sessions, "beta", "other")
     async with sessions() as session:
         lesson = await create_draft(session, "alpha", capsule_id, "CHECK_VERSION")
-    async with sessions() as session:
-        async with session.begin():
-            stored = await session.get(OperationalLesson, lesson.id)
-            stored.status = "ACTIVE"
+    async with sessions() as session, session.begin():
+        stored = await session.get(OperationalLesson, lesson.id)
+        stored.status = "ACTIVE"
     async with sessions() as session:
         assert await current_tenant_consent(session, "alpha", 0)
         assert [c.id for c in await list_capsules(session, "alpha")] == [capsule_id]

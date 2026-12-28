@@ -73,11 +73,11 @@ async def test_worker_restart_replays_approval_signal_without_duplicate_actions(
 
     async with await WorkflowEnvironment.start_local() as env:
         queue = f"opsblaze-worker-restart-{uuid4()}"
-        worker_config = dict(
-            client=env.client,
-            task_queue=queue,
-            activities=[project, route, inspect, apply],
-        )
+        worker_config = {
+            "client": env.client,
+            "task_queue": queue,
+            "activities": [project, route, inspect, apply],
+        }
 
         # Only the first worker performs the initial read-only activities.
         async with Worker(**worker_config, workflows=[starting_workflow]):
@@ -162,13 +162,13 @@ async def test_worker_restart_during_investigating_and_executing_states(
 
     async with await WorkflowEnvironment.start_local() as env:
         queue = f"opsblaze-phase-restart-{uuid4()}"
-        worker_config = dict(
-            client=env.client,
-            task_queue=queue,
-            activities=[project, route, inspect, apply],
-            workflows=[IncidentWorkflow],
-            graceful_shutdown_timeout=timedelta(milliseconds=100),
-        )
+        worker_config = {
+            "client": env.client,
+            "task_queue": queue,
+            "activities": [project, route, inspect, apply],
+            "workflows": [IncidentWorkflow],
+            "graceful_shutdown_timeout": timedelta(milliseconds=100),
+        }
         async with Worker(**worker_config):
             handle = await env.client.start_workflow(
                 IncidentWorkflow.run,

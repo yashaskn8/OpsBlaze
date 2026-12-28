@@ -113,20 +113,19 @@ async def test_b2_checks_expiry_after_waiting_for_postgres_lock(operation, monke
                 return clock.astimezone(tz)
 
         monkeypatch.setattr(reservations, "datetime", Clock)
-        async with asyncio.TaskGroup() as tasks:
-            async with sessions.begin() as session:
-                await session.get(ResourceEpoch, (tenant, target), with_for_update=True)
-                if operation == "renew":
-                    waiting = tasks.create_task(renew_simulator_reservation(
-                        contenders, tenant, target, holder.id, original.fence,
-                    ))
-                else:
-                    waiting = tasks.create_task(reserve_simulator_target(
-                        contenders, tenant, target, holder.id, original.action_digest,
-                    ))
-                await asyncio.wait_for(lock_requested.wait(), timeout=5)
-                assert not waiting.done()
-                clock = original.expires_at + timedelta(seconds=1)
+        async with asyncio.TaskGroup() as tasks, sessions.begin() as session:
+            await session.get(ResourceEpoch, (tenant, target), with_for_update=True)
+            if operation == "renew":
+                waiting = tasks.create_task(renew_simulator_reservation(
+                    contenders, tenant, target, holder.id, original.fence,
+                ))
+            else:
+                waiting = tasks.create_task(reserve_simulator_target(
+                    contenders, tenant, target, holder.id, original.action_digest,
+                ))
+            await asyncio.wait_for(lock_requested.wait(), timeout=5)
+            assert not waiting.done()
+            clock = original.expires_at + timedelta(seconds=1)
 
         result = waiting.result()
         async with sessions() as session:

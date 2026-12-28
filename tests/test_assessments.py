@@ -25,14 +25,13 @@ from backend.workflows import activities
 
 @pytest.fixture
 async def assessment_lab(sessions_fixture):
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(
-                SimulatorTarget(
-                    tenant_id="t", target_id="checkout",
-                    version=2, healthy=False, last_fence=0,
-                )
+    async with sessions_fixture() as session, session.begin():
+        session.add(
+            SimulatorTarget(
+                tenant_id="t", target_id="checkout",
+                version=2, healthy=False, last_fence=0,
             )
+        )
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "t", "assessment", IncidentCreate(target_id="checkout")
@@ -60,10 +59,9 @@ async def test_fresh_verified_evidence_permits_simulator_review(assessment_lab):
 @pytest.mark.asyncio
 async def test_target_changed_since_evidence_forces_handoff(assessment_lab):
     sessions, incident_id, ids = assessment_lab
-    async with sessions() as session:
-        async with session.begin():
-            target = await session.get(SimulatorTarget, ("t", "checkout"))
-            target.version += 1
+    async with sessions() as session, session.begin():
+        target = await session.get(SimulatorTarget, ("t", "checkout"))
+        target.version += 1
     assessment = await assess_decision(sessions, "t", incident_id, 2, ids)
     assert assessment.outcome == "ABSTAINED"
     assert assessment.reason == "VERSION_CHANGED"
@@ -72,10 +70,9 @@ async def test_target_changed_since_evidence_forces_handoff(assessment_lab):
 @pytest.mark.asyncio
 async def test_evidence_hash_mismatch_is_not_repaired_or_ignored(assessment_lab):
     sessions, incident_id, ids = assessment_lab
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.get(Evidence, __import__("uuid").UUID(ids[0]))
-            row.redacted_excerpt = '{"healthy":true}'
+    async with sessions() as session, session.begin():
+        row = await session.get(Evidence, __import__("uuid").UUID(ids[0]))
+        row.redacted_excerpt = '{"healthy":true}'
     assessment = await assess_decision(sessions, "t", incident_id, 2, ids)
     assert assessment.outcome == "ABSTAINED"
     assert assessment.reason == "HASH_MISMATCH"
@@ -84,13 +81,12 @@ async def test_evidence_hash_mismatch_is_not_repaired_or_ignored(assessment_lab)
 @pytest.mark.asyncio
 async def test_rehashed_but_false_observation_abstains_before_plan(assessment_lab):
     sessions, incident_id, ids = assessment_lab
-    async with sessions() as session:
-        async with session.begin():
-            evidence = await session.get(Evidence, UUID(ids[0]))
-            evidence.redacted_excerpt = '{"healthy":true}'
-            evidence.sha256 = hashlib.sha256(
-                evidence.redacted_excerpt.encode()
-            ).hexdigest()
+    async with sessions() as session, session.begin():
+        evidence = await session.get(Evidence, UUID(ids[0]))
+        evidence.redacted_excerpt = '{"healthy":true}'
+        evidence.sha256 = hashlib.sha256(
+            evidence.redacted_excerpt.encode()
+        ).hexdigest()
     assessment = await assess_decision(sessions, "t", incident_id, 2, ids)
     assert assessment.outcome == "ABSTAINED"
     assert assessment.reason == "INVALID_OBSERVATION"
@@ -99,14 +95,13 @@ async def test_rehashed_but_false_observation_abstains_before_plan(assessment_la
 @pytest.mark.asyncio
 async def test_probe_link_change_abstains(assessment_lab):
     sessions, incident_id, ids = assessment_lab
-    async with sessions() as session:
-        async with session.begin():
-            call = await session.scalar(
-                select(ProbeCall).where(
-                    ProbeCall.incident_id == incident_id, ProbeCall.step_no == 1,
-                )
+    async with sessions() as session, session.begin():
+        call = await session.scalar(
+            select(ProbeCall).where(
+                ProbeCall.incident_id == incident_id, ProbeCall.step_no == 1,
             )
-            call.evidence_id = UUID(ids[1])
+        )
+        call.evidence_id = UUID(ids[1])
     assessment = await assess_decision(sessions, "t", incident_id, 2, ids)
     assert assessment.outcome == "ABSTAINED"
     assert assessment.reason == "UNLINKED_EVIDENCE"
@@ -115,10 +110,9 @@ async def test_probe_link_change_abstains(assessment_lab):
 @pytest.mark.asyncio
 async def test_future_dated_evidence_abstains(assessment_lab):
     sessions, incident_id, ids = assessment_lab
-    async with sessions() as session:
-        async with session.begin():
-            evidence = await session.get(Evidence, UUID(ids[0]))
-            evidence.observed_at = datetime.now(UTC) + timedelta(days=1)
+    async with sessions() as session, session.begin():
+        evidence = await session.get(Evidence, UUID(ids[0]))
+        evidence.observed_at = datetime.now(UTC) + timedelta(days=1)
     assessment = await assess_decision(sessions, "t", incident_id, 2, ids)
     assert assessment.outcome == "ABSTAINED"
     assert assessment.reason == "STALE_EVIDENCE"
@@ -160,19 +154,18 @@ async def test_redteam_positive_assessment_replay_rechecks_current_safety(
         )
         assert denied.outcome == "DENIED"
     else:
-        async with sessions() as session:
-            async with session.begin():
-                if damage == "target_version":
-                    target = await session.get(SimulatorTarget, ("t", "checkout"))
-                    target.version += 1
+        async with sessions() as session, session.begin():
+            if damage == "target_version":
+                target = await session.get(SimulatorTarget, ("t", "checkout"))
+                target.version += 1
+            else:
+                evidence = await session.get(Evidence, UUID(evidence_ids[0]))
+                if damage == "evidence_hash":
+                    evidence.redacted_excerpt = '{"healthy":true}'
+                elif damage == "source":
+                    evidence.source = "unknown.telemetry"
                 else:
-                    evidence = await session.get(Evidence, UUID(evidence_ids[0]))
-                    if damage == "evidence_hash":
-                        evidence.redacted_excerpt = '{"healthy":true}'
-                    elif damage == "source":
-                        evidence.source = "unknown.telemetry"
-                    else:
-                        evidence.observed_at = datetime.now(UTC) + timedelta(days=1)
+                    evidence.observed_at = datetime.now(UTC) + timedelta(days=1)
 
     assert await assess_decision(
         sessions, "t", incident_id, 2, evidence_ids,
@@ -197,10 +190,9 @@ async def test_redteam_untrusted_probe_metadata_abstains_at_first_assessment(
     assessment_lab, field, value,
 ):
     sessions, incident_id, ids = assessment_lab
-    async with sessions() as session:
-        async with session.begin():
-            evidence = await session.get(Evidence, UUID(ids[0]))
-            setattr(evidence, field, value)
+    async with sessions() as session, session.begin():
+        evidence = await session.get(Evidence, UUID(ids[0]))
+        setattr(evidence, field, value)
     assessment = await assess_decision(sessions, "t", incident_id, 2, ids)
     assert assessment.outcome == "ABSTAINED"
     assert assessment.reason == "INVALID_EVIDENCE"

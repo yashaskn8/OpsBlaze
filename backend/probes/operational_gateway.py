@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import math
 import os
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
@@ -168,7 +169,13 @@ def _number(data: dict[str, Any], key: str, *, lo: float, hi: float | None) -> f
     if key not in data or data[key] is None:
         return None
     value = data[key]
-    if type(value) not in (int, float) or value != value or value in (float("inf"), float("-inf")):
+    if type(value) not in (int, float):
+        raise ValueError(key)
+    try:
+        finite = math.isfinite(value)
+    except OverflowError as exc:
+        raise ValueError(key) from exc
+    if not finite:
         raise ValueError(key)
     if value < lo or (hi is not None and value > hi):
         raise ValueError(key)
@@ -384,86 +391,85 @@ async def _reserve(
     meta = OPERATIONAL_PROBE_CATALOG[catalog_id]
     probe_limit = get_settings().max_probe_calls_per_incident
     lease_cutoff = observed - timedelta(seconds=meta["timeout_ms"] / 1000.0 + LEASE_GRACE_SECONDS + 0.5)
-    async with sessions() as session:
-        async with session.begin():
-            if session.get_bind().dialect.name == "postgresql":
-                # Short per-tenant critical section: count in-flight leases and insert atomically.
-                await session.execute(
-                    text("SELECT pg_advisory_xact_lock(:ns, hashtext(:tenant))"),
-                    {"ns": _TENANT_LOCK_NAMESPACE, "tenant": tenant_id},
-                )
-            incident = await session.scalar(
-                select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
+    async with sessions() as session, session.begin():
+        if session.get_bind().dialect.name == "postgresql":
+            # Short per-tenant critical section: count in-flight leases and insert atomically.
+            await session.execute(
+                text("SELECT pg_advisory_xact_lock(:ns, hashtext(:tenant))"),
+                {"ns": _TENANT_LOCK_NAMESPACE, "tenant": tenant_id},
             )
-            if incident is None or incident.target_id != cfg.target_id:
-                raise ProbeDenied("incident not found in tenant or target mismatch")
-            recorded = await session.scalar(
-                select(ProbeCall).where(ProbeCall.incident_id == incident_id, ProbeCall.step_no == step_no)
+        incident = await session.scalar(
+            select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
+        )
+        if incident is None or incident.target_id != cfg.target_id:
+            raise ProbeDenied("incident not found in tenant or target mismatch")
+        recorded = await session.scalar(
+            select(ProbeCall).where(ProbeCall.incident_id == incident_id, ProbeCall.step_no == step_no)
+        )
+        if recorded is not None:
+            return await _replay_recorded(session, recorded, incident, tenant_id, incident_id, catalog_id)
+
+        if incident.status_projection in BLOCKED_INCIDENT_STATES:
+            raise ProbeDenied("incident is no longer investigable")
+        current = get_operational_target(tenant_id, cfg.target_id)
+        if current is None or current.revision != cfg.revision:
+            raise ProbeDenied("operational target registration changed")
+        if step_no != incident.probe_used + 1:
+            raise ProbeDenied("new probes must use the next sequential step")
+        if incident.probe_used >= probe_limit:
+            raise ProbeDenied("durable probe budget exhausted")
+
+        inflight = (
+            select(func.count(ProbeCall.id)).join(Incident, Incident.id == ProbeCall.incident_id)
+            .where(Incident.tenant_id == tenant_id, ProbeCall.outcome == "RESERVED", ProbeCall.created_at >= lease_cutoff)
+        )
+        if int(await session.scalar(inflight) or 0) >= TENANT_MAX_INFLIGHT or int(await session.scalar(
+            inflight.where(Incident.target_id == cfg.target_id, ProbeCall.catalog_id == catalog_id)
+        ) or 0) >= meta["max_concurrent_per_target"]:
+            raise _Saturated
+
+        cap = await session.scalar(
+            select(ProbeCapability).where(
+                ProbeCapability.tenant_id == tenant_id, ProbeCapability.incident_id == incident_id,
+                ProbeCapability.catalog_id == catalog_id,
+            ).with_for_update()
+        )
+        if cap is None:
+            cap = ProbeCapability(
+                id=uuid4(), tenant_id=tenant_id, incident_id=incident_id, catalog_id=catalog_id,
+                catalog_version=OPS_CATALOG_VERSION, version=1,
+                max_calls=max(meta["max_calls_per_incident"], probe_limit), used_calls=0,
+                max_response_bytes=meta["max_response_bytes"], timeout_ms=meta["timeout_ms"],
+                expires_at=observed + timedelta(seconds=300),
             )
-            if recorded is not None:
-                return await _replay_recorded(session, recorded, incident, tenant_id, incident_id, catalog_id)
+            session.add(cap)
+            await session.flush()
 
-            if incident.status_projection in BLOCKED_INCIDENT_STATES:
-                raise ProbeDenied("incident is no longer investigable")
-            current = get_operational_target(tenant_id, cfg.target_id)
-            if current is None or current.revision != cfg.revision:
-                raise ProbeDenied("operational target registration changed")
-            if step_no != incident.probe_used + 1:
-                raise ProbeDenied("new probes must use the next sequential step")
-            if incident.probe_used >= probe_limit:
-                raise ProbeDenied("durable probe budget exhausted")
-
-            inflight = (
-                select(func.count(ProbeCall.id)).join(Incident, Incident.id == ProbeCall.incident_id)
-                .where(Incident.tenant_id == tenant_id, ProbeCall.outcome == "RESERVED", ProbeCall.created_at >= lease_cutoff)
+        incident.probe_used += 1
+        recent = int((await session.scalar(
+            select(func.count(ProbeCall.id)).join(Incident, Incident.id == ProbeCall.incident_id).where(
+                Incident.tenant_id == tenant_id, ProbeCall.catalog_id == catalog_id,
+                ProbeCall.outcome.in_(("OK", "UNAVAILABLE", "RESERVED")),
+                ProbeCall.created_at >= observed - timedelta(seconds=60),
             )
-            if int(await session.scalar(inflight) or 0) >= TENANT_MAX_INFLIGHT or int(await session.scalar(
-                inflight.where(Incident.target_id == cfg.target_id, ProbeCall.catalog_id == catalog_id)
-            ) or 0) >= meta["max_concurrent_per_target"]:
-                raise _Saturated
+        )) or 0)
+        if (
+            cap.revoked_at is not None or utc(cap.expires_at) <= observed or cap.used_calls >= cap.max_calls
+            or recent >= meta["rate_limit_per_minute"]
+        ):
+            session.add(ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no, catalog_id=catalog_id, outcome="DENIED"))
+            return ProbeResult("DENIED", None, "")
 
-            cap = await session.scalar(
-                select(ProbeCapability).where(
-                    ProbeCapability.tenant_id == tenant_id, ProbeCapability.incident_id == incident_id,
-                    ProbeCapability.catalog_id == catalog_id,
-                ).with_for_update()
-            )
-            if cap is None:
-                cap = ProbeCapability(
-                    id=uuid4(), tenant_id=tenant_id, incident_id=incident_id, catalog_id=catalog_id,
-                    catalog_version=OPS_CATALOG_VERSION, version=1,
-                    max_calls=max(meta["max_calls_per_incident"], probe_limit), used_calls=0,
-                    max_response_bytes=meta["max_response_bytes"], timeout_ms=meta["timeout_ms"],
-                    expires_at=observed + timedelta(seconds=300),
-                )
-                session.add(cap)
-                await session.flush()
-
-            incident.probe_used += 1
-            recent = int((await session.scalar(
-                select(func.count(ProbeCall.id)).join(Incident, Incident.id == ProbeCall.incident_id).where(
-                    Incident.tenant_id == tenant_id, ProbeCall.catalog_id == catalog_id,
-                    ProbeCall.outcome.in_(("OK", "UNAVAILABLE", "RESERVED")),
-                    ProbeCall.created_at >= observed - timedelta(seconds=60),
-                )
-            )) or 0)
-            if (
-                cap.revoked_at is not None or utc(cap.expires_at) <= observed or cap.used_calls >= cap.max_calls
-                or recent >= meta["rate_limit_per_minute"]
-            ):
-                session.add(ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no, catalog_id=catalog_id, outcome="DENIED"))
-                return ProbeResult("DENIED", None, "")
-
-            cap.used_calls += 1
-            call_id = uuid4()
-            session.add(ProbeCall(
-                id=call_id, incident_id=incident_id, step_no=step_no, catalog_id=catalog_id,
-                outcome="RESERVED", evidence_id=None, created_at=observed,
-            ))
-            return _Reservation(
-                call_id, min(MAX_OPS_EXCERPT_BYTES, cap.max_response_bytes),
-                min(meta["timeout_ms"], cap.timeout_ms), step_no,
-            )
+        cap.used_calls += 1
+        call_id = uuid4()
+        session.add(ProbeCall(
+            id=call_id, incident_id=incident_id, step_no=step_no, catalog_id=catalog_id,
+            outcome="RESERVED", evidence_id=None, created_at=observed,
+        ))
+        return _Reservation(
+            call_id, min(MAX_OPS_EXCERPT_BYTES, cap.max_response_bytes),
+            min(meta["timeout_ms"], cap.timeout_ms), step_no,
+        )
 
 
 async def _replay_recorded(
@@ -500,56 +506,55 @@ async def _publish(
 ) -> ProbeResult:
     """Re-validate authority, then finalize the reservation exactly once."""
     pub_now = datetime.now(UTC)
-    async with sessions() as session:
-        async with session.begin():
-            incident = await session.scalar(
-                select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
-            )
-            if incident is None or incident.target_id != cfg.target_id or cfg.tenant_id != tenant_id:
-                raise ProbeDenied("operational reservation ownership mismatch")
-            call_row = await session.scalar(select(ProbeCall).where(
-                ProbeCall.id == resv.call_id, ProbeCall.incident_id == incident_id,
-            ).with_for_update())
-            if call_row is None:
-                return ProbeResult("UNAVAILABLE", None, "")
-            if call_row.step_no != resv.step_no or call_row.catalog_id != catalog_id:
-                raise ProbeDenied("operational reservation identity mismatch")
-            if call_row.outcome != "RESERVED":
-                return await _replay_recorded(session, call_row, incident, tenant_id, incident_id, catalog_id)
-            if call_row.evidence_id is not None:
-                raise ProbeDenied("nonterminal operational reservation already has evidence")
-            cap = await session.scalar(select(ProbeCapability).where(
-                ProbeCapability.tenant_id == tenant_id, ProbeCapability.incident_id == incident_id,
-                ProbeCapability.catalog_id == catalog_id,
-            ).with_for_update())
-            current = get_operational_target(tenant_id, cfg.target_id)
-            why = None
-            if incident.status_projection in BLOCKED_INCIDENT_STATES:
-                why = "INCIDENT_CLOSED"
-            elif cap is None or cap.revoked_at is not None or utc(cap.expires_at) <= pub_now:
-                why = "AUTHORITY_REVOKED"
-            elif current is None or current.revision != cfg.revision:
-                why = "TARGET_CHANGED"
-            if why is not None:
-                payload, validity, observed_ts = _unavailable(catalog_id, why), "INVALID", collected
-            excerpt, ok = _build_excerpt(
-                payload, catalog_id=catalog_id, target_id=cfg.target_id, revision=cfg.revision,
-                observed=observed_ts, collected=collected, max_bytes=resv.max_bytes,
-            )
-            if not ok:
-                validity = "INVALID"
-            evidence_id = uuid4()
-            session.add(Evidence(
-                id=evidence_id, tenant_id=tenant_id, incident_id=incident_id, target_id=cfg.target_id,
-                source=catalog_id, source_version=OPS_SOURCE_VERSION, target_version=None,
-                observed_at=observed_ts, expires_at=collected + timedelta(days=EVIDENCE_RETENTION_DAYS),
-                sha256=hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
-                redacted_excerpt=excerpt, classification="INTERNAL", validity=validity,
-            ))
-            await session.flush()
-            call_row.outcome = "OK" if validity == "VALID" else "UNAVAILABLE"
-            call_row.evidence_id = evidence_id
-            return ProbeResult(call_row.outcome, evidence_id, excerpt)
+    async with sessions() as session, session.begin():
+        incident = await session.scalar(
+            select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
+        )
+        if incident is None or incident.target_id != cfg.target_id or cfg.tenant_id != tenant_id:
+            raise ProbeDenied("operational reservation ownership mismatch")
+        call_row = await session.scalar(select(ProbeCall).where(
+            ProbeCall.id == resv.call_id, ProbeCall.incident_id == incident_id,
+        ).with_for_update())
+        if call_row is None:
+            return ProbeResult("UNAVAILABLE", None, "")
+        if call_row.step_no != resv.step_no or call_row.catalog_id != catalog_id:
+            raise ProbeDenied("operational reservation identity mismatch")
+        if call_row.outcome != "RESERVED":
+            return await _replay_recorded(session, call_row, incident, tenant_id, incident_id, catalog_id)
+        if call_row.evidence_id is not None:
+            raise ProbeDenied("nonterminal operational reservation already has evidence")
+        cap = await session.scalar(select(ProbeCapability).where(
+            ProbeCapability.tenant_id == tenant_id, ProbeCapability.incident_id == incident_id,
+            ProbeCapability.catalog_id == catalog_id,
+        ).with_for_update())
+        current = get_operational_target(tenant_id, cfg.target_id)
+        why = None
+        if incident.status_projection in BLOCKED_INCIDENT_STATES:
+            why = "INCIDENT_CLOSED"
+        elif cap is None or cap.revoked_at is not None or utc(cap.expires_at) <= pub_now:
+            why = "AUTHORITY_REVOKED"
+        elif current is None or current.revision != cfg.revision:
+            why = "TARGET_CHANGED"
+        if why is not None:
+            payload, validity, observed_ts = _unavailable(catalog_id, why), "INVALID", collected
+        excerpt, ok = _build_excerpt(
+            payload, catalog_id=catalog_id, target_id=cfg.target_id, revision=cfg.revision,
+            observed=observed_ts, collected=collected, max_bytes=resv.max_bytes,
+        )
+        if not ok:
+            validity = "INVALID"
+        evidence_id = uuid4()
+        session.add(Evidence(
+            id=evidence_id, tenant_id=tenant_id, incident_id=incident_id, target_id=cfg.target_id,
+            source=catalog_id, source_version=OPS_SOURCE_VERSION, target_version=None,
+            observed_at=observed_ts, expires_at=collected + timedelta(days=EVIDENCE_RETENTION_DAYS),
+            sha256=hashlib.sha256(excerpt.encode("utf-8")).hexdigest(),
+            redacted_excerpt=excerpt, classification="INTERNAL", validity=validity,
+        ))
+        await session.flush()
+        call_row.outcome = "OK" if validity == "VALID" else "UNAVAILABLE"
+        call_row.evidence_id = evidence_id
+        return ProbeResult(call_row.outcome, evidence_id, excerpt)
 
 
 async def invoke_operational_probe(
@@ -642,31 +647,30 @@ async def recover_abandoned_reservations(
 async def _terminalize_abandoned(
     sessions: async_sessionmaker[AsyncSession], tenant_id: str, incident_id: UUID, call_id: UUID,
 ) -> bool:
-    async with sessions() as session:
-        async with session.begin():
-            incident = await session.scalar(
-                select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
-            )
-            if incident is None:
-                return False
-            row = await session.scalar(select(ProbeCall).where(
-                ProbeCall.id == call_id, ProbeCall.incident_id == incident_id,
-            ).with_for_update())
-            if row is None or row.outcome != "RESERVED" or row.catalog_id not in OPS_KIND or row.evidence_id is not None:
-                return False
-            stamp = utc(row.created_at)
-            excerpt, _ = _build_excerpt(
-                _unavailable(row.catalog_id, "ABANDONED"), catalog_id=row.catalog_id, target_id=incident.target_id,
-                revision="abandoned", observed=stamp, collected=stamp, max_bytes=MAX_OPS_EXCERPT_BYTES,
-            )
-            evidence_id = uuid5(call_id, "abandoned-reservation")
-            session.add(Evidence(
-                id=evidence_id, tenant_id=tenant_id, incident_id=incident_id, target_id=incident.target_id,
-                source=row.catalog_id, source_version=OPS_SOURCE_VERSION, target_version=None,
-                observed_at=stamp, expires_at=stamp + timedelta(days=EVIDENCE_RETENTION_DAYS),
-                sha256=hashlib.sha256(excerpt.encode("utf-8")).hexdigest(), redacted_excerpt=excerpt,
-                classification="INTERNAL", validity="INVALID",
-            ))
-            await session.flush()
-            row.outcome, row.evidence_id = "UNAVAILABLE", evidence_id
-            return True
+    async with sessions() as session, session.begin():
+        incident = await session.scalar(
+            select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
+        )
+        if incident is None:
+            return False
+        row = await session.scalar(select(ProbeCall).where(
+            ProbeCall.id == call_id, ProbeCall.incident_id == incident_id,
+        ).with_for_update())
+        if row is None or row.outcome != "RESERVED" or row.catalog_id not in OPS_KIND or row.evidence_id is not None:
+            return False
+        stamp = utc(row.created_at)
+        excerpt, _ = _build_excerpt(
+            _unavailable(row.catalog_id, "ABANDONED"), catalog_id=row.catalog_id, target_id=incident.target_id,
+            revision="abandoned", observed=stamp, collected=stamp, max_bytes=MAX_OPS_EXCERPT_BYTES,
+        )
+        evidence_id = uuid5(call_id, "abandoned-reservation")
+        session.add(Evidence(
+            id=evidence_id, tenant_id=tenant_id, incident_id=incident_id, target_id=incident.target_id,
+            source=row.catalog_id, source_version=OPS_SOURCE_VERSION, target_version=None,
+            observed_at=stamp, expires_at=stamp + timedelta(days=EVIDENCE_RETENTION_DAYS),
+            sha256=hashlib.sha256(excerpt.encode("utf-8")).hexdigest(), redacted_excerpt=excerpt,
+            classification="INTERNAL", validity="INVALID",
+        ))
+        await session.flush()
+        row.outcome, row.evidence_id = "UNAVAILABLE", evidence_id
+        return True

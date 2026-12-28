@@ -410,24 +410,23 @@ async def test_security_admin_revokes_identity_and_all_its_pending_grants(
             IncidentCreate(target_id="checkout"),
         )
         incident_id = admitted.id
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(IncidentPlan(
-                id=plan_id, tenant_id=tenant, incident_id=incident_id,
-                target_id="checkout", action_id="SIMULATOR_MARK_HEALTHY",
-                plan_digest="a" * 64, expected_version=1,
-                evidence_ids=[], status="APPROVED", version=2,
-                decided_by=reviewer_id, review_epoch=1,
-            ))
-            await session.flush()
-            session.add(ApprovalGrant(
-                id=grant_id, tenant_id=tenant, plan_id=plan_id,
-                plan_digest="a" * 64, reviewer_id=reviewer_id,
-                scope="SIMULATOR_MARK_HEALTHY",
-                decision="APPROVE", state="APPROVED",
-                reason="approved isolated simulator fixture",
-                version=1, expires_at=datetime.now(UTC) + timedelta(minutes=5),
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(IncidentPlan(
+            id=plan_id, tenant_id=tenant, incident_id=incident_id,
+            target_id="checkout", action_id="SIMULATOR_MARK_HEALTHY",
+            plan_digest="a" * 64, expected_version=1,
+            evidence_ids=[], status="APPROVED", version=2,
+            decided_by=reviewer_id, review_epoch=1,
+        ))
+        await session.flush()
+        session.add(ApprovalGrant(
+            id=grant_id, tenant_id=tenant, plan_id=plan_id,
+            plan_digest="a" * 64, reviewer_id=reviewer_id,
+            scope="SIMULATOR_MARK_HEALTHY",
+            decision="APPROVE", state="APPROVED",
+            reason="approved isolated simulator fixture",
+            version=1, expires_at=datetime.now(UTC) + timedelta(minutes=5),
+        ))
 
     route = f"/v1/security/identities/{reviewer_id}/revoke"
     denied = await production_client.post(
@@ -662,17 +661,16 @@ async def test_redteam_projection_dead_letters_require_tenant_and_operator_for_r
             session, "alpha", "deadletter-oidc",
             IncidentCreate(target_id="checkout"),
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            item = OutboxEntry(
-                incident_id=incident.id, kind="PROJECT_EXPERIENCE",
-                payload={"outcome_id": "private malformed source"},
-                attempt=5, dead_letter_code="RETRY_EXHAUSTED",
-                dead_lettered_at=datetime.now(UTC),
-            )
-            session.add(item)
-            await session.flush()
-            dead_id = item.id
+    async with sessions_fixture() as session, session.begin():
+        item = OutboxEntry(
+            incident_id=incident.id, kind="PROJECT_EXPERIENCE",
+            payload={"outcome_id": "private malformed source"},
+            attempt=5, dead_letter_code="RETRY_EXHAUSTED",
+            dead_lettered_at=datetime.now(UTC),
+        )
+        session.add(item)
+        await session.flush()
+        dead_id = item.id
 
     viewer = bearer(signer(roles=("viewer",)))
     operator = bearer(signer(roles=("operator",)))
@@ -744,24 +742,23 @@ async def test_redteam_redrive_requires_prior_operator_review_and_independent_ad
     async with sessions_fixture() as session:
         await set_consent(session, "alpha", incident.id, 0, True)
     outcome_id = uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(OutcomeRevision(
-                id=outcome_id, tenant_id="alpha", incident_id=incident.id,
-                revision=1, label="VERIFIED", effect_id=None,
-                witness_source="SIMULATOR_WITNESS", observed_version=2,
-                reason="synthetic independent verification",
-            ))
-            source = OutboxEntry(
-                incident_id=incident.id, kind="PROJECT_EXPERIENCE",
-                payload={"outcome_id": str(outcome_id)}, attempt=5,
-                created_at=datetime.now(UTC),
-                dead_lettered_at=datetime.now(UTC),
-                dead_letter_code="RETRY_EXHAUSTED",
-            )
-            session.add(source)
-            await session.flush()
-            entry_id = source.id
+    async with sessions_fixture() as session, session.begin():
+        session.add(OutcomeRevision(
+            id=outcome_id, tenant_id="alpha", incident_id=incident.id,
+            revision=1, label="VERIFIED", effect_id=None,
+            witness_source="SIMULATOR_WITNESS", observed_version=2,
+            reason="synthetic independent verification",
+        ))
+        source = OutboxEntry(
+            incident_id=incident.id, kind="PROJECT_EXPERIENCE",
+            payload={"outcome_id": str(outcome_id)}, attempt=5,
+            created_at=datetime.now(UTC),
+            dead_lettered_at=datetime.now(UTC),
+            dead_letter_code="RETRY_EXHAUSTED",
+        )
+        session.add(source)
+        await session.flush()
+        entry_id = source.id
 
     operator = bearer(signer(
         subject="operator-review", roles=("operator",),
@@ -902,6 +899,7 @@ async def test_redteam_ambiguous_jwks_config_fails_before_fetching_token_keys(
 
 def test_missing_pinned_ca_bundle_fails_closed(tmp_path) -> None:
     from jwt.exceptions import PyJWKClientError
+
     from backend.security.jwks import BoundedJWKClient
 
     client = BoundedJWKClient(

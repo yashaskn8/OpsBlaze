@@ -13,7 +13,11 @@ from backend.investigator.runtime_causal import (
     project_operational_dependency_impact,
 )
 from backend.models import Evidence
-from backend.probes.operational_gateway import OPS_SOURCE_VERSION, _build_excerpt, _target_hash
+from backend.probes.operational_gateway import (
+    OPS_SOURCE_VERSION,
+    _build_excerpt,
+    _target_hash,
+)
 from backend.probes.operational_targets import OperationalTargetConfig
 
 NOW = datetime(2026, 12, 19, 12, tzinfo=UTC)

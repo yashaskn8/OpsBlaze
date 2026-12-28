@@ -1,0 +1,20 @@
+{
+  "controls": {
+    "after": "original controls plus 20 role and topology cases and one freshness control passed",
+    "before": "10 new assertions failed before implementation",
+    "command": "python -m pytest -q tests/test_native_evidence_quality.py",
+    "constraint": "Only functional defensive controls, dependency identity and local policy checks. No new vulnerability discovery, dependency advisory audit, Bandit scan, exploitation or red-team qualification."
+  },
+  "known_controls": [
+    "Repeated delivery and repeated file-only indicators previously produced false corruption and corroboration. Require complementary process evidence and quarantine conflicting citations.",
+    "Business impact consumes the tenant-pinned graph. Reject malformed topology before measuring impact.",
+    "Blank operation keys and Boolean fences and versions rejected before simulator consumption. No grant or external execution added.",
+    "Training and validation use sorted snapshots bound to a feature schema, outcomes, tenant and adjudicator. A separately supplied trusted public key must verify a split signature. Signed comparison provenance includes the control metrics. Neither policy nor promotion can be learned.",
+    "Model governance limitation: trust in the adjudicator pin and authenticity of the referenced outcome records remain external. Always-positive F1 is a floor, not a production incumbent."
+  ],
+  "production_acceptance": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

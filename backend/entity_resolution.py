@@ -89,7 +89,7 @@ class HierarchicalEntityGraph:
             # Longest exact entity_id prefix match without hardcoding domain names
             prefix_matches = [
                 eid for eid in sorted(self.entities.keys(), key=len, reverse=True)
-                if metric_source == eid or metric_source.startswith(f"{eid}_") or metric_source.startswith(f"{eid}:")
+                if metric_source == eid or metric_source.startswith((f"{eid}_", f"{eid}:"))
             ]
             if prefix_matches:
                 best_len = len(prefix_matches[0])

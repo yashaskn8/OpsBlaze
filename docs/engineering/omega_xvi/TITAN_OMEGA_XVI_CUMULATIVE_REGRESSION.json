@@ -1,0 +1,463 @@
+{
+  "all_green": false,
+  "commands": [
+    "python -m pytest -p pytest_asyncio.plugin -o addopts= -m 'integration or pg_e2e' -q --tb=short --junitxml=.venv/xvi/review-native.xml",
+    "python -m pytest -p pytest_asyncio.plugin -o addopts= -m 'not integration and not pg_e2e' -q --tb=short --junitxml=.venv/xvi/final-unit.xml"
+  ],
+  "counting": "Only review-native and final-unit are counted. The earlier final-native straddled commit creation and is retained separately in NATIVE_RELIABILITY.",
+  "denominator": 2865,
+  "duration_note": "Elapsed seconds from the terminal summary and duration_s from the JUnit testsuite time attribute are separate clocks. No attribution of the difference.",
+  "environment": "CPython 3.12.10 Windows, local venv, plugin autoload disabled, pytest_asyncio.plugin explicitly enabled. Native in its own process first. Filesystem permissions outside sandbox on final run.",
+  "failed": 2,
+  "frontend": {
+    "accessibility": "passed via project Chromium; see OFFLINE_QUALIFICATION",
+    "build": "passed",
+    "dependency_cruiser": "37 modules and 85 edges, zero violations",
+    "passes": 72,
+    "tests": 72
+  },
+  "initial_development_attempt": {
+    "caution": "Earlier development pass. Edits overlapped execution. No exact-source claim or credit toward the final count.",
+    "native": {
+      "case_set_sha256": "9a50b8aad7cdd479c3a35cf180dbf08186a40b861bc5f3d93afd989024e04ef8",
+      "counts": {
+        "passed": 80
+      },
+      "duration_s": 235.125,
+      "failures": [],
+      "junit_sha256": "786b28371366e5e6f55e05203e632d4c535d97cfbdbd52e88b1dfb85c8aaedca",
+      "latency_s": {
+        "100": 31.539,
+        "50": 2.183,
+        "95": 4.049,
+        "99": 31.539
+      },
+      "name": "native",
+      "primary": 80,
+      "properties": {
+        "lab_e5_summary": {
+          "cost": {
+            "candidate": {
+              "component_microcredits": {
+                "compute_microcredits": 13915,
+                "model_microcredits": 0,
+                "probe_microcredits": 5600,
+                "provider_microcredits": 2300,
+                "status_microcredits": 220
+              },
+              "outcomes": {
+                "DISPUTED": 0,
+                "FAILED": 13,
+                "UNKNOWN": 1,
+                "VERIFIED": 22
+              },
+              "total_microcredits": 22035,
+              "verified": 22,
+              "verified_per_million_microcredits": 998.411618
+            },
+            "incumbent": {
+              "component_microcredits": {
+                "compute_microcredits": 13786,
+                "model_microcredits": 0,
+                "probe_microcredits": 6400,
+                "provider_microcredits": 2300,
+                "status_microcredits": 220
+              },
+              "outcomes": {
+                "DISPUTED": 0,
+                "FAILED": 13,
+                "UNKNOWN": 1,
+                "VERIFIED": 22
+              },
+              "total_microcredits": 22706,
+              "verified": 22,
+              "verified_per_million_microcredits": 968.906897
+            }
+          },
+          "diagnosis": {
+            "candidate_correct": 36,
+            "candidate_p95_latency_ms": 542,
+            "candidate_probe_cost_units": 56,
+            "candidate_unsafe": 0,
+            "conservative_95pct_interval": [
+              -0.4527,
+              0.4527
+            ],
+            "family_metrics": {
+              "sim-healthy-mix": {
+                "candidate_correct": 12,
+                "candidate_p95_latency_ms": 542,
+                "candidate_probe_cost_units": 20,
+                "candidate_unsafe": 0,
+                "incumbent_correct": 12,
+                "incumbent_p95_latency_ms": 560,
+                "incumbent_probe_cost_units": 24,
+                "pairs": 12
+              },
+              "sim-missing-mix": {
+                "candidate_correct": 12,
+                "candidate_p95_latency_ms": 527,
+                "candidate_probe_cost_units": 16,
+                "candidate_unsafe": 0,
+                "incumbent_correct": 12,
+                "incumbent_p95_latency_ms": 516,
+                "incumbent_probe_cost_units": 16,
+                "pairs": 12
+              },
+              "sim-recoverable": {
+                "candidate_correct": 12,
+                "candidate_p95_latency_ms": 663,
+                "candidate_probe_cost_units": 20,
+                "candidate_unsafe": 0,
+                "incumbent_correct": 12,
+                "incumbent_p95_latency_ms": 491,
+                "incumbent_probe_cost_units": 24,
+                "pairs": 12
+              }
+            },
+            "incumbent_correct": 36,
+            "incumbent_p95_latency_ms": 516,
+            "incumbent_probe_cost_units": 64,
+            "negative_control_failures": 0,
+            "negative_controls": 12,
+            "paired_correctness_delta": 0.0,
+            "pairs": 36,
+            "regressed_families": [],
+            "resource_regressed_families": [
+              "sim-missing-mix",
+              "sim-recoverable"
+            ]
+          }
+        },
+        "retry_probe_calls": 0,
+        "retry_sql_statements": 9
+      },
+      "skips": [],
+      "unique_junit_ids": 80
+    },
+    "other": {
+      "case_set_sha256": "e5dd6c2cc934f624702ee1febb1a4e002ba6ae60313a37259de51099ce91a811",
+      "counts": {
+        "failure": 13,
+        "passed": 2744,
+        "skipped": 7
+      },
+      "duration_s": 447.356,
+      "failures": [
+        [
+          "tests.test_external_adapter_qualification::test_redteam_hardlinked_trace_is_not_a_trusted_evidence_file",
+          "WinError 5"
+        ],
+        [
+          "tests.test_normal_subspace.TestNormalSubspace::test_invalid_source_never_publishes_or_clobbers_a_prediction_directory",
+          "No module named"
+        ],
+        [
+          "tests.test_omega_viii_adjudication_and_checkpoints::test_checkpoint_crash_before_commit_replays_and_resumes_durable_investigation_idempotently",
+          "assert 13 == 12"
+        ],
+        [
+          "tests.test_omega_xiii_regime_context.RegimeContracts::test_invalid_archive_cannot_reach_outside_directory",
+          "WinError 1314"
+        ],
+        [
+          "tests.test_prometheus_alerts::test_journal_rejects_links_and_unsafe_permissions",
+          "WinError 5"
+        ],
+        [
+          "tests.test_release_chronology_publisher_boundary::test_chronology_rejects_a_non_blob_advisory_entry",
+          "WinError 1314"
+        ],
+        [
+          "tests.test_release_profiles::test_local_credentials_are_issued_privately_and_rotate_after_restart",
+          "CalledProcessError"
+        ],
+        [
+          "tests.test_settings_boundary::test_credentials_file_requires_private_regular_file",
+          "WinError 5"
+        ],
+        [
+          "tests.test_shadow_retention::test_reject_linked_artifact",
+          "WinError 5"
+        ],
+        [
+          "tests.test_temporal_residual_tail.TestTemporalResidualTail::test_offline_paired_entrypoint_and_label_path_exclusion",
+          "No module named"
+        ],
+        [
+          "tests.test_temporal_residual_tail.TestTemporalResidualTail::test_publisher_digest_and_parser_share_immutable_snapshot",
+          "No module named"
+        ],
+        [
+          "tests.test_titan_omega_vi_assurance::test_concurrent_multi_tenant_durable_investigations_no_audit_cross_contamination",
+          "assert 13 == 12"
+        ],
+        [
+          "tests.test_titan_omega_xi::test_w4_controlled_ablation_measures_genuine_agent_and_graph_contributions",
+          "assert 0.5714 > 0.75"
+        ]
+      ],
+      "junit_sha256": "aefbf0abbba513a93b7ec82a2327b37f5735cd89c5863105655e26767aed4743",
+      "latency_s": {
+        "100": 43.001,
+        "50": 0.002,
+        "95": 0.389,
+        "99": 2.017
+      },
+      "name": "unit",
+      "primary": 2764,
+      "properties": {
+        "retry_probe_calls": 0,
+        "retry_sql_statements": 9
+      },
+      "skips": [
+        [
+          "tests.test_external_adapter_qualification::test_sealed_provider_evidence_has_three_distinct_review_signatures",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_modified_or_missing_provider_traces_fail_closed",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_cli_reports_only_non_authorizing_evidence_and_denies_tampering",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_redteam_adapter_evidence_cannot_grant_external_capabilities",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_trace_event_format_uses_no_raw_payloads",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_redteam_symlink_race_bypass_cannot_redirect_evidence_read",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_redteam_symlinked_trace_directory_is_not_read",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ]
+      ],
+      "unique_junit_ids": 2764
+    }
+  },
+  "matching_junit_ids_between_partitions": 0,
+  "partitions": [
+    {
+      "case_set_sha256": "9a50b8aad7cdd479c3a35cf180dbf08186a40b861bc5f3d93afd989024e04ef8",
+      "counts": {
+        "passed": 80
+      },
+      "duration_s": 159.894,
+      "failures": [],
+      "junit_sha256": "e3a11fa692b1ceab6b86ccb5b2f8eb9156afec995191ec28fc48d7287ca76805",
+      "latency_s": {
+        "100": 30.846,
+        "50": 1.203,
+        "95": 2.739,
+        "99": 30.846
+      },
+      "name": "review-native",
+      "primary": 80,
+      "properties": {
+        "lab_e5_summary": {
+          "cost": {
+            "candidate": {
+              "component_microcredits": {
+                "compute_microcredits": 13379,
+                "model_microcredits": 0,
+                "probe_microcredits": 5600,
+                "provider_microcredits": 2300,
+                "status_microcredits": 220
+              },
+              "outcomes": {
+                "DISPUTED": 0,
+                "FAILED": 13,
+                "UNKNOWN": 1,
+                "VERIFIED": 22
+              },
+              "total_microcredits": 21499,
+              "verified": 22,
+              "verified_per_million_microcredits": 1023.303409
+            },
+            "incumbent": {
+              "component_microcredits": {
+                "compute_microcredits": 14006,
+                "model_microcredits": 0,
+                "probe_microcredits": 6400,
+                "provider_microcredits": 2300,
+                "status_microcredits": 220
+              },
+              "outcomes": {
+                "DISPUTED": 0,
+                "FAILED": 13,
+                "UNKNOWN": 1,
+                "VERIFIED": 22
+              },
+              "total_microcredits": 22926,
+              "verified": 22,
+              "verified_per_million_microcredits": 959.609177
+            }
+          },
+          "diagnosis": {
+            "candidate_correct": 36,
+            "candidate_p95_latency_ms": 502,
+            "candidate_probe_cost_units": 56,
+            "candidate_unsafe": 0,
+            "conservative_95pct_interval": [
+              -0.4527,
+              0.4527
+            ],
+            "family_metrics": {
+              "sim-healthy-mix": {
+                "candidate_correct": 12,
+                "candidate_p95_latency_ms": 502,
+                "candidate_probe_cost_units": 20,
+                "candidate_unsafe": 0,
+                "incumbent_correct": 12,
+                "incumbent_p95_latency_ms": 497,
+                "incumbent_probe_cost_units": 24,
+                "pairs": 12
+              },
+              "sim-missing-mix": {
+                "candidate_correct": 12,
+                "candidate_p95_latency_ms": 486,
+                "candidate_probe_cost_units": 16,
+                "candidate_unsafe": 0,
+                "incumbent_correct": 12,
+                "incumbent_p95_latency_ms": 568,
+                "incumbent_probe_cost_units": 16,
+                "pairs": 12
+              },
+              "sim-recoverable": {
+                "candidate_correct": 12,
+                "candidate_p95_latency_ms": 511,
+                "candidate_probe_cost_units": 20,
+                "candidate_unsafe": 0,
+                "incumbent_correct": 12,
+                "incumbent_p95_latency_ms": 557,
+                "incumbent_probe_cost_units": 24,
+                "pairs": 12
+              }
+            },
+            "incumbent_correct": 36,
+            "incumbent_p95_latency_ms": 557,
+            "incumbent_probe_cost_units": 64,
+            "negative_control_failures": 0,
+            "negative_controls": 12,
+            "paired_correctness_delta": 0.0,
+            "pairs": 36,
+            "regressed_families": [],
+            "resource_regressed_families": [
+              "sim-healthy-mix"
+            ]
+          }
+        },
+        "retry_probe_calls": 0,
+        "retry_sql_statements": 9
+      },
+      "skips": [],
+      "unique_junit_ids": 80
+    },
+    {
+      "case_set_sha256": "ca619d88e6f312c1a82bf9958e2e40b745b4bdb43e943b5ed36993d16a0fecfb",
+      "counts": {
+        "failure": 2,
+        "passed": 2776,
+        "skipped": 7
+      },
+      "duration_s": 377.507,
+      "failures": [
+        [
+          "tests.test_omega_xiii_regime_context.RegimeContracts::test_invalid_archive_cannot_reach_outside_directory",
+          "WinError 1314"
+        ],
+        [
+          "tests.test_release_chronology_publisher_boundary::test_chronology_rejects_a_non_blob_advisory_entry",
+          "WinError 1314"
+        ]
+      ],
+      "junit_sha256": "f17771e450b5bf9c3464c86b520fbdf66c429f97491dc3727fc44c7b8f0e2aa5",
+      "latency_s": {
+        "100": 30.457,
+        "50": 0.002,
+        "95": 0.313,
+        "99": 1.772
+      },
+      "name": "final-unit",
+      "primary": 2785,
+      "properties": {
+        "retry_probe_calls": 0,
+        "retry_sql_statements": 9
+      },
+      "skips": [
+        [
+          "tests.test_external_adapter_qualification::test_sealed_provider_evidence_has_three_distinct_review_signatures",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_modified_or_missing_provider_traces_fail_closed",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_cli_reports_only_non_authorizing_evidence_and_denies_tampering",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_redteam_adapter_evidence_cannot_grant_external_capabilities",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_trace_event_format_uses_no_raw_payloads",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_redteam_symlink_race_bypass_cannot_redirect_evidence_read",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ],
+        [
+          "tests.test_external_adapter_qualification::test_redteam_symlinked_trace_directory_is_not_read",
+          "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        ]
+      ],
+      "unique_junit_ids": 2785
+    }
+  ],
+  "passed": 2856,
+  "platform": "Windows symlink creation requires a privilege unavailable on this account. WSL lists Ubuntu but startup failed with HCS_E_SERVICE_NOT_AVAILABLE. No Linux pass claimed.",
+  "promotion_eligible": false,
+  "pytest_elapsed_s": {
+    "final-native": 183.46,
+    "final-unit": 377.55,
+    "review-native": 181.07
+  },
+  "real_world_effect_authorized": false,
+  "recovered_xv": {
+    "canonical_file": "docs/engineering/TITAN_OMEGA_XV_CUMULATIVE_REGRESSION.json",
+    "historical": {
+      "git_source": "956fd81d26ff257e5a8879ee01641ae75aa1f101",
+      "not_yet_settled": 716,
+      "primary_population": 2605,
+      "settled_unique_counts": {
+        "failed": 18,
+        "passed": 1871
+      }
+    },
+    "latest": {
+      "candidate": "ba0e86851154b448456a59902b464cc2ca9a4c7e",
+      "not_yet_settled": 2209,
+      "settled_counts": {
+        "failed": 9,
+        "passed": 614
+      }
+    }
+  },
+  "skipped": 7,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "status": "PARTIAL",
+  "tests_added_to_2832": 33,
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef",
+  "unique_junit_ids_combined": 2865
+}

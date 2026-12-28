@@ -20,6 +20,28 @@ def graph_pin(tenant: str, edges) -> str:
     return hashlib.sha256(json.dumps([tenant, sorted(edges)], separators=(",", ":")).encode()).hexdigest()
 
 
+def approved_edges(tenant: str, graph: dict[str, Any] | None) -> set[tuple[str, str]] | None:
+    """Validate the same topology contract before network, impact or triage inference."""
+    if graph is None:
+        return None
+    if not isinstance(graph, dict) or not isinstance(graph.get("edges"), list):
+        raise ValueError("invalid dependency graph")
+    return _verified_edges(tenant, graph["edges"], graph.get("expected_pin"))
+
+
+def _verified_edges(tenant: str, edges, expected_pin: str | None) -> set[tuple[str, str]]:
+    if (len(edges) > 4096 or any(
+        not isinstance(edge, (list, tuple)) or len(edge) != 2
+        or not all(isinstance(v, str) and 0 < len(v) <= 96 for v in edge)
+        or edge[0] == edge[1] for edge in edges
+    )):
+        raise ValueError("invalid dependency or event window")
+    normalized = {tuple(edge) for edge in edges}
+    if len(normalized) != len(edges) or graph_pin(tenant, normalized) != expected_pin:
+        raise ValueError("unverified dependencies")
+    return normalized
+
+
 def _transitive_callers(
     target: str,
     rev_adj: dict[str, set[str]],
@@ -87,14 +109,9 @@ def rank(
     A failed caller corroborates a dependency only along an approved directed edge
     and when the dependency's onset does not post-date the caller failure.
     """
-    if (len(events) > 10000 or len(edges) > 4096 or until.tzinfo is None
-            or any(not isinstance(edge, (list, tuple)) or len(edge) != 2
-                   or not all(isinstance(v, str) and 0 < len(v) <= 96 for v in edge)
-                   or edge[0] == edge[1] for edge in edges)):
+    if len(events) > 10000 or until.tzinfo is None:
         raise ValueError("invalid dependency or event window")
-    graph = {tuple(edge) for edge in edges}
-    if len(graph) != len(edges) or graph_pin(tenant, graph) != expected_pin:
-        raise ValueError("unverified dependencies")
+    graph = _verified_edges(tenant, edges, expected_pin)
 
     fwd_adj: dict[str, set[str]] = defaultdict(set)
     rev_adj: dict[str, set[str]] = defaultdict(set)

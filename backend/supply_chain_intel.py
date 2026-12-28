@@ -19,7 +19,11 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from backend.agent_evidence_admission import utc_instant
 from backend.package_applicability import (
-    Applicability, package_identity, parse_pypi_version, pypi_interval_match, valid_pypi_name,
+    Applicability,
+    package_identity,
+    parse_pypi_version,
+    pypi_interval_match,
+    valid_pypi_name,
 )
 from backend.vulnerability_intelligence import OsvAffectedRange
 

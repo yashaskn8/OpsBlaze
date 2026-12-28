@@ -1,0 +1,82 @@
+{
+  "advisory_status": "Local fixtures only. Currency and connectivity to external providers unverified.",
+  "application": "FastAPI TestClient /healthz and packaged Uvicorn workbench on loopback",
+  "command": "python -I docs/engineering/omega_xvi/offline.py <new-local-directory>",
+  "frontend": {
+    "browser_output": [
+      "320x680: all 12 signed-out workspaces fill the viewport; Telemetry scrolls from top to bottom",
+      "390x844: all 12 signed-out workspaces fill the viewport; Telemetry scrolls from top to bottom",
+      "768x1024: all 12 signed-out workspaces fill the viewport; Telemetry scrolls from top to bottom",
+      "1280x720: all 12 signed-out workspaces fill the viewport; Telemetry scrolls from top to bottom",
+      "1366x768: all 12 signed-out workspaces fill the viewport; Telemetry scrolls from top to bottom",
+      "1440x900: all 12 signed-out workspaces fill the viewport; Telemetry scrolls from top to bottom",
+      "1533x730: all 12 signed-out workspaces fill the viewport; Telemetry scrolls from top to bottom",
+      "1917x905: all 12 signed-out workspaces fill the viewport; Telemetry scrolls from top to bottom",
+      "1920x1080: all 12 signed-out workspaces fill the viewport; Telemetry scrolls from top to bottom",
+      "1280px stream loss: writes disabled until the authoritative snapshot reconnects",
+      "1280px operator handoff: reason and read-only guidance survive reload",
+      "1280px hypothesis citations: keyboard reveals scoped evidence and moves focus",
+      "1533x730 Overview: keyboard and wheel reached the bottom with expanded incident rows",
+      "1533x730 shared drawer: exact dashboard geometry, independent scroll, focus, fullscreen, Escape, Back and Forward",
+      "1280px Operations Overview: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Incidents: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Trace Explorer: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Telemetry: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Operational Memory: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Replay lab: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Investigations: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Services: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Approvals: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Runbooks: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Audit Logs: scope visible, reflow passed, zero serious/critical axe violations",
+      "1280px Settings: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px stream loss: writes disabled until the authoritative snapshot reconnects",
+      "320px operator handoff: reason and read-only guidance survive reload",
+      "320px hypothesis citations: keyboard reveals scoped evidence and moves focus",
+      "320px Operations Overview: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Incidents: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Trace Explorer: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Telemetry: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Operational Memory: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Replay lab: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Investigations: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Services: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Approvals: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Runbooks: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Audit Logs: scope visible, reflow passed, zero serious/critical axe violations",
+      "320px Settings: scope visible, reflow passed, zero serious/critical axe violations",
+      "Incident register: 55 persisted fixtures across five server pages, including backward navigation",
+      "Audit log: 55 persisted events across five server pages, with search reset"
+    ],
+    "node_passes": 72,
+    "playwright_exit": 0,
+    "zero_serious_or_critical_axe_checks": 24
+  },
+  "investigations": 182,
+  "offline": {
+    "absent_packages": [
+      "openai",
+      "mcp",
+      "codex"
+    ],
+    "controlled_evaluation_seconds": 1.4465677000116557,
+    "effect_adapter": "simulator",
+    "health": {
+      "status": "ok"
+    },
+    "http": 200,
+    "limits": "The audit hook covers Python socket.connect in this process. Git reads only local objects. No claim of OS network isolation.",
+    "nonlocal_python_socket_connect_attempts": 0,
+    "profile": "local_only",
+    "source": "1c4c312a0f0ee24007de529858528c9493df630f"
+  },
+  "profiles": {
+    "A": "Synthetic, supplied or previously published observations only. No refreshed advisory feed. No external credits.",
+    "B": "Disposable local PostgreSQL + Temporal only. Live external integrations not exercised."
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "test_environment": "CPython 3.12.10 isolated venv, no system site packages, CPython -I, fixed local_only, no .env, provider settings or external credentials. See LICENSE_REVIEW for distributions.",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

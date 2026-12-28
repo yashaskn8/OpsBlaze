@@ -1,0 +1,40 @@
+{
+  "baseline": "d495903abce4c16ec011379030d28fe09cae54b5",
+  "entries": [
+    {
+      "baseline": "CONSTRAINTS.md originally required codegraph cycles",
+      "disposition": "VERIFIED_LOCAL",
+      "implementation": "ast + importlib.util.resolve_name + graphlib.TopologicalSorter",
+      "integration": "CONSTRAINTS.md and scripts/check_python_imports.py",
+      "limits": "Static import cycles only. Different import resolution from CodeGraph.",
+      "name": "CodeGraph Python cycle gate",
+      "test": "tests/test_python_imports.py"
+    },
+    {
+      "baseline": "user skills only",
+      "disposition": "IMPLEMENTED",
+      "implementation": "Local review checklist and reverse import impact in AGENTS.md",
+      "integration": "developer review",
+      "limits": "No automation or equivalence claim for judgment",
+      "name": "Ponytail and review"
+    },
+    {
+      "baseline": "Ignored editor settings and Python symbol cache",
+      "disposition": "NOT_APPLICABLE",
+      "implementation": "Retire cache, continue with editor and static imports",
+      "limits": "No language server or editing protocol replacement",
+      "name": "Serena"
+    },
+    {
+      "baseline": "No mandatory plugin in packaged dependencies",
+      "disposition": "NOT_APPLICABLE",
+      "implementation": "Retain maintained dependencies, no host-specific runtime code",
+      "limits": "Optional advisory provider and external infrastructure profiles remain separate",
+      "name": "Other integrations"
+    }
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

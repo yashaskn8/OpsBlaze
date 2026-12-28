@@ -1,6 +1,13 @@
 import unittest
+
 import numpy as np
-from backend.evaluation.context_log_guard import Certificate, fit_context_certificates, guarded_decision, lower_wilson
+
+from backend.evaluation.context_log_guard import (
+    Certificate,
+    fit_context_certificates,
+    guarded_decision,
+    lower_wilson,
+)
 
 
 class TestHistoricalContextBounds(unittest.TestCase):

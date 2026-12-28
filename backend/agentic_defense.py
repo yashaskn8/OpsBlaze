@@ -24,17 +24,26 @@ import re
 import secrets
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Callable, Literal
+from typing import Any, Literal
 from uuid import uuid4
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.agent_execution_budget import AgentBudgetExceeded, AgentCapacityExceeded, AgentSuspendedError, ExecutionBudget
 from backend.agent_evidence_admission import AsOfEvidence
+from backend.agent_execution_budget import (
+    AgentBudgetExceeded,
+    AgentCapacityExceeded,
+    AgentSuspendedError,
+    ExecutionBudget,
+)
 from backend.agent_stage_scheduler import SHARED_ANALYTICAL_STAGE, StageCapacityError
 from backend.agentic_contracts import (
     ALL_ANALYTICAL_AGENT_CONTRACTS,

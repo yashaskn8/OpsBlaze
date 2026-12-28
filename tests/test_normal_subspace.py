@@ -1,5 +1,7 @@
 import unittest
+
 import numpy as np
+
 from backend.evaluation.normal_subspace import NormalSubspace
 
 
@@ -40,8 +42,9 @@ class TestNormalSubspace(unittest.TestCase):
                 model.scores(x)
 
     def test_invalid_source_never_publishes_or_clobbers_a_prediction_directory(self):
-        from tempfile import TemporaryDirectory
         from pathlib import Path
+        from tempfile import TemporaryDirectory
+
         from scripts.predict_omega_xiv_smd_subspace import run
         with TemporaryDirectory() as td:
             root = Path(td)

@@ -29,20 +29,19 @@ async def test_one_shot_maintenance_keeps_durable_incident_records(sessions_fixt
         incident = await admit_incident(
             session, "tenant", "maintenance", IncidentCreate(target_id="checkout")
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            await session.execute(
-                update(UIEvent)
-                .where(UIEvent.incident_id == incident.id)
-                .values(created_at=old)
-            )
-            session.add(ModelTokenWindow(
-                tenant_id="tenant", window_start=old,
-                reserved_tokens=100, used_tokens=30,
-            ))
-            session.add(AdmissionUsage(
-                tenant_id="other", window_start=old, accepted=3,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        await session.execute(
+            update(UIEvent)
+            .where(UIEvent.incident_id == incident.id)
+            .values(created_at=old)
+        )
+        session.add(ModelTokenWindow(
+            tenant_id="tenant", window_start=old,
+            reserved_tokens=100, used_tokens=30,
+        ))
+        session.add(AdmissionUsage(
+            tenant_id="other", window_start=old, accepted=3,
+        ))
 
     result = await run_maintenance(sessions_fixture, Settings(), now=now)
     assert result == {

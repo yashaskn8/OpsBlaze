@@ -691,10 +691,10 @@ def analyze_application_api_security(
 # No cross-currency conversion or legal/payment compliance claim is inferred.
 _FINANCE_WINDOW = timedelta(minutes=5)
 _USD_RECON_TOLERANCE = Decimal("0.01")
-_USD_WIRE_REVIEW = Decimal("10000")
-_USD_PATTERN_LOW = Decimal("8000")
-_USD_PATTERN_HIGH = Decimal("10000")
-_USD_WINDOW_TOTAL = Decimal("50000")
+_USD_WIRE_REVIEW = Decimal(10000)
+_USD_PATTERN_LOW = Decimal(8000)
+_USD_PATTERN_HIGH = Decimal(10000)
+_USD_WINDOW_TOTAL = Decimal(50000)
 _MAX_FINANCE_WITNESSES = 25
 
 
@@ -895,7 +895,7 @@ def analyze_financial_transactions(
 
         # A gap in a partial ledger window is not evidence of tampering.
         seqs = sorted({t.sequence_no for t in ordered if t.sequence_no is not None})
-        if any(b - a > 1 for a, b in zip(seqs, seqs[1:])):
+        if any(b - a > 1 for a, b in itertools.pairwise(seqs)):
             account_missing.add("sequence_gap_requires_complete_ledger")
         recon_bad = [t for t in ordered if _reconciled(t) is False]
         if recon_bad:

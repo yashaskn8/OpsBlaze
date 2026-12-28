@@ -37,56 +37,55 @@ async def prepare_receipt(
     )
     key = str(effect_id)
     bound_permit_digest = permit_digest(permit)
-    async with sessions() as session:
-        async with session.begin():
-            dialect = session.bind.dialect.name
-            if dialect == "postgresql":
-                from sqlalchemy.dialects.postgresql import insert
-            elif dialect == "sqlite":
-                from sqlalchemy.dialects.sqlite import insert
-            else:
-                raise RuntimeError("unsupported effect receipt database")
+    async with sessions() as session, session.begin():
+        dialect = session.bind.dialect.name
+        if dialect == "postgresql":
+            from sqlalchemy.dialects.postgresql import insert
+        elif dialect == "sqlite":
+            from sqlalchemy.dialects.sqlite import insert
+        else:
+            raise RuntimeError("unsupported effect receipt database")
 
-            # SELECT FOR UPDATE cannot lock a row that does not exist.
-            # Insert once and compare the original immutable intent under
-            # both unique indexes. Concurrent inserts can collide on either.
-            await session.execute(
-                insert(EffectReceipt).values(
-                    id=effect_id,
-                    tenant_id=permit.tenant_id,
-                    incident_id=permit.incident_id,
-                    plan_digest=permit.action_digest,
-                    target_id=permit.target_id,
-                    adapter_id="simulator",
-                    permit_digest=bound_permit_digest,
-                    idempotency_key=key,
-                    fence=permit.fence,
-                    expected_version=permit.expected_version,
-                    state="PREPARED",
-                    attempt_count=0,
-                ).on_conflict_do_nothing()
+        # SELECT FOR UPDATE cannot lock a row that does not exist.
+        # Insert once and compare the original immutable intent under
+        # both unique indexes. Concurrent inserts can collide on either.
+        await session.execute(
+            insert(EffectReceipt).values(
+                id=effect_id,
+                tenant_id=permit.tenant_id,
+                incident_id=permit.incident_id,
+                plan_digest=permit.action_digest,
+                target_id=permit.target_id,
+                adapter_id="simulator",
+                permit_digest=bound_permit_digest,
+                idempotency_key=key,
+                fence=permit.fence,
+                expected_version=permit.expected_version,
+                state="PREPARED",
+                attempt_count=0,
+            ).on_conflict_do_nothing()
+        )
+        receipt = await session.scalar(
+            select(EffectReceipt)
+            .where(
+                EffectReceipt.tenant_id == permit.tenant_id,
+                EffectReceipt.idempotency_key == key,
             )
-            receipt = await session.scalar(
-                select(EffectReceipt)
-                .where(
-                    EffectReceipt.tenant_id == permit.tenant_id,
-                    EffectReceipt.idempotency_key == key,
-                )
-                .with_for_update()
-            )
-            if receipt is None or (
-                receipt.id != effect_id
-                or receipt.adapter_id != "simulator"
-                or receipt.incident_id != permit.incident_id
-                or receipt.target_id != permit.target_id
-                or receipt.plan_digest != permit.action_digest
-                or receipt.permit_digest != bound_permit_digest
-                or receipt.fence != permit.fence
-                or receipt.expected_version != permit.expected_version
-            ):
-                raise EffectConflict("effect identity reused for another plan or permit")
-            await replace_record_edges(session, receipt.tenant_id, receipt.incident_id, "effect", receipt)
-            return receipt.id
+            .with_for_update()
+        )
+        if receipt is None or (
+            receipt.id != effect_id
+            or receipt.adapter_id != "simulator"
+            or receipt.incident_id != permit.incident_id
+            or receipt.target_id != permit.target_id
+            or receipt.plan_digest != permit.action_digest
+            or receipt.permit_digest != bound_permit_digest
+            or receipt.fence != permit.fence
+            or receipt.expected_version != permit.expected_version
+        ):
+            raise EffectConflict("effect identity reused for another plan or permit")
+        await replace_record_edges(session, receipt.tenant_id, receipt.incident_id, "effect", receipt)
+        return receipt.id
 
 async def set_state(
     sessions: async_sessionmaker[AsyncSession],
@@ -101,100 +100,99 @@ async def set_state(
         "UNKNOWN": {"CONFIRMED", "FAILED", "NEEDS_REVIEW"},
         "CONFIRMED": {"VERIFIED", "NEEDS_REVIEW"},
     }
-    async with sessions() as session:
-        async with session.begin():
-            receipt = await session.get(EffectReceipt, effect_id, with_for_update=True)
-            if receipt is None:
-                raise ValueError("unknown receipt")
-            if state == receipt.state:
-                # SENT is a one-winner boundary: a second worker must query
-                # by effect identity, not call the mutating adapter again.
-                if state == "SENT":
-                    raise EffectConflict("effect already dispatched")
-                return
-            if state not in allowed.get(receipt.state, set()):
-                raise EffectConflict(f"invalid receipt transition {receipt.state} -> {state}")
-            if state in {"SENT", "CONFIRMED", "VERIFIED"} and (
-                not isinstance(receipt.permit_digest, str)
-                or len(receipt.permit_digest) != 64
-                or any(c not in "0123456789abcdef" for c in receipt.permit_digest)
-            ):
-                raise EffectConflict("effect has no verifiable original permit binding")
-            if state == "CONFIRMED" and (
-                type(observed_version) is not int
-                or observed_version != receipt.expected_version + 1
-            ):
-                record_effect_blocked("version_mismatch")
-                raise EffectConflict("confirmed effect version is inconsistent")
-            if state == "VERIFIED" and (
-                type(receipt.observed_version) is not int
-                or receipt.observed_version != receipt.expected_version + 1
-            ):
-                record_effect_blocked("version_mismatch")
-                raise EffectConflict("cannot verify an inconsistent effect version")
-            if state == "SENT" and receipt.adapter_id != "simulator":
-                record_effect_blocked("adapter_disabled")
-                raise EffectConflict("non-simulator effect adapter is disabled")
-            if state == "SENT" and plan_id is None:
-                from backend.settings import get_settings
-
-                if get_settings().environment == "production":
-                    record_effect_blocked("approval_expired_or_revoked")
-                    raise EffectConflict(
-                        "production receipt dispatch requires an approved plan ID"
-                    )
-            if state == "SENT" and plan_id is not None:
-                from datetime import datetime
-
-                from backend.plans import current_plan_evidence_is_intact
-                from backend.settings import get_settings
-
-                approval = await session.scalar(
-                    select(ApprovalGrant).where(
-                        ApprovalGrant.plan_id == plan_id,
-                        ApprovalGrant.tenant_id == receipt.tenant_id,
-                    ).with_for_update()
-                )
-                plan = await session.scalar(
-                    select(IncidentPlan).where(
-                        IncidentPlan.id == plan_id,
-                        IncidentPlan.tenant_id == receipt.tenant_id,
-                        IncidentPlan.incident_id == receipt.incident_id,
-                    )
-                )
-                if (
-                    approval is None or plan is None
-                    or approval.state != "APPROVED"
-                    or await session.get(
-                        RevokedIdentity,
-                        (receipt.tenant_id, approval.reviewer_id),
-                    ) is not None
-                    or approval.decision != "APPROVE"
-                    or approval.plan_digest != receipt.plan_digest
-                    or approval.plan_digest != plan.plan_digest
-                    or approval.scope != "SIMULATOR_MARK_HEALTHY"
-                    or utc(approval.expires_at) <= datetime.now(UTC)
-                    or plan.status != "APPROVED"
-                    or plan.version != 2
-                    or plan.action_id != "SIMULATOR_MARK_HEALTHY"
-                    or plan.target_id != receipt.target_id
-                    or plan.expected_version != receipt.expected_version
-                    or plan.review_epoch != get_settings().review_epoch
-                    or not await current_plan_evidence_is_intact(session, plan)
-                ):
-                    record_effect_blocked("approval_expired_or_revoked")
-                    raise EffectConflict("approval expired, revoked or evidence changed")
-                # Approval and SENT cross the dispatch boundary atomically.
-                approval.state = "CONSUMED"
-                approval.consumed_at = datetime.now(UTC)
-                approval.version += 1
-            receipt.state = state
-            if observed_version is not None:
-                receipt.observed_version = observed_version
+    async with sessions() as session, session.begin():
+        receipt = await session.get(EffectReceipt, effect_id, with_for_update=True)
+        if receipt is None:
+            raise ValueError("unknown receipt")
+        if state == receipt.state:
+            # SENT is a one-winner boundary: a second worker must query
+            # by effect identity, not call the mutating adapter again.
             if state == "SENT":
-                receipt.attempt_count += 1
-            await session.flush()
-            await replace_record_edges(session, receipt.tenant_id, receipt.incident_id, "effect", receipt)
+                raise EffectConflict("effect already dispatched")
+            return
+        if state not in allowed.get(receipt.state, set()):
+            raise EffectConflict(f"invalid receipt transition {receipt.state} -> {state}")
+        if state in {"SENT", "CONFIRMED", "VERIFIED"} and (
+            not isinstance(receipt.permit_digest, str)
+            or len(receipt.permit_digest) != 64
+            or any(c not in "0123456789abcdef" for c in receipt.permit_digest)
+        ):
+            raise EffectConflict("effect has no verifiable original permit binding")
+        if state == "CONFIRMED" and (
+            type(observed_version) is not int
+            or observed_version != receipt.expected_version + 1
+        ):
+            record_effect_blocked("version_mismatch")
+            raise EffectConflict("confirmed effect version is inconsistent")
+        if state == "VERIFIED" and (
+            type(receipt.observed_version) is not int
+            or receipt.observed_version != receipt.expected_version + 1
+        ):
+            record_effect_blocked("version_mismatch")
+            raise EffectConflict("cannot verify an inconsistent effect version")
+        if state == "SENT" and receipt.adapter_id != "simulator":
+            record_effect_blocked("adapter_disabled")
+            raise EffectConflict("non-simulator effect adapter is disabled")
+        if state == "SENT" and plan_id is None:
+            from backend.settings import get_settings
+
+            if get_settings().environment == "production":
+                record_effect_blocked("approval_expired_or_revoked")
+                raise EffectConflict(
+                    "production receipt dispatch requires an approved plan ID"
+                )
+        if state == "SENT" and plan_id is not None:
+            from datetime import datetime
+
+            from backend.plan_evidence import current_plan_evidence_is_intact
+            from backend.settings import get_settings
+
+            approval = await session.scalar(
+                select(ApprovalGrant).where(
+                    ApprovalGrant.plan_id == plan_id,
+                    ApprovalGrant.tenant_id == receipt.tenant_id,
+                ).with_for_update()
+            )
+            plan = await session.scalar(
+                select(IncidentPlan).where(
+                    IncidentPlan.id == plan_id,
+                    IncidentPlan.tenant_id == receipt.tenant_id,
+                    IncidentPlan.incident_id == receipt.incident_id,
+                )
+            )
+            if (
+                approval is None or plan is None
+                or approval.state != "APPROVED"
+                or await session.get(
+                    RevokedIdentity,
+                    (receipt.tenant_id, approval.reviewer_id),
+                ) is not None
+                or approval.decision != "APPROVE"
+                or approval.plan_digest != receipt.plan_digest
+                or approval.plan_digest != plan.plan_digest
+                or approval.scope != "SIMULATOR_MARK_HEALTHY"
+                or utc(approval.expires_at) <= datetime.now(UTC)
+                or plan.status != "APPROVED"
+                or plan.version != 2
+                or plan.action_id != "SIMULATOR_MARK_HEALTHY"
+                or plan.target_id != receipt.target_id
+                or plan.expected_version != receipt.expected_version
+                or plan.review_epoch != get_settings().review_epoch
+                or not await current_plan_evidence_is_intact(session, plan)
+            ):
+                record_effect_blocked("approval_expired_or_revoked")
+                raise EffectConflict("approval expired, revoked or evidence changed")
+            # Approval and SENT cross the dispatch boundary atomically.
+            approval.state = "CONSUMED"
+            approval.consumed_at = datetime.now(UTC)
+            approval.version += 1
+        receipt.state = state
+        if observed_version is not None:
+            receipt.observed_version = observed_version
+        if state == "SENT":
+            receipt.attempt_count += 1
+        await session.flush()
+        await replace_record_edges(session, receipt.tenant_id, receipt.incident_id, "effect", receipt)
 
 
 async def reconcile_effect(

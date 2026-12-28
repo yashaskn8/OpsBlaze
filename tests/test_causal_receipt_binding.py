@@ -8,7 +8,11 @@ import pytest
 
 from backend.investigator.runtime_causal import _evidence_rows_to_records
 from backend.models import Evidence
-from backend.probes.operational_gateway import OPS_KIND, OPS_SOURCE_VERSION, _build_excerpt
+from backend.probes.operational_gateway import (
+    OPS_KIND,
+    OPS_SOURCE_VERSION,
+    _build_excerpt,
+)
 
 
 def receipt(source, kind, *, target="orders", validity="VALID"):

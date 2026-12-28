@@ -19,7 +19,7 @@ Last reviewed: 2026-11-27
 | Compile sanity | Zero Python bytecode syntax errors | `.venv\Scripts\python.exe -m compileall -q backend` | Every commit |
 | Lint correctness | Zero `F`, `W`, `B023`, `ISC004` violations | `.venv\Scripts\ruff.exe check backend tests --select F,W,B023,ISC004` | Every commit & CI |
 | Security static scan | Zero medium/high Bandit findings (`-ll`) | `.venv\Scripts\bandit.exe -q -ll -r backend` | Every commit & CI |
-| Python architecture | 6 forbidden import contracts kept, 0 circular imports | `.venv\Scripts\lint-imports.exe` & `codegraph cycles` | Every commit |
+| Python architecture | 6 forbidden import contracts kept, 0 circular imports | `.venv\Scripts\lint-imports.exe` & `python scripts/check_python_imports.py` | Every commit |
 | Frontend types & build | Zero TypeScript errors, clean Vite production bundle | `npm --prefix frontend run build` | Every commit & CI |
 | Frontend tests | All 59 Node contract & state tests pass | `node --experimental-strip-types --test frontend/tests/*.test.mjs` | Every commit & CI |
 | Frontend architecture | Zero `depcruise` rule violations (cycles, orphans, layer boundaries) | `depcruise --config frontend/.dependency-cruiser.cjs frontend/src` | Every commit |

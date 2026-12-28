@@ -26,25 +26,24 @@ async def prune_budget_windows(
     if not 1 <= batch_size <= 1000:
         raise ValueError("batch size must be 1–1000")
     result: dict[str, int] = {}
-    async with sessions() as session:
-        async with session.begin():
-            for model in (AdmissionUsage, ModelTokenWindow):
-                keys = (await session.execute(
-                    select(model.tenant_id, model.window_start)
-                    .where(model.window_start < cutoff)
-                    .order_by(model.window_start, model.tenant_id)
-                    .limit(batch_size)
-                    .with_for_update(skip_locked=True)
-                )).all()
-                if keys:
-                    await session.execute(
-                        delete(model).where(
-                            tuple_(model.tenant_id, model.window_start).in_(
-                                [(tenant, minute) for tenant, minute in keys]
-                            )
+    async with sessions() as session, session.begin():
+        for model in (AdmissionUsage, ModelTokenWindow):
+            keys = (await session.execute(
+                select(model.tenant_id, model.window_start)
+                .where(model.window_start < cutoff)
+                .order_by(model.window_start, model.tenant_id)
+                .limit(batch_size)
+                .with_for_update(skip_locked=True)
+            )).all()
+            if keys:
+                await session.execute(
+                    delete(model).where(
+                        tuple_(model.tenant_id, model.window_start).in_(
+                            [(tenant, minute) for tenant, minute in keys]
                         )
                     )
-                result[model.__tablename__] = len(keys)
+                )
+            result[model.__tablename__] = len(keys)
     return result
 
 

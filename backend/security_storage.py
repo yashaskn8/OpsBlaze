@@ -106,7 +106,7 @@ async def compute_hourly_rollups(
     total_events = 0
     for row in rows:
         digest = hashlib.sha256(
-            f"{tenant}|{row['source']}|{row['bucket_hour'].isoformat()}|{row['event_count']}|{row['payload_bytes']}".encode("utf-8")
+            f"{tenant}|{row['source']}|{row['bucket_hour'].isoformat()}|{row['event_count']}|{row['payload_bytes']}".encode()
         ).digest()
         await conn.execute(
             """

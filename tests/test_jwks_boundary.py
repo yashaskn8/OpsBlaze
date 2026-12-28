@@ -79,9 +79,11 @@ def test_wire_response_fails_closed(status, headers, body):
         requests.append(str(request.url))
         return httpx.Response(status, headers=headers, content=body)
 
-    with httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True) as client:
-        with pytest.raises(ValueError):
-            retrieve_signing_set(client, URL)
+    with (
+        httpx.Client(transport=httpx.MockTransport(handler), follow_redirects=True) as client,
+        pytest.raises(ValueError),
+    ):
+        retrieve_signing_set(client, URL)
     assert requests == [URL]
 
 

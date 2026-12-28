@@ -3,7 +3,10 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from backend.collaborative_intelligence import (
-    EvidenceGraph, correlate_cross_domain_incidents, forecast_observable_escalation, investigate_root_cause,
+    EvidenceGraph,
+    correlate_cross_domain_incidents,
+    forecast_observable_escalation,
+    investigate_root_cause,
 )
 from backend.security_ingest import SecurityEventV2
 
@@ -75,7 +78,7 @@ def test_orchestrator_retains_only_unambiguous_references_before_dispatch():
     a, b = metric("b:c", source="a"), metric("c", source="a:b")
     early, late = metric("early", delta=30), metric("late", delta=15)
     events = [late, b, a, early, a, early]
-    kwargs = dict(until=NOW, enrolled=None, revoked=None)
+    kwargs = {"until": NOW, "enrolled": None, "revoked": None}
     expected = ([early, late], {"received": 6, "admitted": 2, "future": 0,
                                 "untrusted_source": 0, "duplicate": 1, "conflicting": 3})
     assert _admit_observations(events, **kwargs) == expected

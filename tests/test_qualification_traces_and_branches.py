@@ -6,6 +6,7 @@ import json
 import os
 import stat
 import sys
+from contextlib import contextmanager
 from copy import deepcopy
 from types import SimpleNamespace
 
@@ -44,9 +45,13 @@ def _with_trace_fd_shim(monkeypatch, base_dir, *, nlink=1, mode=stat.S_IFREG | 0
 
     def fake_fdopen(fd, *args, **kwargs):
         if fd in file_fds:
-            handle = open(file_fds[fd], *args, **kwargs)
-            file_fds[f"os:{handle.fileno()}"] = file_fds[fd]
-            return handle
+            @contextmanager
+            def managed_handle():
+                with open(file_fds[fd], *args, **kwargs) as handle:
+                    file_fds[f"os:{handle.fileno()}"] = file_fds[fd]
+                    yield handle
+
+            return managed_handle()
         return real_fdopen(fd, *args, **kwargs)
 
     def fake_fstat(fd):
@@ -70,7 +75,7 @@ def _with_trace_fd_shim(monkeypatch, base_dir, *, nlink=1, mode=stat.S_IFREG | 0
 
 
 def test_qualification_manifest_and_trace_event_branches(tmp_path):
-    manifest, traces, reviews, keys = frozen_qualification(tmp_path)
+    manifest, traces, _reviews, _keys = frozen_qualification(tmp_path)
 
     # _check_manifest rejection branches
     for mutator in [

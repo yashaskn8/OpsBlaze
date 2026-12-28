@@ -190,41 +190,40 @@ async def issue_incident_capabilities(
     now = datetime.now(UTC)
     expires = now + timedelta(seconds=ttl_seconds)
     issued: list[ProbeCapability] = []
-    async with sessions() as session:
-        async with session.begin():
-            incident = await session.scalar(
-                select(Incident)
-                .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
-                .with_for_update()
+    async with sessions() as session, session.begin():
+        incident = await session.scalar(
+            select(Incident)
+            .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
+            .with_for_update()
+        )
+        if incident is None:
+            raise ProbeDenied("incident not found in tenant")
+        for cid in requested:
+            existing = await session.scalar(
+                select(ProbeCapability).where(
+                    ProbeCapability.tenant_id == tenant_id,
+                    ProbeCapability.incident_id == incident_id,
+                    ProbeCapability.catalog_id == cid,
+                ).with_for_update()
             )
-            if incident is None:
-                raise ProbeDenied("incident not found in tenant")
-            for cid in requested:
-                existing = await session.scalar(
-                    select(ProbeCapability).where(
-                        ProbeCapability.tenant_id == tenant_id,
-                        ProbeCapability.incident_id == incident_id,
-                        ProbeCapability.catalog_id == cid,
-                    ).with_for_update()
-                )
-                if existing is not None:
-                    issued.append(existing)
-                    continue
-                cap = ProbeCapability(
-                    id=uuid4(),
-                    tenant_id=tenant_id,
-                    incident_id=incident_id,
-                    catalog_id=cid,
-                    catalog_version=CATALOG_VERSION,
-                    version=1,
-                    max_calls=max_calls,
-                    used_calls=0,
-                    max_response_bytes=max_response_bytes,
-                    timeout_ms=timeout_ms,
-                    expires_at=expires,
-                )
-                session.add(cap)
-                issued.append(cap)
+            if existing is not None:
+                issued.append(existing)
+                continue
+            cap = ProbeCapability(
+                id=uuid4(),
+                tenant_id=tenant_id,
+                incident_id=incident_id,
+                catalog_id=cid,
+                catalog_version=CATALOG_VERSION,
+                version=1,
+                max_calls=max_calls,
+                used_calls=0,
+                max_response_bytes=max_response_bytes,
+                timeout_ms=timeout_ms,
+                expires_at=expires,
+            )
+            session.add(cap)
+            issued.append(cap)
     return issued
 
 
@@ -314,70 +313,69 @@ async def reserve_external_probe_intent(
         raise ProbeDenied("probe catalog is not allowlisted")
     meta = PROBE_CATALOG[catalog_id]
     probe_limit = get_settings().max_probe_calls_per_incident
-    async with sessions() as session:
-        async with session.begin():
-            incident = await session.scalar(
-                select(Incident)
-                .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
-                .with_for_update()
+    async with sessions() as session, session.begin():
+        incident = await session.scalar(
+            select(Incident)
+            .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
+            .with_for_update()
+        )
+        if incident is None:
+            raise ProbeDenied("incident not found in tenant")
+        existing = await session.scalar(
+            select(ProbeCall).where(
+                ProbeCall.incident_id == incident_id, ProbeCall.step_no == step_no
             )
-            if incident is None:
-                raise ProbeDenied("incident not found in tenant")
-            existing = await session.scalar(
-                select(ProbeCall).where(
-                    ProbeCall.incident_id == incident_id, ProbeCall.step_no == step_no
-                )
+        )
+        if existing is not None:
+            raise ProbeDenied("probe call step is already recorded")
+        if step_no != incident.probe_used + 1:
+            raise ProbeDenied("new probes must use the next sequential step")
+        if incident.probe_used >= probe_limit:
+            raise ProbeDenied("durable probe budget exhausted")
+        cap = await session.scalar(
+            select(ProbeCapability).where(
+                ProbeCapability.tenant_id == tenant_id,
+                ProbeCapability.incident_id == incident_id,
+                ProbeCapability.catalog_id == catalog_id,
+            ).with_for_update()
+        )
+        observed = (now or datetime.now(UTC)).astimezone(UTC)
+        if cap is None:
+            cap = ProbeCapability(
+                id=uuid4(),
+                tenant_id=tenant_id,
+                incident_id=incident_id,
+                catalog_id=catalog_id,
+                catalog_version=CATALOG_VERSION,
+                version=1,
+                max_calls=max(meta["max_calls_per_incident"], probe_limit),
+                used_calls=0,
+                max_response_bytes=meta["max_response_bytes"],
+                timeout_ms=meta["timeout_ms"],
+                expires_at=observed + timedelta(seconds=300),
             )
-            if existing is not None:
-                raise ProbeDenied("probe call step is already recorded")
-            if step_no != incident.probe_used + 1:
-                raise ProbeDenied("new probes must use the next sequential step")
-            if incident.probe_used >= probe_limit:
-                raise ProbeDenied("durable probe budget exhausted")
-            cap = await session.scalar(
-                select(ProbeCapability).where(
-                    ProbeCapability.tenant_id == tenant_id,
-                    ProbeCapability.incident_id == incident_id,
-                    ProbeCapability.catalog_id == catalog_id,
-                ).with_for_update()
+            session.add(cap)
+            await session.flush()
+        if (
+            cap.revoked_at is not None
+            or utc(cap.expires_at) <= observed
+            or cap.used_calls >= cap.max_calls
+        ):
+            raise ProbeDenied("probe capability expired, revoked, or exhausted")
+        incident.probe_used += 1
+        cap.used_calls += 1
+        call_id = uuid4()
+        session.add(
+            ProbeCall(
+                id=call_id,
+                incident_id=incident_id,
+                step_no=step_no,
+                catalog_id=catalog_id,
+                outcome="RESERVED",
+                evidence_id=None,
             )
-            observed = (now or datetime.now(UTC)).astimezone(UTC)
-            if cap is None:
-                cap = ProbeCapability(
-                    id=uuid4(),
-                    tenant_id=tenant_id,
-                    incident_id=incident_id,
-                    catalog_id=catalog_id,
-                    catalog_version=CATALOG_VERSION,
-                    version=1,
-                    max_calls=max(meta["max_calls_per_incident"], probe_limit),
-                    used_calls=0,
-                    max_response_bytes=meta["max_response_bytes"],
-                    timeout_ms=meta["timeout_ms"],
-                    expires_at=observed + timedelta(seconds=300),
-                )
-                session.add(cap)
-                await session.flush()
-            if (
-                cap.revoked_at is not None
-                or utc(cap.expires_at) <= observed
-                or cap.used_calls >= cap.max_calls
-            ):
-                raise ProbeDenied("probe capability expired, revoked, or exhausted")
-            incident.probe_used += 1
-            cap.used_calls += 1
-            call_id = uuid4()
-            session.add(
-                ProbeCall(
-                    id=call_id,
-                    incident_id=incident_id,
-                    step_no=step_no,
-                    catalog_id=catalog_id,
-                    outcome="RESERVED",
-                    evidence_id=None,
-                )
-            )
-            return call_id
+        )
+        return call_id
 
 
 async def invoke_probe(
@@ -396,239 +394,238 @@ async def invoke_probe(
         raise ProbeDenied("step must be positive")
     target_key: tuple[str, str] | None = None
     try:
-        async with sessions() as session:
-            async with session.begin():
-                incident = await session.scalar(
-                    select(Incident)
-                    .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
-                    .with_for_update()
+        async with sessions() as session, session.begin():
+            incident = await session.scalar(
+                select(Incident)
+                .where(Incident.id == incident_id, Incident.tenant_id == tenant_id)
+                .with_for_update()
+            )
+            if incident is None:
+                raise ProbeDenied("incident not found in tenant")
+            if expected_status_version is not None and (
+                incident.status_version != expected_status_version
+                or incident.status_projection not in {"DISPATCH_PENDING", "NEEDS_REVIEW"}
+            ):
+                raise ProbeDenied("manual investigation no longer matches incident status")
+            recorded = await session.scalar(
+                select(ProbeCall).where(
+                    ProbeCall.incident_id == incident_id, ProbeCall.step_no == step_no
                 )
-                if incident is None:
-                    raise ProbeDenied("incident not found in tenant")
-                if expected_status_version is not None and (
-                    incident.status_version != expected_status_version
-                    or incident.status_projection not in {"DISPATCH_PENDING", "NEEDS_REVIEW"}
+            )
+            if recorded is not None:
+                if recorded.catalog_id != catalog_id:
+                    raise ProbeDenied("probe identity changed for recorded step")
+                if recorded.outcome == "DENIED" and recorded.evidence_id is None:
+                    return ProbeResult("DENIED", None, "")
+                if (
+                    catalog_id not in ALLOWED_PROBES
+                    or recorded.outcome not in {"OK", "UNAVAILABLE"}
+                    or recorded.evidence_id is None
                 ):
-                    raise ProbeDenied("manual investigation no longer matches incident status")
-                recorded = await session.scalar(
-                    select(ProbeCall).where(
-                        ProbeCall.incident_id == incident_id, ProbeCall.step_no == step_no
+                    raise ProbeDenied("recorded probe result is inconsistent")
+                evidence = await session.get(Evidence, recorded.evidence_id)
+                if (
+                    evidence is None
+                    or evidence.tenant_id != tenant_id
+                    or evidence.incident_id != incident_id
+                    or evidence.target_id != incident.target_id
+                    or evidence.source != catalog_id
+                    or evidence.source_version != "simulator-v1"
+                    or evidence.classification != "INTERNAL"
+                ):
+                    raise ProbeDenied("recorded probe evidence failed integrity checks")
+                if classify_evidence_freshness(evidence) == "EXPIRED":
+                    raise ProbeDenied("recorded probe evidence expired")
+                if hashlib.sha256(evidence.redacted_excerpt.encode()).hexdigest() != evidence.sha256:
+                    raise ProbeDenied("recorded probe evidence failed integrity checks")
+                try:
+                    observation = json.loads(evidence.redacted_excerpt)
+                except (TypeError, ValueError) as exc:
+                    raise ProbeDenied("recorded probe observation is malformed") from exc
+                if recorded.outcome == "OK":
+                    if evidence.validity != "VALID" or type(evidence.target_version) is not int:
+                        raise ProbeDenied("recorded valid probe has inconsistent metadata")
+                    expected = (
+                        {"healthy": observation.get("healthy")}
+                        if catalog_id == "simulator.health" and isinstance(observation, dict)
+                        else {"version": evidence.target_version}
                     )
-                )
-                if recorded is not None:
-                    if recorded.catalog_id != catalog_id:
-                        raise ProbeDenied("probe identity changed for recorded step")
-                    if recorded.outcome == "DENIED" and recorded.evidence_id is None:
-                        return ProbeResult("DENIED", None, "")
                     if (
-                        catalog_id not in ALLOWED_PROBES
-                        or recorded.outcome not in {"OK", "UNAVAILABLE"}
-                        or recorded.evidence_id is None
-                    ):
-                        raise ProbeDenied("recorded probe result is inconsistent")
-                    evidence = await session.get(Evidence, recorded.evidence_id)
-                    if (
-                        evidence is None
-                        or evidence.tenant_id != tenant_id
-                        or evidence.incident_id != incident_id
-                        or evidence.target_id != incident.target_id
-                        or evidence.source != catalog_id
-                        or evidence.source_version != "simulator-v1"
-                        or evidence.classification != "INTERNAL"
-                    ):
-                        raise ProbeDenied("recorded probe evidence failed integrity checks")
-                    if classify_evidence_freshness(evidence) == "EXPIRED":
-                        raise ProbeDenied("recorded probe evidence expired")
-                    if hashlib.sha256(evidence.redacted_excerpt.encode()).hexdigest() != evidence.sha256:
-                        raise ProbeDenied("recorded probe evidence failed integrity checks")
-                    try:
-                        observation = json.loads(evidence.redacted_excerpt)
-                    except (TypeError, ValueError) as exc:
-                        raise ProbeDenied("recorded probe observation is malformed") from exc
-                    if recorded.outcome == "OK":
-                        if evidence.validity != "VALID" or type(evidence.target_version) is not int:
-                            raise ProbeDenied("recorded valid probe has inconsistent metadata")
-                        expected = (
-                            {"healthy": observation.get("healthy")}
-                            if catalog_id == "simulator.health" and isinstance(observation, dict)
-                            else {"version": evidence.target_version}
+                        observation != expected
+                        or (
+                            catalog_id == "simulator.health"
+                            and type(observation.get("healthy")) is not bool
                         )
-                        if (
-                            observation != expected
-                            or (
-                                catalog_id == "simulator.health"
-                                and type(observation.get("healthy")) is not bool
-                            )
-                            or (
-                                catalog_id == "simulator.version"
-                                and (
-                                    not isinstance(observation, dict)
-                                    or type(observation.get("version")) is not int
-                                )
-                            )
-                        ):
-                            raise ProbeDenied("recorded probe observation failed schema checks")
-                    elif (
-                        evidence.validity != "INVALID"
-                        or evidence.target_version is not None
-                        or observation != {"status": "UNAVAILABLE"}
-                    ):
-                        raise ProbeDenied("recorded unavailable probe is inconsistent")
-                    return ProbeResult(recorded.outcome, evidence.id, evidence.redacted_excerpt)
-
-                if step_no != incident.probe_used + 1:
-                    raise ProbeDenied("new probes must use the next sequential step")
-                probe_limit = get_settings().max_probe_calls_per_incident
-                if incident.probe_used >= probe_limit:
-                    raise ProbeDenied("durable probe budget exhausted")
-
-                if catalog_id in ALLOWED_PROBES:
-                    meta = PROBE_CATALOG[catalog_id]
-                    if session.get_bind().dialect.name == "postgresql":
-                        await _lock_native_probe_budget(
-                            session, tenant_id, incident.target_id, catalog_id, meta["max_concurrent_per_target"],
-                        )
-                    else:
-                        target_key = (tenant_id, incident.target_id)
-                        active = _ACTIVE_TARGET_PROBES.get(target_key, 0)
-                        if active >= meta["max_concurrent_per_target"]:
-                            target_key = None
-                            raise ProbeDenied("target probe concurrency limit reached")
-                        _ACTIVE_TARGET_PROBES[target_key] = active + 1
-
-                with session.no_autoflush:
-                    incident.probe_used += 1
-                    if catalog_id not in ALLOWED_PROBES:
-                        session.add(
-                            ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no,
-                                      catalog_id=catalog_id[:64], outcome="DENIED")
-                        )
-                        return ProbeResult("DENIED", None, "")
-
-                    meta = PROBE_CATALOG[catalog_id]
-                    cap = await session.scalar(
-                        select(ProbeCapability).where(
-                            ProbeCapability.tenant_id == tenant_id,
-                            ProbeCapability.incident_id == incident_id,
-                            ProbeCapability.catalog_id == catalog_id,
-                        ).with_for_update()
-                    )
-                    observed = (now or datetime.now(UTC)).astimezone(UTC)
-                    if cap is None:
-                        cap = ProbeCapability(
-                            id=uuid4(),
-                            tenant_id=tenant_id,
-                            incident_id=incident_id,
-                            catalog_id=catalog_id,
-                            catalog_version=CATALOG_VERSION,
-                            version=1,
-                            max_calls=max(meta["max_calls_per_incident"], probe_limit),
-                            used_calls=0,
-                            max_response_bytes=meta["max_response_bytes"],
-                            timeout_ms=meta["timeout_ms"],
-                            expires_at=observed + timedelta(seconds=300),
-                        )
-                        session.add(cap)
-
-                    # Enforce capability revocation, expiry, call cap, and per-tool minute rate.
-                    if (
-                        cap.revoked_at is not None
-                        or utc(cap.expires_at) <= observed
-                        or cap.used_calls >= cap.max_calls
-                    ):
-                        session.add(
-                            ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no,
-                                      catalog_id=catalog_id, outcome="DENIED")
-                        )
-                        return ProbeResult("DENIED", None, "")
-
-                    minute_ago = observed - timedelta(seconds=60)
-                    recent_calls = int((await session.scalar(
-                        select(func.count(ProbeCall.id))
-                        .join(Incident, Incident.id == ProbeCall.incident_id)
-                        .where(
-                            Incident.tenant_id == tenant_id,
-                            ProbeCall.catalog_id == catalog_id,
-                            ProbeCall.outcome.in_(("OK", "UNAVAILABLE", "RESERVED")),
-                            ProbeCall.created_at >= minute_ago,
-                        )
-                    )) or 0)
-                    if recent_calls >= meta["rate_limit_per_minute"]:
-                        session.add(
-                            ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no,
-                                      catalog_id=catalog_id, outcome="DENIED")
-                        )
-                        return ProbeResult("DENIED", None, "")
-
-                    if supersedes_evidence_id is not None:
-                        prior = await session.scalar(
-                            select(Evidence).where(
-                                Evidence.id == supersedes_evidence_id,
-                                Evidence.tenant_id == tenant_id,
-                                Evidence.incident_id == incident_id,
-                                Evidence.source == catalog_id,
+                        or (
+                            catalog_id == "simulator.version"
+                            and (
+                                not isinstance(observation, dict)
+                                or type(observation.get("version")) is not int
                             )
                         )
-                        if prior is None:
-                            raise ProbeDenied("superseded evidence record not found in incident scope")
+                    ):
+                        raise ProbeDenied("recorded probe observation failed schema checks")
+                elif (
+                    evidence.validity != "INVALID"
+                    or evidence.target_version is not None
+                    or observation != {"status": "UNAVAILABLE"}
+                ):
+                    raise ProbeDenied("recorded unavailable probe is inconsistent")
+                return ProbeResult(recorded.outcome, evidence.id, evidence.redacted_excerpt)
 
-                    try:
-                        async with asyncio.timeout(min(meta["timeout_ms"], cap.timeout_ms) / 1000):
-                            target = await session.get(SimulatorTarget, (tenant_id, incident.target_id))
-                    except TimeoutError as exc:
-                        raise ProbeTimedOut("simulator observation timed out") from exc
-                    if target is None:
-                        version = None
-                        observation = {"status": "UNAVAILABLE"}
-                        validity = "INVALID"
-                    elif catalog_id == "simulator.health":
-                        version = target.version
-                        observation = {"healthy": target.healthy}
-                        validity = "VALID"
-                    else:
-                        version = target.version
-                        observation = {"version": target.version}
-                        validity = "VALID"
+            if step_no != incident.probe_used + 1:
+                raise ProbeDenied("new probes must use the next sequential step")
+            probe_limit = get_settings().max_probe_calls_per_incident
+            if incident.probe_used >= probe_limit:
+                raise ProbeDenied("durable probe budget exhausted")
 
-                    raw_excerpt = json.dumps(observation, sort_keys=True, separators=(",", ":"))
-                    try:
-                        excerpt, _ = redact_evidence_excerpt(
-                            raw_excerpt, max_bytes=cap.max_response_bytes,
-                        )
-                    except ProbeDenied:
-                        session.add(
-                            ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no,
-                                      catalog_id=catalog_id, outcome="DENIED")
-                        )
-                        return ProbeResult("DENIED", None, "")
-
-                    cap.used_calls += 1
-                    digest = hashlib.sha256(excerpt.encode("utf-8")).hexdigest()
-                    evidence_id = uuid4()
-                    session.add(
-                        Evidence(
-                            id=evidence_id,
-                            tenant_id=tenant_id,
-                            incident_id=incident_id,
-                            target_id=incident.target_id,
-                            source=catalog_id,
-                            source_version="simulator-v1",
-                            target_version=version,
-                            observed_at=observed,
-                            expires_at=observed + timedelta(days=EVIDENCE_RETENTION_DAYS),
-                            sha256=digest,
-                            redacted_excerpt=excerpt,
-                            classification="INTERNAL",
-                            validity=validity,
-                            supersedes_evidence_id=supersedes_evidence_id,
-                        )
+            if catalog_id in ALLOWED_PROBES:
+                meta = PROBE_CATALOG[catalog_id]
+                if session.get_bind().dialect.name == "postgresql":
+                    await _lock_native_probe_budget(
+                        session, tenant_id, incident.target_id, catalog_id, meta["max_concurrent_per_target"],
                     )
-                    outcome = "OK" if validity == "VALID" else "UNAVAILABLE"
+                else:
+                    target_key = (tenant_id, incident.target_id)
+                    active = _ACTIVE_TARGET_PROBES.get(target_key, 0)
+                    if active >= meta["max_concurrent_per_target"]:
+                        target_key = None
+                        raise ProbeDenied("target probe concurrency limit reached")
+                    _ACTIVE_TARGET_PROBES[target_key] = active + 1
+
+            with session.no_autoflush:
+                incident.probe_used += 1
+                if catalog_id not in ALLOWED_PROBES:
                     session.add(
                         ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no,
-                                  catalog_id=catalog_id, outcome=outcome, evidence_id=evidence_id, created_at=observed)
+                                  catalog_id=catalog_id[:64], outcome="DENIED")
                     )
-                    return ProbeResult(outcome, evidence_id, excerpt)
+                    return ProbeResult("DENIED", None, "")
+
+                meta = PROBE_CATALOG[catalog_id]
+                cap = await session.scalar(
+                    select(ProbeCapability).where(
+                        ProbeCapability.tenant_id == tenant_id,
+                        ProbeCapability.incident_id == incident_id,
+                        ProbeCapability.catalog_id == catalog_id,
+                    ).with_for_update()
+                )
+                observed = (now or datetime.now(UTC)).astimezone(UTC)
+                if cap is None:
+                    cap = ProbeCapability(
+                        id=uuid4(),
+                        tenant_id=tenant_id,
+                        incident_id=incident_id,
+                        catalog_id=catalog_id,
+                        catalog_version=CATALOG_VERSION,
+                        version=1,
+                        max_calls=max(meta["max_calls_per_incident"], probe_limit),
+                        used_calls=0,
+                        max_response_bytes=meta["max_response_bytes"],
+                        timeout_ms=meta["timeout_ms"],
+                        expires_at=observed + timedelta(seconds=300),
+                    )
+                    session.add(cap)
+
+                # Enforce capability revocation, expiry, call cap, and per-tool minute rate.
+                if (
+                    cap.revoked_at is not None
+                    or utc(cap.expires_at) <= observed
+                    or cap.used_calls >= cap.max_calls
+                ):
+                    session.add(
+                        ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no,
+                                  catalog_id=catalog_id, outcome="DENIED")
+                    )
+                    return ProbeResult("DENIED", None, "")
+
+                minute_ago = observed - timedelta(seconds=60)
+                recent_calls = int((await session.scalar(
+                    select(func.count(ProbeCall.id))
+                    .join(Incident, Incident.id == ProbeCall.incident_id)
+                    .where(
+                        Incident.tenant_id == tenant_id,
+                        ProbeCall.catalog_id == catalog_id,
+                        ProbeCall.outcome.in_(("OK", "UNAVAILABLE", "RESERVED")),
+                        ProbeCall.created_at >= minute_ago,
+                    )
+                )) or 0)
+                if recent_calls >= meta["rate_limit_per_minute"]:
+                    session.add(
+                        ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no,
+                                  catalog_id=catalog_id, outcome="DENIED")
+                    )
+                    return ProbeResult("DENIED", None, "")
+
+                if supersedes_evidence_id is not None:
+                    prior = await session.scalar(
+                        select(Evidence).where(
+                            Evidence.id == supersedes_evidence_id,
+                            Evidence.tenant_id == tenant_id,
+                            Evidence.incident_id == incident_id,
+                            Evidence.source == catalog_id,
+                        )
+                    )
+                    if prior is None:
+                        raise ProbeDenied("superseded evidence record not found in incident scope")
+
+                try:
+                    async with asyncio.timeout(min(meta["timeout_ms"], cap.timeout_ms) / 1000):
+                        target = await session.get(SimulatorTarget, (tenant_id, incident.target_id))
+                except TimeoutError as exc:
+                    raise ProbeTimedOut("simulator observation timed out") from exc
+                if target is None:
+                    version = None
+                    observation = {"status": "UNAVAILABLE"}
+                    validity = "INVALID"
+                elif catalog_id == "simulator.health":
+                    version = target.version
+                    observation = {"healthy": target.healthy}
+                    validity = "VALID"
+                else:
+                    version = target.version
+                    observation = {"version": target.version}
+                    validity = "VALID"
+
+                raw_excerpt = json.dumps(observation, sort_keys=True, separators=(",", ":"))
+                try:
+                    excerpt, _ = redact_evidence_excerpt(
+                        raw_excerpt, max_bytes=cap.max_response_bytes,
+                    )
+                except ProbeDenied:
+                    session.add(
+                        ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no,
+                                  catalog_id=catalog_id, outcome="DENIED")
+                    )
+                    return ProbeResult("DENIED", None, "")
+
+                cap.used_calls += 1
+                digest = hashlib.sha256(excerpt.encode("utf-8")).hexdigest()
+                evidence_id = uuid4()
+                session.add(
+                    Evidence(
+                        id=evidence_id,
+                        tenant_id=tenant_id,
+                        incident_id=incident_id,
+                        target_id=incident.target_id,
+                        source=catalog_id,
+                        source_version="simulator-v1",
+                        target_version=version,
+                        observed_at=observed,
+                        expires_at=observed + timedelta(days=EVIDENCE_RETENTION_DAYS),
+                        sha256=digest,
+                        redacted_excerpt=excerpt,
+                        classification="INTERNAL",
+                        validity=validity,
+                        supersedes_evidence_id=supersedes_evidence_id,
+                    )
+                )
+                outcome = "OK" if validity == "VALID" else "UNAVAILABLE"
+                session.add(
+                    ProbeCall(id=uuid4(), incident_id=incident_id, step_no=step_no,
+                              catalog_id=catalog_id, outcome=outcome, evidence_id=evidence_id, created_at=observed)
+                )
+                return ProbeResult(outcome, evidence_id, excerpt)
     finally:
         if target_key is not None:
             remaining = _ACTIVE_TARGET_PROBES[target_key] - 1

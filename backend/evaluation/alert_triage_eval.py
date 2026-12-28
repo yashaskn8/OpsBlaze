@@ -1,21 +1,18 @@
 """Offline scoring against independently supplied monitoring triage labels."""
 
 import argparse
-import hashlib
 import json
 import re
 from collections import Counter
 from pathlib import Path
+
+from backend.evaluation import canonical_digest
 
 DECISIONS = ("REVIEW_FIRING", "REVIEW_METRICS", "REVIEW_PENDING", "INSUFFICIENT_TELEMETRY", "NO_ACTIVE_ALERTS", "ABSTAIN")
 STATUSES = ("COMPLETED", "FAILED_CLOSED", "TURN_LIMIT")
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 MAX_BYTES = 8 * 1024 * 1024
 MAX_CASES = 10000
-
-
-def canonical_digest(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()).hexdigest()
 
 
 def valid_digest(value):

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
 from threading import Event, Lock
-import time
 
 from backend.agentic_contracts import MAX_DELEGATION_DEPTH
 
@@ -48,7 +48,7 @@ class ExecutionLimits:
 class ExecutionBudget:
     """Running counters are private; a stopped run cannot be restarted or granted extra steps."""
 
-    __slots__ = ("_limits", "_used", "_started", "_cancel", "_lock")
+    __slots__ = ("_cancel", "_limits", "_lock", "_started", "_used")
 
     def __init__(
         self,

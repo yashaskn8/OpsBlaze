@@ -90,16 +90,18 @@ async def collect(base_url: str, namespace: str, *, token: str, ca_file: str | N
                "Accept-Encoding": "identity"}
     context = ssl.create_default_context(cafile=ca_file)
     async with asyncio.timeout(15):
-        async with httpx.AsyncClient(verify=context, timeout=5, follow_redirects=False, trust_env=False) as client:
-            async with client.stream("GET", url, params={"limit": MAX_ITEMS}, headers=headers) as response:
-                response.raise_for_status()
-                if response.headers.get("content-encoding", "identity").lower() != "identity":
-                    raise ValueError("compressed response unsupported")
-                body = bytearray()
-                async for chunk in response.aiter_raw():
-                    if len(body) + len(chunk) > MAX_BYTES:
-                        raise ValueError("inventory response exceeds size limit")
-                    body.extend(chunk)
+        async with (
+            httpx.AsyncClient(verify=context, timeout=5, follow_redirects=False, trust_env=False) as client,
+            client.stream("GET", url, params={"limit": MAX_ITEMS}, headers=headers) as response,
+        ):
+            response.raise_for_status()
+            if response.headers.get("content-encoding", "identity").lower() != "identity":
+                raise ValueError("compressed response unsupported")
+            body = bytearray()
+            async for chunk in response.aiter_raw():
+                if len(body) + len(chunk) > MAX_BYTES:
+                    raise ValueError("inventory response exceeds size limit")
+                body.extend(chunk)
     result = normalize(strict_json_loads(body), namespace)
     result["observed_at"] = datetime.now(UTC).isoformat()
     return result

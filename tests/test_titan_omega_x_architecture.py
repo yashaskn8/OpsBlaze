@@ -42,7 +42,9 @@ from backend.settings import Settings, get_settings
 from backend.verified_learning import (
     AdjudicatedOutcomeSample,
     LearningGovernanceError,
+    adjudication_statement,
     train_and_publish_verified_model,
+    validate_training_corpus,
 )
 
 
@@ -328,6 +330,13 @@ def test_component_19_and_agent_20_full_lifecycle_and_all_12_failure_modes() -> 
         )
     executor.resume(tenant=tenant)
 
+    for key, version, fence in (("", 1, 1), ("invalid\nkey", 1, 1), ("idem-good", True, 1), ("idem-good", 1, True)):
+        with pytest.raises(ResponsePreconditionError, match="invalid_operation_identity"):
+            executor.execute_authorized_action(
+                grant=good_grant, authorizer_public_key=auth_key.public_key(),
+                idempotency_key=key, expected_version=version, fence=fence, now=until,
+            )
+
     # 6. Authorized execution + idempotent duplicate replay + independent Agent 20 verification + rollback
     receipt = executor.execute_authorized_action(
         grant=good_grant, authorizer_public_key=auth_key.public_key(),
@@ -438,7 +447,7 @@ def test_verified_local_learning_rejects_unverified_contaminated_and_publishes_d
         return AdjudicatedOutcomeSample(
             sample_id=f"samp-{i}", tenant=tenant, features=feats, label=y,
             adjudicated_by=by, outcome_verified=verified, quarantined=quarantined,
-            outcome_provenance_sha256="a" * 64,
+            outcome_provenance_sha256=f"{i + 1:064x}",
         )
 
     train = [_mk(i, i % 2) for i in range(20)]
@@ -462,17 +471,50 @@ def test_verified_local_learning_rejects_unverified_contaminated_and_publishes_d
             authority_key=auth_k, publisher_key=pub_k, custodian="ml-sec-owner", now=1_800_000_000,
         )
 
+    # A new sample ID does not make a previously used verified outcome independent.
+    from dataclasses import replace
+
+    overlapping = [replace(val[0], outcome_provenance_sha256=train[0].outcome_provenance_sha256), *val[1:]]
+    with pytest.raises(LearningGovernanceError, match="outcome_contamination"):
+        train_and_publish_verified_model(
+            directory=tmp_path / "m_overlap", tenant=tenant, revision=1, generation=1,
+            train_samples=train, val_samples=overlapping, protected_holdout_ids=set(),
+            authority_key=auth_k, publisher_key=pub_k, custodian="ml-sec-owner", now=1_800_000_000,
+        )
+    assert not (tmp_path / "m_overlap").exists()
+
+    reviewer = Ed25519PrivateKey.generate()
+    split = adjudication_statement(*[
+        validate_training_corpus(rows, tenant=tenant, protected_holdout_ids=set())[1]
+        for rows in (train, val)
+    ])
+    for signer, message, reason in (
+        (auth_k, split, "independent_adjudication"),
+        (reviewer, split + b"wrong", "adjudication_mismatch"),
+    ):
+        with pytest.raises(LearningGovernanceError, match=reason):
+            train_and_publish_verified_model(
+                directory=tmp_path / "rejected", tenant=tenant, revision=1, generation=1,
+                train_samples=train, val_samples=val, protected_holdout_ids=set(),
+                authority_key=auth_k, publisher_key=pub_k, custodian="ml-sec-owner", now=1_800_000_000,
+                adjudicator_pin=signer.public_key(), adjudication_signature=signer.sign(message),
+            )
+    assert not (tmp_path / "rejected").exists()
+
     # Clean adjudicated corpus publishes dual-signed non-executable shadow release with promotion_eligible=False
     res = train_and_publish_verified_model(
         directory=tmp_path / "m_good", tenant=tenant, revision=1, generation=1,
         train_samples=train, val_samples=val, protected_holdout_ids={"hold-999"},
         authority_key=auth_k, publisher_key=pub_k, custodian="ml-sec-owner", now=1_800_000_000,
         baseline_val_f1=0.70,
+        adjudicator_pin=reviewer.public_key(), adjudication_signature=reviewer.sign(split),
     )
     assert res["published"] is True
     assert res["promotion_eligible"] is False
     assert res["effect_authorized"] is False
     assert res["val_metrics"]["f1"] >= 0.9
+    assert res["baseline_val_f1"] == 0.6667
+    assert res["comparison"]["baseline_metrics"]["fp"] == 6
 
 
 @pytest.mark.asyncio

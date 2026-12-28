@@ -30,10 +30,9 @@ from backend.services import admit_incident
 
 @pytest.fixture
 async def lab(sessions_fixture):
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(tenant_id="a", target_id="checkout", version=1, healthy=False, last_fence=0))
-            session.add(ResourceEpoch(tenant_id="a", target_id="checkout", latest_fence=0, version_seen=1))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(tenant_id="a", target_id="checkout", version=1, healthy=False, last_fence=0))
+        session.add(ResourceEpoch(tenant_id="a", target_id="checkout", latest_fence=0, version_seen=1))
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "a", "id-1", IncidentCreate(target_id="checkout"))
     return sessions_fixture, incident.id, SimulatorAdapter(sessions_fixture)
@@ -59,11 +58,10 @@ async def test_expired_or_replaced_fence_is_rejected(lab):
     original = await reserve_simulator_target(sessions, "a", "checkout", incident_id, "b" * 64)
     with pytest.raises(ReservationBusy):
         await reserve_simulator_target(sessions, "a", "checkout", incident_id, "c" * 64)
-    async with sessions() as session:
-        async with session.begin():
-            from backend.models import ResourceReservation
-            row = await session.get(ResourceReservation, ("a", "checkout"))
-            row.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    async with sessions() as session, session.begin():
+        from backend.models import ResourceReservation
+        row = await session.get(ResourceReservation, ("a", "checkout"))
+        row.expires_at = datetime.now(UTC) - timedelta(seconds=1)
     replacement = await reserve_simulator_target(sessions, "a", "checkout", incident_id, "c" * 64)
     assert replacement.fence > original.fence
     with pytest.raises(StaleFence):
@@ -101,7 +99,7 @@ async def test_uncertain_response_is_reconciled_without_reapply(lab):
 
 @pytest.mark.asyncio
 async def test_conflicting_effect_identity_rejected(lab):
-    sessions, incident_id, adapter = lab
+    sessions, incident_id, _adapter = lab
     permit = await reserve_simulator_target(sessions, "a", "checkout", incident_id, "f" * 64)
     await prepare_receipt(sessions, permit)
     different = Permit(**{**permit.__dict__, "expected_version": 100})
@@ -222,7 +220,7 @@ async def test_parallel_sqlite_prepare_reuses_exact_immutable_effect_id(lab):
     import asyncio
     from datetime import datetime, timedelta
 
-    sessions, incident_id, adapter = lab
+    sessions, incident_id, _adapter = lab
     permit = Permit(
         tenant_id="a", incident_id=incident_id,
         target_id="checkout", action_digest="f" * 64,
@@ -264,7 +262,7 @@ async def test_redteam_impossible_remote_status_never_confirms_effect(lab, start
     """No dispatch, retention gap or status jump may invent a verified effect."""
     from backend.effects.gateway import set_state
 
-    sessions, incident_id, adapter = lab
+    sessions, incident_id, _adapter = lab
     permit = await reserve_simulator_target(
         sessions, "a", "checkout", incident_id, "3" * 64,
     )
@@ -294,7 +292,7 @@ async def test_redteam_impossible_remote_status_never_confirms_effect(lab, start
 async def test_redteam_wrong_confirmed_version_cannot_be_verified(lab):
     from backend.effects.gateway import set_state
 
-    sessions, incident_id, adapter = lab
+    sessions, incident_id, _adapter = lab
     permit = await reserve_simulator_target(
         sessions, "a", "checkout", incident_id, "4" * 64,
     )
@@ -306,10 +304,9 @@ async def test_redteam_wrong_confirmed_version_cannot_be_verified(lab):
         )
     await set_state(sessions, effect_id, "CONFIRMED", permit.expected_version + 1)
     # A direct stored-receipt edit must still be detected on reconciliation.
-    async with sessions() as session:
-        async with session.begin():
-            forged_receipt = await session.get(EffectReceipt, effect_id)
-            forged_receipt.observed_version = permit.expected_version + 7
+    async with sessions() as session, session.begin():
+        forged_receipt = await session.get(EffectReceipt, effect_id)
+        forged_receipt.observed_version = permit.expected_version + 7
 
     class FalseWitness(SimulatorAdapter):
         async def observe(self, tenant_id, target_id):
@@ -330,10 +327,9 @@ async def test_redteam_modified_permit_cannot_bypass_reserved_target_version(lab
     original = await reserve_simulator_target(
         sessions, "a", "checkout", incident_id, "5" * 64,
     )
-    async with sessions() as session:
-        async with session.begin():
-            target = await session.get(SimulatorTarget, ("a", "checkout"))
-            target.version += 1
+    async with sessions() as session, session.begin():
+        target = await session.get(SimulatorTarget, ("a", "checkout"))
+        target.version += 1
 
     # An attacker-controlled permit cannot silently follow the external edit:
     # it must remain bound to the version in the durable reservation.
@@ -353,7 +349,7 @@ async def test_redteam_modified_permit_cannot_bypass_reserved_target_version(lab
 async def test_redteam_verified_receipt_requires_matching_confirmed_version(lab):
     from backend.effects.gateway import set_state
 
-    sessions, incident_id, adapter = lab
+    sessions, incident_id, _adapter = lab
     permit = await reserve_simulator_target(
         sessions, "a", "checkout", incident_id, "8" * 64,
     )
@@ -362,10 +358,9 @@ async def test_redteam_verified_receipt_requires_matching_confirmed_version(lab)
     with pytest.raises(EffectConflict, match="confirmed effect version"):
         await set_state(sessions, effect_id, "CONFIRMED", True)
     await set_state(sessions, effect_id, "CONFIRMED", permit.expected_version + 1)
-    async with sessions() as session:
-        async with session.begin():
-            receipt = await session.get(EffectReceipt, effect_id)
-            receipt.observed_version = permit.expected_version + 99
+    async with sessions() as session, session.begin():
+        receipt = await session.get(EffectReceipt, effect_id)
+        receipt.observed_version = permit.expected_version + 99
     with pytest.raises(EffectConflict, match="cannot verify"):
         await set_state(sessions, effect_id, "VERIFIED")
     async with sessions() as session:
@@ -417,11 +412,10 @@ async def test_redteam_corrupt_confirmation_without_send_is_quarantined(lab):
         sessions, "a", "checkout", incident_id, "a" * 64,
     )
     effect_id = await prepare_receipt(sessions, permit)
-    async with sessions() as session:
-        async with session.begin():
-            receipt = await session.get(EffectReceipt, effect_id)
-            receipt.state = "CONFIRMED"
-            receipt.observed_version = permit.expected_version + 1
+    async with sessions() as session, session.begin():
+        receipt = await session.get(EffectReceipt, effect_id)
+        receipt.state = "CONFIRMED"
+        receipt.observed_version = permit.expected_version + 1
     assert await reconcile_effect(sessions, adapter, effect_id) == "NEEDS_REVIEW"
     async with sessions() as session:
         receipt = await session.get(EffectReceipt, effect_id)
@@ -436,7 +430,7 @@ async def test_redteam_corrupt_confirmation_without_send_is_quarantined(lab):
     (2,),
 ])
 async def test_redteam_untyped_oracle_cannot_verify_effect(lab, fake):
-    sessions, incident_id, adapter = lab
+    sessions, incident_id, _adapter = lab
     permit = await reserve_simulator_target(
         sessions, "a", "checkout", incident_id, "b" * 64,
     )
@@ -467,15 +461,14 @@ async def test_redteam_terminal_receipt_integrity_checked_on_replay(lab, tamper)
         receipt = await session.scalar(select(EffectReceipt))
         receipt_id = receipt.id
 
-    async with sessions() as session:
-        async with session.begin():
-            receipt = await session.get(EffectReceipt, receipt_id)
-            if tamper == "version":
-                receipt.observed_version += 7
-            elif tamper == "send_count":
-                receipt.attempt_count = 0
-            else:
-                receipt.adapter_id = "untrusted-external-adapter"
+    async with sessions() as session, session.begin():
+        receipt = await session.get(EffectReceipt, receipt_id)
+        if tamper == "version":
+            receipt.observed_version += 7
+        elif tamper == "send_count":
+            receipt.attempt_count = 0
+        else:
+            receipt.adapter_id = "untrusted-external-adapter"
     assert await reconcile_effect(sessions, adapter, receipt_id) == "NEEDS_REVIEW"
     async with sessions() as session:
         receipt = await session.get(EffectReceipt, receipt_id)
@@ -518,11 +511,10 @@ async def test_poisoned_effect_status_cannot_be_upgraded_to_verified(lab):
         effect_id = receipt.id
         assert receipt.attempt_count == 1
         assert receipt.permit_digest is not None
-    async with sessions() as session:
-        async with session.begin():
-            applied = await session.get(SimulatorAppliedEffect, effect_id)
-            assert applied is not None
-            applied.permit_digest = "f" * 64
+    async with sessions() as session, session.begin():
+        applied = await session.get(SimulatorAppliedEffect, effect_id)
+        assert applied is not None
+        applied.permit_digest = "f" * 64
 
     assert await reconcile_effect(
         sessions, SimulatorAdapter(sessions), effect_id,
@@ -542,10 +534,9 @@ async def test_legacy_effect_receipt_cannot_be_reused_for_dispatch(lab):
         sessions, "a", "checkout", incident_id, "3" * 64,
     )
     effect_id = await prepare_receipt(sessions, permit)
-    async with sessions() as session:
-        async with session.begin():
-            receipt = await session.get(EffectReceipt, effect_id)
-            receipt.permit_digest = None
+    async with sessions() as session, session.begin():
+        receipt = await session.get(EffectReceipt, effect_id)
+        receipt.permit_digest = None
     with pytest.raises(EffectConflict, match="effect identity reused"):
         await execute_simulator_effect(sessions, adapter, permit)
     async with sessions() as session:
@@ -595,10 +586,9 @@ async def test_confirmed_effect_rechecks_permit_before_oracle_verification(lab):
         effect_id = receipt.id
         assert receipt.state == "CONFIRMED" and receipt.attempt_count == 1
 
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.get(SimulatorAppliedEffect, effect_id)
-            row.permit_digest = "0" * 64
+    async with sessions() as session, session.begin():
+        row = await session.get(SimulatorAppliedEffect, effect_id)
+        row.permit_digest = "0" * 64
 
     assert await reconcile_effect(
         sessions, SimulatorAdapter(sessions), effect_id,
@@ -645,10 +635,9 @@ async def test_direct_dispatch_refuses_legacy_receipt_without_permit_binding(lab
         sessions, "a", "checkout", incident_id, "7" * 64,
     )
     effect_id = await prepare_receipt(sessions, permit)
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.get(EffectReceipt, effect_id)
-            row.permit_digest = None
+    async with sessions() as session, session.begin():
+        row = await session.get(EffectReceipt, effect_id)
+        row.permit_digest = None
 
     with pytest.raises(EffectConflict, match="permit binding"):
         await set_state(sessions, effect_id, "SENT")
@@ -676,12 +665,11 @@ async def test_redteam_reservation_status_read_view_lifecycle_and_contention(lab
     from backend.models import ResourceReservation
     from backend.settings import Settings, get_settings
 
-    sessions, incident_id, adapter = lab
+    sessions, incident_id, _adapter = lab
     # Seed a foreign tenant target to verify strict tenant isolation.
-    async with sessions() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(tenant_id="b", target_id="secret-db", version=1, healthy=False, last_fence=0))
-            session.add(ResourceEpoch(tenant_id="b", target_id="secret-db", latest_fence=0, version_seen=1))
+    async with sessions() as session, session.begin():
+        session.add(SimulatorTarget(tenant_id="b", target_id="secret-db", version=1, healthy=False, last_fence=0))
+        session.add(ResourceEpoch(tenant_id="b", target_id="secret-db", latest_fence=0, version_seen=1))
     async with sessions() as session:
         foreign_inc = await admit_incident(session, "b", "foreign-res", IncidentCreate(target_id="secret-db"))
     await reserve_simulator_target(sessions, "b", "secret-db", foreign_inc.id, "f" * 64)

@@ -23,10 +23,9 @@ REVIEWER = "DEV_REVIEWER_CREDENTIAL"
 
 @pytest.fixture
 async def witnessed_effect(sessions_fixture):
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(tenant_id="a", target_id="checkout", version=1, healthy=False, last_fence=0))
-            session.add(ResourceEpoch(tenant_id="a", target_id="checkout", latest_fence=0, version_seen=1))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(tenant_id="a", target_id="checkout", version=1, healthy=False, last_fence=0))
+        session.add(ResourceEpoch(tenant_id="a", target_id="checkout", latest_fence=0, version_seen=1))
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "a", "outcome", IncidentCreate(target_id="checkout"))
     permit = await reserve_simulator_target(sessions_fixture, "a", "checkout", incident.id, "a" * 64)
@@ -210,7 +209,7 @@ async def test_outcome_reversal_invalidates_dependent_policy_lineage(witnessed_e
 async def test_redteam_untyped_independent_outcome_cannot_certify_recovery(
     witnessed_effect, fake,
 ):
-    sessions, adapter, incident_id, effect_id = witnessed_effect
+    sessions, _adapter, incident_id, effect_id = witnessed_effect
 
     class InvalidWitness(SimulatorAdapter):
         async def observe(self, tenant_id, target_id):
@@ -236,17 +235,16 @@ async def test_redteam_outcome_cannot_be_attributed_to_forged_effect_lineage(
     witnessed_effect, tamper,
 ):
     sessions, adapter, incident_id, effect_id = witnessed_effect
-    async with sessions() as session:
-        async with session.begin():
-            receipt = await session.get(EffectReceipt, effect_id)
-            if tamper == "target":
-                receipt.target_id = "unrelated-service"
-            elif tamper == "adapter":
-                receipt.adapter_id = "external-unqualified"
-            elif tamper == "send_count":
-                receipt.attempt_count = 0
-            else:
-                receipt.observed_version += 3
+    async with sessions() as session, session.begin():
+        receipt = await session.get(EffectReceipt, effect_id)
+        if tamper == "target":
+            receipt.target_id = "unrelated-service"
+        elif tamper == "adapter":
+            receipt.adapter_id = "external-unqualified"
+        elif tamper == "send_count":
+            receipt.attempt_count = 0
+        else:
+            receipt.observed_version += 3
 
     with pytest.raises(OutcomeConflict, match="incident target"):
         await adjudicate_simulator(
@@ -265,11 +263,10 @@ async def test_recorded_recovery_latency_uses_latest_witness_not_projection(witn
 
     sessions, adapter, incident_id, effect_id = witnessed_effect
     fixed = datetime(2026, 11, 25, tzinfo=UTC)
-    async with sessions() as session:
-        async with session.begin():
-            incident = await session.get(Incident, incident_id)
-            incident.created_at = fixed
-            incident.status_projection = "VERIFIED"
+    async with sessions() as session, session.begin():
+        incident = await session.get(Incident, incident_id)
+        incident.created_at = fixed
+        incident.status_projection = "VERIFIED"
     async with sessions() as session:
         report = await recorded_recovery_timing(session, "a", incident_id)
         assert report["admission_to_recorded_witness_ms"] is None
@@ -277,11 +274,10 @@ async def test_recorded_recovery_latency_uses_latest_witness_not_projection(witn
         assert await recorded_recovery_timing(session, "b", incident_id) is None
 
     assert await adjudicate_simulator(sessions, adapter, "a", incident_id, effect_id) == "VERIFIED"
-    async with sessions() as session:
-        async with session.begin():
-            outcome = await session.scalar(select(OutcomeRevision))
-            outcome.created_at = fixed + timedelta(seconds=3, milliseconds=125)
-            outcome_id = outcome.id
+    async with sessions() as session, session.begin():
+        outcome = await session.scalar(select(OutcomeRevision))
+        outcome.created_at = fixed + timedelta(seconds=3, milliseconds=125)
+        outcome_id = outcome.id
     async with sessions() as session:
         report = await recorded_recovery_timing(session, "a", incident_id)
         assert report == {
@@ -312,20 +308,18 @@ async def test_recorded_recovery_timing_rejects_wrong_witness_and_negative_durat
     sessions, adapter, incident_id, effect_id = witnessed_effect
     assert await adjudicate_simulator(sessions, adapter, "a", incident_id, effect_id) == "VERIFIED"
     fixed = datetime(2026, 11, 25, tzinfo=UTC)
-    async with sessions() as session:
-        async with session.begin():
-            incident = await session.get(Incident, incident_id)
-            incident.created_at = fixed
-            outcome = await session.scalar(select(OutcomeRevision))
-            outcome.created_at = fixed - timedelta(seconds=1)
+    async with sessions() as session, session.begin():
+        incident = await session.get(Incident, incident_id)
+        incident.created_at = fixed
+        outcome = await session.scalar(select(OutcomeRevision))
+        outcome.created_at = fixed - timedelta(seconds=1)
     async with sessions() as session:
         report = await recorded_recovery_timing(session, "a", incident_id)
         assert report["admission_to_recorded_witness_ms"] is None
-    async with sessions() as session:
-        async with session.begin():
-            outcome = await session.scalar(select(OutcomeRevision))
-            outcome.created_at = fixed + timedelta(seconds=1)
-            outcome.witness_source = "OPERATOR_DISPUTE"
+    async with sessions() as session, session.begin():
+        outcome = await session.scalar(select(OutcomeRevision))
+        outcome.created_at = fixed + timedelta(seconds=1)
+        outcome.witness_source = "OPERATOR_DISPUTE"
     async with sessions() as session:
         report = await recorded_recovery_timing(session, "a", incident_id)
         assert report["admission_to_recorded_witness_ms"] is None
@@ -485,15 +479,13 @@ async def test_outcome_projection_preserves_both_revisions_and_rebuilds(witnesse
         assert all(r.to_id == effect_id and r.relation == "WITNESSES" for r in rows)
         graph = await build_lineage(session, "a", incident_id)
         assert graph["evidence_projection"] == "MATCHED"
-    async with sessions() as session:
-        async with session.begin():
-            await session.execute(delete(LineageEdge).where(LineageEdge.from_type == "outcome"))
+    async with sessions() as session, session.begin():
+        await session.execute(delete(LineageEdge).where(LineageEdge.from_type == "outcome"))
     async with sessions() as session:
         assert (await build_lineage(session, "a", incident_id))["evidence_projection"] == "STALE_OR_MISSING"
-    async with sessions() as session:
-        async with session.begin():
-            assert (await rebuild_evidence_page(session, "a", incident_id, "outcome"))["processed"] == 2
-            assert (await rebuild_evidence_page(session, "a", incident_id, "outcome"))["processed"] == 2
+    async with sessions() as session, session.begin():
+        assert (await rebuild_evidence_page(session, "a", incident_id, "outcome"))["processed"] == 2
+        assert (await rebuild_evidence_page(session, "a", incident_id, "outcome"))["processed"] == 2
     async with sessions() as session:
         assert (await build_lineage(session, "a", incident_id))["evidence_projection"] == "MATCHED"
 
@@ -539,15 +531,14 @@ async def test_delayed_observation_reversal_pins_rule_and_cascades_invalidation(
     # Build a downstream failure cluster -> candidate -> smoke -> bundle -> rollout chain.
     async with sessions() as session:
         other_inc = await admit_incident(session, "a", "cascade-src", IncidentCreate(target_id="checkout"))
-    async with sessions() as session:
-        async with session.begin():
-            other_out = OutcomeRevision(
-                id=uuid4(), tenant_id="a", incident_id=other_inc.id, effect_id=None,
-                revision=1, label="DISPUTED", witness_source="OPERATOR_DISPUTE",
-                observed_version=None, reason="cascade fixture",
-            )
-            session.add(other_out)
-            out_id = other_out.id
+    async with sessions() as session, session.begin():
+        other_out = OutcomeRevision(
+            id=uuid4(), tenant_id="a", incident_id=other_inc.id, effect_id=None,
+            revision=1, label="DISPUTED", witness_source="OPERATOR_DISPUTE",
+            observed_version=None, reason="cascade fixture",
+        )
+        session.add(other_out)
+        out_id = other_out.id
     async with sessions() as session:
         f_case = await record_case(session, "a", out_id)
     async with sessions() as session:
@@ -576,10 +567,9 @@ async def test_delayed_observation_reversal_pins_rule_and_cascades_invalidation(
         rollout = await create_rollout(session, "a", bundle.id, 5)
 
     # Simulate delayed degradation discovered on the target -> delayed conflict invalidates all dependents.
-    async with sessions() as session:
-        async with session.begin():
-            target = await session.get(SimulatorTarget, ("a", "checkout"))
-            target.healthy = False
+    async with sessions() as session, session.begin():
+        target = await session.get(SimulatorTarget, ("a", "checkout"))
+        target.healthy = False
     delayed = await record_delayed_observation(sessions, adapter, "a", incident_id, effect_id)
     assert delayed.label == "DISPUTED"
     assert delayed.revision == 2

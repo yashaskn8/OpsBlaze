@@ -26,30 +26,29 @@ from backend.settings import get_settings
 
 async def seed_candidates(sessions, tenant_id):
     cluster_id = uuid4()
-    async with sessions() as session:
-        async with session.begin():
+    async with sessions() as session, session.begin():
+        session.add(
+            FailureCluster(
+                id=cluster_id, tenant_id=tenant_id, signature="EFFECT_FAILED:fixture",
+                version=1, case_count=1, quarantined=False,
+            )
+        )
+        good_id = uuid4()
+        bad_id = uuid4()
+        for candidate_id, spec in (
+            (good_id, {"max_context_tokens": 512}),
+            (bad_id, {"max_context_tokens": 64}),
+        ):
             session.add(
-                FailureCluster(
-                    id=cluster_id, tenant_id=tenant_id, signature="EFFECT_FAILED:fixture",
-                    version=1, case_count=1, quarantined=False,
+                ImprovementCandidate(
+                    id=candidate_id, tenant_id=tenant_id, source_cluster_id=cluster_id,
+                    kind="CONTEXT_LIMIT", base_policy_id="deterministic-v1",
+                    change_spec=spec, hypothesis="bounded probe context",
+                    risk="LOW", evaluation_manifest_id="fixed-smoke-v1",
+                    state="EVALUATION_READY", version=2,
+                    created_by="local_operator",
                 )
             )
-            good_id = uuid4()
-            bad_id = uuid4()
-            for candidate_id, spec in (
-                (good_id, {"max_context_tokens": 512}),
-                (bad_id, {"max_context_tokens": 64}),
-            ):
-                session.add(
-                    ImprovementCandidate(
-                        id=candidate_id, tenant_id=tenant_id, source_cluster_id=cluster_id,
-                        kind="CONTEXT_LIMIT", base_policy_id="deterministic-v1",
-                        change_spec=spec, hypothesis="bounded probe context",
-                        risk="LOW", evaluation_manifest_id="fixed-smoke-v1",
-                        state="EVALUATION_READY", version=2,
-                        created_by="local_operator",
-                    )
-                )
     return good_id, bad_id
 
 
@@ -182,10 +181,9 @@ async def test_changed_payload_at_same_version_preserves_the_frozen_manifest(can
     async with sessions() as session:
         original = await freeze(session, "t", candidate_id)
 
-    async with sessions() as session:
-        async with session.begin():
-            candidate = await session.get(ImprovementCandidate, candidate_id)
-            candidate.change_spec = {"max_context_tokens": 64}
+    async with sessions() as session, session.begin():
+        candidate = await session.get(ImprovementCandidate, candidate_id)
+        candidate.change_spec = {"max_context_tokens": 64}
 
     async with sessions() as session:
         with pytest.raises(EvaluationConflict, match="candidate version"):
@@ -226,15 +224,14 @@ async def test_missing_paired_arm_invalidates_report_integrity(candidate_lab):
         manifest = await freeze(session, "t", candidate_id)
     async with sessions() as session:
         await run_smoke(session, "t", manifest.id)
-    async with sessions() as session:
-        async with session.begin():
-            await session.execute(
-                delete(EvaluationTrial).where(
-                    EvaluationTrial.manifest_id == manifest.id,
-                    EvaluationTrial.pair_id == FIXTURES[0].id,
-                    EvaluationTrial.arm == "CANDIDATE",
-                )
+    async with sessions() as session, session.begin():
+        await session.execute(
+            delete(EvaluationTrial).where(
+                EvaluationTrial.manifest_id == manifest.id,
+                EvaluationTrial.pair_id == FIXTURES[0].id,
+                EvaluationTrial.arm == "CANDIDATE",
             )
+        )
     async with sessions() as session:
         data = await report(session, "t", manifest.id)
         assert data["integrity"] == "INCOMPLETE"

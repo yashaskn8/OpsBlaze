@@ -314,9 +314,8 @@ async def assert_durable_budget_limit(sessions, monkeypatch):
     tenant = uuid4().hex
 
     async def attempt_reserve() -> bool:
-        async with sessions() as session:
-            async with session.begin():
-                return await reserve_model_tokens(session, tenant, window, 512)
+        async with sessions() as session, session.begin():
+            return await reserve_model_tokens(session, tenant, window, 512)
 
     outcomes = await asyncio.gather(*(attempt_reserve() for _ in range(4)))
     assert outcomes.count(True) == 2

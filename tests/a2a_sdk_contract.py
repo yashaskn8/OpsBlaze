@@ -39,7 +39,7 @@ async def test_agent_card_and_disabled_default(enable, monkeypatch):
         card = ParseDict((await http.get("/.well-known/agent-card.json")).json(), wire.AgentCard())
         assert card.supported_interfaces[0].protocol_version == "1.0"
         assert card.supported_interfaces[0].url == LAB + "/a2a"
-        assert set(skill.id for skill in card.skills) == {"investigate-incident", "service-health", "forensic-evidence"}
+        assert {skill.id for skill in card.skills} == {"investigate-incident", "service-health", "forensic-evidence"}
         assert not card.capabilities.streaming and not card.capabilities.push_notifications
         assert (await http.post("/a2a", json={})).status_code == 401
         assert (await http.post("/a2a", headers={"Authorization": f"Bearer {TOKEN}", "X-Tenant-Id": "other"},

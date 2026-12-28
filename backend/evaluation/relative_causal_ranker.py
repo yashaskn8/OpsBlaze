@@ -6,10 +6,11 @@ total weight regardless of fleet size. Inputs are contemporaneous cross-entity d
 
 from __future__ import annotations
 
+import itertools
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 from statistics import median
-from typing import Iterable
 
 from backend.evaluation.causal_evidence_contract import (
     resolve_metric_entity,
@@ -95,12 +96,12 @@ def _stats(pre: list[float], post: list[float]) -> tuple[tuple[float, ...], int]
     full = median(post) - base
     post_abs = sorted(abs(x - base) for x in post)
     peak = post_abs[int(0.85 * (len(post_abs) - 1))]
-    norm_steps = [abs(y - x) for x, y in zip(pre, pre[1:])]
+    norm_steps = [abs(y - x) for x, y in itertools.pairwise(pre)]
     local = median(pre[-min(3, len(pre)) :])
     boundary = abs(median(post[: min(3, len(post))]) - local)
     rate = abs(
-        median(y - x for x, y in zip(post, post[1:]))
-        - median(y - x for x, y in zip(pre, pre[1:]))
+        median(y - x for x, y in itertools.pairwise(post))
+        - median(y - x for x, y in itertools.pairwise(pre))
     )
     return (
         _cap(abs(early) / spread),

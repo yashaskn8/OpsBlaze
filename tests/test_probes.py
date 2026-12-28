@@ -219,13 +219,12 @@ async def test_native_probe_capability_expiry_includes_incident_lock_wait(
             result = await invoke_probe(contenders, tenant, incident.id, 2, "simulator.health")
             assert result.outcome == "DENIED" and result.evidence_id is None
 
-    async with asyncio.TaskGroup() as tasks:
-        async with sessions.begin() as session:
-            await session.get(Incident, incident.id, with_for_update=True)
-            pending = tasks.create_task(checked_probe())
-            await asyncio.wait_for(lock_requested.wait(), timeout=5)
-            assert not pending.done()
-            now += timedelta(seconds=301)
+    async with asyncio.TaskGroup() as tasks, sessions.begin() as session:
+        await session.get(Incident, incident.id, with_for_update=True)
+        pending = tasks.create_task(checked_probe())
+        await asyncio.wait_for(lock_requested.wait(), timeout=5)
+        assert not pending.done()
+        now += timedelta(seconds=301)
 
     async with sessions() as session:
         capability = await session.scalar(select(ProbeCapability).where(ProbeCapability.incident_id == incident.id))
@@ -248,9 +247,8 @@ async def test_forbidden_probe_denied_without_external_effect(sessions_fixture) 
 
 @pytest.mark.asyncio
 async def test_investigator_adapts_to_first_probe_and_records_steps(sessions_fixture) -> None:
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(tenant_id="t1", target_id="checkout", version=3, healthy=False, last_fence=0))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(tenant_id="t1", target_id="checkout", version=3, healthy=False, last_fence=0))
     async with sessions_fixture() as session:
         incident = await admit_incident(session, "t1", "k1", IncidentCreate(target_id="checkout"))
     assert await inspect(sessions_fixture, "t1", incident.id) == "SIMULATOR_REVIEW_REQUIRED"
@@ -293,14 +291,13 @@ async def test_new_probe_steps_are_monotonic_without_spending_on_gaps(sessions_f
 @pytest.mark.asyncio
 @pytest.mark.parametrize("damage", ["hash", "source", "tenant", "schema"])
 async def test_replayed_probe_rejects_tampered_evidence(sessions_fixture, damage):
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(
-                SimulatorTarget(
-                    tenant_id="t1", target_id="checkout",
-                    version=3, healthy=False, last_fence=0,
-                )
+    async with sessions_fixture() as session, session.begin():
+        session.add(
+            SimulatorTarget(
+                tenant_id="t1", target_id="checkout",
+                version=3, healthy=False, last_fence=0,
             )
+        )
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "t1", f"tamper-{damage}", IncidentCreate(target_id="checkout")
@@ -310,20 +307,19 @@ async def test_replayed_probe_rejects_tampered_evidence(sessions_fixture, damage
     )
     assert first.outcome == "OK"
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            evidence = await session.get(Evidence, first.evidence_id)
-            if damage == "hash":
-                evidence.redacted_excerpt = '{"healthy":true}'
-            elif damage == "source":
-                evidence.source = "simulator.version"
-            elif damage == "tenant":
-                evidence.tenant_id = "other"
-            else:
-                evidence.redacted_excerpt = '{"healthy":"false"}'
-                evidence.sha256 = hashlib.sha256(
-                    evidence.redacted_excerpt.encode()
-                ).hexdigest()
+    async with sessions_fixture() as session, session.begin():
+        evidence = await session.get(Evidence, first.evidence_id)
+        if damage == "hash":
+            evidence.redacted_excerpt = '{"healthy":true}'
+        elif damage == "source":
+            evidence.source = "simulator.version"
+        elif damage == "tenant":
+            evidence.tenant_id = "other"
+        else:
+            evidence.redacted_excerpt = '{"healthy":"false"}'
+            evidence.sha256 = hashlib.sha256(
+                evidence.redacted_excerpt.encode()
+            ).hexdigest()
 
     with pytest.raises(ProbeDenied, match="recorded probe"):
         await invoke_probe(
@@ -348,12 +344,11 @@ async def test_replay_rejects_cross_incident_evidence_link(sessions_fixture):
     other_result = await invoke_probe(
         sessions_fixture, "t", second.id, 1, "simulator.health"
     )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            row = await session.scalar(
-                select(ProbeCall).where(ProbeCall.incident_id == first.id)
-            )
-            row.evidence_id = other_result.evidence_id
+    async with sessions_fixture() as session, session.begin():
+        row = await session.scalar(
+            select(ProbeCall).where(ProbeCall.incident_id == first.id)
+        )
+        row.evidence_id = other_result.evidence_id
     with pytest.raises(ProbeDenied, match="integrity"):
         await invoke_probe(sessions_fixture, "t", first.id, 1, "simulator.health")
 

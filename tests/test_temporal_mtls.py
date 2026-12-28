@@ -47,9 +47,9 @@ def material(tmp_path):
 
 
 def test_reject_partial_changed_and_expired_identity(material, tmp_path):
-    for change in (dict(temporal_tls_enabled=False), dict(temporal_server_name="*"),
-                   dict(temporal_client_key_file=None), dict(temporal_client_key_file=tmp_path/"server.test.key"),
-                   dict(temporal_client_cert_file=tmp_path/"expired", temporal_client_key_file=tmp_path/"expired.key")):
+    for change in ({"temporal_tls_enabled": False}, {"temporal_server_name": "*"},
+                   {"temporal_client_key_file": None}, {"temporal_client_key_file": tmp_path/"server.test.key"},
+                   {"temporal_client_cert_file": tmp_path/"expired", "temporal_client_key_file": tmp_path/"expired.key"}):
         with pytest.raises(ValueError):
             transport(material.model_copy(update=change))
     first = transport(material)
@@ -91,8 +91,8 @@ async def test_disposable_temporal_mtls(material, tmp_path):
             assert await asyncio.wait_for(client.service_client.check_health(), 5)
             assert peers and all(("DNS", "worker") in peer for peer in peers)
             issue(tmp_path, "other")
-            for change in (dict(temporal_server_name="other.test"), dict(temporal_ca_file=tmp_path/"other"),
-                           dict(temporal_client_cert_file=None, temporal_client_key_file=None, temporal_mtls_required=False)):
+            for change in ({"temporal_server_name": "other.test"}, {"temporal_ca_file": tmp_path/"other"},
+                           {"temporal_client_cert_file": None, "temporal_client_key_file": None, "temporal_mtls_required": False}):
                 with pytest.raises((RuntimeError, TimeoutError)):
                     async with asyncio.timeout(4):
                         bad = await connect_temporal(settings.model_copy(update=change), connect_timeout=timedelta(seconds=1))

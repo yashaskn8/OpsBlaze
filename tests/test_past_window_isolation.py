@@ -4,7 +4,11 @@ import numpy as np
 import pytest
 
 from backend.evaluation.normal_subspace import NormalSubspace
-from backend.evaluation.past_window_isolation import fit_isolation, isolation_scores, past_view
+from backend.evaluation.past_window_isolation import (
+    fit_isolation,
+    isolation_scores,
+    past_view,
+)
 from scripts.predict_normal_isolation import load
 
 
@@ -54,6 +58,7 @@ def test_unverified_even_correctly_shaped_data_never_reaches_parsing(tmp_path: P
 
 def test_parser_reads_the_same_immutable_bytes_as_the_receipt(tmp_path, monkeypatch):
     import hashlib
+
     from scripts import predict_normal_isolation as runner
 
     payload = ((",".join(["1"] * 38) + "\n") * 384).encode()

@@ -4,14 +4,17 @@ from uuid import uuid4
 
 import pytest
 from sqlalchemy import func, select
+from test_defensive_runtime_hardening import _write_reg
 
 from backend.models import Evidence, Incident, ProbeCall
 from backend.probes import operational_gateway as gateway
 from backend.probes.gateway import ProbeDenied
-from backend.probes.operational_targets import clear_operational_target_cache, get_operational_target
+from backend.probes.operational_targets import (
+    clear_operational_target_cache,
+    get_operational_target,
+)
 from backend.schemas import IncidentCreate
 from backend.services import admit_incident
-from test_defensive_runtime_hardening import _write_reg
 
 
 def _register(tmp_path, monkeypatch, *tenants):

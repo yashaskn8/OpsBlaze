@@ -298,9 +298,11 @@ def correlate_alerts(
         for svc_name, group in evidence["services"].items():
             if isinstance(svc_name, str) and isinstance(group, dict):
                 signals = group.get("signals")
-                if isinstance(signals, dict) and isinstance(signals.get("slo_burn"), dict):
-                    if signals["slo_burn"].get("breached") is True:
-                        burn_services.add(svc_name)
+                if (
+                    (isinstance(signals, dict) and isinstance(signals.get("slo_burn"), dict))
+                    and (signals["slo_burn"].get("breached") is True)
+                ):
+                    burn_services.add(svc_name)
 
     grouped: dict[tuple[str, str, str, str], dict] = {}
     critical_total = 0

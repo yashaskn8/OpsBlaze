@@ -46,17 +46,16 @@ async def measure_sse_fanout(
             session, "sse-bench", "sse-load-1", IncidentCreate(target_id="checkout"),
         )
     # Seed 20 UI events for reconnect replay.
-    async with sessions() as session:
-        async with session.begin():
-            from backend.models import UIEvent
+    async with sessions() as session, session.begin():
+        from backend.models import UIEvent
 
-            for ver in range(2, 22):
-                session.add(UIEvent(
-                    tenant_id="sse-bench",
-                    incident_id=incident.id,
-                    kind="INVESTIGATING",
-                    projection_version=ver,
-                ))
+        for ver in range(2, 22):
+            session.add(UIEvent(
+                tenant_id="sse-bench",
+                incident_id=incident.id,
+                kind="INVESTIGATING",
+                projection_version=ver,
+            ))
 
     tracemalloc.start()
     start_cur, _ = tracemalloc.get_traced_memory()
@@ -109,83 +108,82 @@ async def measure_mixed_lineage_and_overload(
         uuid4(), uuid4(), uuid4(), uuid4(), uuid4(), uuid4(), uuid4(), uuid4(),
     )
     digest = "a" * 64
-    async with sessions() as session:
-        async with session.begin():
-            session.add_all([
-                Evidence(
-                    id=eid, tenant_id="mix-bench", incident_id=incident.id,
-                    target_id="checkout", source="simulator.health",
-                    source_version="simulator-v1", target_version=1,
-                    observed_at=now, sha256="b" * 64,
-                    redacted_excerpt='{"healthy":false}',
-                    classification="INTERNAL", validity="VALID",
-                )
-                for eid in ev_ids
-            ])
-            session.add_all([
-                HypothesisStep(
-                    id=uuid4(), incident_id=incident.id, step_no=i + 1,
-                    model_id="deterministic-baseline-v1", prompt_version="none",
-                    evidence_ids=[str(ev_ids[i % len(ev_ids)])],
-                    cause_scores={"simulated_target_unhealthy": 90},
-                    probe_id="simulator.health", decision="NEEDS_SECOND_PROBE",
-                    token_reserved=0, token_used=0,
-                )
-                for i in range(60)
-            ])
-            session.add(IncidentPlan(
-                id=plan_id, tenant_id="mix-bench", incident_id=incident.id,
-                target_id="checkout", action_id="SIMULATOR_MARK_HEALTHY",
-                plan_digest=digest, expected_version=1,
-                evidence_ids=[str(ev_ids[0]), str(ev_ids[1])],
-                status="APPROVED", version=2, decided_at=now,
-                decided_by="REV", review_epoch=1,
-            ))
-            session.add(EffectReceipt(
-                id=eff_id, tenant_id="mix-bench", incident_id=incident.id,
-                plan_digest=digest, target_id="checkout",
-                adapter_id="simulator", idempotency_key=str(eff_id),
-                fence=1, expected_version=1, state="VERIFIED",
-                observed_version=2, attempt_count=1,
-            ))
-            session.add(FailureCluster(
-                id=cluster_id, tenant_id="mix-bench", signature="bench-sig", version=1, case_count=1,
-            ))
-            await session.flush()
-            session.add(ApprovalGrant(
-                id=grant_id, tenant_id="mix-bench", plan_id=plan_id,
-                plan_digest=digest, reviewer_id="REV",
-                scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
-                state="CONSUMED", reason="synthetic benchmark",
-                version=2, expires_at=now + timedelta(minutes=5),
-            ))
-            session.add(OutcomeRevision(
-                id=out_id, tenant_id="mix-bench", incident_id=incident.id,
-                effect_id=eff_id, revision=1, label="VERIFIED",
-                witness_source="SIMULATOR_WITNESS", observed_version=2,
-                reason="synthetic benchmark",
-            ))
-            await session.flush()
-            session.add(ExperienceCapsule(
-                id=cap_id, tenant_id="mix-bench", incident_id=incident.id,
-                outcome_revision_id=out_id, consent_epoch=1, tenant_consent_epoch=1,
-                target_digest="d" * 64, evidence_ids=[str(ev_ids[0])],
-                status="VALID", expires_at=now + timedelta(days=7),
-            ))
-            session.add(FailureCase(
-                id=fail_id, tenant_id="mix-bench", incident_id=incident.id,
-                outcome_revision_id=out_id, cluster_id=cluster_id,
-                origin_code="EXECUTION_FAILURE", first_bad_step=1,
-                classification_version=1, review_status="OPEN",
-            ))
-            await session.flush()
-            session.add(OperationalLesson(
-                id=lesson_id, tenant_id="mix-bench", source_capsule_id=cap_id,
-                source_outcome_id=out_id, target_digest="d" * 64,
-                rule_id="CHECK_VERSION", summary_redacted="synthetic rule",
-                consent_epoch=1, status="DRAFT", version=1,
-                valid_from=now, valid_until=now + timedelta(days=7),
-            ))
+    async with sessions() as session, session.begin():
+        session.add_all([
+            Evidence(
+                id=eid, tenant_id="mix-bench", incident_id=incident.id,
+                target_id="checkout", source="simulator.health",
+                source_version="simulator-v1", target_version=1,
+                observed_at=now, sha256="b" * 64,
+                redacted_excerpt='{"healthy":false}',
+                classification="INTERNAL", validity="VALID",
+            )
+            for eid in ev_ids
+        ])
+        session.add_all([
+            HypothesisStep(
+                id=uuid4(), incident_id=incident.id, step_no=i + 1,
+                model_id="deterministic-baseline-v1", prompt_version="none",
+                evidence_ids=[str(ev_ids[i % len(ev_ids)])],
+                cause_scores={"simulated_target_unhealthy": 90},
+                probe_id="simulator.health", decision="NEEDS_SECOND_PROBE",
+                token_reserved=0, token_used=0,
+            )
+            for i in range(60)
+        ])
+        session.add(IncidentPlan(
+            id=plan_id, tenant_id="mix-bench", incident_id=incident.id,
+            target_id="checkout", action_id="SIMULATOR_MARK_HEALTHY",
+            plan_digest=digest, expected_version=1,
+            evidence_ids=[str(ev_ids[0]), str(ev_ids[1])],
+            status="APPROVED", version=2, decided_at=now,
+            decided_by="REV", review_epoch=1,
+        ))
+        session.add(EffectReceipt(
+            id=eff_id, tenant_id="mix-bench", incident_id=incident.id,
+            plan_digest=digest, target_id="checkout",
+            adapter_id="simulator", idempotency_key=str(eff_id),
+            fence=1, expected_version=1, state="VERIFIED",
+            observed_version=2, attempt_count=1,
+        ))
+        session.add(FailureCluster(
+            id=cluster_id, tenant_id="mix-bench", signature="bench-sig", version=1, case_count=1,
+        ))
+        await session.flush()
+        session.add(ApprovalGrant(
+            id=grant_id, tenant_id="mix-bench", plan_id=plan_id,
+            plan_digest=digest, reviewer_id="REV",
+            scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
+            state="CONSUMED", reason="synthetic benchmark",
+            version=2, expires_at=now + timedelta(minutes=5),
+        ))
+        session.add(OutcomeRevision(
+            id=out_id, tenant_id="mix-bench", incident_id=incident.id,
+            effect_id=eff_id, revision=1, label="VERIFIED",
+            witness_source="SIMULATOR_WITNESS", observed_version=2,
+            reason="synthetic benchmark",
+        ))
+        await session.flush()
+        session.add(ExperienceCapsule(
+            id=cap_id, tenant_id="mix-bench", incident_id=incident.id,
+            outcome_revision_id=out_id, consent_epoch=1, tenant_consent_epoch=1,
+            target_digest="d" * 64, evidence_ids=[str(ev_ids[0])],
+            status="VALID", expires_at=now + timedelta(days=7),
+        ))
+        session.add(FailureCase(
+            id=fail_id, tenant_id="mix-bench", incident_id=incident.id,
+            outcome_revision_id=out_id, cluster_id=cluster_id,
+            origin_code="EXECUTION_FAILURE", first_bad_step=1,
+            classification_version=1, review_status="OPEN",
+        ))
+        await session.flush()
+        session.add(OperationalLesson(
+            id=lesson_id, tenant_id="mix-bench", source_capsule_id=cap_id,
+            source_outcome_id=out_id, target_digest="d" * 64,
+            rule_id="CHECK_VERSION", summary_redacted="synthetic rule",
+            consent_epoch=1, status="DRAFT", version=1,
+            valid_from=now, valid_until=now + timedelta(days=7),
+        ))
 
     # Measure bounded lineage recovery throughput (pages of 20).
     recovery_times: list[float] = []
@@ -263,11 +261,10 @@ async def measure_mixed_lineage_and_overload(
             assert statuses == [429, 429, 429, 429]
 
             # Drain: mark admitted incidents terminal and verify new admission succeeds (202).
-            async with sessions() as session:
-                async with session.begin():
-                    for iid in admitted_ids:
-                        row = await session.get(Incident, UUID(iid))
-                        row.status_projection = "VERIFIED"
+            async with sessions() as session, session.begin():
+                for iid in admitted_ids:
+                    row = await session.get(Incident, UUID(iid))
+                    row.status_projection = "VERIFIED"
             drained = await client.post(
                 "/v1/incidents",
                 headers={**burst_headers, "Idempotency-Key": "post-drain-1"},

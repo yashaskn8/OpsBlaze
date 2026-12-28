@@ -197,11 +197,12 @@ def test_optional_bundle_must_pass_both_time_and_existing_integrity_gate():
 
 def test_http_investigation_models_reject_unzoned_cutoffs_before_local_conversion():
     from pydantic import ValidationError
+
     from backend.routers.security import (
+        DurableInvestigationRequest,
         OmegaXInvestigateRequest,
         SecurityAnalyzeRequest,
         SecurityInvestigateRequest,
-        DurableInvestigationRequest,
     )
 
     for model in (

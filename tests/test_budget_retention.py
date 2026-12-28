@@ -20,20 +20,19 @@ async def test_prunes_only_old_counter_windows_and_is_idempotent(sessions_fixtur
         incident = await admit_incident(
             session, "alpha", "keep-incident", IncidentCreate(target_id="checkout")
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add_all([
-                AdmissionUsage(tenant_id="alpha", window_start=stale, accepted=7),
-                AdmissionUsage(tenant_id="beta", window_start=current, accepted=1),
-                ModelTokenWindow(
-                    tenant_id="alpha", window_start=stale,
-                    reserved_tokens=2000, used_tokens=1750,
-                ),
-                ModelTokenWindow(
-                    tenant_id="beta", window_start=current,
-                    reserved_tokens=500, used_tokens=350,
-                ),
-            ])
+    async with sessions_fixture() as session, session.begin():
+        session.add_all([
+            AdmissionUsage(tenant_id="alpha", window_start=stale, accepted=7),
+            AdmissionUsage(tenant_id="beta", window_start=current, accepted=1),
+            ModelTokenWindow(
+                tenant_id="alpha", window_start=stale,
+                reserved_tokens=2000, used_tokens=1750,
+            ),
+            ModelTokenWindow(
+                tenant_id="beta", window_start=current,
+                reserved_tokens=500, used_tokens=350,
+            ),
+        ])
     cutoff = now - timedelta(days=7)
     assert await prune_budget_windows(sessions_fixture, cutoff) == {
         "admission_usage": 1,

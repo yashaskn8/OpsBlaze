@@ -42,6 +42,7 @@ from backend.historical_incident_engine import (
     CompromiseAssessmentInput,
     classify_compromise_authority,
 )
+from backend.live_collector import CollectorState, collector_freshness_report
 from backend.security_app_finance import (
     ApplicationApiObservation,
     FinancialTransactionObservation,
@@ -465,7 +466,24 @@ def _build_ablation_scenarios(now: datetime) -> list[dict[str, Any]]:
             "components": [],
         },
     ]
+    # Freeze the synthetic producer roster before any delivery or role ablation.
+    for scenario in scenarios:
+        scenario["expected_sources"] = sorted({e.source for e in scenario["events"]})
     return scenarios
+
+
+def _fixture_freshness(
+    events: list[SecurityEventV2], expected: list[str], now: datetime,
+) -> dict[str, Any]:
+    """Only the synchronous fixture generator delivers events at their observation time."""
+    latest: dict[str, datetime] = {}
+    for event in events:
+        if event.observed <= now and (event.source not in latest or event.observed > latest[event.source]):
+            latest[event.source] = event.observed
+    state = CollectorState(last_success_by_source={src: ts.isoformat() for src, ts in latest.items()})
+    report = collector_freshness_report(state, expected, now=now)
+    report["checked"] = bool(expected)
+    return report
 
 
 def _evaluate_configuration(
@@ -507,6 +525,7 @@ def _evaluate_configuration(
         result = cp.investigate(
             tenant="tenant-ablation",
             events=sc["events"],
+            freshness_report=_fixture_freshness(sc["events"], sc["expected_sources"], now),
             until=now,
             include_extended_agents=enable_extended,
             advisories=sc["advisories"] if "threat_intelligence" not in disabled else [],
@@ -586,7 +605,7 @@ def _evaluate_configuration(
                 CompromiseAssessmentInput(
                     case_id=sc["scenario_id"],
                     tenant="tenant-ablation",
-                    freshness_status="FRESH",
+                    freshness_status=result["telemetry_integrity"]["freshness_status"],
                     has_cve_or_weakness_only=(has_advisory_hit and not has_runtime_security_obs),
                     is_operational_outage_only=(bool(sc["is_operational_outage"]) and not has_runtime_security_obs),
                     security_signals=tuple(active_security_domains + (["advisory_kev_exposure"] if (has_advisory_hit and has_runtime_security_obs) else [])),
@@ -624,6 +643,7 @@ def _evaluate_configuration(
             "scenario_id": sc["scenario_id"],
             "expected_is_security": expected,
             "predicted_security": predicted_security,
+            "freshness_status": result["telemetry_integrity"]["freshness_status"],
             "active_security_domains": active_security_domains,
             "has_advisory_hit": has_advisory_hit,
             "evidence_graph_nodes": eg_nodes,

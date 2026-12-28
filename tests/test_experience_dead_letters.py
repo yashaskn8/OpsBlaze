@@ -29,23 +29,22 @@ async def make_lab(sessions):
             session, "alpha", str(uuid4()),
             IncidentCreate(target_id="synthetic"),
         )
-    async with sessions() as session:
-        async with session.begin():
-            start = await session.scalar(select(OutboxEntry).where(
-                OutboxEntry.incident_id == incident.id,
-                OutboxEntry.kind == "START_WORKFLOW",
-            ))
-            start.delivered_at = datetime.now(UTC)
-            poison = OutboxEntry(
-                incident_id=incident.id, kind="PROJECT_EXPERIENCE",
-                payload={"outcome_id": "not-a-uuid"},
-            )
-            session.add(poison)
-            await session.flush()
-            poison_id = poison.id
-            session.add(OutboxEntry(
-                incident_id=incident.id, kind="ACKNOWLEDGE_REVIEW",
-            ))
+    async with sessions() as session, session.begin():
+        start = await session.scalar(select(OutboxEntry).where(
+            OutboxEntry.incident_id == incident.id,
+            OutboxEntry.kind == "START_WORKFLOW",
+        ))
+        start.delivered_at = datetime.now(UTC)
+        poison = OutboxEntry(
+            incident_id=incident.id, kind="PROJECT_EXPERIENCE",
+            payload={"outcome_id": "not-a-uuid"},
+        )
+        session.add(poison)
+        await session.flush()
+        poison_id = poison.id
+        session.add(OutboxEntry(
+            incident_id=incident.id, kind="ACKNOWLEDGE_REVIEW",
+        ))
     return incident.id, poison_id
 
 
@@ -86,29 +85,27 @@ async def test_redteam_projector_exhausts_retries_without_marking_delivered(
 ):
     sessions = sessions_fixture
     _, poison_id = await make_lab(sessions)
-    async with sessions() as session:
-        async with session.begin():
-            poison = await session.get(OutboxEntry, poison_id)
-            poison.payload = {"outcome_id": str(uuid4())}
+    async with sessions() as session, session.begin():
+        poison = await session.get(OutboxEntry, poison_id)
+        poison.payload = {"outcome_id": str(uuid4())}
     with patch(
         "backend.workers.experience_projector.project_experience_outbox",
         side_effect=ConnectionError("synthetic outage with secret in text"),
     ):
         for attempt in range(1, MAX_PROJECTOR_ATTEMPTS + 1):
             assert await run_projector_once(sessions)
-            async with sessions() as session:
-                async with session.begin():
-                    poison = await session.get(OutboxEntry, poison_id)
-                    assert poison.attempt == attempt
-                    assert poison.delivered_at is None
-                    if attempt < MAX_PROJECTOR_ATTEMPTS:
-                        assert poison.dead_lettered_at is None
-                        poison.available_at = datetime.now(UTC) - timedelta(
-                            seconds=1
-                        )
-                    else:
-                        assert poison.dead_lettered_at is not None
-                        assert poison.dead_letter_code == "RETRY_EXHAUSTED"
+            async with sessions() as session, session.begin():
+                poison = await session.get(OutboxEntry, poison_id)
+                assert poison.attempt == attempt
+                assert poison.delivered_at is None
+                if attempt < MAX_PROJECTOR_ATTEMPTS:
+                    assert poison.dead_lettered_at is None
+                    poison.available_at = datetime.now(UTC) - timedelta(
+                        seconds=1
+                    )
+                else:
+                    assert poison.dead_lettered_at is not None
+                    assert poison.dead_letter_code == "RETRY_EXHAUSTED"
         # A later retry must only claim a different still-pending signal.
         next_intent = await claim_intent(sessions)
         assert next_intent is not None
@@ -171,10 +168,9 @@ async def test_redteam_old_worker_cannot_dead_letter_a_newer_claim(
     _, poison_id = await make_lab(sessions)
     first = await claim_intent(sessions, domain="experience")
     assert first is not None and first[0] == poison_id
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.get(OutboxEntry, poison_id)
-            row.available_at = datetime.now(UTC) - timedelta(seconds=1)
+    async with sessions() as session, session.begin():
+        row = await session.get(OutboxEntry, poison_id)
+        row.available_at = datetime.now(UTC) - timedelta(seconds=1)
     newer = await claim_intent(sessions, domain="experience")
     assert newer is not None and newer[0] == poison_id
     assert newer[5] == first[5] + 1
@@ -202,15 +198,14 @@ async def test_redteam_dead_letter_page_keyset_and_validation(sessions_fixture):
         second_incident = await admit_incident(
             session, "beta", str(uuid4()), IncidentCreate(target_id="private"),
         )
-    async with sessions() as session:
-        async with session.begin():
-            session.add(OutboxEntry(
-                incident_id=second_incident.id, kind="PROJECT_EXPERIENCE",
-                payload={"outcome_id": "invalid"},
-                dead_lettered_at=datetime.now(UTC),
-                dead_letter_code="INVALID_PAYLOAD",
-                attempt=1,
-            ))
+    async with sessions() as session, session.begin():
+        session.add(OutboxEntry(
+            incident_id=second_incident.id, kind="PROJECT_EXPERIENCE",
+            payload={"outcome_id": "invalid"},
+            dead_lettered_at=datetime.now(UTC),
+            dead_letter_code="INVALID_PAYLOAD",
+            attempt=1,
+        ))
     async with sessions() as session:
         page = await list_projection_dead_letters(session, "alpha", 0, 1)
         assert [row["id"] for row in page["records"]] == [first_id]
@@ -238,11 +233,10 @@ async def test_redteam_terminal_ledger_outage_preserves_unacknowledged_work(
     ):
         assert await run_projector_once(sessions)
 
-    async with sessions() as session:
-        async with session.begin():
-            row = await session.get(OutboxEntry, poison_id)
-            assert row.delivered_at is None and row.dead_lettered_at is None
-            row.available_at = datetime.now(UTC) - timedelta(seconds=1)
+    async with sessions() as session, session.begin():
+        row = await session.get(OutboxEntry, poison_id)
+        assert row.delivered_at is None and row.dead_lettered_at is None
+        row.available_at = datetime.now(UTC) - timedelta(seconds=1)
     assert "private database DSN" not in caplog.text
     assert "Experience dead-letter store unavailable" in caplog.text
 

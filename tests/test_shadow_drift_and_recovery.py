@@ -18,7 +18,10 @@ from backend.monitoring_history import STEP, WINDOW, history_result
 from backend.monitoring_projection import snapshot_digest
 from backend.monitoring_run_store import lookup_run, publish_run
 from backend.settings import get_settings
-from backend.workers.reconciler import compare_temporal_projection, reconcile_unresolved_effects
+from backend.workers.reconciler import (
+    compare_temporal_projection,
+    reconcile_unresolved_effects,
+)
 
 
 def _training_rows(n: int = 160):

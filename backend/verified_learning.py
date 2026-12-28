@@ -13,11 +13,16 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
 
 from backend.evaluation.security_model import (
     FEATURES,
@@ -45,6 +50,10 @@ class LearningGovernanceError(PermissionError):
     """Raised fail-closed on unverified labels, contamination, or negative transfer."""
 
 
+def _canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+
+
 def validate_training_corpus(
     samples: list[AdjudicatedOutcomeSample],
     *,
@@ -54,33 +63,42 @@ def validate_training_corpus(
     """Fail-closed training corpus verification: provenance, tenancy, adjudication, contamination."""
     if len(samples) < 10:
         raise ValueError("insufficient adjudicated samples for local training (need >= 10)")
+    ordered = sorted((replace(s, features=s.features.copy()) for s in samples), key=lambda x: x.sample_id)
     seen: set[str] = set()
-    for s in samples:
+    for s in ordered:
         if s.tenant != tenant:
             raise LearningGovernanceError("cross_tenant_training_sample_rejected")
-        if s.quarantined:
+        if s.quarantined is not False:
             raise LearningGovernanceError("quarantined_sample_cannot_enter_training")
-        if not s.outcome_verified or s.adjudicated_by.startswith("agent:"):
+        if (s.outcome_verified is not True or not s.adjudicated_by.strip()
+                or s.adjudicated_by.strip().casefold().startswith("agent:")):
             raise LearningGovernanceError("unverified_or_agent_self_labeled_sample_rejected")
+        if not s.sample_id.strip() or not re.fullmatch(r"[0-9a-f]{64}", s.outcome_provenance_sha256):
+            raise LearningGovernanceError("invalid_outcome_identity")
         if s.sample_id in protected_holdout_ids:
             raise LearningGovernanceError(f"holdout_contamination_detected:{s.sample_id}")
         if s.sample_id in seen:
             raise LearningGovernanceError(f"duplicate_training_sample:{s.sample_id}")
         seen.add(s.sample_id)
-        if s.label not in (0, 1):
+        if type(s.label) is not int or s.label not in (0, 1):
             raise ValueError("invalid binary label")
+        if s.features.keys() != set(FEATURES):
+            raise ValueError("feature schema mismatch")
         for fname in FEATURES:
             val = s.features.get(fname)
-            if type(val) not in (int, float) or not math.isfinite(val):
+            if type(val) not in (int, float) or not -1e308 <= val <= 1e308:
                 raise ValueError(f"missing or non-finite feature {fname}")
-    digest = hashlib.sha256(
-        json.dumps(
-            [{"id": s.sample_id, "y": s.label, "prov": s.outcome_provenance_sha256} for s in sorted(samples, key=lambda x: x.sample_id)],
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
-    ).hexdigest()
-    return samples, digest
+    digest = hashlib.sha256(_canonical({
+        "schema": "security-deviations-v1", "features": FEATURES, "tenant": tenant,
+        "rows": [vars(s) for s in ordered],
+    })).hexdigest()
+    return ordered, digest
+
+
+def adjudication_statement(training_sha256: str, validation_sha256: str) -> bytes:
+    """Independent reviewer signs the actual split, including features and verified outcomes."""
+    return _canonical({"purpose": "opsblaze-outcome-split-v1", "train": training_sha256,
+                       "validation": validation_sha256})
 
 
 def _sigmoid(z: float) -> float:
@@ -98,15 +116,17 @@ def fit_deterministic_logistic(
     weights = {f: 0.0 for f in FEATURES}
     intercept = 0.0
     n = len(samples)
+    rows = [(tuple(max(-10.0, min(10.0, float(s.features[f]))) for f in FEATURES), s.label)
+            for s in samples]
     for _ in range(epochs):
         grad_w = {f: 0.0 for f in FEATURES}
         grad_b = 0.0
-        for s in samples:
-            z = intercept + sum(weights[f] * max(-10.0, min(10.0, float(s.features[f]))) for f in FEATURES)
-            err = _sigmoid(z) - float(s.label)
+        for values, label in rows:
+            z = intercept + sum(weights[f] * value for f, value in zip(FEATURES, values))
+            err = _sigmoid(z) - label
             grad_b += err
-            for f in FEATURES:
-                grad_w[f] += err * max(-10.0, min(10.0, float(s.features[f])))
+            for f, value in zip(FEATURES, values):
+                grad_w[f] += err * value
         intercept -= lr * (grad_b / n)
         for f in FEATURES:
             weights[f] -= lr * ((grad_w[f] / n) + l2 * weights[f])
@@ -146,24 +166,53 @@ def train_and_publish_verified_model(
     custodian: str,
     now: int,
     baseline_val_f1: float = 0.5,
+    adjudicator_pin: Ed25519PublicKey | None = None,
+    adjudication_signature: bytes | None = None,
 ) -> dict[str, Any]:
-    """Train, check contamination & negative transfer, dual-sign, and verify shadow artifact."""
-    _, dataset_sha = validate_training_corpus(
+    """Require a separately trusted reviewer. baseline_val_f1 is only a stricter floor."""
+    if type(baseline_val_f1) not in (float, int) or not 0 <= baseline_val_f1 <= 1:
+        raise ValueError("invalid F1 floor")
+    train_samples, dataset_sha = validate_training_corpus(
         train_samples, tenant=tenant, protected_holdout_ids=protected_holdout_ids | {s.sample_id for s in val_samples}
     )
-    validate_training_corpus(
+    val_samples, validation_sha = validate_training_corpus(
         val_samples, tenant=tenant, protected_holdout_ids=protected_holdout_ids | {s.sample_id for s in train_samples}
     )
+    outcomes = {sample.outcome_provenance_sha256 for sample in train_samples}
+    if any(sample.outcome_provenance_sha256 in outcomes for sample in val_samples):
+        raise LearningGovernanceError("outcome_contamination_across_splits")
+
+    if (not isinstance(adjudicator_pin, Ed25519PublicKey) or not adjudication_signature
+            or adjudicator_pin in (authority_key.public_key(), publisher_key.public_key())):
+        raise LearningGovernanceError("independent_adjudication_required")
+    statement = adjudication_statement(dataset_sha, validation_sha)
+    try:
+        adjudicator_pin.verify(adjudication_signature, statement)
+    except InvalidSignature as exc:
+        raise LearningGovernanceError("adjudication_mismatch") from exc
+    if {s.label for s in train_samples} != {0, 1} or {s.label for s in val_samples} != {0, 1}:
+        raise LearningGovernanceError("both_classes_required")
 
     weights, intercept = fit_deterministic_logistic(train_samples)
     val_metrics = _eval_f1(val_samples, weights, intercept)
-    negative_transfer = val_metrics["f1"] < baseline_val_f1
+    # An all-positive classifier is a reproducible binary F1 control on this exact population.
+    control = _eval_f1(val_samples, dict.fromkeys(FEATURES, 0.0), 0.0)
+    comparison = {
+        "training_sha256": dataset_sha, "validation_sha256": validation_sha,
+        "reviewer_pin_sha256": hashlib.sha256(adjudicator_pin.public_bytes_raw()).hexdigest(),
+        "adjudication_signature": adjudication_signature.hex(),
+        "baseline": "always_positive", "baseline_metrics": control,
+        "minimum_f1": baseline_val_f1, "candidate_metrics": val_metrics,
+        "schema": "security-deviations-v1",
+    }
+    negative_transfer = val_metrics["f1"] < max(baseline_val_f1, control["f1"])
     if negative_transfer:
         return {
             "published": False,
             "reason": "negative_transfer_detected_fallback_retained",
             "val_metrics": val_metrics,
-            "baseline_val_f1": baseline_val_f1,
+            "baseline_val_f1": control["f1"],
+            "comparison": comparison,
             "promotion_eligible": False,
             "effect_authorized": False,
         }
@@ -171,7 +220,7 @@ def train_and_publish_verified_model(
     prov = Provenance(
         tenant=tenant,
         dataset_sha256=dataset_sha,
-        source_sha256=hashlib.sha256(f"{tenant}:{custodian}:{revision}".encode()).hexdigest(),
+        source_sha256=hashlib.sha256(_canonical(comparison)).hexdigest(),
         custodian=custodian,
         status="adjudicated",
     )
@@ -207,7 +256,8 @@ def train_and_publish_verified_model(
         "published": True,
         "release": pub,
         "val_metrics": val_metrics,
-        "baseline_val_f1": baseline_val_f1,
+        "baseline_val_f1": control["f1"],
+        "comparison": comparison,
         "negative_transfer": False,
         "shadow_probe_state": probe["state"],
         "promotion_eligible": False,

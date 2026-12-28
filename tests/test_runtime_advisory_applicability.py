@@ -6,10 +6,18 @@ import pytest
 
 from backend.agentic_defense import AgenticDefenseControlPlane, ExecutionBudget
 from backend.package_applicability import pypi_interval_match
-from backend.security_infra_data import analyze_exposure_posture, assess_threat_intelligence
+from backend.security_infra_data import (
+    analyze_exposure_posture,
+    assess_threat_intelligence,
+)
 from backend.supply_chain_intel import (
-    SoftwareComponent, TrustedAdvisoryRecord, PreparedDigestManifest, advisory_applicability,
-    detect_rapid_supply_chain_churn, exposure_claim_supported, exposure_source_ref,
+    PreparedDigestManifest,
+    SoftwareComponent,
+    TrustedAdvisoryRecord,
+    advisory_applicability,
+    detect_rapid_supply_chain_churn,
+    exposure_claim_supported,
+    exposure_source_ref,
 )
 from backend.vulnerability_intelligence import OsvAffectedRange
 
@@ -39,7 +47,7 @@ def advisory(*, package="demo.name", ecosystem="pypi", versions=(), ranges=None,
 def test_role_range_and_exposure_independent_verifier_share_exact_applicability(version, expected):
     c, a = component(version), advisory()
     assert advisory_applicability(c, a) == expected
-    common = dict(tenant="scope", investigation_id="inv-range", components=[c], advisories=[a])
+    common = {"tenant": "scope", "investigation_id": "inv-range", "components": [c], "advisories": [a]}
     threat, to = assess_threat_intelligence(until=NOW, **common)
     exposure, eo = analyze_exposure_posture(**common)
     assert bool(threat["matched_threats"]) == bool(exposure["findings"]) == (expected == "affected")

@@ -163,26 +163,25 @@ async def acknowledge_claims(
         return 0
     now = datetime.now(UTC)
     acknowledged = 0
-    async with sessions() as session:
-        async with session.begin():
-            for claim in sorted(claims, key=lambda item: item[0]):
-                result = await session.execute(
-                    update(OutboxEntry)
-                    .where(
-                        OutboxEntry.id == claim[0],
-                        OutboxEntry.incident_id == UUID(claim[2]),
-                        # Carry tenant ownership through the final write, not
-                        # just the earlier claim. Stale/mixed envelopes fail closed.
-                        select(Incident.id).where(
-                            Incident.id == OutboxEntry.incident_id,
-                            Incident.tenant_id == claim[1],
-                        ).correlate(OutboxEntry).exists(),
-                        OutboxEntry.kind == claim[3],
-                        OutboxEntry.delivered_at.is_(None),
-                        OutboxEntry.dead_lettered_at.is_(None),
-                        OutboxEntry.attempt == claim[5],
-                    )
-                    .values(delivered_at=now)
+    async with sessions() as session, session.begin():
+        for claim in sorted(claims, key=lambda item: item[0]):
+            result = await session.execute(
+                update(OutboxEntry)
+                .where(
+                    OutboxEntry.id == claim[0],
+                    OutboxEntry.incident_id == UUID(claim[2]),
+                    # Carry tenant ownership through the final write, not
+                    # just the earlier claim. Stale/mixed envelopes fail closed.
+                    select(Incident.id).where(
+                        Incident.id == OutboxEntry.incident_id,
+                        Incident.tenant_id == claim[1],
+                    ).correlate(OutboxEntry).exists(),
+                    OutboxEntry.kind == claim[3],
+                    OutboxEntry.delivered_at.is_(None),
+                    OutboxEntry.dead_lettered_at.is_(None),
+                    OutboxEntry.attempt == claim[5],
                 )
-                acknowledged += result.rowcount or 0
+                .values(delivered_at=now)
+            )
+            acknowledged += result.rowcount or 0
     return acknowledged

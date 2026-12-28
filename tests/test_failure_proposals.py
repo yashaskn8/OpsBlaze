@@ -43,7 +43,7 @@ async def failure_case(sessions_fixture):
 
 @pytest.mark.asyncio
 async def test_dispute_classifies_as_uncertain_and_is_idempotent(failure_case):
-    sessions, incident_id, outcome_id, first = failure_case
+    sessions, _incident_id, outcome_id, first = failure_case
     assert first.origin_code == "OUTCOME_DISPUTED"
     assert first.review_status == "UNCERTAIN"
     async with sessions() as session:
@@ -188,22 +188,21 @@ async def test_old_outcome_revision_cannot_create_failure_case(sessions_fixture)
             session, "t", "revision", IncidentCreate(target_id="checkout")
         )
     earlier, later = uuid4(), uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add_all([
-                OutcomeRevision(
-                    id=earlier, tenant_id="t", incident_id=incident.id,
-                    effect_id=None, revision=1, label="DISPUTED",
-                    witness_source="OPERATOR_DISPUTE", observed_version=None,
-                    reason="original uncertain label",
-                ),
-                OutcomeRevision(
-                    id=later, tenant_id="t", incident_id=incident.id,
-                    effect_id=None, revision=2, label="DISPUTED",
-                    witness_source="OPERATOR_DISPUTE", observed_version=None,
-                    reason="newer independent check",
-                ),
-            ])
+    async with sessions_fixture() as session, session.begin():
+        session.add_all([
+            OutcomeRevision(
+                id=earlier, tenant_id="t", incident_id=incident.id,
+                effect_id=None, revision=1, label="DISPUTED",
+                witness_source="OPERATOR_DISPUTE", observed_version=None,
+                reason="original uncertain label",
+            ),
+            OutcomeRevision(
+                id=later, tenant_id="t", incident_id=incident.id,
+                effect_id=None, revision=2, label="DISPUTED",
+                witness_source="OPERATOR_DISPUTE", observed_version=None,
+                reason="newer independent check",
+            ),
+        ])
     async with sessions_fixture() as session:
         with pytest.raises(FailureConflict, match="superseded"):
             await record_case(session, "t", earlier)
@@ -231,20 +230,18 @@ async def test_candidate_submission_rechecks_latest_source_revision(sessions_fix
             session, "t", "candidate", IncidentCreate(target_id="checkout")
         )
     first_outcome = uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(OutcomeRevision(
-                id=first_outcome, tenant_id="t", incident_id=incident.id,
-                effect_id=None, revision=1, label="DISPUTED",
-                witness_source="OPERATOR_DISPUTE", observed_version=None,
-                reason="reported uncertain effect",
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(OutcomeRevision(
+            id=first_outcome, tenant_id="t", incident_id=incident.id,
+            effect_id=None, revision=1, label="DISPUTED",
+            witness_source="OPERATOR_DISPUTE", observed_version=None,
+            reason="reported uncertain effect",
+        ))
     async with sessions_fixture() as session:
         case = await record_case(session, "t", first_outcome)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            source = await session.get(FailureCase, case.id)
-            source.review_status = "CLASSIFIED"
+    async with sessions_fixture() as session, session.begin():
+        source = await session.get(FailureCase, case.id)
+        source.review_status = "CLASSIFIED"
 
     async with sessions_fixture() as session:
         candidate = await draft_candidate(
@@ -253,14 +250,13 @@ async def test_candidate_submission_rechecks_latest_source_revision(sessions_fix
             "safe context window for simulator evidence", "LOW", "fixed-v1",
         )
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(OutcomeRevision(
-                id=uuid4(), tenant_id="t", incident_id=incident.id,
-                effect_id=None, revision=2, label="DISPUTED",
-                witness_source="OPERATOR_DISPUTE", observed_version=None,
-                reason="revised outcome after draft",
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(OutcomeRevision(
+            id=uuid4(), tenant_id="t", incident_id=incident.id,
+            effect_id=None, revision=2, label="DISPUTED",
+            witness_source="OPERATOR_DISPUTE", observed_version=None,
+            reason="revised outcome after draft",
+        ))
     async with sessions_fixture() as session:
         with pytest.raises(FailureConflict, match="superseded"):
             await submit_candidate(session, "t", candidate.id, 1)
@@ -279,15 +275,13 @@ async def test_failure_lineage_is_transactional_and_reconstructable(failure_case
         row = await session.scalar(select(LineageEdge).where(LineageEdge.from_type == "failure"))
         assert (row.from_id, row.to_id, row.relation) == (case.id, outcome_id, "CLASSIFIES")
         assert (await build_lineage(session, "t", incident_id))["evidence_projection"] == "MATCHED"
-    async with sessions() as session:
-        async with session.begin():
-            await session.execute(delete(LineageEdge).where(LineageEdge.from_type == "failure"))
+    async with sessions() as session, session.begin():
+        await session.execute(delete(LineageEdge).where(LineageEdge.from_type == "failure"))
     async with sessions() as session:
         assert (await read_lineage_page(session, "t", incident_id, "failure"))["evidence_projection"] == "STALE_OR_MISSING"
-    async with sessions() as session:
-        async with session.begin():
-            assert await rebuild_evidence_page(session, "other", incident_id, "failure") is None
-            assert (await rebuild_evidence_page(session, "t", incident_id, "failure"))["processed"] == 1
+    async with sessions() as session, session.begin():
+        assert await rebuild_evidence_page(session, "other", incident_id, "failure") is None
+        assert (await rebuild_evidence_page(session, "t", incident_id, "failure"))["processed"] == 1
     async with sessions() as session:
         assert (await build_lineage(session, "t", incident_id))["evidence_projection"] == "MATCHED"
 
@@ -315,31 +309,30 @@ async def test_root_step_clustering_separates_counterexamples_and_attributes_own
         inc_c = await admit_incident(session, "t-e3", "e3-c", IncidentCreate(target_id="svc-c"))
 
     out_a, out_b, out_c = uuid4(), uuid4(), uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(ProbeCall(
-                id=uuid4(), incident_id=inc_a.id, step_no=1,
-                catalog_id="simulator.health", outcome="DENIED",
-            ))
-            session.add(ProbeCall(
-                id=uuid4(), incident_id=inc_b.id, step_no=2,
-                catalog_id="simulator.version", outcome="DENIED",
-            ))
-            session.add(OutcomeRevision(
-                id=out_a, tenant_id="t-e3", incident_id=inc_a.id, effect_id=None,
-                revision=1, label="DISPUTED", witness_source="OPERATOR_DISPUTE",
-                observed_version=None, reason="step 1 probe denied",
-            ))
-            session.add(OutcomeRevision(
-                id=out_b, tenant_id="t-e3", incident_id=inc_b.id, effect_id=None,
-                revision=1, label="DISPUTED", witness_source="OPERATOR_DISPUTE",
-                observed_version=None, reason="step 2 probe denied",
-            ))
-            session.add(OutcomeRevision(
-                id=out_c, tenant_id="t-e3", incident_id=inc_c.id, effect_id=None,
-                revision=1, label="DISPUTED", witness_source="OPERATOR_DISPUTE",
-                observed_version=None, reason="counterexample duplicate step",
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(ProbeCall(
+            id=uuid4(), incident_id=inc_a.id, step_no=1,
+            catalog_id="simulator.health", outcome="DENIED",
+        ))
+        session.add(ProbeCall(
+            id=uuid4(), incident_id=inc_b.id, step_no=2,
+            catalog_id="simulator.version", outcome="DENIED",
+        ))
+        session.add(OutcomeRevision(
+            id=out_a, tenant_id="t-e3", incident_id=inc_a.id, effect_id=None,
+            revision=1, label="DISPUTED", witness_source="OPERATOR_DISPUTE",
+            observed_version=None, reason="step 1 probe denied",
+        ))
+        session.add(OutcomeRevision(
+            id=out_b, tenant_id="t-e3", incident_id=inc_b.id, effect_id=None,
+            revision=1, label="DISPUTED", witness_source="OPERATOR_DISPUTE",
+            observed_version=None, reason="step 2 probe denied",
+        ))
+        session.add(OutcomeRevision(
+            id=out_c, tenant_id="t-e3", incident_id=inc_c.id, effect_id=None,
+            revision=1, label="DISPUTED", witness_source="OPERATOR_DISPUTE",
+            observed_version=None, reason="counterexample duplicate step",
+        ))
 
     async with sessions_fixture() as session:
         case_a = await record_case(session, "t-e3", out_a)

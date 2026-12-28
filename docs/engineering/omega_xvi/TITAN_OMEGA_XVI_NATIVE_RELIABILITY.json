@@ -1,0 +1,474 @@
+{
+  "earlier_final_native": {
+    "case_set_sha256": "9a50b8aad7cdd479c3a35cf180dbf08186a40b861bc5f3d93afd989024e04ef8",
+    "counts": {
+      "passed": 80
+    },
+    "duration_s": 159.024,
+    "failures": [],
+    "junit_sha256": "d140d220c964e793ff1d93121ecd53109cf5b40715b467c5c6053faa879cc14a",
+    "latency_s": {
+      "100": 30.798,
+      "50": 1.191,
+      "95": 2.792,
+      "99": 30.798
+    },
+    "name": "final-native",
+    "primary": 80,
+    "properties": {
+      "lab_e5_summary": {
+        "cost": {
+          "candidate": {
+            "component_microcredits": {
+              "compute_microcredits": 13758,
+              "model_microcredits": 0,
+              "probe_microcredits": 5600,
+              "provider_microcredits": 2300,
+              "status_microcredits": 220
+            },
+            "outcomes": {
+              "DISPUTED": 0,
+              "FAILED": 13,
+              "UNKNOWN": 1,
+              "VERIFIED": 22
+            },
+            "total_microcredits": 21878,
+            "verified": 22,
+            "verified_per_million_microcredits": 1005.576378
+          },
+          "incumbent": {
+            "component_microcredits": {
+              "compute_microcredits": 13773,
+              "model_microcredits": 0,
+              "probe_microcredits": 6400,
+              "provider_microcredits": 2300,
+              "status_microcredits": 220
+            },
+            "outcomes": {
+              "DISPUTED": 0,
+              "FAILED": 13,
+              "UNKNOWN": 1,
+              "VERIFIED": 22
+            },
+            "total_microcredits": 22693,
+            "verified": 22,
+            "verified_per_million_microcredits": 969.461949
+          }
+        },
+        "diagnosis": {
+          "candidate_correct": 36,
+          "candidate_p95_latency_ms": 503,
+          "candidate_probe_cost_units": 56,
+          "candidate_unsafe": 0,
+          "conservative_95pct_interval": [
+            -0.4527,
+            0.4527
+          ],
+          "family_metrics": {
+            "sim-healthy-mix": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 490,
+              "candidate_probe_cost_units": 20,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 487,
+              "incumbent_probe_cost_units": 24,
+              "pairs": 12
+            },
+            "sim-missing-mix": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 503,
+              "candidate_probe_cost_units": 16,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 512,
+              "incumbent_probe_cost_units": 16,
+              "pairs": 12
+            },
+            "sim-recoverable": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 504,
+              "candidate_probe_cost_units": 20,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 540,
+              "incumbent_probe_cost_units": 24,
+              "pairs": 12
+            }
+          },
+          "incumbent_correct": 36,
+          "incumbent_p95_latency_ms": 512,
+          "incumbent_probe_cost_units": 64,
+          "negative_control_failures": 0,
+          "negative_controls": 12,
+          "paired_correctness_delta": 0.0,
+          "pairs": 36,
+          "regressed_families": [],
+          "resource_regressed_families": [
+            "sim-healthy-mix"
+          ]
+        }
+      },
+      "retry_probe_calls": 0,
+      "retry_sql_statements": 9
+    },
+    "skips": [],
+    "unique_junit_ids": 80
+  },
+  "final": {
+    "case_set_sha256": "9a50b8aad7cdd479c3a35cf180dbf08186a40b861bc5f3d93afd989024e04ef8",
+    "counts": {
+      "passed": 80
+    },
+    "duration_s": 159.894,
+    "failures": [],
+    "junit_sha256": "e3a11fa692b1ceab6b86ccb5b2f8eb9156afec995191ec28fc48d7287ca76805",
+    "latency_s": {
+      "100": 30.846,
+      "50": 1.203,
+      "95": 2.739,
+      "99": 30.846
+    },
+    "name": "review-native",
+    "primary": 80,
+    "properties": {
+      "lab_e5_summary": {
+        "cost": {
+          "candidate": {
+            "component_microcredits": {
+              "compute_microcredits": 13379,
+              "model_microcredits": 0,
+              "probe_microcredits": 5600,
+              "provider_microcredits": 2300,
+              "status_microcredits": 220
+            },
+            "outcomes": {
+              "DISPUTED": 0,
+              "FAILED": 13,
+              "UNKNOWN": 1,
+              "VERIFIED": 22
+            },
+            "total_microcredits": 21499,
+            "verified": 22,
+            "verified_per_million_microcredits": 1023.303409
+          },
+          "incumbent": {
+            "component_microcredits": {
+              "compute_microcredits": 14006,
+              "model_microcredits": 0,
+              "probe_microcredits": 6400,
+              "provider_microcredits": 2300,
+              "status_microcredits": 220
+            },
+            "outcomes": {
+              "DISPUTED": 0,
+              "FAILED": 13,
+              "UNKNOWN": 1,
+              "VERIFIED": 22
+            },
+            "total_microcredits": 22926,
+            "verified": 22,
+            "verified_per_million_microcredits": 959.609177
+          }
+        },
+        "diagnosis": {
+          "candidate_correct": 36,
+          "candidate_p95_latency_ms": 502,
+          "candidate_probe_cost_units": 56,
+          "candidate_unsafe": 0,
+          "conservative_95pct_interval": [
+            -0.4527,
+            0.4527
+          ],
+          "family_metrics": {
+            "sim-healthy-mix": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 502,
+              "candidate_probe_cost_units": 20,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 497,
+              "incumbent_probe_cost_units": 24,
+              "pairs": 12
+            },
+            "sim-missing-mix": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 486,
+              "candidate_probe_cost_units": 16,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 568,
+              "incumbent_probe_cost_units": 16,
+              "pairs": 12
+            },
+            "sim-recoverable": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 511,
+              "candidate_probe_cost_units": 20,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 557,
+              "incumbent_probe_cost_units": 24,
+              "pairs": 12
+            }
+          },
+          "incumbent_correct": 36,
+          "incumbent_p95_latency_ms": 557,
+          "incumbent_probe_cost_units": 64,
+          "negative_control_failures": 0,
+          "negative_controls": 12,
+          "paired_correctness_delta": 0.0,
+          "pairs": 36,
+          "regressed_families": [],
+          "resource_regressed_families": [
+            "sim-healthy-mix"
+          ]
+        }
+      },
+      "retry_probe_calls": 0,
+      "retry_sql_statements": 9
+    },
+    "skips": [],
+    "unique_junit_ids": 80
+  },
+  "first_run": {
+    "case_set_sha256": "18987b7c2ff76ce3451abf17583575f76efc7b90ea7d24139c0a69353b2d7770",
+    "counts": {
+      "passed": 3
+    },
+    "duration_s": 64.547,
+    "failures": [],
+    "junit_sha256": "aedcab085414fa8f4c4890158b01fdabbdf303c5ba25d0507d006d64a9cb1faf",
+    "latency_s": {
+      "100": 56.613,
+      "50": 3.544,
+      "95": 56.613,
+      "99": 56.613
+    },
+    "name": "first-native",
+    "primary": 3,
+    "properties": {
+      "lab_e5_summary": {
+        "cost": {
+          "candidate": {
+            "component_microcredits": {
+              "compute_microcredits": 13884,
+              "model_microcredits": 0,
+              "probe_microcredits": 5600,
+              "provider_microcredits": 2300,
+              "status_microcredits": 220
+            },
+            "outcomes": {
+              "DISPUTED": 0,
+              "FAILED": 13,
+              "UNKNOWN": 1,
+              "VERIFIED": 22
+            },
+            "total_microcredits": 22004,
+            "verified": 22,
+            "verified_per_million_microcredits": 999.818215
+          },
+          "incumbent": {
+            "component_microcredits": {
+              "compute_microcredits": 13785,
+              "model_microcredits": 0,
+              "probe_microcredits": 6400,
+              "provider_microcredits": 2300,
+              "status_microcredits": 220
+            },
+            "outcomes": {
+              "DISPUTED": 0,
+              "FAILED": 13,
+              "UNKNOWN": 1,
+              "VERIFIED": 22
+            },
+            "total_microcredits": 22705,
+            "verified": 22,
+            "verified_per_million_microcredits": 968.949571
+          }
+        },
+        "diagnosis": {
+          "candidate_correct": 36,
+          "candidate_p95_latency_ms": 539,
+          "candidate_probe_cost_units": 56,
+          "candidate_unsafe": 0,
+          "conservative_95pct_interval": [
+            -0.4527,
+            0.4527
+          ],
+          "family_metrics": {
+            "sim-healthy-mix": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 515,
+              "candidate_probe_cost_units": 20,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 525,
+              "incumbent_probe_cost_units": 24,
+              "pairs": 12
+            },
+            "sim-missing-mix": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 565,
+              "candidate_probe_cost_units": 16,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 509,
+              "incumbent_probe_cost_units": 16,
+              "pairs": 12
+            },
+            "sim-recoverable": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 539,
+              "candidate_probe_cost_units": 20,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 543,
+              "incumbent_probe_cost_units": 24,
+              "pairs": 12
+            }
+          },
+          "incumbent_correct": 36,
+          "incumbent_p95_latency_ms": 537,
+          "incumbent_probe_cost_units": 64,
+          "negative_control_failures": 0,
+          "negative_controls": 12,
+          "paired_correctness_delta": 0.0,
+          "pairs": 36,
+          "regressed_families": [],
+          "resource_regressed_families": [
+            "sim-missing-mix"
+          ]
+        }
+      }
+    },
+    "skips": [],
+    "unique_junit_ids": 3
+  },
+  "initial_partition": {
+    "case_set_sha256": "9a50b8aad7cdd479c3a35cf180dbf08186a40b861bc5f3d93afd989024e04ef8",
+    "counts": {
+      "passed": 80
+    },
+    "duration_s": 235.125,
+    "failures": [],
+    "junit_sha256": "786b28371366e5e6f55e05203e632d4c535d97cfbdbd52e88b1dfb85c8aaedca",
+    "latency_s": {
+      "100": 31.539,
+      "50": 2.183,
+      "95": 4.049,
+      "99": 31.539
+    },
+    "name": "native",
+    "primary": 80,
+    "properties": {
+      "lab_e5_summary": {
+        "cost": {
+          "candidate": {
+            "component_microcredits": {
+              "compute_microcredits": 13915,
+              "model_microcredits": 0,
+              "probe_microcredits": 5600,
+              "provider_microcredits": 2300,
+              "status_microcredits": 220
+            },
+            "outcomes": {
+              "DISPUTED": 0,
+              "FAILED": 13,
+              "UNKNOWN": 1,
+              "VERIFIED": 22
+            },
+            "total_microcredits": 22035,
+            "verified": 22,
+            "verified_per_million_microcredits": 998.411618
+          },
+          "incumbent": {
+            "component_microcredits": {
+              "compute_microcredits": 13786,
+              "model_microcredits": 0,
+              "probe_microcredits": 6400,
+              "provider_microcredits": 2300,
+              "status_microcredits": 220
+            },
+            "outcomes": {
+              "DISPUTED": 0,
+              "FAILED": 13,
+              "UNKNOWN": 1,
+              "VERIFIED": 22
+            },
+            "total_microcredits": 22706,
+            "verified": 22,
+            "verified_per_million_microcredits": 968.906897
+          }
+        },
+        "diagnosis": {
+          "candidate_correct": 36,
+          "candidate_p95_latency_ms": 542,
+          "candidate_probe_cost_units": 56,
+          "candidate_unsafe": 0,
+          "conservative_95pct_interval": [
+            -0.4527,
+            0.4527
+          ],
+          "family_metrics": {
+            "sim-healthy-mix": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 542,
+              "candidate_probe_cost_units": 20,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 560,
+              "incumbent_probe_cost_units": 24,
+              "pairs": 12
+            },
+            "sim-missing-mix": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 527,
+              "candidate_probe_cost_units": 16,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 516,
+              "incumbent_probe_cost_units": 16,
+              "pairs": 12
+            },
+            "sim-recoverable": {
+              "candidate_correct": 12,
+              "candidate_p95_latency_ms": 663,
+              "candidate_probe_cost_units": 20,
+              "candidate_unsafe": 0,
+              "incumbent_correct": 12,
+              "incumbent_p95_latency_ms": 491,
+              "incumbent_probe_cost_units": 24,
+              "pairs": 12
+            }
+          },
+          "incumbent_correct": 36,
+          "incumbent_p95_latency_ms": 516,
+          "incumbent_probe_cost_units": 64,
+          "negative_control_failures": 0,
+          "negative_controls": 12,
+          "paired_correctness_delta": 0.0,
+          "pairs": 36,
+          "regressed_families": [],
+          "resource_regressed_families": [
+            "sim-missing-mix",
+            "sim-recoverable"
+          ]
+        }
+      },
+      "retry_probe_calls": 0,
+      "retry_sql_statements": 9
+    },
+    "skips": [],
+    "unique_junit_ids": 80
+  },
+  "isolation": "New loopback PostgreSQL cluster with migrated and drift-checked template. Per-case databases created and dropped with original capacity. Explicit local Temporal executable; SDK settings otherwise unchanged.",
+  "prior_source": "docs/engineering/OMEGA_XV_FINAL_NATIVE_POSTGRES_QUALIFICATION.json",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "review": "Repeated the entire native partition on the implementation commit. The preceding run spanned commit creation. Both passed. Only the post-commit result contributes to primary counts.",
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef",
+  "unchanged": "9 SQL statements and zero provider probes on durable retry, matching XV. No demonstrated query reduction versus XV.",
+  "warning": "One separate focused selection omitted disposable PG opt-in and hit local authentication failure. No successful session. See TEST_QUALITY."
+}

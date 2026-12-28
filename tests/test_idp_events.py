@@ -122,24 +122,23 @@ async def test_idp_revocation_is_idempotent_and_revokes_pending_grant(
             session, "alpha", "provider-event",
             IncidentCreate(target_id="checkout"),
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(IncidentPlan(
-                id=plan_id, tenant_id="alpha", incident_id=incident.id,
-                target_id="checkout", action_id="SIMULATOR_MARK_HEALTHY",
-                plan_digest="d" * 64, expected_version=1,
-                evidence_ids=[], status="APPROVED", version=2,
-                decided_by=reviewer.subject, review_epoch=1,
-            ))
-            await session.flush()
-            session.add(ApprovalGrant(
-                id=grant_id, tenant_id="alpha", plan_id=plan_id,
-                plan_digest="d" * 64, reviewer_id=reviewer.subject,
-                scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
-                state="APPROVED", version=1,
-                reason="trusted independent simulator reviewer",
-                expires_at=datetime.now(UTC) + timedelta(minutes=5),
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(IncidentPlan(
+            id=plan_id, tenant_id="alpha", incident_id=incident.id,
+            target_id="checkout", action_id="SIMULATOR_MARK_HEALTHY",
+            plan_digest="d" * 64, expected_version=1,
+            evidence_ids=[], status="APPROVED", version=2,
+            decided_by=reviewer.subject, review_epoch=1,
+        ))
+        await session.flush()
+        session.add(ApprovalGrant(
+            id=grant_id, tenant_id="alpha", plan_id=plan_id,
+            plan_digest="d" * 64, reviewer_id=reviewer.subject,
+            scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
+            state="APPROVED", version=1,
+            reason="trusted independent simulator reviewer",
+            expires_at=datetime.now(UTC) + timedelta(minutes=5),
+        ))
     accepted = await client.post("/v1/security/idp-events", headers=headers(token))
     assert accepted.status_code == 202, accepted.text
     assert accepted.json()["grants_revoked"] == 1

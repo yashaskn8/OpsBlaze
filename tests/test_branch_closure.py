@@ -13,7 +13,14 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from backend import alert_triage as at
 from backend.api import app
-from backend.auth import Principal, get_principal, local_operator, local_reviewer, local_security_admin, local_tenant
+from backend.auth import (
+    Principal,
+    get_principal,
+    local_operator,
+    local_reviewer,
+    local_security_admin,
+    local_tenant,
+)
 from backend.database import get_session
 from backend.evaluation import rcaeval_blind, smoke
 from backend.models import (

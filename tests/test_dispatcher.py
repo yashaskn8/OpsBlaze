@@ -79,20 +79,18 @@ async def test_cancel_signal_cannot_overtake_unacknowledged_start(sessions_fixtu
         )
     async with sessions_fixture() as session:
         await request_cancellation(session, "t", incident.id, 1)
-    async with sessions_fixture() as session:
-        async with session.begin():
-            start = await session.scalar(
-                select(OutboxEntry).where(OutboxEntry.kind == "START_WORKFLOW")
-            )
-            start.available_at = datetime.now(UTC) + timedelta(minutes=5)
-            start_id = start.id
+    async with sessions_fixture() as session, session.begin():
+        start = await session.scalar(
+            select(OutboxEntry).where(OutboxEntry.kind == "START_WORKFLOW")
+        )
+        start.available_at = datetime.now(UTC) + timedelta(minutes=5)
+        start_id = start.id
 
     assert await claim_intent(sessions_fixture) is None
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            start = await session.get(OutboxEntry, start_id)
-            start.delivered_at = datetime.now(UTC)
+    async with sessions_fixture() as session, session.begin():
+        start = await session.get(OutboxEntry, start_id)
+        start.delivered_at = datetime.now(UTC)
 
     claimed = await claim_intent(sessions_fixture)
     assert claimed is not None and claimed[3] == "CANCEL_WORKFLOW"
@@ -111,51 +109,48 @@ async def test_later_signals_wait_for_oldest_unacknowledged_intent(sessions_fixt
         second = await admit_incident(
             session, "tenant-b", "b", IncidentCreate(target_id="checkout"),
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            starts = (await session.scalars(
-                select(OutboxEntry).where(OutboxEntry.kind == "START_WORKFLOW")
-            )).all()
-            for row in starts:
-                row.delivered_at = datetime.now(UTC)
-            oldest = OutboxEntry(
-                incident_id=first.id, kind="ACKNOWLEDGE_REVIEW",
-                available_at=datetime.now(UTC) + timedelta(minutes=10),
-            )
-            session.add(oldest)
-            await session.flush()
-            later = OutboxEntry(
-                incident_id=first.id, kind="CANCEL_WORKFLOW",
-            )
-            other = OutboxEntry(
-                incident_id=second.id, kind="CANCEL_WORKFLOW",
-            )
-            session.add_all([later, other])
-            await session.flush()
-            oldest_id, later_id, other_id = oldest.id, later.id, other.id
+    async with sessions_fixture() as session, session.begin():
+        starts = (await session.scalars(
+            select(OutboxEntry).where(OutboxEntry.kind == "START_WORKFLOW")
+        )).all()
+        for row in starts:
+            row.delivered_at = datetime.now(UTC)
+        oldest = OutboxEntry(
+            incident_id=first.id, kind="ACKNOWLEDGE_REVIEW",
+            available_at=datetime.now(UTC) + timedelta(minutes=10),
+        )
+        session.add(oldest)
+        await session.flush()
+        later = OutboxEntry(
+            incident_id=first.id, kind="CANCEL_WORKFLOW",
+        )
+        other = OutboxEntry(
+            incident_id=second.id, kind="CANCEL_WORKFLOW",
+        )
+        session.add_all([later, other])
+        await session.flush()
+        oldest_id, later_id, other_id = oldest.id, later.id, other.id
 
     claimed = await claim_intent(sessions_fixture)
     assert claimed is not None and claimed[0] == other_id
     # The earlier signal is backed off; the later one must not leapfrog it.
     assert await claim_intent(sessions_fixture) is None
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            (await session.get(OutboxEntry, oldest_id)).available_at = (
-                datetime.now(UTC) - timedelta(seconds=1)
-            )
-            (await session.get(OutboxEntry, other_id)).delivered_at = (
-                datetime.now(UTC)
-            )
+    async with sessions_fixture() as session, session.begin():
+        (await session.get(OutboxEntry, oldest_id)).available_at = (
+            datetime.now(UTC) - timedelta(seconds=1)
+        )
+        (await session.get(OutboxEntry, other_id)).delivered_at = (
+            datetime.now(UTC)
+        )
 
     assert (await claim_intent(sessions_fixture))[0] == oldest_id
     assert await claim_intent(sessions_fixture) is None
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            (await session.get(OutboxEntry, oldest_id)).delivered_at = (
-                datetime.now(UTC)
-            )
+    async with sessions_fixture() as session, session.begin():
+        (await session.get(OutboxEntry, oldest_id)).delivered_at = (
+            datetime.now(UTC)
+        )
     assert (await claim_intent(sessions_fixture))[0] == later_id
 
 
@@ -190,19 +185,18 @@ async def test_redteam_older_dispatcher_cannot_ack_a_newer_delivery_claim(
         incident = await admit_incident(
             session, "tenant", "stale-ack", IncidentCreate(target_id="synthetic"),
         )
-    async with sessions() as session:
-        async with session.begin():
-            start = await session.scalar(select(OutboxEntry).where(
-                OutboxEntry.incident_id == incident.id,
-                OutboxEntry.kind == "START_WORKFLOW",
-            ))
-            start.delivered_at = datetime.now(UTC)
-            followup = OutboxEntry(
-                incident_id=incident.id, kind="ACKNOWLEDGE_REVIEW",
-            )
-            session.add(followup)
-            await session.flush()
-            followup_id = followup.id
+    async with sessions() as session, session.begin():
+        start = await session.scalar(select(OutboxEntry).where(
+            OutboxEntry.incident_id == incident.id,
+            OutboxEntry.kind == "START_WORKFLOW",
+        ))
+        start.delivered_at = datetime.now(UTC)
+        followup = OutboxEntry(
+            incident_id=incident.id, kind="ACKNOWLEDGE_REVIEW",
+        )
+        session.add(followup)
+        await session.flush()
+        followup_id = followup.id
 
     started = asyncio.Event()
     release = asyncio.Event()
@@ -217,11 +211,10 @@ async def test_redteam_older_dispatcher_cannot_ack_a_newer_delivery_claim(
     ):
         older_task = asyncio.create_task(dispatch_once(AsyncMock(), sessions))
         await asyncio.wait_for(started.wait(), timeout=5)
-        async with sessions() as session:
-            async with session.begin():
-                row = await session.get(OutboxEntry, followup_id)
-                assert row.attempt == 1
-                row.available_at = datetime.now(UTC) - timedelta(seconds=1)
+        async with sessions() as session, session.begin():
+            row = await session.get(OutboxEntry, followup_id)
+            assert row.attempt == 1
+            row.available_at = datetime.now(UTC) - timedelta(seconds=1)
         newer_claim = await claim_intent(sessions)
         assert newer_claim is not None
         assert newer_claim[0] == followup_id and newer_claim[5] == 2

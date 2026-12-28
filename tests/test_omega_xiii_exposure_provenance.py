@@ -4,16 +4,19 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from backend.agentic_contracts import HandoffReplayGuard, AgentOutput
+from backend.agentic_contracts import AgentOutput, HandoffReplayGuard
 from backend.agentic_defense import AgenticDefenseControlPlane, ExecutionBudget
 from backend.collaborative_intelligence import run_independent_verification
 from backend.security_infra_data import analyze_exposure_posture
 from backend.supply_chain_intel import (
-    CloudConfigObservation, ServiceAccountRecord, SoftwareComponent,
-    artifact_digest_pin, compute_advisory_digest, exposure_source_ref,
+    CloudConfigObservation,
+    ServiceAccountRecord,
+    SoftwareComponent,
+    artifact_digest_pin,
+    compute_advisory_digest,
+    exposure_source_ref,
     validate_untrusted_advisory,
 )
-
 
 TENANT = "exposure-qualification"
 NOW = datetime(2026, 12, 22, tzinfo=UTC)
@@ -24,10 +27,10 @@ INV = "inv-exposure-proof"
 @pytest.fixture
 def inventory():
     # Same joined dependency/advisory pattern as test_agentic_defense_and_supply_chain.
-    raw = dict(advisory_id="CVE-2026-12345", source_feed="cisa_kev", ecosystem="pypi",
-               package="demo-updater", affected_versions=["1.2.0"], fixed_version="1.2.1",
-               severity_score=9.1, known_exploited=True,
-               published_at=(NOW - timedelta(days=1)).isoformat())
+    raw = {"advisory_id": "CVE-2026-12345", "source_feed": "cisa_kev", "ecosystem": "pypi",
+               "package": "demo-updater", "affected_versions": ["1.2.0"], "fixed_version": "1.2.1",
+               "severity_score": 9.1, "known_exploited": True,
+               "published_at": (NOW - timedelta(days=1)).isoformat()}
     raw["source_digest"] = compute_advisory_digest(raw)
     component = SoftwareComponent(tenant=TENANT, asset=ASSET, ecosystem="pypi", package="demo-updater",
                                   version="1.2.0", artifact_sha256="a" * 64, deployed_at=NOW)
@@ -53,9 +56,9 @@ def _verify(obs, refs, records, *, remediated=()):
             observations=(obs,), confidence=0.8, execution_status="completed", audit_id="audit-exposure-test",
             recommended_next_step="review evidence", duration_ms=1.0,
         )},
-        recommendations=[dict(recommendation_id="rec-exposure-test", action_type="patch_prioritization_review",
-                              target_asset=ASSET, evidence_citations=refs, effect_authorized=False,
-                              requires_independent_approval=True)],
+        recommendations=[{"recommendation_id": "rec-exposure-test", "action_type": "patch_prioritization_review",
+                              "target_asset": ASSET, "evidence_citations": refs, "effect_authorized": False,
+                              "requires_independent_approval": True}],
         handoffs=[], handoff_verify_key=b"", replay_guard=HandoffReplayGuard(),
         adversarial_report={}, audit_chain_valid=True,
     )

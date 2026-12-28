@@ -54,8 +54,7 @@ def baro_repro(
         if svc not in best:
             continue
         z = _robust_z_max(pre, post)
-        if z > best[svc]:
-            best[svc] = z
+        best[svc] = max(best[svc], z)
     return sorted(candidates, key=lambda s: (-best[s], s))
 
 
@@ -156,8 +155,7 @@ def circa_repro(
             post_res = [post_y[i] - (alpha + beta * post_x[i]) for i in range(m)]
             rz = _robust_z_max(pre_res, post_res)
             # Only discount if callee explains variance well
-            if rz < best_resid_z:
-                best_resid_z = rz
+            best_resid_z = min(best_resid_z, rz)
         # Blend raw and conditioned residual smoothly so poorly-correlated edges don't zero out real faults
         residual_scores[svc] = 0.75 * best_resid_z + 0.25 * raw_z
     return sorted(candidates, key=lambda s: (-residual_scores[s], s))
@@ -250,18 +248,16 @@ def rcd_repro(
         kpi_fam = suffix.rsplit("_", 1)[0] if (suffix.rsplit("_", 1)[-1].isdigit() and "_" in suffix) else suffix
         kpi_groups[kpi_fam].append((svc, z))
 
-    for _fam, entries in kpi_groups.items():
+    for entries in kpi_groups.values():
         if len(entries) >= 3:
             zs = sorted(z for _, z in entries)
             med = zs[len(zs) // 2]
             for svc, z in entries:
                 adj = max(0.0, z - med)
-                if adj > svc_raw[svc]:
-                    svc_raw[svc] = adj
+                svc_raw[svc] = max(svc_raw[svc], adj)
         else:
             for svc, z in entries:
-                if z > svc_raw[svc]:
-                    svc_raw[svc] = z
+                svc_raw[svc] = max(svc_raw[svc], z)
     return sorted(candidates, key=lambda s: (-svc_raw[s], s))
 
 

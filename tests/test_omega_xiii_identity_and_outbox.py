@@ -1,10 +1,10 @@
 """Offline control-plane tests: no signed tokens, remote IdP, worker effects or external services."""
 from types import SimpleNamespace
 
-from fastapi import HTTPException
 import pytest
+from fastapi import HTTPException
 
-from backend.auth import configured_identity, get_principal, local_reviewer, Principal
+from backend.auth import Principal, configured_identity, get_principal, local_reviewer
 
 
 @pytest.mark.parametrize("field",["oidc_issuer","oidc_jwks_url"])

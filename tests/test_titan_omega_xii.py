@@ -21,7 +21,11 @@ import math
 
 from backend.entity_resolution import evaluate_entity_resolution_suite
 from backend.evaluation.causal_rca_engine import CausalEngineConfig, rank_causal_case
-from backend.evaluation.rca_research_baselines import pdiagnose_repro, rcd_repro, tracerca_repro
+from backend.evaluation.rca_research_baselines import (
+    pdiagnose_repro,
+    rcd_repro,
+    tracerca_repro,
+)
 from backend.vulnerability_intelligence import (
     DependencyQuery,
     OsvAffectedRange,
@@ -213,7 +217,9 @@ def test_w5_pep440_epochs_withdrawn_conflicting_advisories_and_9state_simulator(
     assert r_m["abstained"] is False
 
     # 9-state controlled response simulator lifecycle
-    from backend.omega_xii_security_and_stats import run_9state_response_simulator_qualification
+    from backend.omega_xii_security_and_stats import (
+        run_9state_response_simulator_qualification,
+    )
 
     sim = run_9state_response_simulator_qualification()
     assert sim["all_9_lifecycle_states_verified"] is True
@@ -223,7 +229,10 @@ def test_w5_pep440_epochs_withdrawn_conflicting_advisories_and_9state_simulator(
 
 
 def test_w6_statistical_clopper_pearson_and_block_bootstrap():
-    from backend.omega_xii_security_and_stats import block_bootstrap_ci, clopper_pearson_zero_fp_upper_bound
+    from backend.omega_xii_security_and_stats import (
+        block_bootstrap_ci,
+        clopper_pearson_zero_fp_upper_bound,
+    )
 
     # ~2995 negative trials with 0 FP needed for <= 0.1% one-sided 95% upper bound!
     ub_1827 = clopper_pearson_zero_fp_upper_bound(1827)

@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 
+
 def workbench_application(frontend_dir: Path):
     # Do not load the heavyweight API/ML graph until startup checks succeed.
     from fastapi import Request

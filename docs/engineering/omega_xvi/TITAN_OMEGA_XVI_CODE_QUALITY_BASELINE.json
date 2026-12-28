@@ -1,0 +1,109 @@
+{
+  "import_contracts_kept": 6,
+  "measured_revision": "d495903abce4c16ec011379030d28fe09cae54b5",
+  "no_measurement": [
+    "total dead code",
+    "formal cognitive complexity",
+    "whole-project mutation score",
+    "equivalent full-suite coverage"
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "ruff_correctness": 0,
+  "ruff_full": 822,
+  "scope": "Counts Python source, TS/JS/CSS and SQL in six roots. Python AST metrics include nested branches and comprehensions. Proxy is not formal cognitive complexity. Duplicate measure is extra identical AST bodies among functions at least six lines long. Percentile 100 is maximum.",
+  "scripts": "docs/engineering/omega_xvi/measure.py",
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "structural_metrics": {
+    "branch_proxy": {
+      "100": 281,
+      "50": 2,
+      "95": 24,
+      "99": 54
+    },
+    "class_size": {
+      "100": 1012,
+      "50": 11,
+      "95": 87,
+      "99": 144
+    },
+    "classes": 400,
+    "files_lines": {
+      "backend": [
+        243,
+        63200
+      ],
+      "frontend/src": [
+        33,
+        6296
+      ],
+      "frontend/tests": [
+        15,
+        1859
+      ],
+      "migrations": [
+        65,
+        2634
+      ],
+      "scripts": [
+        179,
+        45049
+      ],
+      "tests": [
+        273,
+        48457
+      ]
+    },
+    "function_size": {
+      "100": 874,
+      "50": 12,
+      "95": 97,
+      "99": 226
+    },
+    "functions": 4985,
+    "identical_body_excess_percent": 0.839425940969396,
+    "largest": [
+      [
+        281,
+        "backend\\evaluation\\causal_rca_engine.py",
+        "rank_causal_case"
+      ],
+      [
+        182,
+        "backend\\agentic_defense.py",
+        "investigate"
+      ],
+      [
+        143,
+        "backend\\evaluation\\multimodal_rca.py",
+        "rank_multimodal_case"
+      ],
+      [
+        124,
+        "backend\\investigator\\causal_engine.py",
+        "analyze_operational_evidence"
+      ],
+      [
+        118,
+        "backend\\security_app_finance.py",
+        "analyze_identity_domain"
+      ],
+      [
+        110,
+        "backend\\security_rca.py",
+        "rank"
+      ],
+      [
+        107,
+        "backend\\collaborative_intelligence.py",
+        "run_independent_verification"
+      ],
+      [
+        106,
+        "backend\\evaluation\\rcaeval_blind.py",
+        "rank_case"
+      ]
+    ]
+  },
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}

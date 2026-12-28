@@ -124,7 +124,11 @@ async def test_step5_additional_domain_mutants_killed(sessions_fixture):
 
     from backend import kubernetes_inventory, operational_governance
     from backend.evaluation import ml_triage
-    from backend.incident_coordination import CoordinationConflict, CoordinationEdit, edit_coordination
+    from backend.incident_coordination import (
+        CoordinationConflict,
+        CoordinationEdit,
+        edit_coordination,
+    )
     from backend.investigator.baseline import inspect
     from backend.models import ApprovalGrant
     from backend.plans import (

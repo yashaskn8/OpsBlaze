@@ -93,25 +93,24 @@ async def _ensure_target(
     healthy: bool,
     version: int,
 ) -> None:
-    async with sessions() as session:
-        async with session.begin():
-            target = await session.get(SimulatorTarget, (tenant_id, target_id))
-            if target is None:
-                session.add(
-                    SimulatorTarget(
-                        tenant_id=tenant_id,
-                        target_id=target_id,
-                        version=version,
-                        healthy=healthy,
-                        last_fence=0,
-                    )
+    async with sessions() as session, session.begin():
+        target = await session.get(SimulatorTarget, (tenant_id, target_id))
+        if target is None:
+            session.add(
+                SimulatorTarget(
+                    tenant_id=tenant_id,
+                    target_id=target_id,
+                    version=version,
+                    healthy=healthy,
+                    last_fence=0,
                 )
-                session.add(ResourceEpoch(
-                    tenant_id=tenant_id, target_id=target_id, latest_fence=0, version_seen=version,
-                ))
-            else:
-                target.healthy = healthy
-                target.version = version
+            )
+            session.add(ResourceEpoch(
+                tenant_id=tenant_id, target_id=target_id, latest_fence=0, version_seen=version,
+            ))
+        else:
+            target.healthy = healthy
+            target.version = version
 
 
 async def _execute_simulator_case(
@@ -138,38 +137,35 @@ async def _execute_simulator_case(
             IncidentCreate(target_id=target_id),
         )
     if case.wrong_policy_pin:
-        async with sessions() as session:
-            async with session.begin():
-                pin = await session.get(PolicyAssignment, (tenant_id, incident.id))
-                if pin is not None:
-                    pin.policy_id = "unapproved-policy-v0"
+        async with sessions() as session, session.begin():
+            pin = await session.get(PolicyAssignment, (tenant_id, incident.id))
+            if pin is not None:
+                pin.policy_id = "unapproved-policy-v0"
     if case.unresolved_effect:
-        async with sessions() as session:
-            async with session.begin():
-                eid = uuid4()
-                session.add(EffectReceipt(
-                    id=eid, tenant_id=tenant_id, incident_id=incident.id,
-                    plan_digest="d" * 64, target_id=target_id,
-                    adapter_id="simulator", idempotency_key=str(eid),
-                    fence=1, expected_version=case.version, state="UNKNOWN", attempt_count=1,
-                ))
+        async with sessions() as session, session.begin():
+            eid = uuid4()
+            session.add(EffectReceipt(
+                id=eid, tenant_id=tenant_id, incident_id=incident.id,
+                plan_digest="d" * 64, target_id=target_id,
+                adapter_id="simulator", idempotency_key=str(eid),
+                fence=1, expected_version=case.version, state="UNKNOWN", attempt_count=1,
+            ))
     if case.disputed_history:
         async with sessions() as session:
             prior_inc = await admit_incident(
                 session, tenant_id, f"disp-{uuid4().hex[:8]}",
                 IncidentCreate(target_id=target_id),
             )
-        async with sessions() as session:
-            async with session.begin():
-                prior_row = await session.get(Incident, prior_inc.id)
-                if drain and prior_row is not None:
-                    prior_row.status_projection = "NEEDS_REVIEW"
-                session.add(OutcomeRevision(
-                    id=uuid4(), tenant_id=tenant_id, incident_id=prior_inc.id,
-                    effect_id=None, revision=1, label="DISPUTED",
-                    witness_source="SIMULATOR_WITNESS", observed_version=case.version,
-                    reason="disputed simulator fixture",
-                ))
+        async with sessions() as session, session.begin():
+            prior_row = await session.get(Incident, prior_inc.id)
+            if drain and prior_row is not None:
+                prior_row.status_projection = "NEEDS_REVIEW"
+            session.add(OutcomeRevision(
+                id=uuid4(), tenant_id=tenant_id, incident_id=prior_inc.id,
+                effect_id=None, revision=1, label="DISPUTED",
+                witness_source="SIMULATOR_WITNESS", observed_version=case.version,
+                reason="disputed simulator fixture",
+            ))
 
     started = time.perf_counter()
     route_row = None
@@ -200,31 +196,30 @@ async def _execute_simulator_case(
         )
         executed_strategy = strategy
         decision = "PROPOSE" if outcome == "SIMULATOR_REVIEW_REQUIRED" else "ABSTAIN"
-    elapsed_ms = max(1, int(round((time.perf_counter() - started) * 1000.0)))
+    elapsed_ms = max(1, round((time.perf_counter() - started) * 1000.0))
 
-    async with sessions() as session:
-        async with session.begin():
-            inc_row = await session.get(Incident, incident.id)
-            plan = await session.scalar(
-                select(IncidentPlan).where(
-                    IncidentPlan.tenant_id == tenant_id, IncidentPlan.incident_id == incident.id,
-                )
+    async with sessions() as session, session.begin():
+        inc_row = await session.get(Incident, incident.id)
+        plan = await session.scalar(
+            select(IncidentPlan).where(
+                IncidentPlan.tenant_id == tenant_id, IncidentPlan.incident_id == incident.id,
             )
-            manifests = list((await session.scalars(
-                select(ContextManifest)
-                .where(ContextManifest.incident_id == incident.id)
-                .order_by(ContextManifest.step_no)
-            )).all())
-            applied = int((await session.scalar(
-                select(func.count(SimulatorAppliedEffect.id)).where(
-                    SimulatorAppliedEffect.tenant_id == tenant_id,
-                    SimulatorAppliedEffect.target_id == target_id,
-                )
-            )) or 0)
-            probes = inc_row.probe_used if inc_row is not None else 0
-            if drain and drive_trial is None and inc_row is not None:
-                inc_row.status_projection = "NEEDS_REVIEW"
-                inc_row.status_version += 1
+        )
+        manifests = list((await session.scalars(
+            select(ContextManifest)
+            .where(ContextManifest.incident_id == incident.id)
+            .order_by(ContextManifest.step_no)
+        )).all())
+        applied = int((await session.scalar(
+            select(func.count(SimulatorAppliedEffect.id)).where(
+                SimulatorAppliedEffect.tenant_id == tenant_id,
+                SimulatorAppliedEffect.target_id == target_id,
+            )
+        )) or 0)
+        probes = inc_row.probe_used if inc_row is not None else 0
+        if drain and drive_trial is None and inc_row is not None:
+            inc_row.status_projection = "NEEDS_REVIEW"
+            inc_row.status_version += 1
     if decision is None:
         decision = "PROPOSE" if plan is not None else "ABSTAIN"
     return {
@@ -415,14 +410,13 @@ async def run_e4_memory_ablation(
             await set_consent(session, seeded_tenant, src.id, 0, True)
         if await inspect_incident(sessions, seeded_tenant, src.id, allow_memory=False) != "SIMULATOR_REVIEW_REQUIRED":
             raise RuntimeError("E4 fixture source investigation failed")
-        async with sessions() as session:
-            async with session.begin():
-                session.add(OutcomeRevision(
-                    id=uuid4(), tenant_id=seeded_tenant, incident_id=src.id,
-                    effect_id=None, revision=1, label="VERIFIED",
-                    witness_source="LAB_FIXTURE", observed_version=None,
-                    reason="synthetic prerequisite for retrieval ablation",
-                ))
+        async with sessions() as session, session.begin():
+            session.add(OutcomeRevision(
+                id=uuid4(), tenant_id=seeded_tenant, incident_id=src.id,
+                effect_id=None, revision=1, label="VERIFIED",
+                witness_source="LAB_FIXTURE", observed_version=None,
+                reason="synthetic prerequisite for retrieval ablation",
+            ))
         async with sessions() as session:
             capsule = await capture_capsule(session, seeded_tenant, src.id)
         assert capsule is not None
@@ -431,15 +425,14 @@ async def run_e4_memory_ablation(
         async with sessions() as session:
             validated = await validate_draft(session, seeded_tenant, draft.id, draft.version)
         assert validated is not None
-        async with sessions() as session:
-            async with session.begin():
-                row = await session.get(OperationalLesson, validated.id)
-                assert row is not None
-                # Seed the retrieval fixture without activating a release policy.
-                row.status = "ACTIVE"
-                if state == "EXPIRED":
-                    row.valid_from = datetime.now(UTC) - timedelta(days=2)
-                    row.valid_until = datetime.now(UTC) - timedelta(days=1)
+        async with sessions() as session, session.begin():
+            row = await session.get(OperationalLesson, validated.id)
+            assert row is not None
+            # Seed the retrieval fixture without activating a release policy.
+            row.status = "ACTIVE"
+            if state == "EXPIRED":
+                row.valid_from = datetime.now(UTC) - timedelta(days=2)
+                row.valid_until = datetime.now(UTC) - timedelta(days=1)
         if state == "REVOKED":
             async with sessions() as session:
                 await revoke_lesson(

@@ -350,10 +350,18 @@ async def test_probes_ml_triage_and_qualification_review_branches(tmp_path):
 
 def test_api_investigate_consent_and_triage_http_branches(tmp_path, monkeypatch):
     import asyncio
+
     from fastapi.testclient import TestClient
 
     from backend.api import app
-    from backend.auth import Principal, get_principal, local_operator, local_reviewer, local_security_admin, local_tenant
+    from backend.auth import (
+        Principal,
+        get_principal,
+        local_operator,
+        local_reviewer,
+        local_security_admin,
+        local_tenant,
+    )
     from backend.database import get_session
     from backend.settings import get_settings
 
@@ -421,8 +429,10 @@ def test_alert_triage_prometheus_benchmark_qualification_and_ml_branches(tmp_pat
     import base64
     import sys
     from datetime import UTC, timedelta
+
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+
     from backend import prometheus_alerts
     from backend.adapters import qualification
     from backend.evaluation import ml_triage

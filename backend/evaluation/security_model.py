@@ -444,8 +444,8 @@ def load_release(directory, *, tenant, authority_pin, revision, now):
             return None
         approval = Approval(release.generation, release.publisher_pin, release.dataset_pin,
                             release.artifact_pin, release.provenance_pin, frozenset(release.revoked))
-        return dict(approval=approval, envelope=read_envelope(directory / "manifest.json"),
-                    artifact=read_bounded(directory / "model.json", MAX_TREE_ARTIFACT_BYTES),
-                    key=read_bounded(directory / "publisher.pub", 32), release_expiry=release.expires_at)
+        return {"approval": approval, "envelope": read_envelope(directory / "manifest.json"),
+                    "artifact": read_bounded(directory / "model.json", MAX_TREE_ARTIFACT_BYTES),
+                    "key": read_bounded(directory / "publisher.pub", 32), "release_expiry": release.expires_at}
     except (OSError, ValueError, InvalidSignature, RecursionError, UnsupportedAlgorithm):
         return None

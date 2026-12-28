@@ -29,7 +29,10 @@ from typing import Any
 import numpy as np
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from backend.agent_ablation_audit import run_agent_ablation_study, run_independent_verification_stress_suite
+from backend.agent_ablation_audit import (
+    run_agent_ablation_study,
+    run_independent_verification_stress_suite,
+)
 from backend.agentic_contracts import (
     ALL_ANALYTICAL_AGENT_CONTRACTS,
     CONTROLLED_EXECUTOR_CONTRACT,
@@ -38,7 +41,11 @@ from backend.agentic_contracts import (
     sign_authenticated_handoff,
 )
 from backend.agentic_defense import AgenticDefenseControlPlane, ExecutionBudget
-from backend.collaborative_intelligence import EvidenceGraph, GraphEvidenceBinding, run_independent_verification
+from backend.collaborative_intelligence import (
+    EvidenceGraph,
+    GraphEvidenceBinding,
+    run_independent_verification,
+)
 from backend.controlled_response import (
     ControlledDefensiveResponseExecutor,
     IsolatedContainmentSandbox,
@@ -50,7 +57,6 @@ from backend.controlled_response import (
 from backend.evaluation.metric_contract import binary_vectors
 from backend.security_ingest import SecurityEventV2
 from backend.telemetry_intelligence import binary_confusion_metrics
-
 
 # ---------------------------------------------------------------------------
 # Section 25 — Statistical Qualification (Block Bootstrap + One-Sided 95% UB)
@@ -86,7 +92,7 @@ def block_bootstrap_ci(
         raise ValueError("unsupported metric or invalid/budget-exceeding resampling configuration")
     rng = np.random.default_rng(seed)
     eff_block = max(1, min(block_size, n // 3))
-    n_blocks = int(math.ceil(n / eff_block))
+    n_blocks = math.ceil(n / eff_block)
     max_start = max(1, n - eff_block + 1)
 
     def rate(actual: np.ndarray, predicted: np.ndarray) -> float | None:

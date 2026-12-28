@@ -1,4 +1,5 @@
 import unittest
+
 import numpy as np
 
 from scripts.partition_omega_xiv_openstack import partition

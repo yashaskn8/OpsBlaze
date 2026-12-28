@@ -311,55 +311,53 @@ async def _seed_lesson(
     import hashlib
 
     digest = hashlib.sha256(f"{tenant_id}:{target_id}".encode()).hexdigest()
-    async with sessions() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(tenant_id=tenant_id, target_id=target_id, healthy=True, version=1))
+    async with sessions() as session, session.begin():
+        session.add(SimulatorTarget(tenant_id=tenant_id, target_id=target_id, healthy=True, version=1))
     async with sessions() as session:
         inc = await admit_incident(session, tenant_id, f"seed-{uuid4().hex[:8]}", IncidentCreate(target_id=target_id))
-    async with sessions() as session:
-        async with session.begin():
-            ev_id = uuid4()
-            ev = Evidence(
-                id=ev_id, tenant_id=tenant_id, incident_id=inc.id,
-                target_id=target_id, source="simulator.health", source_version="simulator-v1",
-                observed_at=now - timedelta(minutes=2), captured_at=now - timedelta(minutes=2),
-                expires_at=now + timedelta(days=7),
-                sha256=hashlib.sha256(b'{"healthy":true}').hexdigest(),
-                redacted_excerpt='{"healthy":true}', classification="INTERNAL", validity="VALID",
-            )
-            out_id = uuid4()
-            out = OutcomeRevision(
-                id=out_id, tenant_id=tenant_id, incident_id=inc.id, effect_id=None,
-                revision=1, label="VERIFIED", witness_source="SIMULATOR_WITNESS",
-                observed_version=2, reason="lesson source seed",
-            )
-            consent = ExperienceConsent(
-                incident_id=inc.id, tenant_id=tenant_id, epoch=1, allowed=True, decided_at=now,
-            )
-            session.add_all([ev, out, consent])
-            if revoked_tenant_consent:
-                session.add(TenantExperienceConsent(tenant_id=tenant_id, epoch=2, allowed=False, decided_at=now))
-            await session.flush()
+    async with sessions() as session, session.begin():
+        ev_id = uuid4()
+        ev = Evidence(
+            id=ev_id, tenant_id=tenant_id, incident_id=inc.id,
+            target_id=target_id, source="simulator.health", source_version="simulator-v1",
+            observed_at=now - timedelta(minutes=2), captured_at=now - timedelta(minutes=2),
+            expires_at=now + timedelta(days=7),
+            sha256=hashlib.sha256(b'{"healthy":true}').hexdigest(),
+            redacted_excerpt='{"healthy":true}', classification="INTERNAL", validity="VALID",
+        )
+        out_id = uuid4()
+        out = OutcomeRevision(
+            id=out_id, tenant_id=tenant_id, incident_id=inc.id, effect_id=None,
+            revision=1, label="VERIFIED", witness_source="SIMULATOR_WITNESS",
+            observed_version=2, reason="lesson source seed",
+        )
+        consent = ExperienceConsent(
+            incident_id=inc.id, tenant_id=tenant_id, epoch=1, allowed=True, decided_at=now,
+        )
+        session.add_all([ev, out, consent])
+        if revoked_tenant_consent:
+            session.add(TenantExperienceConsent(tenant_id=tenant_id, epoch=2, allowed=False, decided_at=now))
+        await session.flush()
 
-            cap_id = uuid4()
-            cap = ExperienceCapsule(
-                id=cap_id, tenant_id=tenant_id, incident_id=inc.id, outcome_revision_id=out_id,
-                consent_epoch=1, tenant_consent_epoch=1 if revoked_tenant_consent else 0,
-                target_digest=digest, evidence_ids=[str(ev_id)],
-                status="REVOKED" if revoked_tenant_consent else "VALID",
-                expires_at=now - timedelta(minutes=1) if expired else now + timedelta(days=7),
-            )
-            session.add(cap)
-            await session.flush()
+        cap_id = uuid4()
+        cap = ExperienceCapsule(
+            id=cap_id, tenant_id=tenant_id, incident_id=inc.id, outcome_revision_id=out_id,
+            consent_epoch=1, tenant_consent_epoch=1 if revoked_tenant_consent else 0,
+            target_digest=digest, evidence_ids=[str(ev_id)],
+            status="REVOKED" if revoked_tenant_consent else "VALID",
+            expires_at=now - timedelta(minutes=1) if expired else now + timedelta(days=7),
+        )
+        session.add(cap)
+        await session.flush()
 
-            les_id = uuid4()
-            session.add(OperationalLesson(
-                id=les_id, tenant_id=tenant_id, source_capsule_id=cap_id, source_outcome_id=out_id,
-                target_digest=digest, rule_id=rule_id, summary_redacted=LESSON_RULES[rule_id],
-                consent_epoch=1, status="REVOKED" if revoked_tenant_consent else "ACTIVE", version=1,
-                valid_from=now - timedelta(hours=1),
-                valid_until=now - timedelta(seconds=10) if expired else now + timedelta(days=5),
-            ))
+        les_id = uuid4()
+        session.add(OperationalLesson(
+            id=les_id, tenant_id=tenant_id, source_capsule_id=cap_id, source_outcome_id=out_id,
+            target_digest=digest, rule_id=rule_id, summary_redacted=LESSON_RULES[rule_id],
+            consent_epoch=1, status="REVOKED" if revoked_tenant_consent else "ACTIVE", version=1,
+            valid_from=now - timedelta(hours=1),
+            valid_until=now - timedelta(seconds=10) if expired else now + timedelta(days=5),
+        ))
     return str(les_id)
 
 
@@ -498,7 +496,7 @@ async def run_context_sensitive_memory_ablation(
         rules_mem = tuple(lesson.rule_id for lesson in ranked)
 
         max_probes, max_cost = spec["budget"]
-        obs_fn = lambda probe_name, _obs=spec["obs"]: _obs[probe_name]  # noqa: E731
+        obs_fn = lambda probe_name, _obs=spec["obs"]: _obs[probe_name]
         with_mem = run_diagnostic_investigation(
             training, obs_fn, strategy="ADAPTIVE",
             max_probes=max_probes, max_cost_units=max_cost, lesson_rules=rules_mem,

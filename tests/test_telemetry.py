@@ -59,17 +59,14 @@ async def test_redteam_collected_spans_correlate_incident_without_sensitive_labe
 
 
 def test_redteam_trace_allowlist_prevents_custom_secret_fields():
-    with pytest.raises(ValueError, match="unrecognized"):
-        with trace_operation("debug.private-target-token"):
-            pass
-    with pytest.raises(ValueError, match="UUID"):
-        with trace_operation(
-            "opsblaze.incident.admit", incident_id="private-user",
-        ):
-            pass
-    with pytest.raises(ValueError, match="positive"):
-        with trace_operation("opsblaze.outbox.deliver", event_id=-1):
-            pass
+    with pytest.raises(ValueError, match="unrecognized"), trace_operation("debug.private-target-token"):
+        pass
+    with pytest.raises(ValueError, match="UUID"), trace_operation(
+        "opsblaze.incident.admit", incident_id="private-user",
+    ):
+        pass
+    with pytest.raises(ValueError, match="positive"), trace_operation("opsblaze.outbox.deliver", event_id=-1):
+        pass
 
 
 def test_redteam_tracing_endpoint_only_allows_tls_or_loopback_development():
@@ -98,11 +95,10 @@ def test_redteam_trace_exception_text_not_automatically_exported(monkeypatch):
     provider.add_span_processor(SimpleSpanProcessor(exporter))
     monkeypatch.setattr("backend.telemetry.TRACER", provider.get_tracer("opsblaze"))
     try:
-        with pytest.raises(RuntimeError):
-            with trace_operation(
-                "opsblaze.experience.capture", incident_id=uuid4(),
-            ):
-                raise RuntimeError("secret=must-not-export-this")
+        with pytest.raises(RuntimeError), trace_operation(
+            "opsblaze.experience.capture", incident_id=uuid4(),
+        ):
+            raise RuntimeError("secret=must-not-export-this")
         spans = exporter.get_finished_spans()
         assert len(spans) == 1
         assert not spans[0].events

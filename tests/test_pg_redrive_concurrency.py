@@ -43,36 +43,35 @@ async def test_two_administrators_cannot_create_duplicate_redrive_intents():
         async with sessions() as session:
             await set_consent(session, tenant, incident.id, 0, True)
         source_outcome = uuid4()
-        async with sessions() as session:
-            async with session.begin():
-                # This test does not start Temporal. Do not leave a synthetic
-                # START_WORKFLOW pending for another shared-DB integration test.
-                start = await session.scalar(select(OutboxEntry).where(
-                    OutboxEntry.incident_id == incident.id,
-                    OutboxEntry.kind == "START_WORKFLOW",
-                ))
-                start.delivered_at = datetime.now(UTC)
-                session.add(OutcomeRevision(
-                    id=source_outcome, tenant_id=tenant,
-                    incident_id=incident.id, revision=1,
-                    label="VERIFIED", effect_id=None,
-                    witness_source="SIMULATOR_WITNESS",
-                    observed_version=2,
-                    reason="synthetic verified fixture",
-                ))
-                source = OutboxEntry(
-                    incident_id=incident.id, kind="PROJECT_EXPERIENCE",
-                    payload={"outcome_id": str(source_outcome)},
-                    dead_lettered_at=datetime.now(UTC),
-                    dead_letter_code="RETRY_EXHAUSTED",
-                    dead_letter_reviewed_at=datetime.now(UTC),
-                    dead_letter_reviewed_by="oidc:operator",
-                    created_at=datetime.now(UTC),
-                    attempt=5,
-                )
-                session.add(source)
-                await session.flush()
-                source_id = source.id
+        async with sessions() as session, session.begin():
+            # This test does not start Temporal. Do not leave a synthetic
+            # START_WORKFLOW pending for another shared-DB integration test.
+            start = await session.scalar(select(OutboxEntry).where(
+                OutboxEntry.incident_id == incident.id,
+                OutboxEntry.kind == "START_WORKFLOW",
+            ))
+            start.delivered_at = datetime.now(UTC)
+            session.add(OutcomeRevision(
+                id=source_outcome, tenant_id=tenant,
+                incident_id=incident.id, revision=1,
+                label="VERIFIED", effect_id=None,
+                witness_source="SIMULATOR_WITNESS",
+                observed_version=2,
+                reason="synthetic verified fixture",
+            ))
+            source = OutboxEntry(
+                incident_id=incident.id, kind="PROJECT_EXPERIENCE",
+                payload={"outcome_id": str(source_outcome)},
+                dead_lettered_at=datetime.now(UTC),
+                dead_letter_code="RETRY_EXHAUSTED",
+                dead_letter_reviewed_at=datetime.now(UTC),
+                dead_letter_reviewed_by="oidc:operator",
+                created_at=datetime.now(UTC),
+                attempt=5,
+            )
+            session.add(source)
+            await session.flush()
+            source_id = source.id
 
         async def try_once(who: str) -> str:
             async with sessions() as session:
@@ -116,13 +115,12 @@ async def test_two_administrators_cannot_create_duplicate_redrive_intents():
             # Native PG CI tests reuse a disposable database. Release every
             # local-only outbox claim, including on assertion failure, so a
             # later test cannot accidentally dispatch this fixture.
-            async with sessions() as cleanup:
-                async with cleanup.begin():
-                    await cleanup.execute(
-                        update(OutboxEntry).where(
-                            OutboxEntry.incident_id == incident_id,
-                            OutboxEntry.delivered_at.is_(None),
-                            OutboxEntry.dead_lettered_at.is_(None),
-                        ).values(delivered_at=datetime.now(UTC))
-                    )
+            async with sessions() as cleanup, cleanup.begin():
+                await cleanup.execute(
+                    update(OutboxEntry).where(
+                        OutboxEntry.incident_id == incident_id,
+                        OutboxEntry.delivered_at.is_(None),
+                        OutboxEntry.dead_lettered_at.is_(None),
+                    ).values(delivered_at=datetime.now(UTC))
+                )
         await engine.dispose()

@@ -17,7 +17,12 @@ from collections import defaultdict, deque
 from dataclasses import dataclass, replace
 from typing import Any
 
-from backend.evaluation.causal_evidence_contract import resolve_metric_entity, validate_decision_evidence, validate_metric_input, validate_modal_input
+from backend.evaluation.causal_evidence_contract import (
+    resolve_metric_entity,
+    validate_decision_evidence,
+    validate_metric_input,
+    validate_modal_input,
+)
 from backend.evaluation.multimodal_rca import (
     _indicator_channel,
     _indicator_service,
@@ -218,37 +223,19 @@ def _condense_dag(
     return node_to_scc, sccs, dag_fwd, dag_rev
 
 
-def _bounded_ancestors(start: int, dag_rev: dict[int, set[int]], max_depth: int) -> dict[int, int]:
-    """Return {ancestor_scc: shortest_hop_distance} up to max_depth."""
-    dist: dict[int, int] = {}
-    q: deque[tuple[int, int]] = deque([(start, 0)])
-    visited = {start}
-    while q:
-        cur, d = q.popleft()
-        if d >= max_depth:
+def _bounded_distances(start: int, edges: dict[int, set[int]], max_depth: int) -> dict[int, int]:
+    """Shortest hop count along the supplied direction, excluding the origin."""
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        current = queue.popleft()
+        if dist[current] >= max_depth:
             continue
-        for parent in dag_rev.get(cur, ()):
-            if parent not in visited:
-                visited.add(parent)
-                dist[parent] = d + 1
-                q.append((parent, d + 1))
-    return dist
-
-
-def _bounded_descendants(start: int, dag_fwd: dict[int, set[int]], max_depth: int) -> dict[int, int]:
-    """Return {descendant_scc: shortest_hop_distance} up to max_depth."""
-    dist: dict[int, int] = {}
-    q: deque[tuple[int, int]] = deque([(start, 0)])
-    visited = {start}
-    while q:
-        cur, d = q.popleft()
-        if d >= max_depth:
-            continue
-        for child in dag_fwd.get(cur, ()):
-            if child not in visited:
-                visited.add(child)
-                dist[child] = d + 1
-                q.append((child, d + 1))
+        for neighbor in edges.get(current, ()):
+            if neighbor not in dist:
+                dist[neighbor] = dist[current] + 1
+                queue.append(neighbor)
+    del dist[start]
     return dist
 
 
@@ -1073,10 +1060,12 @@ def rank_causal_case(
             m_comp *= 0.55
 
         # Dampen pure downstream-error mirroring on ingress/edge nodes without local collapse/novelty
-        if svc in ingress_nodes and l_drp == 0.0 and l_beh == 0.0 and t_no == 0.0:
-            if m_chan in {"error", "none"} or mostly_remote[svc]:
-                l_tot *= 0.45
-                t_tot *= 0.55
+        if (
+            (svc in ingress_nodes and l_drp == 0.0 and l_beh == 0.0 and t_no == 0.0)
+            and (m_chan in {"error", "none"} or mostly_remote[svc])
+        ):
+            l_tot *= 0.45
+            t_tot *= 0.55
 
         chg_pts = 2.0 if (change_services and svc in change_services and (m_raw >= 3.5 or l_tot > 0.0 or t_tot > 0.0)) else 0.0
         m_final = m_comp + rel_metric_bonus
@@ -1136,8 +1125,9 @@ def rank_causal_case(
         for svc in candidates:
             sid = node_to_scc[svc]
             base = direct_scores[svc]
-            ancestors = _bounded_ancestors(sid, dag_rev, cfg.max_hop_depth)
-            descendants = _bounded_descendants(sid, dag_fwd, cfg.max_hop_depth)
+            ancestors = _bounded_distances(sid, dag_rev, cfg.max_hop_depth) if base > 0.5 else {}
+            descendants = (_bounded_distances(sid, dag_fwd, cfg.max_hop_depth)
+                           if base > 0.5 and svc not in caller_fanout_network_faults else {})
 
             # A. Common-callee triangulation: callers emitting remote client errors or edge failures
             # corroborate their shared downstream callee even when the callee's own metric shift is small.
@@ -1159,7 +1149,7 @@ def rank_causal_case(
 
             # B. Bounded multi-hop upstream caller corroboration (decays 0.55^(hop-1))
             sup = 0.0
-            if ancestors and base > 0.5:
+            if ancestors:
                 corrobs = []
                 for anc_id, hop in ancestors.items():
                     if scc_score[anc_id] >= 0.30 * peak_direct:
@@ -1172,7 +1162,7 @@ def rank_causal_case(
             # Do NOT discount a caller identified as having multi-callee outbound network delay!
             pen = 0.0
             explaining_desc: list[str] = []
-            if descendants and base > 0.5 and svc not in caller_fanout_network_faults:
+            if descendants:
                 expl = []
                 for desc_id, hop in descendants.items():
                     if scc_score[desc_id] >= 0.40 * peak_direct:

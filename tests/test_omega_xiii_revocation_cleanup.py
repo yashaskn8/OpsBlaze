@@ -1,7 +1,9 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
-from fastapi import HTTPException
+
 import pytest
+from fastapi import HTTPException
+
 from backend.auth import Principal, get_principal
 
 

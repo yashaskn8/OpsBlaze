@@ -26,17 +26,17 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.agentic_contracts import AgentOutput
 from backend.agent_evidence_admission import AsOfEvidence
+from backend.agentic_contracts import AgentOutput
 from backend.identity_evidence import unique_observations
 from backend.package_applicability import package_identity
 from backend.security_ingest import AnySecurityEvent
-from backend.security_rca import graph_pin
+from backend.security_rca import approved_edges
 from backend.supply_chain_intel import (
-    CloudConfigObservation,
     MAX_ADVISORY_PAIRS,
-    RepoLensExposureSource,
+    CloudConfigObservation,
     PreparedDigestManifest,
+    RepoLensExposureSource,
     ServiceAccountRecord,
     SoftwareComponent,
     TrustedAdvisoryRecord,
@@ -46,8 +46,8 @@ from backend.supply_chain_intel import (
     correlate_exposures,
     detect_rapid_supply_chain_churn,
     exposure_source_ref,
-    validate_untrusted_advisory,
     unique_exposure_records,
+    validate_untrusted_advisory,
 )
 
 _SAFE_ID = r"^[A-Za-z0-9][A-Za-z0-9_.:/@-]{0,127}$"
@@ -139,19 +139,6 @@ def _fast_median(vals: list[float]) -> float:
     n = len(s)
     m = n >> 1
     return s[m] if (n & 1) else 0.5 * (s[m - 1] + s[m])
-
-
-def _approved_edges(tenant: str, graph: dict[str, Any] | None) -> set[tuple[str, str]] | None:
-    if not graph:
-        return None
-    edges = graph.get("edges")
-    expected_pin = graph.get("expected_pin")
-    if not isinstance(edges, list) or not isinstance(expected_pin, str):
-        raise ValueError("invalid dependency graph")
-    normalized = {tuple(edge) for edge in edges}
-    if len(normalized) != len(edges) or graph_pin(tenant, normalized) != expected_pin:
-        raise ValueError("unverified dependencies")
-    return normalized
 
 
 def assess_threat_intelligence(
@@ -412,7 +399,8 @@ def validate_telemetry_integrity(
             freshness_unknown = False
 
     # Inspect duplicates, timestamp skew, enrollment & revocation
-    seen_ids: set[tuple[str, str]] = set()
+    seen: dict[str, AnySecurityEvent] = {}
+    conflicts: set[str] = set()
     duplicates: list[str] = []
     clock_skew_events: list[str] = []
     revoked_source_events: list[str] = []
@@ -421,10 +409,15 @@ def validate_telemetry_integrity(
     last_obs_by_source: dict[str, datetime] = {}
 
     for ev in events:
-        key = (ev.source, ev.event_id)
-        if key in seen_ids:
-            duplicates.append(f"{ev.source}:{ev.event_id}")
-        seen_ids.add(key)
+        if ev.tenant != tenant:
+            raise PermissionError("cross-tenant telemetry rejected")
+        key = f"{ev.source}:{ev.event_id}"
+        if key in seen:
+            duplicates.append(key)
+            if seen[key] != ev:
+                conflicts.add(key)
+        else:
+            seen[key] = ev
         obs = ev.observed.astimezone(UTC)
         if obs > ref_until + timedelta(seconds=30):
             clock_skew_events.append(f"{ev.source}:{ev.event_id}")
@@ -438,7 +431,8 @@ def validate_telemetry_integrity(
         last_obs_by_source[ev.source] = obs
 
     quarantined_note_count = sum(1 for n in quarantined_notes if n.get("quarantined"))
-    corrupted_count = len(duplicates) + len(clock_skew_events) + len(revoked_source_events) + len(unenrolled_source_events)
+    invalid = conflicts.union(clock_skew_events, revoked_source_events, unenrolled_source_events)
+    corrupted_count = len(invalid)
 
     missing_info: list[str] = []
     conf_lims: list[str] = []
@@ -451,7 +445,7 @@ def validate_telemetry_integrity(
     if corrupted_count > 0:
         conf_lims.append(f"corrupted_or_untrusted_events_detected:{corrupted_count}")
 
-    refs = tuple(sorted(f"event:{e.source}:{e.event_id}" for e in events[:200]))
+    refs = tuple(f"event:{key}" for key in sorted(seen.keys() - invalid)[:200])
     conf = 0.90 if freshness_status == "FRESH" and corrupted_count == 0 else (
         0.50 if freshness_status == "UNKNOWN" and corrupted_count == 0 else 0.35
     )
@@ -464,6 +458,7 @@ def validate_telemetry_integrity(
         "monitoring_impairment": monitoring_impairment,
         "quarantined_untrusted_inputs": quarantined_note_count,
         "duplicate_events": duplicates,
+        "conflicting_events": sorted(conflicts),
         "clock_skew_events": clock_skew_events,
         "revoked_source_events": revoked_source_events,
         "unenrolled_source_events": unenrolled_source_events,
@@ -513,7 +508,7 @@ def analyze_network_domain(
     started = time.perf_counter()
     if any(e.tenant != tenant for e in events):
         raise PermissionError("ASI03: cross-tenant event rejected in network_intelligence")
-    approved = _approved_edges(tenant, graph)
+    approved = approved_edges(tenant, graph)
 
     net_events = [e for e in events if e.kind in ("network", "dns", "firewall")]
     change_assets = {
@@ -617,9 +612,11 @@ def analyze_network_domain(
                     sigs.append("ai_assisted_intrusion_pattern")
                 if bytes_sum >= 50_000_000:
                     sigs.append("abnormal_data_movement")
-        if kind == "network" and bytes_dev >= 8.0 and not legitimate_ramp:
-            if "abnormal_data_movement" not in sigs:
-                sigs.append("abnormal_data_movement")
+        if (
+            (kind == "network" and bytes_dev >= 8.0 and not legitimate_ramp)
+            and ("abnormal_data_movement" not in sigs)
+        ):
+            sigs.append("abnormal_data_movement")
 
         if sigs:
             sec_set = {
@@ -689,7 +686,7 @@ def analyze_endpoint_domain(
     if any(e.tenant != tenant for e in events):
         raise PermissionError("ASI03: cross-tenant event rejected in endpoint_intelligence")
 
-    ep_events = [e for e in events if e.kind == "endpoint"]
+    ep_events = [e for e in unique_observations(events, tenant=tenant) if e.kind == "endpoint"]
     refs = tuple(sorted(f"event:{e.source}:{e.event_id}" for e in ep_events))
     by_asset: dict[str, list[AnySecurityEvent]] = defaultdict(list)
     for ev in ep_events:
@@ -716,8 +713,8 @@ def analyze_endpoint_domain(
             sigs.append("endpoint_alert")
         if has_fim or has_proc:
             sigs.append("suspicious_endpoint")
-        # Corroborated ransomware IOA requires FIM + (process anomaly OR multi-event high severity)
-        if has_fim and (has_proc or (len(aevs) >= 2 and max_sev >= 8)):
+        # Repeated file reports do not supply independent process evidence.
+        if has_fim and has_proc:
             sigs.append("ransomware_ioa")
         single_alert_only = len(aevs) == 1
         if single_alert_only and sigs:
@@ -731,7 +728,7 @@ def analyze_endpoint_domain(
             cites = sorted(f"event:{e.source}:{e.event_id}" for e in aevs)
             signals_out.append({
                 "asset": asset,
-                "source": sorted({e.source for e in aevs})[0],
+                "source": min({e.source for e in aevs}),
                 "category": "suspicious_observation",
                 "signals": sigs,
                 "single_alert_only": single_alert_only,
@@ -1170,7 +1167,7 @@ def triage_alerts_independently(
             by_asset_cites[ev.asset].add(ref)
             by_asset_category_cites[ev.asset]["operational_failure"].add(ref)
 
-    for domain_name, items in domain_findings.items():
+    for items in domain_findings.values():
         for item in items:
             asset = str(item.get("asset") or "unknown")
             cat = str(item.get("category") or "unknown")

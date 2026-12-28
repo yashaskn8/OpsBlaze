@@ -242,19 +242,19 @@ def test_existing_bank_monitoring_disruption_uses_real_freshness_and_allows_cont
         for x in build_banking_qualification_fixtures(tenant=TENANT, until=NOW)
         if x.scenario_id == "bank-09-monitoring-disruption"
     )
-    inputs = dict(
-        tenant=TENANT,
-        events=f.events,
-        until=NOW,
-        graph=banking_pinned_graph(TENANT),
-        freshness_report=f.freshness_report,
-        api_observations=f.api_observations,
-        financial_transactions=f.financial_transactions,
-        data_observations=f.data_observations,
-        cloud_configs=f.cloud_configs,
-        service_accounts=f.service_accounts,
-        asset_criticality=BANKING_ASSET_CRITICALITY,
-    )
+    inputs = {
+        "tenant": TENANT,
+        "events": f.events,
+        "until": NOW,
+        "graph": banking_pinned_graph(TENANT),
+        "freshness_report": f.freshness_report,
+        "api_observations": f.api_observations,
+        "financial_transactions": f.financial_transactions,
+        "data_observations": f.data_observations,
+        "cloud_configs": f.cloud_configs,
+        "service_accounts": f.service_accounts,
+        "asset_criticality": BANKING_ASSET_CRITICALITY,
+    }
     for extended in (False, True):
         result = AgenticDefenseControlPlane().investigate(
             **inputs, include_extended_agents=extended

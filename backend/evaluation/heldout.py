@@ -7,21 +7,14 @@ certified outside this process before any production claim is made.
 """
 
 import argparse
-import hashlib
 import json
 import math
 from pathlib import Path
 
+from backend.evaluation import canonical_digest
+
 VALID_DECISIONS = {"PROPOSE", "ABSTAIN"}
 MAX_BYTES = 2_000_000
-
-
-def canonical_digest(value: object) -> str:
-    return hashlib.sha256(
-        json.dumps(
-            value, sort_keys=True, separators=(",", ":"), allow_nan=False,
-        ).encode()
-    ).hexdigest()
 
 
 def blinded_cases(oracle: dict) -> list[dict]:

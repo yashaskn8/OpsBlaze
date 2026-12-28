@@ -19,18 +19,23 @@ Implements:
 
 from __future__ import annotations
 
+import itertools
 import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Iterator
-from pathlib import Path
-from numbers import Real
 from dataclasses import dataclass
 from decimal import Decimal
+from numbers import Real
+from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
-from sklearn.ensemble import GradientBoostingClassifier, HistGradientBoostingClassifier, IsolationForest
+from sklearn.ensemble import (
+    GradientBoostingClassifier,
+    HistGradientBoostingClassifier,
+    IsolationForest,
+)
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, precision_recall_curve
@@ -227,7 +232,7 @@ class SpellStyleParser:
                 if ai == b_s[j - 1]:
                     row_cur[j] = row_prev[j - 1] + 1
                 else:
-                    row_cur[j] = row_prev[j] if row_prev[j] >= row_cur[j - 1] else row_cur[j - 1]
+                    row_cur[j] = max(row_prev[j], row_cur[j - 1])
         out: list[str] = []
         i, j = m, n
         while i > 0 and j > 0:
@@ -679,7 +684,7 @@ def _openstack_input_files(root: Path) -> tuple[Path, list[Path]]:
             scanned += 1
             if scanned > 10000:
                 raise ValueError("archive directory exceeds the entry budget")
-            if entry.is_symlink():
+            if entry.is_symlink() or (entry.is_file() and entry.stat().st_nlink > 1):
                 raise ValueError("archive must not contain filesystem links")
             if entry.is_dir():
                 todo.append(entry)
@@ -820,7 +825,7 @@ def run_openstack_sequence_recovery(
         canonical_seqs[tuple(s["templates"])] += 1
         for tok in seq:
             unigram_cnt[tok] += 1
-        for a, b in zip(seq, seq[1:]):
+        for a, b in itertools.pairwise(seq):
             bigram_cnt[(a, b)] += 1
         for a, b, c in zip(seq, seq[1:], seq[2:]):
             trigram_cnt[(a, b, c)] += 1
@@ -839,7 +844,7 @@ def run_openstack_sequence_recovery(
 
     def _markov_novelty(s: dict[str, Any]) -> float:
         seq = ["<BOS>"] + s["templates"] + ["<EOS>"]
-        unseen_bi = sum(1 for a, b in zip(seq, seq[1:]) if bigram_cnt[(a, b)] == 0)
+        unseen_bi = sum(1 for a, b in itertools.pairwise(seq) if bigram_cnt[(a, b)] == 0)
         unseen_uni = sum(1 for tok in seq if unigram_cnt[tok] == 0)
         len_z = abs(len(s["templates"]) - med_len) / mad_len
         max_dur_z = max(((d - dur_med) / dur_mad for d in s["durations"]), default=0.0)
@@ -891,7 +896,7 @@ def run_openstack_sequence_recovery(
     def _seq_vec(s: dict[str, Any]) -> list[float]:
         t = s["templates"]
         seq = ["<BOS>"] + t + ["<EOS>"]
-        unseen_bi = sum(1 for a, b in zip(seq, seq[1:]) if bigram_cnt[(a, b)] == 0)
+        unseen_bi = sum(1 for a, b in itertools.pairwise(seq) if bigram_cnt[(a, b)] == 0)
         unseen_uni = sum(1 for tok in seq if unigram_cnt[tok] == 0)
         durs = s["durations"] or [0.0]
         return [
@@ -973,7 +978,7 @@ def run_hadoop_generalization(
         ]
 
     def _had_text(r: dict[str, Any]) -> str:
-        parts = [sanitize_log_line(str(k)) for k in (r.get("top_templates") or {}).keys()]
+        parts = [sanitize_log_line(str(k)) for k in (r.get("top_templates") or {})]
         parts.extend(sanitize_log_line(str(x)) for x in (r.get("sample_warnings_errors") or ())[:10])
         return " | ".join(parts)
 

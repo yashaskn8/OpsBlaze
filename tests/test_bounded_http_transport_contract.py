@@ -5,9 +5,9 @@ from unittest.mock import Mock
 
 import httpx
 import pytest
+from test_defensive_runtime_hardening import _start_server
 
 from backend.probes.bounded_http import fetch_bounded_json
-from test_defensive_runtime_hardening import _start_server
 
 
 @pytest.mark.asyncio

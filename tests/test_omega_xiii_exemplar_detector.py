@@ -20,6 +20,7 @@ def test_supervised_evidence_is_context_sensitive_and_duplicate_stable():
 
 def test_fusion_selection_is_independent_of_future_evaluation_annotations(tmp_path):
     import csv
+
     from scripts.run_omega_xiii_bgl_fusion import evaluate
 
     def replay(name, reverse_last):
@@ -54,6 +55,7 @@ def test_fusion_selection_is_independent_of_future_evaluation_annotations(tmp_pa
 
 def test_large_replay_cutoff_preserves_ties_and_rejects_false_positive_budget():
     import numpy as np
+
     from scripts.run_omega_xiii_full_bgl import constrained_cut
 
     truth = np.array([1, 1, 0, 0])
@@ -82,6 +84,7 @@ def test_large_replay_lexical_fallback_uses_only_analyzed_development_pairs():
 
 def test_signature_fit_rejects_missing_classes_or_nonpositive_counts():
     import pytest
+
     from backend.evaluation.supervised_log_signatures import SupervisedLogSignatures
 
     for rows in [

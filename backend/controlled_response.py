@@ -22,10 +22,14 @@ from threading import RLock
 from typing import Any, Literal
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import (
+    Ed25519PrivateKey,
+    Ed25519PublicKey,
+)
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend.agentic_contracts import AgentOutput
+from backend.security_rca import approved_edges
 
 AUTHZ_DOMAIN = b"opsblaze-controlled-response-authz-v1\x00"
 
@@ -187,10 +191,8 @@ def assess_business_impact(
     cust_map = asset_customer_weight or {}
 
     rev_adj: dict[str, set[str]] = defaultdict(set)
-    if graph and isinstance(graph.get("edges"), list):
-        for edge in graph["edges"]:
-            if isinstance(edge, (list, tuple)) and len(edge) == 2:
-                rev_adj[str(edge[1])].add(str(edge[0]))
+    for caller, dependency in approved_edges(tenant, graph) or ():
+        rev_adj[dependency].add(caller)
 
     def _upstream_dependents(asset: str) -> set[str]:
         seen = {asset}
@@ -598,6 +600,10 @@ class ControlledDefensiveResponseExecutor:
         )
         if not ok:
             raise ResponseAuthorizationError(f"authorization_denied:{reason}")
+        if (not isinstance(idempotency_key, str) or not idempotency_key.strip()
+                or not idempotency_key.isprintable()
+                or type(expected_version) is not int or type(fence) is not int):
+            raise ResponsePreconditionError("invalid_operation_identity")
 
         # Idempotent replay check before consuming grant
         prior_eid = self._idem_to_effect.get((grant.tenant, idempotency_key))

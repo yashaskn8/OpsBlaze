@@ -151,12 +151,18 @@ def _matches_local_credential(supplied: str, configured: str) -> bool:
     return len(supplied) <= 8192 and supplied.isascii() and secrets.compare_digest(supplied, configured)
 
 
+_SESSION_DEPENDENCY = Depends(get_session)
+
+
+_SETTINGS_DEPENDENCY = Depends(get_settings)
+
+
 async def get_principal(
     x_tenant_id: str | None = Header(default=None),
     x_opsblaze_token: str | None = Header(default=None),
     authorization: str | None = Header(default=None),
-    settings: Settings = Depends(get_settings),
-    session: AsyncSession = Depends(get_session),
+    settings: Settings = _SETTINGS_DEPENDENCY,
+    session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> Principal:
     if settings.environment == "production":
         if not configured_identity(settings):
@@ -208,24 +214,27 @@ async def get_principal(
     )
 
 
-def local_tenant(actor: Principal = Depends(get_principal)) -> str:
+_PRINCIPAL_DEPENDENCY = Depends(get_principal)
+
+
+def local_tenant(actor: Principal = _PRINCIPAL_DEPENDENCY) -> str:
     if not actor.roles.intersection(ALLOWED_ROLES):
         raise HTTPException(403, "tenant access not granted")
     return actor.tenant_id
 
 
-def local_operator(actor: Principal = Depends(get_principal)) -> str:
+def local_operator(actor: Principal = _PRINCIPAL_DEPENDENCY) -> str:
     if "operator" not in actor.roles:
         raise HTTPException(403, "operator role required")
     return actor.subject
 
 
 def local_reviewer(
-    actor: Principal = Depends(get_principal),
+    actor: Principal = _PRINCIPAL_DEPENDENCY,
     reviewer_token: str | None = Header(
         default=None, alias="X-OpsBlaze-Reviewer-Token"
     ),
-    settings: Settings = Depends(get_settings),
+    settings: Settings = _SETTINGS_DEPENDENCY,
 ) -> str:
     if settings.environment == "production":
         if (
@@ -247,8 +256,8 @@ def local_reviewer(
 
 
 def local_security_admin(
-    actor: Principal = Depends(get_principal),
-    settings: Settings = Depends(get_settings),
+    actor: Principal = _PRINCIPAL_DEPENDENCY,
+    settings: Settings = _SETTINGS_DEPENDENCY,
 ) -> str:
     # A separate authority cannot also hold operator/reviewer capabilities.
     if (

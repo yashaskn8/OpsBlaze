@@ -54,22 +54,21 @@ async def execute_durable_agentic_investigation(request: dict[str, Any]) -> dict
         "events_validated": len(events),
         "attempt": info.attempt,
     })
-    async with get_session_maker()() as session:
-        async with session.begin():
-            result = await run_durable_investigation(
-                session,
-                tenant_id=str(request["tenant_id"]),
-                idempotency_key=str(request["idempotency_key"]),
-                events=events,
-                until=until,
-                graph=request.get("graph"),
-                freshness_report=request.get("freshness_report"),
-                untrusted_notes=notes,
-                max_steps=int(request.get("max_steps", 64 if request.get("include_extended_agents") else 32)),
-                max_delegation_depth=int(request.get("max_delegation_depth", 4)),
-                deadline_seconds=float(request.get("deadline_seconds", 30.0)),
-                include_extended_agents=bool(request.get("include_extended_agents", False)),
-            )
+    async with get_session_maker()() as session, session.begin():
+        result = await run_durable_investigation(
+            session,
+            tenant_id=str(request["tenant_id"]),
+            idempotency_key=str(request["idempotency_key"]),
+            events=events,
+            until=until,
+            graph=request.get("graph"),
+            freshness_report=request.get("freshness_report"),
+            untrusted_notes=notes,
+            max_steps=int(request.get("max_steps", 64 if request.get("include_extended_agents") else 32)),
+            max_delegation_depth=int(request.get("max_delegation_depth", 4)),
+            deadline_seconds=float(request.get("deadline_seconds", 30.0)),
+            include_extended_agents=bool(request.get("include_extended_agents", False)),
+        )
     activity.heartbeat({
         "stage": "persisted",
         "investigation_id": result["investigation_id"],
@@ -84,11 +83,10 @@ async def execute_durable_agentic_investigation(request: dict[str, Any]) -> dict
 @activity.defn(name="cancel_durable_agentic_investigation")
 async def cancel_durable_agentic_investigation(request: dict[str, Any]) -> dict[str, Any]:
     """Durably persist investigation cancellation in PostgreSQL."""
-    async with get_session_maker()() as session:
-        async with session.begin():
-            return await cancel_durable_investigation(
-                session,
-                tenant_id=str(request["tenant_id"]),
-                idempotency_key=str(request["idempotency_key"]),
-                reason=str(request.get("reason") or "temporal_workflow_cancelled"),
-            )
+    async with get_session_maker()() as session, session.begin():
+        return await cancel_durable_investigation(
+            session,
+            tenant_id=str(request["tenant_id"]),
+            idempotency_key=str(request["idempotency_key"]),
+            reason=str(request.get("reason") or "temporal_workflow_cancelled"),
+        )

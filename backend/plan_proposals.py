@@ -85,8 +85,7 @@ async def propose_simulator_plan(
     tenant_id: str, incident_id: UUID, expected_version: int,
     evidence_ids: list[str],
 ) -> IncidentPlan:
-    async with sessions() as session:
-        async with session.begin():
-            return await propose_simulator_plan_in_session(
-                session, tenant_id, incident_id, expected_version, evidence_ids,
-            )
+    async with sessions() as session, session.begin():
+        return await propose_simulator_plan_in_session(
+            session, tenant_id, incident_id, expected_version, evidence_ids,
+        )

@@ -39,7 +39,13 @@ from backend.investigator.evidence_model import (
     build_evidence_record,
     named_dependency_edges,
 )
-from backend.models import DecisionAssessment, Evidence, HypothesisStep, Incident, ProbeCall
+from backend.models import (
+    DecisionAssessment,
+    Evidence,
+    HypothesisStep,
+    Incident,
+    ProbeCall,
+)
 from backend.probes.gateway import ProbeDenied, ProbeResult
 from backend.probes.operational_gateway import (
     BLOCKED_INCIDENT_STATES,
@@ -571,17 +577,7 @@ def _select_adaptive_queue(
 
     available: list[str] = []
     for p in queue:
-        if p == "ops.runtime" and target_cfg.runtime_diagnostics is not None:
-            available.append(p)
-        elif p == "ops.dependencies" and target_cfg.dependencies:
-            available.append(p)
-        elif p == "ops.postgres" and target_cfg.postgres_service:
-            available.append(p)
-        elif p == "ops.config" and target_cfg.config_endpoint:
-            available.append(p)
-        elif p == "ops.resources" and target_cfg.resources_endpoint:
-            available.append(p)
-        elif p == "ops.logs" and target_cfg.logs_endpoint:
+        if p == "ops.runtime" and target_cfg.runtime_diagnostics is not None or p == "ops.dependencies" and target_cfg.dependencies or p == "ops.postgres" and target_cfg.postgres_service or p == "ops.config" and target_cfg.config_endpoint or p == "ops.resources" and target_cfg.resources_endpoint or p == "ops.logs" and target_cfg.logs_endpoint:
             available.append(p)
     return available
 
@@ -674,15 +670,14 @@ async def inspect_operational_incident(
 
     target_cfg = get_operational_target(tenant_id, target_id)
     if target_cfg is None or (expected_target_revision is not None and target_cfg.revision != expected_target_revision):
-        async with sessions() as session:
-            async with session.begin():
-                inc_check = await session.scalar(
-                    select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
+        async with sessions() as session, session.begin():
+            inc_check = await session.scalar(
+                select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
+            )
+            if inc_check is not None and inc_check.status_projection not in BLOCKED_INCIDENT_STATES:
+                await _record_operational_assessment(
+                    session, tenant_id, incident_id, 1, [], "TOOL_UNAVAILABLE",
                 )
-                if inc_check is not None and inc_check.status_projection not in BLOCKED_INCIDENT_STATES:
-                    await _record_operational_assessment(
-                        session, tenant_id, incident_id, 1, [], "TOOL_UNAVAILABLE",
-                    )
         return "ABSTAINED"
 
     collected_evidence_ids: list[str] = []
@@ -896,43 +891,42 @@ async def inspect_operational_incident(
     )
     final_step_no = max(1, step_no)
 
-    async with sessions() as session:
-        async with session.begin():
-            inc_row = await session.scalar(
-                select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
-            )
-            # R06: Cancelled or already-closed incidents cannot acquire new authoritative results.
-            if inc_row is None or inc_row.status_projection in BLOCKED_INCIDENT_STATES:
-                return "ABSTAINED"
-            # Re-verify lesson consent before recording ContextManifest.
-            if lesson_ids:
-                from backend.memory.lessons import retrieve_active_lessons
+    async with sessions() as session, session.begin():
+        inc_row = await session.scalar(
+            select(Incident).where(Incident.id == incident_id, Incident.tenant_id == tenant_id).with_for_update()
+        )
+        # R06: Cancelled or already-closed incidents cannot acquire new authoritative results.
+        if inc_row is None or inc_row.status_projection in BLOCKED_INCIDENT_STATES:
+            return "ABSTAINED"
+        # Re-verify lesson consent before recording ContextManifest.
+        if lesson_ids:
+            from backend.memory.lessons import retrieve_active_lessons
 
-                still_active = {str(item.id) for item in await retrieve_active_lessons(session, tenant_id, target_id, limit=4)}
-                lesson_ids = [lid for lid in lesson_ids if lid in still_active]
-                if not lesson_ids:
-                    memory_mode = "NO_MEMORY"
+            still_active = {str(item.id) for item in await retrieve_active_lessons(session, tenant_id, target_id, limit=4)}
+            lesson_ids = [lid for lid in lesson_ids if lid in still_active]
+            if not lesson_ids:
+                memory_mode = "NO_MEMORY"
 
-            assessment = await _record_operational_assessment(
-                session, tenant_id, incident_id, final_step_no, collected_evidence_ids, assessment_reason,
-            )
-            await _write_step_tx(
-                session,
-                incident_id,
-                final_step_no,
-                collected_evidence_ids,
-                step_decision,
-                cause_scores,
-                last_probe_id,
-                model_id=CAUSAL_MODEL_ID,
-                prompt_version="causal-v1",
-                tenant_id=tenant_id,
-                competing_hypotheses=hypotheses_json,
-                elapsed_ms=elapsed_ms,
-                lesson_ids=lesson_ids,
-                memory_mode=memory_mode,
-                incident_verified=assessment is not None,
-            )
+        assessment = await _record_operational_assessment(
+            session, tenant_id, incident_id, final_step_no, collected_evidence_ids, assessment_reason,
+        )
+        await _write_step_tx(
+            session,
+            incident_id,
+            final_step_no,
+            collected_evidence_ids,
+            step_decision,
+            cause_scores,
+            last_probe_id,
+            model_id=CAUSAL_MODEL_ID,
+            prompt_version="causal-v1",
+            tenant_id=tenant_id,
+            competing_hypotheses=hypotheses_json,
+            elapsed_ms=elapsed_ms,
+            lesson_ids=lesson_ids,
+            memory_mode=memory_mode,
+            incident_verified=assessment is not None,
+        )
 
     # Always hand off to human review (`NEEDS_REVIEW`); external execution remains disabled.
     return "ABSTAINED"

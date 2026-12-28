@@ -124,16 +124,18 @@ async def collect(base_url: str, *, token: str | None = None,
             raise ValueError("bearer credentials require HTTPS and valid token format")
         headers["Authorization"] = f"Bearer {token}"
     async with asyncio.timeout(15):
-        async with httpx.AsyncClient(timeout=5, follow_redirects=False, trust_env=False) as client:
-            async with client.stream("GET", url, headers=headers) as response:
-                response.raise_for_status()
-                if response.headers.get("content-encoding", "identity").lower() != "identity":
-                    raise ValueError("compressed response unsupported")
-                body = bytearray()
-                async for chunk in response.aiter_raw():
-                    if len(body) + len(chunk) > MAX_BYTES:
-                        raise ValueError("Prometheus response exceeds size limit")
-                    body.extend(chunk)
+        async with (
+            httpx.AsyncClient(timeout=5, follow_redirects=False, trust_env=False) as client,
+            client.stream("GET", url, headers=headers) as response,
+        ):
+            response.raise_for_status()
+            if response.headers.get("content-encoding", "identity").lower() != "identity":
+                raise ValueError("compressed response unsupported")
+            body = bytearray()
+            async for chunk in response.aiter_raw():
+                if len(body) + len(chunk) > MAX_BYTES:
+                    raise ValueError("Prometheus response exceeds size limit")
+                body.extend(chunk)
     alerts = normalize(strict_json_loads(body))
     return {"schema_version": 1, "source": "prometheus_active_alerts",
             "observed_at": datetime.now(UTC).isoformat(), "alerts": alerts}

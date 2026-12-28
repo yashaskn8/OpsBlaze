@@ -31,6 +31,12 @@ _REQUIRES_POSIX_OPEN = pytest.mark.skipif(
 )
 
 
+_REQUIRES_TRACE_OPEN = pytest.mark.skipif(
+    os.name != "nt" and not (hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_DIRECTORY")),
+    reason="needs a native Windows or POSIX handle reader",
+)
+
+
 def frozen_qualification(tmp_path):
     trace_dir = tmp_path / "traces"
     trace_dir.mkdir()
@@ -130,7 +136,7 @@ def frozen_qualification(tmp_path):
     return manifest, trace_dir, reviews, trusted
 
 
-@_REQUIRES_POSIX_OPEN
+@_REQUIRES_TRACE_OPEN
 def test_sealed_provider_evidence_has_three_distinct_review_signatures(tmp_path):
     manifest, traces, reviews, keys = frozen_qualification(tmp_path)
     result = verify_qualification(manifest, traces, reviews, keys)
@@ -232,7 +238,7 @@ def test_untrusted_evidence_review_is_rejected(tmp_path, change):
         verify_qualification(manifest, traces, reviews, keys)
 
 
-@_REQUIRES_POSIX_OPEN
+@_REQUIRES_TRACE_OPEN
 def test_modified_or_missing_provider_traces_fail_closed(tmp_path):
     manifest, traces, reviews, keys = frozen_qualification(tmp_path)
     path = traces / "first-apply.jsonl"
@@ -242,7 +248,10 @@ def test_modified_or_missing_provider_traces_fail_closed(tmp_path):
     path.unlink()
     with pytest.raises(ValueError, match="qualification evidence invalid"):
         verify_qualification(manifest, traces, reviews, keys)
-    path.symlink_to(traces / "duplicate-call.jsonl")
+    if os.name == "nt":
+        path.hardlink_to(traces / "duplicate-call.jsonl")
+    else:
+        path.symlink_to(traces / "duplicate-call.jsonl")
     with pytest.raises(ValueError, match="qualification evidence invalid"):
         verify_qualification(manifest, traces, reviews, keys)
 
@@ -254,7 +263,7 @@ def test_oversized_trace_is_not_ingested(tmp_path):
         verify_qualification(manifest, traces, reviews, keys)
 
 
-@_REQUIRES_POSIX_OPEN
+@_REQUIRES_TRACE_OPEN
 def test_cli_reports_only_non_authorizing_evidence_and_denies_tampering(
     tmp_path, monkeypatch, capsys,
 ):
@@ -290,7 +299,7 @@ def test_cli_reports_only_non_authorizing_evidence_and_denies_tampering(
     }
 
 
-@_REQUIRES_POSIX_OPEN
+@_REQUIRES_TRACE_OPEN
 def test_redteam_adapter_evidence_cannot_grant_external_capabilities(tmp_path):
     manifest, traces, reviews, keys = frozen_qualification(tmp_path)
     for row in manifest["scenarios"]:
@@ -364,7 +373,7 @@ def test_redteam_even_rehashed_traces_must_support_signed_claims(tmp_path, chang
         verify_qualification(manifest, traces, reviews, keys)
 
 
-@_REQUIRES_POSIX_OPEN
+@_REQUIRES_TRACE_OPEN
 def test_trace_event_format_uses_no_raw_payloads(tmp_path):
     manifest, traces, reviews, keys = frozen_qualification(tmp_path)
     trace = (traces / "first-apply.jsonl").read_text()
@@ -416,9 +425,58 @@ def test_redteam_symlinked_trace_directory_is_not_read(tmp_path):
 
 def test_non_posix_platform_fails_closed_without_o_nofollow(tmp_path, monkeypatch):
     manifest, traces, reviews, keys = frozen_qualification(tmp_path)
+    monkeypatch.setattr("backend.adapters.qualification.WINDOWS_NATIVE", False)
     monkeypatch.delattr(os, "O_NOFOLLOW", raising=False)
     monkeypatch.delattr(os, "O_DIRECTORY", raising=False)
-    with pytest.raises(ValueError, match="secure trace review requires native Linux"):
+    with pytest.raises(ValueError, match="secure trace review requires native Windows or POSIX"):
         _check_traces(manifest, traces)
     with pytest.raises(ValueError, match="external adapter qualification evidence invalid"):
         verify_qualification(manifest, traces, reviews, keys)
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows directory reparse points")
+def test_windows_directory_junction_cannot_redirect_trace_reads(tmp_path, monkeypatch):
+    import subprocess
+
+    manifest, traces, reviews, keys = frozen_qualification(tmp_path)
+    alias = tmp_path / "alias"
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                    "New-Item -ItemType Junction -Path alias -Target (Resolve-Path traces).Path -ErrorAction Stop"],
+                   cwd=tmp_path, check=True, capture_output=True, timeout=20)
+    assert os.path.samefile(alias, traces)
+    monkeypatch.setattr(Path, "is_symlink", lambda _self: False)
+    with pytest.raises(ValueError, match="qualification evidence invalid"):
+        verify_qualification(manifest, alias, reviews, keys)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows sharing enforcement")
+def test_windows_trace_reader_pins_directory_and_releases_handles(tmp_path):
+    from backend.adapters.windows_traces import trace_reader
+
+    _, traces, _, _ = frozen_qualification(tmp_path)
+    original = (traces / "first-apply.jsonl").read_bytes()
+    with trace_reader(traces) as read:
+        with pytest.raises(PermissionError):
+            traces.rename(tmp_path / "moved")
+        assert read("first-apply.jsonl", 4) == original[:4]
+        for bad in ("../file", "x:y", "folder/file.jsonl"):
+            with pytest.raises(ValueError):
+                read(bad, 10)
+    traces.rename(tmp_path / "moved")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows file sharing enforcement")
+def test_windows_replacement_cannot_redirect_open_trace(tmp_path, monkeypatch):
+    from backend.adapters.windows_traces import _pinned
+
+    _, traces, _, _ = frozen_qualification(tmp_path)
+    trace = traces / "first-apply.jsonl"
+    expected = trace.read_bytes()
+    replacement = tmp_path / "another.jsonl"
+    replacement.write_bytes(b"replacement")
+    monkeypatch.setattr(Path, "is_symlink", lambda _self: False)
+    with _pinned(trace, directory=False) as fd:
+        with pytest.raises(PermissionError):
+            replacement.replace(trace)
+        assert os.read(fd, len(expected) + 1) == expected
+    replacement.replace(trace)
+    assert trace.read_bytes() == b"replacement"

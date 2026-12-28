@@ -98,7 +98,10 @@ def test_ml_engine_rejects_contaminated_labels_and_group_temporal_leakage():
 
 
 def test_full_ml_lifecycle_json_serialization_signed_release_drift_and_rollback(tmp_path: Path):
-    from backend.evaluation.ml_engine import build_feature_spec, train_and_evaluate_suite
+    from backend.evaluation.ml_engine import (
+        build_feature_spec,
+        train_and_evaluate_suite,
+    )
 
     rows = _synthetic_grouped_dataset()
     prov_hash = hashlib.sha256(b"independent-adjudicated-provenance").hexdigest()

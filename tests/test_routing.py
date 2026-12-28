@@ -72,14 +72,13 @@ async def test_route_is_pinned_and_tenant_scoped(sessions_fixture):
     first = await select_route(sessions_fixture, "t", incident.id)
     assert first.route == "HANDOFF"
     assert first.selection_reason == "SIMULATOR_TARGET_MISSING"
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(
-                SimulatorTarget(
-                    tenant_id="t", target_id="checkout",
-                    version=1, healthy=False, last_fence=0,
-                )
+    async with sessions_fixture() as session, session.begin():
+        session.add(
+            SimulatorTarget(
+                tenant_id="t", target_id="checkout",
+                version=1, healthy=False, last_fence=0,
             )
+        )
     second = await select_route(sessions_fixture, "t", incident.id)
     assert second.id == first.id
     assert second.route == "HANDOFF"
@@ -90,14 +89,13 @@ async def test_route_is_pinned_and_tenant_scoped(sessions_fixture):
 
 @pytest.mark.asyncio
 async def test_simulator_route_never_uses_model_or_memory(sessions_fixture):
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(
-                SimulatorTarget(
-                    tenant_id="t", target_id="checkout",
-                    version=1, healthy=False, last_fence=0,
-                )
+    async with sessions_fixture() as session, session.begin():
+        session.add(
+            SimulatorTarget(
+                tenant_id="t", target_id="checkout",
+                version=1, healthy=False, last_fence=0,
             )
+        )
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "t", "route", IncidentCreate(target_id="checkout")
@@ -140,20 +138,18 @@ async def test_postgres_memory_statement_failure_preserves_the_router_fallback(
 
 @pytest.mark.asyncio
 async def test_missing_or_changed_policy_pin_forces_handoff(sessions_fixture):
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(
-                tenant_id="t", target_id="checkout", version=1,
-                healthy=False, last_fence=0,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(
+            tenant_id="t", target_id="checkout", version=1,
+            healthy=False, last_fence=0,
+        ))
     async with sessions_fixture() as session:
         incident = await admit_incident(
             session, "t", "wrong-pin", IncidentCreate(target_id="checkout")
         )
-    async with sessions_fixture() as session:
-        async with session.begin():
-            pin = await session.get(PolicyAssignment, ("t", incident.id))
-            pin.policy_id = "unapproved-model-v1"
+    async with sessions_fixture() as session, session.begin():
+        pin = await session.get(PolicyAssignment, ("t", incident.id))
+        pin.policy_id = "unapproved-model-v1"
     chosen = await select_route(sessions_fixture, "t", incident.id)
     assert chosen.route == "HANDOFF"
     assert chosen.selection_reason == "POLICY_PIN_INVALID"
@@ -176,25 +172,23 @@ async def test_e7_contextual_risk_freshness_memory_and_fallback_recovery(
     from backend.models import EffectReceipt, Evidence
     from backend.settings import Settings, get_settings
 
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(SimulatorTarget(
-                tenant_id="t", target_id="checkout", version=1, healthy=False, last_fence=0,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(SimulatorTarget(
+            tenant_id="t", target_id="checkout", version=1, healthy=False, last_fence=0,
+        ))
     async with sessions_fixture() as session:
         inc_clean = await admit_incident(session, "t", "clean-ctx", IncidentCreate(target_id="checkout"))
     async with sessions_fixture() as session:
         inc_risky = await admit_incident(session, "t", "risky-ctx", IncidentCreate(target_id="checkout"))
 
     # Add fresh evidence to inc_clean and simulate memory-store failure -> deterministic no-memory fallback.
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(Evidence(
-                id=uuid4(), tenant_id="t", incident_id=inc_clean.id, target_id="checkout",
-                source="simulator.health", source_version="simulator-v1", target_version=1,
-                observed_at=datetime.now(UTC), sha256="a" * 64,
-                redacted_excerpt='{"healthy":false}', classification="INTERNAL", validity="VALID",
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(Evidence(
+            id=uuid4(), tenant_id="t", incident_id=inc_clean.id, target_id="checkout",
+            source="simulator.health", source_version="simulator-v1", target_version=1,
+            observed_at=datetime.now(UTC), sha256="a" * 64,
+            redacted_excerpt='{"healthy":false}', classification="INTERNAL", validity="VALID",
+        ))
 
     async def broken_lessons(*args, **kwargs):
         raise OperationalError("select 1", {}, Exception("memory store offline"))
@@ -208,13 +202,12 @@ async def test_e7_contextual_risk_freshness_memory_and_fallback_recovery(
 
     # An active unresolved effect on the target elevates risk and forces deterministic HANDOFF.
     eff_id = uuid4()
-    async with sessions_fixture() as session:
-        async with session.begin():
-            session.add(EffectReceipt(
-                id=eff_id, tenant_id="t", incident_id=inc_clean.id, plan_digest="d" * 64,
-                target_id="checkout", adapter_id="simulator", idempotency_key=str(eff_id),
-                fence=1, expected_version=1, state="UNKNOWN", attempt_count=1,
-            ))
+    async with sessions_fixture() as session, session.begin():
+        session.add(EffectReceipt(
+            id=eff_id, tenant_id="t", incident_id=inc_clean.id, plan_digest="d" * 64,
+            target_id="checkout", adapter_id="simulator", idempotency_key=str(eff_id),
+            fence=1, expected_version=1, state="UNKNOWN", attempt_count=1,
+        ))
     risky_route = await select_route(sessions_fixture, "t", inc_risky.id)
     assert risky_route.route == "HANDOFF"
     assert risky_route.selection_reason == "UNRESOLVED_EFFECT_ACTIVE"

@@ -101,9 +101,8 @@ def test_changed_oidc_contract_fails_closed(provider, change):
         mutated["authorization_endpoint"] = "https://idp.example.test/other/auth"
     else:
         mutated["token_endpoint"] = "http://idp.example.test/token"
-    with client_for(mutated, keys) as client:
-        with pytest.raises(ValueError):
-            verify_provider(settings, client)
+    with client_for(mutated, keys) as client, pytest.raises(ValueError):
+        verify_provider(settings, client)
 
 
 @pytest.mark.parametrize("change", [
@@ -126,9 +125,8 @@ def test_weak_or_ambiguous_jwks_is_never_accepted(provider, change):
         key["alg"] = "HS256"
     else:
         key["kty"] = "EC"
-    with client_for(discovery, keys) as client:
-        with pytest.raises(ValueError):
-            verify_provider(settings, client)
+    with client_for(discovery, keys) as client, pytest.raises(ValueError):
+        verify_provider(settings, client)
 
 
 @pytest.mark.parametrize("bad_response", ["redirect", "oversized", "duplicate"])
@@ -136,13 +134,12 @@ def test_provider_preflight_does_not_follow_redirects_or_load_unbounded_data(
     provider, bad_response,
 ):
     settings, discovery, keys = provider
-    with client_for(discovery, keys, **{bad_response: True}) as client:
-        with pytest.raises(ValueError):
-            verify_provider(settings, client)
+    with client_for(discovery, keys, **{bad_response: True}) as client, pytest.raises(ValueError):
+        verify_provider(settings, client)
 
 
 def test_preflight_requires_explicit_production_same_origin_https(provider):
-    settings, discovery, keys = provider
+    _settings, discovery, keys = provider
     with client_for(discovery, keys) as client:
         for options in (
             {"environment": "development"},

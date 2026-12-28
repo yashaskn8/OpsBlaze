@@ -49,38 +49,40 @@ async def test_native_handoff_completes_waiting_workflow_and_retries_safely(nati
     monkeypatch.setattr("backend.workers.seed_simulator.get_session_maker", lambda: sessions)
     monkeypatch.setattr("backend.workflows.activities.get_session_maker", lambda: sessions)
     await seed(tenant, "checkout")
-    async with await WorkflowEnvironment.start_local(dev_server_startup_timeout=timedelta(seconds=25)) as env:
-        async with Worker(
+    async with (
+        await WorkflowEnvironment.start_local(dev_server_startup_timeout=timedelta(seconds=25)) as env,
+        Worker(
             env.client, task_queue=settings.temporal_task_queue, workflows=[IncidentWorkflow],
             activities=[inspect_incident_read_only, project_incident_status, select_incident_route,
                         apply_approved_simulator_plan],
-        ):
-            async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
-                headers = {"X-Tenant-Id": tenant, "X-OpsBlaze-Token": settings.local_token}
-                admitted = await client.post("/v1/incidents", headers={**headers, "Idempotency-Key": "handoff"},
-                                             json={"target_id": "checkout"})
-                case_id = admitted.raise_for_status().json()["id"]
-                path = f"/v1/incidents/{case_id}"
-                assert await dispatch_once(env.client, sessions, tenant_filter=tenant)
-                async with asyncio.timeout(25):
-                    while True:
-                        row = (await client.get(path, headers=headers)).raise_for_status().json()
-                        if row["status_projection"] == "AWAITING_APPROVAL":
-                            break
-                        await asyncio.sleep(0.1)
-                handoff = await client.post(path + "/handoff", headers={**headers, "If-Match": str(row["status_version"])},
-                                             json={"reason_code": "LOW_CONFIDENCE"})
-                assert handoff.status_code == 202 and len(handoff.json()["evidence_ids"]) == 2
-                assert await dispatch_once(env.client, sessions, tenant_filter=tenant)
-                handle = env.client.get_workflow_handle(workflow_id(tenant, UUID(case_id)))
-                assert await asyncio.wait_for(handle.result(), timeout=20) == "NEEDS_REVIEW"
-                assert (await client.get(path + "/effects", headers=headers)).raise_for_status().json() == []
-                async with sessions() as session:
-                    delivered = await session.scalar(select(OutboxEntry).where(
-                        OutboxEntry.incident_id == UUID(case_id), OutboxEntry.kind == "OPERATOR_HANDOFF",
-                    ))
-                    assert delivered.delivered_at is not None
-                await deliver_intent(env.client, (delivered.id, tenant, case_id, "OPERATOR_HANDOFF", delivered.payload))
+        ),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        headers = {"X-Tenant-Id": tenant, "X-OpsBlaze-Token": settings.local_token}
+        admitted = await client.post("/v1/incidents", headers={**headers, "Idempotency-Key": "handoff"},
+                                     json={"target_id": "checkout"})
+        case_id = admitted.raise_for_status().json()["id"]
+        path = f"/v1/incidents/{case_id}"
+        assert await dispatch_once(env.client, sessions, tenant_filter=tenant)
+        async with asyncio.timeout(25):
+            while True:
+                row = (await client.get(path, headers=headers)).raise_for_status().json()
+                if row["status_projection"] == "AWAITING_APPROVAL":
+                    break
+                await asyncio.sleep(0.1)
+        handoff = await client.post(path + "/handoff", headers={**headers, "If-Match": str(row["status_version"])},
+                                     json={"reason_code": "LOW_CONFIDENCE"})
+        assert handoff.status_code == 202 and len(handoff.json()["evidence_ids"]) == 2
+        assert await dispatch_once(env.client, sessions, tenant_filter=tenant)
+        handle = env.client.get_workflow_handle(workflow_id(tenant, UUID(case_id)))
+        assert await asyncio.wait_for(handle.result(), timeout=20) == "NEEDS_REVIEW"
+        assert (await client.get(path + "/effects", headers=headers)).raise_for_status().json() == []
+        async with sessions() as session:
+            delivered = await session.scalar(select(OutboxEntry).where(
+                OutboxEntry.incident_id == UUID(case_id), OutboxEntry.kind == "OPERATOR_HANDOFF",
+            ))
+            assert delivered.delivered_at is not None
+        await deliver_intent(env.client, (delivered.id, tenant, case_id, "OPERATOR_HANDOFF", delivered.payload))
 
 
 @pytest.mark.integration
@@ -93,122 +95,121 @@ async def test_postgres_temporal_simulator_recovery() -> None:
     sessions = get_session_maker()
     assert (await execute_suite(sessions)).state == "LAB_PASS"
 
-    async with await WorkflowEnvironment.start_local() as env:
-        async with Worker(
-            env.client,
-            task_queue=settings.temporal_task_queue,
-            workflows=[IncidentWorkflow],
-            activities=[
-                inspect_incident_read_only,
-                project_incident_status,
-                apply_approved_simulator_plan,
-                select_incident_route,
-            ],
-        ):
-            transport = ASGITransport(app=app)
-            async with AsyncClient(transport=transport, base_url="http://test") as client:
-                headers = {
-                    "X-Tenant-Id": "demo",
-                    "X-OpsBlaze-Token": settings.local_token,
-                }
-                created = await client.post(
-                    "/v1/incidents",
-                    headers={**headers, "Idempotency-Key": str(uuid4())},
-                    json={"target_id": "checkout"},
-                )
-                assert created.status_code == 202, created.text
-                incident_id = created.json()["id"]
-                # Other PG integration tests leave unrelated tenants' intents.
-                # Dispatch only the incident's tenant to avoid cross-test claims.
-                assert await dispatch_once(env.client, sessions, tenant_filter="demo")
+    async with await WorkflowEnvironment.start_local() as env, Worker(
+        env.client,
+        task_queue=settings.temporal_task_queue,
+        workflows=[IncidentWorkflow],
+        activities=[
+            inspect_incident_read_only,
+            project_incident_status,
+            apply_approved_simulator_plan,
+            select_incident_route,
+        ],
+    ):
+        transport = ASGITransport(app=app)
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            headers = {
+                "X-Tenant-Id": "demo",
+                "X-OpsBlaze-Token": settings.local_token,
+            }
+            created = await client.post(
+                "/v1/incidents",
+                headers={**headers, "Idempotency-Key": str(uuid4())},
+                json={"target_id": "checkout"},
+            )
+            assert created.status_code == 202, created.text
+            incident_id = created.json()["id"]
+            # Other PG integration tests leave unrelated tenants' intents.
+            # Dispatch only the incident's tenant to avoid cross-test claims.
+            assert await dispatch_once(env.client, sessions, tenant_filter="demo")
 
-                async def await_state(expected: str) -> dict:
-                    # Native Temporal startup can be slower under parallel CI
-                    # security scans. Bound the wait and report observed state.
-                    loop = asyncio.get_running_loop()
-                    deadline = loop.time() + 30
-                    observed = None
-                    while loop.time() < deadline:
-                        response = await client.get(
-                            f"/v1/incidents/{incident_id}", headers=headers
-                        )
-                        assert response.status_code == 200, response.text
-                        body = response.json()
-                        observed = body["status_projection"]
-                        if observed == expected:
-                            return body
-                        await asyncio.sleep(0.1)
-                    # Include only workflow status/event types; no raw
-                    # activity payloads, incident evidence or secrets.
-                    from uuid import UUID
-
-                    from backend.workers.dispatcher import workflow_id
-
-                    handle = env.client.get_workflow_handle(
-                        workflow_id("demo", UUID(incident_id))
+            async def await_state(expected: str) -> dict:
+                # Native Temporal startup can be slower under parallel CI
+                # security scans. Bound the wait and report observed state.
+                loop = asyncio.get_running_loop()
+                deadline = loop.time() + 30
+                observed = None
+                while loop.time() < deadline:
+                    response = await client.get(
+                        f"/v1/incidents/{incident_id}", headers=headers
                     )
-                    try:
-                        description = await handle.describe()
-                        workflow_state = getattr(
-                            description.status, "name", str(description.status)
-                        )
-                    except Exception:
-                        workflow_state = "HISTORY_UNAVAILABLE"
-                    raise AssertionError(
-                        f"incident never reached {expected}; observed {observed}; "
-                        f"Temporal workflow state: {workflow_state}"
+                    assert response.status_code == 200, response.text
+                    body = response.json()
+                    observed = body["status_projection"]
+                    if observed == expected:
+                        return body
+                    await asyncio.sleep(0.1)
+                # Include only workflow status/event types; no raw
+                # activity payloads, incident evidence or secrets.
+                from uuid import UUID
+
+                from backend.workers.dispatcher import workflow_id
+
+                handle = env.client.get_workflow_handle(
+                    workflow_id("demo", UUID(incident_id))
+                )
+                try:
+                    description = await handle.describe()
+                    workflow_state = getattr(
+                        description.status, "name", str(description.status)
                     )
+                except Exception:
+                    workflow_state = "HISTORY_UNAVAILABLE"
+                raise AssertionError(
+                    f"incident never reached {expected}; observed {observed}; "
+                    f"Temporal workflow state: {workflow_state}"
+                )
 
-                await await_state("AWAITING_APPROVAL")
-                evidence = await client.get(
-                    f"/v1/incidents/{incident_id}/evidence", headers=headers
-                )
-                assert evidence.status_code == 200
-                assert len(evidence.json()) == 2
+            await await_state("AWAITING_APPROVAL")
+            evidence = await client.get(
+                f"/v1/incidents/{incident_id}/evidence", headers=headers
+            )
+            assert evidence.status_code == 200
+            assert len(evidence.json()) == 2
 
-                plans = await client.get(
-                    f"/v1/incidents/{incident_id}/plans", headers=headers
-                )
-                assert plans.status_code == 200 and len(plans.json()) == 1
-                plan = plans.json()[0]
-                assert plan["status"] == "PROPOSED"
-                preview_path = f"/v1/plans/{plan['id']}"
-                preview = await client.get(preview_path, headers=headers)
-                assert preview.status_code == 200, preview.text
-                assert preview.json()["review"]["state"] == "PENDING"
-                assert preview.json()["review"]["pending_since"] is not None
-                decision = await client.post(
-                    preview_path + "/decisions",
-                    headers={
-                        **headers,
-                        "If-Match": str(plan["version"]),
-                        "X-OpsBlaze-Reviewer-Token": settings.review_token,
-                    },
-                    json={"decision": "APPROVE"},
-                )
-                assert decision.status_code == 201, decision.text
-                preview = await client.get(preview_path, headers=headers)
-                assert preview.status_code == 200, preview.text
-                assert preview.json()["review"]["state"] == "APPROVED"
-                assert await dispatch_once(env.client, sessions, tenant_filter="demo")
+            plans = await client.get(
+                f"/v1/incidents/{incident_id}/plans", headers=headers
+            )
+            assert plans.status_code == 200 and len(plans.json()) == 1
+            plan = plans.json()[0]
+            assert plan["status"] == "PROPOSED"
+            preview_path = f"/v1/plans/{plan['id']}"
+            preview = await client.get(preview_path, headers=headers)
+            assert preview.status_code == 200, preview.text
+            assert preview.json()["review"]["state"] == "PENDING"
+            assert preview.json()["review"]["pending_since"] is not None
+            decision = await client.post(
+                preview_path + "/decisions",
+                headers={
+                    **headers,
+                    "If-Match": str(plan["version"]),
+                    "X-OpsBlaze-Reviewer-Token": settings.review_token,
+                },
+                json={"decision": "APPROVE"},
+            )
+            assert decision.status_code == 201, decision.text
+            preview = await client.get(preview_path, headers=headers)
+            assert preview.status_code == 200, preview.text
+            assert preview.json()["review"]["state"] == "APPROVED"
+            assert await dispatch_once(env.client, sessions, tenant_filter="demo")
 
-                final = await await_state("VERIFIED")
-                assert final["status_projection"] == "VERIFIED"
-                preview = await client.get(preview_path, headers=headers)
-                assert preview.status_code == 200, preview.text
-                assert preview.json()["review"]["state"] == "CONSUMED"
-                assert preview.json()["approval"]["decision"] == "APPROVE"
-                effects = await client.get(
-                    f"/v1/incidents/{incident_id}/effects", headers=headers
-                )
-                assert effects.status_code == 200 and len(effects.json()) == 1
-                assert effects.json()[0]["state"] == "VERIFIED"
-                target = await client.get(
-                    "/v1/targets/checkout/simulator", headers=headers
-                )
-                assert target.status_code == 200
-                assert target.json()["healthy"] is True
-                assert target.json()["version"] == 2
+            final = await await_state("VERIFIED")
+            assert final["status_projection"] == "VERIFIED"
+            preview = await client.get(preview_path, headers=headers)
+            assert preview.status_code == 200, preview.text
+            assert preview.json()["review"]["state"] == "CONSUMED"
+            assert preview.json()["approval"]["decision"] == "APPROVE"
+            effects = await client.get(
+                f"/v1/incidents/{incident_id}/effects", headers=headers
+            )
+            assert effects.status_code == 200 and len(effects.json()) == 1
+            assert effects.json()[0]["state"] == "VERIFIED"
+            target = await client.get(
+                "/v1/targets/checkout/simulator", headers=headers
+            )
+            assert target.status_code == 200
+            assert target.json()["healthy"] is True
+            assert target.json()["version"] == 2
 
 
 @pytest.mark.integration
@@ -342,16 +343,15 @@ async def test_parallel_target_reservations_are_epoch_fenced() -> None:
     tenant = "fence-" + uuid4().hex[:12]
     target_id = "shared-fixture"
     try:
-        async with sessions() as session:
-            async with session.begin():
-                session.add(SimulatorTarget(
-                    tenant_id=tenant, target_id=target_id,
-                    version=1, healthy=False, last_fence=0,
-                ))
-                session.add(ResourceEpoch(
-                    tenant_id=tenant, target_id=target_id,
-                    latest_fence=0, version_seen=1,
-                ))
+        async with sessions() as session, session.begin():
+            session.add(SimulatorTarget(
+                tenant_id=tenant, target_id=target_id,
+                version=1, healthy=False, last_fence=0,
+            ))
+            session.add(ResourceEpoch(
+                tenant_id=tenant, target_id=target_id,
+                latest_fence=0, version_seen=1,
+            ))
         ids = []
         for i in range(5):
             async with sessions() as session:
@@ -384,14 +384,13 @@ async def test_parallel_target_reservations_are_epoch_fenced() -> None:
             assert reservation.holder_incident == ids[winner_index]
             assert reservation.fence == original.fence
 
-        async with sessions() as session:
-            async with session.begin():
-                reservation = await session.get(
-                    ResourceReservation, (tenant, target_id), with_for_update=True
-                )
-                reservation.expires_at = (
-                    datetime.now(UTC) - timedelta(seconds=1)
-                )
+        async with sessions() as session, session.begin():
+            reservation = await session.get(
+                ResourceReservation, (tenant, target_id), with_for_update=True
+            )
+            reservation.expires_at = (
+                datetime.now(UTC) - timedelta(seconds=1)
+            )
 
         successor = (winner_index + 1) % len(ids)
         newer = await reserve_simulator_target(
@@ -431,7 +430,7 @@ async def test_postgres_approval_revoke_and_dispatch_race_is_serialized(monkeypa
         return True
 
     monkeypatch.setattr(
-        "backend.plans.current_plan_evidence_is_intact",
+        "backend.plan_evidence.current_plan_evidence_is_intact",
         valid_simulator_evidence,
     )
     engine = create_async_engine(get_settings().database_url, pool_pre_ping=True)
@@ -445,34 +444,33 @@ async def test_postgres_approval_revoke_and_dispatch_race_is_serialized(monkeypa
                 session, tenant_id, "one",
                 IncidentCreate(target_id="isolated-simulator"),
             )
-        async with sessions() as session:
-            async with session.begin():
-                session.add(IncidentPlan(
-                    id=plan_id, tenant_id=tenant_id, incident_id=incident.id,
-                    target_id="isolated-simulator",
-                    action_id="SIMULATOR_MARK_HEALTHY",
-                    plan_digest=digest, expected_version=1,
-                    evidence_ids=[], status="APPROVED", version=2,
-                    decided_by="reviewer-2", review_epoch=get_settings().review_epoch,
-                ))
-                # Flush the referenced plan before inserting the grant; these
-                # objects have no ORM relationship to order the SQL statements.
-                await session.flush()
-                session.add(ApprovalGrant(
-                    id=grant_id, tenant_id=tenant_id, plan_id=plan_id,
-                    plan_digest=digest, reviewer_id="reviewer-2",
-                    scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
-                    state="APPROVED", reason="reviewed exact fixture",
-                    version=1,
-                    expires_at=datetime.now(UTC) + timedelta(minutes=2),
-                ))
-                session.add(EffectReceipt(
-                    id=receipt_id, tenant_id=tenant_id,
-                    incident_id=incident.id, plan_digest=digest,
-                    target_id="isolated-simulator", adapter_id="simulator",
-                    idempotency_key=str(receipt_id), fence=1,
-                    expected_version=1, state="PREPARED", attempt_count=0,
-                ))
+        async with sessions() as session, session.begin():
+            session.add(IncidentPlan(
+                id=plan_id, tenant_id=tenant_id, incident_id=incident.id,
+                target_id="isolated-simulator",
+                action_id="SIMULATOR_MARK_HEALTHY",
+                plan_digest=digest, expected_version=1,
+                evidence_ids=[], status="APPROVED", version=2,
+                decided_by="reviewer-2", review_epoch=get_settings().review_epoch,
+            ))
+            # Flush the referenced plan before inserting the grant; these
+            # objects have no ORM relationship to order the SQL statements.
+            await session.flush()
+            session.add(ApprovalGrant(
+                id=grant_id, tenant_id=tenant_id, plan_id=plan_id,
+                plan_digest=digest, reviewer_id="reviewer-2",
+                scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
+                state="APPROVED", reason="reviewed exact fixture",
+                version=1,
+                expires_at=datetime.now(UTC) + timedelta(minutes=2),
+            ))
+            session.add(EffectReceipt(
+                id=receipt_id, tenant_id=tenant_id,
+                incident_id=incident.id, plan_digest=digest,
+                target_id="isolated-simulator", adapter_id="simulator",
+                idempotency_key=str(receipt_id), fence=1,
+                expected_version=1, state="PREPARED", attempt_count=0,
+            ))
 
         async def dispatch():
             return await set_state(
@@ -545,16 +543,15 @@ async def test_parallel_outcome_witnesses_and_disputes_serialize_by_incident() -
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     tenant_id = "outcome-race-" + uuid4().hex[:12]
     try:
-        async with sessions() as session:
-            async with session.begin():
-                session.add(SimulatorTarget(
-                    tenant_id=tenant_id, target_id="checkout",
-                    version=1, healthy=False, last_fence=0,
-                ))
-                session.add(ResourceEpoch(
-                    tenant_id=tenant_id, target_id="checkout",
-                    latest_fence=0, version_seen=1,
-                ))
+        async with sessions() as session, session.begin():
+            session.add(SimulatorTarget(
+                tenant_id=tenant_id, target_id="checkout",
+                version=1, healthy=False, last_fence=0,
+            ))
+            session.add(ResourceEpoch(
+                tenant_id=tenant_id, target_id="checkout",
+                latest_fence=0, version_seen=1,
+            ))
         async with sessions() as session:
             incident = await admit_incident(
                 session, tenant_id, "witness", IncidentCreate(target_id="checkout"),
@@ -658,15 +655,14 @@ async def test_capture_cannot_remain_eligible_when_outcome_disputed_concurrently
             )
         async with sessions() as session:
             await set_consent(session, tenant, incident.id, 0, True)
-        async with sessions() as session:
-            async with session.begin():
-                initial = OutcomeRevision(
-                    id=uuid4(), tenant_id=tenant, incident_id=incident.id,
-                    effect_id=None, revision=1, label="VERIFIED",
-                    witness_source="SIMULATOR_WITNESS", observed_version=1,
-                    reason="isolated database concurrency fixture",
-                )
-                session.add(initial)
+        async with sessions() as session, session.begin():
+            initial = OutcomeRevision(
+                id=uuid4(), tenant_id=tenant, incident_id=incident.id,
+                effect_id=None, revision=1, label="VERIFIED",
+                witness_source="SIMULATOR_WITNESS", observed_version=1,
+                reason="isolated database concurrency fixture",
+            )
+            session.add(initial)
 
         async def capture():
             async with sessions() as session:
@@ -736,17 +732,16 @@ async def test_security_revocation_serializes_with_new_reviewer_grant(monkeypatc
                 session, tenant, "revoke",
                 IncidentCreate(target_id="isolated-simulator"),
             )
-        async with sessions() as session:
-            async with session.begin():
-                original = await session.get(Incident, incident.id)
-                original.status_projection = "AWAITING_APPROVAL"
-                session.add(IncidentPlan(
-                    id=plan_id, tenant_id=tenant, incident_id=incident.id,
-                    target_id="isolated-simulator",
-                    action_id="SIMULATOR_MARK_HEALTHY",
-                    plan_digest="d" * 64, expected_version=1, evidence_ids=[],
-                    status="PROPOSED", version=1,
-                ))
+        async with sessions() as session, session.begin():
+            original = await session.get(Incident, incident.id)
+            original.status_projection = "AWAITING_APPROVAL"
+            session.add(IncidentPlan(
+                id=plan_id, tenant_id=tenant, incident_id=incident.id,
+                target_id="isolated-simulator",
+                action_id="SIMULATOR_MARK_HEALTHY",
+                plan_digest="d" * 64, expected_version=1, evidence_ids=[],
+                status="PROPOSED", version=1,
+            ))
 
         async def grant():
             async with sessions() as session:
@@ -809,14 +804,13 @@ async def test_failure_case_not_trusted_after_concurrent_outcome_dispute():
                 session, tenant, "case", IncidentCreate(target_id="checkout"),
             )
         initial_id = uuid4()
-        async with sessions() as session:
-            async with session.begin():
-                session.add(OutcomeRevision(
-                    id=initial_id, tenant_id=tenant, incident_id=incident.id,
-                    effect_id=None, revision=1, label="DISPUTED",
-                    witness_source="SIMULATOR_WITNESS", observed_version=None,
-                    reason="uncertain isolated simulator observation",
-                ))
+        async with sessions() as session, session.begin():
+            session.add(OutcomeRevision(
+                id=initial_id, tenant_id=tenant, incident_id=incident.id,
+                effect_id=None, revision=1, label="DISPUTED",
+                witness_source="SIMULATOR_WITNESS", observed_version=None,
+                reason="uncertain isolated simulator observation",
+            ))
 
         async def classify_case():
             async with sessions() as session:
@@ -883,21 +877,20 @@ async def test_failure_review_serializes_with_outcome_dispute():
             incident = await admit_incident(
                 session, tenant, "review", IncidentCreate(target_id="checkout"),
             )
-        async with sessions() as session:
-            async with session.begin():
-                session.add(EffectReceipt(
-                    id=uuid4(), tenant_id=tenant, incident_id=incident.id,
-                    plan_digest="f" * 64, target_id="checkout",
-                    adapter_id="simulator", idempotency_key="review",
-                    fence=1, expected_version=1, state="UNKNOWN",
-                    attempt_count=1,
-                ))
-                session.add(OutcomeRevision(
-                    id=outcome_id, tenant_id=tenant, incident_id=incident.id,
-                    effect_id=None, revision=1, label="DISPUTED",
-                    witness_source="SIMULATOR_WITNESS", observed_version=None,
-                    reason="unknown outcome with independently disputed status",
-                ))
+        async with sessions() as session, session.begin():
+            session.add(EffectReceipt(
+                id=uuid4(), tenant_id=tenant, incident_id=incident.id,
+                plan_digest="f" * 64, target_id="checkout",
+                adapter_id="simulator", idempotency_key="review",
+                fence=1, expected_version=1, state="UNKNOWN",
+                attempt_count=1,
+            ))
+            session.add(OutcomeRevision(
+                id=outcome_id, tenant_id=tenant, incident_id=incident.id,
+                effect_id=None, revision=1, label="DISPUTED",
+                witness_source="SIMULATOR_WITNESS", observed_version=None,
+                reason="unknown outcome with independently disputed status",
+            ))
         async with sessions() as session:
             original = await record_case(session, tenant, outcome_id)
             assert original.origin_code == "OUTCOME_DISPUTED"
@@ -964,31 +957,30 @@ async def test_parallel_dispatchers_do_not_reorder_same_incident_signals():
             second = await admit_incident(
                 session, tenant, "two", IncidentCreate(target_id="checkout"),
             )
-        async with sessions() as session:
-            async with session.begin():
-                starts = (await session.scalars(
-                    select(OutboxEntry).where(
-                        OutboxEntry.incident_id.in_([first.id, second.id])
-                    )
-                )).all()
-                for row in starts:
-                    row.delivered_at = datetime.now(UTC)
-                first_signal = OutboxEntry(
-                    incident_id=first.id, kind="ACKNOWLEDGE_REVIEW",
+        async with sessions() as session, session.begin():
+            starts = (await session.scalars(
+                select(OutboxEntry).where(
+                    OutboxEntry.incident_id.in_([first.id, second.id])
                 )
-                session.add(first_signal)
-                await session.flush()
-                second_signal = OutboxEntry(
-                    incident_id=first.id, kind="CANCEL_WORKFLOW",
-                )
-                other_signal = OutboxEntry(
-                    incident_id=second.id, kind="CANCEL_WORKFLOW",
-                )
-                session.add_all([second_signal, other_signal])
-                await session.flush()
-                first_id, second_id, other_id = (
-                    first_signal.id, second_signal.id, other_signal.id,
-                )
+            )).all()
+            for row in starts:
+                row.delivered_at = datetime.now(UTC)
+            first_signal = OutboxEntry(
+                incident_id=first.id, kind="ACKNOWLEDGE_REVIEW",
+            )
+            session.add(first_signal)
+            await session.flush()
+            second_signal = OutboxEntry(
+                incident_id=first.id, kind="CANCEL_WORKFLOW",
+            )
+            other_signal = OutboxEntry(
+                incident_id=second.id, kind="CANCEL_WORKFLOW",
+            )
+            session.add_all([second_signal, other_signal])
+            await session.flush()
+            first_id, second_id, other_id = (
+                first_signal.id, second_signal.id, other_signal.id,
+            )
 
         claimed = await asyncio.gather(
             claim_intent(sessions, tenant), claim_intent(sessions, tenant),
@@ -997,11 +989,10 @@ async def test_parallel_dispatchers_do_not_reorder_same_incident_signals():
         assert second_id not in [item[0] for item in claimed if item]
         assert await claim_intent(sessions, tenant) is None
 
-        async with sessions() as session:
-            async with session.begin():
-                (await session.get(OutboxEntry, first_id)).delivered_at = (
-                    datetime.now(UTC)
-                )
+        async with sessions() as session, session.begin():
+            (await session.get(OutboxEntry, first_id)).delivered_at = (
+                datetime.now(UTC)
+            )
         new_claim = await claim_intent(sessions, tenant)
         assert new_claim is not None and new_claim[0] == second_id
     finally:
@@ -1112,16 +1103,15 @@ async def test_postgres_racing_sent_checkpoint_only_calls_adapter_once(monkeypat
             return await super().apply(effect_id, permit)
 
     try:
-        async with sessions() as session:
-            async with session.begin():
-                session.add(SimulatorTarget(
-                    tenant_id=tenant, target_id="checkout",
-                    version=1, healthy=False, last_fence=0,
-                ))
-                session.add(ResourceEpoch(
-                    tenant_id=tenant, target_id="checkout",
-                    latest_fence=0, version_seen=1,
-                ))
+        async with sessions() as session, session.begin():
+            session.add(SimulatorTarget(
+                tenant_id=tenant, target_id="checkout",
+                version=1, healthy=False, last_fence=0,
+            ))
+            session.add(ResourceEpoch(
+                tenant_id=tenant, target_id="checkout",
+                latest_fence=0, version_seen=1,
+            ))
         async with sessions() as session:
             incident = await admit_incident(
                 session, tenant, "dispatch",
@@ -1181,14 +1171,13 @@ async def test_lesson_validation_cannot_outlive_concurrent_outcome_reversal():
             )
         async with sessions() as session:
             await set_consent(session, tenant, incident.id, 0, True)
-        async with sessions() as session:
-            async with session.begin():
-                session.add(OutcomeRevision(
-                    id=source_id, tenant_id=tenant, incident_id=incident.id,
-                    effect_id=None, revision=1, label="VERIFIED",
-                    witness_source="SIMULATOR_WITNESS",
-                    observed_version=1, reason="isolated valid source fixture",
-                ))
+        async with sessions() as session, session.begin():
+            session.add(OutcomeRevision(
+                id=source_id, tenant_id=tenant, incident_id=incident.id,
+                effect_id=None, revision=1, label="VERIFIED",
+                witness_source="SIMULATOR_WITNESS",
+                observed_version=1, reason="isolated valid source fixture",
+            ))
         async with sessions() as session:
             capsule = await capture_capsule(session, tenant, incident.id)
         async with sessions() as session:
@@ -1309,24 +1298,23 @@ async def test_idp_event_replay_concurrency_revokes_once_without_duplicated_audi
                 session, tenant, "revocation-replay",
                 IncidentCreate(target_id="checkout"),
             )
-        async with sessions() as session:
-            async with session.begin():
-                session.add(IncidentPlan(
-                    id=plan_id, tenant_id=tenant, incident_id=incident.id,
-                    target_id="checkout", action_id="SIMULATOR_MARK_HEALTHY",
-                    plan_digest="a" * 64, expected_version=1,
-                    evidence_ids=[], status="APPROVED", version=2,
-                    decided_by=reviewer, review_epoch=1,
-                ))
-                await session.flush()
-                session.add(ApprovalGrant(
-                    id=approval_id, tenant_id=tenant, plan_id=plan_id,
-                    plan_digest="a" * 64, reviewer_id=reviewer,
-                    scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
-                    state="APPROVED", version=1,
-                    reason="approved local concurrency fixture",
-                    expires_at=datetime.now(UTC) + timedelta(minutes=5),
-                ))
+        async with sessions() as session, session.begin():
+            session.add(IncidentPlan(
+                id=plan_id, tenant_id=tenant, incident_id=incident.id,
+                target_id="checkout", action_id="SIMULATOR_MARK_HEALTHY",
+                plan_digest="a" * 64, expected_version=1,
+                evidence_ids=[], status="APPROVED", version=2,
+                decided_by=reviewer, review_epoch=1,
+            ))
+            await session.flush()
+            session.add(ApprovalGrant(
+                id=approval_id, tenant_id=tenant, plan_id=plan_id,
+                plan_digest="a" * 64, reviewer_id=reviewer,
+                scope="SIMULATOR_MARK_HEALTHY", decision="APPROVE",
+                state="APPROVED", version=1,
+                reason="approved local concurrency fixture",
+                expires_at=datetime.now(UTC) + timedelta(minutes=5),
+            ))
 
         async def deliver_same_event():
             async with sessions() as session:

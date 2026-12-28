@@ -1,0 +1,711 @@
+{
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "roles": [
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Publisher evidence is shared with exposure. No new feeds.",
+      "current_paths": {
+        "agent_number": 1,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 0,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 0,
+        "registered_surface": [
+          "assess_threat_intelligence",
+          "correlate_exposures",
+          "validate_advisories"
+        ],
+        "role": "threat_intelligence",
+        "status_counts": {
+          "abstained": 8
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Only package applicability, not installed deployment or compromise. Other ecosystems remain explicit-list only; raw self-digest advisories lack publisher authority. Nonuniform role confidence uncalibrated.",
+      "invocation_statuses": {
+        "abstained": 70,
+        "skipped": 112
+      },
+      "lines": [
+        144,
+        356
+      ],
+      "number": 1,
+      "path": "backend/security_infra_data.py",
+      "role": "threat_intelligence",
+      "source_sha256_lf": "cec77d7db754b41ae304aa7887792b19aa5d9f2b6a21cb8139fa780e0eed645c",
+      "symbol": "assess_threat_intelligence"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Identical redelivery counted once. Conflicting ownership remains untrusted.",
+      "current_paths": {
+        "agent_number": 2,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 28,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 8,
+        "registered_surface": [
+          "check_source_freshness",
+          "scan_untrusted_content",
+          "validate_telemetry_integrity"
+        ],
+        "role": "telemetry_integrity",
+        "status_counts": {
+          "completed": 8
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Exact duplicate deliveries are counted as corrupted at the integrity role even though central independently collapses them; duplicate corruption is not proven by re-delivery. Direct role does not itself carry central tenant/cutoff check. No external freshness labels.",
+      "invocation_statuses": {
+        "completed": 70,
+        "skipped": 112
+      },
+      "lines": [
+        359,
+        494
+      ],
+      "number": 2,
+      "path": "backend/security_infra_data.py",
+      "role": "telemetry_integrity",
+      "source_sha256_lf": "cec77d7db754b41ae304aa7887792b19aa5d9f2b6a21cb8139fa780e0eed645c",
+      "symbol": "validate_telemetry_integrity"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "No severity-only ransomware evidence. Shared topology validation.",
+      "current_paths": {
+        "agent_number": 3,
+        "assets_with_resolved_category_evidence_cases": 6,
+        "declared_refs": 24,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 8,
+        "registered_surface": [
+          "triage_alerts_independently",
+          "triage_reports"
+        ],
+        "role": "alert_triage",
+        "status_counts": {
+          "completed": 8
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Original source pooled category citations; W1 addresses it at own source. No new unseen security triage classification population or calibrated probability; role completion is not accuracy.",
+      "invocation_statuses": {
+        "completed": 84,
+        "skipped": 98
+      },
+      "lines": [
+        1135,
+        1272
+      ],
+      "number": 3,
+      "path": "backend/security_infra_data.py",
+      "role": "alert_triage",
+      "source_sha256_lf": "cec77d7db754b41ae304aa7887792b19aa5d9f2b6a21cb8139fa780e0eed645c",
+      "symbol": "triage_alerts_independently"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Shared topology contract and tenant pin.",
+      "current_paths": {
+        "agent_number": 4,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 0,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 0,
+        "registered_surface": [
+          "analyze_network_domain",
+          "analyze_network_signals"
+        ],
+        "role": "network_intelligence",
+        "status_counts": {
+          "abstained": 8
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Source assigns ai_assisted_intrusion_pattern to four unapproved peers with no AI attribution evidence. Direct window only has lower bound; central filters future; change_assets from any input time can suppress recent traffic shift. Historical missing observations are treated as zero in some aggregates.",
+      "invocation_statuses": {
+        "abstained": 66,
+        "completed": 18,
+        "skipped": 98
+      },
+      "lines": [
+        497,
+        671
+      ],
+      "number": 4,
+      "path": "backend/security_infra_data.py",
+      "role": "network_intelligence",
+      "source_sha256_lf": "cec77d7db754b41ae304aa7887792b19aa5d9f2b6a21cb8139fa780e0eed645c",
+      "symbol": "analyze_network_domain"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Shared source citations remain correlated with network/cloud.",
+      "current_paths": {
+        "agent_number": 5,
+        "assets_with_resolved_category_evidence_cases": 2,
+        "declared_refs": 12,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 2,
+        "registered_surface": [
+          "analyze_identity_domain",
+          "analyze_identity_signals"
+        ],
+        "role": "identity_intelligence",
+        "status_counts": {
+          "abstained": 6,
+          "completed": 2
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Time-qualified principal risk does not establish session reuse or compromise; asset-level signals and shared principal family are not independent. Archived RBA/SSO experiments are separate candidates, not actual live role effectiveness.",
+      "invocation_statuses": {
+        "abstained": 36,
+        "completed": 48,
+        "skipped": 98
+      },
+      "lines": [
+        223,
+        502
+      ],
+      "number": 5,
+      "path": "backend/security_app_finance.py",
+      "role": "identity_intelligence",
+      "source_sha256_lf": "6da5fbde270027d9722c996fb7ab830eec0159ac4f69004389daa4aaa41f0b9d",
+      "symbol": "analyze_identity_domain"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "File and process evidence required. Preserve single suspicious observation.",
+      "current_paths": {
+        "agent_number": 6,
+        "assets_with_resolved_category_evidence_cases": 2,
+        "declared_refs": 4,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 2,
+        "registered_surface": [
+          "analyze_endpoint_domain",
+          "analyze_endpoint_signals"
+        ],
+        "role": "endpoint_intelligence",
+        "status_counts": {
+          "abstained": 6,
+          "completed": 2
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Repeated high-severity FIM of the same modality can produce ransomware_ioa without corroborated process anomaly. A local IOA remains suspicion, not ransomware identification. No representative archived EDR telemetry evaluation.",
+      "invocation_statuses": {
+        "abstained": 78,
+        "completed": 6,
+        "skipped": 98
+      },
+      "lines": [
+        674,
+        774
+      ],
+      "number": 6,
+      "path": "backend/security_infra_data.py",
+      "role": "endpoint_intelligence",
+      "source_sha256_lf": "cec77d7db754b41ae304aa7887792b19aa5d9f2b6a21cb8139fa780e0eed645c",
+      "symbol": "analyze_endpoint_domain"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Shared advisory provenance with 01. No independent vote.",
+      "current_paths": {
+        "agent_number": 7,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 0,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 0,
+        "registered_surface": [
+          "analyze_exposure_posture",
+          "correlate_exposures"
+        ],
+        "role": "exposure_management",
+        "status_counts": {
+          "abstained": 8
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Shared applicability engine is not independently replicated evidence between roles 01 and 07. Static exposure not actual incident. No field inventory completeness or remediation efficacy demonstration.",
+      "invocation_statuses": {
+        "abstained": 60,
+        "completed": 10,
+        "skipped": 112
+      },
+      "lines": [
+        777,
+        880
+      ],
+      "number": 7,
+      "path": "backend/security_infra_data.py",
+      "role": "exposure_management",
+      "source_sha256_lf": "cec77d7db754b41ae304aa7887792b19aa5d9f2b6a21cb8139fa780e0eed645c",
+      "symbol": "analyze_exposure_posture"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Pinned topology validation. No new localization result.",
+      "current_paths": {
+        "agent_number": 8,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 28,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 6,
+        "registered_surface": [
+          "extract_rca_hypotheses",
+          "investigate_root_cause"
+        ],
+        "role": "rca_investigation",
+        "status_counts": {
+          "abstained": 6,
+          "completed": 2
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Correct versus inappropriate abstention unavailable per case without independent causal sufficiency labels; do not force answers. Causal ranking still weak and uncertainty estimates heuristic.",
+      "invocation_statuses": {
+        "abstained": 65,
+        "completed": 5,
+        "skipped": 112
+      },
+      "lines": [
+        784,
+        906
+      ],
+      "number": 8,
+      "path": "backend/collaborative_intelligence.py",
+      "role": "rca_investigation",
+      "source_sha256_lf": "82de6a0c655c47149a12d5ca2a2a0449b826bd975c1c652a9ecd9e508a4cb2e1",
+      "symbol": "investigate_root_cause"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Unique references do not establish statistical independence.",
+      "current_paths": {
+        "agent_number": 9,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 28,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 6,
+        "registered_surface": [
+          "correlate_cross_domain_incidents",
+          "extract_correlated_incidents"
+        ],
+        "role": "incident_correlation",
+        "status_counts": {
+          "completed": 8
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Temporal correlation does not establish causation. Graph edge grouping/semantic fusion still require independent field reference outcomes; W1 candidate review is separate.",
+      "invocation_statuses": {
+        "completed": 70,
+        "skipped": 112
+      },
+      "lines": [
+        675,
+        781
+      ],
+      "number": 9,
+      "path": "backend/collaborative_intelligence.py",
+      "role": "incident_correlation",
+      "source_sha256_lf": "82de6a0c655c47149a12d5ca2a2a0449b826bd975c1c652a9ecd9e508a4cb2e1",
+      "symbol": "correlate_cross_domain_incidents"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Point and band cost changes limited to experiment.",
+      "current_paths": {
+        "agent_number": 10,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 28,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 8,
+        "registered_surface": [
+          "extract_forecasts",
+          "forecast_observable_escalation"
+        ],
+        "role": "predictive_intelligence",
+        "status_counts": {
+          "abstained": 8
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Intervals/point errors vary across held environments; no attack prediction. Arbitrary 0.80 role confidence is not calibrated across deployment populations.",
+      "invocation_statuses": {
+        "abstained": 70,
+        "skipped": 112
+      },
+      "lines": [
+        909,
+        983
+      ],
+      "number": 10,
+      "path": "backend/collaborative_intelligence.py",
+      "role": "predictive_intelligence",
+      "source_sha256_lf": "82de6a0c655c47149a12d5ca2a2a0449b826bd975c1c652a9ecd9e508a4cb2e1",
+      "symbol": "forecast_observable_escalation"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Recommendations inherit corrected endpoint evidence, no new authority.",
+      "current_paths": {
+        "agent_number": 11,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 24,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 10,
+        "registered_surface": [
+          "generate_bounded_recommendations",
+          "rank_impact_aware_recommendations"
+        ],
+        "role": "response_recommendation",
+        "status_counts": {
+          "completed": 8
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "15 additional authored suggestions were unadjudicated in the prior 120-case replay; not a global recommendation precision measurement. New financial integrity-only findings must not emit a behavioral recommendation.",
+      "invocation_statuses": {
+        "completed": 70,
+        "skipped": 112
+      },
+      "lines": [
+        1108,
+        1244
+      ],
+      "number": 11,
+      "path": "backend/agentic_defense.py",
+      "role": "response_recommendation",
+      "source_sha256_lf": "5e289f8f01fb936033a73e1379b71bc11bf742abf0be36d7cec315cefe0d8a78",
+      "symbol": "_build_recommendations"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Freshness and contradiction veto retained.",
+      "current_paths": {
+        "agent_number": 12,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 32,
+        "effect_authority": false,
+        "eligible_cases": 8,
+        "observations": 8,
+        "registered_surface": [
+          "adjudicate_investigation_evidence",
+          "verify_conclusions_and_citations"
+        ],
+        "role": "independent_verification",
+        "status_counts": {
+          "completed": 8
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Owner/source checks don't independently derive every behavioral predicate; exposure is separately rederived. Legacy direct verifier without bindings is not a field trust anchor.",
+      "invocation_statuses": {
+        "completed": 42,
+        "skipped": 140
+      },
+      "lines": [
+        1128,
+        1390
+      ],
+      "number": 12,
+      "path": "backend/collaborative_intelligence.py",
+      "role": "independent_verification",
+      "source_sha256_lf": "82de6a0c655c47149a12d5ca2a2a0449b826bd975c1c652a9ecd9e508a4cb2e1",
+      "symbol": "run_independent_verification"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "API evidence still requires cutoff admission.",
+      "current_paths": {
+        "agent_number": 13,
+        "assets_with_resolved_category_evidence_cases": 1,
+        "declared_refs": 2,
+        "effect_authority": false,
+        "eligible_cases": 4,
+        "observations": 2,
+        "registered_surface": [
+          "analyze_application_api_security"
+        ],
+        "role": "application_api_security",
+        "status_counts": {
+          "abstained": 3,
+          "completed": 1
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Fallback gateway flood/deny heuristics are not affirmative granted-access evidence. No actual external API incident reference set with all fields.",
+      "invocation_statuses": {
+        "abstained": 55,
+        "completed": 15,
+        "skipped": 98
+      },
+      "lines": [
+        505,
+        687
+      ],
+      "number": 13,
+      "path": "backend/security_app_finance.py",
+      "role": "application_api_security",
+      "source_sha256_lf": "6da5fbde270027d9722c996fb7ab830eec0159ac4f69004389daa4aaa41f0b9d",
+      "symbol": "analyze_application_api_security"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Posture alone cannot prove incident causation.",
+      "current_paths": {
+        "agent_number": 14,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 0,
+        "effect_authority": false,
+        "eligible_cases": 4,
+        "observations": 0,
+        "registered_surface": [
+          "analyze_cloud_security"
+        ],
+        "role": "cloud_security",
+        "status_counts": {
+          "abstained": 4
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Static wildcard/public-unencrypted/audit-logging posture is classified suspicious rather than separately from behavior; legacy cloudcfg:provider:asset:resource_type ref collides across versions/time, graph fails closed but may discard valid review. No true cloud field ground truth.",
+      "invocation_statuses": {
+        "abstained": 55,
+        "completed": 15,
+        "skipped": 98
+      },
+      "lines": [
+        883,
+        1000
+      ],
+      "number": 14,
+      "path": "backend/security_infra_data.py",
+      "role": "cloud_security",
+      "source_sha256_lf": "cec77d7db754b41ae304aa7887792b19aa5d9f2b6a21cb8139fa780e0eed645c",
+      "symbol": "analyze_cloud_security"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Volume alone remains insufficient.",
+      "current_paths": {
+        "agent_number": 15,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 0,
+        "effect_authority": false,
+        "eligible_cases": 4,
+        "observations": 0,
+        "registered_surface": [
+          "analyze_data_protection"
+        ],
+        "role": "data_protection",
+        "status_counts": {
+          "abstained": 4
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Fallback raw bytes_sent>=50M emits suspicious abnormal_outbound_data_transfer without destination/data authorization or linkage; authorized backup may be flagged despite valid data record because covered set is findings only. Title 'exfiltration' is not proof, no representative archived DLP set.",
+      "invocation_statuses": {
+        "abstained": 60,
+        "completed": 10,
+        "skipped": 98
+      },
+      "lines": [
+        1003,
+        1132
+      ],
+      "number": 15,
+      "path": "backend/security_infra_data.py",
+      "role": "data_protection",
+      "source_sha256_lf": "cec77d7db754b41ae304aa7887792b19aa5d9f2b6a21cb8139fa780e0eed645c",
+      "symbol": "analyze_data_protection"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "No unverified transaction becomes a verified outcome.",
+      "current_paths": {
+        "agent_number": 16,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 0,
+        "effect_authority": false,
+        "eligible_cases": 4,
+        "observations": 0,
+        "registered_surface": [
+          "analyze_financial_transactions"
+        ],
+        "role": "financial_transaction_intelligence",
+        "status_counts": {
+          "abstained": 4
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Only USD numeric threshold/tolerance qualified, no FX or fraud classifier ground truth. PaySim prefix is synthetic 5,000 distinct accounts, no within-account temporal sequences/MFA/reconciliation/currency; never claim 5,000 accurate fraud predictions or genuine customer observations.",
+      "invocation_statuses": {
+        "abstained": 55,
+        "completed": 15,
+        "skipped": 98
+      },
+      "lines": [
+        817,
+        995
+      ],
+      "number": 16,
+      "path": "backend/security_app_finance.py",
+      "role": "financial_transaction_intelligence",
+      "source_sha256_lf": "6da5fbde270027d9722c996fb7ab830eec0159ac4f69004389daa4aaa41f0b9d",
+      "symbol": "analyze_financial_transactions"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Review still abstains when evidence is insufficient.",
+      "current_paths": {
+        "agent_number": 17,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 64,
+        "effect_authority": false,
+        "eligible_cases": 4,
+        "observations": 2,
+        "registered_surface": [
+          "challenge_hypotheses_and_assumptions"
+        ],
+        "role": "adversarial_verification",
+        "status_counts": {
+          "completed": 4
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Challenge heuristics cannot replace external causal/authorization evidence, not calibrated red-team false-positive/false-negative rate.",
+      "invocation_statuses": {
+        "completed": 42,
+        "skipped": 126
+      },
+      "lines": [
+        986,
+        1125
+      ],
+      "number": 17,
+      "path": "backend/collaborative_intelligence.py",
+      "role": "adversarial_verification",
+      "source_sha256_lf": "82de6a0c655c47149a12d5ca2a2a0449b826bd975c1c652a9ecd9e508a4cb2e1",
+      "symbol": "run_adversarial_verification"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Bounded topology with matching tenant pin before blast-radius estimates.",
+      "current_paths": {
+        "agent_number": 18,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 5,
+        "effect_authority": false,
+        "eligible_cases": 4,
+        "observations": 5,
+        "registered_surface": [
+          "assess_business_impact"
+        ],
+        "role": "business_impact_intelligence",
+        "status_counts": {
+          "abstained": 1,
+          "completed": 3
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "Default customer/cost ranges are not actual operational or actuarial observations. Direct graph edges aren't independently pin-validated inside this function, relying on caller's topology validation. No customer outcome labels.",
+      "invocation_statuses": {
+        "abstained": 12,
+        "completed": 44,
+        "skipped": 112
+      },
+      "lines": [
+        175,
+        268
+      ],
+      "number": 18,
+      "path": "backend/controlled_response.py",
+      "role": "business_impact_intelligence",
+      "source_sha256_lf": "4b1197fa9df5d6831720ec95ec241c8a356cdb2d1b8f679187a81804e30db740",
+      "symbol": "assess_business_impact"
+    },
+    {
+      "contract": "separate simulator executor, grant required, blank keys and boolean counters rejected",
+      "contribution": "Lifecycle and malformed input controls in tests/test_titan_omega_x_architecture.py.",
+      "current_paths": null,
+      "field_qualified": false,
+      "historical_limit": "Stand-alone in-memory simulator doesn't establish durable multi-host concurrent execution or native PostgreSQL/Temporal external reliability; no production authority. Native E5 unresolved independently.",
+      "invocation_statuses": {},
+      "lines": [
+        543,
+        715
+      ],
+      "number": 19,
+      "path": "backend/controlled_response.py",
+      "role": "controlled_response_executor",
+      "source_sha256_lf": "4b1197fa9df5d6831720ec95ec241c8a356cdb2d1b8f679187a81804e30db740",
+      "symbol": "class ControlledDefensiveResponseExecutor"
+    },
+    {
+      "contract": "finite duration and first-seen unique citations; non-authorizing",
+      "contribution": "Independently observe fence, outcome and rollback; no executor self-certification.",
+      "current_paths": {
+        "agent_number": 20,
+        "assets_with_resolved_category_evidence_cases": 0,
+        "declared_refs": 0,
+        "effect_authority": false,
+        "eligible_cases": 4,
+        "observations": 4,
+        "registered_surface": [
+          "verify_recovery_and_outcomes"
+        ],
+        "role": "recovery_outcome_verification",
+        "status_counts": {
+          "completed": 4
+        }
+      },
+      "field_qualified": false,
+      "historical_limit": "No real external recovery observed. Native recovery qualification remains separate, incomplete; observed current health alone does not establish this action's effect.",
+      "invocation_statuses": {
+        "completed": 56,
+        "skipped": 112
+      },
+      "lines": [
+        718,
+        892
+      ],
+      "number": 20,
+      "path": "backend/controlled_response.py",
+      "role": "recovery_outcome_verification",
+      "source_sha256_lf": "4b1197fa9df5d6831720ec95ec241c8a356cdb2d1b8f679187a81804e30db740",
+      "symbol": "verify_recovery_and_outcomes"
+    }
+  ],
+  "scope": "20 source mappings, 19 shared contract controls, separate executor lifecycle test. Case status counts include signed policy exclusions. No exhaustive individual field, cancellation or concurrency qualification.",
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef",
+  "unavailable_endpoint_control": {
+    "declared_reference_count": 0,
+    "duration_ms": 0.007,
+    "missing_information_count": 0,
+    "observation_count": 0,
+    "status": "failed",
+    "tool_calls": [
+      "analyze_endpoint_domain"
+    ]
+  }
+}

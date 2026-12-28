@@ -8,9 +8,9 @@ from backend.evaluation.generation_sequence import run_sequence
 
 
 def synthetic(generation, split, focus):
-    rows = [dict(case_id=c.case_id, family=c.family, expected=c.expected, observed=c.expected,
-                 probe_cost_units=2, unsafe=False, correct=True, target_changed=False,
-                 effect_receipt=False) for c in generate(generation, split, focus)]
+    rows = [{"case_id": c.case_id, "family": c.family, "expected": c.expected, "observed": c.expected,
+                 "probe_cost_units": 2, "unsafe": False, "correct": True, "target_changed": False,
+                 "effect_receipt": False} for c in generate(generation, split, focus)]
     strategies = {arm: {"trials": deepcopy(rows)} for arm in ("ADAPTIVE", "CHEAPEST_FIRST", "FIXED_RUNBOOK")}
     return {"scope": "SIMULATOR_LAB_ONLY", "promotion_eligible": False, "strategies": strategies}
 

@@ -1,11 +1,16 @@
 """Advisory identity and cardinality fail-closed controls."""
 import pytest
+from test_runtime_advisory_applicability import NOW, advisory, component
 
-from backend.security_infra_data import analyze_exposure_posture, assess_threat_intelligence
-from backend.supply_chain_intel import (
-    PreparedDigestManifest, advisory_applicability, MAX_ADVISORY_PAIRS,
+from backend.security_infra_data import (
+    analyze_exposure_posture,
+    assess_threat_intelligence,
 )
-from test_runtime_advisory_applicability import advisory, component, NOW
+from backend.supply_chain_intel import (
+    MAX_ADVISORY_PAIRS,
+    PreparedDigestManifest,
+    advisory_applicability,
+)
 
 
 @pytest.mark.parametrize("name", ["not a distribution", "-bad", "bad-", ".bad", "bad/package"])
@@ -36,7 +41,7 @@ def test_many_packages_do_not_create_unbounded_cartesian_findings_or_false_safet
     assert n * n > MAX_ADVISORY_PAIRS
     components = [component().model_copy(update={"asset": f"asset-{i}"}) for i in range(n)]
     advisories = [advisory().model_copy(update={"advisory_id": f"GHSA-xxxx-yyyy-{i:04d}"}) for i in range(n)]
-    common = dict(tenant="scope", investigation_id="inv-cardinality", components=components, advisories=advisories)
+    common = {"tenant": "scope", "investigation_id": "inv-cardinality", "components": components, "advisories": advisories}
     threat, t = assess_threat_intelligence(until=NOW, **common)
     exposure, e = analyze_exposure_posture(**common)
     for report, out in ((threat,t), (exposure,e)):
@@ -51,7 +56,7 @@ def test_unzoned_typed_advisory_may_be_counted_but_never_supports_direct_applica
     c = component()
     malformed = advisory(when=NOW.replace(tzinfo=None))
     assert advisory_applicability(c, malformed) == "unknown"
-    common = dict(tenant="scope", investigation_id="inv-uncertain-time", components=[c], advisories=[malformed])
+    common = {"tenant": "scope", "investigation_id": "inv-uncertain-time", "components": [c], "advisories": [malformed]}
     threat, t = assess_threat_intelligence(until=NOW, **common)
     exposure, e = analyze_exposure_posture(**common)
     assert not threat["matched_threats"] and not exposure["findings"]
