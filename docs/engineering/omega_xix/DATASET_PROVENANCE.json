@@ -1,0 +1,199 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "raw_datasets_committed_to_git": false,
+  "newly_acquired_unseen_smd_6": {
+    "source_repo": "NetManAIOps/OmniAnomaly",
+    "license": "MIT",
+    "license_sha256": "52a9bb3a80c8dcdea3dac883ad3ba05841fdc567d58b78991ef73220a8b1e99d",
+    "machines": [
+      "machine-1-1",
+      "machine-1-2",
+      "machine-2-1",
+      "machine-2-2",
+      "machine-3-1",
+      "machine-3-2"
+    ],
+    "exposure_status": "UNSEEN_ONE_SHOT_FROZEN",
+    "label_semantics": "operational_server_anomaly_not_confirmed_security_compromise",
+    "files_verified": 18,
+    "files": [
+      {
+        "machine": "machine-1-1",
+        "role": "train",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/train/machine-1-1.txt",
+        "bytes": 9739818,
+        "sha256": "ecebd2933ccdc1126e2abbfb538762dbde16410cebc77257a7b96e1e1fbcf753"
+      },
+      {
+        "machine": "machine-1-1",
+        "role": "test",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test/machine-1-1.txt",
+        "bytes": 9739818,
+        "sha256": "bdb801d8d52ce6b0c4a20c310edf31b5cee9bc82eb84fb38e7d4a19309b16ddb"
+      },
+      {
+        "machine": "machine-1-1",
+        "role": "test_label",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test_label/machine-1-1.txt",
+        "bytes": 56958,
+        "sha256": "cddf33441ae480c6074e173c897d4715eb893f24a7078d3d3e1b79b200c7cd19"
+      },
+      {
+        "machine": "machine-1-2",
+        "role": "train",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/train/machine-1-2.txt",
+        "bytes": 8103348,
+        "sha256": "7f6f63ec34ce616c87b4c30d66fd52ad1b21149634ae3ff7bb1827a76d6ef79a"
+      },
+      {
+        "machine": "machine-1-2",
+        "role": "test",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test/machine-1-2.txt",
+        "bytes": 8103348,
+        "sha256": "f409991af7c049d3f286a8cf89dc2fa99114bea8753f6c3aea4bd24cb03eb015"
+      },
+      {
+        "machine": "machine-1-2",
+        "role": "test_label",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test_label/machine-1-2.txt",
+        "bytes": 47388,
+        "sha256": "c2dbb3e4f89c9eb48f30fd1ddae48b80e7ae7ad7ca9abf2ffd71b6557ef2bb20"
+      },
+      {
+        "machine": "machine-2-1",
+        "role": "train",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/train/machine-2-1.txt",
+        "bytes": 8103006,
+        "sha256": "d6eb13ff74a537cf33686319fffdd4cdcb394862570a3acd519b4c37af97cd2e"
+      },
+      {
+        "machine": "machine-2-1",
+        "role": "test",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test/machine-2-1.txt",
+        "bytes": 8103348,
+        "sha256": "2d103661799271be958227907950a1c76803356442d60a4070671cc0abbefb20"
+      },
+      {
+        "machine": "machine-2-1",
+        "role": "test_label",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test_label/machine-2-1.txt",
+        "bytes": 47388,
+        "sha256": "416dd20a447f38b8d9394382293ed44f509c1c3f99c4aa2fbff179498626dbdc"
+      },
+      {
+        "machine": "machine-2-2",
+        "role": "train",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/train/machine-2-2.txt",
+        "bytes": 8105058,
+        "sha256": "e2e0f52994c8c884f9552c6289e42268d9d988ba7c7abadcc0d8dcd8ba993c30"
+      },
+      {
+        "machine": "machine-2-2",
+        "role": "test",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test/machine-2-2.txt",
+        "bytes": 8105400,
+        "sha256": "1cb0dd0a4b8738b184c62bb07700e6800e029f7a76a715fe0ee147c603b2f2c8"
+      },
+      {
+        "machine": "machine-2-2",
+        "role": "test_label",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test_label/machine-2-2.txt",
+        "bytes": 47400,
+        "sha256": "b09e71b3aafe71d9ee73a4058b30efcf67dc80df98d3b7b7a8ec019ea3b769c4"
+      },
+      {
+        "machine": "machine-3-1",
+        "role": "train",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/train/machine-3-1.txt",
+        "bytes": 9815400,
+        "sha256": "c1186ac085809c0590467dd42f4f12180012ebd994c1e615250dbed2a3588111"
+      },
+      {
+        "machine": "machine-3-1",
+        "role": "test",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test/machine-3-1.txt",
+        "bytes": 9815400,
+        "sha256": "b110b204ba4919250351eba7aa253d73ab54af0cf18e272b9b284de5fa7df88d"
+      },
+      {
+        "machine": "machine-3-1",
+        "role": "test_label",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test_label/machine-3-1.txt",
+        "bytes": 57400,
+        "sha256": "549348a9c63ed922e85157885bcb21289a8c9f5af94b50147a21cb7b928220ec"
+      },
+      {
+        "machine": "machine-3-2",
+        "role": "train",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/train/machine-3-2.txt",
+        "bytes": 8106084,
+        "sha256": "7cabed178422f7772425c6cabc3c20a1f7dedc3ab2a950f90a9edfcef3b5b3e3"
+      },
+      {
+        "machine": "machine-3-2",
+        "role": "test",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test/machine-3-2.txt",
+        "bytes": 8106426,
+        "sha256": "5f83ded5fbfb9b682030bdd7dd82eb53a77f9caa3773ddcc7e38db73c25db46e"
+      },
+      {
+        "machine": "machine-3-2",
+        "role": "test_label",
+        "url": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/master/ServerMachineDataset/test_label/machine-3-2.txt",
+        "bytes": 47406,
+        "sha256": "1bbf4223cc6083f718f1d6022e2a48d48af44b08cdfa80048aa51af34d5111c3"
+      }
+    ]
+  },
+  "tsbad_official_reference": {
+    "source_repo": "TheDatumOrg/TSB-AD",
+    "license": "Apache-2.0",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/TheDatumOrg/TSB-AD/main/LICENSE",
+        "bytes": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/TheDatumOrg/TSB-AD/main/TSB_AD/evaluation/basic_metrics.py",
+        "bytes": 29267,
+        "sha256": "1fcddedf5ada1d5221f39ee568c7fddb9e7181bd7e1c19636c2cbecf40c97707"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/TheDatumOrg/VUS/main/vus/metrics.py",
+        "bytes": 2489,
+        "sha256": "192f5cae051e0e29728dcf24b505408fdcee40319da2365b35c4339704266032"
+      }
+    ],
+    "purpose": "Read-only differential VUS-PR comparator verification"
+  },
+  "enterprise_openrca_status": {
+    "fresh_raw_banking_telecom_replay_available_locally": false,
+    "external_access_check": "Confirmed official microsoft/OpenRCA (MIT code) distributes >68 GB raw telemetry externally via Google Drive links with third-party data terms; not officially hosted on Zenodo or Hugging Face. Zero access bypasses or raw fabrication performed.",
+    "existing_historical_populations": "43-case historical ranks (OMEGA XII/XIII) and 28-case matched dev (OMEGA XV) kept strictly separate."
+  },
+  "rcaeval_cache_status": {
+    "dev": 245,
+    "val": 120,
+    "heldout": 370,
+    "total": 735,
+    "exposure_status": "PREVIOUSLY_EXPOSED_REGRESSION"
+  },
+  "nab_status": {
+    "val": 34,
+    "heldout": 24,
+    "label_semantics": "operational_timeseries_anomaly_not_confirmed_security_compromise",
+    "exposure_status": "PREVIOUSLY_EXPOSED_REGRESSION"
+  }
+}

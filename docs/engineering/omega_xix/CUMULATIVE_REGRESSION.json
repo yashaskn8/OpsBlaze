@@ -1,0 +1,102 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "roster_progression": {
+    "omega_xvii_detailed": 2903,
+    "omega_xvii_head_8669ec3": 2911,
+    "omega_xviii_head_18eed79": 2923,
+    "omega_xix_collected": 2940,
+    "delta_xviii_to_xix": "+17 tests (4 new test modules)"
+  },
+  "zero_partition_overlap": true,
+  "overlaps": {
+    "unit_x_pg": [],
+    "unit_x_int": [],
+    "pg_x_int": []
+  },
+  "union_executed_unique_ids": 2940,
+  "collected_count": 2940,
+  "total_counts": {
+    "passed": 2938,
+    "skipped": 2
+  },
+  "partitions": [
+    {
+      "name": "non_integration_default",
+      "marker": "not integration and not pg_e2e",
+      "exit_code": 0,
+      "wall_s": 580.36,
+      "cov_file": ".coverage.non_integration_default",
+      "total": 2860,
+      "counts": {
+        "passed": 2858,
+        "skipped": 2
+      },
+      "skipped": [
+        {
+          "id": "tests.test_external_adapter_qualification::test_redteam_symlink_race_bypass_cannot_redirect_evidence_read",
+          "reason": "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        },
+        {
+          "id": "tests.test_external_adapter_qualification::test_redteam_symlinked_trace_directory_is_not_read",
+          "reason": "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        }
+      ],
+      "failed": [],
+      "latency_seconds": {
+        "p50": 0.005,
+        "p95": 0.549,
+        "p99": 2.049,
+        "max": 39.522
+      }
+    },
+    {
+      "name": "pg_e2e_isolated",
+      "marker": "pg_e2e",
+      "exit_code": 0,
+      "wall_s": 171.24,
+      "cov_file": ".coverage.pg_e2e_isolated",
+      "total": 63,
+      "counts": {
+        "passed": 63
+      },
+      "skipped": [],
+      "failed": [],
+      "latency_seconds": {
+        "p50": 1.363,
+        "p95": 3.429,
+        "p99": 19.752,
+        "max": 33.372
+      }
+    },
+    {
+      "name": "integration_only",
+      "marker": "integration and not pg_e2e",
+      "exit_code": 0,
+      "wall_s": 43.06,
+      "cov_file": ".coverage.integration_only",
+      "total": 17,
+      "counts": {
+        "passed": 17
+      },
+      "skipped": [],
+      "failed": [],
+      "latency_seconds": {
+        "p50": 0.941,
+        "p95": 3.66,
+        "p99": 3.66,
+        "max": 4.158
+      }
+    }
+  ]
+}

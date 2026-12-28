@@ -1,0 +1,96 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "methods": [
+    {
+      "id": "R1-SMD-QUAD",
+      "title": "MultivariateQuadDetector (Huber drift + L2 + Ledoit-Wolf LOCO precision + KMeans-4 regimes)",
+      "sources": [
+        "Ledoit & Wolf (2004) shrinkage covariance",
+        "KMeans multi-regime clustering",
+        "TSB-AD evaluation protocol"
+      ],
+      "license": "BSD-3-Clause (scikit-learn lazy optional import)",
+      "decision": "IMPLEMENTED_OPT_IN_NON_DEFAULT",
+      "location": "backend/evaluation/normal_subspace.py",
+      "outcome": "Threshold-free AP rose across ALL 3 populations (15 real SMD machines): dev-3 0.3048->0.3794, held-6 0.2432->0.3599, unseen-6 0.2581->0.3728. Unseen-6 q99 F1 0.1586->0.2729, Ev 30/56->40/56 (71.4%), FPR 0.0781->0.0410; trade-offs: FStart 925->1,027, ~2.8x CPU vs DH, ~1.5x RAM."
+    },
+    {
+      "id": "R2-NAB-SEAS288",
+      "title": "Strictly causal same-time-of-day seasonal residual + median-3 despike + EWMA(0.20)",
+      "sources": [
+        "Robust seasonal decomposition",
+        "TSB-AD / NAB streaming evaluation"
+      ],
+      "license": "Native OpsBlaze code (NumPy/SciPy)",
+      "decision": "IMPLEMENTED_OPT_IN_NON_DEFAULT",
+      "location": "backend/timeseries_intelligence.py",
+      "outcome": "Held-24 official-equivalent VUS-PR 0.1149 (inc) / 0.1523 (MS) -> 0.1962 (+28.8% vs MS), PR-AUC 0.1527->0.1942, gated evR 49/66->53/66 (80.3%), gated ptF1 0.0899->0.2190 (2.44x MS, 6.1x inc); trade-offs: FS 511->557, alert% 3.49%->9.66%, median delay 101->119 steps (30,600s->45,600s)."
+    },
+    {
+      "id": "R3-TSBAD-VUSPR",
+      "title": "Exact RangeAUC_volume_opt VUS-PR comparator",
+      "sources": [
+        "Paparrizos et al. (VLDB 2022) VUS",
+        "TheDatumOrg/TSB-AD basic_metrics.py"
+      ],
+      "license": "Apache-2.0 specification (independent OpsBlaze implementation)",
+      "decision": "IMPLEMENTED_EXACT_MATCH_VERIFIED",
+      "location": "backend/timeseries_intelligence.py::compute_tsbad_range_vus_pr",
+      "outcome": "0.0000 absolute difference vs official TSB-AD RangeAUC_volume_opt across 7 canonical fixtures and 24 held NAB streams."
+    },
+    {
+      "id": "R4-SYM-CONFORMAL",
+      "title": "Symmetric absolute-residual Adaptive Conformal Inference",
+      "sources": [
+        "Gibbs & Candes (NeurIPS 2021) ACI",
+        "Finite-sample symmetric conformal pooling"
+      ],
+      "license": "Native OpsBlaze code",
+      "decision": "IMPLEMENTED_OPTIONAL_MODE",
+      "location": "backend/evaluation/direct_forecast_guard.py (interval_mode='symmetric_conformal')",
+      "outcome": "Default opt-in (w96, lr=0.08, inf=1.0): DEV cov 0.8185->0.8217, Wink 29.03->29.21; HELD cov 0.8162->0.8823, Wink 19.60->14.39 (-26.6%). Best joint Pareto (w128, lr=0.10, inf=1.12): DEV cov 0.8337 / Wink 28.62, HELD cov 0.8923 / Wink 14.65 (only 0.77pp below 90%, identical MASE 2.023)."
+    },
+    {
+      "id": "R5-FORECAST-MEM-CPU",
+      "title": "Reused-scratch chunk-32/sub-16 Gram solver + O(1) sliding two-block arm rings",
+      "sources": [
+        "Bounded-memory batched ridge linear algebra"
+      ],
+      "license": "Native OpsBlaze code",
+      "decision": "IMPLEMENTED_DEFAULT",
+      "location": "backend/evaluation/direct_forecast_guard.py",
+      "outcome": "Interleaved 7-repeat A/B vs 18eed79: peak tracemalloc 799.39 -> 439.56 KiB (-45.01%), CPU 1.3951x -> 1.4341x (+2.8%, inside IQR), sym 1.4537x."
+    },
+    {
+      "id": "R6-EV-LOGISTIC-CAL",
+      "title": "Evidence-aware multivariate logistic RCA calibrator",
+      "sources": [
+        "Platt (1999)"
+      ],
+      "license": "BSD-3-Clause (scikit-learn)",
+      "decision": "REJECTED_CROSS_ENV_OVERFIT",
+      "outcome": "Brier worsened 0.0701->0.0876, ECE 0.0290->0.0683, RE1-TT >=0.80 errors jumped 11->23 due to spurious has_logs=-0.4661 weight."
+    },
+    {
+      "id": "R7-TEMP-SCALING-LOEO",
+      "title": "1D Temperature Scaling under strict LOEO cross-environment calibration",
+      "sources": [
+        "Guo et al. (ICML 2017)"
+      ],
+      "license": "Native OpsBlaze / NumPy",
+      "decision": "REJECTED_UNDER_LOEO",
+      "outcome": "Under strict LOEO on RCAEval 370, temperature scaling worsened Brier (0.2094->0.2122) and ECE (0.3608->0.3627) vs raw; Platt-1D LOEO achieved Brier 0.0708, ECE 0.0274."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "static_and_boundary_gates": {
+    "compileall_backend_scripts_tests": "PASS",
+    "check_migrations": "PASS (64 migrations, head 0064_durable_agentic_defense)",
+    "check_secrets": "PASS (1,384 tracked paths)",
+    "bandit_ll_backend": "PASS (0 Medium/High findings)",
+    "lint_imports": "PASS (6 kept, 0 broken, 244 files, 661 deps)",
+    "check_python_imports_cycles": "PASS (771 modules, 2,309 edges, 0 cycles)",
+    "ruff_correctness_F_W_B023_ISC004": "PASS (0 issues across backend, tests, scripts)",
+    "frontend_node_tests": "PASS (72/72)"
+  },
+  "isolated_wheel_independence": {
+    "wheel_sha256": "0557e513e204340b93b47a3c62ebc3d90059a80bf39bf5a80721a649f0bc5ebb",
+    "wheel_bytes": 808540,
+    "http_healthz": 200,
+    "roles": 19,
+    "effect_adapter": "simulator",
+    "provider_packages_absent": [
+      "openai",
+      "anthropic",
+      "codex",
+      "mcp",
+      "a2a"
+    ],
+    "blocked_external_attempts": []
+  },
+  "limits": "Local SSDF checks only; external pen-testing, third-party CVE clearance, and production IAM audits remain external."
+}

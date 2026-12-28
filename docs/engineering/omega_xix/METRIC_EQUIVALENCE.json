@@ -1,0 +1,89 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "official_tsbad_reference": "TheDatumOrg/TSB-AD basic_metrics.py::basic_metricor.RangeAUC_volume_opt (Apache-2.0, windowSize=20, thre=250)",
+  "opsblaze_implementation": "backend/timeseries_intelligence.py::compute_tsbad_range_vus_pr",
+  "key_formula_corrections": [
+    "Boundary slope uses sqrt(1 - d / window) over d in 1..window//2",
+    "Adjusted positives P_new = (P + sum(new_labels)) / 2",
+    "Range recall multiplies existence_ratio * min(TP / P_new, 1) rather than averaging",
+    "Prior OMEGA XVIII compute_linear_range_vus_pr overestimated NAB 24 held ~2x (0.3179 vs official 0.1523)"
+  ],
+  "canonical_fixture_differential": [
+    {
+      "fixture": "single_point",
+      "opsblaze_impl": 1.0,
+      "official_tsbad": 1.0,
+      "abs_diff": 0.0
+    },
+    {
+      "fixture": "interval_exact",
+      "opsblaze_impl": 1.0,
+      "official_tsbad": 1.0,
+      "abs_diff": 0.0
+    },
+    {
+      "fixture": "interval_shifted",
+      "opsblaze_impl": 0.8595,
+      "official_tsbad": 0.8595,
+      "abs_diff": 0.0
+    },
+    {
+      "fixture": "constant",
+      "opsblaze_impl": 0.2302,
+      "official_tsbad": 0.2302,
+      "abs_diff": 0.0
+    },
+    {
+      "fixture": "inverted",
+      "opsblaze_impl": 0.179,
+      "official_tsbad": 0.179,
+      "abs_diff": 0.0
+    },
+    {
+      "fixture": "repeated_1of3",
+      "opsblaze_impl": 0.4314,
+      "official_tsbad": 0.4314,
+      "abs_diff": 0.0
+    },
+    {
+      "fixture": "shifted_w4",
+      "opsblaze_impl": 0.7223,
+      "official_tsbad": 0.7223,
+      "abs_diff": 0.0
+    }
+  ],
+  "prior_proxy_vs_linear_vs_official_nab24": {
+    "incumbent_48": {
+      "local_proxy": 0.1192,
+      "linear_xviii": 0.2641,
+      "official_tsbad_vus_pr": 0.1149
+    },
+    "multiscale_ewma35": {
+      "local_proxy": 0.1536,
+      "linear_xviii": 0.3179,
+      "official_tsbad_vus_pr": 0.1523
+    }
+  },
+  "opsblaze_vs_official_nab24": {
+    "multiscale_ewma35": {
+      "opsblaze_impl": 0.1523,
+      "official_tsbad": 0.1523
+    },
+    "seasonal_median_ewma20": {
+      "opsblaze_impl": 0.1962,
+      "official_tsbad": 0.1962
+    }
+  },
+  "max_abs_diff_observed": 0.0
+}

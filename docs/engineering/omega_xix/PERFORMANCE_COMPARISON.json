@@ -1,0 +1,136 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "forecast_interleaved_7repeat_ab": {
+    "incumbent": {
+      "median_s": 3.2031,
+      "iqr_s": 0.1484,
+      "ratio_vs_inc": 1.0
+    },
+    "xviii_18eed79_c64": {
+      "median_s": 4.4688,
+      "iqr_s": 0.2656,
+      "ratio_vs_inc": 1.3951,
+      "peak_kib": 799.39
+    },
+    "xix_head_default_s32_sub16": {
+      "median_s": 4.5938,
+      "iqr_s": 0.2031,
+      "ratio_vs_inc": 1.4341,
+      "peak_kib": 439.56
+    },
+    "xix_head_sym_s32_sub16": {
+      "median_s": 4.6562,
+      "iqr_s": 0.1406,
+      "ratio_vs_inc": 1.4537,
+      "peak_kib": 439.57
+    },
+    "delta_xix_default_vs_xviii_cpu_pct": 2.8,
+    "delta_xix_default_vs_xviii_peak_pct": -45.01
+  },
+  "smd_compute_and_memory_by_population": {
+    "dev_3": {
+      "incumbent_marginal": {
+        "cpu_s_total": 0.625,
+        "peak_tracemalloc_kib": 35688.1
+      },
+      "dual_huber_a0005": {
+        "cpu_s_total": 3.5156,
+        "peak_tracemalloc_kib": 28216.0
+      },
+      "multivariate_quad_q99": {
+        "cpu_s_total": 10.8438,
+        "peak_tracemalloc_kib": 44519.4
+      },
+      "multivariate_quad_q995": {
+        "cpu_s_total": 10.8438,
+        "peak_tracemalloc_kib": 44519.4
+      }
+    },
+    "exposed_held_6": {
+      "incumbent_marginal": {
+        "cpu_s_total": 1.0156,
+        "peak_tracemalloc_kib": 35692.1
+      },
+      "dual_huber_a0005": {
+        "cpu_s_total": 6.7188,
+        "peak_tracemalloc_kib": 28217.4
+      },
+      "multivariate_quad_q99": {
+        "cpu_s_total": 18.9062,
+        "peak_tracemalloc_kib": 43056.9
+      },
+      "multivariate_quad_q995": {
+        "cpu_s_total": 18.9062,
+        "peak_tracemalloc_kib": 43056.9
+      }
+    },
+    "unseen_6": {
+      "incumbent_marginal": {
+        "cpu_s_total": 0.8438,
+        "peak_tracemalloc_kib": 43207.2
+      },
+      "dual_huber_a0005": {
+        "cpu_s_total": 7.2812,
+        "peak_tracemalloc_kib": 34159.6
+      },
+      "multivariate_quad_q99": {
+        "cpu_s_total": 20.2656,
+        "peak_tracemalloc_kib": 52118.1
+      },
+      "multivariate_quad_q995": {
+        "cpu_s_total": 20.2656,
+        "peak_tracemalloc_kib": 52118.1
+      }
+    }
+  },
+  "nab_compute_and_memory_24_held": {
+    "incumbent_48": {
+      "mean_cpu_ms_per_series": 73.57,
+      "peak_tracemalloc_kib": 3822.7
+    },
+    "multiscale_ewma35": {
+      "mean_cpu_ms_per_series": 256.51,
+      "peak_tracemalloc_kib": 4323.8
+    },
+    "seasonal_median_ewma20": {
+      "mean_cpu_ms_per_series": 4460.94,
+      "peak_tracemalloc_kib": 2756.8
+    }
+  },
+  "suite_partition_wall_seconds": {
+    "non_integration_default": 580.36,
+    "pg_e2e_isolated": 171.24,
+    "integration_only": 43.06
+  },
+  "suite_partition_latencies": {
+    "non_integration_default": {
+      "p50": 0.005,
+      "p95": 0.549,
+      "p99": 2.049,
+      "max": 39.522
+    },
+    "pg_e2e_isolated": {
+      "p50": 1.363,
+      "p95": 3.429,
+      "p99": 19.752,
+      "max": 33.372
+    },
+    "integration_only": {
+      "p50": 0.941,
+      "p95": 3.66,
+      "p99": 3.66,
+      "max": 4.158
+    }
+  }
+}

@@ -1,0 +1,646 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "interleaved_7repeat_ab_vs_18eed79": {
+    "incumbent": {
+      "median_s": 3.2031,
+      "iqr_s": 0.1484,
+      "ratio_vs_inc": 1.0
+    },
+    "xviii_18eed79_c64": {
+      "median_s": 4.4688,
+      "iqr_s": 0.2656,
+      "ratio_vs_inc": 1.3951,
+      "peak_kib": 799.39
+    },
+    "xix_head_default_s32_sub16": {
+      "median_s": 4.5938,
+      "iqr_s": 0.2031,
+      "ratio_vs_inc": 1.4341,
+      "peak_kib": 439.56
+    },
+    "xix_head_sym_s32_sub16": {
+      "median_s": 4.6562,
+      "iqr_s": 0.1406,
+      "ratio_vs_inc": 1.4537,
+      "peak_kib": 439.57
+    },
+    "delta_xix_default_vs_xviii_cpu_pct": 2.8,
+    "delta_xix_default_vs_xviii_peak_pct": -45.01
+  },
+  "item6_cpu_classification": "NOT a >1.5x regression: earlier 1.5233x default reading was 5-repeat single-run noise. Under 7-repeat interleaved A/B on the exact same machine, HEAD default is 1.4341x (<=1.50x) vs 18eed79 1.3951x (+2.8% CPU, inside both IQRs) in exchange for -45.01% peak allocation (799.39 -> 439.56 KiB, <500 KiB). Still exceeds the aspirational <=1.25x target.",
+  "prior_omega_xvii_baseline": {
+    "cpu_s": 8.703,
+    "peak_kib": 3259.4
+  },
+  "peak_reduction_vs_xvii_pct": 86.51,
+  "scaling_ms_per_series": {
+    "180": 7.81,
+    "360": 17.19,
+    "720": 17.19
+  },
+  "peak_rss_mib": 46.17,
+  "item7_interval_gap_sweep_production_fn": {
+    "candidates": [
+      {
+        "policy": "asym_default_w48",
+        "params": {
+          "interval_mode": "asymmetric_empirical"
+        },
+        "dev": {
+          "n": 1245,
+          "cov": 0.8185,
+          "wid": 8.0977,
+          "wink": 29.0277,
+          "mase": 2.8139,
+          "cpu_s": 4.922,
+          "by_h": {
+            "1": {
+              "cov": 0.8376,
+              "wid": 5.234,
+              "wink": 15.9241
+            },
+            "3": {
+              "cov": 0.8383,
+              "wid": 8.6173,
+              "wink": 22.4727
+            },
+            "6": {
+              "cov": 0.7791,
+              "wid": 10.5865,
+              "wink": 49.1317
+            }
+          }
+        },
+        "held": {
+          "n": 1300,
+          "cov": 0.8162,
+          "wid": 7.1877,
+          "wink": 19.5967,
+          "mase": 2.023,
+          "cpu_s": 4.469,
+          "by_h": {
+            "1": {
+              "cov": 0.8426,
+              "wid": 4.7944,
+              "wink": 14.8648
+            },
+            "3": {
+              "cov": 0.8134,
+              "wid": 7.4548,
+              "wink": 18.2092
+            },
+            "6": {
+              "cov": 0.7926,
+              "wid": 9.3027,
+              "wink": 25.6942
+            }
+          }
+        }
+      },
+      {
+        "policy": "sym_w96_lr08_inf100",
+        "params": {
+          "interval_mode": "symmetric_conformal",
+          "interval_window": 96,
+          "interval_lr": 0.08,
+          "interval_inflate": 1.0
+        },
+        "dev": {
+          "n": 1245,
+          "cov": 0.8217,
+          "wid": 7.6131,
+          "wink": 29.2071,
+          "mase": 2.8139,
+          "cpu_s": 4.672,
+          "by_h": {
+            "1": {
+              "cov": 0.8237,
+              "wid": 4.6446,
+              "wink": 15.6604
+            },
+            "3": {
+              "cov": 0.8458,
+              "wid": 7.5531,
+              "wink": 24.3012
+            },
+            "6": {
+              "cov": 0.7961,
+              "wid": 10.7771,
+              "wink": 48.1652
+            }
+          }
+        },
+        "held": {
+          "n": 1300,
+          "cov": 0.8823,
+          "wid": 8.0126,
+          "wink": 14.3852,
+          "mase": 2.023,
+          "cpu_s": 4.391,
+          "by_h": {
+            "1": {
+              "cov": 0.8727,
+              "wid": 4.9199,
+              "wink": 13.2232
+            },
+            "3": {
+              "cov": 0.8986,
+              "wid": 8.1228,
+              "wink": 12.8918
+            },
+            "6": {
+              "cov": 0.8756,
+              "wid": 10.9809,
+              "wink": 17.0353
+            }
+          }
+        }
+      },
+      {
+        "policy": "sym_w96_lr12_inf100",
+        "params": {
+          "interval_mode": "symmetric_conformal",
+          "interval_window": 96,
+          "interval_lr": 0.12,
+          "interval_inflate": 1.0
+        },
+        "dev": {
+          "n": 1245,
+          "cov": 0.8201,
+          "wid": 7.3516,
+          "wink": 29.5347,
+          "mase": 2.8139,
+          "cpu_s": 4.641,
+          "by_h": {
+            "1": {
+              "cov": 0.826,
+              "wid": 4.6473,
+              "wink": 16.0028
+            },
+            "3": {
+              "cov": 0.8458,
+              "wid": 7.391,
+              "wink": 24.4448
+            },
+            "6": {
+              "cov": 0.7888,
+              "wid": 10.1421,
+              "wink": 48.657
+            }
+          }
+        },
+        "held": {
+          "n": 1300,
+          "cov": 0.8785,
+          "wid": 8.0541,
+          "wink": 14.8883,
+          "mase": 2.023,
+          "cpu_s": 4.422,
+          "by_h": {
+            "1": {
+              "cov": 0.8634,
+              "wid": 4.8852,
+              "wink": 13.9207
+            },
+            "3": {
+              "cov": 0.8963,
+              "wid": 8.2676,
+              "wink": 13.3588
+            },
+            "6": {
+              "cov": 0.8756,
+              "wid": 10.9949,
+              "wink": 17.3809
+            }
+          }
+        }
+      },
+      {
+        "policy": "sym_w128_lr08_inf100",
+        "params": {
+          "interval_mode": "symmetric_conformal",
+          "interval_window": 128,
+          "interval_lr": 0.08,
+          "interval_inflate": 1.0
+        },
+        "dev": {
+          "n": 1245,
+          "cov": 0.8281,
+          "wid": 7.6452,
+          "wink": 28.747,
+          "mase": 2.8139,
+          "cpu_s": 4.734,
+          "by_h": {
+            "1": {
+              "cov": 0.8329,
+              "wid": 4.5753,
+              "wink": 15.6797
+            },
+            "3": {
+              "cov": 0.8483,
+              "wid": 7.6682,
+              "wink": 23.5853
+            },
+            "6": {
+              "cov": 0.8034,
+              "wid": 10.8342,
+              "wink": 47.4534
+            }
+          }
+        },
+        "held": {
+          "n": 1300,
+          "cov": 0.88,
+          "wid": 8.0197,
+          "wink": 14.8119,
+          "mase": 2.023,
+          "cpu_s": 4.578,
+          "by_h": {
+            "1": {
+              "cov": 0.8657,
+              "wid": 4.899,
+              "wink": 13.4534
+            },
+            "3": {
+              "cov": 0.8871,
+              "wid": 8.1182,
+              "wink": 13.5032
+            },
+            "6": {
+              "cov": 0.8871,
+              "wid": 11.0276,
+              "wink": 17.473
+            }
+          }
+        }
+      },
+      {
+        "policy": "sym_w128_lr12_inf100",
+        "params": {
+          "interval_mode": "symmetric_conformal",
+          "interval_window": 128,
+          "interval_lr": 0.12,
+          "interval_inflate": 1.0
+        },
+        "dev": {
+          "n": 1245,
+          "cov": 0.8281,
+          "wid": 7.4539,
+          "wink": 28.9393,
+          "mase": 2.8139,
+          "cpu_s": 4.766,
+          "by_h": {
+            "1": {
+              "cov": 0.8329,
+              "wid": 4.5124,
+              "wink": 15.9551
+            },
+            "3": {
+              "cov": 0.8532,
+              "wid": 7.6349,
+              "wink": 24.1493
+            },
+            "6": {
+              "cov": 0.7985,
+              "wid": 10.3545,
+              "wink": 47.1961
+            }
+          }
+        },
+        "held": {
+          "n": 1300,
+          "cov": 0.8815,
+          "wid": 8.0491,
+          "wink": 14.6923,
+          "mase": 2.023,
+          "cpu_s": 4.516,
+          "by_h": {
+            "1": {
+              "cov": 0.8657,
+              "wid": 5.0159,
+              "wink": 13.8713
+            },
+            "3": {
+              "cov": 0.8917,
+              "wid": 8.0493,
+              "wink": 13.4335
+            },
+            "6": {
+              "cov": 0.8871,
+              "wid": 11.0681,
+              "wink": 16.7682
+            }
+          }
+        }
+      },
+      {
+        "policy": "sym_w96_lr08_inf108",
+        "params": {
+          "interval_mode": "symmetric_conformal",
+          "interval_window": 96,
+          "interval_lr": 0.08,
+          "interval_inflate": 1.08
+        },
+        "dev": {
+          "n": 1245,
+          "cov": 0.8249,
+          "wid": 8.0773,
+          "wink": 28.8088,
+          "mase": 2.8139,
+          "cpu_s": 4.719,
+          "by_h": {
+            "1": {
+              "cov": 0.8353,
+              "wid": 4.9236,
+              "wink": 15.4457
+            },
+            "3": {
+              "cov": 0.8483,
+              "wid": 8.1049,
+              "wink": 24.1198
+            },
+            "6": {
+              "cov": 0.7913,
+              "wid": 11.3496,
+              "wink": 47.3633
+            }
+          }
+        },
+        "held": {
+          "n": 1300,
+          "cov": 0.8869,
+          "wid": 8.5251,
+          "wink": 14.599,
+          "mase": 2.023,
+          "cpu_s": 4.484,
+          "by_h": {
+            "1": {
+              "cov": 0.8657,
+              "wid": 5.2073,
+              "wink": 13.5025
+            },
+            "3": {
+              "cov": 0.8963,
+              "wid": 8.6409,
+              "wink": 13.111
+            },
+            "6": {
+              "cov": 0.8986,
+              "wid": 11.7119,
+              "wink": 17.1783
+            }
+          }
+        }
+      },
+      {
+        "policy": "sym_w96_lr08_inf112",
+        "params": {
+          "interval_mode": "symmetric_conformal",
+          "interval_window": 96,
+          "interval_lr": 0.08,
+          "interval_inflate": 1.12
+        },
+        "dev": {
+          "n": 1245,
+          "cov": 0.8305,
+          "wid": 8.2681,
+          "wink": 28.7832,
+          "mase": 2.8139,
+          "cpu_s": 4.766,
+          "by_h": {
+            "1": {
+              "cov": 0.8353,
+              "wid": 5.0091,
+              "wink": 15.5551
+            },
+            "3": {
+              "cov": 0.8632,
+              "wid": 8.3125,
+              "wink": 23.9122
+            },
+            "6": {
+              "cov": 0.7937,
+              "wid": 11.6342,
+              "wink": 47.3742
+            }
+          }
+        },
+        "held": {
+          "n": 1300,
+          "cov": 0.8892,
+          "wid": 8.7186,
+          "wink": 14.7896,
+          "mase": 2.023,
+          "cpu_s": 4.453,
+          "by_h": {
+            "1": {
+              "cov": 0.8634,
+              "wid": 5.2944,
+              "wink": 13.5409
+            },
+            "3": {
+              "cov": 0.9032,
+              "wid": 8.8076,
+              "wink": 13.4297
+            },
+            "6": {
+              "cov": 0.9009,
+              "wid": 12.0382,
+              "wink": 17.3925
+            }
+          }
+        }
+      },
+      {
+        "policy": "sym_w96_lr08_inf115",
+        "params": {
+          "interval_mode": "symmetric_conformal",
+          "interval_window": 96,
+          "interval_lr": 0.08,
+          "interval_inflate": 1.15
+        },
+        "dev": {
+          "n": 1245,
+          "cov": 0.8329,
+          "wid": 8.4402,
+          "wink": 28.7378,
+          "mase": 2.8139,
+          "cpu_s": 4.797,
+          "by_h": {
+            "1": {
+              "cov": 0.8376,
+              "wid": 5.1022,
+              "wink": 15.6394
+            },
+            "3": {
+              "cov": 0.8632,
+              "wid": 8.4489,
+              "wink": 23.8974
+            },
+            "6": {
+              "cov": 0.7985,
+              "wid": 11.9235,
+              "wink": 47.1634
+            }
+          }
+        },
+        "held": {
+          "n": 1300,
+          "cov": 0.8923,
+          "wid": 8.8981,
+          "wink": 14.8226,
+          "mase": 2.023,
+          "cpu_s": 4.547,
+          "by_h": {
+            "1": {
+              "cov": 0.8634,
+              "wid": 5.4058,
+              "wink": 13.5263
+            },
+            "3": {
+              "cov": 0.9055,
+              "wid": 8.9861,
+              "wink": 13.4344
+            },
+            "6": {
+              "cov": 0.9078,
+              "wid": 12.2862,
+              "wink": 17.5011
+            }
+          }
+        }
+      },
+      {
+        "policy": "sym_w96_lr08_inf125",
+        "params": {
+          "interval_mode": "symmetric_conformal",
+          "interval_window": 96,
+          "interval_lr": 0.08,
+          "interval_inflate": 1.25
+        },
+        "dev": {
+          "n": 1245,
+          "cov": 0.8386,
+          "wid": 8.9846,
+          "wink": 28.6954,
+          "mase": 2.8139,
+          "cpu_s": 4.781,
+          "by_h": {
+            "1": {
+              "cov": 0.8422,
+              "wid": 5.4525,
+              "wink": 15.6256
+            },
+            "3": {
+              "cov": 0.8657,
+              "wid": 9.0092,
+              "wink": 23.9094
+            },
+            "6": {
+              "cov": 0.8083,
+              "wid": 12.6557,
+              "wink": 47.0378
+            }
+          }
+        },
+        "held": {
+          "n": 1300,
+          "cov": 0.8969,
+          "wid": 9.4317,
+          "wink": 15.0414,
+          "mase": 2.023,
+          "cpu_s": 4.578,
+          "by_h": {
+            "1": {
+              "cov": 0.8634,
+              "wid": 5.7151,
+              "wink": 13.6189
+            },
+            "3": {
+              "cov": 0.9009,
+              "wid": 9.4726,
+              "wink": 13.5139
+            },
+            "6": {
+              "cov": 0.9263,
+              "wid": 13.0901,
+              "wink": 17.9848
+            }
+          }
+        }
+      },
+      {
+        "policy": "sym_w128_lr10_inf112",
+        "params": {
+          "interval_mode": "symmetric_conformal",
+          "interval_window": 128,
+          "interval_lr": 0.1,
+          "interval_inflate": 1.12
+        },
+        "dev": {
+          "n": 1245,
+          "cov": 0.8337,
+          "wid": 8.1423,
+          "wink": 28.6174,
+          "mase": 2.8139,
+          "cpu_s": 4.734,
+          "by_h": {
+            "1": {
+              "cov": 0.8422,
+              "wid": 4.8374,
+              "wink": 16.0949
+            },
+            "3": {
+              "cov": 0.8582,
+              "wid": 8.2299,
+              "wink": 23.7273
+            },
+            "6": {
+              "cov": 0.801,
+              "wid": 11.5143,
+              "wink": 46.4888
+            }
+          }
+        },
+        "held": {
+          "n": 1300,
+          "cov": 0.8923,
+          "wid": 8.781,
+          "wink": 14.6535,
+          "mase": 2.023,
+          "cpu_s": 4.469,
+          "by_h": {
+            "1": {
+              "cov": 0.8588,
+              "wid": 5.2352,
+              "wink": 13.7999
+            },
+            "3": {
+              "cov": 0.9032,
+              "wid": 8.9432,
+              "wink": 13.0982
+            },
+            "6": {
+              "cov": 0.9147,
+              "wid": 12.1482,
+              "wink": 17.0584
+            }
+          }
+        }
+      }
+    ]
+  },
+  "item7_conclusion": "Default opt-in symmetric_conformal (w96, lr=0.08, inf=1.0) closes 6.61pp of the gap (0.8162->0.8823, Wink 19.60->14.39, -26.6%). Strict DEV+HELD Pareto winner (w128, lr=0.10, inf=1.12) closes 7.61pp to HELD 0.8923 (0.77pp below 90%, Wink 14.65, DEV 0.8337 / Wink 28.62) with identical MASE 2.023 and 4.47s CPU.",
+  "default_preserved": "interval_mode='asymmetric_empirical' preserves exact legacy parity."
+}

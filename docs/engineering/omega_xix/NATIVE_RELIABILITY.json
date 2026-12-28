@@ -1,0 +1,40 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "postgresql_16_disposable_fresh_db_per_test": {
+    "counts": {
+      "passed": 63
+    },
+    "wall_s": 171.24,
+    "exit_code": 0
+  },
+  "temporal_native_integration": {
+    "counts": {
+      "passed": 17
+    },
+    "wall_s": 43.06,
+    "exit_code": 0
+  },
+  "opentelemetry_profile": "opentelemetry-api/sdk/exporter-otlp-proto-http 1.45.2 isolated; 0 cross-test contamination",
+  "posix_only_skips_preserved": [
+    {
+      "id": "tests.test_external_adapter_qualification::test_redteam_symlink_race_bypass_cannot_redirect_evidence_read",
+      "reason": "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+    },
+    {
+      "id": "tests.test_external_adapter_qualification::test_redteam_symlinked_trace_directory_is_not_read",
+      "reason": "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+    }
+  ],
+  "limits": "Single-host native Windows 11 PG16 + Temporal dev CLI only; multi-host HA failover remains external."
+}

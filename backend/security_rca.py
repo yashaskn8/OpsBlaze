@@ -12,6 +12,7 @@ from collections import defaultdict, deque
 from datetime import datetime, timedelta
 from typing import Any
 
+from backend.entity_resolution import DependencyEdge, HierarchicalEntityGraph
 from backend.evaluation.causal_rca_engine import tarjan_scc
 from backend.security_ingest import AnySecurityEvent
 
@@ -103,6 +104,7 @@ def rank(
     edges,
     expected_pin: str,
     expected_sources: set[str] | frozenset[str] | None = None,
+    entity_graph: HierarchicalEntityGraph | None = None,
 ) -> dict[str, Any]:
     """Rank competing root-cause hypotheses over an independently pinned topology graph.
 
@@ -333,6 +335,47 @@ def rank(
             "state": "insufficient_evidence" if comp_uncertain else "review",
         })
 
+    # Optional tenant- and validity-scoped hierarchical entity enrichment.
+    # Never promotes a host ancestor to an exact container/service root cause.
+    shared_infra_failures: list[dict[str, Any]] = []
+    entity_scope_by_id: dict[str, str] = {}
+    if entity_graph is not None:
+        tenant_graph = HierarchicalEntityGraph()
+        for eid, node in entity_graph.entities.items():
+            if node.tenant_id not in (None, tenant):
+                continue
+            ref_time = starts[eid].isoformat() if eid in starts else until.isoformat()
+            if not entity_graph._is_valid_at(node, ref_time):
+                continue
+            tenant_graph.register_entity(node)
+        for u, v in graph:
+            if u in tenant_graph.entities and v in tenant_graph.entities:
+                tenant_graph.register_dependency(DependencyEdge(u, v, tenant_id=tenant))
+        scope_scores = {row["service"]: max(3.5, row["quality_score"] + 3.5) for row in results}
+        scope = tenant_graph.classify_failure_scope(scope_scores, anomaly_threshold=3.5)
+        shared_infra_failures = scope["shared_infrastructure_failures"]
+        for item in shared_infra_failures:
+            entity_scope_by_id[item["host_id"]] = "shared_infrastructure_failure"
+            for child in item["anomalous_children"]:
+                entity_scope_by_id[child] = "co_located_on_shared_host_failure"
+        for item in scope["dependency_propagated_symptoms"]:
+            entity_scope_by_id.setdefault(item["entity_id"], "dependency_propagated_symptom")
+        for item in scope["individual_entity_failures"]:
+            entity_scope_by_id.setdefault(item["entity_id"], "individual_entity_failure")
+        for row in results:
+            svc = row["service"]
+            node = tenant_graph.entities.get(svc)
+            if node is None:
+                row["entity_kind"] = None
+                row["entity_parents"] = []
+                row["entity_attribution"] = "unregistered"
+                row["entity_match_relation"] = "unknown"
+            else:
+                row["entity_kind"] = node.kind
+                row["entity_parents"] = sorted(tenant_graph.parents_of.get(svc, set()))
+                row["entity_attribution"] = entity_scope_by_id.get(svc, "individual_entity_failure")
+                row["entity_match_relation"] = "exact"
+
     competing = [
         row["service"] for row in results[1:]
         if results and row["support"] == results[0]["support"]
@@ -343,7 +386,7 @@ def rank(
         or results[0]["mixed_traces"]
         or (len(results) > 1 and results[0]["support"] == results[1]["support"])
     )
-    return {
+    payload: dict[str, Any] = {
         "state": "insufficient_evidence" if uncertain else "review",
         "ranked": results,
         "independent_incidents": independent_incidents,
@@ -351,3 +394,6 @@ def rank(
         "missing_sources": missing_sources,
         "effect_authorized": False,
     }
+    if entity_graph is not None:
+        payload["shared_infrastructure_failures"] = shared_infra_failures
+    return payload

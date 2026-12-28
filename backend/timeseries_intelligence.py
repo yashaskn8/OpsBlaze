@@ -1005,3 +1005,155 @@ class HysteresisAlertGate:
         for i, val in enumerate(arr.tolist()):
             out[i] = self.update(val)
         return out
+
+
+def causal_seasonal_robust_scores(
+    values: list[float],
+    *,
+    season: int = 288,
+    k_days: int = 5,
+    fallback_win: int = 48,
+) -> np.ndarray:
+    """Strictly causal same-time-of-day deviation using robust median/MAD and recent IQR floor."""
+    if (
+        type(season) is not int or not 2 <= season <= 10_080
+        or type(k_days) is not int or not 2 <= k_days <= 30
+        or type(fallback_win) is not int or not 4 <= fallback_win <= 4096
+    ):
+        raise ValueError("invalid seasonal scoring parameters")
+    arr = np.asarray(values)
+    if (
+        arr.ndim != 1 or not 1 <= len(arr) <= 500_000 or arr.dtype.kind not in "fiu"
+        or not np.isfinite(arr).all() or np.any(arr > 1e100) or np.any(arr < -1e100)
+    ):
+        raise ValueError("expected finite bounded numeric telemetry")
+    arr = arr.astype(float, copy=False)
+    n = len(arr)
+    out = np.zeros(n, dtype=float)
+    if n <= 2 * season:
+        return out
+    for t in range(season, n):
+        m_max = min(k_days, t // season)
+        if m_max < 2:
+            continue
+        refs = arr[[t - m * season for m in range(1, m_max + 1)]]
+        med = float(np.median(refs))
+        mad = 1.4826 * float(np.median(np.abs(refs - med)))
+        lo = max(0, t - fallback_win)
+        q25, q75 = np.percentile(arr[lo:t], (25, 75))
+        scale = max(mad, float(q75 - q25) / 1.349, 0.02 * abs(med), 1e-6)
+        out[t] = abs(arr[t] - med) / scale
+    return out
+
+
+def seasonal_median_ewma_stream_scores(
+    values: list[float],
+    *,
+    season: int = 288,
+    k_days: int = 5,
+    alpha: float = 0.20,
+    cap: float = 12.0,
+) -> np.ndarray:
+    """Strictly causal seasonal-288 residual -> causal median-3 despike -> EWMA damping.
+
+    Selected on inner-dev calibration (zero leakage); matches prefix invariance exactly.
+    """
+    from scipy.signal import lfilter
+
+    if not (0.0 < alpha <= 1.0) or not (cap > 0.0):
+        raise ValueError("invalid seasonal smoothing parameters")
+    raw = np.minimum(causal_seasonal_robust_scores(values, season=season, k_days=k_days), cap)
+    if len(raw) >= 3:
+        padded = np.r_[0.0, 0.0, raw]
+        raw = np.median(np.lib.stride_tricks.sliding_window_view(padded, 3), axis=1)
+    return lfilter([alpha], [1.0, -(1.0 - alpha)], raw)
+
+
+def _contiguous_runs(binary: np.ndarray) -> list[tuple[int, int]]:
+    starts = list(np.flatnonzero(np.diff(binary.astype(np.int8)) == 1) + 1)
+    ends = list(np.flatnonzero(np.diff(binary.astype(np.int8)) == -1))
+    if binary[0]:
+        starts = [0] + starts
+    if binary[-1]:
+        ends = ends + [len(binary) - 1]
+    return list(zip(starts, ends, strict=True))
+
+
+def _merge_extended_runs(runs: list[tuple[int, int]], length: int, half: int) -> list[tuple[int, int]]:
+    if not runs:
+        return []
+    merged: list[tuple[int, int]] = []
+    cur_a = max(0, runs[0][0] - half)
+    for idx in range(len(runs) - 1):
+        if runs[idx][1] + half < runs[idx + 1][0] - half:
+            merged.append((cur_a, runs[idx][1] + half))
+            cur_a = runs[idx + 1][0] - half
+    merged.append((cur_a, min(length - 1, runs[-1][1] + half)))
+    return merged
+
+
+def compute_tsbad_range_vus_pr(
+    y_true: np.ndarray,
+    scores: np.ndarray,
+    *,
+    sliding_window: int = 20,
+    thre: int = 250,
+) -> float:
+    """Range-based VUS-PR following Paparrizos et al. (VLDB 2022) / TSB-AD Apache-2.0 specification.
+
+    Uses sqrt-tapered boundary extensions, P_new = (P + sum(new_labels)) / 2, and multiplicative
+    existence-weighted recall `min(TP / P_new, 1) * (existence / len(L))`.
+    """
+    y = np.asarray(y_true, dtype=bool)
+    sc = np.asarray(scores, dtype=float)
+    if y.ndim != 1 or sc.shape != y.shape or not len(y) or not np.isfinite(sc).all():
+        raise ValueError("aligned finite truth and score arrays required")
+    if type(sliding_window) is not int or sliding_window < 0 or type(thre) is not int or thre < 2:
+        raise ValueError("invalid VUS-PR window or threshold count")
+    if not y.any():
+        return 0.0
+    n = len(y)
+    pos = float(y.sum())
+    seq = _contiguous_runs(y)
+    base_l = _merge_extended_runs(seq, n, sliding_window // 2)
+    desc = -np.sort(-sc)
+    th_idx = np.linspace(0, n - 1, thre).astype(int)
+    ap_windows = np.zeros(sliding_window + 1, dtype=float)
+    for win in range(sliding_window + 1):
+        ext = y.astype(float).copy()
+        if win > 0:
+            half = win // 2
+            for s_i, e_i in seq:
+                if e_i + 1 < n and half > 0:
+                    x1 = np.arange(e_i + 1, min(e_i + half + 1, n))
+                    ext[x1] += np.sqrt(1.0 - (x1 - e_i) / win)
+                if s_i > 0 and half > 0:
+                    x2 = np.arange(max(0, s_i - half), s_i)
+                    ext[x2] += np.sqrt(1.0 - (s_i - x2) / win)
+            ext = np.minimum(1.0, ext)
+        ext_runs = _merge_extended_runs(seq, n, win // 2)
+        tprs = np.zeros(thre + 2, dtype=float)
+        precs = np.ones(thre + 1, dtype=float)
+        for j, ti in enumerate(th_idx, start=1):
+            pred = sc >= desc[ti]
+            n_pred = float(pred.sum())
+            labels = ext.copy()
+            existence = 0
+            for a, b in ext_runs:
+                labels[a:b + 1] = ext[a:b + 1] * pred[a:b + 1]
+                if pred[a:b + 1].any():
+                    existence += 1
+            for a, b in seq:
+                labels[a:b + 1] = 1.0
+            tp = 0.0
+            n_lbl = 0.0
+            for a, b in base_l:
+                tp += float(np.dot(labels[a:b + 1], pred[a:b + 1]))
+                n_lbl += float(labels[a:b + 1].sum())
+            p_new = (pos + n_lbl) * 0.5
+            recall = min(tp / p_new, 1.0) if p_new > 0.0 else 0.0
+            tprs[j] = recall * (existence / max(1, len(ext_runs)))
+            precs[j] = tp / n_pred if n_pred > 0.0 else 1.0
+        tprs[-1] = 1.0
+        ap_windows[win] = float(np.dot(tprs[1:-1] - tprs[:-2], precs[1:]))
+    return round(float(ap_windows.mean()), 4)

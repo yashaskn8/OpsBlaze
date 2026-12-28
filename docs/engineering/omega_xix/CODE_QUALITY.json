@@ -1,0 +1,54 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "ruff_backend_summary": {
+    "total": 56,
+    "omega_xviii_baseline": 57,
+    "omega_xvii_checkpoint": 82,
+    "omega_xvi_baseline": 820,
+    "correctness_F_W_B023_ISC004": 0,
+    "suppressions_added": 0,
+    "breakdown": {
+      "TRY004": 29,
+      "BLE001": 27
+    }
+  },
+  "ruff_backend_tests_scripts_summary": {
+    "total": 80,
+    "correctness_F_W_B023_ISC004": 0,
+    "breakdown": {
+      "BLE001": 47,
+      "TRY004": 33
+    }
+  },
+  "item8_f821_provenance_reconciliation": {
+    "baseline_18eed79_status": "CLEAN (0 F821): git show 18eed79:backend/evaluation/normal_subspace.py defined `n, d = z_raw.shape` inside NormalSubspace.huber_drift_scores.",
+    "defect_origin": "Introduced during OMEGA XIX refactor extracting `_huber_z`, which left `d` referenced in `NormalSubspace.huber_drift_scores`.",
+    "resolution": "Caught by Ruff before suite execution and fixed to `x.shape[1]`; verified 0 correctness diagnostics across all edited/new files and repo."
+  },
+  "new_and_modified_files_ruff_clean": [
+    "backend/evaluation/normal_subspace.py",
+    "backend/evaluation/direct_forecast_guard.py",
+    "backend/timeseries_intelligence.py",
+    "tests/test_omega_xix_algorithms_and_integration.py",
+    "tests/test_omega_xix_security_ingest_and_a2a.py",
+    "tests/test_omega_xix_telemetry_and_collectors.py",
+    "tests/test_omega_xix_live_collector.py"
+  ],
+  "import_linter_contracts": "6 kept, 0 broken (244 files, 661 dependencies)",
+  "python_import_cycles": {
+    "modules": 771,
+    "edges": 2309,
+    "cycles": 0
+  }
+}

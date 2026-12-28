@@ -1,0 +1,102 @@
+{
+  "schema_version": "titan-omega-xix-v1",
+  "generated_at_utc": "2026-12-28T10:30:16Z",
+  "starting_baseline_revision": "18eed79c4c743735b84e33c9a0e92a863d3e9a8b",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "artifact_count": 17,
+  "artifacts": [
+    {
+      "file": "ANOMALY_INTELLIGENCE.json",
+      "bytes": 31957,
+      "sha256": "55e13f3bc19a9157b563ce6f36ff15ab0223d9a060aa7ce76edbf0b6e293f242"
+    },
+    {
+      "file": "BLOCKER_LEDGER.json",
+      "bytes": 4541,
+      "sha256": "2eca0fbeb3a7d746fa1d35793ff011bfe264ca25845f8a842f1fa8df69710a71"
+    },
+    {
+      "file": "CALIBRATION_AND_RISK.json",
+      "bytes": 15417,
+      "sha256": "d2eac1a302237aec999c592c1c612c19b56dc8e7c4a1cee48366192f2a847854"
+    },
+    {
+      "file": "CAUSAL_INTELLIGENCE.json",
+      "bytes": 24251,
+      "sha256": "20522bf5e790ec2776ba82d7051398cb714fadeef38e0f479d9e45fc19510227"
+    },
+    {
+      "file": "CODE_QUALITY.json",
+      "bytes": 2040,
+      "sha256": "e55690791feab730ed16471370fbd4650d081c65ad6680d557a6f09867ca76bb"
+    },
+    {
+      "file": "COLLECTIVE_INTELLIGENCE.json",
+      "bytes": 5677,
+      "sha256": "66795cdde82891b422f0c3aa21a07da6e5965488f9cad5669be0dc96b4747b87"
+    },
+    {
+      "file": "COVERAGE_REPORT.json",
+      "bytes": 919,
+      "sha256": "2029ac804948b6985ddbb3b9802fb5dda4d637cfeaadcf08ea389b54d4b70fe5"
+    },
+    {
+      "file": "CUMULATIVE_REGRESSION.json",
+      "bytes": 2800,
+      "sha256": "5c539d11d60a71c2da65ea9d3f5cb3a7fc3e858a79c83c5971fa227f74c9afc8"
+    },
+    {
+      "file": "DATASET_PROVENANCE.json",
+      "bytes": 8627,
+      "sha256": "3cad889fa714186a7a4732989b329413480b72d9ce9fdfb7bd48becf50ff5451"
+    },
+    {
+      "file": "DEFENSIVE_ASSURANCE.json",
+      "bytes": 1558,
+      "sha256": "04b63571da1da3ae1e4b82885b1182c97ddfda2cd85d14b1078475ebbc60c836"
+    },
+    {
+      "file": "FINAL_REPORT.md",
+      "bytes": 6240,
+      "sha256": "cc1f1508dd2200c562607930f71111cb20997c5e863ca8506d229d501183db4d"
+    },
+    {
+      "file": "FORECAST_QUALIFICATION.json",
+      "bytes": 16657,
+      "sha256": "0e9108765e0c99622e8021a674dba3668f549f1817eea297d5d13df852749dfb"
+    },
+    {
+      "file": "METRIC_EQUIVALENCE.json",
+      "bytes": 2656,
+      "sha256": "298cba21501e617872aa4e3613f8577484f87b19ea9819547929d76623ed7c45"
+    },
+    {
+      "file": "NATIVE_RELIABILITY.json",
+      "bytes": 1466,
+      "sha256": "04c7cd39f533ab7508540c6fdbff123a2cff1daad2f17c5c608dd8eea0aebf67"
+    },
+    {
+      "file": "PERFORMANCE_COMPARISON.json",
+      "bytes": 3610,
+      "sha256": "4b9b00920f1693c5219d59d1ef0154765a084ab24c11c0689e3404489b9e557c"
+    },
+    {
+      "file": "RESEARCH_METHODS.json",
+      "bytes": 4811,
+      "sha256": "5a0057490d77a020d66b5bc403c013ebbbfaef400c17b9d0771216a588767cbc"
+    },
+    {
+      "file": "RUNTIME_INTEGRATION.json",
+      "bytes": 70511,
+      "sha256": "3484178dba4be10240ca1fdc20d77ce0577abe8088f783b55ad7484e42ce7fda"
+    }
+  ]
+}
