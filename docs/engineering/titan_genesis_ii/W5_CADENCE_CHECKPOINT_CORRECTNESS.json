@@ -1,0 +1,29 @@
+{
+  "numeric_correctness_revision": "07266142601764cba4df06baba2ca91f208cfee7",
+  "cadence_revision": "0c1eaf22e55f39bc6845ee33f15b9ab58d1491cc",
+  "cadence": {
+    "baseline": "bf92c107314d98e8fbdd2785dbf52c8e4218d893",
+    "before": {
+      "failed": 2,
+      "passed": 9,
+      "junit_sha256": "18f659b81885469864076674b14580e593f00c875219021ba3b528ae2b8644c4"
+    },
+    "after_affected": {
+      "passed": 36,
+      "junit_sha256": "7ce294a6547f4584ac077c8f2948f36ff44be6d02493fccd5cf3b7f8fdf7d70d"
+    },
+    "contract": "strict optional 1..31,622,400 second regular-grid cadence, default300. Authenticated HTTP explicit300 identical to omission; 3600 labels and horizon_seconds correctly relabel without numerical/selection differences. OpenAPI default/min/max/optional description; rejects nonintegers/out-of-bound/coercion and still rejects unknown timestamps; effect authorization false."
+  },
+  "checkpoint": {
+    "before": {
+      "failed": 2,
+      "passed": 9,
+      "junit_sha256": "249c70fb1e1ee817763acef4b8181e4ebcb43ed89793b311f5974aa2f6656bdc"
+    },
+    "after": {
+      "passed": 30,
+      "junit_sha256": "d7e9fb949e401e87e68e90d570c0ef7c47f85cce762387851df428b0824915ad"
+    },
+    "contract": "As W6 reproduced, stale grid falsely accepted injected pending h1 target31, and dropping an issued promise also passed. Derive exact eligible future target roster from recent observed grid, reject impossible/missing. Existing three-period extreme and long missing-state continuation tests preserved; original source evidence D6 retained. This protects structurally reconstructible eligibility, not cryptographic integrity or caller binding."
+  }
+}

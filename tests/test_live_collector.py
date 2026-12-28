@@ -77,7 +77,8 @@ async def test_otlp_receiver_and_live_airflow_api_collection_roundtrip() -> None
     rx = LocalOTLPMetricsReceiver(host="127.0.0.1", port=0)
     port = await rx.start()
     try:
-        async with httpx.AsyncClient() as client:
+        # This request is to the disposable loopback receiver, never an ambient proxy.
+        async with httpx.AsyncClient(trust_env=False) as client:
             r = await client.post(
                 f"http://127.0.0.1:{port}/v1/metrics",
                 json={"resourceMetrics": [{"scopeMetrics": [{"metrics": [{"name": "airflow.scheduler.heartbeat"}]}]}]},

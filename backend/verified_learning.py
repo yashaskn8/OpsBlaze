@@ -66,6 +66,7 @@ def validate_training_corpus(
         raise ValueError("insufficient adjudicated samples for local training (need >= 10)")
     ordered = sorted((replace(s, features=s.features.copy()) for s in samples), key=lambda x: x.sample_id)
     seen: set[str] = set()
+    seen_outcomes: set[str] = set()
     for s in ordered:
         if s.tenant != tenant:
             raise LearningGovernanceError("cross_tenant_training_sample_rejected")
@@ -81,6 +82,12 @@ def validate_training_corpus(
         if s.sample_id in seen:
             raise LearningGovernanceError(f"duplicate_training_sample:{s.sample_id}")
         seen.add(s.sample_id)
+        # One independently adjudicated outcome is one validation/training
+        # observation. A differently named alias of that same outcome must
+        # not give it extra weight, even if the split was signed by a reviewer.
+        if s.outcome_provenance_sha256 in seen_outcomes:
+            raise LearningGovernanceError("duplicate_outcome_provenance")
+        seen_outcomes.add(s.outcome_provenance_sha256)
         if type(s.label) is not int or s.label not in (0, 1):
             raise ValueError("invalid binary label")
         if s.features.keys() != set(FEATURES):

@@ -1,0 +1,190 @@
+{
+  "custody_root_sentinel_correction_sha256": "29df288013216b315a21153b6dc525145a1e41a62cfa3f65b7fe4abf7072eeaa",
+  "independent_external_review": false,
+  "method_computation_scope": "One CPU affinity; process peak RSS whole CLI. Native v4 and old competing ranking CPU directly measured; trace-set and reference-set families shared feature/explanation CPU not per-method standalone. No new runtime qualification.",
+  "preheld_freeze": "f0f2deded067abd544da9060462cc9c64e6c69a4",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "research_source_commit": "d9781f91641009b2e744d1233b8359f68edaedc8",
+  "source_files_sha256": {
+    "genesis2_reference_innovations.py": "b536434e81de6baa326b8197505d6a3d3a6bb38b22cf3975e17b724a91a07967",
+    "genesis2_reference_run.py": "d75da2ec2a26feb6e90b9d6221e92828263808b74323d30f9dd2c19348332ac7",
+    "genesis2_trace_run.py": "e29355951828d049a4fb5c5d08c6a7475cef093e1e508acca05cadd3b4df2897",
+    "genesis2_trace_sets.py": "48d23e48e30b03b64daa7895e9867ca9e9deba98c5b149519e6cd099ebb7ed1d"
+  },
+  "split_receipts": {
+    "cal": {
+      "candidate_occurrences": 287,
+      "cases": 9,
+      "identical_case_and_candidate_rosters": true,
+      "reference": {
+        "cases": 9,
+        "methods_counts": {
+          "reference_independent_set": {
+            "nonabstentions": 6,
+            "proposed_roots_including_nonselective_hypotheses": 11,
+            "rank_cpu_s": null
+          },
+          "reference_joint_set": {
+            "nonabstentions": 7,
+            "proposed_roots_including_nonselective_hypotheses": 11,
+            "rank_cpu_s": null
+          }
+        },
+        "observation_counts": {
+          "incident_traces": 10888,
+          "matched_strata": 1053,
+          "strong_services": 26
+        },
+        "peak_process_rss_kib": 502308,
+        "prediction_sha256": "e941f3701859929e3ee2011d58eaff0d0cecd93180075e29bd368e9c85e09f23",
+        "shared_model_family_cpu_s": 18.491351,
+        "source_trace_rows": 684786,
+        "submitted_trace_rows": 684786,
+        "total_process_cpu_s": 25.097591
+      },
+      "trace": {
+        "cases": 9,
+        "methods_counts": {
+          "genesis1_competing": {
+            "nonabstentions": 9,
+            "proposed_roots_including_nonselective_hypotheses": 16,
+            "rank_cpu_s": 39.017487
+          },
+          "independent_set": {
+            "nonabstentions": 4,
+            "proposed_roots_including_nonselective_hypotheses": 8,
+            "rank_cpu_s": null
+          },
+          "joint_or_set": {
+            "nonabstentions": 5,
+            "proposed_roots_including_nonselective_hypotheses": 5,
+            "rank_cpu_s": null
+          },
+          "local_witness_set": {
+            "nonabstentions": 7,
+            "proposed_roots_including_nonselective_hypotheses": 10,
+            "rank_cpu_s": null
+          },
+          "opsblaze_default_metrics_traces": {
+            "nonabstentions": 7,
+            "proposed_roots_including_nonselective_hypotheses": 7,
+            "rank_cpu_s": 1.166465
+          },
+          "opsblaze_v4": {
+            "nonabstentions": 8,
+            "proposed_roots_including_nonselective_hypotheses": 8,
+            "rank_cpu_s": 2.252183
+          },
+          "spectrum_single": {
+            "nonabstentions": 4,
+            "proposed_roots_including_nonselective_hypotheses": 4,
+            "rank_cpu_s": null
+          }
+        },
+        "observation_counts": {
+          "incident_classified": 8664,
+          "incident_no_unique_explicit_root": 1973,
+          "incident_total_traces": 10888,
+          "incident_unknown_symptoms": 251,
+          "normal_control_classified": 7626,
+          "normal_control_symptomatic": 130,
+          "stopped_missing_or_contradictory_path_receipts": 535
+        },
+        "peak_process_rss_kib": 562596,
+        "prediction_sha256": "0081aee9351a0064d64ebc2e73f94578bcfc981c402bf5b29ed29e39e4ae4749",
+        "shared_model_family_cpu_s": 22.280124,
+        "source_trace_rows": 684786,
+        "submitted_trace_rows": 684786,
+        "total_process_cpu_s": 97.488185
+      }
+    },
+    "held": {
+      "candidate_occurrences": 383,
+      "cases": 12,
+      "identical_case_and_candidate_rosters": true,
+      "reference": {
+        "cases": 12,
+        "methods_counts": {
+          "reference_independent_set": {
+            "nonabstentions": 1,
+            "proposed_roots_including_nonselective_hypotheses": 2,
+            "rank_cpu_s": null
+          },
+          "reference_joint_set": {
+            "nonabstentions": 4,
+            "proposed_roots_including_nonselective_hypotheses": 9,
+            "rank_cpu_s": null
+          }
+        },
+        "observation_counts": {
+          "incident_traces": 24285,
+          "matched_strata": 1465,
+          "strong_services": 51
+        },
+        "peak_process_rss_kib": 555756,
+        "prediction_sha256": "58aa32dbdbb2e3b4d6a7d1ee6609a4044e8b35d001e661d45d01860e3465fb97",
+        "shared_model_family_cpu_s": 35.558862,
+        "source_trace_rows": 1107891,
+        "submitted_trace_rows": 1107891,
+        "total_process_cpu_s": 46.465332
+      },
+      "trace": {
+        "cases": 12,
+        "methods_counts": {
+          "genesis1_competing": {
+            "nonabstentions": 11,
+            "proposed_roots_including_nonselective_hypotheses": 19,
+            "rank_cpu_s": 46.077642
+          },
+          "independent_set": {
+            "nonabstentions": 5,
+            "proposed_roots_including_nonselective_hypotheses": 7,
+            "rank_cpu_s": null
+          },
+          "joint_or_set": {
+            "nonabstentions": 4,
+            "proposed_roots_including_nonselective_hypotheses": 4,
+            "rank_cpu_s": null
+          },
+          "local_witness_set": {
+            "nonabstentions": 7,
+            "proposed_roots_including_nonselective_hypotheses": 12,
+            "rank_cpu_s": null
+          },
+          "opsblaze_default_metrics_traces": {
+            "nonabstentions": 11,
+            "proposed_roots_including_nonselective_hypotheses": 11,
+            "rank_cpu_s": 2.704461
+          },
+          "opsblaze_v4": {
+            "nonabstentions": 11,
+            "proposed_roots_including_nonselective_hypotheses": 11,
+            "rank_cpu_s": 2.811662
+          },
+          "spectrum_single": {
+            "nonabstentions": 5,
+            "proposed_roots_including_nonselective_hypotheses": 5,
+            "rank_cpu_s": null
+          }
+        },
+        "observation_counts": {
+          "incident_classified": 19712,
+          "incident_no_unique_explicit_root": 3973,
+          "incident_total_traces": 24285,
+          "incident_unknown_symptoms": 600,
+          "normal_control_classified": 11552,
+          "normal_control_symptomatic": 203,
+          "stopped_missing_or_contradictory_path_receipts": 3005
+        },
+        "peak_process_rss_kib": 644496,
+        "prediction_sha256": "62d93d426c8cde23cbb3d4b2f6050b02cfc75d7c287800d1b81488168a0e3655",
+        "shared_model_family_cpu_s": 75.402287,
+        "source_trace_rows": 1107891,
+        "submitted_trace_rows": 1107891,
+        "total_process_cpu_s": 203.396005
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "all_three_pairs_faster": true,
+  "caveat": "Variable shared cloud: paired same-process A/B shown; earlier separately measured original semantic median differs, do not compare across that run. +1200 bytes first-window traced peak. No new held scoring, new candidate remains rejected on independent measurement, no accuracy or production gain.",
+  "cpu_seconds": {
+    "frozen_semantic": [
+      4.219195096,
+      1.7246286830000024,
+      1.9661804719999978
+    ],
+    "memoized_semantic": [
+      0.5877664039999999,
+      0.6427335459999988,
+      0.4066820500000006
+    ]
+  },
+  "first_opaque_window_traced_peak_bytes": {
+    "frozen_semantic": 138464,
+    "memoized_semantic": 139664
+  },
+  "median_paired_ratio_new_over_old": 0.2068386172029894,
+  "median_seconds": {
+    "frozen_semantic": 1.9661804719999978,
+    "memoized_semantic": 0.5877664039999999
+  },
+  "prediction_sha256": "5b9c681d2b33c63fd8547d2233cf1fe6ca4c5e871e6d5bf19814f214e7619e50",
+  "previous_and_new_full_66_prediction_sha": [
+    "5b9c681d2b33c63fd8547d2233cf1fe6ca4c5e871e6d5bf19814f214e7619e50",
+    "5b9c681d2b33c63fd8547d2233cf1fe6ca4c5e871e6d5bf19814f214e7619e50"
+  ],
+  "previous_and_new_full_66_support_sha": [
+    "0b196aef4d565cd3dc97fdbe05a43fa1f61c6ead62346619aa897b7c6ed0aaa8",
+    "0b196aef4d565cd3dc97fdbe05a43fa1f61c6ead62346619aa897b7c6ed0aaa8"
+  ],
+  "scope": "Byte-identical kernel-only cache improvement, same process and exact24 fresh feature inputs + 4 DEV reference sets per query, 3 paired alternating repeats, no per-case truth. All66 whole model/score/support files match frozen source. Native cost and historical scientific result unchanged.",
+  "test_receipt_sha": "d6625f43121339569c31d59143be93c264add2a0d3cae8cfa13ad219985e0fa9",
+  "tests": "13 scoped tests passed; strict lint clean"
+}

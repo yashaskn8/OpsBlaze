@@ -1,0 +1,20 @@
+{
+  "baseline": "0a6e8e7574137194f1996060c8071cd366ef4ec9",
+  "behaviors": [
+    "hypothesis-only category is review_required with zero finding records",
+    "additional same-category hypotheses do not multiply measured positive category records",
+    "opposing hypothesis remains reviewed alternative rather than asserted observed contradiction",
+    "separate finding and hypothesis role lists preserve source references; strict fresh/unknown gate unchanged",
+    "observed conflicting findings and existing recommendation authorization retained; no external effects"
+  ],
+  "defect": "Strict graph review counted hypothesis nodes as observed category findings even when no analytical role asserted a finding. This inflated both positive category counts and purported observed category conflicts.",
+  "green": "70 scoped tests pass: hypothesis boundary + graph provenance + native runtime graph + evaluation integrity + native role semantics",
+  "green_receipt_sha256": "be1c2429c51d2ee101fcb34d7be195afb674ba1f6c3883e79c1e688dede2e094",
+  "independent_external_review": false,
+  "limitations": "Legacy determine_asset_outcome is still used by historical simulation/replay only; not modified. No empirical detection gain claimed. No new positive detection output introduced by the fix. Unknown source identity on distinct typed domain observations remains disclosed, not converted into freshness or verified independence.",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "red": "four targeted deterministic controls fail on original revision; not field accuracy",
+  "red_receipt_sha256": "0122bc0d02ae9dcfe217c6929d53ffa710fade77c4b58ede72cd3fed33e6eaf7"
+}

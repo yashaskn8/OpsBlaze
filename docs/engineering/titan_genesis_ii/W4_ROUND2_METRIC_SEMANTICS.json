@@ -1,0 +1,40 @@
+{
+  "data": {
+    "metrics": {
+      "coordinates_with_different_values": 1277,
+      "files": 24,
+      "metric_name_count": 158,
+      "raw_rows": 169989,
+      "schema": [
+        "time_ns: int64\nservice_name: string\nmetric: large_string\nvalue: double"
+      ],
+      "service_metric_time_coordinates": 140803,
+      "verified_cumulative_rate_eligible_rows": 0
+    },
+    "metrics_histogram": {
+      "coordinates_with_different_values": 1452,
+      "files": 24,
+      "metric_name_count": 38,
+      "raw_rows": 408566,
+      "schema": [
+        "time_ns: int64\nservice_name: string\nmetric: large_string\ncount: double\nsum: double\nmin: double\nmax: double"
+      ],
+      "service_metric_time_coordinates": 2140,
+      "verified_cumulative_rate_eligible_rows": 0
+    },
+    "metrics_sum": {
+      "coordinates_with_different_values": 10386,
+      "files": 24,
+      "metric_name_count": 249,
+      "raw_rows": 484871,
+      "schema": [
+        "time_ns: int64\nservice_name: string\nmetric: large_string\nvalue: double"
+      ],
+      "service_metric_time_coordinates": 33763,
+      "verified_cumulative_rate_eligible_rows": 0
+    }
+  },
+  "interpretation": "Publisher-projected scalar rows lack instrument attributes, start_time, aggregation temporality, monotonicity and explicit unit. A sum/raw scalar value or metric name is not enough for a cumulative rate. Distinct observed values at same service/metric/time are a strong indication that series identities were merged. Unknown rates excluded; no imputed derivative. Histogram and trace-derived sums not new independent producer votes.",
+  "scope": "Prior exposed development windows only, input schema and time-coordinate audit",
+  "source_contract": "https://opentelemetry.io/docs/specs/otel/metrics/data-model/"
+}

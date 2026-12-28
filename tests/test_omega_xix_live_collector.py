@@ -93,7 +93,8 @@ async def test_local_otlp_receiver_and_mocked_http_collectors(monkeypatch):
     recv = LocalOTLPMetricsReceiver()
     port = await recv.start()
     try:
-        async with httpx.AsyncClient(timeout=2.0) as client:
+        # Keep the genuine loopback OTLP fixture independent of host proxy settings.
+        async with httpx.AsyncClient(timeout=2.0, trust_env=False) as client:
             r = await client.post(
                 f"http://127.0.0.1:{port}/v1/metrics",
                 json={"resourceMetrics": [{"scopeMetrics": [{"metrics": [{"name": "ops.latency"}]}]}]},

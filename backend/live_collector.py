@@ -47,6 +47,21 @@ _LOG_CONFIG_RE = re.compile(
 )
 
 
+def _collector_http_client(**kwargs: Any) -> httpx.AsyncClient:
+    """Connect directly to the explicitly configured local/private target.
+
+    The dedicated transport has no proxy endpoint. Its trust_env setting
+    preserves HTTPX's verified SSL_CERT_FILE/SSL_CERT_DIR trust roots, while
+    the client itself never mounts ambient routing proxies or follows redirects.
+    """
+    return httpx.AsyncClient(
+        transport=httpx.AsyncHTTPTransport(proxy=None, trust_env=True),
+        trust_env=False,
+        follow_redirects=False,
+        **kwargs,
+    )
+
+
 @dataclass
 class CollectorState:
     """Durable collector state surviving restarts without duplicate logical events."""
@@ -202,7 +217,7 @@ async def collect_airflow_api_observations(
     last_err: str | None = None
     health_data: dict[str, Any] | None = None
     health_ms = 0.0
-    async with httpx.AsyncClient(base_url=base_url.rstrip("/"), auth=auth, timeout=timeout_s) as client:
+    async with _collector_http_client(base_url=base_url.rstrip("/"), auth=auth, timeout=timeout_s) as client:
         for attempt in range(max_retries + 1):
             t0 = time.perf_counter()
             try:
@@ -380,7 +395,7 @@ async def collect_prometheus_server_observations(
         "tsdb_head_series": None,
         "query_latency_ms": None,
     }
-    async with httpx.AsyncClient(base_url=base_url, timeout=timeout_s) as client:
+    async with _collector_http_client(base_url=base_url, timeout=timeout_s) as client:
         t0 = time.perf_counter()
         try:
             r_health = await client.get("/-/healthy")
@@ -792,7 +807,7 @@ async def collect_gitea_observations(
         "target": asset, "reachable": False, "api_latency_ms": None,
         "db_healthy": None, "version": None, "webhook_healthy": None,
     }
-    async with httpx.AsyncClient(base_url=base_url.rstrip("/"), timeout=timeout_s) as client:
+    async with _collector_http_client(base_url=base_url.rstrip("/"), timeout=timeout_s) as client:
         t0 = time.perf_counter()
         try:
             r_h = await client.get("/api/healthz")
@@ -847,7 +862,7 @@ async def collect_gitea_observations(
                     latency_ms=round(lat_ms, 2), error_rate=1.0,
                 ))
     if webhook_url:
-        async with httpx.AsyncClient(timeout=2.5) as wc:
+        async with _collector_http_client(timeout=2.5) as wc:
             w0 = time.perf_counter()
             try:
                 rw = await wc.get(webhook_url)
@@ -898,7 +913,7 @@ async def collect_grafana_observations(
         "target": asset, "reachable": False, "api_latency_ms": None,
         "database_status": None, "datasources": {}, "version": None,
     }
-    async with httpx.AsyncClient(base_url=base_url.rstrip("/"), auth=auth, timeout=timeout_s) as client:
+    async with _collector_http_client(base_url=base_url.rstrip("/"), auth=auth, timeout=timeout_s) as client:
         t0 = time.perf_counter()
         try:
             rh = await client.get("/api/health")
@@ -1009,7 +1024,7 @@ async def collect_keycloak_observations(
         "target": asset, "reachable": False, "ready": False,
         "oidc_latency_ms": None, "jwks_keys": 0,
     }
-    async with httpx.AsyncClient(timeout=timeout_s) as client:
+    async with _collector_http_client(timeout=timeout_s) as client:
         t0 = time.perf_counter()
         try:
             rh = await client.get(f"{mgmt_url.rstrip('/')}/health/ready")
@@ -1088,7 +1103,7 @@ async def collect_opensearch_observations(
         "api_latency_ms": None, "jvm_heap_pct": None, "fs_used_ratio": None,
         "unassigned_shards": 0, "doc_count": 0,
     }
-    async with httpx.AsyncClient(base_url=base_url.rstrip("/"), timeout=timeout_s) as client:
+    async with _collector_http_client(base_url=base_url.rstrip("/"), timeout=timeout_s) as client:
         t0 = time.perf_counter()
         try:
             rh = await client.get("/_cluster/health")
@@ -1171,7 +1186,7 @@ async def collect_dapr_observations(
     snap: dict[str, Any] = {"sidecars": {}, "invoke_probe": None, "state_probe": None}
     any_ok = False
     sidecar_ok_by_url: dict[str, bool] = {}
-    async with httpx.AsyncClient(timeout=timeout_s) as client:
+    async with _collector_http_client(timeout=timeout_s) as client:
         for asset, url in sidecars.items():
             t0 = time.perf_counter()
             try:

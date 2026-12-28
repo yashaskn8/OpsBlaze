@@ -1,0 +1,45 @@
+{
+  "base_source": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
+  "broader_scope": "All original test_live_collector and test_omega_xix_live_collector tests plus four new controls; isolated loopback/mock child only had inherited proxy variables removed to accommodate two original raw test clients. No deadlines changed. Primary frozen 3013 pass/4 fail/3 skips preserved; env-only4/4 separate. No cumulative new revision qualifying whole suite.",
+  "green_scope": "Same inherited cloud proxy environment, new four local regression controls (HTTP and SOCKS sink isolation, real private CA TLS and explicit basic auth accepted; unknown/untrusted CA rejected, redirect to another owned loopback sink prohibited) plus two previous actual product failures passed. No original test changed.",
+  "import_impact_sha256": "d28bb4c807a280be094590ce4c0b9652dd47c678312ae6bfa576190f33ca727b",
+  "independent_external_review": false,
+  "lint": "Scoped strict Ruff F,W,B023,ISC004 pass; Bandit medium/high scan source pass; local import impact report bound by digest",
+  "patch": "All eight owned live collector HTTP call sites use explicit AsyncHTTPTransport(proxy=None, trust_env=True) and AsyncClient(transport=..., trust_env=False, follow_redirects=False). Transport retains verified SSL_CERT_FILE/SSL_CERT_DIR CA selection; no proxy mounts, implicit environment auth or redirects. Existing supplied auth, endpoint URLs, TLS verification, timeouts and no-mutation scope unchanged. No new dependency or external target. Proxy-routed endpoints are not an implicit supported path in this local/private collector. Direct transport itself is not a target authorization or host network-policy certificate.",
+  "problem": "Owned local/private live collectors inherited ambient HTTP/SOCKS proxy mounts. Primary frozen run had four failures from missing socksio at construction; two fixtures and two product callers. Fresh HTTP local proxy sink red observed reachable=False, target_requests=False, proxy_requests=True; fresh SOCKS red exact constructor ImportError. Separate telemetry correction explicitly connects with no ambient routing proxies.",
+  "product_source_sha256": "3c26039dc9c6bc08c2773066c1f9d95e9704f85360e15c91ca9f661ed72771e0",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "scopes": {
+    "broader": {
+      "errors": 0,
+      "failures": 0,
+      "junit_sha256": "175926d2ad8db992ba99177764d14b5affd38f44468d4cbc8c6750270c8ba01f",
+      "skips": 0,
+      "tests": 17
+    },
+    "green": {
+      "errors": 0,
+      "failures": 0,
+      "junit_sha256": "f2d41c1f324cb8fc4f0ba22ab786e6f7c55b41f6f59723f79ea1d9971c53aafb",
+      "skips": 0,
+      "tests": 6
+    },
+    "red": {
+      "errors": 0,
+      "failures": 2,
+      "junit_sha256": "5c378d8c956f3e9515d4e657cf71e4c9048bc6af181b28467b0a1574f46e7ae8",
+      "skips": 0,
+      "tests": 4
+    },
+    "red-route": {
+      "errors": 0,
+      "failures": 1,
+      "junit_sha256": "2f96cc62038f3c243476c1a8ff78c99007e2e9c5faa6da70852795727d60e288",
+      "skips": 0,
+      "tests": 1
+    }
+  },
+  "test_source_sha256": "d20d07b4a3950a3c016f2f7d013da5d5a27ca38f03f6e6889d2fb9a87f50362b"
+}

@@ -64,12 +64,13 @@ def alias(values, key, scope):
     return pc.take(new, encoded.indices)
 
 
-def project_case(cache, item, key):
+def project_case(cache, item, key, *, w4_only=False):
     src = cache / "ops2-raw" / item["id"]
     if not (src / "READY").is_file():
         raise ValueError("incomplete source")
     w1 = cache / "ops2-w1" / item["split"] / item["id"]
-    w1.mkdir(parents=True, exist_ok=True)
+    if not w4_only:
+        w1.mkdir(parents=True, exist_ok=True)
     results = []
     for phase in ("normal", "abnormal"):
         minima = []
@@ -119,7 +120,9 @@ def project_case(cache, item, key):
                 ("w1", w1, "w1:" + item["id"]),
                 ("w4", w4, "w4:" + item["system"]),
             ):
-                if target == "w4" and item["split"] == "exposed_dev":
+                if (target == "w1" and w4_only) or (
+                    target == "w4" and item["split"] == "exposed_dev"
+                ):
                     continue
                 data = {"time_ns": time}
                 for c, v in body.items():
@@ -176,13 +179,15 @@ def project_case(cache, item, key):
         results.append(receipt)
         if item["split"] != "exposed_dev":
             (w4 / "READY").touch()
-    (w1 / "READY").touch()
+    if not w4_only:
+        (w1 / "READY").touch()
     return results
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("cache", type=Path)
+    p.add_argument("--w4-only", action="store_true")
     a = p.parse_args()
     c = a.cache
     keyfile = c / "ops2_projection.secret"
@@ -200,7 +205,7 @@ def main():
         if dest.exists() or not (c / "ops2-raw" / r["id"] / "READY").exists():
             continue
         try:
-            rows = project_case(c, r, key)
+            rows = project_case(c, r, key, w4_only=a.w4_only)
             dest.write_text(json.dumps(rows, sort_keys=True))
             print("PROJECTED", r["split"], r["id"], flush=True)
         except (ValueError, pa.ArrowException) as e:

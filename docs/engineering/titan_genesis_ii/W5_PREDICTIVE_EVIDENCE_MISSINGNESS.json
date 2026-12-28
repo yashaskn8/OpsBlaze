@@ -1,0 +1,19 @@
+{
+  "source_revision": "ed46d5212de3a500aea232313e5c55f3479b13e5",
+  "before_controls": {
+    "failed": 3,
+    "passed": 0,
+    "junit_sha256": "dbc8010252fc441436e1ad9f83bf620d745470643965cb46fce14e29556600e6"
+  },
+  "after_affected": {
+    "passed": 28,
+    "junit_sha256": "3680c4cc44232fa1d607729834f9da5a2eb624c619052e3b70732dc930e37d3c"
+  },
+  "integrated": {
+    "passed": 7,
+    "junit_sha256": "1d9eaf40f32ffc8b6baa167baf359f82c6aeb497c330dd051b7aca285c051bab"
+  },
+  "baseline_finding": "Dense 48-window source plus sparse one-window source: forecast role completed confidence .80, 1/2 streams empirical, insufficient_history_series:1 caveat but missing_information empty; independent adversarial review issued zero incomplete-evidence challenges.",
+  "correction": "Partial source coverage and unscored requested horizons now populate missing_information, preserving supported forecasts and role completion/unchanged numeric heuristic confidence; explicit not-calibrated-probability caveat. Actual verifier challenges incomplete evidence, dense-only no spurious challenge. No change to forecast algorithm, risk threshold, detector accuracy, approval or authority.",
+  "limits": "Local real role-entry execution on controlled telemetry, not calibrated confidence or field performance."
+}

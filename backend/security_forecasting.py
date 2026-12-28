@@ -22,6 +22,7 @@ Predictor = Callable[[list[float], int], float]
 MAX_FORECAST_ABS = 1e100
 MAX_FORECAST_SLOTS = 4096
 MAX_HORIZON = 24
+MAX_FORECAST_STEP_SECONDS = 31_622_400
 
 
 def _operational_number(value: object) -> bool:
@@ -278,7 +279,10 @@ def _rolling_origin_backtest(
     return {
         "n_origins": len(selection) + n, "selection_samples": len(selection), "eval_samples": n,
         "embargoed_origins": embargoed, "selection_mae": sum(selection) / len(selection),
-        "mae": sum(map(abs, errors)) / n, "rmse": math.sqrt(sum(e * e for e in errors) / n),
+        "mae": sum(map(abs, errors)) / n,
+        # hypot scales internally: operationally tiny but nonzero errors must
+        # not vanish because their squared values underflow in native units.
+        "rmse": math.hypot(*errors) / math.sqrt(n),
         "q90_radius": state.radius(), "coverage_90": round(covered / n, 4),
         "mean_width_90": sum(widths) / n, "winkler_score_90": sum(scores) / n,
         "drift": _detect_concept_drift(state.residuals),
@@ -314,7 +318,7 @@ def forecast_series(
         raise ValueError("forecast bounds exceed finite operational range")
     if lower_bound is not None and upper_bound is not None and lower_bound > upper_bound:
         raise ValueError("lower_bound exceeds upper_bound")
-    if type(step_seconds) is not int or not 1 <= step_seconds <= 31_622_400:
+    if type(step_seconds) is not int or not 1 <= step_seconds <= MAX_FORECAST_STEP_SECONDS:
         raise ValueError("step_seconds must be between one second and one year")
     if seasonal_period is not None and (type(seasonal_period) is not int or seasonal_period < 2):
         raise ValueError("seasonal_period must be at least two")
@@ -367,7 +371,7 @@ def forecast_series(
         bt = scores[h_method]
         if h == 1:
             selected = h_method
-            h1_mae = {name: round(result["mae"], 6) for name, result in scores.items()}
+            h1_mae = {name: result["mae"] for name, result in scores.items()}
         if h not in horizons:
             continue
         est = _project(candidates[h_method](grid, h), lower_bound, upper_bound)
@@ -379,10 +383,13 @@ def forecast_series(
             "steps": h,
             "horizon_seconds": h * step_seconds,
             "method_used": h_method,
-            "estimate": round(est, 6),
-            "lower_90": round(lo, 6),
-            "upper_90": round(hi, 6),
-            "interval_width_90": round(hi - lo, 6),
+            # Physical units and declared bounds must survive serialization.
+            # Decimal-place rounding can move a valid endpoint outside its
+            # bound or turn nonzero small estimates/intervals into zero.
+            "estimate": est,
+            "lower_90": lo,
+            "upper_90": hi,
+            "interval_width_90": hi - lo,
             "mean_backtest_width_90": bt["mean_width_90"],
             "persistence_mean_width_90": bt_pers["mean_width_90"],
             "width_ratio_vs_persistence": _relative_to_persistence(

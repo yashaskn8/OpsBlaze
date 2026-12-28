@@ -1,0 +1,79 @@
+{
+  "aggregation": "Mean of actually observed features per fixed bin assigned at right-edge completion. Digital channel mean is observed duty fraction, not a new instantaneous binary status. No future interpolation, no threshold based on labels. Actual row counts per bin, missing cells remain NaN.",
+  "dev_sha256": "f7c6df5dbd81bf07e0577f32e59bea6490a12a4fa40cbeb278b8a6136dc3fed0",
+  "doi": "10.24432/C5VW3R",
+  "grid": {
+    "grid_last_bin_end_source_local": "2020-09-01 04:00:00",
+    "grid_start_source_local": "2020-02-01 00:00:00",
+    "held_bins": 26520,
+    "source_first": "2020-02-01 00:00:00",
+    "source_last": "2020-09-01 03:59:50",
+    "step_seconds": 600,
+    "timestamp_timezone": "Publisher naive local wall-clock, no conversion inferred",
+    "training_bins": 4176,
+    "training_boundary_source_local": "2020-03-01 00:00:00"
+  },
+  "held_missing_bins": 4582,
+  "held_missing_cells": 68730,
+  "held_sha256": "481d012528227ad79ba26474066f5b2f0866eb111d756f6e881a2808a41704c3",
+  "labels": "Company failure reports, not exhaustive point anomaly truth; no label metadata read by this parser. Operational report-window overlap, outside alerts may include unreported anomalies. Not confirmed external field qualification.",
+  "license": "CC BY 4.0",
+  "nominal_cadence_card_conflict": "Publisher card mentions both 1 Hz and 0.1 Hz; actual sampled deltas retained.",
+  "observed_delta_seconds_top10": [
+    [
+      10,
+      1337521
+    ],
+    [
+      9,
+      128277
+    ],
+    [
+      12,
+      38321
+    ],
+    [
+      13,
+      7988
+    ],
+    [
+      11,
+      4471
+    ],
+    [
+      21,
+      10
+    ],
+    [
+      19,
+      5
+    ],
+    [
+      22,
+      4
+    ],
+    [
+      17,
+      3
+    ],
+    [
+      20,
+      3
+    ]
+  ],
+  "source": "https://archive.ics.uci.edu/dataset/791/metropt%2B3%2Bdataset",
+  "source_archive_bytes": 218381995,
+  "source_archive_sha256": "aab991a970e58210de853bb8078ce0e63abb4d9412fdc5c79792dae3d8e1721a",
+  "source_duplicates_timestamp_rows": 0,
+  "source_features": 15,
+  "source_id_semantics": "Original published row ID advances by 10; retain every delivered row, do not infer ten missing observed samples. Checked unique strictly increasing IDs and timestamps.",
+  "source_row_id_steps": [
+    [
+      10,
+      1516948
+    ]
+  ],
+  "source_rows": 1516948,
+  "train_missing_bins": 593,
+  "train_missing_cells": 8895
+}

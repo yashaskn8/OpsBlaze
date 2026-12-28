@@ -1,0 +1,20 @@
+{
+  "added_joint_flagged_bins": 1343,
+  "added_joint_flagged_bins_also_repeat": 1343,
+  "bridged_onset_starts": 1098,
+  "interpretation": "Entire onset flag roster preserved; recurrence adds dwell and bridges starts, not removal of unsupported alerts. Provider report fresh start times identical under both arms (W2 score receipt); no accuracy improvement inferred from this label-free reconstruction. No thresholds changed.",
+  "joint_flags": 5919,
+  "joint_missing_flags": 0,
+  "joint_score_max_route_abs_difference": 0.0,
+  "joint_threshold": 4.169218377860824,
+  "joint_total_starts": 1164,
+  "labels_read_by_algorithm_worker": false,
+  "manifest_sha256": "a853bab6f2ad00ff44c8eb0268e2b71ab5146b22ffda7e162e36aed65d723277",
+  "new_joint_only_starts": 48,
+  "onset_flags": 4576,
+  "onset_threshold_times_point85": 4.169218377860824,
+  "onset_total_starts": 2214,
+  "post_adjudication_diagnostic_only": true,
+  "removed_onset_flagged_bins": 0,
+  "source": "761143caf607120a2bdae10af0bd0fe3017f1f04"
+}

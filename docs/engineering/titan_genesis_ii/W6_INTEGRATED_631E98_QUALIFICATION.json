@@ -1,0 +1,158 @@
+{
+  "architecture": {
+    "broken": 0,
+    "graph": {
+      "affected": null,
+      "cycles": [],
+      "edges": 2459,
+      "modules": 858
+    },
+    "graph_sha256": "a68fdb86539790f52fd2e049671b367aa12c761fc66377fd41d90920eef56d25",
+    "kept": 6,
+    "lint_imports_sha256": "996156903601bbd9c8ef7cf44e49769fb6abc5513668b4dd1518aeae5b5c5ac6"
+  },
+  "bandit_adjudication": {
+    "actual_medium": "Custody-only new OPS-Lite truth reader uses urlopen with arbitrary helper URL and implicit redirects. Fixed main HTTPS prefix narrows normal caller but no pre-hop scheme/host bound and label size supplied by publisher without absolute cap. Flag remains open at 631e98; no external tests or raw label refetch. W2 requested separate defensive correction and rescan.",
+    "baseline_backend_loc": 57802,
+    "baseline_low": 21,
+    "baseline_medium_high": 0,
+    "changed_scope": "39 backend/scripts Python files,8599 LOC, one MEDIUM B310, eleven LOW; no errors or nosec",
+    "current_backend_scope": "257 files,58731 LOC, 0 medium/high,21 low, no errors or nosec"
+  },
+  "baseline_compare": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
+  "consumer_review": "Live graph actual agentic_defense review_assets uses fixed hypothesis/finding categories; historic simulation determine_asset_outcome still differs, not a live authorization pathway. Graph distinct sources/modalities/citing roles represent all cited lineage, not asserted support. Forecast direct router explicit bounded cadence labels only; existing Agent10 uses state/concept_drift, other analytics uses measured deviations not rounded forecast display values. W3 stream helpers currently mainly research, no default promotion. Collector direct-only documented local/private target; transport preserves private CA trust and explicit auth, no ambient proxy or redirects.",
+  "independent_external_review": false,
+  "primary_scope": "Original immutable 377f7b8 full 3013/4/3 and 89.8028%/81.9324% remain separate and unchanged. New targeted tests not full successor/Windows qualification.",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "separate_falsification_successors": [
+    {
+      "control": "same1000 causal normal+burst samples, valid Real parameters",
+      "post": "5ddcc0a1f9402c67da7823202723568d12f894a3",
+      "post_result": "both independent direct test configurations bit-exact float64 with zero maximum difference; strict Ruff/Bandit medium-high scoped pass",
+      "pre": "466095e829397c68949dbcb2220b8aba5a5ea28c",
+      "pre_result": "ordinary Python float baseline configs exact; accepted np.float32 parameters batch/state max diff5.361678248050339e-7; accepted Fraction parameters state works, batch scipy NotImplementedError object dtype",
+      "scope": "numeric consistency correctness; no held metric rerun",
+      "worker": "W3"
+    },
+    {
+      "control": "same query-card key repeated 20x; two normal refs same descriptors",
+      "post": "0b3b10c78f93c52748be50421b4cd9a2cbd55908",
+      "post_result": "identical duplicate query replay score .8995456839979808 unchanged; contradictory same-key card ValueError; scoped strict Ruff/Bandit pass. W4 records pre-new-HELD existing exposed predictions unchanged, actual projector unique card keys.",
+      "pre": "894684ede148be431bbd8c0e05c5de3a9dc00290",
+      "pre_result": "producer score .8995456839979808\u21920 despite exact repeated evidence",
+      "scope": "research helper evidence integrity; no held tuning",
+      "worker": "W4"
+    },
+    {
+      "control": "impossible pending h1 after 30 missing slots and omitted real pending h6",
+      "post": "44f264577555b7d36bab8597fef2e9d4136712cf",
+      "post_result": "impossible and omitted pending targets both independently ValueError; valid same-state continuation exact",
+      "pre": "eec72ad849860bcb2c5697d688d525c2a8112131",
+      "pre_result": "accepted structurally impossible h1 and fabricated residual at next observation",
+      "scope": "typed checkpoint structural logic, not authentication or durable storage",
+      "worker": "W5"
+    }
+  ],
+  "source_commit": "631e98018d10f5fbc6ab3b1be941baf1677e8b70",
+  "source_tree": "3708ab62711b284cb9a91ff939a99c15e01fd9f0",
+  "static_scans": {
+    "backend-bandit": {
+      "errors": 0,
+      "exit": 1,
+      "files": 257,
+      "medium_high": [],
+      "sha256": "ba642514920363423c995749b9d2030ed2f18ab00e81430da7be3a55e1929937",
+      "totals": {
+        "CONFIDENCE.HIGH": 14,
+        "CONFIDENCE.LOW": 0,
+        "CONFIDENCE.MEDIUM": 7,
+        "CONFIDENCE.UNDEFINED": 0,
+        "SEVERITY.HIGH": 0,
+        "SEVERITY.LOW": 21,
+        "SEVERITY.MEDIUM": 0,
+        "SEVERITY.UNDEFINED": 0,
+        "loc": 58731,
+        "nosec": 0,
+        "skipped_tests": 0
+      }
+    },
+    "changed-bandit": {
+      "errors": 0,
+      "exit": 1,
+      "files": 39,
+      "medium_high": [
+        {
+          "filename": "./scripts/genesis2_ops_lite_truth.py",
+          "issue_severity": "MEDIUM",
+          "issue_text": "Audit url open for permitted schemes. Allowing use of file:/ or custom schemes is often unexpected.",
+          "line_number": 17,
+          "test_id": "B310"
+        }
+      ],
+      "sha256": "b7b9cdb3f9cc2d2570c10aa7cc198d93f82eeab383412aa1b0dc642b42f14592",
+      "totals": {
+        "CONFIDENCE.HIGH": 12,
+        "CONFIDENCE.LOW": 0,
+        "CONFIDENCE.MEDIUM": 0,
+        "CONFIDENCE.UNDEFINED": 0,
+        "SEVERITY.HIGH": 0,
+        "SEVERITY.LOW": 11,
+        "SEVERITY.MEDIUM": 1,
+        "SEVERITY.UNDEFINED": 0,
+        "loc": 8599,
+        "nosec": 0,
+        "skipped_tests": 0
+      }
+    }
+  },
+  "strict_ruff": {
+    "exit": 0,
+    "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "violations": 0
+  },
+  "targeted_test_scope": {
+    "failed": 0,
+    "junit_sha256": "33ffba9b38fa471270c6a7ccf2395e3e0590317c4f130ae65e195c2cc54b8759",
+    "limits": "Independent bounded existing/new affected tests at one exact integrated revision. No additional counts combined with original 3020 tests.",
+    "marker": "not integration and not pg_e2e",
+    "passed": 211,
+    "phase_sha256": "69a762b1676d99c346fc2c23739ae0650e9b48f51afebb037b425c14c678e946",
+    "selected_sorted_sha256": "f62deef906cb33414bf3610512851cfefd82d076a28bdaf11cc1c2bf26633b97",
+    "selection_files": [
+      "tests/test_anomaly_runtime_boundaries.py",
+      "tests/test_collective_category_provenance.py",
+      "tests/test_collective_evaluation_integrity.py",
+      "tests/test_collective_hypothesis_boundary.py",
+      "tests/test_concordant_innovation.py",
+      "tests/test_fast_conditional_reference.py",
+      "tests/test_forecast_numeric_units.py",
+      "tests/test_forecast_relative_metrics.py",
+      "tests/test_forecast_window_integrity.py",
+      "tests/test_genesis2_checkpoint_pending_roster.py",
+      "tests/test_genesis2_collective_cards.py",
+      "tests/test_genesis2_custody_integrity.py",
+      "tests/test_genesis2_delayed_feedback.py",
+      "tests/test_genesis2_forecast_checkpoint.py",
+      "tests/test_genesis2_online_raw.py",
+      "tests/test_genesis2_psm_causal_fill.py",
+      "tests/test_genesis2_reference_innovations.py",
+      "tests/test_genesis2_trace_sets.py",
+      "tests/test_genesis_adaptive_forecast.py",
+      "tests/test_live_collector.py",
+      "tests/test_live_collector_direct_transport.py",
+      "tests/test_normal_subspace.py",
+      "tests/test_omega_xix_live_collector.py",
+      "tests/test_openapi_contract.py",
+      "tests/test_rca_correlation_forecasting.py",
+      "tests/test_runtime_graph_bound_evidence.py",
+      "tests/test_security_forecast_cadence.py",
+      "tests/test_security_router.py",
+      "tests/test_semantic_card_fusion.py"
+    ],
+    "skipped": 0,
+    "suite_seconds": 37.763,
+    "unique_selected": 211
+  }
+}

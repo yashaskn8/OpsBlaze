@@ -1,0 +1,9 @@
+{
+  "source_fix": "7262992",
+  "finding": "Bandit B310 medium on new offline truth ingestion: arbitrary URL accepted by read(url, limit), implicit default redirects, no publisher-label hard upper bound. This is source/custody robustness, not an observed production exploit.",
+  "red_offline_controls": {"tests": 11, "passed": 0, "failed": 11, "mechanism": "Monkeypatched urllib open raised if reached. Invalid origins, arbitrary dataset/revision/path/query and boolean/zero/negative/oversize/fractional byte limits all attempted fake open before validation."},
+  "remediation": "Exact pinned https://huggingface.co OPS-Lite tree and label path regex; only bounded alphanumeric single case components. 500000 bytes for metadata and 65536 bytes for labels, integer limits. Shared historical_evidence_io client validates initial HTTPS publisher and pre-hop exact publisher-controlled transfer hosts, status, content length and actual bytes. Validate unique JSON fields, unique publisher label record, exact file type, integer size, SHA-1 git blob OID, checked role/service/edge schema and bounds. Existing digest validation preserved.",
+  "green_offline_controls": {"tests":21,"passed":21,"failed":0,"scope":"13 newly added publisher limit, origin and schema tests plus existing bounded public artifact and publisher redirect controls. W6 independently reproduced exact 21 passed with strict scoped Ruff and Bandit -ll clean on corrected truth and shared helper."},
+  "regression_evidence": {"no_new_label_fetch":true,"prior_first_held_report_sha256":"4ff4846d472319980ea1b916fbda143c1a3d921af05003385227be163f115a48","prior_calibration_report_sha256":"21b7c36891aaa95cbb2b6943d47c17f3c2a8c5c779b333d607789b1f19de60fb","preserved_existing_score_artifacts":true},
+  "limits": "Offline evaluator source hardening only; no actual external exploit attempt, label refetch or production effect. Separate corrective result from earlier frozen cumulative suite."
+}

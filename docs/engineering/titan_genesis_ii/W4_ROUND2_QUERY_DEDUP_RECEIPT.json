@@ -1,0 +1,23 @@
+{
+  "cal_frozen_sha": "9949f35429e5753412c5c6d94e6ed90c9d7d8b272016164e1ac87dfbc24b237f",
+  "correction": "collapse exact query key repeats, reject conflicting query card; reference dedup remained. No scoring changes on uniquely keyed projected input.",
+  "defect": "Exact replay of a benign cold card can dilute a producer score from .8995456839979808 to 0.0, despite no new measured record; conflicting repeated producer/service/descriptor/unit keys can inflate or suppress support.",
+  "dev_frozen_sha": "b320fec97bdba7ec2f975d95d63e75e34d8796937b48870ea1a6fbf953e4aebe",
+  "effect_authorized": false,
+  "green": "13 targeted tests pass; strict lint clean",
+  "green_test_sha": "05a8d3908ad0e9f1c62f7fec30a74317373d601f105c815af59ff0239c09e91b",
+  "held_status": "No fresh held feature access prior to integrity repair/byte verification. Unique query key custody guard will be used on all actual fresh windows. No hyperparameter, fit, cutoff or outcome-derived selection; no new model claim.",
+  "previous_threshold_lock": "14671860e3be9777f83bb4de373571c054bcedfaf98b4e0e804fdb02ac555ccf",
+  "prior_and_fixed_all42_scores_and_model_sha": [
+    "62f59181b3b66842f990798c734085f493da0bea51a1a15910248b7bdcc1a2e1",
+    "62f59181b3b66842f990798c734085f493da0bea51a1a15910248b7bdcc1a2e1"
+  ],
+  "prior_and_fixed_all42_support_sha": [
+    "7370ad6e4e8b45ecc902be44b9346a6434cb22bd39c5d34f9a7a6045375130c7",
+    "7370ad6e4e8b45ecc902be44b9346a6434cb22bd39c5d34f9a7a6045375130c7"
+  ],
+  "prior_model_source": "894684ede148be431bbd8c0e05c5de3a9dc00290",
+  "promotion_eligible": false,
+  "red_test_sha": "f19502749606744d8609350119a0bd0795eab33bc629575cdf9aa880821b56e0",
+  "scope": "Independent W6 red review, integrity correction ONLY before access to 24 fresh held features; W2 staged data but worker did not read it."
+}

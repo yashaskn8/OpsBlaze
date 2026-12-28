@@ -1,0 +1,37 @@
+{
+  "cases_by_system": {
+    "hs": 4,
+    "otel-demo": 4,
+    "ts": 4
+  },
+  "counter_metadata": "All 24 raw metric_sum schemas inspected, no unit, instrument, aggregation temporality or monotonicity metadata. Rates not inferred.",
+  "exclusions": "All 105 distinct earlier exposed/used case identities (32 prior preview + 40 Genesis I + 33 first-round new cases). Explicit exposed DEV repeats in first round already excluded. 350 eligible remaining. Select first four per system by SHA256 UTF8 genesis2-round2-w4-v1: concatenated with public source case name. No label-derived case selection.",
+  "labels": "Phase-paired operational referral only; not compromise or negative adjudication. W4 candidate source 0b3b10c after duplicate-card guard validated all 42 original DEV/CAL outputs equivalent. New held features released after exact CAL lock.",
+  "learner_window_manifest_sha256": "dfd3898d3c9a1f5073aa58d75d150bbc5dbe11b4c4b661e29de8db03560ee3c0",
+  "license": "Apache-2.0 publisher release; upstream testbed attribution retained",
+  "projected_files": 120,
+  "projected_rows_by_modality": {
+    "logs": 83805,
+    "metrics": 182122,
+    "metrics_histogram": 189846,
+    "metrics_sum": 381534,
+    "traces": 161854
+  },
+  "projection_manifest_sha256": "3ff48a2915d89801a9541da18e6efee4f5457708c812cd215175f2599e2e48cb",
+  "raw_bytes": 45192495,
+  "raw_files": 120,
+  "raw_rows_by_modality": {
+    "logs": 419904,
+    "metrics": 824983,
+    "metrics_histogram": 961815,
+    "metrics_sum": 1662777,
+    "traces": 850168
+  },
+  "roster_sha256": "8318d0e23e9ff7efa8a5b4681a1cc81d30e1b9d1373426c8030dd4b7df2267f3",
+  "scope": "New disjoint 12 cases, same 3 testbeds, not independent domain. Same stable system aliases as earlier exposed DEV/CAL, opaque window IDs, no phase truth to W4, no root labels fetched. W1 new projection if separately frozen after W4; reuse raw files, no duplicate telemetry download.",
+  "source": "https://huggingface.co/datasets/anon-ops/ops-lite",
+  "source_revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+  "source_time_types": {
+    "timestamp[ns, tz=UTC]": 120
+  }
+}

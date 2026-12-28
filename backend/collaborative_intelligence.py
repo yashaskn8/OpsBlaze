@@ -117,6 +117,7 @@ class EvidenceReview(TypedDict):
     outcome: str
     suspicious_records: int
     operational_records: int
+    hypothesis_only_records: int
     distinct_source_ids: list[str]
     modalities: list[str]
     citing_roles: list[str]
@@ -600,23 +601,36 @@ class EvidenceGraph:
                         "category": category, "record_id": b.record_id,
                         "reference": b.reference, "source_id": b.source_id,
                         "modality": b.modality, "observed_at": b.observed_at.astimezone(UTC).isoformat(),
-                        "citing_roles": set(),
+                        "citing_roles": set(), "finding_roles": set(), "hypothesis_roles": set(),
                     })
                     item["citing_roles"].add(role)
+                    claim_kind = "finding_roles" if node["kind"] == "agent_finding" else "hypothesis_roles"
+                    item[claim_kind].add(role)
                     citing_roles.add(role)
                     modalities.add(b.modality)
                     if b.source_id is not None:
                         sources.add(b.source_id)
                     else:
                         gaps["unknown_upstream_source"] += 1
-                    (suspicious if category == "suspicious_observation" else operational).add(b.record_id)
+                    if node["kind"] == "agent_finding":
+                        (suspicious if category == "suspicious_observation" else operational).add(b.record_id)
+            # A hypothesis can explain the same record or raise a competing
+            # interpretation without asserting the category as a finding.
+            # Preserve that lead and its lineage, but never add a positive
+            # category record merely because someone proposed an explanation.
+            hypothesis_only = {key for key, item in evidence.items() if not item["finding_roles"]}
+            competing_hypothesis = any(
+                (category == "suspicious_observation" and not suspicious)
+                or (category == "operational_failure" and not operational)
+                for category, _ in hypothesis_only
+            )
             if freshness_status != "FRESH":
                 outcome = "unknown"
             elif gaps.get("citation_budget_exceeded"):
                 outcome = "insufficient_evidence"
             elif suspicious and operational:
                 outcome = "contradicted"
-            elif challenges or any(gaps.get(key) for key in (
+            elif competing_hypothesis or challenges or any(gaps.get(key) for key in (
                     "missing_category_citations", "incomplete_analytical_role", "unresolved_or_ambiguous_reference",
                     "wrong_or_unbound_asset", "unknown_observation_time", "outside_review_window")):
                 outcome = "review_required"
@@ -628,10 +642,12 @@ class EvidenceGraph:
                 outcome = "insufficient_evidence"
             primary = sorted(evidence.values(), key=lambda item: (item["category"], item["record_id"]))
             for row in primary:
-                row["citing_roles"] = sorted(row["citing_roles"])
+                for name in ("citing_roles", "finding_roles", "hypothesis_roles"):
+                    row[name] = sorted(row[name])
             base["assets"].append({
                 "asset": asset, "outcome": outcome,
                 "suspicious_records": len(suspicious), "operational_records": len(operational),
+                "hypothesis_only_records": len({record for _, record in hypothesis_only}),
                 "distinct_source_ids": sorted(sources), "modalities": sorted(modalities),
                 "citing_roles": sorted(citing_roles), "gaps": dict(sorted(gaps.items())),
                 "unresolved_challenges": challenges, "evidence": primary[:50],
@@ -941,6 +957,7 @@ def forecast_observable_escalation(
     forecasts_out: dict[str, Any] = {}
     drift_detected_series: list[str] = []
     insufficient_series: list[str] = []
+    partial_horizon_series: list[str] = []
 
     for (asset, source), bmap in sorted(buckets.items()):
         # Colon is both a valid identifier character and the display separator.
@@ -960,15 +977,30 @@ def forecast_observable_escalation(
             "failures": fc_fail,
             "predicts_zero_day_attacks": False,
         }
-        if fc_rec.get("state") == "insufficient_data":
+        if any(result.get("state") == "insufficient_data" for result in (fc_rec, fc_fail)):
             insufficient_series.append(key)
+        if any(result.get("state") == "empirical" and result.get("unscored_horizons")
+               for result in (fc_rec, fc_fail)):
+            partial_horizon_series.append(key)
         if fc_rec.get("concept_drift") or fc_fail.get("concept_drift"):
             drift_detected_series.append(key)
 
     empirical_count = sum(1 for v in forecasts_out.values() if v["records"].get("state") == "empirical")
-    conf_lims = ["forecasts_observable_metrics_only_never_zero_day_attacks"]
+    conf_lims = [
+        "forecasts_observable_metrics_only_never_zero_day_attacks",
+        "role_confidence_is_heuristic_not_calibrated_prediction_probability",
+    ]
+    # Completing the supported subset is not a statement that every evaluated
+    # stream/horizon had enough observations. The independent verifier reads
+    # missing_information, not just confidence-limitations prose.
+    missing_forecasts = []
     if insufficient_series:
         conf_lims.append(f"insufficient_history_series:{len(insufficient_series)}")
+    if insufficient_series or empirical_count == 0:
+        missing_forecasts.append("insufficient_observed_forecast_windows")
+    if partial_horizon_series:
+        conf_lims.append(f"unscored_horizon_series:{len(partial_horizon_series)}")
+        missing_forecasts.append("unscored_forecast_horizons")
     if drift_detected_series:
         conf_lims.append(f"regime_shift_concept_drift:{','.join(sorted(drift_detected_series)[:5])}")
 
@@ -983,7 +1015,7 @@ def forecast_observable_escalation(
         counterevidence=(),
         confidence=0.80 if empirical_count > 0 else 0.25,
         confidence_limitations=tuple(conf_lims),
-        missing_information=(("insufficient_observed_forecast_windows",) if empirical_count == 0 else ()),
+        missing_information=tuple(missing_forecasts),
         recommended_next_step=(
             "Monitor regime-shifting streams with widened conformal intervals."
             if drift_detected_series else "Retain rolling-origin forecast baselines for escalation monitoring."

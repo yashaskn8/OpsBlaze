@@ -1,0 +1,47 @@
+{
+  "input_sha256": "00cc300293171b55d9cf4f94e479a6a93796505e60b5ba28bc0f87d0479f6411",
+  "matched_forecasts": 102,
+  "origins": 34,
+  "family_mismatches": 0,
+  "max_serialized_point_endpoint_width_abs_delta": 4.991888999938965e-07,
+  "max_backtest_rmse_abs_delta": 1.1641532182693481e-10,
+  "matched_dev_mae": {
+    "legacy": 238389.63417092155,
+    "corrected": 238389.63417091302
+  },
+  "matched_dev_winkler": {
+    "legacy": 1464088.998154588,
+    "corrected": 1464088.9981547224
+  },
+  "process_cpu_samples_s": {
+    "legacy": [
+      3.762410847,
+      2.6619782720000025,
+      3.1791891790000015
+    ],
+    "corrected": [
+      2.710917833999998,
+      3.9375973659999985,
+      2.1440915149999995
+    ]
+  },
+  "scope": "Existing exposed DEV chronology, matched 360-history origins every120 hours. Precision and stable RMSE correction, no new accuracy or protected benchmark claim.",
+  "baseline": "d6a86ca20b75ee8988d705e82868de6689bf8759",
+  "fix": "07266142601764cba4df06baba2ca91f208cfee7",
+  "before_controls": {
+    "failed": 6,
+    "passed": 0,
+    "junit_sha256": "cd5af4f776b47ee0cfcd55a2fa94a22abbeaa79c45b9c1dd3bea0245ad8e77a2"
+  },
+  "after_affected": {
+    "passed": 41,
+    "failed": 0,
+    "junit_sha256": "9eeeb0981bbc4a0d687c0f6b9d931d8b84fa965a6a160be96e2e92d3f48a2c60"
+  },
+  "reproduced_defects": [
+    "HTTP upper bound6e-7 serialized as1e-6 and lower bound4e-7 serialized as0.0.",
+    "Nonzero 1e-11 intervals and candidate error displays rounded to zero. At scales 1e-200/1e-300, squaring residuals underflowed RMSE to 0 despite positive MAE.",
+    "Width could differ from serialized endpoints; arbitrary fixed decimal precision invalid in physical native units."
+  ],
+  "ruling": "Corrected exact finite native-unit reporting and scaled hypot RMSE. No model choice, threshold, bound or selection changes. 102 real exposed DEV matches show all family selections preserved, <0.5e-6 absolute output delta (expected old decimal rounding); no accuracy or statistically meaningful CPU claim. No effect authorization changes."
+}

@@ -1,0 +1,36 @@
+{
+  "archive_bytes": 1767128,
+  "archive_sha256": "15c324af2bef989932e43200ebc0bc7d1d9aa3376fe684d31a763d845165c151",
+  "data_license": "CC BY 4.0 copyright Snowflake Inc 2025",
+  "dev_sha256": "1233afce0f5e115117459e51aa7a9539ce850f7b61b4b57194d6697f4a39463f",
+  "distinct_regions": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "duplicate_tuple_rows": 0,
+  "grid_slots": 10896,
+  "observed_by_split": [
+    4344,
+    2208,
+    4344
+  ],
+  "prepared_sha256": "c5ad36ee5d72c38d81409fa2223b0af059606b99fceb3609332a35a27f7916a0",
+  "publisher_readme_sha256": "a37e652b5e07d75ca4eee37873f3ff2a2f8dd58dda78a1f3954f13d3771ca351",
+  "reported_type_count_range_per_hour": [
+    2,
+    4
+  ],
+  "scope": "Region 1 preselected; sum of reported hourly normalized VM-type counts (provider per-region full archive max=1000, rounding; not absolute VM totals or purely causally normalized raw telemetry). No new whole-history scaling or inference of absent types as zeros. Missing entire hour null. Source timestamps naive, no timezone asserted. Fixed DEV first six months, CAL next three, held next six.",
+  "slots_by_split": [
+    4344,
+    2208,
+    4344
+  ],
+  "source": "https://github.com/Snowflake-Labs/shavedice-dataset",
+  "source_commit": "dbeb945f60b2b6450e02115e6f5056373803967a",
+  "source_first_hour": "2021-02-01 00:00:00",
+  "source_last_hour": "2024-01-31 23:00:00",
+  "source_rows": 524832
+}

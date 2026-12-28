@@ -1,0 +1,27 @@
+{
+  "base_product_commit": "cb19667d1b420acbbb1fbbd24f5f807f106995a1",
+  "independent_external_review": false,
+  "primary_frozen_result_retained": "377f7b8 exact 3013 pass/4 fail/3 skips. Four exact scoped tests now pass on separate successor in original proxy environment after two production and two test-fixture corrections; no full successor qualification asserted.",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "runs": {
+    "original-proxy-broader": {
+      "failed": 0,
+      "junit_sha256": "4f76c2014a5e2198a4c51cbe891a85052696e8570299d315118d0442d6b61083",
+      "passed": 17,
+      "skipped": 0,
+      "time_s": 3.536
+    },
+    "original-proxy-four": {
+      "failed": 0,
+      "junit_sha256": "3edac966621d0011ee72d38478cbcd86e00d8c0f99c645d9faa7f1fdd7c50ffa",
+      "passed": 4,
+      "skipped": 0,
+      "time_s": 3.06
+    }
+  },
+  "scope": "Test-only transport configuration for two existing genuine loopback OTLP clients. Explicit trust_env=False excludes ambient proxies; no test assertion, deadline, product behavior, benchmark scoring, or existing evidence changed. Inherited host proxy environment left unchanged in both runs. Product patch remains separate.",
+  "source_tests_untouched_assertions_and_timeouts": true,
+  "strict_ruff": "PASS"
+}

@@ -1,0 +1,369 @@
+{
+  "dev_pair_rank_diagnostics": {
+    "previous:card:dependence": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:card:logs": {
+      "losses": 1,
+      "support": 8,
+      "ties": 6,
+      "wins": 1
+    },
+    "previous:card:metrics": {
+      "losses": 1,
+      "support": 12,
+      "ties": 0,
+      "wins": 11
+    },
+    "previous:card:regularized": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:card:simple_max": {
+      "losses": 1,
+      "support": 12,
+      "ties": 1,
+      "wins": 10
+    },
+    "previous:card:simple_mean": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:card:strict_majority": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:card:strongest_dev": {
+      "losses": 0,
+      "support": 11,
+      "ties": 0,
+      "wins": 11
+    },
+    "previous:card:traces": {
+      "losses": 0,
+      "support": 11,
+      "ties": 0,
+      "wins": 11
+    },
+    "previous:control:counts_mean": {
+      "losses": 5,
+      "support": 12,
+      "ties": 0,
+      "wins": 7
+    },
+    "previous:drop:logs:dependence": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:drop:logs:regularized": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:drop:logs:simple_max": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:drop:logs:simple_mean": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:drop:metrics:dependence": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:drop:metrics:regularized": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:drop:metrics:simple_max": {
+      "losses": 1,
+      "support": 12,
+      "ties": 1,
+      "wins": 10
+    },
+    "previous:drop:metrics:simple_mean": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:drop:traces:dependence": {
+      "losses": 1,
+      "support": 12,
+      "ties": 0,
+      "wins": 11
+    },
+    "previous:drop:traces:regularized": {
+      "losses": 1,
+      "support": 12,
+      "ties": 0,
+      "wins": 11
+    },
+    "previous:drop:traces:simple_max": {
+      "losses": 2,
+      "support": 12,
+      "ties": 2,
+      "wins": 8
+    },
+    "previous:drop:traces:simple_mean": {
+      "losses": 1,
+      "support": 12,
+      "ties": 0,
+      "wins": 11
+    },
+    "previous:historical:majority": {
+      "losses": 3,
+      "support": 12,
+      "ties": 0,
+      "wins": 9
+    },
+    "previous:historical:mean": {
+      "losses": 1,
+      "support": 12,
+      "ties": 0,
+      "wins": 11
+    },
+    "previous:historical:reliable": {
+      "losses": 1,
+      "support": 12,
+      "ties": 0,
+      "wins": 11
+    },
+    "previous:historical:strongest": {
+      "losses": 1,
+      "support": 12,
+      "ties": 0,
+      "wins": 11
+    },
+    "previous:native:best_dev": {
+      "losses": 1,
+      "support": 12,
+      "ties": 8,
+      "wins": 3
+    },
+    "previous:native:core12": {
+      "losses": 1,
+      "support": 12,
+      "ties": 9,
+      "wins": 2
+    },
+    "previous:native:extended19": {
+      "losses": 1,
+      "support": 12,
+      "ties": 9,
+      "wins": 2
+    },
+    "previous:native:graph": {
+      "losses": 0,
+      "support": 12,
+      "ties": 12,
+      "wins": 0
+    },
+    "previous:role:alert_triage": {
+      "losses": 1,
+      "support": 12,
+      "ties": 9,
+      "wins": 2
+    },
+    "previous:role:incident_correlation": {
+      "losses": 1,
+      "support": 12,
+      "ties": 8,
+      "wins": 3
+    },
+    "previous:same_card_pooled:majority": {
+      "losses": 3,
+      "support": 12,
+      "ties": 0,
+      "wins": 9
+    },
+    "previous:same_card_pooled:mean": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:same_card_pooled:reliable": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "previous:same_card_pooled:strongest": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "semantic:conditional": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "semantic:dependence": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "semantic:family:logs": {
+      "losses": 3,
+      "support": 8,
+      "ties": 5,
+      "wins": 0
+    },
+    "semantic:family:metrics": {
+      "losses": 4,
+      "support": 12,
+      "ties": 2,
+      "wins": 6
+    },
+    "semantic:family:traces": {
+      "losses": 0,
+      "support": 11,
+      "ties": 0,
+      "wins": 11
+    },
+    "semantic:regularized": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "semantic:simple_max": {
+      "losses": 1,
+      "support": 12,
+      "ties": 2,
+      "wins": 9
+    },
+    "semantic:simple_mean": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "semantic:strict_majority": {
+      "losses": 0,
+      "support": 12,
+      "ties": 0,
+      "wins": 12
+    },
+    "semantic:strongest_dev": {
+      "losses": 0,
+      "support": 11,
+      "ties": 0,
+      "wins": 11
+    }
+  },
+  "dev_support_totals": {
+    "binary_rate_cards": 776,
+    "native_level_cards": 17786,
+    "supported_cards": 17161,
+    "unknown_native_scale": 1401,
+    "unmatched_cards": 2016
+  },
+  "effect_authorized": false,
+  "freeze_source": "894684ede148be431bbd8c0e05c5de3a9dc00290",
+  "model": {
+    "round1_incumbent": {
+      "features": [
+        "logs",
+        "metrics",
+        "traces"
+      ],
+      "fill": [
+        0.0,
+        0.2922446413671884,
+        0.5997497486837504
+      ],
+      "logistic": [
+        -0.9219745721615765,
+        0.3904818231016465,
+        0.23064745069762127,
+        1.3121477173465075
+      ],
+      "oof_pairs": 12,
+      "weights": [
+        0.5,
+        0.8571428571428571,
+        0.9230769230769231
+      ]
+    },
+    "round1_strongest_dev_family": "traces",
+    "round1_strongest_dev_role": "incident_correlation",
+    "semantic": {
+      "base": {
+        "features": [
+          "logs",
+          "metrics",
+          "traces"
+        ],
+        "fill": [
+          0.0,
+          0.8922549954054868,
+          0.6037453907889949
+        ],
+        "logistic": [
+          -1.2929940256207129,
+          0.2970386890732264,
+          0.08374525157383979,
+          1.7420517313317718
+        ],
+        "oof_pairs": 12,
+        "weights": [
+          0.3326290161687483,
+          0.5430677814999972,
+          0.9230769230769231
+        ]
+      },
+      "system_weights": {
+        "hs": [
+          0.36114007469749815,
+          0.5996373420729136,
+          0.9487179487179488
+        ],
+        "otel-demo": [
+          0.3715077323443163,
+          0.5204399572708306,
+          0.9440559440559441
+        ],
+        "ts": [
+          0.24191201175908966,
+          0.5204399572708306,
+          0.9487179487179488
+        ]
+      }
+    },
+    "semantic_strongest_dev": "traces"
+  },
+  "previous_all_42_scores_identical": true,
+  "promotion_eligible": false,
+  "protocol": "Fresh HELD-only release after independent CAL cutoff lock. No retune; comparisons historical same cards and new semantics mean/max/majority/global/conditional. No new performance claim from fit.",
+  "scope": "Exposed 12 DEV case pair OOF base, meta scores fit descriptive; exposed CAL threshold selection only, no fresh HELD features admitted yet.",
+  "source_path_pins": {
+    "cal_round2_frozen.json": "9949f35429e5753412c5c6d94e6ed90c9d7d8b272016164e1ac87dfbc24b237f",
+    "dev_round2_frozen.json": "b320fec97bdba7ec2f975d95d63e75e34d8796937b48870ea1a6fbf953e4aebe"
+  }
+}

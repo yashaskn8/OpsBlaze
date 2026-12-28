@@ -1,0 +1,51 @@
+{
+  "genuine": {
+    "published": false,
+    "metrics": {
+      "tp": 1,
+      "fp": 0,
+      "tn": 5,
+      "fn": 4,
+      "precision": 1.0,
+      "recall": 0.2,
+      "f1": 0.3333
+    },
+    "baseline": 0.6667,
+    "effect_authorized": false,
+    "promotion_eligible": false,
+    "output_created": false,
+    "rows": 10,
+    "unique_outcomes": 10
+  },
+  "duplicated": {
+    "published": true,
+    "metrics": {
+      "tp": 25,
+      "fp": 0,
+      "tn": 5,
+      "fn": 4,
+      "precision": 1.0,
+      "recall": 0.8621,
+      "f1": 0.9259
+    },
+    "baseline": 0.9206,
+    "effect_authorized": false,
+    "promotion_eligible": false,
+    "output_created": true,
+    "rows": 34,
+    "unique_outcomes": 10
+  },
+  "scope": "synthetic signed local decision-contract reproduction, not empirical model accuracy",
+  "fixed_revision": "0fa5bf2b8d2f80825fc3c29e36ad51802d3ce49d",
+  "before_controls": {
+    "failed": 3,
+    "passed": 0,
+    "junit_sha256": "e45c9fd6d418e90b51538e82736f00d8c577b31ebbdb241fb8dd1ecc9707d6fe"
+  },
+  "after_affected": {
+    "passed": 53,
+    "junit_sha256": "1d806c2c38f8c6c522677efea137b457a5dc81ed7851bc31b4d415789494edef"
+  },
+  "contract": "Outcome provenance hash already treated as independent identity by existing cross-split guard; signed corpus schema has no group weight or repeat-measurement semantics and no current serving caller. Reject same outcome hash repeated under different sample IDs, even if labels match or conflict. Distinct reviewed outcomes with identical feature values remain valid. Failure before fitting/publishing; underlying 10 distinct outcomes still reject. No implicit conversion of recovery/action outcome to a verified security label.",
+  "limits": "Synthetic signed local decision-contract reproduction with inert temp-directory artifacts; not field detector accuracy, protected external evaluation or crypto compromise. Adjudicator signature and truth source still need independent trusted external pin; protected outcome IDs beyond caller-supplied list and fabrication of distinct hashes not authenticated by duplicate check. No effects or promotion."
+}

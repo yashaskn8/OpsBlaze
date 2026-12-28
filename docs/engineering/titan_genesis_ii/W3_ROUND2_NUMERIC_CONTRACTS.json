@@ -1,0 +1,36 @@
+{
+  "baseline_exact_new_controls": {
+    "errors": 0,
+    "failures": 25,
+    "sha256": "f478dee104d47aa7a752a6d92ea92df45351fd5ff69f5a040bd26423111bdf03",
+    "skipped": 0,
+    "tests": 26,
+    "time_seconds": 9.8
+  },
+  "baseline_source": "d11485dcb93146f89035d6a0e6858310009d427e",
+  "changed_contracts": [
+    "zero calibration threshold no alert for zero evidence",
+    "zero low boundary releases confirmed quiet scores while positive-threshold inclusive entry and strict release retained",
+    "batch and incremental validation for finite bounded parameters, invalid scalar/dtype and oversized integer no mutation",
+    "quad finite weights/clipping/ridge and max32 regimes, bounded temporary nearest-cluster distance blocks",
+    "finite bounded Huber smoothing and mixing parameters"
+  ],
+  "final_affected_regression": {
+    "errors": 0,
+    "failures": 0,
+    "sha256": "68608d2836937c9abc2c4efbb8e0f7849dd6bb057fef5ffac3392b126655fc9e",
+    "skipped": 0,
+    "tests": 55,
+    "time_seconds": 14.419
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "scope": "engineering correctness in owned anomaly/evaluation APIs, not new field accuracy",
+  "valid_parity": {
+    "arrays": 8,
+    "equal_numeric_values": 5004,
+    "exact_equality": true,
+    "npz_sha256": "e3c8be71071e2d958a5dc71d1c77b9ffef70d846839850b505cff13fac4a9a78",
+    "scope": "seeded finite inputs: batch/default and custom multiscale, state, seasonal smoother, positive-threshold gate, marginal, dual-Huber and multivariate quad; no benchmark accuracy inference"
+  }
+}

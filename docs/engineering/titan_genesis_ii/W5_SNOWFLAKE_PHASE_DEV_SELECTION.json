@@ -1,0 +1,197 @@
+{
+  "target_slots": 1086,
+  "observed_targets": 1086,
+  "jointly_answered": 1086,
+  "methods": {
+    "online_raw": {
+      "answer_count": 1086,
+      "all": {
+        "n": 1086,
+        "mae": 28.942507830230312,
+        "width": 130.068954532228,
+        "coverage90": 0.8941068139963168,
+        "winkler90": 197.8436727910573
+      },
+      "by_horizon": {
+        "1": {
+          "n": 362,
+          "mae": 29.991662762053902,
+          "width": 112.98202911200777,
+          "coverage90": 0.8591160220994475,
+          "winkler90": 195.04608274235176
+        },
+        "3": {
+          "n": 362,
+          "mae": 25.58375020034165,
+          "width": 131.97968272847282,
+          "coverage90": 0.9281767955801105,
+          "winkler90": 187.12651787399855
+        },
+        "6": {
+          "n": 362,
+          "mae": 31.252110528295386,
+          "width": 145.24515175620337,
+          "coverage90": 0.8950276243093923,
+          "winkler90": 211.35841775682152
+        }
+      }
+    },
+    "phase_normalized": {
+      "answer_count": 1086,
+      "all": {
+        "n": 1086,
+        "mae": 28.942507830230312,
+        "width": 140.19882554962712,
+        "coverage90": 0.8904235727440147,
+        "winkler90": 203.5322780130899
+      },
+      "by_horizon": {
+        "1": {
+          "n": 362,
+          "mae": 29.991662762053902,
+          "width": 118.77998672565856,
+          "coverage90": 0.8646408839779005,
+          "winkler90": 188.18587641907504
+        },
+        "3": {
+          "n": 362,
+          "mae": 25.58375020034165,
+          "width": 140.8949484893998,
+          "coverage90": 0.9005524861878453,
+          "winkler90": 193.6371979713982
+        },
+        "6": {
+          "n": 362,
+          "mae": 31.252110528295386,
+          "width": 160.921541433823,
+          "coverage90": 0.9060773480662984,
+          "winkler90": 228.77375964879647
+        }
+      }
+    },
+    "phase_raw": {
+      "answer_count": 1086,
+      "all": {
+        "n": 1086,
+        "mae": 28.942507830230312,
+        "width": 129.09632405105467,
+        "coverage90": 0.8959484346224678,
+        "winkler90": 201.08530100780334
+      },
+      "by_horizon": {
+        "1": {
+          "n": 362,
+          "mae": 29.991662762053902,
+          "width": 112.08267122357451,
+          "coverage90": 0.8674033149171271,
+          "winkler90": 194.18851585596872
+        },
+        "3": {
+          "n": 362,
+          "mae": 25.58375020034165,
+          "width": 130.94218126098778,
+          "coverage90": 0.9337016574585635,
+          "winkler90": 189.72044961137718
+        },
+        "6": {
+          "n": 362,
+          "mae": 31.252110528295386,
+          "width": 144.2641196686017,
+          "coverage90": 0.8867403314917127,
+          "winkler90": 219.34693755606415
+        }
+      }
+    },
+    "phase_signed": {
+      "answer_count": 1086,
+      "all": {
+        "n": 1086,
+        "mae": 28.942507830230312,
+        "width": 143.01574990418712,
+        "coverage90": 0.9042357274401474,
+        "winkler90": 208.0037631792133
+      },
+      "by_horizon": {
+        "1": {
+          "n": 362,
+          "mae": 29.991662762053902,
+          "width": 122.3848606548775,
+          "coverage90": 0.8922651933701657,
+          "winkler90": 195.6013273859811
+        },
+        "3": {
+          "n": 362,
+          "mae": 25.58375020034165,
+          "width": 146.17953796206464,
+          "coverage90": 0.930939226519337,
+          "winkler90": 198.91755185022603
+        },
+        "6": {
+          "n": 362,
+          "mae": 31.252110528295386,
+          "width": 160.48285109561922,
+          "coverage90": 0.8895027624309392,
+          "winkler90": 229.49241030143278
+        }
+      }
+    },
+    "interval_selector": {
+      "answer_count": 1086,
+      "all": {
+        "n": 1086,
+        "mae": 28.942507830230312,
+        "width": 124.48951242742248,
+        "coverage90": 0.8793738489871087,
+        "winkler90": 203.48575969522219
+      },
+      "by_horizon": {
+        "1": {
+          "n": 362,
+          "mae": 29.991662762053902,
+          "width": 105.95434427564865,
+          "coverage90": 0.850828729281768,
+          "winkler90": 193.57943146878125
+        },
+        "3": {
+          "n": 362,
+          "mae": 25.58375020034165,
+          "width": 125.91923212273844,
+          "coverage90": 0.9088397790055248,
+          "winkler90": 190.2019744353939
+        },
+        "6": {
+          "n": 362,
+          "mae": 31.252110528295386,
+          "width": 141.59496088388036,
+          "coverage90": 0.8784530386740331,
+          "winkler90": 226.67587318149143
+        }
+      }
+    }
+  },
+  "selected_before_held": "online_raw",
+  "selection_gate": "Latter half DEV only: >=5% lower pooled Winkler than original raw, pooled coverage87\u201393%, answer support no reduction, every horizon interval score no >10% deterioration. Choose best eligible pooled Winkler, otherwise preserve online_raw. All alternatives frozen and reported on held; no held-based switch.",
+  "start_origin": 2172,
+  "limits": "One exposed DEV series. No population claim or formal conformal guarantee.",
+  "input_sha256": "1233afce0f5e115117459e51aa7a9539ce850f7b61b4b57194d6697f4a39463f",
+  "source_revision": "2d9897f6e196643aa0226bf39d63f102c02a4778",
+  "runner_sha256": "2376e026dca81b023a9ff7fa56bd3fc783bc4759ee08ce200598b33b03bdaa22",
+  "candidate_source_sha256": "8170618bac129e5d20a96822bee9b7e88e92a6d54eb03ce88631d8107c2b2cf7",
+  "test_controls": {
+    "passed": 2,
+    "junit_sha256": "6e775173b9285ae5c62956c44c07b9629263a344a50ea6fb6ce732f7c60f3c1f",
+    "scope": "Exact point/raw/normalized parity on 2200 controlled sequential mixed-missing slots, bound horizon buffers, immature and missing outcomes cannot adapt."
+  },
+  "data_provenance": {
+    "publisher": "Snowflake Inc. Shaved Ice Cyclic VM Demand Dataset",
+    "url": "https://github.com/Snowflake-Labs/shavedice-dataset",
+    "paper_doi": "10.1145/3676151.3719353",
+    "license": "CC BY 4.0 as publisher explicitly licenses data, code Apache2.0",
+    "revision": "dbeb945f60b2b6450e02115e6f5056373803967a",
+    "archive_sha256": "15c324af2bef989932e43200ebc0bc7d1d9aa3376fe684d31a763d845165c151",
+    "archive_bytes": 1767128,
+    "target": "Predetermined anonymized Region1 sum of reported normalized VM type demand per hour; not absolute counts. Publisher uses full archival regional peak to normalize and rounds values, so retrospective fixed transformed measurements only, not raw prospective field telemetry.",
+    "clock": "DEV2021-02-01..2021-08-01, CAL..2021-11-01, HELD..2022-05-01; W2 independent custodian retains CAL/HELD."
+  },
+  "adjudication": "All additional phase-specific, signed, normalized and mature proper-score selector alternatives failed the predeclared >=5% DEV interval gain threshold. Original raw policy remains selected before any held access or scoring. All candidate settings preserved exactly; no held retuning. This is negative scientific evidence about the proposed representation, not a product change."
+}

@@ -22,6 +22,7 @@ from __future__ import annotations
 import math
 import time
 from collections.abc import Callable
+from numbers import Real
 from typing import Any
 
 import numpy as np
@@ -490,6 +491,22 @@ def sustained_stream_scores(values: list[float]) -> np.ndarray:
     return np.maximum(trailing(6), trailing(24))
 
 
+def _finite_real(value: object) -> bool:
+    if not isinstance(value, Real) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except (OverflowError, ValueError, TypeError):
+        return False
+
+
+def _validate_multiscale_parameters(alpha: float, long_weight: float, cap: float) -> None:
+    if (not all(_finite_real(v) for v in (alpha, long_weight, cap))
+            or not 0.0 < alpha <= 1.0 or not 0.0 <= long_weight <= 5.0
+            or cap <= 0.0):
+        raise ValueError("invalid multiscale streaming parameters")
+
+
 def multiscale_ewma_stream_scores(
     values: list[float],
     *,
@@ -505,6 +522,10 @@ def multiscale_ewma_stream_scores(
     """
     from scipy.signal import lfilter
 
+    _validate_multiscale_parameters(alpha, long_weight, cap)
+    # Normalize accepted Real parameters exactly as incremental state does;
+    # do not let NumPy scalar precision or Fraction object dtype reach scipy.
+    alpha, long_weight, cap = float(alpha), float(long_weight), float(cap)
     raw48 = _streaming_series_scores(values, win=48)
     raw288 = _streaming_series_scores(values, win=288)
     combined = np.minimum(np.maximum(raw48, long_weight * raw288), cap)
@@ -901,7 +922,7 @@ class _RollingWindowScoreState:
         self._ewma: float | None = None
 
     def update(self, value: float) -> float:
-        if type(value) not in (int, float) or not math.isfinite(value) or abs(value) > 1e100:
+        if not _finite_real(value) or abs(value) > 1e100:
             raise ValueError("expected finite bounded numeric telemetry")
         x = float(value)
         if len(self._buf) < self.win:
@@ -935,8 +956,7 @@ class CausalMultiScaleEWMAState:
         long_weight: float = 0.65,
         cap: float = 12.0,
     ) -> None:
-        if not (0.0 < alpha <= 1.0) or not (0.0 <= long_weight <= 5.0) or not (cap > 0.0):
-            raise ValueError("invalid multiscale streaming parameters")
+        _validate_multiscale_parameters(alpha, long_weight, cap)
         self.alpha = float(alpha)
         self.long_weight = float(long_weight)
         self.cap = float(cap)
@@ -965,12 +985,12 @@ class HysteresisAlertGate:
         release_k: int = 6,
         cooldown: int = 72,
     ) -> None:
-        if not math.isfinite(threshold) or threshold < 0.0:
+        if not _finite_real(threshold) or threshold < 0.0:
             raise ValueError("threshold must be finite and nonnegative")
-        if not (0.0 <= lo_ratio <= 1.0) or type(release_k) is not int or release_k < 1 or type(cooldown) is not int or cooldown < 0:
+        if not _finite_real(lo_ratio) or not (0.0 <= lo_ratio <= 1.0) or type(release_k) is not int or release_k < 1 or type(cooldown) is not int or cooldown < 0:
             raise ValueError("invalid hysteresis gate parameters")
         self.threshold = float(threshold)
-        self.lo_threshold = float(threshold * lo_ratio)
+        self.lo_threshold = self.threshold * float(lo_ratio)
         self.release_k = release_k
         self.cooldown = cooldown
         self.active = False
@@ -978,10 +998,13 @@ class HysteresisAlertGate:
         self._cool_remaining = 0
 
     def update(self, score: float) -> bool:
-        if not math.isfinite(score):
+        if not _finite_real(score):
             raise ValueError("score must be finite")
+        score = float(score)
         if self.active:
-            if score < self.lo_threshold:
+            # A zero lower boundary must still admit quiet zero as recovery.
+            # Preserve the historical strict comparison at positive boundaries.
+            if score < self.lo_threshold or (self.lo_threshold == 0.0 and score == 0.0):
                 self._below_streak += 1
                 if self._below_streak >= self.release_k:
                     self.active = False
@@ -992,15 +1015,22 @@ class HysteresisAlertGate:
         else:
             if self._cool_remaining > 0:
                 self._cool_remaining -= 1
-            elif score >= self.threshold:
+            # A zero calibration quantile does not establish positive evidence.
+            # For positive thresholds, preserve the existing inclusive entry.
+            elif score >= self.threshold and score > 0.0:
                 self.active = True
                 self._below_streak = 0
         return self.active
 
     def apply(self, scores: np.ndarray) -> np.ndarray:
-        arr = np.asarray(scores, dtype=float)
-        if arr.ndim != 1 or not np.isfinite(arr).all():
-            raise ValueError("expected finite 1-D score vector")
+        arr = np.asarray(scores)
+        if arr.ndim != 1 or arr.dtype.kind not in "fiu" or not np.isfinite(arr).all():
+            raise ValueError("expected finite numeric 1-D score vector")
+        arr = arr.astype(float, copy=False)
+        # A wider dtype may overflow during conversion to the scalar state's
+        # precision; validate the entire batch before mutating its lifecycle.
+        if not np.isfinite(arr).all():
+            raise ValueError("expected finite numeric 1-D score vector")
         out = np.zeros(len(arr), dtype=bool)
         for i, val in enumerate(arr.tolist()):
             out[i] = self.update(val)
@@ -1060,8 +1090,10 @@ def seasonal_median_ewma_stream_scores(
     """
     from scipy.signal import lfilter
 
-    if not (0.0 < alpha <= 1.0) or not (cap > 0.0):
+    if (not _finite_real(alpha) or not _finite_real(cap)
+            or not 0.0 < alpha <= 1.0 or cap <= 0.0):
         raise ValueError("invalid seasonal smoothing parameters")
+    alpha, cap = float(alpha), float(cap)
     raw = np.minimum(causal_seasonal_robust_scores(values, season=season, k_days=k_days), cap)
     if len(raw) >= 3:
         padded = np.r_[0.0, 0.0, raw]

@@ -51,7 +51,7 @@ from backend.security_app_finance import (
     FinancialTransactionObservation,
 )
 from backend.security_connectors import CONNECTORS
-from backend.security_forecasting import MAX_FORECAST_ABS, forecast_series
+from backend.security_forecasting import MAX_FORECAST_ABS, MAX_FORECAST_STEP_SECONDS, forecast_series
 from backend.security_infra_data import DataAccessObservation
 from backend.security_ingest import AnySecurityEvent, SecurityEvent, SecurityEventV2
 
@@ -81,6 +81,11 @@ class SecurityForecastRequest(BaseModel):
     horizons: list[Annotated[int, Field(strict=True, ge=1, le=24)]] = Field(default_factory=lambda: [1, 3, 6], min_length=1, max_length=6)
     lower_bound: ForecastValue | None = 0.0
     upper_bound: ForecastValue | None = None
+    step_seconds: Annotated[int, Field(
+        strict=True, ge=1, le=MAX_FORECAST_STEP_SECONDS,
+        description="Declared seconds per regular calendar slot; keep missing slots as null. "
+        "No timestamp parsing or irregular-cadence inference.",
+    )] = 300
 
 
 async def list_security_connectors(
@@ -140,6 +145,7 @@ async def forecast_security_metric(
     try:
         result = forecast_series(
             payload.values,
+            step_seconds=payload.step_seconds,
             horizons=tuple(payload.horizons),
             lower_bound=payload.lower_bound,
             upper_bound=payload.upper_bound,

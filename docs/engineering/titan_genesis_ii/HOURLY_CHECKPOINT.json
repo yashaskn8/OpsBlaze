@@ -3,7 +3,7 @@
   "campaign": "TITAN GENESIS II",
   "scheduled_utc": "2026-12-28T16:06:00Z",
   "scheduler_recorded_start_utc": "2026-12-28T16:10:34.554726Z",
-  "checkpoint_utc": "2026-12-28T16:37:23.589858+00:00",
+  "checkpoint_utc": "2026-12-28T16:55:47.143823+00:00",
   "source_revision": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
   "tree": "514bc92b60bb72bccc296569c272ce6547f04e79",
   "genesis_i_manifest_entries_verified": 59,
@@ -57,7 +57,7 @@
       "state": "first_successor_full_run_complete; proxy diagnosis and corrective patch in progress"
     }
   ],
-  "new_scientific_accuracy_results": 3,
+  "new_scientific_accuracy_results": 7,
   "new_data_admitted": {
     "W2": "PSM 50,000 labeled held points, 12,207 positives, 47 episodes from one pooled server population; Wikimedia 10,944 grid hours, 10,936 observed, 2196 common held targets; OPS-Lite 33 new paired planned, DEV 12 complete, CAL9 staged, HELD12 staging",
     "W4": "24 new DEV windows, 169989 gauge rows; 143568 deduplicated measured gauge descriptors in 19291 cards; representation only"
@@ -66,7 +66,8 @@
   "rejected_candidates_this_cycle": [
     "PSM fast reference: improved event detections and short latency but false alert burden and discrimination regress",
     "Wikimedia unchanged adaptive candidate: partial MAE/interval performance, strict joint acceptance not met",
-    "W4 dependence fusion: better than mean/max, worse than strict majority/historical strongest/native best role; regularized strongly regressed"
+    "W4 dependence fusion: better than mean/max, worse than strict majority/historical strongest/native best role; regularized strongly regressed",
+    "W1 reference-local joint set: directed edge F1 substantial point gain, root localization materially worse, rejected overall; preserve v4"
   ],
   "promotion_eligible": false,
   "real_world_effect_authorized": false,
@@ -340,6 +341,121 @@
       "held_deduped_gauge_samples": 153964,
       "limitations": "Dependence better than mean/max descriptively, intervals touch zero, stronger simple/native baselines dominate. No gain claim vs different information budgets. Posthoc metric drop diagnostic not chosen.",
       "W6_independent": "All 320 overall/system confusions and 395 paired CIs/correctness comparisons, 80x24 flags reproduced; strict graph all unknown."
+    },
+    "RCA": {
+      "status": "PROPAGATION_GAIN_ROOT_REGRESSION_REJECT",
+      "new_cases": 12,
+      "multiple_required": 0,
+      "candidate_recall": 1.0,
+      "reference_joint_edges": {
+        "TP": 17,
+        "FP": 4,
+        "FN": 27,
+        "F1": 0.523076923,
+        "precision": 0.80952381,
+        "recall": 0.38636364
+      },
+      "genesis1_competing_edges": {
+        "TP": 4,
+        "FP": 6,
+        "FN": 40,
+        "F1": 0.148148148
+      },
+      "paired_grouped_edge_F1_delta_95": [
+        0,
+        0.4786
+      ],
+      "reference_joint_root_set": {
+        "TP": 2,
+        "FP": 7,
+        "FN": 10,
+        "F1": 0.19047619,
+        "exact_cases": 1,
+        "forced_top1": 2,
+        "answered": 4
+      },
+      "v4_root_set": {
+        "F1": 0.47619048,
+        "exact_cases": 5,
+        "forced_top1": 6
+      },
+      "native_metric_trace_root_set": {
+        "F1": 0.5454545,
+        "exact_cases": 6
+      },
+      "limits": "single required service only, grouped three-system CI touches zero for edge gain, absolute root accuracy degraded, no complete multi-root result. Original spectrum arms Top1 0/12 and root TP0; no promotion."
+    },
+    "Snowflake": {
+      "status": "SCOPED_FROZEN_JOINT_GATE_PASS_NO_PROMOTION",
+      "population": 2172,
+      "MAE_native": 41.1956,
+      "MAE_guard": 31.4593,
+      "MAE_raw": 28.9434,
+      "MAE_relative_vs_native_pct": 29.74,
+      "MAE_relative_vs_guard_pct": 8.0,
+      "Winkler_native": 244.5655,
+      "Winkler_guard": 221.3805,
+      "Winkler_raw": 187.7437,
+      "coverage": 0.8932,
+      "interval_width": 133.79,
+      "all_horizons_improved": true,
+      "scope": "fourth genuine provider-normalized cloud workload; original raw preselected before held, source publisher full-history scaling/rounding limitation, not absolute VM totals; no promotion, second W6 reconstruction pending",
+      "limits": "source publisher normalized whole archive rounded counts; not absolute VM totals, no promotion. W6 independently reconstructed all60 tables/28 grouped CIs, exact 10896 chronological parity, 2172 selected outputs and 4506 original-phase parity rows."
+    },
+    "MetroPT3": {
+      "status": "REJECT_JOINT_PROMOTION",
+      "held_grid": 26520,
+      "observed_bins": 21938,
+      "missing_bins": 4582,
+      "sparse_provider_windows": 4,
+      "report_intersecting_bins": 525,
+      "report_observed_bins": 498,
+      "fresh_starts_new": [
+        4,
+        4
+      ],
+      "fresh_starts_dual": [
+        1,
+        4
+      ],
+      "new_completion_delays_minutes": [
+        50,
+        80,
+        30,
+        10
+      ],
+      "outside_referral_points_dual": 9459,
+      "outside_referral_points_new": 5784,
+      "outside_starts_dual": 1247,
+      "outside_starts_new": 1054,
+      "per_report_duplicate_starts_dual": 1,
+      "per_report_duplicate_starts_new": 106,
+      "observed_report_overlap_proxy_F1_dual": 0.095,
+      "observed_report_overlap_proxy_F1_new": 0.0419,
+      "recorded_report_AP_proxy_dual": 0.30485,
+      "recorded_report_AP_proxy_new": 0.03773,
+      "limits": "Only four nonexhaustive maintenance report windows, outside report not verified benign or false alert, common event comparison only one vs dual, continuity bridges alerts not discrimination gain; no new global FPR or calibrated accuracy."
+    },
+    "collective_round2": {
+      "status": "REJECT",
+      "new_cases": 12,
+      "new_windows": 24,
+      "new_native_configurations": 1104,
+      "new_semantic_conditional_F1": 0.3529,
+      "previous_dependence_same_cohort_F1": 0.64,
+      "new_same_card_mean_F1": 0.4,
+      "native_best_individual_F1": 0.7333,
+      "paired_delta_vs_previous_95": [
+        -0.629,
+        -0.035
+      ],
+      "TP": 3,
+      "FP": 2,
+      "FN": 9,
+      "TN": 10,
+      "graph_answered": 0,
+      "limits": "new data different paired cases, same testbeds; strong negative transfer versus incumbent on same data. Memoized equivalent kernel 3.35x median speedup but no accuracy claim. No held-driven selection.",
+      "independent_W6": "90x24 flags, 360 pooled/system tables, 534 paired comparisons and all original CAL cutoffs reproduced; no global acceptance"
     }
   },
   "worker_corrections": {
@@ -375,6 +491,174 @@
     "W3": "zero evidence/threshold and parameter consistency failures; novel low-burden detector thereafter",
     "W4": "rate/units/provenance abstraction; new 12-case isolated held after freeze",
     "W5": "small-unit serialization, underflow RMSE, explicit cadence compatibility",
-    "W6": "local/private collector ambient proxy independence, TLS/auth boundary, tests and independent falsification"
+    "W6": "local/private collector ambient proxy independence, TLS/auth boundary, tests and independent falsification",
+    "validated_product_fixes": [
+      {
+        "scope": "W4 hypothetical evidence not asserted finding, competing hypothesis remains review_required, preserves lineage/freshness/authority",
+        "source_commit": "bbdbbbbaa8a31cd28b5e0d8faae533653d6c44ee",
+        "baseline_red": 4,
+        "worker_affected_pass": 70
+      },
+      {
+        "scope": "W5 physically bounded nonzero forecast serialization and robust RMSE without square underflow",
+        "source_commit": "07266142601764cba4df06baba2ca91f208cfee7",
+        "baseline_red": 6,
+        "worker_affected_pass": 41,
+        "root_affected_pass": 39,
+        "root_junit_sha256": "f86426586883a2610d568802f86bd7a6cbbe170b6369966badbf86506deb2fab"
+      },
+      {
+        "scope": "W6 explicit direct collector transport for documented local/private targets, preserving trust roots and auth/no redirects",
+        "source_commit": "cb19667d1b420acbbb1fbbd24f5f807f106995a1",
+        "baseline_red": 2,
+        "new_and_product_prior_controls_in_ambient_env": 6,
+        "worker_affected_pass": 17
+      },
+      {
+        "scope": "W3 finite validated anomaly parameters, zero score not alert, zero recovery boundary releases, bounded quad regimes and distance allocation",
+        "source_commit": "466095e829397c68949dbcb2220b8aba5a5ea28c",
+        "baseline_red": 25,
+        "new_controls_pass": 26,
+        "worker_affected_pass": 55,
+        "valid_values_exact_parity": 5004
+      },
+      {
+        "scope": "W5 optional explicitly declared regular-grid forecast step_seconds (default300 unchanged), physical bounds preserved",
+        "source_commit": "0c1eaf22",
+        "baseline_red": 2,
+        "worker_affected_pass": 36
+      },
+      {
+        "scope": "W6 test-only owned loopback clients explicit no ambient proxy, same timeouts/assertions",
+        "source_commit": "15c8c282aca8b07a0acd7468b68c214f2fc6124f",
+        "four_original_tests_corrected_scope_pass": 4,
+        "worker_broader_pass": 17
+      }
+    ],
+    "root_independent_boundary_controls": {
+      "pass": 8,
+      "fail": 0,
+      "sha256": "2cfc9074cd6083c9e7a69b7ae5988ebb65d5615b1eb1f90c2c05e1c7317a0eba",
+      "scope": "W4 strict semantics, W6 transport; not full successor"
+    },
+    "remaining": "W1 fresh root-invariant path transfer executing; W2 W3 Metro grading independently reconstructed by W6 pending; W3 finishing, W4/W5 completed scopes; W2/W6 final receipts pending. Next hour preserve still-live work and continue distinct hypotheses.",
+    "research_only_checkpoint_correction": {
+      "source_commit": "44f26457",
+      "scope": "impossible/missing pending target eligibility rejected, no authentication claim and no valid parity change",
+      "worker_affected_pass": 30,
+      "w6_independent": "both invalid cases rejected and valid continuation exact"
+    },
+    "root_separate_scopes": [
+      {
+        "scope": "collector all module/new controls original proxy environment",
+        "pass": 17,
+        "fail": 0,
+        "sha256": "74b63dd003341f4e6c87e4be0bfd2afa26f85f12ec783d2a926ca53a0233bb0f"
+      },
+      {
+        "scope": "forecast cadence and checkpoint",
+        "pass": 41,
+        "fail": 0,
+        "sha256": "0a230750503bef88232f8dec7dc4c5e740acf8e53c4f0c0e8e5d610ddcbd5fc5"
+      },
+      {
+        "scope": "W3 parameter/gate + W4 semantic research controls",
+        "pass": 31,
+        "fail": 0,
+        "sha256": "7a6fbabb30ff6c660c6764edf5c449ff46409fd1b111f8bc8f1f23306e753e53"
+      }
+    ],
+    "integrated_changed_surface_frozen_for_independent_scan": {
+      "source": "631e98018d10f5fbc6ab3b1be941baf1677e8b70",
+      "tree": "3708ab62711b284cb9a91ff939a99c15e01fd9f0",
+      "status": "W6 focused scan and regression pending; no full cumulative rerun"
+    },
+    "new_data_preadmission": {
+      "W4": "12 disjoint OPS-Lite case pairs, four/system, source freeze and CAL threshold lock before release",
+      "W3": "UCI MetroPT3 fixed 10min grid: DEV4176, held26520, 593 DEV and4582 held missing; nonexhaustive provider failure reports, no complete false-positive truth",
+      "W5": "Snowflake CC BY4 normalized aggregate region1, 10896 observed hours DEV4344/CAL2208/HELD4344; publisher archival full-history normalization is source limitation, no absolute VM claim"
+    },
+    "W3_independent_parity_correction": {
+      "source_commit": "5ddcc0a1f9402c67da7823202723568d12f894a3",
+      "baseline_red": 7,
+      "corrected_pass": 7,
+      "broad_affected_pass": 47,
+      "valid_prior_output_values_all_identical": 5004,
+      "root_7_pass_sha256": "4448b1fbe56c91d255114ac173eae7f6cdb8d40c6a4c17221b5571e50dc302ef"
+    },
+    "W4_semantic_query_dedup": {
+      "source_commit": "0b3b10c78f93c52748be50421b4cd9a2cbd55908",
+      "baseline_red": 1,
+      "worker_scoped_pass": 13,
+      "root_scoped_pass": 6,
+      "root_junit_sha256": "3d0f31b929adf233b4505c23719fd1c4e378a6708d23cf93a5eb5a6ea65df089",
+      "DEV_CAL_identical_score_sha256": "62f59181b3b66842f990798c734085f493da0bea51a1a15910248b7bdcc1a2e1",
+      "scope": "research query card duplicate correctness, corrected before new held release"
+    },
+    "W1_next_hypothesis": "Preserve v4 root ranking/abstention exactly; reference-local path witness overlay only on predicted roots, require connected supported path; DEV select then distinct new frozen cohort",
+    "W5_phase_interval_DEV": "1086 matched DEV forecasts; frozen raw Winkler197.844 vs normalized203.532, phase raw201.085, phase signed208.004, selector203.486; new hypothesis fails 5% gate, unchanged raw selected before Snowflake held",
+    "W6_RCA_independent": "108 case-method cells, 36 all/system summaries, 56 grouped CI cells match W2, separate detailed receipt forthcoming",
+    "independent_integrated_631e98": {
+      "211_targeted_unique_pass": 211,
+      "failed": 0,
+      "backend_bandit_loc": 58731,
+      "backend_medium_high": 0,
+      "backend_low": 21,
+      "changed_python_files": 39,
+      "changed_loc": 8599,
+      "changed_high": 0,
+      "changed_medium": 1,
+      "changed_low": 11,
+      "medium_finding": "B310 on scripts/genesis2_ops_lite_truth.py",
+      "receipt": "W6_INTEGRATED_631E98_QUALIFICATION.json",
+      "correction_commit": "7262992",
+      "offline_independent_corrected_tests_pass": 21,
+      "root_corrected_publisher_plus_custody_pass": 16,
+      "root_corrected_script_bandit_medium_high": 0,
+      "root_rescan_sha256": "af5f2083758d5e802c640a486dc8a069c5301573d699d0f9411b3a84dc95e7c7",
+      "limits": "exact frozen integrated gate followed by separately checked successors; not full new primary, no absolute production clearance"
+    },
+    "W5_verified_learning_alias": {
+      "source_commit": "0fa5bf2",
+      "worker_affected_pass": 53,
+      "root_scope_pass": 11,
+      "baseline_red": 3,
+      "controlled_original_unique_outcomes": 10,
+      "aliased_rows": 34,
+      "unique_before_after": 10,
+      "old_F1_original": 0.3333,
+      "old_F1_pseudoreplicated": 0.9259,
+      "old_shadow_release": "published on inert signed controlled evidence, not real effect",
+      "corrected_scope": "reject repeated outcome provenance per split, preserve signed distinct outcomes; trusted protected outcome hashes and external truth not qualified"
+    },
+    "W5_Agent10_missingness": {
+      "source_commit": "ed46d52",
+      "baseline_red": 3,
+      "worker_affected_pass": 28,
+      "scope": "mixed sparse and unscored horizons surface missing_information to actual verifier; dense role intact, heuristic confidence explicitly not calibrated"
+    },
+    "verified_current_registry_note": "six actual overlap at second-round kick-off, completed scopes observed; no claim uninterrupted simultaneous activity.",
+    "W1_path_DEV_gate": {
+      "root_contracts_exact": 36,
+      "prior_edges_F1": 0.087,
+      "new_edges_F1": 0.354,
+      "prior_edge_TP_FP_FN": [
+        3,
+        5,
+        58
+      ],
+      "new_edge_TP_FP_FN": [
+        14,
+        4,
+        47
+      ],
+      "same_path_answers": "3/12",
+      "paired_grouped_delta_95": [
+        0,
+        0.3508
+      ],
+      "scope": "DEV only, exposed4 no paths; 12 new W1-only views from same already-admitted W4 raw, prediction in progress, no labels before freeze"
+    },
+    "publisher_remediation_receipt": "W2_PUBLISHER_BOUNDARY_REMEDIATION.json, offline11 red/21 green and scoped rescan0 med/high/low in exact helper scope"
   }
 }

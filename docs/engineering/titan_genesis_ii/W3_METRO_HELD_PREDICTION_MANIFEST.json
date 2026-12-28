@@ -1,0 +1,151 @@
+{
+  "calibration_quantile": 0.99,
+  "cases": {
+    "metro01": {
+      "arms": {
+        "adaptive_sequential": {
+          "alert_policy": "strict_greater_observed_only",
+          "calibration_alert_points": 11,
+          "calibration_starts": 10,
+          "candidate_cost_note": null,
+          "fit_cpu_seconds": 0.023974960000000323,
+          "peak_traced_bytes_repeat": 1435668,
+          "score_cal_test_cpu_seconds": 3.9923969270000015,
+          "test_flagged_points": 10877,
+          "test_starts_without_truth": 642,
+          "threshold": 5.7,
+          "wall_seconds_fit_cal_test": 4.343863327000236
+        },
+        "dual_huber": {
+          "alert_policy": "strict_greater_observed_only",
+          "calibration_alert_points": 11,
+          "calibration_starts": 11,
+          "candidate_cost_note": null,
+          "fit_cpu_seconds": 0.005782802000002363,
+          "peak_traced_bytes_repeat": 845117,
+          "score_cal_test_cpu_seconds": 1.870174119999998,
+          "test_flagged_points": 9957,
+          "test_starts_without_truth": 1249,
+          "threshold": 3.287004205723118,
+          "wall_seconds_fit_cal_test": 2.0242649679998976
+        },
+        "early_confirmation": {
+          "alert_policy": "strict_greater_observed_only",
+          "calibration_alert_points": 11,
+          "calibration_starts": 11,
+          "candidate_cost_note": "joint three heads evaluated, not standalone individual-head serving",
+          "fit_cpu_seconds": 0.020886326999999483,
+          "peak_traced_bytes_repeat": 1774760,
+          "score_cal_test_cpu_seconds": 0.3388496150000009,
+          "test_flagged_points": 5919,
+          "test_starts_without_truth": 1164,
+          "threshold": 4.169218377860824,
+          "wall_seconds_fit_cal_test": 0.36059790899980726
+        },
+        "fast_reference": {
+          "alert_policy": "strict_greater_observed_only",
+          "calibration_alert_points": 11,
+          "calibration_starts": 11,
+          "candidate_cost_note": null,
+          "fit_cpu_seconds": 0.003074658000002728,
+          "peak_traced_bytes_repeat": 2348388,
+          "score_cal_test_cpu_seconds": 0.289318803999997,
+          "test_flagged_points": 4836,
+          "test_starts_without_truth": 279,
+          "threshold": 5.28398877057036,
+          "wall_seconds_fit_cal_test": 0.2979166330001135
+        },
+        "marginal": {
+          "alert_policy": "strict_greater_observed_only",
+          "calibration_alert_points": 11,
+          "calibration_starts": 9,
+          "candidate_cost_note": null,
+          "fit_cpu_seconds": 0.0320596369999997,
+          "peak_traced_bytes_repeat": 975793,
+          "score_cal_test_cpu_seconds": 0.8203346019999991,
+          "test_flagged_points": 15473,
+          "test_starts_without_truth": 997,
+          "threshold": 2.1501451358683212,
+          "wall_seconds_fit_cal_test": 0.8534275889996934
+        },
+        "onset_only": {
+          "alert_policy": "strict_greater_observed_only",
+          "calibration_alert_points": 11,
+          "calibration_starts": 11,
+          "candidate_cost_note": "joint three heads evaluated, not standalone individual-head serving",
+          "fit_cpu_seconds": 0.011064066999999511,
+          "peak_traced_bytes_repeat": 1774760,
+          "score_cal_test_cpu_seconds": 0.25493700400000563,
+          "test_flagged_points": 4576,
+          "test_starts_without_truth": 2214,
+          "threshold": 4.904962797483323,
+          "wall_seconds_fit_cal_test": 0.26690947899987805
+        },
+        "repeat_only": {
+          "alert_policy": "strict_greater_observed_only",
+          "calibration_alert_points": 11,
+          "calibration_starts": 5,
+          "candidate_cost_note": "joint three heads evaluated, not standalone individual-head serving",
+          "fit_cpu_seconds": 0.006902691999997046,
+          "peak_traced_bytes_repeat": 1774760,
+          "score_cal_test_cpu_seconds": 0.44002526299999545,
+          "test_flagged_points": 8091,
+          "test_starts_without_truth": 1061,
+          "threshold": 1.2252970122246074,
+          "wall_seconds_fit_cal_test": 0.44787245199995596
+        }
+      },
+      "calibration_observed_rows": 1151,
+      "calibration_rows": 1392,
+      "calibration_segments": 7,
+      "channels": 15,
+      "fit_candidate_grid_observed_rows": 2432,
+      "fit_candidate_grid_rows": 2784,
+      "fit_rows": 412,
+      "fit_span_zero_based": [
+        171,
+        583
+      ],
+      "input_sha256": "481d012528227ad79ba26474066f5b2f0866eb111d756f6e881a2808a41704c3",
+      "prediction_sha256": "01b5936565e764cad771ae655ed1ed0f393a0ef3e75d1d79baa50b6d94f23fa7",
+      "test_delivered_raw_rows": 1302098,
+      "test_missing_rows": 4582,
+      "test_observed_rows": 21938,
+      "test_partial_rows": 0,
+      "test_rows": 26520,
+      "test_segments": 190,
+      "unused_fit_candidate_grid_rows": 2372,
+      "unused_fit_candidate_observed_rows": 2020
+    }
+  },
+  "causal_grid": "Fixed 10min completion bins selected by complete held grid duration bound before labels; no absolute times/labels provided",
+  "column_order": [
+    "marginal",
+    "dual_huber",
+    "adaptive_sequential",
+    "fast_reference",
+    "onset_only",
+    "repeat_only",
+    "early_confirmation"
+  ],
+  "fit_scope": "Chronological 2/3 initial grid then longest contiguous fully observed fit span, earliest tie; no labels. Remaining 1/3 nominal calibration, score observed segments independently; partial forward fill within segment initial prior median.",
+  "label_access": false,
+  "methods": [
+    "marginal",
+    "dual_huber",
+    "adaptive_sequential",
+    "fast_reference",
+    "onset_only",
+    "repeat_only",
+    "early_confirmation"
+  ],
+  "missingness": "observed-mask coverage, no interpolation or state across all-absent bins; sentinel score 0 and flag false at missing bins, not normal truth",
+  "mode": "held",
+  "promotion_eligible": false,
+  "provider_scope": "One metro compressor timeline; four company-reported failure intervals, not exhaustive labels. Outside-window referrals not verified false positives. DEV nominal first-month unlabeled.",
+  "real_world_effect_authorized": false,
+  "script_sha256": "84e37dad2a0b73066163c0c7345a99bbf730d51b9f29b7847bd80596bcc044e8",
+  "source_commit": "761143caf607120a2bdae10af0bd0fe3017f1f04",
+  "source_tree": "9fbcbfc504a604b392481aee0a38e214d4471298",
+  "step_seconds": 600
+}

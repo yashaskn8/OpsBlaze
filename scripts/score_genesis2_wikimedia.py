@@ -24,7 +24,7 @@ ARMS = {
 }
 
 
-def support_grade(series, rows, start, end):
+def support_grade(series, rows, start, end, *, arms=ARMS):
     roster = {}
     expected = {
         (o, h)
@@ -46,7 +46,7 @@ def support_grade(series, rows, start, end):
         if lo is not None and not lo <= point <= hi:
             raise ValueError("unordered interval")
         bucket[k] = r
-    if set(roster) != ARMS or any(set(m) != expected for m in roster.values()):
+    if set(roster) != arms or any(set(m) != expected for m in roster.values()):
         raise ValueError("unmatched method or origin roster")
     truth = {
         k: series[k[0] + k[1] - 1]

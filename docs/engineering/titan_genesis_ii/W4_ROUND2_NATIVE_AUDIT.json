@@ -1,0 +1,395 @@
+{
+  "admission": {
+    "logs": {
+      "card_descriptor_samples": 148540,
+      "cards": 664,
+      "native_projectable": 74781,
+      "native_used": 2308,
+      "raw_rows": 83805
+    },
+    "metrics": {
+      "card_descriptor_samples": 155711,
+      "cards": 19556,
+      "native_projectable": 0,
+      "native_used": 0,
+      "raw_rows": 182122
+    },
+    "traces": {
+      "card_descriptor_samples": 212154,
+      "cards": 707,
+      "native_projectable": 26617,
+      "native_used": 2804,
+      "raw_rows": 161854
+    }
+  },
+  "graph_total_role_mentions": 67,
+  "graph_unique_record_count": 67,
+  "graph_unknown_or_nonanswer": 24,
+  "group_warning_changes": {
+    "primary_domains": 0,
+    "review_and_governance": 0,
+    "triage_causal_correlation": 8
+  },
+  "held_windows": 24,
+  "independent_external_review": false,
+  "legacy_confirmed_security": 0,
+  "modality_warning_changes": {
+    "logs": 8,
+    "metrics": 0,
+    "traces": 0
+  },
+  "native_individual_configurations_per_window": 46,
+  "native_total_investigations": 1104,
+  "paired_cases": 12,
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "raw_projection_cpu_seconds_includes_native_and_cards": 27.314767353999994,
+  "read_only_scope": "Original producer family records may overlap across role views; role reference count is not independent evidence. No credit for governance abstention as a diagnosis. Graph nonanswers are not negative classifications. Native typed projection retains bounded data whereas raw study receives rich cards.",
+  "real_world_effect_authorized": false,
+  "resource_process_seconds_native_and_ablations": 40.677314689,
+  "role_audit": {
+    "adversarial_verification": {
+      "actual_status": {
+        "completed": 24
+      },
+      "algorithm_input": "Tests existing evidence conclusions for unsupported assumptions and contradictions",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "Challenge is not a separate observation.",
+      "median_nominal_role_ms": 0.1225,
+      "number": 17,
+      "responsibility": "verification",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "completed": 24
+      }
+    },
+    "alert_triage": {
+      "actual_status": {
+        "completed": 24
+      },
+      "algorithm_input": "Groups raw service-failure records and inherited domain findings by asset, scoped citations, preserves conflicts",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 8,
+      "input_ref_mentions_if_vote_available": 67,
+      "limits": "Does not infer operational impact from ordinary shared records or most neutral continuous KPIs.",
+      "median_nominal_role_ms": 0.2195,
+      "number": 3,
+      "responsibility": "detection",
+      "solo_numeric_votes": 24,
+      "solo_positive_alerts": 8,
+      "solo_status": {
+        "completed": 24
+      }
+    },
+    "application_api_security": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Typed HTTP observations, authorization, session and principal evidence",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "Some traces carry status, but mandatory identity/session/decision and method not available; not fabricated.",
+      "median_nominal_role_ms": 0.444,
+      "number": 13,
+      "responsibility": "detection",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "business_impact_intelligence": {
+      "actual_status": {
+        "abstained": 16,
+        "completed": 8
+      },
+      "algorithm_input": "Scores evidenced findings with declared asset significance and context",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "No independent business-impact gold or criticality records.",
+      "median_nominal_role_ms": 0.083,
+      "number": 18,
+      "responsibility": "prioritization",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "cloud_security": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Cloud/Kubernetes policy/config change comparison against supplied baseline",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "Kubernetes resource measurement is not a policy or configuration receipt.",
+      "median_nominal_role_ms": 0.15250000000000002,
+      "number": 14,
+      "responsibility": "detection",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "data_protection": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Typed export/access observations with authorization and destination context",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "No DLP input in source measurements.",
+      "median_nominal_role_ms": 0.2515,
+      "number": 15,
+      "responsibility": "detection",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "endpoint_intelligence": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Groups emitter-supported endpoint alerts/process/file signals",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "No endpoint security observations.",
+      "median_nominal_role_ms": 0.1895,
+      "number": 6,
+      "responsibility": "detection",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "exposure_management": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Matches trusted advisories and integrity/Remediation evidence to package inventories",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "Shares advisory provenance with role 01; no independent endpoint telemetry here.",
+      "median_nominal_role_ms": 0.165,
+      "number": 7,
+      "responsibility": "detection",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "financial_transaction_intelligence": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Bounded ledger evidence/transaction reconciliation, currency and session checks",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "No transactions; asset service names do not manufacture this evidence.",
+      "median_nominal_role_ms": 0.0885,
+      "number": 16,
+      "responsibility": "detection",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "identity_intelligence": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Scoped identity/authentication sequences and privilege signals",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "No authentication lifecycle records; no implicit evidence from absence.",
+      "median_nominal_role_ms": 0.238,
+      "number": 5,
+      "responsibility": "detection",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "incident_correlation": {
+      "actual_status": {
+        "completed": 24
+      },
+      "algorithm_input": "Temporal grouping of related asset observations and source-bound domain findings",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 2355,
+      "limits": "A group is not a diagnosis; individual indicator requires an explicit failed cited event.",
+      "median_nominal_role_ms": 0.79,
+      "number": 9,
+      "responsibility": "corroboration",
+      "solo_numeric_votes": 24,
+      "solo_positive_alerts": 18,
+      "solo_status": {
+        "completed": 24
+      }
+    },
+    "independent_verification": {
+      "actual_status": {
+        "completed": 24
+      },
+      "algorithm_input": "Checks admitted primary bindings, citations, policy and authenticated handoff",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "Veracity of evidence does not label an operational incident.",
+      "median_nominal_role_ms": 0.4255,
+      "number": 12,
+      "responsibility": "verification",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "completed": 24
+      }
+    },
+    "network_intelligence": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Measured flow loss/latency plus robust historical deviation of bytes and connections",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "A service span duration is not a packet-flow receipt; no network exporter here.",
+      "median_nominal_role_ms": 0.1325,
+      "number": 4,
+      "responsibility": "detection",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "predictive_intelligence": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Calendar-slot rolling-origin local error/forecast comparison versus persistence",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "One minute does not supply historical forecast support; no forecasting labels.",
+      "median_nominal_role_ms": 1.1520000000000001,
+      "number": 10,
+      "responsibility": "predictive",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "rca_investigation": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Ranks local dependencies and source-bound multimodal operational observations; abstains on ambiguity",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "No inferred ground-truth topology supplied. Fault-presence labels cannot validate root localization.",
+      "median_nominal_role_ms": 0.5005,
+      "number": 8,
+      "responsibility": "causal",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    },
+    "recovery_outcome_verification": {
+      "actual_status": {
+        "completed": 24
+      },
+      "algorithm_input": "Compares requested action, isolated receipt and recovery evidence",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "No executor was invoked; no action or verified recovery can follow.",
+      "median_nominal_role_ms": 0.053,
+      "number": 20,
+      "responsibility": "verification",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "completed": 24
+      }
+    },
+    "response_recommendation": {
+      "actual_status": {
+        "completed": 24
+      },
+      "algorithm_input": "Evidence- and policy-bounded read-only action recommendations",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "No detection credit for producing or suppressing a recommendation.",
+      "median_nominal_role_ms": 0.096,
+      "number": 11,
+      "responsibility": "governance",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "completed": 24
+      }
+    },
+    "telemetry_integrity": {
+      "actual_status": {
+        "completed": 24
+      },
+      "algorithm_input": "Checks collector freshness, source health and untrusted envelopes",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "Integrity warnings are not operational fault labels; original enrolled collector roster unavailable.",
+      "median_nominal_role_ms": 0.652,
+      "number": 2,
+      "responsibility": "governance",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "completed": 24
+      }
+    },
+    "threat_intelligence": {
+      "actual_status": {
+        "abstained": 24
+      },
+      "algorithm_input": "Trusted package advisory/version applicability and exposure observations (shared with exposure management)",
+      "can_mutate": false,
+      "changed_full_native_warning_on_removal": 0,
+      "input_ref_mentions_if_vote_available": 0,
+      "limits": "No SBOM/advisory source in these windows.",
+      "median_nominal_role_ms": 0.131,
+      "number": 1,
+      "responsibility": "detection",
+      "solo_numeric_votes": 0,
+      "solo_positive_alerts": 0,
+      "solo_status": {
+        "abstained": 24
+      }
+    }
+  }
+}

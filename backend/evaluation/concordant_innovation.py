@@ -69,7 +69,8 @@ class ConcordantInnovation:
             v.setflags(write=False)
         return cls(*arrays)
 
-    def scores(self, values: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    def channel_evidence(self, values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Expose the same causal level and innovation maps for separate experiments."""
         x = _matrix(values)
         p = self.median.size
         if x.shape[1] != p:
@@ -90,4 +91,7 @@ class ConcordantInnovation:
                 np.abs((residual - self.conditional_center) @ self.conditional_transform),
             )
             innovation[start:end] = np.log1p(magnitude / self.innovation_normalizer)
-        return _heads(level, innovation)
+        return level, innovation
+
+    def scores(self, values: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        return _heads(*self.channel_evidence(values))

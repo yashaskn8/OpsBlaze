@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import ceil, sqrt
+from math import ceil, isfinite, sqrt
+from numbers import Real
 
 import numpy as np
 from scipy.signal import lfilter
@@ -17,6 +18,15 @@ def _values(x: np.ndarray, *, fit=False) -> np.ndarray:
     if not np.isfinite(x).all() or np.any(x > 1e100) or np.any(x < -1e100):
         raise ValueError("invalid finite telemetry")
     return x.astype(float, copy=False)
+
+
+def _finite_real(value: object) -> bool:
+    if not isinstance(value, Real) or isinstance(value, bool):
+        return False
+    try:
+        return isfinite(value)
+    except (OverflowError, ValueError, TypeError):
+        return False
 
 
 def _iqr(x: np.ndarray) -> np.ndarray:
@@ -101,10 +111,15 @@ class MultivariateQuadDetector:
         from sklearn.cluster import KMeans
         from sklearn.covariance import LedoitWolf
 
-        if not (0.0 <= drift_alpha <= 0.1) or huber_clip <= 0.0 or n_regimes < 1 or ridge <= 0.0:
+        if (not all(_finite_real(v) for v in (drift_alpha, huber_clip, ridge))
+                or not 0.0 <= drift_alpha <= 0.1 or huber_clip <= 0.0 or ridge <= 0.0
+                or type(n_regimes) is not int or not 1 <= n_regimes <= 32):
             raise ValueError("invalid MultivariateQuadDetector hyperparameters")
-        if len(weights) != 4 or any(w < 0.0 for w in weights) or sum(weights) <= 0.0:
-            raise ValueError("weights must be four nonnegative values summing above zero")
+        if (len(weights) != 4 or any(not _finite_real(w) or w < 0.0 for w in weights)
+                or not 0.0 < sum(float(w) for w in weights) <= 1e6):
+            raise ValueError("weights must be four finite nonnegative values with total in (0, 1e6]")
+        drift_alpha, huber_clip, ridge = float(drift_alpha), float(huber_clip), float(ridge)
+        weights = tuple(float(w) for w in weights)
         sub = NormalSubspace.fit(fit_history)
         x_fit = _values(fit_history, fit=True)
         z_fit = np.clip((x_fit - sub.median) / sub.scale, -8.0, 8.0) - sub.center
@@ -152,7 +167,7 @@ class MultivariateQuadDetector:
         loco = _dual_ewma(_top(np.abs(np.clip((zc @ self.loco_mat) / self.loco_iqr, -8.0, 8.0))))
         # Chunk nearest-regime distance to keep peak allocation strictly bounded on long streams.
         km_raw = np.empty(len(zc), dtype=float)
-        block = 2048
+        block = min(2048, max(1, 2_097_152 // (len(self.centers) * zc.shape[1])))
         for s in range(0, len(zc), block):
             seg = zc[s:s + block]
             dd = np.sum((seg[:, None, :] - self.centers[None, :, :]) ** 2, axis=2)
@@ -236,6 +251,15 @@ class NormalSubspace:
         EWMA head (low FPR, sustained shifts) with a fast EWMA head (sharp short bursts)
         and blends top-k and top-2 channel magnitudes to catch localized faults.
         """
+        if (not all(_finite_real(v) for v in (
+                drift_alpha, huber_clip, smooth_alpha, fast_alpha, fast_weight, top2_weight))
+                or not 0.0 <= drift_alpha <= 1.0 or huber_clip <= 0.0
+                or not 0.0 < smooth_alpha <= 1.0 or not 0.0 < fast_alpha <= 1.0
+                or not 0.0 <= fast_weight <= 1.0 or not 0.0 <= top2_weight <= 1.0):
+            raise ValueError("invalid Huber drift scoring hyperparameters")
+        drift_alpha, huber_clip, smooth_alpha, fast_alpha, fast_weight, top2_weight = (
+            float(v) for v in (drift_alpha, huber_clip, smooth_alpha, fast_alpha, fast_weight, top2_weight)
+        )
         x = _values(values)
         if x.shape[1] != self.median.size:
             raise ValueError("channel width differs from fitting history")

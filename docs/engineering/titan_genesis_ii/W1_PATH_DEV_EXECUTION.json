@@ -1,0 +1,79 @@
+{
+  "effect_authorized": false,
+  "independent_external_review": false,
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "scope": "DEV-only path explanation with exact pinned v4 root decisions; not accuracy/field qualification",
+  "source_commit": "036482e7884699a010328afb3317e22208d85e13",
+  "source_sha256": "36f371880beb6fa8cd55430a60fd361666cee1147d63e9e7002262853cd3924c",
+  "split_execution": {
+    "dev": {
+      "cases": 12,
+      "path_arms": {
+        "v4_legacy_path": {
+          "disconnected_edges_rejected": 0,
+          "emitted_edges": 8,
+          "emitted_nodes": 11,
+          "path_nonabstentions": 3,
+          "path_specific_cpu_s": 16.213287
+        },
+        "v4_no_path": {
+          "disconnected_edges_rejected": 0,
+          "emitted_edges": 0,
+          "emitted_nodes": 0,
+          "path_nonabstentions": 0,
+          "path_specific_cpu_s": 0.0
+        },
+        "v4_reference_path": {
+          "disconnected_edges_rejected": 1,
+          "emitted_edges": 18,
+          "emitted_nodes": 16,
+          "path_nonabstentions": 3,
+          "path_specific_cpu_s": 17.560894
+        }
+      },
+      "path_prediction_sha256": "d320499442576e09cf45ed4d29041dc10c1287237503bfd518cddfdd8ecd2207",
+      "peak_process_rss_kib": 626968,
+      "prior_v4_prediction_file_sha256": "f25feb58b3ede49358cee0c6381effd051cc8c2661344245512644c264139915",
+      "root_nonabstentions": 10,
+      "root_rank_reused": true,
+      "shared_span_validation_cpu_s": 20.847991,
+      "total_cpu_s": 72.192268,
+      "verified_case_arm_root_contracts_identical": 36
+    },
+    "exposed_dev": {
+      "cases": 4,
+      "path_arms": {
+        "v4_legacy_path": {
+          "disconnected_edges_rejected": 0,
+          "emitted_edges": 0,
+          "emitted_nodes": 0,
+          "path_nonabstentions": 0,
+          "path_specific_cpu_s": 2.748553
+        },
+        "v4_no_path": {
+          "disconnected_edges_rejected": 0,
+          "emitted_edges": 0,
+          "emitted_nodes": 0,
+          "path_nonabstentions": 0,
+          "path_specific_cpu_s": 0.0
+        },
+        "v4_reference_path": {
+          "disconnected_edges_rejected": 0,
+          "emitted_edges": 0,
+          "emitted_nodes": 0,
+          "path_nonabstentions": 0,
+          "path_specific_cpu_s": 1.223445
+        }
+      },
+      "path_prediction_sha256": "c31b018edc6ce0c8a49b0accd3ed2306aecc9ba5a06c40a32a355609289fa3a9",
+      "peak_process_rss_kib": 405128,
+      "prior_v4_prediction_file_sha256": "3565ff63917b90ef5763c58428111b0f8bf1b652472781993c5efee09bb62dc5",
+      "root_nonabstentions": 3,
+      "root_rank_reused": true,
+      "shared_span_validation_cpu_s": 3.715665,
+      "total_cpu_s": 13.235245,
+      "verified_case_arm_root_contracts_identical": 12
+    }
+  }
+}

@@ -146,6 +146,20 @@ def _validate(data, *, expected_next_slot, period, lower):
                     raise ValueError("pending expert outside declared domain")
             _float(scale,1e-6,MAX_DERIVED)
             _float(point,-MAX_DERIVED,MAX_DERIVED)
+        # At a saved next-slot n, at most h prior origins can have unsettled
+        # targets. Each origin issued a prediction iff its most recent observed
+        # slot was within the preceding seven positions. All such positions are
+        # in the retained ring (h <= 6, shortest ring >= 22). Reconstruct the
+        # complete target roster; a merely well-typed forged or dropped promise
+        # must not silently become additional or missing learning feedback.
+        expected_targets=[]
+        for origin in range(max(1,n-h+1),n+1):
+            lo=max(0,origin-7-ring_start)
+            hi=origin-ring_start
+            if any(v is not None for v in grid[lo:hi]):
+                expected_targets.append(origin+h-1)
+        if [issued[0] for issued in pending]!=expected_targets:
+            raise ValueError("checkpoint pending target roster inconsistent with retained observations")
         if last is None and (residuals or pending or state["weights"]!=[1.0]*5):
             raise ValueError("model state without any observed input")
 

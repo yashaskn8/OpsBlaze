@@ -1,0 +1,21 @@
+{
+  "baseline_source": "466095e829397c68949dbcb2220b8aba5a5ea28c",
+  "green_affected": {
+    "errors": 0,
+    "failures": 0,
+    "sha256": "be842e0decdba90622c181a6679e9d04d43ac707acf8274120bdcc3f76371f34",
+    "skipped": 0,
+    "tests": 47
+  },
+  "independent_finding": "Validated Real parameters np.float32 or Fraction accepted by scalar state but inconsistent batch coefficient arithmetic/object dtype; Huber and quad Fraction paths also failed. Canonicalize to Python float after validation, preserving Python float defaults and numeric bounds.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "red": {
+    "errors": 0,
+    "failures": 7,
+    "sha256": "8a955958e63af092e75923879764a91bb57473b1b02a99b162f20f08af027727",
+    "skipped": 0,
+    "tests": 7
+  },
+  "valid_existing_5004_values_exact": true
+}

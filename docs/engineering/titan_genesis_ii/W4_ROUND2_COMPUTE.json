@@ -1,0 +1,23 @@
+{
+  "first_opaque_window_traced_peak_bytes": {
+    "round1_same_cards": 142496,
+    "round2_semantic": 138560
+  },
+  "median_seconds": {
+    "round1_same_cards": 2.0189382149999986,
+    "round2_semantic": 5.8530122370000015
+  },
+  "process_cpu_seconds": {
+    "round1_same_cards": [
+      2.653173421,
+      2.0189382149999986,
+      1.8746749030000025
+    ],
+    "round2_semantic": [
+      8.04686339,
+      5.3496838549999985,
+      5.8530122370000015
+    ]
+  },
+  "scope": "24 exact fresh held card sets and four same-system DEV-normal reference sets per query, three paired alternating repeats; no outcome access. Round1 returns lineage details; round2 returns support counts, different output sizes. Common raw projection/time and meta combination excluded. Not a matched standalone end-to-end performance comparison."
+}
