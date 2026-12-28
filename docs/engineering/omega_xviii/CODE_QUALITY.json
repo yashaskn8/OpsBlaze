@@ -1,0 +1,48 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "baseline_omega_xvi": 820,
+  "checkpoint_omega_xvii": 82,
+  "omega_xviii_final": 57,
+  "correctness_rules_F_W_B023_ISC004": 0,
+  "suppressions_added": 0,
+  "breakdown": {
+    "TRY004": 29,
+    "BLE001": 28
+  },
+  "new_files_ruff_clean": [
+    "backend/evaluation/direct_forecast_guard.py",
+    "backend/entity_resolution.py",
+    "backend/timeseries_intelligence.py",
+    "tests/test_omega_xviii_critical_paths.py",
+    "tests/test_omega_xviii_baselines_and_ingest.py"
+  ],
+  "adjudication_rationale": {
+    "TRY004_29_retained": "All 29 TRY004 sites intentionally raise ValueError on invalid input types to preserve existing documented ValueError contracts caught by callers and HTTP boundary validators (switching to TypeError would break caller except-ValueError handling).",
+    "BLE001_28_retained": "All 28 BLE001 sites are fail-closed worker, dispatcher, auth-revocation, or per-agent isolation boundaries (e.g., backend/workers/dispatcher.py, backend/agentic_defense.py, backend/auth.py) that record only exception class names without leaking driver payloads/secrets or crashing sibling workers/loops."
+  },
+  "largest_functions_review": [
+    {
+      "module": "backend/evaluation/direct_forecast_guard.py",
+      "change": "Refactored _ridge_path and _replay_horizon into vectorized lag-matrix + batched Gram deltas + bisect/insort residual tracking (1.92x faster, -75.4% peak vs 3,259.4 KiB)."
+    },
+    {
+      "module": "backend/agentic_defense.py",
+      "status": "Unchanged \u2014 investigation orchestrator retained intact to avoid destabilizing 19-agent audit/isolation boundaries without external field traces."
+    },
+    {
+      "module": "backend/evaluation/causal_rca_engine.py",
+      "status": "Unchanged \u2014 retained default ranking (332/370 RCAEval) after verifying local research baselines."
+    }
+  ]
+}

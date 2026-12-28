@@ -1,0 +1,177 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "analytical_roles_count": 19,
+  "isolated_executor_component": {
+    "component_id": "controlled_response_executor",
+    "is_analytical_agent": false,
+    "real_world_effect_authorized": false
+  },
+  "role_pair_conflict_controls": {
+    "analytical_roles": 19,
+    "role_pairs": 171,
+    "conditions_per_pair": 7,
+    "total_matched": 1197,
+    "total_mismatched": 0,
+    "cpu_s": 0.0312,
+    "outcomes": {
+      "same_observation": {
+        "matched": 171
+      },
+      "distinct_records_same_source": {
+        "matched": 171
+      },
+      "different_origins": {
+        "matched": 171
+      },
+      "inconsistent_alias": {
+        "matched": 171
+      },
+      "unavailable_role": {
+        "matched": 171
+      },
+      "opposite_findings": {
+        "matched": 171
+      },
+      "expired_inputs": {
+        "matched": 171
+      }
+    },
+    "executor_component_isolated": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    }
+  },
+  "leave_one_role_out_fail_closed": {
+    "passed": 19,
+    "total": 19,
+    "note": "Controlled contract check confirming zero silent role substitution when any of the 19 roles fails."
+  },
+  "controlled_ablation_summary": {
+    "configurations": {
+      "core_12": {
+        "enabled_roles_count": 12,
+        "tp": 3,
+        "fp": 0,
+        "fn": 2,
+        "tn": 3,
+        "precision": 1.0,
+        "recall": 0.6,
+        "f1": 0.75,
+        "false_positive_rate": 0.0,
+        "mean_runtime_ms": 3.359,
+        "verdict_rejections": 0
+      },
+      "omega_x_19": {
+        "enabled_roles_count": 19,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_runtime_ms": 4.007,
+        "verdict_rejections": 0
+      },
+      "complete_omega_xi": {
+        "enabled_roles_count": 19,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_runtime_ms": 4.049,
+        "verdict_rejections": 0
+      },
+      "without_independent_verification": {
+        "enabled_roles_count": 19,
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "tn": 2,
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "false_positive_rate": 0.3333,
+        "mean_runtime_ms": 3.986,
+        "verdict_rejections": 0
+      },
+      "without_evidence_graph": {
+        "enabled_roles_count": 19,
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "tn": 2,
+        "precision": 0.8333,
+        "recall": 1.0,
+        "f1": 0.9091,
+        "false_positive_rate": 0.3333,
+        "mean_runtime_ms": 4.009,
+        "verdict_rejections": 0
+      },
+      "without_threat_intelligence": {
+        "enabled_roles_count": 18,
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "tn": 3,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "false_positive_rate": 0.0,
+        "mean_runtime_ms": 3.519,
+        "verdict_rejections": 0
+      },
+      "without_business_impact": {
+        "enabled_roles_count": 19,
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "tn": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "mean_runtime_ms": 3.887,
+        "verdict_rejections": 0
+      }
+    },
+    "key_comparisons": {
+      "core_12_vs_complete_omega_xi": {
+        "core_12_f1": 0.75,
+        "complete_omega_xi_f1": 1.0,
+        "core_12_fpr": 0.0,
+        "complete_omega_xi_fpr": 0.0,
+        "delta_f1": 0.25
+      },
+      "evidence_graph_impact": {
+        "with_evidence_graph_fpr": 0.0,
+        "without_evidence_graph_fpr": 0.3333,
+        "fpr_reduction": 0.3333
+      },
+      "independent_verification_impact": {
+        "with_verification_fpr": 0.0,
+        "without_verification_fpr": 0.3333,
+        "fpr_reduction": 0.3333
+      }
+    },
+    "agent_audit_matrix_count": 20
+  },
+  "limitations": "Controlled synthetic scenarios verify anti-double-counting, fail-closed missing-role handling, and contradiction preservation, NOT field generalization across live enterprise incidents."
+}

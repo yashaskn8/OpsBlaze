@@ -1,0 +1,96 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "references": [
+    {
+      "id": "R1",
+      "name": "TSB-AD",
+      "url": "https://github.com/TheDatumOrg/TSB-AD",
+      "license": "Apache-2.0",
+      "core_idea": "Reliable anomaly evaluation without point-adjustment inflation; range-based VUS-PR.",
+      "experiment": "Implemented compute_linear_range_vus_pr comparator alongside local compute_vus_pr proxy on 24 NAB held streams.",
+      "measured_contribution": "Differential check exposed +0.1643 gap (local_proxy=0.1536 vs linear_range_tsbad=0.3179 on multiscale_ewma35); prevented false claim of official TSB-AD equivalence.",
+      "disposition": "IMPLEMENTED_COMPARATOR"
+    },
+    {
+      "id": "R2",
+      "name": "OpenRCA",
+      "url": "https://github.com/microsoft/OpenRCA",
+      "license": "MIT",
+      "core_idea": "Enterprise banking/telecom multimodal fault localization without mandatory LLM inference.",
+      "experiment": "Audited 43-case historical ranks (OMEGA XII & XIII) and 28-case matched dev (OMEGA XV) separately; verified 7/13 Telecom misses are host-vs-container CPU granularity.",
+      "measured_contribution": "No fresh raw Banking/Telecom telemetry cached locally; separated 28-case vs 43-case provenance and added 5-way entity match classification preventing silent host->container promotion.",
+      "disposition": "DIAGNOSTIC_VERIFIED_NO_NEW_RAW_REPLAY"
+    },
+    {
+      "id": "R3",
+      "name": "RCAEval",
+      "url": "https://github.com/phamquiluan/RCAEval",
+      "license": "MIT",
+      "core_idea": "Coarse vs fine-grained microservice RCA across metrics, logs, and traces.",
+      "experiment": "Benchmarked OpsBlaze default vs metrics-only ablation vs 5 local baseline reproductions on 370-case heldout (exposed regression).",
+      "measured_contribution": "OpsBlaze default 332/370 (89.73%, MRR=0.9360) vs metrics-only 304/370 (82.16%), baro_repro 235/370 (63.51%), circa_repro 235/370, microrca_repro 231/370, torai_repro 215/370.",
+      "disposition": "RETAINED_DEFAULT_BASELINE"
+    },
+    {
+      "id": "R4",
+      "name": "BARO",
+      "url": "https://arxiv.org/abs/2405.09330",
+      "license": "Academic / reference reproduction",
+      "core_idea": "Robust nonparametric median/IQR shift ranking & change-point localization.",
+      "experiment": "Compared local baro_repro on RCAEval 370 and historical OMEGA XIII 43-case OpenRCA.",
+      "measured_contribution": "baro_repro scored 235/370 (63.51%) on RCAEval and 7/43 forced Top-1 on OMEGA XIII enterprise; outperformed by OpsBlaze default/v4.",
+      "disposition": "REJECTED_AS_REPLACEMENT_RETAINED_AS_BASELINE"
+    },
+    {
+      "id": "R5",
+      "name": "Adaptive Conformal Inference (Gibbs & Candes 2021)",
+      "url": "https://arxiv.org/abs/2106.00170",
+      "license": "Academic",
+      "core_idea": "Online quantile adaptation under distribution shift (marginal long-run coverage, NOT per-incident guarantees).",
+      "experiment": "Evaluated 9 rolling-window/alpha/lr ACI grids strictly selected on uci_dev and evaluated on uci_held (1,305 rows).",
+      "measured_contribution": "DEV-selected w48_a08_lr04 beat incumbent and base on DEV & HELD (HELD cov 0.7949->0.8277, wink 19.642->19.435, wid 7.973->7.623), still below 90% nominal target; kept non-promoted to preserve frozen test parity.",
+      "disposition": "QUALIFIED_NON_PROMOTED_CANDIDATE"
+    },
+    {
+      "id": "R6",
+      "name": "Numerical Linear Algebra (SciPy cho_factor/cho_solve vs batched solve)",
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.cho_factor.html",
+      "license": "BSD-3-Clause",
+      "core_idea": "Compare Cholesky factorization vs vectorized NumPy batched LU solve for 16x16 SPD ridge Gram systems.",
+      "experiment": "Benchmarked cho_factor/cho_solve, np.linalg.cholesky+solve, and vectorized batched np.linalg.solve with periodic exact Gram rebuilds every 144 steps.",
+      "measured_contribution": "Cholesky was slower in Python per-row loop (cho_factor 11.97s=3.65x, np.linalg.cholesky 5.83s=1.83x) due to missing batched solve_triangular; vectorized batched np.linalg.solve(c64) achieved 4.531s median (1.495x incumbent, 1.92x faster than prior 8.703s) and 801.5 KiB peak (-75.4% vs 3,259.4 KiB).",
+      "disposition": "CHOLESKY_REJECTED_VECTORIZED_BATCH_SOLVE_IMPLEMENTED"
+    },
+    {
+      "id": "R7",
+      "name": "NIST SSDF (SP 800-218)",
+      "url": "https://csrc.nist.gov/projects/ssdf",
+      "license": "Public domain (US Gov)",
+      "core_idea": "Secure build, secret scanning, static security analysis, architecture boundaries, least-privilege runtime.",
+      "experiment": "Executed compileall, check_migrations (64), check_secrets (1,364 paths), Bandit -ll, lint-imports (6 contracts), cycle check (0), Ruff correctness (0), clean isolated wheel replay.",
+      "measured_contribution": "All local SSDF gates passed with 0 errors and zero suppressions added.",
+      "disposition": "VERIFIED_LOCAL"
+    },
+    {
+      "id": "R8",
+      "name": "OpenTelemetry Python",
+      "url": "https://opentelemetry.io/docs/languages/python/instrumentation/",
+      "license": "Apache-2.0",
+      "core_idea": "Explicit TracerProvider ownership, deterministic shutdown, and process/test isolation.",
+      "experiment": "Locked api/sdk/exporter at 1.45.2; verified clean teardown across all 2,923 collected tests in 3 disjoint partitions.",
+      "measured_contribution": "Zero cross-test TracerProvider contamination failures across the entire Windows suite.",
+      "disposition": "VERIFIED_LOCAL"
+    }
+  ]
+}

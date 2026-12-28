@@ -829,3 +829,179 @@ def evaluate_calibration_and_conformal(
             "statistical_disclaimer": "ACI provides long-run marginal coverage under distribution shift, NOT distribution-free per-incident guarantees.",
         },
     }
+
+
+def compute_linear_range_vus_pr(
+    y_true: np.ndarray,
+    scores: np.ndarray,
+    *,
+    max_buffer: int = 20,
+    steps: int = 5,
+) -> float:
+    """Linear-tapered range-based VUS-PR comparator (Paparrizos et al., VLDB 2022 style).
+
+    Unlike `compute_vus_pr` (local circular-taper soft-TPR proxy), applies linear boundary
+    slopes and existence-weighted range recall. Reported alongside `compute_vus_pr` so
+    metric-definition gaps are never hidden. Not claimed identical to the external TSB-AD package.
+    """
+    y = np.asarray(y_true, dtype=bool)
+    sc = np.asarray(scores, dtype=float)
+    if y.ndim != 1 or sc.shape != y.shape or not len(y) or not np.isfinite(sc).all():
+        raise ValueError("aligned finite truth and score arrays required")
+    if not y.any():
+        return 0.0
+    n = len(y)
+    starts = np.flatnonzero(y & ~np.r_[False, y[:-1]])
+    ends = np.flatnonzero(y & ~np.r_[y[1:], False])
+    n_ep = len(starts)
+    ths = np.unique(np.quantile(sc, np.linspace(0.0, 1.0, 40)))
+    bufs = [int(round(b)) for b in np.linspace(0, max_buffer, steps)]
+    aucs: list[float] = []
+    for buf in bufs:
+        soft = y.astype(float).copy()
+        if buf > 0:
+            for a, b in zip(starts, ends, strict=True):
+                for d in range(1, buf + 1):
+                    w = 1.0 - d / (buf + 1.0)
+                    if a - d >= 0 and soft[a - d] < w:
+                        soft[a - d] = w
+                    if b + d < n and soft[b + d] < w:
+                        soft[b + d] = w
+        soft_sum = max(1e-9, float(soft.sum()))
+        precs = [1.0]
+        recs = [0.0]
+        for th in sorted(ths, reverse=True):
+            pred = sc >= th
+            cnt = int(pred.sum())
+            if cnt == 0:
+                continue
+            tp_soft = float(soft[pred].sum())
+            touched = sum(
+                1 for a, b in zip(starts, ends, strict=True)
+                if pred[max(0, a - buf):min(n, b + buf + 1)].any()
+            )
+            r_range = 0.5 * ((touched / max(1, n_ep)) + min(1.0, tp_soft / soft_sum))
+            precs.append(tp_soft / cnt)
+            recs.append(r_range)
+        order = np.argsort(recs)
+        aucs.append(max(0.0, min(1.0, float(np.trapezoid(np.asarray(precs)[order], np.asarray(recs)[order])))))
+    return round(float(np.mean(aucs)), 4)
+
+
+class _RollingWindowScoreState:
+    """Bounded O(win) incremental scorer matching `_streaming_series_scores` exactly."""
+
+    def __init__(self, win: int) -> None:
+        from collections import deque
+
+        if type(win) is not int or not 4 <= win <= 4096:
+            raise ValueError("expected a 4..4096 sample history window")
+        self.win = win
+        self._buf: deque[float] = deque(maxlen=win)
+        self._ewma: float | None = None
+
+    def update(self, value: float) -> float:
+        if type(value) not in (int, float) or not math.isfinite(value) or abs(value) > 1e100:
+            raise ValueError("expected finite bounded numeric telemetry")
+        x = float(value)
+        if len(self._buf) < self.win:
+            self._buf.append(x)
+            return 0.0
+        past = np.asarray(self._buf, dtype=float)
+        loc = float(np.median(past))
+        if self._ewma is None:
+            self._ewma = loc
+        mad = 1.4826 * float(np.median(np.abs(past - loc)))
+        q25, q75 = np.percentile(past, (25, 75))
+        scale = max(mad, float(q75 - q25) / 1.349, 0.25 * float(np.std(past)), 0.02 * abs(loc), 1e-6)
+        self._ewma = 0.20 * x + 0.80 * self._ewma
+        prev = float(past[-1])
+        score = (
+            0.50 * (abs(x - loc) / scale)
+            + 0.30 * (abs(self._ewma - loc) / scale)
+            + 0.20 * (abs(x - prev) / scale)
+        )
+        self._buf.append(x)
+        return float(score)
+
+
+class CausalMultiScaleEWMAState:
+    """Bounded O(288) incremental streaming state matching `multiscale_ewma_stream_scores`."""
+
+    def __init__(
+        self,
+        *,
+        alpha: float = 0.35,
+        long_weight: float = 0.65,
+        cap: float = 12.0,
+    ) -> None:
+        if not (0.0 < alpha <= 1.0) or not (0.0 <= long_weight <= 5.0) or not (cap > 0.0):
+            raise ValueError("invalid multiscale streaming parameters")
+        self.alpha = float(alpha)
+        self.long_weight = float(long_weight)
+        self.cap = float(cap)
+        self._short = _RollingWindowScoreState(48)
+        self._long = _RollingWindowScoreState(288)
+        self._filtered = 0.0
+        self.seen = 0
+
+    def update(self, value: float) -> float:
+        r48 = self._short.update(value)
+        r288 = self._long.update(value)
+        combined = min(max(r48, self.long_weight * r288), self.cap)
+        self._filtered = self.alpha * combined + (1.0 - self.alpha) * self._filtered
+        self.seen += 1
+        return float(self._filtered)
+
+
+class HysteresisAlertGate:
+    """Strictly causal Schmitt-trigger hysteresis + cooldown gate reducing alert chatter."""
+
+    def __init__(
+        self,
+        threshold: float,
+        *,
+        lo_ratio: float = 0.50,
+        release_k: int = 6,
+        cooldown: int = 72,
+    ) -> None:
+        if not math.isfinite(threshold) or threshold < 0.0:
+            raise ValueError("threshold must be finite and nonnegative")
+        if not (0.0 <= lo_ratio <= 1.0) or type(release_k) is not int or release_k < 1 or type(cooldown) is not int or cooldown < 0:
+            raise ValueError("invalid hysteresis gate parameters")
+        self.threshold = float(threshold)
+        self.lo_threshold = float(threshold * lo_ratio)
+        self.release_k = release_k
+        self.cooldown = cooldown
+        self.active = False
+        self._below_streak = 0
+        self._cool_remaining = 0
+
+    def update(self, score: float) -> bool:
+        if not math.isfinite(score):
+            raise ValueError("score must be finite")
+        if self.active:
+            if score < self.lo_threshold:
+                self._below_streak += 1
+                if self._below_streak >= self.release_k:
+                    self.active = False
+                    self._below_streak = 0
+                    self._cool_remaining = self.cooldown
+            else:
+                self._below_streak = 0
+        else:
+            if self._cool_remaining > 0:
+                self._cool_remaining -= 1
+            elif score >= self.threshold:
+                self.active = True
+                self._below_streak = 0
+        return self.active
+
+    def apply(self, scores: np.ndarray) -> np.ndarray:
+        arr = np.asarray(scores, dtype=float)
+        if arr.ndim != 1 or not np.isfinite(arr).all():
+            raise ValueError("expected finite 1-D score vector")
+        out = np.zeros(len(arr), dtype=bool)
+        for i, val in enumerate(arr.tolist()):
+            out[i] = self.update(val)
+        return out

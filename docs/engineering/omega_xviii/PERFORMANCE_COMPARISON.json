@@ -1,0 +1,217 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "measurement_method": "Single-host native Windows 11, perf_counter + process_time + tracemalloc + Win32 GetProcessMemoryInfo RSS.",
+  "whole_system_profiles": [
+    {
+      "component": "parse_200_security_events",
+      "repeats": 20,
+      "wall_ms_p50": 1.441,
+      "wall_ms_p95": 1.571,
+      "wall_ms_p99": 2.075,
+      "cpu_ms_p50": 0.0,
+      "peak_alloc_kib": 291.75,
+      "rss_before_mb": {
+        "working_set_mb": 156.23,
+        "peak_working_set_mb": 156.23
+      },
+      "rss_after_mb": {
+        "working_set_mb": 156.27,
+        "peak_working_set_mb": 156.27
+      },
+      "sample_type": "list"
+    },
+    {
+      "component": "nab_batch_2000_multiscale_ewma",
+      "repeats": 10,
+      "wall_ms_p50": 31.025,
+      "wall_ms_p95": 32.957,
+      "wall_ms_p99": 32.957,
+      "cpu_ms_p50": 31.25,
+      "peak_alloc_kib": 2129.21,
+      "rss_before_mb": {
+        "working_set_mb": 156.44,
+        "peak_working_set_mb": 158.44
+      },
+      "rss_after_mb": {
+        "working_set_mb": 156.44,
+        "peak_working_set_mb": 158.44
+      },
+      "sample_type": "ndarray"
+    },
+    {
+      "component": "nab_incremental_2000_state",
+      "repeats": 5,
+      "wall_ms_p50": 604.178,
+      "wall_ms_p95": 660.511,
+      "wall_ms_p99": 660.511,
+      "cpu_ms_p50": 609.375,
+      "peak_alloc_kib": 80.29,
+      "rss_before_mb": {
+        "working_set_mb": 156.46,
+        "peak_working_set_mb": 158.44
+      },
+      "rss_after_mb": {
+        "working_set_mb": 156.48,
+        "peak_working_set_mb": 158.44
+      },
+      "sample_type": "list"
+    },
+    {
+      "component": "smd_huber_dual_5000x38",
+      "repeats": 10,
+      "wall_ms_p50": 50.642,
+      "wall_ms_p95": 65.59,
+      "wall_ms_p99": 65.59,
+      "cpu_ms_p50": 46.875,
+      "peak_alloc_kib": 7426.23,
+      "rss_before_mb": {
+        "working_set_mb": 156.5,
+        "peak_working_set_mb": 163.77
+      },
+      "rss_after_mb": {
+        "working_set_mb": 156.5,
+        "peak_working_set_mb": 163.77
+      },
+      "sample_type": "ndarray"
+    },
+    {
+      "component": "evidence_graph_19_roles_review",
+      "repeats": 25,
+      "wall_ms_p50": 0.317,
+      "wall_ms_p95": 0.391,
+      "wall_ms_p99": 0.481,
+      "cpu_ms_p50": 0.0,
+      "peak_alloc_kib": 36.68,
+      "rss_before_mb": {
+        "working_set_mb": 156.51,
+        "peak_working_set_mb": 163.77
+      },
+      "rss_after_mb": {
+        "working_set_mb": 156.51,
+        "peak_working_set_mb": 163.77
+      },
+      "sample_type": "dict"
+    },
+    {
+      "component": "forecast_incumbent_360x3",
+      "repeats": 15,
+      "wall_ms_p50": 8.719,
+      "wall_ms_p95": 11.831,
+      "wall_ms_p99": 12.076,
+      "cpu_ms_p50": 15.625,
+      "peak_alloc_kib": 38.18,
+      "rss_before_mb": {
+        "working_set_mb": 156.51,
+        "peak_working_set_mb": 163.77
+      },
+      "rss_after_mb": {
+        "working_set_mb": 156.51,
+        "peak_working_set_mb": 163.77
+      },
+      "sample_type": "dict"
+    },
+    {
+      "component": "forecast_guarded_direct_opt_360x3",
+      "repeats": 15,
+      "wall_ms_p50": 20.886,
+      "wall_ms_p95": 21.617,
+      "wall_ms_p99": 24.156,
+      "cpu_ms_p50": 15.625,
+      "peak_alloc_kib": 507.27,
+      "rss_before_mb": {
+        "working_set_mb": 156.57,
+        "peak_working_set_mb": 163.77
+      },
+      "rss_after_mb": {
+        "working_set_mb": 156.57,
+        "peak_working_set_mb": 163.77
+      },
+      "sample_type": "dict"
+    },
+    {
+      "component": "json_roundtrip_review_payload",
+      "repeats": 100,
+      "wall_ms_p50": 0.094,
+      "wall_ms_p95": 0.116,
+      "wall_ms_p99": 0.143,
+      "cpu_ms_p50": 0.0,
+      "peak_alloc_kib": 25.34,
+      "rss_before_mb": {
+        "working_set_mb": 156.57,
+        "peak_working_set_mb": 163.77
+      },
+      "rss_after_mb": {
+        "working_set_mb": 156.57,
+        "peak_working_set_mb": 163.77
+      },
+      "sample_type": "dict"
+    }
+  ],
+  "forecast_5_repeat_summary": {
+    "n_calls": 435,
+    "n_forecast_rows": 1305,
+    "repeats": 5,
+    "chunk_size": 64,
+    "incumbent_cpu_s": {
+      "median": 3.0312,
+      "iqr": 0.0469,
+      "samples": [
+        3.0,
+        3.0,
+        3.0312,
+        3.0469,
+        3.1094
+      ]
+    },
+    "incumbent_wall_s": {
+      "median": 3.0418,
+      "iqr": 0.0229,
+      "samples": [
+        3.0392,
+        3.0208,
+        3.0622,
+        3.0418,
+        3.2133
+      ]
+    },
+    "incumbent_peak_kib": 45.29,
+    "optimized_c64_cpu_s": {
+      "median": 4.5312,
+      "iqr": 0.4219,
+      "samples": [
+        4.375,
+        4.4062,
+        4.8281,
+        5.0312,
+        4.5312
+      ]
+    },
+    "optimized_c64_wall_s": {
+      "median": 4.5496,
+      "iqr": 0.4046,
+      "samples": [
+        4.3918,
+        4.4536,
+        4.8582,
+        5.0853,
+        4.5496
+      ]
+    },
+    "optimized_c64_peak_kib": 801.53,
+    "cpu_ratio_vs_incumbent": 1.495,
+    "cpu_speedup_vs_prior_xvii_8_703s": 1.921,
+    "peak_reduction_vs_prior_3259_4kib_pct": 75.4
+  },
+  "limits": "Single-host microbenchmarks only; no multi-host distributed throughput or production load claim."
+}

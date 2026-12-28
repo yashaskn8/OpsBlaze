@@ -1,0 +1,137 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "module": "backend/evaluation/direct_forecast_guard.py",
+  "solver_architecture": "Vectorized lag-feature builder + chunked-64 batched Gram delta accumulator + periodic exact Gram rebuild every 144 admissions + bisect/insort residual tracker.",
+  "rejected_cholesky_experiments": {
+    "scipy_cho_factor_c32": "11.969s (3.65x incumbent) \u2014 slower due to per-matrix Python call overhead.",
+    "numpy_cholesky_c32": "5.828s (1.83x incumbent) \u2014 slower due to missing batched triangular solve in NumPy."
+  },
+  "five_repeat_interleaved_benchmark": {
+    "n_calls": 435,
+    "n_forecast_rows": 1305,
+    "repeats": 5,
+    "chunk_size": 64,
+    "incumbent_cpu_s": {
+      "median": 3.0312,
+      "iqr": 0.0469,
+      "samples": [
+        3.0,
+        3.0,
+        3.0312,
+        3.0469,
+        3.1094
+      ]
+    },
+    "incumbent_wall_s": {
+      "median": 3.0418,
+      "iqr": 0.0229,
+      "samples": [
+        3.0392,
+        3.0208,
+        3.0622,
+        3.0418,
+        3.2133
+      ]
+    },
+    "incumbent_peak_kib": 45.29,
+    "optimized_c64_cpu_s": {
+      "median": 4.5312,
+      "iqr": 0.4219,
+      "samples": [
+        4.375,
+        4.4062,
+        4.8281,
+        5.0312,
+        4.5312
+      ]
+    },
+    "optimized_c64_wall_s": {
+      "median": 4.5496,
+      "iqr": 0.4046,
+      "samples": [
+        4.3918,
+        4.4536,
+        4.8582,
+        5.0853,
+        4.5496
+      ]
+    },
+    "optimized_c64_peak_kib": 801.53,
+    "cpu_ratio_vs_incumbent": 1.495,
+    "cpu_speedup_vs_prior_xvii_8_703s": 1.921,
+    "peak_reduction_vs_prior_3259_4kib_pct": 75.4
+  },
+  "semantic_parity_1305_rows": {
+    "chunk_24": {
+      "max_est_diff": 0.0,
+      "max_bnd_diff": 0.0,
+      "methods_match": true
+    },
+    "chunk_64_installed": {
+      "max_est_diff": 2.728e-11,
+      "max_bnd_diff": 5.525e-11,
+      "methods_match": true
+    }
+  },
+  "cpu_target_le_1_5x_incumbent": {
+    "observed_ratio": 1.495,
+    "met": true
+  },
+  "interval_calibration_dev_selected_non_promoted": {
+    "incumbent": {
+      "dev": {
+        "cov": 0.7932,
+        "wid": 8.1163,
+        "wink": 32.5781,
+        "mase": 3.2128
+      },
+      "held": {
+        "cov": 0.7949,
+        "wid": 7.973,
+        "wink": 19.6421,
+        "mase": 2.4409
+      }
+    },
+    "base_w48_a10_lr04": {
+      "dev": {
+        "cov": 0.8185,
+        "wid": 8.0977,
+        "wink": 29.0277,
+        "mase": 2.8304
+      },
+      "held": {
+        "cov": 0.8162,
+        "wid": 7.1877,
+        "wink": 19.5967,
+        "mase": 2.03
+      }
+    },
+    "w48_a08_lr04_dev_winner": {
+      "dev": {
+        "cov": 0.8257,
+        "wid": 8.6059,
+        "wink": 28.6787,
+        "mase": 2.8304
+      },
+      "held": {
+        "cov": 0.8277,
+        "wid": 7.6227,
+        "wink": 19.4348,
+        "mase": 2.03
+      }
+    },
+    "promoted_to_default": false,
+    "reason": "Strict DEV-selected joint improvement over incumbent and base on coverage/Winkler/MASE, but remains below 90% nominal coverage target (82.77%); preserved as non-promoted candidate to maintain frozen test parity."
+  }
+}

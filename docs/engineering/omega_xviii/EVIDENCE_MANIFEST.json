@@ -1,0 +1,85 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "artifact_count": 17,
+  "artifacts": {
+    "ANOMALY_INTELLIGENCE.json": {
+      "bytes": 73757,
+      "sha256": "e3161a841bc74522f231431efdf8ef6d4769ce58f17dd12f06b8ae1d69bfabde"
+    },
+    "BLOCKER_LEDGER.json": {
+      "bytes": 4733,
+      "sha256": "36e3329c9bb8b844fb0c4a9f6214eb6f22cef871f856eb18dc3073b7c8161efb"
+    },
+    "CALIBRATION.json": {
+      "bytes": 8346,
+      "sha256": "17d53db224fdeb2c7bacc62c90a480b9783acf14e19890bdbcd1122f771e3b11"
+    },
+    "CAUSAL_INTELLIGENCE.json": {
+      "bytes": 23494,
+      "sha256": "2b0ffeed5402c1ae6a7ca2b78ecc7d81dc3fe7584d9fedf8f37a94e85acdfe70"
+    },
+    "CODE_QUALITY.json": {
+      "bytes": 2332,
+      "sha256": "80338ccb80faef38e2ec292c21498c10113f5b7d9004adfd605b878f30d9ac64"
+    },
+    "COLLECTIVE_INTELLIGENCE.json": {
+      "bytes": 4937,
+      "sha256": "005d3f61a941b5f44600d2885ab8afa6f526c92f9d918b31b103bce47e4c8601"
+    },
+    "COVERAGE_REPORT.json": {
+      "bytes": 3636,
+      "sha256": "7dbb870e9cd24359c99f5cbd281c4e6411372a3ce310d0e36280dd7b91740dea"
+    },
+    "CUMULATIVE_REGRESSION.json": {
+      "bytes": 3394,
+      "sha256": "70a35b981cf6541cfbf42186d3cbdb8f3bec7c7bd9e505e91ef470d7746a9ca1"
+    },
+    "DATASET_PROVENANCE.json": {
+      "bytes": 3484,
+      "sha256": "f9adba58f6d9364ba410e12ae74ac073e5e9300e4d5cdb8733abacdf0fafaeb9"
+    },
+    "DEFENSIVE_ASSURANCE.json": {
+      "bytes": 1500,
+      "sha256": "a4438d194088556e96b3694d71e96627a6190f17cde11912597351a9ef2156ad"
+    },
+    "ENTITY_RESOLUTION.json": {
+      "bytes": 4115,
+      "sha256": "ddc7664bb246c3bf4bdb8a6870dd03b6bbd25f61f0febaea9bffe36b458b1faa"
+    },
+    "FINAL_REPORT.md": {
+      "bytes": 9993,
+      "sha256": "ab2b6af099828f0384a4ba5763976dc219ac00022d6bf46474b7e0f3a1e4a601"
+    },
+    "FORECAST_QUALIFICATION.json": {
+      "bytes": 3659,
+      "sha256": "022fa2b247f3fa21641e48cd1cd0462a5d92daf8585df4a65686a5689b973469"
+    },
+    "NATIVE_RELIABILITY.json": {
+      "bytes": 1603,
+      "sha256": "9a126d4527ef7388242fb487b4510deaf5c5b808812cfe5babfa9f7f905dc191"
+    },
+    "PERFORMANCE_COMPARISON.json": {
+      "bytes": 5757,
+      "sha256": "89f073b0984313d1827769d378ea272240bd07d6c003ef15f56eaf79afff90f4"
+    },
+    "RESEARCH_METHODS.json": {
+      "bytes": 6078,
+      "sha256": "dc9953df74c38417792c7efadc566c55fff92e27ead4e0cdda7f73fa5e5d987e"
+    },
+    "RUNTIME_INTEGRATION.json": {
+      "bytes": 3076,
+      "sha256": "6948668bece02aac2a72f6ea0fdd6bea6ef8296eb7f80e6c6fb97712ce9f0d68"
+    }
+  }
+}

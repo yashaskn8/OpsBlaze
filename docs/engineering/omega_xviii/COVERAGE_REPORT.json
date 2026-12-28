@@ -1,0 +1,130 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "totals": {
+    "num_statements": 31859,
+    "covered_lines": 28230,
+    "statement_percent": 88.61,
+    "num_branches": 11754,
+    "covered_branches": 9496,
+    "branch_percent": 80.79,
+    "module_count": 244
+  },
+  "research_objective_95_stmt_90_branch_met": false,
+  "key_modules": {
+    "backend/a2a_protocol.py": {
+      "statements": 194,
+      "covered_statements": 147,
+      "statement_pct": 75.77,
+      "branches": 56,
+      "covered_branches": 35,
+      "branch_pct": 62.5
+    },
+    "backend/a2a_tasks.py": {
+      "statements": 107,
+      "covered_statements": 54,
+      "statement_pct": 50.47,
+      "branches": 36,
+      "covered_branches": 9,
+      "branch_pct": 25.0
+    },
+    "backend/effects/gateway.py": {
+      "statements": 235,
+      "covered_statements": 187,
+      "statement_pct": 79.57,
+      "branches": 84,
+      "covered_branches": 74,
+      "branch_pct": 88.1
+    },
+    "backend/controlled_response.py": {
+      "statements": 384,
+      "covered_statements": 361,
+      "statement_pct": 94.01,
+      "branches": 96,
+      "covered_branches": 79,
+      "branch_pct": 82.29
+    },
+    "backend/entity_resolution.py": {
+      "statements": 193,
+      "covered_statements": 184,
+      "statement_pct": 95.34,
+      "branches": 80,
+      "covered_branches": 67,
+      "branch_pct": 83.75
+    },
+    "backend/evaluation/direct_forecast_guard.py": {
+      "statements": 352,
+      "covered_statements": 322,
+      "statement_pct": 91.48,
+      "branches": 150,
+      "covered_branches": 127,
+      "branch_pct": 84.67
+    },
+    "backend/evaluation/normal_subspace.py": {
+      "statements": 82,
+      "covered_statements": 80,
+      "statement_pct": 97.56,
+      "branches": 20,
+      "covered_branches": 17,
+      "branch_pct": 85.0
+    },
+    "backend/timeseries_intelligence.py": {
+      "statements": 601,
+      "covered_statements": 586,
+      "statement_pct": 97.5,
+      "branches": 164,
+      "covered_branches": 146,
+      "branch_pct": 89.02
+    },
+    "backend/security_storage.py": {
+      "statements": 62,
+      "covered_statements": 62,
+      "statement_pct": 100.0,
+      "branches": 14,
+      "covered_branches": 13,
+      "branch_pct": 92.86
+    },
+    "backend/security_ingest.py": {
+      "statements": 480,
+      "covered_statements": 245,
+      "statement_pct": 51.04,
+      "branches": 170,
+      "covered_branches": 66,
+      "branch_pct": 38.82
+    },
+    "backend/evaluation/rca_research_baselines.py": {
+      "statements": 192,
+      "covered_statements": 184,
+      "statement_pct": 95.83,
+      "branches": 90,
+      "covered_branches": 73,
+      "branch_pct": 81.11
+    },
+    "backend/agentic_contracts.py": {
+      "statements": 211,
+      "covered_statements": 207,
+      "statement_pct": 98.1,
+      "branches": 66,
+      "covered_branches": 63,
+      "branch_pct": 95.45
+    },
+    "backend/verified_learning.py": {
+      "statements": 125,
+      "covered_statements": 123,
+      "statement_pct": 98.4,
+      "branches": 52,
+      "covered_branches": 50,
+      "branch_pct": 96.15
+    }
+  }
+}

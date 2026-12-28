@@ -1,0 +1,103 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "roster_reconciliation_2903_vs_2911_vs_2923": {
+    "omega_xvii_detailed_cumulative_json": 2903,
+    "omega_xvii_final_head_8669ec3_collected": 2911,
+    "delta_xvii_to_head": "+8 tests added in tests/test_omega_xvii_critical_branches.py",
+    "omega_xviii_collected": 2923,
+    "delta_head_to_xviii": "+12 tests (+9 in tests/test_omega_xviii_critical_paths.py, +3 in tests/test_omega_xviii_baselines_and_ingest.py)"
+  },
+  "zero_partition_overlap": true,
+  "overlaps": {
+    "unit_x_pg": [],
+    "unit_x_int": [],
+    "pg_x_int": []
+  },
+  "union_executed_unique_ids": 2923,
+  "collected_count": 2923,
+  "total_counts": {
+    "passed": 2921,
+    "skipped": 2
+  },
+  "partitions": [
+    {
+      "name": "non_integration_default",
+      "marker": "not integration and not pg_e2e",
+      "exit_code": 0,
+      "wall_s": 604.83,
+      "cov_file": ".coverage.non_integration_default",
+      "total": 2843,
+      "counts": {
+        "passed": 2841,
+        "skipped": 2
+      },
+      "skipped": [
+        {
+          "id": "tests.test_external_adapter_qualification::test_redteam_symlink_race_bypass_cannot_redirect_evidence_read",
+          "reason": "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        },
+        {
+          "id": "tests.test_external_adapter_qualification::test_redteam_symlinked_trace_directory_is_not_read",
+          "reason": "POSIX O_NOFOLLOW/O_DIRECTORY trace-open semantics require native Linux/POSIX"
+        }
+      ],
+      "failed": [],
+      "latency_seconds": {
+        "p50": 0.005,
+        "p95": 0.591,
+        "p99": 2.118,
+        "max": 40.589
+      }
+    },
+    {
+      "name": "pg_e2e_isolated",
+      "marker": "pg_e2e",
+      "exit_code": 0,
+      "wall_s": 178.45,
+      "cov_file": ".coverage.pg_e2e_isolated",
+      "total": 63,
+      "counts": {
+        "passed": 63
+      },
+      "skipped": [],
+      "failed": [],
+      "latency_seconds": {
+        "p50": 1.414,
+        "p95": 3.623,
+        "p99": 18.31,
+        "max": 33.97
+      }
+    },
+    {
+      "name": "integration_only",
+      "marker": "integration and not pg_e2e",
+      "exit_code": 0,
+      "wall_s": 43.27,
+      "cov_file": ".coverage.integration_only",
+      "total": 17,
+      "counts": {
+        "passed": 17
+      },
+      "skipped": [],
+      "failed": [],
+      "latency_seconds": {
+        "p50": 0.846,
+        "p95": 3.686,
+        "p99": 3.686,
+        "max": 4.23
+      }
+    }
+  ],
+  "first_pass_notes": "Two initial assertions in test_omega_xviii_critical_paths.py failed on first run (tapered VUS-PR step expectation 0.9262 vs 1.0; Evidence column name payload_json -> redacted_excerpt) and were corrected before the frozen 2,923-test qualification run. Earlier pytest invocation passed redundant -p pytest_asyncio.plugin (exit 3) and was fixed by removing the duplicate flag."
+}

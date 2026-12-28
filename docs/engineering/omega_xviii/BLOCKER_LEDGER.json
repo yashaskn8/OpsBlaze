@@ -1,0 +1,112 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "blockers": [
+    {
+      "id": "B01",
+      "scope": "platform",
+      "status": "EXTERNAL",
+      "summary": "Two POSIX-only symlink tests skipped on Windows 11 native; zero WSL/Ubuntu used."
+    },
+    {
+      "id": "B02",
+      "scope": "publication",
+      "status": "VERIFIED_LOCAL",
+      "summary": "Cleaned history at 8669ec3 preserved; zero personal email, paths, or private plugin/MCP inventories reintroduced; noreply fast-forward push only."
+    },
+    {
+      "id": "B03",
+      "scope": "forecast",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "CPU target HIT: 4.5312s vs 3.0312s (1.495x, 1.92x speedup vs 8.703s) and -75.4% peak vs 3,259.4 KiB; w48_a08_lr04 interval winner qualified non-promoted (HELD cov 0.8277 < 0.90 target)."
+    },
+    {
+      "id": "B04",
+      "scope": "intelligence",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "Retracted overstated SMD dominance wording (dual_huber FStart 469->489, 1-4 regressed). Added HysteresisAlertGate cutting NAB false starts 3,146->511 (-83.8%) at 49/66 recall plus O(288) CausalMultiScaleEWMAState (80.3 KiB peak) and linear-range VUS-PR check."
+    },
+    {
+      "id": "B05",
+      "scope": "causal",
+      "status": "REJECTED_CANDIDATE",
+      "summary": "Retained OpsBlaze default on RCAEval 370 (332/370=89.73% vs baro_repro 235/370); separated 28-case dev vs 43-case historical enterprise ranks; Telecom host-vs-container gap (6/7 docker CPU misses) remains open without fresh raw replay."
+    },
+    {
+      "id": "B06",
+      "scope": "graph",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "1,197/1,197 role-pair conflict controls + 19/19 LORO fail-closed checks passed; external live field trial unperformed."
+    },
+    {
+      "id": "B07",
+      "scope": "coverage",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "Full exact-source combined coverage: 88.61% stmt / 80.79% branch across 244 modules; repo-wide 95%/90% target remains open."
+    },
+    {
+      "id": "B08",
+      "scope": "defense",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "All local SSDF gates (compileall, 64 migrations, secrets, Bandit -ll, 6 import contracts, 0 cycles, 0 Ruff correctness, 72/72 frontend, isolated wheel) passed; external pen-test/advisory clearance remains external."
+    },
+    {
+      "id": "B09",
+      "scope": "native",
+      "status": "EXTERNAL",
+      "summary": "Single-host PG16 fresh-DB + Temporal passed cleanly; multi-host HA failover & production load remain external."
+    },
+    {
+      "id": "B10",
+      "scope": "learning",
+      "status": "EXTERNAL",
+      "summary": "External trust anchors, protected unseen holdout, signed release acceptance & drift gates remain external."
+    },
+    {
+      "id": "B11",
+      "scope": "quality",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "direct_forecast_guard vectorized; agentic_defense & causal_rca_engine kept intact to protect proven contracts."
+    },
+    {
+      "id": "B12",
+      "scope": "lint",
+      "status": "VERIFIED_LOCAL",
+      "summary": "All 57 remaining Ruff items individually adjudicated (29 TRY004 ValueError contract, 28 BLE001 fail-closed isolation boundaries); 0 correctness errors; 0 suppressions; all modified/new files 0 Ruff issues."
+    },
+    {
+      "id": "B13",
+      "scope": "agents",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "All 19 analytical roles + isolated Component 19 verified (19/19 LORO fail-closed, 1,197/1,197 pairs); field interaction testing remains open."
+    },
+    {
+      "id": "B14",
+      "scope": "capabilities",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "Static contracts & 5-way entity resolution verified; vendor internals outside scope."
+    },
+    {
+      "id": "B15",
+      "scope": "performance",
+      "status": "IMPROVED_PARTIAL",
+      "summary": "Single-host p50/p95/p99, CPU, tracemalloc & Win32 RSS measured; multi-host throughput remains external."
+    },
+    {
+      "id": "B16",
+      "scope": "constraints",
+      "status": "EXTERNAL",
+      "summary": "G1-G6, OIDC/IdP, real provider acceptance, and human release-owner approval remain external; real_world_effect_authorized=false."
+    }
+  ]
+}

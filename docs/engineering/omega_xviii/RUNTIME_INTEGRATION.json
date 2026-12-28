@@ -1,0 +1,69 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "qualified_components": [
+    {
+      "component": "direct_forecast_guard (vec_solve_c64)",
+      "module": "backend/evaluation/direct_forecast_guard.py",
+      "caller": "forecast_guarded_direct / evaluation scripts",
+      "failure_handling": "ValueError on nonfinite/unbounded inputs; abstains on missing tail; per-matrix LinAlgError isolation",
+      "verified_by": "tests/test_direct_forecast_guard.py (14/14) + w4_final_repeat.py"
+    },
+    {
+      "component": "CausalMultiScaleEWMAState & HysteresisAlertGate",
+      "module": "backend/timeseries_intelligence.py",
+      "caller": "streaming telemetry detectors",
+      "failure_handling": "ValueError on NaN/bool/out-of-range; O(288) bounded memory; strict prefix invariance",
+      "verified_by": "tests/test_omega_xviii_critical_paths.py"
+    },
+    {
+      "component": "HierarchicalEntityGraph (5-way match + tenant + validity)",
+      "module": "backend/entity_resolution.py",
+      "caller": "evaluate_entity_resolution_suite / entity mapping",
+      "failure_handling": "ValueError on bad confidence; cross-tenant returns unknown; outside-validity returns ambiguous",
+      "verified_by": "tests/test_omega_xviii_critical_paths.py"
+    },
+    {
+      "component": "EvidenceGraph (category-scoped primary review)",
+      "module": "backend/collaborative_intelligence.py",
+      "caller": "agentic_defense / review_assets",
+      "failure_handling": "Fail-closed review_required on missing role/ambiguous alias/challenge; effect_authorized=False invariant",
+      "verified_by": "1,197/1,197 role-pair controls + 19/19 LORO fail-closed"
+    },
+    {
+      "component": "Optional A2A 1.0 JSON-RPC adapter",
+      "module": "backend/a2a_protocol.py & backend/a2a_tasks.py",
+      "caller": "disabled by default; optional dev integration only",
+      "failure_handling": "Absent from minimal runtime wheel; SQLAlchemyError masked as InternalError; cross-tenant TaskNotFoundError",
+      "verified_by": "tests/test_omega_xviii_critical_paths.py + isolated wheel audit"
+    },
+    {
+      "component": "Isolated wheel runtime",
+      "artifact": "opsblaze-0.1.0-py3-none-any.whl",
+      "sha256": "83082f2e382abec54fc4ce70d986e5ffdb90d8fb94f47a6cc40ace721dcd6ee9",
+      "bytes": 803525,
+      "http_healthz": 200,
+      "provider_packages_absent": [
+        "openai",
+        "anthropic",
+        "codex",
+        "mcp",
+        "a2a"
+      ],
+      "blocked_attempts": [],
+      "effect_adapter": "simulator",
+      "profile": "local_only",
+      "mandatory_plugins_mcp_llms_codex": 0
+    }
+  ]
+}

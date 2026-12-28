@@ -1,0 +1,37 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "static_and_boundary_gates": {
+    "compileall_backend": "PASS",
+    "check_migrations": "PASS (64 migrations, head 0064_durable_agentic_defense)",
+    "check_secrets": "PASS (1364 tracked paths)",
+    "bandit_ll_backend": "PASS (0 Medium/High findings)",
+    "lint_imports": "PASS (6 contracts kept, 0 broken, 244 files, 660 deps)",
+    "check_python_imports_cycles": "PASS (767 modules, 2,286 edges, 0 cycles)",
+    "ruff_correctness_F_W_B023_ISC004": "PASS (0 issues)",
+    "frontend_node_tests": "PASS (72/72)"
+  },
+  "isolated_wheel_independence": {
+    "wheel_sha256": "83082f2e382abec54fc4ce70d986e5ffdb90d8fb94f47a6cc40ace721dcd6ee9",
+    "wheel_bytes": 803525,
+    "provider_packages_absent": [
+      "openai",
+      "anthropic",
+      "codex",
+      "mcp",
+      "a2a"
+    ],
+    "blocked_external_attempts": []
+  },
+  "scope_limits": "Local static/boundary assurance only; external dynamic penetration testing, multi-tenant cloud audit, and signed third-party SBOM/advisory clearance remain external."
+}

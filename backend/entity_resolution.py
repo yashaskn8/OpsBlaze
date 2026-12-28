@@ -14,13 +14,17 @@ Capabilities:
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 EntityKind = Literal[
     "host",
+    "vm",
+    "node",
     "container",
+    "pod",
     "service",
     "application_instance",
     "process",
@@ -29,9 +33,20 @@ EntityKind = Literal[
     "operation",
 ]
 
+MatchRelation = Literal[
+    "exact",
+    "ancestor",
+    "descendant",
+    "ambiguous",
+    "unknown",
+]
+
 GRANULARITY_RANK: dict[EntityKind, int] = {
     "host": 1,
+    "vm": 1,
+    "node": 1,
     "container": 2,
+    "pod": 2,
     "service": 3,
     "application_instance": 4,
     "process": 5,
@@ -41,6 +56,15 @@ GRANULARITY_RANK: dict[EntityKind, int] = {
 }
 
 
+def _parse_iso(ts: str | None) -> datetime | None:
+    if not ts:
+        return None
+    dt = datetime.fromisoformat(ts)
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC)
+
+
 @dataclass(frozen=True)
 class EntityNode:
     entity_id: str
@@ -48,6 +72,11 @@ class EntityNode:
     parent_ids: tuple[str, ...] = ()
     metric_sources: tuple[str, ...] = ()
     labels: dict[str, str] = field(default_factory=dict)
+    tenant_id: str | None = None
+    valid_from: str | None = None
+    valid_to: str | None = None
+    provenance: str = "inventory"
+    confidence: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -56,6 +85,10 @@ class DependencyEdge:
     callee_id: str
     protocol: str = "rpc"
     evidence_source: str = "telemetry"
+    tenant_id: str | None = None
+    valid_from: str | None = None
+    valid_to: str | None = None
+    confidence: float = 1.0
 
 
 class HierarchicalEntityGraph:
@@ -69,7 +102,23 @@ class HierarchicalEntityGraph:
         self.dep_rev: dict[str, set[str]] = defaultdict(set)
         self.metric_to_entities: dict[str, set[str]] = defaultdict(set)
 
+    def _is_valid_at(self, node: EntityNode, at_time: str | None) -> bool:
+        if at_time is None:
+            return True
+        ref = _parse_iso(at_time)
+        lo = _parse_iso(node.valid_from)
+        hi = _parse_iso(node.valid_to)
+        if ref is None:
+            return True
+        if lo is not None and ref < lo:
+            return False
+        if hi is not None and ref > hi:
+            return False
+        return True
+
     def register_entity(self, node: EntityNode) -> None:
+        if not (0.0 <= node.confidence <= 1.0):
+            raise ValueError("entity confidence must lie in [0, 1]")
         self.entities[node.entity_id] = node
         for p in node.parent_ids:
             self.parents_of[node.entity_id].add(p)
@@ -82,8 +131,112 @@ class HierarchicalEntityGraph:
             self.dep_fwd[edge.caller_id].add(edge.callee_id)
             self.dep_rev[edge.callee_id].add(edge.caller_id)
 
-    def resolve_metric_source(self, metric_source: str) -> dict[str, Any]:
-        """Resolve a metric source to candidate entity IDs, preserving ambiguity explicitly."""
+    def _ancestors(self, entity_id: str, *, max_depth: int = 16) -> set[str]:
+        seen: set[str] = set()
+        q: deque[tuple[str, int]] = deque((p, 1) for p in self.parents_of.get(entity_id, ()))
+        while q:
+            cur, depth = q.popleft()
+            if cur in seen or depth > max_depth:
+                continue
+            seen.add(cur)
+            for p in self.parents_of.get(cur, ()):
+                if p not in seen:
+                    q.append((p, depth + 1))
+        return seen
+
+    def _descendants(self, entity_id: str, *, max_depth: int = 16) -> set[str]:
+        seen: set[str] = set()
+        q: deque[tuple[str, int]] = deque((c, 1) for c in self.children_of.get(entity_id, ()))
+        while q:
+            cur, depth = q.popleft()
+            if cur in seen or depth > max_depth:
+                continue
+            seen.add(cur)
+            for c in self.children_of.get(cur, ()):
+                if c not in seen:
+                    q.append((c, depth + 1))
+        return seen
+
+    def classify_entity_match(
+        self,
+        predicted_entity: str | None,
+        truth_entity: str | None,
+        *,
+        tenant_id: str | None = None,
+        at_time: str | None = None,
+    ) -> dict[str, Any]:
+        """Classify match into exact, ancestor, descendant, ambiguous, or unknown.
+
+        A host-level or service-level ancestor/descendant match is NEVER promoted
+        to an exact component match.
+        """
+        if not predicted_entity or not truth_entity:
+            return {"relation": "unknown", "exact": False, "same_host": False, "reason": "missing_identity"}
+        pred_node = self.entities.get(predicted_entity)
+        truth_node = self.entities.get(truth_entity)
+        if pred_node is None or truth_node is None:
+            if predicted_entity == truth_entity:
+                return {"relation": "exact", "exact": True, "same_host": False, "reason": "unregistered_exact_id"}
+            return {"relation": "unknown", "exact": False, "same_host": False, "reason": "entity_not_in_graph"}
+        if tenant_id is not None:
+            if pred_node.tenant_id not in (None, tenant_id) or truth_node.tenant_id not in (None, tenant_id):
+                return {"relation": "unknown", "exact": False, "same_host": False, "reason": "tenant_mismatch"}
+        if not (self._is_valid_at(pred_node, at_time) and self._is_valid_at(truth_node, at_time)):
+            return {"relation": "ambiguous", "exact": False, "same_host": False, "reason": "outside_validity_interval"}
+        if predicted_entity == truth_entity:
+            return {
+                "relation": "exact",
+                "exact": True,
+                "same_host": pred_node.kind in {"host", "vm", "node"},
+                "predicted_kind": pred_node.kind,
+                "truth_kind": truth_node.kind,
+                "confidence": min(pred_node.confidence, truth_node.confidence),
+                "provenance": pred_node.provenance,
+            }
+        truth_anc = self._ancestors(truth_entity)
+        if predicted_entity in truth_anc:
+            return {
+                "relation": "ancestor",
+                "exact": False,
+                "same_host": pred_node.kind in {"host", "vm", "node"},
+                "predicted_kind": pred_node.kind,
+                "truth_kind": truth_node.kind,
+                "confidence": min(pred_node.confidence, truth_node.confidence),
+                "reason": "coarse_ancestor_not_exact_component",
+            }
+        truth_desc = self._descendants(truth_entity)
+        if predicted_entity in truth_desc:
+            return {
+                "relation": "descendant",
+                "exact": False,
+                "same_host": False,
+                "predicted_kind": pred_node.kind,
+                "truth_kind": truth_node.kind,
+                "confidence": min(pred_node.confidence, truth_node.confidence),
+                "reason": "finer_descendant_not_exact_component",
+            }
+        shared_hosts = {
+            a for a in (truth_anc & self._ancestors(predicted_entity))
+            if a in self.entities and self.entities[a].kind in {"host", "vm", "node"}
+        }
+        return {
+            "relation": "ambiguous" if shared_hosts else "unknown",
+            "exact": False,
+            "same_host": bool(shared_hosts),
+            "shared_hosts": sorted(shared_hosts),
+            "predicted_kind": pred_node.kind,
+            "truth_kind": truth_node.kind,
+            "reason": "sibling_on_shared_host" if shared_hosts else "disjoint_entities",
+        }
+
+    def resolve_metric_source(
+        self,
+        metric_source: str,
+        *,
+        tenant_id: str | None = None,
+        at_time: str | None = None,
+    ) -> dict[str, Any]:
+        """Resolve a metric source to candidate entity IDs, preserving ambiguity, tenant, and validity."""
         direct = sorted(self.metric_to_entities.get(metric_source, set()))
         if not direct:
             # Longest exact entity_id prefix match without hardcoding domain names
@@ -95,16 +248,27 @@ class HierarchicalEntityGraph:
                 best_len = len(prefix_matches[0])
                 direct = sorted(e for e in prefix_matches if len(e) == best_len)
 
+        if tenant_id is not None or at_time is not None:
+            direct = [
+                eid for eid in direct
+                if eid in self.entities
+                and (tenant_id is None or self.entities[eid].tenant_id in (None, tenant_id))
+                and self._is_valid_at(self.entities[eid], at_time)
+            ]
+
         if not direct:
             return {"metric_source": metric_source, "resolved_entities": [], "status": "UNRESOLVED", "ambiguous": True}
         if len(direct) > 1:
             return {"metric_source": metric_source, "resolved_entities": direct, "status": "AMBIGUOUS_MULTI_ENTITY", "ambiguous": True}
         eid = direct[0]
+        node = self.entities[eid]
         return {
             "metric_source": metric_source,
             "resolved_entities": [eid],
-            "entity_kind": self.entities[eid].kind,
+            "entity_kind": node.kind,
             "parents": sorted(self.parents_of.get(eid, set())),
+            "provenance": node.provenance,
+            "confidence": node.confidence,
             "status": "RESOLVED_UNIQUE",
             "ambiguous": False,
         }
@@ -219,13 +383,39 @@ def evaluate_entity_resolution_suite() -> dict[str, Any]:
         and sc_single["individual_entity_failures"][0]["entity_id"] == "ctr-a"
     )
 
+    # 3. 5-way hierarchical relation checks (never promote host/service match to exact component)
+    g_rel = HierarchicalEntityGraph()
+    g_rel.register_entity(EntityNode("h-a", "host", tenant_id="t1", valid_from="2026-01-01T00:00:00Z", valid_to="2026-12-31T23:59:59Z"))
+    g_rel.register_entity(EntityNode("c-a1", "container", parent_ids=("h-a",), tenant_id="t1"))
+    g_rel.register_entity(EntityNode("c-a2", "container", parent_ids=("h-a",), tenant_id="t1"))
+    g_rel.register_entity(EntityNode("s-a1", "service", parent_ids=("c-a1",), tenant_id="t1"))
+    g_rel.register_entity(EntityNode("h-b", "host", tenant_id="t2"))
+    rel_checks = {
+        "exact": g_rel.classify_entity_match("c-a1", "c-a1", tenant_id="t1")["relation"] == "exact",
+        "ancestor_not_exact": (
+            (anc := g_rel.classify_entity_match("h-a", "c-a1", tenant_id="t1"))["relation"] == "ancestor"
+            and anc["exact"] is False
+        ),
+        "descendant_not_exact": (
+            (dsc := g_rel.classify_entity_match("s-a1", "c-a1", tenant_id="t1"))["relation"] == "descendant"
+            and dsc["exact"] is False
+        ),
+        "sibling_ambiguous": g_rel.classify_entity_match("c-a2", "c-a1", tenant_id="t1")["relation"] == "ambiguous",
+        "cross_tenant_unknown": g_rel.classify_entity_match("h-b", "h-a", tenant_id="t1")["relation"] == "unknown",
+        "outside_validity_ambiguous": g_rel.classify_entity_match("h-a", "h-a", tenant_id="t1", at_time="2025-01-01T00:00:00Z")["relation"] == "ambiguous",
+    }
+
     return {
-        "schema_version": "titan-omega-xii-entity-resolution-v1",
+        "schema_version": "titan-omega-xviii-entity-resolution-v2",
         "zero_hardcoded_benchmark_names": True,
         "mapping_accuracy": round(map_ok / len(mapping_tests), 4),
         "mapping_tests_passed": map_ok,
         "mapping_tests_total": len(mapping_tests),
         "mapping_results": map_rows,
+        "hierarchical_relation_tests": {
+            **rel_checks,
+            "all_passed": all(rel_checks.values()),
+        },
         "scope_attribution_tests": {
             "shared_host_infrastructure_detected": shared_ok,
             "dependency_propagated_symptom_separated": prop_ok,

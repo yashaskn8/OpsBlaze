@@ -1,0 +1,299 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "rcaeval_calibration": {
+    "population": "RCAEval 370-case exposed regression (calibration fit strictly on dev+val)",
+    "n_fit_dev_val": 365,
+    "n_eval_heldout": 370,
+    "temperature_fitted_on_dev_val": 0.7553,
+    "methods": {
+      "raw_reported_confidence": {
+        "brier_score": 0.2094,
+        "log_loss": 0.6039,
+        "ece_10_equal_width_bins": 0.3608,
+        "high_conf_ge_080_incorrect": 0,
+        "high_conf_ge_090_incorrect": 0,
+        "reliability_bins": [
+          {
+            "bin": "[0.1,0.2]",
+            "count": 4,
+            "mean_conf": 0.1842,
+            "empirical_pos_rate": 0.25
+          },
+          {
+            "bin": "[0.2,0.3]",
+            "count": 21,
+            "mean_conf": 0.2656,
+            "empirical_pos_rate": 0.4286
+          },
+          {
+            "bin": "[0.3,0.4]",
+            "count": 40,
+            "mean_conf": 0.3598,
+            "empirical_pos_rate": 0.8
+          },
+          {
+            "bin": "[0.4,0.5]",
+            "count": 91,
+            "mean_conf": 0.4437,
+            "empirical_pos_rate": 0.8681
+          },
+          {
+            "bin": "[0.5,0.6]",
+            "count": 92,
+            "mean_conf": 0.5444,
+            "empirical_pos_rate": 0.9783
+          },
+          {
+            "bin": "[0.6,0.7]",
+            "count": 60,
+            "mean_conf": 0.6383,
+            "empirical_pos_rate": 1.0
+          },
+          {
+            "bin": "[0.7,0.8]",
+            "count": 36,
+            "mean_conf": 0.7473,
+            "empirical_pos_rate": 0.9722
+          },
+          {
+            "bin": "[0.8,0.9]",
+            "count": 20,
+            "mean_conf": 0.8339,
+            "empirical_pos_rate": 1.0
+          },
+          {
+            "bin": "[0.9,1.0]",
+            "count": 6,
+            "mean_conf": 0.9058,
+            "empirical_pos_rate": 1.0
+          }
+        ]
+      },
+      "platt_scaling": {
+        "brier_score": 0.0701,
+        "log_loss": 0.2385,
+        "ece_10_equal_width_bins": 0.029,
+        "high_conf_ge_080_incorrect": 18,
+        "high_conf_ge_090_incorrect": 7,
+        "reliability_bins": [
+          {
+            "bin": "[0.2,0.3]",
+            "count": 1,
+            "mean_conf": 0.2893,
+            "empirical_pos_rate": 0.0
+          },
+          {
+            "bin": "[0.3,0.4]",
+            "count": 2,
+            "mean_conf": 0.3608,
+            "empirical_pos_rate": 0.5
+          },
+          {
+            "bin": "[0.4,0.5]",
+            "count": 3,
+            "mean_conf": 0.4451,
+            "empirical_pos_rate": 0.3333
+          },
+          {
+            "bin": "[0.5,0.6]",
+            "count": 7,
+            "mean_conf": 0.5739,
+            "empirical_pos_rate": 0.1429
+          },
+          {
+            "bin": "[0.6,0.7]",
+            "count": 11,
+            "mean_conf": 0.6543,
+            "empirical_pos_rate": 0.5455
+          },
+          {
+            "bin": "[0.7,0.8]",
+            "count": 16,
+            "mean_conf": 0.7486,
+            "empirical_pos_rate": 0.6875
+          },
+          {
+            "bin": "[0.8,0.9]",
+            "count": 65,
+            "mean_conf": 0.8694,
+            "empirical_pos_rate": 0.8308
+          },
+          {
+            "bin": "[0.9,1.0]",
+            "count": 265,
+            "mean_conf": 0.9656,
+            "empirical_pos_rate": 0.9736
+          }
+        ]
+      },
+      "isotonic_calibration": {
+        "brier_score": 0.0719,
+        "log_loss": 0.2642,
+        "ece_10_equal_width_bins": 0.0417,
+        "high_conf_ge_080_incorrect": 16,
+        "high_conf_ge_090_incorrect": 16,
+        "reliability_bins": [
+          {
+            "bin": "[0.4,0.5]",
+            "count": 6,
+            "mean_conf": 0.4667,
+            "empirical_pos_rate": 0.3333
+          },
+          {
+            "bin": "[0.5,0.6]",
+            "count": 2,
+            "mean_conf": 0.5,
+            "empirical_pos_rate": 0.0
+          },
+          {
+            "bin": "[0.6,0.7]",
+            "count": 36,
+            "mean_conf": 0.6787,
+            "empirical_pos_rate": 0.5556
+          },
+          {
+            "bin": "[0.7,0.8]",
+            "count": 13,
+            "mean_conf": 0.75,
+            "empirical_pos_rate": 1.0
+          },
+          {
+            "bin": "[0.9,1.0]",
+            "count": 313,
+            "mean_conf": 0.9679,
+            "empirical_pos_rate": 0.9489
+          }
+        ]
+      },
+      "temperature_scaling": {
+        "brier_score": 0.2077,
+        "log_loss": 0.5973,
+        "ece_10_equal_width_bins": 0.3538,
+        "high_conf_ge_080_incorrect": 1,
+        "high_conf_ge_090_incorrect": 0,
+        "reliability_bins": [
+          {
+            "bin": "[0.1,0.2]",
+            "count": 13,
+            "mean_conf": 0.1641,
+            "empirical_pos_rate": 0.2308
+          },
+          {
+            "bin": "[0.2,0.3]",
+            "count": 27,
+            "mean_conf": 0.2525,
+            "empirical_pos_rate": 0.6296
+          },
+          {
+            "bin": "[0.3,0.4]",
+            "count": 50,
+            "mean_conf": 0.3666,
+            "empirical_pos_rate": 0.78
+          },
+          {
+            "bin": "[0.4,0.5]",
+            "count": 66,
+            "mean_conf": 0.4401,
+            "empirical_pos_rate": 0.9394
+          },
+          {
+            "bin": "[0.5,0.6]",
+            "count": 73,
+            "mean_conf": 0.5448,
+            "empirical_pos_rate": 0.9726
+          },
+          {
+            "bin": "[0.6,0.7]",
+            "count": 60,
+            "mean_conf": 0.6441,
+            "empirical_pos_rate": 1.0
+          },
+          {
+            "bin": "[0.7,0.8]",
+            "count": 34,
+            "mean_conf": 0.7482,
+            "empirical_pos_rate": 1.0
+          },
+          {
+            "bin": "[0.8,0.9]",
+            "count": 34,
+            "mean_conf": 0.8446,
+            "empirical_pos_rate": 0.9706
+          },
+          {
+            "bin": "[0.9,1.0]",
+            "count": 13,
+            "mean_conf": 0.9387,
+            "empirical_pos_rate": 1.0
+          }
+        ]
+      }
+    },
+    "selective_vs_forced_accounting": {
+      "forced_ranking_top1_accuracy": 0.8973,
+      "forced_ranking_top1_count": "332/370",
+      "answered_case_count": 338,
+      "answered_case_accuracy": 0.9172,
+      "overall_correct_without_abstained_rate": 0.8378,
+      "abstention_count": 32,
+      "abstention_rate": 0.0865,
+      "aurc_raw_confidence": 0.0231,
+      "risk_coverage_curve": [
+        {
+          "coverage": 0.5,
+          "n": 185,
+          "selective_accuracy": 0.9946,
+          "risk": 0.0054
+        },
+        {
+          "coverage": 0.7,
+          "n": 259,
+          "selective_accuracy": 0.973,
+          "risk": 0.027
+        },
+        {
+          "coverage": 0.8,
+          "n": 296,
+          "selective_accuracy": 0.9595,
+          "risk": 0.0405
+        },
+        {
+          "coverage": 0.85,
+          "n": 314,
+          "selective_accuracy": 0.949,
+          "risk": 0.051
+        },
+        {
+          "coverage": 0.9,
+          "n": 333,
+          "selective_accuracy": 0.9399,
+          "risk": 0.0601
+        },
+        {
+          "coverage": 0.95,
+          "n": 352,
+          "selective_accuracy": 0.9205,
+          "risk": 0.0795
+        },
+        {
+          "coverage": 1.0,
+          "n": 370,
+          "selective_accuracy": 0.8973,
+          "risk": 0.1027
+        }
+      ]
+    },
+    "disclaimer": "Ranking confidence scores are heuristic proxies unless post-hoc calibrated on separate dev+val data. Abstentions are NEVER counted as correct predictions."
+  }
+}

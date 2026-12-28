@@ -1,0 +1,116 @@
+{
+  "schema_version": "titan-omega-xviii-v1",
+  "generated_at_utc": "2026-12-28T09:23:43Z",
+  "starting_baseline_revision": "8669ec37627d5934dcd140dfc2ecbc0c554e6ce3",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "populations": {
+    "development": [
+      {
+        "name": "SMD dev",
+        "ids": [
+          "machine-1-3",
+          "machine-2-3",
+          "machine-3-3"
+        ],
+        "label_semantics": "server_metric_anomaly_intervals"
+      },
+      {
+        "name": "NAB val/inner-dev",
+        "n_series": 34,
+        "split": "22 inner-cal / 12 inner-dev",
+        "label_semantics": "streaming_metric_anomaly_windows"
+      },
+      {
+        "name": "UCI dev",
+        "n_rows": 1302,
+        "label_semantics": "real_world_multivariate_forecast_horizon"
+      },
+      {
+        "name": "RCAEval dev+val",
+        "dev": 245,
+        "val": 120,
+        "label_semantics": "microservice_fault_injection_rca"
+      }
+    ],
+    "calibration": [
+      {
+        "name": "RCAEval Platt/Isotonic/Temp fit",
+        "n_cases": 365,
+        "source": "dev+val only (zero heldout leakage)"
+      },
+      {
+        "name": "SMD threshold calibration",
+        "source": "last 1/3 of each machine's normal train stream (0.99 quantile)"
+      },
+      {
+        "name": "NAB operating point grid",
+        "source": "34-series val split, 5% FPR budget"
+      }
+    ],
+    "exposed_regression": [
+      {
+        "name": "SMD held",
+        "ids": [
+          "machine-1-4",
+          "machine-1-5",
+          "machine-2-4",
+          "machine-2-5",
+          "machine-3-4",
+          "machine-3-5"
+        ],
+        "note": "Previously exposed across OMEGA XV-XVII; NOT blind holdout."
+      },
+      {
+        "name": "NAB held",
+        "n_series": 24,
+        "episodes": 66,
+        "note": "Previously exposed across OMEGA XII-XVII."
+      },
+      {
+        "name": "UCI held",
+        "n_rows": 1305,
+        "note": "Previously exposed across OMEGA XV-XVII."
+      },
+      {
+        "name": "RCAEval heldout",
+        "n_cases": 370,
+        "note": "Previously exposed service fault benchmark; kept separate from enterprise."
+      },
+      {
+        "name": "OpenRCA 43-case historical ranks",
+        "bank": 27,
+        "telecom": 16,
+        "note": "Historical receipts only; NO fresh raw Banking/Telecom telemetry cached locally."
+      },
+      {
+        "name": "OpenRCA 28-case matched dev",
+        "bank": 21,
+        "telecom": 7,
+        "note": "OMEGA_XV_OPENRCA_NATIVE_FULL_MATCHED_DEV.json; kept distinct from 43-case record."
+      }
+    ],
+    "non_pooled_cross_datasets": [
+      "BGL",
+      "Hadoop",
+      "SKAB",
+      "OpenStack",
+      "OpenSSH_and_Linux"
+    ],
+    "protected_unseen_holdout": {
+      "status": "UNAVAILABLE_EXTERNALLY",
+      "note": "No externally locked unseen enterprise security telemetry holdout is present locally."
+    },
+    "external_real_world_compromise_labels": {
+      "status": "UNAVAILABLE_EXTERNALLY",
+      "note": "Operational anomaly labels and SSH failed-login bursts are NEVER pooled with or reported as confirmed cyber compromise."
+    }
+  }
+}
