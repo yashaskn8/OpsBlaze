@@ -1,0 +1,1100 @@
+{
+  "input_pins": {
+    "held_frozen.json": "c25ada2d75e54e5208ad8a31c11e1eadf64d693b59fbbbf634aa680a7cf9c71b",
+    "held_ablations_frozen.json": "114f50938a720d270c69ff0d7c2b7f4d5e19bdfd603213c7779c435bc66c6159",
+    "W2_COLLECTIVE_CALIBRATION.json": "d0d9a4b3181fedc6c7808d25c588772805c4de75d81e637c461819d3d1a9382b",
+    "W2_COLLECTIVE_ADJUDICATION.json": "31361938a5b066612d82286c17cea0f6ade705b699d737831999ecbc3bfaa361",
+    "ops2_w4_held_key.json": "8a63013cad43f2abf070e87e983f9d38ad7906e3ce1aab4c60ad86ecef8a2b91"
+  },
+  "paired_windows": 24,
+  "paired_cases": 12,
+  "systems": 3,
+  "arms": 80,
+  "exact_threshold_decisions": 1920,
+  "matched_confusion_tables": 320,
+  "paired_case_comparison_reconstructions": 395,
+  "selected_methods": {
+    "card:regularized": {
+      "all": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 10,
+        "tn": 12,
+        "positive_alerts": 2,
+        "numeric_output_count": 24,
+        "f1": 0.2857142857142857,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        },
+        "ts": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        }
+      }
+    },
+    "card:dependence": {
+      "all": {
+        "tp": 7,
+        "fp": 1,
+        "fn": 5,
+        "tn": 11,
+        "positive_alerts": 8,
+        "numeric_output_count": 24,
+        "f1": 0.7,
+        "balanced_accuracy": 0.75
+      },
+      "by_system": {
+        "hs": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "otel-demo": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        }
+      }
+    },
+    "card:simple_mean": {
+      "all": {
+        "tp": 6,
+        "fp": 1,
+        "fn": 6,
+        "tn": 11,
+        "positive_alerts": 7,
+        "numeric_output_count": 24,
+        "f1": 0.631578947368421,
+        "balanced_accuracy": 0.7083333333333333
+      },
+      "by_system": {
+        "hs": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "otel-demo": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        },
+        "ts": {
+          "tp": 3,
+          "fp": 1,
+          "fn": 1,
+          "tn": 3,
+          "positive_alerts": 4,
+          "numeric_output_count": 8,
+          "f1": 0.75,
+          "balanced_accuracy": 0.75
+        }
+      }
+    },
+    "card:simple_max": {
+      "all": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 8,
+        "tn": 11,
+        "positive_alerts": 5,
+        "numeric_output_count": 24,
+        "f1": 0.47058823529411764,
+        "balanced_accuracy": 0.625
+      },
+      "by_system": {
+        "hs": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        },
+        "otel-demo": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        },
+        "ts": {
+          "tp": 2,
+          "fp": 1,
+          "fn": 2,
+          "tn": 3,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.5714285714285714,
+          "balanced_accuracy": 0.625
+        }
+      }
+    },
+    "card:strongest_dev": {
+      "all": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 10,
+        "tn": 12,
+        "positive_alerts": 2,
+        "numeric_output_count": 22,
+        "f1": 0.2857142857142857,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 6,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        },
+        "ts": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        }
+      }
+    },
+    "card:strict_majority": {
+      "all": {
+        "tp": 10,
+        "fp": 5,
+        "fn": 2,
+        "tn": 7,
+        "positive_alerts": 15,
+        "numeric_output_count": 24,
+        "f1": 0.7407407407407407,
+        "balanced_accuracy": 0.7083333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 4,
+          "fp": 3,
+          "fn": 0,
+          "tn": 1,
+          "positive_alerts": 7,
+          "numeric_output_count": 8,
+          "f1": 0.7272727272727273,
+          "balanced_accuracy": 0.625
+        },
+        "otel-demo": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 0,
+          "tn": 2,
+          "positive_alerts": 6,
+          "numeric_output_count": 8,
+          "f1": 0.8,
+          "balanced_accuracy": 0.75
+        }
+      }
+    },
+    "card:logs": {
+      "all": {
+        "tp": 6,
+        "fp": 2,
+        "fn": 6,
+        "tn": 10,
+        "positive_alerts": 8,
+        "numeric_output_count": 22,
+        "f1": 0.6,
+        "balanced_accuracy": 0.6666666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "positive_alerts": 2,
+          "numeric_output_count": 7,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 7,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 0,
+          "tn": 2,
+          "positive_alerts": 6,
+          "numeric_output_count": 8,
+          "f1": 0.8,
+          "balanced_accuracy": 0.75
+        }
+      }
+    },
+    "card:metrics": {
+      "all": {
+        "tp": 8,
+        "fp": 6,
+        "fn": 4,
+        "tn": 6,
+        "positive_alerts": 14,
+        "numeric_output_count": 24,
+        "f1": 0.6153846153846154,
+        "balanced_accuracy": 0.5833333333333333
+      },
+      "by_system": {
+        "hs": {
+          "tp": 1,
+          "fp": 2,
+          "fn": 3,
+          "tn": 2,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.2857142857142857,
+          "balanced_accuracy": 0.375
+        },
+        "otel-demo": {
+          "tp": 3,
+          "fp": 3,
+          "fn": 1,
+          "tn": 1,
+          "positive_alerts": 6,
+          "numeric_output_count": 8,
+          "f1": 0.6,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 4,
+          "fp": 1,
+          "fn": 0,
+          "tn": 3,
+          "positive_alerts": 5,
+          "numeric_output_count": 8,
+          "f1": 0.8888888888888888,
+          "balanced_accuracy": 0.875
+        }
+      }
+    },
+    "card:traces": {
+      "all": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 10,
+        "tn": 12,
+        "positive_alerts": 2,
+        "numeric_output_count": 22,
+        "f1": 0.2857142857142857,
+        "balanced_accuracy": 0.5833333333333334
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 6,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        },
+        "ts": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        }
+      }
+    },
+    "control:counts_mean": {
+      "all": {
+        "tp": 3,
+        "fp": 2,
+        "fn": 9,
+        "tn": 10,
+        "positive_alerts": 5,
+        "numeric_output_count": 24,
+        "f1": 0.35294117647058826,
+        "balanced_accuracy": 0.5416666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 1,
+          "fp": 0,
+          "fn": 3,
+          "tn": 4,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.4,
+          "balanced_accuracy": 0.625
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 2,
+          "fn": 4,
+          "tn": 2,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.25
+        },
+        "ts": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 2,
+          "tn": 4,
+          "positive_alerts": 2,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        }
+      }
+    },
+    "native:core12": {
+      "all": {
+        "tp": 6,
+        "fp": 5,
+        "fn": 6,
+        "tn": 7,
+        "positive_alerts": 11,
+        "numeric_output_count": 24,
+        "f1": 0.5217391304347826,
+        "balanced_accuracy": 0.5416666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        },
+        "ts": {
+          "tp": 3,
+          "fp": 4,
+          "fn": 1,
+          "tn": 0,
+          "positive_alerts": 7,
+          "numeric_output_count": 8,
+          "f1": 0.5454545454545454,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "native:extended19": {
+      "all": {
+        "tp": 6,
+        "fp": 5,
+        "fn": 6,
+        "tn": 7,
+        "positive_alerts": 11,
+        "numeric_output_count": 24,
+        "f1": 0.5217391304347826,
+        "balanced_accuracy": 0.5416666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        },
+        "ts": {
+          "tp": 3,
+          "fp": 4,
+          "fn": 1,
+          "tn": 0,
+          "positive_alerts": 7,
+          "numeric_output_count": 8,
+          "f1": 0.5454545454545454,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "native:graph": {
+      "all": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "tn": 12,
+        "positive_alerts": 0,
+        "numeric_output_count": 24,
+        "f1": 0.0,
+        "balanced_accuracy": 0.5
+      },
+      "by_system": {
+        "hs": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        },
+        "ts": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "tn": 4,
+          "positive_alerts": 0,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.5
+        }
+      }
+    },
+    "role:alert_triage": {
+      "all": {
+        "tp": 6,
+        "fp": 5,
+        "fn": 6,
+        "tn": 7,
+        "positive_alerts": 11,
+        "numeric_output_count": 24,
+        "f1": 0.5217391304347826,
+        "balanced_accuracy": 0.5416666666666667
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "otel-demo": {
+          "tp": 0,
+          "fp": 1,
+          "fn": 4,
+          "tn": 3,
+          "positive_alerts": 1,
+          "numeric_output_count": 8,
+          "f1": 0.0,
+          "balanced_accuracy": 0.375
+        },
+        "ts": {
+          "tp": 3,
+          "fp": 4,
+          "fn": 1,
+          "tn": 0,
+          "positive_alerts": 7,
+          "numeric_output_count": 8,
+          "f1": 0.5454545454545454,
+          "balanced_accuracy": 0.375
+        }
+      }
+    },
+    "role:incident_correlation": {
+      "all": {
+        "tp": 11,
+        "fp": 6,
+        "fn": 1,
+        "tn": 6,
+        "positive_alerts": 17,
+        "numeric_output_count": 24,
+        "f1": 0.7586206896551724,
+        "balanced_accuracy": 0.7083333333333333
+      },
+      "by_system": {
+        "hs": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "tn": 4,
+          "positive_alerts": 3,
+          "numeric_output_count": 8,
+          "f1": 0.8571428571428571,
+          "balanced_accuracy": 0.875
+        },
+        "otel-demo": {
+          "tp": 4,
+          "fp": 2,
+          "fn": 0,
+          "tn": 2,
+          "positive_alerts": 6,
+          "numeric_output_count": 8,
+          "f1": 0.8,
+          "balanced_accuracy": 0.75
+        },
+        "ts": {
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "tn": 0,
+          "positive_alerts": 8,
+          "numeric_output_count": 8,
+          "f1": 0.6666666666666666,
+          "balanced_accuracy": 0.5
+        }
+      }
+    }
+  },
+  "role_only_and_leave_one_out": {
+    "only:adversarial_verification": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:alert_triage": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "only:application_api_security": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:business_impact_intelligence": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:cloud_security": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:data_protection": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:endpoint_intelligence": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:exposure_management": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:financial_transaction_intelligence": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:identity_intelligence": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:incident_correlation": {
+      "tp": 11,
+      "fp": 6,
+      "fn": 1,
+      "tn": 6,
+      "positive_alerts": 17,
+      "numeric_output_count": 24,
+      "f1": 0.7586206896551724,
+      "balanced_accuracy": 0.7083333333333333
+    },
+    "only:independent_verification": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:network_intelligence": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:predictive_intelligence": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:rca_investigation": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:recovery_outcome_verification": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:response_recommendation": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:telemetry_integrity": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "only:threat_intelligence": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 0,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "minus:adversarial_verification": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:alert_triage": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 12,
+      "tn": 12,
+      "positive_alerts": 0,
+      "numeric_output_count": 24,
+      "f1": 0.0,
+      "balanced_accuracy": 0.5
+    },
+    "minus:application_api_security": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:business_impact_intelligence": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:cloud_security": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:data_protection": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:endpoint_intelligence": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:exposure_management": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:financial_transaction_intelligence": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:identity_intelligence": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:incident_correlation": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:independent_verification": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:network_intelligence": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:predictive_intelligence": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:rca_investigation": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:recovery_outcome_verification": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:response_recommendation": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:telemetry_integrity": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    },
+    "minus:threat_intelligence": {
+      "tp": 6,
+      "fp": 5,
+      "fn": 6,
+      "tn": 7,
+      "positive_alerts": 11,
+      "numeric_output_count": 24,
+      "f1": 0.5217391304347826,
+      "balanced_accuracy": 0.5416666666666667
+    }
+  },
+  "leave_one_role_out_changed_alert_counts": {
+    "minus:adversarial_verification": 0,
+    "minus:alert_triage": 11,
+    "minus:application_api_security": 0,
+    "minus:business_impact_intelligence": 0,
+    "minus:cloud_security": 0,
+    "minus:data_protection": 0,
+    "minus:endpoint_intelligence": 0,
+    "minus:exposure_management": 0,
+    "minus:financial_transaction_intelligence": 0,
+    "minus:identity_intelligence": 0,
+    "minus:incident_correlation": 0,
+    "minus:independent_verification": 0,
+    "minus:network_intelligence": 0,
+    "minus:predictive_intelligence": 0,
+    "minus:rca_investigation": 0,
+    "minus:recovery_outcome_verification": 0,
+    "minus:response_recommendation": 0,
+    "minus:telemetry_integrity": 0,
+    "minus:threat_intelligence": 0
+  },
+  "native_core_extended_same_all_decisions": true,
+  "graph_numeric_output_count": 24,
+  "graph_alerts": 0,
+  "limits": "12 paired cases, three testbeds. Exact 1920 threshold decisions and all 395 4000-resample paired-case comparisons reconstructed; association/alert metrics only. Graph binary output numeric24 zeros, actual audited 24 unknown/nonanswers; do not credit as benign classifications. Native representation has a different observation budget (179094 raw metric rows, zero native projectable), cannot infer collective dominance from raw vs native. Governance not a detector.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "native_audit_crosscheck": {
+    "audit_sha256": "37cc8f02b7d0e53ce4180677784f6e3fd8864d7a519ce94b77314e79776845cc",
+    "actual_role_removed_warning_counts_match": 19,
+    "actual_native_configuration_runs": 1104,
+    "strict_graph_unknown_or_nonanswer": 24,
+    "binary_graph_numeric_scores": 24,
+    "legacy_confirmed_security": 0,
+    "raw_metrics_rows": 179094,
+    "native_projectable_metrics_rows": 0,
+    "scope": "Native actual status receipts independently compared to frozen scored ablation flags. Binary numeric graph zeros are not answered diagnoses; 24 actual unknown/nonanswers, zero answered coverage, selective accuracy undefined."
+  }
+}
