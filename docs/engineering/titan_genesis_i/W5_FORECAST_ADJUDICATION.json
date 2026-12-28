@@ -1,0 +1,232 @@
+{
+  "protocol_source": "docs/engineering/titan_genesis_i/W5_FORECAST_CALIBRATION.json",
+  "independent_result": "docs/engineering/titan_genesis_i/W2_FORECAST_ADJUDICATION.json",
+  "independent_result_sha256": "10b9afa766a53b2d6cac21a769cc4f29ffc74572df1627e82b292bbc4c48c30f",
+  "frozen_source": "bbf88a6f92feeeea2be762b561671173e0f4cd5f",
+  "case_manifest": {
+    "held_target_slots": 2208,
+    "observed_targets": 2190,
+    "jointly_interval_answered": 2180,
+    "weekly_blocks": 27,
+    "resamples": 4000,
+    "prediction_sha256": "70c3d2535f192682fba78724654e4fe98795fc964578c176716f01bd0695e40f"
+  },
+  "adjudication": "ACCEPTED_SCOPED_RESEARCH_GAIN_ONLY",
+  "preselected_method": "online_raw",
+  "matched_metrics": {
+    "coverage90": 0.8926605504587156,
+    "mae": 55.62830840417779,
+    "mase": 1.1162358063004474,
+    "mean_width": 260.2268665562733,
+    "n": 2180,
+    "rmse": 96.04249424851025,
+    "winkler90": 474.1674668984022
+  },
+  "candidate_answer_count": 2188,
+  "comparators": {
+    "frozen": {
+      "matched": {
+        "coverage90": 0.8747706422018349,
+        "mae": 62.52954128440367,
+        "mase": 1.2547157182286621,
+        "mean_width": 347.7483237947464,
+        "n": 2180,
+        "rmse": 108.73085611316098,
+        "winkler90": 600.7227399338769
+      },
+      "mae_relative_gain": 0.11036755969209729,
+      "winkler_relative_gain": 0.21067168699058236,
+      "paired_delta_ci": {
+        "delta_mae_95": [
+          -12.69161101587988,
+          -2.5436873474729715
+        ],
+        "delta_winkler90_95": [
+          -195.86447351793885,
+          -74.2712573537023
+        ]
+      }
+    },
+    "periodic": {
+      "matched": {
+        "coverage90": 0.8807339449541285,
+        "mae": 60.0819877675841,
+        "mase": 1.2056031898831947,
+        "mean_width": 335.02225993724153,
+        "n": 2180,
+        "rmse": 106.35929574458645,
+        "winkler90": 602.8077286181025
+      },
+      "mae_relative_gain": 0.07412669801529435,
+      "winkler_relative_gain": 0.21340181224052934,
+      "paired_delta_ci": {
+        "delta_mae_95": [
+          -7.836173889852989,
+          -1.2086000023597785
+        ],
+        "delta_winkler90_95": [
+          -180.09523520629273,
+          -80.60960827830239
+        ]
+      }
+    },
+    "equal": {
+      "matched": {
+        "coverage90": 0.8825688073394495,
+        "mae": 107.4303379204893,
+        "mase": 2.155693626319237,
+        "mean_width": 433.032142004194,
+        "n": 2180,
+        "rmse": 157.46297486465286,
+        "winkler90": 649.995672782674
+      },
+      "mae_relative_gain": 0.4821918139608843,
+      "winkler_relative_gain": 0.2705067329626053,
+      "paired_delta_ci": {
+        "delta_mae_95": [
+          -58.74858752818046,
+          -44.090957879381534
+        ],
+        "delta_winkler90_95": [
+          -215.6719303723574,
+          -135.61024285646909
+        ]
+      }
+    },
+    "persistence": {
+      "matched": {
+        "coverage90": 0.8944954128440367,
+        "mae": 199.01009174311926,
+        "mase": 3.9933299536054827,
+        "mean_width": 658.3810643589974,
+        "n": 2180,
+        "rmse": 293.40608268711503,
+        "winkler90": 940.2292927541375
+      },
+      "mae_relative_gain": 0.7204749371404623,
+      "winkler_relative_gain": 0.49568954025090856,
+      "paired_delta_ci": {
+        "delta_mae_95": [
+          -159.29243459222977,
+          -124.76807840906508
+        ],
+        "delta_winkler90_95": [
+          -529.7701219916373,
+          -392.3331257329131
+        ]
+      }
+    },
+    "opsblaze_incumbent": {
+      "matched": {
+        "coverage90": 0.865137614678899,
+        "mae": 125.98866232522937,
+        "mase": 2.5280843532670754,
+        "mean_width": 419.59571053899083,
+        "n": 2180,
+        "rmse": 207.4784594347313,
+        "winkler90": 789.6872602362386
+      },
+      "mae_relative_gain": 0.5584657589221966,
+      "winkler_relative_gain": 0.39955031469476554,
+      "paired_delta_ci": {
+        "delta_mae_95": [
+          -77.17177839134241,
+          -62.92184799266746
+        ],
+        "delta_winkler90_95": [
+          -358.6635759749187,
+          -270.3399216496696
+        ]
+      }
+    },
+    "opsblaze_guarded_direct": {
+      "matched": {
+        "coverage90": 0.8706422018348624,
+        "mae": 61.943774272709604,
+        "mase": 1.2429617366433903,
+        "mean_width": 311.63118047240226,
+        "n": 2180,
+        "rmse": 110.61825590446173,
+        "winkler90": 554.0679846948958
+      },
+      "mae_relative_gain": 0.1019548121289439,
+      "winkler_relative_gain": 0.14420706484330037,
+      "paired_delta_ci": {
+        "delta_mae_95": [
+          -9.71831138312705,
+          -3.1555674467978534
+        ],
+        "delta_winkler90_95": [
+          -119.73095576813803,
+          -42.123061039161286
+        ]
+      }
+    }
+  },
+  "per_horizon": {
+    "1": {
+      "coverage90": 0.9244505494505495,
+      "mae": 41.34163989108907,
+      "mase": 0.8295599859395838,
+      "mean_width": 220.72433581704263,
+      "n": 728,
+      "rmse": 59.19755207849643,
+      "winkler90": 282.31394193375894
+    },
+    "3": {
+      "coverage90": 0.8581267217630854,
+      "mae": 69.77556903005784,
+      "mase": 1.4001142725830176,
+      "mean_width": 278.512206982694,
+      "n": 726,
+      "rmse": 122.96710459610284,
+      "winkler90": 672.9018580128044
+    },
+    "6": {
+      "coverage90": 0.8953168044077136,
+      "mae": 55.80707350492115,
+      "mase": 1.1198229009307,
+      "mean_width": 281.55287926781386,
+      "n": 726,
+      "rmse": 95.19968578409362,
+      "winkler90": 467.81512285598404
+    }
+  },
+  "nonselected_interval_modes": {
+    "ruling": "Reject wider scale-normalized and both adaptive-gamma alternatives for this domain: same point estimates, worse proper interval score; near-nominal coverage alone is insufficient. Do not tune any using held labels.",
+    "online_normalized": {
+      "coverage90": 0.8775229357798165,
+      "mae": 55.62830840417779,
+      "mase": 1.1162358063004474,
+      "mean_width": 311.305869733038,
+      "n": 2180,
+      "rmse": 96.04249424851025,
+      "winkler90": 545.3556510918977
+    },
+    "online_aci": {
+      "coverage90": 0.8931192660550459,
+      "mae": 55.62830840417779,
+      "mase": 1.1162358063004474,
+      "mean_width": 336.11749235184334,
+      "n": 2180,
+      "rmse": 96.04249424851025,
+      "winkler90": 546.7122193880451
+    },
+    "online_adaptive": {
+      "coverage90": 0.8963302752293578,
+      "mae": 55.62830840417779,
+      "mase": 1.1162358063004474,
+      "mean_width": 313.4083133915847,
+      "n": 2180,
+      "rmse": 96.04249424851025,
+      "winkler90": 516.3115472772445
+    }
+  },
+  "limits": [
+    "Single mobility demand series; neither independent site generalization, enterprise telemetry, security event accuracy, nor a supervised verified-security learning gain.",
+    "Horizon 3 empirical interval coverage 85.81% remains low even though pooled coverage 89.27% meets predeclared tolerance; h1 coverage 92.45%.",
+    "Expert learning is limited to bounded selection/weighting of transparent models, not deep retraining.",
+    "Uncertainty estimates resample 27 target-week blocks, not independent sites.",
+    "Preserve incumbent product behavior; no default or runtime promotion."
+  ]
+}

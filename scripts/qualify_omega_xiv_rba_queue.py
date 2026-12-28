@@ -37,11 +37,13 @@ FEATURES = (
 INCUMBENT = 4.0010809898376465
 
 
-def predict(path: Path, output: Path, *, include_partial_archive_edges: bool = False):
-    if path.stat().st_size != 89_429_220:
+def predict(path: Path, output: Path, *, include_partial_archive_edges: bool = False,
+            source_size: int = 89_429_220, source_hash: str = SOURCE_HASH):
+    """Run the same frozen unlabelled projection against a caller-pinned archive."""
+    if path.stat().st_size != source_size:
         raise ValueError("unexpected source size")
     with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != SOURCE_HASH:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != source_hash:
             raise ValueError("unexpected archive digest")
         stream.seek(0)
         source = pq.ParquetFile(stream)

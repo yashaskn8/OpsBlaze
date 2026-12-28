@@ -1,0 +1,455 @@
+{
+  "n_eligible": 2183,
+  "n_common": 2183,
+  "training_scale": 49.83562441752097,
+  "costs": {
+    "adaptive_stream_cpu_s": 8.445151058000008,
+    "opsblaze_incumbent": 19.531924922000016,
+    "opsblaze_guarded_direct": 28.023196040999984
+  },
+  "methods": {
+    "persistence": {
+      "coverage_answered": 1.0,
+      "matched": {
+        "n": 2183,
+        "mae": 169.3650939074668,
+        "mase": 3.398474402337823,
+        "rmse": 252.67900545641405,
+        "coverage": 0.8955565735226753,
+        "width": 559.7329352587533,
+        "winkler": 792.5249205462013
+      },
+      "horizons": {
+        "1": {
+          "n": 728,
+          "mae": 52.456043956043956,
+          "mase": 1.0525812522497804,
+          "rmse": 65.63077290150065,
+          "coverage": 0.9752747252747253,
+          "width": 337.7353612500591,
+          "winkler": 351.9386206225453
+        },
+        "3": {
+          "n": 727,
+          "mae": 197.7757909215956,
+          "mase": 3.968562513928541,
+          "rmse": 278.6214516911852,
+          "coverage": 0.8459422283356258,
+          "width": 598.111711017268,
+          "winkler": 1049.1022828223015
+        },
+        "6": {
+          "n": 728,
+          "mae": 257.9024725274725,
+          "mase": 5.175062528900519,
+          "rmse": 331.0916198188739,
+          "coverage": 0.8653846153846154,
+          "width": 743.404451607502,
+          "winkler": 976.886299625455
+        }
+      }
+    },
+    "frozen": {
+      "coverage_answered": 1.0,
+      "matched": {
+        "n": 2183,
+        "mae": 56.58907466788823,
+        "mase": 1.1355145105394309,
+        "rmse": 97.81194232614165,
+        "coverage": 0.8831882730187814,
+        "width": 309.02578774104956,
+        "winkler": 535.7730973592711
+      },
+      "horizons": {
+        "1": {
+          "n": 728,
+          "mae": 47.76366758241758,
+          "mase": 0.9584241823129452,
+          "rmse": 77.60315133318143,
+          "coverage": 0.896978021978022,
+          "width": 284.83957903077345,
+          "winkler": 431.2274004497067
+        },
+        "3": {
+          "n": 727,
+          "mae": 61.665749656121044,
+          "mase": 1.2373829038337663,
+          "rmse": 102.1573549576313,
+          "coverage": 0.8789546079779917,
+          "width": 333.38281021905743,
+          "winkler": 578.70638037463
+        },
+        "6": {
+          "n": 728,
+          "mae": 60.34478021978022,
+          "mase": 1.2108763745832487,
+          "rmse": 110.6541798915546,
+          "coverage": 0.8736263736263736,
+          "width": 308.8884314217766,
+          "winkler": 597.4444855433327
+        }
+      }
+    },
+    "periodic": {
+      "coverage_answered": 1.0,
+      "matched": {
+        "n": 2183,
+        "mae": 59.206520079401436,
+        "mase": 1.18803608405448,
+        "rmse": 102.87144365509018,
+        "coverage": 0.8813559322033898,
+        "width": 315.88559787535513,
+        "winkler": 560.118496333552
+      },
+      "horizons": {
+        "1": {
+          "n": 728,
+          "mae": 49.467032967032964,
+          "mase": 0.992603856080944,
+          "rmse": 82.73988857913643,
+          "coverage": 0.8956043956043956,
+          "width": 278.9714109824753,
+          "winkler": 431.5168928139356
+        },
+        "3": {
+          "n": 727,
+          "mae": 66.16574965612105,
+          "mase": 1.3276797557864815,
+          "rmse": 111.50255250870262,
+          "coverage": 0.8775790921595599,
+          "width": 346.71400510661425,
+          "winkler": 640.016107963907
+        },
+        "6": {
+          "n": 728,
+          "mae": 61.99633699633699,
+          "mase": 1.2440164585264155,
+          "rmse": 111.67557916431407,
+          "coverage": 0.8708791208791209,
+          "width": 322.01372425020566,
+          "winkler": 608.9322376893386
+        }
+      }
+    },
+    "equal": {
+      "coverage_answered": 1.0,
+      "matched": {
+        "n": 2183,
+        "mae": 92.0370209192243,
+        "mase": 1.8468118338026958,
+        "rmse": 137.34558264152741,
+        "coverage": 0.8896014658726523,
+        "width": 372.0336867513419,
+        "winkler": 559.6777702871129
+      },
+      "horizons": {
+        "1": {
+          "n": 728,
+          "mae": 42.50157967032967,
+          "mase": 0.8528352993885067,
+          "rmse": 63.46207776419199,
+          "coverage": 0.9285714285714286,
+          "width": 243.01501177656937,
+          "winkler": 325.0518227232114
+        },
+        "3": {
+          "n": 727,
+          "mae": 102.41678129298487,
+          "mase": 2.0550917639747213,
+          "rmse": 146.4465038812369,
+          "coverage": 0.8830811554332875,
+          "width": 400.5842429386595,
+          "winkler": 675.1342176996698
+        },
+        "6": {
+          "n": 728,
+          "mae": 131.2069597069597,
+          "mase": 2.632794536850041,
+          "rmse": 176.4113407931575,
+          "coverage": 0.8571428571428571,
+          "width": 472.5410233357575,
+          "winkler": 679.0058644596287
+        }
+      }
+    },
+    "online": {
+      "coverage_answered": 1.0,
+      "matched": {
+        "n": 2183,
+        "mae": 52.68632243317134,
+        "mase": 1.0572020125957955,
+        "rmse": 92.72239673450657,
+        "coverage": 0.8831882730187814,
+        "width": 284.58518021197494,
+        "winkler": 506.50596114129894
+      },
+      "horizons": {
+        "1": {
+          "n": 728,
+          "mae": 38.538906793978406,
+          "mase": 0.773320435821189,
+          "rmse": 58.69212250080947,
+          "coverage": 0.9065934065934066,
+          "width": 219.11976066293744,
+          "winkler": 303.3184863027361
+        },
+        "3": {
+          "n": 727,
+          "mae": 63.314159643665796,
+          "mase": 1.2704598444121453,
+          "rmse": 109.56133915609256,
+          "coverage": 0.8720770288858322,
+          "width": 320.0000261462098,
+          "winkler": 650.0062079954507
+        },
+        "6": {
+          "n": 728,
+          "mae": 56.220499539356766,
+          "mase": 1.1281186941362178,
+          "rmse": 101.72784866539762,
+          "coverage": 0.8708791208791209,
+          "width": 314.68440059317084,
+          "winkler": 566.3903048494107
+        }
+      }
+    },
+    "online_raw": {
+      "coverage_answered": 1.0,
+      "matched": {
+        "n": 2183,
+        "mae": 52.68632243317134,
+        "mase": 1.0572020125957955,
+        "rmse": 92.72239673450657,
+        "coverage": 0.9010535959688502,
+        "width": 242.26179895907686,
+        "winkler": 448.72146000150383
+      },
+      "horizons": {
+        "1": {
+          "n": 728,
+          "mae": 38.538906793978406,
+          "mase": 0.773320435821189,
+          "rmse": 58.69212250080947,
+          "coverage": 0.9381868131868132,
+          "width": 197.12181454339165,
+          "winkler": 263.62279933988054
+        },
+        "3": {
+          "n": 727,
+          "mae": 63.314159643665796,
+          "mase": 1.2704598444121453,
+          "rmse": 109.56133915609256,
+          "coverage": 0.8844566712517193,
+          "width": 264.95484188971795,
+          "winkler": 580.9691302415497
+        },
+        "6": {
+          "n": 728,
+          "mae": 56.220499539356766,
+          "mase": 1.1281186941362178,
+          "rmse": 101.72784866539762,
+          "coverage": 0.8804945054945055,
+          "width": 264.73991220638834,
+          "winkler": 501.75410931077374
+        }
+      }
+    },
+    "online_aci": {
+      "coverage_answered": 1.0,
+      "matched": {
+        "n": 2183,
+        "mae": 52.68632243317134,
+        "mase": 1.0572020125957955,
+        "rmse": 92.72239673450657,
+        "coverage": 0.8877691250572607,
+        "width": 298.4970877898342,
+        "winkler": 513.8968941090418
+      },
+      "horizons": {
+        "1": {
+          "n": 728,
+          "mae": 38.538906793978406,
+          "mase": 0.773320435821189,
+          "rmse": 58.69212250080947,
+          "coverage": 0.907967032967033,
+          "width": 224.23253238208179,
+          "winkler": 307.9586458448963
+        },
+        "3": {
+          "n": 727,
+          "mae": 63.314159643665796,
+          "mase": 1.2704598444121453,
+          "rmse": 109.56133915609256,
+          "coverage": 0.8734525447042641,
+          "width": 328.36799607708053,
+          "winkler": 649.4650257912011
+        },
+        "6": {
+          "n": 728,
+          "mae": 56.220499539356766,
+          "mase": 1.1281186941362178,
+          "rmse": 101.72784866539762,
+          "coverage": 0.8818681318681318,
+          "width": 342.9317663777679,
+          "winkler": 584.45323065213
+        }
+      }
+    },
+    "online_adaptive": {
+      "coverage_answered": 1.0,
+      "matched": {
+        "n": 2183,
+        "mae": 52.68632243317134,
+        "mase": 1.0572020125957955,
+        "rmse": 92.72239673450657,
+        "coverage": 0.8941823179111315,
+        "width": 276.03023816780706,
+        "winkler": 481.66421982116844
+      },
+      "horizons": {
+        "1": {
+          "n": 728,
+          "mae": 38.538906793978406,
+          "mase": 0.773320435821189,
+          "rmse": 58.69212250080947,
+          "coverage": 0.9217032967032966,
+          "width": 217.7972710826403,
+          "winkler": 282.54549669876604
+        },
+        "3": {
+          "n": 727,
+          "mae": 63.314159643665796,
+          "mase": 1.2704598444121453,
+          "rmse": 109.56133915609256,
+          "coverage": 0.8775790921595599,
+          "width": 300.9923909875091,
+          "winkler": 621.8783830096336
+        },
+        "6": {
+          "n": 728,
+          "mae": 56.220499539356766,
+          "mase": 1.1281186941362178,
+          "rmse": 101.72784866539762,
+          "coverage": 0.8832417582417582,
+          "width": 309.3353411047274,
+          "winkler": 540.7613816276173
+        }
+      }
+    },
+    "opsblaze_incumbent": {
+      "coverage_answered": 1.0,
+      "matched": {
+        "n": 2183,
+        "mae": 112.0797306468163,
+        "mase": 2.248988187803499,
+        "rmse": 183.38421301927937,
+        "coverage": 0.8621163536417774,
+        "width": 372.9128245203848,
+        "winkler": 708.0970061420064
+      },
+      "horizons": {
+        "1": {
+          "n": 728,
+          "mae": 63.659004527472526,
+          "mase": 1.2773794905054225,
+          "rmse": 90.89673059121857,
+          "coverage": 0.8914835164835165,
+          "width": 275.4368331456044,
+          "winkler": 346.07962910714286
+        },
+        "3": {
+          "n": 727,
+          "mae": 138.58462583631362,
+          "mase": 2.7808345426808923,
+          "rmse": 217.20643402830098,
+          "coverage": 0.8184319119669876,
+          "width": 404.7151421127923,
+          "winkler": 1091.7560515763412
+        },
+        "6": {
+          "n": 728,
+          "mae": 134.03196939972528,
+          "mase": 2.6894810884039604,
+          "rmse": 213.2300851603316,
+          "coverage": 0.8763736263736264,
+          "width": 438.63018280494504,
+          "winkler": 686.9823419258241
+        }
+      }
+    },
+    "opsblaze_guarded_direct": {
+      "coverage_answered": 1.0,
+      "matched": {
+        "n": 2183,
+        "mae": 59.67384873496883,
+        "mase": 1.1974134854822645,
+        "rmse": 104.60178924324278,
+        "coverage": 0.8653229500687127,
+        "width": 284.19373870650946,
+        "winkler": 526.9893326520465
+      },
+      "horizons": {
+        "1": {
+          "n": 728,
+          "mae": 43.10995622782525,
+          "mase": 0.8650429633759913,
+          "rmse": 67.10535578815079,
+          "coverage": 0.9038461538461539,
+          "width": 226.8935295877197,
+          "winkler": 308.84908350410683
+        },
+        "3": {
+          "n": 727,
+          "mae": 69.64225217470052,
+          "mase": 1.3974391409494615,
+          "rmse": 119.83967105513736,
+          "coverage": 0.8500687757909215,
+          "width": 317.9279761942155,
+          "winkler": 662.6160627449793
+        },
+        "6": {
+          "n": 728,
+          "mae": 66.28303066424849,
+          "mase": 1.3300331126370921,
+          "rmse": 118.17201540085146,
+          "coverage": 0.842032967032967,
+          "width": 307.8060485759005,
+          "winkler": 609.6891521604779
+        }
+      }
+    }
+  },
+  "policy_selected": "online_raw",
+  "selection_rule": "Before held access, on CAL choose lowest matched Winkler among methods using adaptive point with coverage 0.87-0.93 and no lower answer support. Preserve all comparator variants, report selected even if held loses. Primary acceptance: matched >=5% lower MAE and Winkler than both incumbents; pooled coverage 0.87\u20130.93; paired weekly difference CI should exclude zero; no horizon >10% worse MAE; disclose subgroup failures. Resource comparison separate amortized streaming and stateless workloads.",
+  "input_sha256": "a20035e9eff3424de0cdfb0b459c0abc2d852ebb0e651c7c441ce92f165dd60c",
+  "prediction_sha256": "1c163b2f3707dd19e73055548c6d14ce1027c2986fca4527d4b938b53a841f58",
+  "memory_development": {
+    "candidate_360_replay_all_8_arms": {
+      "trace_cpu_s": 0.641877126,
+      "current_bytes": 266768,
+      "peak_bytes": 270208
+    },
+    "incumbent_360_stateless": {
+      "trace_cpu_s": 0.23781306599999996,
+      "current_bytes": 9901,
+      "peak_bytes": 53182
+    },
+    "guarded_360_stateless": {
+      "trace_cpu_s": 0.444309034,
+      "current_bytes": 38600,
+      "peak_bytes": 486010
+    }
+  },
+  "sources": [
+    "https://arxiv.org/abs/2101.02703",
+    "https://arxiv.org/abs/2106.00170",
+    "https://www.jmlr.org/beta/papers/v25/22-1218.html"
+  ],
+  "provenance": "W2 supplied 2011 DEV, 2012 H1 CAL hour-grid count, public UCI Bike Sharing actual rental measurements; worker algorithm never saw H2 held outcomes. One location/domain, not service infrastructure. Candidate online prediction uses matured observations only.",
+  "limitations": [
+    "No guaranteed distribution-shift coverage; clipped ACI and heuristic expert weighting do not instantiate theoretical guarantees.",
+    "Frozen/periodic refer to expert selection (not neural or supervised model retraining).",
+    "Memory run measures 360-origin replay of eight arms vs one stateless incumbent forecast on the same history; cannot equate CPU timings.",
+    "Candidate retains per-stream state; batch runner computes all arms every calendar hour, incumbents every sixth hour, so CPU numbers descriptive for this workload, not general single-call speedup."
+  ]
+}

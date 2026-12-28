@@ -10,7 +10,7 @@
       "core_allocation_plan": "CPU1",
       "dependency_or_next_step": "Await W2 admitted dataset and frozen split",
       "active_observed": true,
-      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+      "source_and_result_status": "Causal research source 385f7f1 frozen; six dev predictions handed to W2, CAL+held pending; conditional valid on only one dev case, no accuracy claim"
     },
     {
       "id": "W2",
@@ -19,7 +19,7 @@
       "core_allocation_plan": "CPU2",
       "dependency_or_next_step": "Publisher metadata/license/size admission; independent label vault",
       "active_observed": true,
-      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+      "source_and_result_status": "New SMD and Bike forecast independently scored; exact 30-case OpenRCA2 source roster and telemetry acquisition underway"
     },
     {
       "id": "W3",
@@ -28,7 +28,7 @@
       "core_allocation_plan": "CPU3",
       "dependency_or_next_step": "W2 admitted disjoint candidate population; freeze prediction before score",
       "active_observed": true,
-      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+      "source_and_result_status": "Independent three-machine SMD 76106 points; model REJECTED; exact post-exposure diagnostic, no more balanced fresh SMD cohort"
     },
     {
       "id": "W4",
@@ -37,7 +37,7 @@
       "core_allocation_plan": "CPU4",
       "dependency_or_next_step": "Need legitimate modalities and adequate case roster; no claim from historical controls",
       "active_observed": true,
-      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+      "source_and_result_status": "Actual 12 CAL windows frozen, six held windows complete role/ablation paths, 30 awaited; no outcome yet"
     },
     {
       "id": "W5",
@@ -46,7 +46,7 @@
       "core_allocation_plan": "CPU5",
       "dependency_or_next_step": "W2 newly acquired chronological dataset and frozen held truth",
       "active_observed": true,
-      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+      "source_and_result_status": "New chronological forecast 2180 common held forecasts improves MAE10.2% and interval score14.4%, single mobility domain, no promotion; second-domain availability open"
     },
     {
       "id": "W6",
@@ -55,10 +55,12 @@
       "core_allocation_plan": "CPU0/6/7/8",
       "dependency_or_next_step": "Resource coordination; no full cumulative re-run yet",
       "active_observed": true,
-      "source_and_result_status": "Preservation patch scope verified separately; new Genesis study not yet measured."
+      "source_and_result_status": "Independent study on 1.69M SSO archive rejected; W3 per-machine/confusion/AP independently matched, W5 held scoring review pending"
     }
   ],
   "prior_verified_preservation_local_source": "f4477e48c31756e49824fdadd9931b68d983ddb4",
   "prior_verified_preservation_tree": "e73a05825f78612d99dac1a57aa7ef8e0aaedbdf",
-  "qualification_complete": false
+  "qualification_complete": false,
+  "current_checkpoint": "New research, first two negative and one positive single-domain result; no field acceptance",
+  "label_custody": "Procedural label separation and commit/prediction hash ordering on shared Unix identity/filesystem, not OS-enforced protected evaluation or external certification."
 }

@@ -1,0 +1,393 @@
+{
+  "independent_external_review": false,
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "reference_revision": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6",
+  "reference_warnings": {
+    "rcaeval_stratification": {
+      "cases": 370,
+      "default_correct": 332,
+      "excluding_re3_tt_cases": 340,
+      "excluding_re3_tt_default_correct": 302,
+      "excluding_re3_tt_metrics_only_correct": 300,
+      "finding": "26 of the 28 net additional correct predictions were in the 30 previously analyzed RE3-TT cases. A 30/30 trace-bearing stratum is not evidence that enabling traces causes general improvements. Different environments, preprocessing and extra modalities can vary jointly; require previously unscored matched modality ablations.",
+      "metrics_only_correct": 304,
+      "re3_tt_cases": 30,
+      "re3_tt_default_correct": 30,
+      "re3_tt_metrics_only_correct": 4,
+      "reference": [
+        "../omega_xix/CAUSAL_INTELLIGENCE.json",
+        "../omega_xix/CALIBRATION_AND_RISK.json",
+        "../TITAN_OMEGA_IX_TELEMETRY_INFORMATION_LOSS_AUDIT.json"
+      ]
+    },
+    "smd_xix": {
+      "retained_measurement": "0.2729 F1 exposed replay, not unseen transfer",
+      "supplement": "../omega_xix/SMD_EXPOSURE_ERRATUM.json",
+      "unseen_label_hashes_previously_scored": 6,
+      "xiii": 3,
+      "xiv": 3
+    }
+  },
+  "scope": "independent internal numerical falsification; no external or production acceptance",
+  "w3_frozen_prefix_differential": {
+    "finding": "Partial numerical and prefix invariance across these inputs; no proof of detection accuracy, latency, matched burden or cost superiority.",
+    "implementation": "7f2213bb619936ac6d59780d6abce4d6c29a8c22",
+    "manifest": "ef5c63a0409f59aec92b872c63ba4a931badbee0aa76adbf0933c5841f25f689",
+    "per_stream": {
+      "s1": {
+        "channel_permutation_max_delta": 2.1316282072803006e-14,
+        "dual_huber": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "marginal": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "multivariate_quad": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "regime_conditional": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "temporal_residual_tail": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        }
+      },
+      "s2": {
+        "channel_permutation_max_delta": 3.907985046680551e-14,
+        "dual_huber": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "marginal": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "multivariate_quad": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "regime_conditional": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "temporal_residual_tail": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        }
+      },
+      "s3": {
+        "channel_permutation_max_delta": 4.884981308350689e-15,
+        "dual_huber": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "marginal": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "multivariate_quad": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        },
+        "regime_conditional": {
+          "delta": 5.551115123125783e-17,
+          "flag_disagreements": 0
+        },
+        "temporal_residual_tail": {
+          "delta": 0.0,
+          "flag_disagreements": 0
+        }
+      }
+    },
+    "procedure": "Verified each input/prediction SHA and unlabelled train/test fields. Refit each of five arms with its exact first 2/3 history, recompute remaining 1/3 q99-higher boundary, independently score first 257 test rows from cold start and compare same ordinal in full-archive predictions. Refit candidate after seeded whole-column permutation 4854; compare same-order times. No labels used.",
+    "total_binary_decisions": 3855
+  },
+  "w3_independent_score": {
+    "adjudication": "Reject proposed regime conditional. Macro F1 0.1650 vs dual Huber 0.2220; both 13/27 timely starts; 691 vs 191 outside starts, 117 vs 4 duplicates. Actual alert fraction 10.40% vs 7.08% despite equal q99 normal calibration. Three machines do not establish population transfer. Per-machine diagnostic oracle thresholds require truth and are not deployable.",
+    "cells": 15,
+    "computed": "Boolean confusion counts and temporal episode matching directly from frozen ordinal decisions + publisher truth (only after score release); AP separately from descending stable sort, group equal scores, sum bucket precision \u00d7 change in recall. All fields matched W2; max AP absolute difference 5.551115123125783e-16.",
+    "per_ordinal_replay": {
+      "s1": {
+        "dual_huber": {
+          "ap_abs_difference": 0.0,
+          "duplicate_starts_within_episode": 0,
+          "false_starts_outside_truth": 81,
+          "fn": 6,
+          "fp": 1212,
+          "new_start_hits": 1,
+          "tn": 22330,
+          "tp": 155
+        },
+        "marginal": {
+          "ap_abs_difference": 5.551115123125783e-16,
+          "duplicate_starts_within_episode": 0,
+          "false_starts_outside_truth": 81,
+          "fn": 5,
+          "fp": 1073,
+          "new_start_hits": 1,
+          "tn": 22469,
+          "tp": 156
+        },
+        "multivariate_quad": {
+          "ap_abs_difference": 0.0,
+          "duplicate_starts_within_episode": 0,
+          "false_starts_outside_truth": 101,
+          "fn": 5,
+          "fp": 2824,
+          "new_start_hits": 1,
+          "tn": 20718,
+          "tp": 156
+        },
+        "regime_conditional": {
+          "ap_abs_difference": 2.220446049250313e-16,
+          "duplicate_starts_within_episode": 0,
+          "false_starts_outside_truth": 196,
+          "fn": 5,
+          "fp": 6297,
+          "new_start_hits": 1,
+          "tn": 17245,
+          "tp": 156
+        },
+        "temporal_residual_tail": {
+          "ap_abs_difference": 6.938893903907228e-18,
+          "duplicate_starts_within_episode": 0,
+          "false_starts_outside_truth": 0,
+          "fn": 161,
+          "fp": 0,
+          "new_start_hits": 0,
+          "tn": 23542,
+          "tp": 0
+        }
+      },
+      "s2": {
+        "dual_huber": {
+          "ap_abs_difference": 5.551115123125783e-17,
+          "duplicate_starts_within_episode": 1,
+          "false_starts_outside_truth": 9,
+          "fn": 988,
+          "fp": 715,
+          "new_start_hits": 4,
+          "tn": 26618,
+          "tp": 383
+        },
+        "marginal": {
+          "ap_abs_difference": 1.1102230246251565e-16,
+          "duplicate_starts_within_episode": 0,
+          "false_starts_outside_truth": 11,
+          "fn": 690,
+          "fp": 852,
+          "new_start_hits": 4,
+          "tn": 26481,
+          "tp": 681
+        },
+        "multivariate_quad": {
+          "ap_abs_difference": 0.0,
+          "duplicate_starts_within_episode": 51,
+          "false_starts_outside_truth": 171,
+          "fn": 778,
+          "fp": 969,
+          "new_start_hits": 4,
+          "tn": 26364,
+          "tp": 593
+        },
+        "regime_conditional": {
+          "ap_abs_difference": 2.7755575615628914e-17,
+          "duplicate_starts_within_episode": 114,
+          "false_starts_outside_truth": 452,
+          "fn": 1142,
+          "fp": 558,
+          "new_start_hits": 4,
+          "tn": 26775,
+          "tp": 229
+        },
+        "temporal_residual_tail": {
+          "ap_abs_difference": 0.0,
+          "duplicate_starts_within_episode": 30,
+          "false_starts_outside_truth": 355,
+          "fn": 236,
+          "fp": 4550,
+          "new_start_hits": 5,
+          "tn": 22783,
+          "tp": 1135
+        }
+      },
+      "s3": {
+        "dual_huber": {
+          "ap_abs_difference": 0.0,
+          "duplicate_starts_within_episode": 3,
+          "false_starts_outside_truth": 101,
+          "fn": 481,
+          "fp": 2644,
+          "new_start_hits": 8,
+          "tn": 20292,
+          "tp": 282
+        },
+        "marginal": {
+          "ap_abs_difference": 4.163336342344337e-17,
+          "duplicate_starts_within_episode": 0,
+          "false_starts_outside_truth": 55,
+          "fn": 584,
+          "fp": 4728,
+          "new_start_hits": 2,
+          "tn": 18208,
+          "tp": 179
+        },
+        "multivariate_quad": {
+          "ap_abs_difference": 1.1102230246251565e-16,
+          "duplicate_starts_within_episode": 2,
+          "false_starts_outside_truth": 145,
+          "fn": 492,
+          "fp": 2764,
+          "new_start_hits": 9,
+          "tn": 20172,
+          "tp": 271
+        },
+        "regime_conditional": {
+          "ap_abs_difference": 2.7755575615628914e-17,
+          "duplicate_starts_within_episode": 3,
+          "false_starts_outside_truth": 43,
+          "fn": 594,
+          "fp": 503,
+          "new_start_hits": 8,
+          "tn": 22433,
+          "tp": 169
+        },
+        "temporal_residual_tail": {
+          "ap_abs_difference": 0.0,
+          "duplicate_starts_within_episode": 0,
+          "false_starts_outside_truth": 48,
+          "fn": 625,
+          "fp": 3983,
+          "new_start_hits": 2,
+          "tn": 18953,
+          "tp": 138
+        }
+      }
+    }
+  },
+  "w5_independent_held": {
+    "answer_counts": {
+      "equal": 2188,
+      "frozen": 2188,
+      "joint": 2180,
+      "observed": 2190,
+      "online": 2188,
+      "online_aci": 2188,
+      "online_adaptive": 2188,
+      "online_raw": 2188,
+      "opsblaze_guarded_direct": 2188,
+      "opsblaze_incumbent": 2180,
+      "periodic": 2188,
+      "persistence": 2188
+    },
+    "blocks_with_candidate_better": {
+      "MAE": 20,
+      "interval_score": 20
+    },
+    "calendar_week_blocks": 27,
+    "checks": {
+      "online_raw:1": {
+        "coverage90": 0.9244505494505495,
+        "mae": 41.341639891089066,
+        "mean_width": 220.72433581704277,
+        "n": 728,
+        "rmse": 59.19755207849639,
+        "winkler90": 282.313941933759
+      },
+      "online_raw:3": {
+        "coverage90": 0.8581267217630854,
+        "mae": 69.77556903005782,
+        "mean_width": 278.51220698269424,
+        "n": 726,
+        "rmse": 122.96710459610283,
+        "winkler90": 672.9018580128038
+      },
+      "online_raw:6": {
+        "coverage90": 0.8953168044077136,
+        "mae": 55.80707350492123,
+        "mean_width": 281.55287926781364,
+        "n": 726,
+        "rmse": 95.19968578409363,
+        "winkler90": 467.8151228559833
+      },
+      "opsblaze_guarded_direct:1": {
+        "coverage90": 0.8901098901098901,
+        "mae": 47.135639571853226,
+        "mean_width": 259.37620977561426,
+        "n": 728,
+        "rmse": 68.56765813568919,
+        "winkler90": 350.4262695879635
+      },
+      "opsblaze_guarded_direct:3": {
+        "coverage90": 0.8484848484848485,
+        "mae": 76.3401414200126,
+        "mean_width": 343.66923612952957,
+        "n": 726,
+        "rmse": 142.61147058994428,
+        "winkler90": 767.1771897043271
+      },
+      "opsblaze_guarded_direct:6": {
+        "coverage90": 0.8732782369146006,
+        "mae": 62.39633558576947,
+        "mean_width": 331.992048599382,
+        "n": 726,
+        "rmse": 108.12214187131958,
+        "winkler90": 545.1614912527475
+      }
+    },
+    "costs": {
+      "adaptive_stream_cpu_s": 13.32610863800027,
+      "opsblaze_guarded_direct": 39.04325692199994,
+      "opsblaze_incumbent": 26.343470474999968
+    },
+    "delta_ci": [
+      [
+        -9.71831138312705,
+        -3.1555674467978534
+      ],
+      [
+        -119.73095576813803,
+        -42.123061039161286
+      ]
+    ],
+    "input_sha256": {
+      "forecast_inputs": "4d9cbf1c043359560fe9abdee96a5d88d8ec356a0fbc7172aa4da9defdb68bc2",
+      "frozen_predictions": "70c3d2535f192682fba78724654e4fe98795fc964578c176716f01bd0695e40f",
+      "publisher_hour_csv": "e03de4ee4ef4dc376ac6e04bf829673c6269e8eba5c60fa121640fa2f829504f",
+      "publisher_zip": "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401"
+    },
+    "joint": 2180,
+    "limits": "MAE and interval score improve on 20/27 weeks, not every week. Calendar reconstructed from publisher hour.csv, target=origin+horizon-1, 27 target-week blocks, paired 4000 resamples. 3h interval undercovers. Single mobility series; no external or cross-domain inference. Adaptive cost is for the vector of all arms, not standalone runtime versus equal streaming baselines.",
+    "observed_targets": 2190,
+    "observed_unique_target_indexes": 2180,
+    "pairwise_available_sensitivity": {
+      "online_raw": {
+        "mae": 55.93022653057329,
+        "n": 2188,
+        "winkler90": 476.7155495837315
+      },
+      "opsblaze_guarded_direct": {
+        "mae": 62.284930491090925,
+        "n": 2188,
+        "winkler90": 559.5436381479926
+      }
+    },
+    "source": "UCI Bike Sharing Dataset (Fanaee-T), DOI 10.24432/C5W894, hour.csv; no raw rows committed."
+  },
+  "w5_prefix_differential": {
+    "dev_input_sha256": "a20035e9eff3424de0cdfb0b459c0abc2d852ebb0e651c7c441ce92f165dd60c",
+    "finding": "Development behavioral check only. Missing intervals remain missing, not counted as calibrated.",
+    "implementation": "bbf88a6f92feeeea2be762b561671173e0f4cd5f",
+    "nonnull_ordered_intervals": 5600,
+    "point_values": 6240,
+    "prefix_equal_slots": 191,
+    "procedure": "Ran 260 actual development calendar slots; restarted from identical initial state and replayed only 191. Every returned prefix forecast was exactly equal. Across 260 origins and 8 methods \u00d7 3 horizons, 6240 point values were finite and all 5600 nonmissing intervals enclosed their point estimate."
+  }
+}

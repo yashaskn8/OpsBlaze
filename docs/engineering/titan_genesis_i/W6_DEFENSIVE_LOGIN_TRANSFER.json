@@ -1,0 +1,123 @@
+{
+  "arms": {
+    "capped_hybrid": {
+      "fn": 12,
+      "fp": 1289,
+      "fp_per_1000_negative": 0.7627273093063383,
+      "matched_uniform_successful_expected_hits": 0.017923788604092043,
+      "max_hourly_excess_over_common_cap": 0,
+      "precision": 0.0,
+      "precision_wilson95": [
+        0.0,
+        0.002971330161548372
+      ],
+      "recall": 0.0,
+      "recall_wilson95": [
+        0.0,
+        0.24249400665524087
+      ],
+      "reviews": 1289,
+      "reviews_per_1000": 0.7627218934911243,
+      "tn": 1688699,
+      "tp": 0
+    },
+    "capped_warm": {
+      "fn": 11,
+      "fp": 999,
+      "fp_per_1000_negative": 0.5911284577168595,
+      "matched_uniform_successful_expected_hits": 0.013820294887028187,
+      "max_hourly_excess_over_common_cap": 0,
+      "precision": 0.001,
+      "precision_wilson95": [
+        0.00017654637062607809,
+        0.0056425585979579355
+      ],
+      "recall": 0.08333333333333333,
+      "recall_wilson95": [
+        0.014865094404917123,
+        0.35387991114111694
+      ],
+      "reviews": 1000,
+      "reviews_per_1000": 0.591715976331361,
+      "tn": 1688989,
+      "tp": 1
+    },
+    "raw_warm": {
+      "fn": 10,
+      "fp": 452,
+      "fp_per_1000_negative": 0.26745752040842896,
+      "matched_uniform_successful_expected_hits": 0.016225976972983686,
+      "max_hourly_excess_over_common_cap": 2,
+      "precision": 0.004405286343612335,
+      "precision_wilson95": [
+        0.0012089208744799672,
+        0.01591809693839377
+      ],
+      "recall": 0.16666666666666666,
+      "recall_wilson95": [
+        0.04696514218385381,
+        0.4480308622529734
+      ],
+      "reviews": 454,
+      "reviews_per_1000": 0.2686390532544379,
+      "tn": 1689536,
+      "tp": 2
+    }
+  },
+  "classification": "same-provider privacy-synthesized retrospective referrals, not confirmed real compromise",
+  "conclusion": "REJECT sparse-history hybrid. Capped warm made 1 correct referral and 999 false; hybrid recovered none and made 1289 false. Raw warm found 2 with 452 false but did exceed common hourly budget. No shift or field superiority, no retuning. Low class counts, a shared provider and repeated accounts limit inference.",
+  "independent_check": "Worker 2 validated the study/source and post-freeze prediction hash, independently cross-counted the three bits with the 12 provider labels, and reproduced all confusion totals. All data remained local, only aggregates committed; workers share OS so custody was procedural, not external.",
+  "independent_external_review": false,
+  "ordinal_predictions_sha256": "4b1e45bf5d1cb5ce2bd233fc33484c4212a9933982e0c0129da65f657311c921",
+  "paired_hybrid_minus_warm": {
+    "avoided_false": 791,
+    "bootstrap_draws": 4000,
+    "conditional_on_positive_draw_delta_recall95": [
+      -0.3,
+      0.0
+    ],
+    "delta_recall_day_bootstrap95": [
+      -0.3,
+      0.0
+    ],
+    "draws_with_positive_eligible": 4000,
+    "extra_false": 1081,
+    "lost_hits": 1,
+    "new_hits": 0,
+    "within_shard_joint_superiority_rule_met": false
+  },
+  "population": {
+    "days": 24,
+    "hours": 546,
+    "positive_days": 10,
+    "positive_rows": 12,
+    "positive_successful_rows": 11,
+    "rows": 1690000,
+    "successful_logins": 764790
+  },
+  "prediction_source": "3b3f6d79089a7193870b027862cadb0a08c10e53",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "raw_score_out_sha256": "df0186c1d6e1aac08c0eb209ad19262f1ac17c5c49e3f2ce6d01ce9d574d1171",
+  "real_world_effect_authorized": false,
+  "resources": {
+    "elapsed_seconds": 143.21191143600004,
+    "exit_code": 0,
+    "linux_max_rss_kib": 376356,
+    "system_cpu_seconds": 2.034532,
+    "user_cpu_seconds": 138.905878
+  },
+  "runtime": "Only offline prediction runner calls LoginRiskReplay, LoginContextPrior and ClosedHourReview. No deployed decision, block, inferred incident, or effects.",
+  "scoring_source": "1c757b0f0472f62ec9349b558f07b25cd2b2fb70",
+  "source": {
+    "converted_mirror": "ersindemirel94/rba-dataset",
+    "doi": "10.1145/3546069",
+    "file": "default/partial-train/0006.parquet",
+    "input_bytes": 90414280,
+    "input_sha256": "0b565ad3135648b1505d887872cfd6a174d561459db4ba3312b2b561db142638",
+    "license": "CC BY 4.0",
+    "revision": "1a695b2438c77898b31010b3d42808d9a5bd5098",
+    "source_deposit": "10.5281/zenodo.6782156",
+    "study": "Wiefling, Jorgensen, Thunem, Lo Iacono. Pump Up Password Security! ACM TOPS 2022."
+  }
+}

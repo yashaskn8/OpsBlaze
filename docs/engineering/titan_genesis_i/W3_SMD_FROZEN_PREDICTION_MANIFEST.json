@@ -1,0 +1,176 @@
+{
+  "calibration": "first 2/3 publisher normal training fit; remaining 1/3 calibration. q99 higher, strictly greater than threshold; per-method unchanged independent segment reset. Quad uses calibration only to combine components and set alert threshold.",
+  "calibration_quantile": 0.99,
+  "cases": {
+    "s1": {
+      "arms": {
+        "dual_huber": {
+          "calibration_alert_points": 79,
+          "cpu_seconds_fit_cal_test_untraced": 0.51693806,
+          "peak_traced_bytes_fit_cal_test_repeat": 28894359,
+          "test_alert_points": 1367,
+          "threshold": 6.303471278490233,
+          "wall_seconds_fit_cal_test_untraced": 0.5197619830000804
+        },
+        "marginal": {
+          "calibration_alert_points": 79,
+          "cpu_seconds_fit_cal_test_untraced": 0.11897626399999983,
+          "peak_traced_bytes_fit_cal_test_repeat": 36543573,
+          "test_alert_points": 1229,
+          "threshold": 5.853057112493254,
+          "wall_seconds_fit_cal_test_untraced": 0.11897870100006003
+        },
+        "multivariate_quad": {
+          "calibration_alert_points": 79,
+          "cpu_seconds_fit_cal_test_untraced": 1.283697799,
+          "peak_traced_bytes_fit_cal_test_repeat": 44084721,
+          "test_alert_points": 2980,
+          "threshold": 5.3625998577162495,
+          "wall_seconds_fit_cal_test_untraced": 1.2867355840000982
+        },
+        "regime_conditional": {
+          "calibration_alert_points": 79,
+          "cpu_seconds_fit_cal_test_untraced": 0.39721833800000006,
+          "peak_traced_bytes_fit_cal_test_repeat": 54215581,
+          "test_alert_points": 6453,
+          "threshold": 39.243090575902045,
+          "wall_seconds_fit_cal_test_untraced": 0.39726758799997697
+        },
+        "temporal_residual_tail": {
+          "calibration_alert_points": 0,
+          "cpu_seconds_fit_cal_test_untraced": 0.5808091609999995,
+          "peak_traced_bytes_fit_cal_test_repeat": 43618262,
+          "test_alert_points": 0,
+          "threshold": 7.625107148238901,
+          "wall_seconds_fit_cal_test_untraced": 0.5808280940000259
+        }
+      },
+      "calibration_rows": 7901,
+      "channels": 38,
+      "fit_rows": 15801,
+      "input_sha256": "29188c6590761a433ea3d1352bb18711af1f81f5adc13a4159bf5376d7fca441",
+      "prediction_sha256": "bba37387e19693af1b31bb830b8fc119bc9002f85b4254f8ca47a3bc99c690d3",
+      "test_rows": 23703
+    },
+    "s2": {
+      "arms": {
+        "dual_huber": {
+          "calibration_alert_points": 95,
+          "cpu_seconds_fit_cal_test_untraced": 0.6465425269999994,
+          "peak_traced_bytes_fit_cal_test_repeat": 34988599,
+          "test_alert_points": 1098,
+          "threshold": 7.99999999999509,
+          "wall_seconds_fit_cal_test_untraced": 0.6465611890000673
+        },
+        "marginal": {
+          "calibration_alert_points": 95,
+          "cpu_seconds_fit_cal_test_untraced": 0.12334105899999948,
+          "peak_traced_bytes_fit_cal_test_repeat": 44250729,
+          "test_alert_points": 1533,
+          "threshold": 7.999999999996453,
+          "wall_seconds_fit_cal_test_untraced": 0.12334422799995082
+        },
+        "multivariate_quad": {
+          "calibration_alert_points": 95,
+          "cpu_seconds_fit_cal_test_untraced": 1.0281136559999986,
+          "peak_traced_bytes_fit_cal_test_repeat": 53376998,
+          "test_alert_points": 1562,
+          "threshold": 5.307316436843747,
+          "wall_seconds_fit_cal_test_untraced": 1.0281409610001901
+        },
+        "regime_conditional": {
+          "calibration_alert_points": 95,
+          "cpu_seconds_fit_cal_test_untraced": 0.476256192000001,
+          "peak_traced_bytes_fit_cal_test_repeat": 65607859,
+          "test_alert_points": 787,
+          "threshold": 32.63634427373422,
+          "wall_seconds_fit_cal_test_untraced": 0.47626447699985874
+        },
+        "temporal_residual_tail": {
+          "calibration_alert_points": 95,
+          "cpu_seconds_fit_cal_test_untraced": 0.6894347809999992,
+          "peak_traced_bytes_fit_cal_test_repeat": 52801934,
+          "test_alert_points": 5685,
+          "threshold": 5.997436350615585,
+          "wall_seconds_fit_cal_test_untraced": 0.6894588319999002
+        }
+      },
+      "calibration_rows": 9568,
+      "channels": 38,
+      "fit_rows": 19135,
+      "input_sha256": "4d232bd46e434d8bb6cb1a3f1b579c9dfded09bbdd657669c45910c3cbeeac55",
+      "prediction_sha256": "e140ab8e6719694cc4cd2707c26ff3a7660e182ef287766e0e3e87f85a39b9e1",
+      "test_rows": 28704
+    },
+    "s3": {
+      "arms": {
+        "dual_huber": {
+          "calibration_alert_points": 78,
+          "cpu_seconds_fit_cal_test_untraced": 0.5170500080000018,
+          "peak_traced_bytes_fit_cal_test_repeat": 28889676,
+          "test_alert_points": 2926,
+          "threshold": 4.278629703861622,
+          "wall_seconds_fit_cal_test_untraced": 0.5170708559999184
+        },
+        "marginal": {
+          "calibration_alert_points": 78,
+          "cpu_seconds_fit_cal_test_untraced": 0.10310629900000023,
+          "peak_traced_bytes_fit_cal_test_repeat": 36537013,
+          "test_alert_points": 4907,
+          "threshold": 4.034909344163664,
+          "wall_seconds_fit_cal_test_untraced": 0.10310767200007831
+        },
+        "multivariate_quad": {
+          "calibration_alert_points": 78,
+          "cpu_seconds_fit_cal_test_untraced": 1.2847720299999992,
+          "peak_traced_bytes_fit_cal_test_repeat": 44075712,
+          "test_alert_points": 3035,
+          "threshold": 2.9220000105359367,
+          "wall_seconds_fit_cal_test_untraced": 1.284836968000036
+        },
+        "regime_conditional": {
+          "calibration_alert_points": 78,
+          "cpu_seconds_fit_cal_test_untraced": 0.5016525240000007,
+          "peak_traced_bytes_fit_cal_test_repeat": 54205330,
+          "test_alert_points": 672,
+          "threshold": 1.1905575909374788,
+          "wall_seconds_fit_cal_test_untraced": 0.5016716929999347
+        },
+        "temporal_residual_tail": {
+          "calibration_alert_points": 78,
+          "cpu_seconds_fit_cal_test_untraced": 0.8003335520000014,
+          "peak_traced_bytes_fit_cal_test_repeat": 43610964,
+          "test_alert_points": 4121,
+          "threshold": 7.167699184841927,
+          "wall_seconds_fit_cal_test_untraced": 0.800425432000111
+        }
+      },
+      "calibration_rows": 7900,
+      "channels": 38,
+      "fit_rows": 15798,
+      "input_sha256": "8b7089fa19ee823f3b5aa234acbc80580968deebf444e9429ccceb1933606dd9",
+      "prediction_sha256": "5cdb27cc71b3efbf74717f8d98f4933fc3baa5a0cdc73faa378f958fe784eccb",
+      "test_rows": 23699
+    }
+  },
+  "column_order": [
+    "marginal",
+    "dual_huber",
+    "multivariate_quad",
+    "temporal_residual_tail",
+    "regime_conditional"
+  ],
+  "label_access": false,
+  "methods": [
+    "marginal",
+    "dual_huber",
+    "multivariate_quad",
+    "temporal_residual_tail",
+    "regime_conditional"
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "script_sha256": "97e9671e829180c8edcef9feaae3f667d162372fd2c592da6d6422792b1ad65e",
+  "source_commit": "7f2213bb619936ac6d59780d6abce4d6c29a8c22",
+  "source_tree": "f1fe4a7f75daf1d39c7244721560410699fee023"
+}
