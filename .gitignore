@@ -10,3 +10,7 @@ node_modules/
 .coverage
 .serena/
 .codegraph/
+
+**/TITAN_OMEGA_XVI_PLUGIN_INVENTORY.json
+
+**/TITAN_OMEGA_XVI_MCP_INVENTORY.json

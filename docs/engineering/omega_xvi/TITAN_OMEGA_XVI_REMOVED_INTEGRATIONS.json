@@ -1,0 +1,12 @@
+{
+  "git_scope": [
+    "CONSTRAINTS.md removes the CodeGraph command for Python cycles",
+    "AGENTS.md describes native review with no mandatory plugin"
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "remaining_limit": "Development environment details withheld for privacy. Native implementation and runtime qualification retained.",
+  "runtime_packages_removed": 0,
+  "source": "1c4c312a0f0ee24007de529858528c9493df630f",
+  "tree": "60b0c43e086f64c6d624bce97208bf777582cbef"
+}
